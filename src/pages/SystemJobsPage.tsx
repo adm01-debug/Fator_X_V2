@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, CheckCircle2, XCircle, Clock, Activity, Info } from "lucide-react";
+import { PartitionHealthCard } from "@/components/system/PartitionHealthCard";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -209,6 +210,23 @@ export default function SystemJobsPage() {
           </Button>
         }
       />
+
+      <Alert>
+        <Info className="h-4 w-4" />
+        <AlertTitle>Playbook de particionamento</AlertTitle>
+        <AlertDescription>
+          Consulte o{" "}
+          <a href="/docs/partitioning" className="underline text-primary font-medium">
+            playbook completo
+          </a>{" "}
+          com gatilhos, steps SQL e validações para conversão segura preservando FKs e ON DELETE CASCADE.
+        </AlertDescription>
+      </Alert>
+
+      <PartitionHealthCard />
+
+
+
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(

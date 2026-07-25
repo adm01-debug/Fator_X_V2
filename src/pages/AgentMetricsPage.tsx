@@ -25,6 +25,11 @@ import {
   METRIC_LABELS,
   type MetricAlertRule, type MetricRuleMetric, type MetricRuleOperator, type MetricRuleSeverity,
 } from '@/lib/metricsAlertRules';
+import { KnowledgeGraphHealthCard } from '@/components/metrics/KnowledgeGraphHealthCard';
+import { RandomRecallMetricsCard } from '@/components/metrics/RandomRecallMetricsCard';
+import { RandomRecallToggleCard } from '@/components/memory/RandomRecallToggleCard';
+import { EmbeddingCoverageCard } from '@/components/metrics/EmbeddingCoverageCard';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 
 type DayKey = string;
 
@@ -75,6 +80,7 @@ function buildSeriesByAgent(
 export default function AgentMetricsPage() {
   const [days, setDays] = useState<number>(30);
   const { data: rows = [], isLoading, isError, refetch } = useAgentDailyMetrics({ days });
+  const { workspaceId } = useCurrentWorkspace();
 
   const [rules, setRules] = useState<MetricAlertRule[]>(() => loadMetricRules());
   useEffect(() => { saveMetricRules(rules); }, [rules]);
@@ -281,6 +287,17 @@ export default function AgentMetricsPage() {
           </Card>
         </>
       )}
+
+      {/* Autograph: saúde do knowledge graph + recall aleatório + cobertura de embeddings */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <KnowledgeGraphHealthCard workspaceId={workspaceId} />
+        <RandomRecallToggleCard workspaceId={workspaceId} />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <EmbeddingCoverageCard workspaceId={workspaceId} />
+        <RandomRecallMetricsCard workspaceId={workspaceId} days={30} />
+      </div>
+
 
       {/* Regras de alerta */}
       <Card>

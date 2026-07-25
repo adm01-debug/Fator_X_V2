@@ -18,6 +18,7 @@ import { BudgetEventsMounter } from "@/components/shared/BudgetEventsMounter";
 import { IncidentRunsMounter } from "@/components/shared/IncidentRunsMounter";
 import { ChaosBanner } from "@/components/shared/ChaosBanner";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { SignedUrlCacheDebugPanel } from "@/components/debug/SignedUrlCacheDebugPanel";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { AuthGuard } from "@/components/layout/AuthGuard";
@@ -37,6 +38,8 @@ const AgentBuilder = lazy(() => import("./pages/AgentBuilder"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const SuperCerebroPage = lazy(() => import("./pages/SuperCerebroPage"));
+const PublicNoteView = lazy(() => import("./pages/PublicNoteView"));
+const E2EESimulationPage = lazy(() => import("./pages/E2EESimulationPage"));
 const OraclePage = lazy(() => import("./pages/OraclePage"));
 const KnowledgePage = lazy(() => import("./pages/KnowledgePage"));
 const MemoryPage = lazy(() => import("./pages/MemoryPage"));
@@ -58,20 +61,26 @@ const GovernancePage = lazy(() => import("./pages/GovernancePage"));
 const BudgetsPage = lazy(() => import("./pages/BudgetsPage"));
 const DeploymentsPage = lazy(() => import("./pages/DeploymentsPage"));
 const OpenclawDeployPage = lazy(() => import("./pages/OpenclawDeployPage"));
+const OpenclawTemplatesPage = lazy(() => import("./pages/OpenclawTemplatesPage"));
+const ChatWithAgentPage = lazy(() => import("./pages/ChatWithAgentPage"));
 const MonitoringPage = lazy(() => import("./pages/MonitoringPage"));
 const DataStoragePage = lazy(() => import("./pages/DataStoragePage"));
 const DataHubPage = lazy(() => import("./pages/DataHubPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const SecurityPage = lazy(() => import("./pages/SecurityPage"));
+const PerformancePage = lazy(() => import("./pages/PerformancePage"));
 const TeamPage = lazy(() => import("./pages/TeamPage"));
 const BillingPage = lazy(() => import("./pages/BillingPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const SlackSettingsPage = lazy(() => import("./pages/SlackSettingsPage"));
 const LGPDCompliancePage = lazy(() => import("./pages/LGPDCompliancePage"));
 const ApprovalQueuePage = lazy(() => import("./pages/ApprovalQueuePage"));
 const AIStudioPage = lazy(() => import("./pages/AIStudioPage"));
 const FineTuningPage = lazy(() => import("./pages/FineTuningPage"));
 const SmolagentPage = lazy(() => import("./pages/SmolagentPage"));
 const SkillsMarketplacePage = lazy(() => import("./pages/SkillsMarketplacePage"));
+const SkillComposerPage = lazy(() => import("./pages/SkillComposerPage"));
+const SkillbookAuditPage = lazy(() => import("./pages/SkillbookAuditPage"));
 const AutomationCenterPage = lazy(() => import("./pages/AutomationCenterPage"));
 const AutomationsPage = lazy(() => import("./pages/AutomationsPage"));
 const RolesPage = lazy(() => import("./pages/RolesPage"));
@@ -79,6 +88,7 @@ const PermissionsPage = lazy(() => import("./pages/PermissionsPage"));
 const RolePermissionsPage = lazy(() => import("./pages/RolePermissionsPage"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const TypographyDocsPage = lazy(() => import("./pages/TypographyDocsPage"));
+const PartitioningDocsPage = lazy(() => import("./pages/PartitioningDocsPage"));
 const NLPPipelinePage = lazy(() => import("./pages/NLPPipelinePage"));
 const TracesTimelinePage = lazy(() => import("./pages/TracesTimelinePage"));
 const VoiceAgentStudioPage = lazy(() => import("./pages/VoiceAgentStudioPage"));
@@ -205,10 +215,12 @@ const App = () => {
           <TooltipProvider>
           <Toaster />
           <Sonner />
+          <SignedUrlCacheDebugPanel />
           <BrowserRouter>
             <Routes>
               <Route path="/auth" element={<SafePage><AuthPage /></SafePage>} />
               <Route path="/reset-password" element={<SafePage><ResetPasswordPage /></SafePage>} />
+              <Route path="/share/n" element={<SafePage><PublicNoteView /></SafePage>} />
               <Route path="/help/:slug" element={<SafePage><PublicHelpCenterPage /></SafePage>} />
               <Route path="/help/:slug/forum" element={<SafePage><PublicForumPage /></SafePage>} />
               <Route path="/help/:slug/forum/:threadId" element={<SafePage><PublicForumPage /></SafePage>} />
@@ -230,10 +242,14 @@ const App = () => {
                       <Route path="/agents/:id/versions/v/:versionId" element={<SafePage><AgentVersioningPage /></SafePage>} />
                       <Route path="/agents/:id/traces" element={<SafePage><AgentTracesPage /></SafePage>} />
                       <Route path="/agents/:id/alerts" element={<SafePage><AgentAlertsPage /></SafePage>} />
+                      <Route path="/chat" element={<SafePage><ChatWithAgentPage /></SafePage>} />
+                      <Route path="/chat/:agentId" element={<SafePage><ChatWithAgentPage /></SafePage>} />
                       <Route path="/builder" element={<SafePage><AgentBuilder /></SafePage>} />
                       <Route path="/builder/:id" element={<SafePage><AgentBuilder /></SafePage>} />
                       <Route path="/brain" element={<SafePage><SuperCerebroPage /></SafePage>} />
                       <Route path="/super-cerebro" element={<SafePage><SuperCerebroPage /></SafePage>} />
+                      <Route path="/super-cerebro/n/:notebookId/note/:noteId" element={<SafePage><SuperCerebroPage /></SafePage>} />
+                      <Route path="/super-cerebro/e2ee-simulacao" element={<SafePage><E2EESimulationPage /></SafePage>} />
                       <Route path="/oracle" element={<SafePage><OraclePage /></SafePage>} />
                       <Route path="/knowledge" element={<SafePage><KnowledgePage /></SafePage>} />
                       <Route path="/knowledge-management" element={<SafePage><KnowledgeManagementPage /></SafePage>} />
@@ -260,27 +276,35 @@ const App = () => {
                       <Route path="/budgets" element={<SafePage><BudgetsPage /></SafePage>} />
                       <Route path="/deployments" element={<SafePage><DeploymentsPage /></SafePage>} />
                       <Route path="/deploy/openclaw" element={<SafePage><OpenclawDeployPage /></SafePage>} />
+                      <Route path="/openclaw" element={<SafePage><OpenclawDeployPage /></SafePage>} />
+                      <Route path="/openclaw/templates" element={<SafePage><OpenclawTemplatesPage /></SafePage>} />
                       <Route path="/monitoring" element={<SafePage><MonitoringPage /></SafePage>} />
                       <Route path="/monitoring/metrics" element={<SafePage><AgentMetricsPage /></SafePage>} />
                       <Route path="/data-storage" element={<SafePage><DataStoragePage /></SafePage>} />
                       <Route path="/datahub" element={<SafePage><DataHubPage /></SafePage>} />
                       <Route path="/admin" element={<SafePage><ProtectedRoute permission="team.roles"><AdminPage /></ProtectedRoute></SafePage>} />
-                      <Route path="/security" element={<SafePage><ProtectedRoute permission="settings.api_keys"><SecurityPage /></ProtectedRoute></SafePage>} />
+                     <Route path="/security" element={<SafePage><ProtectedRoute permission="settings.api_keys"><SecurityPage /></ProtectedRoute></SafePage>} />
+                     <Route path="/security/performance" element={<SafePage><ProtectedRoute permission="settings.api_keys"><PerformancePage /></ProtectedRoute></SafePage>} />
                       <Route path="/team" element={<SafePage><ProtectedRoute permission="team.read"><TeamPage /></ProtectedRoute></SafePage>} />
                       <Route path="/billing" element={<SafePage><ProtectedRoute permission="settings.billing"><BillingPage /></ProtectedRoute></SafePage>} />
                       <Route path="/settings" element={<SafePage><ProtectedRoute permission="settings.read"><SettingsPage /></ProtectedRoute></SafePage>} />
                       <Route path="/settings/budget" element={<SafePage><ProtectedRoute permission="settings.billing"><BudgetSettingsPage /></ProtectedRoute></SafePage>} />
+                      <Route path="/settings/slack" element={<SafePage><ProtectedRoute permission="settings.read"><SlackSettingsPage /></ProtectedRoute></SafePage>} />
                       <Route path="/lgpd" element={<SafePage><ProtectedRoute permission="settings.api_keys"><LGPDCompliancePage /></ProtectedRoute></SafePage>} />
                       <Route path="/approvals" element={<SafePage><ProtectedRoute permission="agents.deploy"><ApprovalQueuePage /></ProtectedRoute></SafePage>} />
                       <Route path="/ai-studio" element={<SafePage><AIStudioPage /></SafePage>} />
                       <Route path="/fine-tuning" element={<SafePage><FineTuningPage /></SafePage>} />
                       <Route path="/smolagent" element={<SafePage><SmolagentPage /></SafePage>} />
                       <Route path="/skills" element={<SafePage><SkillsMarketplacePage /></SafePage>} />
+                      <Route path="/skills/composer" element={<SafePage><SkillComposerPage /></SafePage>} />
+                      <Route path="/skills/audit" element={<SafePage><SkillbookAuditPage /></SafePage>} />
                       <Route path="/rbac/roles" element={<SafePage><ProtectedRoute permission="team.roles"><RolesPage /></ProtectedRoute></SafePage>} />
                       <Route path="/rbac/roles/:roleKey" element={<SafePage><ProtectedRoute permission="team.roles"><RolePermissionsPage /></ProtectedRoute></SafePage>} />
                       <Route path="/rbac/permissions" element={<SafePage><ProtectedRoute permission="team.roles"><PermissionsPage /></ProtectedRoute></SafePage>} />
                       <Route path="/search" element={<SafePage><SearchPage /></SafePage>} />
                       <Route path="/docs/typography" element={<SafePage><TypographyDocsPage /></SafePage>} />
+                      <Route path="/docs/partitioning" element={<SafePage><PartitioningDocsPage /></SafePage>} />
+
                       <Route path="/nlp" element={<SafePage><NLPPipelinePage /></SafePage>} />
                       <Route path="/traces" element={<SafePage><TracesTimelinePage /></SafePage>} />
                       <Route path="/voice" element={<SafePage><VoiceAgentStudioPage /></SafePage>} />
