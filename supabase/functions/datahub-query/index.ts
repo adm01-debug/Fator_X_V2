@@ -1,6 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { fetchWithTimeout } from "../_shared/retry.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { getCorsHeaders, handleCorsPreflight, _jsonResponse, _errorResponse, _checkRateLimit, _getRateLimitIdentifier, _createRateLimitResponse, _RATE_LIMITS } from "../_shared/mod.ts";
+import { getCorsHeaders, handleCorsPreflight, requireEnv, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS } from "../_shared/mod.ts";
+import { z } from "https://esm.sh/zod@3.23.8";
+
+const DatahubBodySchema = z.object({
+  action: z.enum([
+    'test_connections','list_entities','query','list_columns','count',
+    'search','fetch','fetch_related','get_stats','custom_query','schema',
+  ]).or(z.string().min(1).max(80)),
+  streaming: z.boolean().optional(),
+}).passthrough();
 
 const encoder = new TextEncoder();
 
@@ -132,14 +142,26 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
-    const authHeader = req.headers.get('Authorization')!;
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const authHeader = req.headers.get('Authorization') ?? '';
+    if (!authHeader) return new Response(JSON.stringify({ error: 'Missing Authorization header' }), { status: 401, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+
+    const supabaseUrl = requireEnv('SUPABASE_URL');
+    const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
+    if (!supabaseUrl || !supabaseKey) return new Response(JSON.stringify({ error: 'Missing SUPABASE_URL or SUPABASE_ANON_KEY env vars' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+
     const supabase = createClient(supabaseUrl, supabaseKey, { global: { headers: { Authorization: authHeader } } });
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    const rateCheck = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    if (!rateCheck.allowed) return _createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const body = await req.json();
+    const rawBody = await req.json().catch(() => null);
+    const parsedBody = DatahubBodySchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return new Response(JSON.stringify({ error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    }
+    const body = parsedBody.data as Record<string, unknown> & { action: string };
     const { action } = body;
 
     // ═══ ACTION: test_connections (Optimized with Streaming) ═══
@@ -358,7 +380,7 @@ serve(async (req) => {
               .filter((t: string) => t.length > 3)
               .join('. ');
             if (recentMessages.length > 10) {
-              const sentResp = await fetch('https://router.huggingface.co/hf-inference/models/cardiffnlp/twitter-roberta-base-sentiment-latest', {
+              const sentResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/cardiffnlp/twitter-roberta-base-sentiment-latest', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfToken}` },
                 body: JSON.stringify({ inputs: recentMessages.substring(0, 512) }),
@@ -634,10 +656,8 @@ serve(async (req) => {
         .join('\n');
 
       // Summarize using HF LLM via Gateway
-      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-      const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
       const gatewayUrl = `${supabaseUrl}/functions/v1/llm-gateway`;
-      const sumResp = await fetch(gatewayUrl, {
+      const sumResp = await fetchWithTimeout(gatewayUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
         body: JSON.stringify({
@@ -683,13 +703,9 @@ serve(async (req) => {
         : `Conexão: ${connId} (PostgreSQL)`;
 
       // Generate SQL via LLM
-      const supabaseUrl2 = Deno.env.get('SUPABASE_URL')!;
-      const supabaseKey2 = Deno.env.get('SUPABASE_ANON_KEY')!;
-      const authHeader2 = req.headers.get('Authorization')!;
-
-      const sqlResp = await fetch(`${supabaseUrl2}/functions/v1/llm-gateway`, {
+      const sqlResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authHeader2, 'apikey': supabaseKey2 },
+        headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
         body: JSON.stringify({
           model: 'huggingface/Qwen/Qwen3-30B-A3B',
           messages: [
@@ -758,13 +774,9 @@ serve(async (req) => {
       ].join('\n');
 
       // Ask LLM to answer based on table
-      const supabaseUrl3 = Deno.env.get('SUPABASE_URL')!;
-      const supabaseKey3 = Deno.env.get('SUPABASE_ANON_KEY')!;
-      const authHeader3 = req.headers.get('Authorization')!;
-
-      const tqResp = await fetch(`${supabaseUrl3}/functions/v1/llm-gateway`, {
+      const tqResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authHeader3, 'apikey': supabaseKey3 },
+        headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
         body: JSON.stringify({
           model: 'huggingface/Qwen/Qwen3-30B-A3B',
           messages: [
