@@ -57,7 +57,8 @@ serve(async (req) => {
     }
 
     // Rate limit
-    if (!checkRateLimit(user.id)) {
+    const rateCheck = _checkRateLimit(_getRateLimitIdentifier(req, user.id), _RATE_LIMITS.standard);
+    if (!rateCheck.allowed) {
       return new Response(JSON.stringify({ error: 'Rate limit exceeded. Max 10 Oracle requests per minute.' }), { status: 429, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Retry-After': '60' } });
     }
 

@@ -168,8 +168,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const identifier = getRateLimitIdentifier(req);
-  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, req);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     const authHeader = req.headers.get("Authorization");

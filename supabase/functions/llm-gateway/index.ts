@@ -395,6 +395,8 @@ async function callWithFallback(
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
+  const rateCheck = _checkRateLimit(_getRateLimitIdentifier(req), _RATE_LIMITS.heavy);
+  if (!rateCheck.allowed) return _createRateLimitResponse(rateCheck, getCorsHeaders(req));
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
   const rootSpan = trace.startSpan('llm-gateway.handle', 'server');

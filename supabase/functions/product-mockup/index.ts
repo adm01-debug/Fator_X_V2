@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { _getCorsHeaders, handleCorsPreflight, jsonResponse, _errorResponse, _checkRateLimit, _getRateLimitIdentifier, _createRateLimitResponse, _RATE_LIMITS } from "../_shared/mod.ts";
+import { _getCorsHeaders, handleCorsPreflight, jsonResponse, _errorResponse, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv } from "../_shared/mod.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 
@@ -39,16 +39,22 @@ const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
+  const identifier = getRateLimitIdentifier(req);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+
   try {
     const authHeader = req.headers.get('Authorization')!;
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const supabaseUrl = requireEnv('SUPABASE_URL');
+    const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
     const supabase = createClient(supabaseUrl, supabaseKey, { global: { headers: { Authorization: authHeader } } });
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+    const rateCheck = _checkRateLimit(_getRateLimitIdentifier(req, user.id), _RATE_LIMITS.standard);
+    if (!rateCheck.allowed) return _createRateLimitResponse(rateCheck, _getCorsHeaders(req));
 
-    const hfToken = Deno.env.get('HF_API_TOKEN');
+    const hfToken = requireEnv('HF_API_TOKEN');
     const rawBody = await req.json().catch(() => null);
     const parsedBody = MockupBodySchema.safeParse(rawBody);
     if (!parsedBody.success) {

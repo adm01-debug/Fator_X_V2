@@ -1,11 +1,15 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { 
-  handleCorsPreflight, 
-  jsonResponse, 
-  errorResponse, 
+import {
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   createAdminClient,
   z,
-  parseBody
+  parseBody,
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
 } from "../_shared/mod.ts";
 
 /**
@@ -33,6 +37,10 @@ const USD_TO_BRL = 5.75; // Updated to match current service value
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  const identifier = getRateLimitIdentifier(req);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   try {
     const parsed = await parseBody(req, CostRequestSchema);

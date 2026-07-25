@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv, getCorsHeaders, handleCorsPreflight, _jsonResponse, _errorResponse } from "../_shared/mod.ts";
+import { checkRateLimitFromRequest, createRateLimitResponse, getCorsHeaders, handleCorsPreflight, _jsonResponse, _errorResponse, checkRateLimit, getRateLimitIdentifier, RATE_LIMITS } from "../_shared/mod.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 
 const SmolagentBodySchema = z.object({
@@ -531,8 +531,12 @@ async function runAgent(
 // ═══ MAIN HANDLER ═══
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const rateCheck = checkRateLimitFromRequest(req, { preset: 'standard' });
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
   jsonHeaders = { ...getCorsHeaders(req), "Content-Type": "application/json" };
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
 
   try {
     const authHeader = req.headers.get('Authorization')!;

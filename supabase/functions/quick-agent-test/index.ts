@@ -1,8 +1,9 @@
 import { fetchWithTimeout } from "../_shared/retry.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv } from "../_shared/mod.ts";
-
 import { getCorsHeaders } from "../_shared/cors.ts";
+
+let corsHeaders: Record<string, string> = {};
 const BodySchema = z.object({
   system_prompt: z.string().min(10).max(20_000),
   user_message: z.string().min(1).max(4000),
@@ -36,8 +37,9 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
+  corsHeaders = getCorsHeaders(req);
   try {
     if (req.method !== 'POST') {
       return jsonResponse({ error: 'Method not allowed' }, 405);

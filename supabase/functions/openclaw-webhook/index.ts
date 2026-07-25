@@ -35,7 +35,9 @@ Deno.serve(async (req) => {
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
       status,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+  const rateCheck = checkRateLimitFromRequest(req, { preset: 'light' });
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);,
     });
 
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });

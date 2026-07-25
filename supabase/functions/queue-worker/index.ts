@@ -14,8 +14,8 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
-  const rateLimitResult = await checkRateLimit(req, { preset: "standard" });
-  if (rateLimitResult) return rateLimitResult;
+  const rateCheck = checkRateLimitFromRequest(req, { preset: "standard" });
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
   try {
     const rawBody = await req.json().catch(() => ({}));
