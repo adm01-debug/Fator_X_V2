@@ -113,7 +113,7 @@ function detectToxicity(text: string): LayerResult {
   for (const w of toxicWords) {
     if (new RegExp(`\\b${w}\\b`).test(lower)) hits++;
   }
-  const score = Math.min(1, hits * 0.2);
+  const _score2 = Math.min(1, hits * 0.2);
   return {
     passed: hits < 2,
     layer: 'toxicity',
@@ -150,6 +150,7 @@ function detectSecrets(text: string): LayerResult {
 // ═══ Server ═══
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   try {
     const auth = await authenticateRequest(req);
@@ -158,7 +159,7 @@ serve(async (req) => {
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     const parsed = await parseBody(req, GuardrailInput);
     if (parsed.error) return parsed.error;

@@ -48,7 +48,7 @@ async function executeDeno(code: string): Promise<{ stdout: string; stderr: stri
 }
 
 async function simulateExecution(runtime: string, code: string): Promise<{ stdout: string; stderr: string; exit_code: number; duration_ms: number; files: Array<{ name: string; size: number }> }> {
-  const start = Date.now();
+  const _start2 = Date.now();
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
       (async () => {
         try {
           if (body.runtime === "deno") {
-            const start = Date.now();
+            const _start3 = Date.now();
             const tmpFile = await Deno.makeTempFile({ suffix: ".ts" });
             
             // SECURITY: Basic sanitization

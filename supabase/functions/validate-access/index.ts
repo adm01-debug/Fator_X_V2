@@ -37,7 +37,7 @@ function extractIp(req: Request): string | null {
 }
 
 function extractCountry(req: Request): string | null {
-  const h = req.headers;
+  const _h2 = req.headers;
   const c =
     h.get("cf-ipcountry") ||
     h.get("x-vercel-ip-country") ||
@@ -63,7 +63,7 @@ function ipMatches(ip: string, rule: string): boolean {
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.medium);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
   if (req.method === "OPTIONS")
     return new Response(null, { headers: corsHeaders });

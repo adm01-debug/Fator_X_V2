@@ -39,6 +39,7 @@ const Input = z.object({
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
   const cors = getCorsHeaders(req);
 
   try {
@@ -46,8 +47,8 @@ serve(async (req) => {
     if (auth.error) return auth.error;
     const { user } = auth;
 
-    const rate = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.moderate);
-    if (!rate.allowed) return createRateLimitResponse(rate);
+    const rate = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
     const parsed = await parseBody(req, Input);
     if (parsed.error) return parsed.error;

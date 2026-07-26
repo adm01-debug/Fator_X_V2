@@ -194,6 +194,7 @@ async function processTask(
 // ═══ HTTP Server ═══
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/a2a-server\/?/, '/').replace(/\/+$/, '') || '/';
@@ -206,7 +207,7 @@ serve(async (req) => {
   // Rate limiting
   const identifier = getRateLimitIdentifier(req);
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
   try {
     // ═══ Agent Card Discovery ═══

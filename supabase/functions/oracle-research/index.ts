@@ -55,6 +55,7 @@ const STRATEGY_TUNING: Record<'broad' | 'balanced' | 'focused', { temp: number; 
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   // Captured in outer scope so the catch block can persist failure telemetry.
   let supabaseForCatch: ReturnType<typeof authenticateRequest> extends Promise<infer T> ? (T extends { supabase: infer S } ? S : null) : null = null as never;
@@ -71,7 +72,7 @@ serve(async (req) => {
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.oracle);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     const parsed = await parseBody(req, ResearchInput);
     if (parsed.error) return parsed.error;

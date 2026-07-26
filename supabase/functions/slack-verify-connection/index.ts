@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
 
   // Rate limiting — Etapa 14
   const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.medium);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, handleCorsPreflight(req));
 
   const auth = req.headers.get("Authorization");

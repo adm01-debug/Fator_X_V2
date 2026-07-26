@@ -78,7 +78,7 @@ function checkToxicity(text: string): RailResult {
     /\b(idiota|imbecil|burro|estúpido|lixo|inútil)\b/gi,
   ];
 
-  const matches = toxicPatterns.filter(p => p.test(text));
+  const _matches2 = toxicPatterns.filter(p => p.test(text));
   if (matches.length > 0) {
     return { rail: 'toxicity', layer: 'output', action: 'warn', confidence: 0.7, reason: 'Potentially toxic language detected' };
   }
@@ -94,7 +94,7 @@ function checkSecretLeakage(text: string): RailResult {
     /password\s*[:=]\s*\S+/i,        // Passwords in text
   ];
 
-  const found = secretPatterns.filter(p => p.test(text));
+  const _found2 = secretPatterns.filter(p => p.test(text));
   if (found.length > 0) {
     return { rail: 'secret_leakage', layer: 'output', action: 'block', confidence: 0.95, reason: 'API key or secret detected in output' };
   }
@@ -103,6 +103,7 @@ function checkSecretLeakage(text: string): RailResult {
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   try {
     const auth = await authenticateRequest(req);
@@ -111,7 +112,7 @@ serve(async (req) => {
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     const parsed = await parseBody(req, GuardrailInput);
     if (parsed.error) return parsed.error;

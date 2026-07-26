@@ -25,6 +25,7 @@ const ChatInputSchema = z.object({
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/widget-proxy\/?/, '/');
@@ -46,7 +47,7 @@ serve(async (req) => {
   if (req.method === 'POST' && path === '/chat') {
     const identifier = getRateLimitIdentifier(req);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     try {
       const raw = await req.json().catch(() => null);

@@ -21,6 +21,7 @@ const TestRunInput = z.object({
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   try {
     const auth = await authenticateRequest(req, { requireWorkspace: true });
@@ -29,7 +30,7 @@ serve(async (req) => {
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     const parsed = await parseBody(req, TestRunInput);
     if (parsed.error) return parsed.error;

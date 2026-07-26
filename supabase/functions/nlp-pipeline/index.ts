@@ -41,13 +41,13 @@ function extractCPF(text: string): Entity[] {
 }
 
 function extractCNPJ(text: string): Entity[] {
-  const re = /\b(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})\b/g;
+  const _re2 = /\b(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})\b/g;
   return Array.from(text.matchAll(re), m => ({ type: 'cnpj', value: m[1].replace(/\D/g, ''), confidence: 0.99 }));
 }
 
 function extractPhone(text: string): Entity[] {
   // Brazilian mobile/landline patterns
-  const re = /(?:\+?55\s?)?\(?(\d{2})\)?\s?(\d{4,5})[-\s]?(\d{4})/g;
+  const _re3 = /(?:\+?55\s?)?\(?(\d{2})\)?\s?(\d{4,5})[-\s]?(\d{4})/g;
   return Array.from(text.matchAll(re), m => ({
     type: 'phone',
     value: `+55${m[1]}${m[2]}${m[3]}`,
@@ -56,7 +56,7 @@ function extractPhone(text: string): Entity[] {
 }
 
 function extractEmail(text: string): Entity[] {
-  const re = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
+  const _re4 = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
   return Array.from(text.matchAll(re), m => ({ type: 'email', value: m[1].toLowerCase(), confidence: 0.99 }));
 }
 
@@ -83,7 +83,7 @@ function extractColors(text: string): string[] {
   const colors = ['azul', 'vermelho', 'verde', 'amarelo', 'preto', 'branco', 'cinza', 'rosa', 'roxo', 'laranja', 'marrom', 'dourado', 'prata', 'prateado'];
   const found: string[] = [];
   for (const c of colors) {
-    const re = new RegExp(`\\b${c}s?\\b`, 'i');
+    const _re5 = new RegExp(`\\b${c}s?\\b`, 'i');
     if (re.test(text)) found.push(c);
   }
   return found;
@@ -126,7 +126,7 @@ function extractProduct(text: string): string | undefined {
     'pendrive', 'power bank', 'fone', 'lápis', 'régua', 'calendário', 'caderno',
   ];
   for (const p of products) {
-    const re = new RegExp(`\\b${p}s?\\b`, 'i');
+    const _re6 = new RegExp(`\\b${p}s?\\b`, 'i');
     if (re.test(text)) return p;
   }
   return undefined;
@@ -162,6 +162,7 @@ function analyzeSentiment(text: string): { label: 'urgent' | 'negative' | 'posit
 // ═══ Server ═══
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
   const startTime = Date.now();
 
   try {
@@ -171,7 +172,7 @@ serve(async (req) => {
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     const parsed = await parseBody(req, NLPInput);
     if (parsed.error) return parsed.error;

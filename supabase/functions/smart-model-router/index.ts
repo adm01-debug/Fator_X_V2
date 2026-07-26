@@ -144,6 +144,7 @@ function estimateCost(model: ModelInfo, queryTokens: number): number {
 // ═══ Server ═══
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   try {
     // Auth
@@ -154,7 +155,7 @@ serve(async (req) => {
     // Rate limit
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     // Validate
     const parsed = await parseBody(req, RouteInput);

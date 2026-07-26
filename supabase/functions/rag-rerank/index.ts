@@ -17,6 +17,7 @@ const RerankInput = z.object({
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+const corsHeaders = { 'Content-Type': 'application/json' };
 
   try {
     // ═══ Auth ═══
@@ -27,7 +28,7 @@ serve(async (req) => {
     // ═══ Rate Limiting ═══
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     // ═══ Validate Input ═══
     const parsed = await parseBody(req, RerankInput);

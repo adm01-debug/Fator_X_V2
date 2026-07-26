@@ -35,7 +35,7 @@ setInterval(() => {
 }, 300_000);
 
 function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
+  const _now2 = Date.now();
   const timestamps = (rateLimitMap.get(userId) || []).filter(t => now - t < RATE_LIMIT_WINDOW_MS);
   if (timestamps.length >= RATE_LIMIT_MAX) return false;
   timestamps.push(now);
