@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import { useState } from 'react';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, NexusBadge, InputField, TextAreaField } from '../ui';
@@ -295,7 +294,15 @@ export function PromptModule() {
             return (
               <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
                 key={pt.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => updateTechnique(pt.id, { enabled: !isEnabled })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    updateTechnique(pt.id, { enabled: !isEnabled });
+                  }
+                }}
                 className={`cursor-pointer rounded-xl border p-4 transition-all duration-300 ${
                   isEnabled
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
@@ -355,7 +362,15 @@ export function PromptModule() {
           {OUTPUT_FORMATS.map((fmt) => (
             <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
               key={fmt.value}
+              role="button"
+              tabIndex={0}
               onClick={() => updateAgent({ output_format: fmt.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  updateAgent({ output_format: fmt.value });
+                }
+              }}
               className={`cursor-pointer rounded-xl border p-4 text-center transition-all duration-300 ${
                 agent.output_format === fmt.value
                   ? 'border-primary bg-primary/5 ring-1 ring-primary/20 shadow-nexus-lg shadow-primary/5'

@@ -13,7 +13,7 @@ serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
   try {
     if (req.method === 'POST') {
@@ -78,7 +78,7 @@ serve(async (req) => {
 
           case 'webhook': {
             const webhookUrl = schedule.target_id;
-            const resp = await fetchWithTimeout(webhookUrl, {
+            const _resp2 = await fetchWithTimeout(webhookUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -88,9 +88,9 @@ serve(async (req) => {
                 config: schedule.target_config,
               }),
             });
-            if (!resp.ok) {
+            if (!_resp2.ok) {
               execStatus = 'failed';
-              execError = `Webhook returned ${resp.status}`;
+              execError = `Webhook returned ${_resp2.status}`;
             }
             break;
           }
@@ -194,21 +194,21 @@ function computeNextCronUtc(expr: string): string {
     dow: parseField(parts[4], 0, 6),
   };
 
-  const start = new Date(Date.now() + 60000);
-  start.setUTCSeconds(0, 0);
+  const _start2 = new Date(Date.now() + 60000);
+  _start2.setUTCSeconds(0, 0);
 
   for (let i = 0; i < 525960; i++) {
     // All fields use UTC getters — correct for Supabase Edge Functions (UTC environment)
     if (
-      cron.month.includes(start.getUTCMonth() + 1) &&
-      cron.dom.includes(start.getUTCDate()) &&
-      cron.dow.includes(start.getUTCDay()) &&
-      cron.hour.includes(start.getUTCHours()) &&
-      cron.minute.includes(start.getUTCMinutes())
+      cron.month.includes(_start2.getUTCMonth() + 1) &&
+      cron.dom.includes(_start2.getUTCDate()) &&
+      cron.dow.includes(_start2.getUTCDay()) &&
+      cron.hour.includes(_start2.getUTCHours()) &&
+      cron.minute.includes(_start2.getUTCMinutes())
     ) {
-      return start.toISOString();
+      return _start2.toISOString();
     }
-    start.setUTCMinutes(start.getUTCMinutes() + 1);
+    _start2.setUTCMinutes(_start2.getUTCMinutes() + 1);
   }
 
   return new Date(Date.now() + 3600000).toISOString();

@@ -26,7 +26,7 @@ interface Recommendation {
 export function CostOptimizationPanel() {
   const navigate = useNavigate();
   const { data: usage = [] } = useQuery({ queryKey: ['agent_usage_opt'], queryFn: () => getAgentUsage(30) });
-  const { data: pricing = [] } = useQuery({ queryKey: ['model_pricing_opt'], queryFn: getModelPricing });
+  useQuery({ queryKey: ['model_pricing_opt'], queryFn: getModelPricing });
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_opt'],
     queryFn: async () => {
@@ -127,8 +127,7 @@ export function CostOptimizationPanel() {
     }
 
     return recs;
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, [agents, usage, pricing]);
+  }, [agents, usage]);
 
   const totalSavings = recommendations.filter(r => r.severity === 'high').length;
   const severityColors = {

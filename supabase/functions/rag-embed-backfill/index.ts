@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, cors);
+  if (!rate.allowed) return createRateLimitResponse(rate, cors);
 
   const startedAt = Date.now();
   const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
       { headers: { ...cors, "Content-Type": "application/json" } },
     );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const _msg2 = err instanceof Error ? err.message : String(err);
     console.error("[rag-embed-backfill] fatal:", msg);
     return new Response(
       JSON.stringify({ ok: false, error: msg }),

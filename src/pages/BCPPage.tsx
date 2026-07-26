@@ -96,7 +96,7 @@ export default function BCPPage() {
     }
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when workspaceId changes; refresh is recreated each render and would loop if added
   useEffect(() => { if (workspaceId) refresh(); }, [workspaceId]);
 
   const refreshTests = async (sys: BusinessSystem) => {

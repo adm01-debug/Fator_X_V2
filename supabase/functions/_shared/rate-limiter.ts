@@ -20,8 +20,10 @@ export interface RateLimitResult {
 
 export const RATE_LIMITS = {
   standard: { windowMs: 60_000, maxRequests: 30, name: 'standard' } as RateLimitConfig,
-  llm:      { windowMs: 60_000, maxRequests: 15, name: 'llm' } as RateLimitConfig,
+  medium:   { windowMs: 60_000, maxRequests: 15, name: 'medium' } as RateLimitConfig,
+  moderate: { windowMs: 60_000, maxRequests: 20, name: 'moderate' } as RateLimitConfig,
   heavy:    { windowMs: 60_000, maxRequests: 5,  name: 'heavy' } as RateLimitConfig,
+  light:    { windowMs: 60_000, maxRequests: 60, name: 'light' } as RateLimitConfig,
   auth:     { windowMs: 300_000, maxRequests: 10, name: 'auth' } as RateLimitConfig,
   webhook:  { windowMs: 60_000, maxRequests: 60, name: 'webhook' } as RateLimitConfig,
   datahub:  { windowMs: 60_000, maxRequests: 20, name: 'datahub' } as RateLimitConfig,

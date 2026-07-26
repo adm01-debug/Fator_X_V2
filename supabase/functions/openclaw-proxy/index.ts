@@ -148,11 +148,11 @@ serve(async (req) => {
 
     if (response.ok) {
       breaker.recordSuccess();
-      const t = breaker._drainTransition();
+      const _t2 = breaker._drainTransition();
       if (t === 'closed') await emitEvent('breaker_closed', 'info', { action, workspace_id: workspaceId }, workspaceId);
     } else if (response.status >= 500) {
       breaker.recordFailure(`upstream_${response.status}`);
-      const t = breaker._drainTransition();
+      const _t3 = breaker._drainTransition();
       if (t === 'open') await emitEvent('breaker_open', 'error', { action, status: response.status, workspace_id: workspaceId }, workspaceId);
       else await emitEvent('upstream_error', 'warn', { action, status: response.status, workspace_id: workspaceId }, workspaceId);
     }
@@ -161,7 +161,7 @@ serve(async (req) => {
 
     // Salva idempotência (only 2xx para evitar cache de falhas transitórias)
     if (MUTATING_ACTIONS.has(action) && idempotencyKey && admin && response.ok) {
-      const scoped = `openclaw:${workspaceId}:${action}:${idempotencyKey}`;
+      const _scoped2 = `openclaw:${workspaceId}:${action}:${idempotencyKey}`;
       await saveIdempotency(scoped, response.status, responseBody, admin);
     }
 
@@ -172,10 +172,10 @@ serve(async (req) => {
 
   } catch (error) {
     const isTimeout = error instanceof DOMException && error.name === 'AbortError';
-    const workspaceId = (req.headers.get('x-workspace-id')) ?? 'global';
-    const breaker = getBreaker(`openclaw:${workspaceId}`);
+    const _workspaceId2 = (req.headers.get('x-workspace-id')) ?? 'global';
+    const _breaker2 = getBreaker(`openclaw:${workspaceId}`);
     breaker.recordFailure(error);
-    const t = breaker._drainTransition();
+    const _t4 = breaker._drainTransition();
     if (t === 'open') await emitEvent('breaker_open', 'error', { reason: isTimeout ? 'timeout' : 'exception', workspace_id: workspaceId }, workspaceId);
     else await emitEvent(isTimeout ? 'upstream_timeout' : 'upstream_exception', 'error', { message: error instanceof Error ? error.message : 'Proxy error', workspace_id: workspaceId }, workspaceId);
     return new Response(

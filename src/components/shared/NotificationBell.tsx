@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 /**
  * NotificationBell — Header notification icon with unread badge.
  * Uses useNotifications hook for real-time polling.
@@ -61,8 +60,16 @@ export function NotificationBell() {
                 return (
                   <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
                     key={n.id}
+                    role="button"
+                    tabIndex={0}
                     className={`px-4 py-3 hover:bg-muted/30 cursor-pointer transition-colors ${isUnread ? 'bg-primary/5' : ''}`}
                     onClick={() => isUnread && markOneRead(n.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (isUnread) markOneRead(n.id);
+                      }
+                    }}
                   >
                     <div className="flex items-start gap-2">
                       {isUnread && <span className="h-2 w-2 rounded-full bg-primary mt-1.5 shrink-0" />}

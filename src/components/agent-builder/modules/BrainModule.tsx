@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState, useMemo } from 'react';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, SelectionGrid, SliderField, ToggleField, SelectField } from '../ui';
@@ -167,6 +166,7 @@ export function BrainModule() {
             // eslint-disable-next-line jsx-a11y/label-has-associated-control -- decorative label
             <label
               key={opt.id}
+              htmlFor={`reasoning-${opt.id}`}
               className={cn(
                 'flex items-start gap-3 rounded-lg border p-4 cursor-pointer transition-all duration-200',
                 agent.reasoning === opt.id
@@ -174,7 +174,7 @@ export function BrainModule() {
                   : 'border-border bg-muted/20 hover:bg-muted/40'
               )}
             >
-              <RadioGroupItem value={opt.id} className="mt-0.5" />
+              <RadioGroupItem id={`reasoning-${opt.id}`} value={opt.id} className="mt-0.5" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm font-semibold text-foreground">{opt.name}</span>

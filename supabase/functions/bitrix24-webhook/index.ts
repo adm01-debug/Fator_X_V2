@@ -169,7 +169,7 @@ serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   const traceId = generateTraceId();
   const startTime = Date.now();
@@ -177,7 +177,7 @@ serve(async (req) => {
   try {
     client = getServiceClient();
   } catch (err) {
-    console.error("Service client init failed", err);
+    console.error("Service client init failed", err instanceof Error ? err.message : String(err));
     return new Response(JSON.stringify({ error: "Server configuration error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -195,7 +195,7 @@ serve(async (req) => {
       parsed = parseFormBody(text);
     }
   } catch (err) {
-    console.error("Body parse failed", err);
+    console.error("Body parse failed", err instanceof Error ? err.message : String(err));
     return new Response(JSON.stringify({ error: "Corpo da requisição inválido" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -211,7 +211,7 @@ serve(async (req) => {
   parsed = parsedZ.data as Record<string, unknown>;
 
   const eventType = String(parsed.event ?? "UNKNOWN");
-  const auth = (parsed.auth ?? {}) as Record<string, unknown>;
+  const _auth2 = (parsed.auth ?? {}) as Record<string, unknown>;
   const domain = typeof auth.domain === "string" ? auth.domain : undefined;
   const data = (parsed.data ?? {}) as Record<string, unknown>;
   const fields = (data.FIELDS ?? {}) as Record<string, unknown>;
@@ -352,7 +352,7 @@ serve(async (req) => {
       },
     });
   } catch (err) {
-    console.error("trace_events insert failed", err);
+    console.error("trace_events insert failed", err instanceof Error ? err.message : String(err));
   }
 
   return new Response(JSON.stringify({

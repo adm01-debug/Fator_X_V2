@@ -153,7 +153,7 @@ serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
     const rateCheck = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-    if (!rateCheck.success) return createRateLimitResponse(rateCheck.remaining, rateCheck.reset, getCorsHeaders(req));
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
     if (!rateCheck.allowed) return _createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     const rawBody = await req.json().catch(() => null);
@@ -221,8 +221,8 @@ serve(async (req) => {
       const results: Record<string, { status: string; count?: number; error?: string }> = {};
       for (const [connId] of Object.entries(CONNECTION_REGISTRY)) {
         try {
-          const client = getExternalClient(connId);
-          const testTable = connId === 'bancodadosclientes' ? 'companies'
+          const _client2 = getExternalClient(connId);
+          const _testTable2 = connId === 'bancodadosclientes' ? 'companies'
             : connId === 'supabase-fuchsia-kite' ? 'products'
             : connId === 'gestao_time_promo' ? 'colaboradores'
             : 'contacts';
@@ -239,22 +239,22 @@ serve(async (req) => {
 
     // ═══ ACTION: list_entities (Optimized with Streaming) ═══
     if (action === 'list_entities') {
-      const isStreaming = body.streaming === true;
+      const _isStreaming2 = body.streaming === true;
 
       if (isStreaming) {
-        const stream = new ReadableStream({
+        const _stream2 = new ReadableStream({
           async start(controller) {
             controller.enqueue(sseEvent('start', { total_entities: Object.keys(ENTITY_MAPPINGS).length }));
             
             for (const [entityId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
               try {
-                const client = getExternalClient(mapping.primary.connection);
+                const _client3 = getExternalClient(mapping.primary.connection);
                 let query = client.from(mapping.primary.table).select('id', { count: 'exact', head: true });
                 if (mapping.primary.filter) query = applyStaticFilter(query, mapping.primary.filter);
                 
-                const startTime = performance.now();
+                const _startTime2 = performance.now();
                 const { count, error } = await query;
-                const latency = Math.round(performance.now() - startTime);
+                const _latency2 = Math.round(performance.now() - startTime);
                 
                 if (error) throw new Error(error.message);
                 
@@ -285,7 +285,7 @@ serve(async (req) => {
       const counts: Record<string, number> = {};
       for (const [entityId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
         try {
-          const client = getExternalClient(mapping.primary.connection);
+          const _client4 = getExternalClient(mapping.primary.connection);
           let query = client.from(mapping.primary.table).select('id', { count: 'exact', head: true });
           if (mapping.primary.filter) query = applyStaticFilter(query, mapping.primary.filter);
           const { count } = await query;
@@ -315,7 +315,7 @@ serve(async (req) => {
       const mapping = ENTITY_MAPPINGS[entity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
-      const client = getExternalClient(mapping.primary.connection);
+      const _client5 = getExternalClient(mapping.primary.connection);
       const prim = mapping.primary;
 
       // ─── Single record with enrichment ───
@@ -462,7 +462,7 @@ serve(async (req) => {
     // ═══ ACTION: update_field ═══
     if (action === 'update_field') {
       const { entity, record_id: updateId, field, value } = body;
-      const mapping = ENTITY_MAPPINGS[entity];
+      const _mapping2 = ENTITY_MAPPINGS[entity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
       // Block sensitive fields
@@ -476,8 +476,8 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: `Column "${field}" cannot be edited` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
-      const client = getExternalClient(mapping.primary.connection);
-      const prim = mapping.primary;
+      const _client6 = getExternalClient(mapping.primary.connection);
+      const _prim2 = mapping.primary;
 
       // Parse value types
       let parsedValue: string | number | boolean | null = value;
@@ -519,20 +519,20 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: 'Max 100 records per batch' }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
-      const mapping = ENTITY_MAPPINGS[entity];
+      const _mapping3 = ENTITY_MAPPINGS[entity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
       if (mapping.sensitive_fields?.includes(field)) {
         return new Response(JSON.stringify({ error: 'Cannot edit sensitive/LGPD-protected fields' }), { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
-      const blockedCols = new Set(['id', 'created_at', 'search_vector']);
+      const _blockedCols2 = new Set(['id', 'created_at', 'search_vector']);
       if (blockedCols.has(field)) {
         return new Response(JSON.stringify({ error: `Column "${field}" cannot be edited` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
-      const client = getExternalClient(mapping.primary.connection);
-      const prim = mapping.primary;
+      const _client7 = getExternalClient(mapping.primary.connection);
+      const _prim3 = mapping.primary;
 
       let parsedValue: string | number | boolean | null = value;
       if (value === '' || value === null) parsedValue = null;
@@ -571,7 +571,7 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: 'Missing required: entity, data' }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
-      const mapping = ENTITY_MAPPINGS[entity];
+      const _mapping4 = ENTITY_MAPPINGS[entity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
       // Block sensitive fields from being set
@@ -582,13 +582,13 @@ serve(async (req) => {
       }
 
       // Remove blocked system columns
-      const blockedCols = ['id', 'created_at', 'updated_at', 'search_vector'];
+      const _blockedCols3 = ['id', 'created_at', 'updated_at', 'search_vector'];
       for (const col of blockedCols) {
         delete recordData[col];
       }
 
-      const client = getExternalClient(mapping.primary.connection);
-      const prim = mapping.primary;
+      const _client8 = getExternalClient(mapping.primary.connection);
+      const _prim4 = mapping.primary;
 
       const { data: created, error: createError } = await client
         .from(prim.table)
@@ -608,11 +608,11 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: 'Missing required: entity, record_id' }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
-      const mapping = ENTITY_MAPPINGS[entity];
+      const _mapping5 = ENTITY_MAPPINGS[entity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
-      const client = getExternalClient(mapping.primary.connection);
-      const prim = mapping.primary;
+      const _client9 = getExternalClient(mapping.primary.connection);
+      const _prim5 = mapping.primary;
 
       const { error: deleteError } = await client
         .from(prim.table)
@@ -629,10 +629,10 @@ serve(async (req) => {
       const { entity, record_id: sumId } = body;
       if (!entity || !sumId) return new Response(JSON.stringify({ error: 'entity and record_id required' }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
-      const mapping = ENTITY_MAPPINGS[entity];
+      const _mapping6 = ENTITY_MAPPINGS[entity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
-      const client = getExternalClient(mapping.primary.connection);
+      const _client10 = getExternalClient(mapping.primary.connection);
 
       // Get messages for the conversation
       let messages: Array<Record<string, unknown>> = [];
@@ -752,7 +752,7 @@ serve(async (req) => {
       const { question: tqQuestion, entity: tqEntity, record_id: _tqRecordId } = body;
       if (!tqQuestion || !tqEntity) return new Response(JSON.stringify({ error: 'question and entity required' }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
-      const mapping = ENTITY_MAPPINGS[tqEntity];
+      const _mapping7 = ENTITY_MAPPINGS[tqEntity];
       if (!mapping) return new Response(JSON.stringify({ error: `Unknown entity: ${tqEntity}` }), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
 
       const client2 = getExternalClient(mapping.primary.connection);
@@ -830,7 +830,7 @@ serve(async (req) => {
 
       for (const connId of conns) {
         try {
-          const client = getExternalClient(connId);
+          const _client11 = getExternalClient(connId);
           // Try the exec_sql RPC convention. Falls back to a graceful error
           // when the helper RPC is not deployed in that project.
           const { data, error } = await client.rpc('exec_sql', { sql });
@@ -871,15 +871,15 @@ serve(async (req) => {
         rhqfnvvjdwvnulxybmrk: 'backupgiftstore',
         hncgwjbzdajfdztqgefe: 'gestao_time_promo',
       };
-      const connId = project_ref ? PROJECT_REF_MAP[project_ref] : null;
+      const _connId2 = project_ref ? PROJECT_REF_MAP[project_ref] : null;
 
       if (!connId || !CONNECTION_REGISTRY[connId]) {
         return new Response(JSON.stringify({ reachable: false, error: `Unknown project ref: ${project_ref}` }), { status: 200, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
       }
 
       try {
-        const client = getExternalClient(connId);
-        const testTable = connId === 'bancodadosclientes' ? 'companies'
+        const _client12 = getExternalClient(connId);
+        const _testTable3 = connId === 'bancodadosclientes' ? 'companies'
           : connId === 'supabase-fuchsia-kite' ? 'products'
           : connId === 'gestao_time_promo' ? 'colaboradores'
           : 'contacts';
@@ -919,7 +919,7 @@ serve(async (req) => {
       for (const [, mapping] of Object.entries(ENTITY_MAPPINGS)) {
         try {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          const client = getExternalClient((mapping as any).primary.connection);
+          const _client13 = getExternalClient((mapping as any).primary.connection);
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
           let q = client.from((mapping as any).primary.table).select('id', { count: 'exact', head: true });
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.

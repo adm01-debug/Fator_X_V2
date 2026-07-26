@@ -62,7 +62,7 @@ serve(async (req) => {
 
     try {
       const hfUrl = `https://router.huggingface.co/hf-inference/models/${WHISPER_MODEL}`;
-      const resp = await withRetry(() => fetch(hfUrl, {
+      const _resp2 = await withRetry(() => fetch(hfUrl, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${hfToken}`,

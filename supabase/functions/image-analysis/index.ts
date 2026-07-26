@@ -54,7 +54,7 @@ serve(async (req) => {
     
     switch (action) {
       case 'nsfw_check': {
-        const resp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/Falconsai/nsfw_image_detection', {
+        const _resp2 = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/Falconsai/nsfw_image_detection', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}` },
           body: imageBytes,
@@ -64,7 +64,7 @@ serve(async (req) => {
       }
       case 'classify': {
         const model = 'google/vit-base-patch16-224';
-        const resp = await fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${model}`, {
+        const _resp3 = await fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${model}`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}` },
           body: imageBytes,
@@ -74,7 +74,7 @@ serve(async (req) => {
       }
       default: {
         // Vision LLM analysis
-        const resp = await fetchWithTimeout('https://router.huggingface.co/v1/chat/completions', {
+        const _resp4 = await fetchWithTimeout('https://router.huggingface.co/v1/chat/completions', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({

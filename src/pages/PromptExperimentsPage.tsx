@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Beaker, Play, Pause, Trash2, Trophy, Plus, Activity, Zap } from 'lucide-react';
@@ -142,7 +141,7 @@ function ExperimentCard({
             </CardTitle>
             <div className="text-meta text-muted-foreground line-clamp-1">{experiment.description || 'Sem descrição'}</div>
           </div>
-          <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick} className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+          <div role="presentation" className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
             <Badge variant={STATUS_VARIANT[experiment.status]}>{STATUS_LABEL[experiment.status]}</Badge>
             {experiment.status !== 'completed' && (
               <Button size="icon" variant="ghost" onClick={onToggle}>

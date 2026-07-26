@@ -1,6 +1,4 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 
-import { onActivateKey } from '@/lib/a11y';
 import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
 import { DateRangePicker, getDateRangeDays, type DateRange } from "@/components/dashboard/DateRangePicker";
 import { Button } from "@/components/ui/button";
@@ -27,6 +25,14 @@ import { AccessControl } from "@/components/rbac";
 import { handleKeyboardClick } from "@/lib/a11y";
 
 
+
+interface DashboardTrace {
+  id: string;
+  event: string | null;
+  level: string | null;
+  latency_ms?: number | null;
+  created_at: string;
+}
 
 function DashboardLoadingSkeleton() {
   return (
@@ -225,7 +231,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="space-y-4 flex-1">
                     {agents.slice(0, 4).map(agent => (
-                      <div key={agent.id} className="flex items-center justify-between p-5 rounded-[2rem] bg-card border border-border/40 hover:border-primary/40 hover:bg-background/80 hover:shadow-xl transition-all duration-300 cursor-pointer group" role="button" tabIndex={0} onClick={() => navigate(`/builder/${agent.id}`)} onKeyDown={onActivateKey(() => navigate(`/builder/${agent.id}`))}>
+                      <div key={agent.id} role="button" tabIndex={0} className="flex items-center justify-between p-5 rounded-[2rem] bg-card border border-border/40 hover:border-primary/40 hover:bg-background/80 hover:shadow-xl transition-all duration-300 cursor-pointer group" onClick={() => navigate(`/builder/${agent.id}`)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/builder/${agent.id}`); } }}>
                         <div className="flex items-center gap-5">
                           <div className="h-14 w-14 rounded-2xl bg-muted/30 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-nexus-sm">{agent.avatar_emoji || '🤖'}</div>
                           <div>
@@ -257,8 +263,8 @@ export default function DashboardPage() {
                     <Button variant="ghost" size="sm" onClick={() => navigate('/monitoring')} className="text-meta font-black h-8 px-4 rounded-xl hover:bg-nexus-emerald/10 tracking-widest uppercase">Logs</Button>
                   </div>
                   <div className="space-y-4 flex-1">
-                    {recentTraces.slice(0, 4).map((trace) => (
-                      <div key={trace.id} className="flex items-center justify-between p-5 rounded-[2rem] bg-card border border-border/40 hover:border-nexus-emerald/40 hover:bg-background/80 hover:shadow-xl transition-all duration-300 cursor-pointer group" onClick={() => navigate('/monitoring')}>
+                    {recentTraces.slice(0, 4).map((trace: DashboardTrace) => (
+                      <div key={trace.id} role="button" tabIndex={0} className="flex items-center justify-between p-5 rounded-[2rem] bg-card border border-border/40 hover:border-nexus-emerald/40 hover:bg-background/80 hover:shadow-xl transition-all duration-300 cursor-pointer group" onClick={() => navigate('/monitoring')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/monitoring'); } }}>
                         <div className="flex items-center gap-5 min-w-0">
                           <div className={cn(
                             "h-3 w-3 rounded-full shrink-0",

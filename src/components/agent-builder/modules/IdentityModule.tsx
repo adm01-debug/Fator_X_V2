@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useMemo } from 'react';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, InputField, TextAreaField, SelectionGrid, SliderField } from '../ui';
@@ -83,8 +82,7 @@ export function IdentityModule() {
             hint="Uma frase clara que define o propósito principal"
           />
           <div className="space-y-1.5">
-            {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- decorative label */}
-            <label className="text-meta font-medium text-foreground">Avatar</label>
+            <span className="text-xs font-medium text-foreground">Avatar</span>
             <div className="flex flex-wrap gap-2">
               {AVATAR_EMOJIS.map((emoji) => (
                 <button

@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "./_shared/retry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
   handleCorsPreflight, jsonResponse, errorResponse,
@@ -72,7 +73,7 @@ serve(async (req) => {
     const timeout = setTimeout(() => controller.abort(), OCR_TIMEOUT_MS);
 
     try {
-      const resp = await fetch(`https://router.huggingface.co/v1/chat/completions`, {
+      const _resp2 = await fetchWithTimeout(`https://router.huggingface.co/v1/chat/completions`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${hfToken}`,

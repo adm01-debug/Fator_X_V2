@@ -1,13 +1,31 @@
 import { useState } from 'react';
-import type { EvalRun, EvalResult } from '@/hooks/useAgentEvals';
 import { Button } from '@/components/ui/button';
 import { Download, FileJson, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 
+interface AuditRun {
+  id: string;
+  passed?: number;
+  total_items?: number;
+  avg_score?: number;
+  avg_latency_ms?: number;
+  total_cost_usd?: number;
+}
+
+interface AuditResult {
+  input?: string;
+  expected?: unknown;
+  actual?: unknown;
+  score?: number;
+  passed?: boolean;
+  latency_ms?: number;
+  judge_reasoning?: string;
+}
+
 interface AuditReportProps {
-  run: EvalRun;
-  results: EvalResult[];
+  run: AuditRun;
+  results: AuditResult[];
 }
 
 export function AuditReportDialog({ run, results }: AuditReportProps) {

@@ -17,7 +17,7 @@ serve(async (req) => {
   const _corsHeaders = getCorsHeaders(req);
 
   const rateLimitResult = await checkRateLimit(req, { preset: "standard" });
-  if (rateLimitResult) return rateLimitResult;
+  if (!rateLimitResult.allowed) return createRateLimitResponse(rateLimitResult, _corsHeaders);
 
   try {
     const url = new URL(req.url);

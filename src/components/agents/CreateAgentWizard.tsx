@@ -20,23 +20,22 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useAuth } from "@/contexts/AuthContext";
 import { saveDraftVersion } from "@/services/agentDraftVersionsService";
 import { AGENT_TEMPLATES as STATIC_TEMPLATES, type AgentTemplate } from "@/data/agentTemplates";
+import { QuickCreateWizard } from "./wizard/QuickCreateWizard";
+import { computeReadinessScore, READINESS_COLORS } from "@/lib/agentReadiness";
 import type { AgentConfig } from "@/types/agentTypes";
+
+type WizardMode = "choose" | "template" | "scratch" | "quick";
 
 interface MagicPreview {
   name: string;
   emoji?: string;
-  mission?: string;
-  type?: string;
-  model?: string;
-  system_prompt?: string;
-  tools?: Array<{ name: string; enabled?: boolean }>;
-  guardrails?: Array<{ name: string }>;
+  mission: string;
+  type: string;
+  model: string;
+  system_prompt: string;
+  tools?: { name: string; enabled: boolean }[];
+  guardrails?: { name: string; enabled: boolean }[];
 }
-import { QuickCreateWizard } from "./wizard/QuickCreateWizard";
-import { computeReadinessScore, READINESS_COLORS } from "@/lib/agentReadiness";
-import type { DbRow } from '@/types/dbRow';
-
-type WizardMode = "choose" | "template" | "scratch" | "quick";
 
 const TYPE_LABEL: Record<string, string> = {
   chatbot: 'Chatbot',
@@ -176,7 +175,7 @@ export function CreateAgentWizard() {
       type === 'researcher' ? '🔍' : 
       type === 'orchestrator' ? '🎼' : '🤖';
 
-    const tools = [];
+    const tools: { name: string; enabled: boolean }[] = [];
     if (idea.includes('busca') || idea.includes('internet') || idea.includes('web') || type === 'researcher') {
       tools.push({ name: "search", enabled: true });
     }

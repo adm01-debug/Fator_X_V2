@@ -147,7 +147,7 @@ serve(async (req) => {
 
       const { data: agents } = await supabase.from('agents').select('id, name, updated_at, status');
       for (const a of (agents || [])) {
-        const daysSinceUpdate = Math.floor((now.getTime() - new Date(a.updated_at).getTime()) / 86400000);
+        const _daysSinceUpdate2 = Math.floor((now.getTime() - new Date(a.updated_at).getTime()) / 86400000);
         let freshness = 'fresh';
         if (daysSinceUpdate > 14) freshness = 'stale';
         else if (daysSinceUpdate > 3) freshness = 'aging';
@@ -331,8 +331,8 @@ serve(async (req) => {
 
       const systemPrompt = `Você é o Super Cérebro (modo sandbox). Contexto disponível:\n${contextParts.join('\n\n')}\n\nResponda a pergunta do usuário.`;
 
-      const gatewayUrl = `${supabaseUrl}/functions/v1/llm-gateway`;
-      const resp = await fetchWithTimeout(gatewayUrl, {
+      const _gatewayUrl2 = `${supabaseUrl}/functions/v1/llm-gateway`;
+      const _resp2 = await fetchWithTimeout(gatewayUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
         body: JSON.stringify({
@@ -341,7 +341,7 @@ serve(async (req) => {
           temperature: 0.3, max_tokens: 3000,
         }),
       });
-      const result = await resp.json();
+      const _result2 = await resp.json();
 
       return new Response(JSON.stringify({
         response: result.content || result.error,
@@ -411,7 +411,7 @@ serve(async (req) => {
         .order('created_at', { ascending: true })
         .limit(200);
 
-      const now = new Date();
+      const _now2 = new Date();
       const decayed = (memories || []).map(m => {
         const createdAt = m.created_at ? new Date(m.created_at) : now;
         const ageInDays = Math.floor((now.getTime() - createdAt.getTime()) / 86400000);

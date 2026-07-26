@@ -63,5 +63,5 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
-// eslint-disable-next-line react-refresh/only-export-components -- co-located helper/constant export; HMR-only nicety
+// eslint-disable-next-line react-refresh/only-export-components -- buttonVariants imported by many ui components
 export { Button, buttonVariants };

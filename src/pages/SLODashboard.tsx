@@ -599,8 +599,7 @@ export default function SLODashboard() {
       }
     } finally {
       // Only the latest request controls the spinner — stale ones don't
-      // get to flip it off prematurely, and a request that resolved after
-      // unmount must not touch state.
+      // get to flip it off prematurely.
       if (isMountedRef.current && myToken === requestTokenRef.current) {
         setLoading(false);
         setRefreshing(false);

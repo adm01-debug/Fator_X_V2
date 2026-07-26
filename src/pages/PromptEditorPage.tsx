@@ -1,4 +1,3 @@
-import { onActivateKey } from '@/lib/a11y';
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -63,7 +62,9 @@ export default function PromptEditorPage() {
       setSummary("");
       setDirty(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
+    // Intentionally only re-run when the active version id changes; depending on the
+    // full activeVersion object would reset local edits on unrelated field updates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeVersion?.id]);
 
   const handleContentChange = (val: string) => {
@@ -298,12 +299,20 @@ export default function PromptEditorPage() {
                 <div className="divide-y divide-border/10">
                   {versions.map((v) => (
                     <div key={v.id}
+                      role="button"
+                      tabIndex={0}
                       className={cn(
                         "p-5 cursor-pointer transition-all hover:bg-primary/[0.02]",
                         diffVersionId === v.id && "bg-primary/5",
                         v.is_active && "border-l-4 border-primary"
                       )}
-                      role="button" tabIndex={0} onClick={() => setDiffVersionId(diffVersionId === v.id ? null : v.id)} onKeyDown={onActivateKey(() => setDiffVersionId(diffVersionId === v.id ? null : v.id))}
+                      onClick={() => setDiffVersionId(diffVersionId === v.id ? null : v.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setDiffVersionId(diffVersionId === v.id ? null : v.id);
+                        }
+                      }}
                     >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-3">

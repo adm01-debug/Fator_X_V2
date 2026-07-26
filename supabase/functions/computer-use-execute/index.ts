@@ -1,6 +1,6 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/mod.ts";
+import { getCorsHeaders, handleCorsPreflight, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS } from "../_shared/mod.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 
 const ComputerUseBodySchema = z.object({
@@ -10,6 +10,10 @@ const ComputerUseBodySchema = z.object({
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  const identifier = getRateLimitIdentifier(req);
+  const rate = checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   const isStream = req.headers.get('accept') === 'text/event-stream';
   if (!isStream) {

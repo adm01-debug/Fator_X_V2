@@ -38,7 +38,7 @@ export async function startExecution(
       source_name: sourceName,
       status: 'running',
       trigger,
-      input_data: inputData,
+      input_data: inputData as unknown,
       steps: [],
       tokens_used: 0,
       cost_brl: 0,
@@ -121,7 +121,7 @@ export async function recordStep(
   const steps = [...((existing?.steps as unknown as ExecutionStepRecord[]) ?? []), step];
 
   const { error } = await fromTable('execution_history')
-    .update({ steps })
+    .update({ steps: steps as unknown })
     .eq('id', executionId);
   if (error) throw error;
 }
@@ -293,8 +293,14 @@ export async function getExecutionStats(
     .gte('started_at', since.toISOString());
   if (error) throw error;
 
-  type StatRow = { status: string; execution_type: string; duration_ms: number | null; tokens_used: number | null; cost_brl: number | null };
-  const items = (data ?? []) as StatRow[];
+  type StatsRow = {
+    status: ExecutionStatus;
+    execution_type: ExecutionType;
+    duration_ms: number | null;
+    tokens_used: number | null;
+    cost_brl: number | null;
+  };
+  const items = (data ?? []) as StatsRow[];
   const success = items.filter((i) => i.status === 'success');
   const failed = items.filter((i) => i.status === 'failed');
   const running = items.filter((i) => i.status === 'running');
@@ -314,8 +320,8 @@ export async function getExecutionStats(
     running: running.length,
     success_rate: items.length > 0 ? (success.length / items.length) * 100 : 0,
     avg_duration_ms: durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0,
-    total_tokens: items.reduce((s, i) => s + (i.tokens_used ?? 0), 0),
-    total_cost_brl: items.reduce((s, i) => s + (i.cost_brl ?? 0), 0),
+    total_tokens: items.reduce((s: number, i) => s + (i.tokens_used ?? 0), 0),
+    total_cost_brl: items.reduce((s: number, i) => s + (i.cost_brl ?? 0), 0),
     by_type: byType,
   };
 }

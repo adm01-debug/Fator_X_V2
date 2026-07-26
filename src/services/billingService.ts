@@ -67,10 +67,15 @@ export async function getUsageSummary(period: 'day' | 'week' | 'month' = 'week')
 
   if (error) throw error;
 
-  type UsageRow = { cost_usd: number | null; record_type: string | null; tokens: number | null; created_at: string };
-  const records = (data || []) as UsageRow[];
-  const totalCost = records.reduce((s, r) => s + Number(r.cost_usd || 0), 0);
-  const totalTokens = records.reduce((s, r) => s + Number(r.tokens || 0), 0);
+  interface UsageSummaryRow {
+    cost_usd: number | null;
+    record_type: string | null;
+    tokens: number | null;
+    created_at: string | null;
+  }
+  const records = (data ?? []) as UsageSummaryRow[];
+  const totalCost = records.reduce((s: number, r) => s + Number(r.cost_usd || 0), 0);
+  const totalTokens = records.reduce((s: number, r) => s + Number(r.tokens || 0), 0);
 
   const byType: Record<string, number> = {};
   records.forEach((r) => {

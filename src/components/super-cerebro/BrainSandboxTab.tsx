@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -104,9 +103,9 @@ export function BrainSandboxTab() {
 
         <div className="flex gap-3 items-end">
           <div className="flex-1 space-y-1.5">
-            <label htmlFor="brainsandboxtab-modo-de-contexto-092328" className="text-meta text-muted-foreground font-medium">Modo de Contexto</label>
+            <label htmlFor="brain-context-mode" className="text-[11px] text-muted-foreground font-medium">Modo de Contexto</label>
             <Select value={contextMode} onValueChange={setContextMode}>
-              <SelectTrigger id="brainsandboxtab-modo-de-contexto-092328" className="bg-secondary/50 text-meta"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="brain-context-mode" className="bg-secondary/50 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="full">🧠 Completo (Fatos + RAG)</SelectItem>
                 <SelectItem value="facts_only">📊 Apenas Fatos da plataforma</SelectItem>

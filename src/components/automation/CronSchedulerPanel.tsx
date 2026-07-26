@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,7 +33,7 @@ export function CronSchedulerPanel() {
   const [targetType, setTargetType] = useState<CronSchedule['target_type']>('agent');
   const [targetId, setTargetId] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [schedulesData, statsData] = await Promise.all([
@@ -47,10 +47,9 @@ export function CronSchedulerPanel() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { loadData(); }, [loadData]);
 
   const handleRunPending = async () => {
     setRunning(true);
@@ -87,7 +86,7 @@ export function CronSchedulerPanel() {
         name: newName.trim(),
         frequency: 'cron',
         cron_expression: newCron,
-        target_type: targetType as 'workflow' | 'agent' | 'edge_function' | 'webhook',
+        target_type: targetType as CronSchedule['target_type'],
         target_id: targetId.trim(),
       });
       toast({ title: 'Agendamento criado!' });
@@ -96,7 +95,7 @@ export function CronSchedulerPanel() {
       setTargetId('');
       await loadData();
     } catch (e: unknown) {
-      toast({ title: 'Erro ao criar', description: e instanceof Error ? e.message : String(e), variant: 'destructive' });
+      toast({ title: 'Erro ao criar', description: e instanceof Error ? e.message : 'Erro desconhecido', variant: 'destructive' });
     } finally {
       setSaving(false);
     }

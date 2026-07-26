@@ -32,9 +32,9 @@ export default function VoiceAgentsPage() {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    listAgentSummaries(50).then(data => setAgents((data as { agents?: unknown[] }).agents || [])).catch(() => {});
+    listAgentSummaries(50).then(data => setAgents((data as { agents?: { id: string; name: string }[] }).agents || [])).catch(() => {});
     refreshHistory();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refreshHistory = useCallback(() => {
@@ -55,7 +55,7 @@ export default function VoiceAgentsPage() {
       await speakText(reply);
       setState("listening");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erro no turno");
+      toast.error((e as { message?: string })?.message || "Erro no turno");
       setState("listening");
     }
   }, [agentId]);
@@ -119,7 +119,7 @@ export default function VoiceAgentsPage() {
       setupVAD(mediaStream, sess);
       toast.success("Conversa iniciada — fale naturalmente");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erro ao iniciar");
+      toast.error((e as { message?: string })?.message || "Erro ao iniciar");
     }
   };
 
@@ -137,7 +137,7 @@ export default function VoiceAgentsPage() {
       refreshHistory();
       toast.success("Sessão encerrada");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erro ao encerrar");
+      toast.error((e as { message?: string })?.message || "Erro ao encerrar");
     }
   };
 

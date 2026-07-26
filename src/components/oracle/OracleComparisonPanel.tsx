@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState } from "react";
 import {
   Loader2,
@@ -220,11 +219,13 @@ export function OracleComparisonPanel() {
                 // eslint-disable-next-line jsx-a11y/label-has-associated-control -- decorative label
                 <label
                   key={cfg.mode}
+                  htmlFor={`oracle-mode-${cfg.mode}`}
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                     checked ? 'bg-primary/5 border-primary/40 shadow-nexus-sm' : 'bg-card text-muted-foreground hover:bg-secondary/50 border-border/60'
                   }`}
                 >
                   <Checkbox
+                    id={`oracle-mode-${cfg.mode}`}
                     checked={checked}
                     onCheckedChange={() => toggleMode(cfg.mode)}
                     disabled={isRunning}

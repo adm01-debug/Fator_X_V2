@@ -61,7 +61,7 @@ async function simulateExecution(runtime: string, code: string): Promise<{ stdou
 }
 Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretador. Para imports não disponíveis, retorne ModuleNotFoundError. Seja realista e determinístico.`;
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const response = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
 
             if (r.stderr) await sendEvent("stderr", { chunk: r.stderr, ts: new Date().toISOString() });
             
-            const resultData = { ...r, status: r.exit_code === 0 ? "completed" : "failed", memory_mb: 45.2 };
+            const _resultData2 = { ...r, status: r.exit_code === 0 ? "completed" : "failed", memory_mb: 45.2 };
             await sendEvent("result", resultData);
             
             await supabase.from("code_executions").insert({
@@ -261,12 +261,12 @@ Deno.serve(async (req) => {
 
     try {
       if (body.runtime === "deno") {
-        const r = await executeDeno(body.code);
+        const _r2 = await executeDeno(body.code);
         stdout = r.stdout; stderr = r.stderr; exit_code = r.exit_code; duration_ms = r.duration_ms;
         if (exit_code !== 0) status = "failed";
       } else {
         simulated = true;
-        const r = await simulateExecution(body.runtime, body.code);
+        const _r3 = await simulateExecution(body.runtime, body.code);
         stdout = r.stdout; stderr = r.stderr; exit_code = r.exit_code; duration_ms = r.duration_ms; files = r.files;
         if (exit_code !== 0) status = "failed";
       }

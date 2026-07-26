@@ -72,7 +72,7 @@ export async function initiateHandoff(request: HandoffRequest): Promise<HandoffR
     execution_id: request.executionId ?? null,
     source_node_id: request.sourceNodeId ?? request.sourceAgentId,
     target_node_id: request.targetNodeId ?? request.targetAgentId,
-    context: request.context,
+    context: request.context as Record<string, unknown>,
     reason: request.reason,
     reason_text: request.reasonText ?? null,
     status: 'pending',
@@ -81,12 +81,12 @@ export async function initiateHandoff(request: HandoffRequest): Promise<HandoffR
 
   // Store in workflow_handoffs table
   const { data, error } = await fromTable('workflow_handoffs')
-    .insert(record)
+    .insert(record as Record<string, unknown>)
     .select()
     .single();
 
   if (error) throw new Error(`Failed to initiate handoff: ${error.message}`);
-  return data as HandoffRecord;
+  return data as unknown as HandoffRecord;
 }
 
 /**
@@ -96,13 +96,13 @@ export async function acceptHandoff(handoffId: string): Promise<HandoffRecord> {
   const { data, error } = await fromTable('workflow_handoffs')
     .update({
       status: 'accepted' as const,
-    })
+    } as Record<string, unknown>)
     .eq('id' as never, handoffId)
     .select()
     .single();
 
   if (error) throw new Error(`Failed to accept handoff: ${error.message}`);
-  return data as HandoffRecord;
+  return data as unknown as HandoffRecord;
 }
 
 /**
@@ -116,13 +116,13 @@ export async function completeHandoff(
     .update({
       status: 'completed' as const,
       context: response,
-    })
+    } as Record<string, unknown>)
     .eq('id' as never, handoffId)
     .select()
     .single();
 
   if (error) throw new Error(`Failed to complete handoff: ${error.message}`);
-  return data as HandoffRecord;
+  return data as unknown as HandoffRecord;
 }
 
 /**
@@ -136,13 +136,13 @@ export async function rejectHandoff(
     .update({
       status: 'rejected' as const,
       reason: reason,
-    })
+    } as Record<string, unknown>)
     .eq('id' as never, handoffId)
     .select()
     .single();
 
   if (error) throw new Error(`Failed to reject handoff: ${error.message}`);
-  return data as HandoffRecord;
+  return data as unknown as HandoffRecord;
 }
 
 /**
@@ -156,13 +156,13 @@ export async function failHandoff(
     .update({
       status: 'failed' as const,
       reason: errorMsg,
-    })
+    } as Record<string, unknown>)
     .eq('id' as never, handoffId)
     .select()
     .single();
 
   if (error) throw new Error(`Failed to fail handoff: ${error.message}`);
-  return data as HandoffRecord;
+  return data as unknown as HandoffRecord;
 }
 
 // ──────── Handoff Queries ────────
@@ -177,7 +177,7 @@ export async function getPendingHandoffs(targetAgentId: string): Promise<Handoff
     .eq('status', 'pending')
     .order('created_at', { ascending: false });
   if (error) throw new Error(`Failed to get pending handoffs: ${error.message}`);
-  return (data ?? []) as HandoffRecord[];
+  return (data ?? []) as unknown as HandoffRecord[];
 }
 
 /**
@@ -190,7 +190,7 @@ export async function getHandoffHistory(agentId: string, limit = 50): Promise<Ha
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(`Failed to get handoff history: ${error.message}`);
-  return (data ?? []) as HandoffRecord[];
+  return (data ?? []) as unknown as HandoffRecord[];
 }
 
 /**
@@ -202,7 +202,7 @@ export async function getExecutionHandoffs(executionId: string): Promise<Handoff
     .eq('execution_id', executionId)
     .order('created_at', { ascending: true });
   if (error) throw new Error(`Failed to get execution handoffs: ${error.message}`);
-  return (data ?? []) as HandoffRecord[];
+  return (data ?? []) as unknown as HandoffRecord[];
 }
 
 // ──────── Handoff Rules Engine ────────

@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, getCorsHeaders(req));
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
   const corsHeaders = getCorsHeaders(req);
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
 
   // Envia via proxy
   try {
-    const r = await withRetry(() => fetchWithTimeout(proxyUrl, {
+    const _r2 = await withRetry(() => fetchWithTimeout(proxyUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
       attempts: 2, baseMs: 500, capMs: 3_000,
       onRetry: (info) => emit('router_send_retry', 'warn', { attempt: info.attempt, delay_ms: info.delayMs, status: info.res?.status }, msg.workspace_id as string),
     });
-    const j = await r.json().catch(() => ({}));
+    const _j2 = await r.json().catch(() => ({}));
     if (!r.ok) {
       await emit('router_send_failed', 'error', { status: r.status, body: j }, msg.workspace_id as string);
       if (outbound?.id) await supabase.from('openclaw_whatsapp_messages')

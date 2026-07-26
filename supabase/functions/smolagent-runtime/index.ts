@@ -103,7 +103,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
           headers: { 'Content-Type': 'application/json', 'Authorization': ctx.authHeader, 'apikey': ctx.supabaseKey },
           body: JSON.stringify({ action: 'query_entity', entity: params.entity, search: params.search, page_size: 10 }),
         });
-        const result = await resp.json();
+        const _result2 = await resp.json();
         return JSON.stringify({ total: result.total, data: (result.data || []).slice(0, 5) });
       },
     },
@@ -193,7 +193,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
           headers: { 'Content-Type': 'application/json', 'Authorization': ctx.authHeader, 'apikey': ctx.supabaseKey },
           body: JSON.stringify({ text: params.text, language: params.language || 'pt', return_format: 'base64' }),
         });
-        const result = await resp.json();
+        const _result3 = await resp.json();
         return JSON.stringify({ status: 'ok', audio_length: result.audio_base64?.length || 0 });
       },
     },
@@ -301,7 +301,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
             temperature: 0.3, max_tokens: 1000,
           }),
         });
-        const result = await resp.json();
+        const _result4 = await resp.json();
         return result.content || JSON.stringify(result);
       },
     },
@@ -532,6 +532,9 @@ async function runAgent(
 
 serve(async (req) => {
   jsonHeaders = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -616,11 +619,11 @@ serve(async (req) => {
       const { task, model: reqModel, max_steps, agent_id } = body;
       if (!task) return jsonResponse({ error: 'task required' }, 400);
 
-      const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
-      const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
+      const _model2 = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+      const _maxSteps2 = Math.min(max_steps || MAX_STEPS, 15);
 
       const startTime = Date.now();
-      const result = await runAgent(task, allTools, ctx, model, maxSteps);
+      const _result5 = await runAgent(task, allTools, ctx, model, maxSteps);
       const totalMs = Date.now() - startTime;
 
       // Store agent run in traces
@@ -641,7 +644,7 @@ serve(async (req) => {
             latency_ms: totalMs,
             tools_used: [...new Set(result.steps.map(s => s.action).filter(a => a !== 'final_answer' && a !== 'none'))],
           },
-        }).catch(() => {});
+        }).catch((e) => { console.error("[smolagent-runtime] trace write:", e); });
       }
 
       return jsonResponse({
@@ -670,11 +673,11 @@ serve(async (req) => {
         return jsonResponse({ error: 'No valid tools selected', available: allTools.map(t => t.name) }, 400);
       }
 
-      const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
-      const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
+      const _model3 = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+      const _maxSteps3 = Math.min(max_steps || MAX_STEPS, 15);
 
-      const startTime = Date.now();
-      const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
+      const _startTime2 = Date.now();
+      const _result6 = await runAgent(task, selectedTools, ctx, model, maxSteps);
 
       return jsonResponse({
         answer: result.answer,

@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
-import { onActivateKey } from '@/lib/a11y';
 import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Badge } from "@/components/ui/badge";
@@ -40,11 +38,33 @@ export function AgentCardGrid({
         return (
           <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
             key={agent.id}
+            role="button"
+            tabIndex={0}
             className={`nexus-card nexus-card-interactive cursor-pointer group relative overflow-hidden min-h-[180px] flex flex-col ${isSelected ? 'ring-2 ring-primary border-primary/40' : ''}`}
-            role="button" tabIndex={0} onClick={() => selectionMode ? onToggleSelect({ stopPropagation: () => {} } as React.MouseEvent, agent.id) : onNavigate(`/builder/${agent.id}`)} onKeyDown={onActivateKey(() => selectionMode ? onToggleSelect({ stopPropagation: () => {} } as React.MouseEvent, agent.id) : onNavigate(`/builder/${agent.id}`))}
+            onClick={() => selectionMode ? onToggleSelect({ stopPropagation: () => {} } as React.MouseEvent, agent.id) : onNavigate(`/builder/${agent.id}`)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (selectionMode) {
+                  onToggleSelect({ stopPropagation: () => {} } as React.MouseEvent, agent.id);
+                } else {
+                  onNavigate(`/builder/${agent.id}`);
+                }
+              }
+            }}
           >
-            <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick} className={`absolute top-3 left-3 z-10 transition-opacity ${selectionMode || 'opacity-0 group-hover:opacity-100'}`}
-              onClick={(e) => onToggleSelect(e, agent.id)}>
+            <div
+              role="button"
+              tabIndex={0}
+              className={`absolute top-3 left-3 z-10 transition-opacity ${selectionMode || 'opacity-0 group-hover:opacity-100'}`}
+              onClick={(e) => onToggleSelect(e, agent.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onToggleSelect(e as unknown as React.MouseEvent, agent.id);
+                }
+              }}
+            >
               <Checkbox checked={isSelected} className="h-4 w-4" />
             </div>
 

@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     const authHeader = req.headers.get("Authorization");
@@ -147,7 +147,7 @@ Deno.serve(async (req) => {
       duration_ms: result.duration_ms,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err) {
-    console.error("[replay-fork-execute]", err);
+    console.error("[replay-fork-execute]", err instanceof Error ? err.message : String(err));
     return new Response(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

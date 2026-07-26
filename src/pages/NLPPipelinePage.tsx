@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 /**
  * NLPPipelinePage — Tela standalone para análise NLP em larga escala
  * Consome useNLPAnalysis + nlpPipelineService (NER + Sentiment + Pedido Estruturado)
@@ -78,15 +77,13 @@ export default function NLPPipelinePage() {
           <div className="space-y-2">
             <p className="text-meta text-muted-foreground font-semibold uppercase tracking-wide">Pipelines</p>
             <div className="flex gap-4">
-              { }
-              <label htmlFor="nlppipelinepage-field-adbbf6" className="flex items-center gap-2 text-meta cursor-pointer">
-                <Checkbox checked={usesNer} onCheckedChange={(v) => setUsesNer(v === true)} />
+              <label htmlFor="nlp-ner" className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox id="nlp-ner" checked={usesNer} onCheckedChange={(v) => setUsesNer(v === true)} />
                 <Tag className="h-3.5 w-3.5 text-nexus-blue" />
                 NER (entidades)
               </label>
-              {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- decorative label adjacent to control */}
-              <label className="flex items-center gap-2 text-meta cursor-pointer">
-                <Checkbox id="nlppipelinepage-field-adbbf6" checked={usesSentiment} onCheckedChange={(v) => setUsesSentiment(v === true)} />
+              <label htmlFor="nlp-sentiment" className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox id="nlp-sentiment" checked={usesSentiment} onCheckedChange={(v) => setUsesSentiment(v === true)} />
                 <Heart className="h-3.5 w-3.5 text-nexus-pink" />
                 Sentimento
               </label>

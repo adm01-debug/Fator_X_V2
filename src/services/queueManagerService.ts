@@ -145,8 +145,13 @@ export async function getQueueMetrics(queueId: string): Promise<QueueMetrics> {
   if (!queue) throw new Error(`Queue ${queueId} not found`);
   const { data: items, error } = await fromTable('queue_items').select('status, created_at, started_at, completed_at').eq('queue_id', queueId);
   if (error) throw error;
-  type MetricRow = { status: string; created_at: string; started_at: string | null; completed_at: string | null };
-  const all = (items ?? []) as MetricRow[];
+  type QueueItemRow = {
+    status: string;
+    created_at: string;
+    started_at: string | null;
+    completed_at: string | null;
+  };
+  const all = (items ?? []) as QueueItemRow[];
   const now = Date.now();
   const pending = all.filter((i) => i.status === 'pending');
   const processing = all.filter((i) => i.status === 'processing');

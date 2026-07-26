@@ -1,4 +1,3 @@
-import { onActivateKey } from '@/lib/a11y';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { listEvaluationDatasets, listTestCases, createEvaluationDataset, createTestCase, deleteTestCase, updateDatasetCaseCount } from '@/services/evaluationsService';
@@ -15,6 +14,19 @@ import { Database, Plus, Loader2, Trash2, FileText, ChevronRight } from 'lucide-
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { handleKeyboardClick } from "@/lib/a11y";
+
+interface EvaluationDataset {
+  id: string;
+  name: string;
+  case_count?: number;
+}
+
+interface TestCase {
+  id: string;
+  input: string;
+  expected_output?: string;
+  tags?: string[];
+}
 
 export function EvaluationDatasetsPanel() {
   const queryClient = useQueryClient();
@@ -135,11 +147,19 @@ export function EvaluationDatasetsPanel() {
                 <p className="text-meta text-muted-foreground">Nenhum dataset criado</p>
               </div>
             ) : (
-              datasets.map((ds) => (
+              (datasets as EvaluationDataset[]).map((ds) => (
                 <div
                   key={ds.id}
+                  role="button"
+                  tabIndex={0}
                   className={`nexus-card cursor-pointer p-3 group ${selectedDatasetId === ds.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
-                  role="button" tabIndex={0} onClick={() => setSelectedDatasetId(ds.id)} onKeyDown={onActivateKey(() => setSelectedDatasetId(ds.id))}
+                  onClick={() => setSelectedDatasetId(ds.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedDatasetId(ds.id);
+                    }
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="min-w-0">
@@ -203,7 +223,7 @@ export function EvaluationDatasetsPanel() {
               </div>
             ) : (
               <div className="space-y-2 max-h-[500px] overflow-y-auto">
-                {testCases.map((tc) => (
+                {(testCases as TestCase[]).map((tc) => (
                   <div key={tc.id} className="nexus-card p-3 group">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex flex-wrap gap-1">

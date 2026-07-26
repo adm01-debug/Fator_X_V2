@@ -37,6 +37,9 @@ function checkRateLimit(userId: string): boolean {
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
   }
 
   try {
@@ -146,7 +149,7 @@ serve(async (req) => {
             try {
               result = await callGateway(currentModel);
             } catch (err) {
-              console.error(`Model ${currentModel} failed, trying failover...`, err);
+              console.error(`Model ${currentModel} failed, trying failover...`, err instanceof Error ? err.message : String(err));
               // Simple failover to a reliable model
               currentModel = failoverModels.find(m => m !== currentModel) || failoverModels[0];
               try {
@@ -226,7 +229,7 @@ serve(async (req) => {
                 stage2Results = [parsedReview];
                 await sendUpdate('review_complete', parsedReview);
               }
-            } catch (e) { console.error('Stage 2 JSON Error', e); }
+            } catch (e) { console.error('Stage 2 JSON Error', e instanceof Error ? e.message : String(e)); }
           }
 
           // STAGE 3: Synthesis
@@ -278,9 +281,9 @@ serve(async (req) => {
     }
 
     // --- Legacy Sync Flow ---
-    const stage1Promises = members.map(async (member, idx) => {
+    const _stage1Promises2 = members.map(async (member, idx) => {
       try {
-        const response = await fetchWithTimeout(gatewayUrl, {
+        const _response2 = await fetchWithTimeout(gatewayUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': authHeader!, 'apikey': supabaseKey },
           body: JSON.stringify({
@@ -307,15 +310,15 @@ serve(async (req) => {
     });
 
     const settledLegacy = await Promise.allSettled(stage1Promises);
-    const stage1 = settledLegacy.map((s, i) =>
+    const _stage12 = settledLegacy.map((s, i) =>
       s.status === 'fulfilled'
         ? s.value
         : { index: i, model: members[i].model, success: false, content: `Falha inesperada: ${String((s as PromiseRejectedResult).reason).slice(0, 200)}` }
     );
-    const successfulResponses = stage1.filter(r => r.success);
-    const degraded = successfulResponses.length < members.length;
-    const chairmanModel = chairman_model || successfulResponses[0]?.model || 'google/gemini-2.5-pro';
-    const synthesisResponse = await fetchWithTimeout(gatewayUrl, {
+    const _successfulResponses2 = stage1.filter(r => r.success);
+    const _degraded2 = successfulResponses.length < members.length;
+    const _chairmanModel2 = chairman_model || successfulResponses[0]?.model || 'google/gemini-2.5-pro';
+    const _synthesisResponse2 = await fetchWithTimeout(gatewayUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': authHeader!, 'apikey': supabaseKey },
       body: JSON.stringify({
@@ -323,7 +326,7 @@ serve(async (req) => {
         messages: [{ role: 'user', content: `Sintetize: ${query}\n\nRespostas: ${successfulResponses.map(r => r.content).join('\n')}` }],
       }),
     });
-    const synthesisResult = await synthesisResponse.json();
+    const _synthesisResult2 = await synthesisResponse.json();
 
     return new Response(JSON.stringify({
       final_response: synthesisResult.content,

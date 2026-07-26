@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import ReactFlow, {
   Background, Controls, MiniMap, addEdge, useNodesState, useEdgesState,
-  type Connection, type Edge, type Node, type NodeChange, MarkerType,
+  type Connection, type Edge, type Node, type NodeChange, type NodePositionChange, MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import type { GraphNode, GraphEdge } from '@/services/agentGraphService';
@@ -61,7 +61,9 @@ export function GraphCanvas({ nodes, edges, entryNodeId, activeNodeId, onChange,
 
   const handleNodesChange = useCallback((changes: NodeChange[]) => {
     onNodesChange(changes);
-    const positionChanges = changes.filter((c): c is Extract<NodeChange, { type: 'position' }> => c.type === 'position' && !!c.position);
+    const positionChanges = changes.filter(
+      (c): c is NodePositionChange => c.type === 'position' && !!c.position,
+    );
     if (positionChanges.length > 0) {
       const updatedNodes = nodes.map(n => {
         const pc = positionChanges.find((c) => c.id === n.id);

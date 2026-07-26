@@ -64,7 +64,7 @@ serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.medium);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
   if (req.method === "OPTIONS")
     return new Response(null, { headers: corsHeaders });
 
@@ -129,7 +129,7 @@ serve(async (req) => {
 
     const hasGeoRules = (geoRules?.length ?? 0) > 0;
     if (hasGeoRules) {
-      const allowed = country
+      const _allowed2 = country
         ? geoRules!.some(
             (g: { country_code: string }) =>
               g.country_code.toUpperCase() === country,
@@ -156,7 +156,7 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
-    console.error("validate-access error", e);
+    console.error("validate-access error", e instanceof Error ? e.message : String(e));
     return new Response(
       JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },

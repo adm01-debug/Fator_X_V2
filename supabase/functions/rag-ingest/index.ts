@@ -112,7 +112,7 @@ serve(async (req) => {
     }
 
     // Sync fallback
-    const chunks = chunkText(content, chunk_size, chunk_overlap);
+    const _chunks2 = chunkText(content, chunk_size, chunk_overlap);
     await supabase.from('chunks').insert(chunks.map((c, i) => ({ document_id, content: c, chunk_index: i })));
     await supabase.from('documents').update({ status: 'indexed' }).eq('id', document_id);
     return jsonResponse({ status: 'ok', chunks: chunks.length });

@@ -4,7 +4,8 @@ import { listRecentWhatsAppEvents } from "@/services/whatsappWebhookService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle2, AlertCircle, XCircle, Loader2, Building2, MessageCircle, Clock, Zap, type LucideIcon } from "lucide-react";
+import { CheckCircle2, AlertCircle, XCircle, Loader2, Building2, MessageCircle, Clock, Zap } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 export function RoutingEventsMonitor() {
   const { data: bitrixEvents = [], isLoading: loadingBitrix } = useQuery({

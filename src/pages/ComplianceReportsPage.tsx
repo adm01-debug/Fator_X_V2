@@ -59,8 +59,7 @@ export default function ComplianceReportsPage() {
   useEffect(() => {
     if (!workspaceId) return;
     refresh();
-     
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when workspaceId changes; refresh is stable for this purpose
   }, [workspaceId]);
 
   async function refresh() {

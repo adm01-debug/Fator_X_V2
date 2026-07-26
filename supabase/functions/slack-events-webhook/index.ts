@@ -53,10 +53,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, getCorsHeaders(req));
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
   if (req.method !== "POST") return errorResponse(req, "Method not allowed", 405);
 
-  const signingSecret = requireEnv("SLACK_SIGNING_SECRET");
+  const signingSecret = Deno.env.get("SLACK_SIGNING_SECRET");
   const verification = await verifySlackSignature(req, signingSecret);
   if (!verification.isValid) {
     return errorResponse(req, verification.reason ?? "Invalid signature", 401);
@@ -80,8 +80,8 @@ Deno.serve(async (req) => {
     return jsonResponse(req, { ok: true, ignored: "unknown_type" });
   }
 
-  const supabaseUrl = requireEnv("SUPABASE_URL");
-  const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const supabase = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
       text: reply.slice(0, 3900),
     });
   } catch (err) {
-    console.error("[slack-events-webhook] reply failed:", err);
+    console.error("[slack-events-webhook] reply failed:", err instanceof Error ? err.message : String(err));
   }
 
   await supabase.from("audit_events").insert({

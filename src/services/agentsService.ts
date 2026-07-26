@@ -5,7 +5,7 @@
  */
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import type { Json } from '@/integrations/supabase/types';
+import type { DbRow } from '@/types/dbRow';
 
 export interface AgentDetail {
   id: string;
@@ -228,7 +228,7 @@ export async function createAgentVersion(input: CreateAgentVersionInput): Promis
       persona: input.persona,
       mission: input.mission,
       name: input.name ?? null,
-      config: input.config as Json,
+      config: input.config as Record<string, unknown>,
       change_summary: input.change_summary,
     })
     .select('*')
@@ -246,7 +246,7 @@ export async function createAgentVersion(input: CreateAgentVersionInput): Promis
       model: input.model,
       persona: input.persona,
       mission: input.mission,
-      config: input.config as Json,
+      config: input.config as Record<string, unknown>,
     })
     .eq('id', input.agentId);
   if (syncErr) {

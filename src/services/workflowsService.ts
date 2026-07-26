@@ -173,16 +173,14 @@ export async function listWorkflowRuns(limit = 30): Promise<WorkflowRunRow[]> {
   return (data as unknown as WorkflowRunRow[]) ?? [];
 }
 
-/** Server-sent event emitted by the workflow engine during streaming execution. */
+/* ── Execute workflow stream ── */
 export interface WorkflowStreamEvent {
   event?: string;
   label?: string;
   message?: string;
-  output?: unknown;
   [key: string]: unknown;
 }
 
-/* ── Execute workflow stream ── */
 export async function executeWorkflowStream(
   workflowId: string,
   input: string = '',
@@ -278,7 +276,7 @@ export async function executeWorkflow(
 
         for (let i = 0; i < steps.length; i++) {
           const step = steps[i];
-          await ctx.withSpan(`workflow.step.${step}`, 'agent', async (span) => {
+          await ctx.withSpan(`workflow.step.${step}`, 'llm', async (span) => {
             span.setAttribute('workflow.id', workflowId);
             span.setAttribute('workflow.step_index', i);
             span.setAttribute('workflow.step_name', step);

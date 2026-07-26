@@ -29,7 +29,7 @@ serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, { 'Content-Type': 'application/json' });
+  if (!rate.allowed) return createRateLimitResponse(rate, { 'Content-Type': 'application/json' });
 
   try {
     const authHeader = req.headers.get('Authorization')!;
@@ -71,7 +71,7 @@ serve(async (req) => {
     }
 
     if (tool === 'memory_search') {
-      const parsed = searchParams.safeParse(params);
+      const _parsed2 = searchParams.safeParse(params);
       if (!parsed.success) return errorResponse(req, 'Validation failed', 400, { details: parsed.error.flatten().fieldErrors });
       const { query, memory_type, limit } = parsed.data;
 
@@ -89,7 +89,7 @@ serve(async (req) => {
     }
 
     if (tool === 'memory_update') {
-      const parsed = updateParams.safeParse(params);
+      const _parsed3 = updateParams.safeParse(params);
       if (!parsed.success) return errorResponse(req, 'Validation failed', 400, { details: parsed.error.flatten().fieldErrors });
       const { memory_id, new_content } = parsed.data;
 
@@ -98,7 +98,7 @@ serve(async (req) => {
     }
 
     if (tool === 'memory_forget') {
-      const parsed = forgetParams.safeParse(params);
+      const _parsed4 = forgetParams.safeParse(params);
       if (!parsed.success) return errorResponse(req, 'Validation failed', 400, { details: parsed.error.flatten().fieldErrors });
 
       await (supabase as unknown as { from: (t: string) => unknown }).from('agent_memories').delete().eq('id', parsed.data.memory_id);
@@ -106,7 +106,7 @@ serve(async (req) => {
     }
 
     if (tool === 'memory_compact') {
-      const parsed = compactParams.safeParse(params);
+      const _parsed5 = compactParams.safeParse(params);
       if (!parsed.success) return errorResponse(req, 'Validation failed', 400, { details: parsed.error.flatten().fieldErrors });
 
       const { data: episodic } = await (supabase as unknown as { from: (t: string) => unknown }).from('agent_memories')

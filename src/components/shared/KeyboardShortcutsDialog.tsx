@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import { useState, useEffect } from "react";
 import { Keyboard, X } from "lucide-react";
 import { handleKeyboardClick } from "@/lib/a11y";
@@ -52,9 +51,18 @@ export function KeyboardShortcutsDialog() {
 
   return (
     <>
-      <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Fechar atalhos de teclado"
         className="fixed inset-0 z-50 bg-black/50 animate-fade-in"
         onClick={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpen(false);
+          }
+        }}
       />
       <div
         className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl border border-border bg-background shadow-nexus-2xl animate-fade-in-up"

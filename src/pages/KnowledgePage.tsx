@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
-import { onActivateKey } from '@/lib/a11y';
 import { CardGridSkeleton } from "@/components/shared/PageSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { QuickActionsBar } from "@/components/shared/QuickActionsBar";
@@ -238,8 +236,16 @@ export default function KnowledgePage() {
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {filtered.map((kb) => (
                     <div key={kb.id}
+                      role="button"
+                      tabIndex={0}
                       className="nexus-card group cursor-pointer hover:border-primary/40 transition-all hover:shadow-2xl hover:shadow-primary/5 p-0 overflow-hidden"
-                      role="button" tabIndex={0} onClick={() => setSelectedKb({ id: kb.id, name: kb.name })} onKeyDown={onActivateKey(() => setSelectedKb({ id: kb.id, name: kb.name }))}
+                      onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedKb({ id: kb.id, name: kb.name });
+                        }
+                      }}
                     >
                       <div className="p-5 space-y-4">
                         <div className="flex items-start justify-between">
@@ -272,8 +278,8 @@ export default function KnowledgePage() {
                         </div>
                       </div>
 
-                      <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick} className="bg-secondary/10 border-t border-border/30 p-3 flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                        <Button variant="ghost" size="sm" className="flex-1 h-8 text-meta gap-1.5 hover:bg-primary/5" onClick={() => setEditKb(kb)}>
+                      <div role="presentation" className="bg-secondary/10 border-t border-border/30 p-3 flex items-center gap-2" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+                        <Button variant="ghost" size="sm" className="flex-1 h-8 text-[11px] gap-1.5 hover:bg-primary/5" onClick={() => setEditKb(kb)}>
                           <Pencil className="h-3 w-3" /> Configurar
                         </Button>
                         <AccessControl permission="knowledge.delete">

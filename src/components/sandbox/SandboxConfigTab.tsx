@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/label-has-associated-control, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; visual caption for composite/custom control ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import type { SandboxConfig, SandboxRuntime } from '@/components/workflows/SandboxExecutionPanel';
 import { handleKeyboardClick } from "@/lib/a11y";
 
@@ -45,14 +44,21 @@ export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
   return (
     <div className="pt-4 space-y-4">
       <div className="space-y-2">
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- decorative label adjacent to control */}
-        <label className="text-meta text-muted-foreground font-medium">Runtime</label>
+        <span className="block text-xs text-muted-foreground font-medium">Runtime</span>
         <div className="grid grid-cols-2 gap-2">
           {RUNTIME_OPTIONS.map((rt) => (
             <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
               key={rt.id}
+              role="button"
+              tabIndex={0}
               className={`p-3 rounded-lg border cursor-pointer transition-all ${config.runtime === rt.id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-border'}`}
               onClick={() => onUpdate({ runtime: rt.id })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onUpdate({ runtime: rt.id });
+                }
+              }}
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-body-sm font-medium text-foreground">{rt.name}</span>
@@ -66,8 +72,7 @@ export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
 
       {config.runtime !== 'none' && (
         <div className="space-y-3">
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- decorative label adjacent to control */}
-          <label className="text-meta text-muted-foreground font-medium">Limites de Recursos</label>
+          <span className="block text-xs text-muted-foreground font-medium">Limites de Recursos</span>
           <SliderField label="CPU" value={config.cpuLimit} min={0.25} max={4} step={0.25} unit="cores" onChange={(v) => onUpdate({ cpuLimit: v })} />
           <SliderField label="Memória" value={config.memoryLimitMb} min={128} max={4096} step={128} unit="MB" onChange={(v) => onUpdate({ memoryLimitMb: v })} />
           <SliderField label="Timeout" value={config.timeoutSeconds} min={5} max={300} step={5} unit="seg" onChange={(v) => onUpdate({ timeoutSeconds: v })} />
@@ -77,6 +82,3 @@ export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
     </div>
   );
 }
-
-// eslint-disable-next-line react-refresh/only-export-components -- co-located helper/constant export; HMR-only nicety
-export { RUNTIME_OPTIONS, SECURITY_LEVEL_COLORS };

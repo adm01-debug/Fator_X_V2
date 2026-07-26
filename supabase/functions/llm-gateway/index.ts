@@ -94,7 +94,7 @@ async function detectInjectionML(text: string): Promise<{ detected: boolean; lab
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), HF_INJECTION_TIMEOUT_MS);
-    const resp = await fetch(`https://router.huggingface.co/hf-inference/models/${HF_INJECTION_MODEL}`, {
+    const resp = await fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${HF_INJECTION_MODEL}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfToken}` },
       body: JSON.stringify({ inputs: text.substring(0, 512) }),
@@ -394,6 +394,9 @@ async function callWithFallback(
 // ═══ Main Handler ═══
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
@@ -473,7 +476,7 @@ serve(async (req) => {
     let toxicityScore = 0;
     if (hfTokenTox && Deno.env.get('ENABLE_TOXICITY_CHECK') !== 'false') {
       try {
-        const toxResp = await fetch('https://router.huggingface.co/hf-inference/models/unitary/toxic-bert', {
+        const toxResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/unitary/toxic-bert', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfTokenTox}` },
           body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
@@ -498,7 +501,7 @@ serve(async (req) => {
     // ═══ LANGUAGE DETECTION (fire-and-forget metadata enrichment) ═══
     if (hfTokenTox && Deno.env.get('ENABLE_LANGUAGE_DETECTION') !== 'false') {
       try {
-        const langResp = await fetch('https://router.huggingface.co/hf-inference/models/papluca/xlm-roberta-base-language-detection', {
+        const langResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/papluca/xlm-roberta-base-language-detection', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfTokenTox}` },
           body: JSON.stringify({ inputs: userMessage.substring(0, 200) }),
@@ -506,10 +509,10 @@ serve(async (req) => {
         });
         if (langResp.ok) {
           const langResult = await langResp.json();
-          const labels = Array.isArray(langResult?.[0]) ? langResult[0] : langResult;
+          const _labels2 = Array.isArray(langResult?.[0]) ? langResult[0] : langResult;
           if (Array.isArray(labels) && labels.length > 0) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const sorted = [...labels].sort((a: any, b: any) => b.score - a.score);
+            const _sorted2 = [...labels].sort((a: any, b: any) => b.score - a.score);
             detectedLanguage = sorted[0]?.label || null;
           }
         }
@@ -524,7 +527,7 @@ serve(async (req) => {
     if (hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false' && pii.detected.length === 0) {
       // Only run ML if regex didn't catch anything (avoid double-processing)
       try {
-        const piiResp = await fetch('https://router.huggingface.co/hf-inference/models/iiiorg/piiranha-v1-detect-personal-information', {
+        const piiResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/iiiorg/piiranha-v1-detect-personal-information', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfPiiToken}` },
           body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
@@ -555,7 +558,7 @@ serve(async (req) => {
       // Only check multi-turn conversations (single-turn already covered by injection ML)
       try {
         const conversationContext = messages.slice(-4).map((m: { role: string; content: string }) => `${m.role}: ${m.content.substring(0, 200)}`).join('\n');
-        const agResp = await fetch('https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli', {
+        const agResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfAgenticToken}` },
           body: JSON.stringify({
@@ -631,7 +634,7 @@ serve(async (req) => {
               // Timeout for streaming connection (90s)
               const streamController = new AbortController();
               const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
-              const resp = await fetch(url, { method: 'POST', headers, body, signal: streamController.signal });
+              const resp = await fetchWithTimeout(url, { method: 'POST', headers, body, signal: streamController.signal });
               if (!resp.ok || !resp.body) {
                 clearTimeout(streamTimeout);
                 const errText = resp.body ? await resp.text().catch(() => '') : '';
@@ -711,7 +714,7 @@ serve(async (req) => {
     const tPreCall = Date.now();
     const guardrailMs = tPreCall - t0; // includes injection + PII + guardrails + budget
 
-    const startTime = Date.now();
+    const _startTime2 = Date.now();
     const callParams: LLMCallParams = { model, messages: safeMessages, temperature, max_tokens };
     const { result, provider, model: usedModel, attempt, errors: fallbackErrors } = await trace.withSpan('provider.call', 'llm', async (span) => {
       span.setAttribute('gen_ai.request.model', model);
@@ -726,10 +729,10 @@ serve(async (req) => {
       return r;
     });
 
-    const latencyMs = Date.now() - startTime;
+    const _latencyMs2 = Date.now() - startTime;
     const llmMs = latencyMs; // LLM call time
     const totalMs = Date.now() - t0; // end-to-end
-    const costUsd = await calculateCost(supabase, usedModel, result.usage.prompt_tokens, result.usage.completion_tokens);
+    const _costUsd2 = await calculateCost(supabase, usedModel, result.usage.prompt_tokens, result.usage.completion_tokens);
     rootSpan.setAttribute('cost.usd', costUsd);
     rootSpan.setAttribute('gen_ai.usage.input_tokens', result.usage.prompt_tokens);
     rootSpan.setAttribute('gen_ai.usage.output_tokens', result.usage.completion_tokens);
@@ -747,7 +750,7 @@ serve(async (req) => {
     // #33 — Output Toxicity Check (toxic-bert on LLM response)
     if (hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
       try {
-        const otResp = await fetch('https://router.huggingface.co/hf-inference/models/unitary/toxic-bert', {
+        const otResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/unitary/toxic-bert', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfOutputToken}` },
           body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
@@ -768,7 +771,7 @@ serve(async (req) => {
         const systemMsg = (messages || []).find((m: Record<string, string>) => m.role === 'system')?.content || '';
         const hasContext = systemMsg.length > 200; // Likely has RAG context if system prompt is long
         if (hasContext) {
-          const nliResp = await fetch('https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli', {
+          const nliResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfOutputToken}` },
             body: JSON.stringify({
@@ -803,7 +806,7 @@ serve(async (req) => {
         // Auto-classification
         if (Deno.env.get('ENABLE_AUTO_CLASSIFY') !== 'false') {
           enrichmentPromises.push(
-            fetch('https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli', {
+            fetchWithTimeout('https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfTokenClassify}` },
               body: JSON.stringify({ inputs: userMessage.substring(0, 500), parameters: { candidate_labels: ['comercial', 'suporte', 'produto', 'financeiro', 'logística', 'rh', 'técnico', 'criativo'] } }),
@@ -821,7 +824,7 @@ serve(async (req) => {
         // Emotion detection
         if (Deno.env.get('ENABLE_EMOTION_DETECTION') !== 'false') {
           enrichmentPromises.push(
-            fetch('https://router.huggingface.co/hf-inference/models/j-hartmann/emotion-english-distilroberta-base', {
+            fetchWithTimeout('https://router.huggingface.co/hf-inference/models/j-hartmann/emotion-english-distilroberta-base', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfTokenClassify}` },
               body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
@@ -829,7 +832,7 @@ serve(async (req) => {
             }).then(r => r.json()).then(er => {
               const emotions = Array.isArray(er?.[0]) ? er[0] : er;
               if (Array.isArray(emotions) && emotions.length > 0) {
-                const sorted = [...emotions].sort((a: Record<string, unknown>, b: Record<string, unknown>) => (b.score as number) - (a.score as number));
+                const _sorted3 = [...emotions].sort((a: Record<string, unknown>, b: Record<string, unknown>) => (b.score as number) - (a.score as number));
                 metadata.emotion = sorted[0]?.label;
                 metadata.emotion_score = Math.round((sorted[0]?.score as number) * 100) / 100;
               }
@@ -840,7 +843,7 @@ serve(async (req) => {
         // Keyphrase extraction
         if (Deno.env.get('ENABLE_KEYPHRASE_EXTRACTION') !== 'false' && userMessage.length > 30) {
           enrichmentPromises.push(
-            fetch('https://router.huggingface.co/hf-inference/models/ml6team/keyphrase-extraction-kbir-inspec', {
+            fetchWithTimeout('https://router.huggingface.co/hf-inference/models/ml6team/keyphrase-extraction-kbir-inspec', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfTokenClassify}` },
               body: JSON.stringify({ inputs: userMessage.substring(0, 500) }),
@@ -867,7 +870,7 @@ serve(async (req) => {
             .limit(1)
             .then(() => {});
         }
-      })().catch(() => {}); // entire enrichment block is non-blocking
+      })().catch((e) => { console.error('[llm-gateway] non-blocking enrichment:', e); }); // entire enrichment block is non-blocking
     }
 
     return new Response(JSON.stringify({

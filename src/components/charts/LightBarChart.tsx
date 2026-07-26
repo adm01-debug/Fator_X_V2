@@ -71,7 +71,6 @@ export function LightBarChart({
       const ym = niceMax(maxVal * 1.1);
       return { yMax: ym, ticks: [0, ym * 0.25, ym * 0.5, ym * 0.75, ym], isStacked: false };
     }
-   
   }, [data, series]);
 
   if (!width || inner.width <= 0 || inner.height <= 0) {
@@ -207,7 +206,7 @@ export function LightBarChart({
                 className="fill-muted-foreground"
                 style={{ fontSize: 10 }}
               >
-                {d[xKey] as React.ReactNode}
+                {String(d[xKey] ?? '')}
               </text>
             );
           })}

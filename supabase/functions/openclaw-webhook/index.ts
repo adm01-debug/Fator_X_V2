@@ -31,6 +31,9 @@ const MAX_BODY = 1024 * 1024; // 1MB
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.light);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
   const corsHeaders = getCorsHeaders(req);
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -155,7 +158,7 @@ Deno.serve(async (req) => {
       metadata: d,
     });
   } else if (type === 'instance.status' && instance) {
-    const d = (data ?? {}) as Record<string, unknown>;
+    const _d2 = (data ?? {}) as Record<string, unknown>;
     await supabase
       .from('openclaw_whatsapp_instances')
       .update({

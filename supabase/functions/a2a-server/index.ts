@@ -144,7 +144,7 @@ async function processTask(
         body: JSON.stringify({ action: 'run', task: task.message, agent_id: task.agentId }),
       });
       const result = await resp.json();
-      const responseText = String((result as Record<string, unknown>).final_answer || (result as Record<string, unknown>).result || JSON.stringify(result));
+      const responseText = String((taskResult as Record<string, unknown>).final_answer || (result as Record<string, unknown>).result || JSON.stringify(result));
       return {
         id: taskId, status: 'completed',
         message: { role: 'user', parts: [{ type: 'text', text: task.message }] },
@@ -233,7 +233,7 @@ serve(async (req) => {
 
       const authHeader = req.headers.get('Authorization') || `Bearer ${Deno.env.get('SUPABASE_ANON_KEY')}`;
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? supabaseKey;
-      const result = await processTask(
+      const taskResult = await processTask(
         {
           message: textPart.text,
           agentId: body.skill_id as string || body.agent_id as string || undefined,

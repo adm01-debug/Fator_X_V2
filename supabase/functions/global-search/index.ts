@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, getCorsHeaders(req));
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   try {
     const raw = await req.json().catch(() => null);
@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
           `${i}|${c.type}|${c.title}|${(c.snippet || "").slice(0, 120)}`
         ).join("\n");
 
-        const llmResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        const llmResp = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${LOVABLE_API_KEY}`,
@@ -252,7 +252,7 @@ Deno.serve(async (req) => {
           const toolCall = llmJson?.choices?.[0]?.message?.tool_calls?.[0];
           const args = toolCall?.function?.arguments;
           if (args) {
-            const parsed = JSON.parse(args);
+            const _parsed2 = JSON.parse(args);
             const scores: { index: number; score: number }[] = parsed?.scores ?? [];
             for (const s of scores) {
               if (topCandidates[s.index]) {
@@ -286,7 +286,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("global-search error", e);
+    console.error("global-search error", e instanceof Error ? e.message : String(e));
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

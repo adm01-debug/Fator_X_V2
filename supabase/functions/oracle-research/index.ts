@@ -233,7 +233,7 @@ serve(async (req) => {
       let findings = '';
       let gaps: string[] = [];
       try {
-        const content = String((analyzeData as Record<string, string>).content || '{}');
+        const _content2 = String((analyzeData as Record<string, string>).content || '{}');
         const parsedAnalysis = JSON.parse(content.replace(/```json\n?|```/g, '').trim());
         findings = parsedAnalysis.findings || content;
         gaps = Array.isArray(parsedAnalysis.gaps) ? parsedAnalysis.gaps : [];

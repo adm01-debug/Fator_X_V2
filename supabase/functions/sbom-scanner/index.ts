@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, getCorsHeaders(req));
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   try {
     const authHeader = req.headers.get("Authorization");
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
           counts[`found_${sev}` as keyof typeof counts] += 1;
         }
       } catch (e) {
-        console.error(`scan failed for ${comp.name}@${comp.version}:`, e);
+        console.error(`scan failed for ${comp.name}@${comp.version}:`, e instanceof Error ? e.message : String(e));
       }
     }
 
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("sbom-scanner error:", e);
+    console.error("sbom-scanner error:", e instanceof Error ? e.message : String(e));
     return new Response(JSON.stringify({ error: (e as Error).message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

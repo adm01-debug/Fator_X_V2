@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; intentional interaction on semantic element ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Bot, Sparkles, Keyboard, Rocket, Brain, Shield, GitBranch } from "lucide-react";
@@ -106,14 +105,23 @@ export function OnboardingTour() {
   const progress = ((step + 1) / TOUR_STEPS.length) * 100;
 
   return (
-    <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label="Fechar tour clicando fora"
       className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
-      onClick={dismiss}
+      onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          dismiss();
+        }
+      }}
     >
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- stopPropagation apenas; interações principais ficam em botões internos */}
+      {/* Dismiss only fires when the backdrop itself is clicked (target === currentTarget),
+          so the panel no longer needs propagation-stopping handlers. */}
       <div
-        className="w-full max-w-md rounded-2xl border border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-2xl shadow-primary/10 overflow-hidden animate-fade-in-up"
-        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-2xl border border-primary/20 bg-background/95 backdrop-blur-xl shadow-2xl shadow-primary/10 overflow-hidden animate-fade-in-up"
         role="dialog"
         aria-label="Tour de boas-vindas"
         aria-describedby="tour-description"

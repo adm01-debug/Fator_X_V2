@@ -53,7 +53,7 @@ serve(async (req) => {
       const code = url.searchParams.get('code');
       if (!code) return errorResponse(req, 'Missing authorization code', 400);
 
-      const redirectUri = `${supabaseUrl}/functions/v1/bitrix24-oauth?action=callback`;
+      const _redirectUri2 = `${supabaseUrl}/functions/v1/bitrix24-oauth?action=callback`;
       const tokenResp = await fetch(`https://${bitrixDomain}/oauth/token/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

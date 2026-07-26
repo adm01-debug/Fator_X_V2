@@ -600,7 +600,7 @@ serve(async (req) => {
     // Dispara embeddings em background via rag-embed-backfill (best-effort)
     supabase.functions.invoke('rag-embed-backfill', {
       body: { document_id: doc.id },
-    }).catch(() => {});
+    }).catch((e) => { console.error('[doc-parse] rag-embed-backfill:', e); });
 
     return jsonResponse({
       status: 'ok',

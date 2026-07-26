@@ -2,7 +2,8 @@ import type { OracleResult } from '@/stores/oracleStore';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 
-type AutoTableDoc = jsPDF & {
+/** jsPDF instance augmented by the jspdf-autotable plugin (no bundled types). */
+type JsPdfWithAutoTable = jsPDF & {
   autoTable: (options: Record<string, unknown>) => void;
   lastAutoTable: { finalY: number };
 };
@@ -114,7 +115,7 @@ export function exportToPdf(
   mode: string,
   chairmanModel: string,
 ) {
-  const doc = new jsPDF() as AutoTableDoc;
+  const doc = new jsPDF() as JsPdfWithAutoTable;
   const date = new Date().toLocaleString('pt-BR');
 
   // Header

@@ -5,7 +5,7 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
+import { withRetry, fetchWithTimeout } from "../_shared/retry.ts";
 
 const TTS_MODELS: Record<string, string> = {
   pt: 'facebook/mms-tts-por',
@@ -43,7 +43,7 @@ serve(async (req) => {
     const timeout = setTimeout(() => controller.abort(), TTS_TIMEOUT_MS);
 
     try {
-      const resp = await withRetry(() => fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
+      const resp = await withRetry(() => fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${model}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${hfToken}`,

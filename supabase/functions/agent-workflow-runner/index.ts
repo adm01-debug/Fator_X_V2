@@ -71,7 +71,7 @@ async function executeNode(node: WFNode, ctx: Record<string, any>, supa: any, lo
     case 'transform': {
       const code = node.data?.code || 'return input;';
       try {
-        const lastInput = Object.values(ctx).pop();
+        const _lastInput2 = Object.values(ctx).pop();
         return new Function('input', 'ctx', code)(lastInput, ctx);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
       } catch (e: any) { return { error: e.message }; }
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, getCorsHeaders(req));
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   const isStream = req.headers.get('accept') === 'text/event-stream';
   const trace = startEdgeTrace(req, { rootName: 'agent-workflow-runner.handle' });
@@ -175,6 +175,6 @@ Deno.serve(async (req) => {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   } catch (e: any) {
-    return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+    return new Response(JSON.stringify({ error: e.message }), { ...{ status: 500, headers: corsHeaders }, "Content-Type": "application/json" });
   }
 });

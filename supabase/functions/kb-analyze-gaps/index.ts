@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     const auth = req.headers.get("Authorization");
@@ -77,14 +77,14 @@ Deno.serve(async (req) => {
             const j = await r.json();
             const txt = j.choices?.[0]?.message?.content ?? "{}";
             const cleaned = txt.replace(/```json\n?/g, "").replace(/```/g, "").trim();
-            const parsed = JSON.parse(cleaned);
+            const _parsed2 = JSON.parse(cleaned);
             await supabase.from("kb_query_gaps").update({
               suggested_topic: parsed.topic ?? null,
               suggested_outline: parsed.outline ?? null,
             }).eq("id", gap.id);
           }
         } catch (e) {
-          console.error("Suggestion failed for gap", gap.id, e);
+          console.error("Suggestion failed for gap", gap.id, e instanceof Error ? e.message : String(e));
         }
       }
     }

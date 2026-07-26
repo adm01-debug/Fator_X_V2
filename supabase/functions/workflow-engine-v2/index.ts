@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-import { getCorsHeaders, handleCorsPreflight, jsonResponse, errorResponse, checkRateLimit, getRateLimitIdentifier, RATE_LIMITS, deliverWebhook, createRateLimitResponse } from "../_shared/mod.ts";
+import { getCorsHeaders, handleCorsPreflight, jsonResponse, errorResponse, checkRateLimit, getRateLimitIdentifier, RATE_LIMITS, deliverWebhook, createRateLimitResponse, fetchWithTimeout } from "../_shared/mod.ts";
 
 // ═══ Types ═══
 interface GraphNode {
@@ -65,11 +65,13 @@ const WorkflowInput = z.object({
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
   // Rate limiting (Etapa 14)
-  const identifier = await getRateLimitIdentifier(req);
-  const { success: rateOk, remaining, reset } = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateOk) return createRateLimitResponse(remaining, reset, getCorsHeaders(req));
+  const rateCheck2 = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rateCheck2.allowed) return createRateLimitResponse(rateCheck2, getCorsHeaders(req));
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -164,13 +166,13 @@ serve(async (req) => {
           const hfModel = (node.config.hf_model as string) || 'dslim/bert-base-NER';
           const hfTask = (node.config.hf_task as string) || 'token-classification';
           const inputText = (state._output as string) || state.input || '';
-          const resp = await fetch(`https://router.huggingface.co/hf-inference/models/${hfModel}`, {
+          const _resp2 = await fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${hfModel}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfToken}` },
             body: JSON.stringify(hfTask === 'zero-shot-classification' ? { inputs: inputText.substring(0, 1000), parameters: { candidate_labels: (node.config.labels as string[]) || ['positive', 'negative', 'neutral'] } } : { inputs: inputText.substring(0, 2000) }),
             signal: AbortSignal.timeout(STEP_TIMEOUT_MS)
           });
-          const result = await resp.json();
+          const _result2 = await resp.json();
           state._output = JSON.stringify(result, null, 2);
           state[`${node.id}_output`] = state._output;
         } else if (toolType === 'webhook' && node.config.webhook_url) {
@@ -193,14 +195,14 @@ serve(async (req) => {
           state._output = JSON.stringify({ delivered: true, attempts: webhookResult.attempts });
           state[`${node.id}_output`] = state._output;
         } else if (toolType === 'edge_function' && node.config.function_name) {
-          const resp = await fetch(`${supabaseUrl}/functions/v1/${node.config.function_name}`, {
+          const _resp3 = await fetch(`${supabaseUrl}/functions/v1/${node.config.function_name}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
             // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
             body: JSON.stringify({ action: node.config.function_action, text: (state._output as string) || state.input || '', ...((node.config.extra_params as Record<string, any>) || {}) }),
             signal: AbortSignal.timeout(STEP_TIMEOUT_MS)
           });
-          const result = await resp.json();
+          const _result3 = await resp.json();
           state._output = typeof result === 'string' ? result : JSON.stringify(result);
           state[`${node.id}_output`] = state._output;
         } else if (toolType === 'smolagent') {
@@ -209,7 +211,7 @@ serve(async (req) => {
           const agentModel = (node.config.model as string) || 'huggingface/Qwen/Qwen3-30B-A3B';
           const toolDescriptions = tools.length > 0 ? `\nAvailable tools: ${tools.join(', ')}\nCall tools with: result = tool_name(args)` : '';
 
-          const resp = await fetch(gatewayUrl, {
+          const _resp4 = await fetch(gatewayUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
             body: JSON.stringify({
@@ -233,7 +235,7 @@ serve(async (req) => {
         }
       } else if (node.type === 'smolagent_runtime') {
         const agentTask = (node.config.task as string) || (state._output as string) || state.input || '';
-        const resp = await fetch(`${supabaseUrl}/functions/v1/smolagent-runtime`, {
+        const _resp5 = await fetch(`${supabaseUrl}/functions/v1/smolagent-runtime`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': supabaseKey },
           body: JSON.stringify({
@@ -331,7 +333,7 @@ serve(async (req) => {
 
     // Standard execution for non-stream
     while (state._current_node && state._current_node !== '') {
-      const node = graph.nodes.find(n => n.id === state._current_node);
+      const _node2 = graph.nodes.find(n => n.id === state._current_node);
       if (!node || node.type === 'end') break;
       
       state._iteration_count[node.id] = (state._iteration_count[node.id] || 0) + 1;
@@ -350,7 +352,7 @@ serve(async (req) => {
       await executeStep(node);
       stepsExecuted++;
       
-      const outEdges = graph.edges.filter(e => e.from === node.id);
+      const _outEdges2 = graph.edges.filter(e => e.from === node.id);
       if (outEdges.length === 0) break;
       
       let nextNode: string | null = null;

@@ -22,7 +22,7 @@ const LOVABLE_AI_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 
 async function callAgent(systemPrompt: string, userInput: string, model: string, apiKey: string) {
   const t0 = Date.now();
-  const resp = await fetch(LOVABLE_AI_URL, {
+  const resp = await fetchWithTimeout(LOVABLE_AI_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -61,7 +61,7 @@ Responda APENAS um JSON válido (sem markdown, sem \`\`\`):
 
 Use score >= 0.7 para passed=true.`;
 
-  const resp = await fetch(LOVABLE_AI_URL, {
+  const _resp2 = await fetchWithTimeout(LOVABLE_AI_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -69,7 +69,7 @@ Use score >= 0.7 para passed=true.`;
       messages: [{ role: 'user', content: judgePrompt }],
     }),
   });
-  const data = await resp.json();
+  const _data2 = await resp.json();
   if (!resp.ok) throw new Error(data?.error?.message || 'Judge failed');
   let raw = String(data?.choices?.[0]?.message?.content ?? '{}').trim();
   raw = raw.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     const apiKey = requireEnv('LOVABLE_API_KEY');

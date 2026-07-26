@@ -75,7 +75,7 @@ serve(async (req) => {
     if (action === 'prepare_dataset') {
       if (!agent_id) return hfJsonResponse(req, { error: 'agent_id required' }, 400);
       const taskType = dataset_config?.task_type || 'text-generation';
-      const maxSamples = dataset_config?.max_samples || 500;
+      const _maxSamples2 = dataset_config?.max_samples || 500;
       // deno-lint-ignore no-explicit-any
       let dataset: Array<Record<string, string>> = [];
       if (taskType === 'text-generation') {
@@ -138,9 +138,9 @@ serve(async (req) => {
     }
 
     if (action === 'list_models') {
-      const whoResp = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', { headers: { 'Authorization': `Bearer ${hfToken}` } });
-      const whoami = await whoResp.json();
-      const hfUsername = (whoami as Record<string, string>).name;
+      const _whoResp2 = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', { headers: { 'Authorization': `Bearer ${hfToken}` } });
+      const _whoami2 = await whoResp.json();
+      const _hfUsername2 = (whoami as Record<string, string>).name;
       const modelsResp = await fetchWithTimeout(`https://huggingface.co/api/models?author=${hfUsername}&sort=lastModified&direction=-1&limit=20`, { headers: { 'Authorization': `Bearer ${hfToken}` } });
       const models = await modelsResp.json();
       return hfJsonResponse(req, {
@@ -202,9 +202,9 @@ serve(async (req) => {
     }
 
     if (action === 'generate_trl_config') {
-      const baseModel = training_config?.base_model || 'mistralai/Mistral-7B-Instruct-v0.3';
-      const epochs = training_config?.epochs || 3;
-      const lr = training_config?.learning_rate || 0.00002;
+      const _baseModel2 = training_config?.base_model || 'mistralai/Mistral-7B-Instruct-v0.3';
+      const _epochs2 = training_config?.epochs || 3;
+      const _lr2 = training_config?.learning_rate || 0.00002;
       const trlConfig = {
         sft: { command: `trl sft --model_name ${baseModel} --dataset_name ./dataset --output_dir ./sft --num_train_epochs ${epochs} --learning_rate ${lr} --per_device_train_batch_size 4 --gradient_accumulation_steps 4 --logging_steps 10`, description: 'Supervised Fine-Tuning with agent traces' },
         dpo: { command: `trl dpo --model_name ./sft --dataset_name ./dpo_dataset --output_dir ./dpo --beta 0.1 --learning_rate ${lr / 10} --num_train_epochs 1`, description: 'Direct Preference Optimization with user feedback' },

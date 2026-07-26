@@ -62,7 +62,7 @@ async function fetchAndSimplify(url: string): Promise<SimplifiedDOM> {
   }
 
   // Plain text
-  const text = cleaned
+  const _text2 = cleaned
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -136,7 +136,7 @@ Regras de Ouro:
     },
   }];
 
-  const resp = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const _resp2 = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -293,7 +293,7 @@ Deno.serve(async (req: Request) => {
       cost_cents: costCents,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
-    console.error("browser-agent-run error:", e);
+    console.error("browser-agent-run error:", e instanceof Error ? e.message : String(e));
     const msg = e instanceof Error ? e.message : "Unknown error";
     const status = msg === "RATE_LIMIT" ? 429 : msg === "PAYMENT_REQUIRED" ? 402 : 500;
     return new Response(JSON.stringify({ error: msg }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });

@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     if (req.method !== 'POST') {
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
       requested_model: model,
     });
   } catch (e) {
-    console.error('quick-agent-test error', e);
+    console.error('quick-agent-test error', e instanceof Error ? e.message : String(e));
     return jsonResponse(
       { error: e instanceof Error ? e.message : 'Erro inesperado' },
       500,

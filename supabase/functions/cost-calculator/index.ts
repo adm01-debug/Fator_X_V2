@@ -4,6 +4,7 @@ import {
   jsonResponse, 
   errorResponse, 
   createAdminClient,
+  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   z,
   parseBody
 } from "../_shared/mod.ts";
@@ -33,6 +34,10 @@ const USD_TO_BRL = 5.75; // Updated to match current service value
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  const identifier = getRateLimitIdentifier(req);
+  const rate = checkRateLimit(identifier, RATE_LIMITS.standard);
+  if (!rate.allowed) return createRateLimitResponse(rate, {});
 
   try {
     const parsed = await parseBody(req, CostRequestSchema);

@@ -9,6 +9,7 @@ const MockupBodySchema = z.object({
 }).passthrough();
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
+const jsonHeaders = { "Content-Type": "application/json" };
 
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: jsonHeaders });
@@ -38,6 +39,9 @@ const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
   try {
     const authHeader = req.headers.get('Authorization')!;
@@ -134,7 +138,7 @@ serve(async (req) => {
       // Use HF Inference API with upscaling model
       if (hfToken) {
         try {
-          const imgBytes = Uint8Array.from(atob(image_base64), c => c.charCodeAt(0));
+          const _imgBytes2 = Uint8Array.from(atob(image_base64), c => c.charCodeAt(0));
           // Try ESRGAN super-resolution model
           const upResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/caidas/swin2SR-classical-sr-x2-64', {
             method: 'POST',
@@ -142,7 +146,7 @@ serve(async (req) => {
             body: imgBytes,
           });
           if (upResp.ok) {
-            const resultBuffer = await upResp.arrayBuffer();
+            const _resultBuffer2 = await upResp.arrayBuffer();
             const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
             return jsonResponse({
               image_base64: resultBase64,
@@ -171,15 +175,15 @@ serve(async (req) => {
       if (hfToken) {
         try {
           // For now, generate a new image based on the prompt (simplified inpainting)
-          const genResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
+          const _genResp2 = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfToken}` },
             body: JSON.stringify({ inputs: inpPrompt }),
             signal: AbortSignal.timeout(SPACE_TIMEOUT),
           });
           if (genResp.ok) {
-            const resultBuffer = await genResp.arrayBuffer();
-            const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            const _resultBuffer3 = await genResp.arrayBuffer();
+            const _resultBase642 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
             return jsonResponse({
               image_base64: resultBase64,
               prompt: inpPrompt,
@@ -201,7 +205,7 @@ serve(async (req) => {
 
       if (hfToken) {
         try {
-          const imgBytes = Uint8Array.from(atob(segImg), c => c.charCodeAt(0));
+          const _imgBytes3 = Uint8Array.from(atob(segImg), c => c.charCodeAt(0));
           // Use image segmentation model
           const segResp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/facebook/detr-resnet-50-panoptic', {
             method: 'POST',

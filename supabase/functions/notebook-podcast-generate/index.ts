@@ -25,7 +25,7 @@ import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv } from "../_shared/mod.ts";
+import { checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv, fetchWithTimeout } from "../_shared/mod.ts";
 
 const BodySchema = z.object({
   notebook_id: z.string().uuid(),
@@ -49,7 +49,7 @@ async function sha256(text: string): Promise<string> {
 Deno.serve(async (req) => {
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, corsHeaders);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") {
@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
 
   // 1. Gera roteiro
   try {
-    const scriptRes = await fetch(`${LOVABLE_AI_URL}/chat/completions`, {
+    const scriptRes = await fetchWithTimeout(`${LOVABLE_AI_URL}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
@@ -250,7 +250,7 @@ Deno.serve(async (req) => {
         if (backoffs[attempt] > 0) {
           await new Promise((r) => setTimeout(r, backoffs[attempt]));
         }
-        const res = await fetch(`${LOVABLE_AI_URL}/audio/speech`, {
+        const res = await fetchWithTimeout(`${LOVABLE_AI_URL}/audio/speech`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${LOVABLE_API_KEY}`,
@@ -266,7 +266,7 @@ Deno.serve(async (req) => {
         if (res.ok) return res;
         // Retry apenas em 429/5xx; erros 4xx são definitivos.
         if (res.status !== 429 && res.status < 500) {
-          const err = await res.text();
+          const _err2 = await res.text();
           throw new Error(`TTS falhou [${res.status}]: ${err.slice(0, 300)}`);
         }
         lastErr = `${res.status} ${await res.text().then((t) => t.slice(0, 200)).catch(() => "")}`;

@@ -44,11 +44,14 @@ export function OrchestratorModule() {
   const [autoDoc, setAutoDoc] = useState<string | null>(null);
 
   useEffect(() => {
-    if (active) {
-      setNodes((active.nodes as unknown as Node[]) || []);
-      setEdges((active.edges as unknown as Edge[]) || []);
+    const wf = workflows.data?.find((w) => w.id === activeId);
+    if (wf) {
+      setNodes((wf.nodes as unknown as Node[]) || []);
+      setEdges((wf.edges as unknown as Edge[]) || []);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
+    // Intencional: recarrega o canvas apenas ao TROCAR de workflow (activeId),
+    // não em refetches em background, para não sobrescrever edições não salvas.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
 
   const onConnect = useCallback((c: Connection) => setEdges((eds) => addEdge(c, eds)), [setEdges]);
@@ -69,7 +72,7 @@ export function OrchestratorModule() {
 
   const handleSave = () => {
     if (!active) return;
-    updateWorkflow.mutate({ id: active.id, nodes, edges });
+    updateWorkflow.mutate({ id: active.id, nodes: nodes as unknown[], edges: edges as unknown[] });
   };
 
   const handleRun = async () => {
@@ -77,7 +80,11 @@ export function OrchestratorModule() {
     setRunning(true);
     try {
       let parsed: unknown = testInput;
-      try { parsed = JSON.parse(testInput); } catch { /* not JSON: keep raw text */ }
+      try {
+        parsed = JSON.parse(testInput);
+      } catch {
+        // input não é JSON válido — usa o texto cru
+      }
       const result = await runWorkflow(active.id, parsed);
       toast.success('Execução concluída');
       logger.info('Workflow execution result', { workflow_id: active.id, result });

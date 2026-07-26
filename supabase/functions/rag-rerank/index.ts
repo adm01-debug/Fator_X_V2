@@ -5,7 +5,7 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
+import { withRetry, fetchWithTimeout } from "../_shared/retry.ts";
 
 // ═══ Input Schema (Zod) ═══
 const RerankInput = z.object({
@@ -58,7 +58,7 @@ serve(async (req) => {
         const cohereKeyValue = secrets?.[0]?.key_value;
 
         if (cohereKeyValue) {
-          const resp = await withRetry(() => fetch('https://api.cohere.ai/v1/rerank', {
+          const resp = await withRetry(() => fetchWithTimeout('https://api.cohere.ai/v1/rerank', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cohereKeyValue}` },
             body: JSON.stringify({
@@ -93,7 +93,7 @@ serve(async (req) => {
         }));
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
-        const resp = await withRetry(() => fetch('https://router.huggingface.co/hf-inference/models/BAAI/bge-reranker-v2-m3', {
+        const _resp2 = await withRetry(() => fetchWithTimeout('https://router.huggingface.co/hf-inference/models/BAAI/bge-reranker-v2-m3', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfToken}` },
           body: JSON.stringify({ inputs: pairs }),

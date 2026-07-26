@@ -197,7 +197,7 @@ serve(async (req) => {
     // Fire embeddings in background
     supabase.functions.invoke('rag-embed-backfill', {
       body: { document_id: doc.id },
-    }).catch(() => {});
+    }).catch((e) => { console.error('[doc-rechunk] rag-embed-backfill:', e); });
 
     return jsonResponse({
       status: 'ok',

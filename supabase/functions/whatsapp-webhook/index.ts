@@ -348,7 +348,7 @@ serve(async (req) => {
 
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.success) return createRateLimitResponse(rate.remaining, rate.reset, getCorsHeaders(req));
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   // Meta verification GET handshake
   if (req.method === 'GET') {
@@ -356,7 +356,7 @@ serve(async (req) => {
     const mode = url.searchParams.get('hub.mode');
     const token = url.searchParams.get('hub.verify_token');
     const challenge = url.searchParams.get('hub.challenge');
-    const expected = requireEnv('WHATSAPP_META_VERIFY_TOKEN');
+    const expected = Deno.env.get("WHATSAPP_META_VERIFY_TOKEN") ?? '';
     if (mode === 'subscribe' && expected && token === expected && challenge) {
       return new Response(challenge, { status: 200, headers: { ...getCorsHeaders(req), 'Content-Type': 'text/plain' } });
     }
@@ -374,7 +374,7 @@ serve(async (req) => {
   try {
     client = createAdminClient();
   } catch (err) {
-    console.error('Service client init failed', err);
+    console.error('Service client init failed', err instanceof Error ? err.message : String(err));
     return errorResponse(req, 'Server configuration error', 500);
   }
 
@@ -524,7 +524,7 @@ serve(async (req) => {
       },
     });
   } catch (err) {
-    console.error('trace_events insert failed', err);
+    console.error('trace_events insert failed', err instanceof Error ? err.message : String(err));
   }
 
   return new Response(JSON.stringify({ ok: true, routed_to: agentId, provider, trace_id: traceId }), {

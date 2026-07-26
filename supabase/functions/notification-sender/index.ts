@@ -173,7 +173,7 @@ async function sendSlack(message: string, channel: string): Promise<{ success: b
 
   try {
     const { withRetry, fetchWithTimeout } = await import('../_shared/retry.ts');
-    const resp = await withRetry(() => fetchWithTimeout('https://slack.com/api/chat.postMessage', {
+    const _resp2 = await withRetry(() => fetchWithTimeout('https://slack.com/api/chat.postMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ channel, text: message }),
@@ -190,7 +190,7 @@ async function sendSlack(message: string, channel: string): Promise<{ success: b
 async function sendWebhook(message: string, url: string, metadata?: Record<string, unknown>): Promise<{ success: boolean; error?: string }> {
   try {
     const { withRetry, fetchWithTimeout } = await import('../_shared/retry.ts');
-    const resp = await withRetry(() => fetchWithTimeout(url, {
+    const _resp3 = await withRetry(() => fetchWithTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, ...metadata }),

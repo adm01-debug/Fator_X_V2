@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -109,9 +108,9 @@ export function AutoExtractionTab() {
       <div className="nexus-card space-y-4">
         <div className="flex gap-3 items-end flex-wrap">
           <div className="flex-1 min-w-[220px] space-y-1.5">
-            <label htmlFor="autoextractiontab-tipo-de-extra-o-5a5a28" className="text-meta text-muted-foreground font-medium">Tipo de extração</label>
+            <label htmlFor="auto-extract-type" className="text-[11px] text-muted-foreground font-medium">Tipo de extração</label>
             <Select value={extractType} onValueChange={setExtractType}>
-              <SelectTrigger id="autoextractiontab-tipo-de-extra-o-5a5a28" className="bg-secondary/50 text-meta">
+              <SelectTrigger id="auto-extract-type" className="bg-secondary/50 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

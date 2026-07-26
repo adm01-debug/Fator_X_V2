@@ -60,13 +60,14 @@ export async function revokeApiKey(id: string) {
 
 export async function getSecurityEvents(options?: { severity?: string; limit?: number }) {
   try {
-    const { data, error } = await fromTable('audit_log_safe')
+    const { data, error } = await supabaseExternal
+      .from('audit_log_safe')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(options?.limit || 50);
 
     if (error) throw error;
-    return (data ?? []).map((entry: { action: string; [key: string]: unknown }) => ({
+    return (data ?? []).map((entry: Record<string, unknown>) => ({
       ...entry,
       severity: 'info',
       event_type: entry.action,
@@ -108,7 +109,8 @@ export async function resolveSecurityAlert(id: string) {
 
 export async function getAuditLog(options?: { userId?: string; limit?: number }) {
   try {
-    let query = fromTable('audit_log_safe')
+    let query = (supabaseExternal as unknown as typeof fromTable extends never ? never : ReturnType<typeof supabaseExternal.from>)
+      .from('audit_log_safe')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(options?.limit || 100);
@@ -120,7 +122,7 @@ export async function getAuditLog(options?: { userId?: string; limit?: number })
       logger.warn('Audit log query failed in securityService', { error: error.message });
       return [];
     }
-    return (data ?? []) as Array<Record<string, unknown>>;
+    return (data ?? []) as Record<string, unknown>[];
   } catch {
     return [];
   }

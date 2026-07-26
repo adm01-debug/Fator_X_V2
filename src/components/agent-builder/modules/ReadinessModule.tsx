@@ -5,14 +5,16 @@ import { ExternalLink } from 'lucide-react';
 import { NexusRadarChart } from '../ui/NexusRadarChart';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { LIFECYCLE_STAGES } from '@/data/agentBuilderData';
-import type { ReadinessScore, ReadinessItem, AgentConfig } from '@/types/agentTypes';
+import type { AgentConfig, ReadinessScore, ReadinessItem } from '@/types/agentTypes';
+
+type ReadinessCategory = { score: number; max: number; items: ReadinessItem[] };
 
 interface DetailedReadinessScore extends Omit<ReadinessScore, 'recommendations'> {
   recommendations: { label: string; tabId: string }[];
 }
 
 function computeReadiness(agent: AgentConfig): DetailedReadinessScore {
-  const categories: ReadinessScore['categories'] = {};
+  const categories: Record<string, ReadinessCategory> = {};
   const blockers: string[] = [];
   const recommendations: { label: string; tabId: string }[] = [];
 
@@ -109,9 +111,7 @@ function computeReadiness(agent: AgentConfig): DetailedReadinessScore {
 
   const total = Object.values(categories).reduce((s, c) => s + c.score, 0);
   const maxTotal = Object.values(categories).reduce((s, c) => s + c.max, 0);
-  const totalNum = Number(total);
-  const maxTotalNum = Number(maxTotal);
-  const pct = Math.round((totalNum / maxTotalNum) * 100);
+  const pct = Math.round((total / maxTotal) * 100);
 
   let maturity_level: DetailedReadinessScore['maturity_level'] = 'prototype';
   if (pct >= 80) maturity_level = 'production_ready';

@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { handleCorsPreflight, getCorsHeaders, checkRateLimit } from "../_shared/mod.ts";
+import { handleCorsPreflight, getCorsHeaders, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS } from "../_shared/mod.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 
@@ -14,8 +14,8 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
-  const rateLimitResult = await checkRateLimit(req, { preset: "standard" });
-  if (rateLimitResult) return rateLimitResult;
+  const rateLimitResult = await checkRateLimitFromRequest(req, { preset: "standard" });
+  if (!rateLimitResult.allowed) return createRateLimitResponse(rateLimitResult, corsHeaders);
 
   try {
     const rawBody = await req.json().catch(() => ({}));
