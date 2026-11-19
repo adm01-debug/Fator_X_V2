@@ -1,4 +1,4 @@
-name: Dependency Review
+﻿name: Dependency Review
 
 # Barra, no próprio PR, dependência NOVA com vulnerabilidade de severidade alta ou crítica.
 # Só analisa o que o PR muda (não a árvore inteira) — dívida antiga não trava PR.
