@@ -1,0 +1,114 @@
+name: Aplicar migracoes em producao (uso unico)
+on:
+  push:
+    paths:
+      - .github/workflows/aplicar-migracoes.yml
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar as migracoes
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: qdlnzopxrlsoljcrcmzv
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+
+          TOKEN = os.environ['TOKEN']; REF = os.environ['REF']
+          URL = f'https://api.supabase.com/v1/projects/{REF}/database/query'
+
+          def api(sql):
+              req = urllib.request.Request(URL, method='POST',
+                  data=json.dumps({'query': sql}).encode(),
+                  headers={'Authorization': f'Bearer {TOKEN}', 'Content-Type': 'application/json'})
+              try:
+                  with urllib.request.urlopen(req, timeout=300) as r:
+                      return r.status, r.read().decode()[:800]
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode()[:800]
+              except Exception as e:
+                  return 0, str(e)[:400]
+
+          def split_statements(sql):
+              out=[]; cur=[]; i=0; n=len(sql); state=None
+              while i<n:
+                  ch=sql[i]
+                  if state is None:
+                      if sql.startswith('--',i):
+                          j=sql.find('\n',i); j=n if j<0 else j; cur.append(sql[i:j]); i=j; continue
+                      if sql.startswith('/*',i):
+                          j=sql.find('*/',i)+2; cur.append(sql[i:j]); i=j; continue
+                      if ch=="'": state="'"; cur.append(ch); i+=1; continue
+                      if ch=='"': state='"'; cur.append(ch); i+=1; continue
+                      if ch=='$':
+                          m=re.match(r'\$([A-Za-z_0-9]*)\$', sql[i:])
+                          if m: state=m.group(0); cur.append(state); i+=len(state); continue
+                      if ch==';': cur.append(ch); out.append(''.join(cur)); cur=[]; i+=1; continue
+                      cur.append(ch); i+=1; continue
+                  if state=="'":
+                      cur.append(ch)
+                      if ch=="'":
+                          if i+1<n and sql[i+1]=="'": cur.append(sql[i+1]); i+=2; continue
+                          state=None
+                      i+=1; continue
+                  if state=='"':
+                      cur.append(ch)
+                      if ch=='"': state=None
+                      i+=1; continue
+                  if sql.startswith(state,i): cur.append(state); i+=len(state); state=None; continue
+                  cur.append(ch); i+=1
+              if cur: out.append(''.join(cur))
+              return [s for s in out if s.strip() and not s.strip().startswith('--')]
+
+          FILES = [
+            ('20261126220000','supabase/migrations/20261126220000_align_prod_objetos_ausentes.sql'),
+            ('20261126230000','supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql'),
+            ('20261126234500','supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql'),
+          ]
+
+          for q, label in [
+            ("select count(*) as n from pg_proc p join pg_namespace n2 on n2.oid=p.pronamespace where n2.nspname='public'", 'funcoes'),
+            ("select count(*) as n from information_schema.tables where table_schema='public' and table_type='BASE TABLE'", 'tabelas'),
+            ("select count(*) as n from information_schema.columns where table_schema='public'", 'colunas'),
+            ("select count(*) as n from pg_type t join pg_namespace n4 on n4.oid=t.typnamespace where n4.nspname='public' and t.typtype='e'", 'enums'),
+            ("select count(*) as n from supabase_migrations.schema_migrations", 'ledger'),
+          ]:
+              c, b = api(q); print(f'ANTES {label}:', c, b[:160])
+
+          for version, path in FILES:
+              sts = split_statements(open(path, encoding='utf-8').read())
+              print(f'== {path}: {len(sts)} statements')
+              i = 0; ok = 0; falhas_arq = 0
+              while i < len(sts):
+                  batch = sts[i:i+8]
+                  code, body = api('\n'.join(batch))
+                  if code in (200, 201):
+                      ok += len(batch); i += 8
+                      if (i // 8) % 40 == 0: print(f'   ... {i}/{len(sts)}')
+                      continue
+                  print(f'   lote {i} falhou HTTP={code}: {body[:200]}')
+                  for s in batch:
+                      c2, b2 = api(s)
+                      if c2 in (200, 201): ok += 1
+                      else:
+                          falhas_arq += 1
+                          print('   ERRO:', s.strip()[:80].replace('\n', ' '), '|', c2, b2[:200])
+                  i += 8
+              print(f'-- {path}: aplicados {ok}/{len(sts)} falhas {falhas_arq}')
+              if falhas_arq == 0:
+                  c, b = api(f"insert into supabase_migrations.schema_migrations(version) values ('{version}') on conflict do nothing")
+                  print('   ledger', version, c, b[:120])
+
+          for q, label in [
+            ("select count(*) as n from pg_proc p join pg_namespace n2 on n2.oid=p.pronamespace where n2.nspname='public'", 'funcoes'),
+            ("select count(*) as n from information_schema.tables where table_schema='public' and table_type='BASE TABLE'", 'tabelas'),
+            ("select count(*) as n from information_schema.columns where table_schema='public'", 'colunas'),
+            ("select count(*) as n from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n3 on n3.oid=c.relnamespace where not t.tgisinternal and n3.nspname='public'", 'triggers'),
+            ("select count(*) as n from pg_type t join pg_namespace n4 on n4.oid=t.typnamespace where n4.nspname='public' and t.typtype='e'", 'enums'),
+            ("select count(*) as n from supabase_migrations.schema_migrations", 'ledger'),
+          ]:
+              c, b = api(q); print(f'DEPOIS {label}:', c, b[:160])
+          PY
