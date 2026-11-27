@@ -1,5 +1,5 @@
 name: Aplicar migracoes e medir drift (uso unico)
-# v2: statements sem comentarios de linha (bug do -- que engolia o corpo)
+# v3: corpos de funcao reconstruidos do fonte (comentarios removidos antes do colapso)
 on:
   workflow_dispatch:
   push:
