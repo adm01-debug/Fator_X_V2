@@ -1,0 +1,190 @@
+name: Aplicar migracoes em producao (uso unico)
+on:
+  push:
+    paths:
+      - .github/workflows/aplicar-migracoes.yml
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar as migracoes
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: qdlnzopxrlsoljcrcmzv
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re, time, urllib.request, urllib.error
+
+          TOKEN = os.environ['TOKEN']; REF = os.environ['REF']
+          URL = f'https://api.supabase.com/v1/projects/{REF}/database/query'
+
+          def api(sql, tries=8):
+              delay = 4
+              for t in range(tries):
+                  req = urllib.request.Request(URL, method='POST',
+                      data=json.dumps({'query': sql}).encode(),
+                      headers={'Authorization': f'Bearer {TOKEN}', 'Content-Type': 'application/json'})
+                  try:
+                      with urllib.request.urlopen(req, timeout=300) as r:
+                          return r.status, r.read().decode()[:600]
+                  except urllib.error.HTTPError as e:
+                      body = e.read().decode()[:600]
+                      if e.code in (429, 500, 502, 503, 504) and t < tries - 1:
+                          print(f'    backoff {e.code} ({delay}s)', flush=True)
+                          time.sleep(delay); delay = min(delay * 2, 60); continue
+                      return e.code, body
+                  except Exception as e:
+                      if t < tries - 1:
+                          time.sleep(delay); delay = min(delay * 2, 60); continue
+                      return 0, str(e)[:300]
+
+          def strip_comments(sql):
+              out = []; i = 0; n = len(sql); state = None; tag = None; esc = False
+              while i < n:
+                  ch = sql[i]
+                  if state is None:
+                      if sql.startswith('--', i):
+                          j = sql.find('\n', i); j = n if j < 0 else j; out.append(' '); i = j; continue
+                      if sql.startswith('/*', i):
+                          j = sql.find('*/', i); j = n if j < 0 else j + 2; out.append(' '); i = j; continue
+                      if ch == "'":
+                          esc = i > 0 and sql[i-1] in 'Ee' and (i < 2 or not (sql[i-2].isalnum() or sql[i-2] == '_'))
+                          state = "'"; out.append(ch); i += 1; continue
+                      if ch == '"':
+                          state = '"'; out.append(ch); i += 1; continue
+                      if ch == '$':
+                          m = re.match(r'\$([A-Za-z_0-9]*)\$', sql[i:])
+                          if m:
+                              state = '$'; tag = m.group(0); out.append(tag); i += len(tag); continue
+                      out.append(ch); i += 1; continue
+                  if state == "'":
+                      out.append(ch)
+                      if esc and ch == '\\' and i + 1 < n:
+                          out.append(sql[i+1]); i += 2; continue
+                      if ch == "'":
+                          if i + 1 < n and sql[i+1] == "'": out.append("'"); i += 2; continue
+                          state = None
+                      i += 1; continue
+                  if state == '"':
+                      out.append(ch)
+                      if ch == '"':
+                          if i + 1 < n and sql[i+1] == '"': out.append('"'); i += 2; continue
+                          state = None
+                      i += 1; continue
+                  if sql.startswith(tag, i):
+                      out.append(tag); i += len(tag); state = None; tag = None; continue
+                  out.append(ch); i += 1
+              return ''.join(out)
+
+          def split_statements(sql):
+              out = []; cur = []; i = 0; n = len(sql); state = None; tag = None; esc = False
+              def flush():
+                  s = ''.join(cur)
+                  if s.strip(): out.append(s.strip())
+              while i < n:
+                  ch = sql[i]
+                  if state is None:
+                      if sql.startswith('--', i):
+                          j = sql.find('\n', i); j = n if j < 0 else j; i = j; continue
+                      if sql.startswith('/*', i):
+                          j = sql.find('*/', i); j = n if j < 0 else j + 2; i = j; continue
+                      if ch == "'":
+                          esc = i > 0 and sql[i-1] in 'Ee' and (i < 2 or not (sql[i-2].isalnum() or sql[i-2] == '_'))
+                          state = "'"; cur.append(ch); i += 1; continue
+                      if ch == '"': state = '"'; cur.append(ch); i += 1; continue
+                      if ch == '$':
+                          m = re.match(r'\$([A-Za-z_0-9]*)\$', sql[i:])
+                          if m: state = '$'; tag = m.group(0); cur.append(tag); i += len(tag); continue
+                      if ch == ';': cur.append(ch); flush(); cur = []; i += 1; continue
+                      cur.append(ch); i += 1; continue
+                  if state == "'":
+                      cur.append(ch)
+                      if esc and ch == '\\' and i + 1 < n: cur.append(sql[i+1]); i += 2; continue
+                      if ch == "'":
+                          if i + 1 < n and sql[i+1] == "'": cur.append("'"); i += 2; continue
+                          state = None
+                      i += 1; continue
+                  if state == '"':
+                      cur.append(ch)
+                      if ch == '"':
+                          if i + 1 < n and sql[i+1] == '"': cur.append('"'); i += 2; continue
+                          state = None
+                      i += 1; continue
+                  if sql.startswith(tag, i): cur.append(tag); i += len(tag); state = None; tag = None; continue
+                  cur.append(ch); i += 1
+              flush()
+              return out
+
+          def load(path):
+              raw = open(path, encoding='utf-8').read()
+              lines = [l.strip() for l in raw.splitlines() if l.strip() and not l.strip().startswith('--')]
+              if lines and all(l.endswith(';') for l in lines):
+                  print('   (formato 1 statement/linha: %d)' % len(lines))
+                  return lines
+              sts = split_statements(strip_comments(raw))
+              print('   (splitter estado-maquina: %d)' % len(sts))
+              return sts
+
+          CONTAGENS = [
+              ("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'", 'funcoes'),
+              ("select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'", 'tabelas'),
+              ("select count(*) from information_schema.columns where table_schema='public'", 'colunas'),
+              ("select count(*) from pg_type t join pg_namespace n on n.oid=t.typnamespace where n.nspname='public' and t.typtype='e'", 'enums'),
+              ("select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where not t.tgisinternal and n.nspname='public'", 'triggers'),
+              ("select count(*) from supabase_migrations.schema_migrations", 'ledger'),
+          ]
+
+          def contar(prefixo):
+              for q, label in CONTAGENS:
+                  c, b = api(q)
+                  print('%s %s: HTTP=%s %s' % (prefixo, label, c, b[:120]), flush=True)
+
+          FILES = [
+              ('20261126220000', '01', 'supabase/migrations/20261126220000_align_prod_objetos_ausentes.sql'),
+              ('20261126230000', '02', 'supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql'),
+              ('20261126234500', '03', 'supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql'),
+          ]
+
+          contar('ANTES')
+
+          resumo = []
+          for version, ord_, path in FILES:
+              print('== [%s] %s' % (ord_, path), flush=True)
+              sts = load(path)
+              ok = 0; fails = []; i = 0
+              while i < len(sts):
+                  batch = sts[i:i+10]
+                  code, body = api('\n'.join(batch))
+                  if code in (200, 201):
+                      ok += len(batch); i += 10
+                      if (i // 10) % 25 == 0: print('   ... %d/%d' % (i, len(sts)), flush=True)
+                      time.sleep(0.3); continue
+                  print('   lote %d HTTP=%s: %s' % (i, code, body[:160]), flush=True)
+                  for s in batch:
+                      c2, b2 = api(s)
+                      if c2 in (200, 201): ok += 1
+                      else:
+                          first = b2.strip().splitlines()[0][:120] if b2.strip() else ''
+                          fails.append((c2, first, s[:100]))
+                      time.sleep(0.15)
+                  i += 10; time.sleep(0.3)
+              print('-- [%s] aplicados %d/%d falhas %d' % (ord_, ok, len(sts), len(fails)), flush=True)
+              if fails:
+                  classes = {}
+                  for c2, first, _ in fails:
+                      k = re.sub(r'\d+', 'N', first)[:70]
+                      classes[k] = classes.get(k, 0) + 1
+                  for k, v in sorted(classes.items(), key=lambda x: -x[1])[:12]:
+                      print('   %5dx %s' % (v, k), flush=True)
+                  for c2, first, st in fails[:10]:
+                      print('   ex: %s | %s %s' % (st, c2, first), flush=True)
+              resumo.append((ord_, ok, len(sts), len(fails)))
+              if not fails:
+                  c2, b2 = api("insert into supabase_migrations.schema_migrations(version) values ('%s') on conflict do nothing" % version)
+                  print('   ledger %s: HTTP=%s %s' % (version, c2, b2[:120]), flush=True)
+
+          contar('DEPOIS')
+          print('RESUMO: ' + ' | '.join('[%s] %d/%d falhas %d' % (o, ok, tot, f) for o, ok, tot, f in resumo))
+          PYEOF
