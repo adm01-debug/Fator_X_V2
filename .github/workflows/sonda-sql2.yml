@@ -1,0 +1,43 @@
+name: Sonda SQL 2 (uso unico)
+on:
+  push:
+    paths:
+      - .github/workflows/sonda-sql2.yml
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sonda
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: qdlnzopxrlsoljcrcmzv
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time, urllib.request, re
+          TOKEN = os.environ['TOKEN']; REF = os.environ['REF']
+          URL = f'https://api.supabase.com/v1/projects/{REF}/database/query'
+          def api(sql, label):
+              body = json.dumps({'query': sql}).encode()
+              req = urllib.request.Request(URL, data=body, headers={
+                  'Authorization': f'Bearer {TOKEN}', 'Content-Type': 'application/json'}, method='POST')
+              try:
+                  with urllib.request.urlopen(req, timeout=180) as r:
+                      print(f'[{label}] len={len(sql)} HTTP {r.status} -> {r.read().decode()[:300]}', flush=True)
+              except urllib.error.HTTPError as e:
+                  print(f'[{label}] len={len(sql)} HTTP {e.code} -> {e.read().decode()[:300]}', flush=True)
+              time.sleep(1.2)
+
+          api("CREATE OR REPLACE FUNCTION internal.p1() RETURNS int LANGUAGE sql AS $$ SELECT 1; $$;", 'A-cria-funcao-sql-com-$$')
+          api("CREATE OR REPLACE FUNCTION internal.p2() RETURNS int LANGUAGE plpgsql AS $$ BEGIN RETURN 2; END; $$;", 'B-cria-funcao-plpgsql-com-$$')
+          api("SELECT internal.p1(), internal.p2()", 'C-chama')
+
+          lines = [l.rstrip('\n') for l in open('supabase/migrations/20261127000000_recuperar_objetos_internos.sql', encoding='utf-8')]
+          alvo = next(l for l in lines if 'FUNCTION internal.detect_health_trend_and_alert' in l)
+          print('alvo len=%d tem_comentario=%s' % (len(alvo), '--' in alvo), flush=True)
+          api(alvo, 'D-funcao-crua')
+          api("DO $w$ BEGIN EXECUTE $q$%s $q$; END $w$;" % alvo.rstrip(';'), 'E-funcao-do-wrap')
+          api("SELECT count(*) FROM pg_proc WHERE proname='detect_health_trend_and_alert'", 'F-existe')
+          api("DROP FUNCTION IF EXISTS internal.p1(); DROP FUNCTION IF EXISTS internal.p2();", 'G-limpa')
+          PYEOF
