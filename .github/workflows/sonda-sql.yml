@@ -1,0 +1,47 @@
+name: Sonda SQL (uso unico)
+on:
+  push:
+    paths:
+      - .github/workflows/sonda-sql.yml
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sonda
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: qdlnzopxrlsoljcrcmzv
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time, urllib.request
+          TOKEN = os.environ['TOKEN']; REF = os.environ['REF']
+          URL = f'https://api.supabase.com/v1/projects/{REF}/database/query'
+          def api(sql, label):
+              body = json.dumps({'query': sql}).encode()
+              req = urllib.request.Request(URL, data=body, headers={
+                  'Authorization': f'Bearer {TOKEN}', 'Content-Type': 'application/json'}, method='POST')
+              try:
+                  with urllib.request.urlopen(req, timeout=180) as r:
+                      print(f'[{label}] len(sql)={len(sql)} HTTP {r.status} -> {r.read().decode()[:400]}', flush=True)
+              except urllib.error.HTTPError as e:
+                  print(f'[{label}] len(sql)={len(sql)} HTTP {e.code} -> {e.read().decode()[:400]}', flush=True)
+              time.sleep(1.2)
+
+          api("SELECT 'a;b' AS t", 'A-semicolon-em-string')
+          api("DO $$ BEGIN PERFORM 1; END $$;", 'B-do-com-ponto-virgula')
+          api("SELECT length('" + ('x'*4000) + "') AS n", 'C-4000-chars')
+
+          path = 'supabase/migrations/20261127000000_recuperar_objetos_internos.sql'
+          lines = [l.rstrip('\n') for l in open(path, encoding='utf-8')]
+          fn = lines[20]
+          print(f'D-linha21 len={len(fn)} inicio={fn[:60]!r} fim={fn[-30:]!r}', flush=True)
+          api(fn, 'D-funcao-crua')
+          api(fn.replace('$$', '$fn$'), 'E-funcao-tag-fn')
+
+          # F: funcao curta com DO-wrap equivalente
+          api("DO $w$ BEGIN EXECUTE $s$CREATE OR REPLACE FUNCTION internal.probe_tmp() RETURNS int LANGUAGE sql AS $q$ SELECT 1; $q$;$s$; END $w$;", 'F-do-wrap-cria-funcao')
+          api("SELECT internal.probe_tmp()", 'G-chama-funcao-criada')
+          api("DROP FUNCTION IF EXISTS internal.probe_tmp()", 'H-limpa')
+          PYEOF
