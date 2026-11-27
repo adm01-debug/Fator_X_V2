@@ -27,7 +27,7 @@ jobs:
                       headers={'Authorization': f'Bearer {TOKEN}', 'Content-Type': 'application/json'})
                   try:
                       with urllib.request.urlopen(req, timeout=180) as r:
-                          return r.read().decode()[:900]
+                          return r.read().decode()[:1200]
                   except urllib.error.HTTPError as e:
                       b = e.read().decode()[:400]
                       if e.code in (429, 500, 502, 503, 504) and t < tries - 1:
@@ -38,10 +38,9 @@ jobs:
                           time.sleep(delay); delay = min(delay * 2, 40); continue
                       return 'EXC %s' % e
 
-          print('R1 relacoes:', q("""select c.relname, c.relkind, coalesce(pg_get_partkeydef(c.oid),'-') as partkey from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('agent_traces','audit_log','trace_events','knowledge_graph_health','agent_traces_v2','audit_log_v2','trace_events_v2') order by 1"""), flush=True)
-          print('R2 funcoes:', q("""select p.proname, pg_get_function_identity_arguments(p.oid) as args, pg_get_function_result(p.oid) as ret from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'internal' and p.proname in ('capture_perf_snapshot','ensure_monthly_partitions','set_perf_baseline','detect_perf_regressions') order by 1,2"""), flush=True)
-          print('R3 matview:', q("""select schemaname, matviewname from pg_matviews where matviewname like 'knowledge_graph%'"""), flush=True)
-          print('R4 kg funcs:', q("""select p.proname, pg_get_function_identity_arguments(p.oid) as args from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like '%knowledge_graph%' order by 1"""), flush=True)
-          print('R5 cron:', q("""select jobname, schedule from cron.job order by 1"""), flush=True)
-          print('R6 ledger:', q("""select version from supabase_migrations.schema_migrations order by version desc limit 6"""), flush=True)
+          print('R7 contagens:', q("""select 'agent_traces' t, count(*) n from public.agent_traces union all select 'agent_traces_v2', count(*) from public.agent_traces_v2 union all select 'audit_log', count(*) from public.audit_log union all select 'audit_log_v2', count(*) from public.audit_log_v2 union all select 'trace_events', count(*) from public.trace_events union all select 'trace_events_v2', count(*) from public.trace_events_v2"""), flush=True)
+          print('R8 objetos:', q("""select c.relname, c.relkind, (select count(*) from pg_index i where i.indrelid = c.oid) as idx, (select count(*) from pg_trigger t where t.tgrelid = c.oid and not t.tgisinternal) as trg, (select count(*) from pg_policy p where p.polrelid = c.oid) as pol from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('agent_traces','agent_traces_v2','audit_log','audit_log_v2','trace_events','trace_events_v2') order by 1"""), flush=True)
+          print('R9 ledger:', q("""select version from supabase_migrations.schema_migrations where version in ('20260513143630','20260513164800','20261126220000','20261126234500','20261127000000') order by 1"""), flush=True)
+          print('R10 dependentes agent_traces:', q("""select distinct dep.relname from pg_depend d join pg_rewrite r on r.oid = d.objid join pg_class dep on dep.oid = r.ev_class where d.refobjid = 'public.agent_traces'::regclass and dep.relname <> 'agent_traces' order by 1"""), flush=True)
+          print('R11 particoes _v2:', q("""select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname ~ '^(agent_traces|audit_log|trace_events)_v2_20' order by 1"""), flush=True)
           PYEOF
