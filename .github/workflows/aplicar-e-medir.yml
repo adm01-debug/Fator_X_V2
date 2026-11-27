@@ -1,5 +1,7 @@
 name: Aplicar migracoes e medir drift (uso unico)
+# v2: statements sem comentarios de linha (bug do -- que engolia o corpo)
 on:
+  workflow_dispatch:
   push:
     paths:
       - .github/workflows/aplicar-e-medir.yml
