@@ -150,6 +150,7 @@ jobs:
               ('20261127000000', '04', 'supabase/migrations/20261127000000_recuperar_objetos_internos.sql'),
               ('20261127130000', '05', 'supabase/migrations/20261127130000_estabilizar_particoes_e_overloads.sql'),
               ('20261127140000', '06', 'supabase/migrations/20261127140000_rls_particoes_orfas.sql'),
+              ('20261126130000', '07', 'supabase/migrations/20261126130000_forum_safe_views_is_published.sql'),
           ]
 
           contar('ANTES')

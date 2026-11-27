@@ -54,8 +54,8 @@ CREATE TABLE IF NOT EXISTS public.audit_log_v2_2026_05 PARTITION OF public.audit
 CREATE TABLE IF NOT EXISTS public.audit_log_v2_2026_06 PARTITION OF public.audit_log_v2 FOR VALUES FROM ('2026-06-01') TO ('2026-07-01');
 CREATE TABLE IF NOT EXISTS public.trace_events_v2_2026_05 PARTITION OF public.trace_events_v2 FOR VALUES FROM ('2026-05-01') TO ('2026-06-01');
 CREATE TABLE IF NOT EXISTS public.trace_events_v2_2026_06 PARTITION OF public.trace_events_v2 FOR VALUES FROM ('2026-06-01') TO ('2026-07-01');
-REVOKE ALL ON FUNCTION internal.ensure_monthly_partitions() FROM public, anon, authenticated;
-GRANT EXECUTE ON FUNCTION internal.ensure_monthly_partitions() TO service_role;
+REVOKE ALL ON FUNCTION internal.ensure_monthly_partitions(integer) FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION internal.ensure_monthly_partitions(integer) TO service_role;
 DO $$BEGIN IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'ensure-monthly-partitions') THEN PERFORM cron.unschedule('ensure-monthly-partitions'); END IF; PERFORM cron.schedule( 'ensure-monthly-partitions', '0 3 25 * *', 'SELECT internal.ensure_monthly_partitions();' ); END IF; END;$$;
 REVOKE ALL ON FUNCTION internal.drop_old_partitions(int) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION internal.drop_old_partitions(int) TO service_role;
