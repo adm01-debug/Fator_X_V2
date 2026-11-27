@@ -38,14 +38,8 @@ jobs:
                           time.sleep(delay); delay = min(delay * 2, 40); continue
                       return 'EXC %s' % e
 
-          print('V1 capture_perf_snapshot:', q("""select * from internal.capture_perf_snapshot()"""), flush=True)
-          print('V2 ensure_partitions:', q("""select * from internal.ensure_monthly_partitions(1)"""), flush=True)
-          print('V3 set_perf_baseline:', q("""select internal.set_perf_baseline()"""), flush=True)
-          print('V4 detect_perf:', q("""select count(*) from internal.detect_perf_regressions()"""), flush=True)
-          print('V5 kg refresh:', q("""select public.refresh_knowledge_graph_health()"""), flush=True)
-          print('V6 kg health:', q("""select count(*) from public.get_knowledge_graph_health(null)"""), flush=True)
-          print('V7 matview:', q("""select count(*) from public.knowledge_graph_health"""), flush=True)
-          print('V8 partition health:', q("""select count(*) from internal.check_partition_health()"""), flush=True)
-          print('V9 test_partition:', q("""select * from internal.test_partition_automation()"""), flush=True)
-          print('V10 overloads:', q("""select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='internal' and p.proname='ensure_monthly_partitions'"""), flush=True)
+          print('F1 viewdef threads:', q("""select pg_get_viewdef('public.forum_threads_safe'::regclass) as d""")[:700], flush=True)
+          print('F2 viewdef posts:', q("""select pg_get_viewdef('public.forum_posts_safe'::regclass) as d""")[:500], flush=True)
+          print('F3 contagem:', q("""select (select count(*) from public.forum_threads) bruto, (select count(*) from public.forum_threads_safe) safe, (select count(*) from public.forum_threads where not is_published) rascunhos"""), flush=True)
+          print('F4 kg matview:', q("""select c.relkind, pg_get_viewdef('public.knowledge_graph_health'::regclass) is not null as tem_def from pg_class c where c.oid = 'public.knowledge_graph_health'::regclass"""), flush=True)
           PYEOF
