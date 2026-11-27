@@ -38,9 +38,14 @@ jobs:
                           time.sleep(delay); delay = min(delay * 2, 40); continue
                       return 'EXC %s' % e
 
-          print('R7 contagens:', q("""select 'agent_traces' t, count(*) n from public.agent_traces union all select 'agent_traces_v2', count(*) from public.agent_traces_v2 union all select 'audit_log', count(*) from public.audit_log union all select 'audit_log_v2', count(*) from public.audit_log_v2 union all select 'trace_events', count(*) from public.trace_events union all select 'trace_events_v2', count(*) from public.trace_events_v2"""), flush=True)
-          print('R8 objetos:', q("""select c.relname, c.relkind, (select count(*) from pg_index i where i.indrelid = c.oid) as idx, (select count(*) from pg_trigger t where t.tgrelid = c.oid and not t.tgisinternal) as trg, (select count(*) from pg_policy p where p.polrelid = c.oid) as pol from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('agent_traces','agent_traces_v2','audit_log','audit_log_v2','trace_events','trace_events_v2') order by 1"""), flush=True)
-          print('R9 ledger:', q("""select version from supabase_migrations.schema_migrations where version in ('20260513143630','20260513164800','20261126220000','20261126234500','20261127000000') order by 1"""), flush=True)
-          print('R10 dependentes agent_traces:', q("""select distinct dep.relname from pg_depend d join pg_rewrite r on r.oid = d.objid join pg_class dep on dep.oid = r.ev_class where d.refobjid = 'public.agent_traces'::regclass and dep.relname <> 'agent_traces' order by 1"""), flush=True)
-          print('R11 particoes _v2:', q("""select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname ~ '^(agent_traces|audit_log|trace_events)_v2_20' order by 1"""), flush=True)
+          print('V1 capture_perf_snapshot:', q("""select * from internal.capture_perf_snapshot()"""), flush=True)
+          print('V2 ensure_partitions:', q("""select * from internal.ensure_monthly_partitions(1)"""), flush=True)
+          print('V3 set_perf_baseline:', q("""select internal.set_perf_baseline()"""), flush=True)
+          print('V4 detect_perf:', q("""select count(*) from internal.detect_perf_regressions()"""), flush=True)
+          print('V5 kg refresh:', q("""select public.refresh_knowledge_graph_health()"""), flush=True)
+          print('V6 kg health:', q("""select count(*) from public.get_knowledge_graph_health(null)"""), flush=True)
+          print('V7 matview:', q("""select count(*) from public.knowledge_graph_health"""), flush=True)
+          print('V8 partition health:', q("""select count(*) from internal.check_partition_health()"""), flush=True)
+          print('V9 test_partition:', q("""select * from internal.test_partition_automation()"""), flush=True)
+          print('V10 overloads:', q("""select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='internal' and p.proname='ensure_monthly_partitions'"""), flush=True)
           PYEOF
