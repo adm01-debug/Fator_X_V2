@@ -1,0 +1,47 @@
+name: Sonda de estado real (uso unico)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/sonda-fix.yml
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Interrogar banco
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: qdlnzopxrlsoljcrcmzv
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error
+          TOKEN = os.environ['TOKEN']; REF = os.environ['REF']
+          URL = f'https://api.supabase.com/v1/projects/{REF}/database/query'
+
+          def q(sql, tries=6):
+              delay = 4
+              for t in range(tries):
+                  req = urllib.request.Request(URL, method='POST',
+                      data=json.dumps({'query': sql}).encode(),
+                      headers={'Authorization': f'Bearer {TOKEN}', 'Content-Type': 'application/json'})
+                  try:
+                      with urllib.request.urlopen(req, timeout=180) as r:
+                          return r.read().decode()[:900]
+                  except urllib.error.HTTPError as e:
+                      b = e.read().decode()[:400]
+                      if e.code in (429, 500, 502, 503, 504) and t < tries - 1:
+                          time.sleep(delay); delay = min(delay * 2, 40); continue
+                      return 'ERR %s %s' % (e.code, b)
+                  except Exception as e:
+                      if t < tries - 1:
+                          time.sleep(delay); delay = min(delay * 2, 40); continue
+                      return 'EXC %s' % e
+
+          print('R1 relacoes:', q("""select c.relname, c.relkind, coalesce(pg_get_partkeydef(c.oid),'-') as partkey from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('agent_traces','audit_log','trace_events','knowledge_graph_health','agent_traces_v2','audit_log_v2','trace_events_v2') order by 1"""), flush=True)
+          print('R2 funcoes:', q("""select p.proname, pg_get_function_identity_arguments(p.oid) as args, pg_get_function_result(p.oid) as ret from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'internal' and p.proname in ('capture_perf_snapshot','ensure_monthly_partitions','set_perf_baseline','detect_perf_regressions') order by 1,2"""), flush=True)
+          print('R3 matview:', q("""select schemaname, matviewname from pg_matviews where matviewname like 'knowledge_graph%'"""), flush=True)
+          print('R4 kg funcs:', q("""select p.proname, pg_get_function_identity_arguments(p.oid) as args from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like '%knowledge_graph%' order by 1"""), flush=True)
+          print('R5 cron:', q("""select jobname, schedule from cron.job order by 1"""), flush=True)
+          print('R6 ledger:', q("""select version from supabase_migrations.schema_migrations order by version desc limit 6"""), flush=True)
+          PYEOF
