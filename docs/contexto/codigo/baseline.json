@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "600a789ce307155fc00122ee965b77605464f6b0",
+  "commit": "7c1b7bba175ea88dd36d22e99cac9a9854376f4d",
   "branch": "main",
-  "data_commit": "2026-11-28T19:33:48-03:00",
+  "data_commit": "2026-11-28T19:52:55-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7c1b7bb",
+    "data": "2026-11-28",
+    "assunto": "fix(docs): regenera openapi e remove import morto do gerador (#245)"
+   },
    {
     "sha": "600a789",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "7bb0690",
     "data": "2026-11-27",
     "assunto": "chore(banco): registra o estado verificado do banco de producao (#208)"
-   },
-   {
-    "sha": "1e12e71",
-    "data": "2026-11-27",
-    "assunto": "infra(banco): sonda somente leitura do schema de producao (#207)"
    }
   ],
-  "arquivos_mudados_7d": 160,
+  "arquivos_mudados_7d": 162,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 124
+    "commits": 125
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2086,
   "arquivos_codigo": 1495,
-  "linhas_codigo": 327679,
+  "linhas_codigo": 327675,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -428,7 +428,7 @@
   },
   "scripts/generate-openapi.ts": {
    "arquivos": 1,
-   "linhas": 50
+   "linhas": 46
   },
   "scripts/graphify-local.mjs": {
    "arquivos": 1,

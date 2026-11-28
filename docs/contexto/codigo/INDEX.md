@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `600a789ce307155fc00122ee965b77605464f6b0` (2026-11-28T19:33:48-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7c1b7bba175ea88dd36d22e99cac9a9854376f4d` (2026-11-28T19:52:55-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2086 |
 | arquivos_codigo | 1495 |
-| linhas_codigo | 327679 |
+| linhas_codigo | 327675 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -437,7 +437,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15640 nós · 39785 arestas · 1406 comunidades · grafo do commit `600a789c`
+- 15640 nós · 39785 arestas · 1406 comunidades · grafo do commit `7c1b7bba`
 - comunidades maiores: lucide-react (324), react (312), mod.ts (228), App.tsx (170), tabs.tsx (144), SuperCerebroPage.tsx (143), cn (140), Onda 1 — Segurança e risco de perda de dado (etapas 001–062) (124), ref_node_fs (117), fetchWithTimeout (116), templateSkillLinkService.ts (115), PageHeader.tsx (111)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -588,6 +588,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `7c1b7bb` fix(docs): regenera openapi e remove import morto do gerador (#245)
 - 2026-11-28 `600a789` test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)
 - 2026-11-28 `cc660ae` chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)
 - 2026-11-28 `bcb2a01` feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)
@@ -602,7 +603,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `8c3ae03` fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)
 - 2026-11-27 `e8131ba` feat(seguranca): liga a trilha de auditoria que estava morta (#219)
 - 2026-11-27 `42ee11a` fix: alimenta a tela de vulnerabilidades (token do Dependabot + fonte no CHECK) (#218)
-- 2026-11-27 `c2d780f` fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

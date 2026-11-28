@@ -293,7 +293,7 @@
   {
    "arquivo": "scripts/generate-openapi.ts",
    "descricao": null,
-   "linhas": 50,
+   "linhas": 46,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
