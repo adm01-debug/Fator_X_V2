@@ -55,7 +55,8 @@ async function calculateCost(
   try {
     const { data: pricing } = await supabase
       .from('model_pricing')
-      .select('model_pattern, input_cost_per_1k, output_cost_per_1k');
+      .select('model_pattern, input_cost_per_1k, output_cost_per_1k')
+      .is('effective_to', null);
     if (pricing) {
       // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o"
       const sorted = [...pricing].sort(

@@ -38,9 +38,12 @@ export async function getModelPricing(
   model: string,
 ): Promise<ModelPricing | null> {
   const fullModel = model.includes('/') ? model : `${provider}/${model}`;
+  // Só faixas vigentes: sem esse filtro uma linha de preço já encerrada
+  // continuaria a ser usada para calcular custo novo.
   const { data: pricingList, error } = await supabase
     .from('model_pricing')
     .select('*')
+    .is('effective_to', null)
     .order('model_pattern');
 
   const availablePricing =
