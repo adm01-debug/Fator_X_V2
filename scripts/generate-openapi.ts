@@ -1,4 +1,4 @@
-import { _readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
+import { writeFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 const FUNCTIONS_DIR = join(process.cwd(), 'supabase/functions');
@@ -12,7 +12,7 @@ function generateOpenAPI() {
   let yaml = `openapi: 3.0.0
 info:
   title: Nexus Agents Studio API
-  description: API documentation for the 66 Edge Functions of the Nexus platform.
+  description: API documentation for the ${functions.length} Edge Functions of the Nexus platform.
   version: 1.0.0
 servers:
   - url: https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1
@@ -36,10 +36,6 @@ paths:
         '500':
           description: Internal server error
 `;
-  }
-
-  if (!existsSync(join(process.cwd(), 'docs/api'))) {
-    // This will be handled by the environment
   }
 
   writeFileSync(OUTPUT_FILE, yaml);
