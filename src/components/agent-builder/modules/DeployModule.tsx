@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { fromTable } from '@/lib/supabaseExtended';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import type { AgentConfig } from '@/types/agentTypes';
@@ -29,6 +29,7 @@ import { toast } from 'sonner';
 
 import { getWorkspaceId } from '@/lib/agentService';
 import { compileAgentForOpenclaw } from '@/lib/openclawCompiler';
+import { computeReadiness, PRODUCTION_READY_THRESHOLD } from '@/lib/agentReadinessScore';
 import { publishAgentToOpenclaw } from '@/services/openclawDeployService';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
@@ -149,9 +150,20 @@ export function DeployModule() {
   const channels = agent.deploy_channels.length > 0 ? agent.deploy_channels : DEFAULT_CHANNELS;
   const kpis = agent.monitoring_kpis.length > 0 ? agent.monitoring_kpis : DEFAULT_KPIS;
 
+  const readiness = useMemo(() => computeReadiness(agent), [agent]);
+  const notProductionReady = readiness.total < PRODUCTION_READY_THRESHOLD;
+
   const handlePublishToOpenclaw = async () => {
     if (!agent.id) {
       toast.error('Salve o agente antes de publicar no OpenClaw.');
+      return;
+    }
+    if (notProductionReady) {
+      const pendentes = readiness.blockers.slice(0, 3).join('; ');
+      toast.error(
+        `Score de prontid\u00e3o ${readiness.total}/100 (m\u00ednimo ${PRODUCTION_READY_THRESHOLD}). ` +
+          (pendentes ? `Pend\u00eancias: ${pendentes}` : 'Resolva as pend\u00eancias na aba Prontid\u00e3o.'),
+      );
       return;
     }
     setPublishing(true);
@@ -655,7 +667,12 @@ export function DeployModule() {
                 variant="outline"
                 className="w-full h-11 rounded-2xl border-primary/40 gap-2"
                 onClick={handlePublishToOpenclaw}
-                disabled={publishing || !agent.id}
+                disabled={publishing || !agent.id || notProductionReady}
+                title={
+                  notProductionReady
+                    ? `Score de prontid\u00e3o ${readiness.total}/100 \u2014 m\u00ednimo ${PRODUCTION_READY_THRESHOLD} para publicar`
+                    : undefined
+                }
               >
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
