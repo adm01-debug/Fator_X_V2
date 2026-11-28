@@ -6075,7 +6075,8 @@
    "src/components/ui/slider.tsx",
    "src/components/ui/switch.tsx",
    "src/components/voice/AudioVisualizer.tsx",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/services/voiceAgentService.ts"
   ],
   "src/pages/VoiceAgentsPage.tsx": [
    "src/components/ui/badge.tsx",

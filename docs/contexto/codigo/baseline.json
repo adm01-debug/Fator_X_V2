@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ebb2d0fcbaaa47c50ed13c785759d698740fee3a",
+  "commit": "f58e5b0acb46e85a71b947a58ca28f215a996717",
   "branch": "main",
-  "data_commit": "2026-11-28T14:14:32-03:00",
+  "data_commit": "2026-11-28T14:20:35-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "f58e5b0",
+    "data": "2026-11-28",
+    "assunto": "fix(voz): liga o estudio de voz as edges reais de sessao, STT e resposta (#229)"
+   },
    {
     "sha": "ebb2d0f",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "a3a3a9b",
     "data": "2026-11-27",
     "assunto": "feat(obs): botão de smoke test pg_net na tela de System Jobs (#186)"
-   },
-   {
-    "sha": "e33e3a8",
-    "data": "2026-11-27",
-    "assunto": "fix(voice): alinha o schema da edge voice-session ao handler (#183)"
    }
   ],
-  "arquivos_mudados_7d": 146,
+  "arquivos_mudados_7d": 145,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 114
+    "commits": 115
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2077,
-  "arquivos_codigo": 1486,
-  "linhas_codigo": 326766,
+  "arquivos_total": 2078,
+  "arquivos_codigo": 1487,
+  "linhas_codigo": 326906,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 367,
   "cron_jobs": 40,
-  "testes": 260,
+  "testes": 261,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -508,7 +508,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52172
+   "linhas": 52253
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -523,8 +523,8 @@
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 211,
-   "linhas": 31300
+   "arquivos": 212,
+   "linhas": 31359
   },
   "src/tests": {
    "arquivos": 2,

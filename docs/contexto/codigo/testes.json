@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 260,
+ "total": 261,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 244
+  "unit": 245
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 217
+   "arquivos": 218
   },
   {
    "padrao": "outro",
@@ -2272,6 +2272,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/voice-ciclo-real.test.ts",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [
+    "src/services/voiceAgentService.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/webhook-trigger.test.ts",
    "tipo": "unit",
    "linhas": 131,
@@ -2655,7 +2664,7 @@
   "src/services/templateSkillRegistry.ts": 4,
   "src/services/vaultSyncService.ts": 1,
   "src/services/visionService.ts": 1,
-  "src/services/voiceAgentService.ts": 1,
+  "src/services/voiceAgentService.ts": 2,
   "src/services/webhookTriggerService.ts": 3,
   "src/services/whatsappOutboundService.ts": 1,
   "src/services/whatsappWebhookService.ts": 1,

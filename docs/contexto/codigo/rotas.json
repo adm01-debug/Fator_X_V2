@@ -8216,16 +8216,22 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "voice_sessions"
+   ],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "voice-session",
+    "voice-synthesize",
+    "voice-transcribe"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "agent",
     "user"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
