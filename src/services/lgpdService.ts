@@ -16,6 +16,7 @@ export interface ConsentRecord {
 export interface DeletionRequest {
   id: string;
   reason: string | null;
+  scope?: string | null;
   status: string;
   requested_at: string;
 }
@@ -65,6 +66,22 @@ export async function exportMyData(): Promise<ExportPayload> {
 }
 
 export async function requestDeletion(
+  scope: string,
+  reason?: string,
+): Promise<DeletionResult> {
+  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+    body: { action: 'request_deletion', scope, reason },
+  });
+  if (error) throw error;
+  const result = data as DeletionResult;
+  return {
+    request_id: result?.request_id ?? null,
+    deleted: result?.deleted ?? {},
+    items_deleted: result?.items_deleted ?? 0,
+  };
+}
+
+export async function deleteMyData(
   scope: string,
   reason?: string,
 ): Promise<DeletionResult> {
