@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cc660ae2483a641d3ab29e925eaba76d05a82ca6",
+  "commit": "600a789ce307155fc00122ee965b77605464f6b0",
   "branch": "main",
-  "data_commit": "2026-11-28T18:29:59-03:00",
+  "data_commit": "2026-11-28T19:33:48-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "600a789",
+    "data": "2026-11-28",
+    "assunto": "test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)"
+   },
    {
     "sha": "cc660ae",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "1e12e71",
     "data": "2026-11-27",
     "assunto": "infra(banco): sonda somente leitura do schema de producao (#207)"
-   },
-   {
-    "sha": "c10942b",
-    "data": "2026-11-27",
-    "assunto": "infra(banco): lote unico das 13 migrations pendentes em producao (#203)"
    }
   ],
-  "arquivos_mudados_7d": 158,
+  "arquivos_mudados_7d": 160,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 123
+    "commits": 124
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2084,
-  "arquivos_codigo": 1493,
-  "linhas_codigo": 327366,
+  "arquivos_total": 2086,
+  "arquivos_codigo": 1495,
+  "linhas_codigo": 327679,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 367,
   "cron_jobs": 40,
-  "testes": 265,
+  "testes": 267,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -523,8 +523,8 @@
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 216,
-   "linhas": 31603
+   "arquivos": 218,
+   "linhas": 31916
   },
   "src/tests": {
    "arquivos": 2,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cc660ae2483a641d3ab29e925eaba76d05a82ca6",
+  "sha": "600a789ce307155fc00122ee965b77605464f6b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 22:12 UTC",
-  "files_total": 2089,
-  "code_files": 1864,
-  "code_lines": 371483
+  "generated_at": "2026-11-28 22:39 UTC",
+  "files_total": 2091,
+  "code_files": 1866,
+  "code_lines": 371796
  },
  "version": "1.3.2",
- "facts_hash": "24905ea52b1cf884",
+ "facts_hash": "eec3467d2d423af4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -276,7 +276,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 719,
+   ".ts": 721,
    ".tsx": 715,
    ".sql": 370,
    ".mjs": 48,
@@ -62843,8 +62843,8 @@
   },
   {
    "module": "src/test",
-   "files": 216,
-   "lines": 31603,
+   "files": 218,
+   "lines": 31916,
    "tables": [
     "tabela"
    ],
@@ -62908,6 +62908,7 @@
     "src/test/animated-counter.test.tsx",
     "src/test/app-sidebar.test.tsx",
     "src/test/architecture-dual-client.test.ts",
+    "src/test/auditService-cobertura.test.ts",
     "src/test/auth-context-signin.test.tsx",
     "src/test/automation-template.test.ts",
     "src/test/basesService.test.ts",
@@ -62974,8 +62975,7 @@
     "src/test/i18n-interpolation.test.tsx",
     "src/test/i18n.test.ts",
     "src/test/kanbanService.test.ts",
-    "src/test/knowledge-embedding-health-service.test.ts",
-    "src/test/knowledge-embeddings-health.test.tsx"
+    "src/test/knowledge-embedding-health-service.test.ts"
    ]
   },
   {
@@ -107235,6 +107235,50 @@
     "name": "só existe uma implementação de syncExternalAuth"
    },
    {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "logAudit"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "envia action, entity_type, entity_id e metadata para log_audit_entry"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "normaliza entity_id e metadata ausentes para null e objeto vazio"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "nao lanca quando o rpc retorna erro — auditar nunca quebra o fluxo do chamador"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "nao lanca quando o rpc rejeita a promise"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "audit wrappers"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "agentDuplicated grava o par id original -> novo id"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "secretCreated nao expoe valor do segredo, apenas o nome da chave"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "skillThresholdCalibrated preenche os defaults de escala e instabilidade"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "skillThresholdCalibrated omite override_reason quando nao ha justificativa"
+   },
+   {
+    "file": "src/test/auditService-cobertura.test.ts",
+    "name": "skillThresholdCalibrated registra override_reason quando o curador passa a justificativa"
+   },
+   {
     "file": "src/test/auth-context-signin.test.tsx",
     "name": "signIn preserva o resultado de autenticação ao registrar auditoria"
    },
@@ -113709,6 +113753,58 @@
    {
     "file": "src/test/sidebar-persistence.test.ts",
     "name": "returns true when stored as "
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "getCachedSignedUrl"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "busca no Storage e devolve a URL na primeira chamada"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "serve do cache na segunda chamada sem tocar o Storage"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "tenta novamente apos erro transitorio e devolve a URL"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "devolve null e registra erro quando as 3 tentativas falham"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "invalidateSignedUrl"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "descarta a entrada em cache, forcando nova busca no proximo get"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "refetchSignedUrl ignora o cache mesmo com entrada valida"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "telemetria"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "calcula hitRate e avgFetchMs a partir das contagens"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "hitRate e 0 antes de qualquer acesso"
+   },
+   {
+    "file": "src/test/signedUrlCache-cobertura.test.ts",
+    "name": "subscribe emite o snapshot imediato e a cada atualizacao"
    },
    {
     "file": "src/test/silent-error-guard.test.ts",
@@ -183053,6 +183149,24 @@
     "só existe uma implementação de syncExternalAuth"
    ]
   },
+  "src/test/auditService-cobertura.test.ts": {
+   "path": "src/test/auditService-cobertura.test.ts",
+   "lines": 160,
+   "is_test": true,
+   "tests": [
+    "logAudit",
+    "envia action, entity_type, entity_id e metadata para log_audit_entry",
+    "normaliza entity_id e metadata ausentes para null e objeto vazio",
+    "nao lanca quando o rpc retorna erro — auditar nunca quebra o fluxo do chamador",
+    "nao lanca quando o rpc rejeita a promise",
+    "audit wrappers",
+    "agentDuplicated grava o par id original -> novo id",
+    "secretCreated nao expoe valor do segredo, apenas o nome da chave",
+    "skillThresholdCalibrated preenche os defaults de escala e instabilidade",
+    "skillThresholdCalibrated omite override_reason quando nao ha justificativa",
+    "skillThresholdCalibrated registra override_reason quando o curador passa a justificativa"
+   ]
+  },
   "src/test/auth-context-signin.test.tsx": {
    "path": "src/test/auth-context-signin.test.tsx",
    "lines": 94,
@@ -185840,6 +185954,26 @@
     "returns true when no stored value",
     "returns false when stored as ",
     "returns true when stored as "
+   ]
+  },
+  "src/test/signedUrlCache-cobertura.test.ts": {
+   "path": "src/test/signedUrlCache-cobertura.test.ts",
+   "lines": 153,
+   "is_test": true,
+   "tests": [
+    "getCachedSignedUrl",
+    "busca no Storage e devolve a URL na primeira chamada",
+    "serve do cache na segunda chamada sem tocar o Storage",
+    "coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao",
+    "tenta novamente apos erro transitorio e devolve a URL",
+    "devolve null e registra erro quando as 3 tentativas falham",
+    "invalidateSignedUrl",
+    "descarta a entrada em cache, forcando nova busca no proximo get",
+    "refetchSignedUrl ignora o cache mesmo com entrada valida",
+    "telemetria",
+    "calcula hitRate e avgFetchMs a partir das contagens",
+    "hitRate e 0 antes de qualquer acesso",
+    "subscribe emite o snapshot imediato e a cada atualizacao"
    ]
   },
   "src/test/silent-error-guard.test.ts": {
@@ -199367,10 +199501,20 @@
   }
  },
  "git": {
-  "sha": "cc660ae2483a641d3ab29e925eaba76d05a82ca6",
+  "sha": "600a789ce307155fc00122ee965b77605464f6b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "600a789",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)",
+    "files": [
+     "src/test/auditService-cobertura.test.ts",
+     "src/test/signedUrlCache-cobertura.test.ts"
+    ]
+   },
    {
     "sha": "cc660ae",
     "date": "2026-11-28",
@@ -199680,24 +199824,12 @@
      ".prbody.md",
      ".prbody2.md"
     ]
-   },
-   {
-    "sha": "ffdbf8c",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(busca): trechos do notebook direto do banco no Super Cerebro (#202)",
-    "files": [
-     "src/components/super-cerebro/SearchTab.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/services/notebookSearchService.ts",
-     "src/test/notebook-search-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    4
+    3
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
@@ -199718,6 +199850,14 @@
    [
     "docs/banco/estado-verificado.md",
     2
+   ],
+   [
+    "src/test/auditService-cobertura.test.ts",
+    1
+   ],
+   [
+    "src/test/signedUrlCache-cobertura.test.ts",
+    1
    ],
    [
     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
@@ -199765,14 +199905,6 @@
    ],
    [
     "src/services/agentEvolutionService.ts",
-    1
-   ],
-   [
-    "src/test/agent-evolucao-aprende.test.ts",
-    1
-   ],
-   [
-    "src/pages/PromptExperimentsPage.tsx",
     1
    ]
   ]

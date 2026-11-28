@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 265,
+ "total": 267,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 249
+  "unit": 251
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 222
+   "arquivos": 224
   },
   {
    "padrao": "outro",
@@ -494,6 +494,15 @@
     "src/lib/supabaseExtended.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/auditService-cobertura.test.ts",
+   "tipo": "unit",
+   "linhas": 160,
+   "testa": [
+    "src/lib/auditService.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/test/auth-context-signin.test.tsx",
@@ -1640,6 +1649,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/signedUrlCache-cobertura.test.ts",
+   "tipo": "unit",
+   "linhas": 153,
+   "testa": [
+    "src/lib/signedUrlCache.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/test/silent-error-guard.test.ts",
    "tipo": "unit",
    "linhas": 67,
@@ -2585,6 +2603,7 @@
   "src/lib/ag-ui/protocol.ts": 1,
   "src/lib/agentReadinessScore.ts": 1,
   "src/lib/agentService.ts": 1,
+  "src/lib/auditService.ts": 1,
   "src/lib/citationValidation.ts": 1,
   "src/lib/curationHighlight.ts": 1,
   "src/lib/frontmatter.ts": 1,
@@ -2596,6 +2615,7 @@
   "src/lib/promptCompiler.ts": 5,
   "src/lib/searchDsl.ts": 1,
   "src/lib/securityGuards.ts": 1,
+  "src/lib/signedUrlCache.ts": 1,
   "src/lib/skillComposer/skillDraft.ts": 1,
   "src/lib/skills/attribution.ts": 3,
   "src/lib/skills/calibrationCsv.ts": 3,

@@ -1209,7 +1209,7 @@
     "components/skills",
     "stores"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -2174,7 +2174,7 @@
     "components/super-cerebro",
     "services"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cc660ae248` · branch `main` · 2026-11-28 22:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `600a789ce3` · branch `main` · 2026-11-28 22:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4092,7 +4092,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3173 testes em 238 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3197 testes em 240 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4180,6 +4180,7 @@ _nenhum item encontrado_
 | `src/test/chat-thread-service.test.ts` | 13 | chatThreadService — ordenação do histórico · mapeia attachments JSONB para a UI quando existem · deixa attachments undefined quando a coluna vem nula · devolve as mensagens em ordem cronológica ainda que o banco responda DESC … |
 | `src/test/datahub-service.test.ts` | 13 | datahubService — guard de sessão e envelope · queryEntity aborta sem sessão e NÃO dispara requisição alguma · getEntityDetail também aborta sem sessão · queryEntity envia Bearer da sessão e o envelope de ação esperado … |
 | `src/test/rag-pipeline-service.test.ts` | 13 | ragPipelineService — invokers · embedTexts envia provider, dimensão e task de retrieval · rerankDocuments envia top_k e modelo · erros de embed e rerank viram exceção rotulada … |
+| `src/test/signedUrlCache-cobertura.test.ts` | 13 | getCachedSignedUrl · busca no Storage e devolve a URL na primeira chamada · serve do cache na segunda chamada sem tocar o Storage · coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao … |
 | `src/test/skill-demand-department-provenance.test.ts` | 13 | normalizeDepartmentConfidence · aceita numeric vindo como string do PostgREST · degrada valores inválidos para 0 em vez de propagar NaN · satura fora da faixa [0,1] … |
 | `src/test/skill-demand.test.ts` | 13 | classifyDemand · particiona o eixo numérico sem sobreposição · degrada entradas inválidas para zero · buildSkillDemandRows — 400 cenários simulados … |
 | `src/test/skill-prompt-overflow-alert.test.ts` | 13 | classifyAgentLoad — varredura de 0 a 120 · mantém invariantes em toda a faixa · não trata o teto exato como crítico · neutraliza entradas degeneradas … |
@@ -4196,6 +4197,7 @@ _nenhum item encontrado_
 | `src/test/status-badge.test.tsx` | 12 | StatusBadge · renders known status with correct label · renders unknown status with raw value as label · applies success class for production status … |
 | `supabase/functions/_shared/retry.test.ts` | 12 | sucesso imediato — 1 call · erro network transitório — recupera antes de esgotar · exaustão — sempre erro transitório · não-retriable — 4xx não repete … |
 | `src/test/accessibility.test.tsx` | 11 | Accessibility · EmptyState · has role=status and aria-label · hides icon from assistive tech … |
+| `src/test/auditService-cobertura.test.ts` | 11 | logAudit · envia action, entity_type, entity_id e metadata para log_audit_entry · normaliza entity_id e metadata ausentes para null e objeto vazio · nao lanca quando o rpc retorna erro — auditar nunca quebra o fluxo do chamador … |
 | `src/test/curation-realtime.test.ts` | 11 | shouldRefreshCurationFeed — casos determinísticos · INSERT manual ativo dispara em  · soft delete dispara nos dois filtros (sai de um, entra no outro) · escrita automática é ignorada em todos os filtros … |
 | `src/test/fine-tuning-page.test.tsx` | 11 | FineTuningPage · lista os jobs devolvidos pelo servico em vez de dados fixos · nao inventa progresso nem loss que a edge nao produz · mostra estado vazio quando o servico nao devolve jobs … |
 | `src/test/forum-safe-views.test.ts` | 11 | knowledgeManagementService — fórum público pelas views seguras · listThreads lê a view mascarada e filtra pelo help center · listPosts lê a view mascarada de posts · getThread lê a view e incrementa view_count na tabela base … |
