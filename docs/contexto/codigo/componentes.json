@@ -7460,7 +7460,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 190,
+   "usado_por": 191,
    "orfao": false
   },
   {
@@ -7574,7 +7574,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 32,
+   "usado_por": 31,
    "orfao": false
   },
   {
@@ -7747,7 +7747,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 29,
+   "usado_por": 28,
    "orfao": false
   },
   {
@@ -7828,7 +7828,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 109,
+   "usado_por": 108,
    "orfao": false
   },
   {
@@ -10169,9 +10169,11 @@
     "SyntheticDataPage"
    ],
    "export_default": "SyntheticDataPage",
-   "linhas": 138,
+   "linhas": 235,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useCurrentWorkspace"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

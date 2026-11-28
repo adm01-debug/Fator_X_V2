@@ -7829,8 +7829,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -7839,16 +7841,29 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
+   "tabelas": [
+    "auth_attempts",
+    "synthetic_checks",
+    "user_roles",
+    "workspace_members"
+   ],
+   "rpcs": [
+    "get_my_2fa_status",
+    "get_synthetic_summary",
+    "is_user_locked_out"
+   ],
+   "edges": [
+    "synthetic-runner"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,

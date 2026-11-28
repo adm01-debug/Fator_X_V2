@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8c3ae0362d89cb0b03ce745561434d69da0e242d",
+  "sha": "ebb2d0fcbaaa47c50ed13c785759d698740fee3a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 17:15 UTC",
+  "generated_at": "2026-11-28 17:22 UTC",
   "files_total": 2082,
   "code_files": 1857,
-  "code_lines": 370786
+  "code_lines": 370883
  },
  "version": "1.3.2",
- "facts_hash": "ee06e8547323d3c9",
+ "facts_hash": "f0cb4e9045afd8b6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -56596,10 +56596,20 @@
     "path": "",
     "file": "src/pages/SyntheticDataPage.tsx",
     "component": "SyntheticDataPage",
-    "tables_transitive": [],
-    "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 16
+    "tables_transitive": [
+     "auth_attempts",
+     "synthetic_checks",
+     "user_roles",
+     "workspace_members"
+    ],
+    "invokes_transitive": [
+     "synthetic-runner"
+    ],
+    "rpc_transitive": [
+     "get_my_2fa_status",
+     "get_synthetic_summary"
+    ],
+    "deps_count": 22
    },
    {
     "path": "",
@@ -62298,7 +62308,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52075,
+   "lines": 52172,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -73879,6 +73889,10 @@
    {
     "file": "src/pages/SwarmOrchestrationPage.tsx",
     "msg": "Erro na comunicação A2A"
+   },
+   {
+    "file": "src/pages/SyntheticDataPage.tsx",
+    "msg": "Informe um nome para o check"
    },
    {
     "file": "src/pages/SyntheticMonitoringPage.tsx",
@@ -104114,12 +104128,6 @@
     "name": "applyTemplate",
     "params": "tpl: typeof SECRET_TEMPLATES[number]",
     "body": "setRegName(tpl.name); setRegCategory(tpl.category); setRegInterval(tpl.rotation_interval_days); if (tpl.provider) setRegProvider(tpl.provider);"
-   },
-   {
-    "file": "src/pages/SyntheticDataPage.tsx",
-    "name": "generate",
-    "params": "",
-    "body": "setRunning(true); setProgress(0); setGenerated([]); const samples = [ { prompt: \"Como cancelo minha assinatura?\", completion: \"Para cancelar, acesse Configurações > Plano e clique em Cancelar.\" }, { prompt: \"Qual o prazo de entrega?\", completion: \"O prazo padrão é de 5-7 dias úteis para todo Brasil.\" }, { prompt: \"Como solicito reembolso?\", completion: \"Você pode solicitar em até 30 dias via central de ajuda.\" }, ]; for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 400)); setP …"
    },
    {
     "file": "src/pages/VendorsPage.tsx",
@@ -171546,16 +171554,12 @@
   },
   "src/pages/SyntheticDataPage.tsx": {
    "path": "src/pages/SyntheticDataPage.tsx",
-   "lines": 138,
+   "lines": 235,
    "exports": [
     "function SyntheticDataPage"
    ],
-   "calc_fns": [
-    {
-     "name": "generate",
-     "params": "",
-     "body": "setRunning(true); setProgress(0); setGenerated([]); const samples = [ { prompt: \"Como cancelo minha assinatura?\", completion: \"Para cancelar, acesse Configurações > Plano e clique em Cancelar.\" }, { prompt: \"Qual o prazo de entrega?\", completion: \"O prazo padrão é de 5-7 dias úteis para todo Brasil.\" }, { prompt: \"Como solicito reembolso?\", completion: \"Você pode solicitar em até 30 dias via central de ajuda.\" }, ]; for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 400)); setP …"
-    }
+   "errors": [
+    "Informe um nome para o check"
    ]
   },
   "src/pages/SyntheticMonitoringPage.tsx": {
@@ -199156,10 +199160,19 @@
   }
  },
  "git": {
-  "sha": "8c3ae0362d89cb0b03ce745561434d69da0e242d",
+  "sha": "ebb2d0fcbaaa47c50ed13c785759d698740fee3a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "ebb2d0f",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)",
+    "files": [
+     "src/pages/SyntheticDataPage.tsx"
+    ]
+   },
    {
     "sha": "8c3ae03",
     "date": "2026-11-28",
@@ -199484,16 +199497,6 @@
     "files": [
      "supabase/migrations/20261126130000_forum_safe_views_is_published.sql"
     ]
-   },
-   {
-    "sha": "37702c7",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix(ci): guard de drift deixa de bloquear todo PR com migration nova (#165)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "scripts/db-drift-check.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -199534,6 +199537,10 @@
     2
    ],
    [
+    "src/pages/SyntheticDataPage.tsx",
+    1
+   ],
+   [
     "src/pages/VisionAgentsPage.tsx",
     1
    ],
@@ -199571,10 +199578,6 @@
    ],
    [
     "supabase/migrations/20261129016000_anon_sem_select_config_agente.sql",
-    1
-   ],
-   [
-    "src/App.tsx",
     1
    ]
   ]

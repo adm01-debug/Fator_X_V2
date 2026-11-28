@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8c3ae0362d` · branch `main` · 2026-11-28 17:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ebb2d0fcba` · branch `main` · 2026-11-28 17:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2661,10 +2661,6 @@ _nenhum item encontrado_
   ```
   setRegName(tpl.name); setRegCategory(tpl.category); setRegInterval(tpl.rotation_interval_days); if (tpl.provider) setRegProvider(tpl.provider);
   ```
-- **generate()** — `src/pages/SyntheticDataPage.tsx`
-  ```
-  setRunning(true); setProgress(0); setGenerated([]); const samples = [ { prompt: "Como cancelo minha assinatura?", completion: "Para cancelar, acesse Configurações > Plano e clique em Cancelar." }, { prompt: "Qual o prazo de entrega?", completion: "O prazo padrão é de 5-7 dias úteis para todo Brasil." }, { prompt: "Como solicito reembolso?", completion: "Você pode solicitar em até 30 dias via central de ajuda." }, ]; for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 400)); setP …
-  ```
 - **ScoreInput({ label, value, onChange }: { label: string; value: number; onChange: (n: number)** — `src/pages/VendorsPage.tsx`
   ```
   void }) {
@@ -4060,7 +4056,7 @@ _nenhum item encontrado_
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
 | Não foi possível carregar a fila de revisão. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
 | ${failures.length} não puderam ser enfileiradas. | `src/components/skills/SkillReclassifyDialog.tsx` |
-| … +551 linhas — lista completa em `context.json` | |
+| … +552 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8c3ae0362d89cb0b03ce745561434d69da0e242d",
+  "commit": "ebb2d0fcbaaa47c50ed13c785759d698740fee3a",
   "branch": "main",
-  "data_commit": "2026-11-28T14:14:16-03:00",
+  "data_commit": "2026-11-28T14:14:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "ebb2d0f",
+    "data": "2026-11-28",
+    "assunto": "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)"
+   },
    {
     "sha": "8c3ae03",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "e33e3a8",
     "data": "2026-11-27",
     "assunto": "fix(voice): alinha o schema da edge voice-session ao handler (#183)"
-   },
-   {
-    "sha": "79b93e5",
-    "data": "2026-11-27",
-    "assunto": "feat(geo): descobre o pais por endereco ou coordenadas na governanca (#182)"
    }
   ],
-  "arquivos_mudados_7d": 145,
+  "arquivos_mudados_7d": 146,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 113
+    "commits": 114
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2077,
   "arquivos_codigo": 1486,
-  "linhas_codigo": 326669,
+  "linhas_codigo": 326766,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -508,7 +508,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52075
+   "linhas": 52172
   },
   "src/security.test.ts": {
    "arquivos": 1,

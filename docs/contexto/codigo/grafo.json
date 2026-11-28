@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 190
+   "importado_por": 191
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 109
+   "importado_por": 108
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -110,7 +110,7 @@
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
-   "importado_por": 32
+   "importado_por": 31
   },
   {
    "arquivo": "src/services/notesService.ts",
@@ -118,7 +118,7 @@
   },
   {
    "arquivo": "src/components/ui/slider.tsx",
-   "importado_por": 29
+   "importado_por": 28
   },
   {
    "arquivo": "src/services/skillsRegistryService.ts",

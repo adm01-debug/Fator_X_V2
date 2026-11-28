@@ -943,7 +943,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 16,
+   "usado_por": 17,
    "usado_por_arquivos": [
     "src/components/slack/SlackAgentNotificationsPanel.tsx",
     "src/components/slack/SlackBotBindingPanel.tsx",
@@ -960,7 +960,8 @@
     "src/components/super-cerebro/notebook/VaultSyncPanel.tsx",
     "src/hooks/useSlackConfig.ts",
     "src/pages/AgentMetricsPage.tsx",
-    "src/pages/SuperCerebroPage.tsx"
+    "src/pages/SuperCerebroPage.tsx",
+    "src/pages/SyntheticDataPage.tsx"
    ],
    "coberto_por_testes": 0
   },

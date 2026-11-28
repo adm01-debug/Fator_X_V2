@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)",
    "fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)",
    "feat(seguranca): liga a trilha de auditoria que estava morta (#219)",
    "fix: alimenta a tela de vulnerabilidades (token do Dependabot + fonte no CHECK) (#218)",
-   "fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)",
-   "chore(deps): zera as 2 vulnerabilidades criticas do Dependabot (#216)"
+   "fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
