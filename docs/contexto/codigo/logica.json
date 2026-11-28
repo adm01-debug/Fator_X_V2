@@ -4018,7 +4018,7 @@
     "updateSkillOutcome"
    ],
    "export_default": null,
-   "linhas": 184,
+   "linhas": 222,
    "tabelas": [
     "agent_skills",
     "agent_traces"
@@ -4035,7 +4035,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {

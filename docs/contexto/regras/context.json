@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b684427653cd9b589e5e55d82d50f80845796ba9",
+  "sha": "acf2d3c2bf930a1e1a22638a743af9bf924f58bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 19:28 UTC",
-  "files_total": 2083,
-  "code_files": 1858,
-  "code_lines": 371010
+  "generated_at": "2026-11-28 19:42 UTC",
+  "files_total": 2084,
+  "code_files": 1859,
+  "code_lines": 371120
  },
  "version": "1.3.2",
- "facts_hash": "53b96a52a832d273",
+ "facts_hash": "073d320597a58360",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -276,7 +276,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 716,
+   ".ts": 717,
    ".tsx": 712,
    ".sql": 370,
    ".mjs": 48,
@@ -62509,7 +62509,7 @@
   {
    "module": "src/services",
    "files": 172,
-   "lines": 34429,
+   "lines": 34467,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -62843,8 +62843,8 @@
   },
   {
    "module": "src/test",
-   "files": 212,
-   "lines": 31359,
+   "files": 213,
+   "lines": 31431,
    "tables": [
     "tabela"
    ],
@@ -62898,6 +62898,7 @@
    "file_list": [
     "src/test/accessibility.test.tsx",
     "src/test/agent-card-service.test.ts",
+    "src/test/agent-evolucao-aprende.test.ts",
     "src/test/agent-evolution.test.ts",
     "src/test/agent-handoff.test.ts",
     "src/test/agent-installed-skills-page.test.tsx",
@@ -62974,8 +62975,7 @@
     "src/test/kanbanService.test.ts",
     "src/test/knowledge-embedding-health-service.test.ts",
     "src/test/knowledge-embeddings-health.test.tsx",
-    "src/test/knowledge-service.test.ts",
-    "src/test/lgpd-governance.test.ts"
+    "src/test/knowledge-service.test.ts"
    ]
   },
   {
@@ -76007,6 +76007,10 @@
    {
     "file": "src/services/agentDraftVersionsService.ts",
     "text": "Mantém limite por agente — descarta os mais antigos"
+   },
+   {
+    "file": "src/services/agentEvolutionService.ts",
+    "text": "falha ao gravar uma skill nao pode derrubar o relatorio inteiro"
    },
    {
     "file": "src/services/agentSkillLoadService.ts",
@@ -106720,6 +106724,22 @@
    {
     "file": "src/test/agent-card-service.test.ts",
     "name": "lista agentes ativos a partir de agents"
+   },
+   {
+    "file": "src/test/agent-evolucao-aprende.test.ts",
+    "name": "reflectAndEvolve grava o que aprende"
+   },
+   {
+    "file": "src/test/agent-evolucao-aprende.test.ts",
+    "name": "nao grava nada quando nao ha padrao repetido"
+   },
+   {
+    "file": "src/test/agent-evolucao-aprende.test.ts",
+    "name": "converte erro repetido em skill persistida"
+   },
+   {
+    "file": "src/test/agent-evolucao-aprende.test.ts",
+    "name": "nao duplica skill que o agente ja possui"
    },
    {
     "file": "src/test/agent-evolution.test.ts",
@@ -172391,7 +172411,7 @@
   },
   "src/services/agentEvolutionService.ts": {
    "path": "src/services/agentEvolutionService.ts",
-   "lines": 184,
+   "lines": 222,
    "exports": [
     "interface AgentSkill",
     "interface EvolutionReport",
@@ -172440,6 +172460,9 @@
      "created_at"
     ]
    },
+   "rule_comments": [
+    "falha ao gravar uma skill nao pode derrubar o relatorio inteiro"
+   ],
    "doc": "Agent Self-Evolution Service — Agents that learn from experience Inspired by ACE (kayba-ai) and OpenViking self-evolution Loop: Agent → Environment → Trace → Reflector → SkillManager → Skillbook → Agent"
   },
   "src/services/agentGraphService.ts": {
@@ -182711,6 +182734,17 @@
     "lê de agents, nunca da tabela fantasma",
     "deriva skills de config.tools — sem isso o card não passa em validateAgentCard",
     "lista agentes ativos a partir de agents"
+   ]
+  },
+  "src/test/agent-evolucao-aprende.test.ts": {
+   "path": "src/test/agent-evolucao-aprende.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "reflectAndEvolve grava o que aprende",
+    "nao grava nada quando nao ha padrao repetido",
+    "converte erro repetido em skill persistida",
+    "nao duplica skill que o agente ja possui"
    ]
   },
   "src/test/agent-evolution.test.ts": {
@@ -199193,10 +199227,20 @@
   }
  },
  "git": {
-  "sha": "b684427653cd9b589e5e55d82d50f80845796ba9",
+  "sha": "acf2d3c2bf930a1e1a22638a743af9bf924f58bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "acf2d3c",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)",
+    "files": [
+     "src/services/agentEvolutionService.ts",
+     "src/test/agent-evolucao-aprende.test.ts"
+    ]
+   },
    {
     "sha": "b684427",
     "date": "2026-11-28",
@@ -199514,17 +199558,6 @@
      "supabase/functions/geo-code/geo.test.ts",
      "supabase/functions/geo-code/geo.ts"
     ]
-   },
-   {
-    "sha": "26d3bba",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix(guardrails): testador da UI chamava a edge sem action e nunca via os rails (#181)",
-    "files": [
-     "src/components/security/GuardrailPolicies.tsx",
-     "src/services/securityService.ts",
-     "src/test/security-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -199538,10 +199571,6 @@
    ],
    [
     ".github/workflows/migrations-deploy.yml",
-    2
-   ],
-   [
-    "src/services/securityService.ts",
     2
    ],
    [
@@ -199563,6 +199592,14 @@
    [
     ".prbody2.md",
     2
+   ],
+   [
+    "src/services/agentEvolutionService.ts",
+    1
+   ],
+   [
+    "src/test/agent-evolucao-aprende.test.ts",
+    1
    ],
    [
     "src/pages/PromptExperimentsPage.tsx",
@@ -199597,15 +199634,11 @@
     1
    ],
    [
+    "src/services/securityService.ts",
+    1
+   ],
+   [
     "src/test/services.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261129018000_registrar_evento_seguranca.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261129017000_sbom_fonte_dependabot.sql",
     1
    ]
   ]

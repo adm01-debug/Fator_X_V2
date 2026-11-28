@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b684427653cd9b589e5e55d82d50f80845796ba9",
+  "commit": "acf2d3c2bf930a1e1a22638a743af9bf924f58bb",
   "branch": "main",
-  "data_commit": "2026-11-28T16:23:57-03:00",
+  "data_commit": "2026-11-28T16:41:54-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "acf2d3c",
+    "data": "2026-11-28",
+    "assunto": "fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)"
+   },
    {
     "sha": "b684427",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "ffdbf8c",
     "data": "2026-11-27",
     "assunto": "feat(busca): trechos do notebook direto do banco no Super Cerebro (#202)"
-   },
-   {
-    "sha": "18aacbd",
-    "data": "2026-11-27",
-    "assunto": "fix(2fa): ativacao e validacao do segundo fator via RPC do banco (#201)"
    }
   ],
-  "arquivos_mudados_7d": 145,
+  "arquivos_mudados_7d": 146,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 117
+    "commits": 118
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2078,
-  "arquivos_codigo": 1487,
-  "linhas_codigo": 326893,
+  "arquivos_total": 2079,
+  "arquivos_codigo": 1488,
+  "linhas_codigo": 327003,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 367,
   "cron_jobs": 40,
-  "testes": 261,
+  "testes": 262,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -516,15 +516,15 @@
   },
   "src/services": {
    "arquivos": 172,
-   "linhas": 34429
+   "linhas": 34467
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 212,
-   "linhas": 31359
+   "arquivos": 213,
+   "linhas": 31431
   },
   "src/tests": {
    "arquivos": 2,

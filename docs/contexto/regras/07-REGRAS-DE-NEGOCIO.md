@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b684427653` · branch `main` · 2026-11-28 19:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `acf2d3c2bf` · branch `main` · 2026-11-28 19:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4090,7 +4090,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3155 testes em 234 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3159 testes em 235 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4300,6 +4300,7 @@ _nenhum item encontrado_
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
 | `src/components/slack/__tests__/SlackOnboardingWizard.test.tsx` | 4 | SlackOnboardingWizard · renderiza passo 1 por padrão · avança e volta entre passos · dispara verifyConnection no passo 3 |
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
+| `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/cost-anomaly-service.test.ts` | 4 | costAnomalyService.listBaselines · ordena pelas mais recentes e aplica o teto informado · filtra por escopo apenas quando informado · lança em erro — o painel precisa distinguir falha de baseline ausente |
 | `src/test/error-boundary.test.tsx` | 4 | ErrorBoundary · renders children when there is no error · renders error UI when a child throws · renders custom fallback when provided |
@@ -4766,6 +4767,7 @@ _nenhum item encontrado_
 | ─── Validation (server-side check) ───────────────────────────── | `src/services/accessControlService.ts` |
 | Limite de 1000 traces por padrão para não travar a UI; suficiente para | `src/services/agentBehaviorImpactService.ts` |
 | Mantém limite por agente — descarta os mais antigos | `src/services/agentDraftVersionsService.ts` |
+| falha ao gravar uma skill nao pode derrubar o relatorio inteiro | `src/services/agentEvolutionService.ts` |
 | join mínimo (`skill_registry.name`), agregada no cliente. O motivo de não | `src/services/agentSkillLoadService.ts` |
 | * NÃO altera a lógica de qual grupo é copiado — apenas patcheia o resultado | `src/services/agentsService.ts` |
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
@@ -4814,5 +4816,4 @@ _nenhum item encontrado_
 | puro: o SQL cobre o caso dominante — `description = ''` — e o resto é regra | `src/services/skillEnrichmentService.ts` |
 | de negócio que muda mais rápido que schema e merece ser testável sem banco. | `src/services/skillEnrichmentService.ts` |
 | * Mesma regra do fallback de classificação, e pelo mesmo motivo: 402 (créditos) | `src/services/skillEnrichmentService.ts` |
-| * Onde o próximo lote deve começar. */ | `src/services/skillHarvestService.ts` |
-| … +183 linhas — lista completa em `context.json` | |
+| … +184 linhas — lista completa em `context.json` | |
