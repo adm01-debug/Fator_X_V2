@@ -1,0 +1,71 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const upserts: Array<Record<string, unknown>> = [];
+let skillbook: Array<Record<string, unknown>> = [];
+
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: () => ({
+      select: () => ({
+        eq: (col: string, val: unknown) => ({
+          gte: () => ({ order: () => Promise.resolve({ data: traces, error: null }) }),
+          order: () =>
+            Promise.resolve({
+              data: col === 'agent_id' ? skillbook : [],
+              error: null,
+            }),
+          single: () => Promise.resolve({ data: null, error: null }),
+          _val: val,
+        }),
+      }),
+      upsert: (row: Record<string, unknown>) => {
+        upserts.push(row);
+        skillbook = [...skillbook, row];
+        return {
+          select: () => ({ single: () => Promise.resolve({ data: row, error: null }) }),
+        };
+      },
+      update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+    }),
+  },
+}));
+
+let traces: Array<Record<string, unknown>> = [];
+
+describe('reflectAndEvolve grava o que aprende', () => {
+  beforeEach(() => {
+    upserts.length = 0;
+    skillbook = [];
+    traces = [];
+  });
+
+  it('nao grava nada quando nao ha padrao repetido', async () => {
+    traces = [{ level: 'error', event: 'timeout' }];
+    const { reflectAndEvolve } = await import('@/services/agentEvolutionService');
+    await reflectAndEvolve('agent-1', 24);
+    expect(upserts).toHaveLength(0);
+  });
+
+  it('converte erro repetido em skill persistida', async () => {
+    traces = [
+      { level: 'error', event: 'rate_limit' },
+      { level: 'error', event: 'rate_limit' },
+      { level: 'error', event: 'rate_limit' },
+    ];
+    const { reflectAndEvolve } = await import('@/services/agentEvolutionService');
+    await reflectAndEvolve('agent-1', 24);
+    expect(upserts).toHaveLength(1);
+    expect(upserts[0]).toMatchObject({ agent_id: 'agent-1', skill_name: 'avoid-rate_limit' });
+  });
+
+  it('nao duplica skill que o agente ja possui', async () => {
+    skillbook = [{ agent_id: 'agent-1', skill_name: 'avoid-rate_limit', confidence: 0.6 }];
+    traces = [
+      { level: 'error', event: 'rate_limit' },
+      { level: 'error', event: 'rate_limit' },
+    ];
+    const { reflectAndEvolve } = await import('@/services/agentEvolutionService');
+    await reflectAndEvolve('agent-1', 24);
+    expect(upserts).toHaveLength(0);
+  });
+});
