@@ -6,24 +6,76 @@ import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
 import type { Json } from '@/integrations/supabase/types';
 
+const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
+
 let cachedWorkspaceId: string | null = null;
 
-export async function getWorkspaceId(): Promise<string> {
-  if (cachedWorkspaceId) return cachedWorkspaceId;
-  
+export interface WorkspaceOption {
+  id: string;
+  name: string;
+}
+
+function readStoredWorkspaceId(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeWorkspaceId(workspaceId: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
+  } catch {
+    // storage indisponivel (modo privado): o workspace segue valido na sessao
+  }
+}
+
+/**
+ * Workspaces do usuario. A lista e ordenada pelo nome do workspace para que a
+ * escolha padrao seja sempre a mesma -- antes vinha do primeiro registro de
+ * `workspace_members` sem ORDER BY, o que variava a cada consulta.
+ */
+export async function listUserWorkspaces(): Promise<WorkspaceOption[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  const { data } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('workspace_members')
-    .select('workspace_id')
-    .eq('user_id', user.id)
-    .limit(1)
-    .maybeSingle();
+    .select('workspace_id, workspaces(id, name)')
+    .eq('user_id', user.id);
+  if (error) throw error;
 
-  if (!data?.workspace_id) throw new Error('Workspace not found');
-  cachedWorkspaceId = data.workspace_id;
-  return cachedWorkspaceId!
+  const rows = (data ?? []) as unknown as Array<{
+    workspace_id: string;
+    workspaces: { id: string; name: string } | null;
+  }>;
+
+  return rows
+    .map((row) => ({ id: row.workspace_id, name: row.workspaces?.name ?? row.workspace_id }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Troca o workspace ativo. As consultas seguintes passam a usar o novo valor. */
+export function setActiveWorkspace(workspaceId: string) {
+  cachedWorkspaceId = workspaceId;
+  storeWorkspaceId(workspaceId);
+}
+
+export async function getWorkspaceId(): Promise<string> {
+  if (cachedWorkspaceId) return cachedWorkspaceId;
+
+  const workspaces = await listUserWorkspaces();
+  if (workspaces.length === 0) throw new Error('Workspace not found');
+
+  const stored = readStoredWorkspaceId();
+  const active = workspaces.find((w) => w.id === stored) ?? workspaces[0];
+
+  cachedWorkspaceId = active.id;
+  storeWorkspaceId(active.id);
+  return active.id;
 }
 
 export function clearWorkspaceCache() {

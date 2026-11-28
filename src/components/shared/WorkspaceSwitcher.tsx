@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { Building2, Check, ChevronsUpDown } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { getWorkspaceId, listUserWorkspaces, setActiveWorkspace } from '@/lib/agentService';
+import { useToast } from '@/hooks/use-toast';
+
+/**
+ * Seletor de workspace ativo. So aparece quando o usuario pertence a mais de
+ * um -- com um unico vinculo nao ha o que escolher e o header fica limpo.
+ */
+export function WorkspaceSwitcher() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [switching, setSwitching] = useState(false);
+
+  const workspacesQuery = useQuery({
+    queryKey: ['user-workspaces'],
+    queryFn: listUserWorkspaces,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const activeQuery = useQuery({
+    queryKey: ['active-workspace-id'],
+    queryFn: getWorkspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const workspaces = workspacesQuery.data ?? [];
+  const activeId = activeQuery.data;
+  if (workspaces.length <= 1) return null;
+
+  const active = workspaces.find((w) => w.id === activeId) ?? workspaces[0];
+
+  const handleSwitch = (workspaceId: string, name: string) => {
+    if (workspaceId === active.id) return;
+    setSwitching(true);
+    setActiveWorkspace(workspaceId);
+    queryClient.invalidateQueries();
+    setSwitching(false);
+    toast({
+      title: 'Workspace ativo alterado',
+      description: `Agora voc\u00ea est\u00e1 em ${name}.`,
+    });
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={switching}
+          aria-label={`Workspace ativo: ${active.name}. Trocar workspace`}
+          className="hidden md:inline-flex h-9 max-w-[14rem] gap-2 rounded-xl border-border/40 px-3"
+        >
+          <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="truncate text-meta font-bold uppercase tracking-wider">{active.name}</span>
+          <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64 rounded-2xl border-border/40 shadow-nexus-2xl p-2">
+        <DropdownMenuLabel className="px-4 py-2 text-meta font-bold uppercase tracking-wider text-muted-foreground">
+          Workspaces
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-border/40" />
+        {workspaces.map((workspace) => (
+          <DropdownMenuItem
+            key={workspace.id}
+            onClick={() => handleSwitch(workspace.id, workspace.name)}
+            className="gap-3 cursor-pointer rounded-xl py-2.5 text-meta font-bold uppercase tracking-wider"
+          >
+            <Check
+              className={`h-4 w-4 ${workspace.id === active.id ? 'text-nexus-emerald opacity-100' : 'opacity-0'}`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{workspace.name}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
