@@ -5,7 +5,7 @@ let skillbook: Array<Record<string, unknown>> = [];
 
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
-    from: (table: string) => ({
+    from: () => ({
       select: () => ({
         eq: (col: string, val: unknown) => ({
           gte: () => ({ order: () => Promise.resolve({ data: traces, error: null }) }),
