@@ -16,6 +16,8 @@
     "docs:pdf": "node scripts/generate-audit-pdf.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "openapi:generate": "node --experimental-strip-types scripts/generate-openapi.ts",
+    "openapi:check": "node scripts/check-openapi-coverage.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -291,6 +291,30 @@ jobs:
           name: k6-summary
           path: summary.json
 
+  openapi-sync:
+    name: OpenAPI Sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      # docs/api/openapi.yaml documentava 66 de 88 edges porque o gerador
+      # nunca rodou depois que edges novas entraram. Falhar aqui obriga a
+      # regenerar junto com a edge, em vez de descobrir meses depois.
+      - name: Regenerar openapi e exigir diff zero
+        run: |
+          npm run openapi:generate
+          if ! git diff --exit-code -- docs/api/openapi.yaml; then
+            echo "::error::docs/api/openapi.yaml esta desatualizado. Rode 'npm run openapi:generate' e commite o resultado."
+            exit 1
+          fi
+          # Cobertura: toda edge publica precisa aparecer na especificacao.
+          node scripts/check-openapi-coverage.mjs
+
   notify-failure:
     name: Notify Slack on Failure
     runs-on: ubuntu-latest
@@ -305,6 +329,7 @@ jobs:
         build,
         lighthouse,
         load-test,
+        openapi-sync,
       ]
     # Gate: sem SLACK_WEBHOOK_URL configurado o job era skip-implícito-falhando
     # ("Specify secrets.SLACK_WEBHOOK_URL" → job vermelho em todo push com falha,
