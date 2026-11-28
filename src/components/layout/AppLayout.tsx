@@ -16,6 +16,7 @@ import { ScrollRestoration } from "@/components/shared/ScrollRestoration";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { SwipeNavigation } from "@/components/shared/SwipeNavigation";
 import { SystemStatusIndicator } from "@/components/shared/SystemStatusIndicator";
+import { WorkspaceSwitcher } from "@/components/shared/WorkspaceSwitcher";
 import { UnsavedChangesProvider } from "@/hooks/use-unsaved-changes";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
@@ -207,6 +208,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               </div>
               
               <div className="flex items-center gap-3 sm:gap-4 ml-4">
+                <WorkspaceSwitcher />
                 <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-2xl border border-border/40">
                   <AgentDrilldownBadge />
                   <ThemeToggle />
