@@ -22,6 +22,91 @@
 
 ---
 
+## Estado real verificado em 2026-12-01
+
+> Reauditoria feita medida por medida neste repositorio, na `main` em `bcb2a01b`.
+> Cada linha abaixo foi confirmada por `grep` de import **e** de montagem JSX.
+
+### 1. Edge Functions antes listadas como orfas: **0 orfas**
+
+| Edge | Consumidor real |
+|---|---|
+| `oracle-council` | OraclePage |
+| `oracle-research` | OraclePage (modo Deep Research) |
+| `guardrails-engine` | painel Guardrails do AgentBuilder |
+| `bitrix24-api` | `ToolsPage` -> `Bitrix24ApiTester` |
+| `bitrix24-oauth` | `ToolsPage` -> `Bitrix24Connect` |
+| `bitrix24-webhook` | `ToolsPage` -> `Bitrix24WebhookPanel` |
+| `whatsapp-webhook` | `ToolsPage` -> `WhatsAppWebhookPanel` + `whatsappWebhookService` |
+| `a2a-server` | `DeploymentsPage:33` -> `A2APanel` |
+| `agent-conversational-builder` | `AgentBuilderLayout:27` -> `ConversationalBuilder` |
+| `doc-ocr` | painel de OCR em Knowledge |
+| `rag-ingest` | ingestao em Knowledge |
+| `text-to-speech` | AI Studio |
+
+### 2. Services antes listados como sem UI: todos montados
+
+| Service | Tela que o consome |
+|---|---|
+| `contextTiersService` | `SuperCerebroPage:231` -> `ContextTiersTab` (aba "tiers") |
+| `progressiveSkillLoader` | SkillsMarketplacePage |
+| `widgetService` | `DeploymentsPage:102` -> `WebWidgetPanel` |
+| `agentCardService` | painel A2A |
+| `agentHandoffService` | `RoutingConfigPage` |
+| `productMockupService` | `ToolsPage` -> `ProductMockupPanel` |
+| `middlewarePipelineService` | `MonitoringPage:682` -> `MiddlewarePipelinePanel` |
+| `costCalculatorService` | widget de simulacao de custo |
+| `healthAlertsService` | `App.tsx:228` -> `HealthAlertsMounter` (global) |
+
+### 3. Libs de infraestrutura: todas com tela
+
+| Lib | Tela |
+|---|---|
+| `lib/otel-genai.ts` | `MonitoringPage:688` -> `GenAIProtocolPanel` (aba Protocolo) |
+| `lib/ag-ui/` | consumida por `useStreamingResponse` (chat streaming) |
+| `lib/tracing/` | `MonitoringPage` (aba Tracing) |
+| `lib/webVitals.ts` | `src/main.tsx` (RUM global) |
+| `lib/mcp/` | `ToolsPage` -> `MCPServerManager` |
+
+### 4. Paginas placeholder: nenhuma das 3 continua minima
+
+`RoutingConfigPage`, `EmailCalendarTriggersPage` e `MobileSDKPage` foram expandidas depois desta
+auditoria. Nenhuma exibe apenas documentacao estatica.
+
+---
+
+## Debitos que continuam reais
+
+| Item | Por que ainda esta aberto |
+|---|---|
+| Marketplace de agentes | nao existe tabela, coluna de visibilidade, RPC de compra nem fluxo de publicacao de agentes. Construir = feature nova com DDL e decisao de preco |
+| Squads de agentes | sem modelagem no banco e sem componente. A promessa foi retirada da UI; falta decidir se vira feature |
+| Context Tiers L0/L1/L2 preenchidos | a RPC ja le as colunas certas, mas nenhum trigger preenchia L0. Migration da PR #237 adiciona o trigger e o backfill |
+| Forum publico sem `is_published` na projecao | migrations das PRs #232 e #237 endurecem a view |
+
+---
+
+## Regra de manutencao deste documento
+
+Nao atualizar por leitura de codigo isolada. Cada afirmacao de "sem UI" precisa citar a pagina que
+deveria consumir **e** o `grep` que provou a ausencia do import. Sem isso, a afirmacao e descartada.
+
+
+## 📊 1. Sumário Executivo
+
+| Camada | Total | Sem UI / Parcial | % Órfão | Δ vs V1 |
+|---|---:|---:|---:|---:|
+| **Edge Functions** | 63 | 12 | **19%** | ⬇️ -10pp |
+| **Services frontend** | 93 | ~25 | **27%** | ⬇️ -9pp |
+| **Hooks customizados** | 26 | 0 | **0%** | ⬇️ -19pp ✅ |
+| **Stores Zustand** | 6 | 0 | **0%** | ⬇️ -33pp ✅ |
+| **Libs de infraestrutura** | 18 | 8 | **44%** | ➡️ +1pp |
+| **Páginas placeholder** | 98 | 3 | **3%** | ⬇️ -1pp |
+
+> **Diagnóstico geral:** Capacidade exposta ao usuário evoluiu de **~65% (V1)** para **~75% (V2)**. As maiores conquistas: hooks e stores 100% consumidos. Os maiores débitos remanescentes: integrações externas (Bitrix24/WhatsApp/A2A) e libs de infraestrutura (MCP Registry, Tracing, OTel).
+
+---
+
 ## 1️⃣ Edge Functions órfãs (12)
 
 Edge functions presentes em `supabase/functions/` mas **não invocadas** em `src/`.
