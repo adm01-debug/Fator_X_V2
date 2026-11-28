@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1426)",
+   "TypeScript (1427)",
    "SQL (370)",
    "Markdown (135)",
    "JavaScript (55)",
@@ -1202,6 +1202,10 @@
     "arquivos": 3
    },
    {
+    "host": "exemplo.com",
+    "arquivos": 3
+   },
+   {
     "host": "generativelanguage.googleapis.com",
     "arquivos": 3
    },
@@ -1251,10 +1255,6 @@
    },
    {
     "host": "app.promobrindes.com.br",
-    "arquivos": 2
-   },
-   {
-    "host": "exemplo.com",
     "arquivos": 2
    },
    {

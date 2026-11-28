@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e8131bafbc` · branch `main` · 2026-11-27 14:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8c3ae0362d` · branch `main` · 2026-11-28 17:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3447,7 +3447,6 @@ _nenhum item encontrado_
 | `setTimeout(() => navigate('/'), 2000);` | `src/pages/ResetPasswordPage.tsx` |
 | `const to = new Date(from.getTime() + 60 * 60 * 1000);` | `src/pages/SLODashboard.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/pages/SchemaDictionaryPage.tsx` |
-| `await new Promise((r) => setTimeout(r, 1400));` | `src/pages/VisionAgentsPage.tsx` |
 | `return sum + d / (1000 * 60 * 60);` | `src/pages/VulnerabilitiesPage.tsx` |
 | `const horizon = now - 24 * 60 * 60_000;` | `src/services/alertRulesService.ts` |
 | `const diff = (Date.now() - last.getTime()) / (1000 * 60 * 60 * 24);` | `src/services/assetInventoryService.ts` |
@@ -4097,7 +4096,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3145 testes em 232 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3149 testes em 233 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4319,6 +4318,7 @@ _nenhum item encontrado_
 | `src/test/silent-error-guard.test.ts` | 4 | edge functions não engolem erros em silêncio · encontra arquivos para inspecionar · não usa handler de rejeição vazio em .then() · não usa bloco catch vazio |
 | `src/test/streaming.test.ts` | 4 | AG-UI Protocol · exports event types · createSSEEmitter produces readable stream · getSSEHeaders returns correct content-type |
 | `src/test/template-department-coverage.test.ts` | 4 | Cobertura departamental dos templates · toda categoria usada por um template existe no filtro da galeria · toda categoria do filtro possui ao menos um template · cobre os departamentos antes ausentes |
+| `src/test/vision-contract.test.ts` | 4 | visionService - contrato com a edge image-analysis · envia action=analyze e a imagem para a edge image-analysis · falha quando a edge retorna erro em vez de devolver dado inventado · recusa chamada sem imagem |
 | `src/security.test.ts` | 3 | Security Service · fetches security alerts correctly · resolves security alerts correctly |
 | `src/components/security/SecurityMonitoringPanel.test.tsx` | 3 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially |
 | `src/test/agent-installed-skills-page.test.tsx` | 3 | AgentInstalledSkillsPage — skills aprendidas · mostra o skillbook do agente escolhido, com confiança e taxa de acerto · mostra o erro do skillbook em vez de tela vazia |

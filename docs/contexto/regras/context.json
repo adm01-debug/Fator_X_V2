@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e8131bafbc42b32e5ddc3139ea4eec6feafc167c",
+  "sha": "8c3ae0362d89cb0b03ce745561434d69da0e242d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-27 14:03 UTC",
-  "files_total": 2081,
-  "code_files": 1856,
-  "code_lines": 370750
+  "generated_at": "2026-11-28 17:15 UTC",
+  "files_total": 2082,
+  "code_files": 1857,
+  "code_lines": 370786
  },
  "version": "1.3.2",
- "facts_hash": "cc69a921a6325ca2",
+ "facts_hash": "ee06e8547323d3c9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -276,7 +276,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 714,
+   ".ts": 715,
    ".tsx": 712,
    ".sql": 370,
    ".mjs": 48,
@@ -56734,9 +56734,11 @@
     "file": "src/pages/VisionAgentsPage.tsx",
     "component": "VisionAgentsPage",
     "tables_transitive": [],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "image-analysis"
+    ],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 19
    },
    {
     "path": "",
@@ -62296,7 +62298,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52080,
+   "lines": 52075,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -62825,8 +62827,8 @@
   },
   {
    "module": "src/test",
-   "files": 210,
-   "lines": 31259,
+   "files": 211,
+   "lines": 31300,
    "tables": [
     "tabela"
    ],
@@ -104964,10 +104966,6 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
-    "file": "src/pages/VisionAgentsPage.tsx",
-    "line": "await new Promise((r) => setTimeout(r, 1400));"
-   },
-   {
     "file": "src/pages/VulnerabilitiesPage.tsx",
     "line": "return sum + d / (1000 * 60 * 60);"
    },
@@ -117426,6 +117424,22 @@
    {
     "file": "src/test/vaultSync.test.ts",
     "name": "trunca em 120 chars"
+   },
+   {
+    "file": "src/test/vision-contract.test.ts",
+    "name": "visionService - contrato com a edge image-analysis"
+   },
+   {
+    "file": "src/test/vision-contract.test.ts",
+    "name": "envia action=analyze e a imagem para a edge image-analysis"
+   },
+   {
+    "file": "src/test/vision-contract.test.ts",
+    "name": "falha quando a edge retorna erro em vez de devolver dado inventado"
+   },
+   {
+    "file": "src/test/vision-contract.test.ts",
+    "name": "recusa chamada sem imagem"
    },
    {
     "file": "src/test/voice-agents-service.test.ts",
@@ -171710,12 +171724,9 @@
   },
   "src/pages/VisionAgentsPage.tsx": {
    "path": "src/pages/VisionAgentsPage.tsx",
-   "lines": 206,
+   "lines": 201,
    "exports": [
     "function VisionAgentsPage"
-   ],
-   "temporal": [
-    "await new Promise((r) => setTimeout(r, 1400));"
    ]
   },
   "src/pages/VoiceAgentStudioPage.tsx": {
@@ -187220,6 +187231,20 @@
     "trunca em 120 chars"
    ]
   },
+  "src/test/vision-contract.test.ts": {
+   "path": "src/test/vision-contract.test.ts",
+   "lines": 41,
+   "is_test": true,
+   "tests": [
+    "visionService - contrato com a edge image-analysis",
+    "envia action=analyze e a imagem para a edge image-analysis",
+    "falha quando a edge retorna erro em vez de devolver dado inventado",
+    "recusa chamada sem imagem"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "src/test/voice-agents-service.test.ts": {
    "path": "src/test/voice-agents-service.test.ts",
    "lines": 80,
@@ -199131,10 +199156,20 @@
   }
  },
  "git": {
-  "sha": "e8131bafbc42b32e5ddc3139ea4eec6feafc167c",
+  "sha": "8c3ae0362d89cb0b03ce745561434d69da0e242d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8c3ae03",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)",
+    "files": [
+     "src/pages/VisionAgentsPage.tsx",
+     "src/test/vision-contract.test.ts"
+    ]
+   },
    {
     "sha": "e8131ba",
     "date": "2026-11-27",
@@ -199459,20 +199494,6 @@
      ".github/workflows/ci.yml",
      "scripts/db-drift-check.mjs"
     ]
-   },
-   {
-    "sha": "710145b",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix(db): alinha o banco oficial ao schema do repo (1193 colunas e 10 objetos ausentes) (#175)",
-    "files": [
-     "supabase/migrations/20261126220000_align_prod_objetos_ausentes.sql",
-     "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
-     "supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql",
-     "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
-     "supabase/migrations/20261127130000_estabilizar_particoes_e_overloads.sql",
-     "supabase/migrations/20261127140000_rls_particoes_orfas.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -199513,6 +199534,14 @@
     2
    ],
    [
+    "src/pages/VisionAgentsPage.tsx",
+    1
+   ],
+   [
+    "src/test/vision-contract.test.ts",
+    1
+   ],
+   [
     ".github/workflows/gen-types.yml",
     1
    ],
@@ -199546,14 +199575,6 @@
    ],
    [
     "src/App.tsx",
-    1
-   ],
-   [
-    "src/components/layout/AppSidebar.tsx",
-    1
-   ],
-   [
-    "src/pages/SchemaDictionaryPage.tsx",
     1
    ]
   ]

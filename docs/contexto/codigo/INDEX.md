@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e8131bafbc42b32e5ddc3139ea4eec6feafc167c` (2026-11-27T11:02:32-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8c3ae0362d89cb0b03ce745561434d69da0e242d` (2026-11-28T14:14:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1426), SQL (370), Markdown (135), JavaScript (55), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1427), SQL (370), Markdown (135), JavaScript (55), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2076 |
-| arquivos_codigo | 1485 |
-| linhas_codigo | 326633 |
+| arquivos_total | 2077 |
+| arquivos_codigo | 1486 |
+| linhas_codigo | 326669 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 328 |
 | migrations | 367 |
 | cron_jobs | 40 |
-| testes | 259 |
+| testes | 260 |
 | workflows | 15 |
 | scripts | 46 |
 | docs_md | 135 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (519), src/pages (143), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (172), src/lib (90), src/stores (12)
-- testes: co-localizado (*.test) (216), outro (23), e2e/ (9)
+- testes: co-localizado (*.test) (217), outro (23), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (11), scripts/inventario (4), scripts/maintenance (4)
@@ -409,7 +409,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, huggingface.co, api.anthropic.com, generativelanguage.googleapis.com, nexus.promobrindes.com.br, qdlnzopxrlsoljcrcmzv.supabase.co, slack.com, ai.gateway.lovable.dev, api-inference.huggingface.co, api.cohere.ai, api.exemplo.com, api.hermes.ai, api.resend.com
+- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, huggingface.co, api.anthropic.com, exemplo.com, generativelanguage.googleapis.com, nexus.promobrindes.com.br, qdlnzopxrlsoljcrcmzv.supabase.co, slack.com, ai.gateway.lovable.dev, api-inference.huggingface.co, api.cohere.ai, api.exemplo.com, api.hermes.ai
 - webhooks recebidos: bitrix24-webhook, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
 - env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15599 nós · 39634 arestas · 1416 comunidades · grafo do commit `e8131baf`
-- comunidades maiores: sonner (304), lucide-react (292), mod.ts (220), App.tsx (199), Button (154), templateSkillLinkService.ts (144), react (119), cn (112), supabaseExtended.ts (108), Onda 1 — Segurança e risco de perda de dado (etapas 001–062) (99), AgentDetailPage.tsx (99), vitest (98)
+- 15601 nós · 39641 arestas · 1429 comunidades · grafo do commit `8c3ae036`
+- comunidades maiores: Badge (307), react (267), lucide-react (240), ref_https (201), cn (158), App.tsx (143), KnowledgePage.tsx (131), tabs.tsx (130), fetchWithTimeout (101), mod.ts (98), services/index.ts (98), ref_node_fs (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -588,6 +588,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `8c3ae03` fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)
 - 2026-11-27 `e8131ba` feat(seguranca): liga a trilha de auditoria que estava morta (#219)
 - 2026-11-27 `42ee11a` fix: alimenta a tela de vulnerabilidades (token do Dependabot + fonte no CHECK) (#218)
 - 2026-11-27 `c2d780f` fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)
@@ -602,7 +603,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-27 `7bb0690` chore(banco): registra o estado verificado do banco de producao (#208)
 - 2026-11-27 `1e12e71` infra(banco): sonda somente leitura do schema de producao (#207)
 - 2026-11-27 `c10942b` infra(banco): lote unico das 13 migrations pendentes em producao (#203)
-- 2026-11-27 `437f21d` infra(banco): workflow manual para aplicar migrations com dry-run e trava APLICAR (#206)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 259,
+ "total": 260,
  "por_tipo": {
-  "contrato": 3,
+  "contrato": 4,
   "e2e": 10,
   "pytest": 2,
   "unit": 244
@@ -15,7 +15,7 @@
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 216
+   "arquivos": 217
   },
   {
    "padrao": "outro",
@@ -2253,6 +2253,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/vision-contract.test.ts",
+   "tipo": "contrato",
+   "linhas": 41,
+   "testa": [
+    "src/services/visionService.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/voice-agents-service.test.ts",
    "tipo": "unit",
    "linhas": 80,
@@ -2645,6 +2654,7 @@
   "src/services/templateSkillLinkService.ts": 10,
   "src/services/templateSkillRegistry.ts": 4,
   "src/services/vaultSyncService.ts": 1,
+  "src/services/visionService.ts": 1,
   "src/services/voiceAgentService.ts": 1,
   "src/services/webhookTriggerService.ts": 3,
   "src/services/whatsappOutboundService.ts": 1,
@@ -3046,7 +3056,6 @@
    "src/services/types/webhookTriggerTypes.ts",
    "src/services/userFilterPreferencesService.ts",
    "src/services/vendorRiskService.ts",
-   "src/services/visionService.ts",
    "src/services/widgetService.ts"
   ]
  }

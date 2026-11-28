@@ -8163,13 +8163,15 @@
    ],
    "tabelas": [],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "image-analysis"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,

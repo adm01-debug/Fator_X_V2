@@ -6061,7 +6061,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
-   "src/lib/a11y.ts"
+   "src/lib/a11y.ts",
+   "src/services/visionService.ts"
   ],
   "src/pages/VoiceAgentStudioPage.tsx": [
    "src/components/shared/PageHeader.tsx",
