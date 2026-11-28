@@ -180,9 +180,11 @@ export async function checkBudgetStatus(workspaceId: string) {
 // ═══ Pricing ═══
 
 export async function getModelPricing(): Promise<ModelPricingRow[]> {
+  // Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova.
   const { data, error } = await supabaseExternal
     .from('model_pricing')
     .select('*')
+    .is('effective_to', null)
     .order('model_pattern');
   if (error) throw error;
   return (data as unknown as ModelPricingRow[]) ?? [];
