@@ -32,7 +32,7 @@ import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
-import { AGENT_TEMPLATES as STATIC_TEMPLATES, type AgentTemplate } from '@/data/agentTemplates';
+import { AGENT_TEMPLATES as STATIC_TEMPLATES, enrichTemplate, type AgentTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
 import type { AgentConfig } from '@/types/agentTypes';
 
 interface MagicPreview {
@@ -104,7 +104,10 @@ export function CreateAgentWizard() {
       .eq('is_public', true)
       .then(({ data }) => {
         if (data && data.length > 0) {
-          setAgentTemplates(data as unknown as AgentTemplate[]);
+          // A linha do banco tem o shape de AgentTemplateRaw (config aninhado),
+          // nao o de AgentTemplate. Sem o enrich, emoji/model/prompt/tools
+          // chegam undefined e o applyTemplate quebra em t.tools.map.
+          setAgentTemplates(data.map((row) => enrichTemplate(row as unknown as AgentTemplateRaw)));
         }
       });
   }, []);
@@ -115,6 +118,8 @@ export function CreateAgentWizard() {
   };
 
   const applyTemplate = (t: AgentTemplate) => {
+    const templateTools = Array.isArray(t.tools) ? t.tools : [];
+    const templatePrompt = t.prompt || t.description || '';
     // Map template model to wizard allowed models
     const modelMap: Record<string, string> = {
       'claude-sonnet-4-6': 'claude-3.5-sonnet',
@@ -130,10 +135,10 @@ export function CreateAgentWizard() {
       mission: t.description,
       type: t.type,
       model: mappedModel,
-      system_prompt: t.prompt.includes('## Persona')
-        ? t.prompt
-        : `## Persona\n${t.prompt}\n\n## Escopo\nAtuar conforme a descrição do blueprint.\n\n## Formato\nTexto estruturado.\n\n## Regras\nSeguir diretrizes da empresa.`,
-      tools: t.tools.map((toolName) => ({ name: toolName, enabled: true })),
+      system_prompt: templatePrompt.includes('## Persona')
+        ? templatePrompt
+        : `## Persona\n${templatePrompt}\n\n## Escopo\nAtuar conforme a descrição do blueprint.\n\n## Formato\nTexto estruturado.\n\n## Regras\nSeguir diretrizes da empresa.`,
+      tools: templateTools.map((toolName) => ({ name: toolName, enabled: true })),
     });
     // Auto-save as draft
     saveDraftVersion({
@@ -147,7 +152,7 @@ export function CreateAgentWizard() {
         version: 1,
         status: 'draft',
         tags: t.tags || [],
-        tools: t.tools.map((tn) => ({ name: tn, enabled: true })),
+        tools: templateTools.map((tn) => ({ name: tn, enabled: true })),
       } as unknown as AgentConfig,
       label: `Blueprint: ${t.name}`,
       note: 'Auto-salvamento após seleção de blueprint.',
