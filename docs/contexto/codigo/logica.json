@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 297,
+ "total": 298,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
-  "lib": 90,
+  "lib": 91,
   "python": 3,
   "services": 172,
   "stores": 12
@@ -1079,6 +1079,31 @@
     "components/agents"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/agentReadinessScore.ts",
+   "camada": "lib",
+   "exports": [
+    "DetailedReadinessScore",
+    "PRODUCTION_READY_THRESHOLD",
+    "computeReadiness"
+   ],
+   "export_default": null,
+   "linhas": 280,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/agent-builder"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

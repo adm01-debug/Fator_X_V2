@@ -348,6 +348,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/agentReadinessScore.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/openclawCompiler.ts",
@@ -480,8 +481,8 @@
    "src/components/agent-builder/ui/index.ts",
    "src/components/ui/button.tsx",
    "src/data/agentBuilderData.ts",
-   "src/stores/agentBuilderStore.ts",
-   "src/types/agentTypes.ts"
+   "src/lib/agentReadinessScore.ts",
+   "src/stores/agentBuilderStore.ts"
   ],
   "src/components/agent-builder/modules/SettingsModule.tsx": [
    "src/components/agent-builder/ui/index.ts",
@@ -3979,6 +3980,9 @@
    "src/types/dbRow.ts"
   ],
   "src/lib/agentReadiness.ts": [
+   "src/types/agentTypes.ts"
+  ],
+  "src/lib/agentReadinessScore.ts": [
    "src/types/agentTypes.ts"
   ],
   "src/lib/agentService.ts": [

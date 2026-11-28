@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f70dc16413188916d24da0a29162be5454ce95c0",
+  "commit": "bcb2a01b6a3d28dba275c75065e523b054575549",
   "branch": "main",
-  "data_commit": "2026-11-28T18:00:02-03:00",
+  "data_commit": "2026-11-28T18:08:28-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "bcb2a01",
+    "data": "2026-11-28",
+    "assunto": "feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)"
+   },
    {
     "sha": "f70dc16",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "437f21d",
     "data": "2026-11-27",
     "assunto": "infra(banco): workflow manual para aplicar migrations com dry-run e trava APLICAR (#206)"
-   },
-   {
-    "sha": "046466f",
-    "data": "2026-11-27",
-    "assunto": "feat(conhecimento): aba de saúde dos embeddings com reprocessamento de chunks travados (#205)"
    }
   ],
-  "arquivos_mudados_7d": 153,
+  "arquivos_mudados_7d": 157,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 121
+    "commits": 122
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2082,
-  "arquivos_codigo": 1491,
-  "linhas_codigo": 327298,
+  "arquivos_total": 2084,
+  "arquivos_codigo": 1493,
+  "linhas_codigo": 327366,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 367,
   "cron_jobs": 40,
-  "testes": 264,
+  "testes": 265,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -472,7 +472,7 @@
   },
   "src/components": {
    "arquivos": 561,
-   "linhas": 105007
+   "linhas": 104754
   },
   "src/config": {
    "arquivos": 10,
@@ -499,8 +499,8 @@
    "linhas": 15856
   },
   "src/lib": {
-   "arquivos": 93,
-   "linhas": 15591
+   "arquivos": 94,
+   "linhas": 15871
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -523,8 +523,8 @@
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 215,
-   "linhas": 31562
+   "arquivos": 216,
+   "linhas": 31603
   },
   "src/tests": {
    "arquivos": 2,

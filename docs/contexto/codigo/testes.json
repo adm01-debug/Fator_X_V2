@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 264,
+ "total": 265,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 248
+  "unit": 249
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 221
+   "arquivos": 222
   },
   {
    "padrao": "outro",
@@ -996,6 +996,16 @@
     "src/lib/frontmatter.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/gate-prontidao-publicacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [
+    "src/lib/agentReadinessScore.ts",
+    "src/types/agentTypes.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/test/genai-protocol-panel.test.tsx",
@@ -2573,6 +2583,7 @@
   "src/i18n/translations.ts": 1,
   "src/integrations/supabase/externalClient.ts": 2,
   "src/lib/ag-ui/protocol.ts": 1,
+  "src/lib/agentReadinessScore.ts": 1,
   "src/lib/agentService.ts": 1,
   "src/lib/citationValidation.ts": 1,
   "src/lib/curationHighlight.ts": 1,
@@ -2701,7 +2712,7 @@
   "src/services/workflowsService.ts": 3,
   "src/services/workspaceContextService.ts": 1,
   "src/stores/uiStore.ts": 1,
-  "src/types/agentTypes.ts": 1,
+  "src/types/agentTypes.ts": 2,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
   "supabase/functions/_shared/alternation.ts": 1,

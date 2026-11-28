@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f70dc16413` · branch `main` · 2026-11-28 21:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bcb2a01b6a` · branch `main` · 2026-11-28 21:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2389,10 +2389,6 @@ _nenhum item encontrado_
 
 ### G.3 Funções de cálculo/decisão no código
 
-- **computeReadiness(agent: AgentConfig)** — `src/components/agent-builder/modules/ReadinessModule.tsx`
-  ```
-  const categories: ReadinessScore['categories'] = {}; const blockers: string[] = []; const recommendations: { label: string; tabId: string }[] = []; // Identity (max 10) const identityItems: ReadinessItem[] = [ { label: 'Nome definido', passed: !!agent.name, weight: 3, is_blocker: false }, { label: 'Missão definida', passed: !!agent.mission, weight: 3, is_blocker: false }, { label: 'Persona selecionada', passed: !!agent.persona, weight: 2, is_blocker: false }, { label: 'Escopo definido (>50 chars …
-  ```
 - **applyBatch(idsToAdd: string[], idsToRemove: string[])** — `src/components/agent-builder/modules/SkillsModule.tsx`
   ```
   if (idsToAdd.length === 0 && idsToRemove.length === 0) return; if (!agentId) return; for (const id of [...idsToAdd, ...idsToRemove]) setBusy(id, true); try { let installedCount = 0; let skippedCount = 0; if (idsToAdd.length > 0) { const res = await bulkInstallSkills(agentId, idsToAdd); installedCount = res.installed.length; skippedCount = res.skipped.length; } if (idsToRemove.length > 0) await bulkUninstallSkills(agentId, idsToRemove); await refresh(); const parts: string[] = []; if (installedCo …
@@ -2568,6 +2564,10 @@ _nenhum item encontrado_
 - **computeReadinessScore(agent: AgentConfig)** — `src/lib/agentReadiness.ts`
   ```
   const checks: ReadinessCheck[] = [ { id: 'name', label: 'Nome do agente definido', passed: !!agent.name?.trim(), tabId: 'identity', }, { id: 'mission', label: 'Missão descrita', passed: !!agent.mission && agent.mission.length >= 20, tabId: 'identity', }, { id: 'persona', label: 'Persona configurada', passed: !!agent.persona, tabId: 'identity' }, { id: 'model', label: 'Modelo selecionado', passed: !!agent.model, tabId: 'brain' }, { id: 'system_prompt', label: 'System prompt ≥ 200 caracteres', pas …
+  ```
+- **computeReadiness(agent: AgentConfig)** — `src/lib/agentReadinessScore.ts`
+  ```
+  const categories: ReadinessScore['categories'] = {}; const blockers: string[] = []; const recommendations: { label: string; tabId: string }[] = []; // Identity (max 10) const identityItems: ReadinessItem[] = [ { label: 'Nome definido', passed: !!agent.name, weight: 3, is_blocker: false }, { label: 'Missão definida', passed: !!agent.mission, weight: 3, is_blocker: false }, { label: 'Persona selecionada', passed: !!agent.persona, weight: 2, is_blocker: false }, { label: 'Escopo definido (>50 chars …
   ```
 - **computeMetric(metric: AlertMetric, agg: AlertAggregation, traces: AgentTraceRow[],)** — `src/lib/alertMetrics.ts`
   ```
@@ -3129,6 +3129,7 @@ _nenhum item encontrado_
 | `POLL_MS` | `5` | `src/hooks/useSLOAlerts.ts` |
 | `MAX_RETRIES` | `2` | `src/hooks/useStreamingResponse.ts` |
 | `DEFAULT_LOCALE` | `'pt-BR'` | `src/i18n/translations.ts` |
+| `PRODUCTION_READY_THRESHOLD` | `80` | `src/lib/agentReadinessScore.ts` |
 | `MAX_CITATIONS` | `8` | `src/lib/citationValidation.ts` |
 | `CURATION_HIGHLIGHT_TTL_MS` | `8` | `src/lib/curationHighlight.ts` |
 | `CURATION_HIGHLIGHT_CAP` | `99` | `src/lib/curationHighlight.ts` |
@@ -3848,6 +3849,7 @@ _nenhum item encontrado_
 | Erro: ${e instanceof Error ? e.message :  | `src/components/agent-builder/HandoffPanel.tsx` |
 | Auto-Route indisponível, selecione manualmente | `src/components/agent-builder/modules/BrainModule.tsx` |
 | Salve o agente antes de publicar no OpenClaw. | `src/components/agent-builder/modules/DeployModule.tsx` |
+| Score de prontid\u00e3o ${readiness.total}/100 (m\u00ednimo ${PRODUCTION_READY_THRESHOLD}).  | `src/components/agent-builder/modules/DeployModule.tsx` |
 | Adicione ao menos um item válido | `src/components/agent-builder/modules/EvalsModule.tsx` |
 | Agente não selecionado | `src/components/agent-builder/modules/EvalsModule.tsx` |
 | Informe o nome | `src/components/agent-builder/modules/EvalsModule.tsx` |
@@ -4054,8 +4056,7 @@ _nenhum item encontrado_
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
 | Não foi possível carregar a fila de revisão. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| ${failures.length} não puderam ser enfileiradas. | `src/components/skills/SkillReclassifyDialog.tsx` |
-| … +555 linhas — lista completa em `context.json` | |
+| … +556 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4091,7 +4092,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3169 testes em 237 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3173 testes em 238 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4306,6 +4307,7 @@ _nenhum item encontrado_
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/cost-anomaly-service.test.ts` | 4 | costAnomalyService.listBaselines · ordena pelas mais recentes e aplica o teto informado · filtra por escopo apenas quando informado · lança em erro — o painel precisa distinguir falha de baseline ausente |
 | `src/test/error-boundary.test.tsx` | 4 | ErrorBoundary · renders children when there is no error · renders error UI when a child throws · renders custom fallback when provided |
+| `src/test/gate-prontidao-publicacao.test.tsx` | 4 | gate de prontidao para publicacao · agente vazio fica abaixo do minimo de producao · o limiar usado no gate e o mesmo da classificacao production_ready · score completo classifica como production_ready |
 | `src/test/knowledge-embedding-health-service.test.ts` | 4 | getEmbeddingHealth · resolve documento do workspace antes de contar chunks · devolve zero sem tocar em chunks quando o workspace nao tem base · para antes de collections quando nao ha knowledge_base |
 | `src/test/metrics-embedding-coverage.test.tsx` | 4 | EmbeddingCoverageCard · mostra a cobertura dos chunks de documentos junto da cobertura de memórias · não derruba o card quando a cobertura de chunks falha · não mostra a seção de chunks quando o workspace não tem chunks |
 | `src/test/nlp-pipeline-service.test.ts` | 4 | nlpPipelineService · analyzeText returns NLP result · analyzeText throws on error · analyzeWhatsAppMessage returns structured result |

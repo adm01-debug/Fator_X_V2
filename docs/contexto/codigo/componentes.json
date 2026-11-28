@@ -338,7 +338,7 @@
     "DeployModule"
    ],
    "export_default": null,
-   "linhas": 673,
+   "linhas": 690,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -545,7 +545,7 @@
     "ReadinessModule"
    ],
    "export_default": null,
-   "linhas": 450,
+   "linhas": 180,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
