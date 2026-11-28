@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
+import { analyzeImage } from '@/services/visionService';
 
 type Detection = { label: string; confidence: number; bbox: [number, number, number, number] };
 
@@ -34,21 +35,15 @@ export default function VisionAgentsPage() {
   const analyze = async () => {
     if (!imageUrl) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1400));
-    setAnalysis({
-      caption:
-        'Captura de tela de um dashboard de analytics mostrando gráficos de barras coloridos com métricas de vendas mensais. O canto superior direito exibe um menu de navegação e um avatar de usuário.',
-      tags: ['dashboard', 'analytics', 'gráfico', 'interface', 'dados', 'vendas', 'métrica'],
-      ocr: 'Vendas Mensais\nJaneiro: R$ 142.580\nFevereiro: R$ 168.920\nMarço: R$ 201.450\nTotal Q1: R$ 512.950',
-      detections: [
-        { label: 'chart', confidence: 0.97, bbox: [80, 120, 480, 380] },
-        { label: 'text', confidence: 0.94, bbox: [40, 40, 320, 80] },
-        { label: 'button', confidence: 0.89, bbox: [560, 50, 640, 90] },
-        { label: 'avatar', confidence: 0.92, bbox: [680, 30, 740, 90] },
-      ],
-    });
-    setLoading(false);
-    toast.success('Imagem analisada');
+    try {
+      const result = await analyzeImage({ imageUrl, prompt });
+      setAnalysis({ caption: result.analysis, tags: [], ocr: '', detections: [] });
+      toast.success('Imagem analisada');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Falha na analise da imagem');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
