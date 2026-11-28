@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Mic, MicOff, Phone, PhoneOff, Volume2, Settings2, Activity, Waves, ShieldCheck, Database, Zap, Brain } from "lucide-react";
+import { Mic, MicOff, Phone, PhoneOff, Volume2, Settings2, Activity, ShieldCheck, Database, Zap, Brain } from "lucide-react";
 import { logger } from "@/lib/logger";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,18 +12,30 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { AudioVisualizer } from "@/components/voice/AudioVisualizer";
 import { toast } from "sonner";
+import {
+  startSession,
+  endSession,
+  transcribeAudio,
+  synthesizeReply,
+  speakText,
+  stopSpeaking,
+} from "@/services/voiceAgentService";
 
 type Turn = { role: "user" | "agent"; text: string; ms: number; ts: string };
 
 export default function VoiceAgentStudioPage() {
   const [connected, setConnected] = useState(false);
-  const [, setRecording] = useState(false);
+  const [recording, setRecording] = useState(false);
   const [vadEnabled, setVadEnabled] = useState(true);
   const [bargeIn, setBargeIn] = useState(true);
   const [voice, setVoice] = useState("alloy");
   const [latencyMs, setLatencyMs] = useState(380);
   const [vadThreshold, setVadThreshold] = useState([0.5]);
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
   const [audioLevel, setAudioLevel] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -42,6 +54,7 @@ export default function VoiceAgentStudioPage() {
       source.connect(analyser);
       analyserRef.current = analyser;
       setRecording(true);
+      startCapture(stream);
 
       const data = new Uint8Array(analyser.frequencyBinCount);
       const tick = () => {
@@ -67,32 +80,98 @@ export default function VoiceAgentStudioPage() {
 
   useEffect(() => () => { stopRecording(); }, []);
 
-  const toggleConnection = () => {
+  const toggleConnection = async () => {
     if (connected) {
-      stopRecording();
-      setConnected(false);
-      toast.info("Conexão encerrada");
-    } else {
+      setBusy(true);
+      try {
+        stopRecording();
+        stopSpeaking();
+        if (sessionId) await endSession(sessionId);
+      } catch (e) {
+        logger.error('Falha ao encerrar a sessao de voz', e);
+      } finally {
+        setSessionId(null);
+        setConnected(false);
+        setBusy(false);
+      }
+      return;
+    }
+    setBusy(true);
+    try {
+      const session = await startSession(null);
+      setSessionId(session.id);
       setConnected(true);
-      startRecording();
-      setTurns([
-        { role: "agent", text: "Olá! Sou o agente de voz do Nexus. Como posso ajudar você hoje?", ms: 320, ts: new Date().toISOString() },
-      ]);
-      toast.success("Conexão estabelecida", { description: "Streaming WebRTC ativado com latência reduzida." });
+      setTurns([]);
+      await startRecording();
+    } catch (e) {
+      toast.error('Falha ao abrir a sessao de voz', {
+        description: e instanceof Error ? e.message : 'Tente novamente.',
+      });
+      logger.error('Falha ao iniciar sessao de voz', e);
+    } finally {
+      setBusy(false);
     }
   };
 
-  const simulateTurn = () => {
-    const userTurn: Turn = { role: "user", text: "Quero saber sobre meus pedidos e o status da última entrega.", ms: 0, ts: new Date().toISOString() };
-    setTurns((t) => [...t, userTurn]);
-    setTimeout(() => {
-      setTurns((t) => [...t, { 
-        role: "agent", 
-        text: "Verifiquei aqui. Você tem 3 pedidos. O último (#8821) está em rota de entrega e deve chegar até as 18h.", 
-        ms: latencyMs + Math.random() * 50, 
-        ts: new Date().toISOString() 
-      }]);
-    }, latencyMs);
+  const toggleMic = async () => {
+    if (recording) {
+      await stopCapture();
+      return;
+    }
+    await startRecording();
+  };
+
+  const startCapture = (stream: MediaStream) => {
+    if (typeof MediaRecorder === 'undefined') return;
+    const recorder = new MediaRecorder(stream);
+    chunksRef.current = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunksRef.current.push(e.data);
+    };
+    recorder.start();
+    recorderRef.current = recorder;
+  };
+
+  const stopCapture = async () => {
+    const recorder = recorderRef.current;
+    if (!recorder || !sessionId) return;
+    setBusy(true);
+    const stopped = new Promise<Blob>((resolve) => {
+      recorder.onstop = () =>
+        resolve(new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
+    });
+    recorder.stop();
+    recorderRef.current = null;
+    const blob = await stopped;
+    stopRecording();
+
+    try {
+      if (blob.size === 0) {
+        toast.error('Nenhum audio capturado');
+        return;
+      }
+      const startedAt = Date.now();
+      const { text } = await transcribeAudio(blob, sessionId);
+      if (!text.trim()) {
+        toast.info('Nao entendi o audio');
+        return;
+      }
+      const userMs = Date.now() - startedAt;
+      setTurns((t) => [...t, { role: 'user', text, ms: userMs, ts: new Date().toISOString() }]);
+
+      const synthStart = Date.now();
+      const { reply } = await synthesizeReply(text, sessionId, null);
+      const agentMs = Date.now() - synthStart;
+      setTurns((t) => [...t, { role: 'agent', text: reply, ms: agentMs, ts: new Date().toISOString() }]);
+      await speakText(reply);
+    } catch (e) {
+      toast.error('Falha no ciclo de voz', {
+        description: e instanceof Error ? e.message : 'Tente novamente.',
+      });
+      logger.error('Falha no ciclo transcrever/responder', e);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -178,13 +257,15 @@ export default function VoiceAgentStudioPage() {
                     )}
                   </Button>
                   {connected && (
-                    <Button 
-                      size="lg" 
-                      variant="outline" 
-                      onClick={simulateTurn}
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      onClick={toggleMic}
+                      disabled={busy}
                       className="h-14 px-8 rounded-2xl border-primary/20 bg-background/50 hover:bg-primary/5"
                     >
-                      <Waves className="h-5 w-5 mr-3 text-primary" /> Testar Interação
+                      <Mic className="h-5 w-5 mr-3 text-primary" />
+                      {recording ? "Parar e enviar" : "Falar"}
                     </Button>
                   )}
                 </div>
