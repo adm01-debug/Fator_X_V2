@@ -10,8 +10,10 @@ import { getWorkspaceId, listUserWorkspaces, setActiveWorkspace } from '@/lib/ag
 import { useToast } from '@/hooks/use-toast';
 
 /**
- * Seletor de workspace ativo. So aparece quando o usuario pertence a mais de
- * um -- com um unico vinculo nao ha o que escolher e o header fica limpo.
+ * Mostra em qual workspace a sessao esta operando. Com um unico vinculo e
+ * apenas um rotulo (nao ha o que escolher); com dois ou mais vira seletor.
+ * Sem isso, todas as telas que chamam getWorkspaceId agem sobre um workspace
+ * que o usuario nao tem como verificar.
  */
 export function WorkspaceSwitcher() {
   const { toast } = useToast();
@@ -31,10 +33,10 @@ export function WorkspaceSwitcher() {
   });
 
   const workspaces = workspacesQuery.data ?? [];
-  const activeId = activeQuery.data;
-  if (workspaces.length <= 1) return null;
+  const active = workspaces.find((w) => w.id === activeQuery.data) ?? workspaces[0];
+  if (!active) return null;
 
-  const active = workspaces.find((w) => w.id === activeId) ?? workspaces[0];
+  const canSwitch = workspaces.length > 1;
 
   const handleSwitch = (workspaceId: string, name: string) => {
     if (workspaceId === active.id) return;
@@ -48,6 +50,28 @@ export function WorkspaceSwitcher() {
     });
   };
 
+  const label = (
+    <>
+      <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <span className="truncate text-meta font-bold uppercase tracking-wider">{active.name}</span>
+      {canSwitch && <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />}
+    </>
+  );
+
+  const buttonClass =
+    'hidden md:inline-flex h-9 max-w-[14rem] gap-2 rounded-xl border-border/40 px-3';
+
+  if (!canSwitch) {
+    return (
+      <span
+        aria-label={`Workspace ativo: ${active.name}`}
+        className={`${buttonClass} items-center border bg-secondary/20 text-foreground`}
+      >
+        {label}
+      </span>
+    );
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -56,11 +80,9 @@ export function WorkspaceSwitcher() {
           size="sm"
           disabled={switching}
           aria-label={`Workspace ativo: ${active.name}. Trocar workspace`}
-          className="hidden md:inline-flex h-9 max-w-[14rem] gap-2 rounded-xl border-border/40 px-3"
+          className={buttonClass}
         >
-          <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span className="truncate text-meta font-bold uppercase tracking-wider">{active.name}</span>
-          <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
+          {label}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 rounded-2xl border-border/40 shadow-nexus-2xl p-2">
