@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)",
    "fix(e2e): logout procura menuitem do dropdown, nao button (#231)",
    "fix(voz): liga o estudio de voz as edges reais de sessao, STT e resposta (#229)",
    "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)",
-   "fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)",
-   "feat(seguranca): liga a trilha de auditoria que estava morta (#219)"
+   "fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2cf33f6c6134cf3db9c05bcc6a0736c2ffafb4d9",
+  "sha": "b684427653cd9b589e5e55d82d50f80845796ba9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 19:15 UTC",
+  "generated_at": "2026-11-28 19:28 UTC",
   "files_total": 2083,
   "code_files": 1858,
-  "code_lines": 371026
+  "code_lines": 371010
  },
  "version": "1.3.2",
- "facts_hash": "4d5132612febaab4",
+ "facts_hash": "53b96a52a832d273",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -62314,7 +62314,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52253,
+   "lines": 52237,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -105938,14 +105938,6 @@
    {
     "file": "src/pages/PromptEditorPage.tsx",
     "line": "Nossa IA analisou seu prompt e sugere 3 otimizações para reduzir latência em 15%."
-   },
-   {
-    "file": "src/pages/PromptExperimentsPage.tsx",
-    "line": "(0.4 + Math.random() * 0.3 + (variant === 'b' ? 0.1 : 0)).toFixed(4),"
-   },
-   {
-    "file": "src/pages/PromptExperimentsPage.tsx",
-    "line": "(0.6 + Math.random() * 0.3 + (variant === 'b' ? 0.08 : 0)).toFixed(3),"
    },
    {
     "file": "src/services/agentTestSimulationService.ts",
@@ -170948,7 +170940,7 @@
   },
   "src/pages/PromptExperimentsPage.tsx": {
    "path": "src/pages/PromptExperimentsPage.tsx",
-   "lines": 537,
+   "lines": 521,
    "exports": [
     "function PromptExperimentsPage"
    ],
@@ -170978,10 +170970,6 @@
      "value": "completed",
      "kind": "compara"
     }
-   ],
-   "percents": [
-    "(0.4 + Math.random() * 0.3 + (variant === 'b' ? 0.1 : 0)).toFixed(4),",
-    "(0.6 + Math.random() * 0.3 + (variant === 'b' ? 0.08 : 0)).toFixed(3),"
    ]
   },
   "src/pages/PromptsPage.tsx": {
@@ -199205,10 +199193,19 @@
   }
  },
  "git": {
-  "sha": "2cf33f6c6134cf3db9c05bcc6a0736c2ffafb4d9",
+  "sha": "b684427653cd9b589e5e55d82d50f80845796ba9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "b684427",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)",
+    "files": [
+     "src/pages/PromptExperimentsPage.tsx"
+    ]
+   },
    {
     "sha": "2cf33f6",
     "date": "2026-11-28",
@@ -199528,16 +199525,6 @@
      "src/services/securityService.ts",
      "src/test/security-service.test.ts"
     ]
-   },
-   {
-    "sha": "1e1eaf2",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat(finetuning): expoe list_models, export_traces, prepare_dpo_dataset e generate_trl_config na tela (#180)",
-    "files": [
-     "src/pages/FineTuningPage.tsx",
-     "src/services/fineTuningService.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -199578,6 +199565,10 @@
     2
    ],
    [
+    "src/pages/PromptExperimentsPage.tsx",
+    1
+   ],
+   [
     "e2e/auth-flows.spec.ts",
     1
    ],
@@ -199615,10 +199606,6 @@
    ],
    [
     "supabase/migrations/20261129017000_sbom_fonte_dependabot.sql",
-    1
-   ],
-   [
-    "package-lock.json",
     1
    ]
   ]

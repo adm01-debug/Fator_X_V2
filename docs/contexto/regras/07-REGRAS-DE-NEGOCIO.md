@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2cf33f6c61` · branch `main` · 2026-11-28 19:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b684427653` · branch `main` · 2026-11-28 19:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3015,8 +3015,6 @@ _nenhum item encontrado_
 | `Criadores recebem <strong>70%</strong> de cada venda, plataforma fica com <strong>30%</strong>. Pagamento mock nesta versão — Stripe Connect na próxima iteração …` | `src/pages/MarketplaceMonetizedPage.tsx` |
 | `-- Esperado: rowsecurity = true em 100%.` | `src/pages/PartitioningDocsPage.tsx` |
 | `Nossa IA analisou seu prompt e sugere 3 otimizações para reduzir latência em 15%.` | `src/pages/PromptEditorPage.tsx` |
-| `(0.4 + Math.random() * 0.3 + (variant === 'b' ? 0.1 : 0)).toFixed(4),` | `src/pages/PromptExperimentsPage.tsx` |
-| `(0.6 + Math.random() * 0.3 + (variant === 'b' ? 0.08 : 0)).toFixed(3),` | `src/pages/PromptExperimentsPage.tsx` |
 | `// 60% input, 40% output (aprox)` | `src/services/agentTestSimulationService.ts` |
 | `// Se latência muito alta, força timeout em ~60% dos casos` | `src/services/agentTestSimulationService.ts` |
 | `const idx = Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1);` | `src/services/agentTestSimulationService.ts` |
