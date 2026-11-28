@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Nexus Agents Studio API
-  description: API documentation for the 66 Edge Functions of the Nexus platform.
+  description: API documentation for the 88 Edge Functions of the Nexus platform.
   version: 1.0.0
 servers:
   - url: https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1
@@ -172,6 +172,50 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /cost-calculator:
+    post:
+      summary: Cost Calculator
+      description: Execution of the cost-calculator agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /crm-bitrix-sync:
+    post:
+      summary: Crm Bitrix Sync
+      description: Execution of the crm-bitrix-sync agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /crm-cadence-runner:
+    post:
+      summary: Crm Cadence Runner
+      description: Execution of the crm-cadence-runner agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /crm-enrich:
+    post:
+      summary: Crm Enrich
+      description: Execution of the crm-enrich agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /cron-executor:
     post:
       summary: Cron Executor
@@ -216,6 +260,28 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /doc-parse:
+    post:
+      summary: Doc Parse
+      description: Execution of the doc-parse agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /doc-rechunk:
+    post:
+      summary: Doc Rechunk
+      description: Execution of the doc-rechunk agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /dr-orchestrator:
     post:
       summary: Dr Orchestrator
@@ -242,6 +308,17 @@ paths:
     post:
       summary: Eval Judge
       description: Execution of the eval-judge agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /geo-code:
+    post:
+      summary: Geo Code
+      description: Execution of the geo-code agentic component.
       responses:
         '200':
           description: Successful execution
@@ -414,6 +491,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /notebook-podcast-generate:
+    post:
+      summary: Notebook Podcast Generate
+      description: Execution of the notebook-podcast-generate agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /notification-sender:
     post:
       summary: Notification Sender
@@ -436,6 +524,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /openclaw-webhook:
+    post:
+      summary: Openclaw Webhook
+      description: Execution of the openclaw-webhook agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /oracle-council:
     post:
       summary: Oracle Council
@@ -451,6 +550,17 @@ paths:
     post:
       summary: Oracle Research
       description: Execution of the oracle-research agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /pg-net-smoke-test:
+    post:
+      summary: Pg Net Smoke Test
+      description: Execution of the pg-net-smoke-test agentic component.
       responses:
         '200':
           description: Successful execution
@@ -491,6 +601,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /rag-embed-backfill:
+    post:
+      summary: Rag Embed Backfill
+      description: Execution of the rag-embed-backfill agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /rag-embed-v2:
     post:
       summary: Rag Embed V2
@@ -513,10 +634,10 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
-  /rag-rerank-v2:
+  /rag-rerank:
     post:
-      summary: Rag Rerank V2
-      description: Execution of the rag-rerank-v2 agentic component.
+      summary: Rag Rerank
+      description: Execution of the rag-rerank agentic component.
       responses:
         '200':
           description: Successful execution
@@ -524,10 +645,10 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
-  /rag-rerank:
+  /rag-rerank-v2:
     post:
-      summary: Rag Rerank
-      description: Execution of the rag-rerank agentic component.
+      summary: Rag Rerank V2
+      description: Execution of the rag-rerank-v2 agentic component.
       responses:
         '200':
           description: Successful execution
@@ -561,6 +682,116 @@ paths:
     post:
       summary: Semantic Search
       description: Execution of the semantic-search agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /skill-classify-llm:
+    post:
+      summary: Skill Classify Llm
+      description: Execution of the skill-classify-llm agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /skill-describe-llm:
+    post:
+      summary: Skill Describe Llm
+      description: Execution of the skill-describe-llm agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /skill-harvester:
+    post:
+      summary: Skill Harvester
+      description: Execution of the skill-harvester agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-agent-notify:
+    post:
+      summary: Slack Agent Notify
+      description: Execution of the slack-agent-notify agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-alert-dispatcher:
+    post:
+      summary: Slack Alert Dispatcher
+      description: Execution of the slack-alert-dispatcher agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-dlq-discard:
+    post:
+      summary: Slack Dlq Discard
+      description: Execution of the slack-dlq-discard agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-dlq-retry:
+    post:
+      summary: Slack Dlq Retry
+      description: Execution of the slack-dlq-retry agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-events-webhook:
+    post:
+      summary: Slack Events Webhook
+      description: Execution of the slack-events-webhook agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-rag-sync:
+    post:
+      summary: Slack Rag Sync
+      description: Execution of the slack-rag-sync agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /slack-verify-connection:
+    post:
+      summary: Slack Verify Connection
+      description: Execution of the slack-verify-connection agentic component.
       responses:
         '200':
           description: Successful execution
@@ -689,6 +920,28 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /whatsapp-outbound:
+    post:
+      summary: Whatsapp Outbound
+      description: Execution of the whatsapp-outbound agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /whatsapp-router:
+    post:
+      summary: Whatsapp Router
+      description: Execution of the whatsapp-router agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /whatsapp-webhook:
     post:
       summary: Whatsapp Webhook
@@ -715,17 +968,6 @@ paths:
     post:
       summary: Workflow Engine V2
       description: Execution of the workflow-engine-v2 agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /cost-calculator:
-    post:
-      summary: Cost Calculator
-      description: Execution of the cost-calculator agentic component.
       responses:
         '200':
           description: Successful execution
