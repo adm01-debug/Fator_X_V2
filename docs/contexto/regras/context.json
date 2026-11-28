@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cbf4dddc6e36e482476305601c1105cc7dadcc86",
+  "sha": "f70dc16413188916d24da0a29162be5454ce95c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 20:37 UTC",
-  "files_total": 2086,
-  "code_files": 1861,
-  "code_lines": 371337
+  "generated_at": "2026-11-28 21:02 UTC",
+  "files_total": 2087,
+  "code_files": 1862,
+  "code_lines": 371415
  },
  "version": "1.3.2",
- "facts_hash": "a5f5be32df7797e9",
+ "facts_hash": "c96ab7212652751b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -277,7 +277,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 718,
-   ".tsx": 713,
+   ".tsx": 714,
    ".sql": 370,
    ".mjs": 48,
    ".js": 5,
@@ -61653,7 +61653,7 @@
   {
    "module": "src/components",
    "files": 561,
-   "lines": 104985,
+   "lines": 105007,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62843,8 +62843,8 @@
   },
   {
    "module": "src/test",
-   "files": 214,
-   "lines": 31506,
+   "files": 215,
+   "lines": 31562,
    "tables": [
     "tabela"
    ],
@@ -75335,6 +75335,10 @@
    {
     "file": "src/components/shared/ManualCopyDialog.tsx",
     "text": "(insecure contexts, permission policy, focus issues, restrictive iframes)."
+   },
+   {
+    "file": "src/components/shared/WorkspaceSwitcher.tsx",
+    "text": "apenas um rotulo (nao ha o que escolher); com dois ou mais vira seletor."
    },
    {
     "file": "src/components/skills/SkillAutoRecommendationsPanel.tsx",
@@ -117938,6 +117942,22 @@
     "name": "falha explicita quando o usuario nao tem workspace"
    },
    {
+    "file": "src/test/workspace-switcher-ui.test.tsx",
+    "name": "WorkspaceSwitcher"
+   },
+   {
+    "file": "src/test/workspace-switcher-ui.test.tsx",
+    "name": "mostra o workspace ativo mesmo com um unico vinculo"
+   },
+   {
+    "file": "src/test/workspace-switcher-ui.test.tsx",
+    "name": "anuncia que o workspace pode ser trocado quando ha mais de um"
+   },
+   {
+    "file": "src/test/workspace-switcher-ui.test.tsx",
+    "name": "nao renderiza nada sem workspace"
+   },
+   {
     "file": "src/tests/automation-services.test.ts",
     "name": "CronSchedulerService"
    },
@@ -159760,9 +159780,12 @@
   },
   "src/components/shared/WorkspaceSwitcher.tsx": {
    "path": "src/components/shared/WorkspaceSwitcher.tsx",
-   "lines": 88,
+   "lines": 110,
    "exports": [
     "function WorkspaceSwitcher"
+   ],
+   "rule_comments": [
+    "apenas um rotulo (nao ha o que escolher); com dois ou mais vira seletor."
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
@@ -187559,6 +187582,17 @@
     "falha explicita quando o usuario nao tem workspace"
    ]
   },
+  "src/test/workspace-switcher-ui.test.tsx": {
+   "path": "src/test/workspace-switcher-ui.test.tsx",
+   "lines": 56,
+   "is_test": true,
+   "tests": [
+    "WorkspaceSwitcher",
+    "mostra o workspace ativo mesmo com um unico vinculo",
+    "anuncia que o workspace pode ser trocado quando ha mais de um",
+    "nao renderiza nada sem workspace"
+   ]
+  },
   "src/test/utils/supabaseMock.ts": {
    "path": "src/test/utils/supabaseMock.ts",
    "lines": 334,
@@ -199281,10 +199315,20 @@
   }
  },
  "git": {
-  "sha": "cbf4dddc6e36e482476305601c1105cc7dadcc86",
+  "sha": "f70dc16413188916d24da0a29162be5454ce95c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "f70dc16",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(workspaces): workspace ativo sempre visivel no header (#240)",
+    "files": [
+     "src/components/shared/WorkspaceSwitcher.tsx",
+     "src/test/workspace-switcher-ui.test.tsx"
+    ]
+   },
    {
     "sha": "cbf4ddd",
     "date": "2026-11-28",
@@ -199599,22 +199643,16 @@
      "src/services/agentCardService.ts",
      "src/test/agent-card-service.test.ts"
     ]
-   },
-   {
-    "sha": "a3a3a9b",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(obs): botão de smoke test pg_net na tela de System Jobs (#186)",
-    "files": [
-     "src/pages/SystemJobsPage.tsx",
-     "src/services/pgNetSmokeService.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     5
+   ],
+   [
+    "src/components/shared/WorkspaceSwitcher.tsx",
+    2
    ],
    [
     ".github/workflows/migrations-deploy.yml",
@@ -199641,11 +199679,11 @@
     2
    ],
    [
-    "src/components/layout/AppLayout.tsx",
+    "src/test/workspace-switcher-ui.test.tsx",
     1
    ],
    [
-    "src/components/shared/WorkspaceSwitcher.tsx",
+    "src/components/layout/AppLayout.tsx",
     1
    ],
    [
@@ -199686,10 +199724,6 @@
    ],
    [
     "src/test/voice-ciclo-real.test.ts",
-    1
-   ],
-   [
-    "src/pages/SyntheticDataPage.tsx",
     1
    ]
   ]

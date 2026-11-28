@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cbf4dddc6e` · branch `main` · 2026-11-28 20:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f70dc16413` · branch `main` · 2026-11-28 21:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4091,7 +4091,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3165 testes em 236 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3169 testes em 237 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4317,6 +4317,7 @@ _nenhum item encontrado_
 | `src/test/streaming.test.ts` | 4 | AG-UI Protocol · exports event types · createSSEEmitter produces readable stream · getSSEHeaders returns correct content-type |
 | `src/test/template-department-coverage.test.ts` | 4 | Cobertura departamental dos templates · toda categoria usada por um template existe no filtro da galeria · toda categoria do filtro possui ao menos um template · cobre os departamentos antes ausentes |
 | `src/test/vision-contract.test.ts` | 4 | visionService - contrato com a edge image-analysis · envia action=analyze e a imagem para a edge image-analysis · falha quando a edge retorna erro em vez de devolver dado inventado · recusa chamada sem imagem |
+| `src/test/workspace-switcher-ui.test.tsx` | 4 | WorkspaceSwitcher · mostra o workspace ativo mesmo com um unico vinculo · anuncia que o workspace pode ser trocado quando ha mais de um · nao renderiza nada sem workspace |
 | `src/security.test.ts` | 3 | Security Service · fetches security alerts correctly · resolves security alerts correctly |
 | `src/components/security/SecurityMonitoringPanel.test.tsx` | 3 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially |
 | `src/test/agent-installed-skills-page.test.tsx` | 3 | AgentInstalledSkillsPage — skills aprendidas · mostra o skillbook do agente escolhido, com confiança e taxa de acerto · mostra o erro do skillbook em vez de tela vazia |
@@ -4601,6 +4602,7 @@ _nenhum item encontrado_
 | * Fonte: tabela escrita apenas pelo service_role (hoje só `lgpd-manager`, que | `src/components/security/SecurityEventsPanel.tsx` |
 | eventos" ou "sem permissão" — o painel diz qual dos dois. | `src/components/security/SecurityEventsPanel.tsx` |
 | (insecure contexts, permission policy, focus issues, restrictive iframes). | `src/components/shared/ManualCopyDialog.tsx` |
+| apenas um rotulo (nao ha o que escolher); com dois ou mais vira seletor. | `src/components/shared/WorkspaceSwitcher.tsx` |
 | Falha de auditoria não pode desfazer nem mascarar a instalação | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | * O slider governa APENAS a régua de domínio; instabilidade e overrides | `src/components/skills/SkillClassificationEfficacyCard.tsx` |
 | Override sem revisão posterior vira pendência de governança após o prazo. | `src/components/skills/SkillClassificationEfficacyCard.tsx` |
@@ -4817,5 +4819,4 @@ _nenhum item encontrado_
 | de documento próxima de 1: não discriminam departamento algum, apenas somam | `src/services/skillDepartmentClassifier.ts` |
 | puro: o SQL cobre o caso dominante — `description = ''` — e o resto é regra | `src/services/skillEnrichmentService.ts` |
 | de negócio que muda mais rápido que schema e merece ser testável sem banco. | `src/services/skillEnrichmentService.ts` |
-| * Mesma regra do fallback de classificação, e pelo mesmo motivo: 402 (créditos) | `src/services/skillEnrichmentService.ts` |
-| … +184 linhas — lista completa em `context.json` | |
+| … +185 linhas — lista completa em `context.json` | |

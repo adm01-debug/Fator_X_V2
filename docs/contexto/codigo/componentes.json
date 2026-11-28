@@ -5497,7 +5497,7 @@
     "WorkspaceSwitcher"
    ],
    "export_default": null,
-   "linhas": 88,
+   "linhas": 110,
    "dominio": "components/shared",
    "hooks_locais": [
     "useToast"

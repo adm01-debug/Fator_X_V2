@@ -3076,7 +3076,7 @@
    "modulo": "components/shared",
    "arquivos": 46,
    "testes": 0,
-   "linhas": 4370,
+   "linhas": 4392,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7192,7 +7192,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 214,
+   "testes": 215,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

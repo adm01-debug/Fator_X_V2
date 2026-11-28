@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (220)",
+   "co-localizado (*.test) (221)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(workspaces): workspace ativo sempre visivel no header (#240)",
    "feat(workspaces): seletor de workspace ativo e escolha determinística (#238)",
    "fix(marketplace): descricao prometia publicacao de agentes que nao existe (#239)",
    "fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)",
-   "fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)",
-   "fix(e2e): logout procura menuitem do dropdown, nao button (#231)"
+   "fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

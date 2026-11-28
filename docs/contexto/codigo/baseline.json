@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cbf4dddc6e36e482476305601c1105cc7dadcc86",
+  "commit": "f70dc16413188916d24da0a29162be5454ce95c0",
   "branch": "main",
-  "data_commit": "2026-11-28T17:33:44-03:00",
+  "data_commit": "2026-11-28T18:00:02-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "f70dc16",
+    "data": "2026-11-28",
+    "assunto": "fix(workspaces): workspace ativo sempre visivel no header (#240)"
+   },
    {
     "sha": "cbf4ddd",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "046466f",
     "data": "2026-11-27",
     "assunto": "feat(conhecimento): aba de saúde dos embeddings com reprocessamento de chunks travados (#205)"
-   },
-   {
-    "sha": "98dda83",
-    "data": "2026-11-27",
-    "assunto": "feat(skills): tela de skills aprendidas com aprender agora e expurgo (#204)"
    }
   ],
-  "arquivos_mudados_7d": 152,
+  "arquivos_mudados_7d": 153,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "pasta": "supabase/functions/geo-code",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 120
+    "commits": 121
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2081,
-  "arquivos_codigo": 1490,
-  "linhas_codigo": 327220,
+  "arquivos_total": 2082,
+  "arquivos_codigo": 1491,
+  "linhas_codigo": 327298,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 367,
   "cron_jobs": 40,
-  "testes": 263,
+  "testes": 264,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -472,7 +472,7 @@
   },
   "src/components": {
    "arquivos": 561,
-   "linhas": 104985
+   "linhas": 105007
   },
   "src/config": {
    "arquivos": 10,
@@ -523,8 +523,8 @@
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 214,
-   "linhas": 31506
+   "arquivos": 215,
+   "linhas": 31562
   },
   "src/tests": {
    "arquivos": 2,

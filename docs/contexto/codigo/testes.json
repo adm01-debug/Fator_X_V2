@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 263,
+ "total": 264,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 247
+  "unit": 248
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 220
+   "arquivos": 221
   },
   {
    "padrao": "outro",
@@ -2383,6 +2383,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/workspace-switcher-ui.test.tsx",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [
+    "src/components/shared/WorkspaceSwitcher.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/tests/automation-services.test.ts",
    "tipo": "unit",
    "linhas": 1031,
@@ -2536,6 +2545,7 @@
   "src/components/shared/PageHeader.tsx": 1,
   "src/components/shared/PageLoading.tsx": 2,
   "src/components/shared/StatusBadge.tsx": 2,
+  "src/components/shared/WorkspaceSwitcher.tsx": 1,
   "src/components/slack/SlackOnboardingWizard.tsx": 1,
   "src/components/super-cerebro/notebook/LocalGraphView.tsx": 1,
   "src/components/ui/alert.tsx": 1,
