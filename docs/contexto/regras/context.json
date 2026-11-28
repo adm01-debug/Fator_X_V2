@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f58e5b0acb46e85a71b947a58ca28f215a996717",
+  "sha": "2cf33f6c6134cf3db9c05bcc6a0736c2ffafb4d9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 17:32 UTC",
+  "generated_at": "2026-11-28 19:15 UTC",
   "files_total": 2083,
   "code_files": 1858,
-  "code_lines": 371023
+  "code_lines": 371026
  },
  "version": "1.3.2",
- "facts_hash": "0b69cdab6f56d1c1",
+ "facts_hash": "4d5132612febaab4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -61386,7 +61386,7 @@
   {
    "module": "e2e",
    "files": 9,
-   "lines": 634,
+   "lines": 637,
    "tables": [],
    "exports": [
     "a11y.ts: A11yOptions, expectNoA11yViolations",
@@ -149086,7 +149086,7 @@
   },
   "e2e/auth-flows.spec.ts": {
    "path": "e2e/auth-flows.spec.ts",
-   "lines": 110,
+   "lines": 113,
    "is_test": true,
    "errors": [
     "user fixture missing"
@@ -149098,8 +149098,10 @@
    ],
    "doc": "═══════════════════════════════════════════════════════════════ Auth E2E Flows — Real login/logout/protected-route coverage ═══════════════════════════════════════════════════════════════ Uses synthetic users created via service role. Self-skips when SUPABASE_SERVICE_ROLE_KEY is not configured (loca …",
    "temporal": [
+    "await logoutItem.waitFor({ state: \"visible\", timeout: 10_000 });",
     "await page.waitForURL((url) => !url.pathname.startsWith(\"/auth\"), { timeout: 15_000 });",
-    "await page.waitForURL(/\\/auth/, { timeout: 10_000 });"
+    "await page.waitForURL(/\\/auth/, { timeout: 10_000 });",
+    "await page.waitForURL(/\\/auth/, { timeout: 15_000 });"
    ],
    "tests": [
     "Auth Flows (synthetic user)",
@@ -199203,10 +199205,19 @@
   }
  },
  "git": {
-  "sha": "f58e5b0acb46e85a71b947a58ca28f215a996717",
+  "sha": "2cf33f6c6134cf3db9c05bcc6a0736c2ffafb4d9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2cf33f6",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): logout procura menuitem do dropdown, nao button (#231)",
+    "files": [
+     "e2e/auth-flows.spec.ts"
+    ]
+   },
    {
     "sha": "f58e5b0",
     "date": "2026-11-28",
@@ -199527,20 +199538,6 @@
      "src/pages/FineTuningPage.tsx",
      "src/services/fineTuningService.ts"
     ]
-   },
-   {
-    "sha": "91e02fc",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix(lgpd): conserta exclusão, consentimento e anonimização contra o schema real (#179)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "src/pages/LGPDCompliancePage.tsx",
-     "src/services/lgpdService.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/lgpd-manager/index.ts",
-     "supabase/migrations/20261127150000_consent_records_unique_user_purpose.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -199550,7 +199547,7 @@
    ],
    [
     "supabase/deployment-manifest.json",
-    4
+    3
    ],
    [
     ".github/workflows/migrations-deploy.yml",
@@ -199579,6 +199576,10 @@
    [
     ".prbody2.md",
     2
+   ],
+   [
+    "e2e/auth-flows.spec.ts",
+    1
    ],
    [
     "src/pages/VoiceAgentStudioPage.tsx",
@@ -199618,10 +199619,6 @@
    ],
    [
     "package-lock.json",
-    1
-   ],
-   [
-    "package.json",
     1
    ]
   ]

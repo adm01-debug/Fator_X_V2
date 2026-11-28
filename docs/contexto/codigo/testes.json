@@ -47,7 +47,7 @@
   {
    "arquivo": "e2e/auth-flows.spec.ts",
    "tipo": "e2e",
-   "linhas": 110,
+   "linhas": 113,
    "testa": [
     "playwright-fixture.ts"
    ],
