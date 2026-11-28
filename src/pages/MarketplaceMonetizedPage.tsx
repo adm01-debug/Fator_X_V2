@@ -45,7 +45,7 @@ export default function MarketplaceMonetizedPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Marketplace Monetizado"
-        description="Publique skills e agentes — receba 70% de revenue share. Free, one-time ou subscription."
+        description="Publique skills e receba 70% de revenue share. Free, one-time ou subscription."
       />
 
       <InfoHint title="Como funciona">
