@@ -92,18 +92,21 @@ test.describe("Auth Flows (synthetic user)", () => {
     await loginViaUI(page, user.email, user.password);
     await page.waitForURL((url) => !url.pathname.startsWith("/auth"), { timeout: 15_000 });
 
-    // Procura botão de logout — pode estar em menu de usuário
-    const logoutButton = page.getByRole("button", { name: /sair|logout/i }).first();
-    const menuTrigger = page.getByRole("button", { name: /perfil|usuário|conta|menu/i }).first();
+    // O logout vive no menu do usuario: AppLayout.tsx:259 (DropdownMenuItem)
+    // e AppSidebar.tsx:509 (botao com aria-label "Sair da conta").
+    const menuTrigger = page
+      .getByRole("button", { name: /perfil|usuário|conta|menu/i })
+      .first();
+    await menuTrigger.click().catch(() => undefined);
 
-    if (!(await logoutButton.isVisible().catch(() => false))) {
-      // Tenta abrir menu de usuário primeiro
-      await menuTrigger.click().catch(() => undefined);
-      await page.waitForTimeout(500);
-    }
+    const logoutItem = page
+      .getByRole("menuitem", { name: /sair|logout/i })
+      .or(page.getByRole("button", { name: /sair|logout/i }))
+      .first();
+    await logoutItem.waitFor({ state: "visible", timeout: 10_000 });
+    await logoutItem.click();
 
-    await page.getByRole("button", { name: /sair|logout/i }).first().click();
-    await page.waitForURL(/\/auth/, { timeout: 10_000 });
+    await page.waitForURL(/\/auth/, { timeout: 15_000 });
     expect(page.url()).toContain("/auth");
   });
 });
