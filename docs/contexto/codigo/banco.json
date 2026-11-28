@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 367,
+ "migrations": 368,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -7470,13 +7470,13 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "trg_auth_failure_alert"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "automation_logs": {
    "colunas": {
@@ -39594,6 +39594,11 @@
    "usada_em": 1
   },
   {
+   "nome": "check_auth_security",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "check_budget",
    "definida": true,
    "usada_em": 2
@@ -39920,6 +39925,11 @@
   },
   {
    "nome": "publish_postmortem",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "record_auth_attempt",
    "definida": true,
    "usada_em": 1
   },

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7c1b7bba17` · branch `main` · 2026-11-28 23:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9af88783fa` · branch `main` · 2026-11-28 23:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4092,7 +4092,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3197 testes em 240 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3198 testes em 240 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4263,6 +4263,7 @@ _nenhum item encontrado_
 | `src/components/agents/wizard/quickSteps/__tests__/PromptContradictionAutoFixPanel.test.tsx` | 6 | PromptContradictionAutoFixPanel · renders nothing when the prompt has no contradictions · shows a fix row for each detected contradiction · applies a fix, clears the contradiction, and surfaces the undo banner … |
 | `src/test/animated-counter.test.tsx` | 6 | AnimatedCounter · renders initial value · renders with prefix and suffix · renders with decimals … |
 | `src/test/app-sidebar.test.tsx` | 6 | AppSidebar · renders all section labels · renders navigation items · renders the brand name … |
+| `src/test/auth-context-signin.test.tsx` | 6 | signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts) · consulta o guard e registra sucesso sem bloquear o login · guarda indisponível não impede login válido · falha de autenticação é preservada e registrada como insucesso … |
 | `src/test/cerebro-service.test.ts` | 6 | cerebroService exports · module exports the documented public surface · cerebroService types · exports at least 6 functions … |
 | `src/test/cost-baseline-panel.test.tsx` | 6 | CostBaselinePanel · mostra escopo, janela e custo médio da baseline · recalcula as baselines pelo admin · esconde o recálculo de quem não é admin … |
 | `src/test/edge-runtime-contract.test.ts` | 6 | Edge Functions — contrato de runtime · encontra os entrypoints das Edge Functions · nunca lê  · nunca passa o Request cru como headers de CORS para createRateLimitResponse … |
@@ -4287,7 +4288,6 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
 | `src/test/architecture-dual-client.test.ts` | 5 | arquitetura dual-client · fromTable() resolve para o banco EXTERNO, não para o de auth · rpcCall() resolve para o banco EXTERNO · isUserLockedOut permanece no client LOCAL (é auth, não dado) … |
-| `src/test/auth-context-signin.test.tsx` | 5 | signIn preserva o resultado de autenticação ao registrar auditoria · aguarda builder thenable sem exigir método catch · falha do registro não bloqueia login válido · falha de autenticação é preservada mesmo se o registro rejeitar … |
 | `src/test/chat-message-bubble.test.tsx` | 5 | MessageBubble — sanitization · não executa <script> em payload malicioso · bloqueia <iframe> · renderiza anexos como links clicáveis com nome e tamanho … |
 | `src/test/guardrails-ml-service.test.ts` | 5 | guardrailsMLService · checkInput returns guardrail response · checkOutput returns guardrail response · isTextSafe returns boolean … |
 | `src/test/health-alerts-service.test.ts` | 5 | healthAlertsService · checkOnce runs without error · getCurrentState returns state shape · start and stop manage polling … |
@@ -4633,6 +4633,7 @@ _nenhum item encontrado_
 | Validates all required VITE_* env vars at startup. | `src/config/env.ts` |
 | * `transversal` NÃO é um domínio de negócio: é o balde de fallback para | `src/config/skill-departments.ts` |
 | * Departamentos de negócio reais (exclui o balde de fallback). */ | `src/config/skill-departments.ts` |
+| Falha do guard não pode trancar o produto fora; segue o login. | `src/contexts/AuthContext.tsx` |
 | Check if MFA is required for this user (Admin role) | `src/contexts/AuthContext.tsx` |
 | *Triangular** com no mínimo 2 fontes independentes (não derivadas uma da outra) | `src/data/quickAgentTemplates.ts` |
 | ').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(50), | `src/hooks/useAutomationRules.ts` |
@@ -4822,5 +4823,4 @@ _nenhum item encontrado_
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
 | de documento próxima de 1: não discriminam departamento algum, apenas somam | `src/services/skillDepartmentClassifier.ts` |
 | puro: o SQL cobre o caso dominante — `description = ''` — e o resto é regra | `src/services/skillEnrichmentService.ts` |
-| de negócio que muda mais rápido que schema e merece ser testável sem banco. | `src/services/skillEnrichmentService.ts` |
-| … +185 linhas — lista completa em `context.json` | |
+| … +186 linhas — lista completa em `context.json` | |

@@ -189,7 +189,6 @@
     "asset_audits",
     "assets",
     "audit_events",
-    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "bcp_test_runs",
@@ -301,6 +300,7 @@
     "activate_ir_playbook",
     "assess_vendor",
     "audit_asset",
+    "check_auth_security",
     "check_budget",
     "close_risk",
     "complete_game_day",
@@ -339,6 +339,7 @@
     "log_audit_entry",
     "mark_vulnerability_fixed",
     "offboard_vendor",
+    "record_auth_attempt",
     "record_bcp_test",
     "record_game_day_event",
     "register_asset",
@@ -679,7 +680,6 @@
     "agent_versions",
     "agents",
     "alerts",
-    "auth_attempts",
     "restore_field_presets",
     "skill_registry",
     "template_skill_links",
@@ -688,10 +688,12 @@
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [
@@ -1121,7 +1123,6 @@
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
-    "auth_attempts",
     "cost_alerts",
     "cost_baselines",
     "user_roles",
@@ -1129,10 +1130,12 @@
    ],
    "rpcs": [
     "acknowledge_cost_alert",
+    "check_auth_security",
     "compute_cost_baselines",
     "detect_cost_anomalies",
     "get_my_2fa_status",
-    "is_user_locked_out"
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -2005,7 +2008,6 @@
     "asset_audits",
     "assets",
     "audit_events",
-    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "bcp_test_runs",
@@ -2117,6 +2119,7 @@
     "activate_ir_playbook",
     "assess_vendor",
     "audit_asset",
+    "check_auth_security",
     "check_budget",
     "close_risk",
     "complete_game_day",
@@ -2155,6 +2158,7 @@
     "log_audit_entry",
     "mark_vulnerability_fixed",
     "offboard_vendor",
+    "record_auth_attempt",
     "record_bcp_test",
     "record_game_day_event",
     "register_asset",
@@ -2664,13 +2668,14 @@
    ],
    "edges": [],
    "tabelas": [
-    "auth_attempts",
     "user_roles",
     "workspace_members"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_my_2fa_status",
-    "is_user_locked_out"
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -2921,7 +2926,6 @@
     "access_blocked_log",
     "agents",
     "api_keys",
-    "auth_attempts",
     "geo_allowed_countries",
     "guardrail_policies",
     "ip_whitelist",
@@ -2934,6 +2938,7 @@
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "disable_my_2fa",
     "enable_my_2fa",
     "get_db_rollback_rate",
@@ -2942,6 +2947,7 @@
     "get_rollback_rate_per_min",
     "get_wal_generation_rate",
     "is_user_locked_out",
+    "record_auth_attempt",
     "registrar_evento_seguranca"
    ],
    "buckets": [],
@@ -3020,7 +3026,6 @@
    "edges": [],
    "tabelas": [
     "agents",
-    "auth_attempts",
     "environments",
     "user_roles",
     "workspace_members",
@@ -3028,9 +3033,11 @@
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
-    "is_user_locked_out"
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3110,7 +3117,6 @@
     "agent_traces",
     "agents",
     "alerts",
-    "auth_attempts",
     "chaos_experiments",
     "knowledge_bases",
     "tool_integrations",
@@ -3120,10 +3126,12 @@
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "disable_all_chaos",
     "get_my_2fa_status",
     "get_slo_summary",
-    "is_user_locked_out"
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [
@@ -3316,7 +3324,6 @@
    ],
    "tabelas": [
     "agents",
-    "auth_attempts",
     "slack_agent_notifications",
     "slack_bot_bindings",
     "slack_channel_routes",
@@ -3328,8 +3335,9 @@
     "workspace_members"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_my_2fa_status",
-    "is_user_locked_out"
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3475,7 +3483,6 @@
    "tabelas": [
     "agent_memories",
     "audit_events",
-    "auth_attempts",
     "chunks",
     "citation_telemetry",
     "collections",
@@ -3497,11 +3504,13 @@
     "workspace_secrets"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
     "hybrid_search_notebook",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -3842,7 +3851,6 @@
     "workflow-engine-v2"
    ],
    "tabelas": [
-    "auth_attempts",
     "user_roles",
     "workflow_runs",
     "workflow_steps",
@@ -3850,8 +3858,10 @@
     "workspace_members"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_my_2fa_status",
-    "is_user_locked_out"
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3956,7 +3966,7 @@
    "modulo": "contexts",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 157,
+   "linhas": 178,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3969,12 +3979,12 @@
    ],
    "edges": [],
    "tabelas": [
-    "auth_attempts",
     "user_roles"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_my_2fa_status",
-    "is_user_locked_out"
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3993,11 +4003,12 @@
    "diretos": {
     "edges": [],
     "tabelas": [
-     "auth_attempts",
      "user_roles"
     ],
     "rpcs": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ]
    },
    "importado_por_outros_modulos": [
@@ -4234,7 +4245,6 @@
     "agent_workflow_runs",
     "agent_workflows",
     "agents",
-    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "documents",
@@ -4259,13 +4269,15 @@
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "disable_my_2fa",
     "enable_my_2fa",
     "get_my_2fa_status",
     "get_slo_summary",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [
@@ -4455,7 +4467,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 15817,
+   "linhas": 15832,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4707,7 +4719,6 @@
     "asset_audits",
     "assets",
     "audit_events",
-    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "bcp_test_runs",
@@ -4819,6 +4830,7 @@
     "activate_ir_playbook",
     "assess_vendor",
     "audit_asset",
+    "check_auth_security",
     "check_budget",
     "close_risk",
     "complete_game_day",
@@ -4857,6 +4869,7 @@
     "log_audit_entry",
     "mark_vulnerability_fixed",
     "offboard_vendor",
+    "record_auth_attempt",
     "record_bcp_test",
     "record_game_day_event",
     "register_asset",
@@ -5892,7 +5905,6 @@
     "assets",
     "audit_events",
     "audit_log",
-    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "bcp_test_runs",
@@ -6036,6 +6048,7 @@
     "apply_skill_description",
     "assess_vendor",
     "audit_asset",
+    "check_auth_security",
     "check_budget",
     "close_risk",
     "complete_game_day",
@@ -6090,6 +6103,7 @@
     "offboard_vendor",
     "publish_compliance_report",
     "publish_postmortem",
+    "record_auth_attempt",
     "record_bcp_test",
     "record_game_day_event",
     "record_pentest_finding",

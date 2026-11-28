@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (1436)",
-   "SQL (370)",
+   "SQL (371)",
    "Markdown (135)",
    "JavaScript (55)",
    "JSON (25)",
@@ -1726,8 +1726,10 @@
   ],
   "enums_de_papel": [],
   "rpcs_de_autorizacao": [
+   "check_auth_security",
    "is_user_locked_out",
-   "is_workspace_admin"
+   "is_workspace_admin",
+   "record_auth_attempt"
   ],
   "guards": [
    "src/components/agent-builder/GuardrailsConfig.tsx",

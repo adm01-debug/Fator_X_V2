@@ -246,14 +246,15 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 157,
+   "linhas": 178,
    "dominio": "contexts",
    "tabelas": [
-    "auth_attempts",
     "user_roles"
    ],
    "rpcs": [
-    "get_my_2fa_status"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
    ],
    "edges": [],
    "hooks_internos": [

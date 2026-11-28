@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7c1b7bba175ea88dd36d22e99cac9a9854376f4d",
+  "commit": "9af88783fab9aa5469972db189f4445597a56581",
   "branch": "main",
-  "data_commit": "2026-11-28T19:52:55-03:00",
+  "data_commit": "2026-11-28T20:38:48-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "9af8878",
+    "data": "2026-11-28",
+    "assunto": "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)"
+   },
    {
     "sha": "7c1b7bb",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "97b2806",
     "data": "2026-11-27",
     "assunto": "fix(seguranca): revoga EXECUTE de anon nas funcoes de public (#209)"
-   },
-   {
-    "sha": "7bb0690",
-    "data": "2026-11-27",
-    "assunto": "chore(banco): registra o estado verificado do banco de producao (#208)"
    }
   ],
-  "arquivos_mudados_7d": 162,
+  "arquivos_mudados_7d": 164,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -148,12 +148,12 @@
     "mudancas": 17
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/integrations/supabase",
     "mudancas": 9
    },
    {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 8
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 9
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -214,11 +214,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 7
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 8
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 125
+    "commits": 126
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2086,
+  "arquivos_total": 2087,
   "arquivos_codigo": 1495,
-  "linhas_codigo": 327675,
+  "linhas_codigo": 327741,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 367,
+  "migrations": 368,
   "cron_jobs": 40,
   "testes": 267,
   "workflows": 15,
@@ -480,7 +480,7 @@
   },
   "src/contexts": {
    "arquivos": 1,
-   "linhas": 157
+   "linhas": 178
   },
   "src/data": {
    "arquivos": 5,
@@ -496,7 +496,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 15856
+   "linhas": 15871
   },
   "src/lib": {
    "arquivos": 94,
@@ -524,7 +524,7 @@
   },
   "src/test": {
    "arquivos": 218,
-   "linhas": 31916
+   "linhas": 31946
   },
   "src/tests": {
    "arquivos": 2,
@@ -570,7 +570,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 15582
+   "linhas": 15597
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",

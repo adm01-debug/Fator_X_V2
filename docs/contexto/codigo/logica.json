@@ -848,7 +848,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 15582,
+   "linhas": 15597,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3107,12 +3107,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 48,
+   "usado_por": 47,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/integrations",
     "components/prompts",
-    "contexts",
     "hooks",
     "lib/mcp",
     "lib/tracing",

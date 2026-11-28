@@ -3797,8 +3797,7 @@
   "src/contexts/AuthContext.tsx": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
-   "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/logger.ts"
   ],
   "src/data/agentBuilderData.ts": [
    "src/types/agentTypes.ts"

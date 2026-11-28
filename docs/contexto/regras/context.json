@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7c1b7bba175ea88dd36d22e99cac9a9854376f4d",
+  "sha": "9af88783fab9aa5469972db189f4445597a56581",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 23:19 UTC",
-  "files_total": 2091,
-  "code_files": 1866,
-  "code_lines": 371792
+  "generated_at": "2026-11-28 23:41 UTC",
+  "files_total": 2092,
+  "code_files": 1867,
+  "code_lines": 371924
  },
  "version": "1.3.2",
- "facts_hash": "131e83e3b4dc89e0",
+ "facts_hash": "787bf3c818c1e86f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   "languages": {
    ".ts": 721,
    ".tsx": 715,
-   ".sql": 370,
+   ".sql": 371,
    ".mjs": 48,
    ".js": 5,
    ".py": 5,
@@ -41826,10 +41826,10 @@
     "args": "p_email TEXT, p_success BOOLEAN, p_ip_address TEXT DEFAULT NULL, p_requires_captcha BOOLEAN DEFAULT false, p_captcha_token TEXT DEFAULT NULL, p_lockout_id UUID DEFAULT NULL",
     "returns": "UUID",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260805000001_security_bug_corrections.sql",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_new_id UUID; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token, lockout_id ) VALUES ( p_email, p_ip_address, p_success, p_requires_captcha, p_captcha_token, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND p_ip_address IS NOT NULL THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (p_ip_address, 'login', 1, now()) ON CONFLICT (ip_address, action) DO UPDATE SET attempt_count = ip_rate_limits.attempt_count + 1, last_attempt_at = now(); END IF; RETURN v_new_id; END;",
+    "body": "DECLARE v_new_id UUID; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token_hash, lockout_id ) VALUES ( p_email, p_ip_address, p_success, p_requires_captcha, CASE WHEN p_captcha_token IS NULL THEN NULL ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND p_ip_address IS NOT NULL THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (p_ip_address, 'login', 1, now()) ON CONFLICT (ip_address, action) DO UPDATE SET attempt_count = ip_rate_limits.attempt_count + 1, last_attempt_at = now(); END IF; RETURN v_new_id; END;",
     "raises": [],
     "tables": [
      "SET",
@@ -48492,6 +48492,7 @@
    "supabase/migrations/20261129016000_anon_sem_select_config_agente.sql",
    "supabase/migrations/20261129017000_sbom_fonte_dependabot.sql",
    "supabase/migrations/20261129018000_registrar_evento_seguranca.sql",
+   "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -53628,6 +53629,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129018000_registrar_evento_seguranca.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "check_auth_security",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_user_locked_out",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_auth_attempt",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_auth_attempt",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
    }
   ],
   "raises": [
@@ -54425,14 +54458,15 @@
     "file": "src/pages/AdminPage.tsx",
     "component": "AdminPage",
     "tables_transitive": [
-     "auth_attempts",
      "user_roles",
      "workspace_members"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 33
    },
@@ -54573,14 +54607,15 @@
      "agent_daily_metrics",
      "agents",
      "audit_events",
-     "auth_attempts",
      "user_roles",
      "workspace_members"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_knowledge_graph_health",
-     "get_my_2fa_status"
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 44
    },
@@ -54636,7 +54671,6 @@
     "tables_transitive": [
      "agent_installed_skills",
      "agents",
-     "auth_attempts",
      "skill_registry",
      "template_skill_links",
      "user_roles",
@@ -54645,8 +54679,10 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "increment_skill_installs"
+     "increment_skill_installs",
+     "record_auth_attempt"
     ],
     "deps_count": 27
    },
@@ -54702,15 +54738,16 @@
     "component": "AgentsPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "user_roles",
      "workspace_members",
      "workspaces"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 38
    },
@@ -54761,7 +54798,6 @@
      "agents",
      "asset_audits",
      "assets",
-     "auth_attempts",
      "user_roles",
      "workspace_members",
      "workspaces"
@@ -54769,9 +54805,11 @@
     "invokes_transitive": [],
     "rpc_transitive": [
      "audit_asset",
+     "check_auth_security",
      "decommission_asset",
      "get_asset_summary",
      "get_my_2fa_status",
+     "record_auth_attempt",
      "register_asset"
     ],
     "deps_count": 32
@@ -54781,12 +54819,13 @@
     "file": "src/pages/AuthPage.tsx",
     "component": "AuthPage",
     "tables_transitive": [
-     "auth_attempts",
      "user_roles"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 16
    },
@@ -54900,7 +54939,6 @@
     "component": "BCPPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "bcp_test_runs",
      "business_systems",
      "user_roles",
@@ -54909,8 +54947,10 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_bcp_summary",
      "get_my_2fa_status",
+     "record_auth_attempt",
      "record_bcp_test",
      "register_business_system"
     ],
@@ -55017,7 +55057,6 @@
     "component": "ChangeManagementPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "change_approvals",
      "change_requests",
      "freeze_windows",
@@ -55027,10 +55066,12 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "decide_change",
      "execute_change",
      "get_change_summary",
      "get_my_2fa_status",
+     "record_auth_attempt",
      "rollback_change",
      "submit_change_request"
     ],
@@ -55144,7 +55185,6 @@
     "file": "src/pages/CostAnomaliesPage.tsx",
     "component": "CostAnomaliesPage",
     "tables_transitive": [
-     "auth_attempts",
      "cost_alerts",
      "cost_baselines",
      "user_roles",
@@ -55153,10 +55193,12 @@
     "invokes_transitive": [],
     "rpc_transitive": [
      "acknowledge_cost_alert",
+     "check_auth_security",
      "compute_cost_baselines",
      "detect_cost_anomalies",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 16
    },
@@ -55190,7 +55232,6 @@
      "agent_installed_skills",
      "agent_templates",
      "agents",
-     "auth_attempts",
      "skill_registry",
      "template_skill_links",
      "user_roles",
@@ -55200,10 +55241,12 @@
      "quick-agent-test"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
      "increment_skill_installs",
      "is_user_locked_out",
-     "log_audit_entry"
+     "log_audit_entry",
+     "record_auth_attempt"
     ],
     "deps_count": 76
    },
@@ -55212,12 +55255,13 @@
     "file": "src/pages/CreatorPayoutsPage.tsx",
     "component": "CreatorPayoutsPage",
     "tables_transitive": [
-     "auth_attempts",
      "user_roles"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 20
    },
@@ -55268,7 +55312,6 @@
      "agents",
      "alerts",
      "api_keys",
-     "auth_attempts",
      "guardrail_policies",
      "security_alerts",
      "security_events",
@@ -55281,9 +55324,11 @@
      "notification-sender"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
      "get_my_2fa_status",
      "is_user_locked_out",
+     "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
     "deps_count": 65
@@ -55564,7 +55609,6 @@
     "component": "IRPlaybooksPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "ir_playbook_steps",
      "ir_playbooks",
      "ir_tabletop_exercises",
@@ -55575,8 +55619,10 @@
     "invokes_transitive": [],
     "rpc_transitive": [
      "activate_ir_playbook",
+     "check_auth_security",
      "get_ir_summary",
-     "get_my_2fa_status"
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 22
    },
@@ -55586,7 +55632,6 @@
     "component": "IncidentPlaybooksPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "incident_playbooks",
      "incident_runs",
      "oncall_schedule",
@@ -55600,8 +55645,10 @@
      "incident-orchestrator"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_current_oncall",
-     "get_my_2fa_status"
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 21
    },
@@ -55672,7 +55719,6 @@
     "file": "src/pages/KnowledgePage.tsx",
     "component": "KnowledgePage",
     "tables_transitive": [
-     "auth_attempts",
      "chunks",
      "collections",
      "documents",
@@ -55691,9 +55737,11 @@
      "rag-rerank-v2"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 55
    },
@@ -55714,15 +55762,16 @@
     "component": "LGPDGovernancePage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "user_roles",
      "workspace_members",
      "workspaces"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 26
    },
@@ -55765,7 +55814,6 @@
     "component": "MemoryPage",
     "tables_transitive": [
      "agent_memories",
-     "auth_attempts",
      "user_roles",
      "workspace_members"
     ],
@@ -55774,8 +55822,10 @@
      "memory-tools"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 33
    },
@@ -55869,7 +55919,6 @@
     "component": "OncallPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "incident_playbooks",
      "incident_runs",
      "oncall_schedule",
@@ -55883,8 +55932,10 @@
      "incident-orchestrator"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_current_oncall",
-     "get_my_2fa_status"
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 17
    },
@@ -55922,7 +55973,6 @@
     "file": "src/pages/OraclePage.tsx",
     "component": "OraclePage",
     "tables_transitive": [
-     "auth_attempts",
      "oracle_history",
      "user_research_configs",
      "user_roles",
@@ -55931,9 +55981,11 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 53
    },
@@ -55951,7 +56003,6 @@
     "file": "src/pages/PentestFindingsPage.tsx",
     "component": "PentestFindingsPage",
     "tables_transitive": [
-     "auth_attempts",
      "pentest_engagements",
      "pentest_findings",
      "user_roles",
@@ -55959,9 +56010,11 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "create_pentest_engagement",
      "get_my_2fa_status",
      "get_pentest_summary",
+     "record_auth_attempt",
      "record_pentest_finding",
      "update_pentest_finding_status"
     ],
@@ -55973,14 +56026,15 @@
     "component": "PentestPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "user_roles",
      "workspace_members",
      "workspaces"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 29
    },
@@ -56054,15 +56108,16 @@
     "component": "PromptEditorPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "prompt_versions",
      "user_roles",
      "workspace_members"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 34
    },
@@ -56113,7 +56168,6 @@
     "file": "src/pages/PublicForumPage.tsx",
     "component": "PublicForumPage",
     "tables_transitive": [
-     "auth_attempts",
      "chunks",
      "collections",
      "documents",
@@ -56134,7 +56188,9 @@
      "kb-translate-article"
     ],
     "rpc_transitive": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 13
    },
@@ -56191,12 +56247,13 @@
     "file": "src/pages/ResetPasswordPage.tsx",
     "component": "ResetPasswordPage",
     "tables_transitive": [
-     "auth_attempts",
      "user_roles"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 12
    },
@@ -56318,7 +56375,6 @@
     "component": "SecretsRotationPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "managed_secrets",
      "secret_rotation_events",
      "user_roles",
@@ -56327,9 +56383,11 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
      "get_secrets_status_summary",
      "mark_secret_retired",
+     "record_auth_attempt",
      "record_secret_rotation",
      "refresh_secrets_status",
      "register_managed_secret"
@@ -56344,7 +56402,6 @@
      "access_blocked_log",
      "agents",
      "api_keys",
-     "auth_attempts",
      "geo_allowed_countries",
      "guardrail_policies",
      "ip_whitelist",
@@ -56360,6 +56417,7 @@
      "validate-access"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "disable_my_2fa",
      "enable_my_2fa",
      "get_db_health_snapshot",
@@ -56369,6 +56427,7 @@
      "get_rollback_rate_per_min",
      "get_wal_generation_rate",
      "is_user_locked_out",
+     "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
     "deps_count": 59
@@ -56380,7 +56439,6 @@
     "tables_transitive": [
      "agents",
      "api_keys",
-     "auth_attempts",
      "environments",
      "guardrail_policies",
      "security_alerts",
@@ -56392,9 +56450,11 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
      "get_my_2fa_status",
      "is_user_locked_out",
+     "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
     "deps_count": 50
@@ -56405,14 +56465,15 @@
     "component": "SkillComposerPage",
     "tables_transitive": [
      "agent_installed_skills",
-     "auth_attempts",
      "skill_registry",
      "user_roles"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "increment_skill_installs"
+     "increment_skill_installs",
+     "record_auth_attempt"
     ],
     "deps_count": 32
    },
@@ -56501,7 +56562,6 @@
     "component": "SlackSettingsPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "slack_agent_notifications",
      "slack_bot_bindings",
      "slack_channel_routes",
@@ -56518,7 +56578,9 @@
      "slack-verify-connection"
     ],
     "rpc_transitive": [
-     "get_my_2fa_status"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
     "deps_count": 34
    },
@@ -56538,7 +56600,6 @@
     "tables_transitive": [
      "agent_memories",
      "audit_events",
-     "auth_attempts",
      "chunks",
      "citation_telemetry",
      "collections",
@@ -56570,11 +56631,13 @@
      "rag-embed-v2"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
      "get_my_2fa_status",
      "hybrid_search_notebook",
      "is_user_locked_out",
-     "log_audit_entry"
+     "log_audit_entry",
+     "record_auth_attempt"
     ],
     "deps_count": 144
    },
@@ -56597,7 +56660,6 @@
     "file": "src/pages/SyntheticDataPage.tsx",
     "component": "SyntheticDataPage",
     "tables_transitive": [
-     "auth_attempts",
      "synthetic_checks",
      "user_roles",
      "workspace_members"
@@ -56606,8 +56668,10 @@
      "synthetic-runner"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "get_synthetic_summary"
+     "get_synthetic_summary",
+     "record_auth_attempt"
     ],
     "deps_count": 22
    },
@@ -56648,7 +56712,6 @@
     "component": "TeamPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "user_roles",
      "workspace_member_emails",
      "workspace_members",
@@ -56658,10 +56721,12 @@
     "invokes_transitive": [],
     "rpc_transitive": [
      "accept_workspace_invitation",
+     "check_auth_security",
      "get_my_2fa_status",
      "get_pending_invites_for_email",
      "invite_workspace_member",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 36
    },
@@ -56673,7 +56738,6 @@
      "agent_installed_skills",
      "agents",
      "api_keys",
-     "auth_attempts",
      "guardrail_policies",
      "security_alerts",
      "security_events",
@@ -56689,10 +56753,12 @@
      "product-mockup"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
      "get_my_2fa_status",
      "increment_skill_installs",
      "is_user_locked_out",
+     "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
     "deps_count": 59
@@ -56721,7 +56787,6 @@
     "component": "VendorsPage",
     "tables_transitive": [
      "agents",
-     "auth_attempts",
      "user_roles",
      "vendor_assessments",
      "vendor_documents",
@@ -56732,9 +56797,11 @@
     "invokes_transitive": [],
     "rpc_transitive": [
      "assess_vendor",
+     "check_auth_security",
      "get_my_2fa_status",
      "get_vendor_summary",
      "offboard_vendor",
+     "record_auth_attempt",
      "register_vendor"
     ],
     "deps_count": 32
@@ -56843,7 +56910,6 @@
     "file": "src/pages/WorkflowsPage.tsx",
     "component": "WorkflowsPage",
     "tables_transitive": [
-     "auth_attempts",
      "user_roles",
      "workflow_runs",
      "workflow_steps",
@@ -56856,8 +56922,10 @@
      "workflow-engine-v2"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_my_2fa_status",
-     "is_user_locked_out"
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
     "deps_count": 47
    }
@@ -61893,9 +61961,8 @@
   {
    "module": "src/contexts",
    "files": 1,
-   "lines": 157,
+   "lines": 178,
    "tables": [
-    "auth_attempts",
     "user_roles"
    ],
    "exports": [
@@ -62113,7 +62180,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 15856,
+   "lines": 15871,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -62844,7 +62911,7 @@
   {
    "module": "src/test",
    "files": 218,
-   "lines": 31916,
+   "lines": 31946,
    "tables": [
     "tabela"
    ],
@@ -63271,8 +63338,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 367,
-   "lines": 43806,
+   "files": 368,
+   "lines": 43872,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -63777,11 +63844,6 @@
     ],
     "insert": [
      "tests/rls/personas.test.ts"
-    ]
-   },
-   "auth_attempts": {
-    "insert": [
-     "src/contexts/AuthContext.tsx"
     ]
    },
    "automation_logs": {
@@ -67127,6 +67189,9 @@
    "audit_asset": [
     "src/services/assetInventoryService.ts"
    ],
+   "check_auth_security": [
+    "src/contexts/AuthContext.tsx"
+   ],
    "check_budget": [
     "src/services/budgetService.ts",
     "supabase/functions/llm-gateway/index.ts"
@@ -67364,6 +67429,9 @@
    ],
    "r1": [
     "scripts/ai-context/cenarios.mjs"
+   ],
+   "record_auth_attempt": [
+    "src/contexts/AuthContext.tsx"
    ],
    "record_bcp_test": [
     "src/services/bcpService.ts"
@@ -68426,6 +68494,7 @@
    "audit_log_v2_2027_05",
    "audit_log_v2_2027_06",
    "audit_log_v2_2027_07",
+   "auth_attempts",
    "automation_templates",
    "batch_jobs",
    "connector_instances",
@@ -75447,6 +75516,10 @@
    {
     "file": "src/config/skill-departments.ts",
     "text": "* Departamentos de negócio reais (exclui o balde de fallback). */"
+   },
+   {
+    "file": "src/contexts/AuthContext.tsx",
+    "text": "Falha do guard não pode trancar o produto fora; segue o login."
    },
    {
     "file": "src/contexts/AuthContext.tsx",
@@ -107280,23 +107353,27 @@
    },
    {
     "file": "src/test/auth-context-signin.test.tsx",
-    "name": "signIn preserva o resultado de autenticação ao registrar auditoria"
+    "name": "signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts)"
    },
    {
     "file": "src/test/auth-context-signin.test.tsx",
-    "name": "aguarda builder thenable sem exigir método catch"
+    "name": "consulta o guard e registra sucesso sem bloquear o login"
    },
    {
     "file": "src/test/auth-context-signin.test.tsx",
-    "name": "falha do registro não bloqueia login válido"
+    "name": "guarda indisponível não impede login válido"
    },
    {
     "file": "src/test/auth-context-signin.test.tsx",
-    "name": "falha de autenticação é preservada mesmo se o registro rejeitar"
+    "name": "falha de autenticação é preservada e registrada como insucesso"
    },
    {
     "file": "src/test/auth-context-signin.test.tsx",
-    "name": "bloqueio da conta encerra antes de autenticar e de registrar tentativa"
+    "name": "conta bloqueada não autentica, mas registra a tentativa para renovar o lockout"
+   },
+   {
+    "file": "src/test/auth-context-signin.test.tsx",
+    "name": "lockout permanente informa bloqueio administrativo"
    },
    {
     "file": "src/test/automation-template.test.ts",
@@ -130003,10 +130080,10 @@
     "args": "p_email TEXT, p_success BOOLEAN, p_ip_address TEXT DEFAULT NULL, p_requires_captcha BOOLEAN DEFAULT false, p_captcha_token TEXT DEFAULT NULL, p_lockout_id UUID DEFAULT NULL",
     "returns": "UUID",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260805000001_security_bug_corrections.sql",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_new_id UUID; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token, lockout_id ) VALUES ( p_email, p_ip_address, p_success, p_requires_captcha, p_captcha_token, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND p_ip_address IS NOT NULL THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (p_ip_address, 'login', 1, now()) ON CONFLICT (ip_address, action) DO UPDATE SET attempt_count = ip_rate_limits.attempt_count + 1, last_attempt_at = now(); END IF; RETURN v_new_id; END;",
+    "body": "DECLARE v_new_id UUID; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token_hash, lockout_id ) VALUES ( p_email, p_ip_address, p_success, p_requires_captcha, CASE WHEN p_captcha_token IS NULL THEN NULL ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND p_ip_address IS NOT NULL THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (p_ip_address, 'login', 1, now()) ON CONFLICT (ip_address, action) DO UPDATE SET attempt_count = ip_rate_limits.attempt_count + 1, last_attempt_at = now(); END IF; RETURN v_new_id; END;",
     "raises": [],
     "tables": [
      "SET",
@@ -140481,6 +140558,7 @@
    "supabase/migrations/20261129011000_skills_e_secrets_refresh.sql",
    "supabase/migrations/20261129014000_agendar_refresh_grafo.sql",
    "supabase/migrations/20261129018000_registrar_evento_seguranca.sql",
+   "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -145589,6 +145667,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129018000_registrar_evento_seguranca.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "check_auth_security",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_user_locked_out",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_auth_attempt",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_auth_attempt",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
    }
   ],
   "guards": [
@@ -162897,16 +163007,12 @@
   },
   "src/contexts/AuthContext.tsx": {
    "path": "src/contexts/AuthContext.tsx",
-   "lines": 157,
+   "lines": 178,
    "exports": [
     "function AuthProvider",
     "function useAuth"
    ],
    "tables": [
-    {
-     "table": "auth_attempts",
-     "op": "insert"
-    },
     {
      "table": "user_roles",
      "op": "select"
@@ -162919,9 +163025,12 @@
     ]
    },
    "rpc": [
-    "get_my_2fa_status"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
    ],
    "rule_comments": [
+    "Falha do guard não pode trancar o produto fora; segue o login.",
     "Check if MFA is required for this user (Admin role)"
    ],
    "hooks": [
@@ -164689,7 +164798,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 15582,
+   "lines": 15597,
    "exports": [
     "type Json",
     "type Database",
@@ -183169,14 +183278,21 @@
   },
   "src/test/auth-context-signin.test.tsx": {
    "path": "src/test/auth-context-signin.test.tsx",
-   "lines": 94,
+   "lines": 124,
    "is_test": true,
+   "params": [
+    {
+     "name": "EMAIL",
+     "value": "'fixture@example.invalid'"
+    }
+   ],
    "tests": [
-    "signIn preserva o resultado de autenticação ao registrar auditoria",
-    "aguarda builder thenable sem exigir método catch",
-    "falha do registro não bloqueia login válido",
-    "falha de autenticação é preservada mesmo se o registro rejeitar",
-    "bloqueio da conta encerra antes de autenticar e de registrar tentativa"
+    "signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts)",
+    "consulta o guard e registra sucesso sem bloquear o login",
+    "guarda indisponível não impede login válido",
+    "falha de autenticação é preservada e registrada como insucesso",
+    "conta bloqueada não autentica, mas registra a tentativa para renovar o lockout",
+    "lockout permanente informa bloqueio administrativo"
    ]
   },
   "src/test/automation-template.test.ts": {
@@ -199340,6 +199456,11 @@
    "lines": 80,
    "uses_service_role": true
   },
+  "supabase/migrations/20261129019000_religar_seguranca_auth.sql": {
+   "path": "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
+   "lines": 66,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -199501,10 +199622,22 @@
   }
  },
  "git": {
-  "sha": "7c1b7bba175ea88dd36d22e99cac9a9854376f4d",
+  "sha": "9af88783fab9aa5469972db189f4445597a56581",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "9af8878",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)",
+    "files": [
+     "src/contexts/AuthContext.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/test/auth-context-signin.test.tsx",
+     "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
+    ]
+   },
    {
     "sha": "7c1b7bb",
     "date": "2026-11-28",
@@ -199814,22 +199947,12 @@
      "src/test/knowledge-embedding-health-service.test.ts",
      "src/test/knowledge-embeddings-health.test.tsx"
     ]
-   },
-   {
-    "sha": "98dda83",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(skills): tela de skills aprendidas com aprender agora e expurgo (#204)",
-    "files": [
-     "src/pages/AgentInstalledSkillsPage.tsx",
-     "src/test/agent-installed-skills-page.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    3
+    4
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
@@ -199850,6 +199973,18 @@
    [
     "docs/banco/estado-verificado.md",
     2
+   ],
+   [
+    "src/contexts/AuthContext.tsx",
+    1
+   ],
+   [
+    "src/test/auth-context-signin.test.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
+    1
    ],
    [
     "docs/api/openapi.yaml",
@@ -199893,18 +200028,6 @@
    ],
    [
     "src/components/layout/AppLayout.tsx",
-    1
-   ],
-   [
-    "src/lib/agentService.ts",
-    1
-   ],
-   [
-    "src/test/design-improvements.test.tsx",
-    1
-   ],
-   [
-    "src/test/workspace-selecao.test.ts",
     1
    ]
   ]

@@ -507,11 +507,11 @@
   {
    "arquivo": "src/test/auth-context-signin.test.tsx",
    "tipo": "unit",
-   "linhas": 94,
+   "linhas": 124,
    "testa": [
     "src/contexts/AuthContext.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/test/automation-template.test.ts",

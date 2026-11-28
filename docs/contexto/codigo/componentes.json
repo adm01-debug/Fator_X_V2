@@ -8170,13 +8170,12 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 157,
+   "linhas": 178,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuth"
    ],
    "tabelas": [
-    "auth_attempts",
     "user_roles"
    ],
    "edges": [],

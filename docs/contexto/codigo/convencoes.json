@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)",
    "fix(docs): regenera openapi e remove import morto do gerador (#245)",
    "test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)",
    "chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)",
-   "feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)",
-   "fix(workspaces): workspace ativo sempre visivel no header (#240)"
+   "feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
