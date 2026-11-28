@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `acf2d3c2bf930a1e1a22638a743af9bf924f58bb` (2026-11-28T16:41:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `93e108c1a6caaabe72c5c58b0d4c5c368ca211b2` (2026-11-28T17:33:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -437,7 +437,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15608 nós · 39684 arestas · 1410 comunidades · grafo do commit `acf2d3c2`
+- 15608 nós · 39684 arestas · 1410 comunidades · grafo do commit `93e108c1`
 - comunidades maiores: react (311), lucide-react (273), ref_https (206), PageHeader.tsx (166), button.tsx (158), App.tsx (148), cn (146), KnowledgePage.tsx (134), ref_node_fs (117), getWorkspaceId (108), @tanstack/react-query (104), logger.ts (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -588,6 +588,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `93e108c` fix(marketplace): descricao prometia publicacao de agentes que nao existe (#239)
 - 2026-11-28 `acf2d3c` fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)
 - 2026-11-28 `b684427` fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)
 - 2026-11-28 `2cf33f6` fix(e2e): logout procura menuitem do dropdown, nao button (#231)
@@ -602,7 +603,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-27 `6b55c8b` fix(seguranca): revoga select de anon nas tabelas de config vazias (#214)
 - 2026-11-27 `1188ca3` feat(banco): tela do dicionario de esquema com busca e filtro (#213)
 - 2026-11-27 `3edcbed` fix(seguranca): fecha anon no dicionario de esquema e libera leitura admin (#212)
-- 2026-11-27 `74a1b48` fix(banco): agenda o refresh da MV knowledge_graph_health (#211)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

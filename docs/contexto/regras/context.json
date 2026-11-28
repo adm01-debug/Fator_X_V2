@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "acf2d3c2bf930a1e1a22638a743af9bf924f58bb",
+  "sha": "93e108c1a6caaabe72c5c58b0d4c5c368ca211b2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 19:42 UTC",
+  "generated_at": "2026-11-28 20:35 UTC",
   "files_total": 2084,
   "code_files": 1859,
   "code_lines": 371120
@@ -199227,10 +199227,19 @@
   }
  },
  "git": {
-  "sha": "acf2d3c2bf930a1e1a22638a743af9bf924f58bb",
+  "sha": "93e108c1a6caaabe72c5c58b0d4c5c368ca211b2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "93e108c",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(marketplace): descricao prometia publicacao de agentes que nao existe (#239)",
+    "files": [
+     "src/pages/MarketplaceMonetizedPage.tsx"
+    ]
+   },
    {
     "sha": "acf2d3c",
     "date": "2026-11-28",
@@ -199544,30 +199553,12 @@
      "supabase/functions/_shared/edge-contract_test.ts",
      "supabase/functions/voice-session/index.ts"
     ]
-   },
-   {
-    "sha": "79b93e5",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(geo): descobre o pais por endereco ou coordenadas na governanca (#182)",
-    "files": [
-     "src/pages/GovernancePage.tsx",
-     "src/services/geoCodeService.ts",
-     "src/test/geo-code-service.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/geo-code/geo.test.ts",
-     "supabase/functions/geo-code/geo.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     5
-   ],
-   [
-    "supabase/deployment-manifest.json",
-    3
    ],
    [
     ".github/workflows/migrations-deploy.yml",
@@ -199586,12 +199577,20 @@
     2
    ],
    [
+    "supabase/deployment-manifest.json",
+    2
+   ],
+   [
     ".prbody.md",
     2
    ],
    [
     ".prbody2.md",
     2
+   ],
+   [
+    "src/pages/MarketplaceMonetizedPage.tsx",
+    1
    ],
    [
     "src/services/agentEvolutionService.ts",
@@ -199635,10 +199634,6 @@
    ],
    [
     "src/services/securityService.ts",
-    1
-   ],
-   [
-    "src/test/services.test.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "acf2d3c2bf930a1e1a22638a743af9bf924f58bb",
+  "commit": "93e108c1a6caaabe72c5c58b0d4c5c368ca211b2",
   "branch": "main",
-  "data_commit": "2026-11-28T16:41:54-03:00",
+  "data_commit": "2026-11-28T17:33:21-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "93e108c",
+    "data": "2026-11-28",
+    "assunto": "fix(marketplace): descricao prometia publicacao de agentes que nao existe (#239)"
+   },
    {
     "sha": "acf2d3c",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "3d2bbaa",
     "data": "2026-11-27",
     "assunto": "chore: remove rascunhos de corpo de PR versionados por engano (#200)"
-   },
-   {
-    "sha": "ffdbf8c",
-    "data": "2026-11-27",
-    "assunto": "feat(busca): trechos do notebook direto do banco no Super Cerebro (#202)"
    }
   ],
-  "arquivos_mudados_7d": 146,
+  "arquivos_mudados_7d": 147,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 118
+    "commits": 119
    },
    {
     "autor": "dependabot[bot]",
