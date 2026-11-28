@@ -49,6 +49,9 @@ const MOCK_WORKSPACE_INFO = {
 
 vi.mock('@/lib/agentService', () => ({
   getWorkspaceInfo: () => Promise.resolve(MOCK_WORKSPACE_INFO),
+  getWorkspaceId: vi.fn(() => Promise.resolve('ws-1')),
+  listUserWorkspaces: vi.fn(() => Promise.resolve([{ id: 'ws-1', name: 'Test WS' }])),
+  setActiveWorkspace: vi.fn(),
 }));
 
 const mockChannel = {
