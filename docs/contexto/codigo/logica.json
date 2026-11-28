@@ -8263,7 +8263,7 @@
     "registerManagedSecret"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 235,
    "tabelas": [
     "managed_secrets",
     "secret_rotation_events"
@@ -8272,7 +8272,6 @@
     "get_secrets_status_summary",
     "mark_secret_retired",
     "record_secret_rotation",
-    "refresh_secrets_status",
     "register_managed_secret"
    ],
    "edges": [],

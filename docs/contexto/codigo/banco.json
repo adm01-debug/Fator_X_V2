@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 368,
+ "migrations": 370,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -39960,11 +39960,6 @@
   },
   {
    "nome": "record_vulnerability",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "refresh_secrets_status",
    "definida": true,
    "usada_em": 1
   },

@@ -6668,7 +6668,6 @@
     "mark_secret_retired",
     "record_auth_attempt",
     "record_secret_rotation",
-    "refresh_secrets_status",
     "register_managed_secret"
    ],
    "edges": [],

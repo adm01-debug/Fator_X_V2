@@ -1,17 +1,17 @@
 # Graph Report - Fator_X_V2  (2026-11-28)
 
 ## Corpus Check
-- 2023 files · ~1,668,714 words
+- 2025 files · ~1,669,210 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 10, .toml 5, .css 3)
 
 ## Summary
-- 15644 nodes · 39790 edges · 1409 communities (679 shown, 730 thin omitted)
+- 15646 nodes · 39790 edges · 1411 communities (679 shown, 732 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1194 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9af88783`
+- Built from commit: `bd77db9a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1301,7 +1301,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1409 total, 730 thin omitted)
+## Communities (1411 total, 732 thin omitted)
 
 ### Community 0 - "lucide-react"
 Cohesion: 0.02
@@ -4021,18 +4021,18 @@ Nodes (3): public.lgpd_apply_retention_policies(), information_schema.tables, pu
 
 ## Knowledge Gaps
 - **3930 isolated node(s):** `session-start.sh script`, `PATH`, `$schema`, `config:recommended`, `:semanticCommits` (+3925 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6144 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **730 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6146 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **732 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `lucide-react`, `button.tsx`, `textarea.tsx`, `AgentsPage.tsx`, `templateSkillLinkService.ts`, `App.tsx`, `cn`, `SuperCerebroPage.tsx`, `AgentBuilder.tsx`, `lib/utils.ts`, `skillsRegistryService.ts`, `logger.ts`, `DbRow`, `package.json`, `RestoreVersionDialog.tsx`, `nexus-complete-test-suite.test.ts`, `fromTable`, `StepQuickPrompt.tsx`, `e2eeAutoSync.ts`, `client.ts`, `ChatWithAgentPage.tsx`, `useAgentBuilderStore`, `QuickCreateWizard.tsx`, `AppLayout.tsx`, `promptSanitizer.ts`, `PromptContradictionAutoFixPanel.tsx`, `ui/index.ts`, `oracleStore.ts`, `WorkflowTimeTravelPanel.tsx`, `SkillHarvestPage.tsx`, `WorkflowsPage.tsx`, `useRBAC`, `DataHubPage.tsx`, `SLODashboard.tsx`, `RecordSubComponents.tsx`, `notesService.ts`, `charts/index.ts`, `agentTypes.ts`, `AgentVersioningPage.tsx`, `getWorkspaceId`, `FineTuningPage.tsx`, `securityService.ts`, `knowledgeService.ts`, `AgentEvalsPage.tsx`, `foldForSearch`, `AgentDetailPage.tsx`, `PromptSectionChecklist.tsx`, `RunFilter.tsx`, `RestoreDiffPreview.tsx`, `sidebar.tsx`, `agentsService.ts`, `🔍 FASE 1 — ANÁLISE DAS 22 DIMENSÕES`, `quickAgentSchema.ts`, `LGPDGovernancePage.tsx`, `InteractiveSLOPanel.tsx`, `IngestionHistoryDialog.tsx`, `design-improvements.test.tsx`, `basesService.ts`, `credentialVaultService.ts`, `@testing-library/react`, `IRPlaybooksPage.tsx`, `KPIDeepInsightsPanel.tsx`, `notificationEngineService.ts`, `AgentTracesPage.tsx`, `SkillClassificationEfficacyCard.tsx`, `GenAIProtocolPanel.tsx`, `healthAlertsService.ts`, `DashboardPage.tsx`, `OraclePage.tsx`, `AuthPage.tsx`, `agentTestSimulationService.ts`, `WorkflowCanvas.tsx`, `noteTemplatesService.ts`, `ExecutionTimeline.tsx`, `BillingModule.tsx`, `BrainModule.tsx`, `signedUrlCache.ts`, `hooks/use-toast.ts`, `kanbanService.ts`, `3.1 Órfãos de produto (domínio/transversal) — 23 arquivos `.tsx` + 1 barrel`, `MonitoringPage.tsx`, `SecretsRotationPage.tsx`, `llmGatewayService.ts`, `restoreValidation.ts`, `productMockupService.ts`, `I18nProvider.tsx`, `DayDrillDownDrawer.tsx`, `MCPServersPanel.tsx`, `useAuth`, `DeploymentsPage.tsx`, `PublicNoteView.tsx`, `SkillComposerPage.tsx`, `useNote`, `VoiceAgentsPage.tsx`, `RestoreFeedbackBanner.tsx`, `CanvasEditor.tsx`, `RestoreHistorySection.tsx`, `DraftRecoveryBanner.tsx`, `HuggingFaceTab.tsx`, `main.tsx`, `CitedMarkdown.tsx`, `CitationDialog.tsx`, `PostmortemEditorPage.tsx`, `ApiKeysTab.tsx`, `dropdown-menu.tsx`, `PromptHistoryPanel.tsx`, `PageLoading.tsx`, `ErrorBoundary.tsx`, `Bitrix24WebhookPanel.tsx`, `GuardrailsModule.tsx`, `AgentLivePreviewCard.tsx`, `use2FA.ts`, `PodcastPanel.tsx`, `carousel.tsx`, `SpanTreeView.tsx`, `form.tsx`, `lib/researchConfig.ts`, `CompareTracesSheet.tsx`, `TestingModule.tsx`, `RichEditor.tsx`, `agentGraphService.ts`, `PIIScannerPanel.tsx`, `useDrilldownAuditLog.ts`, `ExecutionList.tsx`, `ConflictResolver.tsx`, `TemplateCanvasPreview.tsx`, `SettingsModule.tsx`, `WebVitalsPanel.tsx`, `searchService.ts`, `SkillDescriptionEnrichPanel.tsx`, `WikilinkHoverCard.tsx`, `useRestoreDialogMemory.ts`, `KnowledgeGraphSvg.tsx`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Why does `vitest` connect `vitest` to `lucide-react`, `templateSkillLinkService.ts`, `ref_node_fs`, `agent-workflow-runner/index.ts`, `skillDemand.ts`, `templateSkillRegistry.ts`, `promptSimulation.ts`, `skillsRegistryService.ts`, `logger.ts`, `DbRow`, `package.json`, `nexus-complete-test-suite.test.ts`, `fromTable`, `services/index.ts`, `e2eeAutoSync.ts`, `client.ts`, `skillDepartmentClassifier.ts`, `tracing.ts`, `knowledgeManagementService.ts`, `ChatWithAgentPage.tsx`, `QuickCreateWizard.tsx`, `AppLayout.tsx`, `tiers.ts`, `PromptContradictionAutoFixPanel.tsx`, `skillsSimulationService.ts`, `attribution.ts`, `oracleStore.ts`, `WorkflowTimeTravelPanel.tsx`, `SkillHarvestPage.tsx`, `useRBAC`, `observability.ts`, `notesService.ts`, `agentTypes.ts`, `getWorkspaceId`, `FineTuningPage.tsx`, `securityService.ts`, `knowledgeService.ts`, `foldForSearch`, `departmentReclassification.ts`, `skillDraft.ts`, `threshold-calibration-instability.test.ts`, `crmService.ts`, `signedUrlCache-cobertura.test.ts`, `sidebar.tsx`, `agentsService.ts`, `classificationEfficacy.ts`, `quickAgentSchema.ts`, `LGPDGovernancePage.tsx`, `design-improvements.test.tsx`, `basesService.ts`, `credentialVaultService.ts`, `@testing-library/react`, `webhookTriggerService.ts`, `supabaseMock.ts`, `notificationEngineService.ts`, `SkillClassificationEfficacyCard.tsx`, `costCalculatorService.ts`, `openclawDeployService.ts`, `evaluationsService.ts`, `GenAIProtocolPanel.tsx`, `crmScoringService.ts`, `healthAlertsService.ts`, `DashboardPage.tsx`, `agentHandoffService.ts`, `WorkflowCanvas.tsx`, `noteTemplatesService.ts`, `middlewarePipelineService.ts`, `progressiveSkillLoader.ts`, `agentRoutingService.ts`, `BrainModule.tsx`, `test-exaustivo.cjs`, `kanbanService.ts`, `descriptionEnrichment.ts`, `MonitoringPage.tsx`, `llmGatewayService.ts`, `skillReclassificationReviewService.ts`, `services.test.ts`, `billingService.ts`, `I18nProvider.tsx`, `MCPServersPanel.tsx`, `useAuth`, `parseFrontmatter`, `notebooksService.ts`, `logger`, `agentSchema.ts`, `PublicNoteView.tsx`, `datahubService.ts`, `installCapLedger.ts`, `calibrationGovernance.ts`, `VoiceAgentsPage.tsx`, `RestoreFeedbackBanner.tsx`, `cerebroService.ts`, `batchProcessorService.ts`, `HuggingFaceTab.tsx`, `llmClassificationQueue.ts`, `connectorRegistryService.ts`, `memoryService.ts`, `CitedMarkdown.tsx`, `curation-feed.test.ts`, `zod`, `whatsappWebhookService.ts`, `PageLoading.tsx`, `skillEnrichmentService.ts`, `workflowsService.ts`, `agentEvolutionService.ts`, `ErrorBoundary.tsx`, `Bitrix24WebhookPanel.tsx`, `promptOverflowAlert.ts`, `teamsService.ts`, `GuardrailsModule.tsx`, `AgentLivePreviewCard.tsx`, `use2FA.ts`, `nexus-design.js`, `costAnomalyService.ts`, `SpanTreeView.tsx`, `visionService.ts`, `queueFailureSummary.ts`, `geoCodeService.ts`, `✅ FASE 5 — FRONTEND REFACTOR (Etapas 36-41) — CONCLUÍDA`, `🧪 Simulação Fase 6 — 200 cenários auditados`, `RichEditor.tsx`, `PIIScannerPanel.tsx`, `dialogSchemas.ts`, `schema-contract.test.ts`, `workspaceContextService.ts`, `TemplateCanvasPreview.tsx`, `rls/setup.ts`, `sourceIdsSync.ts`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Why does `cn()` connect `cn` to `lucide-react`, `button.tsx`, `textarea.tsx`, `DashboardPage.tsx`, `AgentsPage.tsx`, `templateSkillLinkService.ts`, `chaosService.ts`, `healthAlertsService.ts`, `SuperCerebroPage.tsx`, `ExecutionTimeline.tsx`, `AgentBuilder.tsx`, `lib/utils.ts`, `BillingModule.tsx`, `BrainModule.tsx`, `skillLibraryService.ts`, `skillDemand.ts`, `promptSimulation.ts`, `skillsRegistryService.ts`, `NoteEditor`, `hooks/use-toast.ts`, `logger.ts`, `StepQuickPrompt.tsx`, `AgentLivePreviewCard.tsx`, `ChatWithAgentPage.tsx`, `useAgentBuilderStore`, `Autograph Memory Layer — Guia Técnico`, `AppLayout.tsx`, `promptSanitizer.ts`, `promptVersionService.ts`, `PromptContradictionAutoFixPanel.tsx`, `carousel.tsx`, `SettingsModule.tsx`, `ui/index.ts`, `attribution.ts`, `DayDrillDownDrawer.tsx`, `SkillDescriptionEnrichPanel.tsx`, `react`, `WorkflowsPage.tsx`, `DataHubPage.tsx`, `observability.ts`, `form.tsx`, `DeploymentsPage.tsx`, `agentTypes.ts`, `getWorkspaceId`, `G.3 Cost Optimization`, `securityService.ts`, `VoiceAgentsPage.tsx`, `AgentsPage`, `foldForSearch`, `WikilinkHoverCard.tsx`, `LightRadarChart.tsx`, `AgentListPane`, `ChatComposer`, `PromptSectionChecklist.tsx`, `crmService.ts`, `RunFilter.tsx`, `🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades`, `DraftRecoveryBanner.tsx`, `sidebar.tsx`, `promptDiff.ts`, `quickAgentSchema.ts`, `🧪 Simulação Fase 6 — 200 cenários auditados`, `CustomNodes.tsx`, `riskService.ts`, `@testing-library/react`, `B.5 Agentes Multimodais`, `whatsappWebhookService.ts`, `SkillClassificationEfficacyCard.tsx`, `dropdown-menu.tsx`, `PageLoading.tsx`, `workflowsService.ts`, `crmScoringService.ts`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **What connects `session-start.sh script`, `PATH`, `$schema` to the rest of the system?**
   _3930 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `lucide-react` be split into smaller, more focused modules?**

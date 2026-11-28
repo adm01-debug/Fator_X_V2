@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9af88783fab9aa5469972db189f4445597a56581",
+  "commit": "bd77db9a8bb8e2087869f17a4cce8e412a44e826",
   "branch": "main",
-  "data_commit": "2026-11-28T20:38:48-03:00",
+  "data_commit": "2026-11-28T20:38:59-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "bd77db9",
+    "data": "2026-11-28",
+    "assunto": "fix(seguranca): fecha escalacao via SECURITY DEFINER sem search_path (#223)"
+   },
+   {
+    "sha": "c72cccb",
+    "data": "2026-11-28",
+    "assunto": "fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)"
+   },
    {
     "sha": "9af8878",
     "data": "2026-11-28",
@@ -121,19 +131,9 @@
     "sha": "74a1b48",
     "data": "2026-11-27",
     "assunto": "fix(banco): agenda o refresh da MV knowledge_graph_health (#211)"
-   },
-   {
-    "sha": "77d1416",
-    "data": "2026-11-27",
-    "assunto": "chore(banco): registra o fechamento dos grants de anon em funcoes (#210)"
-   },
-   {
-    "sha": "97b2806",
-    "data": "2026-11-27",
-    "assunto": "fix(seguranca): revoga EXECUTE de anon nas funcoes de public (#209)"
    }
   ],
-  "arquivos_mudados_7d": 164,
+  "arquivos_mudados_7d": 168,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 126
+    "commits": 128
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2087,
+  "arquivos_total": 2089,
   "arquivos_codigo": 1495,
-  "linhas_codigo": 327741,
+  "linhas_codigo": 327755,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 368,
+  "migrations": 370,
   "cron_jobs": 40,
   "testes": 267,
   "workflows": 15,
@@ -508,7 +508,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52237
+   "linhas": 52238
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -516,7 +516,7 @@
   },
   "src/services": {
    "arquivos": 172,
-   "linhas": 34467
+   "linhas": 34480
   },
   "src/stores": {
    "arquivos": 12,
