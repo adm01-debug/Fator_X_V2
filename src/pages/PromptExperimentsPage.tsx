@@ -279,34 +279,17 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const simulate = useMutation({
-    mutationFn: async () => {
-      // Simula 50 runs para demo (25 por variante com leve vantagem para B)
-      const promises: Promise<void>[] = [];
-      for (let i = 0; i < 50; i++) {
-        const variant: 'a' | 'b' = Math.random() < 0.5 ? 'a' : 'b';
-        promises.push(
-          promptExperimentService.recordRun({
-            experiment_id: experimentId,
-            variant,
-            latency_ms: Math.floor(700 + Math.random() * 400 + (variant === 'b' ? 80 : 0)),
-            cost_cents: Number(
-              (0.4 + Math.random() * 0.3 + (variant === 'b' ? 0.1 : 0)).toFixed(4),
-            ),
-            quality_score: Number(
-              (0.6 + Math.random() * 0.3 + (variant === 'b' ? 0.08 : 0)).toFixed(3),
-            ),
-            success: Math.random() < (variant === 'b' ? 0.92 : 0.85),
-          }),
-        );
-      }
-      await Promise.all(promises);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['prompt_experiment_runs', experimentId] });
-      qc.invalidateQueries({ queryKey: ['prompt_experiment_stats', experimentId] });
-      toast.success('50 runs simulados');
-    },
+  // Atribuicao de variante via RPC assign_variant (hash deterministico sobre traffic_split).
+  // Substitui o antigo "Simular 50 runs", que gravava 50 linhas com Math.random em
+  // prompt_experiment_runs -- dado fabricado em tabela de producao. Nada aqui grava metricas:
+  // so consulta qual variante o experimento entregaria para uma sessao.
+  const previewAssignment = useMutation({
+    mutationFn: () => promptExperimentService.assignVariant(experimentId, crypto.randomUUID()),
+    onSuccess: (variant) =>
+      toast.success(
+        `Sessao de teste atribuida a variante ${variant.toUpperCase()} (traffic_split = ${experiment?.traffic_split ?? '?'}%)`,
+      ),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const guardrailsOk = useMemo(() => {
@@ -361,10 +344,11 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  onClick={() => simulate.mutate()}
-                  loading={simulate.isPending}
+                  onClick={() => previewAssignment.mutate()}
+                  loading={previewAssignment.isPending}
+                  title="Consulta a RPC assign_variant. Nao grava metricas."
                 >
-                  Simular 50 runs
+                  Testar atribuicao
                 </Button>
                 <Button
                   onClick={() => stats && promote.mutate(stats.winner_candidate)}
