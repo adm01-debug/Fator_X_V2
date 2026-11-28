@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "93e108c1a6caaabe72c5c58b0d4c5c368ca211b2",
+  "sha": "cbf4dddc6e36e482476305601c1105cc7dadcc86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 20:35 UTC",
-  "files_total": 2084,
-  "code_files": 1859,
-  "code_lines": 371120
+  "generated_at": "2026-11-28 20:37 UTC",
+  "files_total": 2086,
+  "code_files": 1861,
+  "code_lines": 371337
  },
  "version": "1.3.2",
- "facts_hash": "073d320597a58360",
+ "facts_hash": "a5f5be32df7797e9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -276,8 +276,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 717,
-   ".tsx": 712,
+   ".ts": 718,
+   ".tsx": 713,
    ".sql": 370,
    ".mjs": 48,
    ".js": 5,
@@ -60724,7 +60724,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 560,
+  "components_count": 561,
   "hooks": [
    {
     "name": "useContacts",
@@ -61652,8 +61652,8 @@
   },
   {
    "module": "src/components",
-   "files": 560,
-   "lines": 104895,
+   "files": 561,
+   "lines": 104985,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62146,7 +62146,7 @@
   {
    "module": "src/lib",
    "files": 93,
-   "lines": 15539,
+   "lines": 15591,
    "tables": [
     "agents",
     "documents",
@@ -62161,7 +62161,7 @@
     "agentChangelog.ts: ChangelogKind, ChangelogEntry, VersionLike, generateChangelog, summarizeChangelog, getVersionTools",
     "agentExportImport.ts: exportAgentToJSON, downloadJSON, validateImportedAgent, importAgentFromJSON, readFileAsText",
     "agentReadiness.ts: ReadinessCheck, ReadinessResult, computeReadinessScore, READINESS_COLORS",
-    "agentService.ts: getWorkspaceId, clearWorkspaceCache, listAgents, cloneAgent, autoTagAgent, getAgent",
+    "agentService.ts: WorkspaceOption, listUserWorkspaces, setActiveWorkspace, getWorkspaceId, clearWorkspaceCache, listAgents",
     "alertMetrics.ts: AlertMetric, AlertAggregation, METRIC_CATALOG, computeMetric, compare, formatMetricValue",
     "auditService.ts: logAudit, audit",
     "citationHighlight.ts: extractKeyPhrase, buildDeepLink, splitForHighlight",
@@ -62843,8 +62843,8 @@
   },
   {
    "module": "src/test",
-   "files": 213,
-   "lines": 31431,
+   "files": 214,
+   "lines": 31506,
    "tables": [
     "tabela"
    ],
@@ -104786,6 +104786,10 @@
     "line": "const t = setTimeout(() => setVisible(true), 1200);"
    },
    {
+    "file": "src/components/shared/WorkspaceSwitcher.tsx",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
     "file": "src/components/slo/DrilldownAuditPanel.tsx",
     "line": "window.setTimeout(() => setCopiedId(null), 1500);"
    },
@@ -117908,6 +117912,30 @@
    {
     "file": "src/test/workspace-context-service.test.ts",
     "name": "devolve o resumo do workspace do usuário autenticado"
+   },
+   {
+    "file": "src/test/workspace-selecao.test.ts",
+    "name": "escolha do workspace ativo"
+   },
+   {
+    "file": "src/test/workspace-selecao.test.ts",
+    "name": "ordena por nome, entao o padrao nao varia entre consultas"
+   },
+   {
+    "file": "src/test/workspace-selecao.test.ts",
+    "name": "sem escolha salva, usa o primeiro da ordem estavel"
+   },
+   {
+    "file": "src/test/workspace-selecao.test.ts",
+    "name": "respeita o workspace escolhido pelo usuario"
+   },
+   {
+    "file": "src/test/workspace-selecao.test.ts",
+    "name": "ignora escolha salva de workspace que o usuario nao tem mais"
+   },
+   {
+    "file": "src/test/workspace-selecao.test.ts",
+    "name": "falha explicita quando o usuario nao tem workspace"
    },
    {
     "file": "src/tests/automation-services.test.ts",
@@ -157635,7 +157663,7 @@
   },
   "src/components/layout/AppLayout.tsx": {
    "path": "src/components/layout/AppLayout.tsx",
-   "lines": 295,
+   "lines": 297,
    "exports": [
     "function AppLayout"
    ],
@@ -159728,6 +159756,16 @@
    "lines": 21,
    "exports": [
     "function ThemeToggle"
+   ]
+  },
+  "src/components/shared/WorkspaceSwitcher.tsx": {
+   "path": "src/components/shared/WorkspaceSwitcher.tsx",
+   "lines": 88,
+   "exports": [
+    "function WorkspaceSwitcher"
+   ],
+   "temporal": [
+    "staleTime: 5 * 60 * 1000,"
    ]
   },
   "src/components/skills/HarvestCheckpointsCard.tsx": {
@@ -164697,8 +164735,11 @@
   },
   "src/lib/agentService.ts": {
    "path": "src/lib/agentService.ts",
-   "lines": 186,
+   "lines": 238,
    "exports": [
+    "interface WorkspaceOption",
+    "function listUserWorkspaces",
+    "function setActiveWorkspace",
     "function getWorkspaceId",
     "function clearWorkspaceCache",
     "function listAgents",
@@ -183807,7 +183848,7 @@
   },
   "src/test/design-improvements.test.tsx": {
    "path": "src/test/design-improvements.test.tsx",
-   "lines": 973,
+   "lines": 976,
    "is_test": true,
    "doc": "Comprehensive test suite verifying ALL 31 design improvements across Rounds 1, 2, and 3 of the Product Design Strategy audit.",
    "temporal": [
@@ -187503,6 +187544,19 @@
     "getCurrentUserWorkspace",
     "devolve null sem usuário autenticado",
     "devolve o resumo do workspace do usuário autenticado"
+   ]
+  },
+  "src/test/workspace-selecao.test.ts": {
+   "path": "src/test/workspace-selecao.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "escolha do workspace ativo",
+    "ordena por nome, entao o padrao nao varia entre consultas",
+    "sem escolha salva, usa o primeiro da ordem estavel",
+    "respeita o workspace escolhido pelo usuario",
+    "ignora escolha salva de workspace que o usuario nao tem mais",
+    "falha explicita quando o usuario nao tem workspace"
    ]
   },
   "src/test/utils/supabaseMock.ts": {
@@ -199227,10 +199281,23 @@
   }
  },
  "git": {
-  "sha": "93e108c1a6caaabe72c5c58b0d4c5c368ca211b2",
+  "sha": "cbf4dddc6e36e482476305601c1105cc7dadcc86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "cbf4ddd",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(workspaces): seletor de workspace ativo e escolha determinística (#238)",
+    "files": [
+     "src/components/layout/AppLayout.tsx",
+     "src/components/shared/WorkspaceSwitcher.tsx",
+     "src/lib/agentService.ts",
+     "src/test/design-improvements.test.tsx",
+     "src/test/workspace-selecao.test.ts"
+    ]
+   },
    {
     "sha": "93e108c",
     "date": "2026-11-28",
@@ -199542,17 +199609,6 @@
      "src/pages/SystemJobsPage.tsx",
      "src/services/pgNetSmokeService.ts"
     ]
-   },
-   {
-    "sha": "e33e3a8",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(voice): alinha o schema da edge voice-session ao handler (#183)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/edge-contract_test.ts",
-     "supabase/functions/voice-session/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -199577,16 +199633,32 @@
     2
    ],
    [
-    "supabase/deployment-manifest.json",
-    2
-   ],
-   [
     ".prbody.md",
     2
    ],
    [
     ".prbody2.md",
     2
+   ],
+   [
+    "src/components/layout/AppLayout.tsx",
+    1
+   ],
+   [
+    "src/components/shared/WorkspaceSwitcher.tsx",
+    1
+   ],
+   [
+    "src/lib/agentService.ts",
+    1
+   ],
+   [
+    "src/test/design-improvements.test.tsx",
+    1
+   ],
+   [
+    "src/test/workspace-selecao.test.ts",
+    1
    ],
    [
     "src/pages/MarketplaceMonetizedPage.tsx",
@@ -199618,22 +199690,6 @@
    ],
    [
     "src/pages/SyntheticDataPage.tsx",
-    1
-   ],
-   [
-    "src/pages/VisionAgentsPage.tsx",
-    1
-   ],
-   [
-    "src/test/vision-contract.test.ts",
-    1
-   ],
-   [
-    ".github/workflows/gen-types.yml",
-    1
-   ],
-   [
-    "src/services/securityService.ts",
     1
    ]
   ]

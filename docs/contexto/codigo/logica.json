@@ -1085,6 +1085,7 @@
    "arquivo": "src/lib/agentService.ts",
    "camada": "lib",
    "exports": [
+    "WorkspaceOption",
     "autoTagAgent",
     "clearWorkspaceCache",
     "cloneAgent",
@@ -1094,10 +1095,12 @@
     "getWorkspaceId",
     "getWorkspaceInfo",
     "listAgents",
-    "saveAgent"
+    "listUserWorkspaces",
+    "saveAgent",
+    "setActiveWorkspace"
    ],
    "export_default": null,
-   "linhas": 186,
+   "linhas": 238,
    "tabelas": [
     "agents",
     "workspace_members",
@@ -1110,7 +1113,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 41,
+   "usado_por": 42,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/dialogs",
@@ -1124,7 +1127,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

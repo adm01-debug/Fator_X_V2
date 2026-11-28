@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1226,
- "arestas": 5336,
+ "nos": 1227,
+ "arestas": 5341,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 410
+   "importado_por": 411
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -85,12 +85,12 @@
    "importado_por": 49
   },
   {
-   "arquivo": "supabase/functions/_shared/retry.ts",
+   "arquivo": "src/lib/agentService.ts",
    "importado_por": 43
   },
   {
-   "arquivo": "src/lib/agentService.ts",
-   "importado_por": 41
+   "arquivo": "supabase/functions/_shared/retry.ts",
+   "importado_por": 43
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -146,7 +146,7 @@
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 22
+   "importado_por": 23
   },
   {
    "arquivo": "src/components/ui/table.tsx",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 666,
+ "total": 667,
  "orfaos": 36,
  "nomes_duplicados": {
   "AddressCard": [
@@ -3890,7 +3890,7 @@
     "AppLayout"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 297,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -5486,6 +5486,22 @@
    "linhas": 21,
    "dominio": "components/shared",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/shared/WorkspaceSwitcher.tsx",
+   "exports": [
+    "WorkspaceSwitcher"
+   ],
+   "export_default": null,
+   "linhas": 88,
+   "dominio": "components/shared",
+   "hooks_locais": [
+    "useToast"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -7201,7 +7217,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 408,
+   "usado_por": 409,
    "orfao": false
   },
   {
@@ -7391,7 +7407,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "orfao": false
   },
   {

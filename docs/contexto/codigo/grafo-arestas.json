@@ -2075,6 +2075,7 @@
    "src/components/shared/SwipeNavigation.tsx",
    "src/components/shared/SystemStatusIndicator.tsx",
    "src/components/shared/ThemeToggle.tsx",
+   "src/components/shared/WorkspaceSwitcher.tsx",
    "src/components/ui/dropdown-menu.tsx",
    "src/components/ui/sidebar.tsx",
    "src/contexts/AuthContext.tsx",
@@ -2680,6 +2681,12 @@
   ],
   "src/components/shared/ThemeToggle.tsx": [
    "src/components/ui/button.tsx"
+  ],
+  "src/components/shared/WorkspaceSwitcher.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dropdown-menu.tsx",
+   "src/hooks/use-toast.ts",
+   "src/lib/agentService.ts"
   ],
   "src/components/skills/HarvestCheckpointsCard.tsx": [
    "src/components/ui/badge.tsx",

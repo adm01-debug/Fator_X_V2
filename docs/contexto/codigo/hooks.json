@@ -524,7 +524,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 22,
+   "usado_por": 23,
    "usado_por_arquivos": [
     "src/components/agent-builder/DraftVersionsDialog.tsx",
     "src/components/agents/RecentCurationsPanel.tsx",
@@ -541,6 +541,7 @@
     "src/components/crm/CadenceStepsEditor.tsx",
     "src/components/crm/CadencesPanel.tsx",
     "src/components/crm/IcpProfilePanel.tsx",
+    "src/components/shared/WorkspaceSwitcher.tsx",
     "src/components/ui/toaster.tsx",
     "src/components/ui/use-toast.ts",
     "src/hooks/useAutomation.ts",

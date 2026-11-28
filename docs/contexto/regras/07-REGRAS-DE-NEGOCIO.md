@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93e108c1a6` · branch `main` · 2026-11-28 20:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cbf4dddc6e` · branch `main` · 2026-11-28 20:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3391,6 +3391,7 @@ _nenhum item encontrado_
 | `const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();` | `src/components/security/OpenclawEventsPanel.tsx` |
 | `window.setTimeout(() => setRetryStatus('idle'), 2000);` | `src/components/shared/ManualCopyDialog.tsx` |
 | `const t = setTimeout(() => setVisible(true), 1200);` | `src/components/shared/OnboardingTour.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/shared/WorkspaceSwitcher.tsx` |
 | `window.setTimeout(() => setCopiedId(null), 1500);` | `src/components/slo/DrilldownAuditPanel.tsx` |
 | `const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));` | `src/components/super-cerebro/KnowledgeAreasTab.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/components/super-cerebro/KnowledgeAreasTab.tsx` |
@@ -4090,7 +4091,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3159 testes em 235 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3165 testes em 236 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4279,6 +4280,7 @@ _nenhum item encontrado_
 | `src/test/template-skill-links.test.ts` | 6 | template ↔ skill links · vincula todos os templates a pelo menos uma skill · produz apenas vínculos fortes com o catálogo curado · nunca marca coletâneas como vínculo forte … |
 | `src/test/templateEngine.test.ts` | 6 | templateEngine · substitui placeholders conhecidos · preserva placeholders desconhecidos sem quebrar · é insensível a caixa e espaços em placeholders … |
 | `src/test/voice-ciclo-real.test.ts` | 6 | voiceAgentService - edges reais do estudo de voz · abre a sessao na edge voice-session · encerra a sessao pelo id · transcreve o audio na edge voice-transcribe … |
+| `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
 | `src/test/architecture-dual-client.test.ts` | 5 | arquitetura dual-client · fromTable() resolve para o banco EXTERNO, não para o de auth · rpcCall() resolve para o banco EXTERNO · isUserLockedOut permanece no client LOCAL (é auth, não dado) … |
