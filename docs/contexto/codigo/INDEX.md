@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bcb2a01b6a3d28dba275c75065e523b054575549` (2026-11-28T18:08:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cc660ae2483a641d3ab29e925eaba76d05a82ca6` (2026-11-28T18:29:59-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15624 nós · 39745 arestas · 1403 comunidades · grafo do commit `bcb2a01b`
-- comunidades maiores: lucide-react (290), react (266), ref_https (216), @tanstack/react-query (209), Button (195), App.tsx (154), cn (153), KnowledgePage.tsx (129), logger.ts (125), whatsapp-webhook/index.ts (121), mod.ts (113), agent-workflow-runner/index.ts (111)
+- 15632 nós · 39775 arestas · 1425 comunidades · grafo do commit `cc660ae2`
+- comunidades maiores: lucide-react (263), button.tsx (224), ref_https (217), App.tsx (217), badge.tsx (190), logger.ts (131), ref_node_fs (117), lib/utils.ts (116), whatsapp-webhook/index.ts (109), cn (107), fetchWithTimeout (104), mod.ts (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -566,7 +566,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/FASE8-OBSERVABILIDADE-PROFUNDA.md` — Fase 8 — Observabilidade Profunda e Auto-Drenagem (42 linhas)
 - `docs/FASE8-TEST-REPORT.md` — 📊 Relatório de Testes — Fase 8 (Observabilidade Profunda) (78 linhas)
 - `docs/FASE9-PERF-TUNING.md` — Fase 9 — Perf Tuning e Alerting Automático de Queries Lentas (55 linhas)
-- `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md` — 🕳️ Funcionalidades sem Interface Visual Completa — V2 (234 linhas)
+- `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md` — 🕳️ Funcionalidades sem Interface Visual Completa — V2 (319 linhas)
 - `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL.md` — 🕳️ Funcionalidades sem Interface Visual Completa (194 linhas)
 - `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md` — 🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades (366 linhas)
 - `docs/GAP-ANALYSIS-CLASSE-MUNDIAL-2026.md` — 🌍 Análise de Gaps — Classe Mundial vs Nexus Agents Studio (433 linhas)
@@ -588,6 +588,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `cc660ae` chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)
 - 2026-11-28 `bcb2a01` feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)
 - 2026-11-28 `f70dc16` fix(workspaces): workspace ativo sempre visivel no header (#240)
 - 2026-11-28 `cbf4ddd` feat(workspaces): seletor de workspace ativo e escolha determinística (#238)
@@ -602,7 +603,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-27 `42ee11a` fix: alimenta a tela de vulnerabilidades (token do Dependabot + fonte no CHECK) (#218)
 - 2026-11-27 `c2d780f` fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)
 - 2026-11-27 `85f4ec2` chore(deps): zera as 2 vulnerabilidades criticas do Dependabot (#216)
-- 2026-11-27 `49ad081` feat(vulnerabilidades): sincroniza alertas do Dependabot para a tela (#215)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

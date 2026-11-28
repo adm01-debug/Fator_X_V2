@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "bcb2a01b6a3d28dba275c75065e523b054575549",
+  "sha": "cc660ae2483a641d3ab29e925eaba76d05a82ca6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 21:09 UTC",
+  "generated_at": "2026-11-28 22:12 UTC",
   "files_total": 2089,
   "code_files": 1864,
   "code_lines": 371483
@@ -199367,10 +199367,19 @@
   }
  },
  "git": {
-  "sha": "bcb2a01b6a3d28dba275c75065e523b054575549",
+  "sha": "cc660ae2483a641d3ab29e925eaba76d05a82ca6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "cc660ae",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)",
+    "files": [
+     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md"
+    ]
+   },
    {
     "sha": "bcb2a01",
     "date": "2026-11-28",
@@ -199683,24 +199692,12 @@
      "src/services/notebookSearchService.ts",
      "src/test/notebook-search-service.test.ts"
     ]
-   },
-   {
-    "sha": "18aacbd",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(2fa): ativacao e validacao do segundo fator via RPC do banco (#201)",
-    "files": [
-     "src/contexts/AuthContext.tsx",
-     "src/hooks/use2FA.ts",
-     "src/integrations/supabase/types.ts",
-     "src/test/use2fa.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    5
+    4
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
@@ -199721,6 +199718,10 @@
    [
     "docs/banco/estado-verificado.md",
     2
+   ],
+   [
+    "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
+    1
    ],
    [
     "src/components/agent-builder/modules/DeployModule.tsx",
@@ -199772,10 +199773,6 @@
    ],
    [
     "src/pages/PromptExperimentsPage.tsx",
-    1
-   ],
-   [
-    "e2e/auth-flows.spec.ts",
     1
    ]
   ]

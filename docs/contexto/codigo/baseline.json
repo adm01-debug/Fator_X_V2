@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bcb2a01b6a3d28dba275c75065e523b054575549",
+  "commit": "cc660ae2483a641d3ab29e925eaba76d05a82ca6",
   "branch": "main",
-  "data_commit": "2026-11-28T18:08:28-03:00",
+  "data_commit": "2026-11-28T18:29:59-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "cc660ae",
+    "data": "2026-11-28",
+    "assunto": "chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)"
+   },
    {
     "sha": "bcb2a01",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "c10942b",
     "data": "2026-11-27",
     "assunto": "infra(banco): lote unico das 13 migrations pendentes em producao (#203)"
-   },
-   {
-    "sha": "437f21d",
-    "data": "2026-11-27",
-    "assunto": "infra(banco): workflow manual para aplicar migrations com dry-run e trava APLICAR (#206)"
    }
   ],
-  "arquivos_mudados_7d": 157,
+  "arquivos_mudados_7d": 158,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 122
+    "commits": 123
    },
    {
     "autor": "dependabot[bot]",
