@@ -104,10 +104,12 @@ export async function reflectAndEvolve(agentId: string, windowHours = 24): Promi
     .gte('created_at', since)
     .order('created_at', { ascending: false });
 
-  const skills = await getSkillbook(agentId);
+  const skillsBefore = await getSkillbook(agentId);
+  const knownNames = new Set(skillsBefore.map((sk) => sk.skill_name));
 
   const failurePatterns: string[] = [];
   const improvements: string[] = [];
+  const learnedNow: string[] = [];
 
   for (const t of traces ?? []) {
     if (t.level === 'error') {
@@ -116,8 +118,41 @@ export async function reflectAndEvolve(agentId: string, windowHours = 24): Promi
     }
   }
 
+  // Consolida padroes recorrentes de erro em skills concretas. Sem isso o relatorio
+  // anunciava "N skill(s) nova(s) aprendida(s)" sem gravar nada em agent_skills.
+  const failureCounts = new Map<string, number>();
+  for (const t of traces ?? []) {
+    if (t.level !== 'error') continue;
+    const event = typeof t.event === 'string' && t.event ? t.event : 'unknown';
+    failureCounts.set(event, (failureCounts.get(event) ?? 0) + 1);
+  }
+
+  for (const [event, count] of failureCounts) {
+    if (count < 2) continue; // padrao isolado nao vira skill
+    const skillName = `avoid-${event}`.slice(0, 120);
+    if (knownNames.has(skillName)) continue;
+    try {
+      await learnSkill(
+        agentId,
+        skillName,
+        `Erro recorrente em "${event}" (${count} ocorrencias na janela).`,
+        `Antes de executar "${event}", valide os pre-requisitos e os dados de entrada.`,
+      );
+      learnedNow.push(skillName);
+      knownNames.add(skillName);
+    } catch {
+      // falha ao gravar uma skill nao pode derrubar o relatorio inteiro
+    }
+  }
+
+  const skills = learnedNow.length > 0 ? await getSkillbook(agentId) : skillsBefore;
+
   if (skills.length === 0) {
-    improvements.push('No skills learned yet — enable more detailed tracing');
+    improvements.push(
+      traces && traces.length > 0
+        ? 'Nenhum padrao de erro repetido o bastante para virar skill'
+        : 'Sem traces na janela: habilite tracing detalhado para o agente evoluir',
+    );
   }
   const lowConf = skills.filter(s => s.confidence < 0.5);
   if (lowConf.length > 0) {
@@ -128,7 +163,10 @@ export async function reflectAndEvolve(agentId: string, windowHours = 24): Promi
     agent_id: agentId,
     total_skills: skills.length,
     avg_confidence: skills.length ? skills.reduce((s, sk) => s + sk.confidence, 0) / skills.length : 0,
-    skills_discovered: skills,
+    skills_discovered:
+      learnedNow.length > 0
+        ? skills.filter((sk) => learnedNow.includes(sk.skill_name))
+        : skills,
     improvements_suggested: improvements,
     failure_patterns: failurePatterns,
   };
