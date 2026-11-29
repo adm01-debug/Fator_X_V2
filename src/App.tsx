@@ -124,7 +124,6 @@ const CostOptimizerPage = lazy(() => import('./pages/CostOptimizerPage'));
 const FederatedLearningPage = lazy(() => import('./pages/FederatedLearningPage'));
 const MultiTenancyPage = lazy(() => import('./pages/MultiTenancyPage'));
 const ObservabilityOTelPage = lazy(() => import('./pages/ObservabilityOTelPage'));
-const DisasterRecoveryPage = lazy(() => import('./pages/DisasterRecoveryPage'));
 const GameDaysPage = lazy(() => import('./pages/GameDaysPage'));
 const GameDayLivePage = lazy(() => import('./pages/GameDayLivePage'));
 const IncidentPlaybooksPage = lazy(() => import('./pages/IncidentPlaybooksPage'));
@@ -1530,13 +1529,7 @@ const App = () => {
                     />
                     <Route
                       path="/disaster-recovery"
-                      element={
-                        <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
-                            <DisasterRecoveryPage />
-                          </ProtectedRoute>
-                        </SafePage>
-                      }
+                      element={<Navigate to="/observability/dr-drills" replace />}
                     />
                   </Route>
                   <Route
