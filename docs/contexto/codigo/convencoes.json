@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)",
    "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)",
    "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)",
    "fix(interpreter): remove metricas de runtime inventadas (#256)",
-   "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)",
-   "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)"
+   "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

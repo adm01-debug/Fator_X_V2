@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "10a72dfcf785a4045e24a20961c5b4b301e7ec4d",
+  "sha": "cf0151d79608fae6f2b8fc377a1422dd85fb7db6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 04:51 UTC",
-  "files_total": 2117,
-  "code_files": 1892,
-  "code_lines": 374219
+  "generated_at": "2026-11-29 06:32 UTC",
+  "files_total": 2119,
+  "code_files": 1894,
+  "code_lines": 374390
  },
  "version": "1.3.2",
- "facts_hash": "c7582394ec06c0bb",
+ "facts_hash": "5893bd67ed347a25",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 727,
    ".tsx": 720,
-   ".sql": 384,
+   ".sql": 386,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -42352,10 +42352,10 @@
     "args": "_secret text, _token text",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129000000_2fa_operante.sql",
-    "security_definer": false,
+    "src": "supabase/migrations/20261129160000_totp_correto.sql",
+    "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _key bytea; _step bigint; _counter bigint; _msg bytea; _hash bytea; _offset int; _code text; BEGIN IF _secret IS NULL OR _token IS NULL OR _token !~ '^[0-9]{6}$' THEN RETURN false; END IF; _key := public.base32_decode(_secret); IF _key IS NULL OR length(_key) = 0 THEN RETURN false; END IF; FOR _step IN -1..1 LOOP _counter := (floor(extract(epoch FROM now()) / 30))::bigint + _step; _msg := decode(lpad(to_hex(_counter), 16, '0'), 'hex'); _hash := public.hmac(_msg, _key, 'sha1'); IF octet_length(_hash) < 20 THEN RETURN false; END IF; _offset := get_byte(_hash, 19) & 15; _code := lpad(( ((get_byte(_hash, _offset) & 127)::bigint * 16777216 + get_byte(_hash, _offset + 1)::bigint * 65536 + …",
+    "body": "DECLARE _key bytea; _counter bigint; _hash bytea; _offset int; _binary bigint; _code text; _token_limpo text; _i int; BEGIN IF _secret IS NULL OR _token IS NULL THEN RETURN false; END IF; _token_limpo := regexp_replace(_token, '\\s', '', 'g'); IF _token_limpo !~ '^[0-9]{6}$' THEN RETURN false; END IF; _key := public.base32_decode(_secret); IF _key IS NULL OR octet_length(_key) = 0 THEN RETURN false; END IF; FOR _i IN -1..1 LOOP _counter := floor(extract(epoch FROM now()) / 30)::bigint + _i; _hash := public.hmac_sha1(_key, int8send(_counter)); _offset := get_byte(_hash, 19) & 15; _binary := (get_byte(_hash, _offset) & 127)::bigint * 16777216 + get_byte(_hash, _offset + 1)::bigint * 65536 + get …",
     "raises": [],
     "tables": [
      "now"
@@ -42530,6 +42530,17 @@
      "_row",
      "user_2fa"
     ]
+   },
+   "hmac_sha1": {
+    "args": "_key bytea, _msg bytea",
+    "returns": "bytea",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129160000_totp_correto.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE _k bytea; _ipad bytea := decode(repeat('00', 64), 'hex'); _opad bytea := decode(repeat('00', 64), 'hex'); _i int; BEGIN IF _key IS NULL OR _msg IS NULL THEN RETURN NULL; END IF; _k := CASE WHEN octet_length(_key) > 64 THEN extensions.digest(_key, 'sha1') ELSE _key END; _k := _k || decode(repeat('00', 64 - octet_length(_k)), 'hex'); FOR _i IN 0..63 LOOP _ipad := set_byte(_ipad, _i, get_byte(_k, _i) # 54); _opad := set_byte(_opad, _i, get_byte(_k, _i) # 92); END LOOP; RETURN extensions.digest(_opad || extensions.digest(_ipad || _msg, 'sha1'), 'sha1'); END;",
+    "raises": [],
+    "tables": []
    },
    "chunks_fill_context_tiers": {
     "args": "",
@@ -48702,6 +48713,8 @@
    "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql",
    "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
    "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
+   "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
+   "supabase/migrations/20261129160000_totp_correto.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
@@ -54011,6 +54024,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "totp_matches",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261129150000_corrige_totp_hmac.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "totp_matches",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261129150000_corrige_totp_hmac.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "hmac_sha1",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129160000_totp_correto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "hmac_sha1",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129160000_totp_correto.sql"
    },
    {
     "kind": "grant",
@@ -63759,8 +63804,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 381,
-   "lines": 44767,
+   "files": 383,
+   "lines": 44938,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -131148,10 +131193,10 @@
     "args": "_secret text, _token text",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129000000_2fa_operante.sql",
-    "security_definer": false,
+    "src": "supabase/migrations/20261129160000_totp_correto.sql",
+    "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _key bytea; _step bigint; _counter bigint; _msg bytea; _hash bytea; _offset int; _code text; BEGIN IF _secret IS NULL OR _token IS NULL OR _token !~ '^[0-9]{6}$' THEN RETURN false; END IF; _key := public.base32_decode(_secret); IF _key IS NULL OR length(_key) = 0 THEN RETURN false; END IF; FOR _step IN -1..1 LOOP _counter := (floor(extract(epoch FROM now()) / 30))::bigint + _step; _msg := decode(lpad(to_hex(_counter), 16, '0'), 'hex'); _hash := public.hmac(_msg, _key, 'sha1'); IF octet_length(_hash) < 20 THEN RETURN false; END IF; _offset := get_byte(_hash, 19) & 15; _code := lpad(( ((get_byte(_hash, _offset) & 127)::bigint * 16777216 + get_byte(_hash, _offset + 1)::bigint * 65536 + …",
+    "body": "DECLARE _key bytea; _counter bigint; _hash bytea; _offset int; _binary bigint; _code text; _token_limpo text; _i int; BEGIN IF _secret IS NULL OR _token IS NULL THEN RETURN false; END IF; _token_limpo := regexp_replace(_token, '\\s', '', 'g'); IF _token_limpo !~ '^[0-9]{6}$' THEN RETURN false; END IF; _key := public.base32_decode(_secret); IF _key IS NULL OR octet_length(_key) = 0 THEN RETURN false; END IF; FOR _i IN -1..1 LOOP _counter := floor(extract(epoch FROM now()) / 30)::bigint + _i; _hash := public.hmac_sha1(_key, int8send(_counter)); _offset := get_byte(_hash, 19) & 15; _binary := (get_byte(_hash, _offset) & 127)::bigint * 16777216 + get_byte(_hash, _offset + 1)::bigint * 65536 + get …",
     "raises": [],
     "tables": [
      "now"
@@ -131326,6 +131371,17 @@
      "_row",
      "user_2fa"
     ]
+   },
+   "hmac_sha1": {
+    "args": "_key bytea, _msg bytea",
+    "returns": "bytea",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129160000_totp_correto.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE _k bytea; _ipad bytea := decode(repeat('00', 64), 'hex'); _opad bytea := decode(repeat('00', 64), 'hex'); _i int; BEGIN IF _key IS NULL OR _msg IS NULL THEN RETURN NULL; END IF; _k := CASE WHEN octet_length(_key) > 64 THEN extensions.digest(_key, 'sha1') ELSE _key END; _k := _k || decode(repeat('00', 64 - octet_length(_k)), 'hex'); FOR _i IN 0..63 LOOP _ipad := set_byte(_ipad, _i, get_byte(_k, _i) # 54); _opad := set_byte(_opad, _i, get_byte(_k, _i) # 92); END LOOP; RETURN extensions.digest(_opad || extensions.digest(_ipad || _msg, 'sha1'), 'sha1'); END;",
+    "raises": [],
+    "tables": []
    },
    "chunks_fill_context_tiers": {
     "args": "",
@@ -141307,6 +141363,8 @@
    "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
    "supabase/migrations/20261129020000_religar_slo_e_rotacao.sql",
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
+   "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
+   "supabase/migrations/20261129160000_totp_correto.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "tests/load/llm-gateway.k6.js",
@@ -141493,6 +141551,7 @@
    "submit_change_request",
    "template_skill_links_set_actor",
    "test_partition_automation",
+   "totp_matches",
    "touch_memory",
    "trg_openclaw_whatsapp_autoreply",
    "update_budget_on_usage",
@@ -146591,6 +146650,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "totp_matches",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261129150000_corrige_totp_hmac.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "totp_matches",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261129150000_corrige_totp_hmac.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "hmac_sha1",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129160000_totp_correto.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "hmac_sha1",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129160000_totp_correto.sql"
    },
    {
     "kind": "grant",
@@ -200601,6 +200692,16 @@
    "path": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
    "lines": 67
   },
+  "supabase/migrations/20261129150000_corrige_totp_hmac.sql": {
+   "path": "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
+   "lines": 68,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261129160000_totp_correto.sql": {
+   "path": "supabase/migrations/20261129160000_totp_correto.sql",
+   "lines": 103,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql": {
    "path": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "lines": 22,
@@ -200784,10 +200885,20 @@
   }
  },
  "git": {
-  "sha": "10a72dfcf785a4045e24a20961c5b4b301e7ec4d",
+  "sha": "cf0151d79608fae6f2b8fc377a1422dd85fb7db6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "cf0151d",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)",
+    "files": [
+     "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
+     "supabase/migrations/20261129160000_totp_correto.sql"
+    ]
+   },
    {
     "sha": "10a72df",
     "date": "2026-11-29",
@@ -201106,16 +201217,6 @@
     "files": [
      "src/pages/MarketplaceMonetizedPage.tsx"
     ]
-   },
-   {
-    "sha": "acf2d3c",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)",
-    "files": [
-     "src/services/agentEvolutionService.ts",
-     "src/test/agent-evolucao-aprende.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -201134,6 +201235,14 @@
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261129160000_totp_correto.sql",
+    1
    ],
    [
     "src/App.tsx",
@@ -201189,14 +201298,6 @@
    ],
    [
     "src/services/deploymentsService.ts",
-    1
-   ],
-   [
-    "supabase/functions/workflow-engine-v2/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/datahub-mcp-server/index.ts",
     1
    ]
   ]

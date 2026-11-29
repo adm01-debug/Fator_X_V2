@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 381,
+ "migrations": 383,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -273,6 +273,7 @@
   "handle_secret_rotation_event",
   "handle_vendor_assessment",
   "hash_api_key_bcrypt",
+  "hmac_sha1",
   "hybrid_memory_search",
   "hybrid_memory_search_notebook",
   "hybrid_search",
