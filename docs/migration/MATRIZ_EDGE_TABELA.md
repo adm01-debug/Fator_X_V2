@@ -64,7 +64,7 @@
 | `product-mockup` | — |
 | `queue-worker` | `queue_items`, `task_queues` |
 | `quick-agent-test` | — |
-| `rag-embed-backfill` | `agent_memories_v2`, `chunks` |
+| `rag-embed-backfill` | `agent_memories_v2`, `chunks`, `documents` |
 | `rag-embed-v2` | `workspace_members`, `workspace_secrets` |
 | `rag-ingest` | `chunks`, `documents`, `workspace_members`, `workspace_secrets` |
 | `rag-rerank` | `workspace_members`, `workspace_secrets` |
@@ -139,7 +139,7 @@
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
 | `document_ingestions` | `doc-parse`, `notebook-podcast-generate` |
-| `documents` | `cerebro-brain`, `doc-parse`, `doc-rechunk`, `global-search`, `rag-ingest`, `semantic-search` |
+| `documents` | `cerebro-brain`, `doc-parse`, `doc-rechunk`, `global-search`, `rag-embed-backfill`, `rag-ingest`, `semantic-search` |
 | `dr_drills` | `dr-orchestrator` |
 | `dr_snapshots` | `dr-orchestrator` |
 | `entity_resolution_logs` | `cerebro-brain` |
