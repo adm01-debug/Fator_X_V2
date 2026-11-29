@@ -121,7 +121,6 @@ const VoiceTelephonyPage = lazy(() => import('./pages/VoiceTelephonyPage'));
 const KnowledgeGraphPage = lazy(() => import('./pages/KnowledgeGraphPage'));
 const AgentSimulationPage = lazy(() => import('./pages/AgentSimulationPage'));
 const CostOptimizerPage = lazy(() => import('./pages/CostOptimizerPage'));
-const FederatedLearningPage = lazy(() => import('./pages/FederatedLearningPage'));
 const ObservabilityOTelPage = lazy(() => import('./pages/ObservabilityOTelPage'));
 const GameDaysPage = lazy(() => import('./pages/GameDaysPage'));
 const GameDayLivePage = lazy(() => import('./pages/GameDayLivePage'));
@@ -1205,13 +1204,7 @@ const App = () => {
                     />
                     <Route
                       path="/federated-learning"
-                      element={
-                        <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
-                            <FederatedLearningPage />
-                          </ProtectedRoute>
-                        </SafePage>
-                      }
+                      element={<Navigate to="/fine-tuning" replace />}
                     />
                     <Route
                       path="/multi-tenancy"
