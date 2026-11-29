@@ -52,7 +52,8 @@ serve(async (req) => {
       .from('model_pricing')
       .select(
         'model_pattern, input_cost_per_1k, output_cost_per_1k, avg_latency_ms, context_window, label',
-      );
+      )
+      .is('effective_to', null);
 
     let pricing = { ...DEFAULT_PRICING };
 

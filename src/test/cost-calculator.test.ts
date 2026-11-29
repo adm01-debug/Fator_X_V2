@@ -28,6 +28,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(() => ({
       select: vi.fn(() => ({
+        // getModelPricing agora filtra por faixa de vigencia (effective_to null).
+        is: vi.fn().mockReturnThis(),
         order: vi.fn(() => ({
           data: [
             {
