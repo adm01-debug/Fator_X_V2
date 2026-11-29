@@ -19,6 +19,9 @@ export interface ChatAgentSummary {
   mission?: string | null;
   updated_at?: string | null;
   model?: string | null;
+  persona?: string | null;
+  reasoning?: string | null;
+  config?: Record<string, unknown> | null;
 }
 
 export interface ConversationPreview {

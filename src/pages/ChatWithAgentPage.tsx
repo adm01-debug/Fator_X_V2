@@ -84,6 +84,31 @@ function useOnline(): boolean {
   return online;
 }
 
+/**
+ * Monta o system prompt a partir do que o Builder grava no agente.
+ *
+ * Antes este chat mandava so `Você é {name}. {mission}` e descartava todo o
+ * resto: o `system_prompt` editado no Builder (sincronizado de
+ * `agent_versions` para `agents.config` por `createAgentVersion`), a persona e
+ * o raciocínio nunca chegavam ao `llm-gateway`. O usuario editava o agente e
+ * conversava com uma versao diferente da que configurou.
+ */
+function buildSystemPrompt(agent: ChatAgentSummary): string {
+  const cfg = (agent.config ?? {}) as Record<string, unknown>;
+  const pick = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+  const systemPrompt = pick(cfg.system_prompt);
+  const parts: string[] = [systemPrompt || `Voce e ${agent.name}. ${agent.mission ?? ''}`.trim()];
+  const persona = pick(agent.persona);
+  if (persona) parts.push(`Persona: ${persona}`);
+  const reasoning = pick(agent.reasoning);
+  if (reasoning) parts.push(`Diretrizes de raciocinio: ${reasoning}`);
+  const guidelines = Array.isArray(cfg.guidelines)
+    ? (cfg.guidelines as unknown[]).map(pick).filter(Boolean)
+    : [];
+  if (guidelines.length) parts.push(`Diretrizes:\n- ${guidelines.join('\n- ')}`);
+  return parts.filter(Boolean).join('\n\n');
+}
+
 export default function ChatWithAgentPage() {
   const { agentId: routeAgentId } = useParams<{ agentId?: string }>();
   const navigate = useNavigate();
@@ -100,6 +125,9 @@ export default function ChatWithAgentPage() {
         mission: a.mission,
         updated_at: a.updated_at,
         model: a.model,
+        persona: a.persona,
+        reasoning: a.reasoning,
+        config: a.config as Record<string, unknown> | null,
       })),
     [rawAgents],
   );
@@ -269,7 +297,7 @@ export default function ChatWithAgentPage() {
       const payload = {
         model: agent.model ?? 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: `Você é ${agent.name}. ${agent.mission ?? ''}`.trim() },
+          { role: 'system', content: buildSystemPrompt(agent) },
           ...nextMsgs.filter((m) => !m.failed).map((m) => ({ role: m.role, content: m.content })),
         ],
         agent_id: agent.id,
