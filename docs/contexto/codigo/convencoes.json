@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (228)",
+   "co-localizado (*.test) (229)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(configuracoes): matriz de notificacoes passa a persistir (#270)",
    "fix(bitrix24): aceita action=status no schema de query (#269)",
    "fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)",
    "docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)",
-   "fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)",
-   "fix(chat): usa o prompt do Builder no chat com agente (#266)"
+   "fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

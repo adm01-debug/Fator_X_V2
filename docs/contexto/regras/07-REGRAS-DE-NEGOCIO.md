@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5af8de6c80` · branch `main` · 2026-11-29 09:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3c49f9f932` · branch `main` · 2026-11-29 09:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1606,7 +1606,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | CurationActorScope | everyone \| me | `src/services/templateSkillLinkService.ts` |
 | CURATION_CSV_HEADER | 'dia', 'hora', 'evento', 'template_id', 'template', 'skill_id', 'skill', 'motivo', 'autor', | `src/services/templateSkillLinkService.ts` |
 | TemporalWindow | 1h \| 24h \| 7d \| 30d \| 90d \| all | `src/services/temporalKnowledgeService.ts` |
-| FilterScope | agent_traces \| skills_marketplace \| skill_demand | `src/services/userFilterPreferencesService.ts` |
+| FilterScope | agent_traces \| skills_marketplace \| skill_demand \| notification_matrix | `src/services/userFilterPreferencesService.ts` |
 | VendorType | saas \| processor \| api \| infra \| consulting \| other | `src/services/vendorRiskService.ts` |
 | Criticality | critical \| high \| medium \| low | `src/services/vendorRiskService.ts` |
 | DataClassification | pii \| phi \| financial \| confidential \| public | `src/services/vendorRiskService.ts` |
@@ -4072,7 +4072,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +570 linhas — lista completa em `context.json` | |
+| … +571 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4108,7 +4108,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3218 testes em 244 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3220 testes em 245 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4351,6 +4351,7 @@ _nenhum item encontrado_
 | `src/test/otel-genai.test.ts` | 3 | OTel GenAI Semantic Conventions · creates attributes with correct keys · estimates cost for known models |
 | `src/test/rich-editor.test.tsx` | 3 | contrato do editor com as extensões TipTap instaladas · renderiza JSON existente e acompanha atualização controlada · preserva comandos de formatação, listas e histórico no mesmo núcleo |
 | `src/test/use-mobile.test.ts` | 3 | useIsMobile · returns false for desktop width (default matchMedia mock) · returns true for mobile width |
+| `src/services/userFilterPreferencesService.test.ts` | 2 | saveUserFilters · grava a matriz de notificacoes no escopo proprio |
 | `src/test/context-tiers.test.ts` | 2 | Context Tiers Service · generates L0/L1 from content |
 | `src/test/example.test.ts` | 2 | example · should pass |
 | `src/test/page-loading.test.tsx` | 2 | PageLoading · renders loading indicator with accessible role |

@@ -5823,7 +5823,8 @@
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
    "src/lib/agentService.ts",
-   "src/services/settingsService.ts"
+   "src/services/settingsService.ts",
+   "src/services/userFilterPreferencesService.ts"
   ],
   "src/pages/SkillComposerPage.tsx": [
    "src/components/shared/InfoHint.tsx",
