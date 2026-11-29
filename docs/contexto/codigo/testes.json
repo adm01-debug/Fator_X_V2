@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 268,
+ "total": 269,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 252
+  "unit": 253
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 225
+   "arquivos": 226
   },
   {
    "padrao": "outro",
@@ -394,6 +394,15 @@
     "src/components/shared/PageLoading.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/account-lockout.test.ts",
+   "tipo": "unit",
+   "linhas": 43,
+   "testa": [
+    "src/services/accountLockoutService.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/agent-card-service.test.ts",
@@ -2663,6 +2672,7 @@
   "src/pages/KnowledgeManagementPage.tsx": 1,
   "src/pages/OpenclawDeployPage.tsx": 1,
   "src/pages/RiskRegisterPage.tsx": 1,
+  "src/services/accountLockoutService.ts": 1,
   "src/services/agentCardService.ts": 2,
   "src/services/agentEvolutionService.ts": 3,
   "src/services/agentHandoffService.ts": 2,

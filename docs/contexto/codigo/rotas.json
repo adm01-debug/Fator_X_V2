@@ -5882,6 +5882,8 @@
     "workspaces"
    ],
    "rpcs": [
+    "admin_list_account_lockouts",
+    "admin_release_account_lockout",
     "check_auth_security",
     "disable_my_2fa",
     "enable_my_2fa",
@@ -5906,7 +5908,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 63
   },
   {
    "protegida": true,

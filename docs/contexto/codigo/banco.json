@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 375,
+ "migrations": 376,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -181,6 +181,8 @@
   "acknowledge_cost_alert",
   "acknowledge_vulnerability",
   "activate_ir_playbook",
+  "admin_list_account_lockouts",
+  "admin_release_account_lockout",
   "apply_skill_description",
   "apply_workspace_rls",
   "assess_vendor",
@@ -39601,6 +39603,16 @@
   },
   {
    "nome": "activate_ir_playbook",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "admin_list_account_lockouts",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "admin_release_account_lockout",
    "definida": true,
    "usada_em": 1
   },

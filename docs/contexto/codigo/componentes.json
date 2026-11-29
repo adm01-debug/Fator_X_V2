@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 667,
+ "total": 668,
  "orfaos": 36,
  "nomes_duplicados": {
   "AddressCard": [
@@ -4632,6 +4632,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/security/AccountLockoutsPanel.tsx",
+   "exports": [
+    "AccountLockoutsPanel"
+   ],
+   "export_default": null,
+   "linhas": 121,
+   "dominio": "components/security",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/security/AuditLogSection.tsx",
    "exports": [
     "AuditLogSection"
@@ -7182,7 +7196,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 362,
+   "usado_por": 363,
    "orfao": false
   },
   {
@@ -7217,7 +7231,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 409,
+   "usado_por": 410,
    "orfao": false
   },
   {
@@ -10004,7 +10018,7 @@
     "SecurityPage"
    ],
    "export_default": "SecurityPage",
-   "linhas": 277,
+   "linhas": 294,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

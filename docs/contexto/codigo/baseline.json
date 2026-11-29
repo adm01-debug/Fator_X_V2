@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "233fabb0d9a9b5f3e7908e9b4816c35cfa48732e",
+  "commit": "3cc76b4c4174ca1fc793ffe8ddba07088e8cfa7a",
   "branch": "main",
-  "data_commit": "2026-11-28T21:11:56-03:00",
+  "data_commit": "2026-11-28T21:36:01-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3cc76b4",
+    "data": "2026-11-28",
+    "assunto": "feat(seguranca): tela de gestao de lockouts de conta (#248)"
+   },
    {
     "sha": "233fabb",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "c2d780f",
     "data": "2026-11-27",
     "assunto": "fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)"
-   },
-   {
-    "sha": "85f4ec2",
-    "data": "2026-11-27",
-    "assunto": "chore(deps): zera as 2 vulnerabilidades criticas do Dependabot (#216)"
    }
   ],
-  "arquivos_mudados_7d": 177,
+  "arquivos_mudados_7d": 181,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 133
+    "commits": 134
    },
    {
     "autor": "dependabot[bot]",
@@ -310,21 +310,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2095,
-  "arquivos_codigo": 1496,
-  "linhas_codigo": 327801,
+  "arquivos_total": 2099,
+  "arquivos_codigo": 1499,
+  "linhas_codigo": 328042,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 123,
   "modulos": 72,
-  "componentes": 667,
+  "componentes": 668,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 375,
+  "migrations": 376,
   "cron_jobs": 40,
-  "testes": 268,
+  "testes": 269,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -471,8 +471,8 @@
    "linhas": 1559
   },
   "src/components": {
-   "arquivos": 561,
-   "linhas": 104759
+   "arquivos": 562,
+   "linhas": 104880
   },
   "src/config": {
    "arquivos": 10,
@@ -496,7 +496,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 15871
+   "linhas": 15889
   },
   "src/lib": {
    "arquivos": 94,
@@ -508,23 +508,23 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52238
+   "linhas": 52255
   },
   "src/security.test.ts": {
    "arquivos": 1,
    "linhas": 43
   },
   "src/services": {
-   "arquivos": 172,
-   "linhas": 34480
+   "arquivos": 173,
+   "linhas": 34522
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 219,
-   "linhas": 31986
+   "arquivos": 220,
+   "linhas": 32029
   },
   "src/tests": {
    "arquivos": 2,
@@ -570,7 +570,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 15597
+   "linhas": 15615
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",

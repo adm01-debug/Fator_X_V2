@@ -2409,6 +2409,12 @@
    "src/hooks/use-data.ts",
    "src/services/accessControlService.ts"
   ],
+  "src/components/security/AccountLockoutsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/lib/utils.ts",
+   "src/services/accountLockoutService.ts"
+  ],
   "src/components/security/AuditLogSection.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -5746,6 +5752,7 @@
    "src/components/agent-builder/GuardrailsConfig.tsx",
    "src/components/rbac/index.ts",
    "src/components/security/AccessControlPanel.tsx",
+   "src/components/security/AccountLockoutsPanel.tsx",
    "src/components/security/AuditLogSection.tsx",
    "src/components/security/ComplianceFrameworks.tsx",
    "src/components/security/GuardrailPolicies.tsx",
@@ -5767,7 +5774,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/tabs.tsx",
    "src/lib/utils.ts",
-   "src/services/securityService.ts"
+   "src/services/securityService.ts",
+   "src/services/workspaceContextService.ts"
   ],
   "src/pages/SettingsPage.tsx": [
    "src/components/integrations/Bitrix24ApiTester.tsx",
@@ -6164,6 +6172,10 @@
   ],
   "src/services/accessControlService.ts": [
    "src/integrations/supabase/client.ts"
+  ],
+  "src/services/accountLockoutService.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/services/adminCrudService.ts": [
    "src/integrations/supabase/externalClient.ts",

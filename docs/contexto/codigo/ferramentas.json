@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1437)",
-   "SQL (378)",
+   "TypeScript (1440)",
+   "SQL (379)",
    "Markdown (135)",
    "JavaScript (55)",
    "JSON (25)",
@@ -1726,6 +1726,8 @@
   ],
   "enums_de_papel": [],
   "rpcs_de_autorizacao": [
+   "admin_list_account_lockouts",
+   "admin_release_account_lockout",
    "check_auth_security",
    "is_user_locked_out",
    "is_workspace_admin",

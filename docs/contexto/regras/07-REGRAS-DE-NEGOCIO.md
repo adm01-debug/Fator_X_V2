@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `233fabb0d9` · branch `main` · 2026-11-29 00:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3cc76b4c41` · branch `main` · 2026-11-29 00:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -890,6 +890,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `registrar_evento_seguranca` | event_type obrigatorio | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
 | `registrar_evento_seguranca` | severidade invalida: % | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
 | `registrar_evento_seguranca` | usuario nao pertence ao workspace informado | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
+| `admin_list_account_lockouts` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261129021000_gestao_de_lockout.sql` |
+| `admin_release_account_lockout` | Bloqueio nao encontrado | `supabase/migrations/20261129021000_gestao_de_lockout.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -3634,6 +3636,7 @@ _nenhum item encontrado_
 | `WHERE t.created_at >= now() - interval '1 hour'` | `supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql` |
 | `WHERE t.created_at >= now() - interval '14 days'` | `supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql` |
 | `WHERE tt.created_at >= now() - interval '14 days'` | `supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql` |
+| `AND created_at > (now() - interval '15 minutes');` | `supabase/migrations/20261129021000_gestao_de_lockout.sql` |
 
 ### H.3 Limites de paginação
 
@@ -4093,7 +4096,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3201 testes em 241 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3206 testes em 242 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4288,6 +4291,7 @@ _nenhum item encontrado_
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
+| `src/test/account-lockout.test.ts` | 5 | accountLockoutService · lista bloqueios pela RPC com guard de administrador · propaga erro em vez de devolver lista vazia · libera o bloqueio pelo id … |
 | `src/test/architecture-dual-client.test.ts` | 5 | arquitetura dual-client · fromTable() resolve para o banco EXTERNO, não para o de auth · rpcCall() resolve para o banco EXTERNO · isUserLockedOut permanece no client LOCAL (é auth, não dado) … |
 | `src/test/chat-message-bubble.test.tsx` | 5 | MessageBubble — sanitization · não executa <script> em payload malicioso · bloqueia <iframe> · renderiza anexos como links clicáveis com nome e tamanho … |
 | `src/test/guardrails-ml-service.test.ts` | 5 | guardrailsMLService · checkInput returns guardrail response · checkOutput returns guardrail response · isTextSafe returns boolean … |

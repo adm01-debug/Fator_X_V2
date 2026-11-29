@@ -1,14 +1,14 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 298,
+ "total": 299,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
   "lib": 91,
   "python": 3,
-  "services": 172,
+  "services": 173,
   "stores": 12
  },
  "arquivos": [
@@ -726,7 +726,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 166,
+   "usado_por": 167,
    "usado_por_modulos": [
     "components/admin",
     "components/agent-builder",
@@ -849,7 +849,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 15597,
+   "linhas": 15615,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1480,7 +1480,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 175,
+   "usado_por": 176,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -3281,7 +3281,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 151,
+   "usado_por": 152,
    "usado_por_modulos": [
     "components",
     "components/agent-builder",
@@ -3846,6 +3846,34 @@
     "services"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/services/accountLockoutService.ts",
+   "camada": "services",
+   "exports": [
+    "AccountLockout",
+    "listAccountLockouts",
+    "releaseAccountLockout"
+   ],
+   "export_default": null,
+   "linhas": 42,
+   "tabelas": [],
+   "rpcs": [
+    "admin_list_account_lockouts",
+    "admin_release_account_lockout"
+   ],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/security"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -10107,7 +10135,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "pages"
    ],
