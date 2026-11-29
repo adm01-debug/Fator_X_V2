@@ -126,6 +126,14 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
     },
     {
+      "id": "legacy-openapi-coverage",
+      "kind": "legacy",
+      "files": ["scripts/check-openapi-coverage.mjs"],
+      "manual": ["node", "scripts/check-openapi-coverage.mjs"],
+      "triggers": ["manual"],
+      "reason": "Chamado em CI pelo alias npm openapi:check no job openapi-sync do ci.yml. O dispatcher nao executa esta operacao; execucao manual via node."
+    },
+    {
       "id": "legacy-b39878160228b4f6",
       "kind": "legacy",
       "files": ["scripts/generate-types.sh"],
