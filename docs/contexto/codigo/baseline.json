@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1f20d5132339ae9332ac6f65bd30c18b318b129b",
+  "commit": "491837eda9ea6f9197c057a83ed72cf8d8f21436",
   "branch": "main",
-  "data_commit": "2026-11-28T23:10:36-03:00",
+  "data_commit": "2026-11-28T23:25:55-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "491837e",
+    "data": "2026-11-28",
+    "assunto": "fix(datahub): restringe run_query a allowlist com service_role (#251)"
+   },
    {
     "sha": "1f20d51",
     "data": "2026-11-28",
@@ -126,18 +131,13 @@
     "sha": "2cf33f6",
     "data": "2026-11-28",
     "assunto": "fix(e2e): logout procura menuitem do dropdown, nao button (#231)"
-   },
-   {
-    "sha": "f58e5b0",
-    "data": "2026-11-28",
-    "assunto": "fix(voz): liga o estudio de voz as edges reais de sessao, STT e resposta (#229)"
    }
   ],
-  "arquivos_mudados_7d": 194,
+  "arquivos_mudados_7d": 195,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 139
+    "commits": 140
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2107,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328706,
+  "linhas_codigo": 328715,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33453
+   "linhas": 33462
   },
   "tailwind.config.ts": {
    "arquivos": 1,

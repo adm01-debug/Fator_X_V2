@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(datahub): restringe run_query a allowlist com service_role (#251)",
    "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)",
    "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)",
    "feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)",
-   "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)",
-   "feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)"
+   "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

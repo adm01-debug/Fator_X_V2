@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1f20d5132339ae9332ac6f65bd30c18b318b129b",
+  "sha": "491837eda9ea6f9197c057a83ed72cf8d8f21436",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 02:14 UTC",
+  "generated_at": "2026-11-29 02:27 UTC",
   "files_total": 2112,
   "code_files": 1887,
-  "code_lines": 373528
+  "code_lines": 373537
  },
  "version": "1.3.2",
- "facts_hash": "7b0bb0ca85bcdf56",
+ "facts_hash": "66d444a03cbbf053",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63415,7 +63415,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33453,
+   "lines": 33462,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -192099,7 +192099,7 @@
   },
   "supabase/functions/datahub-mcp-server/index.ts": {
    "path": "supabase/functions/datahub-mcp-server/index.ts",
-   "lines": 396,
+   "lines": 405,
    "dyn_from": 4,
    "env": [
     "SUPABASE_ANON_KEY",
@@ -200526,10 +200526,20 @@
   }
  },
  "git": {
-  "sha": "1f20d5132339ae9332ac6f65bd30c18b318b129b",
+  "sha": "491837eda9ea6f9197c057a83ed72cf8d8f21436",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "491837e",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(datahub): restringe run_query a allowlist com service_role (#251)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/datahub-mcp-server/index.ts"
+    ]
+   },
    {
     "sha": "1f20d51",
     "date": "2026-11-28",
@@ -200844,25 +200854,16 @@
      ".github/workflows/sync-vulnerabilities.yml",
      "supabase/migrations/20261129017000_sbom_fonte_dependabot.sql"
     ]
-   },
-   {
-    "sha": "c2d780f",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(vulnerabilidades): corrige a leitura dos alertas do Dependabot (#217)",
-    "files": [
-     "scripts/sync-dependabot-findings.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/integrations/supabase/types.ts",
+    "supabase/deployment-manifest.json",
     4
    ],
    [
-    "supabase/deployment-manifest.json",
-    3
+    "src/integrations/supabase/types.ts",
+    4
    ],
    [
     "e2e/auth-flows.spec.ts",
@@ -200871,6 +200872,10 @@
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "supabase/functions/datahub-mcp-server/index.ts",
+    1
    ],
    [
     "supabase/functions/oracle-council/index.ts",
@@ -200930,10 +200935,6 @@
    ],
    [
     "src/components/lgpd/PrivacyRightsPanel.tsx",
-    1
-   ],
-   [
-    "src/pages/LGPDGovernancePage.tsx",
     1
    ]
   ]

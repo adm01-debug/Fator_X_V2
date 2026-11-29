@@ -743,7 +743,7 @@
    "nome": "datahub-mcp-server",
    "entrada": "supabase/functions/datahub-mcp-server/index.ts",
    "arquivos": 1,
-   "linhas": 396,
+   "linhas": 405,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
