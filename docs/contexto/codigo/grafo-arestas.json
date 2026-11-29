@@ -2104,6 +2104,17 @@
    "src/components/shared/PageLoading.tsx",
    "src/contexts/AuthContext.tsx"
   ],
+  "src/components/lgpd/ConsentPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/services/consentService.ts"
+  ],
+  "src/components/lgpd/PrivacyRightsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/services/lgpdService.ts"
+  ],
   "src/components/memory/MemoryTierBadge.tsx": [
    "src/components/ui/badge.tsx",
    "src/lib/utils.ts"
@@ -5278,6 +5289,8 @@
    "src/services/lgpdService.ts"
   ],
   "src/pages/LGPDGovernancePage.tsx": [
+   "src/components/lgpd/ConsentPanel.tsx",
+   "src/components/lgpd/PrivacyRightsPanel.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -6333,6 +6346,9 @@
    "src/lib/supabaseExtended.ts",
    "src/services/presets/connectorPresets.ts",
    "src/services/types/connectorRegistryTypes.ts"
+  ],
+  "src/services/consentService.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/services/contextTiersService.ts": [
    "src/integrations/supabase/externalClient.ts"

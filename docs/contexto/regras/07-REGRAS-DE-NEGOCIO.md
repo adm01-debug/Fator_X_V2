@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3cc76b4c41` · branch `main` · 2026-11-29 00:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a47e542a7` · branch `main` · 2026-11-29 00:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `change_approvals` | Admins insert approvals | INSERT | public | permissive |  | `approver_id = auth.uid() AND EXISTS ( SELECT 1 FROM public.change_requests cr WHERE cr.id = change_id AND public.is_workspace_admin(auth.uid(), cr.workspace_id) )` |
 | `freeze_windows` | Members view freeze windows | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +353 linhas — lista completa em `context.json` | | | | | | |
+| … +355 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -892,6 +892,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `registrar_evento_seguranca` | usuario nao pertence ao workspace informado | `supabase/migrations/20261129018000_registrar_evento_seguranca.sql` |
 | `admin_list_account_lockouts` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261129021000_gestao_de_lockout.sql` |
 | `admin_release_account_lockout` | Bloqueio nao encontrado | `supabase/migrations/20261129021000_gestao_de_lockout.sql` |
+| `set_my_consent` | autenticacao obrigatoria | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
+| `set_my_consent` | consent_type obrigatorio | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
+| `set_my_consent` | workspace fora do escopo do usuario | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1523,6 +1526,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | ChaosTarget | llm-gateway \| agent-workflow-runner | `src/services/chaosService.ts` |
 | ChaosFaultType | latency \| error_500 \| error_429 \| timeout | `src/services/chaosService.ts` |
 | CodeRuntime | python \| node \| deno | `src/services/codeInterpreterService.ts` |
+| ConsentType | terms_of_service \| privacy_policy \| marketing \| analytics \| ai_training \| data_sharing | `src/services/consentService.ts` |
 | CadenceChannel | email \| whatsapp \| slack \| task | `src/services/crmCadenceService.ts` |
 | EnrollmentStatus | active \| completed \| stopped \| failed | `src/services/crmCadenceService.ts` |
 | LeadTier | hot \| qualified \| nurture \| cold | `src/services/crmScoringService.ts` |
@@ -2305,6 +2309,7 @@ _nenhum item encontrado_
 | `audio-file` | accept=audio/* | `src/components/knowledge/AudioUploadDialog.tsx` |
 | `ocr-file` | accept=image/* | `src/components/knowledge/DocOcrDialog.tsx` |
 | `rerank-topk` | type=number, min=1, max=20 | `src/components/knowledge/RagRerankTestDialog.tsx` |
+| `privacy-reason` | max | `src/components/lgpd/PrivacyRightsPanel.tsx` |
 | `tf-date-from` | type=date | `src/components/monitoring/AdvancedTraceFilters.tsx` |
 | `tf-date-to` | type=date | `src/components/monitoring/AdvancedTraceFilters.tsx` |
 | `tf-min-latency` | min, type=number, min | `src/components/monitoring/AdvancedTraceFilters.tsx` |
@@ -4096,7 +4101,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3206 testes em 242 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3217 testes em 244 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4269,6 +4274,7 @@ _nenhum item encontrado_
 | `src/test/app-sidebar.test.tsx` | 6 | AppSidebar · renders all section labels · renders navigation items · renders the brand name … |
 | `src/test/auth-context-signin.test.tsx` | 6 | signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts) · consulta o guard e registra sucesso sem bloquear o login · guarda indisponível não impede login válido · falha de autenticação é preservada e registrada como insucesso … |
 | `src/test/cerebro-service.test.ts` | 6 | cerebroService exports · module exports the documented public surface · cerebroService types · exports at least 6 functions … |
+| `src/test/consent-service.test.ts` | 6 | consentService · lista consentimentos escopados no workspace · erro de leitura nao vira lista vazia · concede e revoga pelo mesmo RPC com o booleano explicito … |
 | `src/test/cost-baseline-panel.test.tsx` | 6 | CostBaselinePanel · mostra escopo, janela e custo médio da baseline · recalcula as baselines pelo admin · esconde o recálculo de quem não é admin … |
 | `src/test/edge-runtime-contract.test.ts` | 6 | Edge Functions — contrato de runtime · encontra os entrypoints das Edge Functions · nunca lê  · nunca passa o Request cru como headers de CORS para createRateLimitResponse … |
 | `src/test/evaluations-service.test.ts` | 6 | evaluationsService exports · module exports the documented public surface · evaluationsService types · exports at least 10 functions … |
@@ -4298,6 +4304,7 @@ _nenhum item encontrado_
 | `src/test/health-alerts-service.test.ts` | 5 | healthAlertsService · checkOnce runs without error · getCurrentState returns state shape · start and stop manage polling … |
 | `src/test/memory-tiers.test.ts` | 5 | computeTier (Autograph) · pinned sempre retorna core · mapeia relevância aos 5 tiers · valores inválidos caem em archive … |
 | `src/test/notifications-drawer.test.tsx` | 5 | NotificationsDrawer · renders bell button · opens drawer and shows empty state · does not show mark-all-read when empty … |
+| `src/test/privacy-rights.test.ts` | 5 | lgpdService - direitos do titular · requestDeletion apenas registra o pedido, sem apagar dados · deleteMyData executa a exclusao de verdade · anonymizeMyData usa a acao anonymize com escopo all … |
 | `src/test/relatedNotes.test.ts` | 5 | findRelatedNotes · excludes the active note itself · skips archived notes · boosts shared tags and wikilinks … |
 | `src/test/ri[REDACTED].test.tsx` | 5 | RiskRegisterPage — RPCs do registro de riscos · alimenta os indicadores com get_risk_summary · registra risco por register_risk em vez de insert direto na tabela · mostra o histórico e grava a revisão por review_risk … |
 | `src/test/schema-contract.test.ts` | 5 | contrato de schema entre código e banco · encontra arquivos para analisar · todo .rpc() referencia uma função existente no schema · todo .from() referencia uma tabela ou view existente no schema … |

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 376,
+ "migrations": 377,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -290,6 +290,7 @@
   "lgpd_apply_retention_policies",
   "lgpd_check_sar_deadlines",
   "lgpd_send_review_reminders",
+  "list_my_consents",
   "log_audit_entry",
   "log_ingestion_event",
   "make_audit_log_immutable",
@@ -341,6 +342,7 @@
   "run_prune_traces_retention_monitored",
   "run_purge_template_skill_links_monitored",
   "search_context_l0",
+  "set_my_consent",
   "set_pentest_finding_due_date",
   "set_updated_at",
   "snapshot_note_version",
@@ -11762,9 +11764,19 @@
      "unico": false
     },
     {
+     "nome": "idx_consent_records_workspace",
+     "colunas": "workspace_id",
+     "unico": false
+    },
+    {
      "nome": "idx_consent_records_workspace_id",
      "colunas": "workspace_id",
      "unico": false
+    },
+    {
+     "nome": "uq_consent_records_user_type",
+     "colunas": "user_id, consent_type",
+     "unico": true
     }
    ],
    "fks": [
@@ -15358,6 +15370,18 @@
    },
    "rls": true,
    "policies": [
+    {
+     "nome": "data_subject_requests_member_delete",
+     "comando": "delete",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "data_subject_requests_member_update",
+     "comando": "update",
+     "para": "public",
+     "tipo": "permissive"
+    },
     {
      "nome": "dsr_user_insert",
      "comando": "insert",
@@ -39917,6 +39941,11 @@
    "usada_em": 5
   },
   {
+   "nome": "list_my_consents",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "log_audit_entry",
    "definida": true,
    "usada_em": 6
@@ -40043,6 +40072,11 @@
   },
   {
    "nome": "rollback_change",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "set_my_consent",
    "definida": true,
    "usada_em": 1
   },

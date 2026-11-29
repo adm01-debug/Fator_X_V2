@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3cc76b4c4174ca1fc793ffe8ddba07088e8cfa7a",
+  "sha": "3a47e542a7a8655de2ce13e057e30d558eab15ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 00:40 UTC",
-  "files_total": 2104,
-  "code_files": 1879,
-  "code_lines": 372650
+  "generated_at": "2026-11-29 00:48 UTC",
+  "files_total": 2110,
+  "code_files": 1885,
+  "code_lines": 373429
  },
  "version": "1.3.2",
- "facts_hash": "2dc05f485c4b2698",
+ "facts_hash": "6378c810cc918a2c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -276,9 +276,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 724,
-   ".tsx": 716,
-   ".sql": 379,
+   ".ts": 727,
+   ".tsx": 718,
+   ".sql": 380,
    ".mjs": 48,
    ".js": 5,
    ".py": 5,
@@ -37918,6 +37918,26 @@
     "src": "supabase/migrations/20261129003000_rls_agent_traces_usage_prompt_versions.sql"
    },
    {
+    "name": "data_subject_requests_member_update",
+    "table": "data_subject_requests",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_workspace_admin(auth.uid(), workspace_id) OR (workspace_id IS NULL AND user_id = auth.uid())",
+    "check": "is_workspace_admin(auth.uid(), workspace_id) OR (workspace_id IS NULL AND user_id = auth.uid())",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "name": "data_subject_requests_member_delete",
+    "table": "data_subject_requests",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid() AND status IN ('received', 'processing')) OR is_workspace_admin(auth.uid(), workspace_id)",
+    "check": "",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
     "name": "forum_threads_public_read",
     "table": "forum_threads",
     "cmd": "SELECT",
@@ -42433,6 +42453,38 @@
      "auth_attempts",
      "security_events",
      "v_email"
+    ]
+   },
+   "list_my_consents": {
+    "args": "p_workspace uuid DEFAULT NULL",
+    "returns": "TABLE (\n  id uuid,\n  user_id uuid,\n  workspace_id uuid,\n  consent_type text,\n  granted boolean,\n  legal_basis text,\n  purpose text,\n  granted_at timestamptz,\n  revoked_at timestamptz,\n  version integer,\n  updated_at timestamptz\n)",
+    "lang": "sql",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT c.id, c.user_id, c.workspace_id, c.consent_type, c.granted, c.legal_basis, c.purpose, c.granted_at, c.revoked_at, c.version, c.updated_at FROM public.consent_records c WHERE c.user_id = auth.uid() AND (p_workspace IS NULL OR c.workspace_id = p_workspace OR c.workspace_id IS NULL) ORDER BY c.consent_type;",
+    "raises": [],
+    "tables": [
+     "consent_records"
+    ]
+   },
+   "set_my_consent": {
+    "args": "p_consent_type text, p_granted boolean, p_workspace uuid DEFAULT NULL, p_legal_basis text DEFAULT NULL, p_purpose text DEFAULT NULL",
+    "returns": "TABLE (\n  id uuid,\n  consent_type text,\n  granted boolean,\n  granted_at timestamptz,\n  revoked_at timestamptz,\n  version integer\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_user uuid := auth.uid(); v_row public.consent_records; BEGIN IF v_user IS NULL THEN RAISE EXCEPTION 'autenticacao obrigatoria' USING ERRCODE = '42501'; END IF; IF p_consent_type IS NULL OR btrim(p_consent_type) = '' THEN RAISE EXCEPTION 'consent_type obrigatorio' USING ERRCODE = '22023'; END IF; IF p_workspace IS NOT NULL AND p_workspace NOT IN (SELECT public.get_user_workspace_ids(v_user)) THEN RAISE EXCEPTION 'workspace fora do escopo do usuario' USING ERRCODE = '42501'; END IF; INSERT INTO public.consent_records AS c ( user_id, workspace_id, consent_type, granted, legal_basis, purpose, granted_at, revoked_at, version ) VALUES ( v_user, p_workspace, btrim(p_consent_type), p_grant …",
+    "raises": [
+     "autenticacao obrigatoria",
+     "consent_type obrigatorio",
+     "workspace fora do escopo do usuario"
+    ],
+    "tables": [
+     "SET",
+     "consent_records",
+     "v_row"
     ]
    },
    "chunks_fill_context_tiers": {
@@ -47853,6 +47905,22 @@
     "unique": false,
     "where": "WHERE agent_id IS NOT NULL",
     "src": "supabase/migrations/20261129012000_alert_rules_banco.sql"
+   },
+   {
+    "name": "uq_consent_records_user_type",
+    "table": "consent_records",
+    "columns": "user_id, consent_type",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "name": "idx_consent_records_workspace",
+    "table": "consent_records",
+    "columns": "workspace_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
    }
   ],
   "cron_jobs": [
@@ -48570,6 +48638,7 @@
    "supabase/migrations/20261129020000_religar_slo_e_rotacao.sql",
    "supabase/migrations/20261129021000_gestao_de_lockout.sql",
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
+   "supabase/migrations/20261129023000_consentimento_lgpd.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
@@ -53801,6 +53870,30 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "list_my_consents",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "set_my_consent",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "set_my_consent",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "slack_dlq_stats",
     "objkind": "table",
@@ -54547,6 +54640,21 @@
     "function": "admin_release_account_lockout",
     "msg": "Bloqueio nao encontrado",
     "src": "supabase/migrations/20261129021000_gestao_de_lockout.sql"
+   },
+   {
+    "function": "set_my_consent",
+    "msg": "autenticacao obrigatoria",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "function": "set_my_consent",
+    "msg": "consent_type obrigatorio",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "function": "set_my_consent",
+    "msg": "workspace fora do escopo do usuario",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
    }
   ],
   "seed": [],
@@ -55945,14 +56053,18 @@
      "workspace_members",
      "workspaces"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "lgpd-manager"
+    ],
     "rpc_transitive": [
      "check_auth_security",
      "get_my_2fa_status",
      "is_user_locked_out",
-     "record_auth_attempt"
+     "list_my_consents",
+     "record_auth_attempt",
+     "set_my_consent"
     ],
-    "deps_count": 26
+    "deps_count": 30
    },
    {
     "path": "",
@@ -60972,7 +61084,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 562,
+  "components_count": 564,
   "hooks": [
    {
     "name": "useContacts",
@@ -61634,7 +61746,7 @@
   {
    "module": "e2e",
    "files": 9,
-   "lines": 637,
+   "lines": 638,
    "tables": [],
    "exports": [
     "a11y.ts: A11yOptions, expectNoA11yViolations",
@@ -61900,8 +62012,8 @@
   },
   {
    "module": "src/components",
-   "files": 562,
-   "lines": 104880,
+   "files": 564,
+   "lines": 105274,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62360,7 +62472,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 15889,
+   "lines": 15922,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -62561,7 +62673,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52255,
+   "lines": 52260,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -62755,8 +62867,8 @@
   },
   {
    "module": "src/services",
-   "files": 173,
-   "lines": 34522,
+   "files": 174,
+   "lines": 34595,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -62989,6 +63101,7 @@
     "src/services/codeInterpreterService.ts",
     "src/services/complianceService.ts",
     "src/services/connectorRegistryService.ts",
+    "src/services/consentService.ts",
     "src/services/contextTiersService.ts",
     "src/services/costAnomalyService.ts",
     "src/services/costCalculatorService.ts",
@@ -63027,8 +63140,7 @@
     "src/services/knowledgeManagementService.ts",
     "src/services/knowledgeService.ts",
     "src/services/lgpdGovernanceService.ts",
-    "src/services/lgpdService.ts",
-    "src/services/llmGatewayService.ts"
+    "src/services/lgpdService.ts"
    ]
   },
   {
@@ -63090,8 +63202,8 @@
   },
   {
    "module": "src/test",
-   "files": 220,
-   "lines": 32029,
+   "files": 222,
+   "lines": 32126,
    "tables": [
     "tabela"
    ],
@@ -63172,6 +63284,7 @@
     "src/test/chat-message-bubble.test.tsx",
     "src/test/chat-thread-service.test.ts",
     "src/test/connector-registry.test.ts",
+    "src/test/consent-service.test.ts",
     "src/test/context-tiers.test.ts",
     "src/test/cost-anomaly-service.test.ts",
     "src/test/cost-baseline-panel.test.tsx",
@@ -63221,8 +63334,7 @@
     "src/test/health-alerts-service.test.ts",
     "src/test/hf-config.test.ts",
     "src/test/hooks.test.ts",
-    "src/test/i18n-interpolation.test.tsx",
-    "src/test/i18n.test.ts"
+    "src/test/i18n-interpolation.test.tsx"
    ]
   },
   {
@@ -63518,8 +63630,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 376,
-   "lines": 44297,
+   "files": 377,
+   "lines": 44473,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -67573,6 +67685,9 @@
     "supabase/functions/slack-dlq-discard/index.ts",
     "supabase/functions/slack-verify-connection/index.ts"
    ],
+   "list_my_consents": [
+    "src/services/consentService.ts"
+   ],
    "log_audit_entry": [
     "src/lib/auditService.ts",
     "src/services/noteTemplatesService.ts",
@@ -67666,6 +67781,9 @@
    ],
    "runtime_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
+   ],
+   "set_my_consent": [
+    "src/services/consentService.ts"
    ],
    "start_dr_drill": [
     "supabase/functions/dr-orchestrator/index.ts"
@@ -70193,6 +70311,11 @@
     "rules": "type=number, min=1, max=20"
    },
    {
+    "file": "src/components/lgpd/PrivacyRightsPanel.tsx",
+    "field": "privacy-reason",
+    "rules": "max"
+   },
+   {
     "file": "src/components/monitoring/AdvancedTraceFilters.tsx",
     "field": "tf-date-from",
     "rules": "type=date"
@@ -71053,6 +71176,11 @@
     "file": "src/services/codeInterpreterService.ts",
     "name": "CodeRuntime",
     "values": "python | node | deno"
+   },
+   {
+    "file": "src/services/consentService.ts",
+    "name": "ConsentType",
+    "values": "terms_of_service | privacy_policy | marketing | analytics | ai_training | data_sharing"
    },
    {
     "file": "src/services/crmCadenceService.ts",
@@ -108263,6 +108391,30 @@
     "name": "rate limits are positive numbers"
    },
    {
+    "file": "src/test/consent-service.test.ts",
+    "name": "consentService"
+   },
+   {
+    "file": "src/test/consent-service.test.ts",
+    "name": "lista consentimentos escopados no workspace"
+   },
+   {
+    "file": "src/test/consent-service.test.ts",
+    "name": "erro de leitura nao vira lista vazia"
+   },
+   {
+    "file": "src/test/consent-service.test.ts",
+    "name": "concede e revoga pelo mesmo RPC com o booleano explicito"
+   },
+   {
+    "file": "src/test/consent-service.test.ts",
+    "name": "falha de escrita e propagada para a tela avisar"
+   },
+   {
+    "file": "src/test/consent-service.test.ts",
+    "name": "termos e privacidade sao os consentimentos essenciais"
+   },
+   {
     "file": "src/test/context-tiers.test.ts",
     "name": "Context Tiers Service"
    },
@@ -112737,6 +112889,26 @@
    {
     "file": "src/test/partitioning-docs-route.test.tsx",
     "name": "página de docs existe e tem conteúdo esperado"
+   },
+   {
+    "file": "src/test/privacy-rights.test.ts",
+    "name": "lgpdService - direitos do titular"
+   },
+   {
+    "file": "src/test/privacy-rights.test.ts",
+    "name": "requestDeletion apenas registra o pedido, sem apagar dados"
+   },
+   {
+    "file": "src/test/privacy-rights.test.ts",
+    "name": "deleteMyData executa a exclusao de verdade"
+   },
+   {
+    "file": "src/test/privacy-rights.test.ts",
+    "name": "anonymizeMyData usa a acao anonymize com escopo all"
+   },
+   {
+    "file": "src/test/privacy-rights.test.ts",
+    "name": "propaga o erro da edge em vez de devolver resultado vazio"
    },
    {
     "file": "src/test/progressive-skill-loader.test.ts",
@@ -126391,6 +126563,26 @@
     "src": "supabase/migrations/20261129003000_rls_agent_traces_usage_prompt_versions.sql"
    },
    {
+    "name": "data_subject_requests_member_update",
+    "table": "data_subject_requests",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_workspace_admin(auth.uid(), workspace_id) OR (workspace_id IS NULL AND user_id = auth.uid())",
+    "check": "is_workspace_admin(auth.uid(), workspace_id) OR (workspace_id IS NULL AND user_id = auth.uid())",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "name": "data_subject_requests_member_delete",
+    "table": "data_subject_requests",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid() AND status IN ('received', 'processing')) OR is_workspace_admin(auth.uid(), workspace_id)",
+    "check": "",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
     "name": "forum_threads_public_read",
     "table": "forum_threads",
     "cmd": "SELECT",
@@ -130908,6 +131100,38 @@
      "v_email"
     ]
    },
+   "list_my_consents": {
+    "args": "p_workspace uuid DEFAULT NULL",
+    "returns": "TABLE (\n  id uuid,\n  user_id uuid,\n  workspace_id uuid,\n  consent_type text,\n  granted boolean,\n  legal_basis text,\n  purpose text,\n  granted_at timestamptz,\n  revoked_at timestamptz,\n  version integer,\n  updated_at timestamptz\n)",
+    "lang": "sql",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT c.id, c.user_id, c.workspace_id, c.consent_type, c.granted, c.legal_basis, c.purpose, c.granted_at, c.revoked_at, c.version, c.updated_at FROM public.consent_records c WHERE c.user_id = auth.uid() AND (p_workspace IS NULL OR c.workspace_id = p_workspace OR c.workspace_id IS NULL) ORDER BY c.consent_type;",
+    "raises": [],
+    "tables": [
+     "consent_records"
+    ]
+   },
+   "set_my_consent": {
+    "args": "p_consent_type text, p_granted boolean, p_workspace uuid DEFAULT NULL, p_legal_basis text DEFAULT NULL, p_purpose text DEFAULT NULL",
+    "returns": "TABLE (\n  id uuid,\n  consent_type text,\n  granted boolean,\n  granted_at timestamptz,\n  revoked_at timestamptz,\n  version integer\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_user uuid := auth.uid(); v_row public.consent_records; BEGIN IF v_user IS NULL THEN RAISE EXCEPTION 'autenticacao obrigatoria' USING ERRCODE = '42501'; END IF; IF p_consent_type IS NULL OR btrim(p_consent_type) = '' THEN RAISE EXCEPTION 'consent_type obrigatorio' USING ERRCODE = '22023'; END IF; IF p_workspace IS NOT NULL AND p_workspace NOT IN (SELECT public.get_user_workspace_ids(v_user)) THEN RAISE EXCEPTION 'workspace fora do escopo do usuario' USING ERRCODE = '42501'; END IF; INSERT INTO public.consent_records AS c ( user_id, workspace_id, consent_type, granted, legal_basis, purpose, granted_at, revoked_at, version ) VALUES ( v_user, p_workspace, btrim(p_consent_type), p_grant …",
+    "raises": [
+     "autenticacao obrigatoria",
+     "consent_type obrigatorio",
+     "workspace fora do escopo do usuario"
+    ],
+    "tables": [
+     "SET",
+     "consent_records",
+     "v_row"
+    ]
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -131801,6 +132025,21 @@
     "function": "admin_release_account_lockout",
     "msg": "Bloqueio nao encontrado",
     "src": "supabase/migrations/20261129021000_gestao_de_lockout.sql"
+   },
+   {
+    "function": "set_my_consent",
+    "msg": "autenticacao obrigatoria",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "function": "set_my_consent",
+    "msg": "consent_type obrigatorio",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "function": "set_my_consent",
+    "msg": "workspace fora do escopo do usuario",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
    }
   ],
   "db_generated": [
@@ -137785,10 +138024,12 @@
      "public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c"
     ],
     "UPDATE": [
-     "public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c"
+     "public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c",
+     "public: is_workspace_admin(auth.uid(), workspace_id) OR (workspace_id IS NULL AND user_id = auth.uid())"
     ],
     "DELETE": [
-     "public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c"
+     "public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c",
+     "public: (user_id = auth.uid() AND status IN ('received', 'processing')) OR is_workspace_admin(auth.uid(), workspace_id)"
     ]
    },
    "dead_letter_queue": {
@@ -141039,6 +141280,7 @@
    "sample_rollback_stats",
    "sample_wal_stats",
    "search_context_l0",
+   "set_my_consent",
    "set_perf_baseline",
    "slack_cleanup_dedupe",
    "smoke_test_connections_saturation",
@@ -146070,6 +146312,30 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "list_my_consents",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "set_my_consent",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "set_my_consent",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "slack_dlq_stats",
     "objkind": "table",
@@ -149777,7 +150043,7 @@
   },
   "e2e/auth-flows.spec.ts": {
    "path": "e2e/auth-flows.spec.ts",
-   "lines": 113,
+   "lines": 114,
    "is_test": true,
    "errors": [
     "user fixture missing"
@@ -158343,6 +158609,26 @@
     "function AuthGuard"
    ]
   },
+  "src/components/lgpd/ConsentPanel.tsx": {
+   "path": "src/components/lgpd/ConsentPanel.tsx",
+   "lines": 134,
+   "exports": [
+    "function ConsentPanel"
+   ]
+  },
+  "src/components/lgpd/PrivacyRightsPanel.tsx": {
+   "path": "src/components/lgpd/PrivacyRightsPanel.tsx",
+   "lines": 260,
+   "exports": [
+    "function PrivacyRightsPanel"
+   ],
+   "html_constraints": [
+    {
+     "field": "privacy-reason",
+     "rules": "max"
+    }
+   ]
+  },
   "src/components/memory/MemoryTierBadge.tsx": {
    "path": "src/components/memory/MemoryTierBadge.tsx",
    "lines": 47,
@@ -165207,7 +165493,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 15615,
+   "lines": 15648,
    "exports": [
     "type Json",
     "type Database",
@@ -171107,7 +171393,7 @@
   },
   "src/pages/LGPDGovernancePage.tsx": {
    "path": "src/pages/LGPDGovernancePage.tsx",
-   "lines": 620,
+   "lines": 625,
    "exports": [
     "function LGPDGovernancePage"
    ],
@@ -175308,6 +175594,28 @@
    ],
    "doc": "Nexus Agents Studio — Connector Registry Service"
   },
+  "src/services/consentService.ts": {
+   "path": "src/services/consentService.ts",
+   "lines": 56,
+   "exports": [
+    "type ConsentType",
+    "interface ConsentRecord",
+    "const CONSENT_LABELS",
+    "const REQUIRED_CONSENTS",
+    "function listMyConsents",
+    "function setMyConsent"
+   ],
+   "rpc": [
+    "list_my_consents",
+    "set_my_consent"
+   ],
+   "enums": [
+    {
+     "name": "ConsentType",
+     "values": "terms_of_service | privacy_policy | marketing | analytics | ai_training | data_sharing"
+    }
+   ]
+  },
   "src/services/contextTiersService.ts": {
    "path": "src/services/contextTiersService.ts",
    "lines": 103,
@@ -178073,7 +178381,7 @@
   },
   "src/services/lgpdService.ts": {
    "path": "src/services/lgpdService.ts",
-   "lines": 97,
+   "lines": 114,
    "exports": [
     "interface ConsentRecord",
     "interface DeletionRequest",
@@ -178084,6 +178392,7 @@
     "interface AnonymizeResult",
     "function exportMyData",
     "function requestDeletion",
+    "function deleteMyData",
     "function anonymizeMyData",
     "function manageConsent"
    ],
@@ -184055,6 +184364,19 @@
     "rate limits are positive numbers"
    ]
   },
+  "src/test/consent-service.test.ts": {
+   "path": "src/test/consent-service.test.ts",
+   "lines": 52,
+   "is_test": true,
+   "tests": [
+    "consentService",
+    "lista consentimentos escopados no workspace",
+    "erro de leitura nao vira lista vazia",
+    "concede e revoga pelo mesmo RPC com o booleano explicito",
+    "falha de escrita e propagada para a tela avisar",
+    "termos e privacidade sao os consentimentos essenciais"
+   ]
+  },
   "src/test/context-tiers.test.ts": {
    "path": "src/test/context-tiers.test.ts",
    "lines": 13,
@@ -185977,6 +186299,21 @@
     "registra a rota /docs/partitioning no App.tsx",
     "expõe o playbook de particionamento no sidebar",
     "página de docs existe e tem conteúdo esperado"
+   ]
+  },
+  "src/test/privacy-rights.test.ts": {
+   "path": "src/test/privacy-rights.test.ts",
+   "lines": 45,
+   "is_test": true,
+   "tests": [
+    "lgpdService - direitos do titular",
+    "requestDeletion apenas registra o pedido, sem apagar dados",
+    "deleteMyData executa a exclusao de verdade",
+    "anonymizeMyData usa a acao anonymize com escopo all",
+    "propaga o erro da edge em vez de devolver resultado vazio"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/test/progressive-skill-loader.test.ts": {
@@ -199926,6 +200263,10 @@
    "lines": 43,
    "uses_service_role": true
   },
+  "supabase/migrations/20261129023000_consentimento_lgpd.sql": {
+   "path": "supabase/migrations/20261129023000_consentimento_lgpd.sql",
+   "lines": 176
+  },
   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql": {
    "path": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "lines": 22,
@@ -200105,10 +200446,28 @@
   }
  },
  "git": {
-  "sha": "3cc76b4c4174ca1fc793ffe8ddba07088e8cfa7a",
+  "sha": "3a47e542a7a8655de2ce13e057e30d558eab15ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3a47e54",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)",
+    "files": [
+     "e2e/auth-flows.spec.ts",
+     "src/components/lgpd/ConsentPanel.tsx",
+     "src/components/lgpd/PrivacyRightsPanel.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/pages/LGPDGovernancePage.tsx",
+     "src/services/consentService.ts",
+     "src/services/lgpdService.ts",
+     "src/test/consent-service.test.ts",
+     "src/test/privacy-rights.test.ts",
+     "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+    ]
+   },
    {
     "sha": "3cc76b4",
     "date": "2026-11-28",
@@ -200408,21 +200767,16 @@
      "src/pages/SchemaDictionaryPage.tsx",
      "src/services/schemaDictionaryService.ts"
     ]
-   },
-   {
-    "sha": "3edcbed",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): fecha anon no dicionario de esquema e libera leitura admin (#212)",
-    "files": [
-     "supabase/migrations/20261129015000_dicionario_esquema_anon.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    3
+    4
+   ],
+   [
+    "e2e/auth-flows.spec.ts",
+    2
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
@@ -200435,6 +200789,38 @@
    [
     "scripts/sync-dependabot-findings.mjs",
     2
+   ],
+   [
+    "src/components/lgpd/ConsentPanel.tsx",
+    1
+   ],
+   [
+    "src/components/lgpd/PrivacyRightsPanel.tsx",
+    1
+   ],
+   [
+    "src/pages/LGPDGovernancePage.tsx",
+    1
+   ],
+   [
+    "src/services/consentService.ts",
+    1
+   ],
+   [
+    "src/services/lgpdService.ts",
+    1
+   ],
+   [
+    "src/test/consent-service.test.ts",
+    1
+   ],
+   [
+    "src/test/privacy-rights.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261129023000_consentimento_lgpd.sql",
+    1
    ],
    [
     "src/components/security/AccountLockoutsPanel.tsx",
@@ -200462,42 +200848,6 @@
    ],
    [
     "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql",
-    1
-   ],
-   [
-    "src/components/agents/CreateAgentWizard.tsx",
-    1
-   ],
-   [
-    "src/data/agentTemplates.ts",
-    1
-   ],
-   [
-    "src/test/catalogo-templates-banco.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
-    1
-   ],
-   [
-    "src/pages/SecretsRotationPage.tsx",
     1
    ]
   ]

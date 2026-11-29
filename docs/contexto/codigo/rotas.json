@@ -4090,16 +4090,20 @@
     "check_auth_security",
     "get_my_2fa_status",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "list_my_consents",
+    "record_auth_attempt",
+    "set_my_consent"
    ],
-   "edges": [],
+   "edges": [
+    "lgpd-manager"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 31
   },
   {
    "protegida": false,

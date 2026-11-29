@@ -6,7 +6,7 @@
    "src/pages (142)"
   ],
   "componentes": [
-   "src/components (521)",
+   "src/components (523)",
    "src/pages (143)",
    "src/App.tsx (1)"
   ],
@@ -16,12 +16,12 @@
    "src/services (9)"
   ],
   "servicos_logica": [
-   "src/services (173)",
+   "src/services (174)",
    "src/lib (91)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (226)",
+   "co-localizado (*.test) (228)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (668)"
+  ".tsx (670)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)",
    "feat(seguranca): tela de gestao de lockouts de conta (#248)",
    "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)",
    "fix(forum): devolve leitura publica anonima das threads publicadas (#232)",
-   "fix(slack): cria view slack_dlq_stats ausente em producao (#230)",
-   "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)"
+   "fix(slack): cria view slack_dlq_stats ausente em producao (#230)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

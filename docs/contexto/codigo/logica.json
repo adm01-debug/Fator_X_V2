@@ -1,14 +1,14 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 299,
+ "total": 300,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
   "lib": 91,
   "python": 3,
-  "services": 173,
+  "services": 174,
   "stores": 12
  },
  "arquivos": [
@@ -726,7 +726,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 167,
+   "usado_por": 168,
    "usado_por_modulos": [
     "components/admin",
     "components/agent-builder",
@@ -849,7 +849,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 15615,
+   "linhas": 15648,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5231,6 +5231,37 @@
    "orfao": false
   },
   {
+   "arquivo": "src/services/consentService.ts",
+   "camada": "services",
+   "exports": [
+    "CONSENT_LABELS",
+    "ConsentRecord",
+    "ConsentType",
+    "REQUIRED_CONSENTS",
+    "listMyConsents",
+    "setMyConsent"
+   ],
+   "export_default": null,
+   "linhas": 56,
+   "tabelas": [],
+   "rpcs": [
+    "list_my_consents",
+    "set_my_consent"
+   ],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/lgpd"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/contextTiersService.ts",
    "camada": "services",
    "exports": [
@@ -6782,6 +6813,7 @@
     "DeletionResult",
     "ExportPayload",
     "anonymizeMyData",
+    "deleteMyData",
     "exportMyData",
     "listConsentRecords",
     "listDeletionRequests",
@@ -6789,7 +6821,7 @@
     "requestDeletion"
    ],
    "export_default": null,
-   "linhas": 97,
+   "linhas": 114,
    "tabelas": [],
    "rpcs": [],
    "edges": [
@@ -6800,12 +6832,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/lgpd",
     "pages",
     "services"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
