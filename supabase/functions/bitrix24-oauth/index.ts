@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { handleCorsPreflight, jsonResponse, errorResponse, getCorsHeaders, getRateLimitIdentifier, checkRateLimit, RATE_LIMITS, createRateLimitResponse } from "../_shared/mod.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { authenticateRequest } from "../_shared/auth.ts";
 
 const OAuthActionSchema = z.enum(['authorize', 'callback']);
 const OAuthQuerySchema = z.object({
@@ -39,10 +40,17 @@ serve(async (req) => {
 
     if (action === 'authorize') {
       if (!clientId || !bitrixDomain) {
-        return errorResponse(req, 'Bitrix24 não configurado', 400);
+        return errorResponse(req, 'Bitrix24 nao configurado', 400);
       }
+      // O callback roda sem JWT do usuario (e um redirect do navegador), entao
+      // o workspace precisa viajar no `state`. Antes o state era ignorado e o
+      // callback gravava workspace_id NULO -- o crm-bitrix-sync, que filtra por
+      // workspace_id, nunca encontrava o token e a integracao nunca conectava.
+      const auth = await authenticateRequest(req, { requireWorkspace: true });
+      if (auth.error) return auth.error;
+      const state = btoa(JSON.stringify({ workspace_id: auth.workspaceId, user_id: auth.user.id }));
       const redirectUri = `${supabaseUrl}/functions/v1/bitrix24-oauth?action=callback`;
-      const authUrl = `https://${bitrixDomain}/oauth/authorize/?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}`;
+      const authUrl = `https://${bitrixDomain}/oauth/authorize/?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
       return jsonResponse(req, { auth_url: authUrl });
     }
 
@@ -69,14 +77,36 @@ serve(async (req) => {
       if (!tokenResp.ok) return errorResponse(req, 'Token exchange failed', 502);
       const tokens = await tokenResp.json();
 
-      await supabase.from('workspace_secrets').upsert({
-        key_name: 'bitrix24_access_token',
-        key_value: (tokens as Record<string, string>).access_token,
-      });
-      await supabase.from('workspace_secrets').upsert({
-        key_name: 'bitrix24_refresh_token',
-        key_value: (tokens as Record<string, string>).refresh_token,
-      });
+      let stateData: { workspace_id?: string; user_id?: string } = {};
+      try {
+        stateData = JSON.parse(atob(queryParsed.data.state ?? '')) as typeof stateData;
+      } catch (_stateErr) {
+        return errorResponse(req, 'state invalido: reconecte pelo painel de integracoes', 400);
+      }
+      if (!stateData.workspace_id) {
+        return errorResponse(req, 'state sem workspace_id: reconecte pelo painel', 400);
+      }
+
+      const tokenRows = [
+        { key_name: 'bitrix24_access_token', key_value: (tokens as Record<string, string>).access_token },
+        { key_name: 'bitrix24_refresh_token', key_value: (tokens as Record<string, string>).refresh_token },
+      ].map((row) => ({ ...row, workspace_id: stateData.workspace_id, user_id: stateData.user_id ?? null }));
+
+      for (const row of tokenRows) {
+        if (!row.key_value) continue;
+        const { error: upErr } = await supabase
+          .from('workspace_secrets')
+          .upsert(row, { onConflict: 'workspace_id,key_name' });
+        if (upErr) {
+          await supabase
+            .from('workspace_secrets')
+            .delete()
+            .eq('workspace_id', stateData.workspace_id)
+            .eq('key_name', row.key_name);
+          const { error: insErr } = await supabase.from('workspace_secrets').insert(row);
+          if (insErr) return errorResponse(req, `Falha ao salvar ${row.key_name}: ${insErr.message}`, 500);
+        }
+      }
 
       const cors = getCorsHeaders(req);
       return new Response('<html><body><h2>Bitrix24 conectado com sucesso!</h2><script>window.close()</script></body></html>', {
@@ -85,8 +115,14 @@ serve(async (req) => {
     }
 
     if (action === 'status') {
+      // Antes o status olhava qualquer workspace e dizia 'conectado' se
+      // existissem 2 linhas em qualquer lugar. Agora exige sessao + workspace.
+      const auth = await authenticateRequest(req, { requireWorkspace: true });
+      if (auth.error) return auth.error;
       const { data } = await supabase.from('workspace_secrets')
-        .select('key_name').in('key_name', ['bitrix24_access_token', 'bitrix24_refresh_token']);
+        .select('key_name')
+        .eq('workspace_id', auth.workspaceId)
+        .in('key_name', ['bitrix24_access_token', 'bitrix24_refresh_token']);
       return jsonResponse(req, { connected: (data?.length || 0) >= 2, domain: bitrixDomain });
     }
 
