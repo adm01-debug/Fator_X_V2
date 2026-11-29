@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8e31df01b812da0cd00010b32138ec931c92fe08",
+  "sha": "233fabb0d9a9b5f3e7908e9b4816c35cfa48732e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 00:16 UTC",
-  "files_total": 2096,
-  "code_files": 1871,
-  "code_lines": 372111
+  "generated_at": "2026-11-29 00:21 UTC",
+  "files_total": 2100,
+  "code_files": 1875,
+  "code_lines": 372321
  },
  "version": "1.3.2",
- "facts_hash": "5c0fdea3440437ce",
+ "facts_hash": "26f42f4c29b6f1de",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   "languages": {
    ".ts": 722,
    ".tsx": 715,
-   ".sql": 374,
+   ".sql": 378,
    ".mjs": 48,
    ".js": 5,
    ".py": 5,
@@ -37916,6 +37916,26 @@
     "using": "",
     "check": "EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = prompt_versions.agent_id AND a.user_id = (SELECT auth.uid()) )",
     "src": "supabase/migrations/20261129003000_rls_agent_traces_usage_prompt_versions.sql"
+   },
+   {
+    "name": "forum_threads_public_read",
+    "table": "forum_threads",
+    "cmd": "SELECT",
+    "roles": "anon, authenticated",
+    "mode": "permissive",
+    "using": "is_published = true AND help_center_id IN ( SELECT hc.id FROM public.help_centers hc WHERE hc.is_published = true )",
+    "check": "",
+    "src": "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
+   },
+   {
+    "name": "forum_posts_public_read",
+    "table": "forum_posts",
+    "cmd": "SELECT",
+    "roles": "anon, authenticated",
+    "mode": "permissive",
+    "using": "is_published = true AND EXISTS ( SELECT 1 FROM public.forum_threads t JOIN public.help_centers hc ON hc.id = t.help_center_id WHERE t.id = forum_posts.thread_id AND t.is_published = true AND hc.is_published = true )",
+    "check": "",
+    "src": "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
    }
   ],
   "triggers": [
@@ -38998,6 +39018,15 @@
     "condition": "NEW.event IN ('run_completed', 'run_failed')",
     "each": "row",
     "src": "supabase/migrations/20261128000000_slack_agent_notify_trigger.sql"
+   },
+   {
+    "name": "trg_chunks_fill_context_tiers",
+    "when": "BEFORE INSERT OR UPDATE OF CONTENT",
+    "table": "chunks",
+    "function": "chunks_fill_context_tiers",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
    }
   ],
   "functions": {
@@ -39237,10 +39266,10 @@
     "args": "p_query TEXT, p_collection_id UUID DEFAULT NULL, p_limit INTEGER DEFAULT 20",
     "returns": "TABLE (\n    chunk_id UUID,\n    document_id UUID,\n    collection_id UUID,\n    l0_abstract TEXT,\n    l1_overview TEXT,\n    l2_content TEXT,\n    token_count INTEGER,\n    relevance_score FLOAT\n)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "BEGIN RETURN QUERY SELECT c.id as chunk_id, c.document_id, (c.metadata->>'collection_id')::uuid as collection_id, substring(c.content, 1, 200) as l0_abstract, substring(c.content, 1, 2000) as l1_overview, '' as l2_content, c.token_count, ts_rank_cd(to_tsvector('portuguese', c.content), plainto_tsquery('portuguese', p_query)) as relevance_score FROM public.chunks c WHERE (p_collection_id IS NULL OR (c.metadata->>'collection_id')::uuid = p_collection_id) AND to_tsvector('portuguese', c.content) @@ plainto_tsquery('portuguese', p_query) ORDER BY relevance_score DESC LIMIT p_limit; END;",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN RETURN QUERY SELECT c.id AS chunk_id, c.document_id, c.knowledge_base_id AS collection_id, COALESCE(NULLIF(c.l0_abstract, ''), LEFT(c.content, 200)) AS l0_abstract, COALESCE(NULLIF(c.l1_overview, ''), LEFT(c.content, 2000)) AS l1_overview, c.content AS l2_content, COALESCE(c.token_count, 0) AS token_count, ts_rank(c.bm25_tsvector, plainto_tsquery('portuguese', p_query))::FLOAT AS relevance_score FROM public.chunks c WHERE c.is_active IS NOT FALSE AND (p_collection_id IS NULL OR c.knowledge_base_id = p_collection_id) AND c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query) ORDER BY relevance_score DESC LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 20), 200)); END;",
     "raises": [],
     "tables": [
      "chunks"
@@ -42372,6 +42401,17 @@
      "v_id",
      "workspace_members"
     ]
+   },
+   "chunks_fill_context_tiers": {
+    "args": "",
+    "returns": "TRIGGER",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF NEW.l0_abstract IS NULL AND NEW.content IS NOT NULL THEN NEW.l0_abstract := LEFT(NEW.content, 200); END IF; IF NEW.l1_overview IS NULL AND NEW.content IS NOT NULL THEN NEW.l1_overview := LEFT(NEW.content, 2000); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": []
    },
    "Args": {
     "args": "",
@@ -48113,7 +48153,7 @@
    },
    "slack_dlq_stats": {
     "body": "SELECT workspace_id, COUNT(*) FILTER (WHERE resolved_at IS NULL AND attempts < 5) AS pending, COUNT(*) FILTER (WHERE resolved_at IS NULL AND attempts >= 5) AS dead, COUNT(*) FILTER (WHERE resolved_at IS NOT NULL) AS resolved, MAX(created_at) FILTER (WHERE resolved_at IS NULL) AS oldest_pending_at, MAX(attempts) FILTER (WHERE resolved_at IS NULL) AS max_attempts FROM public.slack_dispatch_dlq GROUP BY workspace_id",
-    "src": "supabase/migrations/20261126220000_align_prod_objetos_ausentes.sql"
+    "src": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
    },
    "_audit_security_definer": {
     "body": "SELECT p.proname AS function_name, n.nspname AS schema, pg_get_functiondef(p.oid) LIKE '%SET search_path%' AS has_search_path, NOT (pg_get_functiondef(p.oid) LIKE '%SET search_path%') AND p.prokind = 'f' AS needs_review, obj_description(p.oid, 'pg_proc') AS comment, array_to_string( NULLIF(current_setting('search_path', true), '')::text[], ', ' ) AS current_search_path FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prokind = 'f' AND EXISTS ( SELECT 1 FROM pg_roles r WHERE has_function_privilege(r.oid, p.oid, 'EXECUTE') AND r.rolname IN ('authentic …",
@@ -48473,6 +48513,7 @@
    "supabase/migrations/20261127150000_consent_records_unique_user_purpose.sql",
    "supabase/migrations/20261127170000_hybrid_search_notebook.sql",
    "supabase/migrations/20261128000000_slack_agent_notify_trigger.sql",
+   "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql",
    "supabase/migrations/20261129000000_2fa_operante.sql",
    "supabase/migrations/20261129001000_consertar_membros_e_oncall.sql",
    "supabase/migrations/20261129002000_agendar_retencao_traces.sql",
@@ -48495,6 +48536,9 @@
    "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
    "supabase/migrations/20261129020000_religar_slo_e_rotacao.sql",
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
+   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
+   "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
+   "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -53688,6 +53732,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261129022000_blindar_search_path_definer.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "slack_dlq_stats",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "slack_dlq_stats",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
    }
   ],
   "raises": [
@@ -63364,8 +63440,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 371,
-   "lines": 43999,
+   "files": 375,
+   "lines": 44209,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -126205,6 +126281,26 @@
     "using": "",
     "check": "EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = prompt_versions.agent_id AND a.user_id = (SELECT auth.uid()) )",
     "src": "supabase/migrations/20261129003000_rls_agent_traces_usage_prompt_versions.sql"
+   },
+   {
+    "name": "forum_threads_public_read",
+    "table": "forum_threads",
+    "cmd": "SELECT",
+    "roles": "anon, authenticated",
+    "mode": "permissive",
+    "using": "is_published = true AND help_center_id IN ( SELECT hc.id FROM public.help_centers hc WHERE hc.is_published = true )",
+    "check": "",
+    "src": "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
+   },
+   {
+    "name": "forum_posts_public_read",
+    "table": "forum_posts",
+    "cmd": "SELECT",
+    "roles": "anon, authenticated",
+    "mode": "permissive",
+    "using": "is_published = true AND EXISTS ( SELECT 1 FROM public.forum_threads t JOIN public.help_centers hc ON hc.id = t.help_center_id WHERE t.id = forum_posts.thread_id AND t.is_published = true AND hc.is_published = true )",
+    "check": "",
+    "src": "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
    }
   ],
   "db_triggers": [
@@ -127287,6 +127383,15 @@
     "condition": "NEW.event IN ('run_completed', 'run_failed')",
     "each": "row",
     "src": "supabase/migrations/20261128000000_slack_agent_notify_trigger.sql"
+   },
+   {
+    "name": "trg_chunks_fill_context_tiers",
+    "when": "BEFORE INSERT OR UPDATE OF CONTENT",
+    "table": "chunks",
+    "function": "chunks_fill_context_tiers",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
    }
   ],
   "db_functions": {
@@ -127526,10 +127631,10 @@
     "args": "p_query TEXT, p_collection_id UUID DEFAULT NULL, p_limit INTEGER DEFAULT 20",
     "returns": "TABLE (\n    chunk_id UUID,\n    document_id UUID,\n    collection_id UUID,\n    l0_abstract TEXT,\n    l1_overview TEXT,\n    l2_content TEXT,\n    token_count INTEGER,\n    relevance_score FLOAT\n)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "BEGIN RETURN QUERY SELECT c.id as chunk_id, c.document_id, (c.metadata->>'collection_id')::uuid as collection_id, substring(c.content, 1, 200) as l0_abstract, substring(c.content, 1, 2000) as l1_overview, '' as l2_content, c.token_count, ts_rank_cd(to_tsvector('portuguese', c.content), plainto_tsquery('portuguese', p_query)) as relevance_score FROM public.chunks c WHERE (p_collection_id IS NULL OR (c.metadata->>'collection_id')::uuid = p_collection_id) AND to_tsvector('portuguese', c.content) @@ plainto_tsquery('portuguese', p_query) ORDER BY relevance_score DESC LIMIT p_limit; END;",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN RETURN QUERY SELECT c.id AS chunk_id, c.document_id, c.knowledge_base_id AS collection_id, COALESCE(NULLIF(c.l0_abstract, ''), LEFT(c.content, 200)) AS l0_abstract, COALESCE(NULLIF(c.l1_overview, ''), LEFT(c.content, 2000)) AS l1_overview, c.content AS l2_content, COALESCE(c.token_count, 0) AS token_count, ts_rank(c.bm25_tsvector, plainto_tsquery('portuguese', p_query))::FLOAT AS relevance_score FROM public.chunks c WHERE c.is_active IS NOT FALSE AND (p_collection_id IS NULL OR c.knowledge_base_id = p_collection_id) AND c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query) ORDER BY relevance_score DESC LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 20), 200)); END;",
     "raises": [],
     "tables": [
      "chunks"
@@ -130662,6 +130767,17 @@
      "workspace_members"
     ]
    },
+   "chunks_fill_context_tiers": {
+    "args": "",
+    "returns": "TRIGGER",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF NEW.l0_abstract IS NULL AND NEW.content IS NOT NULL THEN NEW.l0_abstract := LEFT(NEW.content, 200); END IF; IF NEW.l1_overview IS NULL AND NEW.content IS NOT NULL THEN NEW.l1_overview := LEFT(NEW.content, 2000); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": []
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -131631,7 +131747,7 @@
    },
    "slack_dlq_stats": {
     "body": "SELECT workspace_id, COUNT(*) FILTER (WHERE resolved_at IS NULL AND attempts < 5) AS pending, COUNT(*) FILTER (WHERE resolved_at IS NULL AND attempts >= 5) AS dead, COUNT(*) FILTER (WHERE resolved_at IS NOT NULL) AS resolved, MAX(created_at) FILTER (WHERE resolved_at IS NULL) AS oldest_pending_at, MAX(attempts) FILTER (WHERE resolved_at IS NULL) AS max_attempts FROM public.slack_dispatch_dlq GROUP BY workspace_id",
-    "src": "supabase/migrations/20261126220000_align_prod_objetos_ausentes.sql"
+    "src": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
    },
    "_audit_security_definer": {
     "body": "SELECT p.proname AS function_name, n.nspname AS schema, pg_get_functiondef(p.oid) LIKE '%SET search_path%' AS has_search_path, NOT (pg_get_functiondef(p.oid) LIKE '%SET search_path%') AND p.prokind = 'f' AS needs_review, obj_description(p.oid, 'pg_proc') AS comment, array_to_string( NULLIF(current_setting('search_path', true), '')::text[], ', ' ) AS current_search_path FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prokind = 'f' AND EXISTS ( SELECT 1 FROM pg_roles r WHERE has_function_privilege(r.oid, p.oid, 'EXECUTE') AND r.rolname IN ('authentic …",
@@ -137745,7 +137861,8 @@
    "forum_posts": {
     "rls": "enabled",
     "SELECT": [
-     "public: ( thread_id IN ( SELECT ft.id FROM public.forum_threads ft JOIN public.help_centers hc ON ft.help_center_id = hc.id WHERE ft.is_publ"
+     "public: ( thread_id IN ( SELECT ft.id FROM public.forum_threads ft JOIN public.help_centers hc ON ft.help_center_id = hc.id WHERE ft.is_publ",
+     "anon, authenticated: is_published = true AND EXISTS ( SELECT 1 FROM public.forum_threads t JOIN public.help_centers hc ON hc.id = t.help_cen"
     ],
     "INSERT": [
      "public: ( thread_id IN ( SELECT ft.id FROM public.forum_threads ft JOIN public.help_centers hc ON ft.help_center_id = hc.id JOIN public.work"
@@ -137774,7 +137891,8 @@
    "forum_threads": {
     "rls": "enabled",
     "SELECT": [
-     "public: ( is_published = true AND help_center_id IN ( SELECT id FROM public.help_centers WHERE is_published = true ) ) OR ( help_center_id I"
+     "public: ( is_published = true AND help_center_id IN ( SELECT id FROM public.help_centers WHERE is_published = true ) ) OR ( help_center_id I",
+     "anon, authenticated: is_published = true AND help_center_id IN ( SELECT hc.id FROM public.help_centers hc WHERE hc.is_published = true )"
     ],
     "INSERT": [
      "public: ( help_center_id IN ( SELECT hc.id FROM public.help_centers hc JOIN public.workspace_members wm ON wm.workspace_id = hc.workspace_id"
@@ -140597,6 +140715,8 @@
    "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
    "supabase/migrations/20261129020000_religar_slo_e_rotacao.sql",
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
+   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
+   "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -140765,6 +140885,7 @@
    "run_purge_template_skill_links_monitored",
    "sample_rollback_stats",
    "sample_wal_stats",
+   "search_context_l0",
    "set_perf_baseline",
    "slack_cleanup_dedupe",
    "smoke_test_connections_saturation",
@@ -145761,6 +145882,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261129022000_blindar_search_path_definer.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "slack_dlq_stats",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "slack_dlq_stats",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
    }
   ],
   "guards": [
@@ -174979,7 +175132,7 @@
      "token_count"
     ]
    },
-   "doc": "Context Tiers Service — L0/L1/L2 hierarchical context management Inspired by OpenViking (ByteDance, 20K+ stars) L0 (Abstract): ~100 tokens — one-sentence summary for relevance check L1 (Overview): ~2K tokens — structure and key points for planning L2 (Details): Full content — loaded on demand NOTE: …",
+   "doc": "Context Tiers Service — L0/L1/L2 hierarchical context management Inspired by OpenViking (ByteDance, 20K+ stars) L0 (Abstract): ~100 tokens — one-sentence summary for relevance check L1 (Overview): ~2K tokens — structure and key points for planning L2 (Details): Full content — loaded on demand chunks …",
    "calc_fns": [
     {
      "name": "generateTiers",
@@ -199434,6 +199587,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql": {
+   "path": "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql",
+   "lines": 65
+  },
   "supabase/migrations/20261129000000_2fa_operante.sql": {
    "path": "supabase/migrations/20261129000000_2fa_operante.sql",
    "lines": 239,
@@ -199542,6 +199699,20 @@
   "supabase/migrations/20261129022000_blindar_search_path_definer.sql": {
    "path": "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
    "lines": 43,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql": {
+   "path": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
+   "lines": 22,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql": {
+   "path": "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
+   "lines": 46
+  },
+  "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql": {
+   "path": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+   "lines": 77,
    "uses_service_role": true
   },
   "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql": {
@@ -199709,10 +199880,47 @@
   }
  },
  "git": {
-  "sha": "8e31df01b812da0cd00010b32138ec931c92fe08",
+  "sha": "233fabb0d9a9b5f3e7908e9b4816c35cfa48732e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "233fabb",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)",
+    "files": [
+     "src/services/contextTiersService.ts",
+     "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
+    ]
+   },
+   {
+    "sha": "aff95c2",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(forum): devolve leitura publica anonima das threads publicadas (#232)",
+    "files": [
+     "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
+    ]
+   },
+   {
+    "sha": "a8b9e92",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(slack): cria view slack_dlq_stats ausente em producao (#230)",
+    "files": [
+     "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
+    ]
+   },
+   {
+    "sha": "368113c",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)",
+    "files": [
+     "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql"
+    ]
+   },
    {
     "sha": "8e31df0",
     "date": "2026-11-28",
@@ -199979,42 +200187,6 @@
     "files": [
      "supabase/migrations/20261129014000_agendar_refresh_grafo.sql"
     ]
-   },
-   {
-    "sha": "77d1416",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "chore(banco): registra o fechamento dos grants de anon em funcoes (#210)",
-    "files": [
-     "docs/banco/estado-verificado.md"
-    ]
-   },
-   {
-    "sha": "97b2806",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): revoga EXECUTE de anon nas funcoes de public (#209)",
-    "files": [
-     "supabase/migrations/20261129013000_anon_sem_execute_em_funcoes.sql"
-    ]
-   },
-   {
-    "sha": "7bb0690",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "chore(banco): registra o estado verificado do banco de producao (#208)",
-    "files": [
-     "docs/banco/estado-verificado.md"
-    ]
-   },
-   {
-    "sha": "1e12e71",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "infra(banco): sonda somente leitura do schema de producao (#207)",
-    "files": [
-     ".github/workflows/schema-probe.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -200035,8 +200207,24 @@
     2
    ],
    [
-    "docs/banco/estado-verificado.md",
-    2
+    "src/services/contextTiersService.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql",
+    1
    ],
    [
     "src/components/agents/CreateAgentWizard.tsx",
@@ -200080,22 +200268,6 @@
    ],
    [
     "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
-    1
-   ],
-   [
-    "docs/api/openapi.yaml",
-    1
-   ],
-   [
-    "scripts/generate-openapi.ts",
-    1
-   ],
-   [
-    "src/test/auditService-cobertura.test.ts",
-    1
-   ],
-   [
-    "src/test/signedUrlCache-cobertura.test.ts",
     1
    ]
   ]

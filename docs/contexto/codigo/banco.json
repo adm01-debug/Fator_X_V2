@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 371,
+ "migrations": 375,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -194,6 +194,7 @@
   "check_budget_alert",
   "check_rate_limit",
   "check_retention_job_health",
+  "chunks_fill_context_tiers",
   "chunks_search_vector_trigger",
   "chunks_update_bm25",
   "claim_due_cadence_enrollments",
@@ -572,6 +573,13 @@
    "evento": "insert or update of content",
    "tabela": "chunks",
    "funcao": "chunks_update_bm25"
+  },
+  {
+   "nome": "trg_chunks_fill_context_tiers",
+   "quando": "before",
+   "evento": "insert or update of content",
+   "tabela": "chunks",
+   "funcao": "chunks_fill_context_tiers"
   },
   {
    "nome": "trg_chunks_search_vector",
@@ -10257,6 +10265,7 @@
    ],
    "triggers": [
     "trg_chunks_bm25",
+    "trg_chunks_fill_context_tiers",
     "trg_chunks_search_vector"
    ],
    "sem_rls": false,
@@ -17780,6 +17789,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "forum_posts_public_read",
+     "comando": "select",
+     "para": "anon, authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "forum_posts_workspace_delete",
      "comando": "delete",
      "para": "public",
@@ -17983,6 +17998,12 @@
    },
    "rls": true,
    "policies": [
+    {
+     "nome": "forum_threads_public_read",
+     "comando": "select",
+     "para": "anon, authenticated",
+     "tipo": "permissive"
+    },
     {
      "nome": "forum_threads_workspace_delete",
      "comando": "delete",

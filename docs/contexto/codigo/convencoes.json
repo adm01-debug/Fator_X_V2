@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)",
-   "fix(seguranca): fecha escalacao via SECURITY DEFINER sem search_path (#223)",
-   "fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)",
-   "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)",
-   "fix(docs): regenera openapi e remove import morto do gerador (#245)"
+   "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)",
+   "fix(forum): devolve leitura publica anonima das threads publicadas (#232)",
+   "fix(slack): cria view slack_dlq_stats ausente em producao (#230)",
+   "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)",
+   "feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

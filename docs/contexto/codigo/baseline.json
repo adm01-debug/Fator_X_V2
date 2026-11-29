@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8e31df01b812da0cd00010b32138ec931c92fe08",
+  "commit": "233fabb0d9a9b5f3e7908e9b4816c35cfa48732e",
   "branch": "main",
-  "data_commit": "2026-11-28T21:11:29-03:00",
+  "data_commit": "2026-11-28T21:11:56-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "233fabb",
+    "data": "2026-11-28",
+    "assunto": "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)"
+   },
+   {
+    "sha": "aff95c2",
+    "data": "2026-11-28",
+    "assunto": "fix(forum): devolve leitura publica anonima das threads publicadas (#232)"
+   },
+   {
+    "sha": "a8b9e92",
+    "data": "2026-11-28",
+    "assunto": "fix(slack): cria view slack_dlq_stats ausente em producao (#230)"
+   },
+   {
+    "sha": "368113c",
+    "data": "2026-11-28",
+    "assunto": "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)"
+   },
    {
     "sha": "8e31df0",
     "data": "2026-11-28",
@@ -111,29 +131,9 @@
     "sha": "85f4ec2",
     "data": "2026-11-27",
     "assunto": "chore(deps): zera as 2 vulnerabilidades criticas do Dependabot (#216)"
-   },
-   {
-    "sha": "49ad081",
-    "data": "2026-11-27",
-    "assunto": "feat(vulnerabilidades): sincroniza alertas do Dependabot para a tela (#215)"
-   },
-   {
-    "sha": "6b55c8b",
-    "data": "2026-11-27",
-    "assunto": "fix(seguranca): revoga select de anon nas tabelas de config vazias (#214)"
-   },
-   {
-    "sha": "1188ca3",
-    "data": "2026-11-27",
-    "assunto": "feat(banco): tela do dicionario de esquema com busca e filtro (#213)"
-   },
-   {
-    "sha": "3edcbed",
-    "data": "2026-11-27",
-    "assunto": "fix(seguranca): fecha anon no dicionario de esquema e libera leitura admin (#212)"
    }
   ],
-  "arquivos_mudados_7d": 172,
+  "arquivos_mudados_7d": 177,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 129
+    "commits": 133
    },
    {
     "autor": "dependabot[bot]",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2091,
+  "arquivos_total": 2095,
   "arquivos_codigo": 1496,
   "linhas_codigo": 327801,
   "rotas": 153,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 371,
+  "migrations": 375,
   "cron_jobs": 40,
   "testes": 268,
   "workflows": 15,
