@@ -180,8 +180,8 @@
     },
     {
       "path": "supabase/functions/bitrix24-oauth/index.ts",
-      "bytes": 6352,
-      "sha256": "fe075acbb7fa4657f35b1ae1306cfbd47d99a26620707739ae37470d3ccabba8"
+      "bytes": 6459,
+      "sha256": "31d66c0f7fa73b42eb8f45899c8e9a1bad992e70a6e82fbf23a3609a96b6e3d8"
     },
     {
       "path": "supabase/functions/bitrix24-webhook/index.ts",
@@ -640,8 +640,8 @@
     },
     {
       "path": "supabase/functions/whatsapp-webhook/index.ts",
-      "bytes": 20979,
-      "sha256": "d607b019ed5845016a8b6c1c5bd217cf70b32349e83c90cc0aed989f17980553"
+      "bytes": 26712,
+      "sha256": "bdd5151823b7597f382f7b35ae9fd61022befc835f983c5b9f17c38b375bced7"
     },
     {
       "path": "supabase/functions/widget-proxy/index.ts",
@@ -820,7 +820,7 @@
       "name": "bitrix24-oauth",
       "entrypoint": "supabase/functions/bitrix24-oauth/index.ts",
       "verify_jwt": true,
-      "source_sha256": "72295eb49959985fa96e7c598320825363f03d0992dff39a1257f935d1150cf7",
+      "source_sha256": "20da89629c7b7043f483ba832bc57d04ac691d3ff05063fc6837e11dca176882",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2591,7 +2591,7 @@
       "name": "whatsapp-webhook",
       "entrypoint": "supabase/functions/whatsapp-webhook/index.ts",
       "verify_jwt": false,
-      "source_sha256": "76a52629a11520d97eeeefbffb6dbadfa00dbb4fb80088b4724781e2acb6b9c2",
+      "source_sha256": "e90e43f7e522966a5956862ea33e3da2222db2d3fd06be0201929d70821dae81",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
@@ -2656,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "9f3abaf1e9dd4a01cb8d7de8bb2ab75929bd7930563f583a97520761fdc1ee4f"
+  "manifest_sha256": "2f2e4bd0ee4405954c400165f30c86d8fc1aded00290f3d22ea769fbecd40916"
 }
