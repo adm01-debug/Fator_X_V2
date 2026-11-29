@@ -6,8 +6,8 @@
  * L1 (Overview): ~2K tokens — structure and key points for planning
  * L2 (Details): Full content — loaded on demand
  *
- * NOTE: Columns l0_abstract, l1_overview, collection_id on chunks and
- * RPC search_context_l0 are planned for future migration.
+ * chunks.l0_abstract / l1_overview existem no banco e sao alimentadas pelo
+ * trigger trg_chunks_fill_context_tiers; search_context_l0 devolve os tres tiers.
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
