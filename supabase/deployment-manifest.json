@@ -345,8 +345,8 @@
     },
     {
       "path": "supabase/functions/lgpd-manager/index.ts",
-      "bytes": 11740,
-      "sha256": "25eed3e8ba98892c23ae1fc08b1ac5be68f885c2850b732d9c0a99c611ba984e"
+      "bytes": 12079,
+      "sha256": "fa0269735c3e5b21c0ddd2ffb4f60926ce1c290ef5f72c72838de670296420b7"
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
@@ -1541,7 +1541,7 @@
       "name": "lgpd-manager",
       "entrypoint": "supabase/functions/lgpd-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "8b6fe8ebd7fd7678b93bc172fbf1d0311b3c2ae65aeae422768798664801d502",
+      "source_sha256": "6d11e9aa6a9028998a155718a1d635db0cf78fb149104d852ade584a71dad5e1",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2655,5 +2655,5 @@
       ]
     }
   ],
-  "manifest_sha256": "711b35642826533a5b85c683b6a0b3af79b1deb0337512bbaf492859d4df1d5d"
+  "manifest_sha256": "81dc181f1f0c7559474b07f1aa267f9d2f0cced1a67d49f7a23c7719b85cdccc"
 }
