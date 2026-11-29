@@ -92,16 +92,17 @@ test.describe("Auth Flows (synthetic user)", () => {
     await loginViaUI(page, user.email, user.password);
     await page.waitForURL((url) => !url.pathname.startsWith("/auth"), { timeout: 15_000 });
 
-    // O logout vive no menu do usuario: AppLayout.tsx:259 (DropdownMenuItem)
-    // e AppSidebar.tsx:509 (botao com aria-label "Sair da conta").
-    const menuTrigger = page
-      .getByRole("button", { name: /perfil|usuário|conta|menu/i })
-      .first();
-    await menuTrigger.click().catch(() => undefined);
+    // O logout vive em dois lugares: o menu do usuario em
+    // AppLayout.tsx:262 (DropdownMenuItem "Encerrar Sessao", atras do
+    // botao "Menu do usuario") e o AppSidebar.tsx:509 (botao com
+    // aria-label "Sair da conta", visivel so com a sidebar expandida).
+    // O regex antigo (/sair|logout/) nao casava com "Encerrar Sessao",
+    // que e o rotulo real do menu.
+    await page.getByRole("button", { name: /menu do usuário/i }).click();
 
     const logoutItem = page
-      .getByRole("menuitem", { name: /sair|logout/i })
-      .or(page.getByRole("button", { name: /sair|logout/i }))
+      .getByRole("menuitem", { name: /encerrar sess|sair|logout/i })
+      .or(page.getByRole("button", { name: /encerrar sess|sair|logout/i }))
       .first();
     await logoutItem.waitFor({ state: "visible", timeout: 10_000 });
     await logoutItem.click();
