@@ -18,7 +18,7 @@ import {
   Layers,
   Cpu,
 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { listDeployedAgents } from '@/services/deploymentsService';
 import { getSystemHealth } from '@/services/healthService';
 import { getDashboardMetrics } from '@/services/monitoringService';
@@ -42,6 +42,7 @@ export default function DeploymentsPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
+  const queryClient = useQueryClient();
   const { data: deployments = [], isLoading } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
@@ -312,9 +313,11 @@ export default function DeploymentsPage() {
       <DeploymentWizard
         isOpen={wizardOpen}
         onOpenChange={setWizardOpen}
+        agentId={selectedAgent?.id || ''}
         agentName={selectedAgent?.name || ''}
         onDeploy={(env) => {
           logger.info(`Deploying to ${env}`, { agent_id: selectedAgent?.id });
+          queryClient.invalidateQueries({ queryKey: ['deployments'] });
         }}
       />
     </div>

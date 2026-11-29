@@ -6,7 +6,16 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { fromTable } from '@/lib/supabaseExtended';
 
-export type DeployChannel = 'widget' | 'api' | 'whatsapp' | 'slack' | 'bitrix24' | 'telegram';
+// 'web_chat' e o valor que deploy_connections_channel_check aceita para o widget;
+// 'widget' nao existe na constraint. Mantido para nao quebrar consumidores.
+export type DeployChannel =
+  | 'widget'
+  | 'web_chat'
+  | 'api'
+  | 'whatsapp'
+  | 'slack'
+  | 'bitrix24'
+  | 'telegram';
 
 export interface DeployConnection {
   id: string;

@@ -5,15 +5,23 @@ import { Badge } from '@/components/ui/badge';
 import { Rocket, ShieldCheck, Zap, AlertTriangle, Loader2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { createDeployment } from '@/services/deploymentsService';
 
 interface DeploymentWizardProps {
+  agentId: string;
   agentName: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onDeploy: (env: 'staging' | 'production') => void;
 }
 
-export function DeploymentWizard({ agentName, isOpen, onOpenChange, onDeploy }: DeploymentWizardProps) {
+export function DeploymentWizard({
+  agentId,
+  agentName,
+  isOpen,
+  onOpenChange,
+  onDeploy,
+}: DeploymentWizardProps) {
   const [step, setStep] = useState(1);
   const [targetEnv, setTargetEnv] = useState<'staging' | 'production' | null>(null);
   const [isDeploying, setIsDeploying] = useState(false);
@@ -23,17 +31,31 @@ export function DeploymentWizard({ agentName, isOpen, onOpenChange, onDeploy }: 
 
   const startDeploy = async () => {
     if (!targetEnv) return;
+    if (!agentId) {
+      toast.error('Selecione um agente antes de implantar.');
+      return;
+    }
     setIsDeploying(true);
-    
-    // Simulate industrial deployment pipeline
-    await new Promise(r => setTimeout(r, 2000));
-    
-    onDeploy(targetEnv);
-    setIsDeploying(false);
-    onOpenChange(false);
-    setStep(1);
-    setTargetEnv(null);
-    toast.success(`Agente ${agentName} implantado em ${targetEnv.toUpperCase()}`);
+    try {
+      // Antes: setTimeout de 2s e toast de sucesso sem gravar nada, entao o
+      // agente "implantado" nunca aparecia na lista. Agora persiste em
+      // deploy_connections. O canal 'web_chat' e o unico do CHECK que
+      // corresponde ao widget; 'widget' nao existe na constraint.
+      await createDeployment(agentId, 'web_chat', {
+        environment: targetEnv,
+        agent_name: agentName,
+        deployed_at: new Date().toISOString(),
+      });
+      onDeploy(targetEnv);
+      onOpenChange(false);
+      setStep(1);
+      setTargetEnv(null);
+      toast.success(`Agente ${agentName} implantado em ${targetEnv.toUpperCase()}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Falha ao implantar o agente');
+    } finally {
+      setIsDeploying(false);
+    }
   };
 
   return (
