@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3a47e542a7a8655de2ce13e057e30d558eab15ea",
+  "commit": "9d07a13d5934b3adb5bb1eda1d6761a0ccb056ad",
   "branch": "main",
-  "data_commit": "2026-11-28T21:46:44-03:00",
+  "data_commit": "2026-11-28T21:46:54-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "9d07a13",
+    "data": "2026-11-28",
+    "assunto": "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)"
+   },
    {
     "sha": "3a47e54",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "e8131ba",
     "data": "2026-11-27",
     "assunto": "feat(seguranca): liga a trilha de auditoria que estava morta (#219)"
-   },
-   {
-    "sha": "42ee11a",
-    "data": "2026-11-27",
-    "assunto": "fix: alimenta a tela de vulnerabilidades (token do Dependabot + fonte no CHECK) (#218)"
    }
   ],
-  "arquivos_mudados_7d": 187,
+  "arquivos_mudados_7d": 188,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "src/integrations/supabase",
@@ -156,12 +156,12 @@
     "mudancas": 9
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
+    "pasta": ".github/workflows/ci.yml",
     "mudancas": 8
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 7
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 8
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -176,6 +176,10 @@
     "mudancas": 6
    },
    {
+    "pasta": "scripts/automation.config.json",
+    "mudancas": 5
+   },
+   {
     "pasta": "supabase/functions/geo-code",
     "mudancas": 5
    },
@@ -185,10 +189,6 @@
    },
    {
     "pasta": ".github/workflows/guards.yml",
-    "mudancas": 4
-   },
-   {
-    "pasta": "scripts/automation.config.json",
     "mudancas": 4
    },
    {
@@ -207,15 +207,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 26
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 10
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 10
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 9
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -230,15 +230,15 @@
     "mudancas": 6
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 4
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 135
+    "commits": 136
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2105,
-  "arquivos_codigo": 1504,
-  "linhas_codigo": 328645,
+  "arquivos_total": 2106,
+  "arquivos_codigo": 1505,
+  "linhas_codigo": 328687,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "cron_jobs": 40,
   "testes": 271,
   "workflows": 15,
-  "scripts": 46,
+  "scripts": 47,
   "docs_md": 135
  },
  "por_pasta": {
@@ -405,6 +405,10 @@
   "scripts/check-bundle-size.mjs": {
    "arquivos": 1,
    "linhas": 111
+  },
+  "scripts/check-openapi-coverage.mjs": {
+   "arquivos": 1,
+   "linhas": 42
   },
   "scripts/ci": {
    "arquivos": 25,
@@ -671,7 +675,7 @@
  ],
  "qualidade": {
   "any": 114,
-  "console_log": 114,
+  "console_log": 115,
   "ts_ignore": 0,
   "eslint_disable": 5,
   "todos": 16,

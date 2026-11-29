@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 46,
+ "total": 47,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -83,6 +83,19 @@
     "check:bundle"
    ],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-openapi-coverage.mjs",
+   "descricao": "* Garante que docs/api/openapi.yaml cobre exatamente as edge functions",
+   "linhas": 42,
+   "env": [],
+   "npm_scripts": [
+    "openapi:check"
+   ],
+   "workflows": [
+    "ci.yml"
+   ],
    "orfao": false
   },
   {
@@ -295,7 +308,9 @@
    "descricao": null,
    "linhas": 46,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "openapi:generate"
+   ],
    "workflows": [],
    "orfao": false
   },

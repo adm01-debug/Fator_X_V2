@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3a47e542a7a8655de2ce13e057e30d558eab15ea",
+  "sha": "9d07a13d5934b3adb5bb1eda1d6761a0ccb056ad",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 00:48 UTC",
-  "files_total": 2110,
-  "code_files": 1885,
-  "code_lines": 373429
+  "generated_at": "2026-11-29 00:56 UTC",
+  "files_total": 2111,
+  "code_files": 1886,
+  "code_lines": 373471
  },
  "version": "1.3.2",
- "facts_hash": "6378c810cc918a2c",
+ "facts_hash": "ee30505f512ef8ae",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -110,6 +110,8 @@
    "docs:pdf": "node scripts/generate-audit-pdf.mjs",
    "lint": "eslint .",
    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+   "openapi:generate": "node --experimental-strip-types scripts/generate-openapi.ts",
+   "openapi:check": "node scripts/check-openapi-coverage.mjs",
    "preview": "vite preview",
    "test": "vitest run",
    "test:watch": "vitest",
@@ -279,7 +281,7 @@
    ".ts": 727,
    ".tsx": 718,
    ".sql": 380,
-   ".mjs": 48,
+   ".mjs": 49,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -61808,8 +61810,8 @@
   },
   {
    "module": "scripts",
-   "files": 60,
-   "lines": 21955,
+   "files": 61,
+   "lines": 21997,
    "tables": [
     "a",
     "contacts",
@@ -61865,9 +61867,9 @@
     "automation.mjs: !/usr/bin/env node",
     "check-agents-md-integrity.mjs: !/usr/bin/env node",
     "check-bundle-size.mjs: !/usr/bin/env node",
+    "check-openapi-coverage.mjs: !/usr/bin/env node",
     "db-drift-check.mjs: !/usr/bin/env node",
-    "graphify-local.mjs: !/usr/bin/env node",
-    "sync-dependabot-findings.mjs: !/usr/bin/env node"
+    "graphify-local.mjs: !/usr/bin/env node"
    ],
    "deps": [
     "#",
@@ -61914,6 +61916,7 @@
     "scripts/automation.unit.mjs",
     "scripts/check-agents-md-integrity.mjs",
     "scripts/check-bundle-size.mjs",
+    "scripts/check-openapi-coverage.mjs",
     "scripts/db-drift-check.mjs",
     "scripts/db-explain-top-queries.sql",
     "scripts/generate-audit-pdf.mjs",
@@ -150344,6 +150347,21 @@
    ],
    "doc": "!/usr/bin/env node"
   },
+  "scripts/check-openapi-coverage.mjs": {
+   "path": "scripts/check-openapi-coverage.mjs",
+   "lines": 42,
+   "params": [
+    {
+     "name": "FUNCTIONS_DIR",
+     "value": "'supabase/functions'"
+    },
+    {
+     "name": "SPEC",
+     "value": "'docs/api/openapi.yaml'"
+    }
+   ],
+   "doc": "!/usr/bin/env node"
+  },
   "scripts/db-drift-check.mjs": {
    "path": "scripts/db-drift-check.mjs",
    "lines": 155,
@@ -200446,10 +200464,22 @@
   }
  },
  "git": {
-  "sha": "3a47e542a7a8655de2ce13e057e30d558eab15ea",
+  "sha": "9d07a13d5934b3adb5bb1eda1d6761a0ccb056ad",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "9d07a13",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)",
+    "files": [
+     ".github/workflows/ci.yml",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/check-openapi-coverage.mjs"
+    ]
+   },
    {
     "sha": "3a47e54",
     "date": "2026-11-28",
@@ -200755,24 +200785,20 @@
     "files": [
      "supabase/migrations/20261129016000_anon_sem_select_config_agente.sql"
     ]
-   },
-   {
-    "sha": "1188ca3",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(banco): tela do dicionario de esquema com busca e filtro (#213)",
-    "files": [
-     "src/App.tsx",
-     "src/components/layout/AppSidebar.tsx",
-     "src/pages/SchemaDictionaryPage.tsx",
-     "src/services/schemaDictionaryService.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
    ],
    [
     "e2e/auth-flows.spec.ts",
@@ -200789,6 +200815,14 @@
    [
     "scripts/sync-dependabot-findings.mjs",
     2
+   ],
+   [
+    ".github/workflows/ci.yml",
+    1
+   ],
+   [
+    "scripts/check-openapi-coverage.mjs",
+    1
    ],
    [
     "src/components/lgpd/ConsentPanel.tsx",
@@ -200832,22 +200866,6 @@
    ],
    [
     "src/services/accountLockoutService.ts",
-    1
-   ],
-   [
-    "src/test/account-lockout.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261129021000_gestao_de_lockout.sql",
-    1
-   ],
-   [
-    "src/services/contextTiersService.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3a47e542a7a8655de2ce13e057e30d558eab15ea` (2026-11-28T21:46:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9d07a13d5934b3adb5bb1eda1d6761a0ccb056ad` (2026-11-28T21:46:54-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1445), SQL (380), Markdown (135), JavaScript (55), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1445), SQL (380), Markdown (135), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2105 |
-| arquivos_codigo | 1504 |
-| linhas_codigo | 328645 |
+| arquivos_total | 2106 |
+| arquivos_codigo | 1505 |
+| linhas_codigo | 328687 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -50,7 +50,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | cron_jobs | 40 |
 | testes | 271 |
 | workflows | 15 |
-| scripts | 46 |
+| scripts | 47 |
 | docs_md | 135 |
 
 ## Onde ficam as coisas
@@ -437,23 +437,23 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15701 nós · 39922 arestas · 1418 comunidades · grafo do commit `3a47e542`
-- comunidades maiores: sonner (284), lucide-react (269), App.tsx (252), button.tsx (208), ref_https (190), VendorsPage.tsx (174), logger.ts (170), react (162), cn (120), fetchWithTimeout (119), react-router-dom (114), errorResponse (111)
+- 15709 nós · 39931 arestas · 1428 comunidades · grafo do commit `9d07a13d`
+- comunidades maiores: react (268), badge.tsx (261), App.tsx (239), ref_https (207), lucide-react (187), VendorsPage.tsx (131), Onda 1 — Segurança e risco de perda de dado (etapas 001–062) (110), cn (109), button.tsx (104), logger.ts (101), client.ts (98), fetchWithTimeout (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (28)
 - package-lock.json (27)
-- package.json (25)
+- package.json (26)
+- .github/workflows/ci.yml (10)
 - src/integrations/supabase/types.ts (10)
-- .github/workflows/ci.yml (9)
 - docs/migration/MATRIZ_EDGE_TABELA.md (7)
 - supabase/functions/llm-gateway/index.ts (7)
 - .github/workflows/edge-deploy.yml (6)
+- scripts/automation.config.json (5)
 - .github/workflows/contexto.yml (4)
 - .github/workflows/guards.yml (4)
-- scripts/automation.config.json (4)
 - src/components/layout/AppSidebar.tsx (4)
 - src/pages/FineTuningPage.tsx (4)
 - src/services/securityService.ts (4)
@@ -489,6 +489,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs:pdf`: `node scripts/generate-audit-pdf.mjs`
 - `lint`: `eslint .`
 - `typecheck`: `tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json`
+- `openapi:generate`: `node --experimental-strip-types scripts/generate-openapi.ts`
+- `openapi:check`: `node scripts/check-openapi-coverage.mjs`
 - `preview`: `vite preview`
 - `test`: `vitest run`
 - `test:watch`: `vitest`
@@ -588,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `9d07a13` ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)
 - 2026-11-28 `3a47e54` feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)
 - 2026-11-28 `3cc76b4` feat(seguranca): tela de gestao de lockouts de conta (#248)
 - 2026-11-28 `233fabb` fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)
@@ -602,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `600a789` test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)
 - 2026-11-28 `cc660ae` chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)
 - 2026-11-28 `bcb2a01` feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)
-- 2026-11-28 `f70dc16` fix(workspaces): workspace ativo sempre visivel no header (#240)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
