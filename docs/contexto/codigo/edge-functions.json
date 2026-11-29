@@ -1957,14 +1957,15 @@
    "nome": "rag-embed-backfill",
    "entrada": "supabase/functions/rag-embed-backfill/index.ts",
    "arquivos": 1,
-   "linhas": 284,
+   "linhas": 327,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "agent_memories_v2",
-    "chunks"
+    "chunks",
+    "documents"
    ],
    "rpcs": [],
    "env": [],
@@ -1974,6 +1975,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [],

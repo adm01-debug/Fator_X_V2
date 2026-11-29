@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4f257b06a7` · branch `main` · 2026-11-29 07:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f7860ddef` · branch `main` · 2026-11-29 08:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -393,6 +393,7 @@ _nenhum item encontrado_
 | status | valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/pg-net-smoke-test/index.ts` |
 | coluna | coluna `event_type` usada no código não existe no schema de `agent_traces` |  |
 | coluna | coluna `knowledge_base_id` usada no código não existe no schema de `documents` |  |
+| coluna | coluna `workspace_id` usada no código não existe no schema de `documents` |  |
 | coluna | coluna `summary` usada no código não existe no schema de `document_ingestions` |  |
 | coluna | coluna `title` usada no código não existe no schema de `document_ingestions` |  |
 | coluna | coluna `avg_latency_ms` usada no código não existe no schema de `model_pricing` |  |

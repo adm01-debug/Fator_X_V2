@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4f257b06a76c99908df268d1d65488d07890e47d` (2026-11-29T04:45:49-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f7860ddef3d3753a29da7358823a7f043b0f2c3` (2026-11-29T05:04:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2115 |
 | arquivos_codigo | 1507 |
-| linhas_codigo | 329475 |
+| linhas_codigo | 329518 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -330,7 +330,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `product-mockup` — tabelas: -; chamada por 1 arquivo(s) do front
 - `queue-worker` — tabelas: queue_items, task_queues; chamada por 1 arquivo(s) do front
 - `quick-agent-test` — tabelas: -; chamada por 2 arquivo(s) do front
-- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks; chamada por 0 arquivo(s) do front
+- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 0 arquivo(s) do front
 - `rag-embed-v2` — tabelas: workspace_members, workspace_secrets; chamada por 2 arquivo(s) do front
 - `rag-ingest` — tabelas: chunks, documents, workspace_members, workspace_secrets; chamada por 1 arquivo(s) do front
 - `rag-rerank` — tabelas: workspace_members, workspace_secrets; chamada por 2 arquivo(s) do front
@@ -437,18 +437,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15744 nós · 39987 arestas · 1432 comunidades · grafo do commit `4f257b06`
+- 15744 nós · 39989 arestas · 1432 comunidades · grafo do commit `0f7860dd`
 - comunidades maiores: lucide-react (319), react (256), ref_https (224), Button (192), PageHeader.tsx (181), App.tsx (156), BCPPage.tsx (133), fetchWithTimeout (115), cn (106), mod.ts (104), templateSkillLinkService.ts (102), whatsapp-webhook/index.ts (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (35)
+- supabase/deployment-manifest.json (36)
 - package-lock.json (25)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
 - .github/workflows/ci.yml (10)
-- docs/migration/MATRIZ_EDGE_TABELA.md (8)
+- docs/migration/MATRIZ_EDGE_TABELA.md (9)
 - supabase/functions/llm-gateway/index.ts (8)
 - .github/workflows/edge-deploy.yml (6)
 - scripts/automation.config.json (5)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `0f7860d` fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)
 - 2026-11-29 `4f257b0` fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)
 - 2026-11-29 `1570a29` fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)
 - 2026-11-29 `caa4559` fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `491837e` fix(datahub): restringe run_query a allowlist com service_role (#251)
 - 2026-11-28 `1f20d51` fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)
 - 2026-11-28 `50cbedd` fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)
-- 2026-11-28 `5e8f39d` feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

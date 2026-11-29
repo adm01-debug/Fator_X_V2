@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4f257b06a76c99908df268d1d65488d07890e47d",
+  "commit": "0f7860ddef3d3753a29da7358823a7f043b0f2c3",
   "branch": "main",
-  "data_commit": "2026-11-29T04:45:49-03:00",
+  "data_commit": "2026-11-29T05:04:12-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "0f7860d",
+    "data": "2026-11-29",
+    "assunto": "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)"
+   },
    {
     "sha": "4f257b0",
     "data": "2026-11-29",
@@ -126,18 +131,13 @@
     "sha": "bd77db9",
     "data": "2026-11-28",
     "assunto": "fix(seguranca): fecha escalacao via SECURITY DEFINER sem search_path (#223)"
-   },
-   {
-    "sha": "c72cccb",
-    "data": "2026-11-28",
-    "assunto": "fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)"
    }
   ],
-  "arquivos_mudados_7d": 219,
+  "arquivos_mudados_7d": 220,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "pasta": "package-lock.json",
@@ -152,6 +152,10 @@
     "mudancas": 14
    },
    {
+    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 9
+   },
+   {
     "pasta": "supabase/functions/_shared",
     "mudancas": 9
    },
@@ -161,10 +165,6 @@
    },
    {
     "pasta": ".github/workflows/ci.yml",
-    "mudancas": 8
-   },
-   {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 8
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "arquivo": "package-lock.json",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -294,14 +294,14 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/rag-ingest/index.ts",
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 151
+    "commits": 152
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2115,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 329475,
+  "linhas_codigo": 329518,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33645
+   "linhas": 33688
   },
   "tailwind.config.ts": {
    "arquivos": 1,

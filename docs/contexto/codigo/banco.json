@@ -16222,6 +16222,7 @@
     "doc-parse",
     "doc-rechunk",
     "global-search",
+    "rag-embed-backfill",
     "rag-ingest",
     "semantic-search"
    ],

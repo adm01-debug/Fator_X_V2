@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4f257b06a76c99908df268d1d65488d07890e47d",
+  "sha": "0f7860ddef3d3753a29da7358823a7f043b0f2c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 07:46 UTC",
+  "generated_at": "2026-11-29 08:04 UTC",
   "files_total": 2120,
   "code_files": 1895,
-  "code_lines": 374806
+  "code_lines": 374849
  },
  "version": "1.3.2",
- "facts_hash": "64863d6e3231810f",
+ "facts_hash": "4600dcaa0082c14b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -59094,6 +59094,7 @@
      "agent_usage",
      "api_keys",
      "chunks",
+     "documents",
      "openclaw_events",
      "webhook_delivery_logs",
      "workspace_members"
@@ -63672,7 +63673,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33645,
+   "lines": 33688,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -64858,6 +64859,7 @@
      "supabase/functions/cerebro-brain/index.ts",
      "supabase/functions/doc-parse/index.ts",
      "supabase/functions/global-search/index.ts",
+     "supabase/functions/rag-embed-backfill/index.ts",
      "supabase/functions/semantic-search/index.ts"
     ],
     "delete": [
@@ -66632,7 +66634,8 @@
     "source_url",
     "status",
     "title",
-    "updated_at"
+    "updated_at",
+    "workspace_id"
    ],
    "dr_drills": [
     "id",
@@ -69226,6 +69229,10 @@
    {
     "table": "documents",
     "column": "knowledge_base_id"
+   },
+   {
+    "table": "documents",
+    "column": "workspace_id"
    },
    {
     "table": "document_ingestions",
@@ -149796,6 +149803,11 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `workspace_id` usada no código não existe no schema de `documents`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `summary` usada no código não existe no schema de `document_ingestions`",
     "where": []
    },
@@ -195795,7 +195807,7 @@
   },
   "supabase/functions/rag-embed-backfill/index.ts": {
    "path": "supabase/functions/rag-embed-backfill/index.ts",
-   "lines": 284,
+   "lines": 327,
    "tables": [
     {
      "table": "chunks",
@@ -195804,6 +195816,10 @@
     {
      "table": "chunks",
      "op": "update"
+    },
+    {
+     "table": "documents",
+     "op": "select"
     },
     {
      "table": "agent_memories_v2",
@@ -195837,6 +195853,10 @@
      "embedding",
      "embedding_status",
      "id"
+    ],
+    "documents": [
+     "id",
+     "workspace_id"
     ],
     "agent_memories_v2": [
      "content",
@@ -201153,10 +201173,21 @@
   }
  },
  "git": {
-  "sha": "4f257b06a76c99908df268d1d65488d07890e47d",
+  "sha": "0f7860ddef3d3753a29da7358823a7f043b0f2c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0f7860d",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/rag-embed-backfill/index.ts"
+    ]
+   },
    {
     "sha": "4f257b0",
     "date": "2026-11-29",
@@ -201477,39 +201508,31 @@
     "files": [
      "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md"
     ]
-   },
-   {
-    "sha": "bcb2a01",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)",
-    "files": [
-     "src/components/agent-builder/modules/DeployModule.tsx",
-     "src/components/agent-builder/modules/ReadinessModule.tsx",
-     "src/lib/agentReadinessScore.ts",
-     "src/test/gate-prontidao-publicacao.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    8
    ],
    [
     "src/integrations/supabase/types.ts",
     6
    ],
    [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    2
+   ],
+   [
     "src/contexts/AuthContext.tsx",
     2
    ],
    [
-    "supabase/functions/rag-ingest/index.ts",
+    "supabase/functions/rag-embed-backfill/index.ts",
     1
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "supabase/functions/rag-ingest/index.ts",
     1
    ],
    [
@@ -201566,10 +201589,6 @@
    ],
    [
     "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
-    1
-   ],
-   [
-    "src/components/security/TwoFactorSetup.tsx",
     1
    ]
   ]

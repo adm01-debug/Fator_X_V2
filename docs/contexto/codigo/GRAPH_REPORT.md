@@ -1,17 +1,17 @@
 # Graph Report - Fator_X_V2  (2026-11-29)
 
 ## Corpus Check
-- 2051 files · ~1,681,337 words
+- 2051 files · ~1,681,548 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 10, .toml 5, .css 3)
 
 ## Summary
-- 15744 nodes · 39987 edges · 1432 communities (690 shown, 742 thin omitted)
+- 15744 nodes · 39989 edges · 1432 communities (690 shown, 742 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1194 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4f257b06`
+- Built from commit: `0f7860dd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,7 +30,7 @@
 - whatsapp-webhook/index.ts
 - dependencies
 - logger.ts
-- Onda 1 — Segurança e risco de perda de dado (etapas 001–062)
+- authenticateRequest
 - gerar.mjs
 - DbRow
 - PostmortemsPage.tsx
@@ -1374,7 +1374,7 @@ Nodes (91): dependencies, @axe-core/playwright, class-variance-authority, clsx, 
 Cohesion: 0.04
 Nodes (65): 3.3 Decaimento de conhecimento — três modelos incompatíveis, @supabase/supabase-js, AuditTrailPanel(), CitationDialog(), detectKind(), DocumentViewerDialog(), DocumentViewerSource, Kind (+57 more)
 
-### Community 14 - "Onda 1 — Segurança e risco de perda de dado (etapas 001–062)"
+### Community 14 - "authenticateRequest"
 Cohesion: 0.04
 Nodes (76): Baseline final Fase 7, Bloco A — DLQ Slack: curto-circuito de erros permanentes, Bloco B — DB Health Snapshot, Bloco C — Docs, Entregáveis aplicados, 🏁 Fase 7 — Hardening Pós-10/10 (Slack DLQ + DB Health), Etapa 001 — Remover a edge function `migrate-helper` do projeto de produção, Etapa 002 — Rotacionar a `service_role` key e a senha do banco de produção (+68 more)
 
