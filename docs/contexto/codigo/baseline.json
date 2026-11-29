@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "37928826aa553dcb9263152de71498c7aee2d3c5",
+  "commit": "5e9d6a92e5933b1d06d1cce216e65629f8c5c309",
   "branch": "main",
-  "data_commit": "2026-11-28T23:38:45-03:00",
+  "data_commit": "2026-11-29T00:10:39-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5e9d6a9",
+    "data": "2026-11-29",
+    "assunto": "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)"
+   },
    {
     "sha": "3792882",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "93e108c",
     "data": "2026-11-28",
     "assunto": "fix(marketplace): descricao prometia publicacao de agentes que nao existe (#239)"
-   },
-   {
-    "sha": "acf2d3c",
-    "data": "2026-11-28",
-    "assunto": "fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)"
    }
   ],
-  "arquivos_mudados_7d": 199,
+  "arquivos_mudados_7d": 200,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 142
+    "commits": 143
    },
    {
     "autor": "dependabot[bot]",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2107,
+  "arquivos_total": 2108,
   "arquivos_codigo": 1505,
   "linhas_codigo": 328759,
   "rotas": 153,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 378,
+  "migrations": 379,
   "cron_jobs": 40,
   "testes": 271,
   "workflows": 15,

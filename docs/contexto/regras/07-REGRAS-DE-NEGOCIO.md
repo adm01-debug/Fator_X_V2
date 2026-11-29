@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `37928826aa` · branch `main` · 2026-11-29 02:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e9d6a92e5` · branch `main` · 2026-11-29 03:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `id` | PK; default gen_random_uuid() |
 | `deploy_connections` | `agent_id` | obrigatório; FK → agents.id ON DELETE CASCADE |
 | `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
-| … +2276 linhas — lista completa em `context.json` | | |
+| … +2277 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -3641,6 +3641,7 @@ _nenhum item encontrado_
 | `WHERE t.created_at >= now() - interval '14 days'` | `supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql` |
 | `WHERE tt.created_at >= now() - interval '14 days'` | `supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql` |
 | `AND created_at > (now() - interval '15 minutes');` | `supabase/migrations/20261129021000_gestao_de_lockout.sql` |
+| `AND created_at > now() - interval '24 hours'` | `supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql` |
 
 ### H.3 Limites de paginação
 
