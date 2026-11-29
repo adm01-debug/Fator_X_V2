@@ -51,6 +51,29 @@ serve(async (req) => {
 
     const targetId = target_user_id || user.id;
 
+    // Qualquer acao que leia ou altere dados de outro titular exige papel de
+    // gestao no workspace. Antes, so o `delete_data` verificava: export_data
+    // devolvia memorias, sessoes, traces e avaliacoes de qualquer pessoa, e
+    // anonymize apagava o nome de qualquer conta. O front nunca envia
+    // target_user_id para as acoes legitimas do proprio titular, entao a
+    // checagem so dispara no uso indevido.
+    if (targetId !== user.id) {
+      const { data: membership } = await supabaseAdmin
+        .from('workspace_members')
+        .select('role')
+        .eq('workspace_id', workspaceId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      const role = String((membership as { role?: string } | null)?.role ?? '').toLowerCase();
+      if (!['owner', 'admin', 'administrator'].includes(role)) {
+        return errorResponse(
+          req,
+          'Apenas owner ou admin do workspace pode agir sobre os dados de outro titular.',
+          403,
+        );
+      }
+    }
+
     // Log LGPD action for audit trail
     await supabaseAdmin.from('security_events').insert({
       event_type: `lgpd_${action}`,
@@ -109,23 +132,6 @@ serve(async (req) => {
       }
 
       case 'delete_data': {
-        if (target_user_id && target_user_id !== user.id) {
-          const { data: membership } = await supabaseAdmin
-            .from('workspace_members')
-            .select('role')
-            .eq('workspace_id', workspaceId)
-            .eq('user_id', user.id)
-            .maybeSingle();
-          const role = String((membership as { role?: string } | null)?.role ?? '').toLowerCase();
-          if (!['owner', 'admin', 'administrator'].includes(role)) {
-            return errorResponse(
-              req,
-              'Apenas owner ou admin do workspace pode excluir dados de outro usuário.',
-              403,
-            );
-          }
-        }
-
         const deleted: Record<string, number> = {};
         if (scope === 'all' || scope === 'memories') {
           const { count } = await supabaseAdmin
