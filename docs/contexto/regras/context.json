@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c8bc481ac93c3bcbbb70465d6360372ee0d245db",
+  "sha": "dd3057e32bae3cb60a0ce1f95ce16e85c375307a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 10:36 UTC",
+  "generated_at": "2026-11-29 13:00 UTC",
   "files_total": 2130,
   "code_files": 1894,
-  "code_lines": 375432
+  "code_lines": 375430
  },
  "version": "1.3.2",
- "facts_hash": "784c1b109a84978d",
+ "facts_hash": "f6f5297d7d2c5127",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -62297,7 +62297,7 @@
   {
    "module": "src/components",
    "files": 566,
-   "lines": 105549,
+   "lines": 105547,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -159096,7 +159096,7 @@
   },
   "src/components/layout/AppSidebar.tsx": {
    "path": "src/components/layout/AppSidebar.tsx",
-   "lines": 539,
+   "lines": 537,
    "exports": [
     "function AppSidebar"
    ],
@@ -201021,10 +201021,19 @@
   }
  },
  "git": {
-  "sha": "c8bc481ac93c3bcbbb70465d6360372ee0d245db",
+  "sha": "dd3057e32bae3cb60a0ce1f95ce16e85c375307a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "dd3057e",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)",
+    "files": [
+     "src/components/layout/AppSidebar.tsx"
+    ]
+   },
    {
     "sha": "c8bc481",
     "date": "2026-11-29",
@@ -201345,24 +201354,6 @@
      "scripts/automation.config.json",
      "scripts/check-openapi-coverage.mjs"
     ]
-   },
-   {
-    "sha": "3a47e54",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)",
-    "files": [
-     "e2e/auth-flows.spec.ts",
-     "src/components/lgpd/ConsentPanel.tsx",
-     "src/components/lgpd/PrivacyRightsPanel.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/pages/LGPDGovernancePage.tsx",
-     "src/services/consentService.ts",
-     "src/services/lgpdService.ts",
-     "src/test/consent-service.test.ts",
-     "src/test/privacy-rights.test.ts",
-     "supabase/migrations/20261129023000_consentimento_lgpd.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -201375,16 +201366,16 @@
     4
    ],
    [
-    "src/integrations/supabase/types.ts",
-    4
+    "src/components/layout/AppSidebar.tsx",
+    3
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     3
    ],
    [
-    "src/components/layout/AppSidebar.tsx",
-    2
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
     "supabase/functions/bitrix24-oauth/index.ts",

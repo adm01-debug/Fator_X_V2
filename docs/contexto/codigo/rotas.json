@@ -5,7 +5,7 @@
   "urls": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 120,
+  "itens_menu": 118,
   "lazy": 161
  },
  "urls": [
@@ -9538,15 +9538,6 @@
    "resolve_para": "src/pages/CreatorPayoutsPage.tsx"
   },
   {
-   "rotulo": "Pentest & Achados",
-   "destino": "/security/pentests",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/AppSidebar.tsx",
-   "resolve_para": "src/pages/PentestPage.tsx"
-  },
-  {
    "rotulo": "Pentests",
    "destino": "/security/pentests",
    "grupo": null,
@@ -9635,15 +9626,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/SecretsRotationPage.tsx"
-  },
-  {
-   "rotulo": "Roteamento",
-   "destino": "/routing",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/AppSidebar.tsx",
-   "resolve_para": "src/pages/RoutingConfigPage.tsx"
   },
   {
    "rotulo": "Roteamento CRM",

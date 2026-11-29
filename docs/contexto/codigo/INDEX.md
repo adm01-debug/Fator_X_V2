@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c8bc481ac93c3bcbbb70465d6360372ee0d245db` (2026-11-29T07:35:39-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dd3057e32bae3cb60a0ce1f95ce16e85c375307a` (2026-11-29T09:59:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,11 +36,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2125 |
 | arquivos_codigo | 1506 |
-| linhas_codigo | 330101 |
+| linhas_codigo | 330099 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
-| itens_menu | 120 |
+| itens_menu | 118 |
 | modulos | 73 |
 | componentes | 669 |
 | hooks | 76 |
@@ -97,7 +97,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 46 | 87 | 63 | 124 |
 | lib/skills | 0 | 0 | 19 | 0 | 0 | 2 |
 | lib/validations | 0 | 0 | 12 | 0 | 0 | 0 |
-| pages | 112 | 150 | 140 | 97 | 77 | 156 |
+| pages | 110 | 150 | 140 | 97 | 77 | 156 |
 | services | 0 | 0 | 155 | 28 | 61 | 124 |
 | services/presets | 0 | 0 | 5 | 0 | 0 | 0 |
 | services/types | 0 | 0 | 15 | 0 | 0 | 0 |
@@ -437,7 +437,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15838 nós · 40348 arestas · 1433 comunidades · grafo do commit `c8bc481a`
+- 15838 nós · 40348 arestas · 1433 comunidades · grafo do commit `dd3057e3`
 - comunidades maiores: badge.tsx (260), react (250), ref_https (224), lucide-react (215), App.tsx (214), lib/utils.ts (180), VendorsPage.tsx (147), authenticateRequest (130), cn (125), getWorkspaceId (116), templateSkillLinkService.ts (115), GovernancePage.tsx (109)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -450,9 +450,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/ci.yml (10)
 - docs/migration/MATRIZ_EDGE_TABELA.md (10)
 - supabase/functions/llm-gateway/index.ts (8)
+- src/components/layout/AppSidebar.tsx (7)
 - .github/workflows/edge-deploy.yml (6)
 - src/App.tsx (6)
-- src/components/layout/AppSidebar.tsx (6)
 - scripts/automation.config.json (5)
 - supabase/functions/workflow-engine-v2/index.ts (5)
 - .github/workflows/contexto.yml (4)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `dd3057e` fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)
 - 2026-11-29 `c8bc481` fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)
 - 2026-11-29 `63929d8` fix(tenancy): remove a tela de multi-tenancy ficticia e aponta para Equipe (#274)
 - 2026-11-29 `aa5c973` fix(dr): /disaster-recovery passa a apontar para o DR real (#273)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `e9d6777` fix(seguranca): deploy respeita verify_jwt de cada edge (#264)
 - 2026-11-29 `0f7860d` fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)
 - 2026-11-29 `4f257b0` fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)
-- 2026-11-29 `1570a29` fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

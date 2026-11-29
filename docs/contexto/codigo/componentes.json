@@ -3910,7 +3910,7 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 539,
+   "linhas": 537,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
