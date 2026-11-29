@@ -108,7 +108,17 @@ serve(async (req) => {
     const wfConfig = (workflow.config || {}) as Record<string, any>;
     const graph: WorkflowGraph = {
       nodes: (wfConfig.nodes as GraphNode[]) || [],
-      edges: (wfConfig.edges as GraphEdge[]) || [],
+      // O editor (WorkflowsPage.tsx) grava source/target no formato do React Flow;
+      // o motor lia from/to. Sem esta normalizacao nenhuma aresta casava com o no
+      // atual e todo workflow executado parava no primeiro passo.
+      edges: ((wfConfig.edges as Record<string, unknown>[]) || [])
+        .map((e) => e as unknown as GraphEdge & { source?: string; target?: string })
+        .map((e) => ({
+          ...e,
+          from: e.from ?? e.source ?? '',
+          to: e.to ?? e.target ?? '',
+        }))
+        .filter((e) => e.from && e.to),
       entry_node: (wfConfig.entry_node as string) || 'step_0',
     };
 
