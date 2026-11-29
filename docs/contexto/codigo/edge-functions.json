@@ -284,7 +284,7 @@
    "nome": "bitrix24-oauth",
    "entrada": "supabase/functions/bitrix24-oauth/index.ts",
    "arquivos": 1,
-   "linhas": 99,
+   "linhas": 138,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -304,6 +304,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [],
@@ -1701,7 +1702,8 @@
     "src/services/openclawDeployService.ts"
    ],
    "chamada_por_edges": [
-    "whatsapp-router"
+    "whatsapp-router",
+    "whatsapp-webhook"
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
@@ -2999,7 +3001,7 @@
    "nome": "whatsapp-webhook",
    "entrada": "supabase/functions/whatsapp-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 599,
+   "linhas": 752,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -3009,19 +3011,25 @@
    "tabelas": [
     "agent_routing_config",
     "openclaw_events",
+    "openclaw_whatsapp_instances",
+    "openclaw_whatsapp_messages",
     "trace_events",
     "whatsapp_webhook_events",
     "workspace_secrets"
    ],
    "rpcs": [],
    "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL",
     "WHATSAPP_EVOLUTION_TOKEN",
     "WHATSAPP_META_APP_SECRET",
     "WHATSAPP_TWILIO_AUTH_TOKEN",
     "WHATSAPP_ZAPI_TOKEN"
    ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "openclaw-proxy"
+   ],
    "hosts_externos": [],
    "usa_shared": [
     "contracts.ts",

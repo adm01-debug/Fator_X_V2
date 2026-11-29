@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b2ec3a0b8e014d773ada03fdf7c5692893aa0d08` (2026-11-29T05:47:17-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `709807edc65717efecf156a2e662ffe73c31b9ca` (2026-11-29T06:20:57-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2126 |
 | arquivos_codigo | 1508 |
-| linhas_codigo | 329856 |
+| linhas_codigo | 330048 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -361,7 +361,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `webhook-receiver` (verify_jwt=false) — tabelas: webhook_endpoints, webhook_events; chamada por 1 arquivo(s) do front
 - `whatsapp-outbound` — tabelas: workspace_secrets; chamada por 1 arquivo(s) do front
 - `whatsapp-router` (verify_jwt=false) — tabelas: openclaw_events, openclaw_whatsapp_instances, openclaw_whatsapp_messages; chamada por 0 arquivo(s) do front, por SQL/cron
-- `whatsapp-webhook` (verify_jwt=false) — tabelas: agent_routing_config, openclaw_events, trace_events, whatsapp_webhook_events, workspace_secrets; chamada por 1 arquivo(s) do front
+- `whatsapp-webhook` (verify_jwt=false) — tabelas: agent_routing_config, openclaw_events, openclaw_whatsapp_instances, openclaw_whatsapp_messages, trace_events, whatsapp_webhook_events, workspace_secrets; chamada por 1 arquivo(s) do front
 - `widget-proxy` (verify_jwt=false) — tabelas: agents; chamada por 3 arquivo(s) do front
 - `workflow-engine-v2` — tabelas: workflow_runs, workflow_steps, workflows; chamada por 2 arquivo(s) do front
 
@@ -437,18 +437,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15849 nós · 40377 arestas · 1427 comunidades · grafo do commit `b2ec3a0b`
-- comunidades maiores: lucide-react (354), App.tsx (301), select.tsx (248), react (224), ref_https (198), agentTypes.ts (195), logger.ts (157), templateSkillLinkService.ts (130), whatsapp-webhook/index.ts (115), cn (110), ref_node_fs (109), fetchWithTimeout (102)
+- 15849 nós · 40379 arestas · 1426 comunidades · grafo do commit `709807ed`
+- comunidades maiores: lucide-react (354), App.tsx (301), select.tsx (248), react (224), agentTypes.ts (195), ref_https (191), logger.ts (157), agent-workflow-runner/index.ts (136), templateSkillLinkService.ts (130), cn (110), ref_node_fs (109), mod.ts (107)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (36)
+- supabase/deployment-manifest.json (37)
 - package-lock.json (25)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
 - .github/workflows/ci.yml (10)
-- docs/migration/MATRIZ_EDGE_TABELA.md (9)
+- docs/migration/MATRIZ_EDGE_TABELA.md (10)
 - supabase/functions/llm-gateway/index.ts (8)
 - .github/workflows/edge-deploy.yml (6)
 - scripts/automation.config.json (5)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `709807e` fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)
 - 2026-11-29 `b2ec3a0` docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)
 - 2026-11-29 `2eeec8f` fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)
 - 2026-11-29 `d41541f` fix(chat): usa o prompt do Builder no chat com agente (#266)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `1ee94fd` fix(interpreter): remove metricas de runtime inventadas (#256)
 - 2026-11-29 `1776940` fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)
 - 2026-11-29 `5e9d6a9` fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)
-- 2026-11-28 `3792882` fix(deploy): grava a implantacao no banco em vez de simular (#253)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

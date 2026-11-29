@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b2ec3a0b8e` · branch `main` · 2026-11-29 09:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709807edc6` · branch `main` · 2026-11-29 09:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -369,7 +369,7 @@ _nenhum item encontrado_
 | status | valor `shipped` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/test-runner/versioning_contract_test.ts` |
 | status | valor `new` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/test-runner/versioning_contract_test.ts` |
 | status | valor `routing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts` |
-| status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts` |
+| status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts`<br>`escreve:supabase/functions/whatsapp-webhook/index.ts` |
 | status | valor `answered` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts` |
 | status | valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/AppSidebar.tsx`<br>`compara:src/components/ui/sidebar.tsx` |
 | status | valor `expanded` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/ui/sidebar.tsx` |

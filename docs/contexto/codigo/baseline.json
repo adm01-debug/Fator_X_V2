@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b2ec3a0b8e014d773ada03fdf7c5692893aa0d08",
+  "commit": "709807edc65717efecf156a2e662ffe73c31b9ca",
   "branch": "main",
-  "data_commit": "2026-11-29T05:47:17-03:00",
+  "data_commit": "2026-11-29T06:20:57-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "709807e",
+    "data": "2026-11-29",
+    "assunto": "fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)"
+   },
    {
     "sha": "b2ec3a0",
     "data": "2026-11-29",
@@ -126,18 +131,13 @@
     "sha": "233fabb",
     "data": "2026-11-28",
     "assunto": "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)"
-   },
-   {
-    "sha": "aff95c2",
-    "data": "2026-11-28",
-    "assunto": "fix(forum): devolve leitura publica anonima das threads publicadas (#232)"
    }
   ],
-  "arquivos_mudados_7d": 235,
+  "arquivos_mudados_7d": 237,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "pasta": "package-lock.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "arquivo": "package-lock.json",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 156
+    "commits": 157
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2126,
   "arquivos_codigo": 1508,
-  "linhas_codigo": 329856,
+  "linhas_codigo": 330048,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33688
+   "linhas": 33880
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -25623,7 +25623,8 @@
    "usada_no_front": 2,
    "usada_em_edges": [
     "openclaw-webhook",
-    "whatsapp-router"
+    "whatsapp-router",
+    "whatsapp-webhook"
    ],
    "triggers": [
     "update_openclaw_whatsapp_instances_updated_at"
@@ -25801,7 +25802,8 @@
    "usada_no_front": 1,
    "usada_em_edges": [
     "openclaw-webhook",
-    "whatsapp-router"
+    "whatsapp-router",
+    "whatsapp-webhook"
    ],
    "triggers": [
     "openclaw_whatsapp_autoreply_ai"

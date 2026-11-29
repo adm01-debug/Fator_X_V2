@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b2ec3a0b8e` · branch `main` · 2026-11-29 09:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709807edc6` · branch `main` · 2026-11-29 09:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 207 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 208 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -388,6 +388,7 @@
 - `supabase/functions/visual-search/index.ts`
 - `supabase/functions/whatsapp-outbound/index.ts`
 - `supabase/functions/whatsapp-router/index.ts`
+- `supabase/functions/whatsapp-webhook/index.ts`
 - `supabase/migrations/20260405000001_shared_security_infrastructure.sql`
 - `supabase/migrations/20260405000002_rbac_system.sql`
 - `supabase/migrations/20260405000003_mcp_servers.sql`
@@ -471,8 +472,7 @@
 - `supabase/migrations/20260724000010_lgpd_required_tables.sql`
 - `supabase/migrations/20260724000011_auth_attempts_hardening.sql`
 - `supabase/migrations/20260726161137_21809199-94e6-4a51-ad42-1a224926b6db.sql`
-- `supabase/migrations/20260726195702_c67b4a61-2895-4b1f-a3ab-2b98291792e3.sql`
-- … +57 (lista completa em `context.json`)
+- … +58 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

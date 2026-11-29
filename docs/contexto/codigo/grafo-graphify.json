@@ -4,11 +4,11 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "b2ec3a0b8e014d773ada03fdf7c5692893aa0d08",
+ "commit_do_grafo": "709807edc65717efecf156a2e662ffe73c31b9ca",
  "grafo_atual": true,
  "nos": 15849,
- "arestas": 40377,
- "comunidades_total": 1427,
+ "arestas": 40379,
+ "comunidades_total": 1426,
  "relacoes": {
   "calls": 4864,
   "cites": 5,
@@ -16,8 +16,8 @@
   "defines": 13,
   "dynamic_import": 275,
   "extends": 5,
-  "imports": 10876,
-  "imports_from": 8116,
+  "imports": 10877,
+  "imports_from": 8117,
   "indexes": 662,
   "indirect_call": 201,
   "inherits": 23,
@@ -29,7 +29,7 @@
   "triggers": 128
  },
  "origem": {
-  "EXTRACTED": 38926,
+  "EXTRACTED": 38928,
   "INFERRED": 1451
  },
  "comunidades": [
@@ -103,23 +103,6 @@
   },
   {
    "id": 4,
-   "nome": "ref_https",
-   "nos": 198,
-   "callables": 66,
-   "arquivos": 61,
-   "exemplos_arquivos": [
-    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
-    "docs/qa/01-INVENTARIO.md",
-    "supabase/functions/_shared/ai-provider.ts",
-    "supabase/functions/_shared/cors.ts",
-    "supabase/functions/_shared/rate-limiter.ts",
-    "supabase/functions/_shared/requireEnv.ts",
-    "supabase/functions/_shared/validation.ts",
-    "supabase/functions/a2a-server/index.ts"
-   ]
-  },
-  {
-   "id": 5,
    "nome": "agentTypes.ts",
    "nos": 195,
    "callables": 103,
@@ -133,6 +116,23 @@
     "src/components/agent-builder/modules/MemoryModule.tsx",
     "src/components/agent-builder/modules/ObservabilityModule.tsx",
     "src/components/agent-builder/modules/OrchestrationModule.tsx"
+   ]
+  },
+  {
+   "id": 5,
+   "nome": "ref_https",
+   "nos": 191,
+   "callables": 64,
+   "arquivos": 58,
+   "exemplos_arquivos": [
+    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
+    "docs/qa/01-INVENTARIO.md",
+    "supabase/functions/_shared/cors.ts",
+    "supabase/functions/_shared/rate-limiter.ts",
+    "supabase/functions/_shared/requireEnv.ts",
+    "supabase/functions/_shared/validation.ts",
+    "supabase/functions/a2a-server/index.ts",
+    "supabase/functions/agent-conversational-builder/index.ts"
    ]
   },
   {
@@ -154,6 +154,23 @@
   },
   {
    "id": 7,
+   "nome": "agent-workflow-runner/index.ts",
+   "nos": 136,
+   "callables": 61,
+   "arquivos": 22,
+   "exemplos_arquivos": [
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/04-PLANO.md",
+    "src/test/edge-shared-skills.test.ts",
+    "supabase/functions/_shared/ai-provider.ts",
+    "supabase/functions/_shared/idempotency.ts",
+    "supabase/functions/_shared/skills.ts",
+    "supabase/functions/agent-eval-runner/index.ts",
+    "supabase/functions/agent-workflow-runner/index.ts"
+   ]
+  },
+  {
+   "id": 8,
    "nome": "templateSkillLinkService.ts",
    "nos": 130,
    "callables": 88,
@@ -167,23 +184,6 @@
     "src/test/curation-csv.test.ts",
     "src/test/curation-highlight.test.ts",
     "src/test/curation-pending-by-filter.test.ts"
-   ]
-  },
-  {
-   "id": 8,
-   "nome": "whatsapp-webhook/index.ts",
-   "nos": 115,
-   "callables": 49,
-   "arquivos": 15,
-   "exemplos_arquivos": [
-    "docs/pendencias/_linha-de-base.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "docs/qa/04-PLANO.md",
-    "src/pages/WebhookEventsPage.tsx",
-    "src/test/auth-context-signin.test.tsx",
-    "supabase/functions/_shared/cors.ts",
-    "supabase/functions/_shared/crmNormalize.ts"
    ]
   },
   {
@@ -222,57 +222,40 @@
   },
   {
    "id": 11,
-   "nome": "fetchWithTimeout",
-   "nos": 102,
-   "callables": 55,
+   "nome": "mod.ts",
+   "nos": 107,
+   "callables": 63,
    "arquivos": 22,
    "exemplos_arquivos": [
+    "@supabase/supabase-js",
+    "RELATORIO-FINAL-50-ETAPAS.md",
     "docs/SIMULACAO-CENARIOS-2026-07-22.md",
     "docs/SIMULACAO-CENARIOS-FASE7.md",
+    "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md",
     "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "supabase/functions/_shared/breakerEvents.ts",
-    "supabase/functions/_shared/circuitBreaker.ts",
-    "supabase/functions/_shared/hf-config.ts",
-    "supabase/functions/_shared/retry.test.ts"
+    "docs/qa/04-PLANO.md",
+    "docs/qa/05-PROGRESSO.md"
    ]
   },
   {
    "id": 12,
-   "nome": "authenticateRequest",
+   "nome": "whatsapp-webhook/index.ts",
    "nos": 101,
-   "callables": 31,
-   "arquivos": 17,
+   "callables": 49,
+   "arquivos": 15,
    "exemplos_arquivos": [
-    "RELATORIO-FINAL-50-ETAPAS.md",
-    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
+    "docs/pendencias/_linha-de-base.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/03-ACHADOS.md",
     "docs/qa/04-PLANO.md",
-    "docs/qa/05-PROGRESSO.md",
-    "src/components/agents/detail/RestoreDiffPreview.tsx",
-    "src/lib/validations/agentSchema.ts",
-    "supabase/functions/_shared/auth.ts",
-    "supabase/functions/_shared/slack.ts"
+    "src/pages/WebhookEventsPage.tsx",
+    "src/test/auth-context-signin.test.tsx",
+    "supabase/functions/_shared/cors.ts",
+    "supabase/functions/_shared/crmNormalize.ts"
    ]
   },
   {
    "id": 13,
-   "nome": "crm-enrich/index.ts",
-   "nos": 101,
-   "callables": 49,
-   "arquivos": 19,
-   "exemplos_arquivos": [
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/04-PLANO.md",
-    "src/test/edge-shared-skills.test.ts",
-    "supabase/functions/_shared/ai-provider.ts",
-    "supabase/functions/_shared/idempotency.ts",
-    "supabase/functions/_shared/skills.ts",
-    "supabase/functions/agent-eval-runner/index.ts",
-    "supabase/functions/agent-workflow-runner/index.ts"
-   ]
-  },
-  {
-   "id": 14,
    "nome": "services/index.ts",
    "nos": 95,
    "callables": 71,
@@ -289,7 +272,7 @@
    ]
   },
   {
-   "id": 15,
+   "id": 14,
    "nome": "cronSchedulerService.ts",
    "nos": 91,
    "callables": 62,
@@ -306,7 +289,7 @@
    ]
   },
   {
-   "id": 16,
+   "id": 15,
    "nome": "dependencies",
    "nos": 91,
    "callables": 0,
@@ -316,7 +299,7 @@
    ]
   },
   {
-   "id": 17,
+   "id": 16,
    "nome": "fromTable",
    "nos": 87,
    "callables": 69,
@@ -333,7 +316,7 @@
    ]
   },
   {
-   "id": 18,
+   "id": 17,
    "nome": "Button",
    "nos": 85,
    "callables": 26,
@@ -350,24 +333,7 @@
    ]
   },
   {
-   "id": 19,
-   "nome": "mod.ts",
-   "nos": 83,
-   "callables": 56,
-   "arquivos": 16,
-   "exemplos_arquivos": [
-    "@supabase/supabase-js",
-    "RELATORIO-FINAL-50-ETAPAS.md",
-    "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/04-PLANO.md",
-    "supabase/functions/_shared/json.ts",
-    "supabase/functions/_shared/mod.ts",
-    "supabase/functions/_shared/otel-edge.ts"
-   ]
-  },
-  {
-   "id": 20,
+   "id": 18,
    "nome": "StepQuickPrompt.tsx",
    "nos": 81,
    "callables": 51,
@@ -384,7 +350,7 @@
    ]
   },
   {
-   "id": 21,
+   "id": 19,
    "nome": "gerar.mjs",
    "nos": 80,
    "callables": 14,
@@ -394,7 +360,24 @@
    ]
   },
   {
-   "id": 22,
+   "id": 20,
+   "nome": "authenticateRequest",
+   "nos": 78,
+   "callables": 19,
+   "arquivos": 14,
+   "exemplos_arquivos": [
+    "docs/FASE7-HARDENING-POS-10-10.md",
+    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
+    "docs/qa/04-PLANO.md",
+    "src/components/agents/detail/RestoreDiffPreview.tsx",
+    "src/lib/validations/agentSchema.ts",
+    "supabase/functions/_shared/auth.ts",
+    "supabase/functions/_shared/slack.ts",
+    "supabase/functions/a2a-server/index.ts"
+   ]
+  },
+  {
+   "id": 21,
    "nome": "agentService.ts",
    "nos": 78,
    "callables": 43,
@@ -411,7 +394,7 @@
    ]
   },
   {
-   "id": 23,
+   "id": 22,
    "nome": "generate.py",
    "nos": 75,
    "callables": 64,
@@ -422,7 +405,7 @@
    ]
   },
   {
-   "id": 24,
+   "id": 23,
    "nome": "vitest",
    "nos": 73,
    "callables": 35,
@@ -439,7 +422,7 @@
    ]
   },
   {
-   "id": 25,
+   "id": 24,
    "nome": "20261126230000_recuperar_funcoes_e_triggers.sql",
    "nos": 73,
    "callables": 0,
@@ -449,7 +432,7 @@
    ]
   },
   {
-   "id": 26,
+   "id": 25,
    "nome": "templateSkillRegistry.ts",
    "nos": 72,
    "callables": 31,
@@ -466,7 +449,7 @@
    ]
   },
   {
-   "id": 27,
+   "id": 26,
    "nome": "quickAgentSchema.ts",
    "nos": 72,
    "callables": 53,
@@ -483,7 +466,7 @@
    ]
   },
   {
-   "id": 28,
+   "id": 27,
    "nome": "DataBrowser.tsx",
    "nos": 71,
    "callables": 51,
@@ -500,7 +483,7 @@
    ]
   },
   {
-   "id": 29,
+   "id": 28,
    "nome": "AppLayout.tsx",
    "nos": 70,
    "callables": 30,
@@ -517,7 +500,7 @@
    ]
   },
   {
-   "id": 30,
+   "id": 29,
    "nome": "lib.ts",
    "nos": 69,
    "callables": 36,
@@ -530,7 +513,7 @@
    ]
   },
   {
-   "id": 31,
+   "id": 30,
    "nome": "AgentDetailPage.tsx",
    "nos": 66,
    "callables": 39,
@@ -547,7 +530,7 @@
    ]
   },
   {
-   "id": 32,
+   "id": 31,
    "nome": "QuickCreateWizard.tsx",
    "nos": 66,
    "callables": 38,
@@ -564,7 +547,7 @@
    ]
   },
   {
-   "id": 33,
+   "id": 32,
    "nome": "package.json",
    "nos": 65,
    "callables": 0,
@@ -579,7 +562,7 @@
    ]
   },
   {
-   "id": 34,
+   "id": 33,
    "nome": "getWorkspaceId",
    "nos": 64,
    "callables": 60,
@@ -596,7 +579,7 @@
    ]
   },
   {
-   "id": 35,
+   "id": 34,
    "nome": "notificationEngineService.ts",
    "nos": 63,
    "callables": 48,
@@ -613,7 +596,7 @@
    ]
   },
   {
-   "id": 36,
+   "id": 35,
    "nome": "ChatWithAgentPage.tsx",
    "nos": 61,
    "callables": 44,
@@ -630,7 +613,7 @@
    ]
   },
   {
-   "id": 37,
+   "id": 36,
    "nome": "WorkflowTimeTravelPanel.tsx",
    "nos": 61,
    "callables": 45,
@@ -647,7 +630,7 @@
    ]
   },
   {
-   "id": 38,
+   "id": 37,
    "nome": "oracleStore.ts",
    "nos": 61,
    "callables": 42,
@@ -661,6 +644,23 @@
     "src/components/oracle/OracleResultsPanel.tsx",
     "src/components/oracle/PresetSelector.tsx",
     "src/components/oracle/ResearchHistoryPanel.tsx"
+   ]
+  },
+  {
+   "id": 38,
+   "nome": "fetchWithTimeout",
+   "nos": 60,
+   "callables": 27,
+   "arquivos": 20,
+   "exemplos_arquivos": [
+    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/03-ACHADOS.md",
+    "supabase/functions/_shared/retry.ts",
+    "supabase/functions/browser-agent-run/index.ts",
+    "supabase/functions/hf-autotrain/index.ts",
+    "supabase/functions/llm-gateway/index.ts",
+    "supabase/functions/llm-gateway/providers.ts"
    ]
   },
   {
@@ -856,6 +856,23 @@
   },
   {
    "id": 51,
+   "nome": "llm-gateway/index.ts",
+   "nos": 53,
+   "callables": 36,
+   "arquivos": 8,
+   "exemplos_arquivos": [
+    "docs/RUNBOOK.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/04-PLANO.md",
+    "supabase/functions/_shared/breakerEvents.ts",
+    "supabase/functions/_shared/chaos.ts",
+    "supabase/functions/_shared/circuitBreaker.ts",
+    "supabase/functions/_shared/hf-config.ts",
+    "supabase/functions/llm-gateway/index.ts"
+   ]
+  },
+  {
+   "id": 52,
    "nome": "GovernancePage.tsx",
    "nos": 53,
    "callables": 40,
@@ -872,7 +889,7 @@
    ]
   },
   {
-   "id": 52,
+   "id": 53,
    "nome": "promptContradictions.ts",
    "nos": 53,
    "callables": 39,
@@ -889,7 +906,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 54,
    "nome": "observability.ts",
    "nos": 53,
    "callables": 35,
@@ -906,7 +923,7 @@
    ]
   },
   {
-   "id": 54,
+   "id": 55,
    "nome": "skillEnrichmentService.ts",
    "nos": 52,
    "callables": 36,
@@ -921,7 +938,7 @@
    ]
   },
   {
-   "id": 55,
+   "id": 56,
    "nome": "LGPDGovernancePage.tsx",
    "nos": 51,
    "callables": 33,
@@ -937,7 +954,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 57,
    "nome": "skillsSimulationService.ts",
    "nos": 51,
    "callables": 43,
@@ -949,7 +966,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 58,
    "nome": "sidebar.tsx",
    "nos": 50,
    "callables": 13,
@@ -964,7 +981,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 59,
    "nome": "snapshot.py",
    "nos": 49,
    "callables": 36,
@@ -974,7 +991,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 60,
    "nome": "🤖 Agentes a Implementar — Fator X / Promo Brindes",
    "nos": 49,
    "callables": 0,
@@ -984,7 +1001,7 @@
    ]
   },
   {
-   "id": 60,
+   "id": 61,
    "nome": "RestoreDiffPreview.tsx",
    "nos": 49,
    "callables": 33,
@@ -1001,7 +1018,7 @@
    ]
   },
   {
-   "id": 61,
+   "id": 62,
    "nome": "tooltip.tsx",
    "nos": 49,
    "callables": 29,
@@ -1018,7 +1035,7 @@
    ]
   },
   {
-   "id": 62,
+   "id": 63,
    "nome": "agentChangelog.ts",
    "nos": 49,
    "callables": 38,
@@ -1035,7 +1052,7 @@
    ]
   },
   {
-   "id": 63,
+   "id": 64,
    "nome": "promptSimulation.ts",
    "nos": 49,
    "callables": 32,
@@ -1052,7 +1069,7 @@
    ]
   },
   {
-   "id": 64,
+   "id": 65,
    "nome": "SkillReclassifyDialog.tsx",
    "nos": 49,
    "callables": 35,
@@ -1068,7 +1085,7 @@
    ]
   },
   {
-   "id": 65,
+   "id": 66,
    "nome": "20260405220001_automation_services.sql",
    "nos": 49,
    "callables": 0,
@@ -1078,7 +1095,7 @@
    ]
   },
   {
-   "id": 66,
+   "id": 67,
    "nome": "12. Banco de dados (migrations, RLS, índices, funções, cron, storage)",
    "nos": 48,
    "callables": 0,
@@ -1088,7 +1105,7 @@
    ]
   },
   {
-   "id": 67,
+   "id": 68,
    "nome": "promptSanitizer.ts",
    "nos": 48,
    "callables": 38,
@@ -1104,7 +1121,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 69,
    "nome": "DataHubPage.tsx",
    "nos": 47,
    "callables": 25,
@@ -1121,7 +1138,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 70,
    "nome": "knowledgeService.ts",
    "nos": 47,
    "callables": 43,
@@ -1138,7 +1155,7 @@
    ]
   },
   {
-   "id": 70,
+   "id": 71,
    "nome": "llmGatewayService.ts",
    "nos": 46,
    "callables": 34,
@@ -1155,7 +1172,7 @@
    ]
   },
   {
-   "id": 71,
+   "id": 72,
    "nome": "SkillAutoRecommendationsPanel.tsx",
    "nos": 46,
    "callables": 28,
@@ -1172,7 +1189,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 73,
    "nome": "thresholdCalibration.ts",
    "nos": 46,
    "callables": 29,
@@ -1188,7 +1205,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 74,
    "nome": "20261127000000_recuperar_objetos_internos.sql",
    "nos": 46,
    "callables": 0,
@@ -1198,7 +1215,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 75,
    "nome": "useCerebroStore",
    "nos": 45,
    "callables": 27,
@@ -1215,7 +1232,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 76,
    "nome": "KPIDeepInsightsPanel.tsx",
    "nos": 45,
    "callables": 37,
@@ -1229,7 +1246,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 77,
    "nome": "StepQuickSkills.tsx",
    "nos": 45,
    "callables": 31,
@@ -1246,7 +1263,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 78,
    "nome": "securityService.ts",
    "nos": 45,
    "callables": 36,
@@ -1263,7 +1280,7 @@
    ]
   },
   {
-   "id": 78,
+   "id": 79,
    "nome": "main",
    "nos": 44,
    "callables": 36,
@@ -1272,21 +1289,6 @@
     "DESIGN.md",
     "docs/qa/04-PLANO.md",
     "scripts/supabase_snapshot/snapshot.py"
-   ]
-  },
-  {
-   "id": 79,
-   "nome": "classificationEfficacy.ts",
-   "nos": 44,
-   "callables": 28,
-   "arquivos": 6,
-   "exemplos_arquivos": [
-    "docs/ARQUITETURA-BIBLIOTECA-SKILLS.md",
-    "src/lib/skills/classificationEfficacy.ts",
-    "src/lib/skills/skillDemand.ts",
-    "src/services/skillClassificationTimelineService.ts",
-    "src/test/skill-classification-efficacy.test.ts",
-    "src/test/skill-efficacy-scales.test.ts"
    ]
   }
  ],
@@ -2149,7 +2151,7 @@
   "NEXUS-RELATORIO-TESTES-ABRANGENTE-V6.md": "NEXUS — Relatório de Testes Abrangente V6",
   "NEXUS-RELATORIO-TESTES-ABRANGENTE.md": "12 BATERIAS DE TESTE",
   "README.md": "🔬 AUDITORIA TÉCNICA EXAUSTIVA — NEXUS AGENTS STUDIO",
-  "RELATORIO-FINAL-50-ETAPAS.md": "authenticateRequest",
+  "RELATORIO-FINAL-50-ETAPAS.md": "mod.ts",
   "SECURITY.md": "Política de Segurança — Nexus Agents Studio",
   "agent.json": "agent.json",
   "components.json": "components.json",
@@ -2164,7 +2166,7 @@
   "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md": "16. FUNCIONALIDADES ESPECÍFICAS — CHECKLIST DETALHADO",
   "docs/CONTRIBUTING.md": "🛠 Contributing — Nexus Agents Studio",
   "docs/DATA-DICTIONARY.md": "Data Dictionary (Core Tables)",
-  "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md": "Auditoria de Edge Functions — Fator X",
+  "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md": "fetchWithTimeout",
   "docs/FASE10-PERFORMANCE-INSIGHTS.md": "DbHealthCard",
   "docs/FASE11-TIMESERIES-DASHBOARD.md": "2) PARCIAL",
   "docs/FASE12-PROACTIVE-TRENDS.md": "SecurityMonitoringPanel",
@@ -2172,7 +2174,7 @@
   "docs/FASE14-SMOKE-COVERAGE-SLO.md": "Fase 14 — Smoke Coverage Estendido + Painel SLO dos Detectores",
   "docs/FASE15-SLO-BREACH-SLACK-DISPATCH.md": "Fase 15 — Dispatch automático para Slack quando SLO dos detectores quebra",
   "docs/FASE6-HARDENING-FINAL.md": "Entregáveis aplicados",
-  "docs/FASE7-HARDENING-POS-10-10.md": "Entregáveis aplicados",
+  "docs/FASE7-HARDENING-POS-10-10.md": "authenticateRequest",
   "docs/FASE8-OBSERVABILIDADE-PROFUNDA.md": "DbHealthCard",
   "docs/FASE8-TEST-REPORT.md": "📊 Relatório de Testes — Fase 8 (Observabilidade Profunda)",
   "docs/FASE9-PERF-TUNING.md": "Fase 9 — Perf Tuning e Alerting Automático de Queries Lentas",
@@ -2185,9 +2187,9 @@
   "docs/QA-BASELINE-2026-07-15.md": "QA Baseline — 2026-07-15 (Fase 1 completa)",
   "docs/QA-SIM-2026-07-21.md": "QA Simulação Exaustiva — 2026-07-21",
   "docs/RUNBOOK.md": "signedUrlCache.ts",
-  "docs/SIMULACAO-CENARIOS-2026-07-22.md": "fetchWithTimeout",
+  "docs/SIMULACAO-CENARIOS-2026-07-22.md": "mod.ts",
   "docs/SIMULACAO-CENARIOS-FASE6.md": "@testing-library/react",
-  "docs/SIMULACAO-CENARIOS-FASE7.md": "fetchWithTimeout",
+  "docs/SIMULACAO-CENARIOS-FASE7.md": "mod.ts",
   "docs/SIMULACAO-SUPER-CEREBRO-2026-07-22.md": "notificationEngineService.ts",
   "docs/SIMULACAO-SUPER-CEREBRO-V1.5-2026-07-22.md": "Dimensões",
   "docs/SKILLS-10-10-2026-07-23.md": "skillDraft.ts",
@@ -2214,7 +2216,7 @@
   "docs/auditoria-funcionalidades-2026-11/03-memoria-conhecimento.md": "Autograph Memory Layer — Guia Técnico",
   "docs/auditoria-funcionalidades-2026-11/04-dados-integracoes.md": "datahubService.ts",
   "docs/auditoria-funcionalidades-2026-11/05-workflows-automacao-eval.md": "fromTable",
-  "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md": "2) PARCIAL",
+  "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md": "mod.ts",
   "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md": "CAUSA RAIZ N — \"as regras de acesso foram criadas em massa por um laço, e o laço errou a condição\"",
   "docs/auditoria-funcionalidades-2026-11/08-deploy-plataforma-backlogs.md": "auditoria-funcionalidades-2026-11/00-RESUMO.md",
   "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md": "authenticateRequest",
@@ -2241,8 +2243,8 @@
   "docs/qa/01-INVENTARIO.md": "OrchestratorModule.tsx",
   "docs/qa/02-CENARIOS.md": "4. Defeitos com evidência (D1..D26)",
   "docs/qa/03-ACHADOS.md": "App.tsx",
-  "docs/qa/04-PLANO.md": "authenticateRequest",
-  "docs/qa/05-PROGRESSO.md": "authenticateRequest",
+  "docs/qa/04-PLANO.md": "mod.ts",
+  "docs/qa/05-PROGRESSO.md": "mod.ts",
   "docs/runbooks/db-restore.md": "Runbook: Database Restore (Point-in-Time Recovery)",
   "docs/runbooks/pg_net-maintenance-window.md": "Runbook — Janela de Manutenção: `pg_net`",
   "e2e/agent-builder.spec.ts": "auth-flows.spec.ts",
@@ -2382,7 +2384,7 @@
   "src/components/agent-builder/modules/ExperimentsModule.tsx": "fromTable",
   "src/components/agent-builder/modules/GuardrailsModule.tsx": "GuardrailsModule.tsx",
   "src/components/agent-builder/modules/IdentityModule.tsx": "useAgentBuilderStore",
-  "src/components/agent-builder/modules/MemoryModule.tsx": "useAgentBuilderStore",
+  "src/components/agent-builder/modules/MemoryModule.tsx": "agentTypes.ts",
   "src/components/agent-builder/modules/ObservabilityModule.tsx": "agentTypes.ts",
   "src/components/agent-builder/modules/OrchestrationModule.tsx": "agentTypes.ts",
   "src/components/agent-builder/modules/OrchestratorModule.tsx": "OrchestratorModule.tsx",
@@ -2937,7 +2939,7 @@
   "src/config/skill-departments.ts": "skillDepartmentClassifier.ts",
   "src/config/workflow-templates.ts": "stores/index.ts",
   "src/contexts/AuthContext.tsx": "logger.ts",
-  "src/data/agentBuilderData.ts": "useAgentBuilderStore",
+  "src/data/agentBuilderData.ts": "agentTypes.ts",
   "src/data/agentTemplates.ts": "templateSkillRegistry.ts",
   "src/data/curatedSkills.ts": "skillDepartmentClassifier.ts",
   "src/data/guardrailPresets.ts": "agentService.ts",
@@ -3072,7 +3074,7 @@
   "src/lib/utils.ts": "cn",
   "src/lib/validations/__tests__/contradictionAutoFix.test.ts": "promptContradictions.ts",
   "src/lib/validations/__tests__/promptContradictions.test.ts": "promptContradictions.ts",
-  "src/lib/validations/agentSchema.ts": "authenticateRequest",
+  "src/lib/validations/agentSchema.ts": "agentSchema.ts",
   "src/lib/validations/agentVersionValidator.ts": "promptSanitizer.ts",
   "src/lib/validations/authSchemas.ts": "AuthPage.tsx",
   "src/lib/validations/brazilianDocuments.ts": "brazilianDocuments.ts",
@@ -3436,7 +3438,7 @@
   "src/test/app-sidebar.test.tsx": "sidebar.tsx",
   "src/test/architecture-dual-client.test.ts": "ref_node_fs",
   "src/test/auditService-cobertura.test.ts": "vitest",
-  "src/test/auth-context-signin.test.tsx": "14. Infraestrutura, deploy, CI e variáveis de ambiente",
+  "src/test/auth-context-signin.test.tsx": "whatsapp-webhook/index.ts",
   "src/test/automation-template.test.ts": "services/index.ts",
   "src/test/basesService.test.ts": "basesService.ts",
   "src/test/batch-processor.test.ts": "fromTable",
@@ -3477,7 +3479,7 @@
   "src/test/draft-store-skills.test.ts": "QuickCreateWizard.tsx",
   "src/test/e2ee-service.test.ts": "e2eeAutoSync.ts",
   "src/test/edge-runtime-contract.test.ts": "ref_node_fs",
-  "src/test/edge-shared-skills.test.ts": "crm-enrich/index.ts",
+  "src/test/edge-shared-skills.test.ts": "agent-workflow-runner/index.ts",
   "src/test/edge-symbol-guard.test.ts": "ref_node_fs",
   "src/test/embedding-dimension-contract.test.ts": "ref_node_fs",
   "src/test/error-boundary.test.tsx": "@testing-library/react",
@@ -3653,20 +3655,20 @@
   "src/types/hfTypes.ts": "hfTypes.ts",
   "src/views/Home.vue": "cenarios.mjs",
   "src/vite-env.d.ts": "vite-env.d.ts",
-  "supabase/functions/_shared/ai-provider.ts": "crm-enrich/index.ts",
+  "supabase/functions/_shared/ai-provider.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/_shared/alternation.test.ts": "retry.ts",
   "supabase/functions/_shared/alternation.ts": "retry.ts",
-  "supabase/functions/_shared/auth.ts": "authenticateRequest",
-  "supabase/functions/_shared/breakerEvents.ts": "fetchWithTimeout",
-  "supabase/functions/_shared/chaos.ts": "agent-workflow-runner/index.ts",
+  "supabase/functions/_shared/auth.ts": "mod.ts",
+  "supabase/functions/_shared/breakerEvents.ts": "llm-gateway/index.ts",
+  "supabase/functions/_shared/chaos.ts": "llm-gateway/index.ts",
   "supabase/functions/_shared/chunker.ts": "doc-parse/index.ts",
-  "supabase/functions/_shared/circuitBreaker.ts": "fetchWithTimeout",
+  "supabase/functions/_shared/circuitBreaker.ts": "llm-gateway/index.ts",
   "supabase/functions/_shared/contracts.ts": "contracts.ts",
-  "supabase/functions/_shared/cors.ts": "ref_https",
+  "supabase/functions/_shared/cors.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/crmNormalize.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/edge-contract_test.ts": "edge-contract_test.ts",
-  "supabase/functions/_shared/hf-config.ts": "fetchWithTimeout",
-  "supabase/functions/_shared/idempotency.ts": "crm-enrich/index.ts",
+  "supabase/functions/_shared/hf-config.ts": "llm-gateway/index.ts",
+  "supabase/functions/_shared/idempotency.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/_shared/json.ts": "mod.ts",
   "supabase/functions/_shared/magic-bytes.ts": "magic-bytes.ts",
   "supabase/functions/_shared/memory-tiers.ts": "Autograph Memory Layer — Guia Técnico",
@@ -3675,34 +3677,34 @@
   "supabase/functions/_shared/otel.ts": "otel.ts",
   "supabase/functions/_shared/rate-limiter.ts": "mod.ts",
   "supabase/functions/_shared/requireEnv.ts": "mod.ts",
-  "supabase/functions/_shared/retry.test.ts": "fetchWithTimeout",
+  "supabase/functions/_shared/retry.test.ts": "mod.ts",
   "supabase/functions/_shared/retry.ts": "retry.ts",
   "supabase/functions/_shared/runtimeAlerts.ts": "mod.ts",
   "supabase/functions/_shared/security.ts": "mod.ts",
-  "supabase/functions/_shared/skills.ts": "crm-enrich/index.ts",
+  "supabase/functions/_shared/skills.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/_shared/slack.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/validation.ts": "mod.ts",
   "supabase/functions/_shared/webhookSender.ts": "mod.ts",
   "supabase/functions/_shared/webhookSignature.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/a2a-server/index.ts": "ref_https",
   "supabase/functions/agent-conversational-builder/index.ts": "ref_https",
-  "supabase/functions/agent-eval-runner/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/agent-eval-runner/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/agent-workflow-runner/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/audio-transcribe/index.ts": "ref_https",
   "supabase/functions/automation-pipeline/index.ts": "ref_https",
   "supabase/functions/bitrix24-api/index.ts": "ref_https",
   "supabase/functions/bitrix24-oauth/index.ts": "ref_https",
   "supabase/functions/bitrix24-webhook/index.ts": "whatsapp-webhook/index.ts",
-  "supabase/functions/browser-agent-run/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/browser-agent-run/index.ts": "fetchWithTimeout",
   "supabase/functions/browser-session-cancel/index.ts": "ref_https",
   "supabase/functions/cerebro-brain/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/cerebro-query/index.ts": "ref_https",
-  "supabase/functions/code-interpreter-execute/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/code-interpreter-execute/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/computer-use-execute/index.ts": "ref_https",
   "supabase/functions/cost-calculator/index.ts": "ref_https",
-  "supabase/functions/crm-bitrix-sync/index.ts": "authenticateRequest",
+  "supabase/functions/crm-bitrix-sync/index.ts": "mod.ts",
   "supabase/functions/crm-cadence-runner/index.ts": "authenticateRequest",
-  "supabase/functions/crm-enrich/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/crm-enrich/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/cron-executor/index.ts": "authenticateRequest",
   "supabase/functions/datahub-mcp-server/index.ts": "datahub-mcp-server/index.ts",
   "supabase/functions/datahub-query/index.ts": "datahub-query/index.ts",
@@ -3715,8 +3717,8 @@
   "supabase/functions/geo-code/geo.test.ts": "geo.ts",
   "supabase/functions/geo-code/geo.ts": "geo.ts",
   "supabase/functions/geo-code/index.ts": "geo.ts",
-  "supabase/functions/global-search/index.ts": "ref_https",
-  "supabase/functions/graph-execute/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/global-search/index.ts": "agent-workflow-runner/index.ts",
+  "supabase/functions/graph-execute/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/guardrails-engine/index.ts": "ref_https",
   "supabase/functions/guardrails-ml/index.ts": "ref_https",
   "supabase/functions/health-check/index.ts": "ref_https",
@@ -3724,9 +3726,9 @@
   "supabase/functions/image-analysis/index.ts": "ref_https",
   "supabase/functions/incident-orchestrator/index.ts": "ref_https",
   "supabase/functions/kb-analyze-gaps/index.ts": "ref_https",
-  "supabase/functions/kb-translate-article/index.ts": "ref_https",
+  "supabase/functions/kb-translate-article/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/lgpd-manager/index.ts": "ref_https",
-  "supabase/functions/llm-gateway/index.ts": "fetchWithTimeout",
+  "supabase/functions/llm-gateway/index.ts": "llm-gateway/index.ts",
   "supabase/functions/llm-gateway/providers.ts": "fetchWithTimeout",
   "supabase/functions/llm-gateway/providers/anthropic.ts": "fetchWithTimeout",
   "supabase/functions/llm-gateway/providers/huggingface.ts": "fetchWithTimeout",
@@ -3738,29 +3740,29 @@
   "supabase/functions/memory-manager/index.ts": "ref_https",
   "supabase/functions/memory-tools/index.ts": "retry.ts",
   "supabase/functions/nlp-pipeline/index.ts": "nlp-pipeline/index.ts",
-  "supabase/functions/notebook-podcast-generate/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/notebook-podcast-generate/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/notification-sender/index.ts": "retry.ts",
-  "supabase/functions/openclaw-proxy/index.ts": "crm-enrich/index.ts",
-  "supabase/functions/openclaw-webhook/index.ts": "mod.ts",
+  "supabase/functions/openclaw-proxy/index.ts": "agent-workflow-runner/index.ts",
+  "supabase/functions/openclaw-webhook/index.ts": "contracts.ts",
   "supabase/functions/oracle-council/index.ts": "retry.ts",
   "supabase/functions/oracle-research/index.ts": "ref_https",
   "supabase/functions/pg-net-smoke-test/index.ts": "ref_https",
   "supabase/functions/product-mockup/index.ts": "ref_https",
   "supabase/functions/queue-worker/index.ts": "ref_https",
-  "supabase/functions/quick-agent-test/index.ts": "crm-enrich/index.ts",
+  "supabase/functions/quick-agent-test/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/rag-embed-backfill/index.ts": "ref_https",
-  "supabase/functions/rag-embed-v2/embedder.ts": "rag-embed-v2/index.ts",
-  "supabase/functions/rag-embed-v2/index.test.ts": "rag-embed-v2/index.ts",
-  "supabase/functions/rag-embed-v2/index.ts": "rag-embed-v2/index.ts",
+  "supabase/functions/rag-embed-v2/embedder.ts": "fetchWithTimeout",
+  "supabase/functions/rag-embed-v2/index.test.ts": "fetchWithTimeout",
+  "supabase/functions/rag-embed-v2/index.ts": "fetchWithTimeout",
   "supabase/functions/rag-ingest/index.ts": "ref_https",
   "supabase/functions/rag-rerank-v2/index.ts": "fetchWithTimeout",
   "supabase/functions/rag-rerank/index.ts": "ref_https",
   "supabase/functions/replay-fork-execute/index.ts": "ref_https",
   "supabase/functions/sbom-scanner/index.ts": "sbom-scanner/index.ts",
   "supabase/functions/semantic-search/index.ts": "ref_https",
-  "supabase/functions/skill-classify-llm/departments.ts": "crm-enrich/index.ts",
-  "supabase/functions/skill-classify-llm/index.ts": "crm-enrich/index.ts",
-  "supabase/functions/skill-describe-llm/index.ts": "skill-describe-llm/index.ts",
+  "supabase/functions/skill-classify-llm/departments.ts": "agent-workflow-runner/index.ts",
+  "supabase/functions/skill-classify-llm/index.ts": "agent-workflow-runner/index.ts",
+  "supabase/functions/skill-describe-llm/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/skill-harvester/departments.ts": "lib.ts",
   "supabase/functions/skill-harvester/github.ts": "lib.ts",
   "supabase/functions/skill-harvester/index.ts": "lib.ts",
@@ -3789,8 +3791,8 @@
   "supabase/functions/whatsapp-outbound/index.ts": "whatsapp-outbound/index.ts",
   "supabase/functions/whatsapp-router/index.ts": "retry.ts",
   "supabase/functions/whatsapp-webhook/index.ts": "whatsapp-webhook/index.ts",
-  "supabase/functions/widget-proxy/index.ts": "crm-enrich/index.ts",
-  "supabase/functions/workflow-engine-v2/index.ts": "mod.ts",
+  "supabase/functions/widget-proxy/index.ts": "agent-workflow-runner/index.ts",
+  "supabase/functions/workflow-engine-v2/index.ts": "workflow-engine-v2/index.ts",
   "supabase/migrations/20260330000001_schema_baseline.sql": "20260330000001_schema_baseline.sql",
   "supabase/migrations/20260330000002_agents_add_user_id.sql": "20260330000002_agents_add_user_id.sql",
   "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql": "20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql",

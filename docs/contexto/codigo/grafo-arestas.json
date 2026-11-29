@@ -7060,6 +7060,7 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/bitrix24-oauth/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/bitrix24-webhook/index.ts": [
