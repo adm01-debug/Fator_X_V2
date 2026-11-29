@@ -95,7 +95,7 @@
 | `webhook-receiver` | `webhook_endpoints`, `webhook_events` |
 | `whatsapp-outbound` | `workspace_secrets` |
 | `whatsapp-router` | `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages` |
-| `whatsapp-webhook` | `agent_routing_config`, `openclaw_events`, `trace_events`, `whatsapp_webhook_events`, `workspace_secrets` |
+| `whatsapp-webhook` | `agent_routing_config`, `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `trace_events`, `whatsapp_webhook_events`, `workspace_secrets` |
 | `widget-proxy` | `agents` |
 | `workflow-engine-v2` | `workflow_runs`, `workflow_steps`, `workflows` |
 
@@ -161,8 +161,8 @@
 | `notification_templates` | `notification-sender` |
 | `notifications` | `notification-sender` |
 | `openclaw_events` | `openclaw-proxy`, `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
-| `openclaw_whatsapp_instances` | `openclaw-webhook`, `whatsapp-router` |
-| `openclaw_whatsapp_messages` | `openclaw-webhook`, `whatsapp-router` |
+| `openclaw_whatsapp_instances` | `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
+| `openclaw_whatsapp_messages` | `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
 | `oracle_history` | `kb-analyze-gaps`, `oracle-research` |
 | `queue_items` | `queue-worker` |
 | `replay_forks` | `replay-fork-execute` |
