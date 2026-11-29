@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e9d6a92e5` · branch `main` · 2026-11-29 03:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1776940a35` · branch `main` · 2026-11-29 03:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4065,7 +4065,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +557 linhas — lista completa em `context.json` | |
+| … +558 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

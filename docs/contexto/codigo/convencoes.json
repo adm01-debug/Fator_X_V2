@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)",
    "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)",
    "fix(deploy): grava a implantacao no banco em vez de simular (#253)",
    "fix(workflows): liga as arestas do editor ao motor de execucao (#252)",
-   "fix(datahub): restringe run_query a allowlist com service_role (#251)",
-   "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)"
+   "fix(datahub): restringe run_query a allowlist com service_role (#251)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

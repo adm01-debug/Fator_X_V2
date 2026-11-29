@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5e9d6a92e5933b1d06d1cce216e65629f8c5c309",
+  "sha": "1776940a356ac5ca24c988203bb15ed73cbc3e73",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 03:11 UTC",
+  "generated_at": "2026-11-29 03:33 UTC",
   "files_total": 2113,
   "code_files": 1888,
-  "code_lines": 373713
+  "code_lines": 373833
  },
  "version": "1.3.2",
- "facts_hash": "90bd42579ed325d8",
+ "facts_hash": "6b9a0eaf87bdcbe3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -62729,7 +62729,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52263,
+   "lines": 52383,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -73924,6 +73924,10 @@
    {
     "file": "src/pages/EmailCalendarTriggersPage.tsx",
     "msg": "Workspace não encontrado"
+   },
+   {
+    "file": "src/pages/EnterpriseSSOPage.tsx",
+    "msg": "Configuracao SAML nao foi salva: persistencia de SSO ainda nao implementada"
    },
    {
     "file": "src/pages/EntityResolutionLogsPage.tsx",
@@ -170853,9 +170857,12 @@
   },
   "src/pages/EnterpriseSSOPage.tsx": {
    "path": "src/pages/EnterpriseSSOPage.tsx",
-   "lines": 212,
+   "lines": 332,
    "exports": [
     "function EnterpriseSSOPage"
+   ],
+   "errors": [
+    "Configuracao SAML nao foi salva: persistencia de SSO ainda nao implementada"
    ]
   },
   "src/pages/EntityResolutionLogsPage.tsx": {
@@ -200593,10 +200600,20 @@
   }
  },
  "git": {
-  "sha": "5e9d6a92e5933b1d06d1cce216e65629f8c5c309",
+  "sha": "1776940a356ac5ca24c988203bb15ed73cbc3e73",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "1776940",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)",
+    "files": [
+     "src/pages/EnterpriseSSOPage.tsx",
+     "src/pages/ObservabilityOTelPage.tsx"
+    ]
+   },
    {
     "sha": "5e9d6a9",
     "date": "2026-11-29",
@@ -200908,15 +200925,6 @@
      "src/pages/VoiceAgentStudioPage.tsx",
      "src/test/voice-ciclo-real.test.ts"
     ]
-   },
-   {
-    "sha": "ebb2d0f",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)",
-    "files": [
-     "src/pages/SyntheticDataPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -200935,6 +200943,14 @@
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "src/pages/EnterpriseSSOPage.tsx",
+    1
+   ],
+   [
+    "src/pages/ObservabilityOTelPage.tsx",
+    1
    ],
    [
     "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql",
@@ -200990,14 +201006,6 @@
    ],
    [
     "supabase/functions/llm-gateway/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
-    1
-   ],
-   [
-    ".github/workflows/ci.yml",
     1
    ]
   ]
