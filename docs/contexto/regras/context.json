@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0bd67eb22913e5c2c0230fbfc4b6480ef7c7b8d9",
+  "sha": "313017fe534343fdf0ad6b88d5a607b145db39b8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 10:03 UTC",
+  "generated_at": "2026-11-29 10:11 UTC",
   "files_total": 2133,
   "code_files": 1897,
-  "code_lines": 375532
+  "code_lines": 375698
  },
  "version": "1.3.2",
- "facts_hash": "1d0df331e795a74b",
+ "facts_hash": "8538040deb8c4997",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -55770,10 +55770,27 @@
     "path": "",
     "file": "src/pages/CostOptimizerPage.tsx",
     "component": "CostOptimizerPage",
-    "tables_transitive": [],
+    "tables_transitive": [
+     "agent_daily_metrics",
+     "agents",
+     "budget_events",
+     "cost_alerts",
+     "cost_baselines",
+     "workspace_budgets",
+     "workspace_members",
+     "workspaces"
+    ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 5
+    "rpc_transitive": [
+     "acknowledge_cost_alert",
+     "check_budget",
+     "compute_cost_baselines",
+     "detect_cost_anomalies",
+     "enforce_budget",
+     "get_current_spend",
+     "reset_workspace_budget"
+    ],
+    "deps_count": 16
    },
    {
     "path": "",
@@ -62979,7 +62996,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52626,
+   "lines": 52792,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -74132,6 +74149,14 @@
    {
     "file": "src/pages/ComputerUsePage.tsx",
     "msg": "Falha na orquestração vision"
+   },
+   {
+    "file": "src/pages/CostOptimizerPage.tsx",
+    "msg": "Auditoria falhou: ${e.message}"
+   },
+   {
+    "file": "src/pages/CostOptimizerPage.tsx",
+    "msg": "Não foi possível reconhecer: ${e.message}"
    },
    {
     "file": "src/pages/CreatorPayoutsPage.tsx",
@@ -106738,6 +106763,10 @@
    {
     "file": "src/pages/AgentTemplatesPage.tsx",
     "line": "-60%{' '}"
+   },
+   {
+    "file": "src/pages/CostOptimizerPage.tsx",
+    "line": "* e distribuicao 62/24/14% por modelo. O botao \"Deep Audit AI\" so disparava"
    },
    {
     "file": "src/pages/MarketplaceMonetizedPage.tsx",
@@ -170890,13 +170919,16 @@
   },
   "src/pages/CostOptimizerPage.tsx": {
    "path": "src/pages/CostOptimizerPage.tsx",
-   "lines": 204,
+   "lines": 370,
    "exports": [
     "function CostOptimizerPage"
    ],
-   "navigates": [
-    "/billing",
-    "/budget-settings"
+   "errors": [
+    "Auditoria falhou: ${e.message}",
+    "Não foi possível reconhecer: ${e.message}"
+   ],
+   "percents": [
+    "* e distribuicao 62/24/14% por modelo. O botao \"Deep Audit AI\" so disparava"
    ]
   },
   "src/pages/CostSimulatorPage.tsx": {
@@ -201276,10 +201308,19 @@
   }
  },
  "git": {
-  "sha": "0bd67eb22913e5c2c0230fbfc4b6480ef7c7b8d9",
+  "sha": "313017fe534343fdf0ad6b88d5a607b145db39b8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "313017f",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(cost-optimizer): pagina usa gasto, orcamento e anomalias reais (#272)",
+    "files": [
+     "src/pages/CostOptimizerPage.tsx"
+    ]
+   },
    {
     "sha": "0bd67eb",
     "date": "2026-11-29",
@@ -201610,15 +201651,6 @@
     "files": [
      "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
     ]
-   },
-   {
-    "sha": "a8b9e92",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(slack): cria view slack_dlq_stats ausente em producao (#230)",
-    "files": [
-     "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -201637,6 +201669,10 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "src/pages/CostOptimizerPage.tsx",
+    1
    ],
    [
     "src/pages/KnowledgeGraphPage.tsx",
@@ -201696,10 +201732,6 @@
    ],
    [
     "docs/auditoria-funcionalidades-2026-11/08-deploy-plataforma-backlogs.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
     1
    ]
   ]

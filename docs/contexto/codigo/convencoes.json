@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(cost-optimizer): pagina usa gasto, orcamento e anomalias reais (#272)",
    "fix(knowledge-graph): pagina passa a usar o grafo real do cerebro-brain (#271)",
    "feat(configuracoes): matriz de notificacoes passa a persistir (#270)",
    "fix(bitrix24): aceita action=status no schema de query (#269)",
-   "fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)",
-   "docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)"
+   "fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -4886,7 +4886,11 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
-   "src/lib/utils.ts"
+   "src/lib/agentService.ts",
+   "src/lib/utils.ts",
+   "src/services/agentDailyMetricsService.ts",
+   "src/services/budgetService.ts",
+   "src/services/costAnomalyService.ts"
   ],
   "src/pages/CostSimulatorPage.tsx": [
    "src/components/shared/PageHeader.tsx",

@@ -2594,15 +2594,39 @@
    "arquivo": "src/pages/CostOptimizerPage.tsx",
    "definida_em": "src/App.tsx",
    "redireciona": null,
-   "hooks": [],
+   "hooks": [
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
    "hooks_locais": [],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "agent_daily_metrics",
+    "agents",
+    "budget_events",
+    "cost_alerts",
+    "cost_baselines",
+    "workspace_budgets",
+    "workspace_members",
+    "workspaces"
+   ],
+   "rpcs": [
+    "acknowledge_cost_alert",
+    "check_budget",
+    "compute_cost_baselines",
+    "detect_cost_anomalies",
+    "enforce_budget",
+    "get_current_spend",
+    "reset_workspace_budget"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 5
+   "papeis": [
+    "admin"
+   ],
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,

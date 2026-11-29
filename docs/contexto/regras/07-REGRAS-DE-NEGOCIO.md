@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0bd67eb229` · branch `main` · 2026-11-29 10:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `313017fe53` · branch `main` · 2026-11-29 10:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3027,6 +3027,7 @@ _nenhum item encontrado_
 | `* Heurísticas (sem LLM, 100% offline):` | `src/lib/validations/promptContradictions.ts` |
 | `+45%{' '}` | `src/pages/AgentTemplatesPage.tsx` |
 | `-60%{' '}` | `src/pages/AgentTemplatesPage.tsx` |
+| `* e distribuicao 62/24/14% por modelo. O botao "Deep Audit AI" so disparava` | `src/pages/CostOptimizerPage.tsx` |
 | `Criadores recebem <strong>70%</strong> de cada venda, plataforma fica com <strong>30%</strong>. Pagamento mock nesta versão — Stripe Connect na próxima iteração …` | `src/pages/MarketplaceMonetizedPage.tsx` |
 | `-- Esperado: rowsecurity = true em 100%.` | `src/pages/PartitioningDocsPage.tsx` |
 | `Nossa IA analisou seu prompt e sugere 3 otimizações para reduzir latência em 15%.` | `src/pages/PromptEditorPage.tsx` |
@@ -4072,7 +4073,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +571 linhas — lista completa em `context.json` | |
+| … +573 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
