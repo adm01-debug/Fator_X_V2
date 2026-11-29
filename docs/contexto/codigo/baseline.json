@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1776940a356ac5ca24c988203bb15ed73cbc3e73",
+  "commit": "1ee94fdc5f31482c122e9b8f434ac92bcdb4a130",
   "branch": "main",
-  "data_commit": "2026-11-29T00:31:02-03:00",
+  "data_commit": "2026-11-29T00:42:53-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "1ee94fd",
+    "data": "2026-11-29",
+    "assunto": "fix(interpreter): remove metricas de runtime inventadas (#256)"
+   },
    {
     "sha": "1776940",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "f70dc16",
     "data": "2026-11-28",
     "assunto": "fix(workspaces): workspace ativo sempre visivel no header (#240)"
-   },
-   {
-    "sha": "cbf4ddd",
-    "data": "2026-11-28",
-    "assunto": "feat(workspaces): seletor de workspace ativo e escolha determinística (#238)"
    }
   ],
-  "arquivos_mudados_7d": 202,
+  "arquivos_mudados_7d": 203,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 144
+    "commits": 145
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2108,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328879,
+  "linhas_codigo": 328834,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52383
+   "linhas": 52338
   },
   "src/security.test.ts": {
    "arquivos": 1,

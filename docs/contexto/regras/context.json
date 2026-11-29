@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1776940a356ac5ca24c988203bb15ed73cbc3e73",
+  "sha": "1ee94fdc5f31482c122e9b8f434ac92bcdb4a130",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 03:33 UTC",
+  "generated_at": "2026-11-29 03:43 UTC",
   "files_total": 2113,
   "code_files": 1888,
-  "code_lines": 373833
+  "code_lines": 373788
  },
  "version": "1.3.2",
- "facts_hash": "6b9a0eaf87bdcbe3",
+ "facts_hash": "f529d4e711d4d6b9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -62729,7 +62729,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52383,
+   "lines": 52338,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -170128,7 +170128,7 @@
   },
   "src/pages/CodeInterpreterPage.tsx": {
    "path": "src/pages/CodeInterpreterPage.tsx",
-   "lines": 418,
+   "lines": 373,
    "exports": [
     "function CodeInterpreterPage"
    ],
@@ -200600,10 +200600,19 @@
   }
  },
  "git": {
-  "sha": "1776940a356ac5ca24c988203bb15ed73cbc3e73",
+  "sha": "1ee94fdc5f31482c122e9b8f434ac92bcdb4a130",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "1ee94fd",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(interpreter): remove metricas de runtime inventadas (#256)",
+    "files": [
+     "src/pages/CodeInterpreterPage.tsx"
+    ]
+   },
    {
     "sha": "1776940",
     "date": "2026-11-29",
@@ -200915,16 +200924,6 @@
     "files": [
      "e2e/auth-flows.spec.ts"
     ]
-   },
-   {
-    "sha": "f58e5b0",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(voz): liga o estudio de voz as edges reais de sessao, STT e resposta (#229)",
-    "files": [
-     "src/pages/VoiceAgentStudioPage.tsx",
-     "src/test/voice-ciclo-real.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -200943,6 +200942,10 @@
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "src/pages/CodeInterpreterPage.tsx",
+    1
    ],
    [
     "src/pages/EnterpriseSSOPage.tsx",
@@ -201002,10 +201005,6 @@
    ],
    [
     "supabase/functions/cost-calculator/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/llm-gateway/index.ts",
     1
    ]
   ]
