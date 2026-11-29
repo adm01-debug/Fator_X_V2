@@ -7075,16 +7075,24 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useEffect",
     "useState"
    ],
    "hooks_locais": [],
-   "tabelas": [],
+   "tabelas": [
+    "agent_installed_skills",
+    "agents"
+   ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 8
+   "papeis": [
+    "alert",
+    "system",
+    "user"
+   ],
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,

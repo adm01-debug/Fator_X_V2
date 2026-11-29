@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d41541fa0df92a5a58fe03e19df38a45568f06a5",
+  "sha": "2eeec8f4471df5a5a618cab398af117bbd552eee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 08:29 UTC",
-  "files_total": 2120,
-  "code_files": 1895,
-  "code_lines": 374880
+  "generated_at": "2026-11-29 08:47 UTC",
+  "files_total": 2121,
+  "code_files": 1896,
+  "code_lines": 375187
  },
  "version": "1.3.2",
- "facts_hash": "075040639c7e7ef5",
+ "facts_hash": "e28966b7d2693809",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 727,
+   ".ts": 728,
    ".tsx": 720,
    ".sql": 387,
    ".mjs": 49,
@@ -55217,10 +55217,13 @@
     "path": "",
     "file": "src/pages/AgentSimulationPage.tsx",
     "component": "AgentSimulationPage",
-    "tables_transitive": [],
+    "tables_transitive": [
+     "agent_installed_skills",
+     "agents"
+    ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 8
+    "deps_count": 18
    },
    {
     "path": "",
@@ -62959,7 +62962,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52372,
+   "lines": 52506,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -63153,8 +63156,8 @@
   },
   {
    "module": "src/services",
-   "files": 174,
-   "lines": 34606,
+   "files": 175,
+   "lines": 34779,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63295,6 +63298,7 @@
     "agentHandoffService.ts: toRecord, toRecords, initiateHandoff, acceptHandoff, completeHandoff, rejectHandoff",
     "agentPromptSimulationService.ts: AgentPromptContext, AgentOption, fetchAgentOptions, fetchAgentPromptContext",
     "agentRoutingService.ts: RoutingSource, AgentRoutingRow, RoutingSummary, listAllRoutes, listRoutesBySource, summarizeRoutes",
+    "agentSimulationRunService.ts: SimulationPersona, SimulationPersonaResult, SIMULATION_PERSONAS, runSimulation",
     "agentSkillLoadService.ts: fetchAgentSkillLoads",
     "agentTestSimulationService.ts: SimulatedErrorType, SimulatedRun, SimulationSummary, simulateAgentRun",
     "agentTracesService.ts: TraceLevel, AgentTraceRow, ExecutionGroup, ListTracesParams, ListTracesResult, listAgentTraces",
@@ -63320,8 +63324,7 @@
     "chatThreadService.ts: MESSAGE_PAGE_SIZE, ChatThread, getOrCreateThread, fetchMessages, AppendMessageInput, appendMessage",
     "citationTelemetryService.ts: CitationTelemetryContext, CitationTelemetryHandle, logCitationOpen, logCitationClose, markCitationDocumentOpened",
     "codeInterpreterService.ts: CodeRuntime, CodeExecution, CodeStreamEvent, codeInterpreterService",
-    "complianceService.ts: ComplianceFramework, ComplianceControl, ComplianceReport, ComplianceEvidence, complianceService",
-    "connectorRegistryService.ts: listConnectors, getConnector, getConnectorBySlug, connectService, disconnectService, listInstances"
+    "complianceService.ts: ComplianceFramework, ComplianceControl, ComplianceReport, ComplianceEvidence, complianceService"
    ],
    "docs": [
     "accessControlService.ts: Nexus — IP Restriction + Geo-Blocking Service Manages allowed IPs/CIDRs and country whitelists per workspace, plus reads the access_blocked_log audit trail.",
@@ -63360,6 +63363,7 @@
     "src/services/agentHandoffService.ts",
     "src/services/agentPromptSimulationService.ts",
     "src/services/agentRoutingService.ts",
+    "src/services/agentSimulationRunService.ts",
     "src/services/agentSkillLoadService.ts",
     "src/services/agentTestSimulationService.ts",
     "src/services/agentTracesService.ts",
@@ -63425,8 +63429,7 @@
     "src/services/knowledgeDecayService.ts",
     "src/services/knowledgeManagementService.ts",
     "src/services/knowledgeService.ts",
-    "src/services/lgpdGovernanceService.ts",
-    "src/services/lgpdService.ts"
+    "src/services/lgpdGovernanceService.ts"
    ]
   },
   {
@@ -67682,6 +67685,7 @@
     "src/hooks/useStreamingResponse.ts",
     "src/integrations/supabase/client.ts",
     "src/integrations/supabase/externalClient.ts",
+    "src/services/agentSimulationRunService.ts",
     "src/services/audioService.ts",
     "src/services/cerebroService.ts",
     "src/services/datahubService.ts",
@@ -73844,6 +73848,26 @@
     "msg": "Selecione uma instância."
    },
    {
+    "file": "src/pages/AgentSimulationPage.tsx",
+    "msg": "${failed} de ${out.length} cenários falharam"
+   },
+   {
+    "file": "src/pages/AgentSimulationPage.tsx",
+    "msg": ";\nimport { FlaskRound, Play, Users, MessageSquare, AlertTriangle } from "
+   },
+   {
+    "file": "src/pages/AgentSimulationPage.tsx",
+    "msg": "Falha na simulação: ${msg}"
+   },
+   {
+    "file": "src/pages/AgentSimulationPage.tsx",
+    "msg": "Nenhum cenário foi concluído: o gateway recusou todas as chamadas"
+   },
+   {
+    "file": "src/pages/AgentSimulationPage.tsx",
+    "msg": "Selecione um agente para simular"
+   },
+   {
     "file": "src/pages/AgentTemplatesPage.tsx",
     "msg": "Agente "
    },
@@ -74754,6 +74778,10 @@
    {
     "file": "src/services/agentHandoffService.ts",
     "msg": "Failed to reject handoff: ${error.message}"
+   },
+   {
+    "file": "src/services/agentSimulationRunService.ts",
+    "msg": "Agente nao encontrado"
    },
    {
     "file": "src/services/agentsService.ts",
@@ -98906,6 +98934,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/services/agentSimulationRunService.ts",
+    "field": "role",
+    "value": "system",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/agentSimulationRunService.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
     "file": "src/services/agentTestSimulationService.ts",
     "field": "status",
     "value": "success",
@@ -104936,6 +104976,12 @@
     "name": "emptyTotals",
     "params": "",
     "body": "return { traceCount: 0, totalCost: 0, totalTokens: 0, avgLatency: 0, errorCount: 0 };"
+   },
+   {
+    "file": "src/services/agentSimulationRunService.ts",
+    "name": "clampScore",
+    "params": "value: unknown",
+    "body": "const n = typeof value === 'number' ? value : Number(value); if (!Number.isFinite(n)) return 0; return Math.max(0, Math.min(100, Math.round(n)));"
    },
    {
     "file": "src/services/basesService.ts",
@@ -136605,6 +136651,7 @@
       "escreve:src/pages/ChatWithAgentPage.tsx",
       "escreve:src/pages/VoiceAgentStudioPage.tsx",
       "escreve:src/pages/VoiceAgentsPage.tsx",
+      "escreve:src/services/agentSimulationRunService.ts",
       "escreve:src/services/chatThreadService.ts",
       "escreve:src/services/evaluationsService.ts",
       "escreve:src/services/types/agentHandoffTypes.ts",
@@ -136654,6 +136701,7 @@
       "compara:supabase/functions/llm-gateway/providers/anthropic.ts",
       "escreve:src/components/agent-builder/AgentPlayground.tsx",
       "escreve:src/pages/ChatWithAgentPage.tsx",
+      "escreve:src/services/agentSimulationRunService.ts",
       "escreve:src/services/types/middlewarePipelineTypes.ts",
       "escreve:src/services/workflowsService.ts",
       "escreve:supabase/functions/_shared/alternation.ts",
@@ -169924,9 +169972,16 @@
   },
   "src/pages/AgentSimulationPage.tsx": {
    "path": "src/pages/AgentSimulationPage.tsx",
-   "lines": 89,
+   "lines": 223,
    "exports": [
     "function AgentSimulationPage"
+   ],
+   "errors": [
+    "${failed} de ${out.length} cenários falharam",
+    ";\nimport { FlaskRound, Play, Users, MessageSquare, AlertTriangle } from ",
+    "Falha na simulação: ${msg}",
+    "Nenhum cenário foi concluído: o gateway recusou todas as chamadas",
+    "Selecione um agente para simular"
    ]
   },
   "src/pages/AgentTemplatesPage.tsx": {
@@ -174433,6 +174488,42 @@
     }
    ],
    "doc": "Agent Routing Service — Nexus Agents Studio (sprint #4) Unified CRUD over the agent_routing_config table that backs both Bitrix24 and WhatsApp routing (and any future source). Use this when you need a cross-source view (e.g., the unified RoutingConfigPage) instead of the per-source services. Per-sou …"
+  },
+  "src/services/agentSimulationRunService.ts": {
+   "path": "src/services/agentSimulationRunService.ts",
+   "lines": 173,
+   "exports": [
+    "interface SimulationPersona",
+    "interface SimulationPersonaResult",
+    "const SIMULATION_PERSONAS",
+    "function runSimulation"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY"
+   ],
+   "errors": [
+    "Agente nao encontrado"
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "system",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Executa cenarios de simulacao contra um agente real. `AgentSimulationPage` antes devolvia 5 resultados hardcoded depois de um `setTimeout(1800)` -- a tela prometia \"Personas geradas por LLM\" e nenhuma chamada de modelo acontecia. Aqui cada persona e uma chamada real ao `llm-gateway`, com o system pr …",
+   "calc_fns": [
+    {
+     "name": "clampScore",
+     "params": "value: unknown",
+     "body": "const n = typeof value === 'number' ? value : Number(value); if (!Number.isFinite(n)) return 0; return Math.max(0, Math.min(100, Math.round(n)));"
+    }
+   ]
   },
   "src/services/agentSkillLoadService.ts": {
    "path": "src/services/agentSkillLoadService.ts",
@@ -201173,10 +201264,20 @@
   }
  },
  "git": {
-  "sha": "d41541fa0df92a5a58fe03e19df38a45568f06a5",
+  "sha": "2eeec8f4471df5a5a618cab398af117bbd552eee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2eeec8f",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)",
+    "files": [
+     "src/pages/AgentSimulationPage.tsx",
+     "src/services/agentSimulationRunService.ts"
+    ]
+   },
    {
     "sha": "d41541f",
     "date": "2026-11-29",
@@ -201498,16 +201599,6 @@
      "src/test/auth-context-signin.test.tsx",
      "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
     ]
-   },
-   {
-    "sha": "7c1b7bb",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(docs): regenera openapi e remove import morto do gerador (#245)",
-    "files": [
-     "docs/api/openapi.yaml",
-     "scripts/generate-openapi.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -201526,6 +201617,14 @@
    [
     "src/contexts/AuthContext.tsx",
     2
+   ],
+   [
+    "src/pages/AgentSimulationPage.tsx",
+    1
+   ],
+   [
+    "src/services/agentSimulationRunService.ts",
+    1
    ],
    [
     "src/components/chat/AgentListPane.tsx",
@@ -201581,14 +201680,6 @@
    ],
    [
     "supabase/migrations/20261129160000_totp_correto.sql",
-    1
-   ],
-   [
-    "src/App.tsx",
-    1
-   ],
-   [
-    "src/components/security/TwoFactorChallenge.tsx",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d41541fa0d` · branch `main` · 2026-11-29 08:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2eeec8f447` · branch `main` · 2026-11-29 08:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2704,6 +2704,10 @@ _nenhum item encontrado_
   ```
   return { traceCount: 0, totalCost: 0, totalTokens: 0, avgLatency: 0, errorCount: 0 };
   ```
+- **clampScore(value: unknown)** — `src/services/agentSimulationRunService.ts`
+  ```
+  const n = typeof value === 'number' ? value : Number(value); if (!Number.isFinite(n)) return 0; return Math.max(0, Math.min(100, Math.round(n)));
+  ```
 - **applyView(rows: BaseRow[], view: BaseView)** — `src/services/basesService.ts`
   ```
   const filtered = rows.filter( (r) => !r.is_archived && view.filters.every((rule) => evalRule(r, rule)), ); if (!view.sortBy) return filtered; const dir = view.sortDir === "asc" ? 1 : -1; return [...filtered].sort((a, b) => cmp(getCell(a, view.sortBy!), String(getCell(b, view.sortBy!) ?? "")) * dir);
@@ -4068,7 +4072,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +562 linhas — lista completa em `context.json` | |
+| … +568 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

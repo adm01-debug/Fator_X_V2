@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d41541fa0df92a5a58fe03e19df38a45568f06a5",
+  "commit": "2eeec8f4471df5a5a618cab398af117bbd552eee",
   "branch": "main",
-  "data_commit": "2026-11-29T05:28:10-03:00",
+  "data_commit": "2026-11-29T05:46:12-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2eeec8f",
+    "data": "2026-11-29",
+    "assunto": "fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)"
+   },
    {
     "sha": "d41541f",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "a8b9e92",
     "data": "2026-11-28",
     "assunto": "fix(slack): cria view slack_dlq_stats ausente em producao (#230)"
-   },
-   {
-    "sha": "368113c",
-    "data": "2026-11-28",
-    "assunto": "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)"
    }
   ],
-  "arquivos_mudados_7d": 223,
+  "arquivos_mudados_7d": 225,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 154
+    "commits": 155
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2115,
-  "arquivos_codigo": 1507,
-  "linhas_codigo": 329549,
+  "arquivos_total": 2116,
+  "arquivos_codigo": 1508,
+  "linhas_codigo": 329856,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -512,15 +512,15 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52372
+   "linhas": 52506
   },
   "src/security.test.ts": {
    "arquivos": 1,
    "linhas": 43
   },
   "src/services": {
-   "arquivos": 174,
-   "linhas": 34606
+   "arquivos": 175,
+   "linhas": 34779
   },
   "src/stores": {
    "arquivos": 12,

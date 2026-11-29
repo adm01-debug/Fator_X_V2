@@ -5508,7 +5508,7 @@
    "modulo": "pages",
    "arquivos": 143,
    "testes": 0,
-   "linhas": 52372,
+   "linhas": 52506,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -6405,9 +6405,9 @@
   },
   {
    "modulo": "services",
-   "arquivos": 154,
+   "arquivos": 155,
    "testes": 0,
-   "linhas": 33361,
+   "linhas": 33534,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

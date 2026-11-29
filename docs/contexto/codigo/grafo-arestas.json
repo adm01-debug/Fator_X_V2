@@ -4485,13 +4485,16 @@
    "src/services/openclawDeployService.ts"
   ],
   "src/pages/AgentSimulationPage.tsx": [
+   "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
    "src/components/ui/slider.tsx",
-   "src/components/ui/textarea.tsx"
+   "src/components/ui/textarea.tsx",
+   "src/services/agentPromptSimulationService.ts",
+   "src/services/agentSimulationRunService.ts"
   ],
   "src/pages/AgentTemplatesPage.tsx": [
    "src/components/agents/TemplateLinkedSkillsPanel.tsx",
@@ -6248,6 +6251,11 @@
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
+  ],
+  "src/services/agentSimulationRunService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/edgeUrl.ts",
+   "src/services/agentPromptSimulationService.ts"
   ],
   "src/services/agentSkillLoadService.ts": [
    "src/integrations/supabase/externalClient.ts",

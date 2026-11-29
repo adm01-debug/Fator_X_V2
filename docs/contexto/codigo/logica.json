@@ -1,14 +1,14 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 300,
+ "total": 301,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
   "lib": 91,
   "python": 3,
-  "services": 174,
+  "services": 175,
   "stores": 12
  },
  "arquivos": [
@@ -781,7 +781,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 117,
+   "usado_por": 118,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -1342,9 +1342,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "pages"
+    "pages",
+    "services"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -4189,9 +4190,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "components/skills"
+    "components/skills",
+    "pages",
+    "services"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -4227,6 +4230,37 @@
     "pages"
    ],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/services/agentSimulationRunService.ts",
+   "camada": "services",
+   "exports": [
+    "SIMULATION_PERSONAS",
+    "SimulationPersona",
+    "SimulationPersonaResult",
+    "runSimulation"
+   ],
+   "export_default": null,
+   "linhas": 173,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY"
+   ],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [
+    "system",
+    "user"
+   ],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {

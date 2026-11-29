@@ -3079,6 +3079,7 @@
    "src/services/agentDraftVersionsService.ts",
    "src/services/agentGraphService.ts",
    "src/services/agentPromptSimulationService.ts",
+   "src/services/agentSimulationRunService.ts",
    "src/services/agentSkillLoadService.ts",
    "src/services/agentTestSimulationService.ts",
    "src/services/agentTracesService.ts",

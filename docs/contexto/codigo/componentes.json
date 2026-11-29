@@ -7223,7 +7223,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 25,
+   "usado_por": 26,
    "orfao": false
   },
   {
@@ -7548,7 +7548,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 193,
+   "usado_por": 192,
    "orfao": false
   },
   {
@@ -7731,7 +7731,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 132,
+   "usado_por": 133,
    "orfao": false
   },
   {
@@ -8509,7 +8509,7 @@
     "AgentSimulationPage"
    ],
    "export_default": "AgentSimulationPage",
-   "linhas": 89,
+   "linhas": 223,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

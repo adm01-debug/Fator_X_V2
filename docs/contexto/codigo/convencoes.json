@@ -16,7 +16,7 @@
    "src/services (9)"
   ],
   "servicos_logica": [
-   "src/services (174)",
+   "src/services (175)",
    "src/lib (91)",
    "src/stores (12)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)",
    "fix(chat): usa o prompt do Builder no chat com agente (#266)",
    "fix(seguranca): deploy respeita verify_jwt de cada edge (#264)",
    "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)",
-   "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)",
-   "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)"
+   "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
