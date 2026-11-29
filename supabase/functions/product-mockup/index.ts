@@ -2,7 +2,6 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   handleCorsPreflight,
-  jsonResponse,
   getCorsHeaders,
   checkRateLimit,
   createRateLimitResponse,
@@ -19,10 +18,6 @@ const MockupBodySchema = z
   .passthrough();
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
-
-function jsonResponse(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: jsonHeaders });
-}
 
 /**
  * product-mockup — AI-powered product photography pipeline
@@ -48,6 +43,15 @@ const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  // Helper local: as 19 chamadas abaixo usam (data, status) e o jsonResponse
+  // do _shared exige (req, data, status). Antes referenciava `jsonHeaders`, que
+  // n?o existe em _shared - a edge n?o carregava (ReferenceError em runtime).
+  const jsonResponse = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    });
 
   const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
