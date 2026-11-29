@@ -5,7 +5,7 @@
  * entrava direto. Este modal fecha o fluxo e aceita tanto o codigo do app
  * autenticador quanto um dos codigos de recuperacao (que e consumido).
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +30,12 @@ export function TwoFactorChallenge({ open, onCancel, onVerified }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [lowBackup, setLowBackup] = useState(false);
   const busyRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Foco programatico: o dialogo e modal e o campo e a unica acao util.
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
 
   async function submit() {
     if (busyRef.current) return;
@@ -80,7 +86,7 @@ export function TwoFactorChallenge({ open, onCancel, onVerified }: Props) {
 
         <div className="space-y-3">
           <Input
-            autoFocus
+            ref={inputRef}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             onKeyDown={(e) => {
