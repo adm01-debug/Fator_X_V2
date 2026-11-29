@@ -475,8 +475,8 @@
     },
     {
       "path": "supabase/functions/rag-ingest/index.ts",
-      "bytes": 7473,
-      "sha256": "6225dbb82c14f62c2f3810191896d3340bd9634d53f4a2dc38d122f9f102701b"
+      "bytes": 10613,
+      "sha256": "237dfc52579e85e9010bc3081bac28c174d251a8f40c2c2f82dd515ee4f791d3"
     },
     {
       "path": "supabase/functions/rag-rerank-v2/index.ts",
@@ -1927,7 +1927,7 @@
       "name": "rag-ingest",
       "entrypoint": "supabase/functions/rag-ingest/index.ts",
       "verify_jwt": true,
-      "source_sha256": "635f0e05f3a95d8ae13fbc560b32c44a3ae8b39970cd6ee4e7150c711b801d03",
+      "source_sha256": "86113d9f4762c3f727f3ded7eba73c7245757b8a3b1e47fa3f64603081f23c26",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -1942,6 +1942,7 @@
         "supabase/functions/_shared/validation.ts",
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/rag-embed-v2/embedder.ts",
         "supabase/functions/rag-ingest/index.ts"
       ]
     },
@@ -2655,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "43a6fbcc7ddfdc46f141b6af32d6ec42ceca2af3cb25813fe09787c7c214f92d"
+  "manifest_sha256": "ddfe47f08863cfc74e363b8023b88a3204ade4e71aac25fd4620f723568d4e64"
 }
