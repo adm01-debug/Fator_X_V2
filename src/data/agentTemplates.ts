@@ -34,7 +34,7 @@ export interface AgentTemplate extends AgentTemplateRaw {
   memory: string[];
 }
 
-function enrichTemplate(t: AgentTemplateRaw): AgentTemplate {
+export function enrichTemplate(t: AgentTemplateRaw): AgentTemplate {
   return {
     ...t,
     emoji: t.icon,
@@ -45,6 +45,7 @@ function enrichTemplate(t: AgentTemplateRaw): AgentTemplate {
     memory: t.config.memory_types,
   };
 }
+
 
 const RAW_TEMPLATES: AgentTemplateRaw[] = [
   {
