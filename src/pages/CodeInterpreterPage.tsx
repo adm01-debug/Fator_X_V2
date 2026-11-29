@@ -66,7 +66,6 @@ export default function CodeInterpreterPage() {
   const [current, setCurrent] = useState<CodeExecution | null>(null);
   const [liveStdout, setLiveStdout] = useState('');
   const [liveStderr, setLiveStderr] = useState('');
-  const [metrics, setMetrics] = useState<{ cpu: number[]; mem: number[] }>({ cpu: [], mem: [] });
 
   const loadHistory = async () => {
     try {
@@ -90,16 +89,11 @@ export default function CodeInterpreterPage() {
     setCurrent(null);
     setLiveStdout('');
     setLiveStderr('');
-    setMetrics({ cpu: [], mem: [] });
 
     try {
       await codeInterpreterService.streamExecute(runtime, code, (event, data) => {
         if (event === 'stdout') {
           setLiveStdout((prev) => prev + (data.chunk ?? ''));
-          setMetrics((prev) => ({
-            cpu: [...prev.cpu, Math.random() * 30 + 10].slice(-20),
-            mem: [...prev.mem, Math.random() * 20 + 40].slice(-20),
-          }));
         } else if (event === 'stderr') {
           setLiveStderr((prev) => prev + (data.chunk ?? ''));
         } else if (event === 'result') {
@@ -287,46 +281,7 @@ export default function CodeInterpreterPage() {
                       <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider">
                         Memory
                       </p>
-                      <p className="text-body-sm font-mono mt-1">
-                        {current?.memory_mb || (running ? '42.5' : '—')} MB
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-meta font-medium text-muted-foreground uppercase">
-                          CPU Load (%)
-                        </span>
-                        <span className="text-meta font-mono">Real-time</span>
-                      </div>
-                      <div className="h-16 flex items-end gap-1 px-1 bg-muted/10 rounded border border-border/30">
-                        {(running ? metrics.cpu : [2, 5, 3, 8, 4]).map((v, i) => (
-                          <div
-                            key={i}
-                            className="flex-1 bg-primary/40 rounded-t-sm"
-                            style={{ height: `${v}%` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-meta font-medium text-muted-foreground uppercase">
-                          Memory Pressure
-                        </span>
-                        <span className="text-meta font-mono">Isolated Sandbox</span>
-                      </div>
-                      <div className="h-16 flex items-end gap-1 px-1 bg-muted/10 rounded border border-border/30">
-                        {(running ? metrics.mem : [40, 42, 41, 43, 42]).map((v, i) => (
-                          <div
-                            key={i}
-                            className="flex-1 bg-nexus-blue/40 rounded-t-sm"
-                            style={{ height: `${v}%` }}
-                          />
-                        ))}
-                      </div>
+                      <p className="text-body-sm font-mono mt-1">{current?.memory_mb ?? '—'} MB</p>
                     </div>
                   </div>
 
