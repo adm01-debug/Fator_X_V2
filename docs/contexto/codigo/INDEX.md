@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2eeec8f4471df5a5a618cab398af117bbd552eee` (2026-11-29T05:46:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b2ec3a0b8e014d773ada03fdf7c5692893aa0d08` (2026-11-29T05:47:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1448), SQL (387), Markdown (135), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1448), SQL (387), Markdown (145), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2116 |
+| arquivos_total | 2126 |
 | arquivos_codigo | 1508 |
 | linhas_codigo | 329856 |
 | rotas | 153 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 271 |
 | workflows | 15 |
 | scripts | 47 |
-| docs_md | 135 |
+| docs_md | 145 |
 
 ## Onde ficam as coisas
 - telas: src/pages (142)
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15753 nós · 40025 arestas · 1423 comunidades · grafo do commit `2eeec8f4`
-- comunidades maiores: lucide-react (328), App.tsx (283), button.tsx (250), react (211), getCorsHeaders (173), cn (147), VendorsPage.tsx (142), logger.ts (126), mod.ts (118), templateSkillLinkService.ts (117), nexus-complete-test-suite.test.ts (116), useRBAC (115)
+- 15849 nós · 40377 arestas · 1427 comunidades · grafo do commit `b2ec3a0b`
+- comunidades maiores: lucide-react (354), App.tsx (301), select.tsx (248), react (224), ref_https (198), agentTypes.ts (195), logger.ts (157), templateSkillLinkService.ts (130), whatsapp-webhook/index.ts (115), cn (110), ref_node_fs (109), fetchWithTimeout (102)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -586,10 +586,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SLACK-INTEGRATION.md` — Integração Slack — Documentação Técnica (88 linhas)
 - `docs/TYPOGRAPHY-MIGRATION-REPORT.md` — Relatório da Migração de Tipografia — Fator X (79 linhas)
 - `docs/prod-readiness.md` (59 linhas)
-- subpastas de docs/: docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/adr (7), docs/agentes (6), docs/qa (6), docs/architecture (2), docs/contexto (2), docs/runbooks (2), docs/banco (1), docs/migration (1)
+- subpastas de docs/: docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/auditoria-funcionalidades-2026-11 (10), docs/adr (7), docs/agentes (6), docs/qa (6), docs/architecture (2), docs/contexto (2), docs/runbooks (2), docs/banco (1), docs/migration (1)
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `b2ec3a0` docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)
 - 2026-11-29 `2eeec8f` fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)
 - 2026-11-29 `d41541f` fix(chat): usa o prompt do Builder no chat com agente (#266)
 - 2026-11-29 `e9d6777` fix(seguranca): deploy respeita verify_jwt de cada edge (#264)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `1776940` fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)
 - 2026-11-29 `5e9d6a9` fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)
 - 2026-11-28 `3792882` fix(deploy): grava a implantacao no banco em vez de simular (#253)
-- 2026-11-28 `7609f20` fix(workflows): liga as arestas do editor ao motor de execucao (#252)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

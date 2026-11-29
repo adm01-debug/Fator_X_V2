@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "2eeec8f4471df5a5a618cab398af117bbd552eee",
+  "sha": "b2ec3a0b8e014d773ada03fdf7c5692893aa0d08",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 08:47 UTC",
-  "files_total": 2121,
+  "generated_at": "2026-11-29 09:13 UTC",
+  "files_total": 2131,
   "code_files": 1896,
   "code_lines": 375187
  },
@@ -201264,10 +201264,28 @@
   }
  },
  "git": {
-  "sha": "2eeec8f4471df5a5a618cab398af117bbd552eee",
+  "sha": "b2ec3a0b8e014d773ada03fdf7c5692893aa0d08",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "b2ec3a0",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)",
+    "files": [
+     "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
+     "docs/auditoria-funcionalidades-2026-11/01-agentes-skills.md",
+     "docs/auditoria-funcionalidades-2026-11/02-inteligencia-modelos.md",
+     "docs/auditoria-funcionalidades-2026-11/03-memoria-conhecimento.md",
+     "docs/auditoria-funcionalidades-2026-11/04-dados-integracoes.md",
+     "docs/auditoria-funcionalidades-2026-11/05-workflows-automacao-eval.md",
+     "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md",
+     "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md",
+     "docs/auditoria-funcionalidades-2026-11/08-deploy-plataforma-backlogs.md",
+     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md"
+    ]
+   },
    {
     "sha": "2eeec8f",
     "date": "2026-11-29",
@@ -201587,18 +201605,6 @@
      "src/services/secretsRotationService.ts",
      "supabase/migrations/20261129020000_religar_slo_e_rotacao.sql"
     ]
-   },
-   {
-    "sha": "9af8878",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)",
-    "files": [
-     "src/contexts/AuthContext.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/test/auth-context-signin.test.tsx",
-     "supabase/migrations/20261129019000_religar_seguranca_auth.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -201608,15 +201614,51 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    6
+    5
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     2
    ],
    [
-    "src/contexts/AuthContext.tsx",
-    2
+    "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/01-agentes-skills.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/02-inteligencia-modelos.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/03-memoria-conhecimento.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/04-dados-integracoes.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/05-workflows-automacao-eval.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/08-deploy-plataforma-backlogs.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
+    1
    ],
    [
     "src/pages/AgentSimulationPage.tsx",
@@ -201644,42 +201686,6 @@
    ],
    [
     "supabase/functions/rag-ingest/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/kb-analyze-gaps/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/memory-manager/index.ts",
-    1
-   ],
-   [
-    "src/services/credentialVaultService.ts",
-    1
-   ],
-   [
-    "src/test/credential-vault.test.ts",
-    1
-   ],
-   [
-    "src/tests/automation-services.test.ts",
-    1
-   ],
-   [
-    "src/tests/nexus-complete-test-suite.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261129170000_credential_vault_servidor.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261129160000_totp_correto.sql",
     1
    ]
   ]

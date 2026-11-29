@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2eeec8f4471df5a5a618cab398af117bbd552eee",
+  "commit": "b2ec3a0b8e014d773ada03fdf7c5692893aa0d08",
   "branch": "main",
-  "data_commit": "2026-11-29T05:46:12-03:00",
+  "data_commit": "2026-11-29T05:47:17-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "b2ec3a0",
+    "data": "2026-11-29",
+    "assunto": "docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)"
+   },
    {
     "sha": "2eeec8f",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "aff95c2",
     "data": "2026-11-28",
     "assunto": "fix(forum): devolve leitura publica anonima das threads publicadas (#232)"
-   },
-   {
-    "sha": "a8b9e92",
-    "data": "2026-11-28",
-    "assunto": "fix(slack): cria view slack_dlq_stats ausente em producao (#230)"
    }
   ],
-  "arquivos_mudados_7d": 225,
+  "arquivos_mudados_7d": 235,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 155
+    "commits": 156
    },
    {
     "autor": "dependabot[bot]",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2116,
+  "arquivos_total": 2126,
   "arquivos_codigo": 1508,
   "linhas_codigo": 329856,
   "rotas": 153,
@@ -327,7 +327,7 @@
   "testes": 271,
   "workflows": 15,
   "scripts": 47,
-  "docs_md": 135
+  "docs_md": 145
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
