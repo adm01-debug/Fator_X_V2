@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `491837eda9ea6f9197c057a83ed72cf8d8f21436` (2026-11-28T23:25:55-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7609f20b95060b4c49921512e49aef52cdb32193` (2026-11-28T23:38:02-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2107 |
 | arquivos_codigo | 1505 |
-| linhas_codigo | 328715 |
+| linhas_codigo | 328725 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -437,13 +437,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15712 nós · 39933 arestas · 1416 comunidades · grafo do commit `491837ed`
+- 15712 nós · 39933 arestas · 1416 comunidades · grafo do commit `7609f20b`
 - comunidades maiores: lucide-react (265), App.tsx (234), mod.ts (215), button.tsx (211), logger.ts (195), react (184), PageHeader.tsx (181), notesService.ts (130), cn (123), ref_node_fs (117), templateSkillLinkService.ts (111), getWorkspaceId (110)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (32)
+- supabase/deployment-manifest.json (33)
 - package-lock.json (27)
 - package.json (26)
 - .github/workflows/ci.yml (10)
@@ -452,12 +452,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/migration/MATRIZ_EDGE_TABELA.md (7)
 - .github/workflows/edge-deploy.yml (6)
 - scripts/automation.config.json (5)
+- supabase/functions/workflow-engine-v2/index.ts (5)
 - .github/workflows/contexto.yml (4)
 - .github/workflows/guards.yml (4)
 - src/components/layout/AppSidebar.tsx (4)
 - src/pages/FineTuningPage.tsx (4)
 - src/services/securityService.ts (4)
-- supabase/config.toml (4)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `7609f20` fix(workflows): liga as arestas do editor ao motor de execucao (#252)
 - 2026-11-28 `491837e` fix(datahub): restringe run_query a allowlist com service_role (#251)
 - 2026-11-28 `1f20d51` fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)
 - 2026-11-28 `50cbedd` fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `8e31df0` feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)
 - 2026-11-28 `bd77db9` fix(seguranca): fecha escalacao via SECURITY DEFINER sem search_path (#223)
 - 2026-11-28 `c72cccb` fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)
-- 2026-11-28 `9af8878` fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
