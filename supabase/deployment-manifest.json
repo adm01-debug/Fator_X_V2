@@ -245,8 +245,8 @@
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
-      "bytes": 12758,
-      "sha256": "d34111d06dcc614c48f46f7ef59a2cee8701fdb5822471ee13cea67a66bc6410"
+      "bytes": 13215,
+      "sha256": "12ada4cbe564f9df68ec1181c625963fbdb5d44935cf107b793fdbed95af6fcf"
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
@@ -1114,7 +1114,7 @@
       "name": "datahub-mcp-server",
       "entrypoint": "supabase/functions/datahub-mcp-server/index.ts",
       "verify_jwt": true,
-      "source_sha256": "2ab53b2d6ee96aee7e2efc6020abb1a3c8d943cc0cc3785d687452002b4a313f",
+      "source_sha256": "9ffb66c3346debe2faaaeb5c5146e8ffd6fe4b55e82cb13c6a0151d430772a1c",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2655,5 +2655,5 @@
       ]
     }
   ],
-  "manifest_sha256": "711b35642826533a5b85c683b6a0b3af79b1deb0337512bbaf492859d4df1d5d"
+  "manifest_sha256": "69a5ba9785111fe72215bc81343f1cea73418187e5de98b04f3434d234fc8b4c"
 }
