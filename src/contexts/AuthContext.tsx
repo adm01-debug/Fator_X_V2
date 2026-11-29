@@ -9,7 +9,9 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; needs2fa?: boolean }>;
+  pending2fa: boolean;
+  clearPending2fa: () => Promise<void>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;
@@ -19,6 +21,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+
+  const [pending2fa, setPending2fa] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -119,13 +123,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Espelha `is_mfa_valid_for_role()`: o segundo fator do produto é o TOTP
       // em `user_2fa`, não o AAL2 do Supabase Auth.
+      const { data: status } = await supabase.rpc('get_my_2fa_status');
+      const row = Array.isArray(status) ? status[0] : status;
+      if (row?.enabled) {
+        // Ha 2FA ativo: a sessao so vale depois de `verify_my_2fa_or_backup`.
+        setPending2fa(true);
+        return { error: null, needs2fa: true };
+      }
+
       if (roleData?.role_key === 'workspace_admin') {
-        const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        const { data: status } = await supabase.rpc('get_my_2fa_status');
-        const has2fa = Boolean(status?.[0]?.enabled);
-        if (!has2fa && mfaData?.currentLevel !== 'aal2') {
-          logger.warn('Admin sem segundo fator ativo', { userId: data.user.id });
-        }
+        logger.warn('Admin sem segundo fator ativo', { userId: data.user.id });
       }
     }
 
@@ -133,6 +140,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    setPending2fa(false);
+    await supabase.auth.signOut();
+  };
+
+  // Chamado quando o usuario desiste do desafio: encerra a sessao parcial.
+  const clearPending2fa = async () => {
+    setPending2fa(false);
     await supabase.auth.signOut();
   };
 
@@ -150,7 +164,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, session, loading, signUp, signIn, signOut, resetPassword, updatePassword }}
+      value={{
+        user,
+        session,
+        loading,
+        signUp,
+        signIn,
+        signOut,
+        resetPassword,
+        updatePassword,
+        pending2fa,
+        clearPending2fa,
+      }}
     >
       {children}
     </AuthContext.Provider>
@@ -163,6 +188,8 @@ const FALLBACK_AUTH: AuthContextType = {
   loading: true,
   signUp: async () => ({ error: new Error('AuthProvider not mounted') }),
   signIn: async () => ({ error: new Error('AuthProvider not mounted') }),
+  pending2fa: false,
+  clearPending2fa: async () => {},
   signOut: async () => {},
   resetPassword: async () => ({ error: new Error('AuthProvider not mounted') }),
   updatePassword: async () => ({ error: new Error('AuthProvider not mounted') }),

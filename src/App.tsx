@@ -20,6 +20,7 @@ import { ChaosBanner } from '@/components/shared/ChaosBanner';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SignedUrlCacheDebugPanel } from '@/components/debug/SignedUrlCacheDebugPanel';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { TwoFactorChallengeGate } from '@/components/security/TwoFactorChallengeGate';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProtectedRoute } from '@/components/rbac/ProtectedRoute';
 import type { ReactNode } from 'react';
@@ -236,6 +237,7 @@ const App = () => {
               <Sonner />
               <SignedUrlCacheDebugPanel />
               <BrowserRouter>
+                <TwoFactorChallengeGate />
                 <Routes>
                   <Route
                     path="/auth"
