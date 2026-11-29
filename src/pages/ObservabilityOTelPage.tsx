@@ -196,9 +196,9 @@ export default function ObservabilityOTelPage() {
                             Latência
                           </p>
                           <p className="text-body-sm font-bold font-mono text-nexus-amber">
-                            {(trace.data?.latency_ms as number | undefined) ||
-                              Math.floor(Math.random() * 800)}
-                            ms
+                            {typeof trace.data?.latency_ms === 'number'
+                              ? `${trace.data.latency_ms} ms`
+                              : '—'}
                           </p>
                         </div>
                         <div className="text-right w-24 hidden md:block">
@@ -206,9 +206,9 @@ export default function ObservabilityOTelPage() {
                             Consumo
                           </p>
                           <p className="text-body-sm font-bold font-mono text-primary">
-                            {(trace.data?.tokens as number | undefined) ||
-                              Math.floor(Math.random() * 2000)}{' '}
-                            tks
+                            {typeof trace.data?.tokens === 'number'
+                              ? `${trace.data.tokens} tks`
+                              : '—'}
                           </p>
                         </div>
                         <div className="text-right">
