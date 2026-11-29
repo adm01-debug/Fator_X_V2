@@ -26,54 +26,38 @@ import type {
   VaultStats,
 } from './types/credentialVaultTypes';
 
-/* ── Encryption (AES-256-GCM via Web Crypto API) ── */
-
-const VAULT_KEY_NAME = 'nexus-vault-master-key-v1';
-
-async function getOrCreateMasterKey(): Promise<CryptoKey> {
-  const encoder = new TextEncoder();
-  const seed = encoder.encode(VAULT_KEY_NAME + '-promo-brindes-2026');
-  const keyMaterial = await crypto.subtle.importKey('raw', seed, { name: 'PBKDF2' }, false, [
-    'deriveKey',
-  ]);
-  return crypto.subtle.deriveKey(
-    {
-      name: 'PBKDF2',
-      salt: encoder.encode('nexus-vault-salt-v1'),
-      iterations: 100000,
-      hash: 'SHA-256',
-    },
-    keyMaterial,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt'],
-  );
-}
+/* Encryption (Supabase Vault, server-side)
+ *
+ * A chave mestra fica no servidor. Antes, a chave AES era derivada de
+ * constantes escritas neste arquivo, que vai para o bundle publico: qualquer
+ * visitante decifrava o cofre inteiro. Agora o cliente so recebe um
+ * identificador `vault:<uuid>` e nunca a chave.
+ */
 
 export async function encryptData(data: CredentialData): Promise<string> {
-  const key = await getOrCreateMasterKey();
-  const plaintext = new TextEncoder().encode(JSON.stringify(data));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
-  const combined = new Uint8Array(iv.length + new Uint8Array(ciphertext).length);
-  combined.set(iv);
-  combined.set(new Uint8Array(ciphertext), iv.length);
-  return btoa(String.fromCharCode(...combined));
+  const { data: ref, error } = await supabase.rpc('vault_create_credential', {
+    _name: `credential-vault-${crypto.randomUUID()}`,
+    _plaintext: JSON.stringify(data),
+  });
+  if (error) throw error;
+  if (typeof ref !== 'string') throw new Error('vault_create_credential nao retornou referencia');
+  return ref;
 }
 
-export async function decryptData(encrypted: string): Promise<CredentialData> {
-  const key = await getOrCreateMasterKey();
-  const combined = new Uint8Array(
-    atob(encrypted)
-      .split('')
-      .map((c) => c.charCodeAt(0)),
-  );
-  const plaintext = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: combined.slice(0, 12) },
-    key,
-    combined.slice(12),
-  );
-  return JSON.parse(new TextDecoder().decode(plaintext));
+export async function decryptData(ref: string): Promise<CredentialData> {
+  const { data: plaintext, error } = await supabase.rpc('vault_read_credential', { _ref: ref });
+  if (error) throw error;
+  if (typeof plaintext !== 'string') throw new Error('credencial indisponivel no Vault');
+  return JSON.parse(plaintext) as CredentialData;
+}
+
+async function reencryptData(ref: string, data: CredentialData): Promise<string> {
+  const { data: next, error } = await supabase.rpc('vault_update_credential', {
+    _ref: ref,
+    _plaintext: JSON.stringify(data),
+  });
+  if (error) throw error;
+  return typeof next === 'string' ? next : ref;
 }
 
 /* ── Audit Logging ── */
@@ -221,7 +205,17 @@ export async function updateCredential(
   if (updates.allowed_agents !== undefined) patch.allowed_agents = updates.allowed_agents;
   if (updates.allowed_workflows !== undefined) patch.allowed_workflows = updates.allowed_workflows;
   if (updates.tags !== undefined) patch.tags = updates.tags;
-  if (updates.data) patch.encrypted_data = await encryptData(updates.data);
+  if (updates.data) {
+    const current = await fromTable('credential_vault')
+      .select('encrypted_data')
+      .eq('id', id)
+      .single();
+    if (current.error) throw current.error;
+    patch.encrypted_data = await reencryptData(
+      (current.data as { encrypted_data: string }).encrypted_data,
+      updates.data,
+    );
+  }
   const { data, error } = await fromTable('credential_vault')
     .update(patch)
     .eq('id', id)
@@ -238,13 +232,16 @@ export async function rotateCredential(
 ): Promise<CredentialEntry> {
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData?.user?.id ?? null;
-  const encrypted = await encryptData(newData);
   const now = new Date();
   const existing = await fromTable('credential_vault')
-    .select('rotation_interval_days')
+    .select('rotation_interval_days, encrypted_data')
     .eq('id', id)
     .single();
   if (existing.error) throw existing.error;
+  const encrypted = await reencryptData(
+    (existing.data as { encrypted_data: string }).encrypted_data,
+    newData,
+  );
   let nextRotation: string | null = null;
   const interval = (existing.data as Record<string, unknown>).rotation_interval_days as
     number | null;

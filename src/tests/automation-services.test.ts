@@ -56,27 +56,64 @@ import {
   type CredentialData,
 } from '@/services/credentialVaultService';
 
-import {
-  renderTemplate,
-  NOTIFICATION_PRESETS,
-} from '@/services/notificationEngineService';
+vi.mock('@/integrations/supabase/client', () => {
+  const store = new Map<string, string>();
+  return {
+    supabase: {
+      rpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+        if (name === 'vault_create_credential' || name === 'vault_update_credential') {
+          if (name === 'vault_create_credential') {
+            const id = crypto.randomUUID();
+            store.set(id, args._plaintext as string);
+            return { data: `vault:${id}`, error: null };
+          }
+          store.set((args._ref as string).slice(6), args._plaintext as string);
+          return { data: args._ref, error: null };
+        }
+        if (name === 'vault_read_credential') {
+          const ref = args._ref as string;
+          if (!ref.startsWith('vault:')) return { data: null, error: null };
+          return { data: store.get(ref.slice(6)) ?? null, error: null };
+        }
+        return { data: null, error: { message: 'rpc nao mockada: ' + name } };
+      }),
+      auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'u-test' } } })) },
+      // consultas de tabela caem no fallback do servico; aqui so precisam existir
+      from: vi.fn(() => {
+        const chain: Record<string, unknown> = {};
+        const self = () => chain;
+        for (const m of [
+          'select',
+          'eq',
+          'is',
+          'order',
+          'limit',
+          'contains',
+          'update',
+          'insert',
+          'delete',
+          'single',
+          'maybeSingle',
+        ]) {
+          chain[m] = vi.fn(self);
+        }
+        chain.then = (res: (v: unknown) => unknown) =>
+          Promise.resolve({ data: [], error: { message: 'mock sem tabela' } }).then(res);
+        return chain;
+      }),
+    },
+  };
+});
 
-import {
-  BUILTIN_TEMPLATES,
-} from '@/services/automationTemplateService';
+import { renderTemplate, NOTIFICATION_PRESETS } from '@/services/notificationEngineService';
 
-import {
-  type ExecutionRecord,
-  compareExecutions,
-} from '@/services/executionHistoryService';
+import { BUILTIN_TEMPLATES } from '@/services/automationTemplateService';
 
-import {
-  BUILTIN_CONNECTORS,
-} from '@/services/connectorRegistryService';
+import { type ExecutionRecord, compareExecutions } from '@/services/executionHistoryService';
 
-import {
-  QUEUE_PRESETS,
-} from '@/services/queueManagerService';
+import { BUILTIN_CONNECTORS } from '@/services/connectorRegistryService';
+
+import { QUEUE_PRESETS } from '@/services/queueManagerService';
 
 import {
   type BatchStatus,
@@ -193,7 +230,10 @@ describe('CronSchedulerService', () => {
 
     it('todas as expressions dos presets devem ser parseáveis', () => {
       for (const [key, preset] of Object.entries(CRON_PRESETS)) {
-        expect(() => parseCronExpression(preset.expression), `Preset ${key} inválido`).not.toThrow();
+        expect(
+          () => parseCronExpression(preset.expression),
+          `Preset ${key} inválido`,
+        ).not.toThrow();
       }
     });
   });
@@ -303,13 +343,21 @@ describe('WebhookTriggerService', () => {
 describe('RetryEngineService', () => {
   describe('calculateDelay', () => {
     it('deve calcular delay fixo', () => {
-      const policy: RetryPolicy = { ...DEFAULT_RETRY_POLICY, backoff_strategy: 'fixed', initial_delay_ms: 1000 };
+      const policy: RetryPolicy = {
+        ...DEFAULT_RETRY_POLICY,
+        backoff_strategy: 'fixed',
+        initial_delay_ms: 1000,
+      };
       expect(calculateDelay(1, policy)).toBe(1000);
       expect(calculateDelay(5, policy)).toBe(1000);
     });
 
     it('deve calcular delay linear', () => {
-      const policy: RetryPolicy = { ...DEFAULT_RETRY_POLICY, backoff_strategy: 'linear', initial_delay_ms: 1000 };
+      const policy: RetryPolicy = {
+        ...DEFAULT_RETRY_POLICY,
+        backoff_strategy: 'linear',
+        initial_delay_ms: 1000,
+      };
       expect(calculateDelay(1, policy)).toBe(1000);
       expect(calculateDelay(3, policy)).toBe(3000);
     });
@@ -569,18 +617,17 @@ describe('CredentialVaultService', () => {
 describe('NotificationEngineService', () => {
   describe('renderTemplate', () => {
     it('deve renderizar variáveis simples', () => {
-      const result = renderTemplate(
-        'Olá {{name}}, seu pedido #{{order_id}} foi aprovado!',
-        { name: 'João', order_id: '12345' },
-      );
+      const result = renderTemplate('Olá {{name}}, seu pedido #{{order_id}} foi aprovado!', {
+        name: 'João',
+        order_id: '12345',
+      });
       expect(result).toBe('Olá João, seu pedido #12345 foi aprovado!');
     });
 
     it('deve renderizar variáveis aninhadas', () => {
-      const result = renderTemplate(
-        'Cliente: {{client.name}}, Cidade: {{client.address.city}}',
-        { client: { name: 'Promo Brindes', address: { city: 'São Paulo' } } },
-      );
+      const result = renderTemplate('Cliente: {{client.name}}, Cidade: {{client.address.city}}', {
+        client: { name: 'Promo Brindes', address: { city: 'São Paulo' } },
+      });
       expect(result).toBe('Cliente: Promo Brindes, Cidade: São Paulo');
     });
 
@@ -663,7 +710,9 @@ describe('AutomationTemplateService', () => {
         for (const step of tpl.steps) {
           expect(step.order).toBeGreaterThan(0);
           expect(step.name).toBeTruthy();
-          expect(['trigger', 'action', 'condition', 'loop', 'delay', 'notification']).toContain(step.type);
+          expect(['trigger', 'action', 'condition', 'loop', 'delay', 'notification']).toContain(
+            step.type,
+          );
           expect(step.service).toBeTruthy();
           expect(['stop', 'continue', 'retry']).toContain(step.on_error);
         }
@@ -711,8 +760,30 @@ describe('ExecutionHistoryService', () => {
       error: null,
       error_stack: null,
       steps: [
-        { step_id: 's1', step_name: 'Step 1', step_type: 'action', status: 'success', input: {}, output: {}, error: null, started_at: '2026-04-05T10:00:00Z', completed_at: '2026-04-05T10:00:01Z', duration_ms: 1000 },
-        { step_id: 's2', step_name: 'Step 2', step_type: 'action', status: 'success', input: {}, output: {}, error: null, started_at: '2026-04-05T10:00:01Z', completed_at: '2026-04-05T10:00:03Z', duration_ms: 2000 },
+        {
+          step_id: 's1',
+          step_name: 'Step 1',
+          step_type: 'action',
+          status: 'success',
+          input: {},
+          output: {},
+          error: null,
+          started_at: '2026-04-05T10:00:00Z',
+          completed_at: '2026-04-05T10:00:01Z',
+          duration_ms: 1000,
+        },
+        {
+          step_id: 's2',
+          step_name: 'Step 2',
+          step_type: 'action',
+          status: 'success',
+          input: {},
+          output: {},
+          error: null,
+          started_at: '2026-04-05T10:00:01Z',
+          completed_at: '2026-04-05T10:00:03Z',
+          duration_ms: 2000,
+        },
       ],
       started_at: '2026-04-05T10:00:00Z',
       completed_at: '2026-04-05T10:00:03Z',
@@ -916,7 +987,8 @@ describe('Integração entre Serviços', () => {
     const connectorSlugs = BUILTIN_CONNECTORS.map((c) => c.slug);
     for (const tpl of BUILTIN_TEMPLATES) {
       for (const integration of tpl.required_integrations) {
-        if (['llm', 'logic', 'scheduler', 'notification', 'webhook', 'slack'].includes(integration)) continue;
+        if (['llm', 'logic', 'scheduler', 'notification', 'webhook', 'slack'].includes(integration))
+          continue;
         expect(
           connectorSlugs,
           `Template "${tpl.name}" requer "${integration}" mas não existe no registry`,

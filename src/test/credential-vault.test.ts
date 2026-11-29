@@ -4,24 +4,57 @@
  * Covers: encryptData/decryptData (crypto round-trip),
  * CREDENTIAL_TEMPLATES constant.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { supabase } from '@/integrations/supabase/client';
 import { encryptData, decryptData, CREDENTIAL_TEMPLATES } from '@/services/credentialVaultService';
 
-// ──────── encryptData / decryptData ────────
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    rpc: vi.fn(),
+    auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'u1' } } })) },
+  },
+}));
 
-describe('credentialVaultService — encryption round-trip', () => {
-  it('encrypts and decrypts simple credentials', async () => {
-    const original = { api_key: 'sk-12345', secret: 'mysecret' };
-    const encrypted = await encryptData(original);
+// encryptData / decryptData (Supabase Vault, server-side)
 
-    expect(typeof encrypted).toBe('string');
-    expect(encrypted).not.toContain('sk-12345');
+describe('credentialVaultService - credenciais no Vault do servidor', () => {
+  const store = new Map<string, string>();
+  let rpcCalls: { name: string; args: Record<string, unknown> }[] = [];
 
-    const decrypted = await decryptData(encrypted);
-    expect(decrypted).toEqual(original);
+  beforeEach(() => {
+    store.clear();
+    rpcCalls = [];
+    vi.mocked(supabase.rpc).mockImplementation((async (
+      name: string,
+      args: Record<string, unknown>,
+    ) => {
+      rpcCalls.push({ name, args });
+      if (name === 'vault_create_credential') {
+        const id = crypto.randomUUID();
+        store.set(id, args._plaintext as string);
+        return { data: `vault:${id}`, error: null };
+      }
+      if (name === 'vault_read_credential') {
+        const ref = args._ref as string;
+        const id = ref.startsWith('vault:') ? ref.slice(6) : '';
+        return { data: store.get(id) ?? null, error: null };
+      }
+      if (name === 'vault_update_credential') {
+        const ref = args._ref as string;
+        store.set(ref.slice(6), args._plaintext as string);
+        return { data: ref, error: null };
+      }
+      return { data: null, error: { message: 'rpc desconhecida' } };
+    }) as never);
   });
 
-  it('encrypts and decrypts complex nested data', async () => {
+  it('devolve uma referencia do Vault e nao o segredo', async () => {
+    const encrypted = await encryptData({ api_key: 'sk-12345', secret: 'mysecret' });
+    expect(encrypted).toMatch(/^vault:[0-9a-f-]{36}$/);
+    expect(encrypted).not.toContain('sk-12345');
+  });
+
+  it('faz round-trip de credencial aninhada', async () => {
     const original = {
       host: 'db.example.com',
       port: 5432,
@@ -30,50 +63,48 @@ describe('credentialVaultService — encryption round-trip', () => {
       ssl: true,
       empty: null,
     };
-    const encrypted = await encryptData(original);
-    const decrypted = await decryptData(encrypted);
+    const decrypted = await decryptData(await encryptData(original));
     expect(decrypted).toEqual(original);
   });
 
-  it('encrypted output is base64', async () => {
-    const encrypted = await encryptData({ key: 'value' });
-    // Valid base64 should decode without error
-    expect(() => atob(encrypted)).not.toThrow();
+  it('usa a RPC do servidor em vez de cifrar no navegador', async () => {
+    await encryptData({ key: 'value' });
+    expect(rpcCalls.map((c) => c.name)).toContain('vault_create_credential');
+    expect(rpcCalls[0].args._plaintext).toBe(JSON.stringify({ key: 'value' }));
   });
 
-  it('each encryption produces different ciphertext (random IV)', async () => {
-    const data = { key: 'same-value' };
-    const enc1 = await encryptData(data);
-    const enc2 = await encryptData(data);
-    expect(enc1).not.toBe(enc2); // Different IVs → different ciphertext
+  it('cada gravacao gera uma referencia distinta', async () => {
+    const a = await encryptData({ key: 'same-value' });
+    const b = await encryptData({ key: 'same-value' });
+    expect(a).not.toBe(b);
   });
 
-  it('handles empty credentials', async () => {
-    const original = {};
-    const encrypted = await encryptData(original);
-    const decrypted = await decryptData(encrypted);
-    expect(decrypted).toEqual(original);
+  it('aceita credencial vazia', async () => {
+    const decrypted = await decryptData(await encryptData({}));
+    expect(decrypted).toEqual({});
   });
 
-  it('handles special characters in values', async () => {
+  it('preserva caracteres especiais', async () => {
     const original = {
       password: 'p@$$w0rd!#%^&*()_+-=[]{}|;:,.<>?/~`',
-      unicode: 'Ação Conexão Ñ',
+      unicode: 'Acao Conexao',
     };
-    const encrypted = await encryptData(original);
-    const decrypted = await decryptData(encrypted);
-    expect(decrypted).toEqual(original);
+    expect(await decryptData(await encryptData(original))).toEqual(original);
   });
 
-  it('rejects tampered ciphertext', async () => {
-    const encrypted = await encryptData({ secret: 'data' });
-    // Tamper with the base64 string
-    const chars = encrypted.split('');
-    const idx = Math.floor(chars.length / 2);
-    chars[idx] = chars[idx] === 'A' ? 'B' : 'A';
-    const tampered = chars.join('');
+  it('rejeita referencia inexistente no Vault', async () => {
+    vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: null, error: null } as never);
+    await expect(decryptData('vault:00000000-0000-0000-0000-000000000000')).rejects.toThrow(
+      /indisponivel/,
+    );
+  });
 
-    await expect(decryptData(tampered)).rejects.toThrow();
+  it('propaga erro da RPC', async () => {
+    vi.mocked(supabase.rpc).mockResolvedValueOnce({
+      data: null,
+      error: { message: 'sem permissao' },
+    } as never);
+    await expect(encryptData({ k: 'v' })).rejects.toBeTruthy();
   });
 });
 

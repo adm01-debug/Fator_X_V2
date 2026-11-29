@@ -14839,6 +14839,18 @@ export type Database = {
           remaining_backup: number
         }[]
       }
+      vault_create_credential: {
+        Args: { _name: string; _plaintext: string }
+        Returns: string
+      }
+      vault_read_credential: {
+        Args: { _ref: string }
+        Returns: string
+      }
+      vault_update_credential: {
+        Args: { _ref: string; _plaintext: string }
+        Returns: string
+      }
       get_oncall_with_contacts: {
         Args: { _workspace_id: string }
         Returns: {

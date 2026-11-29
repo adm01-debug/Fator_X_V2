@@ -34,6 +34,55 @@ import {
 } from '@/services/retryEngineService';
 
 import { encryptData, decryptData, CREDENTIAL_TEMPLATES } from '@/services/credentialVaultService';
+
+vi.mock('@/integrations/supabase/client', () => {
+  const store = new Map<string, string>();
+  return {
+    supabase: {
+      rpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+        if (name === 'vault_create_credential' || name === 'vault_update_credential') {
+          if (name === 'vault_create_credential') {
+            const id = crypto.randomUUID();
+            store.set(id, args._plaintext as string);
+            return { data: `vault:${id}`, error: null };
+          }
+          store.set((args._ref as string).slice(6), args._plaintext as string);
+          return { data: args._ref, error: null };
+        }
+        if (name === 'vault_read_credential') {
+          const ref = args._ref as string;
+          if (!ref.startsWith('vault:')) return { data: null, error: null };
+          return { data: store.get(ref.slice(6)) ?? null, error: null };
+        }
+        return { data: null, error: { message: 'rpc nao mockada: ' + name } };
+      }),
+      auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'u-test' } } })) },
+      // consultas de tabela caem no fallback do servico; aqui so precisam existir
+      from: vi.fn(() => {
+        const chain: Record<string, unknown> = {};
+        const self = () => chain;
+        for (const m of [
+          'select',
+          'eq',
+          'is',
+          'order',
+          'limit',
+          'contains',
+          'update',
+          'insert',
+          'delete',
+          'single',
+          'maybeSingle',
+        ]) {
+          chain[m] = vi.fn(self);
+        }
+        chain.then = (res: (v: unknown) => unknown) =>
+          Promise.resolve({ data: [], error: { message: 'mock sem tabela' } }).then(res);
+        return chain;
+      }),
+    },
+  };
+});
 import { renderTemplate, NOTIFICATION_PRESETS } from '@/services/notificationEngineService';
 import { BUILTIN_TEMPLATES } from '@/services/automationTemplateService';
 import { compareExecutions } from '@/services/executionHistoryService';
