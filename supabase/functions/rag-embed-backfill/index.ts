@@ -15,6 +15,7 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { authenticateRequest } from '../_shared/auth.ts';
 
 const BATCH_SIZE = 20;
 const MAX_ROWS = 200;
@@ -84,6 +85,21 @@ Deno.serve(async (req) => {
   const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
   const admin = createClient(supabaseUrl, serviceKey);
 
+  // Esta edge grava com service_role em agent_memories_v2 e chunks de TODOS os
+  // workspaces e estava publicada com verify_jwt:false, ou seja, qualquer um na
+  // internet disparava o backfill. Agora: service role (cron / chamada interna)
+  // roda global; usuario autenticado so pode escopar por um document_id do
+  // proprio workspace. Sem credencial valida, 401.
+  const authHeaderRaw = req.headers.get('Authorization') ?? '';
+  const bearer = authHeaderRaw.replace(/^Bearer\s+/i, '');
+  const isInternal = bearer.length > 0 && bearer === serviceKey;
+  let callerWorkspaceId: string | null = null;
+  if (!isInternal) {
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    callerWorkspaceId = auth.workspaceId;
+  }
+
   // Registra falha de embedding num chunk, incrementando embed_attempts e
   // gravando o motivo. Falhas consecutivas elevam o contador até o limite (5):
   // quando o provedor volta, o chunk 'failed' com embed_attempts < 5 volta ao retry.
@@ -113,18 +129,45 @@ Deno.serve(async (req) => {
     const reqBody = (await req.json().catch(() => null)) as { document_id?: string } | null;
     const scopeDocumentId = reqBody?.document_id ?? null;
 
-    // 1. Busca linhas pendentes (content não vazio, embedding NULL, attempts < 3)
-    const { data: rows, error: fetchErr } = await admin
-      .from('agent_memories_v2')
-      .select('id, content')
-      .is('embedding', null)
-      .lt('embed_attempts', 3)
-      .not('content', 'is', null)
-      .order('created_at', { ascending: true })
-      .limit(MAX_ROWS);
+    // Usuario comum so processa documento do proprio workspace.
+    if (!isInternal) {
+      if (!scopeDocumentId) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'document_id obrigatorio para chamada de usuario' }),
+          { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
+        );
+      }
+      const { data: doc } = await admin
+        .from('documents')
+        .select('id')
+        .eq('id', scopeDocumentId)
+        .eq('workspace_id', callerWorkspaceId)
+        .maybeSingle();
+      if (!doc) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Documento nao encontrado neste workspace' }),
+          { status: 404, headers: { ...cors, 'Content-Type': 'application/json' } },
+        );
+      }
+    }
 
-    if (fetchErr) throw fetchErr;
-    const pending = (rows ?? []).filter((r: MemoryRow) => r.content && r.content.length >= 10);
+    // 1. Busca linhas pendentes (content não vazio, embedding NULL, attempts < 3)
+    let pending: MemoryRow[] = [];
+    if (isInternal) {
+      const { data: rows, error: fetchErr } = await admin
+        .from('agent_memories_v2')
+        .select('id, content')
+        .is('embedding', null)
+        .lt('embed_attempts', 3)
+        .not('content', 'is', null)
+        .order('created_at', { ascending: true })
+        .limit(MAX_ROWS);
+
+      if (fetchErr) throw fetchErr;
+      pending = ((rows ?? []) as MemoryRow[]).filter(
+        (r: MemoryRow) => r.content && r.content.length >= 10,
+      );
+    }
 
     let processed = 0;
     let failed = 0;
@@ -203,7 +246,7 @@ Deno.serve(async (req) => {
     // marcados quando o embedder degradou possam se recuperar quando o provedor
     // voltar. Quando o chamador escopa por document_id, processa só aquele doc.
     let chunkPending: Array<{ id: string; content: string }> = [];
-    if (scopeDocumentId || pending.length === 0) {
+    if (scopeDocumentId || (isInternal && pending.length === 0)) {
       let chunkQuery = admin
         .from('chunks')
         .select('id, content')
