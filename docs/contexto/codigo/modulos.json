@@ -5506,9 +5506,9 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 143,
+   "arquivos": 142,
    "testes": 0,
-   "linhas": 52792,
+   "linhas": 52694,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -5542,7 +5542,6 @@
     "DataHub",
     "Decaimento de Conhecimento",
     "Dicionario do Banco",
-    "Disaster Recovery",
     "DR Drills",
     "Email Triggers",
     "Engenharia de Caos",
@@ -5677,7 +5676,6 @@
     "/debugger",
     "/deploy/openclaw",
     "/deployments",
-    "/disaster-recovery",
     "/docs/partitioning",
     "/docs/typography",
     "/email-triggers",
@@ -5783,7 +5781,7 @@
     "/workflows"
    ],
    "rotas_http": [],
-   "componentes": 143,
+   "componentes": 142,
    "hooks_locais": [
     "useAccessGuard",
     "useAgent",

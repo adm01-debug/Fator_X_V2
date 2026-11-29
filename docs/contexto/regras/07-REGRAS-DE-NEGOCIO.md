@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `313017fe53` · branch `main` · 2026-11-29 10:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aa5c973fd4` · branch `main` · 2026-11-29 10:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1157,7 +1157,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `exists` | compara | `src/services/agentHandoffService.ts` |
 | `type` | `final` | compara | `src/pages/ComputerUsePage.tsx`<br>`src/stores/oracleStore.ts` |
 | `type` | `fix` | escreve | `src/pages/VulnerabilitiesPage.tsx` |
-| `type` | `full` | compara, escreve | `src/pages/DisasterRecoveryPage.tsx` |
 | `type` | `function` | escreve | `supabase/functions/agent-conversational-builder/index.ts`<br>`supabase/functions/browser-agent-run/index.ts`<br>`supabase/functions/global-search/index.ts`<br>`supabase/functions/skill-classify-llm/index.ts`<br>`supabase/functions/skill-describe-llm/index.ts` |
 | `type` | `good` | compara, escreve | `src/components/super-cerebro/OverviewTab.tsx` |
 | `type` | `gt` | compara | `src/services/agentHandoffService.ts` |
@@ -1170,7 +1169,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `idle_agent` | escreve | `src/components/billing/CostOptimizationPanel.tsx` |
 | `type` | `image` | compara, escreve | `src/components/super-cerebro/notebook/CanvasEditor.tsx`<br>`supabase/functions/whatsapp-outbound/index.ts` |
 | `type` | `image_url` | escreve | `supabase/functions/browser-agent-run/index.ts`<br>`supabase/functions/doc-ocr/index.ts`<br>`supabase/functions/image-analysis/index.ts`<br>`supabase/functions/visual-search/index.ts`<br>`supabase/functions/voice-transcribe/index.ts` |
-| `type` | `incremental` | escreve | `src/pages/DisasterRecoveryPage.tsx` |
 | `type` | `info` | escreve | `src/components/dashboard/DashboardInsight.tsx`<br>`src/components/super-cerebro/OverviewTab.tsx`<br>`src/stores/notificationStore.ts` |
 | `type` | `intent` | compara | `src/services/agentHandoffService.ts` |
 | `type` | `json_object` | escreve | `supabase/functions/code-interpreter-execute/index.ts`<br>`supabase/functions/crm-enrich/index.ts` |
@@ -1379,7 +1377,9 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `production` | compara, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>… +8 |
 | `status` | `promoted` | compara, escreve | `src/pages/SkillHarvestPage.tsx`<br>`src/services/skillHarvestService.ts` |
 | `status` | `published` | compara, escreve, filtra | `src/pages/ArticleEditorPage.tsx`<br>`src/pages/ComplianceReportsPage.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +2 |
-| … +115 linhas — lista completa em `context.json` | | | |
+| `status` | `queued` | compara, escreve | `src/components/super-cerebro/notebook/PodcastPanel.tsx`<br>`src/components/workflows/sandbox/sandboxTypes.ts`<br>`src/hooks/useAgentEvals.ts`<br>`src/pages/FineTuningPage.tsx`<br>`src/services/notebookPodcastsService.ts`<br>… +1 |
+| `status` | `read` | compara, escreve | `src/hooks/useNotifications.ts`<br>`src/services/notificationEngineService.ts` |
+| … +113 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -4073,7 +4073,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +573 linhas — lista completa em `context.json` | |
+| … +572 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 672,
+ "total": 671,
  "orfaos": 36,
  "nomes_duplicados": {
   "AddressCard": [
@@ -84,7 +84,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 1561,
+   "linhas": 1554,
    "dominio": null,
    "hooks_locais": [
     "useAuth"
@@ -7254,7 +7254,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 365,
+   "usado_por": 364,
    "orfao": false
   },
   {
@@ -7289,7 +7289,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 413,
+   "usado_por": 412,
    "orfao": false
   },
   {
@@ -7323,7 +7323,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 211,
+   "usado_por": 210,
    "orfao": false
   },
   {
@@ -7662,7 +7662,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 31,
+   "usado_por": 30,
    "orfao": false
   },
   {
@@ -9107,20 +9107,6 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/DisasterRecoveryPage.tsx",
-   "exports": [
-    "DisasterRecoveryPage"
-   ],
-   "export_default": "DisasterRecoveryPage",
-   "linhas": 98,
-   "dominio": "pages",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
    "orfao": false
   },
   {

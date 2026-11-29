@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "313017fe534343fdf0ad6b88d5a607b145db39b8",
+  "sha": "aa5c973fd4ea6fe3dec889f58d8a26b6a26b2513",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 10:11 UTC",
-  "files_total": 2133,
-  "code_files": 1897,
-  "code_lines": 375698
+  "generated_at": "2026-11-29 10:24 UTC",
+  "files_total": 2132,
+  "code_files": 1896,
+  "code_lines": 375593
  },
  "version": "1.3.2",
- "facts_hash": "8538040deb8c4997",
+ "facts_hash": "3153ac942fb8f63b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 729,
-   ".tsx": 720,
+   ".tsx": 719,
    ".sql": 387,
    ".mjs": 49,
    ".js": 5,
@@ -55985,15 +55985,6 @@
    },
    {
     "path": "",
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "component": "DisasterRecoveryPage",
-    "tables_transitive": [],
-    "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 5
-   },
-   {
-    "path": "",
     "file": "src/pages/E2EESimulationPage.tsx",
     "component": "E2EESimulationPage",
     "tables_transitive": [
@@ -60552,8 +60543,8 @@
    },
    {
     "path": "/disaster-recovery",
-    "component": "SafePage",
-    "guard": "ProtectedRoute",
+    "component": "Navigate",
+    "guard": "",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -62009,10 +62000,6 @@
    },
    {
     "guard": "ProtectedRoute",
-    "file": "src/App.tsx"
-   },
-   {
-    "guard": "ProtectedRoute",
     "file": "src/components/rbac/ProtectedRoute.tsx"
    }
   ]
@@ -62298,7 +62285,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 1652,
+   "lines": 1645,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -62995,8 +62982,8 @@
   },
   {
    "module": "src/pages",
-   "files": 143,
-   "lines": 52792,
+   "files": 142,
+   "lines": 52694,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -63159,7 +63146,6 @@
     "src/pages/DataResidencyPage.tsx",
     "src/pages/DataStoragePage.tsx",
     "src/pages/DeploymentsPage.tsx",
-    "src/pages/DisasterRecoveryPage.tsx",
     "src/pages/E2EESimulationPage.tsx",
     "src/pages/EmailCalendarTriggersPage.tsx",
     "src/pages/EnterpriseSSOPage.tsx",
@@ -63185,7 +63171,8 @@
     "src/pages/LGPDGovernancePage.tsx",
     "src/pages/LlmCostByCallerPage.tsx",
     "src/pages/MCPServersPage.tsx",
-    "src/pages/MarketplaceMonetizedPage.tsx"
+    "src/pages/MarketplaceMonetizedPage.tsx",
+    "src/pages/MemoryPage.tsx"
    ]
   },
   {
@@ -74213,10 +74200,6 @@
    {
     "file": "src/pages/DataHubPage.tsx",
     "msg": "Erro ao testar conexões: ${e instanceof Error ? e.message : String(e)}"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "msg": "Confirmação dupla necessária"
    },
    {
     "file": "src/pages/E2EESimulationPage.tsx",
@@ -97588,60 +97571,6 @@
     "file": "src/pages/DeploymentsPage.tsx",
     "field": "status",
     "value": "healthy",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "type",
-    "value": "incremental",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "type",
-    "value": "incremental",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "type",
-    "value": "full",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "type",
-    "value": "incremental",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/DisasterRecoveryPage.tsx",
-    "field": "type",
-    "value": "full",
     "kind": "compara"
    },
    {
@@ -135279,13 +135208,6 @@
      "Cache": [
       "escreve:src/pages/DataStoragePage.tsx"
      ],
-     "incremental": [
-      "escreve:src/pages/DisasterRecoveryPage.tsx"
-     ],
-     "full": [
-      "compara:src/pages/DisasterRecoveryPage.tsx",
-      "escreve:src/pages/DisasterRecoveryPage.tsx"
-     ],
      "email": [
       "compara:src/pages/EmailCalendarTriggersPage.tsx",
       "compara:supabase/functions/nlp-pipeline/index.ts",
@@ -135601,7 +135523,6 @@
       "escreve:src/components/oracle/OracleComparisonPanel.tsx",
       "escreve:src/components/rbac/DangerousActionDialog.tsx",
       "escreve:src/components/super-cerebro/tabs/SandboxTab.tsx",
-      "escreve:src/pages/DisasterRecoveryPage.tsx",
       "escreve:src/services/agentTestSimulationService.ts",
       "escreve:src/services/executionHistoryService.ts",
       "escreve:src/types/agentTypes.ts",
@@ -147197,10 +147118,6 @@
    },
    {
     "guard": "ProtectedRoute",
-    "file": "src/App.tsx"
-   },
-   {
-    "guard": "ProtectedRoute",
     "file": "src/components/rbac/ProtectedRoute.tsx"
    }
   ],
@@ -147242,13 +147159,6 @@
    },
    {
     "path": "/compliance-reports",
-    "component": "SafePage",
-    "guard": "ProtectedRoute",
-    "roles": [],
-    "file": "src/App.tsx"
-   },
-   {
-    "path": "/disaster-recovery",
     "component": "SafePage",
     "guard": "ProtectedRoute",
     "roles": [],
@@ -152738,7 +152648,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 1561,
+   "lines": 1554,
    "exports": [
     "default App"
    ],
@@ -153651,8 +153561,8 @@
     },
     {
      "path": "/disaster-recovery",
-     "component": "SafePage",
-     "guard": "ProtectedRoute",
+     "component": "Navigate",
+     "guard": "",
      "roles": []
     },
     {
@@ -153666,7 +153576,6 @@
     "Operação falhou"
    ],
    "guards": [
-    "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
@@ -171272,63 +171181,6 @@
     "setTimeout(() => setCopied(null), 2000);"
    ],
    "uses_service_role": true
-  },
-  "src/pages/DisasterRecoveryPage.tsx": {
-   "path": "src/pages/DisasterRecoveryPage.tsx",
-   "lines": 98,
-   "exports": [
-    "function DisasterRecoveryPage"
-   ],
-   "errors": [
-    "Confirmação dupla necessária"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "incremental",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "incremental",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "full",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "incremental",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "full",
-     "kind": "compara"
-    }
-   ]
   },
   "src/pages/E2EESimulationPage.tsx": {
    "path": "src/pages/E2EESimulationPage.tsx",
@@ -201308,10 +201160,20 @@
   }
  },
  "git": {
-  "sha": "313017fe534343fdf0ad6b88d5a607b145db39b8",
+  "sha": "aa5c973fd4ea6fe3dec889f58d8a26b6a26b2513",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "aa5c973",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(dr): /disaster-recovery passa a apontar para o DR real (#273)",
+    "files": [
+     "src/App.tsx",
+     "src/pages/DisasterRecoveryPage.tsx"
+    ]
+   },
    {
     "sha": "313017f",
     "date": "2026-11-29",
@@ -201642,15 +201504,6 @@
      "src/services/contextTiersService.ts",
      "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
     ]
-   },
-   {
-    "sha": "aff95c2",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(forum): devolve leitura publica anonima das threads publicadas (#232)",
-    "files": [
-     "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -201667,8 +201520,16 @@
     3
    ],
    [
+    "src/App.tsx",
+    2
+   ],
+   [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "src/pages/DisasterRecoveryPage.tsx",
+    1
    ],
    [
     "src/pages/CostOptimizerPage.tsx",
@@ -201724,14 +201585,6 @@
    ],
    [
     "docs/auditoria-funcionalidades-2026-11/06-observabilidade-resiliencia.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/08-deploy-plataforma-backlogs.md",
     1
    ]
   ]

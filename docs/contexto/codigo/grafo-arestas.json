@@ -98,7 +98,6 @@
    "src/pages/DataResidencyPage.tsx",
    "src/pages/DataStoragePage.tsx",
    "src/pages/DeploymentsPage.tsx",
-   "src/pages/DisasterRecoveryPage.tsx",
    "src/pages/E2EESimulationPage.tsx",
    "src/pages/EmailCalendarTriggersPage.tsx",
    "src/pages/EnterpriseSSOPage.tsx",
@@ -5024,12 +5023,6 @@
    "src/services/deploymentsService.ts",
    "src/services/healthService.ts",
    "src/services/monitoringService.ts"
-  ],
-  "src/pages/DisasterRecoveryPage.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/progress.tsx"
   ],
   "src/pages/E2EESimulationPage.tsx": [
    "src/components/shared/PageHeader.tsx",

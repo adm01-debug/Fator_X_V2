@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "313017fe534343fdf0ad6b88d5a607b145db39b8",
+  "commit": "aa5c973fd4ea6fe3dec889f58d8a26b6a26b2513",
   "branch": "main",
-  "data_commit": "2026-11-29T07:10:36-03:00",
+  "data_commit": "2026-11-29T07:23:52-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "aa5c973",
+    "data": "2026-11-29",
+    "assunto": "fix(dr): /disaster-recovery passa a apontar para o DR real (#273)"
+   },
    {
     "sha": "313017f",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "50cbedd",
     "data": "2026-11-28",
     "assunto": "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)"
-   },
-   {
-    "sha": "5e8f39d",
-    "data": "2026-11-28",
-    "assunto": "feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)"
    }
   ],
-  "arquivos_mudados_7d": 243,
+  "arquivos_mudados_7d": 244,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -246,6 +246,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/product-mockup/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 161
+    "commits": 162
    },
    {
     "autor": "dependabot[bot]",
@@ -310,15 +310,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2128,
-  "arquivos_codigo": 1509,
-  "linhas_codigo": 330367,
+  "arquivos_total": 2127,
+  "arquivos_codigo": 1508,
+  "linhas_codigo": 330262,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 123,
   "modulos": 73,
-  "componentes": 672,
+  "componentes": 671,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
@@ -472,7 +472,7 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1561
+   "linhas": 1554
   },
   "src/components": {
    "arquivos": 566,
@@ -511,8 +511,8 @@
    "linhas": 46
   },
   "src/pages": {
-   "arquivos": 143,
-   "linhas": 52792
+   "arquivos": 142,
+   "linhas": 52694
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -594,7 +594,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1561
+   "linhas": 1554
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
