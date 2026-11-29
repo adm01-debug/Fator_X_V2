@@ -4,7 +4,7 @@ import { handleCorsPreflight, jsonResponse, errorResponse, getCorsHeaders, getRa
 import { z } from "https://esm.sh/zod@3.23.8";
 import { authenticateRequest } from "../_shared/auth.ts";
 
-const OAuthActionSchema = z.enum(['authorize', 'callback']);
+const OAuthActionSchema = z.enum(['authorize', 'callback', 'status']);
 const OAuthQuerySchema = z.object({
   action: OAuthActionSchema.optional(),
   code: z.string().min(1).max(2048).optional(),
