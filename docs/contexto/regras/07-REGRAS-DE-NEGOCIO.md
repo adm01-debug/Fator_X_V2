@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709807edc6` · branch `main` · 2026-11-29 09:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5af8de6c80` · branch `main` · 2026-11-29 09:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1932,7 +1932,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **OAuthActionSchema** (`supabase/functions/bitrix24-oauth/index.ts`, z.enum):
   ```ts
-  ['authorize', 'callback']
+  ['authorize', 'callback', 'status']
   ```
 - **OAuthQuerySchema** (`supabase/functions/bitrix24-oauth/index.ts`, z.object):
   ```ts

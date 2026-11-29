@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "709807edc65717efecf156a2e662ffe73c31b9ca",
+  "commit": "5af8de6c80a096607db02f14e3b34bda320c1165",
   "branch": "main",
-  "data_commit": "2026-11-29T06:20:57-03:00",
+  "data_commit": "2026-11-29T06:39:53-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5af8de6",
+    "data": "2026-11-29",
+    "assunto": "fix(bitrix24): aceita action=status no schema de query (#269)"
+   },
    {
     "sha": "709807e",
     "data": "2026-11-29",
@@ -126,18 +131,13 @@
     "sha": "3cc76b4",
     "data": "2026-11-28",
     "assunto": "feat(seguranca): tela de gestao de lockouts de conta (#248)"
-   },
-   {
-    "sha": "233fabb",
-    "data": "2026-11-28",
-    "assunto": "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)"
    }
   ],
   "arquivos_mudados_7d": 237,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 37
+    "mudancas": 38
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 37
+    "mudancas": 38
    },
    {
     "arquivo": "package-lock.json",
@@ -274,6 +274,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/product-mockup/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 157
+    "commits": 158
    },
    {
     "autor": "dependabot[bot]",
