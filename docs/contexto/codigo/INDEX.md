@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1570a29444c7c0a2adbaa81c6e38cbb73444d252` (2026-11-29T04:32:16-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4f257b06a76c99908df268d1d65488d07890e47d` (2026-11-29T04:45:49-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2115 |
 | arquivos_codigo | 1507 |
-| linhas_codigo | 329363 |
+| linhas_codigo | 329475 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -437,13 +437,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15744 nós · 39985 arestas · 1430 comunidades · grafo do commit `1570a294`
-- comunidades maiores: lucide-react (319), react (256), ref_https (226), Button (192), PageHeader.tsx (181), App.tsx (156), BCPPage.tsx (133), cn (106), mod.ts (104), templateSkillLinkService.ts (102), whatsapp-webhook/index.ts (97), dependencies (91)
+- 15744 nós · 39987 arestas · 1432 comunidades · grafo do commit `4f257b06`
+- comunidades maiores: lucide-react (319), react (256), ref_https (224), Button (192), PageHeader.tsx (181), App.tsx (156), BCPPage.tsx (133), fetchWithTimeout (115), cn (106), mod.ts (104), templateSkillLinkService.ts (102), whatsapp-webhook/index.ts (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (34)
+- supabase/deployment-manifest.json (35)
 - package-lock.json (25)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `4f257b0` fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)
 - 2026-11-29 `1570a29` fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)
 - 2026-11-29 `caa4559` fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)
 - 2026-11-29 `cf0151d` fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `1f20d51` fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)
 - 2026-11-28 `50cbedd` fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)
 - 2026-11-28 `5e8f39d` feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)
-- 2026-11-28 `9d07a13` ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

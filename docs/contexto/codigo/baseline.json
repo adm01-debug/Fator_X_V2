@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1570a29444c7c0a2adbaa81c6e38cbb73444d252",
+  "commit": "4f257b06a76c99908df268d1d65488d07890e47d",
   "branch": "main",
-  "data_commit": "2026-11-29T04:32:16-03:00",
+  "data_commit": "2026-11-29T04:45:49-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4f257b0",
+    "data": "2026-11-29",
+    "assunto": "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)"
+   },
    {
     "sha": "1570a29",
     "data": "2026-11-29",
@@ -126,18 +131,13 @@
     "sha": "c72cccb",
     "data": "2026-11-28",
     "assunto": "fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)"
-   },
-   {
-    "sha": "9af8878",
-    "data": "2026-11-28",
-    "assunto": "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)"
    }
   ],
-  "arquivos_mudados_7d": 218,
+  "arquivos_mudados_7d": 219,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "arquivo": "package-lock.json",
@@ -294,14 +294,14 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/slack-agent-notify/index.ts",
+    "arquivo": "supabase/functions/rag-ingest/index.ts",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 150
+    "commits": 151
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2115,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 329363,
+  "linhas_codigo": 329475,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33533
+   "linhas": 33645
   },
   "tailwind.config.ts": {
    "arquivos": 1,

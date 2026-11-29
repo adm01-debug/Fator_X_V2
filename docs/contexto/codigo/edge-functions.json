@@ -2020,6 +2020,7 @@
    "chamada_por_edges": [
     "oracle-research",
     "rag-embed-backfill",
+    "rag-ingest",
     "semantic-search"
    ],
    "chamada_por_sql_ou_cron": false,
@@ -2030,7 +2031,7 @@
    "nome": "rag-ingest",
    "entrada": "supabase/functions/rag-ingest/index.ts",
    "arquivos": 1,
-   "linhas": 147,
+   "linhas": 259,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2042,9 +2043,13 @@
     "workspace_secrets"
    ],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SUPABASE_URL"
+   ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "rag-embed-v2"
+   ],
    "hosts_externos": [
     "api.openai.com"
    ],

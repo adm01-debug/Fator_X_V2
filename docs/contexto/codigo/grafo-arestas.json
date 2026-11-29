@@ -7300,7 +7300,8 @@
   ],
   "supabase/functions/rag-ingest/index.ts": [
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/rag-embed-v2/embedder.ts"
   ],
   "supabase/functions/rag-rerank-v2/index.ts": [
    "supabase/functions/_shared/mod.ts",

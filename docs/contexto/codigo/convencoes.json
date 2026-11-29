@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)",
    "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)",
    "fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)",
    "fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)",
-   "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)",
-   "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)"
+   "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
