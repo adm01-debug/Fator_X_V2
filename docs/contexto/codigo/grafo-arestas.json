@@ -7176,6 +7176,7 @@
   ],
   "supabase/functions/kb-analyze-gaps/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],

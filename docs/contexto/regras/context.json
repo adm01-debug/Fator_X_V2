@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
+  "sha": "1570a29444c7c0a2adbaa81c6e38cbb73444d252",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 07:02 UTC",
+  "generated_at": "2026-11-29 07:33 UTC",
   "files_total": 2120,
   "code_files": 1895,
-  "code_lines": 374633
+  "code_lines": 374694
  },
  "version": "1.3.2",
- "facts_hash": "597264bb34e30733",
+ "facts_hash": "5689cf960366ebfa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63666,7 +63666,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33472,
+   "lines": 33533,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -66137,6 +66137,7 @@
      "supabase/functions/doc-rechunk/index.ts",
      "supabase/functions/eval-judge/index.ts",
      "supabase/functions/hf-autotrain/index.ts",
+     "supabase/functions/kb-analyze-gaps/index.ts",
      "supabase/functions/lgpd-manager/index.ts",
      "supabase/functions/llm-gateway/index.ts",
      "supabase/functions/memory-tools/index.ts",
@@ -66908,7 +66909,8 @@
     "query",
     "total_cost_usd",
     "total_latency_ms",
-    "total_tokens"
+    "total_tokens",
+    "user_id"
    ],
    "pentest_engagements": [
     "id",
@@ -194204,8 +194206,12 @@
   },
   "supabase/functions/kb-analyze-gaps/index.ts": {
    "path": "supabase/functions/kb-analyze-gaps/index.ts",
-   "lines": 146,
+   "lines": 155,
    "tables": [
+    {
+     "table": "workspace_members",
+     "op": "select"
+    },
     {
      "table": "oracle_history",
      "op": "select"
@@ -194224,9 +194230,14 @@
     }
    ],
    "table_cols": {
+    "workspace_members": [
+     "user_id",
+     "workspace_id"
+    ],
     "oracle_history": [
      "confidence_score",
-     "query"
+     "query",
+     "user_id"
     ],
     "kb_query_gaps": [
      "id",
@@ -194817,7 +194828,7 @@
   },
   "supabase/functions/memory-manager/index.ts": {
    "path": "supabase/functions/memory-manager/index.ts",
-   "lines": 157,
+   "lines": 209,
    "tables": [
     {
      "table": "agent_memories",
@@ -194837,11 +194848,11 @@
     },
     {
      "table": "agent_memories",
-     "op": "delete"
+     "op": "delete,select"
     },
     {
      "table": "agent_memories",
-     "op": "delete"
+     "op": "delete,select"
     },
     {
      "table": "agent_memories",
@@ -201127,10 +201138,22 @@
   }
  },
  "git": {
-  "sha": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
+  "sha": "1570a29444c7c0a2adbaa81c6e38cbb73444d252",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "1570a29",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/kb-analyze-gaps/index.ts",
+     "supabase/functions/memory-manager/index.ts"
+    ]
+   },
    {
     "sha": "caa4559",
     "date": "2026-11-29",
@@ -201451,37 +201474,32 @@
      "src/components/shared/WorkspaceSwitcher.tsx",
      "src/test/workspace-switcher-ui.test.tsx"
     ]
-   },
-   {
-    "sha": "cbf4ddd",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(workspaces): seletor de workspace ativo e escolha determinística (#238)",
-    "files": [
-     "src/components/layout/AppLayout.tsx",
-     "src/components/shared/WorkspaceSwitcher.tsx",
-     "src/lib/agentService.ts",
-     "src/test/design-improvements.test.tsx",
-     "src/test/workspace-selecao.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/integrations/supabase/types.ts",
+    "supabase/deployment-manifest.json",
     6
    ],
    [
-    "supabase/deployment-manifest.json",
-    5
+    "src/integrations/supabase/types.ts",
+    6
    ],
    [
     "src/contexts/AuthContext.tsx",
     2
    ],
    [
-    "src/components/shared/WorkspaceSwitcher.tsx",
-    2
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    1
+   ],
+   [
+    "supabase/functions/kb-analyze-gaps/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/memory-manager/index.ts",
+    1
    ],
    [
     "src/services/credentialVaultService.ts",
@@ -201537,14 +201555,6 @@
    ],
    [
     "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
-    1
-   ],
-   [
-    "src/pages/CodeInterpreterPage.tsx",
-    1
-   ],
-   [
-    "src/pages/EnterpriseSSOPage.tsx",
     1
    ]
   ]

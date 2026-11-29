@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
+ "commit_do_grafo": "1570a29444c7c0a2adbaa81c6e38cbb73444d252",
  "grafo_atual": true,
  "nos": 15744,
- "arestas": 39984,
+ "arestas": 39985,
  "comunidades_total": 1430,
  "relacoes": {
   "calls": 4855,
@@ -17,7 +17,7 @@
   "dynamic_import": 275,
   "extends": 5,
   "imports": 10861,
-  "imports_from": 8107,
+  "imports_from": 8108,
   "indexes": 662,
   "indirect_call": 201,
   "inherits": 23,
@@ -29,7 +29,7 @@
   "triggers": 128
  },
  "origem": {
-  "EXTRACTED": 38790,
+  "EXTRACTED": 38791,
   "INFERRED": 1194
  },
  "comunidades": [
@@ -71,17 +71,17 @@
    "id": 2,
    "nome": "ref_https",
    "nos": 226,
-   "callables": 77,
+   "callables": 76,
    "arquivos": 66,
    "exemplos_arquivos": [
-    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
     "docs/qa/01-INVENTARIO.md",
     "supabase/functions/_shared/ai-provider.ts",
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/idempotency.ts",
     "supabase/functions/_shared/rate-limiter.ts",
     "supabase/functions/_shared/requireEnv.ts",
-    "supabase/functions/a2a-server/index.ts"
+    "supabase/functions/a2a-server/index.ts",
+    "supabase/functions/agent-conversational-builder/index.ts"
    ]
   },
   {
@@ -154,40 +154,6 @@
   },
   {
    "id": 7,
-   "nome": "fetchWithTimeout",
-   "nos": 116,
-   "callables": 57,
-   "arquivos": 29,
-   "exemplos_arquivos": [
-    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
-    "docs/SIMULACAO-CENARIOS-2026-07-22.md",
-    "docs/SIMULACAO-CENARIOS-FASE7.md",
-    "docs/pendencias/int-003-notification-sender-mente.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "docs/qa/04-PLANO.md",
-    "src/test/auth-context-signin.test.tsx"
-   ]
-  },
-  {
-   "id": 8,
-   "nome": "whatsapp-webhook/index.ts",
-   "nos": 113,
-   "callables": 48,
-   "arquivos": 13,
-   "exemplos_arquivos": [
-    "docs/pendencias/_linha-de-base.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "docs/qa/04-PLANO.md",
-    "src/pages/WebhookEventsPage.tsx",
-    "supabase/functions/_shared/crmNormalize.ts",
-    "supabase/functions/_shared/security.ts",
-    "supabase/functions/_shared/slack.ts"
-   ]
-  },
-  {
-   "id": 9,
    "nome": "cn",
    "nos": 106,
    "callables": 33,
@@ -204,7 +170,7 @@
    ]
   },
   {
-   "id": 10,
+   "id": 8,
    "nome": "mod.ts",
    "nos": 104,
    "callables": 63,
@@ -221,7 +187,7 @@
    ]
   },
   {
-   "id": 11,
+   "id": 9,
    "nome": "templateSkillLinkService.ts",
    "nos": 102,
    "callables": 73,
@@ -238,7 +204,24 @@
    ]
   },
   {
-   "id": 12,
+   "id": 10,
+   "nome": "whatsapp-webhook/index.ts",
+   "nos": 97,
+   "callables": 36,
+   "arquivos": 11,
+   "exemplos_arquivos": [
+    "docs/pendencias/_linha-de-base.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/03-ACHADOS.md",
+    "docs/qa/04-PLANO.md",
+    "src/pages/WebhookEventsPage.tsx",
+    "supabase/functions/_shared/security.ts",
+    "supabase/functions/_shared/slack.ts",
+    "supabase/functions/_shared/webhookSignature.ts"
+   ]
+  },
+  {
+   "id": 11,
    "nome": "dependencies",
    "nos": 91,
    "callables": 0,
@@ -248,7 +231,7 @@
    ]
   },
   {
-   "id": 13,
+   "id": 12,
    "nome": "logger.ts",
    "nos": 87,
    "callables": 58,
@@ -265,30 +248,47 @@
    ]
   },
   {
-   "id": 14,
-   "nome": "Onda 1 — Segurança e risco de perda de dado (etapas 001–062)",
-   "nos": 82,
-   "callables": 22,
-   "arquivos": 16,
+   "id": 13,
+   "nome": "fetchWithTimeout",
+   "nos": 86,
+   "callables": 40,
+   "arquivos": 26,
    "exemplos_arquivos": [
-    "docs/FASE7-HARDENING-POS-10-10.md",
+    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
+    "docs/SIMULACAO-CENARIOS-2026-07-22.md",
+    "docs/SIMULACAO-CENARIOS-FASE7.md",
+    "docs/pendencias/int-003-notification-sender-mente.md",
     "docs/qa/01-INVENTARIO.md",
-    "docs/qa/04-PLANO.md",
-    "src/lib/validations/agentSchema.ts",
-    "supabase/functions/_shared/ai-provider.ts",
-    "supabase/functions/_shared/auth.ts",
-    "supabase/functions/_shared/slack.ts",
-    "supabase/functions/a2a-server/index.ts"
+    "docs/qa/03-ACHADOS.md",
+    "src/test/auth-context-signin.test.tsx",
+    "supabase/functions/_shared/circuitBreaker.ts"
    ]
   },
   {
-   "id": 15,
+   "id": 14,
    "nome": "gerar.mjs",
    "nos": 80,
    "callables": 14,
    "arquivos": 1,
    "exemplos_arquivos": [
     "scripts/ai-context/gerar.mjs"
+   ]
+  },
+  {
+   "id": 15,
+   "nome": "Onda 1 — Segurança e risco de perda de dado (etapas 001–062)",
+   "nos": 79,
+   "callables": 22,
+   "arquivos": 15,
+   "exemplos_arquivos": [
+    "docs/FASE7-HARDENING-POS-10-10.md",
+    "docs/qa/04-PLANO.md",
+    "src/lib/validations/agentSchema.ts",
+    "supabase/functions/_shared/ai-provider.ts",
+    "supabase/functions/_shared/auth.ts",
+    "supabase/functions/_shared/slack.ts",
+    "supabase/functions/a2a-server/index.ts",
+    "supabase/functions/agent-eval-runner/index.ts"
    ]
   },
   {
@@ -852,6 +852,37 @@
   },
   {
    "id": 50,
+   "nome": "llm-gateway/index.ts",
+   "nos": 55,
+   "callables": 33,
+   "arquivos": 6,
+   "exemplos_arquivos": [
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/04-PLANO.md",
+    "supabase/functions/_shared/breakerEvents.ts",
+    "supabase/functions/_shared/circuitBreaker.ts",
+    "supabase/functions/_shared/hf-config.ts",
+    "supabase/functions/llm-gateway/index.ts"
+   ]
+  },
+  {
+   "id": 51,
+   "nome": "parseBody",
+   "nos": 55,
+   "callables": 30,
+   "arquivos": 7,
+   "exemplos_arquivos": [
+    "docs/qa/01-INVENTARIO.md",
+    "supabase/functions/_shared/contracts.ts",
+    "supabase/functions/_shared/validation.ts",
+    "supabase/functions/cerebro-brain/index.ts",
+    "supabase/functions/nlp-pipeline/index.ts",
+    "supabase/functions/test-runner/contract_test.ts",
+    "supabase/functions/test-runner/versioning_contract_test.ts"
+   ]
+  },
+  {
+   "id": 52,
    "nome": "lib.mjs",
    "nos": 55,
    "callables": 45,
@@ -863,7 +894,7 @@
    ]
   },
   {
-   "id": 51,
+   "id": 53,
    "nome": "automation.mjs",
    "nos": 54,
    "callables": 36,
@@ -877,7 +908,7 @@
    ]
   },
   {
-   "id": 52,
+   "id": 54,
    "nome": "lint-ratchet.mjs",
    "nos": 54,
    "callables": 47,
@@ -889,7 +920,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 55,
    "nome": "SkillDescriptionEnrichPanel.tsx",
    "nos": 54,
    "callables": 37,
@@ -904,24 +935,7 @@
    ]
   },
   {
-   "id": 54,
-   "nome": "parseBody",
-   "nos": 53,
-   "callables": 24,
-   "arquivos": 9,
-   "exemplos_arquivos": [
-    "docs/qa/01-INVENTARIO.md",
-    "supabase/functions/_shared/contracts.ts",
-    "supabase/functions/_shared/validation.ts",
-    "supabase/functions/cerebro-brain/index.ts",
-    "supabase/functions/rag-embed-v2/embedder.ts",
-    "supabase/functions/rag-embed-v2/index.test.ts",
-    "supabase/functions/rag-embed-v2/index.ts",
-    "supabase/functions/test-runner/contract_test.ts"
-   ]
-  },
-  {
-   "id": 55,
+   "id": 56,
    "nome": "DataHubPage.tsx",
    "nos": 53,
    "callables": 30,
@@ -938,7 +952,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 57,
    "nome": "QuickCreateWizard.tsx",
    "nos": 53,
    "callables": 31,
@@ -955,7 +969,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 58,
    "nome": "WorkflowTimeTravelPanel.tsx",
    "nos": 53,
    "callables": 46,
@@ -969,7 +983,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 59,
    "nome": "AgentsPage.tsx",
    "nos": 51,
    "callables": 37,
@@ -986,7 +1000,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 60,
    "nome": "LGPDGovernancePage.tsx",
    "nos": 51,
    "callables": 33,
@@ -1002,7 +1016,7 @@
    ]
   },
   {
-   "id": 60,
+   "id": 61,
    "nome": "SkillClassificationEfficacyCard.tsx",
    "nos": 51,
    "callables": 31,
@@ -1018,7 +1032,7 @@
    ]
   },
   {
-   "id": 61,
+   "id": 62,
    "nome": "skillsSimulationService.ts",
    "nos": 51,
    "callables": 43,
@@ -1030,7 +1044,7 @@
    ]
   },
   {
-   "id": 62,
+   "id": 63,
    "nome": "snapshot.py",
    "nos": 49,
    "callables": 36,
@@ -1040,7 +1054,7 @@
    ]
   },
   {
-   "id": 63,
+   "id": 64,
    "nome": "🤖 Agentes a Implementar — Fator X / Promo Brindes",
    "nos": 49,
    "callables": 0,
@@ -1050,7 +1064,7 @@
    ]
   },
   {
-   "id": 64,
+   "id": 65,
    "nome": "12. Banco de dados (migrations, RLS, índices, funções, cron, storage)",
    "nos": 49,
    "callables": 0,
@@ -1060,7 +1074,7 @@
    ]
   },
   {
-   "id": 65,
+   "id": 66,
    "nome": "20260405220001_automation_services.sql",
    "nos": 49,
    "callables": 0,
@@ -1070,7 +1084,7 @@
    ]
   },
   {
-   "id": 66,
+   "id": 67,
    "nome": "VendorsPage.tsx",
    "nos": 48,
    "callables": 38,
@@ -1084,7 +1098,7 @@
    ]
   },
   {
-   "id": 67,
+   "id": 68,
    "nome": "ref_node_child_process",
    "nos": 47,
    "callables": 18,
@@ -1101,7 +1115,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 69,
    "nome": "FineTuningPage.tsx",
    "nos": 47,
    "callables": 33,
@@ -1115,7 +1129,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 70,
    "nome": "QuickAgentTestPanel.tsx",
    "nos": 47,
    "callables": 34,
@@ -1132,7 +1146,7 @@
    ]
   },
   {
-   "id": 70,
+   "id": 71,
    "nome": "knowledgeManagementService.ts",
    "nos": 47,
    "callables": 43,
@@ -1148,7 +1162,7 @@
    ]
   },
   {
-   "id": 71,
+   "id": 72,
    "nome": "useAgentBuilderStore",
    "nos": 46,
    "callables": 29,
@@ -1165,7 +1179,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 73,
    "nome": "20261127000000_recuperar_objetos_internos.sql",
    "nos": 46,
    "callables": 0,
@@ -1175,7 +1189,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 74,
    "nome": "main",
    "nos": 44,
    "callables": 36,
@@ -1187,7 +1201,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 75,
    "nome": "ESTADO ATUAL DO SISTEMA — Fator X V2 / Nexus Agents Studio",
    "nos": 44,
    "callables": 0,
@@ -1197,7 +1211,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 76,
    "nome": "graphify-local.mjs",
    "nos": 44,
    "callables": 36,
@@ -1209,7 +1223,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 77,
    "nome": "agentTypes.ts",
    "nos": 43,
    "callables": 27,
@@ -1226,7 +1240,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 78,
    "nome": "NoteEditor.tsx",
    "nos": 43,
    "callables": 32,
@@ -1243,7 +1257,7 @@
    ]
   },
   {
-   "id": 78,
+   "id": 79,
    "nome": "promptContradictions.ts",
    "nos": 43,
    "callables": 31,
@@ -1256,23 +1270,6 @@
     "src/lib/validations/__tests__/promptContradictions.test.ts",
     "src/lib/validations/contradictionSuggestions.ts",
     "src/lib/validations/promptContradictions.ts"
-   ]
-  },
-  {
-   "id": 79,
-   "nome": "🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades",
-   "nos": 42,
-   "callables": 8,
-   "arquivos": 12,
-   "exemplos_arquivos": [
-    "BACKLOG-10-10.md",
-    "FUNCIONALIDADES-DO-SISTEMA.md",
-    "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md",
-    "docs/GAP-ANALYSIS-CLASSE-MUNDIAL-2026.md",
-    "src/pages/DataHubPage.tsx",
-    "src/pages/DeploymentsPage.tsx",
-    "src/pages/EvaluationsPage.tsx",
-    "src/pages/KnowledgePage.tsx"
    ]
   }
  ],
@@ -2135,7 +2132,7 @@
   "NEXUS-RELATORIO-TESTES-ABRANGENTE-V6.md": "NEXUS — Relatório de Testes Abrangente V6",
   "NEXUS-RELATORIO-TESTES-ABRANGENTE.md": "12 BATERIAS DE TESTE",
   "README.md": "⚡ Nexus Agents Studio",
-  "RELATORIO-FINAL-50-ETAPAS.md": "mod.ts",
+  "RELATORIO-FINAL-50-ETAPAS.md": "✅ FASE 5 — FRONTEND REFACTOR (Etapas 36-41) — CONCLUÍDA",
   "SECURITY.md": "Política de Segurança — Nexus Agents Studio",
   "agent.json": "agent.json",
   "components.json": "components.json",
@@ -2150,7 +2147,7 @@
   "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md": "16. FUNCIONALIDADES ESPECÍFICAS — CHECKLIST DETALHADO",
   "docs/CONTRIBUTING.md": "🛠 Contributing — Nexus Agents Studio",
   "docs/DATA-DICTIONARY.md": "Data Dictionary (Core Tables)",
-  "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md": "ref_https",
+  "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md": "fetchWithTimeout",
   "docs/FASE10-PERFORMANCE-INSIGHTS.md": "Fase 10 — Performance Insights & Auto-EXPLAIN",
   "docs/FASE11-TIMESERIES-DASHBOARD.md": "lucide-react",
   "docs/FASE12-PROACTIVE-TRENDS.md": "SecurityMonitoringPanel",
@@ -2171,9 +2168,9 @@
   "docs/QA-BASELINE-2026-07-15.md": "QA Baseline — 2026-07-15 (Fase 1 completa)",
   "docs/QA-SIM-2026-07-21.md": "QA Simulação Exaustiva — 2026-07-21",
   "docs/RUNBOOK.md": "signedUrlCache.ts",
-  "docs/SIMULACAO-CENARIOS-2026-07-22.md": "Integração Slack — Documentação Técnica",
+  "docs/SIMULACAO-CENARIOS-2026-07-22.md": "fetchWithTimeout",
   "docs/SIMULACAO-CENARIOS-FASE6.md": "useSlackConfig.ts",
-  "docs/SIMULACAO-CENARIOS-FASE7.md": "🧪 Simulação Fase 7 — 120 cenários pós-10/10",
+  "docs/SIMULACAO-CENARIOS-FASE7.md": "fetchWithTimeout",
   "docs/SIMULACAO-SUPER-CEREBRO-2026-07-22.md": "🧪 Simulação — Super Cérebro NotebookLM + Obsidian (2026-07-22)",
   "docs/SIMULACAO-SUPER-CEREBRO-V1.5-2026-07-22.md": "Dimensões",
   "docs/SKILLS-10-10-2026-07-23.md": "skillsRegistryService.ts",
@@ -2214,10 +2211,10 @@
   "docs/pendencias/tbl-003-rpcs-grc-ausentes.md": "P2 · Tbl-003 — RPCs GRC ausentes no banco (61 no total)",
   "docs/prod-readiness.md": "2. Inventário de camadas",
   "docs/qa/00-RESUMO.md": "Os 10 maiores riscos, em ordem",
-  "docs/qa/01-INVENTARIO.md": "mod.ts",
+  "docs/qa/01-INVENTARIO.md": "whatsapp-webhook/index.ts",
   "docs/qa/02-CENARIOS.md": "2. Cenários RASTREADOS",
-  "docs/qa/03-ACHADOS.md": "mod.ts",
-  "docs/qa/04-PLANO.md": "mod.ts",
+  "docs/qa/03-ACHADOS.md": "whatsapp-webhook/index.ts",
+  "docs/qa/04-PLANO.md": "whatsapp-webhook/index.ts",
   "docs/qa/05-PROGRESSO.md": "mod.ts",
   "docs/runbooks/db-restore.md": "Runbook: Database Restore (Point-in-Time Recovery)",
   "docs/runbooks/pg_net-maintenance-window.md": "Runbook — Janela de Manutenção: `pg_net`",
@@ -2941,7 +2938,7 @@
   "src/hooks/useAutomationRules.ts": "NotificationCenterPanel.tsx",
   "src/hooks/useBillingData.ts": "QuickAgentTestPanel.tsx",
   "src/hooks/useChecklistAutoUnlock.ts": "QuickCreateWizard.tsx",
-  "src/hooks/useCostEstimate.ts": "QuickAgentTestPanel.tsx",
+  "src/hooks/useCostEstimate.ts": "cn",
   "src/hooks/useCurationRealtime.ts": "useCurationRealtime.ts",
   "src/hooks/useCurrentWorkspace.ts": "notesService.ts",
   "src/hooks/useFilterPersistence.ts": "useFilterPersistence.ts",
@@ -3024,7 +3021,7 @@
   "src/lib/skills/installCapAudit.ts": "installGuard.ts",
   "src/lib/skills/installCapLedger.ts": "installCapLedger.ts",
   "src/lib/skills/installGuard.ts": "installGuard.ts",
-  "src/lib/skills/llmClassificationQueue.ts": "SkillReclassifyDialog.tsx",
+  "src/lib/skills/llmClassificationQueue.ts": "llmClassificationQueue.ts",
   "src/lib/skills/observability.ts": "observability.ts",
   "src/lib/skills/promptAuditArtifact.ts": "logger.ts",
   "src/lib/skills/promptDiff.ts": "promptDiff.ts",
@@ -3353,7 +3350,7 @@
   "src/services/skillsSimulationService.ts": "skillDraft.ts",
   "src/services/syntheticService.ts": "SyntheticMonitoringPage.tsx",
   "src/services/teamsService.ts": "teamsService.ts",
-  "src/services/templateSkillLinkService.ts": "templateSkillLinkService.ts",
+  "src/services/templateSkillLinkService.ts": "useCurationRealtime.ts",
   "src/services/templateSkillRegistry.ts": "templateSkillRegistry.ts",
   "src/services/temporalKnowledgeService.ts": "temporalKnowledgeService.ts",
   "src/services/thresholdCalibrationService.ts": "thresholdCalibration.ts",
@@ -3411,7 +3408,7 @@
   "src/test/app-sidebar.test.tsx": "sidebar.tsx",
   "src/test/architecture-dual-client.test.ts": "ref_node_fs",
   "src/test/auditService-cobertura.test.ts": "vitest",
-  "src/test/auth-context-signin.test.tsx": "14. Infraestrutura, deploy, CI e variáveis de ambiente",
+  "src/test/auth-context-signin.test.tsx": "fetchWithTimeout",
   "src/test/automation-template.test.ts": "services/index.ts",
   "src/test/basesService.test.ts": "basesService.ts",
   "src/test/batch-processor.test.ts": "fromTable",
@@ -3632,15 +3629,15 @@
   "supabase/functions/_shared/alternation.test.ts": "whatsapp-router/index.ts",
   "supabase/functions/_shared/alternation.ts": "whatsapp-router/index.ts",
   "supabase/functions/_shared/auth.ts": "mod.ts",
-  "supabase/functions/_shared/breakerEvents.ts": "circuitBreaker.ts",
+  "supabase/functions/_shared/breakerEvents.ts": "llm-gateway/index.ts",
   "supabase/functions/_shared/chaos.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/_shared/chunker.ts": "doc-parse/index.ts",
-  "supabase/functions/_shared/circuitBreaker.ts": "circuitBreaker.ts",
+  "supabase/functions/_shared/circuitBreaker.ts": "llm-gateway/index.ts",
   "supabase/functions/_shared/contracts.ts": "parseBody",
   "supabase/functions/_shared/cors.ts": "agent-workflow-runner/index.ts",
-  "supabase/functions/_shared/crmNormalize.ts": "whatsapp-webhook/index.ts",
+  "supabase/functions/_shared/crmNormalize.ts": "crm-bitrix-sync/index.ts",
   "supabase/functions/_shared/edge-contract_test.ts": "edge-contract_test.ts",
-  "supabase/functions/_shared/hf-config.ts": "fetchWithTimeout",
+  "supabase/functions/_shared/hf-config.ts": "llm-gateway/index.ts",
   "supabase/functions/_shared/idempotency.ts": "ref_https",
   "supabase/functions/_shared/json.ts": "mod.ts",
   "supabase/functions/_shared/magic-bytes.ts": "magic-bytes.ts",
@@ -3649,16 +3646,16 @@
   "supabase/functions/_shared/otel-edge.ts": "mod.ts",
   "supabase/functions/_shared/otel.ts": "otel.ts",
   "supabase/functions/_shared/rate-limiter.ts": "mod.ts",
-  "supabase/functions/_shared/requireEnv.ts": "mod.ts",
+  "supabase/functions/_shared/requireEnv.ts": "ref_https",
   "supabase/functions/_shared/retry.test.ts": "fetchWithTimeout",
   "supabase/functions/_shared/retry.ts": "fetchWithTimeout",
   "supabase/functions/_shared/runtimeAlerts.ts": "mod.ts",
-  "supabase/functions/_shared/security.ts": "mod.ts",
+  "supabase/functions/_shared/security.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/skills.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/_shared/slack.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/validation.ts": "parseBody",
   "supabase/functions/_shared/webhookSender.ts": "mod.ts",
-  "supabase/functions/_shared/webhookSignature.ts": "mod.ts",
+  "supabase/functions/_shared/webhookSignature.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/a2a-server/index.ts": "ref_https",
   "supabase/functions/agent-conversational-builder/index.ts": "ref_https",
   "supabase/functions/agent-eval-runner/index.ts": "ref_https",
@@ -3675,7 +3672,7 @@
   "supabase/functions/code-interpreter-execute/index.ts": "ref_https",
   "supabase/functions/computer-use-execute/index.ts": "ref_https",
   "supabase/functions/cost-calculator/index.ts": "ref_https",
-  "supabase/functions/crm-bitrix-sync/index.ts": "whatsapp-webhook/index.ts",
+  "supabase/functions/crm-bitrix-sync/index.ts": "crm-bitrix-sync/index.ts",
   "supabase/functions/crm-cadence-runner/index.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–062)",
   "supabase/functions/crm-enrich/index.ts": "crm-enrich/index.ts",
   "supabase/functions/cron-executor/index.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–062)",
@@ -3701,7 +3698,7 @@
   "supabase/functions/kb-analyze-gaps/index.ts": "ref_https",
   "supabase/functions/kb-translate-article/index.ts": "ref_https",
   "supabase/functions/lgpd-manager/index.ts": "ref_https",
-  "supabase/functions/llm-gateway/index.ts": "fetchWithTimeout",
+  "supabase/functions/llm-gateway/index.ts": "llm-gateway/index.ts",
   "supabase/functions/llm-gateway/providers.ts": "fetchWithTimeout",
   "supabase/functions/llm-gateway/providers/anthropic.ts": "fetchWithTimeout",
   "supabase/functions/llm-gateway/providers/huggingface.ts": "fetchWithTimeout",
@@ -3712,7 +3709,7 @@
   "supabase/functions/llm-gateway/utils.ts": "fetchWithTimeout",
   "supabase/functions/memory-manager/index.ts": "ref_https",
   "supabase/functions/memory-tools/index.ts": "memory-tools/index.ts",
-  "supabase/functions/nlp-pipeline/index.ts": "nlp-pipeline/index.ts",
+  "supabase/functions/nlp-pipeline/index.ts": "parseBody",
   "supabase/functions/notebook-podcast-generate/index.ts": "ref_https",
   "supabase/functions/notification-sender/index.ts": "fetchWithTimeout",
   "supabase/functions/openclaw-proxy/index.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–062)",
@@ -3724,12 +3721,12 @@
   "supabase/functions/queue-worker/index.ts": "ref_https",
   "supabase/functions/quick-agent-test/index.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/rag-embed-backfill/index.ts": "ref_https",
-  "supabase/functions/rag-embed-v2/embedder.ts": "parseBody",
-  "supabase/functions/rag-embed-v2/index.test.ts": "parseBody",
-  "supabase/functions/rag-embed-v2/index.ts": "parseBody",
+  "supabase/functions/rag-embed-v2/embedder.ts": "rag-embed-v2/index.ts",
+  "supabase/functions/rag-embed-v2/index.test.ts": "rag-embed-v2/index.ts",
+  "supabase/functions/rag-embed-v2/index.ts": "rag-embed-v2/index.ts",
   "supabase/functions/rag-ingest/index.ts": "ref_https",
   "supabase/functions/rag-rerank-v2/index.ts": "fetchWithTimeout",
-  "supabase/functions/rag-rerank/index.ts": "fetchWithTimeout",
+  "supabase/functions/rag-rerank/index.ts": "ref_https",
   "supabase/functions/replay-fork-execute/index.ts": "ref_https",
   "supabase/functions/sbom-scanner/index.ts": "sbom-scanner/index.ts",
   "supabase/functions/semantic-search/index.ts": "ref_https",

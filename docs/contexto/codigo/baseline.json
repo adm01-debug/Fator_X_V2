@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
+  "commit": "1570a29444c7c0a2adbaa81c6e38cbb73444d252",
   "branch": "main",
-  "data_commit": "2026-11-29T04:02:12-03:00",
+  "data_commit": "2026-11-29T04:32:16-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "1570a29",
+    "data": "2026-11-29",
+    "assunto": "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)"
+   },
    {
     "sha": "caa4559",
     "data": "2026-11-29",
@@ -126,18 +131,13 @@
     "sha": "9af8878",
     "data": "2026-11-28",
     "assunto": "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)"
-   },
-   {
-    "sha": "7c1b7bb",
-    "data": "2026-11-28",
-    "assunto": "fix(docs): regenera openapi e remove import morto do gerador (#245)"
    }
   ],
-  "arquivos_mudados_7d": 216,
+  "arquivos_mudados_7d": 218,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "pasta": "package-lock.json",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "pasta": ".github/workflows/edge-deploy.yml",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "package-lock.json",
@@ -218,12 +218,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 8
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 7
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/edge-deploy.yml",
@@ -286,22 +286,22 @@
     "mudancas": 4
    },
    {
+    "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "supabase/functions/product-mockup/index.ts",
     "mudancas": 4
    },
    {
     "arquivo": "supabase/functions/slack-agent-notify/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/voice-synthesize/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 149
+    "commits": 150
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2115,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 329302,
+  "linhas_codigo": 329363,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33472
+   "linhas": 33533
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1319,14 +1319,15 @@
    "nome": "kb-analyze-gaps",
    "entrada": "supabase/functions/kb-analyze-gaps/index.ts",
    "arquivos": 1,
-   "linhas": 146,
+   "linhas": 155,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "kb_query_gaps",
-    "oracle_history"
+    "oracle_history",
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [],
@@ -1335,6 +1336,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "auth.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1506,7 +1508,7 @@
    "nome": "memory-manager",
    "entrada": "supabase/functions/memory-manager/index.ts",
    "arquivos": 1,
-   "linhas": 157,
+   "linhas": 209,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
