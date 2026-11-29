@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0f7860ddef3d3753a29da7358823a7f043b0f2c3",
+  "sha": "e9d6777b47933b81568f114d87636a0bc0a94e17",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 08:04 UTC",
+  "generated_at": "2026-11-29 08:16 UTC",
   "files_total": 2120,
   "code_files": 1895,
   "code_lines": 374849
@@ -201173,10 +201173,19 @@
   }
  },
  "git": {
-  "sha": "0f7860ddef3d3753a29da7358823a7f043b0f2c3",
+  "sha": "e9d6777b47933b81568f114d87636a0bc0a94e17",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "e9d6777",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): deploy respeita verify_jwt de cada edge (#264)",
+    "files": [
+     "scripts/deploy-edge-functions.sh"
+    ]
+   },
    {
     "sha": "0f7860d",
     "date": "2026-11-29",
@@ -201499,15 +201508,6 @@
      "src/test/auditService-cobertura.test.ts",
      "src/test/signedUrlCache-cobertura.test.ts"
     ]
-   },
-   {
-    "sha": "cc660ae",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)",
-    "files": [
-     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md"
-    ]
    }
   ],
   "hot_files": [
@@ -201526,6 +201526,10 @@
    [
     "src/contexts/AuthContext.tsx",
     2
+   ],
+   [
+    "scripts/deploy-edge-functions.sh",
+    1
    ],
    [
     "supabase/functions/rag-embed-backfill/index.ts",
@@ -201585,10 +201589,6 @@
    ],
    [
     "src/pages/AuthPage.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
     1
    ]
   ]

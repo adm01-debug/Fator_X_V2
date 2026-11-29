@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f7860ddef3d3753a29da7358823a7f043b0f2c3` (2026-11-29T05:04:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e9d6777b47933b81568f114d87636a0bc0a94e17` (2026-11-29T05:11:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -437,7 +437,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15744 nós · 39989 arestas · 1432 comunidades · grafo do commit `0f7860dd`
+- 15744 nós · 39989 arestas · 1432 comunidades · grafo do commit `e9d6777b`
 - comunidades maiores: lucide-react (319), react (256), ref_https (224), Button (192), PageHeader.tsx (181), App.tsx (156), BCPPage.tsx (133), fetchWithTimeout (115), cn (106), mod.ts (104), templateSkillLinkService.ts (102), whatsapp-webhook/index.ts (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `e9d6777` fix(seguranca): deploy respeita verify_jwt de cada edge (#264)
 - 2026-11-29 `0f7860d` fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)
 - 2026-11-29 `4f257b0` fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)
 - 2026-11-29 `1570a29` fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `7609f20` fix(workflows): liga as arestas do editor ao motor de execucao (#252)
 - 2026-11-28 `491837e` fix(datahub): restringe run_query a allowlist com service_role (#251)
 - 2026-11-28 `1f20d51` fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)
-- 2026-11-28 `50cbedd` fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

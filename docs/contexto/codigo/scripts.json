@@ -246,7 +246,7 @@
   {
    "arquivo": "scripts/deploy-edge-functions.sh",
    "descricao": "═══════════════════════════════════════════════════════════ Nexus — Deploy All Edge Functions to Supabase",
-   "linhas": 40,
+   "linhas": 55,
    "env": [],
    "npm_scripts": [],
    "workflows": [
