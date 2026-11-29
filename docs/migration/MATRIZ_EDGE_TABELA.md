@@ -47,7 +47,7 @@
 | `hf-autotrain` | `agent_traces`, `workspace_members` |
 | `image-analysis` | — |
 | `incident-orchestrator` | `agents`, `chaos_experiments`, `incident_playbooks` |
-| `kb-analyze-gaps` | `kb_query_gaps`, `oracle_history` |
+| `kb-analyze-gaps` | `kb_query_gaps`, `oracle_history`, `workspace_members` |
 | `kb-translate-article` | `kb_articles`, `kb_translations` |
 | `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members` |
 | `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members`, `workspace_secrets` |
@@ -194,6 +194,6 @@
 | `workflow_runs` | `workflow-engine-v2` |
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
-| `workspace_members` | `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `hf-autotrain`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `smolagent-runtime` |
+| `workspace_members` | `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `smolagent-runtime` |
 | `workspace_secrets` | `bitrix24-api`, `bitrix24-oauth`, `bitrix24-webhook`, `crm-bitrix-sync`, `eval-judge`, `llm-gateway`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
