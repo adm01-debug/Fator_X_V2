@@ -48,6 +48,9 @@ serve(async (req) => {
     if (fetchError) throw fetchError;
 
     const schedules = dueSchedules ?? [];
+    const baseUrlForCron = () =>
+      Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
+
     const results: Array<{ schedule_id: string; name: string; status: string; error?: string; duration_ms: number }> = [];
 
     for (const schedule of schedules) {
@@ -95,10 +98,52 @@ serve(async (req) => {
             break;
           }
 
-          case 'workflow':
-          case 'agent':
-            execStatus = 'success';
+          // Antes estes dois casos apenas atribuiam 'success' sem executar
+          // nada: o agendamento era marcado como bem-sucedido e o alvo nunca
+          // rodava. Agora disparam a edge que executa de fato.
+          case 'workflow': {
+            const wfConfig = (schedule.target_config ?? {}) as Record<string, unknown>;
+            const resp = await fetchWithTimeout(
+              `${baseUrlForCron()}/functions/v1/agent-workflow-runner`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${serviceRoleKey}`,
+                },
+                body: JSON.stringify({
+                  workflow_id: schedule.target_id,
+                  input: wfConfig.input ?? wfConfig,
+                }),
+              },
+            );
+            if (!resp.ok) {
+              execStatus = 'failed';
+              execError = `Workflow runner returned ${resp.status}`;
+            }
             break;
+          }
+
+          case 'agent': {
+            const agConfig = (schedule.target_config ?? {}) as Record<string, unknown>;
+            const task = String(agConfig.task ?? agConfig.prompt ?? schedule.name ?? 'Tarefa agendada');
+            const resp = await fetchWithTimeout(
+              `${baseUrlForCron()}/functions/v1/smolagent-runtime`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${serviceRoleKey}`,
+                },
+                body: JSON.stringify({ action: 'run', task, agent_id: schedule.target_id }),
+              },
+            );
+            if (!resp.ok) {
+              execStatus = 'failed';
+              execError = `Agent runtime returned ${resp.status}`;
+            }
+            break;
+          }
 
           default:
             execStatus = 'failed';
