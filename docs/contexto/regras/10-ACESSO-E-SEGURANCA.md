@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aa5c973fd4` · branch `main` · 2026-11-29 10:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `63929d89df` · branch `main` · 2026-11-29 10:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -698,7 +698,6 @@
 | /governance/freeze-windows | ProtectedRoute |  | `src/App.tsx` |
 | /lgpd | ProtectedRoute |  | `src/App.tsx` |
 | /lgpd-governanca | ProtectedRoute |  | `src/App.tsx` |
-| /multi-tenancy | ProtectedRoute |  | `src/App.tsx` |
 | /observability/chaos | ProtectedRoute |  | `src/App.tsx` |
 | /observability/dr-drills | ProtectedRoute |  | `src/App.tsx` |
 | /rbac/permissions | ProtectedRoute |  | `src/App.tsx` |

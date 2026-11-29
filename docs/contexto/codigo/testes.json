@@ -2872,7 +2872,6 @@
    "src/pages/MemoryPage.tsx",
    "src/pages/MobileSDKPage.tsx",
    "src/pages/MonitoringPage.tsx",
-   "src/pages/MultiTenancyPage.tsx",
    "src/pages/NLPPipelinePage.tsx",
    "src/pages/NotFound.tsx",
    "src/pages/ObservabilityOTelPage.tsx",

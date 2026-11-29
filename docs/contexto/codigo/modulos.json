@@ -1827,7 +1827,7 @@
    "modulo": "components/layout",
    "arquivos": 3,
    "testes": 0,
-   "linhas": 854,
+   "linhas": 853,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5506,9 +5506,9 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 142,
+   "arquivos": 141,
    "testes": 0,
-   "linhas": 52694,
+   "linhas": 52619,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -5575,7 +5575,6 @@
     "Mobile SDK",
     "Monitoramento",
     "Mudanças (CAB)",
-    "Multi-Tenancy",
     "NLP Pipeline",
     "Observability",
     "On-Call",
@@ -5704,7 +5703,6 @@
     "/mobile-sdk",
     "/monitoring",
     "/monitoring/metrics",
-    "/multi-tenancy",
     "/nlp",
     "/observability",
     "/observability/chaos",
@@ -5781,7 +5779,7 @@
     "/workflows"
    ],
    "rotas_http": [],
-   "componentes": 142,
+   "componentes": 141,
    "hooks_locais": [
     "useAccessGuard",
     "useAgent",

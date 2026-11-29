@@ -5,8 +5,8 @@
   "urls": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 123,
-  "lazy": 163
+  "itens_menu": 122,
+  "lazy": 162
  },
  "urls": [
   {
@@ -4502,20 +4502,19 @@
    "arquivos_puxados": 45
   },
   {
-   "protegida": true,
+   "protegida": false,
    "wrappers": [
-    "SafePage",
-    "ProtectedRoute"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/multi-tenancy",
-   "componente": "MultiTenancyPage",
-   "arquivo": "src/pages/MultiTenancyPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
+   "redireciona": "/team",
    "hooks": [],
    "hooks_locais": [],
    "tabelas": [],
@@ -4524,7 +4523,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 6
+   "arquivos_puxados": 0
   },
   {
    "protegida": false,
@@ -9477,15 +9476,6 @@
    "resolve_para": "src/pages/ChangeManagementPage.tsx"
   },
   {
-   "rotulo": "Multi-Tenancy",
-   "destino": "/multi-tenancy",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/AppSidebar.tsx",
-   "resolve_para": "src/pages/MultiTenancyPage.tsx"
-  },
-  {
    "rotulo": "NLP Pipeline",
    "destino": "/nlp",
    "grupo": null,
@@ -10047,7 +10037,6 @@
   "MemoryPage": "src/pages/MemoryPage.tsx",
   "MobileSDKPage": "src/pages/MobileSDKPage.tsx",
   "MonitoringPage": "src/pages/MonitoringPage.tsx",
-  "MultiTenancyPage": "src/pages/MultiTenancyPage.tsx",
   "NLPPipelinePage": "src/pages/NLPPipelinePage.tsx",
   "NotFound": "src/pages/NotFound.tsx",
   "ObservabilityModule": "src/components/agent-builder/modules/ObservabilityModule.tsx",

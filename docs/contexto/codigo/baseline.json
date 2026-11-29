@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aa5c973fd4ea6fe3dec889f58d8a26b6a26b2513",
+  "commit": "63929d89df7f3da82e46a10bf3f5fc54547fbb9f",
   "branch": "main",
-  "data_commit": "2026-11-29T07:23:52-03:00",
+  "data_commit": "2026-11-29T07:23:57-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "63929d8",
+    "data": "2026-11-29",
+    "assunto": "fix(tenancy): remove a tela de multi-tenancy ficticia e aponta para Equipe (#274)"
+   },
    {
     "sha": "aa5c973",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "1f20d51",
     "data": "2026-11-28",
     "assunto": "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)"
-   },
-   {
-    "sha": "50cbedd",
-    "data": "2026-11-28",
-    "assunto": "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)"
    }
   ],
-  "arquivos_mudados_7d": 244,
+  "arquivos_mudados_7d": 245,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -184,16 +184,16 @@
     "mudancas": 5
    },
    {
-    "pasta": "supabase/functions/geo-code",
+    "pasta": "src/App.tsx",
     "mudancas": 5
    },
    {
-    "pasta": ".github/workflows/contexto.yml",
-    "mudancas": 4
+    "pasta": "src/components/layout",
+    "mudancas": 5
    },
    {
-    "pasta": ".github/workflows/guards.yml",
-    "mudancas": 4
+    "pasta": "supabase/functions/geo-code",
+    "mudancas": 5
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -234,6 +234,14 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 5
    },
@@ -243,14 +251,6 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/App.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 162
+    "commits": 163
    },
    {
     "autor": "dependabot[bot]",
@@ -310,15 +310,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2127,
-  "arquivos_codigo": 1508,
-  "linhas_codigo": 330262,
+  "arquivos_total": 2126,
+  "arquivos_codigo": 1507,
+  "linhas_codigo": 330179,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 123,
+  "itens_menu": 122,
   "modulos": 73,
-  "componentes": 671,
+  "componentes": 670,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
@@ -472,11 +472,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1554
+   "linhas": 1547
   },
   "src/components": {
    "arquivos": 566,
-   "linhas": 105553
+   "linhas": 105552
   },
   "src/config": {
    "arquivos": 10,
@@ -511,8 +511,8 @@
    "linhas": 46
   },
   "src/pages": {
-   "arquivos": 142,
-   "linhas": 52694
+   "arquivos": 141,
+   "linhas": 52619
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -594,7 +594,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1554
+   "linhas": 1547
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 671,
+ "total": 670,
  "orfaos": 36,
  "nomes_duplicados": {
   "AddressCard": [
@@ -84,7 +84,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 1554,
+   "linhas": 1547,
    "dominio": null,
    "hooks_locais": [
     "useAuth"
@@ -3910,7 +3910,7 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 543,
+   "linhas": 542,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -7254,7 +7254,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 364,
+   "usado_por": 363,
    "orfao": false
   },
   {
@@ -7289,7 +7289,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 412,
+   "usado_por": 411,
    "orfao": false
   },
   {
@@ -7323,7 +7323,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 210,
+   "usado_por": 209,
    "orfao": false
   },
   {
@@ -7548,7 +7548,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 192,
+   "usado_por": 191,
    "orfao": false
   },
   {
@@ -7562,7 +7562,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 137,
+   "usado_por": 136,
    "orfao": false
   },
   {
@@ -9566,20 +9566,6 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/MultiTenancyPage.tsx",
-   "exports": [
-    "MultiTenancyPage"
-   ],
-   "export_default": "MultiTenancyPage",
-   "linhas": 75,
-   "dominio": "pages",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
    "orfao": false
   },
   {
