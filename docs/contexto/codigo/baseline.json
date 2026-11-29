@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "63929d89df7f3da82e46a10bf3f5fc54547fbb9f",
+  "commit": "c8bc481ac93c3bcbbb70465d6360372ee0d245db",
   "branch": "main",
-  "data_commit": "2026-11-29T07:23:57-03:00",
+  "data_commit": "2026-11-29T07:35:39-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c8bc481",
+    "data": "2026-11-29",
+    "assunto": "fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)"
+   },
    {
     "sha": "63929d8",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "491837e",
     "data": "2026-11-28",
     "assunto": "fix(datahub): restringe run_query a allowlist com service_role (#251)"
-   },
-   {
-    "sha": "1f20d51",
-    "data": "2026-11-28",
-    "assunto": "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)"
    }
   ],
-  "arquivos_mudados_7d": 245,
+  "arquivos_mudados_7d": 246,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -172,6 +172,14 @@
     "mudancas": 6
    },
    {
+    "pasta": "src/App.tsx",
+    "mudancas": 6
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/components/security",
     "mudancas": 6
    },
@@ -181,14 +189,6 @@
    },
    {
     "pasta": "scripts/automation.config.json",
-    "mudancas": 5
-   },
-   {
-    "pasta": "src/App.tsx",
-    "mudancas": 5
-   },
-   {
-    "pasta": "src/components/layout",
     "mudancas": 5
    },
    {
@@ -230,15 +230,15 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/App.tsx",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 163
+    "commits": 164
    },
    {
     "autor": "dependabot[bot]",
@@ -310,15 +310,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2126,
-  "arquivos_codigo": 1507,
-  "linhas_codigo": 330179,
+  "arquivos_total": 2125,
+  "arquivos_codigo": 1506,
+  "linhas_codigo": 330101,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 122,
+  "itens_menu": 120,
   "modulos": 73,
-  "componentes": 670,
+  "componentes": 669,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
@@ -472,11 +472,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1547
+   "linhas": 1540
   },
   "src/components": {
    "arquivos": 566,
-   "linhas": 105552
+   "linhas": 105549
   },
   "src/config": {
    "arquivos": 10,
@@ -511,8 +511,8 @@
    "linhas": 46
   },
   "src/pages": {
-   "arquivos": 141,
-   "linhas": 52619
+   "arquivos": 140,
+   "linhas": 52551
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -594,7 +594,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1547
+   "linhas": 1540
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",

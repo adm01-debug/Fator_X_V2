@@ -103,7 +103,6 @@
    "src/pages/EnterpriseSSOPage.tsx",
    "src/pages/EntityResolutionLogsPage.tsx",
    "src/pages/EvaluationsPage.tsx",
-   "src/pages/FederatedLearningPage.tsx",
    "src/pages/FineTuningPage.tsx",
    "src/pages/ForensicSnapshotsPage.tsx",
    "src/pages/FreezeWindowsPage.tsx",
@@ -5080,12 +5079,6 @@
    "src/components/ui/button.tsx",
    "src/components/ui/tabs.tsx",
    "src/services/evaluationsService.ts"
-  ],
-  "src/pages/FederatedLearningPage.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/progress.tsx"
   ],
   "src/pages/FineTuningPage.tsx": [
    "src/components/shared/PageHeader.tsx",

@@ -1,20 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1235,
- "arestas": 5375,
+ "nos": 1234,
+ "arestas": 5370,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 413
+   "importado_por": 412
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 364
+   "importado_por": 363
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 210
+   "importado_por": 209
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -109,12 +109,12 @@
    "importado_por": 33
   },
   {
-   "arquivo": "src/components/ui/progress.tsx",
+   "arquivo": "src/services/notesService.ts",
    "importado_por": 30
   },
   {
-   "arquivo": "src/services/notesService.ts",
-   "importado_por": 30
+   "arquivo": "src/components/ui/progress.tsx",
+   "importado_por": 29
   },
   {
    "arquivo": "src/components/ui/slider.tsx",

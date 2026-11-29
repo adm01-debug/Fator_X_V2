@@ -5,8 +5,8 @@
   "urls": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 122,
-  "lazy": 162
+  "itens_menu": 120,
+  "lazy": 161
  },
  "urls": [
   {
@@ -3346,20 +3346,19 @@
    "arquivos_puxados": 42
   },
   {
-   "protegida": true,
+   "protegida": false,
    "wrappers": [
-    "SafePage",
-    "ProtectedRoute"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/federated-learning",
-   "componente": "FederatedLearningPage",
-   "arquivo": "src/pages/FederatedLearningPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
+   "redireciona": "/fine-tuning",
    "hooks": [],
    "hooks_locais": [],
    "tabelas": [],
@@ -3368,7 +3367,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 5
+   "arquivos_puxados": 0
   },
   {
    "protegida": false,
@@ -9251,15 +9250,6 @@
    "resolve_para": "src/pages/BillingPage.tsx"
   },
   {
-   "rotulo": "Federated Learning",
-   "destino": "/federated-learning",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/AppSidebar.tsx",
-   "resolve_para": "src/pages/FederatedLearningPage.tsx"
-  },
-  {
    "rotulo": "Ferramentas",
    "destino": "/tools",
    "grupo": null,
@@ -9279,15 +9269,6 @@
   },
   {
    "rotulo": "Fine-tuning",
-   "destino": "/fine-tuning",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/AppSidebar.tsx",
-   "resolve_para": "src/pages/FineTuningPage.tsx"
-  },
-  {
-   "rotulo": "Fine-Tuning",
    "destino": "/fine-tuning",
    "grupo": null,
    "papeis": [],
@@ -10010,7 +9991,6 @@
   "EvalsModule": "src/components/agent-builder/modules/EvalsModule.tsx",
   "EvaluationsPage": "src/pages/EvaluationsPage.tsx",
   "ExperimentsModule": "src/components/agent-builder/modules/ExperimentsModule.tsx",
-  "FederatedLearningPage": "src/pages/FederatedLearningPage.tsx",
   "FineTuningPage": "src/pages/FineTuningPage.tsx",
   "ForensicSnapshotsPage": "src/pages/ForensicSnapshotsPage.tsx",
   "FreezeWindowsPage": "src/pages/FreezeWindowsPage.tsx",

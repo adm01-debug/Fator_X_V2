@@ -2851,7 +2851,6 @@
    "src/pages/EnterpriseSSOPage.tsx",
    "src/pages/EntityResolutionLogsPage.tsx",
    "src/pages/EvaluationsPage.tsx",
-   "src/pages/FederatedLearningPage.tsx",
    "src/pages/ForensicSnapshotsPage.tsx",
    "src/pages/FreezeWindowsPage.tsx",
    "src/pages/GameDayLivePage.tsx",

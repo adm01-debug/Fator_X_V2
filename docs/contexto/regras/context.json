@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "63929d89df7f3da82e46a10bf3f5fc54547fbb9f",
+  "sha": "c8bc481ac93c3bcbbb70465d6360372ee0d245db",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 10:25 UTC",
-  "files_total": 2131,
-  "code_files": 1895,
-  "code_lines": 375510
+  "generated_at": "2026-11-29 10:36 UTC",
+  "files_total": 2130,
+  "code_files": 1894,
+  "code_lines": 375432
  },
  "version": "1.3.2",
- "facts_hash": "c98a34cb25703bf3",
+ "facts_hash": "784c1b109a84978d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 729,
-   ".tsx": 718,
+   ".tsx": 717,
    ".sql": 387,
    ".mjs": 49,
    ".js": 5,
@@ -56054,15 +56054,6 @@
    },
    {
     "path": "",
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "component": "FederatedLearningPage",
-    "tables_transitive": [],
-    "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 5
-   },
-   {
-    "path": "",
     "file": "src/pages/FineTuningPage.tsx",
     "component": "FineTuningPage",
     "tables_transitive": [
@@ -60590,8 +60581,8 @@
    },
    {
     "path": "/federated-learning",
-    "component": "SafePage",
-    "guard": "ProtectedRoute",
+    "component": "Navigate",
+    "guard": "",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -61983,10 +61974,6 @@
    },
    {
     "guard": "ProtectedRoute",
-    "file": "src/App.tsx"
-   },
-   {
-    "guard": "ProtectedRoute",
     "file": "src/components/rbac/ProtectedRoute.tsx"
    }
   ]
@@ -62272,7 +62259,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 1638,
+   "lines": 1631,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -62310,7 +62297,7 @@
   {
    "module": "src/components",
    "files": 566,
-   "lines": 105552,
+   "lines": 105549,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62969,8 +62956,8 @@
   },
   {
    "module": "src/pages",
-   "files": 141,
-   "lines": 52619,
+   "files": 140,
+   "lines": 52551,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -63138,7 +63125,6 @@
     "src/pages/EnterpriseSSOPage.tsx",
     "src/pages/EntityResolutionLogsPage.tsx",
     "src/pages/EvaluationsPage.tsx",
-    "src/pages/FederatedLearningPage.tsx",
     "src/pages/FineTuningPage.tsx",
     "src/pages/ForensicSnapshotsPage.tsx",
     "src/pages/FreezeWindowsPage.tsx",
@@ -63159,7 +63145,8 @@
     "src/pages/LlmCostByCallerPage.tsx",
     "src/pages/MCPServersPage.tsx",
     "src/pages/MarketplaceMonetizedPage.tsx",
-    "src/pages/MemoryPage.tsx"
+    "src/pages/MemoryPage.tsx",
+    "src/pages/MobileSDKPage.tsx"
    ]
   },
   {
@@ -97600,42 +97587,6 @@
     "file": "src/pages/EmailCalendarTriggersPage.tsx",
     "field": "type",
     "value": "calendar",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "field": "status",
-    "value": "training",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "field": "status",
-    "value": "pending",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/FederatedLearningPage.tsx",
-    "field": "status",
-    "value": "training",
     "kind": "compara"
    },
    {
@@ -135598,7 +135549,6 @@
       "escreve:src/integrations/supabase/types.extended.ts",
       "escreve:src/pages/AgentDebuggerPage.tsx",
       "escreve:src/pages/CreatorPayoutsPage.tsx",
-      "escreve:src/pages/FederatedLearningPage.tsx",
       "escreve:src/services/agentHandoffService.ts",
       "escreve:src/services/batchProcessorService.ts",
       "escreve:src/services/codeInterpreterService.ts",
@@ -135727,7 +135677,6 @@
       "compara:src/pages/ChangeManagementPage.tsx",
       "compara:src/pages/CodeInterpreterPage.tsx",
       "compara:src/pages/DRDrillsPage.tsx",
-      "compara:src/pages/FederatedLearningPage.tsx",
       "compara:src/pages/FineTuningPage.tsx",
       "compara:src/pages/GameDayLivePage.tsx",
       "compara:src/pages/GameDaysPage.tsx",
@@ -135745,7 +135694,6 @@
       "escreve:src/components/agent-builder/modules/ObservabilityModule.tsx",
       "escreve:src/components/knowledge/IngestionLogsPanel.tsx",
       "escreve:src/hooks/useAgentExperiments.ts",
-      "escreve:src/pages/FederatedLearningPage.tsx",
       "escreve:src/pages/VoiceTelephonyPage.tsx",
       "escreve:src/services/agentHandoffService.ts",
       "escreve:src/services/queueManagerService.ts",
@@ -136321,10 +136269,6 @@
      ],
      "Incidents": [
       "escreve:src/pages/DeploymentsPage.tsx"
-     ],
-     "training": [
-      "compara:src/pages/FederatedLearningPage.tsx",
-      "escreve:src/pages/FederatedLearningPage.tsx"
      ],
      "unknown": [
       "compara:src/pages/FineTuningPage.tsx",
@@ -147097,10 +147041,6 @@
    },
    {
     "guard": "ProtectedRoute",
-    "file": "src/App.tsx"
-   },
-   {
-    "guard": "ProtectedRoute",
     "file": "src/components/rbac/ProtectedRoute.tsx"
    }
   ],
@@ -147142,13 +147082,6 @@
    },
    {
     "path": "/compliance-reports",
-    "component": "SafePage",
-    "guard": "ProtectedRoute",
-    "roles": [],
-    "file": "src/App.tsx"
-   },
-   {
-    "path": "/federated-learning",
     "component": "SafePage",
     "guard": "ProtectedRoute",
     "roles": [],
@@ -152624,7 +152557,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 1547,
+   "lines": 1540,
    "exports": [
     "default App"
    ],
@@ -153321,8 +153254,8 @@
     },
     {
      "path": "/federated-learning",
-     "component": "SafePage",
-     "guard": "ProtectedRoute",
+     "component": "Navigate",
+     "guard": "",
      "roles": []
     },
     {
@@ -153552,7 +153485,6 @@
     "Operação falhou"
    ],
    "guards": [
-    "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
@@ -159164,7 +159096,7 @@
   },
   "src/components/layout/AppSidebar.tsx": {
    "path": "src/components/layout/AppSidebar.tsx",
-   "lines": 542,
+   "lines": 539,
    "exports": [
     "function AppSidebar"
    ],
@@ -171317,45 +171249,6 @@
    "lines": 186,
    "exports": [
     "function EvaluationsPage"
-   ]
-  },
-  "src/pages/FederatedLearningPage.tsx": {
-   "path": "src/pages/FederatedLearningPage.tsx",
-   "lines": 68,
-   "exports": [
-    "function FederatedLearningPage"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "training",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "training",
-     "kind": "compara"
-    }
    ]
   },
   "src/pages/FineTuningPage.tsx": {
@@ -201128,10 +201021,21 @@
   }
  },
  "git": {
-  "sha": "63929d89df7f3da82e46a10bf3f5fc54547fbb9f",
+  "sha": "c8bc481ac93c3bcbbb70465d6360372ee0d245db",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c8bc481",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)",
+    "files": [
+     "src/App.tsx",
+     "src/components/layout/AppSidebar.tsx",
+     "src/pages/FederatedLearningPage.tsx"
+    ]
+   },
    {
     "sha": "63929d8",
     "date": "2026-11-29",
@@ -201459,20 +201363,6 @@
      "src/test/privacy-rights.test.ts",
      "supabase/migrations/20261129023000_consentimento_lgpd.sql"
     ]
-   },
-   {
-    "sha": "3cc76b4",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): tela de gestao de lockouts de conta (#248)",
-    "files": [
-     "src/components/security/AccountLockoutsPanel.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/pages/SecurityPage.tsx",
-     "src/services/accountLockoutService.ts",
-     "src/test/account-lockout.test.ts",
-     "supabase/migrations/20261129021000_gestao_de_lockout.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -201481,23 +201371,27 @@
     10
    ],
    [
-    "src/integrations/supabase/types.ts",
-    5
+    "src/App.tsx",
+    4
    ],
    [
-    "src/App.tsx",
-    3
+    "src/integrations/supabase/types.ts",
+    4
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     3
    ],
    [
+    "src/components/layout/AppSidebar.tsx",
+    2
+   ],
+   [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
    ],
    [
-    "src/components/layout/AppSidebar.tsx",
+    "src/pages/FederatedLearningPage.tsx",
     1
    ],
    [
@@ -201550,10 +201444,6 @@
    ],
    [
     "docs/auditoria-funcionalidades-2026-11/03-memoria-conhecimento.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/04-dados-integracoes.md",
     1
    ]
   ]

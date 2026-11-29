@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 670,
+ "total": 669,
  "orfaos": 36,
  "nomes_duplicados": {
   "AddressCard": [
@@ -84,7 +84,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 1547,
+   "linhas": 1540,
    "dominio": null,
    "hooks_locais": [
     "useAuth"
@@ -3910,7 +3910,7 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 542,
+   "linhas": 539,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -7254,7 +7254,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 363,
+   "usado_por": 362,
    "orfao": false
   },
   {
@@ -7289,7 +7289,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 411,
+   "usado_por": 410,
    "orfao": false
   },
   {
@@ -7323,7 +7323,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 209,
+   "usado_por": 208,
    "orfao": false
   },
   {
@@ -7662,7 +7662,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 30,
+   "usado_por": 29,
    "orfao": false
   },
   {
@@ -9199,20 +9199,6 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/pages/FederatedLearningPage.tsx",
-   "exports": [
-    "FederatedLearningPage"
-   ],
-   "export_default": "FederatedLearningPage",
-   "linhas": 68,
-   "dominio": "pages",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
    "orfao": false
   },
   {

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `63929d89df` · branch `main` · 2026-11-29 10:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8bc481ac9` · branch `main` · 2026-11-29 10:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1301,7 +1301,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `canceled` | escreve | `supabase/functions/notebook-podcast-generate/index.ts` |
 | `status` | `cancelled` | compara, escreve | `src/components/super-cerebro/DocumentUploadTab.tsx`<br>`src/services/batchProcessorService.ts`<br>`src/services/documentIngestionService.ts`<br>`src/services/notificationEngineService.ts`<br>`supabase/functions/browser-agent-run/index.ts`<br>… +2 |
 | `status` | `closed` | compara | `src/pages/RiskRegisterPage.tsx`<br>`supabase/migrations/20260418134141_767d2a2b-4edb-4e37-9a3e-59845e843de2.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agent-builder/modules/ObservabilityModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/knowledge/IngestionLogsPanel.tsx`<br>… +43 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agent-builder/modules/ObservabilityModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/knowledge/IngestionLogsPanel.tsx`<br>… +42 |
 | `status` | `compliant` | compara | `src/components/security/ComplianceFrameworks.tsx` |
 | `status` | `concluido` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `connected` | compara, escreve | `src/components/automation/ConnectorRegistryPanel.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/integrations/MCPServerManager.tsx`<br>`src/components/settings/MCPServersPanel.tsx`<br>`src/lib/mcp/mcpClient.ts`<br>… +8 |
@@ -1368,7 +1368,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `passed` | compara | `src/components/agent-builder/modules/TestingModule.tsx`<br>`src/pages/ComplianceReportsPage.tsx` |
 | `status` | `paused` | compara, escreve | `src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/pages/AgentExperimentsPage.tsx`<br>`src/services/batchProcessorService.ts`<br>`src/services/cronSchedulerService.ts`<br>`src/services/workflowCheckpointService.ts`<br>… +1 |
 | `status` | `pendente` | compara, escreve | `src/components/skills/SkillDescriptionEnrichPanel.tsx`<br>`src/components/skills/SkillReclassificationReviewPanel.tsx`<br>`src/lib/skills/llmClassificationQueue.ts`<br>`src/lib/skills/observability.ts`<br>`src/services/skillReclassificationReviewService.ts` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/DataHubSyncTab.tsx`<br>… +24 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/DataHubSyncTab.tsx`<br>… +23 |
 | `status` | `pending_approval` | compara | `src/pages/ChangeManagementPage.tsx` |
 | `status` | `planned` | escreve | `src/pages/DataStoragePage.tsx` |
 | `status` | `preparing` | escreve | `src/services/fineTuningService.ts` |
@@ -1379,7 +1379,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `published` | compara, escreve, filtra | `src/pages/ArticleEditorPage.tsx`<br>`src/pages/ComplianceReportsPage.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +2 |
 | `status` | `queued` | compara, escreve | `src/components/super-cerebro/notebook/PodcastPanel.tsx`<br>`src/components/workflows/sandbox/sandboxTypes.ts`<br>`src/hooks/useAgentEvals.ts`<br>`src/pages/FineTuningPage.tsx`<br>`src/services/notebookPodcastsService.ts`<br>… +1 |
 | `status` | `read` | compara, escreve | `src/hooks/useNotifications.ts`<br>`src/services/notificationEngineService.ts` |
-| … +113 linhas — lista completa em `context.json` | | | |
+| … +112 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
