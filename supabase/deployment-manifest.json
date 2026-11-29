@@ -430,8 +430,8 @@
     },
     {
       "path": "supabase/functions/oracle-council/index.ts",
-      "bytes": 20515,
-      "sha256": "44211b57e5f68d7b745ac6c33b935c530a00554bf36b0b9ea575e05992c1e378"
+      "bytes": 20583,
+      "sha256": "cbccc299c6dd8c1ff4e0923aead795569cb1c5a6309bce01f36aa613c2911239"
     },
     {
       "path": "supabase/functions/oracle-research/index.ts",
@@ -445,8 +445,8 @@
     },
     {
       "path": "supabase/functions/product-mockup/index.ts",
-      "bytes": 11209,
-      "sha256": "576466eccf12b677e0b6ca165d744e6ec69635997d3664781767170d41ff227f"
+      "bytes": 11495,
+      "sha256": "bb7a431ac3fb4b196a32fc26d3bf2b9d286a91fc07d499da40f53aef9c9008f6"
     },
     {
       "path": "supabase/functions/queue-worker/index.ts",
@@ -1748,7 +1748,7 @@
       "name": "oracle-council",
       "entrypoint": "supabase/functions/oracle-council/index.ts",
       "verify_jwt": true,
-      "source_sha256": "1265ccc511d27b9650ad077dff0743467997918e9c1e76c33860a84a6bb086f4",
+      "source_sha256": "74aad7a7f9298f01940f3939e4a38914e814ca17d190dc442ecfc9d5a03e5f15",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -1814,7 +1814,7 @@
       "name": "product-mockup",
       "entrypoint": "supabase/functions/product-mockup/index.ts",
       "verify_jwt": true,
-      "source_sha256": "94d7fd8452b9a2bc648ec6181c51da5c7ed91eaec16d48a05652ef7e87a60a76",
+      "source_sha256": "5feefbc9f0070b21e81fd0cad321aac6bd68e9704b8d717e28e66f3911c1091f",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2655,5 +2655,5 @@
       ]
     }
   ],
-  "manifest_sha256": "81dc181f1f0c7559474b07f1aa267f9d2f0cced1a67d49f7a23c7719b85cdccc"
+  "manifest_sha256": "698c77927dfb921e0651086b09a00130f0ccab7dcee27ced86461d18930a0176"
 }
