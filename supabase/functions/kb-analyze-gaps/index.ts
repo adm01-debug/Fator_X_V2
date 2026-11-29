@@ -1,6 +1,5 @@
 // Knowledge Gap Analysis: detecta queries sem boas respostas e sugere artigos
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from 'https://esm.sh/zod@3.23.8';
 import {
   checkRateLimit,
@@ -8,9 +7,9 @@ import {
   getCorsHeaders,
   getRateLimitIdentifier,
   RATE_LIMITS,
-  requireEnv,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { authenticateRequest } from '../_shared/auth.ts';
 const InputSchema = z.object({
   knowledge_base_id: z.string().uuid(),
 });
@@ -24,12 +23,11 @@ Deno.serve(async (req) => {
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
-    const auth = req.headers.get('Authorization');
-    if (!auth)
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    // Antes so checava que o header existia: token invalido passava e a edge
+    // usava service_role para ler oracle_history de TODOS os tenants.
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const { supabaseAdmin, workspaceId } = auth;
 
     const raw = await req.json().catch(() => null);
     const parsed = InputSchema.safeParse(raw);
@@ -40,16 +38,27 @@ Deno.serve(async (req) => {
       );
     const { knowledge_base_id } = parsed.data;
 
-    const supabase = createClient(
-      requireEnv('SUPABASE_URL'),
-      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-    );
+    const supabase = supabaseAdmin;
     const lovableKey = Deno.env.get(AI_API_KEY_ENV);
+
+    // oracle_history nao tem workspace_id (so user_id): escopo pelo conjunto de
+    // membros do workspace autenticado. Antes lia o historico de todos os tenants.
+    const { data: members } = await supabase
+      .from('workspace_members')
+      .select('user_id')
+      .eq('workspace_id', workspaceId!);
+    const memberIds = (members ?? []).map((m: { user_id: string }) => m.user_id);
+    if (memberIds.length === 0) {
+      return new Response(JSON.stringify({ inserted: 0, open_gaps: 0 }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // Pegar últimas 100 queries do oracle_history (proxy para queries dos usuários)
     const { data: history } = await supabase
       .from('oracle_history')
       .select('query, confidence_score')
+      .in('user_id', memberIds)
       .order('created_at', { ascending: false })
       .limit(100);
 

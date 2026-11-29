@@ -335,8 +335,8 @@
     },
     {
       "path": "supabase/functions/kb-analyze-gaps/index.ts",
-      "bytes": 5157,
-      "sha256": "e23837a991ea2d8bc29700fe200324065d5634c5593562515fe7e9d8dc6f6245"
+      "bytes": 5733,
+      "sha256": "cd4f1b747069d60230ff8a7a30bd78a73eac33ba8515c3cb1aa92aef524e89a6"
     },
     {
       "path": "supabase/functions/kb-translate-article/index.ts",
@@ -395,8 +395,8 @@
     },
     {
       "path": "supabase/functions/memory-manager/index.ts",
-      "bytes": 6502,
-      "sha256": "dc19e5249a368a10af42713eadd38436351b09b18f72beefde8591966e74d8ec"
+      "bytes": 7281,
+      "sha256": "11e1d06f9f1f990fcfa6a1288f395294b9a4a9fb044134d57b9ee727d1f43449"
     },
     {
       "path": "supabase/functions/memory-tools/index.ts",
@@ -1495,7 +1495,7 @@
       "name": "kb-analyze-gaps",
       "entrypoint": "supabase/functions/kb-analyze-gaps/index.ts",
       "verify_jwt": true,
-      "source_sha256": "6a28bf816e6402ba0ba02ea75a64bdc1a7171ad809a29ef93c44cf6d898814f2",
+      "source_sha256": "d0ada7a562d4d2d04dcd6b93ce5051861dc2713fcefac84246abbf29d96e6a02",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1600,7 +1600,7 @@
       "name": "memory-manager",
       "entrypoint": "supabase/functions/memory-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "8e7c496542dd6cee7e73a5a55a4d4c9fac95a10e1e021d2d696a625b07045df1",
+      "source_sha256": "900a81a7169baecff811a77db9b9dccf9aaa71ced14f25b51c76b7db28a3385d",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2655,5 +2655,5 @@
       ]
     }
   ],
-  "manifest_sha256": "8fe93e74cc6a10f5cb3078288fb1444246a22902622973ca5a4aa06157fe189a"
+  "manifest_sha256": "43a6fbcc7ddfdc46f141b6af32d6ec42ceca2af3cb25813fe09787c7c214f92d"
 }

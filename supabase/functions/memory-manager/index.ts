@@ -7,14 +7,20 @@
  * Reference: Mem0 (48K★), Zep/Graphiti, Letta/MemGPT
  */
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
 
 const MemoryAction = z.object({
   action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']),
@@ -43,22 +49,38 @@ serve(async (req) => {
 
     const parsed = await parseBody(req, MemoryAction);
     if (parsed.error) return parsed.error;
-    const { action, content, query, memory_id, memory_type, scope, scope_id, importance, limit, metadata } = parsed.data;
+    const {
+      action,
+      content,
+      query,
+      memory_id,
+      memory_type,
+      scope,
+      scope_id,
+      importance,
+      limit,
+      metadata,
+    } = parsed.data;
 
-    const effectiveScopeId = scope_id || (scope === 'user' ? user.id : scope === 'org' ? workspaceId : undefined);
+    const effectiveScopeId =
+      scope_id || (scope === 'user' ? user.id : scope === 'org' ? workspaceId : undefined);
 
     switch (action) {
       case 'add': {
         if (!content) return errorResponse(req, 'content required for add', 400);
 
-        const { data, error } = await supabaseAdmin.from('agent_memories').insert({
-          content,
-          memory_type,
-          relevance_score: importance,
-          source: `${scope}:${effectiveScopeId}`,
-          workspace_id: workspaceId,
-          metadata: { ...metadata, scope, scope_id: effectiveScopeId, created_by: user.id },
-        }).select().single();
+        const { data, error } = await supabaseAdmin
+          .from('agent_memories')
+          .insert({
+            content,
+            memory_type,
+            relevance_score: importance,
+            source: `${scope}:${effectiveScopeId}`,
+            workspace_id: workspaceId,
+            metadata: { ...metadata, scope, scope_id: effectiveScopeId, created_by: user.id },
+          })
+          .select()
+          .single();
 
         if (error) {
           console.error('memory-manager add error:', error);
@@ -88,7 +110,11 @@ serve(async (req) => {
             .order('relevance_score', { ascending: false })
             .limit(limit ?? 10);
 
-          return jsonResponse(req, { memories: fallback || [], query, count: fallback?.length || 0 });
+          return jsonResponse(req, {
+            memories: fallback || [],
+            query,
+            count: fallback?.length || 0,
+          });
         }
 
         return jsonResponse(req, { memories: data || [], query, count: data?.length || 0 });
@@ -114,36 +140,62 @@ serve(async (req) => {
 
       case 'forget': {
         if (!memory_id) return errorResponse(req, 'memory_id required for forget', 400);
-        const { error } = await supabaseAdmin.from('agent_memories').delete().eq('id', memory_id);
+        // Filtro por workspace_id: sem ele um usuario apagava memoria de
+        // qualquer outro tenant so conhecendo o uuid.
+        const { data: deleted, error } = await supabaseAdmin
+          .from('agent_memories')
+          .delete()
+          .eq('id', memory_id)
+          .eq('workspace_id', workspaceId)
+          .select('id');
         if (error) {
           console.error('memory-manager forget error:', error);
           return errorResponse(req, 'Internal server error', 500);
         }
-        return jsonResponse(req, { deleted: memory_id, message: 'Memory forgotten (LGPD compliant)' });
+        if (!deleted || deleted.length === 0) {
+          return errorResponse(req, 'Memory not found in this workspace', 404);
+        }
+        return jsonResponse(req, {
+          deleted: memory_id,
+          message: 'Memory forgotten (LGPD compliant)',
+        });
       }
 
       case 'forget_all': {
-        const { error } = await supabaseAdmin
+        const { data: removed, error } = await supabaseAdmin
           .from('agent_memories')
           .delete()
           .eq('workspace_id', workspaceId)
-          .eq('memory_type', memory_type);
-        const deletedCount = 0;
+          .eq('memory_type', memory_type)
+          .select('id');
+        const deletedCount = removed?.length ?? 0;
 
         if (error) {
           console.error('memory-manager forget_all error:', error);
           return errorResponse(req, 'Internal server error', 500);
         }
-        return jsonResponse(req, { deleted_count: deletedCount, memory_type, message: 'All memories of this type forgotten' });
+        return jsonResponse(req, {
+          deleted_count: deletedCount,
+          memory_type,
+          message: 'All memories of this type forgotten',
+        });
       }
 
       case 'promote_to_fact': {
         if (!memory_id) return errorResponse(req, 'memory_id required', 400);
-        const { data: memory } = await supabaseAdmin.from('agent_memories').select('*').eq('id', memory_id).single();
+        const { data: memory } = await supabaseAdmin
+          .from('agent_memories')
+          .select('*')
+          .eq('id', memory_id)
+          .single();
         if (!memory) return errorResponse(req, 'Memory not found', 404);
 
         // Will integrate with Super Cérebro facts table
-        return jsonResponse(req, { promoted: true, memory_id, message: 'Memory promoted to institutional fact' });
+        return jsonResponse(req, {
+          promoted: true,
+          memory_id,
+          message: 'Memory promoted to institutional fact',
+        });
       }
 
       default:
