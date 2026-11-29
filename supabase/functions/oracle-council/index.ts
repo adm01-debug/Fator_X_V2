@@ -269,10 +269,10 @@ serve(async (req) => {
           let stage2Results: any[] = [];
           if (enable_peer_review) {
             await sendUpdate('stage', { stage: 2, label: 'Realizando Peer-Review...' });
-            const _anonymized = successfulResponses
+            const anonymizedResponses = successfulResponses
               .map((r, i) => `## Resposta ${String.fromCharCode(65 + i)}\n${r.content}`)
               .join('\n\n---\n\n');
-            const reviewPrompt = `Pergunta: "${query}"\n\nAvalie as respostas anônimas acima. Identifique pontos de consenso e divergências. Cite especificamente "Resposta A", "Resposta B", etc.\n\nResponda APENAS em JSON válido com este formato: {"consensus_degree": number, "consensus_points": [{"claim": string, "category": "fact"|"opinion", "consensusLevel": "strong"|"partial"|"disputed"}], "divergences": [string]}`;
+            const reviewPrompt = `Pergunta: "${query}"\n\nRespostas anônimas recebidas:\n\n${anonymizedResponses}\n\nAvalie as respostas anônimas acima. Identifique pontos de consenso e divergências. Cite especificamente "Resposta A", "Resposta B", etc.\n\nResponda APENAS em JSON válido com este formato: {"consensus_degree": number, "consensus_points": [{"claim": string, "category": "fact"|"opinion", "consensusLevel": "strong"|"partial"|"disputed"}], "divergences": [string]}`;
 
             const reviewModel = chairman_model || successfulResponses[0].model;
             const reviewResponse = await fetchWithTimeout(gatewayUrl, {
