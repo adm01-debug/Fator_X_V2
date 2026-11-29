@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7609f20b95060b4c49921512e49aef52cdb32193",
+  "sha": "37928826aa553dcb9263152de71498c7aee2d3c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 02:40 UTC",
+  "generated_at": "2026-11-29 02:45 UTC",
   "files_total": 2112,
   "code_files": 1887,
-  "code_lines": 373547
+  "code_lines": 373581
  },
  "version": "1.3.2",
- "facts_hash": "f3790e935460d7ff",
+ "facts_hash": "9d5215ab56b48eb5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -62042,7 +62042,7 @@
   {
    "module": "src/components",
    "files": 564,
-   "lines": 105274,
+   "lines": 105296,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62702,7 +62702,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52260,
+   "lines": 52263,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -62897,7 +62897,7 @@
   {
    "module": "src/services",
    "files": 174,
-   "lines": 34600,
+   "lines": 34609,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -71249,7 +71249,7 @@
    {
     "file": "src/services/deploymentsService.ts",
     "name": "DeployChannel",
-    "values": "widget | api | whatsapp | slack | bitrix24 | telegram"
+    "values": "widget | web_chat | api | whatsapp | slack | bitrix24 | telegram"
    },
    {
     "file": "src/services/documentIngestionService.ts",
@@ -72697,6 +72697,10 @@
    {
     "file": "src/components/deployments/ApprovalQueuePanel.tsx",
     "msg": "Erro: "
+   },
+   {
+    "file": "src/components/deployments/DeploymentWizard.tsx",
+    "msg": "Selecione um agente antes de implantar."
    },
    {
     "file": "src/components/deployments/WebWidgetPanel.tsx",
@@ -105192,10 +105196,6 @@
    {
     "file": "src/components/datahub/HibernatedDatabasesPanel.tsx",
     "line": "await new Promise((r) => setTimeout(r, 2000));"
-   },
-   {
-    "file": "src/components/deployments/DeploymentWizard.tsx",
-    "line": "await new Promise(r => setTimeout(r, 2000));"
    },
    {
     "file": "src/components/deployments/WhatsAppSendDialog.tsx",
@@ -158032,9 +158032,12 @@
   },
   "src/components/deployments/DeploymentWizard.tsx": {
    "path": "src/components/deployments/DeploymentWizard.tsx",
-   "lines": 163,
+   "lines": 185,
    "exports": [
     "function DeploymentWizard"
+   ],
+   "errors": [
+    "Selecione um agente antes de implantar."
    ],
    "status_values": [
     {
@@ -158047,9 +158050,6 @@
      "value": "Ok",
      "kind": "escreve"
     }
-   ],
-   "temporal": [
-    "await new Promise(r => setTimeout(r, 2000));"
    ]
   },
   "src/components/deployments/WebWidgetPanel.tsx": {
@@ -170556,7 +170556,7 @@
   },
   "src/pages/DeploymentsPage.tsx": {
    "path": "src/pages/DeploymentsPage.tsx",
-   "lines": 462,
+   "lines": 465,
    "exports": [
     "function DeploymentsPage"
    ],
@@ -176329,7 +176329,7 @@
   },
   "src/services/deploymentsService.ts": {
    "path": "src/services/deploymentsService.ts",
-   "lines": 131,
+   "lines": 140,
    "exports": [
     "type DeployChannel",
     "interface DeployConnection",
@@ -176392,7 +176392,7 @@
    "enums": [
     {
      "name": "DeployChannel",
-     "values": "widget | api | whatsapp | slack | bitrix24 | telegram"
+     "values": "widget | web_chat | api | whatsapp | slack | bitrix24 | telegram"
     }
    ],
    "status_values": [
@@ -200526,10 +200526,21 @@
   }
  },
  "git": {
-  "sha": "7609f20b95060b4c49921512e49aef52cdb32193",
+  "sha": "37928826aa553dcb9263152de71498c7aee2d3c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3792882",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(deploy): grava a implantacao no banco em vez de simular (#253)",
+    "files": [
+     "src/components/deployments/DeploymentWizard.tsx",
+     "src/pages/DeploymentsPage.tsx",
+     "src/services/deploymentsService.ts"
+    ]
+   },
    {
     "sha": "7609f20",
     "date": "2026-11-28",
@@ -200840,20 +200851,6 @@
      "src/pages/VisionAgentsPage.tsx",
      "src/test/vision-contract.test.ts"
     ]
-   },
-   {
-    "sha": "e8131ba",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): liga a trilha de auditoria que estava morta (#219)",
-    "files": [
-     ".github/workflows/gen-types.yml",
-     ".github/workflows/migrations-deploy.yml",
-     "src/integrations/supabase/types.ts",
-     "src/services/securityService.ts",
-     "src/test/services.test.ts",
-     "supabase/migrations/20261129018000_registrar_evento_seguranca.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -200863,7 +200860,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    4
+    3
    ],
    [
     "e2e/auth-flows.spec.ts",
@@ -200872,6 +200869,18 @@
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "src/components/deployments/DeploymentWizard.tsx",
+    1
+   ],
+   [
+    "src/pages/DeploymentsPage.tsx",
+    1
+   ],
+   [
+    "src/services/deploymentsService.ts",
+    1
    ],
    [
     "supabase/functions/workflow-engine-v2/index.ts",
@@ -200923,18 +200932,6 @@
    ],
    [
     "package.json",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
-    1
-   ],
-   [
-    "scripts/check-openapi-coverage.mjs",
-    1
-   ],
-   [
-    "src/components/lgpd/ConsentPanel.tsx",
     1
    ]
   ]

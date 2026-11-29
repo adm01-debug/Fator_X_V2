@@ -1444,7 +1444,7 @@
    "modulo": "components/deployments",
    "arquivos": 5,
    "testes": 0,
-   "linhas": 1007,
+   "linhas": 1029,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1457,6 +1457,8 @@
     "workflow-engine-v2"
    ],
    "tabelas": [
+    "agents",
+    "deploy_connections",
     "whatsapp_webhook_events",
     "workflow_runs"
    ],
@@ -5481,7 +5483,7 @@
    "modulo": "pages",
    "arquivos": 143,
    "testes": 0,
-   "linhas": 52260,
+   "linhas": 52263,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -6376,7 +6378,7 @@
    "modulo": "services",
    "arquivos": 154,
    "testes": 0,
-   "linhas": 33355,
+   "linhas": 33364,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

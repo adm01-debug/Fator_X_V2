@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(deploy): grava a implantacao no banco em vez de simular (#253)",
    "fix(workflows): liga as arestas do editor ao motor de execucao (#252)",
    "fix(datahub): restringe run_query a allowlist com service_role (#251)",
    "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)",
-   "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)",
-   "feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)"
+   "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

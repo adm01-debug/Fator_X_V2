@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7609f20b95060b4c49921512e49aef52cdb32193",
+  "commit": "37928826aa553dcb9263152de71498c7aee2d3c5",
   "branch": "main",
-  "data_commit": "2026-11-28T23:38:02-03:00",
+  "data_commit": "2026-11-28T23:38:45-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3792882",
+    "data": "2026-11-28",
+    "assunto": "fix(deploy): grava a implantacao no banco em vez de simular (#253)"
+   },
    {
     "sha": "7609f20",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "acf2d3c",
     "data": "2026-11-28",
     "assunto": "fix(skillbook): Evoluir grava as skills que anuncia ter aprendido (#236)"
-   },
-   {
-    "sha": "b684427",
-    "data": "2026-11-28",
-    "assunto": "fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)"
    }
   ],
-  "arquivos_mudados_7d": 196,
+  "arquivos_mudados_7d": 199,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 141
+    "commits": 142
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2107,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328725,
+  "linhas_codigo": 328759,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 564,
-   "linhas": 105274
+   "linhas": 105296
   },
   "src/config": {
    "arquivos": 10,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52260
+   "linhas": 52263
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -520,7 +520,7 @@
   },
   "src/services": {
    "arquivos": 174,
-   "linhas": 34600
+   "linhas": 34609
   },
   "src/stores": {
    "arquivos": 12,

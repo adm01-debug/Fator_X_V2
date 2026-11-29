@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7609f20b95` · branch `main` · 2026-11-29 02:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `37928826aa` · branch `main` · 2026-11-29 02:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1533,7 +1533,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | DealStatus | open \| won \| lost | `src/services/crmService.ts` |
 | CompanySizeBand | micro \| small \| medium \| large \| enterprise | `src/services/crmService.ts` |
 | ActivityType | note \| email \| call \| message \| stage_change \| task \| system | `src/services/crmService.ts` |
-| DeployChannel | widget \| api \| whatsapp \| slack \| bitrix24 \| telegram | `src/services/deploymentsService.ts` |
+| DeployChannel | widget \| web_chat \| api \| whatsapp \| slack \| bitrix24 \| telegram | `src/services/deploymentsService.ts` |
 | IngestionStatus | pending \| uploading \| parsing \| ocr \| chunking \| embedding \| ready \| error \| cancelled | `src/services/documentIngestionService.ts` |
 | ExtractionMethod | text \| ocr \| hybrid \| docx | `src/services/documentIngestionService.ts` |
 | AutoSyncPhase | disabled \| idle \| running \| success \| error \| conflicts | `src/services/e2eeAutoSync.ts` |
@@ -3392,7 +3392,6 @@ _nenhum item encontrado_
 | `sectionPulseRef.current = window.setTimeout(() => { setPulsedSection(null); setPulsedLine(null); }, 1800);` | `src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx` |
 | `const start = subDays(today, 29);` | `src/components/dashboard/UsageCharts.tsx` |
 | `await new Promise((r) => setTimeout(r, 2000));` | `src/components/datahub/HibernatedDatabasesPanel.tsx` |
-| `await new Promise(r => setTimeout(r, 2000));` | `src/components/deployments/DeploymentWizard.tsx` |
 | `setTimeout(() => { setSent(false); setPhone(''); setText(''); setOpen(false); }, 1500);` | `src/components/deployments/WhatsAppSendDialog.tsx` |
 | `setTimeout(() => { window.print(); setExporting(false); toast.success('Relatório gerado para impressão'); }, 1000);` | `src/components/evaluations/AuditReportDialog.tsx` |
 | `<span className="text-meta text-muted-foreground">Log retention: 30 days</span>` | `src/components/integrations/WhatsAppLiveConsole.tsx` |
@@ -3970,6 +3969,7 @@ _nenhum item encontrado_
 | Erro ao salvar: ${e instanceof Error ? e.message : String(e)} | `src/components/datahub/RecordFieldRenderers.tsx` |
 | Erro ao salvar: ${e instanceof Error ? e.message : String(e)} | `src/components/datahub/RecordSubComponents.tsx` |
 | Erro:  | `src/components/deployments/ApprovalQueuePanel.tsx` |
+| Selecione um agente antes de implantar. | `src/components/deployments/DeploymentWizard.tsx` |
 | Falha ao copiar | `src/components/deployments/WebWidgetPanel.tsx` |
 | Informe o agent_id | `src/components/deployments/WebWidgetPanel.tsx` |
 | agent_id e mensagem são obrigatórios | `src/components/deployments/WebWidgetPanel.tsx` |
@@ -4064,8 +4064,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| Não foi possível carregar a fila de revisão. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +556 linhas — lista completa em `context.json` | |
+| … +557 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
