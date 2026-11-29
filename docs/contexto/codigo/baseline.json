@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "50cbedd1900d136c85aad87298b19dcbe4bc27da",
+  "commit": "1f20d5132339ae9332ac6f65bd30c18b318b129b",
   "branch": "main",
-  "data_commit": "2026-11-28T22:56:26-03:00",
+  "data_commit": "2026-11-28T23:10:36-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "1f20d51",
+    "data": "2026-11-28",
+    "assunto": "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)"
+   },
    {
     "sha": "50cbedd",
     "data": "2026-11-28",
@@ -126,18 +131,13 @@
     "sha": "f58e5b0",
     "data": "2026-11-28",
     "assunto": "fix(voz): liga o estudio de voz as edges reais de sessao, STT e resposta (#229)"
-   },
-   {
-    "sha": "ebb2d0f",
-    "data": "2026-11-28",
-    "assunto": "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)"
    }
   ],
-  "arquivos_mudados_7d": 192,
+  "arquivos_mudados_7d": 194,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
@@ -278,6 +278,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "supabase/functions/product-mockup/index.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "supabase/functions/slack-agent-notify/index.ts",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/automation-local.yml",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 138
+    "commits": 139
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2107,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328702,
+  "linhas_codigo": 328706,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33449
+   "linhas": 33453
   },
   "tailwind.config.ts": {
    "arquivos": 1,

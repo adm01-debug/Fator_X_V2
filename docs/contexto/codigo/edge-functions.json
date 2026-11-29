@@ -1851,7 +1851,7 @@
    "nome": "product-mockup",
    "entrada": "supabase/functions/product-mockup/index.ts",
    "arquivos": 1,
-   "linhas": 301,
+   "linhas": 305,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

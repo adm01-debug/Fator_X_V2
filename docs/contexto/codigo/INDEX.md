@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `50cbedd1900d136c85aad87298b19dcbe4bc27da` (2026-11-28T22:56:26-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1f20d5132339ae9332ac6f65bd30c18b318b129b` (2026-11-28T23:10:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2107 |
 | arquivos_codigo | 1505 |
-| linhas_codigo | 328702 |
+| linhas_codigo | 328706 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -437,13 +437,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15713 nós · 39935 arestas · 1424 comunidades · grafo do commit `50cbedd1`
-- comunidades maiores: lucide-react (334), button.tsx (243), Button (197), ref_https (185), PageHeader.tsx (180), logger.ts (179), SuperCerebroPage.tsx (127), Onda 1 — Segurança e risco de perda de dado (etapas 001–062) (126), cn (123), App.tsx (119), getWorkspaceId (106), mod.ts (104)
+- 15712 nós · 39933 arestas · 1416 comunidades · grafo do commit `1f20d513`
+- comunidades maiores: lucide-react (265), App.tsx (234), mod.ts (215), button.tsx (211), logger.ts (195), react (184), PageHeader.tsx (181), notesService.ts (130), cn (123), ref_node_fs (117), templateSkillLinkService.ts (111), getWorkspaceId (110)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (30)
+- supabase/deployment-manifest.json (31)
 - package-lock.json (27)
 - package.json (26)
 - .github/workflows/ci.yml (10)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-28 `1f20d51` fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)
 - 2026-11-28 `50cbedd` fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)
 - 2026-11-28 `5e8f39d` feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)
 - 2026-11-28 `9d07a13` ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `c72cccb` fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)
 - 2026-11-28 `9af8878` fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)
 - 2026-11-28 `7c1b7bb` fix(docs): regenera openapi e remove import morto do gerador (#245)
-- 2026-11-28 `600a789` test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
