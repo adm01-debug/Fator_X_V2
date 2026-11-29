@@ -220,8 +220,8 @@
     },
     {
       "path": "supabase/functions/cost-calculator/index.ts",
-      "bytes": 3057,
-      "sha256": "18a43d2bceca53297198feb92f12f39acc308425101ada98b190781bf112f635"
+      "bytes": 3089,
+      "sha256": "19f8f3b513d7c4fb48c1b542ac785d7d6d0278078650817ddb3d0deb3d3bb936"
     },
     {
       "path": "supabase/functions/crm-bitrix-sync/index.ts",
@@ -350,8 +350,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 62927,
-      "sha256": "bc6642811851c361ed52ff2460ca2634fde2a8a90a2e6f0fba5177e2e74bcda9"
+      "bytes": 62959,
+      "sha256": "4733a93237ab9cfe50c49cdae3498db1a5c0ff786cc103afc50977af322e049c"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -1000,7 +1000,7 @@
       "name": "cost-calculator",
       "entrypoint": "supabase/functions/cost-calculator/index.ts",
       "verify_jwt": true,
-      "source_sha256": "69a2c25711fa6771a936e9300fffec575811009b56a7129e1b0ed1d5563aac08",
+      "source_sha256": "895caec570a098e6391f4ea830f5a64d666db370dba67c7ff5b579104aec35cb",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -1563,7 +1563,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "89d28159b2b0ae08b777e07c9667fda2b734d644c112a49616d820e99e14ef7e",
+      "source_sha256": "f2ab6f82401ffa0554e6ae55bd00da1bfd9433305aad68379ef8895b90f5b94a",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2655,5 +2655,5 @@
       ]
     }
   ],
-  "manifest_sha256": "deddcc63f0eb084fb9d071d548da2bc1b73617289fcc231c68cf3ac69914854e"
+  "manifest_sha256": "711b35642826533a5b85c683b6a0b3af79b1deb0337512bbaf492859d4df1d5d"
 }
