@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,17 +20,46 @@ import { EnvironmentsManager } from "@/components/settings/EnvironmentsManager";
 import { ApiKeysTab } from "@/components/settings/ApiKeysTab";
 import { HuggingFaceTab } from "@/components/settings/HuggingFaceTab";
 import { Badge } from "@/components/ui/badge";
+import { getUserFilters, saveUserFilters } from "@/services/userFilterPreferencesService";
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
-  const [notifications, setNotifications] = useState({ 
-    email: true, 
-    errors: true, 
-    billing: false, 
+  const DEFAULT_NOTIFICATIONS = {
+    email: true,
+    errors: true,
+    billing: false,
     weekly: true,
     slack: true,
-    webhooks: false
-  });
+    webhooks: false,
+  };
+  type NotificationKey = keyof typeof DEFAULT_NOTIFICATIONS;
+
+  const [notifications, setNotifications] = useState<Record<NotificationKey, boolean>>({ ...DEFAULT_NOTIFICATIONS });
+  const [savingNotifications, setSavingNotifications] = useState(false);
+
+  // A matriz vivia so no useState: o botao exibia "atualizada" e nada era
+  // gravado. Agora le e grava em user_filter_preferences (escopo proprio).
+  useEffect(() => {
+    let cancelled = false;
+    getUserFilters<Record<NotificationKey, boolean>>('notification_matrix')
+      .then(saved => {
+        if (cancelled || !saved) return;
+        setNotifications(prev => ({ ...prev, ...saved }));
+      })
+      .catch(() => { /* leitura falhou: mantem os padroes */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleSaveNotifications = async () => {
+    setSavingNotifications(true);
+    try {
+      const ok = await saveUserFilters('notification_matrix', notifications);
+      if (ok) toast.success('Preferencias de notificacao salvas');
+      else toast.error('Nao foi possivel salvar as preferencias');
+    } finally {
+      setSavingNotifications(false);
+    }
+  };
 
   const { data: workspace } = useQuery({
     queryKey: ['workspace_settings'],
@@ -225,8 +254,8 @@ export default function SettingsPage() {
                 </div>
                 
                 <div className="flex justify-end pt-2">
-                  <Button size="sm" onClick={() => toast.success('Matriz de alertas atualizada!')} className="nexus-gradient-bg text-primary-foreground gap-1.5 px-8">
-                    <Save className="h-3.5 w-3.5" /> Sincronizar Preferências
+                  <Button size="sm" onClick={handleSaveNotifications} disabled={savingNotifications} className="nexus-gradient-bg text-primary-foreground gap-1.5 px-8">
+                    <Save className="h-3.5 w-3.5" /> {savingNotifications ? 'Salvando...' : 'Salvar Preferências'}
                   </Button>
                 </div>
               </div>
