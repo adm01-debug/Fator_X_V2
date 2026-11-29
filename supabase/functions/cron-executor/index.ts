@@ -1,8 +1,15 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { handleCorsPreflight, getCorsHeaders, getRateLimitIdentifier, checkRateLimit, RATE_LIMITS, createRateLimitResponse } from "../_shared/mod.ts";
-import { fetchWithTimeout } from "../_shared/retry.ts";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import {
+  handleCorsPreflight,
+  getCorsHeaders,
+  getRateLimitIdentifier,
+  checkRateLimit,
+  RATE_LIMITS,
+  createRateLimitResponse,
+} from '../_shared/mod.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
+import { z } from 'https://esm.sh/zod@3.23.8';
 
 // Body vazio ou opcional — invocado por cron.
 const BodySchema = z.object({}).passthrough().optional();
@@ -20,17 +27,28 @@ serve(async (req) => {
       const rawBody = await req.json().catch(() => ({}));
       const parsed = BodySchema.safeParse(rawBody);
       if (!parsed.success) {
-        return new Response(JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }), {
-          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return new Response(
+          JSON.stringify({
+            error: 'Payload inválido',
+            details: parsed.error.flatten().fieldErrors,
+          }),
+          {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          },
+        );
       }
     }
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!supabaseUrl || !serviceRoleKey) {
-      return new Response(JSON.stringify({ error: 'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ error: 'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY' }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
     }
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
@@ -48,7 +66,16 @@ serve(async (req) => {
     if (fetchError) throw fetchError;
 
     const schedules = dueSchedules ?? [];
-    const results: Array<{ schedule_id: string; name: string; status: string; error?: string; duration_ms: number }> = [];
+    const baseUrlForCron = () =>
+      Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
+
+    const results: Array<{
+      schedule_id: string;
+      name: string;
+      status: string;
+      error?: string;
+      duration_ms: number;
+    }> = [];
 
     for (const schedule of schedules) {
       const startTime = Date.now();
@@ -59,7 +86,8 @@ serve(async (req) => {
         switch (schedule.target_type) {
           case 'edge_function': {
             const targetConfig = schedule.target_config as Record<string, unknown>;
-            const baseUrl = Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
+            const baseUrl =
+              Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
             const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
@@ -95,10 +123,54 @@ serve(async (req) => {
             break;
           }
 
-          case 'workflow':
-          case 'agent':
-            execStatus = 'success';
+          // Antes estes dois casos apenas atribuiam 'success' sem executar
+          // nada: o agendamento era marcado como bem-sucedido e o alvo nunca
+          // rodava. Agora disparam a edge que executa de fato.
+          case 'workflow': {
+            const wfConfig = (schedule.target_config ?? {}) as Record<string, unknown>;
+            const resp = await fetchWithTimeout(
+              `${baseUrlForCron()}/functions/v1/agent-workflow-runner`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${serviceRoleKey}`,
+                },
+                body: JSON.stringify({
+                  workflow_id: schedule.target_id,
+                  input: wfConfig.input ?? wfConfig,
+                }),
+              },
+            );
+            if (!resp.ok) {
+              execStatus = 'failed';
+              execError = `Workflow runner returned ${resp.status}`;
+            }
             break;
+          }
+
+          case 'agent': {
+            const agConfig = (schedule.target_config ?? {}) as Record<string, unknown>;
+            const task = String(
+              agConfig.task ?? agConfig.prompt ?? schedule.name ?? 'Tarefa agendada',
+            );
+            const resp = await fetchWithTimeout(
+              `${baseUrlForCron()}/functions/v1/smolagent-runtime`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${serviceRoleKey}`,
+                },
+                body: JSON.stringify({ action: 'run', task, agent_id: schedule.target_id }),
+              },
+            );
+            if (!resp.ok) {
+              execStatus = 'failed';
+              execError = `Agent runtime returned ${resp.status}`;
+            }
+            break;
+          }
 
           default:
             execStatus = 'failed';
@@ -150,17 +222,16 @@ serve(async (req) => {
       });
     }
 
-    return new Response(
-      JSON.stringify({ executed: results.length, results, checked_at: now }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-
+    return new Response(JSON.stringify({ executed: results.length, results, checked_at: now }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   } catch (error) {
     console.error('cron-executor error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });
 
@@ -173,8 +244,9 @@ function computeNextCronUtc(expr: string): string {
   const parseField = (field: string, min: number, max: number): number[] => {
     const values: number[] = [];
     for (const p of field.split(',')) {
-      if (p === '*') { for (let i = min; i <= max; i++) values.push(i); }
-      else if (p.includes('/')) {
+      if (p === '*') {
+        for (let i = min; i <= max; i++) values.push(i);
+      } else if (p.includes('/')) {
         const [r, s] = p.split('/');
         const step = parseInt(s);
         const start = r === '*' ? min : parseInt(r);
@@ -182,7 +254,9 @@ function computeNextCronUtc(expr: string): string {
       } else if (p.includes('-')) {
         const [a, b] = p.split('-');
         for (let i = parseInt(a); i <= parseInt(b); i++) values.push(i);
-      } else { values.push(parseInt(p)); }
+      } else {
+        values.push(parseInt(p));
+      }
     }
     return [...new Set(values)].sort((a, b) => a - b);
   };
