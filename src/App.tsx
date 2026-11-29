@@ -122,7 +122,6 @@ const KnowledgeGraphPage = lazy(() => import('./pages/KnowledgeGraphPage'));
 const AgentSimulationPage = lazy(() => import('./pages/AgentSimulationPage'));
 const CostOptimizerPage = lazy(() => import('./pages/CostOptimizerPage'));
 const FederatedLearningPage = lazy(() => import('./pages/FederatedLearningPage'));
-const MultiTenancyPage = lazy(() => import('./pages/MultiTenancyPage'));
 const ObservabilityOTelPage = lazy(() => import('./pages/ObservabilityOTelPage'));
 const GameDaysPage = lazy(() => import('./pages/GameDaysPage'));
 const GameDayLivePage = lazy(() => import('./pages/GameDayLivePage'));
@@ -1216,13 +1215,7 @@ const App = () => {
                     />
                     <Route
                       path="/multi-tenancy"
-                      element={
-                        <SafePage>
-                          <ProtectedRoute permission="team.roles">
-                            <MultiTenancyPage />
-                          </ProtectedRoute>
-                        </SafePage>
-                      }
+                      element={<Navigate to="/team" replace />}
                     />
                     <Route
                       path="/observability"

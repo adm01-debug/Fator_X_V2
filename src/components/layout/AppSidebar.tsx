@@ -167,7 +167,6 @@ const navSections = [
       { title: 'Simulation Lab', url: '/simulation', icon: FlaskRound },
       { title: 'Cost Optimizer', url: '/cost-optimizer', icon: TrendingDown },
       { title: 'Federated Learning', url: '/federated-learning', icon: Share2 },
-      { title: 'Multi-Tenancy', url: '/multi-tenancy', icon: Building2 },
       { title: 'Observability', url: '/observability', icon: Radar },
       { title: 'Disaster Recovery', url: '/disaster-recovery', icon: ShieldAlert },
     ],
