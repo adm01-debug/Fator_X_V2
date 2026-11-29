@@ -4881,7 +4881,7 @@
     "TwoFactorSetup"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 209,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [],

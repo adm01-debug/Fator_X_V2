@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)",
    "fix(interpreter): remove metricas de runtime inventadas (#256)",
    "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)",
    "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)",
-   "fix(deploy): grava a implantacao no banco em vez de simular (#253)",
-   "fix(workflows): liga as arestas do editor ao motor de execucao (#252)"
+   "fix(deploy): grava a implantacao no banco em vez de simular (#253)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

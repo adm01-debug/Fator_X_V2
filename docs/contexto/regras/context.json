@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1ee94fdc5f31482c122e9b8f434ac92bcdb4a130",
+  "sha": "8b096aa7f8780f28f5a899a3d467e54980671d06",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 03:43 UTC",
-  "files_total": 2113,
-  "code_files": 1888,
-  "code_lines": 373788
+  "generated_at": "2026-11-29 04:09 UTC",
+  "files_total": 2114,
+  "code_files": 1889,
+  "code_lines": 373956
  },
  "version": "1.3.2",
- "facts_hash": "f529d4e711d4d6b9",
+ "facts_hash": "7d259b8fab4b2c58",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 727,
    ".tsx": 718,
-   ".sql": 382,
+   ".sql": 383,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -42498,6 +42498,22 @@
      "v_row"
     ]
    },
+   "get_mfa_enforcement_status": {
+    "args": "",
+    "returns": "TABLE (\n  is_admin boolean,\n  has_2fa boolean,\n  deadline date,\n  days_left integer,\n  blocked boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_deadline CONSTANT date := DATE '2027-01-31'; v_uid uuid := auth.uid(); v_is_admin boolean; v_has_2fa boolean; BEGIN IF v_uid IS NULL THEN RETURN; END IF; SELECT EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = v_uid AND ur.role_key = 'workspace_admin' ) INTO v_is_admin; SELECT EXISTS ( SELECT 1 FROM public.user_2fa u WHERE u.user_id = v_uid AND u.enabled AND u.last_verified_at IS NOT NULL ) INTO v_has_2fa; RETURN QUERY SELECT v_is_admin, v_has_2fa, v_deadline, GREATEST(0, v_deadline - CURRENT_DATE), false; END;",
+    "raises": [],
+    "tables": [
+     "user_2fa",
+     "user_roles",
+     "v_has_2fa",
+     "v_is_admin"
+    ]
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -48667,6 +48683,7 @@
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
    "supabase/migrations/20261129023000_consentimento_lgpd.sql",
    "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql",
+   "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
@@ -53946,6 +53963,22 @@
     "src": "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_mfa_enforcement_status",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_mfa_enforcement_status",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "slack_dlq_stats",
@@ -56770,6 +56803,7 @@
      "get_db_health_snapshot",
      "get_db_rollback_rate",
      "get_masked_secrets",
+     "get_mfa_enforcement_status",
      "get_my_2fa_status",
      "get_rollback_rate_per_min",
      "get_wal_generation_rate",
@@ -62069,7 +62103,7 @@
   {
    "module": "src/components",
    "files": 564,
-   "lines": 105296,
+   "lines": 105397,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62528,7 +62562,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 15922,
+   "lines": 15932,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -63686,8 +63720,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 379,
-   "lines": 44643,
+   "files": 380,
+   "lines": 44700,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -67673,6 +67707,9 @@
     "src/services/llmGatewayService.ts",
     "src/services/settingsService.ts",
     "tests/rls/personas.test.ts"
+   ],
+   "get_mfa_enforcement_status": [
+    "src/components/security/TwoFactorSetup.tsx"
    ],
    "get_my_2fa_status": [
     "src/contexts/AuthContext.tsx",
@@ -131215,6 +131252,22 @@
      "v_row"
     ]
    },
+   "get_mfa_enforcement_status": {
+    "args": "",
+    "returns": "TABLE (\n  is_admin boolean,\n  has_2fa boolean,\n  deadline date,\n  days_left integer,\n  blocked boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_deadline CONSTANT date := DATE '2027-01-31'; v_uid uuid := auth.uid(); v_is_admin boolean; v_has_2fa boolean; BEGIN IF v_uid IS NULL THEN RETURN; END IF; SELECT EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = v_uid AND ur.role_key = 'workspace_admin' ) INTO v_is_admin; SELECT EXISTS ( SELECT 1 FROM public.user_2fa u WHERE u.user_id = v_uid AND u.enabled AND u.last_verified_at IS NOT NULL ) INTO v_has_2fa; RETURN QUERY SELECT v_is_admin, v_has_2fa, v_deadline, GREATEST(0, v_deadline - CURRENT_DATE), false; END;",
+    "raises": [],
+    "tables": [
+     "user_2fa",
+     "user_roles",
+     "v_has_2fa",
+     "v_is_admin"
+    ]
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -141274,6 +141327,7 @@
    "get_ir_summary",
    "get_knowledge_graph_health",
    "get_masked_secrets",
+   "get_mfa_enforcement_status",
    "get_my_2fa_status",
    "get_oncall_with_contacts",
    "get_partition_health_snapshot",
@@ -146440,6 +146494,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_mfa_enforcement_status",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_mfa_enforcement_status",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
    },
    {
     "kind": "grant",
@@ -159977,9 +160047,12 @@
   },
   "src/components/security/TwoFactorSetup.tsx": {
    "path": "src/components/security/TwoFactorSetup.tsx",
-   "lines": 108,
+   "lines": 209,
    "exports": [
     "function TwoFactorSetup"
+   ],
+   "rpc": [
+    "get_mfa_enforcement_status"
    ],
    "doc": "TwoFactorSetup — UI for enabling/disabling TOTP 2FA. Shows QR code, accepts verification token, displays backup codes once."
   },
@@ -165620,7 +165693,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 15648,
+   "lines": 15658,
    "exports": [
     "type Json",
     "type Database",
@@ -200417,6 +200490,10 @@
     "AND created_at > now() - interval '24 hours'"
    ]
   },
+  "supabase/migrations/20261129130000_aviso_mfa_admin.sql": {
+   "path": "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
+   "lines": 57
+  },
   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql": {
    "path": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "lines": 22,
@@ -200600,10 +200677,21 @@
   }
  },
  "git": {
-  "sha": "1ee94fdc5f31482c122e9b8f434ac92bcdb4a130",
+  "sha": "8b096aa7f8780f28f5a899a3d467e54980671d06",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8b096aa",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)",
+    "files": [
+     "src/components/security/TwoFactorSetup.tsx",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
+    ]
+   },
    {
     "sha": "1ee94fd",
     "date": "2026-11-29",
@@ -200915,15 +201003,6 @@
     "files": [
      "src/pages/PromptExperimentsPage.tsx"
     ]
-   },
-   {
-    "sha": "2cf33f6",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): logout procura menuitem do dropdown, nao button (#231)",
-    "files": [
-     "e2e/auth-flows.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -200933,15 +201012,19 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
-    "e2e/auth-flows.spec.ts",
-    2
+    4
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "src/components/security/TwoFactorSetup.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
+    1
    ],
    [
     "src/pages/CodeInterpreterPage.tsx",
@@ -201001,10 +201084,6 @@
    ],
    [
     "src/test/cost-calculator.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/cost-calculator/index.ts",
     1
    ]
   ]

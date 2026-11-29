@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1ee94fdc5f31482c122e9b8f434ac92bcdb4a130",
+  "commit": "8b096aa7f8780f28f5a899a3d467e54980671d06",
   "branch": "main",
-  "data_commit": "2026-11-29T00:42:53-03:00",
+  "data_commit": "2026-11-29T01:08:43-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8b096aa",
+    "data": "2026-11-29",
+    "assunto": "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)"
+   },
    {
     "sha": "1ee94fd",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "bcb2a01",
     "data": "2026-11-28",
     "assunto": "feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)"
-   },
-   {
-    "sha": "f70dc16",
-    "data": "2026-11-28",
-    "assunto": "fix(workspaces): workspace ativo sempre visivel no header (#240)"
    }
   ],
-  "arquivos_mudados_7d": 203,
+  "arquivos_mudados_7d": 205,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -210,11 +210,11 @@
     "mudancas": 26
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 11
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 10
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 145
+    "commits": 146
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2108,
+  "arquivos_total": 2109,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328834,
+  "linhas_codigo": 328945,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 379,
+  "migrations": 380,
   "cron_jobs": 40,
   "testes": 271,
   "workflows": 15,
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 564,
-   "linhas": 105296
+   "linhas": 105397
   },
   "src/config": {
    "arquivos": 10,
@@ -500,7 +500,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 15922
+   "linhas": 15932
   },
   "src/lib": {
    "arquivos": 94,
@@ -574,7 +574,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 15648
+   "linhas": 15658
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 379,
+ "migrations": 380,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -247,6 +247,7 @@
   "get_ir_summary",
   "get_knowledge_graph_health",
   "get_masked_secrets",
+  "get_mfa_enforcement_status",
   "get_my_2fa_status",
   "get_oncall_with_contacts",
   "get_partition_health_snapshot",
@@ -39871,6 +39872,11 @@
    "nome": "get_masked_secrets",
    "definida": true,
    "usada_em": 2
+  },
+  {
+   "nome": "get_mfa_enforcement_status",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "get_my_2fa_status",

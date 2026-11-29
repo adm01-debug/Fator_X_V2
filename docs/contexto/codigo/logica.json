@@ -726,7 +726,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 168,
+   "usado_por": 169,
    "usado_por_modulos": [
     "components/admin",
     "components/agent-builder",
@@ -738,6 +738,7 @@
     "components/knowledge",
     "components/metrics",
     "components/rbac",
+    "components/security",
     "components/shared",
     "components/slack",
     "components/super-cerebro",
@@ -849,7 +850,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 15648,
+   "linhas": 15658,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

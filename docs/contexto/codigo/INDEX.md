@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1ee94fdc5f31482c122e9b8f434ac92bcdb4a130` (2026-11-29T00:42:53-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8b096aa7f8780f28f5a899a3d467e54980671d06` (2026-11-29T01:08:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1445), SQL (382), Markdown (135), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1445), SQL (383), Markdown (135), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2108 |
+| arquivos_total | 2109 |
 | arquivos_codigo | 1505 |
-| linhas_codigo | 328834 |
+| linhas_codigo | 328945 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 76 |
 | edge_functions | 88 |
 | tabelas | 328 |
-| migrations | 379 |
+| migrations | 380 |
 | cron_jobs | 40 |
 | testes | 271 |
 | workflows | 15 |
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15720 nós · 39943 arestas · 1444 comunidades · grafo do commit `1ee94fdc`
-- comunidades maiores: react (328), lucide-react (316), ref_https (196), sonner (158), App.tsx (146), Onda 1 — Segurança e risco de perda de dado (etapas 001–062) (141), cn (141), SuperCerebroPage.tsx (132), PageHeader.tsx (129), templateSkillLinkService.ts (129), ref_node_fs (117), crm-enrich/index.ts (110)
+- 15724 nós · 39948 arestas · 1442 comunidades · grafo do commit `8b096aa7`
+- comunidades maiores: App.tsx (318), lucide-react (297), react (268), input.tsx (226), ref_https (203), button.tsx (136), cn (117), mod.ts (102), agent-workflow-runner/index.ts (99), getWorkspaceId (97), services/index.ts (96), notesService.ts (93)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -446,8 +446,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/deployment-manifest.json (33)
 - package-lock.json (27)
 - package.json (26)
+- src/integrations/supabase/types.ts (11)
 - .github/workflows/ci.yml (10)
-- src/integrations/supabase/types.ts (10)
 - supabase/functions/llm-gateway/index.ts (8)
 - docs/migration/MATRIZ_EDGE_TABELA.md (7)
 - .github/workflows/edge-deploy.yml (6)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `8b096aa` feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)
 - 2026-11-29 `1ee94fd` fix(interpreter): remove metricas de runtime inventadas (#256)
 - 2026-11-29 `1776940` fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)
 - 2026-11-29 `5e9d6a9` fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `3cc76b4` feat(seguranca): tela de gestao de lockouts de conta (#248)
 - 2026-11-28 `233fabb` fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)
 - 2026-11-28 `aff95c2` fix(forum): devolve leitura publica anonima das threads publicadas (#232)
-- 2026-11-28 `a8b9e92` fix(slack): cria view slack_dlq_stats ausente em producao (#230)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

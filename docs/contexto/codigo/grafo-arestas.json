@@ -2522,7 +2522,8 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
-   "src/hooks/use2FA.ts"
+   "src/hooks/use2FA.ts",
+   "src/integrations/supabase/client.ts"
   ],
   "src/components/security/WalGenerationCard.tsx": [
    "src/components/ui/badge.tsx",
