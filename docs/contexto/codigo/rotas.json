@@ -68,7 +68,10 @@
     "get_my_2fa_status",
     "is_user_locked_out",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "edges": [
     "cron-executor",
@@ -1499,7 +1502,10 @@
     "increment_skill_installs",
     "invite_workspace_member",
     "is_user_locked_out",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "edges": [
     "audio-transcribe",
@@ -2805,7 +2811,10 @@
     "get_my_2fa_status",
     "is_user_locked_out",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "edges": [
     "cron-executor",

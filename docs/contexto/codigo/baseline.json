@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf0151d79608fae6f2b8fc377a1422dd85fb7db6",
+  "commit": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
   "branch": "main",
-  "data_commit": "2026-11-29T03:30:54-03:00",
+  "data_commit": "2026-11-29T04:02:12-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "caa4559",
+    "data": "2026-11-29",
+    "assunto": "fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)"
+   },
    {
     "sha": "cf0151d",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "7c1b7bb",
     "data": "2026-11-28",
     "assunto": "fix(docs): regenera openapi e remove import morto do gerador (#245)"
-   },
-   {
-    "sha": "600a789",
-    "data": "2026-11-28",
-    "assunto": "test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)"
    }
   ],
-  "arquivos_mudados_7d": 211,
+  "arquivos_mudados_7d": 216,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 148
+    "commits": 149
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2114,
+  "arquivos_total": 2115,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 329141,
+  "linhas_codigo": 329302,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 383,
+  "migrations": 384,
   "cron_jobs": 40,
   "testes": 271,
   "workflows": 15,
@@ -500,7 +500,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 15940
+   "linhas": 15952
   },
   "src/lib": {
    "arquivos": 94,
@@ -520,7 +520,7 @@
   },
   "src/services": {
    "arquivos": 174,
-   "linhas": 34609
+   "linhas": 34606
   },
   "src/stores": {
    "arquivos": 12,
@@ -528,11 +528,11 @@
   },
   "src/test": {
    "arquivos": 222,
-   "linhas": 32128
+   "linhas": 32159
   },
   "src/tests": {
    "arquivos": 2,
-   "linhas": 1524
+   "linhas": 1645
   },
   "src/types": {
    "arquivos": 4,
@@ -574,7 +574,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 15666
+   "linhas": 15678
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",

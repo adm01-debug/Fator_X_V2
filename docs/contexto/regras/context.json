@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf0151d79608fae6f2b8fc377a1422dd85fb7db6",
+  "sha": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 06:32 UTC",
-  "files_total": 2119,
-  "code_files": 1894,
-  "code_lines": 374390
+  "generated_at": "2026-11-29 07:02 UTC",
+  "files_total": 2120,
+  "code_files": 1895,
+  "code_lines": 374633
  },
  "version": "1.3.2",
- "facts_hash": "5893bd67ed347a25",
+ "facts_hash": "597264bb34e30733",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 727,
    ".tsx": 720,
-   ".sql": 386,
+   ".sql": 387,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -42542,6 +42542,46 @@
     "raises": [],
     "tables": []
    },
+   "vault_create_credential": {
+    "args": "_name text, _plaintext text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _id uuid; BEGIN IF _plaintext IS NULL OR length(_plaintext) = 0 THEN RAISE EXCEPTION 'credencial vazia'; END IF; _id := vault.create_secret(_plaintext, _name, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "raises": [
+     "credencial vazia"
+    ],
+    "tables": []
+   },
+   "vault_read_credential": {
+    "args": "_ref text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _id uuid; _out text; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RETURN NULL; END IF; _id := substring(_ref FROM 7)::uuid; SELECT ds.decrypted_secret INTO _out FROM vault.decrypted_secrets ds WHERE ds.id = _id; RETURN _out; END;",
+    "raises": [],
+    "tables": [
+     "_out",
+     "vault"
+    ]
+   },
+   "vault_update_credential": {
+    "args": "_ref text, _plaintext text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _id uuid; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RAISE EXCEPTION 'referencia de credencial invalida'; END IF; _id := substring(_ref FROM 7)::uuid; PERFORM vault.update_secret(_id, _plaintext, NULL, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "raises": [
+     "referencia de credencial invalida"
+    ],
+    "tables": []
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -48715,6 +48755,7 @@
    "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
    "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
    "supabase/migrations/20261129160000_totp_correto.sql",
+   "supabase/migrations/20261129170000_credential_vault_servidor.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
@@ -54058,6 +54099,54 @@
     "src": "supabase/migrations/20261129160000_totp_correto.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "slack_dlq_stats",
@@ -54825,6 +54914,16 @@
     "function": "verify_my_2fa_or_backup",
     "msg": "not authenticated",
     "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
+    "function": "vault_create_credential",
+    "msg": "credencial vazia",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "function": "vault_update_credential",
+    "msg": "referencia de credencial invalida",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
    }
   ],
   "seed": [],
@@ -55371,7 +55470,10 @@
      "increment_skill_installs",
      "invite_workspace_member",
      "is_user_locked_out",
-     "registrar_evento_seguranca"
+     "registrar_evento_seguranca",
+     "vault_create_credential",
+     "vault_read_credential",
+     "vault_update_credential"
     ],
     "deps_count": 117
    },
@@ -55788,7 +55890,10 @@
      "get_my_2fa_status",
      "is_user_locked_out",
      "record_auth_attempt",
-     "registrar_evento_seguranca"
+     "registrar_evento_seguranca",
+     "vault_create_credential",
+     "vault_read_credential",
+     "vault_update_credential"
     ],
     "deps_count": 65
    },
@@ -62646,7 +62751,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 15940,
+   "lines": 15952,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -63042,7 +63147,7 @@
   {
    "module": "src/services",
    "files": 174,
-   "lines": 34609,
+   "lines": 34606,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63377,7 +63482,7 @@
   {
    "module": "src/test",
    "files": 222,
-   "lines": 32128,
+   "lines": 32159,
    "tables": [
     "tabela"
    ],
@@ -63421,6 +63526,7 @@
     "src/data",
     "src/hooks",
     "src/i18n",
+    "src/integrations",
     "src/lib",
     "src/pages",
     "src/services",
@@ -63514,7 +63620,7 @@
   {
    "module": "src/tests",
    "files": 2,
-   "lines": 1524,
+   "lines": 1645,
    "tables": [],
    "exports": [],
    "docs": [
@@ -63804,8 +63910,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 383,
-   "lines": 44938,
+   "files": 384,
+   "lines": 45020,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -67984,6 +68090,15 @@
    ],
    "update_pentest_finding_status": [
     "src/services/pentestService.ts"
+   ],
+   "vault_create_credential": [
+    "src/services/credentialVaultService.ts"
+   ],
+   "vault_read_credential": [
+    "src/services/credentialVaultService.ts"
+   ],
+   "vault_update_credential": [
+    "src/services/credentialVaultService.ts"
    ],
    "verify_cron_token": [
     "supabase/functions/crm-cadence-runner/index.ts"
@@ -74704,6 +74819,14 @@
    {
     "file": "src/services/credentialVaultService.ts",
     "msg": "Workflow not authorized"
+   },
+   {
+    "file": "src/services/credentialVaultService.ts",
+    "msg": "credencial indisponivel no Vault"
+   },
+   {
+    "file": "src/services/credentialVaultService.ts",
+    "msg": "vault_create_credential nao retornou referencia"
    },
    {
     "file": "src/services/cronSchedulerService.ts",
@@ -108799,35 +108922,39 @@
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "credentialVaultService — encryption round-trip"
+    "name": "credentialVaultService - credenciais no Vault do servidor"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "encrypts and decrypts simple credentials"
+    "name": "devolve uma referencia do Vault e nao o segredo"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "encrypts and decrypts complex nested data"
+    "name": "faz round-trip de credencial aninhada"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "encrypted output is base64"
+    "name": "usa a RPC do servidor em vez de cifrar no navegador"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "each encryption produces different ciphertext (random IV)"
+    "name": "cada gravacao gera uma referencia distinta"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "handles empty credentials"
+    "name": "aceita credencial vazia"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "handles special characters in values"
+    "name": "preserva caracteres especiais"
    },
    {
     "file": "src/test/credential-vault.test.ts",
-    "name": "rejects tampered ciphertext"
+    "name": "rejeita referencia inexistente no Vault"
+   },
+   {
+    "file": "src/test/credential-vault.test.ts",
+    "name": "propaga erro da RPC"
    },
    {
     "file": "src/test/credential-vault.test.ts",
@@ -131383,6 +131510,46 @@
     "raises": [],
     "tables": []
    },
+   "vault_create_credential": {
+    "args": "_name text, _plaintext text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _id uuid; BEGIN IF _plaintext IS NULL OR length(_plaintext) = 0 THEN RAISE EXCEPTION 'credencial vazia'; END IF; _id := vault.create_secret(_plaintext, _name, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "raises": [
+     "credencial vazia"
+    ],
+    "tables": []
+   },
+   "vault_read_credential": {
+    "args": "_ref text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _id uuid; _out text; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RETURN NULL; END IF; _id := substring(_ref FROM 7)::uuid; SELECT ds.decrypted_secret INTO _out FROM vault.decrypted_secrets ds WHERE ds.id = _id; RETURN _out; END;",
+    "raises": [],
+    "tables": [
+     "_out",
+     "vault"
+    ]
+   },
+   "vault_update_credential": {
+    "args": "_ref text, _plaintext text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _id uuid; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RAISE EXCEPTION 'referencia de credencial invalida'; END IF; _id := substring(_ref FROM 7)::uuid; PERFORM vault.update_secret(_id, _plaintext, NULL, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "raises": [
+     "referencia de credencial invalida"
+    ],
+    "tables": []
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -132296,6 +132463,16 @@
     "function": "verify_my_2fa_or_backup",
     "msg": "not authenticated",
     "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
+    "function": "vault_create_credential",
+    "msg": "credencial vazia",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "function": "vault_update_credential",
+    "msg": "referencia de credencial invalida",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
    }
   ],
   "db_generated": [
@@ -141365,6 +141542,7 @@
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
    "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
    "supabase/migrations/20261129160000_totp_correto.sql",
+   "supabase/migrations/20261129170000_credential_vault_servidor.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "tests/load/llm-gateway.k6.js",
@@ -141560,6 +141738,9 @@
    "user_has_permission",
    "validate_oncall_workspace_consistency",
    "validate_table_names_for_drill",
+   "vault_create_credential",
+   "vault_read_credential",
+   "vault_update_credential",
    "verify_api_key",
    "verify_api_key_bcrypt",
    "verify_cron_token",
@@ -146682,6 +146863,54 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261129160000_totp_correto.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
    },
    {
     "kind": "grant",
@@ -165887,7 +166116,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 15666,
+   "lines": 15678,
    "exports": [
     "type Json",
     "type Database",
@@ -176165,7 +176394,7 @@
   },
   "src/services/credentialVaultService.ts": {
    "path": "src/services/credentialVaultService.ts",
-   "lines": 329,
+   "lines": 326,
    "exports": [
     "function encryptData",
     "function decryptData",
@@ -176179,11 +176408,18 @@
     "function getAuditLogs",
     "function getVaultStats"
    ],
+   "rpc": [
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
+   ],
    "errors": [
     "Agent not authorized",
     "Credential has been revoked",
     "Credential has expired",
-    "Workflow not authorized"
+    "Workflow not authorized",
+    "credencial indisponivel no Vault",
+    "vault_create_credential nao retornou referencia"
    ],
    "status_values": [
     {
@@ -184868,18 +185104,19 @@
   },
   "src/test/credential-vault.test.ts": {
    "path": "src/test/credential-vault.test.ts",
-   "lines": 107,
+   "lines": 138,
    "is_test": true,
    "doc": "credentialVaultService tests Covers: encryptData/decryptData (crypto round-trip), CREDENTIAL_TEMPLATES constant.",
    "tests": [
-    "credentialVaultService — encryption round-trip",
-    "encrypts and decrypts simple credentials",
-    "encrypts and decrypts complex nested data",
-    "encrypted output is base64",
-    "each encryption produces different ciphertext (random IV)",
-    "handles empty credentials",
-    "handles special characters in values",
-    "rejects tampered ciphertext",
+    "credentialVaultService - credenciais no Vault do servidor",
+    "devolve uma referencia do Vault e nao o segredo",
+    "faz round-trip de credencial aninhada",
+    "usa a RPC do servidor em vez de cifrar no navegador",
+    "cada gravacao gera uma referencia distinta",
+    "aceita credencial vazia",
+    "preserva caracteres especiais",
+    "rejeita referencia inexistente no Vault",
+    "propaga erro da RPC",
     "credentialVaultService — CREDENTIAL_TEMPLATES",
     "is a non-empty object",
     "all templates have required fields",
@@ -189103,7 +189340,7 @@
   },
   "src/tests/automation-services.test.ts": {
    "path": "src/tests/automation-services.test.ts",
-   "lines": 1031,
+   "lines": 1103,
    "is_test": true,
    "errors": [
     "TIMEOUT"
@@ -189204,7 +189441,7 @@
   },
   "src/tests/nexus-complete-test-suite.test.ts": {
    "path": "src/tests/nexus-complete-test-suite.test.ts",
-   "lines": 493,
+   "lines": 542,
    "is_test": true,
    "errors": [
     "TIMEOUT"
@@ -200702,6 +200939,11 @@
    "lines": 103,
    "uses_service_role": true
   },
+  "supabase/migrations/20261129170000_credential_vault_servidor.sql": {
+   "path": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+   "lines": 82,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql": {
    "path": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "lines": 22,
@@ -200885,10 +201127,24 @@
   }
  },
  "git": {
-  "sha": "cf0151d79608fae6f2b8fc377a1422dd85fb7db6",
+  "sha": "caa4559c86eb8cf5cfcfeb027c0c1a7bc8901996",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "caa4559",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "src/services/credentialVaultService.ts",
+     "src/test/credential-vault.test.ts",
+     "src/tests/automation-services.test.ts",
+     "src/tests/nexus-complete-test-suite.test.ts",
+     "supabase/migrations/20261129170000_credential_vault_servidor.sql"
+    ]
+   },
    {
     "sha": "cf0151d",
     "date": "2026-11-29",
@@ -201208,21 +201464,12 @@
      "src/test/design-improvements.test.tsx",
      "src/test/workspace-selecao.test.ts"
     ]
-   },
-   {
-    "sha": "93e108c",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(marketplace): descricao prometia publicacao de agentes que nao existe (#239)",
-    "files": [
-     "src/pages/MarketplaceMonetizedPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    5
+    6
    ],
    [
     "supabase/deployment-manifest.json",
@@ -201235,6 +201482,26 @@
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "src/services/credentialVaultService.ts",
+    1
+   ],
+   [
+    "src/test/credential-vault.test.ts",
+    1
+   ],
+   [
+    "src/tests/automation-services.test.ts",
+    1
+   ],
+   [
+    "src/tests/nexus-complete-test-suite.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    1
    ],
    [
     "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
@@ -201278,26 +201545,6 @@
    ],
    [
     "src/pages/EnterpriseSSOPage.tsx",
-    1
-   ],
-   [
-    "src/pages/ObservabilityOTelPage.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql",
-    1
-   ],
-   [
-    "src/components/deployments/DeploymentWizard.tsx",
-    1
-   ],
-   [
-    "src/pages/DeploymentsPage.tsx",
-    1
-   ],
-   [
-    "src/services/deploymentsService.ts",
     1
    ]
   ]

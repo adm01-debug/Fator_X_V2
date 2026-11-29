@@ -753,7 +753,7 @@
     "services",
     "stores"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -850,7 +850,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 15666,
+   "linhas": 15678,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5392,9 +5392,13 @@
     "updateCredential"
    ],
    "export_default": null,
-   "linhas": 329,
+   "linhas": 326,
    "tabelas": [],
-   "rpcs": [],
+   "rpcs": [
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
+   ],
    "edges": [],
    "env": [],
    "externos": [],

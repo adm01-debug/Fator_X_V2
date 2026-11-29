@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 170
+   "importado_por": 171
   },
   {
    "arquivo": "src/lib/utils.ts",

@@ -701,11 +701,12 @@
   {
    "arquivo": "src/test/credential-vault.test.ts",
    "tipo": "unit",
-   "linhas": 107,
+   "linhas": 138,
    "testa": [
+    "src/integrations/supabase/client.ts",
     "src/services/credentialVaultService.ts"
    ],
-   "casos": 10
+   "casos": 11
   },
   {
    "arquivo": "src/test/crm-scoring-service.test.ts",
@@ -2458,7 +2459,7 @@
   {
    "arquivo": "src/tests/automation-services.test.ts",
    "tipo": "unit",
-   "linhas": 1031,
+   "linhas": 1103,
    "testa": [
     "src/services/automationTemplateService.ts",
     "src/services/batchProcessorService.ts",
@@ -2476,7 +2477,7 @@
   {
    "arquivo": "src/tests/nexus-complete-test-suite.test.ts",
    "tipo": "unit",
-   "linhas": 493,
+   "linhas": 542,
    "testa": [
     "src/services/agentCardService.ts",
     "src/services/automationTemplateService.ts",
@@ -2635,6 +2636,7 @@
   "src/hooks/useCurationRealtime.ts": 3,
   "src/i18n/I18nProvider.tsx": 1,
   "src/i18n/translations.ts": 1,
+  "src/integrations/supabase/client.ts": 1,
   "src/integrations/supabase/externalClient.ts": 2,
   "src/lib/ag-ui/protocol.ts": 1,
   "src/lib/agentReadinessScore.ts": 1,

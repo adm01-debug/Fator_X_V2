@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf0151d796` · branch `main` · 2026-11-29 06:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `caa4559c86` · branch `main` · 2026-11-29 07:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -896,6 +896,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `set_my_consent` | consent_type obrigatorio | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 | `set_my_consent` | workspace fora do escopo do usuario | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 | `verify_my_2fa_or_backup` | not authenticated | `supabase/migrations/20261129140000_verifica_2fa_com_backup.sql` |
+| `vault_create_credential` | credencial vazia | `supabase/migrations/20261129170000_credential_vault_servidor.sql` |
+| `vault_update_credential` | referencia de credencial invalida | `supabase/migrations/20261129170000_credential_vault_servidor.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -4066,7 +4068,7 @@ _nenhum item encontrado_
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
 | Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +558 linhas — lista completa em `context.json` | |
+| … +560 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4102,7 +4104,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3217 testes em 244 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3218 testes em 244 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4188,6 +4190,7 @@ _nenhum item encontrado_
 | `e2e/critical-flows.spec.ts` | 13 | Deployments Page · deployment page redirects unauthenticated users · deployment page has correct title structure · Workflows Page … |
 | `src/test/automation-template.test.ts` | 13 | automationTemplateService — BUILTIN_TEMPLATES · has 6 built-in templates · all templates have required fields · templates have unique slugs … |
 | `src/test/chat-thread-service.test.ts` | 13 | chatThreadService — ordenação do histórico · mapeia attachments JSONB para a UI quando existem · deixa attachments undefined quando a coluna vem nula · devolve as mensagens em ordem cronológica ainda que o banco responda DESC … |
+| `src/test/credential-vault.test.ts` | 13 | credentialVaultService - credenciais no Vault do servidor · devolve uma referencia do Vault e nao o segredo · faz round-trip de credencial aninhada · usa a RPC do servidor em vez de cifrar no navegador … |
 | `src/test/datahub-service.test.ts` | 13 | datahubService — guard de sessão e envelope · queryEntity aborta sem sessão e NÃO dispara requisição alguma · getEntityDetail também aborta sem sessão · queryEntity envia Bearer da sessão e o envelope de ação esperado … |
 | `src/test/rag-pipeline-service.test.ts` | 13 | ragPipelineService — invokers · embedTexts envia provider, dimensão e task de retrieval · rerankDocuments envia top_k e modelo · erros de embed e rerank viram exceção rotulada … |
 | `src/test/signedUrlCache-cobertura.test.ts` | 13 | getCachedSignedUrl · busca no Storage e devolve a URL na primeira chamada · serve do cache na segunda chamada sem tocar o Storage · coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao … |
@@ -4199,7 +4202,6 @@ _nenhum item encontrado_
 | `src/test/threshold-calibration.test.ts` | 13 | parseThresholdCalibrations · converte uma linha completa · ignora ações de outros domínios · descarta linha sem id estável … |
 | `src/components/agents/wizard/__tests__/RestoreFeedbackBanner.keyboard.test.tsx` | 12 | RestoreFeedbackBanner — navegação por teclado · Banner completo (3 ações + dispensar) · Tab percorre na ordem: Copiar link → Corrigir agora → Ir ao campo → Dispensar · Shift+Tab volta na ordem inversa do banner … |
 | `src/components/agents/wizard/__tests__/promptVariantState.test.ts` | 12 | wizard / prompt variant state · 1) Apply variant + reload · restores the explicitly picked variant — not the auto-detected fallback · still restores the user pick when text happens to match a different variant … |
-| `src/test/credential-vault.test.ts` | 12 | credentialVaultService — encryption round-trip · encrypts and decrypts simple credentials · encrypts and decrypts complex nested data · encrypted output is base64 … |
 | `src/test/execution-history.test.ts` | 12 | executionHistoryService — compareExecutions · calculates duration diff correctly · calculates duration diff percentage · handles zero duration_ms in percentage calc … |
 | `src/test/oracle-comparison-aggregate.test.ts` | 12 | Oracle Comparison — pickWinner · returns null when no runs are successful · picks the run with highest confidence_score · ignores failed runs even if they would have higher confidence … |
 | `src/test/quick-type-template-map.test.ts` | 12 | QUICK_TYPE_TEMPLATE_MAP — contrato · cobre todos os tipos do wizard rápido · referencia apenas templates existentes na galeria · não repete o mesmo template dentro de um tipo … |

@@ -354,7 +354,10 @@
     "review_risk",
     "rollback_change",
     "start_game_day",
-    "submit_change_request"
+    "submit_change_request",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -908,7 +911,10 @@
     "increment_skill_installs",
     "invite_workspace_member",
     "is_user_locked_out",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [],
    "canais_realtime": [
@@ -2178,7 +2184,10 @@
     "review_risk",
     "rollback_change",
     "start_game_day",
-    "submit_change_request"
+    "submit_change_request",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -4340,7 +4349,10 @@
     "increment_skill_installs",
     "is_user_locked_out",
     "log_audit_entry",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [],
    "canais_realtime": [
@@ -4530,7 +4542,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 15901,
+   "linhas": 15913,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4947,7 +4959,10 @@
     "review_risk",
     "rollback_change",
     "start_game_day",
-    "submit_change_request"
+    "submit_change_request",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -6190,7 +6205,10 @@
     "set_my_consent",
     "start_game_day",
     "submit_change_request",
-    "update_pentest_finding_status"
+    "update_pentest_finding_status",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -6389,7 +6407,7 @@
    "modulo": "services",
    "arquivos": 154,
    "testes": 0,
-   "linhas": 33364,
+   "linhas": 33361,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6709,7 +6727,10 @@
     "set_my_consent",
     "start_game_day",
     "submit_change_request",
-    "update_pentest_finding_status"
+    "update_pentest_finding_status",
+    "vault_create_credential",
+    "vault_read_credential",
+    "vault_update_credential"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -6993,7 +7014,10 @@
      "set_my_consent",
      "start_game_day",
      "submit_change_request",
-     "update_pentest_finding_status"
+     "update_pentest_finding_status",
+     "vault_create_credential",
+     "vault_read_credential",
+     "vault_update_credential"
     ]
    },
    "importado_por_outros_modulos": [

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 383,
+ "migrations": 384,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -371,6 +371,9 @@
   "validate_audit_log_fields",
   "validate_oncall_workspace_consistency",
   "validate_table_names_for_drill",
+  "vault_create_credential",
+  "vault_read_credential",
+  "vault_update_credential",
   "verify_api_key",
   "verify_api_key_bcrypt",
   "verify_cron_token",
@@ -40142,6 +40145,21 @@
   },
   {
    "nome": "update_pentest_finding_status",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "vault_create_credential",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "vault_read_credential",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "vault_update_credential",
    "definida": true,
    "usada_em": 1
   },
