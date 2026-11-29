@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3c49f9f932f35ef89e039c50f2bfcb5698ccaac0",
+  "commit": "0bd67eb22913e5c2c0230fbfc4b6480ef7c7b8d9",
   "branch": "main",
-  "data_commit": "2026-11-29T06:51:13-03:00",
+  "data_commit": "2026-11-29T07:03:11-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "0bd67eb",
+    "data": "2026-11-29",
+    "assunto": "fix(knowledge-graph): pagina passa a usar o grafo real do cerebro-brain (#271)"
+   },
    {
     "sha": "3c49f9f",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "9d07a13",
     "data": "2026-11-28",
     "assunto": "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)"
-   },
-   {
-    "sha": "3a47e54",
-    "data": "2026-11-28",
-    "assunto": "feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)"
    }
   ],
-  "arquivos_mudados_7d": 241,
+  "arquivos_mudados_7d": 242,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 159
+    "commits": 160
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2128,
   "arquivos_codigo": 1509,
-  "linhas_codigo": 330110,
+  "linhas_codigo": 330201,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52535
+   "linhas": 52626
   },
   "src/security.test.ts": {
    "arquivos": 1,

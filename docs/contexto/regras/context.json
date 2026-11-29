@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3c49f9f932f35ef89e039c50f2bfcb5698ccaac0",
+  "sha": "0bd67eb22913e5c2c0230fbfc4b6480ef7c7b8d9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 09:51 UTC",
+  "generated_at": "2026-11-29 10:03 UTC",
   "files_total": 2133,
   "code_files": 1897,
-  "code_lines": 375441
+  "code_lines": 375532
  },
  "version": "1.3.2",
- "facts_hash": "1cf1e4889290174f",
+ "facts_hash": "1d0df331e795a74b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -56243,10 +56243,20 @@
     "path": "",
     "file": "src/pages/KnowledgeGraphPage.tsx",
     "component": "KnowledgeGraphPage",
-    "tables_transitive": [],
-    "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 5
+    "tables_transitive": [
+     "agent_memories",
+     "chunks",
+     "collections",
+     "documents"
+    ],
+    "invokes_transitive": [
+     "cerebro-brain",
+     "cerebro-query"
+    ],
+    "rpc_transitive": [
+     "is_user_locked_out"
+    ],
+    "deps_count": 14
    },
    {
     "path": "",
@@ -62969,7 +62979,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52535,
+   "lines": 52626,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -76762,6 +76772,10 @@
    {
     "file": "src/pages/IPWhitelistPage.tsx",
     "text": "Very loose IPv6 fallback — Postgres CIDR type will do the final validation."
+   },
+   {
+    "file": "src/pages/KnowledgeGraphPage.tsx",
+    "text": "contadores inventados (2.847 entidades) e um botao \"Executar\" que apenas"
    },
    {
     "file": "src/pages/PartitioningDocsPage.tsx",
@@ -97910,60 +97924,6 @@
     "field": "status",
     "value": "failed",
     "kind": "compara"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "Empresa",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "Pessoa",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "Transação",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "Produto",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "Localidade",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "EMITIU",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "COMPROU",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "CONTÉM",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/KnowledgeGraphPage.tsx",
-    "field": "type",
-    "value": "RESIDE_EM",
-    "kind": "escreve"
    },
    {
     "file": "src/pages/KnowledgeManagementPage.tsx",
@@ -135313,33 +135273,6 @@
       "escreve:src/services/incidentService.ts",
       "escreve:supabase/functions/incident-orchestrator/index.ts"
      ],
-     "Empresa": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "Pessoa": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "Transação": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "Produto": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "Localidade": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "EMITIU": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "COMPROU": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "CONTÉM": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
-     "RESIDE_EM": [
-      "escreve:src/pages/KnowledgeGraphPage.tsx"
-     ],
      "doc": [
       "escreve:src/pages/KnowledgeManagementPage.tsx"
      ],
@@ -172032,56 +171965,12 @@
   },
   "src/pages/KnowledgeGraphPage.tsx": {
    "path": "src/pages/KnowledgeGraphPage.tsx",
-   "lines": 101,
+   "lines": 192,
    "exports": [
     "function KnowledgeGraphPage"
    ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "Empresa",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "Pessoa",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "Transação",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "Produto",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "Localidade",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "EMITIU",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "COMPROU",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "CONTÉM",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "RESIDE_EM",
-     "kind": "escreve"
-    }
+   "rule_comments": [
+    "contadores inventados (2.847 entidades) e um botao \"Executar\" que apenas"
    ]
   },
   "src/pages/KnowledgeManagementPage.tsx": {
@@ -201387,10 +201276,19 @@
   }
  },
  "git": {
-  "sha": "3c49f9f932f35ef89e039c50f2bfcb5698ccaac0",
+  "sha": "0bd67eb22913e5c2c0230fbfc4b6480ef7c7b8d9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0bd67eb",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(knowledge-graph): pagina passa a usar o grafo real do cerebro-brain (#271)",
+    "files": [
+     "src/pages/KnowledgeGraphPage.tsx"
+    ]
+   },
    {
     "sha": "3c49f9f",
     "date": "2026-11-29",
@@ -201721,15 +201619,6 @@
     "files": [
      "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql"
     ]
-   },
-   {
-    "sha": "368113c",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)",
-    "files": [
-     "supabase/migrations/20261128131500_consolidar_dicionario_esquema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -201748,6 +201637,10 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "src/pages/KnowledgeGraphPage.tsx",
+    1
    ],
    [
     "0001-ci-warm-up-do-Deno-sem-o-deno.lock-versionado.patch",
@@ -201807,10 +201700,6 @@
    ],
    [
     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
-    1
-   ],
-   [
-    "src/pages/AgentSimulationPage.tsx",
     1
    ]
   ]

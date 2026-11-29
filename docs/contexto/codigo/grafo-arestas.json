@@ -5249,10 +5249,12 @@
    "src/services/knowledgeDecayService.ts"
   ],
   "src/pages/KnowledgeGraphPage.tsx": [
+   "src/components/super-cerebro/KnowledgeGraphSvg.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx"
+   "src/components/ui/input.tsx",
+   "src/services/cerebroService.ts"
   ],
   "src/pages/KnowledgeManagementPage.tsx": [
    "src/components/shared/PageHeader.tsx",

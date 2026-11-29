@@ -6336,7 +6336,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -9428,7 +9428,7 @@
     "KnowledgeGraphPage"
    ],
    "export_default": "KnowledgeGraphPage",
-   "linhas": 101,
+   "linhas": 192,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

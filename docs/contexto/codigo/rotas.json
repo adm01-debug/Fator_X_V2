@@ -3884,16 +3884,28 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useMemo",
+    "useQuery",
     "useState"
    ],
    "hooks_locais": [],
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
+   "tabelas": [
+    "agent_memories",
+    "chunks",
+    "collections",
+    "documents"
+   ],
+   "rpcs": [
+    "is_user_locked_out"
+   ],
+   "edges": [
+    "cerebro-brain",
+    "cerebro-query"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 5
+   "arquivos_puxados": 15
   },
   {
    "protegida": false,

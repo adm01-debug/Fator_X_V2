@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3c49f9f932` · branch `main` · 2026-11-29 09:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0bd67eb229` · branch `main` · 2026-11-29 10:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1080,18 +1080,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Campo | Valor | Uso | Onde |
 |---|---|---|---|
 | `type` | `ADD_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
-| `type` | `COMPROU` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
-| `type` | `CONTÉM` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
 | `type` | `Cache` | escreve | `src/pages/DataStoragePage.tsx` |
 | `type` | `DISMISS_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
-| `type` | `EMITIU` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
-| `type` | `Empresa` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
 | `type` | `Files` | escreve | `src/pages/DataStoragePage.tsx` |
-| `type` | `Localidade` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
-| `type` | `Pessoa` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
-| `type` | `Produto` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
 | `type` | `REMOVE_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
-| `type` | `RESIDE_EM` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
 | `type` | `RUN_ERROR` | escreve | `src/lib/ag-ui/protocol.ts`<br>`supabase/functions/smolagent-runtime/index.ts` |
 | `type` | `RUN_FINISHED` | escreve | `src/hooks/useStreamingResponse.ts`<br>`src/lib/ag-ui/protocol.ts`<br>`supabase/functions/smolagent-runtime/index.ts` |
 | `type` | `RUN_STARTED` | escreve | `src/hooks/useStreamingResponse.ts`<br>`supabase/functions/smolagent-runtime/index.ts` |
@@ -1102,7 +1094,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `TOOL_CALL_END` | escreve | `src/lib/ag-ui/protocol.ts`<br>`supabase/functions/smolagent-runtime/index.ts` |
 | `type` | `TOOL_CALL_START` | escreve | `src/lib/ag-ui/protocol.ts`<br>`supabase/functions/smolagent-runtime/index.ts` |
 | `type` | `Tipo` | escreve | `src/components/agents/wizard/QuickCreateWizard.tsx` |
-| `type` | `Transação` | escreve | `src/pages/KnowledgeGraphPage.tsx` |
 | `type` | `UPDATE_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
 | `type` | `ack` | compara, escreve | `src/pages/VulnerabilitiesPage.tsx` |
 | `type` | `action` | compara, escreve | `src/config/workflow-templates.ts`<br>`src/pages/ComputerUsePage.tsx`<br>`src/services/automationTemplateService.ts`<br>`src/services/presets/connectorPresets.ts` |
@@ -1379,7 +1370,16 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `passed` | compara | `src/components/agent-builder/modules/TestingModule.tsx`<br>`src/pages/ComplianceReportsPage.tsx` |
 | `status` | `paused` | compara, escreve | `src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/pages/AgentExperimentsPage.tsx`<br>`src/services/batchProcessorService.ts`<br>`src/services/cronSchedulerService.ts`<br>`src/services/workflowCheckpointService.ts`<br>… +1 |
 | `status` | `pendente` | compara, escreve | `src/components/skills/SkillDescriptionEnrichPanel.tsx`<br>`src/components/skills/SkillReclassificationReviewPanel.tsx`<br>`src/lib/skills/llmClassificationQueue.ts`<br>`src/lib/skills/observability.ts`<br>`src/services/skillReclassificationReviewService.ts` |
-| … +124 linhas — lista completa em `context.json` | | | |
+| `status` | `pending` | compara, escreve, filtra | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/DataHubSyncTab.tsx`<br>… +24 |
+| `status` | `pending_approval` | compara | `src/pages/ChangeManagementPage.tsx` |
+| `status` | `planned` | escreve | `src/pages/DataStoragePage.tsx` |
+| `status` | `preparing` | escreve | `src/services/fineTuningService.ts` |
+| `status` | `processed` | compara, escreve | `src/components/automation/WebhookManagerPanel.tsx`<br>`supabase/functions/webhook-receiver/index.ts` |
+| `status` | `processing` | compara, escreve, filtra | `src/components/knowledge/IngestionLogsPanel.tsx`<br>`src/pages/CreatorPayoutsPage.tsx`<br>`src/pages/LGPDGovernancePage.tsx`<br>`src/services/queueManagerService.ts`<br>`supabase/functions/doc-parse/index.ts`<br>… +3 |
+| `status` | `production` | compara, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>… +8 |
+| `status` | `promoted` | compara, escreve | `src/pages/SkillHarvestPage.tsx`<br>`src/services/skillHarvestService.ts` |
+| `status` | `published` | compara, escreve, filtra | `src/pages/ArticleEditorPage.tsx`<br>`src/pages/ComplianceReportsPage.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +2 |
+| … +115 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -4788,6 +4788,7 @@ _nenhum item encontrado_
 | O treino já começou no Hub: falhar aqui não pode virar erro para o usuário. | `src/pages/FineTuningPage.tsx` |
 | e um código errado faz a regra de geo-restrição nunca bloquear ninguém. | `src/pages/GovernancePage.tsx` |
 | Very loose IPv6 fallback — Postgres CIDR type will do the final validation. | `src/pages/IPWhitelistPage.tsx` |
+| contadores inventados (2.847 entidades) e um botao "Executar" que apenas | `src/pages/KnowledgeGraphPage.tsx` |
 | Regra de ouro FK/CASCADE */} | `src/pages/PartitioningDocsPage.tsx` |
 | unmount must not touch state. | `src/pages/SLODashboard.tsx` |
 | Permission denied, focus lost, or sandboxed iframe — show | `src/pages/SLODashboard.tsx` |
@@ -4843,5 +4844,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| de documento próxima de 1: não discriminam departamento algum, apenas somam | `src/services/skillDepartmentClassifier.ts` |
-| … +187 linhas — lista completa em `context.json` | |
+| … +188 linhas — lista completa em `context.json` | |
