@@ -169,6 +169,8 @@ interface NormalizedEvent {
   from_phone: string | null;
   to_phone: string | null;
   body_preview: string | null;
+  /** Texto completo (body_preview e truncado em 200 e nao serve para o agente). */
+  body_full: string | null;
 }
 
 function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): NormalizedEvent {
@@ -189,6 +191,7 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
         from_phone: typeof parsed.From === 'string' ? parsed.From.replace(/^whatsapp:/, '') : null,
         to_phone: typeof parsed.To === 'string' ? parsed.To.replace(/^whatsapp:/, '') : null,
         body_preview: typeof parsed.Body === 'string' ? parsed.Body.slice(0, 200) : null,
+        body_full: typeof parsed.Body === 'string' ? parsed.Body : null,
       };
     }
     case 'meta': {
@@ -206,6 +209,7 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
           from_phone: status ? String(status.recipient_id ?? '') : null,
           to_phone: null,
           body_preview: null,
+          body_full: null,
         };
       }
       const msgType = String(message.type ?? 'text');
@@ -220,6 +224,7 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
             ? String((value?.metadata as Record<string, unknown>)?.display_phone_number)
             : null,
         body_preview: typeof text === 'string' ? text.slice(0, 200) : null,
+        body_full: typeof text === 'string' ? text : null,
       };
     }
     case 'zapi': {
@@ -230,6 +235,7 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
         from_phone: typeof parsed.phone === 'string' ? parsed.phone : null,
         to_phone: typeof parsed.connectedPhone === 'string' ? parsed.connectedPhone : null,
         body_preview: typeof text === 'string' ? text.slice(0, 200) : null,
+        body_full: typeof text === 'string' ? text : null,
       };
     }
     case 'evolution': {
@@ -245,6 +251,7 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
         from_phone: typeof key?.remoteJid === 'string' ? String(key.remoteJid).split('@')[0] : null,
         to_phone: null,
         body_preview: typeof text === 'string' ? text.slice(0, 200) : null,
+        body_full: typeof text === 'string' ? text : null,
       };
     }
     default:
@@ -254,6 +261,7 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
         from_phone: null,
         to_phone: null,
         body_preview: null,
+        body_full: null,
       };
   }
 }
@@ -547,6 +555,151 @@ serve(async (req) => {
   audit.routed_agent_id = agentId;
   audit.routing_status = 'routed';
   await writeAudit(client, audit);
+
+  // ---------------------------------------------------------------------
+  // Entrega real ao agente (auditoria 2026-12-01)
+  //
+  // Antes esta edge parava em `routing_status = 'routed'` e devolvia ok:true.
+  // O cliente mandava a mensagem, recebia {ok:true} e o agente NUNCA era
+  // acionado -- nenhuma resposta chegava ao usuario. O caminho completo ja
+  // existia no `whatsapp-router` (openclaw-proxy action=chat -> whatsapp.send);
+  // aqui ele e replicado para os providers que postam direto neste webhook.
+  // ---------------------------------------------------------------------
+  const deliverText = event.body_full ?? event.body_preview ?? '';
+  const isInboundText = event.event_type.startsWith('message.') && !event.event_type.includes('status');
+
+  if (isInboundText && deliverText && event.from_phone) {
+    const { data: instance } = await client
+      .from('openclaw_whatsapp_instances')
+      .select('id, instance_name, workspace_id')
+      .eq('workspace_id', workspaceId)
+      .eq('agent_id', agentId)
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const instanceName = (instance as { instance_name?: string } | null)?.instance_name;
+
+    if (!instanceName) {
+      audit.routing_status = 'failed';
+      audit.routing_error = `No openclaw_whatsapp_instances row for agent ${agentId}`;
+      await writeAudit(client, audit);
+      return jsonResponse(
+        {
+          ok: false,
+          routed_to: agentId,
+          error: 'instancia_whatsapp_nao_configurada',
+          hint: 'Cadastre a instância em Integrações > WhatsApp antes de receber mensagens.',
+          trace_id: traceId,
+        },
+        422,
+      );
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const authHeader = { Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' };
+
+    let replyText = '';
+    try {
+      const chatResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+        method: 'POST',
+        headers: authHeader,
+        body: JSON.stringify({
+          action: 'chat',
+          payload: {
+            agent_id: agentId,
+            message: deliverText,
+            context: { remote_phone: event.from_phone },
+          },
+        }),
+      });
+      const chatJson = (await chatResp.json().catch(() => ({}))) as Record<string, unknown>;
+      const data = chatJson.data as Record<string, unknown> | undefined;
+      replyText = String(data?.reply ?? chatJson.reply ?? '').trim();
+      if (!chatResp.ok) {
+        throw new Error(`openclaw-proxy chat ${chatResp.status}`);
+      }
+    } catch (err) {
+      audit.routing_status = 'failed';
+      audit.routing_error = `agent_chat_failed: ${err instanceof Error ? err.message : String(err)}`;
+      await writeAudit(client, audit);
+      return jsonResponse(
+        { ok: false, routed_to: agentId, error: 'agent_chat_failed', trace_id: traceId },
+        502,
+      );
+    }
+
+    if (!replyText) {
+      audit.routing_status = 'failed';
+      audit.routing_error = 'agent_returned_empty_reply';
+      await writeAudit(client, audit);
+      return jsonResponse(
+        { ok: false, routed_to: agentId, error: 'empty_reply', trace_id: traceId },
+        502,
+      );
+    }
+
+    // Persiste outbound antes de enviar (mesmo padrao do whatsapp-router).
+    const { data: outbound } = await client
+      .from('openclaw_whatsapp_messages')
+      .insert({
+        workspace_id: workspaceId,
+        instance_id: (instance as { id?: string } | null)?.id ?? null,
+        agent_id: agentId,
+        remote_phone: event.from_phone,
+        direction: 'outbound',
+        body: replyText,
+        status: 'sending',
+        metadata: { source: 'whatsapp-webhook', trace_id: traceId },
+      })
+      .select('id')
+      .maybeSingle();
+
+    try {
+      const sendResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+        method: 'POST',
+        headers: {
+          ...authHeader,
+          'Idempotency-Key': `wa-send-${(outbound as { id?: string } | null)?.id ?? event.message_id ?? traceId}`,
+        },
+        body: JSON.stringify({
+          action: 'whatsapp.send',
+          payload: {
+            instance_name: instanceName,
+            to: event.from_phone,
+            body: replyText,
+          },
+        }),
+      });
+      if (!sendResp.ok) throw new Error(`whatsapp.send ${sendResp.status}`);
+      if (outbound) {
+        await client
+          .from('openclaw_whatsapp_messages')
+          .update({ status: 'sent' })
+          .eq('id', (outbound as { id: string }).id);
+      }
+    } catch (err) {
+      audit.routing_status = 'failed';
+      audit.routing_error = `send_failed: ${err instanceof Error ? err.message : String(err)}`;
+      await writeAudit(client, audit);
+      if (outbound) {
+        await client
+          .from('openclaw_whatsapp_messages')
+          .update({ status: 'failed' })
+          .eq('id', (outbound as { id: string }).id);
+      }
+      return jsonResponse(
+        { ok: false, routed_to: agentId, error: 'send_failed', trace_id: traceId },
+        502,
+      );
+    }
+
+    return jsonResponse(
+      { ok: true, routed_to: agentId, provider, replied: true, trace_id: traceId },
+      200,
+    );
+  }
 
   // Emit trace_event for MonitoringPage
   try {

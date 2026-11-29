@@ -104,7 +104,10 @@ serve(async (req) => {
             .eq('workspace_id', stateData.workspace_id)
             .eq('key_name', row.key_name);
           const { error: insErr } = await supabase.from('workspace_secrets').insert(row);
-          if (insErr) return errorResponse(req, `Falha ao salvar ${row.key_name}: ${insErr.message}`, 500);
+          if (insErr) {
+            console.error('bitrix24-oauth insert failed', row.key_name, insErr.message);
+            return errorResponse(req, 'Falha ao salvar as credenciais do Bitrix24', 500);
+          }
         }
       }
 
