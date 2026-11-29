@@ -692,7 +692,7 @@
   {
    "arquivo": "src/test/cost-calculator.test.ts",
    "tipo": "unit",
-   "linhas": 264,
+   "linhas": 266,
    "testa": [
     "src/services/costCalculatorService.ts"
    ],

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)",
    "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)",
    "feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)",
    "feat(seguranca): tela de gestao de lockouts de conta (#248)",
-   "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)",
-   "fix(forum): devolve leitura publica anonima das threads publicadas (#232)"
+   "fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

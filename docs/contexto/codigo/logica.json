@@ -4740,7 +4740,7 @@
     "setBudget"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 192,
    "tabelas": [
     "agent_usage",
     "budgets",
@@ -5351,7 +5351,7 @@
     "setExchangeRate"
    ],
    "export_default": null,
-   "linhas": 375,
+   "linhas": 378,
    "tabelas": [
     "model_pricing"
    ],

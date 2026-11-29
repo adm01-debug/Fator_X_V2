@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d07a13d59` · branch `main` · 2026-11-29 00:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e8f39d0e1` · branch `main` · 2026-11-29 01:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -593,6 +593,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `model_pricing` | `output_cost_per_1k` | default 0 |
 | `model_pricing` | `created_at` | default now() |
 | `model_pricing` | `updated_at` | default now() |
+| `model_pricing` | `effective_from` | default now() |
 | `workflow_runs` | `id` | PK; default gen_random_uuid() |
 | `workflow_runs` | `workflow_id` | obrigatório; FK → workflows.id ON DELETE CASCADE |
 | `workflow_runs` | `status` | default 'pending' |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `id` | PK; default gen_random_uuid() |
 | `deploy_connections` | `agent_id` | obrigatório; FK → agents.id ON DELETE CASCADE |
 | `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
-| `deploy_connections` | `channel` | obrigatório |
-| … +2275 linhas — lista completa em `context.json` | | |
+| … +2276 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -2935,7 +2935,7 @@ _nenhum item encontrado_
   ```
 - **calculateCost(supabase: SupabaseClient, model: string, promptTokens: number, completionTokens: number,)** — `supabase/functions/llm-gateway/index.ts`
   ```
-  const deepseekCost = aiCostUsd(model, promptTokens, completionTokens); if (deepseekCost !== null) return deepseekCost; try { const { data: pricing } = await supabase .from('model_pricing') .select('model_pattern, input_cost_per_1k, output_cost_per_1k'); if (pricing) { // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o" const sorted = [...pricing].sort( (a: Record<string, unknown>, b: Record<string, unknown>) => (b.model_pattern as string).length - (a.model_pattern as string). …
+  const deepseekCost = aiCostUsd(model, promptTokens, completionTokens); if (deepseekCost !== null) return deepseekCost; try { const { data: pricing } = await supabase .from('model_pricing') .select('model_pattern, input_cost_per_1k, output_cost_per_1k') .is('effective_to', null); if (pricing) { // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o" const sorted = [...pricing].sort( (a: Record<string, unknown>, b: Record<string, unknown>) => (b.model_pattern as string).length - (a …
   ```
 - **rerankWithCohere(query: string, documents: Array<{ id: string; content: string }>, topK: number, cohereKey: string,)** — `supabase/functions/rag-rerank-v2/index.ts`
   ```
@@ -4796,6 +4796,7 @@ _nenhum item encontrado_
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Pre-built automation recipes covering common business scenarios. | `src/services/automationTemplateService.ts` |
 | achata 1 nível apenas | `src/services/basesService.ts` |
+| Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
 | * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
 | Hoje escrevemos apenas o caminho linear (cada mensagem aponta | `src/services/chatThreadService.ts` |
 | - Todo IO é defensivo: falha de rede nunca derruba a UI, apenas | `src/services/chatThreadService.ts` |
@@ -4835,5 +4836,4 @@ _nenhum item encontrado_
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
 | de documento próxima de 1: não discriminam departamento algum, apenas somam | `src/services/skillDepartmentClassifier.ts` |
-| puro: o SQL cobre o caso dominante — `description = ''` — e o resto é regra | `src/services/skillEnrichmentService.ts` |
-| … +186 linhas — lista completa em `context.json` | |
+| … +187 linhas — lista completa em `context.json` | |

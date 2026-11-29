@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9d07a13d5934b3adb5bb1eda1d6761a0ccb056ad",
+  "commit": "5e8f39d0e17cae1b043043cd83c7f22d6d878b04",
   "branch": "main",
-  "data_commit": "2026-11-28T21:46:54-03:00",
+  "data_commit": "2026-11-28T22:00:11-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5e8f39d",
+    "data": "2026-11-28",
+    "assunto": "feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)"
+   },
    {
     "sha": "9d07a13",
     "data": "2026-11-28",
@@ -126,18 +131,13 @@
     "sha": "8c3ae03",
     "data": "2026-11-28",
     "assunto": "fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)"
-   },
-   {
-    "sha": "e8131ba",
-    "data": "2026-11-27",
-    "assunto": "feat(seguranca): liga a trilha de auditoria que estava morta (#219)"
    }
   ],
-  "arquivos_mudados_7d": 188,
+  "arquivos_mudados_7d": 192,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "package-lock.json",
@@ -156,11 +156,11 @@
     "mudancas": 9
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 8
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 9
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
+    "pasta": ".github/workflows/ci.yml",
     "mudancas": 8
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "arquivo": "package-lock.json",
@@ -218,11 +218,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 7
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 136
+    "commits": 137
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2106,
+  "arquivos_total": 2107,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328687,
+  "linhas_codigo": 328696,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 377,
+  "migrations": 378,
   "cron_jobs": 40,
   "testes": 271,
   "workflows": 15,
@@ -520,7 +520,7 @@
   },
   "src/services": {
    "arquivos": 174,
-   "linhas": 34595
+   "linhas": 34600
   },
   "src/stores": {
    "arquivos": 12,
@@ -528,7 +528,7 @@
   },
   "src/test": {
    "arquivos": 222,
-   "linhas": 32126
+   "linhas": 32128
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33441
+   "linhas": 33443
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -590,7 +590,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1647
+   "linhas": 1648
   },
   {
    "arquivo": "src/App.tsx",

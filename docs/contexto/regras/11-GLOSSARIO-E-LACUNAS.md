@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d07a13d59` · branch `main` · 2026-11-29 00:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e8f39d0e1` · branch `main` · 2026-11-29 01:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -186,7 +186,7 @@
 | `managed_secrets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `mcp_servers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 29 colunas | migration |
 | `mcp_tools` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `model_pricing` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `model_pricing` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `notebook_canvases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `notebook_note_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `notebook_note_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
@@ -395,11 +395,12 @@ _nenhum item encontrado_
 | coluna | coluna `knowledge_base_id` usada no código não existe no schema de `documents` |  |
 | coluna | coluna `summary` usada no código não existe no schema de `document_ingestions` |  |
 | coluna | coluna `title` usada no código não existe no schema de `document_ingestions` |  |
-| coluna | coluna `knowledge_base_id` usada no código não existe no schema de `chunks` |  |
-| coluna | coluna `user_id` usada no código não existe no schema de `agent_eval_runs` |  |
 | coluna | coluna `avg_latency_ms` usada no código não existe no schema de `model_pricing` |  |
 | coluna | coluna `context_window` usada no código não existe no schema de `model_pricing` |  |
+| coluna | coluna `effective_to` usada no código não existe no schema de `model_pricing` |  |
 | coluna | coluna `label` usada no código não existe no schema de `model_pricing` |  |
+| coluna | coluna `knowledge_base_id` usada no código não existe no schema de `chunks` |  |
+| coluna | coluna `user_id` usada no código não existe no schema de `agent_eval_runs` |  |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`scripts/ci/gerar-matriz-edge-tabela.unit.mjs` |
 | tabela | tabela `contatos` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-banco.unit.mjs` |
