@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5e8f39d0e17cae1b043043cd83c7f22d6d878b04",
+  "sha": "50cbedd1900d136c85aad87298b19dcbe4bc27da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 01:01 UTC",
+  "generated_at": "2026-11-29 01:58 UTC",
   "files_total": 2112,
   "code_files": 1887,
-  "code_lines": 373518
+  "code_lines": 373524
  },
  "version": "1.3.2",
- "facts_hash": "9486b7f99208a11f",
+ "facts_hash": "5abe7843a6fab0e6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63415,7 +63415,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33443,
+   "lines": 33449,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -193754,8 +193754,12 @@
   },
   "supabase/functions/lgpd-manager/index.ts": {
    "path": "supabase/functions/lgpd-manager/index.ts",
-   "lines": 341,
+   "lines": 347,
    "tables": [
+    {
+     "table": "workspace_members",
+     "op": "select"
+    },
     {
      "table": "security_events",
      "op": "insert"
@@ -193774,10 +193778,6 @@
     },
     {
      "table": "agent_eval_runs",
-     "op": "select"
-    },
-    {
-     "table": "workspace_members",
      "op": "select"
     },
     {
@@ -193838,6 +193838,11 @@
     }
    ],
    "table_cols": {
+    "workspace_members": [
+     "role",
+     "user_id",
+     "workspace_id"
+    ],
     "agent_memories": [
      "user_id"
     ],
@@ -193849,11 +193854,6 @@
     ],
     "agent_eval_runs": [
      "user_id"
-    ],
-    "workspace_members": [
-     "role",
-     "user_id",
-     "workspace_id"
     ],
     "data_deletion_requests": [
      "id",
@@ -200526,10 +200526,20 @@
   }
  },
  "git": {
-  "sha": "5e8f39d0e17cae1b043043cd83c7f22d6d878b04",
+  "sha": "50cbedd1900d136c85aad87298b19dcbe4bc27da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "50cbedd",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/lgpd-manager/index.ts"
+    ]
+   },
    {
     "sha": "5e8f39d",
     "date": "2026-11-28",
@@ -200842,17 +200852,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "49ad081",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(vulnerabilidades): sincroniza alertas do Dependabot para a tela (#215)",
-    "files": [
-     ".github/workflows/sync-vulnerabilities.yml",
-     "scripts/automation.config.json",
-     "scripts/sync-dependabot-findings.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -200861,11 +200860,11 @@
     4
    ],
    [
-    "package.json",
+    "supabase/deployment-manifest.json",
     2
    ],
    [
-    "scripts/automation.config.json",
+    "package.json",
     2
    ],
    [
@@ -200877,12 +200876,8 @@
     2
    ],
    [
-    ".github/workflows/sync-vulnerabilities.yml",
-    2
-   ],
-   [
-    "scripts/sync-dependabot-findings.mjs",
-    2
+    "supabase/functions/lgpd-manager/index.ts",
+    1
    ],
    [
     "src/services/billingService.ts",
@@ -200894,10 +200889,6 @@
    ],
    [
     "src/test/cost-calculator.test.ts",
-    1
-   ],
-   [
-    "supabase/deployment-manifest.json",
     1
    ],
    [
@@ -200914,6 +200905,10 @@
    ],
    [
     ".github/workflows/ci.yml",
+    1
+   ],
+   [
+    "scripts/automation.config.json",
     1
    ],
    [
@@ -200934,6 +200929,10 @@
    ],
    [
     "src/services/consentService.ts",
+    1
+   ],
+   [
+    "src/services/lgpdService.ts",
     1
    ]
   ]

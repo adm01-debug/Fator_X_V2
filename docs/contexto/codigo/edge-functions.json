@@ -1381,7 +1381,7 @@
    "nome": "lgpd-manager",
    "entrada": "supabase/functions/lgpd-manager/index.ts",
    "arquivos": 1,
-   "linhas": 341,
+   "linhas": 347,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

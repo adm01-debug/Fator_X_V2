@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5e8f39d0e17cae1b043043cd83c7f22d6d878b04",
+  "commit": "50cbedd1900d136c85aad87298b19dcbe4bc27da",
   "branch": "main",
-  "data_commit": "2026-11-28T22:00:11-03:00",
+  "data_commit": "2026-11-28T22:56:26-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "50cbedd",
+    "data": "2026-11-28",
+    "assunto": "fix(lgpd): exige gestao do workspace para agir sobre outro titular (#249)"
+   },
    {
     "sha": "5e8f39d",
     "data": "2026-11-28",
@@ -126,18 +131,13 @@
     "sha": "ebb2d0f",
     "data": "2026-11-28",
     "assunto": "fix(synthetic): troca a geracao falsa de dataset pelos checks reais (#228)"
-   },
-   {
-    "sha": "8c3ae03",
-    "data": "2026-11-28",
-    "assunto": "fix(vision): liga o Vision Agents ao modelo real em vez de dado inventado (#227)"
    }
   ],
   "arquivos_mudados_7d": 192,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 137
+    "commits": 138
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2107,
   "arquivos_codigo": 1505,
-  "linhas_codigo": 328696,
+  "linhas_codigo": 328702,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33443
+   "linhas": 33449
   },
   "tailwind.config.ts": {
    "arquivos": 1,
