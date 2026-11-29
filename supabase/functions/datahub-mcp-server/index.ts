@@ -212,7 +212,16 @@ async function executeTool(
     }
 
     case 'run_query': {
+      // Sem esta allowlist qualquer usuario autenticado lia qualquer tabela com
+      // service_role, incluindo workspace_secrets e managed_secrets. A lista
+      // segue as tabelas que o DataHub declara (ENTITIES).
+      const allowedTables = [...new Set(ENTITIES.map((e) => e.table))];
       const table = String(args.table || '');
+      if (!allowedTables.includes(table)) {
+        return {
+          error: `Table not allowed: ${table}. Allowed: ${allowedTables.join(', ')}`,
+        };
+      }
       const selectFields = String(args.select || '*');
       const limit = Math.min(Number(args.limit) || 20, 100);
 
