@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8b096aa7f8` · branch `main` · 2026-11-29 04:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `10a72dfcf7` · branch `main` · 2026-11-29 04:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -895,6 +895,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `set_my_consent` | autenticacao obrigatoria | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 | `set_my_consent` | consent_type obrigatorio | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 | `set_my_consent` | workspace fora do escopo do usuario | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
+| `verify_my_2fa_or_backup` | not authenticated | `supabase/migrations/20261129140000_verifica_2fa_com_backup.sql` |
 
 ## E. Estados, máquinas de estado e transições
 

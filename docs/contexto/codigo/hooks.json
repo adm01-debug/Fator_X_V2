@@ -246,7 +246,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 178,
+   "linhas": 205,
    "dominio": "contexts",
    "tabelas": [
     "user_roles"
@@ -263,7 +263,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 37,
+   "usado_por": 38,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/agents/CreateAgentWizard.tsx",
@@ -272,6 +272,7 @@
     "src/components/layout/AppSidebar.tsx",
     "src/components/layout/AuthGuard.tsx",
     "src/components/rbac/ProtectedRoute.tsx",
+    "src/components/security/TwoFactorChallengeGate.tsx",
     "src/components/shared/BudgetEventsMounter.tsx",
     "src/components/shared/CostAnomalyAlertsMounter.tsx",
     "src/components/shared/HealthAlertsMounter.tsx",
@@ -293,8 +294,7 @@
     "src/pages/DashboardPage.tsx",
     "src/pages/IRPlaybooksPage.tsx",
     "src/pages/IncidentPlaybooksPage.tsx",
-    "src/pages/OncallPage.tsx",
-    "src/pages/PentestFindingsPage.tsx"
+    "src/pages/OncallPage.tsx"
    ],
    "coberto_por_testes": 1
   },

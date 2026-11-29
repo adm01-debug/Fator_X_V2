@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8b096aa7f8780f28f5a899a3d467e54980671d06` (2026-11-29T01:08:43-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `10a72dfcf785a4045e24a20961c5b4b301e7ec4d` (2026-11-29T01:50:58-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1445), SQL (383), Markdown (135), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1447), SQL (384), Markdown (135), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,19 +34,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2109 |
-| arquivos_codigo | 1505 |
-| linhas_codigo | 328945 |
+| arquivos_total | 2112 |
+| arquivos_codigo | 1507 |
+| linhas_codigo | 329141 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 123 |
 | modulos | 73 |
-| componentes | 670 |
+| componentes | 672 |
 | hooks | 76 |
 | edge_functions | 88 |
 | tabelas | 328 |
-| migrations | 380 |
+| migrations | 381 |
 | cron_jobs | 40 |
 | testes | 271 |
 | workflows | 15 |
@@ -55,7 +55,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Onde ficam as coisas
 - telas: src/pages (142)
-- componentes: src/components (523), src/pages (143), src/App.tsx (1)
+- componentes: src/components (525), src/pages (143), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (174), src/lib (91), src/stores (12)
 - testes: co-localizado (*.test) (228), outro (23), e2e/ (9)
@@ -83,7 +83,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/knowledge | 0 | 0 | 11 | 0 | 8 | 8 |
 | components/monitoring | 0 | 0 | 9 | 0 | 1 | 7 |
 | components/oracle | 0 | 0 | 13 | 2 | 1 | 3 |
-| components/security | 0 | 0 | 18 | 7 | 1 | 13 |
+| components/security | 0 | 0 | 20 | 7 | 1 | 13 |
 | components/shared | 0 | 0 | 46 | 14 | 6 | 10 |
 | components/skills | 0 | 0 | 26 | 5 | 3 | 11 |
 | components/slack | 0 | 0 | 7 | 7 | 5 | 10 |
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15724 nós · 39948 arestas · 1442 comunidades · grafo do commit `8b096aa7`
-- comunidades maiores: App.tsx (318), lucide-react (297), react (268), input.tsx (226), ref_https (203), button.tsx (136), cn (117), mod.ts (102), agent-workflow-runner/index.ts (99), getWorkspaceId (97), services/index.ts (96), notesService.ts (93)
+- 15735 nós · 39978 arestas · 1436 comunidades · grafo do commit `10a72dfc`
+- comunidades maiores: card.tsx (331), react (306), button.tsx (247), ref_https (223), badge.tsx (147), App.tsx (139), lib/utils.ts (124), lucide-react (123), fetchWithTimeout (110), cn (110), logger.ts (105), ref_node_fs (101)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -446,7 +446,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/deployment-manifest.json (33)
 - package-lock.json (27)
 - package.json (26)
-- src/integrations/supabase/types.ts (11)
+- src/integrations/supabase/types.ts (12)
 - .github/workflows/ci.yml (10)
 - supabase/functions/llm-gateway/index.ts (8)
 - docs/migration/MATRIZ_EDGE_TABELA.md (7)
@@ -456,8 +456,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/contexto.yml (4)
 - .github/workflows/guards.yml (4)
 - src/components/layout/AppSidebar.tsx (4)
+- src/contexts/AuthContext.tsx (4)
 - src/pages/FineTuningPage.tsx (4)
-- src/services/securityService.ts (4)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `10a72df` feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)
 - 2026-11-29 `8b096aa` feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)
 - 2026-11-29 `1ee94fd` fix(interpreter): remove metricas de runtime inventadas (#256)
 - 2026-11-29 `1776940` fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `3a47e54` feat(lgpd): registra consentimento e impede titular de responder o proprio pedido (#224)
 - 2026-11-28 `3cc76b4` feat(seguranca): tela de gestao de lockouts de conta (#248)
 - 2026-11-28 `233fabb` fix(contexto): search_context_l0 usa as colunas L0/L1 reais e devolve o L2 (#237)
-- 2026-11-28 `aff95c2` fix(forum): devolve leitura publica anonima das threads publicadas (#232)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

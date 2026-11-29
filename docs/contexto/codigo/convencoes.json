@@ -6,7 +6,7 @@
    "src/pages (142)"
   ],
   "componentes": [
-   "src/components (523)",
+   "src/components (525)",
    "src/pages (143)",
    "src/App.tsx (1)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (670)"
+  ".tsx (672)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)",
    "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)",
    "fix(interpreter): remove metricas de runtime inventadas (#256)",
    "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)",
-   "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)",
-   "fix(deploy): grava a implantacao no banco em vez de simular (#253)"
+   "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

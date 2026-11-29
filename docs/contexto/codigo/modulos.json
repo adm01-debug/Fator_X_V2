@@ -2955,13 +2955,13 @@
   },
   {
    "modulo": "components/security",
-   "arquivos": 18,
+   "arquivos": 20,
    "testes": 1,
-   "linhas": 2863,
+   "linhas": 3016,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 18,
+   "componentes": 20,
    "hooks_locais": [
     "useAgent",
     "useAgents",
@@ -3004,7 +3004,8 @@
     "get_wal_generation_rate",
     "is_user_locked_out",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "verify_my_2fa_or_backup"
    ],
    "buckets": [],
    "canais_realtime": [
@@ -3035,7 +3036,8 @@
      "get_db_rollback_rate",
      "get_mfa_enforcement_status",
      "get_rollback_rate_per_min",
-     "get_wal_generation_rate"
+     "get_wal_generation_rate",
+     "verify_my_2fa_or_backup"
     ]
    },
    "importado_por_outros_modulos": [
@@ -3043,6 +3045,7 @@
    ],
    "depende_de_modulos": [
     "components/ui",
+    "contexts",
     "data",
     "hooks",
     "integrations/supabase",
@@ -3055,6 +3058,7 @@
     "date-fns",
     "lucide-react",
     "qrcode.react",
+    "react-router-dom",
     "sonner"
    ]
   },
@@ -4024,7 +4028,7 @@
    "modulo": "contexts",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 178,
+   "linhas": 205,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4073,6 +4077,7 @@
     "components/agents",
     "components/layout",
     "components/rbac",
+    "components/security",
     "components/shared",
     "hooks",
     "pages"
@@ -4525,7 +4530,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 15893,
+   "linhas": 15901,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5488,7 +5493,7 @@
    "modulo": "pages",
    "arquivos": 143,
    "testes": 0,
-   "linhas": 52338,
+   "linhas": 52344,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",

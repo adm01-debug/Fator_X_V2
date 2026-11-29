@@ -29,6 +29,7 @@
    "src/components/debug/SignedUrlCacheDebugPanel.tsx",
    "src/components/layout/AppLayout.tsx",
    "src/components/rbac/ProtectedRoute.tsx",
+   "src/components/security/TwoFactorChallengeGate.tsx",
    "src/components/shared/BudgetEventsMounter.tsx",
    "src/components/shared/ChaosBanner.tsx",
    "src/components/shared/CostAnomalyAlertsMounter.tsx",
@@ -2516,6 +2517,16 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/securityService.ts"
+  ],
+  "src/components/security/TwoFactorChallenge.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/security/TwoFactorChallengeGate.tsx": [
+   "src/components/security/TwoFactorChallenge.tsx",
+   "src/contexts/AuthContext.tsx"
   ],
   "src/components/security/TwoFactorSetup.tsx": [
    "src/components/ui/badge.tsx",

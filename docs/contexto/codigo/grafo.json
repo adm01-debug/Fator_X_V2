@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1234,
- "arestas": 5362,
+ "nos": 1236,
+ "arestas": 5369,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 414
+   "importado_por": 415
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 192
+   "importado_por": 193
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 169
+   "importado_por": 170
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 104
+   "importado_por": 105
   },
   {
    "arquivo": "src/components/shared/PageHeader.tsx",
@@ -94,7 +94,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 38
+   "importado_por": 39
   },
   {
    "arquivo": "src/hooks/use-data.ts",
@@ -316,6 +316,11 @@
    "importado_por": 4
   },
   {
+   "modulo": "components/security",
+   "depende_de": 8,
+   "importado_por": 1
+  },
+  {
    "modulo": "components/super-cerebro",
    "depende_de": 8,
    "importado_por": 1
@@ -326,14 +331,9 @@
    "importado_por": 8
   },
   {
-   "modulo": "data",
+   "modulo": "contexts",
    "depende_de": 2,
    "importado_por": 7
-  },
-  {
-   "modulo": "components/security",
-   "depende_de": 7,
-   "importado_por": 1
   }
  ],
  "arestas_em": "docs/contexto/codigo/grafo-arestas.json"

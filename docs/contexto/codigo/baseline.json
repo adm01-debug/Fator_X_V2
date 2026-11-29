@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8b096aa7f8780f28f5a899a3d467e54980671d06",
+  "commit": "10a72dfcf785a4045e24a20961c5b4b301e7ec4d",
   "branch": "main",
-  "data_commit": "2026-11-29T01:08:43-03:00",
+  "data_commit": "2026-11-29T01:50:58-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "10a72df",
+    "data": "2026-11-29",
+    "assunto": "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)"
+   },
    {
     "sha": "8b096aa",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "cc660ae",
     "data": "2026-11-28",
     "assunto": "chore(docs): corrige a cobertura de UI com o estado verificado em 2026-12-01 (#242)"
-   },
-   {
-    "sha": "bcb2a01",
-    "data": "2026-11-28",
-    "assunto": "feat(deploy): bloqueia publicacao de agente abaixo do score de prontidao (#241)"
    }
   ],
-  "arquivos_mudados_7d": 205,
+  "arquivos_mudados_7d": 209,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -172,6 +172,10 @@
     "mudancas": 6
    },
    {
+    "pasta": "src/components/security",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/components/shared",
     "mudancas": 6
    },
@@ -190,10 +194,6 @@
    {
     "pasta": ".github/workflows/guards.yml",
     "mudancas": 4
-   },
-   {
-    "pasta": "src/components/admin",
-    "mudancas": 4
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -247,6 +247,10 @@
    },
    {
     "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 4
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/voice-synthesize/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/voice-transcribe/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 146
+    "commits": 147
    },
    {
     "autor": "dependabot[bot]",
@@ -310,19 +310,19 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2109,
-  "arquivos_codigo": 1505,
-  "linhas_codigo": 328945,
+  "arquivos_total": 2112,
+  "arquivos_codigo": 1507,
+  "linhas_codigo": 329141,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 123,
   "modulos": 73,
-  "componentes": 670,
+  "componentes": 672,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 380,
+  "migrations": 381,
   "cron_jobs": 40,
   "testes": 271,
   "workflows": 15,
@@ -472,11 +472,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1559
+   "linhas": 1561
   },
   "src/components": {
-   "arquivos": 564,
-   "linhas": 105397
+   "arquivos": 566,
+   "linhas": 105550
   },
   "src/config": {
    "arquivos": 10,
@@ -484,7 +484,7 @@
   },
   "src/contexts": {
    "arquivos": 1,
-   "linhas": 178
+   "linhas": 205
   },
   "src/data": {
    "arquivos": 5,
@@ -500,7 +500,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 15932
+   "linhas": 15940
   },
   "src/lib": {
    "arquivos": 94,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52338
+   "linhas": 52344
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -574,7 +574,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 15658
+   "linhas": 15666
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
@@ -594,7 +594,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1559
+   "linhas": 1561
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",

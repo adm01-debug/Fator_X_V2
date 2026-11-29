@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8b096aa7f8780f28f5a899a3d467e54980671d06",
+  "sha": "10a72dfcf785a4045e24a20961c5b4b301e7ec4d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 04:09 UTC",
-  "files_total": 2114,
-  "code_files": 1889,
-  "code_lines": 373956
+  "generated_at": "2026-11-29 04:51 UTC",
+  "files_total": 2117,
+  "code_files": 1892,
+  "code_lines": 374219
  },
  "version": "1.3.2",
- "facts_hash": "7d259b8fab4b2c58",
+ "facts_hash": "c7582394ec06c0bb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,8 +279,8 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 727,
-   ".tsx": 718,
-   ".sql": 383,
+   ".tsx": 720,
+   ".sql": 384,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -42514,6 +42514,23 @@
      "v_is_admin"
     ]
    },
+   "verify_my_2fa_or_backup": {
+    "args": "_code text",
+    "returns": "TABLE (ok boolean, used_backup boolean, remaining_backup integer)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _secret text; _norm text; _row public.user_2fa%ROWTYPE; _remaining integer; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF; _norm := upper(btrim(coalesce(_code, ''))); SELECT * INTO _row FROM public.user_2fa u WHERE u.user_id = _uid AND u.enabled; IF NOT FOUND THEN RETURN QUERY SELECT false, false, 0; RETURN; END IF; _secret := _row.secret; IF _norm ~ '^[0-9]{6}$' AND public.totp_matches(_secret, _norm) THEN UPDATE public.user_2fa SET last_verified_at = now() WHERE user_id = _uid; RETURN QUERY SELECT true, false, coalesce(cardinality(_row.backup_codes), 0); RETURN; END IF; UPDATE public.user_2fa u SET backup_cod …",
+    "raises": [
+     "not authenticated"
+    ],
+    "tables": [
+     "_remaining",
+     "_row",
+     "user_2fa"
+    ]
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -48684,6 +48701,7 @@
    "supabase/migrations/20261129023000_consentimento_lgpd.sql",
    "supabase/migrations/20261129120000_corrige_detectores_security_alerts.sql",
    "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
+   "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130130000_forum_leitura_publica_anon.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
@@ -53979,6 +53997,22 @@
     "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "verify_my_2fa_or_backup",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "verify_my_2fa_or_backup",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "slack_dlq_stats",
@@ -54741,6 +54775,11 @@
     "function": "set_my_consent",
     "msg": "workspace fora do escopo do usuario",
     "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "function": "verify_my_2fa_or_backup",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
    }
   ],
   "seed": [],
@@ -61173,7 +61212,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 564,
+  "components_count": 566,
   "hooks": [
    {
     "name": "useContacts",
@@ -62065,7 +62104,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 1650,
+   "lines": 1652,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -62102,8 +62141,8 @@
   },
   {
    "module": "src/components",
-   "files": 564,
-   "lines": 105397,
+   "files": 566,
+   "lines": 105550,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62343,7 +62382,7 @@
   {
    "module": "src/contexts",
    "files": 1,
-   "lines": 178,
+   "lines": 205,
    "tables": [
     "user_roles"
    ],
@@ -62562,7 +62601,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 15932,
+   "lines": 15940,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -62763,7 +62802,7 @@
   {
    "module": "src/pages",
    "files": 143,
-   "lines": 52338,
+   "lines": 52344,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -63720,8 +63759,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 380,
-   "lines": 44700,
+   "files": 381,
+   "lines": 44767,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -67903,6 +67942,9 @@
    ],
    "verify_cron_token": [
     "supabase/functions/crm-cadence-runner/index.ts"
+   ],
+   "verify_my_2fa_or_backup": [
+    "src/components/security/TwoFactorChallenge.tsx"
    ]
   },
   "invokes": {
@@ -131268,6 +131310,23 @@
      "v_is_admin"
     ]
    },
+   "verify_my_2fa_or_backup": {
+    "args": "_code text",
+    "returns": "TABLE (ok boolean, used_backup boolean, remaining_backup integer)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _secret text; _norm text; _row public.user_2fa%ROWTYPE; _remaining integer; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF; _norm := upper(btrim(coalesce(_code, ''))); SELECT * INTO _row FROM public.user_2fa u WHERE u.user_id = _uid AND u.enabled; IF NOT FOUND THEN RETURN QUERY SELECT false, false, 0; RETURN; END IF; _secret := _row.secret; IF _norm ~ '^[0-9]{6}$' AND public.totp_matches(_secret, _norm) THEN UPDATE public.user_2fa SET last_verified_at = now() WHERE user_id = _uid; RETURN QUERY SELECT true, false, coalesce(cardinality(_row.backup_codes), 0); RETURN; END IF; UPDATE public.user_2fa u SET backup_cod …",
+    "raises": [
+     "not authenticated"
+    ],
+    "tables": [
+     "_remaining",
+     "_row",
+     "user_2fa"
+    ]
+   },
    "chunks_fill_context_tiers": {
     "args": "",
     "returns": "TRIGGER",
@@ -132176,6 +132235,11 @@
     "function": "set_my_consent",
     "msg": "workspace fora do escopo do usuario",
     "src": "supabase/migrations/20261129023000_consentimento_lgpd.sql"
+   },
+   {
+    "function": "verify_my_2fa_or_backup",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
    }
   ],
   "db_generated": [
@@ -141440,7 +141504,8 @@
    "verify_api_key",
    "verify_api_key_bcrypt",
    "verify_cron_token",
-   "verify_my_2fa"
+   "verify_my_2fa",
+   "verify_my_2fa_or_backup"
   ],
   "public_functions": [
    "openclaw-webhook",
@@ -146510,6 +146575,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "verify_my_2fa_or_backup",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "verify_my_2fa_or_backup",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
    },
    {
     "kind": "grant",
@@ -152242,7 +152323,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 1559,
+   "lines": 1561,
    "exports": [
     "default App"
    ],
@@ -160045,6 +160126,28 @@
     "function SessionManagement"
    ]
   },
+  "src/components/security/TwoFactorChallenge.tsx": {
+   "path": "src/components/security/TwoFactorChallenge.tsx",
+   "lines": 126,
+   "exports": [
+    "function TwoFactorChallenge"
+   ],
+   "rpc": [
+    "verify_my_2fa_or_backup"
+   ],
+   "doc": "Desafio de segundo fator pos-login. `verify_my_2fa` existia no banco sem nenhum chamador: quem tinha 2FA ativo entrava direto. Este modal fecha o fluxo e aceita tanto o codigo do app autenticador quanto um dos codigos de recuperacao (que e consumido)."
+  },
+  "src/components/security/TwoFactorChallengeGate.tsx": {
+   "path": "src/components/security/TwoFactorChallengeGate.tsx",
+   "lines": 27,
+   "exports": [
+    "function TwoFactorChallengeGate"
+   ],
+   "navigates": [
+    "/auth"
+   ],
+   "doc": "Monta o desafio de segundo fator enquanto `pending2fa` estiver ativo. Fica acima das rotas para que a sessao parcial nunca veja o app."
+  },
   "src/components/security/TwoFactorSetup.tsx": {
    "path": "src/components/security/TwoFactorSetup.tsx",
    "lines": 209,
@@ -163901,7 +164004,7 @@
   },
   "src/contexts/AuthContext.tsx": {
    "path": "src/contexts/AuthContext.tsx",
-   "lines": 178,
+   "lines": 205,
    "exports": [
     "function AuthProvider",
     "function useAuth"
@@ -165693,7 +165796,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 15658,
+   "lines": 15666,
    "exports": [
     "type Json",
     "type Database",
@@ -169751,7 +169854,7 @@
   },
   "src/pages/AuthPage.tsx": {
    "path": "src/pages/AuthPage.tsx",
-   "lines": 338,
+   "lines": 344,
    "exports": [
     "function AuthPage"
    ],
@@ -200494,6 +200597,10 @@
    "path": "supabase/migrations/20261129130000_aviso_mfa_admin.sql",
    "lines": 57
   },
+  "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql": {
+   "path": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
+   "lines": 67
+  },
   "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql": {
    "path": "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "lines": 22,
@@ -200677,10 +200784,25 @@
   }
  },
  "git": {
-  "sha": "8b096aa7f8780f28f5a899a3d467e54980671d06",
+  "sha": "10a72dfcf785a4045e24a20961c5b4b301e7ec4d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "10a72df",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)",
+    "files": [
+     "src/App.tsx",
+     "src/components/security/TwoFactorChallenge.tsx",
+     "src/components/security/TwoFactorChallengeGate.tsx",
+     "src/contexts/AuthContext.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/pages/AuthPage.tsx",
+     "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
+    ]
+   },
    {
     "sha": "8b096aa",
     "date": "2026-11-29",
@@ -200994,29 +201116,44 @@
      "src/services/agentEvolutionService.ts",
      "src/test/agent-evolucao-aprende.test.ts"
     ]
-   },
-   {
-    "sha": "b684427",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(experimentos): remove os 50 runs fabricados e usa assign_variant (#235)",
-    "files": [
-     "src/pages/PromptExperimentsPage.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/integrations/supabase/types.ts",
+    5
+   ],
    [
     "supabase/deployment-manifest.json",
     5
    ],
    [
-    "src/integrations/supabase/types.ts",
-    4
+    "src/contexts/AuthContext.tsx",
+    2
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
     2
+   ],
+   [
+    "src/App.tsx",
+    1
+   ],
+   [
+    "src/components/security/TwoFactorChallenge.tsx",
+    1
+   ],
+   [
+    "src/components/security/TwoFactorChallengeGate.tsx",
+    1
+   ],
+   [
+    "src/pages/AuthPage.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql",
+    1
    ],
    [
     "src/components/security/TwoFactorSetup.tsx",
@@ -201060,30 +201197,6 @@
    ],
    [
     "supabase/functions/datahub-mcp-server/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/oracle-council/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/product-mockup/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/lgpd-manager/index.ts",
-    1
-   ],
-   [
-    "src/services/billingService.ts",
-    1
-   ],
-   [
-    "src/services/costCalculatorService.ts",
-    1
-   ],
-   [
-    "src/test/cost-calculator.test.ts",
     1
    ]
   ]
