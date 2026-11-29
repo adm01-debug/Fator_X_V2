@@ -14809,6 +14809,16 @@ export type Database = {
           last_verified_at: string
         }[]
       }
+      get_mfa_enforcement_status: {
+        Args: never
+        Returns: {
+          is_admin: boolean
+          has_2fa: boolean
+          deadline: string
+          days_left: number
+          blocked: boolean
+        }[]
+      }
       enable_my_2fa: {
         Args: { _secret: string; _token: string; _backup_codes: string[] }
         Returns: boolean
