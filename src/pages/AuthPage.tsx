@@ -91,7 +91,13 @@ export default function AuthPage() {
     if (!validate()) return;
     setLoading(true);
     if (isLogin) {
-      const { error } = await signIn(email, password);
+      const { error, needs2fa } = await signIn(email, password);
+      if (needs2fa) {
+        // O desafio de segundo fator assume a tela (TwoFactorChallengeGate).
+        setFailedAttempts(0);
+        setLoading(false);
+        return;
+      }
       if (error) {
         const newAttempts = failedAttempts + 1;
         setFailedAttempts(newAttempts);

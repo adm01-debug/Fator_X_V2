@@ -14831,6 +14831,14 @@ export type Database = {
         Args: { _token: string }
         Returns: boolean
       }
+      verify_my_2fa_or_backup: {
+        Args: { _code: string }
+        Returns: {
+          ok: boolean
+          used_backup: boolean
+          remaining_backup: number
+        }[]
+      }
       get_oncall_with_contacts: {
         Args: { _workspace_id: string }
         Returns: {
