@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e9d6777b47933b81568f114d87636a0bc0a94e17",
+  "commit": "d41541fa0df92a5a58fe03e19df38a45568f06a5",
   "branch": "main",
-  "data_commit": "2026-11-29T05:11:26-03:00",
+  "data_commit": "2026-11-29T05:28:10-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d41541f",
+    "data": "2026-11-29",
+    "assunto": "fix(chat): usa o prompt do Builder no chat com agente (#266)"
+   },
    {
     "sha": "e9d6777",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "368113c",
     "data": "2026-11-28",
     "assunto": "chore(banco): consolida o dicionario de esquema em uma unica tabela (#226)"
-   },
-   {
-    "sha": "8e31df0",
-    "data": "2026-11-28",
-    "assunto": "feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)"
    }
   ],
-  "arquivos_mudados_7d": 221,
+  "arquivos_mudados_7d": 223,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 153
+    "commits": 154
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2115,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 329518,
+  "linhas_codigo": 329549,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 566,
-   "linhas": 105550
+   "linhas": 105553
   },
   "src/config": {
    "arquivos": 10,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 143,
-   "linhas": 52344
+   "linhas": 52372
   },
   "src/security.test.ts": {
    "arquivos": 1,

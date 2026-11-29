@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e9d6777b47933b81568f114d87636a0bc0a94e17` (2026-11-29T05:11:26-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d41541fa0df92a5a58fe03e19df38a45568f06a5` (2026-11-29T05:28:10-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2115 |
 | arquivos_codigo | 1507 |
-| linhas_codigo | 329518 |
+| linhas_codigo | 329549 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15744 nós · 39989 arestas · 1432 comunidades · grafo do commit `e9d6777b`
-- comunidades maiores: lucide-react (319), react (256), ref_https (224), Button (192), PageHeader.tsx (181), App.tsx (156), BCPPage.tsx (133), fetchWithTimeout (115), cn (106), mod.ts (104), templateSkillLinkService.ts (102), whatsapp-webhook/index.ts (98)
+- 15745 nós · 39991 arestas · 1417 comunidades · grafo do commit `d41541fa`
+- comunidades maiores: lucide-react (339), App.tsx (273), button.tsx (264), ref_https (179), react (166), logger.ts (135), notesService.ts (133), BCPPage.tsx (132), cn (129), authenticateRequest (120), client.ts (117), services/index.ts (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-29 `d41541f` fix(chat): usa o prompt do Builder no chat com agente (#266)
 - 2026-11-29 `e9d6777` fix(seguranca): deploy respeita verify_jwt de cada edge (#264)
 - 2026-11-29 `0f7860d` fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)
 - 2026-11-29 `4f257b0` fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `3792882` fix(deploy): grava a implantacao no banco em vez de simular (#253)
 - 2026-11-28 `7609f20` fix(workflows): liga as arestas do editor ao motor de execucao (#252)
 - 2026-11-28 `491837e` fix(datahub): restringe run_query a allowlist com service_role (#251)
-- 2026-11-28 `1f20d51` fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

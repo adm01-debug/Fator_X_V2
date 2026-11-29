@@ -2641,7 +2641,7 @@
     "ConversationPreview"
    ],
    "export_default": null,
-   "linhas": 177,
+   "linhas": 180,
    "dominio": "components/chat",
    "hooks_locais": [
     "useDebounce"
@@ -8871,7 +8871,7 @@
     "ChatWithAgentPage"
    ],
    "export_default": "ChatWithAgentPage",
-   "linhas": 664,
+   "linhas": 692,
    "dominio": "pages",
    "hooks_locais": [
     "useAgents",
