@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 267,
+ "total": 268,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 251
+  "unit": 252
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 224
+   "arquivos": 225
   },
   {
    "padrao": "outro",
@@ -598,6 +598,15 @@
     "src/lib/skills/thresholdCalibration.ts"
    ],
    "casos": 11
+  },
+  {
+   "arquivo": "src/test/catalogo-templates-banco.test.ts",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [
+    "src/data/agentTemplates.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/cerebro-service.test.ts",
@@ -2587,7 +2596,7 @@
   "src/components/workflows/nodes/index.ts": 1,
   "src/config/skill-departments.ts": 6,
   "src/contexts/AuthContext.tsx": 1,
-  "src/data/agentTemplates.ts": 8,
+  "src/data/agentTemplates.ts": 9,
   "src/data/curatedSkills.ts": 3,
   "src/data/quickAgentTemplates.ts": 2,
   "src/hooks/use-debounce.ts": 1,

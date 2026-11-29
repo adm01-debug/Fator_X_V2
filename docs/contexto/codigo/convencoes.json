@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (224)",
+   "co-localizado (*.test) (225)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)",
    "fix(seguranca): fecha escalacao via SECURITY DEFINER sem search_path (#223)",
    "fix(telas): religa SLO e rotação de segredos que falhavam em produção (#221)",
    "fix(seguranca): liga lockout e rate-limit de login que nunca funcionaram (#220)",
-   "fix(docs): regenera openapi e remove import morto do gerador (#245)",
-   "test(cobertura): cobre auditService e signedUrlCache, dominios criticos zerados (#244)"
+   "fix(docs): regenera openapi e remove import morto do gerador (#245)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

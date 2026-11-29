@@ -1045,7 +1045,7 @@
     "CreateAgentWizard"
    ],
    "export_default": null,
-   "linhas": 596,
+   "linhas": 601,
    "dominio": "components/agents",
    "hooks_locais": [
     "useAuth"

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bd77db9a8b` · branch `main` · 2026-11-28 23:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8e31df01b8` · branch `main` · 2026-11-29 00:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2395,7 +2395,7 @@ _nenhum item encontrado_
   ```
 - **applyTemplate(t: AgentTemplate)** — `src/components/agents/CreateAgentWizard.tsx`
   ```
-  // Map template model to wizard allowed models const modelMap: Record<string, string> = { 'claude-sonnet-4-6': 'claude-3.5-sonnet', 'claude-haiku-4-5-20251001': 'claude-3.5-sonnet', 'claude-opus-4.6': 'claude-3-opus', }; const mappedModel = modelMap[t.model] || 'gpt-4o'; setMode('quick'); setMagicPreview({ name: t.name, emoji: t.emoji, mission: t.description, type: t.type, model: mappedModel, system_prompt: t.prompt.includes('## Persona') ? t.prompt : `## Persona\n${t.prompt}\n\n## Escopo\nAtuar …
+  const templateTools = Array.isArray(t.tools) ? t.tools : []; const templatePrompt = t.prompt || t.description || ''; // Map template model to wizard allowed models const modelMap: Record<string, string> = { 'claude-sonnet-4-6': 'claude-3.5-sonnet', 'claude-haiku-4-5-20251001': 'claude-3.5-sonnet', 'claude-opus-4.6': 'claude-3-opus', }; const mappedModel = modelMap[t.model] || 'gpt-4o'; setMode('quick'); setMagicPreview({ name: t.name, emoji: t.emoji, mission: t.description, type: t.type, model: …
   ```
 - **aplicarNovidades()** — `src/components/agents/RecentCurationsPanel.tsx`
   ```
@@ -4092,7 +4092,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3198 testes em 240 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3201 testes em 241 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4325,6 +4325,7 @@ _nenhum item encontrado_
 | `src/security.test.ts` | 3 | Security Service · fetches security alerts correctly · resolves security alerts correctly |
 | `src/components/security/SecurityMonitoringPanel.test.tsx` | 3 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially |
 | `src/test/agent-installed-skills-page.test.tsx` | 3 | AgentInstalledSkillsPage — skills aprendidas · mostra o skillbook do agente escolhido, com confiança e taxa de acerto · mostra o erro do skillbook em vez de tela vazia |
+| `src/test/catalogo-templates-banco.test.ts` | 3 | enrichTemplate com linha de agent_templates · deriva emoji, model, prompt, tools e memory do config aninhado · preserva os campos de identidade que a galeria filtra |
 | `src/test/edge-symbol-guard.test.ts` | 3 | Edge Functions — símbolos compartilhados · varre um conjunto representativo de arquivos · não usa helper compartilhado sem import nem definição local |
 | `src/test/knowledge-embeddings-health.test.tsx` | 3 | Embedding health tab · mostra os tres contadores de chunks sem vetor · lista o chunk travado escopado ao workspace e devolve para a fila |
 | `src/test/mcp-client.test.ts` | 3 | MCP Client · can import NexusMCPClient · creates client instance |

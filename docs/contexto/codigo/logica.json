@@ -573,10 +573,11 @@
     "AGENT_TEMPLATES",
     "AgentTemplate",
     "AgentTemplateRaw",
-    "TEMPLATE_CATEGORIES"
+    "TEMPLATE_CATEGORIES",
+    "enrichTemplate"
    ],
    "export_default": null,
-   "linhas": 949,
+   "linhas": 950,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -591,7 +592,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 8,
+   "coberto_por_testes": 9,
    "orfao": false
   },
   {

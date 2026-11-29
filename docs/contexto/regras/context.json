@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bd77db9a8bb8e2087869f17a4cce8e412a44e826",
+  "sha": "8e31df01b812da0cd00010b32138ec931c92fe08",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-28 23:44 UTC",
-  "files_total": 2094,
-  "code_files": 1869,
-  "code_lines": 372003
+  "generated_at": "2026-11-29 00:16 UTC",
+  "files_total": 2096,
+  "code_files": 1871,
+  "code_lines": 372111
  },
  "version": "1.3.2",
- "facts_hash": "26f2735781dc94c9",
+ "facts_hash": "5c0fdea3440437ce",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -276,9 +276,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 721,
+   ".ts": 722,
    ".tsx": 715,
-   ".sql": 373,
+   ".sql": 374,
    ".mjs": 48,
    ".js": 5,
    ".py": 5,
@@ -48495,6 +48495,7 @@
    "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
    "supabase/migrations/20261129020000_religar_slo_e_rotacao.sql",
    "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
+   "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -61746,7 +61747,7 @@
   {
    "module": "src/components",
    "files": 561,
-   "lines": 104754,
+   "lines": 104759,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62009,11 +62010,11 @@
   {
    "module": "src/data",
    "files": 5,
-   "lines": 2882,
+   "lines": 2883,
    "tables": [],
    "exports": [
     "agentBuilderData.ts: TABS, DEFAULT_AGENT, LIFECYCLE_STAGES",
-    "agentTemplates.ts: AgentTemplateRaw, AgentTemplate, AGENT_TEMPLATES, TEMPLATE_CATEGORIES",
+    "agentTemplates.ts: AgentTemplateRaw, AgentTemplate, enrichTemplate, AGENT_TEMPLATES, TEMPLATE_CATEGORIES",
     "curatedSkills.ts: SkillCategory, CuratedSkill, CURATED_SKILLS, curatedCoverage",
     "guardrailPresets.ts: GuardrailPresetCategory, GuardrailPreset, GUARDRAIL_PRESETS, PRESET_CATEGORIES, presetsByCategory",
     "quickAgentTemplates.ts: QuickAgentType, PromptVariantId, PromptVariant, QuickAgentTemplate, PROMPT_VARIANT_META, QUICK_AGENT_TEMPLATES"
@@ -62935,8 +62936,8 @@
   },
   {
    "module": "src/test",
-   "files": 218,
-   "lines": 31946,
+   "files": 219,
+   "lines": 31986,
    "tables": [
     "tabela"
    ],
@@ -63011,6 +63012,7 @@
     "src/test/calibration-csv-export.test.ts",
     "src/test/calibration-governance.test.ts",
     "src/test/calibration-scale-partition.test.ts",
+    "src/test/catalogo-templates-banco.test.ts",
     "src/test/cerebro-service.test.ts",
     "src/test/chat-message-bubble.test.tsx",
     "src/test/chat-thread-service.test.ts",
@@ -63066,8 +63068,7 @@
     "src/test/hooks.test.ts",
     "src/test/i18n-interpolation.test.tsx",
     "src/test/i18n.test.ts",
-    "src/test/kanbanService.test.ts",
-    "src/test/knowledge-embedding-health-service.test.ts"
+    "src/test/kanbanService.test.ts"
    ]
   },
   {
@@ -63363,8 +63364,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 370,
-   "lines": 43937,
+   "files": 371,
+   "lines": 43999,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -103851,7 +103852,7 @@
     "file": "src/components/agents/CreateAgentWizard.tsx",
     "name": "applyTemplate",
     "params": "t: AgentTemplate",
-    "body": "// Map template model to wizard allowed models const modelMap: Record<string, string> = { 'claude-sonnet-4-6': 'claude-3.5-sonnet', 'claude-haiku-4-5-20251001': 'claude-3.5-sonnet', 'claude-opus-4.6': 'claude-3-opus', }; const mappedModel = modelMap[t.model] || 'gpt-4o'; setMode('quick'); setMagicPreview({ name: t.name, emoji: t.emoji, mission: t.description, type: t.type, model: mappedModel, system_prompt: t.prompt.includes('## Persona') ? t.prompt : `## Persona\\n${t.prompt}\\n\\n## Escopo\\nAtuar …"
+    "body": "const templateTools = Array.isArray(t.tools) ? t.tools : []; const templatePrompt = t.prompt || t.description || ''; // Map template model to wizard allowed models const modelMap: Record<string, string> = { 'claude-sonnet-4-6': 'claude-3.5-sonnet', 'claude-haiku-4-5-20251001': 'claude-3.5-sonnet', 'claude-opus-4.6': 'claude-3-opus', }; const mappedModel = modelMap[t.model] || 'gpt-4o'; setMode('quick'); setMagicPreview({ name: t.name, emoji: t.emoji, mission: t.description, type: t.type, model: …"
    },
    {
     "file": "src/components/agents/RecentCurationsPanel.tsx",
@@ -107928,6 +107929,18 @@
    {
     "file": "src/test/calibration-scale-partition.test.ts",
     "name": "não quebra com data inválida"
+   },
+   {
+    "file": "src/test/catalogo-templates-banco.test.ts",
+    "name": "enrichTemplate com linha de agent_templates"
+   },
+   {
+    "file": "src/test/catalogo-templates-banco.test.ts",
+    "name": "deriva emoji, model, prompt, tools e memory do config aninhado"
+   },
+   {
+    "file": "src/test/catalogo-templates-banco.test.ts",
+    "name": "preserva os campos de identidade que a galeria filtra"
    },
    {
     "file": "src/test/cerebro-service.test.ts",
@@ -153534,7 +153547,7 @@
   },
   "src/components/agents/CreateAgentWizard.tsx": {
    "path": "src/components/agents/CreateAgentWizard.tsx",
-   "lines": 596,
+   "lines": 601,
    "exports": [
     "function CreateAgentWizard"
    ],
@@ -153600,7 +153613,7 @@
     {
      "name": "applyTemplate",
      "params": "t: AgentTemplate",
-     "body": "// Map template model to wizard allowed models const modelMap: Record<string, string> = { 'claude-sonnet-4-6': 'claude-3.5-sonnet', 'claude-haiku-4-5-20251001': 'claude-3.5-sonnet', 'claude-opus-4.6': 'claude-3-opus', }; const mappedModel = modelMap[t.model] || 'gpt-4o'; setMode('quick'); setMagicPreview({ name: t.name, emoji: t.emoji, mission: t.description, type: t.type, model: mappedModel, system_prompt: t.prompt.includes('## Persona') ? t.prompt : `## Persona\\n${t.prompt}\\n\\n## Escopo\\nAtuar …"
+     "body": "const templateTools = Array.isArray(t.tools) ? t.tools : []; const templatePrompt = t.prompt || t.description || ''; // Map template model to wizard allowed models const modelMap: Record<string, string> = { 'claude-sonnet-4-6': 'claude-3.5-sonnet', 'claude-haiku-4-5-20251001': 'claude-3.5-sonnet', 'claude-opus-4.6': 'claude-3-opus', }; const mappedModel = modelMap[t.model] || 'gpt-4o'; setMode('quick'); setMagicPreview({ name: t.name, emoji: t.emoji, mission: t.description, type: t.type, model: …"
     }
    ],
    "temporal": [
@@ -163104,10 +163117,11 @@
   },
   "src/data/agentTemplates.ts": {
    "path": "src/data/agentTemplates.ts",
-   "lines": 949,
+   "lines": 950,
    "exports": [
     "interface AgentTemplateRaw",
     "interface AgentTemplate",
+    "function enrichTemplate",
     "const AGENT_TEMPLATES",
     "const TEMPLATE_CATEGORIES"
    ],
@@ -183587,6 +183601,16 @@
     "não quebra com data inválida"
    ]
   },
+  "src/test/catalogo-templates-banco.test.ts": {
+   "path": "src/test/catalogo-templates-banco.test.ts",
+   "lines": 40,
+   "is_test": true,
+   "tests": [
+    "enrichTemplate com linha de agent_templates",
+    "deriva emoji, model, prompt, tools e memory do config aninhado",
+    "preserva os campos de identidade que a galeria filtra"
+   ]
+  },
   "src/test/cerebro-service.test.ts": {
    "path": "src/test/cerebro-service.test.ts",
    "lines": 47,
@@ -199520,6 +199544,10 @@
    "lines": 43,
    "uses_service_role": true
   },
+  "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql": {
+   "path": "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
+   "lines": 62
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -199681,10 +199709,22 @@
   }
  },
  "git": {
-  "sha": "bd77db9a8bb8e2087869f17a4cce8e412a44e826",
+  "sha": "8e31df01b812da0cd00010b32138ec931c92fe08",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8e31df0",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)",
+    "files": [
+     "src/components/agents/CreateAgentWizard.tsx",
+     "src/data/agentTemplates.ts",
+     "src/test/catalogo-templates-banco.test.ts",
+     "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql"
+    ]
+   },
    {
     "sha": "bd77db9",
     "date": "2026-11-28",
@@ -199975,41 +200015,12 @@
     "files": [
      ".github/workflows/schema-probe.yml"
     ]
-   },
-   {
-    "sha": "c10942b",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "infra(banco): lote unico das 13 migrations pendentes em producao (#203)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "src/pages/AgentAlertsPage.tsx",
-     "src/services/alertRulesService.ts",
-     "supabase/config.toml",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/slack-agent-notify/index.ts",
-     "supabase/migrations/20261127170000_hybrid_search_notebook.sql",
-     "supabase/migrations/20261128000000_slack_agent_notify_trigger.sql",
-     "supabase/migrations/20261129000000_2fa_operante.sql",
-     "supabase/migrations/20261129001000_consertar_membros_e_oncall.sql",
-     "supabase/migrations/20261129002000_agendar_retencao_traces.sql",
-     "supabase/migrations/20261129003000_rls_agent_traces_usage_prompt_versions.sql",
-     "supabase/migrations/20261129004000_views_escopadas_ao_workspace.sql",
-     "supabase/migrations/20261129005000_fecha_oraculo_lockout_anon.sql",
-     "supabase/migrations/20261129006000_check_budget_guarda_escopo.sql",
-     "supabase/migrations/20261129007000_enforce_budget_service_role.sql",
-     "supabase/migrations/20261129008000_verify_api_key_e_expurgos_service_role.sql",
-     "supabase/migrations/20261129009000_rotinas_sistema_service_role.sql",
-     "supabase/migrations/20261129010000_custo_anomalias_escopo_chamador.sql",
-     "supabase/migrations/20261129011000_skills_e_secrets_refresh.sql",
-     "supabase/migrations/20261129012000_alert_rules_banco.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    3
+    2
    ],
    [
     "src/components/shared/WorkspaceSwitcher.tsx",
@@ -200026,6 +200037,22 @@
    [
     "docs/banco/estado-verificado.md",
     2
+   ],
+   [
+    "src/components/agents/CreateAgentWizard.tsx",
+    1
+   ],
+   [
+    "src/data/agentTemplates.ts",
+    1
+   ],
+   [
+    "src/test/catalogo-templates-banco.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
+    1
    ],
    [
     "supabase/migrations/20261129022000_blindar_search_path_definer.sql",
@@ -200069,22 +200096,6 @@
    ],
    [
     "src/test/signedUrlCache-cobertura.test.ts",
-    1
-   ],
-   [
-    "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
-    1
-   ],
-   [
-    "src/components/agent-builder/modules/DeployModule.tsx",
-    1
-   ],
-   [
-    "src/components/agent-builder/modules/ReadinessModule.tsx",
-    1
-   ],
-   [
-    "src/lib/agentReadinessScore.ts",
     1
    ]
   ]

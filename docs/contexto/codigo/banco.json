@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 370,
+ "migrations": 371,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -3779,6 +3779,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "agent_templates_name_public_key",
+     "colunas": "name",
+     "unico": true
+    },
     {
      "nome": "idx_agent_templates_created_by",
      "colunas": "created_by",

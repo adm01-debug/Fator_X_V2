@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bd77db9a8bb8e2087869f17a4cce8e412a44e826",
+  "commit": "8e31df01b812da0cd00010b32138ec931c92fe08",
   "branch": "main",
-  "data_commit": "2026-11-28T20:38:59-03:00",
+  "data_commit": "2026-11-28T21:11:29-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8e31df0",
+    "data": "2026-11-28",
+    "assunto": "feat(agentes): popula o catalogo de 32 arquetipos em agent_templates (#243)"
+   },
    {
     "sha": "bd77db9",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "3edcbed",
     "data": "2026-11-27",
     "assunto": "fix(seguranca): fecha anon no dicionario de esquema e libera leitura admin (#212)"
-   },
-   {
-    "sha": "74a1b48",
-    "data": "2026-11-27",
-    "assunto": "fix(banco): agenda o refresh da MV knowledge_graph_health (#211)"
    }
   ],
-  "arquivos_mudados_7d": 168,
+  "arquivos_mudados_7d": 172,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 128
+    "commits": 129
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2089,
-  "arquivos_codigo": 1495,
-  "linhas_codigo": 327755,
+  "arquivos_total": 2091,
+  "arquivos_codigo": 1496,
+  "linhas_codigo": 327801,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,9 +322,9 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 370,
+  "migrations": 371,
   "cron_jobs": 40,
-  "testes": 267,
+  "testes": 268,
   "workflows": 15,
   "scripts": 46,
   "docs_md": 135
@@ -472,7 +472,7 @@
   },
   "src/components": {
    "arquivos": 561,
-   "linhas": 104754
+   "linhas": 104759
   },
   "src/config": {
    "arquivos": 10,
@@ -484,7 +484,7 @@
   },
   "src/data": {
    "arquivos": 5,
-   "linhas": 2882
+   "linhas": 2883
   },
   "src/hooks": {
    "arquivos": 45,
@@ -523,8 +523,8 @@
    "linhas": 1782
   },
   "src/test": {
-   "arquivos": 218,
-   "linhas": 31946
+   "arquivos": 219,
+   "linhas": 31986
   },
   "src/tests": {
    "arquivos": 2,
@@ -622,7 +622,7 @@
   },
   {
    "arquivo": "src/data/agentTemplates.ts",
-   "linhas": 949
+   "linhas": 950
   },
   {
    "arquivo": "src/components/agents/traces/ReplayDialog.tsx",
