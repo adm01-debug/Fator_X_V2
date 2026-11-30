@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dd3057e32bae3cb60a0ce1f95ce16e85c375307a",
+  "commit": "2b71a4d309e6ed86b989b0494b71d24691093632",
   "branch": "main",
-  "data_commit": "2026-11-29T09:59:36-03:00",
+  "data_commit": "2026-11-30T10:28:50-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2b71a4d",
+    "data": "2026-11-30",
+    "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)"
+   },
    {
     "sha": "dd3057e",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "3792882",
     "data": "2026-11-28",
     "assunto": "fix(deploy): grava a implantacao no banco em vez de simular (#253)"
-   },
-   {
-    "sha": "7609f20",
-    "data": "2026-11-28",
-    "assunto": "fix(workflows): liga as arestas do editor ao motor de execucao (#252)"
    }
   ],
-  "arquivos_mudados_7d": 246,
+  "arquivos_mudados_7d": 247,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -254,6 +254,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/doc-rechunk/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 165
+    "commits": 166
    },
    {
     "autor": "dependabot[bot]",

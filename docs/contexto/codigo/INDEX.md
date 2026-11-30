@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dd3057e32bae3cb60a0ce1f95ce16e85c375307a` (2026-11-29T09:59:36-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2b71a4d309e6ed86b989b0494b71d24691093632` (2026-11-30T10:28:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15838 nós · 40348 arestas · 1433 comunidades · grafo do commit `dd3057e3`
-- comunidades maiores: badge.tsx (260), react (250), ref_https (224), lucide-react (215), App.tsx (214), lib/utils.ts (180), VendorsPage.tsx (147), authenticateRequest (130), cn (125), getWorkspaceId (116), templateSkillLinkService.ts (115), GovernancePage.tsx (109)
+- 15839 nós · 40349 arestas · 1416 comunidades · grafo do commit `2b71a4d3`
+- comunidades maiores: Button (342), card.tsx (298), button.tsx (276), ref_https (184), logger.ts (171), lucide-react (141), badge.tsx (136), SuperCerebroPage.tsx (132), cn (119), ref_node_fs (117), react (110), useRBAC (108)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -457,7 +457,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/workflow-engine-v2/index.ts (5)
 - .github/workflows/contexto.yml (4)
 - .github/workflows/guards.yml (4)
-- src/contexts/AuthContext.tsx (4)
+- AGENTS.md (4)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -521,7 +521,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Documentos (raiz e docs/)
 - `.github/PULL_REQUEST_TEMPLATE.md` (31 linhas)
 - `.github/pull_request_template.md` (26 linhas)
-- `AGENTS.md` — AGENTS.md — Fator X V2 (Nexus Agents Studio) (123 linhas)
+- `AGENTS.md` — AGENTS.md — Fator X V2 (Nexus Agents Studio) (135 linhas)
 - `BACKLOG-10-10.md` — 🎯 Backlog 10/10 — Nexus Agents Studio / FATOR X (166 linhas)
 - `CHANGELOG.md` — Changelog (190 linhas)
 - `CLAUDE.md` (2 linhas)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-11-30 `2b71a4d` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)
 - 2026-11-29 `dd3057e` fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)
 - 2026-11-29 `c8bc481` fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)
 - 2026-11-29 `63929d8` fix(tenancy): remove a tela de multi-tenancy ficticia e aponta para Equipe (#274)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `d41541f` fix(chat): usa o prompt do Builder no chat com agente (#266)
 - 2026-11-29 `e9d6777` fix(seguranca): deploy respeita verify_jwt de cada edge (#264)
 - 2026-11-29 `0f7860d` fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)
-- 2026-11-29 `4f257b0` fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

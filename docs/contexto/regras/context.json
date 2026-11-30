@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "dd3057e32bae3cb60a0ce1f95ce16e85c375307a",
+  "sha": "2b71a4d309e6ed86b989b0494b71d24691093632",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-29 13:00 UTC",
+  "generated_at": "2026-11-30 14:15 UTC",
   "files_total": 2130,
   "code_files": 1894,
   "code_lines": 375430
@@ -201021,10 +201021,19 @@
   }
  },
  "git": {
-  "sha": "dd3057e32bae3cb60a0ce1f95ce16e85c375307a",
+  "sha": "2b71a4d309e6ed86b989b0494b71d24691093632",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2b71a4d",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)",
+    "files": [
+     "AGENTS.md"
+    ]
+   },
    {
     "sha": "dd3057e",
     "date": "2026-11-29",
@@ -201342,18 +201351,6 @@
      "supabase/functions/llm-gateway/index.ts",
      "supabase/migrations/20261202000000_pricing_com_vigencia.sql"
     ]
-   },
-   {
-    "sha": "9d07a13",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "ci(docs): liga o openapi-sync ao CI para a especificacao nao defasar (#246)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-openapi-coverage.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -201380,6 +201377,10 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "AGENTS.md",
+    1
    ],
    [
     "src/pages/FederatedLearningPage.tsx",
@@ -201431,10 +201432,6 @@
    ],
    [
     "docs/auditoria-funcionalidades-2026-11/02-inteligencia-modelos.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/03-memoria-conhecimento.md",
     1
    ]
   ]
