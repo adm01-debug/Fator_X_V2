@@ -64,7 +64,7 @@ export function SecurityMonitoringPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dependências intencionalmente estáveis / efeito de montagem
   }, []);
 
-  async function loadAlerts() {
+  async function loadAlerts(activeFilter: 'all' | 'unresolved' = filter) {
     setLoading(true);
     try {
       let query = supabaseExternal
@@ -72,7 +72,7 @@ export function SecurityMonitoringPanel() {
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (filter === 'unresolved') {
+      if (activeFilter === 'unresolved') {
         query = query.eq('is_resolved', false);
       }
 
@@ -132,8 +132,9 @@ export function SecurityMonitoringPanel() {
             <Tabs
               value={filter}
               onValueChange={(v) => {
-                setFilter(v as 'all' | 'unresolved');
-                loadAlerts();
+                const next = v as 'all' | 'unresolved';
+                setFilter(next);
+                loadAlerts(next);
               }}
               className="w-auto"
             >
@@ -146,7 +147,7 @@ export function SecurityMonitoringPanel() {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={loadAlerts}>
+            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => loadAlerts()}>
               <Filter className="h-4 w-4" />
             </Button>
           </div>
