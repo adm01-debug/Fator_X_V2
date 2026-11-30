@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "2b71a4d309e6ed86b989b0494b71d24691093632",
+ "commit_do_grafo": "7037687865daebbf29eb76b44982cdbb2810c3ba",
  "grafo_atual": true,
  "nos": 15839,
- "arestas": 40349,
+ "arestas": 40352,
  "comunidades_total": 1416,
  "relacoes": {
   "calls": 4874,
@@ -16,8 +16,8 @@
   "defines": 13,
   "dynamic_import": 272,
   "extends": 5,
-  "imports": 10864,
-  "imports_from": 8106,
+  "imports": 10865,
+  "imports_from": 8108,
   "indexes": 662,
   "indirect_call": 201,
   "inherits": 23,
@@ -29,7 +29,7 @@
   "triggers": 128
  },
  "origem": {
-  "EXTRACTED": 38903,
+  "EXTRACTED": 38906,
   "INFERRED": 1446
  },
  "comunidades": [
@@ -1537,7 +1537,7 @@
    "id": "src_integrations_supabase_externalclient",
    "rotulo": "externalClient.ts",
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "grau": 130,
+   "grau": 131,
    "comunidade": "logger.ts"
   },
   {
@@ -1565,7 +1565,7 @@
    "id": "src_integrations_supabase_externalclient_supabaseexternal",
    "rotulo": "supabaseExternal",
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "grau": 118,
+   "grau": 119,
    "comunidade": "logger.ts"
   },
   {

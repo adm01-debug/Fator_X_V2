@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2b71a4d309e6ed86b989b0494b71d24691093632",
+  "commit": "7037687865daebbf29eb76b44982cdbb2810c3ba",
   "branch": "main",
-  "data_commit": "2026-11-30T10:28:50-03:00",
+  "data_commit": "2026-11-30T15:34:56-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7037687",
+    "data": "2026-11-30",
+    "assunto": "fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)"
+   },
    {
     "sha": "2b71a4d",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "5e9d6a9",
     "data": "2026-11-29",
     "assunto": "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)"
-   },
-   {
-    "sha": "3792882",
-    "data": "2026-11-28",
-    "assunto": "fix(deploy): grava a implantacao no banco em vez de simular (#253)"
    }
   ],
-  "arquivos_mudados_7d": 247,
+  "arquivos_mudados_7d": 251,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -168,6 +168,10 @@
     "mudancas": 8
    },
    {
+    "pasta": "src/components/security",
+    "mudancas": 8
+   },
+   {
     "pasta": "src/components/layout",
     "mudancas": 7
    },
@@ -177,10 +181,6 @@
    },
    {
     "pasta": "src/App.tsx",
-    "mudancas": 6
-   },
-   {
-    "pasta": "src/components/security",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 166
+    "commits": 167
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2125,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330099,
+  "linhas_codigo": 330137,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 566,
-   "linhas": 105547
+   "linhas": 105586
   },
   "src/config": {
    "arquivos": 10,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 140,
-   "linhas": 52551
+   "linhas": 52550
   },
   "src/security.test.ts": {
    "arquivos": 1,

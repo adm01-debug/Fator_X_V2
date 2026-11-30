@@ -328,12 +328,13 @@
   {
    "arquivo": "src/components/security/SecurityMonitoringPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 38,
+   "linhas": 77,
    "testa": [
     "src/components/security/SecurityMonitoringPanel.tsx",
+    "src/integrations/supabase/externalClient.ts",
     "src/types/dbRow.ts"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/components/slack/__tests__/SlackOnboardingWizard.test.tsx",
@@ -2646,7 +2647,7 @@
   "src/i18n/I18nProvider.tsx": 1,
   "src/i18n/translations.ts": 1,
   "src/integrations/supabase/client.ts": 1,
-  "src/integrations/supabase/externalClient.ts": 2,
+  "src/integrations/supabase/externalClient.ts": 3,
   "src/lib/ag-ui/protocol.ts": 1,
   "src/lib/agentReadinessScore.ts": 1,
   "src/lib/agentService.ts": 1,

@@ -3112,7 +3112,7 @@
     "DataBrowser"
    ],
    "export_default": null,
-   "linhas": 519,
+   "linhas": 518,
    "dominio": "components/datahub",
    "hooks_locais": [
     "useDebounce"
@@ -4837,7 +4837,7 @@
     "SecurityMonitoringPanel"
    ],
    "export_default": null,
-   "linhas": 235,
+   "linhas": 236,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [
@@ -8523,7 +8523,7 @@
     "AgentsPage"
    ],
    "export_default": "AgentsPage",
-   "linhas": 532,
+   "linhas": 531,
    "dominio": "pages",
    "hooks_locais": [
     "useAgents",

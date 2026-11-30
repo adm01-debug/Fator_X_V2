@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2b71a4d309e6ed86b989b0494b71d24691093632",
+  "sha": "7037687865daebbf29eb76b44982cdbb2810c3ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-11-30 14:15 UTC",
+  "generated_at": "2026-11-30 18:35 UTC",
   "files_total": 2130,
   "code_files": 1894,
-  "code_lines": 375430
+  "code_lines": 375468
  },
  "version": "1.3.2",
- "facts_hash": "f6f5297d7d2c5127",
+ "facts_hash": "76dfcdd178014b22",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -62297,7 +62297,7 @@
   {
    "module": "src/components",
    "files": 566,
-   "lines": 105547,
+   "lines": 105586,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62957,7 +62957,7 @@
   {
    "module": "src/pages",
    "files": 140,
-   "lines": 52551,
+   "lines": 52550,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -107156,6 +107156,10 @@
    {
     "file": "src/components/security/SecurityMonitoringPanel.test.tsx",
     "name": "should show the loading state initially"
+   },
+   {
+    "file": "src/components/security/SecurityMonitoringPanel.test.tsx",
+    "name": "recarrega com o filtro novo ao trocar de aba (sem closure obsoleta)"
    },
    {
     "file": "src/components/slack/__tests__/SlackOnboardingWizard.test.tsx",
@@ -158079,7 +158083,7 @@
   },
   "src/components/datahub/DataBrowser.tsx": {
    "path": "src/components/datahub/DataBrowser.tsx",
-   "lines": 519,
+   "lines": 518,
    "exports": [
     "function DataBrowser"
    ],
@@ -160279,17 +160283,22 @@
   },
   "src/components/security/SecurityMonitoringPanel.test.tsx": {
    "path": "src/components/security/SecurityMonitoringPanel.test.tsx",
-   "lines": 38,
+   "lines": 77,
    "is_test": true,
+   "rule_comments": [
+    "Trocar para \"Todos\" deve buscar SEM o filtro (antes buscava com o filtro antigo).",
+    "Voltar para \"Pendentes\" deve aplicar o filtro de novo."
+   ],
    "tests": [
     "SecurityMonitoringPanel",
     "should render the monitoring central header",
-    "should show the loading state initially"
+    "should show the loading state initially",
+    "recarrega com o filtro novo ao trocar de aba (sem closure obsoleta)"
    ]
   },
   "src/components/security/SecurityMonitoringPanel.tsx": {
    "path": "src/components/security/SecurityMonitoringPanel.tsx",
-   "lines": 235,
+   "lines": 236,
    "exports": [
     "function SecurityMonitoringPanel"
    ],
@@ -170034,7 +170043,7 @@
   },
   "src/pages/AgentsPage.tsx": {
    "path": "src/pages/AgentsPage.tsx",
-   "lines": 532,
+   "lines": 531,
    "exports": [
     "function AgentsPage"
    ],
@@ -201021,10 +201030,22 @@
   }
  },
  "git": {
-  "sha": "2b71a4d309e6ed86b989b0494b71d24691093632",
+  "sha": "7037687865daebbf29eb76b44982cdbb2810c3ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "7037687",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)",
+    "files": [
+     "src/components/datahub/DataBrowser.tsx",
+     "src/components/security/SecurityMonitoringPanel.test.tsx",
+     "src/components/security/SecurityMonitoringPanel.tsx",
+     "src/pages/AgentsPage.tsx"
+    ]
+   },
    {
     "sha": "2b71a4d",
     "date": "2026-11-30",
@@ -201336,27 +201357,12 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/lgpd-manager/index.ts"
     ]
-   },
-   {
-    "sha": "5e8f39d",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(custos): versiona o preco dos modelos por faixa de vigencia (#247)",
-    "files": [
-     "src/services/billingService.ts",
-     "src/services/costCalculatorService.ts",
-     "src/test/cost-calculator.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/cost-calculator/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/migrations/20261202000000_pricing_com_vigencia.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    9
    ],
    [
     "src/App.tsx",
@@ -201377,6 +201383,22 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "src/components/datahub/DataBrowser.tsx",
+    1
+   ],
+   [
+    "src/components/security/SecurityMonitoringPanel.test.tsx",
+    1
+   ],
+   [
+    "src/components/security/SecurityMonitoringPanel.tsx",
+    1
+   ],
+   [
+    "src/pages/AgentsPage.tsx",
+    1
    ],
    [
     "AGENTS.md",
@@ -201416,22 +201438,6 @@
    ],
    [
     "src/services/userFilterPreferencesService.ts",
-    1
-   ],
-   [
-    "supabase/functions/whatsapp-webhook/index.ts",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/01-agentes-skills.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/02-inteligencia-modelos.md",
     1
    ]
   ]
