@@ -7,6 +7,7 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   getCorsHeaders,
+  fetchWithTimeout,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
 const CodeInterpBodySchema = z
@@ -27,6 +28,13 @@ interface ExecuteBody {
 
 const MAX_CODE_BYTES = 50_000;
 const TIMEOUT_MS = 30_000;
+// Execução simulada por LLM (python/node): 45 s, abaixo do limite de 150 s do Supabase.
+const SIMULATION_TIMEOUT_MS = 45_000;
+const SIMULATION_TIMEOUT_MESSAGE = `A IA do sandbox não respondeu em ${SIMULATION_TIMEOUT_MS / 1000}s (tempo-limite). Tente novamente.`;
+
+function isTimeoutError(e: unknown): boolean {
+  return e instanceof DOMException && e.name === 'TimeoutError';
+}
 
 async function executeDeno(
   code: string,
@@ -89,7 +97,17 @@ async function simulateExecution(
 }
 Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretador. Para imports não disponíveis, retorne ModuleNotFoundError. Seja realista e determinístico.`;
 
-  const response = await fetch(AI_CHAT_COMPLETIONS_URL, {
+  const onError = (e: unknown) => {
+    if (isTimeoutError(e)) {
+      console.error(
+        `code-interpreter-execute: simulação sem resposta em ${SIMULATION_TIMEOUT_MS / 1000}s`,
+      );
+      throw new Error(SIMULATION_TIMEOUT_MESSAGE);
+    }
+    throw e;
+  };
+  const response = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+    timeoutMs: SIMULATION_TIMEOUT_MS,
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -103,14 +121,14 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
       ],
       response_format: { type: 'json_object' },
     }),
-  });
+  }).catch(onError);
 
   if (!response.ok) {
-    const txt = await response.text();
+    const txt = await response.text().catch(onError);
     throw new Error(`AI gateway error ${response.status}: ${txt}`);
   }
 
-  const data = await response.json();
+  const data = await response.json().catch(onError);
   const content = data.choices?.[0]?.message?.content || '{}';
   const parsed = JSON.parse(content);
 
@@ -365,7 +383,8 @@ Deno.serve(async (req) => {
         if (exit_code !== 0) status = 'failed';
       }
     } catch (e) {
-      status = 'failed';
+      status =
+        e instanceof Error && e.message === SIMULATION_TIMEOUT_MESSAGE ? 'timeout' : 'failed';
       error_message = e instanceof Error ? e.message : String(e);
       stderr = error_message;
       exit_code = 1;

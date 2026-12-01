@@ -31,8 +31,14 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  fetchWithTimeout,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV } from '../_shared/ai-provider.ts';
+
+// Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:
+// assim o podcast é marcado como `failed` com motivo claro em vez de ficar `generating`.
+const SCRIPT_TIMEOUT_MS = 50_000; // roteiro (LLM)
+const TTS_TIMEOUT_MS = 80_000; // áudio, somando todas as tentativas
 
 const BodySchema = z.object({
   notebook_id: z.string().uuid(),
@@ -206,7 +212,8 @@ Deno.serve(async (req) => {
 
   // 1. Gera roteiro
   try {
-    const scriptRes = await fetch(`${OPENROUTER_AI_URL}/chat/completions`, {
+    const scriptRes = await fetchWithTimeout(`${OPENROUTER_AI_URL}/chat/completions`, {
+      timeoutMs: SCRIPT_TIMEOUT_MS,
       method: 'POST',
       headers: {
         Authorization: `Bearer ${OPENROUTER_API_KEY}`,
@@ -250,12 +257,14 @@ Deno.serve(async (req) => {
     // 3. TTS via OpenRouter (OpenAI-compatible /audio/speech) com retry+backoff
     async function callTts(): Promise<Response> {
       const backoffs = [0, 800, 2000, 4500]; // ms
+      const deadline = Date.now() + TTS_TIMEOUT_MS;
       let lastErr = '';
       for (let attempt = 0; attempt < backoffs.length; attempt++) {
         if (backoffs[attempt] > 0) {
           await new Promise((r) => setTimeout(r, backoffs[attempt]));
         }
-        const res = await fetch(`${OPENROUTER_AI_URL}/audio/speech`, {
+        const res = await fetchWithTimeout(`${OPENROUTER_AI_URL}/audio/speech`, {
+          timeoutMs: Math.max(1_000, deadline - Date.now()),
           method: 'POST',
           headers: {
             Authorization: `Bearer ${OPENROUTER_API_KEY}`,
@@ -309,13 +318,19 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const isTimeout = err instanceof DOMException && err.name === 'TimeoutError';
+    const message = isTimeout
+      ? 'A IA demorou demais para gerar o podcast (tempo-limite). Tente novamente.'
+      : err instanceof Error
+        ? err.message
+        : String(err);
+    if (isTimeout) console.error(`notebook-podcast-generate: tempo-limite no podcast ${row.id}`);
     await admin
       .from('notebook_podcasts')
       .update({ status: 'failed', error: message })
       .eq('id', row.id);
     return new Response(JSON.stringify({ error: message }), {
-      status: 500,
+      status: isTimeout ? 504 : 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

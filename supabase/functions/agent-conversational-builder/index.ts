@@ -1,5 +1,5 @@
 // Agent Conversational Builder — chat-to-agent via Lovable AI
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/mod.ts';
+import { getCorsHeaders, handleCorsPreflight, fetchWithTimeout } from '../_shared/mod.ts';
 import { z } from 'https://esm.sh/zod@3.23.8';
 import {
   checkRateLimit,
@@ -8,6 +8,10 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+
+// Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
+// 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.
+const LLM_STREAM_TIMEOUT_MS = 120_000;
 
 const BuilderBodySchema = z
   .object({
@@ -76,7 +80,8 @@ Deno.serve(async (req) => {
       ? `\n\nESTADO ATUAL DO AGENTE:\n${JSON.stringify(currentAgent, null, 2)}`
       : '';
 
-    const response = await fetch(AI_CHAT_COMPLETIONS_URL, {
+    const response = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+      timeoutMs: LLM_STREAM_TIMEOUT_MS,
       method: 'POST',
       headers: {
         Authorization: `Bearer ${OPENROUTER_API_KEY}`,
@@ -136,6 +141,13 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
     });
   } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      console.error(`conversational-builder: IA não respondeu em ${LLM_STREAM_TIMEOUT_MS / 1000}s`);
+      return new Response(
+        JSON.stringify({ error: 'A IA demorou demais para responder. Tente novamente.' }),
+        { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
     console.error('conversational-builder error:', e);
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,

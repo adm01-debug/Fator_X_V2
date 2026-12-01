@@ -18,8 +18,12 @@ import {
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
+  fetchWithTimeout,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+// Re-rank semântico é opcional: se a IA não responder rápido, a busca volta só com o
+// ranking lexical em vez de prender a tela do usuário.
+const RERANK_TIMEOUT_MS = 8_000;
 const InputSchema = z.object({
   query: z.string().max(500).default(''),
   limit: z.number().int().min(1).max(20).default(8),
@@ -275,7 +279,8 @@ Deno.serve(async (req) => {
           .map((c, i) => `${i}|${c.type}|${c.title}|${(c.snippet || '').slice(0, 120)}`)
           .join('\n');
 
-        const llmResp = await fetch(AI_CHAT_COMPLETIONS_URL, {
+        const llmResp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+          timeoutMs: RERANK_TIMEOUT_MS,
           method: 'POST',
           headers: {
             Authorization: `Bearer ${LOVABLE_API_KEY}`,
@@ -347,7 +352,14 @@ Deno.serve(async (req) => {
           console.warn('Semantic re-rank failed:', llmResp.status);
         }
       } catch (e) {
-        console.warn('Semantic re-rank error:', e instanceof Error ? e.message : e);
+        if (e instanceof DOMException && e.name === 'TimeoutError') {
+          console.warn(
+            `Semantic re-rank sem resposta em ${RERANK_TIMEOUT_MS / 1000}s; usando ranking lexical`,
+          );
+          mode = 'lexical-fallback-timeout';
+        } else {
+          console.warn('Semantic re-rank error:', e instanceof Error ? e.message : e);
+        }
       }
     }
 
