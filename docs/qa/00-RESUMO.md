@@ -7,6 +7,50 @@ arquivos desta pasta.
 
 ---
 
+## ⚠️ Atualização de 01/12/2026 — reconferido contra o código de hoje
+
+A auditoria foi medida entre 20 e 24 de novembro. Depois disso **115 pull requests entraram no sistema**, e
+parte do que está escrito abaixo já foi resolvida. Reconferi os 103 problemas um por um contra o código de
+hoje. O resultado completo está em **`docs/qa/06-REVALIDACAO.md`**, e o plano de correção já traz um aviso em
+cada etapa afetada.
+
+**Em números:** 55 problemas continuam iguais · 8 foram resolvidos pela metade · 4 foram resolvidos de todo ·
+1 mudou de forma · 1 era engano meu e não existia.
+
+**O que mudou para melhor:**
+
+- **O risco nº 1 foi fechado.** A função que entregava a senha-mestra do banco foi apagada (PR #154) e não
+  está mais publicada — confirmei pedindo o endereço: devolve "não encontrado". **Mas falta o que importa
+  agora:** apagar o arquivo não apagou o histórico. A senha de acesso a ela continua recuperável no histórico
+  público do GitHub, e não há como eu saber, daqui, se a senha-mestra do banco foi trocada depois disso.
+  **Trocar essa senha é a primeira coisa a fazer.**
+- **O risco nº 7 foi fechado.** O arquivo de configuração que faltava (`vercel.json`) foi criado (PR #164).
+  Conferi abrindo o endereço: `fator-x-v2.vercel.app/auth` agora abre a tela de login. Continua o problema
+  menor de o código declarar o endereço do Lovable como o oficial, e aquela cópia continuar velha — e, pior
+  do que eu tinha visto, aquela cópia conversa com **outro banco de dados**, não o oficial.
+- **O risco nº 9 foi fechado.** O botão que gravava 50 medições falsas foi substituído (PR #235) por um que
+  só consulta e não grava nada.
+
+**O que mudou para pior — e é o pior achado desta reconferência:**
+
+**O risco nº 2 é maior do que eu havia escrito, e agora eu tenho a prova.** O sistema tem 88 funções de
+servidor; um arquivo de controle marca 79 delas como "exige login". **Elas não exigem.** Pedi duas delas da
+internet, sem nenhuma credencial, e as duas responderam — a resposta veio de dentro da função, ou seja o
+pedido passou direto. A correção que foi feita (PR #264) conserta o _script_ de publicação, e só passa a
+valer para o que for publicado de novo: nada foi republicado. Na prática, **as funções de servidor deste
+sistema estão abertas na internet neste momento**, e 14 delas carregam a chave de administrador do banco.
+
+**O que você precisa decidir hoje** (nenhuma das duas é tarefa técnica — as duas eu executo depois que você
+decidir):
+
+1. **Trocar a senha-mestra do banco e fechar o repositório.** O repositório está **público**, com a varredura
+   de segredos **desligada**, embora a documentação do projeto afirme que ele é privado.
+2. **O que fazer com esta pasta.** O `SECURITY.md` do próprio projeto pede que falha não seja divulgada antes
+   de corrigida. Esta pasta descreve, num repositório público, falhas que continuam abertas, com arquivo e
+   linha. Ou o repositório fica privado, ou eu reescrevo os problemas ainda abertos sem o caminho de uso.
+
+---
+
 ## O estado geral, em três parágrafos
 
 **A engenharia deste sistema é boa. A operação dele é que está aberta.** Os 6.226 testes passam, o código
@@ -33,6 +77,10 @@ oficial só abre a página inicial, e o endereço canônico está 11 dias atrasa
 
 ### 1. A chave que controla o banco de dados está acessível para qualquer pessoa na internet
 
+> **Status em 01/12/2026: FECHADO, com um resto urgente.** A função foi apagada e não está publicada.
+> Falta trocar a senha-mestra do banco e fechar o repositório — a senha de acesso segue no histórico
+> público do Git. Ver a atualização no começo deste arquivo.
+
 Existe uma função de servidor chamada `migrate-helper`, criada como "temporária" para uma migração e nunca
 removida. Ela entrega, para quem pedir, a senha-mestra do banco de dados de produção. A senha de acesso a essa
 função está escrita dentro do próprio arquivo — e o repositório está **público** no GitHub. Confirmei pelo log
@@ -44,6 +92,10 @@ sem senha, sem login e sem deixar registro de quem foi.
 → Etapas 001 a 005
 
 ### 2. Qualquer pessoa pode disparar as tarefas internas do sistema
+
+> **Status em 01/12/2026: CONFIRMADO POR TESTE REAL, e é pior do que está escrito abaixo.** Pedi duas
+> funções de servidor da internet, sem credencial nenhuma, e as duas responderam. Ver a atualização no
+> começo deste arquivo.
 
 O script que publica as funções de servidor desliga a verificação de login de **todas as 89**. E **21 delas** não conferem nada por conta própria. Entre elas: a que executa todas as tarefas agendadas, a que processa a fila
 de trabalho, as que enviam mensagem no Slack da empresa.
@@ -98,6 +150,10 @@ atalho que não passa por ele. E o próprio controle tem uma brecha: se o pedido
 
 ### 7. Você tem dois sites no ar: o oficial está atualizado e não abre nenhuma tela; o outro funciona e está velho
 
+> **Status em 01/12/2026: FECHADO.** O `vercel.json` foi criado (PR #164) e `fator-x-v2.vercel.app/auth`
+> abre a tela de login — conferido. Resta o endereço canônico apontar para a cópia velha do Lovable, que
+> além de atrasada conversa com outro banco.
+
 - **`fator-x-v2.vercel.app`** (o endereço oficial, que está no cadastro do repositório): serve a versão
   **atual** do código — mas **só a página inicial**. Qualquer outro endereço — `/auth`, `/dashboard`,
   `/agents`, qualquer link que alguém compartilhe, qualquer recarregamento de página — devolve a tela de erro
@@ -126,6 +182,11 @@ cinco caminhos de rede.
 → Etapas de Onda 2
 
 ### 9. Um botão da interface grava 50 medições falsas no banco — e elas liberam uma decisão real
+
+> **Status em 01/12/2026: FECHADO.** O botão foi substituído (PR #235) por um que só consulta.
+> Duas ressalvas: as linhas gravadas antes de 28/11 continuam na tabela sem como separá-las de medição
+> real, e a frase abaixo errava a conta (a simulação gravava 50 no total, o guardrail exigia 50 por
+> variante, logo 100 — um clique sujava a métrica sem liberar a promoção; dois cliques liberavam).
 
 Na tela de experimentos de prompt existe um botão que gera 50 resultados aleatórios e **grava no banco de
 produção**, misturados com as medições reais, sem nenhuma marca de que são inventados. Em seguida, a regra que
