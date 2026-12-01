@@ -242,9 +242,24 @@ test('S15-BARE-FETCH-LLM', () => {
   getAllFunctions().forEach(name => {
     const c = readFunc(name);
     if (!c || !LLM.test(c)) return;
-    c.split('\n').forEach((l, i) => {
+    const lines = c.split('\n');
+    lines.forEach((l, i) => {
       if (!l.trim().startsWith('import') && l.includes('fetch(') && !l.includes('fetchWithTimeout')) {
-        if (LLM.test(l) && !/AbortSignal|signal:/.test(l)) {
+        // O `signal:` costuma vir linhas abaixo, dentro das opções do fetch: olha os
+        // argumentos da chamada inteira (até fechar os parênteses), não só a linha.
+        const from = l.indexOf('fetch(');
+        let depth = 0;
+        let call = '';
+        for (let j = i; j < Math.min(lines.length, i + 60); j++) {
+          const seg = j === i ? lines[j].slice(from) : lines[j];
+          call += seg + '\n';
+          for (const ch of seg) {
+            if (ch === '(') depth++;
+            else if (ch === ')') depth--;
+          }
+          if (depth <= 0) break;
+        }
+        if (LLM.test(l) && !/AbortSignal|signal:/.test(call)) {
           issues.push(`${name}:${i+1} bare fetch in LLM call`);
         }
       }
@@ -459,16 +474,25 @@ test('S29-DUPLICATE-DECL', () => {
   getAllFunctions().forEach(name => {
     const c = readFunc(name);
     if (!c) return;
-    // Find duplicate const declarations in same function scope
+    // Find duplicate const declarations in the SAME block: `const` tem escopo de bloco, então
+    // o mesmo nome em `case`/`if` diferentes é válido (o deno check aceita). Cada `{` abre
+    // um bloco novo; a chave da declaração é nome + bloco onde ela está.
     const lines = c.split('\n');
     const decls = {};
     let inServe = false;
+    const blocks = [0];
+    let nextBlock = 1;
     lines.forEach((l, i) => {
       if (/Deno\.serve|serve\(/.test(l)) inServe = true;
       if (inServe && /^const\s+(\w+)\s*=/.test(l.trim())) {
         const v = l.trim().match(/^const\s+(\w+)\s*=/)[1];
-        if (decls[v] !== undefined) issues.push(`${name}: duplicate const "${v}"`);
-        decls[v] = i;
+        const key = `${blocks[blocks.length - 1]}:${v}`;
+        if (decls[key] !== undefined) issues.push(`${name}: duplicate const "${v}"`);
+        decls[key] = i;
+      }
+      for (const ch of l.replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '')) {
+        if (ch === '{') blocks.push(nextBlock++);
+        else if (ch === '}' && blocks.length > 1) blocks.pop();
       }
     });
   });
