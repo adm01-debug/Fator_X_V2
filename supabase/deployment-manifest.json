@@ -156,7 +156,7 @@
     {
       "path": "supabase/functions/agent-eval-runner/index.ts",
       "bytes": 11004,
-      "sha256": "e9c07b5106321055edf993db508cdb597f15409c1452f1e9622fa70bc2cf2cfc"
+      "sha256": "52ccb7cf33f75dee736b91f5c0f4110f919b5226ad20a9dbf11115bd58b1c555"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -485,8 +485,8 @@
     },
     {
       "path": "supabase/functions/rag-rerank/index.ts",
-      "bytes": 6019,
-      "sha256": "ba7a1b34c96c4aa0bd8c2b5273480435e6e0ca4aa7bdf09442aeffebc1945b5e"
+      "bytes": 6314,
+      "sha256": "265f22ff930be64d0921b0d0e665eb2db89dc3b62495f2a7a484e4e4966b5430"
     },
     {
       "path": "supabase/functions/replay-fork-execute/index.ts",
@@ -704,7 +704,7 @@
       "name": "agent-eval-runner",
       "entrypoint": "supabase/functions/agent-eval-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "2d45f525d89cc11250aca90137a63264b166da8f2e6525bc10dccdb2eb4f18a0",
+      "source_sha256": "b99120c90076b3a849258fdcdc17b313ed406e3197aba1903038ee54c1c4cd27",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1950,7 +1950,7 @@
       "name": "rag-rerank",
       "entrypoint": "supabase/functions/rag-rerank/index.ts",
       "verify_jwt": true,
-      "source_sha256": "9659852233a4c9dd4d56cacebd93782e3e9f9c9a57fbc092e71af6b9cd74f799",
+      "source_sha256": "9dfa8edbe7e19f6f97255557c0ab9b344d48e83ca6bddbb61703b9a60c8ef2a9",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2656,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "d2e92036fe24172942b67b1bbd38d1731bb5cd3fb754ec5fb70cc5b843c1499a"
+  "manifest_sha256": "a15f1dac1c9019801b6cb62c0ab867420888b94310736d44944ffdf25677cc9c"
 }
