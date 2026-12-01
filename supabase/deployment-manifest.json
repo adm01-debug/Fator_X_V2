@@ -545,8 +545,8 @@
     },
     {
       "path": "supabase/functions/slack-alert-dispatcher/index.ts",
-      "bytes": 5637,
-      "sha256": "bc60585e11aff89442b2ae4e68fd91e06614aebf49e4a570f0d7491b5dc13468"
+      "bytes": 8224,
+      "sha256": "fbf1ea12b522c3642a534728776fbf0a2e4aa2875dfc899fcc36cc896e89e146"
     },
     {
       "path": "supabase/functions/slack-dlq-discard/index.ts",
@@ -2157,7 +2157,7 @@
       "name": "slack-alert-dispatcher",
       "entrypoint": "supabase/functions/slack-alert-dispatcher/index.ts",
       "verify_jwt": true,
-      "source_sha256": "20b87b7876d4604fa916b9825ed9313c0692faf1752eea8d34e83d56b8b2b862",
+      "source_sha256": "f576588320d67ea5ff3121fc1157b6bddd6a449eb73a9d1863fab2f035c3f76a",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
@@ -2656,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "c750cbcc5086bbcfdc038078764c0b2d61326d017ced5838e66ac039666915f6"
+  "manifest_sha256": "c7103cd3fa2667f74343889eac3b1414f90bdd816b96fce9ad3d830dc872c7cb"
 }
