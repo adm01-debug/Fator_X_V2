@@ -6,7 +6,7 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
+import { withRetry, fetchWithTimeout } from "../_shared/retry.ts";
 import { loadHfConfig, envDisabled } from "../_shared/hf-config.ts";
 
 // ═══ Input Schema (Zod) ═══
@@ -61,7 +61,9 @@ serve(async (req) => {
         const cohereKeyValue = secrets?.[0]?.key_value;
 
         if (cohereKeyValue) {
-          const resp = await withRetry(() => fetch('https://api.cohere.ai/v1/rerank', {
+          // Tempo-limite por tentativa; esgotou → cai para a camada HF/lexical abaixo.
+          const resp = await withRetry(() => fetchWithTimeout('https://api.cohere.ai/v1/rerank', {
+            timeoutMs: 5_000, // igual à camada HF abaixo; withRetry tenta até 3x
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cohereKeyValue}` },
             body: JSON.stringify({
