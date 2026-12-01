@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
     console.error('agent-workflow-runner error:', e);
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
-      headers: corsHeaders,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
 });
