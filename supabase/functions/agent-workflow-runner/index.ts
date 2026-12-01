@@ -1,7 +1,7 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
-import { _maybeInjectFault, _applyFault } from '../_shared/chaos.ts';
+import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';
 import {
   checkRateLimit,
@@ -162,6 +162,20 @@ Deno.serve(async (req) => {
     const parsed = await parseBody(req, WorkflowRunSchema);
     if (parsed.error) return parsed.error;
     const { workflow_id, input } = parsed.data;
+
+    // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
+    // Só age com experimento ativo em get_active_chaos_faults('agent-workflow-runner').
+    const chaosFault = await maybeInjectFault('agent-workflow-runner', supa);
+    if (chaosFault) {
+      await trace.withSpan('chaos.inject', 'tool', async (span) => {
+        span.setAttribute('chaos.fault_type', chaosFault.fault_type);
+        span.setAttribute('chaos.experiment_id', chaosFault.id);
+        if (chaosFault.fault_type === 'latency')
+          span.setAttribute('chaos.latency_ms', chaosFault.latency_ms);
+        await applyFault(chaosFault);
+      });
+    }
+
     const { data: wf } = await supa
       .from('agent_workflows')
       .select('*')
