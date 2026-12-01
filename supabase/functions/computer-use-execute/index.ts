@@ -15,13 +15,14 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const corsHeaders = getCorsHeaders(req);
+  const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
 
   // Require Authorization — service_role key or valid user JWT
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
   const token = authHeader.slice(7);
@@ -44,7 +45,7 @@ serve(async (req) => {
   if (!authorized) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 
@@ -52,7 +53,7 @@ serve(async (req) => {
   if (!isStream) {
     return new Response(JSON.stringify({ error: 'SSE required' }), {
       status: 400,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 
@@ -70,7 +71,7 @@ serve(async (req) => {
         message: 'Payload inválido',
         fields,
       }),
-      { status: 422, headers: corsHeaders },
+      { status: 422, headers: jsonHeaders },
     );
   }
 

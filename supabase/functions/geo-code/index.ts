@@ -38,12 +38,13 @@ const SCHEMA = z
   .strict();
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
+  const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'method not allowed' }), {
       status: 405,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 
@@ -54,7 +55,7 @@ serve(async (req) => {
   if (!claims.valid && !userId) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
   try {
@@ -63,13 +64,13 @@ serve(async (req) => {
     if (!parsed.success) {
       return new Response(
         JSON.stringify({ error: 'validation error', details: parsed.error.flatten() }),
-        { status: 422, headers: corsHeaders },
+        { status: 422, headers: jsonHeaders },
       );
     }
     const { action } = parsed.data;
 
     if (action === 'health') {
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: corsHeaders });
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
     }
 
     const mapboxToken = Deno.env.get('MAPBOX_ACCESS_TOKEN') ?? '';
@@ -77,7 +78,7 @@ serve(async (req) => {
     if (!mapboxToken && !googleKey) {
       return new Response(JSON.stringify({ error: 'no maps provider configured' }), {
         status: 500,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
     const forward = action === 'geocode';
@@ -87,13 +88,13 @@ serve(async (req) => {
     if (forward && (!addr || addr.length < 3)) {
       return new Response(JSON.stringify({ error: 'address required' }), {
         status: 422,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
     if (!forward && (lat === undefined || lng === undefined)) {
       return new Response(JSON.stringify({ error: 'latitude/longitude required' }), {
         status: 422,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
 
@@ -120,26 +121,26 @@ serve(async (req) => {
         console.warn('google falhou', e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ error: 'geocoding failed' }), {
           status: 502,
-          headers: corsHeaders,
+          headers: jsonHeaders,
         });
       }
     }
     if (!result) {
       return new Response(JSON.stringify({ error: 'geocoding failed' }), {
         status: 502,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
 
     return new Response(JSON.stringify({ ok: true, provider, data: result }), {
       status: 200,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   } catch (err) {
     console.error('geo-code erro', err);
     return new Response(JSON.stringify({ error: 'internal error' }), {
       status: 500,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 });
