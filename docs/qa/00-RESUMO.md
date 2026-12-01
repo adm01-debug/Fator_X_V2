@@ -255,8 +255,12 @@ cada uma dizendo o que faltou para confirmar.
 Registrei também **15 verificações que deram "sem defeito"** — coisas que pareciam problema e não são — para
 que o próximo agente não gaste tempo nelas.
 
-**O plano de correção tem 300 etapas**, em 8 ondas, da mais urgente para a menos. Cada etapa é uma mudança
-pequena, verificável sozinha, com o comando exato que prova que funcionou.
+**O plano de correção tem 300 etapas**, em 7 ondas, da mais urgente para a menos. Cada etapa é uma mudança
+pequena, verificável sozinha, com o comando exato que prova que funcionou. Mais 23 etapas ficaram num
+backlog ao fim do arquivo: a oitava onda, que era de higiene (código morto, observabilidade), foi deslocada
+inteira para abrir espaço às correções de isolamento entre clientes e de permissão, que são mais graves e
+foram descobertas depois. Nenhum problema Crítico ou Alto ficou sem etapa por causa disso — está conferido
+por script.
 
 ---
 
@@ -264,7 +268,9 @@ pequena, verificável sozinha, com o comando exato que prova que funcionou.
 
 Essa distinção é a parte mais importante deste resumo, porque define no que você pode confiar.
 
-- **53 cenários executados**: rodei o comando, a consulta ou a requisição e vi o resultado.
+- **60 cenários executados**: rodei o comando, a consulta ou a requisição e vi o resultado. (Eram 53; os 7
+  últimos são da reconferência de 01/12, incluindo as duas requisições que provam que as funções de
+  servidor respondem sem login.)
 - **46 cenários rastreados**: segui o caminho lendo o código, sem executar.
 
 Nunca escrevi "testado" para algo que apenas li.

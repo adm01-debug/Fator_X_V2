@@ -18,7 +18,12 @@
 >    autorização**, com a resposta do próprio código). Nenhuma etapa pode tratar `verify_jwt` como defesa
 >    suficiente: toda edge precisa autenticar no próprio código. Corrigir o script de deploy **não** corrige
 >    produção — só vale para o que for republicado.
-> 2. **O repositório é público** (`gh api repos/adm01-debug/Fator_X_V2` → `"visibility": "public"`), apesar
+> 2. **Faixa de etapas no corpo do texto é aproximada.** As 300 etapas foram renumeradas em sequência depois
+>    de escritas, e a renumeração não é monotônica: onde uma etapa diz "as etapas 064–085", os dois números
+>    foram reescritos um a um e o bloco entre eles pode não ser contíguo. Referência de **uma** etapa
+>    (`**Depende de:**`, `**Libera:**`) é exata. Faixa escrita em prosa: confirme pelos títulos, não pelo
+>    intervalo.
+> 3. **O repositório é público** (`gh api repos/adm01-debug/Fator_X_V2` → `"visibility": "public"`), apesar
 >    de o `AGENTS.md` afirmar o contrário, e o `SECURITY.md:44` pedir não divulgação antes do patch. Este
 >    diretório descreve falhas abertas. **Não acrescente detalhe novo de falha aberta aqui até o dono
 >    decidir** (seção 4.1 do `06-REVALIDACAO.md`).
@@ -136,7 +141,7 @@ corrija**. Se a confirmação mostrar que o achado não existe, feche a etapa co
 
 ---
 
-## Onda 1 — Segurança e risco de perda de dado (etapas 001–072)
+## Onda 1 — Segurança e risco de perda de dado (etapas 001–084)
 
 ### Etapa 001 — Remover a edge function `migrate-helper` do projeto de produção
 
@@ -371,7 +376,7 @@ desligadas — nada barrou o commit da credencial.
 acesso público ao repositório — confirme antes com o dono. Ligar push protection pode bloquear pushes
 legítimos de outros agentes que contenham padrões parecidos com segredo; avise.
 
-**Depende de:** 002 · **Libera:** 005, 077
+**Depende de:** 002 · **Libera:** 005, 089
 
 **Risco e como reverter:** reversível pelo próprio painel.
 
@@ -3054,7 +3059,7 @@ supabase/functions/llm-gateway/index.ts` → **zero ocorrências**. Rotear por e
    gasto a partir de `agent_traces.cost_usd` com `JOIN agents` (migration
    `20260418102513_4d1ac25f-…sql:105-110`). Como esta function **não grava** `agent_traces`, o orçamento dela
    lerá sempre 0 e nunca vai estourar sozinho. O `check_budget` aqui serve para **respeitar o limite já
-   estourado por outros caminhos**; o registro do consumo deste caminho é o achado COST-03 (etapas 111–104).
+   estourado por outros caminhos**; o registro do consumo deste caminho é o achado COST-03 (etapas 104–123).
    Não finja que esta etapa fecha a contabilidade — ela fecha o acesso anônimo e o respeito ao limite.
 5. **Atalho tentador a evitar:** apertar o `RATE_LIMITS.heavy` achando que isso contém o gasto. Está medido
    que o contador é por isolate e reinicia; apertar o número não cria teto nenhum.
@@ -3342,7 +3347,7 @@ e vale conferir antes de executar qualquer etapa da faixa 008–031.**
    fila do cliente depende disso (`skillReclassificationService.ts`). Devolva o 402 de orçamento **no mesmo
    formato**, com `Retry-After` ausente — assim o cliente desiste do lote em vez de insistir.
 4. **Atalho tentador a evitar:** criar um helper novo `_shared/budget.ts` nesta etapa e já converter as
-   outras functions para ele. O helper é desejável, mas é a unificação do COST-03 (etapas 111–104); fazer
+   outras functions para ele. O helper é desejável, mas é a unificação do COST-03 (etapas 104–123); fazer
    agora transforma uma etapa atômica em refatoração de 7 arquivos e some com a possibilidade de reverter
    uma function isolada.
 
@@ -3397,7 +3402,7 @@ o que está no código é autenticação válida, via `_shared/auth.ts:128-140`)
 **Caminho recomendado:** idêntico ao da etapa 043 — `check_budget` local, **não** roteamento pelo gateway,
 pelo mesmo motivo verificável (o gateway não repassa `tools`; zero ocorrências de `tools` em
 `llm-gateway/index.ts`). Faça **depois da 043** e copie a mesma forma, para que as duas fiquem idênticas e a
-unificação posterior (COST-03, etapas 111–104) seja mecânica.
+unificação posterior (COST-03, etapas 104–123) seja mecânica.
 **Diferença de atenção:** antes de escrever, mapeie os três pontos de `aiModel(MODEL)` (`:268`, `:302`,
 `:378`) e cubra **todos** — uma verificação de orçamento que protege só um dos três caminhos é pior que
 nenhuma, porque passa a impressão de que o gasto está contido.
@@ -3455,7 +3460,7 @@ ditado pelo tamanho da imagem que o chamador escolhe enviar.
    `content: z.string().min(1)` (`supabase/functions/_shared/contracts.ts:66`), e esta chamada envia
    `content` como **array** com `{type:'text'}` + `{type:'image_url'}` (`:91-99`). O payload seria rejeitado
    com 400 na validação, antes de qualquer coisa. Estender o contrato para multimodal é trabalho real e
-   pertence à unificação do COST-03 (etapas 111–104), não a esta etapa.
+   pertence à unificação do COST-03 (etapas 104–123), não a esta etapa.
 3. Aplique `check_budget` local, com workspace resolvido no servidor, nos mesmos moldes das etapas 043/044,
    **antes** do `fetch` da linha 82.
 4. Acrescente um teto de tamanho da imagem antes de gastar: o payload já é validado por
@@ -3702,7 +3707,7 @@ só em `pull_request` (`ci.yml`, job `e2e-tests` com `if: pull_request`); então
 barra nada ainda. Barrar é a etapa 053. Segunda armadilha: a suíte de E2E depende do ffmpeg
 (`playwright.config.ts:18` → `video: 'retain-on-failure'`), ausente no runner — medido: 26 de 26 falharam por
 isso e 31 passaram após `npx playwright install ffmpeg`. Se os seus testes falharem com erro de ffmpeg, o
-problema não é o seu código (achado E2E-01, etapas 094–087).
+problema não é o seu código (achado E2E-01, etapas 087–106).
 
 **Depende de:** 047 · **Libera:** 055
 
@@ -3956,7 +3961,7 @@ alcança o cabeçalho de produção.
 3. **Se o Lovable não oferecer configuração de cabeçalho** — é uma possibilidade real e não verificável desta
    sessão — então esta etapa **não tem solução dentro do Lovable**, e a correção passa a depender de trocar o
    host por um que leia configuração do repositório. Essa decisão é do dono, tem custo, e **já tem etapas
-   próprias**: DEPLOY-01, etapas 073–068. Nesse caso: pare aqui, registre no progresso que o bloqueio é o
+   próprias**: DEPLOY-01, etapas 068–085. Nesse caso: pare aqui, registre no progresso que o bloqueio é o
    host, e marque esta etapa como dependente das 063–068 em vez de improvisar.
 4. **Atalho tentador a evitar:** publicar o front na Vercel só para ganhar os cabeçalhos, criando um segundo
    endereço de produção. Passaria a existir duas produções com versões diferentes do mesmo sistema — que é
@@ -3965,7 +3970,7 @@ alcança o cabeçalho de produção.
    sintoma e acrescenta uma peça de infraestrutura que ninguém neste projeto opera.
 
 **Arquivos e objetos a tocar:** nenhum arquivo do repositório. Objeto: a configuração de cabeçalhos do
-projeto publicado no Lovable (ou do host que vier da decisão das etapas 073–068).
+projeto publicado no Lovable (ou do host que vier da decisão das etapas 068–085).
 
 **Não tocar / armadilhas:** não publique o front pelo botão do Lovable como parte desta etapa sem avisar o
 dono — publicar leva **todas** as mudanças acumuladas desde 2026-11-11 para produção de uma vez (PRs #80 a
@@ -3974,7 +3979,7 @@ depois de configurado o cabeçalho, se ninguém publicar o front, o HTML servido
 cabeçalho é do servidor, não do HTML, então ele passa a valer imediatamente. Verifique com `curl`, não pela
 aparência da página.
 
-**Depende de:** 050 (e, se o Lovable não suportar, 073–078) · **Libera:** 055
+**Depende de:** 050 (e, se o Lovable não suportar, 085–090) · **Libera:** 055
 
 **Risco e como reverter:** médio — um `X-Frame-Options`/`frame-ancestors` errado pode quebrar embutimentos
 legítimos (o próprio preview do Lovable). Reverter: desfazer a configuração no painel.
@@ -4081,7 +4086,7 @@ CQL-01 (830 execuções de CodeQL com `upload: never`) e do RLS-TEST-01 (8 teste
    motivo: incluir `Guards` (barato, determinístico, já cobre manifest e segredos no bundle) e `E2E Tests`
    (é onde vive o teste de cabeçalho); **não** incluir `Lighthouse CI` nem `Load Test (k6)` — são lentos,
    dependem de serviço externo e vão transformar CI vermelha em rotina ignorada.
-2. **Antes de tornar `E2E Tests` obrigatório, feche o E2E-01** (etapas 094–087): hoje a suíte falha no runner
+2. **Antes de tornar `E2E Tests` obrigatório, feche o E2E-01** (etapas 087–106): hoje a suíte falha no runner
    por falta de ffmpeg — medido, 26 de 26 falharam por isso e 31 passaram depois de
    `npx playwright install ffmpeg`. Tornar obrigatório um job que falha por motivo de ambiente trava todo
    merge do repositório no dia seguinte. **Esta é a dependência que mais importa nesta etapa.**
@@ -4101,7 +4106,7 @@ configuração de branch protection da `main` (objeto do GitHub, não arquivo).
 dono. **Armadilha:** com `enforce_admins: true` ligado, um check obrigatório quebrado bloqueia **inclusive o
 dono** — não há escape manual. Tenha o procedimento de remover o check anotado antes de ligá-lo.
 
-**Depende de:** 048, 094–097 · **Libera:** —
+**Depende de:** 048, 106–109 · **Libera:** —
 
 **Risco e como reverter:** médio-alto para a velocidade do time: um check obrigatório instável trava todos os
 merges. Reverter: remover o check da lista pela API ou pelo painel (efeito imediato).
@@ -4353,7 +4358,7 @@ exatamente o cenário em que o sistema foi testado.
 `user_roles` viva, mantendo o privilégio (achado RBAC-08) — se você ligar a atribuição sem corrigir a
 remoção, passa a ser possível conceder e não conseguir revogar.
 
-**Depende de:** — · **Libera:** 117–120
+**Depende de:** — · **Libera:** 141–144
 
 **Risco e como reverter:** baixo no código; alto no efeito, porque passa a existir concessão de privilégio
 onde não existia. Reverter: `git revert`.
@@ -4627,10 +4632,10 @@ O dado foi tratado como log de depuração, não como segredo.
 
 **Não tocar / armadilhas:** não altere a ordem das verificações desta function — ela está correta
 (`:167-182` rejeita quando o `auth_type` não casa, salvo `is_public`). Não mexa em `_shared/cors.ts` aqui
-(é a etapa 101). **Armadilha:** o merge desta PR **publica a edge em produção automaticamente**
+(é a etapa 113). **Armadilha:** o merge desta PR **publica a edge em produção automaticamente**
 (`.github/workflows/edge-deploy.yml`), diferente do front-end.
 
-**Depende de:** 007 · **Libera:** 073
+**Depende de:** 007 · **Libera:** 085
 
 **Risco e como reverter:** baixo. Perde-se detalhe de diagnóstico em webhooks futuros. Reverter:
 `git revert` + `workflow_dispatch` do `Edge Deploy`.
@@ -4909,7 +4914,7 @@ RLS — então restringir a policy **não** quebra a gravação do webhook. Conf
 o oposto (quebrar a ingestão de webhook) seria pior que o problema. Não altere a policy de
 `webhook_endpoints` aqui: é a etapa 067.
 
-**Depende de:** 055 · **Libera:** 077
+**Depende de:** 055 · **Libera:** 089
 
 **Risco e como reverter:** médio — se a expressão de workspace estiver errada, a tela fica vazia para todos.
 Reverter: migration nova que restaure a policy anterior (não dependa de `git revert` para estado de banco).
@@ -5222,7 +5227,7 @@ deixou de existir), e nada reconciliou o texto com a plataforma.
    2026-11-11T23:30:39Z, e produção ainda serve o ID antigo `tdprnylgyrogbbhgdoik`), ou seja, as PRs #80 a
    #145 **não chegaram ao usuário**.
 4. Não resolva o deploy aqui. A reativação da Vercel (ou a escolha definitiva do host) é o achado DEPLOY-01,
-   **etapas 073–068**, e envolve custo e decisão do dono. Esta etapa só impede que o próximo agente afirme
+   **etapas 068–085**, e envolve custo e decisão do dono. Esta etapa só impede que o próximo agente afirme
    algo falso. Aponte o leitor para aquelas etapas.
 5. **Atalho tentador a evitar:** apagar a seção da Vercel. Ela contém diagnóstico útil e caro de obter — a
    causa medida do bloqueio de preview (`:22-32`: o e-mail do autor do commit não verificado na conta,
@@ -5241,7 +5246,7 @@ estiver errado, é outra etapa). **Armadilha:** `docs/agentes/*.md` é vigiado p
 do tamanho de base** (`:30-31`). Uma "limpeza" deste arquivo pode reprovar o CI. Acrescente e corrija; não
 enxugue.
 
-**Depende de:** — (mas releia depois das 073–078 e atualize, se o host mudar) · **Libera:** —
+**Depende de:** — (mas releia depois das 085–090 e atualize, se o host mudar) · **Libera:** —
 
 **Risco e como reverter:** nenhum risco técnico. Reverter: `git revert`.
 
@@ -5408,9 +5413,1614 @@ mudar.
 
 ---
 
-## Onda 2 — Fluxos principais quebrados (etapas 073–110)
+### Etapa 073 — Exigir autenticação no `slack-alert-dispatcher` e parar de aceitar `workspace_id` do corpo
 
-### Etapa 073 — `syncSteps`: parar de apagar as etapas sem verificar se o delete funcionou
+**Onda / Severidade / Camada:** 1 / **Alta** / Backend (edge functions) + Integrações
+**Achados resolvidos:** TEN-04
+
+**Problema hoje:** `supabase/functions/slack-alert-dispatcher/index.ts` não tem **nenhuma** verificação de
+identidade. O handler começa em `:55`, trata CORS (`:56`), rate limit (`:57-59`), método (`:60`) e vai direto
+para o parse do corpo (`:62-69`) — não lê o header `Authorization` em lugar nenhum do arquivo. O inquilino
+vem do corpo (`AlertSchema.workspace_id`, `:38`), e com ele a função lê `slack_channel_routes` usando
+`SUPABASE_SERVICE_ROLE_KEY` (`:72-84`) e posta no Slack do cliente com `title`, `description` e `action_url`
+vindos da requisição (`:105-117`, montados por `buildAlertPayload` de `../_shared/slack.ts`). Ainda grava em
+`slack_dispatch_dlq` (`:130-140`) e `audit_events` (`:145-162`) no `workspace_id` do corpo.
+Está marcada `"verify_jwt": true` no `supabase/deployment-manifest.json` (entrada `slack-alert-dispatcher`),
+mas **o gateway do Supabase não está aplicando `verify_jwt` nas edges já publicadas** — medido por request
+real em 01/12/2026 contra `/functions/v1/geo-code` e `/functions/v1/skill-classify-llm`, ambas
+`verify_jwt: true`, que responderam com o erro do próprio código ("method not allowed") e não com o 401 do
+gateway. Ou seja: quem descobrir um `workspace_id` (UUID) de um cliente posta mensagem com link arbitrário
+no Slack dele, hoje, sem credencial nenhuma.
+
+**Causa raiz:** a função foi escrita para ser chamada por um trigger do banco (`pg_net`/`http_post`), e a
+autenticação foi delegada ao gateway (`verify_jwt`) em vez de ao código. Como o gateway não está aplicando,
+não sobrou defesa alguma — e mesmo que aplicasse, o JWT anônimo que o trigger manda
+(`supabase/migrations/20261120162913_fix_exfil_trigger_urls.sql:28`, chave `role: anon` embutida no SQL)
+passaria por ele, porque `verify_jwt` aceita a `anon key`. Autenticar "é um JWT válido" nunca foi o mesmo que
+autorizar "este workspace é seu".
+
+**Caminho recomendado:**
+
+1. **Separe os dois modos de invocação antes de escrever qualquer linha.** O arquivo aceita dois formatos
+   (`:47-53`): `record` (trigger do banco) e `alert` (teste manual da UI). Eles têm chamadores e credenciais
+   diferentes e **precisam de guardas diferentes**. Tratar os dois igual é o erro que trava o produto ou
+   deixa o buraco aberto.
+2. **Modo `alert` (UI) — exija JWT de usuário e confira a associação ao workspace do corpo.** Siga o padrão
+   que já existe no repositório: `supabase/functions/_shared/auth.ts` → `authenticateRequest(req)`, como em
+   `supabase/functions/kb-analyze-gaps/index.ts:28-30`. Mas **não** use
+   `authenticateRequest(req, { requireWorkspace: true })` e compare `auth.workspaceId` com
+   `alert.workspace_id`: esse é o atalho tentador e ele **quebra usuário de mais de um workspace**, porque
+   `authenticateRequest` resolve o workspace com `.eq('user_id', user.id).limit(1).maybeSingle()`
+   (`_shared/auth.ts:97-106`) — sem `ORDER BY`, isto é, uma linha arbitrária de `workspace_members`. A UI
+   chama a função sem o header `x-workspace-id` (`src/components/slack/SlackTestBroadcastButton.tsx:18-29` e
+   `src/hooks/useSlackConfig.ts:144-157`, ambos mandando o `workspaceId` no corpo), então a comparação
+   reprovaria o usuário legítimo em metade dos casos. O certo é
+   `authenticateRequest(req)` + `validateWorkspaceMembership(supabaseAdmin, auth.user.id, alert.workspace_id)`
+   — helper que **já existe** em `_shared/auth.ts:171-184` e aceita o workspace alvo como parâmetro. Reprovou
+   → `errorResponse(req, 'Workspace não encontrado', 404)` (404, não 403: 403 confirma para o atacante que
+   aquele UUID de workspace existe).
+3. **Modo `record` (trigger) — exija um segredo compartilhado, não o JWT.** Leia
+   `req.headers.get('x-internal-secret')` e compare com `Deno.env.get('SLACK_DISPATCH_SECRET')` usando
+   `constantTimeEqual` de `../_shared/security.ts` (já reexportado por `../_shared/mod.ts:63`; é o mesmo
+   helper usado em `_shared/auth.ts:162` e `_shared/slack.ts:53`). Se a variável não estiver definida no
+   ambiente, **falhe fechado** (401) — não caia para "sem segredo, libera".
+4. **Não gaste tempo preservando o caminho do trigger: ele já está quebrado por outro motivo.** O trigger
+   monta o corpo com `NEW.title` e `NEW.description`
+   (`supabase/migrations/20261120162913_fix_exfil_trigger_urls.sql:36-44`), e a tabela `security_alerts`
+   **não tem essas colunas** — o que existe é `message`, `category`, `severity`, `metadata`
+   (`supabase/migrations/20260522143137_6f3f697f-e17d-412c-8cce-050b20b553cb.sql:23-34`, confirmado por
+   `20261126234500_objetos_raiz_tipos_e_colunas.sql:2409-2417`; nenhuma migration adiciona `title` ou
+   `description`). A função de trigger erra, o `EXCEPTION WHEN OTHERS` engole com `RAISE WARNING`
+   (`20261120162913…sql:47-51`) e o alerta nunca sai. Além disso o `zod` da edge aceita
+   `severity ∈ {info,warning,error,critical}` (`index.ts:40`) e a tabela aceita
+   `{low,medium,high,critical}`. Conclusão prática: **fechar o modo `record` com segredo não derruba nada
+   que esteja funcionando hoje**. Conserto do trigger (colunas certas + envio do `x-internal-secret`) é
+   migration em produção e fica para etapa própria — ver "Não tocar".
+5. **Ordem de execução:** crie o segredo primeiro (`npx supabase secrets set SLACK_DISPATCH_SECRET=<valor>
+--project-ref qdlnzopxrlsoljcrcmzv`, ou pelo painel), **depois** mergeie o código. O inverso deixa uma
+   janela em que o modo `record` responde 401 por falta de segredo em vez de por falta de autorização, e
+   polui o diagnóstico de quem for consertar o trigger.
+6. Mantenha o rate limit onde está (`:57-59`), **antes** da autenticação: é o que hoje limita o custo de uma
+   varredura de UUIDs.
+
+**Arquivos e objetos a tocar:**
+
+- `supabase/functions/slack-alert-dispatcher/index.ts` (imports; bloco do handler entre `:55` e `:77`).
+- Segredo de edge `SLACK_DISPATCH_SECRET` no projeto `qdlnzopxrlsoljcrcmzv`.
+- `supabase/deployment-manifest.json`: atualizar o `source_sha256` da entrada `slack-alert-dispatcher` se o
+  repositório exigir (confira como o campo é gerado antes de editar à mão).
+
+**Não tocar / armadilhas:** não altere `supabase/functions/_shared/slack.ts` nem
+`buildAlertPayload` — 10 outras functions dependem deles. Não mexa em
+`supabase/migrations/20261120162913_fix_exfil_trigger_urls.sql` (migration já aplicada; corrigir trigger é
+outra etapa, com aprovação do dono). Não remova o `action_url` do schema: a UI não manda hoje, mas o campo é
+contrato público da função. Não adicione a função ao `supabase/config.toml` para "ligar o `verify_jwt`" — a
+medição de 01/12 mostra que o gateway não está aplicando o flag, então isso daria falsa sensação de conserto.
+Não troque o client `service_role` (`:72-76`) por client de usuário: `slack_channel_routes` precisa ser lido
+com privilégio depois do guard, e trocar o client muda o comportamento de 3 tabelas de uma vez.
+
+**Depende de:** nenhuma · **Libera:** nenhuma
+
+**Risco e como reverter:** risco funcional baixo e conhecido: os dois chamadores reais da UI mandam JWT de
+usuário (invocados via `supabase.functions.invoke` com o client de auth,
+`src/integrations/supabase/client.ts`), então continuam funcionando; o caminho do trigger já não entrega hoje.
+Risco residual: se existir algum chamador não mapeado (cron, n8n, Make), ele passa a receber 401 — procure
+antes com `grep -rn "slack-alert-dispatcher" src/ supabase/ scripts/` (hoje: só os dois arquivos de UI e as
+duas migrations de trigger). Reverter = `git revert` do commit e republicar; o merge na `main` já publica a
+edge (`.github/workflows/edge-deploy.yml`).
+
+**Precisa de aprovação humana antes do merge:** **sim** — cria um segredo novo de edge function e altera o
+comportamento de uma integração que fala com o Slack do cliente.
+
+**Como verificar:** depois do deploy, do terminal, **sem nenhuma credencial**:
+
+```
+curl -s -o /dev/stderr -w '%{http_code}\n' -X POST \
+  'https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1/slack-alert-dispatcher' \
+  -H 'Content-Type: application/json' \
+  --data '{"record":{"workspace_id":"00000000-0000-0000-0000-000000000000","category":"custom","severity":"info","title":"x"}}'
+```
+
+Esperado: **`401`** (hoje, antes do fix, isto devolve `200` com `{"skipped":true,"reason":"no_matching_routes"}`
+ou `500`, porque o código roda e consulta o banco). Repita trocando `"record"` por `"alert"` → também `401`.
+Depois, logado na UI, clique em "Enviar teste" numa rota Slack do próprio workspace
+(`src/hooks/useSlackConfig.ts:141`) → a mensagem chega no canal. Registre os três códigos de status no
+arquivo de progresso.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (`npx tsc --noEmit`; `npx eslint supabase/functions/slack-alert-dispatcher/index.ts`; `npx vitest run src/test/edge-runtime-contract.test.ts`)
+- [ ] verificação acima executada, com a evidência registrada (os 3 status HTTP + print do canal)
+- [ ] deploy confirmado (run do workflow `Edge Deploy` com `slack-alert-dispatcher` na lista)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 074 — `graph-execute`: conferir o dono do grafo antes de lê-lo e de gravar execução
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Backend (edge functions)
+**Achados resolvidos:** TEN-03 (parte 1 de 3)
+
+**Problema hoje:** `supabase/functions/graph-execute/index.ts` autentica o usuário
+(`:95` exige o header, `:103-108` valida o token com client anon+JWT) e **depois** lê o grafo por id com a
+chave de serviço: `:102` cria `createClient(SUPABASE_URL, SERVICE_KEY)` e `:131-136` faz
+`.from('agent_graphs').select('*').eq('id', graph_id).single()` — sem nenhuma condição de inquilino. Em
+seguida grava a execução no workspace **do grafo**, não no do chamador:
+`:153-162` insere em `graph_executions` com `workspace_id: graph.workspace_id` (`:158`) e `user_id: user.id`.
+Depois lê os agentes do grafo alheio, também com `SERVICE_KEY` (`:170`), monta os prompts com `persona` e
+`mission` desses agentes (`:177-182`) e devolve o resultado ao chamador. Resultado: qualquer usuário
+autenticado de qualquer inquilino que tenha um `graph_id` executa o grafo de outro cliente, **lê a persona e
+a missão dos agentes dele** e deixa linhas de execução no workspace da vítima.
+A RLS da tabela está correta e seria suficiente — `"members read graphs"` usa
+`workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))`
+(`supabase/migrations/20260417101835_97622243-8947-4138-9c46-5f850f3abeaf.sql:17-18`) — mas é justamente ela
+que o `SERVICE_KEY` ignora.
+
+**Causa raiz:** o `service_role` foi usado como atalho para "não me preocupar com RLS", e a conferência de
+inquilino, que a RLS fazia de graça, não foi reposta em código. Autenticar foi confundido com autorizar.
+
+**Caminho recomendado:**
+
+1. **Não troque o client de serviço pelo client de usuário.** É o atalho obvio ("leia o grafo com
+   `userClient` e deixe a RLS trabalhar") e ele parece mais limpo, mas quebra o resto do arquivo: o mesmo
+   `supabase` de serviço é usado para `checkIdempotency` (`:124-127`), para inserir e atualizar
+   `graph_executions` (`:154`, `:217`, `:240`) e para `loadAgentSkills` (`:176`) — caminhos que dependem de
+   privilégio e cujas policies de escrita não foram desenhadas para o usuário final
+   (`graph_executions` só tem policies por `user_id`, `20260417101835…sql:54-64`). Trocar o client
+   transforma um fix de 6 linhas numa reescrita do handler, com risco de derrubar execução de grafo para
+   todo mundo.
+2. **Insira a autorização entre a leitura do grafo e a criação da execução**, usando o helper que já existe:
+   `validateWorkspaceMembership(supabase, user.id, graph.workspace_id)` de
+   `supabase/functions/_shared/auth.ts:171-184` (recebe o client admin, o usuário e o **workspace alvo** —
+   exatamente a forma deste problema). O padrão de referência de "escopar pelo workspace do recurso" é
+   `supabase/functions/kb-analyze-gaps/index.ts:28-30` e `:46-49`.
+3. **Devolva o mesmo 404 de "Graph not found" já usado em `:137-141`**, não um 403. Um 403 confirma ao
+   atacante que aquele UUID de grafo existe em outro inquilino; o 404 não distingue "não existe" de "não é
+   seu". Mesma redação, mesmo status.
+4. **Não confie em `auth.workspaceId`.** Se você preferir migrar o arquivo para
+   `authenticateRequest(req, { requireWorkspace: true })`, saiba que ele resolve o workspace por
+   `.eq('user_id', user.id).limit(1).maybeSingle()` sem ordenação (`_shared/auth.ts:97-106`): para usuário
+   de dois workspaces, comparar `graph.workspace_id === auth.workspaceId` reprova execução legítima de
+   forma intermitente. Compare sempre contra a **associação ao workspace do grafo**, não contra "o
+   workspace que o helper escolheu".
+5. **Não precisa mexer na leitura de `agents` (`:170`)**: depois do guard, os `agent_id` vêm de um grafo que
+   comprovadamente é do inquilino do chamador. Mexer ali é churn.
+6. **Deixe um guard automatizado**: crie `src/test/edge-tenant-isolation.test.ts` no mesmo estilo de
+   `src/test/edge-runtime-contract.test.ts` (lê os fontes das edges com `readFileSync` e falha no CI — as
+   edges rodam em Deno, fora do `tsc` do projeto, então só um guard estático pega regressão aqui). Uma
+   tabela de casos `{ arquivo, tabela lida com service_role, símbolo de autorização exigido }` com a
+   primeira linha para `graph-execute` + `validateWorkspaceMembership`. As etapas 075 e 304 acrescentam
+   linhas nessa mesma tabela.
+
+**Arquivos e objetos a tocar:**
+
+- `supabase/functions/graph-execute/index.ts` (import de `../_shared/auth.ts`; bloco entre `:131` e `:153`).
+- `src/test/edge-tenant-isolation.test.ts` (novo).
+- `supabase/deployment-manifest.json`: `source_sha256` da entrada `graph-execute`, se o repositório exigir.
+
+**Não tocar / armadilhas:** não altere `supabase/functions/_shared/auth.ts` (7 functions dependem dele:
+`bitrix24-oauth`, `kb-analyze-gaps`, `lgpd-manager`, `memory-manager`, `rag-embed-backfill`, `test-runner`,
+`whatsapp-outbound`). Não mexa nas policies de `agent_graphs` nem de `graph_executions` — elas estão certas;
+o problema é o código que as contorna. Não mude a chave de idempotência (`:122-123`), que já inclui
+`user.id`. Não remova o `SERVICE_KEY`: ele é necessário para as escritas seguintes.
+
+**Depende de:** nenhuma · **Libera:** 097, 098
+
+**Risco e como reverter:** risco de falso positivo (negar execução legítima) se o guard for escrito contra
+`auth.workspaceId` em vez do workspace do grafo — é a armadilha do item 4. Com
+`validateWorkspaceMembership(supabase, user.id, graph.workspace_id)` o critério é exatamente o da RLS que já
+governa a leitura, então quem executa hoje legitimamente continua executando. Reverter = `git revert` +
+republicação automática pelo merge (`.github/workflows/edge-deploy.yml`).
+
+**Precisa de aprovação humana antes do merge:** **não** — só código de edge function, sem migration, sem
+segredo, sem workflow.
+
+**Como verificar:** duas provas, nesta ordem.
+(a) Guard estático, roda agora e no CI: `npx vitest run src/test/edge-tenant-isolation.test.ts` → verde; e,
+para provar que ele morde, remova temporariamente a chamada de `validateWorkspaceMembership` e rode de novo
+→ deve **falhar**. Registre as duas saídas.
+(b) Prova real em produção, depois do deploy (**exige dois logins em inquilinos diferentes**; não exige MCP
+de banco): com o JWT do usuário do inquilino B e um `graph_id` do inquilino A,
+
+```
+curl -s -o /dev/stderr -w '%{http_code}\n' -X POST \
+  'https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1/graph-execute' \
+  -H "Authorization: Bearer $JWT_B" -H 'Content-Type: application/json' \
+  --data '{"graph_id":"<graph do inquilino A>","input":"teste de isolamento"}'
+```
+
+Esperado: **`404`** com `{"error":"Graph not found"}` e **nenhuma** linha nova em `graph_executions` do
+inquilino A. A confirmação da ausência da linha
+(`select count(*) from graph_executions where graph_id = '<id>' and created_at > now() - interval '10 min'`)
+**exige acesso ao banco `qdlnzopxrlsoljcrcmzv`**, que não há nesta sessão — registre a consulta e rode-a
+quando houver MCP do projeto. Com o JWT do próprio inquilino A e o mesmo `graph_id`, esperado `200`.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (`npx tsc --noEmit`; `npx eslint supabase/functions/graph-execute/index.ts src/test/edge-tenant-isolation.test.ts`; `npx vitest run src/test/edge-tenant-isolation.test.ts src/test/edge-runtime-contract.test.ts`)
+- [ ] verificação acima executada, com a evidência registrada (saída do guard + status HTTP dos dois requests)
+- [ ] deploy confirmado (run do `Edge Deploy` listando `graph-execute`)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 075 — `agent-eval-runner`: conferir dono do dataset e do agente, e proibir cruzar inquilinos
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Backend (edge functions)
+**Achados resolvidos:** TEN-03 (parte 2 de 3)
+
+**Problema hoje:** `supabase/functions/agent-eval-runner/index.ts` repete o padrão da etapa 074 e piora em um
+ponto. Autentica em `:135-145` (header obrigatório, client anon+JWT, `getUser()`), cria o client de serviço em
+`:146` (`createClient(supabaseUrl, serviceKey)`) e então lê **dois** recursos por id, sem condição de
+inquilino: `:169-176` `.from('agent_eval_datasets').select('*').eq('id', dataset_id).single()` e `:177-183`
+`.from('agents').select('id, model, config, workspace_id').eq('id', agent_id).single()`. Depois cria a run no
+workspace do **dataset** (`:188-199`, `workspace_id: dataset.workspace_id` em `:191`, `created_by: userId`) e
+roda o agente com o `system_prompt` lido de `agent.config` (`:186`), gravando resultados em
+`agent_eval_results` (`:218+`). Consequências: (1) usuário de qualquer inquilino dispara uma run paga no
+workspace de outro cliente; (2) como dataset e agente são lidos **independentemente**, dá para cruzar um
+dataset próprio com o `agent_id` de outro inquilino — o `system_prompt` e o `model` do agente alheio passam a
+ser executados e seus resultados ficam legíveis para quem chamou, o que é exfiltração de configuração de
+agente. A RLS de `agent_eval_datasets` está correta e seria suficiente
+(`"members read eval datasets"`, `workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))`,
+`supabase/migrations/20260416235801_b353d2e2-3173-4569-acaa-f4bbc31b6812.sql:60-62`) — o `service_role` a
+ignora.
+
+**Causa raiz:** a mesma de 302 (service_role sem reposição da conferência de inquilino), mais a falta de uma
+invariante explícita: **dataset e agente têm de ser do mesmo workspace**. Ninguém escreveu essa regra em
+lugar nenhum, então ela não existe.
+
+**Caminho recomendado:**
+
+1. **Faça três checagens, não uma.** Depois de ler os dois recursos (`:176` e `:183`) e **antes** de criar a
+   run (`:188`):
+   a. `validateWorkspaceMembership(admin, userId, dataset.workspace_id)` — helper existente em
+   `supabase/functions/_shared/auth.ts:171-184`;
+   b. `validateWorkspaceMembership(admin, userId, agent.workspace_id)`;
+   c. `dataset.workspace_id === agent.workspace_id`.
+   A (c) é a que ninguém lembra e é a que fecha o cruzamento: sem ela, um usuário que seja membro de dois
+   workspaces (ou um atacante que use o próprio dataset) ainda consegue combinar peças de inquilinos
+   diferentes. As três são barato: são leituras que já foram feitas.
+2. **Repita a redação de erro que o arquivo já usa.** O arquivo sinaliza falha com
+   `throw new Error('Dataset não encontrado')` (`:176`) e `throw new Error('Agente não encontrado')` (`:183`).
+   Use **exatamente essas mensagens** quando a autorização falhar, para não criar um oráculo de existência
+   ("não encontrado" vs. "sem permissão") e para não mudar o contrato de erro que a UI já trata
+   (`src/services/` — o SDK repassa a mensagem).
+3. **Não mude o client para o do usuário.** Mesmo argumento da etapa 074, e aqui é pior: a run é processada
+   de forma assíncrona depois da resposta (`:202` `(async () => { … })()`), gravando em `agent_eval_results`
+   e atualizando `agent_eval_runs` (`:258`, `:271`) **depois** do request ter terminado — nesse ponto o JWT
+   do usuário pode já ter expirado, e um client anon+JWT começaria a falhar no meio da execução, deixando
+   runs eternamente em `status: 'running'`. Mantenha o `admin` e ponha o guard antes.
+4. **Não "resolva" lendo `agents` por `workspace_id` do dataset** (`.eq('workspace_id', dataset.workspace_id)`).
+   Parece elegante e economiza uma checagem, mas devolve "agente não encontrado" para um caso legítimo
+   (agente do mesmo workspace recém-movido) sem dizer por quê, e não cobre o caso (a): dataset de outro
+   inquilino continua passando. Autorize o chamador, não só os dados entre si.
+5. Acrescente a linha de `agent-eval-runner` à tabela de casos de `src/test/edge-tenant-isolation.test.ts`
+   criado na etapa 074 — dois símbolos exigidos: `validateWorkspaceMembership` e a comparação
+   `dataset.workspace_id === agent.workspace_id`.
+
+**Arquivos e objetos a tocar:**
+
+- `supabase/functions/agent-eval-runner/index.ts` (import de `../_shared/auth.ts`; bloco entre `:176` e `:188`).
+- `src/test/edge-tenant-isolation.test.ts` (acrescentar caso).
+- `supabase/deployment-manifest.json`: `source_sha256` da entrada `agent-eval-runner`, se o repositório exigir.
+
+**Não tocar / armadilhas:** não altere `supabase/functions/_shared/auth.ts`. Não mexa no bloco assíncrono
+(`:202` em diante) nem nos `UPDATE` de `agent_eval_runs` — fora de escopo e é onde está o custo de LLM. Não
+mexa nas policies das tabelas de eval. Não troque `throw new Error` por `errorResponse` neste arquivo: o
+handler inteiro depende do `catch` único e mudar isso é reescrita, não fix.
+
+**Depende de:** 074 (reusa o arquivo de guard criado lá) · **Libera:** nenhuma
+
+**Risco e como reverter:** risco baixo. O único cenário de regressão legítima é o de uma run que hoje
+dependa de dataset e agente em workspaces diferentes — pela regra de negócio isso nunca deveria existir;
+antes de mergear, confirme com
+`select count(*) from agent_eval_runs r join agent_eval_datasets d on d.id = r.dataset_id join agents a on a.id = r.agent_id where d.workspace_id <> a.workspace_id;`
+→ esperado `0`. **Essa consulta exige acesso ao banco `qdlnzopxrlsoljcrcmzv`**, que não existe nesta sessão;
+se não houver MCP do projeto, registre que não foi verificado e trate a invariante como nova (o fix passa a
+recusar o cruzamento a partir de agora). Reverter = `git revert` + republicação pelo merge.
+
+**Precisa de aprovação humana antes do merge:** **não** — só código de edge function.
+
+**Como verificar:**
+(a) `npx vitest run src/test/edge-tenant-isolation.test.ts` → verde, com o caso novo de `agent-eval-runner`
+aparecendo na lista de testes.
+(b) Em produção, depois do deploy, com o JWT do inquilino B e um `dataset_id` do inquilino A:
+
+```
+curl -s -o /dev/stderr -w '%{http_code}\n' -X POST \
+  'https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1/agent-eval-runner' \
+  -H "Authorization: Bearer $JWT_B" -H 'Content-Type: application/json' \
+  --data '{"dataset_id":"<dataset do inquilino A>","agent_id":"<agente do inquilino A>"}'
+```
+
+Esperado: erro com `Dataset não encontrado` e **nenhuma** linha nova em `agent_eval_runs`. Repita com um
+dataset **seu** e o `agent_id` do inquilino A → esperado `Agente não encontrado`. Com dataset e agente do
+próprio inquilino → `200` com `run_id`. A confirmação de "nenhuma linha nova"
+(`select id, status, created_at from agent_eval_runs order by created_at desc limit 5`) **exige acesso ao
+banco**; registre a consulta.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (`npx tsc --noEmit`; `npx eslint supabase/functions/agent-eval-runner/index.ts src/test/edge-tenant-isolation.test.ts`; `npx vitest run src/test/edge-tenant-isolation.test.ts`)
+- [ ] verificação acima executada, com a evidência registrada (3 status/mensagens + consulta registrada)
+- [ ] deploy confirmado (run do `Edge Deploy` listando `agent-eval-runner`)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 076 — `llm-gateway`: validar o `workspace_id` do corpo em vez de aceitá-lo por fallback
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Backend (edge functions)
+**Achados resolvidos:** TEN-03 (parte 3 de 3)
+
+**Problema hoje:** em `supabase/functions/llm-gateway/index.ts:752-758`, o inquilino da requisição é
+resolvido assim:
+
+```
+const { data: member } = await supabase
+  .from('workspace_members').select('workspace_id').eq('user_id', user.id).limit(1).single();
+const workspaceId = member?.workspace_id || workspace_id;   // :758
+```
+
+`workspace_id` é campo do corpo da requisição (`supabase/functions/_shared/contracts.ts:75` — opcional na
+v1; `:95` — **obrigatório** na v2). Quando o usuário não tem linha em `workspace_members`, o `||` faz o
+inquilino vir do corpo; e o `.limit(1)` **sem `ORDER BY`** faz, para usuário de vários workspaces, o
+inquilino ser uma linha arbitrária — o corpo é ignorado mesmo quando está certo. Esse `workspaceId` é então
+usado em `loadHfConfig` (`:776`), `checkBudget` (`:1066`), `resolveFallbackChain` (`:1077`) e em todas as
+chamadas de `recordTrace` (`:779`, `:816`, `:871`, `:1040`, `:1260`, `:1362`).
+**O defeito mudou de forma desde a medição e é menor do que o achado descreve** — registre isso: o client
+usado é anon+JWT do usuário (`:704-708`), então toda leitura/escrita passa por RLS; e a migration
+`supabase/migrations/20261129006000_check_budget_guarda_escopo.sql:36-40` (de 29/11, posterior à medição)
+acrescentou a `check_budget` a guarda
+`IF auth.uid() IS NOT NULL AND p_workspace_id NOT IN (SELECT public.get_user_workspace_ids(auth.uid())) THEN RAISE EXCEPTION 'forbidden'`,
+que fecha a via do orçamento (e o gateway engole a exceção no `catch {}` de `:279-281`). O que **continua
+errado** é: (1) o inquilino da requisição é decidido por dado não validado, e qualquer leitura futura feita
+com privilégio a partir desse `workspaceId` herda o furo; (2) telemetria e enforcement são atribuídos ao
+workspace errado para usuário de mais de um workspace, o que corrompi os números de custo que o dono usa
+para decidir.
+
+**Causa raiz:** o `||` foi escrito para cobrir um caso de borda ("usuário sem linha em `workspace_members`")
+transformando entrada do cliente em fonte de verdade de inquilino. Fallback de dado de entrada é o
+anti-padrão: o lugar do `workspace_id` do corpo é ser **validado**, não ser plano B.
+
+**Caminho recomendado:**
+
+1. **Inverta a precedência e valide.** O corpo deve ser a fonte **preferida** (é ele que diz qual workspace o
+   usuário escolheu na UI), porém só depois de confirmada a associação; a consulta a `workspace_members` fica
+   como caso "o corpo não mandou nada":
+   - se `workspace_id` veio no corpo: consulte `workspace_members` com **as duas** condições —
+     `.eq('user_id', user.id).eq('workspace_id', workspace_id).maybeSingle()`. Sem linha →
+     `return errorResponse(req, 'Unauthorized', 403)` (não siga com fallback);
+   - se não veio: mantenha a consulta atual, trocando `.single()` por `.maybeSingle()` (com `.single()` o
+     zero-linhas produz erro que o código descarta silenciosamente) e deixe `workspaceId` `undefined` —
+     `checkBudget` já trata `undefined` em `:265` (`if (!workspaceId) return { allowed: true }`).
+2. **Faça a checagem com o client anon+JWT que já está em mãos (`supabase`, `:706`), não com
+   `service_role`.** É o atalho tentador: importar `createAdminClient` para "ter certeza de enxergar a
+   linha". Não faça. Com o client do usuário, a própria RLS de `workspace_members` é a segunda barreira, e a
+   consulta de `:752-757` já prova que ela funciona para este caso. Trazer `service_role` a este arquivo
+   abriria privilégio novo numa função que hoje, deliberadamente, não tem nenhum (é por isso que os segredos
+   de `workspace_secrets` seguem protegidos).
+3. **Não resolva "só apagando o `|| workspace_id`".** É a correção que todo mundo faz primeiro e ela
+   **quebra usuário de vários workspaces**: o `.limit(1)` sem ordenação continua escolhendo uma linha
+   arbitrária, e o workspace que a UI mandou passa a ser ignorado — custo, orçamento e traces vão para o
+   workspace errado e ninguém percebe, porque não há erro. A ordem (validar o corpo primeiro) é o conserto;
+   remover o `||` sozinho é meio conserto.
+4. **Confirme que os chamadores internos não quebram antes de mergear.** As edges que chamam o gateway
+   repassam o `Authorization` do usuário e **não** mandam `workspace_id` — veja
+   `supabase/functions/workflow-engine-v2/index.ts:192,202-212` e `supabase/functions/oracle-council/index.ts:115`;
+   o front também não manda (`src/services/workflowsService.ts:302-315`). Logo o caminho novo "corpo com
+   `workspace_id`" só é exercido por chamadores que explicitamente escolhem o workspace — e esses passam a
+   ser validados. Rode `grep -rn "llm-gateway" supabase/functions/ src/ | grep -v "functions/llm-gateway/"`
+   e confira a lista antes de concluir.
+5. Acrescente a linha de `llm-gateway` à tabela de `src/test/edge-tenant-isolation.test.ts` (etapa 074): o
+   guard deve falhar se o padrão `|| workspace_id` reaparecer no arquivo.
+
+**Arquivos e objetos a tocar:**
+
+- `supabase/functions/llm-gateway/index.ts` (apenas o bloco `:752-758`).
+- `src/test/edge-tenant-isolation.test.ts` (acrescentar caso).
+- `supabase/deployment-manifest.json`: `source_sha256` da entrada `llm-gateway`, se o repositório exigir.
+
+**Não tocar / armadilhas:** não mexa em `supabase/functions/_shared/contracts.ts` — tornar `workspace_id`
+obrigatório na v1 quebra os chamadores do item 4, que não mandam o campo. Não mexa em `checkBudget`
+(`:258-300`) nem em `recordTrace` (`:325+`): o conserto é no valor que entra neles. Não toque na migration
+`20261129006000_check_budget_guarda_escopo.sql` (já aplicada; é defesa, não bug). Não transforme o `catch {}`
+de `:279-281` em erro visível nesta etapa — é mudança de comportamento de enforcement de orçamento e merece
+etapa própria.
+
+**Depende de:** 074 (reusa o arquivo de guard criado lá) · **Libera:** nenhuma
+
+**Risco e como reverter:** risco concentrado em um cenário: se existir hoje algum chamador que manda
+`workspace_id` de um workspace do qual o usuário não é membro e **depende** de ser atendido, ele passa a
+receber 403. Pelo item 4, nenhum chamador mapeado manda o campo. Reverter = `git revert` + republicação pelo
+merge. Risco de dado: nenhum — não há escrita nova nem DDL.
+
+**Precisa de aprovação humana antes do merge:** **não** — só código de edge function.
+
+**Como verificar:**
+(a) `npx vitest run src/test/edge-tenant-isolation.test.ts src/test/llm-gateway-providers.test.ts src/test/llm-gateway-service.test.ts` → verde.
+(b) Em produção, depois do deploy, com o JWT do inquilino B e o `workspace_id` do inquilino A no corpo:
+
+```
+curl -s -o /dev/stderr -w '%{http_code}\n' -X POST \
+  'https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1/llm-gateway' \
+  -H "Authorization: Bearer $JWT_B" -H 'Content-Type: application/json' \
+  --data '{"model":"google/gemini-2.5-flash","messages":[{"role":"user","content":"ping"}],"workspace_id":"<workspace do inquilino A>"}'
+```
+
+Esperado: **`403`**. Repita com o `workspace_id` do **próprio** inquilino B → `200`. E sem `workspace_id`
+nenhum → `200` (prova que os chamadores internos do item 4 continuam funcionando).
+Para fechar o efeito em telemetria,
+`select workspace_id, count(*) from agent_traces where created_at > now() - interval '10 min' group by 1`
+deve mostrar **só** o workspace de B — essa consulta **exige acesso ao banco `qdlnzopxrlsoljcrcmzv`**, que
+não há nesta sessão; registre-a para quando houver MCP do projeto.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (`npx tsc --noEmit`; `npx eslint supabase/functions/llm-gateway/index.ts src/test/edge-tenant-isolation.test.ts`; os vitest acima)
+- [ ] verificação acima executada, com a evidência registrada (3 status HTTP + consulta registrada)
+- [ ] deploy confirmado (run do `Edge Deploy` listando `llm-gateway`)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 077 — Trocar o guard global `is_workspace_admin(uuid)` por um guard de plataforma no catálogo compartilhado
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Banco (funções e RLS) + Backend (edge functions)
+**Achados resolvidos:** TEN-05
+
+**Problema hoje:** há duas superfícies de escrita em **catálogo global** (tabelas sem `workspace_id`, usadas
+por todos os clientes) guardadas por uma função que não recebe workspace nenhum:
+
+- `supabase/functions/skill-harvester/index.ts:131-139` chama
+  `admin.rpc('is_workspace_admin', { _user_id: auth.user.id })` — a variante de **1 argumento**, definida em
+  `supabase/migrations/20260721222207_805461ec-21b9-4894-a6cc-5ece6840cc86.sql:26-37`, cujo corpo é
+  `SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role_key = 'workspace_admin')`:
+  **admin de qualquer inquilino passa**. A função então grava em `skill_harvest_runs` (`:170-179`) e
+  `skill_harvest_candidates` (`:458`) — e `skill_harvest_runs` não tem coluna `workspace_id`
+  (`supabase/migrations/20260727200426_15df6818-42dd-4602-a119-897d8804712e.sql:14-28`), é catálogo de todos.
+- as policies de escrita de `openclaw_agent_templates` usam a mesma variante:
+  `20260721222207…sql:43-45` (insert), `:47-51` (update), `:53-55` (delete). A tabela também não tem
+  `workspace_id` (`:1-20`): são os templates que todos os clientes instalam.
+
+**Duas coisas mudaram de forma e precisam entrar no registro:**
+(1) a metade das policies provavelmente **já está fechada por acidente**: a última ação de grant sobre a
+variante de 1 argumento foi `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated` +
+`GRANT … TO service_role` (`supabase/migrations/20260723135724_d78bc28b-1ad8-490e-ae93-98d93a70c8e1.sql:3,10`;
+`20260905140000_security_hotfix_validation.sql:73` só revoga de novo). Como a expressão de uma policy roda
+com os privilégios de quem consulta, um usuário `authenticated` que tente escrever em
+`openclaw_agent_templates` deve receber `permission denied for function is_workspace_admin` — isto é, hoje
+nenhum admin edita templates, e a etapa é **conserto de permissão + teste de regressão**, não só fechamento
+de brecha. Migration registrada ≠ aplicada (`ESTADO-ATUAL.md` §3): o estado real de grant **só se confirma
+consultando o banco**.
+(2) a via do `skill-harvester` **está aberta de verdade**, porque ela chama a RPC com `createAdminClient()`
+(`index.ts:129`), ou seja como `service_role`, que tem o `EXECUTE`.
+
+**Causa raiz:** foi criado um overload de 1 argumento com o nome de um predicado por workspace para resolver
+um caso que não é por workspace (recurso global). O nome mentiu, e todo mundo que o chamou depois herdou a
+mentira. O repositório não tem nenhum predicado de plataforma: o papel `platform_admin` aparece em policies
+(`20260711143225_4176ff4c-ed7f-4d06-924d-8c3933b7b91b.sql:6`,
+`20261126220000_align_prod_objetos_ausentes.sql:86`) mas **não existe como papel atribuível** — ver as
+armadilhas.
+
+**Caminho recomendado:**
+
+1. **A variante de 2 argumentos existe, mas não é a resposta aqui.** Assinatura exata:
+   `public.is_workspace_admin(_user_id uuid, _workspace_id uuid) RETURNS boolean`, definida em
+   `supabase/migrations/20260905120000_rls_complete_reconciliation.sql:47-66` (confere dono do workspace,
+   `workspace_members.role IN ('owner','admin')` e `user_roles.role_key IN ('owner','admin','workspace_admin')`
+   **escopado pelo workspace**), com `GRANT … TO authenticated, service_role` em `:69`. Use-a em qualquer
+   lugar onde a linha tenha `workspace_id` — e cite-a na PR como a assinatura correta. **Nestas duas
+   superfícies ela não cabe**, porque não existe workspace a passar: as duas tabelas são globais. Tentar
+   encaixá-la aqui (passando o "workspace atual" do chamador) recria o bug com outra cara: o admin do
+   inquilino X continuaria escrevendo no catálogo de todos, só com um argumento a mais.
+2. **Crie o predicado que falta: `public.is_platform_admin(_user_id uuid)`**, `LANGUAGE sql STABLE SECURITY
+DEFINER SET search_path = public`, no mesmo formato das duas irmãs. `REVOKE EXECUTE … FROM PUBLIC, anon`
+   e **`GRANT EXECUTE … TO authenticated, service_role`** — o `authenticated` é obrigatório porque as
+   policies de `openclaw_agent_templates` chamam o predicado como o usuário; é exatamente o grant que falta
+   hoje na variante de 1 argumento e que deixou as policies travadas.
+3. **Não tente conceder `platform_admin` pela tabela `user_roles` — não cabe lá.** É o caminho obvio (as
+   policies existentes olham `user_roles.role_key = 'platform_admin'`) e ele falha por três motivos
+   verificáveis em `supabase/migrations/20260405000002_rbac_system.sql:44-52`: `role_key` tem FK para
+   `public.roles(key)` e `platform_admin` **não está no seed** de `roles` (`:119-125`); `workspace_id` é
+   `NOT NULL` com FK para `workspaces`, e um papel global não tem workspace; e existe
+   `UNIQUE(user_id, workspace_id)`, então quem já é `workspace_admin` num workspace não pode receber um
+   segundo papel ali. Forçar esse caminho leva a derrubar a `UNIQUE` ou afrouxar um `NOT NULL` numa tabela
+   de RBAC com dado — mudança de arquitetura para resolver um guard. **Em vez disso**, crie a tabela mínima
+   `public.platform_admins (user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, granted_by uuid, created_at timestamptz NOT NULL DEFAULT now())`,
+   com RLS ligada, `GRANT SELECT` para ninguém além de `service_role` e escrita só por `service_role`; e
+   faça `is_platform_admin` retornar
+   `EXISTS (SELECT 1 FROM public.platform_admins WHERE user_id = _user_id)
+ OR EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role_key = 'platform_admin')`
+   — o segundo `EXISTS` honra a intenção das policies que já citam esse papel, sem depender dele.
+4. **Troque os pontos de uso, e só eles:**
+   - `supabase/functions/skill-harvester/index.ts:131-139`: `admin.rpc('is_platform_admin', { _user_id: auth.user.id })`,
+     mantendo o tratamento de erro de `:134-139` e o 403 de `:139` (a mensagem pode passar a
+     "Acesso restrito a administradores da plataforma");
+   - as três policies de `openclaw_agent_templates` (`DROP POLICY` + `CREATE POLICY` com
+     `public.is_platform_admin(auth.uid())`), preservando a policy de leitura
+     `templates_select_authenticated` (`20260721222207…sql:39-41`) como está — todos os clientes precisam
+     **ler** o catálogo.
+5. **Quem é platform admin é decisão do dono, não sua.** A migration não pode chutar UUIDs. Entregue o
+   `INSERT INTO public.platform_admins (user_id) VALUES ('<uuid>')` como comando pronto na descrição da PR e
+   **chame o dono** para informar o(s) usuário(s). Sem esse passo, a `skill-harvester` responde 403 para
+   todos — o que é fail-closed e correto, mas tem de ser combinado, porque hoje o botão de varredura da UI
+   (`src/services/skillHarvestService.ts:147`) para de funcionar.
+6. **Não derrube a variante de 1 argumento.** Ela ainda é chamada por outros objetos —
+   `supabase/migrations/20260726204355_90a04af6-4543-45c9-91ec-0b63a63cb84b.sql:16`
+   (`get_partition_health_snapshot`), `20260722145902_bffbbc2f-7da7-4f0e-b6a8-be6145c81fd8.sql:102`,
+   `20260722201721_cf84116e-cd8b-4460-a9c4-36f103a6a88f.sql:58,61,68` — e um `DROP FUNCTION` quebraria o
+   painel de saúde do banco. Deixe-a viva e trate a migração dos outros chamadores como "Próximos passos".
+   (Não use `public.has_role()` em nada: ela **não existe neste banco**, como dizem as próprias migrations
+   `20260726204355…sql:1-3` e `20260726205416_3215b858-4366-4e15-9634-11031376ad5c.sql:2`.)
+7. Siga o fluxo de DDL de `docs/agentes/banco.md`: escreva a migration em `supabase/migrations/` com
+   timestamp novo, teste em Postgres descartável, e **não aplique em produção** — PR aberta + dono.
+
+**Arquivos e objetos a tocar:**
+
+- nova migration `supabase/migrations/<AAAAMMDDHHMMSS>_guard_plataforma_catalogo_global.sql`: tabela
+  `public.platform_admins`, função `public.is_platform_admin(uuid)` + grants, `DROP/CREATE` das 3 policies de
+  escrita de `public.openclaw_agent_templates`.
+- `supabase/functions/skill-harvester/index.ts` (`:131-139`).
+- `supabase/deployment-manifest.json`: `source_sha256` da entrada `skill-harvester`, se o repositório exigir.
+
+**Não tocar / armadilhas:** não altere `public.is_workspace_admin(uuid)` nem
+`public.is_workspace_admin(uuid, uuid)` — nem corpo, nem grants (item 6). Não toque na policy de leitura de
+`openclaw_agent_templates`. Não mexa em `public.roles`, `public.user_roles` nem nas suas constraints (item 3).
+Não reaplique nada de `supabase/migrations/20260721222207_805461ec-21b9-4894-a6cc-5ece6840cc86.sql`: já está
+aplicada, e `CREATE OR REPLACE` daquela função reverteria o conserto. Não aplique DDL em produção por MCP:
+nesta sessão **nenhum MCP aponta para `qdlnzopxrlsoljcrcmzv`** (os disponíveis são `pgxfvjmuubtbowutlide`,
+`doufsxqlfjyuvxuezpln` e `tnnnlkbymytvtqngbbqh` — outros sistemas).
+
+**Depende de:** nenhuma · **Libera:** nenhuma
+
+**Risco e como reverter:** o risco real é bloquear quem trabalha: a `skill-harvester` e a edição de templates
+passam a exigir `platform_admin`, e se o item 5 não for feito ninguém tem o papel → 403 para todos. Por isso
+o `INSERT` do dono entra na mesma janela do deploy. Risco de dado: nenhuma coluna existente é alterada,
+nenhuma linha apagada; a migration só cria uma tabela nova, uma função nova e substitui 3 policies.
+Reverter: recriar as 3 policies com o texto original (`20260721222207…sql:43-55`), `git revert` do commit da
+edge e, se quiser limpar, `DROP FUNCTION public.is_platform_admin(uuid)` + `DROP TABLE public.platform_admins`.
+Guarde o texto original das policies na descrição da PR para que o rollback não dependa de ir caçar a
+migration.
+
+**Precisa de aprovação humana antes do merge:** **sim** — migration/DDL em produção, criação de papel de
+plataforma (quem é admin global é decisão do dono) e mudança de quem pode escrever no catálogo compartilhado.
+
+**Como verificar:**
+(a) Em Postgres descartável, com a migration aplicada, três asserções:
+
+```
+-- assinatura existe e é a de 1 argumento uuid
+select p.proname, pg_get_function_identity_arguments(p.oid)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='public' and p.proname in ('is_platform_admin','is_workspace_admin')
+ order by 1,2;
+-- esperado: is_platform_admin(uuid); is_workspace_admin(uuid); is_workspace_admin(uuid, uuid)
+select has_function_privilege('authenticated','public.is_platform_admin(uuid)','EXECUTE');  -- esperado: t
+select policyname, qual, with_check from pg_policies
+ where schemaname='public' and tablename='openclaw_agent_templates' order by policyname;
+-- esperado: as 3 policies de escrita citando is_platform_admin; a de SELECT intacta
+```
+
+(b) `node scripts/db-drift-check.mjs` (precisa de `DB_MCP_URL`) → sem drift novo.
+(c) Depois do deploy da edge, com o JWT de um `workspace_admin` **que não** seja platform admin:
+
+```
+curl -s -o /dev/stderr -w '%{http_code}\n' -X POST \
+  'https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1/skill-harvester' \
+  -H "Authorization: Bearer $JWT_ADMIN_DE_WORKSPACE" -H 'Content-Type: application/json' \
+  --data '{"dryRun":true,"repos":[],"departments":[],"topics":[]}'
+```
+
+Esperado: **`403`**. Com o JWT do usuário inserido em `platform_admins` → `200`.
+(d) `npx vitest run src/test/skill-classifier-parity.test.ts src/test/skill-meta-collection.test.ts` → verde
+(provam que os módulos de `skill-harvester` não foram afetados).
+As verificações (a) e (b) contra **produção** exigem acesso ao banco `qdlnzopxrlsoljcrcmzv`, que não há nesta
+sessão: rode-as no Postgres descartável, registre a saída, e repita em produção com o dono no momento de
+aplicar a migration.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (`npx tsc --noEmit`; `npx eslint supabase/functions/skill-harvester/index.ts`; os vitest de (d))
+- [ ] verificação acima executada, com a evidência registrada (saída das 3 consultas + os 2 status HTTP)
+- [ ] deploy confirmado (migration aplicada pelo dono + run do `Edge Deploy` listando `skill-harvester`)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 078 — Medir e registrar qual dos dois modelos de papel realmente decide, antes de mexer em qualquer um
+
+**Onda / Severidade / Camada:** 1 / **Alta** / RBAC / Banco + Documentação (etapa de medição; não muda comportamento)
+**Achados resolvidos:** RBAC-06 (medição; a decisão é a 307)
+
+**Problema hoje:** há dois modelos de papel no mesmo produto, com vocabulários que não se cruzam, e nenhum
+documento diz qual decide o quê. Conferido no código de hoje:
+
+- **Modelo RBAC** — `user_roles.role_key`, com catálogo e integridade referencial:
+  `role_key TEXT NOT NULL REFERENCES public.roles(key)`
+  (`supabase/migrations/20260405000002_rbac_system.sql:47`); o catálogo tem **exatamente 5 chaves** —
+  `workspace_admin`, `agent_editor`, `agent_viewer`, `operator`, `auditor` (`:119-125`). Lido por
+  `src/hooks/useRBAC.ts:67` (`getUserRole`) → `:73` (`role_key`) → `:105`
+  (`if (state.role === 'workspace_admin') return true`), por `src/contexts/AuthContext.tsx:119-120,134`
+  (gate de MFA) e pelo 3º ramo de `is_workspace_admin`
+  (`supabase/migrations/20260905120000_rls_complete_reconciliation.sql:62-64`). **Quem escreve:** só o gatilho
+  `trg_auto_assign_admin` (`20260405000002_rbac_system.sql:232-251`), que dá `workspace_admin` ao primeiro
+  membro de cada workspace. `assignRole`/`removeRole` (`src/services/rbacService.ts:170,193`) continuam **sem
+  nenhum chamador** (EXECUTADO: `grep -rn "assignRole\|removeRole" src/ supabase/ tests/ e2e/` → só o próprio
+  `rbacService.ts`) — achado RBAC-05 segue de pé.
+- **Modelo Equipe** — `workspace_members.role`, **texto livre**: `role TEXT DEFAULT 'editor'`, sem `CHECK` e
+  sem FK (`supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql:16`; EXECUTADO: nenhum
+  `CHECK` sobre essa coluna em nenhuma das 329 migrations). **Quem escreve:** `handle_new_user` grava
+  `'admin'` no criador do workspace (`20260331110311:33-34`) e a interface grava o que o zod permitir —
+  `z.enum(['admin','editor','viewer','operator'])` (`src/lib/validations/dialogSchemas.ts:10`), via
+  `InviteMemberDialog.tsx:38` → `teamsService.insertWorkspaceMember` (`src/services/teamsService.ts:139-153`).
+  Lido pelo 2º ramo de `is_workspace_admin` (`20260905120000:60`, `role IN ('owner','admin')`), pela RLS de
+  `workspace_secrets` e pelas views `workspace_members_safe`/`_directory`
+  (`supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql:218,220`).
+
+Três consequências já visíveis no código, que ninguém anotou:
+
+1. **`'owner'` e `'admin'` não existem no catálogo RBAC.** O 3º ramo de `is_workspace_admin` aceita
+   `role_key IN ('owner','admin','workspace_admin')` (`20260905120000:63`), mas a FK para `roles(key)` torna
+   `'owner'` e `'admin'` **impossíveis** em `user_roles` — só `workspace_admin` pode casar. Dois terços
+   daquela lista são letra morta.
+2. **`'owner'` é aceito no modelo Equipe e não existe em vocabulário nenhum.** `role IN ('owner','admin')`
+   (`20260905120000:60`) casa com um texto que o catálogo não tem, o zod não oferece e nenhuma rotina grava.
+   É a porta do RBAC-07.
+3. **Os dois vocabulários já se misturam dentro de um arquivo só.** `teamsService.inviteMember` declara
+   `role: RoleKey = 'agent_viewer'` (`src/services/teamsService.ts:83`) e manda isso em `p_role`
+   (`:95`) para `workspace_members.role`; `updateMemberRole(…, newRole: RoleKey)` (`:129-132`) faz `update`
+   direto na mesma coluna com o vocabulário RBAC. Nenhuma das duas tem chamador na interface hoje (EXECUTADO:
+   `grep -rn "updateMemberRole\|inviteMember" src/ | grep -v teamsService` → só
+   `src/test/extended-services.test.ts:143,145`), mas estão tipadas e prontas para serem ligadas pela
+   etapa 057 — e aí passariam a gravar `agent_editor` numa coluna cujo teste de admin só casa `admin`.
+
+E o documento de arquitetura de referência **contradiz a implementação**: ADR-005 diz, textualmente,
+"`workspace_members.role` stores user roles per workspace" (`docs/adr/005-rbac-client-side.md:13`), enquanto
+`useRBAC` — citado na linha 11 do mesmo ADR — lê `user_roles.role_key`.
+
+**Causa raiz:** o modelo RBAC (`roles`/`permissions`/`user_roles`) foi adicionado em
+`20260405000002_rbac_system.sql`, 5 dias depois de `workspace_members` já existir e já ser a base das
+policies, e nunca houve uma etapa que aposentasse um dos dois. `is_workspace_admin` foi então escrito com um
+`OR` entre os três caminhos (`20260905120000:54-66`), o que faz os dois modelos funcionarem ao mesmo tempo e
+esconde a duplicidade: enquanto qualquer um dos ramos responder `true`, nada quebra, e ninguém descobre qual
+ramo respondeu.
+
+**Caminho recomendado:**
+
+1. **Comece por aqui, e não pela unificação.** A tentação é abrir uma PR que "junta os dois modelos": não
+   faça. Unificar é apagar um caminho de permissão de produção sem saber quem hoje passa por ele — se o ramo
+   que você remover for o único que torna alguém admin, você tranca o dono fora do produto dele, e a RLS não
+   tem como devolver. Esta etapa **não muda uma linha de comportamento**: ela produz o inventário que
+   permite a 307 decidir com número na mão.
+2. Monte o inventário em **duas metades**. A metade de código você consegue fechar nesta sessão, sem banco:
+   liste todo leitor e todo escritor de cada coluna. Use o grafo primeiro, como manda o AGENTS.md:
+   `graphify query "quem lê user_roles.role_key e workspace_members.role"`, e só depois
+   `grep -rn "role_key" src/ supabase/` e `grep -rn "workspace_members" supabase/migrations/ | grep -i role`.
+   Fechar essa metade é o que impede a 307 de escolher pelo que "parece mais moderno".
+3. A metade de banco exige acesso ao projeto `qdlnzopxrlsoljcrcmzv` — **marque como pendente de acesso ao
+   banco, não invente**. As três consultas que resolvem estão no campo "Como verificar". O que elas precisam
+   responder é só isto: quantas linhas existem em cada tabela, quais valores distintos de papel existem em
+   cada uma, e **quantos usuários seriam admin por cada ramo de `is_workspace_admin` isoladamente**.
+   Essa última é a única que decide a 307: se um ramo é o único que torna alguém admin, ele é a fonte de
+   verdade de fato, qualquer que seja a intenção original.
+4. Grave o resultado em `docs/qa/05-PROGRESSO.md`, na forma de tabela (coluna → escritores → leitores →
+   linhas em produção → valores distintos), e **não** num documento novo: o montador do plano e as etapas
+   seguintes leem esse arquivo, e um relatório solto em `docs/` some do fluxo (há 60+ arquivos de auditoria
+   lá que ninguém lê).
+5. **Atalho a evitar:** concluir pelo `ESTADO-ATUAL.md` §2.2 ("210 de 215 tabelas vazias") que as duas
+   tabelas estão vazias e que portanto dá para unificar sem medir. `workspace_members` recebe linha no
+   signup pelo `handle_new_user` (`20260331110311:33-34`) e `user_roles` recebe pelo
+   `trg_auto_assign_admin` — são, por construção, duas das tabelas que **não** estão vazias. Conte.
+
+**Arquivos e objetos a tocar:** `docs/qa/05-PROGRESSO.md` (acrescentar a seção de inventário). Nenhum arquivo
+de `src/`, `supabase/` ou `scripts/`. Objetos lidos (só leitura): tabelas `user_roles`, `workspace_members`,
+`roles`; função `public.is_workspace_admin(uuid, uuid)`.
+
+**Não tocar / armadilhas:** não altere `is_workspace_admin`, `useRBAC.ts`, `teamsService.ts`,
+`dialogSchemas.ts` nem nenhuma migration nesta etapa — a mudança é a 308. Não rode nada que escreva no
+projeto oficial: diagnóstico em produção é **só leitura** (`docs/agentes/banco.md:13`). **Armadilha:** não
+conte "quem é admin" chamando `is_workspace_admin` — ela faz `OR` dos três ramos e devolve `true` sem dizer
+qual ramo venceu; é exatamente a informação que você precisa. Conte cada ramo com sua própria consulta, como
+no campo "Como verificar".
+
+**Depende de:** nenhuma · **Libera:** 101, 102, 103
+
+**Risco e como reverter:** nenhum risco de comportamento — a etapa não toca código executável. Reverter é
+`git revert` do commit de documentação.
+
+**Precisa de aprovação humana antes do merge:** **não** — só documentação, sem DDL, sem segredo, sem
+workflow, sem mudança de comportamento.
+
+**Como verificar:**
+Metade de código (executável agora, sem banco):
+`grep -rn "role_key" src/ | wc -l` e `grep -rn "updateMemberRole\|assignRole\|p_role" src/ | wc -l` → cada
+ocorrência tem de aparecer classificada como leitor ou escritor na tabela gravada em `05-PROGRESSO.md`;
+nenhuma sobrando.
+Metade de banco — **exige acesso ao projeto `qdlnzopxrlsoljcrcmzv`** (nenhum MCP desta sessão aponta para ele;
+sem acesso, registre como pendente e não estime):
+
+```sql
+-- (a) volume e vocabulário de cada modelo
+SELECT 'user_roles' AS modelo, role_key AS papel, count(*) FROM public.user_roles GROUP BY 1,2
+UNION ALL
+SELECT 'workspace_members', role, count(*) FROM public.workspace_members GROUP BY 1,2
+ORDER BY 1,3 DESC;
+
+-- (b) quantos admins cada ramo de is_workspace_admin produz, isoladamente
+SELECT
+  (SELECT count(*) FROM public.workspaces)                                       AS ramo1_owner_id,
+  (SELECT count(*) FROM public.workspace_members WHERE role IN ('owner','admin')) AS ramo2_members,
+  (SELECT count(*) FROM public.user_roles
+     WHERE role_key IN ('owner','admin','workspace_admin'))                       AS ramo3_user_roles;
+
+-- (c) existe papel gravado fora de todo vocabulário? (alimenta o CHECK da etapa 081)
+SELECT DISTINCT role FROM public.workspace_members
+WHERE role IS NULL OR role NOT IN ('owner','admin','editor','viewer','operator');
+```
+
+Resultado esperado: as três consultas respondem e os números entram na tabela do `05-PROGRESSO.md`. A (b) é a
+que fecha a etapa: o ramo com contagem maior que zero quando os outros são zero é a fonte de verdade de fato,
+e é esse número que a 307 cita.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (não se aplica: só Markdown)
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (não se aplica)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 079 — Escolher `workspace_members.role` como fonte única de verdade de papel e registrar em ADR-007
+
+**Onda / Severidade / Camada:** 1 / **Alta** / RBAC / Arquitetura (decisão; não muda comportamento)
+**Achados resolvidos:** RBAC-06 (decisão; a execução é a 308)
+
+**Problema hoje:** enquanto houver dois modelos, qualquer correção de permissão fecha um caminho e deixa o
+outro aberto, e o produto não tem onde consultar qual é o certo. Isso já está bloqueando outra etapa: a 055
+("Criar o caminho que atribui papel a um usuário") abre dizendo, no próprio passo 1, que a decisão do
+RBAC-06 tem de vir antes — porque uma tela de atribuição escreve num modelo e é lida pelo outro. Hoje não
+existe ADR que decida: o ADR-005 **afirma** `workspace_members.role`
+(`docs/adr/005-rbac-client-side.md:13`) e, três linhas acima, cita como mecanismo o `useRBAC`
+(`:11`), que lê `user_roles.role_key` (`src/hooks/useRBAC.ts:67,73`). O documento contradiz o código que ele
+mesmo descreve.
+
+**Causa raiz:** não é um bug de código — é uma decisão de arquitetura que nunca foi tomada. A causa de o
+sistema conviver com dois modelos é o `OR` de `is_workspace_admin`
+(`supabase/migrations/20260905120000_rls_complete_reconciliation.sql:54-66`): com ele, os dois funcionam
+simultaneamente, nada falha, e a dívida nunca cobra juros visíveis.
+
+**Caminho recomendado:**
+
+1. **A escolha não é de gosto: é a leitura do que escreve e do que é lido.** Vá pelo que o código faz hoje,
+   não pelo que é mais elaborado. O modelo Equipe (`workspace_members.role`) é o único com **escritor vivo
+   na interface** — `InviteMemberDialog.tsx:38` → `insertWorkspaceMember`
+   (`src/services/teamsService.ts:139-153`) → RPC → `INSERT INTO workspace_members` — e o único alimentado no
+   signup (`handle_new_user`, `20260331110311:33-34`). O modelo RBAC (`user_roles.role_key`) tem catálogo
+   bonito e **zero escritores de produto**: `assignRole`/`removeRole` seguem sem chamador
+   (`src/services/rbacService.ts:170,193`, achado RBAC-05) e a única escrita é o paliativo
+   `trg_auto_assign_admin` (`20260405000002_rbac_system.sql:232-251`). Além disso, o modelo Equipe é o que a
+   RLS usa em escala: `role IN ('owner','admin')` aparece em `workspace_secrets` e nas policies de LGPD
+   (`20260724000010_lgpd_required_tables.sql:235,292,333`). Escolher o modelo RBAC significaria reescrever
+   essas policies; escolher o modelo Equipe significa **apagar um ramo de função e corrigir tipos no front**.
+   Recomendação: **`workspace_members.role` é a fonte de verdade**, e é também o que o ADR-005 já diz.
+2. Escreva `docs/adr/007-papel-fonte-unica.md` seguindo o formato dos seis ADRs existentes (Status / Date /
+   Context / Decision / Rationale / Consequences — veja `docs/adr/005-rbac-client-side.md`) e acrescente a
+   linha na tabela de `docs/adr/README.md:8-14`. O ADR tem de registrar, explicitamente: (a) o vocabulário
+   oficial; (b) que `user_roles`/`roles`/`permissions` continuam sendo o mapa **papel → permissão** (é o que
+   `getUserPermissions` lê, `src/services/rbacService.ts:142-168`), e **não** mais a fonte de quem tem qual
+   papel; (c) os números da etapa 078 que sustentam a escolha.
+3. **Decida o vocabulário com o catálogo na mão, e aqui está a parte que erra fácil.** O catálogo `roles`
+   tem `workspace_admin`, `agent_editor`, `agent_viewer`, `operator`, `auditor`
+   (`20260405000002_rbac_system.sql:119-125`); a interface oferece `admin`, `editor`, `viewer`, `operator`
+   (`src/lib/validations/dialogSchemas.ts:10`). **Não renomeie as linhas existentes de
+   `workspace_members.role` para as chaves do catálogo**: `handle_new_user` grava `'admin'` no criador de
+   todo workspace e `is_workspace_admin` casa `'admin'`; um `UPDATE … SET role='workspace_admin'` feito
+   antes da 308 remove o admin de **todos** os workspaces de uma vez. A ordem segura é: o ADR adota o
+   vocabulário **da interface** (`admin`, `editor`, `viewer`, `operator`) para `workspace_members.role`, que
+   é o que já está gravado, e trata a tradução para as chaves de `roles` como um mapa explícito no código —
+   a ser ligado pela 308, não por um `UPDATE` em massa.
+4. **Atalho a evitar:** "manter os dois e documentar que os dois valem". É o estado de hoje com um ADR em
+   cima, e é pior que nada: dá cobertura formal para a próxima pessoa escrever no modelo errado. Também evite
+   decidir "fonte única é `user_roles` porque tem FK": a FK é um argumento real de qualidade, mas o preço é
+   reescrever as policies de `workspace_secrets` e de LGPD, e a 309 resolve a falta de validação no modelo
+   Equipe com um `CHECK`, sem essa reescrita.
+5. Esta etapa **não muda comportamento** — nenhuma migration, nenhum `.ts`. É o documento que autoriza a 308.
+   Se o dono escolher o outro modelo, a 308 muda de conteúdo e a 309 muda a lista do `CHECK`; por isso as
+   duas dependem desta.
+
+**Arquivos e objetos a tocar:** `docs/adr/007-papel-fonte-unica.md` (novo); `docs/adr/README.md` (uma linha
+na tabela do índice); `docs/qa/05-PROGRESSO.md` (registro da decisão). Nenhum arquivo executável.
+
+**Não tocar / armadilhas:** não edite o ADR-005 para "corrigi-lo" — ADR aceito não se reescreve; o 007
+supersede e cita o 005 (é como `docs/adr/README.md` organiza a série). Não rode `UPDATE` em
+`workspace_members` nem em `user_roles`. Não remova o gatilho `trg_auto_assign_admin` aqui: enquanto a 055
+não ligar a atribuição pela interface, ele é a única coisa que torna alguém admin no modelo RBAC, e removê-lo
+antes pode deixar workspaces novos sem nenhum admin.
+
+**Depende de:** 078 · **Libera:** 102, 103, 061
+
+**Risco e como reverter:** zero risco técnico (só Markdown); risco de negócio alto se a escolha estiver
+errada, porque a 308 e a 309 a executam em produção. É por isso que a evidência numérica da 306 tem de estar
+no ADR. Reverter: `git revert` e marcar o ADR como `Superseded`.
+
+**Precisa de aprovação humana antes do merge:** **sim** — é mudança de arquitetura e define o modelo de
+permissão do produto (regra do AGENTS.md: arquitetura chama o dono).
+
+**Como verificar:**
+`ls docs/adr/007-papel-fonte-unica.md` → existe; `grep -n "007" docs/adr/README.md` → a linha está na tabela
+do índice. `grep -nE "workspace_members\.role|user_roles\.role_key" docs/adr/007-papel-fonte-unica.md` → o
+ADR nomeia as duas colunas e diz qual decide. `grep -n "ramo2_members\|ramo3_user_roles" docs/adr/007-papel-fonte-unica.md`
+→ os números medidos na 306 estão citados (se a 306 ficou pendente de acesso ao banco, o ADR tem de dizer
+isso em "Context", em vez de trazer número inventado). Registre o link da PR aprovada pelo dono em
+`docs/qa/05-PROGRESSO.md`.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (não se aplica: só Markdown)
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (não se aplica)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 080 — Fazer `is_workspace_admin` ler só a fonte escolhida e tipar o front com o mesmo vocabulário
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Banco (função SECURITY DEFINER) + Frontend (tipos/serviços)
+**Achados resolvidos:** RBAC-06
+
+**Problema hoje:** `is_workspace_admin(_user_id, _workspace_id)` responde `true` por **três** caminhos ligados
+por `OR` (`supabase/migrations/20260905120000_rls_complete_reconciliation.sql:54-66`):
+
+```sql
+  SELECT EXISTS (SELECT 1 FROM public.workspaces
+                 WHERE id = _workspace_id AND owner_id = _user_id)            -- :56-58
+  OR EXISTS (SELECT 1 FROM public.workspace_members
+             WHERE workspace_id = … AND user_id = … AND role IN ('owner','admin'))        -- :60
+  OR EXISTS (SELECT 1 FROM public.user_roles
+             WHERE workspace_id = … AND user_id = … AND role_key IN ('owner','admin','workspace_admin'))  -- :63
+```
+
+É a função que decide admin em todo o resto: `invite_workspace_member` a chama como porteiro
+(`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql:2465`), as views
+`workspace_members_safe`/`_directory` a usam para decidir quem vê e-mail
+(`supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql:218,220`) e `get_current_oncall` a usa
+para liberar e-mail de plantonista (`20260418174123_a78c29c9-123c-4a64-9855-64d956286345.sql:18`). Com os
+três ramos vivos, dois modelos de papel concedem o mesmo privilégio, e o ramo 3 carrega dois valores que a FK
+para `roles(key)` (`20260405000002_rbac_system.sql:47`) torna **impossíveis** (`'owner'`, `'admin'`).
+
+No front, o mesmo vocabulário trocado: `teamsService.inviteMember` declara `role: RoleKey = 'agent_viewer'`
+(`src/services/teamsService.ts:83`) e envia em `p_role` (`:95`) para `workspace_members.role`, e
+`updateMemberRole(…, newRole: RoleKey)` (`:129-132`) faz `update` direto na mesma coluna com o vocabulário
+RBAC — enquanto o único caminho que a interface usa, `insertWorkspaceMember` (`:139-153`), recebe
+`role: string` vindo do zod com o vocabulário Equipe (`src/lib/validations/dialogSchemas.ts:10`).
+
+**Causa raiz:** o `OR` foi escrito para não quebrar nada durante a reconciliação de RLS de setembro
+(`20260905120000`), e tornou-se permanente. Um `OR` entre fontes de verdade concorrentes é sempre a fonte mais
+permissiva das duas: o privilégio passa se **qualquer** uma concordar, e nenhuma consegue revogá-lo sozinha —
+é por isso que o RBAC-08 (remover membro não remove privilégio) existe como consequência deste mesmo `OR`.
+
+**Caminho recomendado:**
+
+1. **Comece pelo front, não pela migration, e entregue os dois no mesmo PR.** A ordem importa pelo motivo
+   oposto ao intuitivo: a migration é a parte reversível (uma função, `CREATE OR REPLACE`), e o front é o que
+   decide o que será **gravado** de agora em diante. Se você estreitar a função para
+   `role IN ('admin','owner')` e deixar `updateMemberRole(newRole: RoleKey)` tipado no vocabulário RBAC, a
+   etapa 057 — que, no passo 2 dela, liga um seletor de papel chamando exatamente essa função — passa a
+   gravar `agent_editor`/`workspace_admin` numa coluna cujo teste de admin só casa `admin`. Resultado: o dono
+   promove alguém pela tela, a tela confirma, e a pessoa fica sem nada. Silencioso, e indistinguível de um
+   bug de RLS.
+2. No front: faça `teamsService` falar **um** vocabulário, o da fonte escolhida. Exporte o tipo do papel de
+   equipe a partir do zod que já existe (`src/lib/validations/dialogSchemas.ts:10` →
+   `InviteMemberInput['role']`, já exportado como `InviteMemberInput` em `:12`) e troque `RoleKey` por ele nas
+   assinaturas de `inviteMember` (`:83`) e `updateMemberRole` (`:129`), corrigindo o default de
+   `'agent_viewer'` para `'viewer'`. **Reuse o schema que existe; não crie um `type WorkspaceRole` novo** —
+   duplicar a lista é refazer o RBAC-06 numa escala menor. `RoleKey` (`src/services/rbacService.ts:86`)
+   **permanece** como está: ele continua descrevendo o catálogo `roles`, que segue sendo o mapa papel →
+   permissão lido por `getUserPermissions` (`:142-168`).
+3. Na migration: `CREATE OR REPLACE FUNCTION public.is_workspace_admin(uuid, uuid)` com **dois** ramos — o
+   de `workspaces.owner_id` (é um conceito diferente de papel: é a propriedade do workspace, e tem de ficar) e
+   o de `workspace_members.role`, com a lista do ADR-007. Remova o ramo de `user_roles`. Copie o cabeçalho da
+   definição de hoje tal como está — `LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public`
+   (`20260905120000:48-52`) — e repita depois o `REVOKE … FROM PUBLIC` e o
+   `GRANT … TO authenticated, service_role` (`:68-69`): `CREATE OR REPLACE` preserva os grants, mas a
+   migration tem de ser idempotente e legível isolada.
+4. **Não** remova `'owner'` da lista do ramo 2 nesta etapa, por mais que ele não exista em vocabulário
+   nenhum: essa é a etapa 081, que o bloqueia na escrita com um `CHECK` **antes** de tirá-lo da leitura. Tirar
+   da leitura primeiro é o único caminho que pode trancar o dono fora: se existir em produção uma linha com
+   `role = 'owner'` que hoje é o único admin de um workspace (a consulta (a) da etapa 078 responde isso),
+   remover o valor da leitura revoga esse admin na hora, e sem admin ninguém consegue se repromover.
+5. **Atalho a evitar:** "deixa o `OR` e só tira `'owner'`". Não resolve o RBAC-06 — continuam dois modelos — e
+   não resolve o RBAC-08, porque a linha de `user_roles` sobrevivente continua concedendo admin a quem já foi
+   removido de `workspace_members` (`src/services/teamsService.ts:104-110` apaga só de `workspace_members`).
+   Remover o ramo 3 é o que fecha os dois de uma vez.
+6. Antes de abrir a PR, confirme que o ramo 3 não é o único admin de ninguém: consulta (b) da etapa 078. Se
+   `ramo3_user_roles` > 0 e `ramo2_members` = 0 para algum workspace, a migration precisa de um passo prévio
+   de equalização (gravar `role = 'admin'` em `workspace_members` para esses usuários) **na mesma migration e
+   antes** do `CREATE OR REPLACE` — senão o merge revoga admins reais.
+
+**Arquivos e objetos a tocar:** `src/services/teamsService.ts` (assinaturas de `inviteMember` em `:80-83` e
+`updateMemberRole` em `:129`; o default de papel em `:83`); nova migration
+`supabase/migrations/<AAAAMMDDHHMMSS>_is_workspace_admin_fonte_unica.sql`. Objeto de banco: função
+`public.is_workspace_admin(uuid, uuid)`.
+
+**Não tocar / armadilhas:** não toque na sobrecarga de 1 argumento `is_workspace_admin(uuid)`
+(`20260721222207_…`, citada em `20260905140000_security_hotfix_validation.sql:73`) — é outra assinatura, com
+outros chamadores. Não altere `src/hooks/useRBAC.ts:105` (atalho de `workspace_admin`, decisão do ADR-005) nem
+`src/contexts/AuthContext.tsx:119-134` (gate de MFA lê `user_roles`; tirá-lo do ar é outra etapa). Não
+derrube a tabela `user_roles` nem o gatilho `trg_auto_assign_admin`: ele continua gravando, e o que muda é
+que ninguém mais **concede admin** por ali. Não mexa em `src/integrations/supabase/types.ts` à mão (arquivo
+gerado). **Armadilha de deploy:** merge na `main` publica o front na Vercel na hora
+(`docs/agentes/deploy.md`), mas **migration não sobe no merge** — a aplicação em produção é pelo fluxo de
+`docs/agentes/banco.md`, com o dono. Entre o deploy do front e a aplicação da migration o sistema fica
+consistente (front novo escrevendo vocabulário Equipe, função antiga aceitando os dois); na ordem inversa,
+não.
+
+**Depende de:** 078, 079 · **Libera:** 103, 061
+
+**Risco e como reverter:** **alto** — é a função que decide admin em todas as policies e views citadas. Risco
+concreto: revogar o admin de quem só era admin pelo ramo 3 (mitigado pelo passo 6). Reverter o front:
+`git revert`. Reverter a função: aplicar de novo a definição de três ramos de
+`20260905120000_rls_complete_reconciliation.sql:47-66` — **copie esse bloco para o corpo da PR antes de
+mergear**, para que o rollback não dependa de alguém achar a migration certa entre 329 arquivos.
+
+**Precisa de aprovação humana antes do merge:** **sim** — DDL em produção (substitui função `SECURITY
+DEFINER` usada por RLS) e executa mudança de arquitetura.
+
+**Como verificar:**
+Front, executável agora:
+`npx tsc --noEmit` → zero erro; `npx eslint src/services/teamsService.ts` → zero erro (as regras
+`nexus-design/*` e `@typescript-eslint/no-explicit-any` são gate de CI com zero tolerância);
+`npx vitest run src/test/extended-services.test.ts src/test/dialog-validations.test.ts` → verde;
+`grep -n "RoleKey" src/services/teamsService.ts` → **nenhuma** ocorrência nas assinaturas de `inviteMember` e
+`updateMemberRole`.
+Banco, em **Postgres descartável** (nunca no projeto oficial — `docs/agentes/banco.md:13`): carregue as
+migrations, crie um workspace com um membro `role = 'editor'` e uma linha
+`user_roles(role_key = 'workspace_admin')` para esse mesmo usuário, e rode
+`SELECT public.is_workspace_admin('<uid>', '<ws>');` → **`false`** (antes da etapa era `true` pelo ramo 3);
+depois `UPDATE workspace_members SET role = 'admin' WHERE user_id = '<uid>';` e repita → **`true`**.
+Em produção, após a aplicação (**exige acesso ao projeto `qdlnzopxrlsoljcrcmzv`**):
+`SELECT prosrc FROM pg_proc WHERE proname = 'is_workspace_admin' AND pronargs = 2;` → o texto **não** contém
+`user_roles`.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (front na Vercel + migration aplicada pelo fluxo de `banco.md`)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 081 — `invite_workspace_member` recusa papel fora do vocabulário, e `'owner'` deixa de ser concedível
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Banco (função + constraint) / Escalada de privilégio
+**Achados resolvidos:** RBAC-07 (metade do papel)
+
+**Problema hoje:** `invite_workspace_member` recebe `p_role text` e grava **o texto que vier**, sem `CHECK`
+nem validação. Definição em vigor no repositório — a mais recente das duas, de 26/11, idêntica à medida pela
+auditoria: `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql:2447-2481`, com
+`p_role text DEFAULT 'agent_viewer'` em `:2450` e
+`INSERT INTO public.workspace_members (workspace_id, user_id, role, name) VALUES (…, p_role, …)` em
+`:2473-2474` (origem: `20260418174123_a78c29c9-123c-4a64-9855-64d956286345.sql:59,82-83`). A coluna também
+não defende: `role TEXT DEFAULT 'editor'`, sem `CHECK` e sem FK
+(`supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql:16`; EXECUTADO: nenhum `CHECK`
+sobre ela em nenhuma das 329 migrations).
+
+A escalada, com os números de hoje: a função é `SECURITY DEFINER` e tem
+`GRANT EXECUTE … TO authenticated` (`20261126230000:4432`), ou seja **qualquer usuário autenticado alcança a
+RPC direto pelo PostgREST** — a validação da interface
+(`z.enum(['admin','editor','viewer','operator'])`, `src/lib/validations/dialogSchemas.ts:10`) não é barreira
+nenhuma, é só o formulário. Um `admin` de workspace chama a RPC com `p_role = 'owner'`, a linha entra, e o 2º
+ramo de `is_workspace_admin` aceita `role IN ('owner','admin')`
+(`supabase/migrations/20260905120000_rls_complete_reconciliation.sql:60`) — o convidado passa a admin por um
+valor que **não existe em vocabulário nenhum**: não está no catálogo `roles`
+(`20260405000002_rbac_system.sql:119-125`, 5 chaves, nenhuma é `owner`), não está no zod, não está em
+`roleLabels` da tela (`src/pages/TeamPage.tsx:14` lista `owner` só como rótulo de exibição) e nenhuma rotina
+do produto o grava. É um valor que só serve para escalar.
+
+**Causa raiz:** `workspace_members.role` nasceu como texto livre em 31/03 e nunca ganhou catálogo, enquanto
+`user_roles.role_key` nasceu com FK para `roles(key)` cinco dias depois. A função de convite foi escrita em
+cima da coluna sem catálogo, e `is_workspace_admin` foi escrita aceitando um valor (`'owner'`) que a coluna
+sem catálogo permitia gravar — a falta de constraint e o excesso na lista de leitura são a mesma causa vista
+dos dois lados.
+
+**Caminho recomendado:**
+
+1. **Valide dentro da função primeiro; a constraint de tabela vem depois, na mesma migration, como
+   `NOT VALID`.** A ordem é o ponto desta etapa. A tentação é escrever
+   `ALTER TABLE workspace_members ADD CONSTRAINT … CHECK (role IN (…))` e pronto: em produção isso **valida
+   todas as linhas existentes na hora** e, se existir uma única linha com papel fora da lista — e a consulta
+   (c) da etapa 078 existe justamente porque ninguém sabe se existe —, o `ALTER TABLE` falha e a migration
+   inteira aborta, ou pior, passa num ambiente e aborta no outro. Com `NOT VALID`, a constraint **vale para
+   todo `INSERT`/`UPDATE` novo** e não examina o passado; depois de a consulta (c) voltar vazia, um
+   `ALTER TABLE … VALIDATE CONSTRAINT` fecha o histórico — e isso é uma etapa de limpeza, não esta.
+2. Na função: logo depois do porteiro de admin que já existe (`20261126230000:2464-2469`), acrescente a
+   recusa, no mesmo estilo de `RAISE EXCEPTION` que a função e as vizinhas já usam — veja
+   `get_pending_invites_for_email`, que faz `RAISE EXCEPTION 'forbidden: can only query own invites'`
+   (`20260418174123:42-44`). **Siga esse padrão de mensagem** (`forbidden: …`): é o que a interface já exibe
+   cru no toast (`src/components/dialogs/InviteMemberDialog.tsx:49`, `e.message`), e o front não precisa de
+   mudança nenhuma para dar um erro legível.
+3. A lista permitida é a do ADR-007 (etapa 079) — `'admin'`, `'editor'`, `'viewer'`, `'operator'` se a escolha
+   foi o vocabulário da interface — e **`'owner'` fica fora dela, de propósito**. Owner não é papel de
+   membro: é `workspaces.owner_id`, lido pelo 1º ramo de `is_workspace_admin` (`20260905120000:56-58`) e pelo
+   próprio porteiro do convite (`20261126230000:2466`). Deixar `'owner'` gravável em
+   `workspace_members.role` é manter dois jeitos de ser dono, um deles concedível por quem não é dono.
+4. Troque também o default da assinatura: `p_role text DEFAULT 'agent_viewer'` (`20261126230000:2450`) é do
+   **outro** vocabulário — um convite que confia no default grava hoje um papel que o 2º ramo de
+   `is_workspace_admin` não casa, que `roleLabels` (`src/pages/TeamPage.tsx:14`) não traduz e que a tela
+   mostra cru. Use `'viewer'`. **Cuidado:** mudar o default **não** muda a assinatura (o tipo dos argumentos é
+   o mesmo), então `CREATE OR REPLACE` basta e os `GRANT` sobrevivem; já mudar o **tipo** ou a **quantidade**
+   de argumentos exigiria `DROP FUNCTION`, que **apaga o grant** e derruba o convite até alguém notar — não
+   faça.
+5. **Atalho a evitar:** corrigir só o zod do formulário, ou só o TypeScript. `src/services/teamsService.ts:95`
+   e `:150` mandam `p_role` para uma RPC que qualquer `authenticated` chama direto pelo PostgREST com
+   `curl`; validação no cliente, aqui, é decoração. E não conte com o `verify_jwt` das edges como camada
+   nenhuma: foi medido em 01/12 que o gateway **não** o aplica nas functions já publicadas. A defesa real
+   desta etapa é `auth.uid()` dentro da função — que vem do JWT verificado pelo **PostgREST/GoTrue**, caminho
+   diferente e não afetado pela falha das edges — mais o `CHECK` na coluna.
+6. Ordem entre esta etapa e a 308: esta **tem de ir antes** de alguém remover `'owner'` da leitura de
+   `is_workspace_admin`. Bloqueie a escrita primeiro (aqui), remova da leitura depois — nessa ordem, nenhum
+   admin existente perde privilégio no caminho.
+
+**Arquivos e objetos a tocar:** nova migration
+`supabase/migrations/<AAAAMMDDHHMMSS>_invite_valida_papel.sql`, contendo
+`CREATE OR REPLACE FUNCTION public.invite_workspace_member(uuid, text, text, text, uuid)` (corpo copiado de
+`20261126230000:2447-2481`, com a validação e o novo default) e
+`ALTER TABLE public.workspace_members ADD CONSTRAINT workspace_members_role_check CHECK (role IN (…)) NOT VALID`.
+Objetos: função `public.invite_workspace_member(uuid,text,text,text,uuid)`, tabela
+`public.workspace_members`.
+
+**Não tocar / armadilhas:** não altere `is_workspace_admin` nesta etapa (é a 308) nem a lista
+`role IN ('owner','admin')` — a sequência correta é escrita primeiro, leitura depois. Não toque em
+`user_roles`, `roles` nem `role_permissions`. Não faça `DROP FUNCTION` (perde o
+`GRANT EXECUTE … TO authenticated` de `20261126230000:4432`). Não adicione `VALIDATE CONSTRAINT` aqui.
+**Armadilha:** `handle_new_user` grava `role = 'admin'` direto na tabela, sem passar pela RPC
+(`20260331110311:33-34`) — ele **não** é atingido pela validação da função, só pelo `CHECK`; confirme que
+`'admin'` está na lista do `CHECK`, ou todo signup novo passa a falhar no gatilho e **ninguém consegue se
+cadastrar**. Essa é a maneira mais rápida de derrubar o produto nesta etapa.
+
+**Depende de:** 078, 079 · **Libera:** 102, 104
+
+**Risco e como reverter:** médio-alto. O risco real é o `CHECK` barrar um caminho de escrita que você não
+mapeou — e `handle_new_user` é um deles. Mitigação: a consulta (c) da etapa 078 antes de escrever a lista, e o
+teste em Postgres descartável abaixo, que inclui o signup. Reverter:
+`ALTER TABLE public.workspace_members DROP CONSTRAINT workspace_members_role_check;` e
+`CREATE OR REPLACE FUNCTION` com o corpo de `20261126230000:2447-2481` — **cole esse corpo no texto da PR**
+antes de mergear.
+
+**Precisa de aprovação humana antes do merge:** **sim** — DDL em produção (constraint nova em tabela com dado
+e substituição de função `SECURITY DEFINER`).
+
+**Como verificar:**
+Em **Postgres descartável** (`docs/agentes/banco.md:13`), com as migrations carregadas e um usuário admin de
+um workspace autenticado como ele (`SET request.jwt.claims` ou o papel que o harness usar):
+
+```sql
+-- 1. papel válido entra
+SELECT public.invite_workspace_member('<ws>', 'ok@x.invalid', 'editor', 'Ok', NULL);           -- devolve uuid
+-- 2. 'owner' é recusado
+SELECT public.invite_workspace_member('<ws>', 'esc@x.invalid', 'owner', 'Esc', NULL);          -- ERRO 'forbidden: …'
+-- 3. texto qualquer é recusado
+SELECT public.invite_workspace_member('<ws>', 'lixo@x.invalid', 'superadmin', NULL, NULL);     -- ERRO 'forbidden: …'
+-- 4. o CHECK pega também a escrita direta na tabela
+INSERT INTO public.workspace_members (workspace_id, user_id, role) VALUES ('<ws>', '<uid>', 'owner');  -- ERRO 23514
+-- 5. o signup continua funcionando (handle_new_user grava 'admin')
+SELECT role FROM public.workspace_members WHERE user_id = '<uid-recem-criado>';                -- 'admin'
+```
+
+Resultados esperados: 1 e 5 passam; 2, 3 e 4 falham com erro. Complemento com o harness que já existe:
+`npx vitest run tests/rls/` contra um projeto de teste (`tests/rls/setup.ts:28-32` — auto-skip sem
+`SUPABASE_SERVICE_ROLE_KEY`, então confirme no log que **não** saiu `RLS tests skipped`). Em produção, após a
+aplicação (**exige acesso ao projeto `qdlnzopxrlsoljcrcmzv`**):
+`SELECT conname, convalidated FROM pg_constraint WHERE conrelid = 'public.workspace_members'::regclass;` →
+`workspace_members_role_check` presente, `convalidated = false` (esperado, é `NOT VALID`).
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (SQL: `npx vitest run tests/rls/` sem skip)
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (migration aplicada pelo fluxo de `banco.md`, com o dono)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 082 — `invite_workspace_member` resolve o usuário pelo e-mail e deixa de aceitar `p_user_id` do chamador
+
+**Onda / Severidade / Camada:** 1 / **Alta** / Banco (função SECURITY DEFINER) + Frontend / Isolamento entre inquilinos
+**Achados resolvidos:** RBAC-07 (metade do `p_user_id`)
+
+**Problema hoje:** a função aceita a **identidade do convidado como parâmetro** e a grava sem conferir nada.
+Definição em vigor, `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql:2452` (`p_user_id uuid
+DEFAULT NULL`), `:2471` e `:2473-2474`:
+
+```sql
+  v_user_id := COALESCE(p_user_id, gen_random_uuid());                       -- :2471
+  INSERT INTO public.workspace_members (workspace_id, user_id, role, name)
+  VALUES (p_workspace_id, v_user_id, p_role, p_name)                         -- :2473-2474
+```
+
+O porteiro de `:2464-2469` só checa que **o chamador** é admin **daquele** workspace; nada checa de quem é o
+UUID que entra. Então um admin de um workspace qualquer chama a RPC com o `user_id` de um usuário **de outro
+inquilino** e cria uma linha de `workspace_members` para ele. A partir daí esse usuário tem o workspace do
+atacante em `get_user_workspace_ids` — e é essa função que define o escopo de praticamente toda a RLS e das
+views `workspace_members_safe`/`workspace_members_directory`
+(`supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql:218,220`). O caminho é alcançável sem a
+interface: `GRANT EXECUTE … TO authenticated` (`20261126230000:4432`), RPC exposta pelo PostgREST. E a
+interface já passa o parâmetro adiante: `src/services/teamsService.ts:152` manda
+`p_user_id: member.user_id ?? undefined` — hoje o único chamador,
+`src/components/dialogs/InviteMemberDialog.tsx:38-42`, não preenche `user_id`, mas a porta está montada e
+tipada (`:143`, `user_id?: string`).
+
+**Causa raiz:** a função confunde "convidar" com "inserir membro". Convidar é uma afirmação sobre um
+**e-mail**; a identidade (`user_id`) é consequência de alguém **aceitar** o convite — e esse passo já existe
+e já é correto: `accept_workspace_invitation` só marca `accepted_at` quando `user_id = auth.uid()`
+(`20261126230000:25-29`). Com o `user_id` vindo do chamador, o aceite deixa de ser necessário: a adesão já
+aconteceu na hora do convite, sem o convidado.
+
+**Caminho recomendado:**
+
+1. **Resolva o `user_id` dentro da função, a partir do `p_email`; não tente só "remover `p_user_id`".** Dois
+   motivos, e o segundo é o que pega quem vai pelo caminho óbvio. (a) Remover o parâmetro muda a assinatura,
+   e `CREATE OR REPLACE` não muda assinatura — exigiria `DROP FUNCTION`, que **apaga o
+   `GRANT EXECUTE … TO authenticated`** (`20261126230000:4432`), derrubando o convite em produção até alguém
+   notar, e invalidaria o tipo gerado em `src/integrations/supabase/types.ts:15028`. (b) O ramo que sobraria,
+   `gen_random_uuid()` (`:2471`), **inventa** um UUID para a coluna `workspace_members.user_id`, que no DDL
+   do repositório é `NOT NULL` e tem FK para `auth.users(id)`
+   (`20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql:15`;
+   `20260405195401_eba2f819-3287-4cb0-8d9a-c3118157fe38.sql:247`). Se a FK estiver viva em produção, esse
+   ramo **já falha hoje** com violação de chave estrangeira — e o único caminho que funciona é justamente o
+   `p_user_id`, o que você ia remover. Meça antes (consulta no campo "Como verificar"); isto **exige acesso ao
+   banco**.
+2. O desenho: mantenha a assinatura de 5 argumentos e, no corpo, substitua
+   `v_user_id := COALESCE(p_user_id, gen_random_uuid())` por uma busca em `auth.users` pelo e-mail
+   normalizado, recusando com `RAISE EXCEPTION 'forbidden: …'` se `p_user_id` vier e **divergir** do
+   resolvido. O padrão já existe no repositório, no arquivo que criou esta própria função:
+   `get_pending_invites_for_email` lê `auth.users` dentro de um `SECURITY DEFINER` e compara em minúsculas —
+   `SELECT email INTO v_user_email FROM auth.users WHERE id = auth.uid();` seguido de
+   `IF … lower(v_user_email) <> lower(_email) THEN RAISE EXCEPTION 'forbidden: can only query own invites'`
+   (`20260418174123_a78c29c9-123c-4a64-9855-64d956286345.sql:42-44`). **Copie essa forma**: mesma leitura de
+   `auth.users`, mesmo `lower()`, mesmo prefixo de mensagem. Com o id derivado do e-mail, inserir alguém de
+   outro inquilino deixa de ser possível por construção — o admin só consegue convidar quem ele saiba o
+   e-mail, que é a definição de convidar.
+3. Decida o que fazer quando **não existe** conta com aquele e-mail, e diga isso na PR. São dois caminhos, e
+   só um cabe nesta etapa: (i) `RAISE EXCEPTION 'forbidden: convite exige conta existente'` — cabe aqui, é
+   uma linha, e o toast da tela já mostra a mensagem (`InviteMemberDialog.tsx:49`); (ii) permitir convite de
+   quem ainda não tem conta, que obriga a relaxar `user_id` para `NULL` e, portanto, a mexer em `NOT NULL` e
+   na FK de uma tabela com dado — **isso é outra etapa, com aprovação do dono, e não se enfia aqui**. Escolha
+   (i) e registre (ii) como próximo passo em `docs/qa/05-PROGRESSO.md`.
+4. No front, pare de enviar o parâmetro: tire `p_user_id` da chamada de `insertWorkspaceMember`
+   (`src/services/teamsService.ts:152`) e o campo `user_id?: string` da assinatura dela (`:143`), já que o
+   único chamador não o usa (`InviteMemberDialog.tsx:38-42`). Faça isso **depois** da migration, nunca antes
+   e nunca sozinho: enquanto a função ainda inventa UUID no caminho sem `p_user_id`, tirar o parâmetro do
+   front pode ser exatamente o que leva o convite ao erro de FK do passo 1.
+5. **Atalho a evitar:** "validar `p_user_id` conferindo se o UUID já é membro de algum workspace do
+   chamador". Parece defesa e é um vazamento: transforma a RPC num oráculo de existência de usuário — o
+   atacante descobre, por tentativa, quais UUIDs existem e quais compartilham workspace com ele. Resolver
+   pelo e-mail não tem esse efeito, porque o atacante já tinha de saber o e-mail para chegar lá. E, como na
+   309, não trate a validação no cliente como camada: a RPC é alcançável direto pelo PostgREST, e o
+   `verify_jwt` das edges — que foi medido fora de operação em 01/12 — não protege nada aqui; o que protege é
+   `auth.uid()` dentro da função.
+
+**Arquivos e objetos a tocar:** nova migration
+`supabase/migrations/<AAAAMMDDHHMMSS>_invite_resolve_usuario_por_email.sql` (um
+`CREATE OR REPLACE FUNCTION public.invite_workspace_member(uuid, text, text, text, uuid)`, corpo copiado de
+`20261126230000:2447-2481`); `src/services/teamsService.ts` (assinatura de `insertWorkspaceMember` em `:139-143`
+e a chamada em `:152`). Objeto: função `public.invite_workspace_member(uuid,text,text,text,uuid)`.
+
+**Não tocar / armadilhas:** não faça `DROP FUNCTION` e não mude a lista de argumentos (motivo no passo 1). Não
+altere `NOT NULL` nem a FK de `workspace_members.user_id` — é a etapa (ii) do passo 3, com o dono. Não toque
+em `accept_workspace_invitation` (`20261126230000:18-31`): ele já está correto e é o que passa a voltar a ter
+função. Não edite `src/integrations/supabase/types.ts` (gerado). Não mexa em
+`get_pending_invites_for_email` — serve só de referência. **Armadilha:** `auth.users` não é acessível por
+`authenticated`; funciona porque a função é `SECURITY DEFINER` com `SET search_path TO 'public'`
+(`20261126230000:2456-2457`) — ao escrever a consulta, qualifique **`auth.users`** explicitamente, senão o
+`search_path` fixo em `public` faz a referência não resolver e a função falha só em tempo de execução, não no
+deploy.
+
+**Depende de:** 081 · **Libera:** nenhuma
+
+**Risco e como reverter:** médio-alto, e o risco está no caminho do convite, não na escalada: se a FK de
+`user_id` estiver viva e o produto hoje depender do `p_user_id` para convidar, esta etapa muda o
+comportamento visível do botão "Convidar" (passa a exigir conta existente) — é por isso que o passo 1 manda
+medir antes e o passo 3 manda declarar a escolha na PR. Reverter: `git revert` do front e
+`CREATE OR REPLACE FUNCTION` com o corpo de `20261126230000:2447-2481`, **colado no texto da PR** antes do
+merge.
+
+**Precisa de aprovação humana antes do merge:** **sim** — DDL em produção (substitui função `SECURITY
+DEFINER`) e muda o comportamento do convite, que é fluxo de negócio.
+
+**Como verificar:**
+Medição prévia (**exige acesso ao projeto `qdlnzopxrlsoljcrcmzv`**) — decide o passo 1:
+
+```sql
+SELECT conname, confrelid::regclass AS referencia, a.attnotnull AS user_id_not_null
+FROM pg_constraint c
+JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attname = 'user_id'
+WHERE c.conrelid = 'public.workspace_members'::regclass AND c.contype = 'f';
+```
+
+Se devolver uma linha com `referencia = auth.users`, o ramo `gen_random_uuid()` já é inviável hoje.
+
+Teste de comportamento em **Postgres descartável** (`docs/agentes/banco.md:13`), com duas contas em
+`auth.users` (`admin@a.invalid` no workspace A, `vitima@b.invalid` no workspace B), autenticado como o admin
+de A:
+
+```sql
+-- 1. o vazamento entre inquilinos some: UUID de outro inquilino é recusado
+SELECT public.invite_workspace_member('<wsA>', 'admin@a.invalid', 'editor', NULL, '<uid-vitima>');
+--    ERRO 'forbidden: …'   (antes: devolvia uuid e criava a linha)
+SELECT count(*) FROM public.workspace_members WHERE workspace_id = '<wsA>' AND user_id = '<uid-vitima>';
+--    0
+-- 2. convite legítimo resolve o id pelo e-mail, sem o chamador informá-lo
+SELECT public.invite_workspace_member('<wsA>', 'vitima@b.invalid', 'viewer', NULL, NULL);
+SELECT user_id = '<uid-vitima>' FROM public.workspace_members
+ WHERE workspace_id = '<wsA>' AND role = 'viewer';                                    -- true
+-- 3. o aceite volta a ser necessário
+SELECT accepted_at IS NULL FROM public.workspace_members
+ WHERE workspace_id = '<wsA>' AND user_id = '<uid-vitima>';                            -- true
+-- 4. e-mail sem conta é recusado com mensagem clara (escolha (i) do passo 3)
+SELECT public.invite_workspace_member('<wsA>', 'ninguem@c.invalid', 'viewer', NULL, NULL);  -- ERRO 'forbidden: …'
+```
+
+Front: `npx tsc --noEmit` → zero erro; `npx eslint src/services/teamsService.ts
+src/components/dialogs/InviteMemberDialog.tsx` → zero erro;
+`npx vitest run src/test/extended-services.test.ts` → verde;
+`grep -n "p_user_id" src/services/teamsService.ts` → **nenhuma** ocorrência.
+Regressão permanente: acrescente o caso 1 a `tests/rls/personas.test.ts`, que já monta dois inquilinos
+(`alice`/`bob`, `tests/rls/personas.test.ts:28-36`) e auto-skipa sem `SUPABASE_SERVICE_ROLE_KEY`
+(`tests/rls/setup.ts:28-32`) — confirme no log que **não** saiu `RLS tests skipped`.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (front na Vercel + migration aplicada pelo fluxo de `banco.md`)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 083 — Recusar a criação de agente quando não há workspace, nos três caminhos de insert
+
+**Onda / Severidade / Camada:** 1 / Alta / Front-end (services + store + wizard) · Multi-inquilino
+**Achados resolvidos:** DATA-02
+
+**Problema hoje:** o achado foi medido em `src/lib/agentService.ts:111-121`; **na `main` de hoje o código
+está em `src/lib/agentService.ts:159-191` e o defeito continua idêntico**, na linha 164:
+
+```ts
+let workspaceId: string | null = null;
+try {
+  workspaceId = await getWorkspaceId();
+} catch (err) {
+  logger.error('Operation failed:', err);
+}
+```
+
+O `catch` só escreve no log do navegador e a execução segue para `:170` (`workspace_id: workspaceId`), que
+grava `NULL`. O usuário vê o toast de sucesso (`src/pages/AgentTemplatesPage.tsx:129-144`) e o agente
+"existe" — mas sem dono de workspace.
+
+Confirmei a forma do defeito hoje, e ela é **pior do que uma linha**: há **três** caminhos de criação de
+agente e **todos os três** podem gravar `workspace_id` nulo.
+
+1. `src/lib/agentService.ts:164` — engole a falha (usado por `AgentTemplatesPage` ao forkar blueprint, `:116`,
+   e por `duplicateAgent`, `src/lib/agentService.ts:202`).
+2. `src/stores/agentBuilderStore.ts:152` + `:207-210` — o botão "Salvar" do builder **não passa** por
+   `saveAgent` do service: monta a linha com `agentToDbRow`, que faz
+   `workspace_id: workspace_id || undefined` (`src/stores/agentBuilderHelpers.ts:10`). Como
+   `dbRowToAgent` **não lê** `workspace_id` do banco (`src/stores/agentBuilderHelpers.ts:24-42`), o campo
+   nunca é preenchido no estado, a coluna é omitida no `insert` e o default do banco é nulo. Pior: o
+   `audit_events` criado em seguida também nasce com `workspace_id` nulo (`:220`).
+3. `src/components/agents/wizard/QuickCreateWizard.tsx:910-934` — o `insert` nem menciona `workspace_id`.
+
+Efeito real, medido contra as policies de hoje (as migrations, não o banco): a tabela `agents` tem SELECT por
+`user_id = auth.uid() OR (is_template AND workspace_id IN (SELECT get_user_workspace_ids(...)))`
+(`supabase/migrations/20260712110823_...sql:5-17`) e INSERT/UPDATE/DELETE por `user_id = auth.uid()`
+(`supabase/migrations/20260331234304_...sql:3-20`). Então o **criador** ainda vê e apaga o próprio órfão —
+o achado dizia "some da interface", e essa parte mudou de forma. O que de fato quebra é o **isolamento por
+workspace**: colega do mesmo workspace e admin não veem o agente, ele não entra em nenhuma contagem ou
+cobrança por workspace, e as policies de traces, que resolvem `is_workspace_admin(auth.uid(), a.workspace_id)`
+(`supabase/migrations/20261127130000_estabilizar_particoes_e_overloads.sql:2`, bloco `agent_traces`),
+devolvem nulo → nem o admin do workspace enxerga o histórico do agente. Se o agente foi criado pelo usuário
+errado, ninguém no time consegue tomar conta dele.
+
+**Causa raiz:** `getWorkspaceId()` (`src/lib/agentService.ts:67-77`) é a única fonte de verdade do inquilino e
+**lança** quando o usuário não tem workspace (`throw new Error('Workspace not found')`, `:69`). Todos os
+outros ~20 chamadores deixam o erro subir (`src/services/fineTuningService.ts:266`,
+`src/components/settings/ApiKeysTab.tsx:21`, `src/hooks/use-data.ts:35`, entre outros). `saveAgent` é o único
+lugar que transformou a falha de inquilino em valor nulo — e os outros dois caminhos simplesmente nunca
+perguntaram o workspace. Em multi-inquilino, `workspace_id` não é um campo opcional de enriquecimento: é a
+chave do isolamento. Sem ele a linha não pertence a ninguém.
+
+**Caminho recomendado:**
+
+1. **Comece pelo service, porque é lá que está o padrão correto do próprio repositório.** Em
+   `src/lib/agentService.ts:163-164`, troque as duas linhas por uma resolução que falha alto:
+   ```ts
+   let workspaceId: string;
+   try {
+     workspaceId = await getWorkspaceId();
+   } catch (err) {
+     logger.error('saveAgent sem workspace ativo', err);
+     throw new Error(
+       'Nenhum workspace ativo: não é possível salvar o agente. Escolha um workspace e tente de novo.',
+     );
+   }
+   ```
+   Mantenha o `logger.error` (diagnóstico) e **re-lance** com mensagem PT-BR. O tipo deixa de ser
+   `string | null`, então `workspace_id: workspaceId` (`:170`) passa a ser sempre `string` e o `tsc` passa a
+   cobrar isso para sempre — é o typecheck virando guarda, não um comentário.
+   **Por que re-lançar e não só avisar:** o erro já tem para onde ir. `AgentTemplatesPage` tem
+   `onError` com `toast.error(err.message)` (`src/pages/AgentTemplatesPage.tsx:146-149`), que é exatamente o
+   "erro visível na tela" que falta hoje. Não crie estado de erro novo nem `return null`: um `return` silencioso
+   reproduz o bug com outra roupa, e o chamador trataria "não salvou" como "salvou".
+2. **Depois feche o caminho do builder, que é o mais usado e não passa pelo item 1.** Em
+   `src/stores/agentBuilderStore.ts`, no ramo de criação (`:207`, o `else` do `if (agent.id)`), resolva o
+   workspace antes do `insert` e aborte com mensagem visível:
+   ```ts
+   let workspaceId: string;
+   try {
+     workspaceId = await getWorkspaceId();
+   } catch {
+     set({ isSaving: false });
+     toast.error('Nenhum workspace ativo', {
+       description: 'Escolha um workspace antes de criar o agente.',
+     });
+     return;
+   }
+   ```
+   e passe `workspace_id: workspaceId` na linha montada em `:152` (ou no objeto do `insert`). Importe
+   `getWorkspaceId` de `@/lib/agentService` e `toast` de `'sonner'` — **a store já tem precedente de toast**
+   (`src/stores/oracleStore.ts`), então não é padrão novo. Toque **só o ramo de criação**: no ramo de
+   `update` (`:183-186`) a coluna é omitida e omitir num `UPDATE` preserva o valor existente — mexer ali
+   arriscaria reescrever o workspace de um agente que já está certo.
+3. **Por fim o wizard rápido.** Em `src/components/agents/wizard/QuickCreateWizard.tsx:902-934`, a mesma
+   guarda: `await getWorkspaceId()` dentro de `try/catch` logo depois do `if (!user)` (`:904-908`), com
+   `toast.error` no catch e `return`; acrescente `workspace_id: workspaceId` ao objeto do `insert` (`:911`).
+   O arquivo já importa `toast` de `'sonner'` (`:5`), então só falta importar `getWorkspaceId`.
+4. **Atalho tentador a evitar: resolver isso no banco, com `NOT NULL` ou um trigger `BEFORE INSERT` que
+   preenche o workspace.** Não faça nesta etapa. (a) `NOT NULL` numa coluna que **hoje tem linhas nulas**
+   falha na aplicação da migration — a limpeza é a etapa 084, e a ordem importa; (b) migration em produção
+   exige aprovação do dono e trava uma correção de front que não precisa dela; (c) um trigger que "adivinha"
+   o workspace a partir de `workspace_members` escolheria por conta própria o inquilino de uma linha
+   ambígua, que é precisamente o erro que se quer evitar. O lugar de recusar é onde a intenção do usuário
+   existe: a tela.
+5. **Segundo atalho a evitar:** não "resolva" preenchendo `workspace_id` com o `user_id`, nem criando um
+   workspace na hora dentro do `saveAgent`. Criar inquilino é operação de onboarding, com dono e papel, não
+   efeito colateral de um botão Salvar.
+6. Teste de regressão novo em `src/test/agent-save-workspace.test.ts`, no formato do que já existe em
+   `src/test/workspace-selecao.test.ts` (mocks de `@/integrations/supabase/client` e
+   `@/integrations/supabase/externalClient` via `vi.mock`, `clearWorkspaceCache()` no `beforeEach`): com
+   `workspace_members` devolvendo lista vazia, `saveAgent({...})` **rejeita** e o `insert` do
+   `supabaseExternal` **não** é chamado (espie com `vi.fn()`); com um workspace na lista, o `insert` recebe
+   `workspace_id` igual ao id desse workspace.
+
+**Arquivos e objetos a tocar:**
+
+- `src/lib/agentService.ts` (função `saveAgent`, linhas 163-164 e o tipo de `workspaceId` usado em `:170`)
+- `src/stores/agentBuilderStore.ts` (ramo de criação em `saveAgent`, `:207-210`, + 2 imports)
+- `src/stores/agentBuilderHelpers.ts` (somente se escolher passar o workspace por `agentToDbRow`; o campo
+  `workspace_id: workspace_id || undefined` está em `:10`)
+- `src/components/agents/wizard/QuickCreateWizard.tsx` (`saveAgent` local, `:902-934`, + 1 import)
+- `src/test/agent-save-workspace.test.ts` (novo)
+
+**Não tocar / armadilhas:**
+
+- Não altere `getWorkspaceId` (`src/lib/agentService.ts:67-77`): ele já lança, e ~20 chamadores dependem
+  desse contrato. Transformar o `throw` em `null` espalharia o bug para todas as outras telas.
+- Não toque no ramo de `update` da store nem no `update` do service: omitir `workspace_id` num `UPDATE` é
+  correto e preserva o valor.
+- Não mexa em `cloneAgent` (`src/lib/agentService.ts:95-105`): ele copia `...rest` da linha original, então já
+  herda o `workspace_id` certo — e herdaria o nulo de um órfão, que é problema da etapa 084, não deste diff.
+- Não arrume nesta etapa o `workspace_id` nulo dos `audit_events` (`src/stores/agentBuilderStore.ts:191` e
+  `:220`): com o item 2 aplicado eles passam a receber o valor resolvido no insert, e qualquer coisa além
+  disso é outra tarefa.
+- Nada de `any` e nada de `@ts-expect-error` para calar o typecheck no ponto 1: o erro do `tsc` ali **é** a
+  verificação.
+- `src/lib/agentService.ts` é importado por dezenas de telas: não renomeie nem reordene exports.
+
+**Depende de:** nenhuma · **Libera:** 106
+
+**Risco e como reverter:** risco real e previsto — um usuário **sem** workspace, que hoje consegue salvar, vai
+passar a receber erro. É o comportamento desejado (antes ele criava lixo invisível), mas pode aparecer como
+"regressão" no suporte: anote isso no corpo da PR. Risco de quebrar quem **tem** workspace é baixo:
+`getWorkspaceId` já é chamado em todas as outras telas do app pelo mesmo caminho. Reverter é
+`git revert` do commit — a mudança é só de front e o merge publica na Vercel, sem migration e sem edge.
+
+**Precisa de aprovação humana antes do merge:** **não** — só front (`src/`), sem migration, sem
+`.github/workflows/`, sem segredo, sem deleção de dado.
+
+**Como verificar:**
+
+1. `npx vitest run src/test/agent-save-workspace.test.ts` → verde, com o caso "sem workspace, não insere"
+   passando (o teste falha na `main` atual: é o que prova a correção).
+2. `npx tsc --noEmit` → sem erro. Em particular, se você esquecer de propagar o tipo em `:170`, o `tsc`
+   acusa `string | null` não atribuível a `string`.
+3. `npx eslint src/lib/agentService.ts src/stores/agentBuilderStore.ts src/components/agents/wizard/QuickCreateWizard.tsx src/test/agent-save-workspace.test.ts`
+   → zero erro (as regras `nexus-design/*` e `@typescript-eslint/no-explicit-any` são gate de CI).
+4. Depois do deploy na Vercel, no app: abra o console do navegador, rode
+   `localStorage.setItem('nexus.activeWorkspaceId','00000000-0000-0000-0000-000000000000')`, recarregue e
+   tente criar um agente pelo builder e pelo wizard → **toast de erro** e nenhuma linha nova. Comprove no
+   banco, quando houver MCP do `qdlnzopxrlsoljcrcmzv`, com
+   `SELECT count(*) FROM public.agents WHERE workspace_id IS NULL;` → o número **não cresce** depois do
+   deploy (compare com a contagem registrada na etapa 084). **Exige acesso ao banco** apenas esta última
+   comparação; os itens 1-3 rodam offline e já bastam para fechar a etapa.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (merge → Vercel; sem edge e sem migration nesta etapa)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+### Etapa 084 — Inventariar e recuperar os agentes que já estão no banco com `workspace_id` nulo
+
+**Onda / Severidade / Camada:** 1 / Alta / Banco (dados de produção) · Multi-inquilino
+**Achados resolvidos:** DATA-02
+
+**Problema hoje:** a etapa 083 impede novos órfãos, mas não toca nos que já existem. A coluna aceita nulo
+hoje: `public.agents` nasce com `workspace_id UUID` sem `NOT NULL`
+(`supabase/migrations/20260330000001_schema_baseline.sql:16-23`) e as duas únicas migrations que a mexem
+depois também não impõem restrição —
+`supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql:56`
+(`ADD COLUMN workspace_id UUID REFERENCES public.workspaces(id)`) e
+`supabase/migrations/20261126234500_objetos_raiz_tipos_e_colunas.sql:594`
+(`ADD COLUMN IF NOT EXISTS workspace_id UUID`). Não há trigger que preencha a coluna: os únicos triggers em
+`agents` são de `updated_at` (`supabase/migrations/20260401000003_fix_stub_schemas.sql:65-66`).
+**Verificado: `agents.workspace_id` NÃO é `NOT NULL` hoje — o achado segue válido na forma de origem.**
+Cada linha nula é um agente que não pertence a inquilino nenhum: invisível para colegas e para o admin do
+workspace, fora de qualquer contagem por workspace, e com o histórico de traces inacessível ao admin, porque
+a policy resolve `is_workspace_admin(auth.uid(), a.workspace_id)` com `workspace_id` nulo
+(`supabase/migrations/20261127130000_estabilizar_particoes_e_overloads.sql:2`).
+
+**Quantas linhas são: NÃO VERIFICADO.** Nenhum MCP desta sessão aponta para o projeto oficial
+`qdlnzopxrlsoljcrcmzv` (`supabase/config.toml:1`) — os MCPs disponíveis são de outros produtos. A consulta
+que resolve está em "Como verificar"; **esta etapa exige acesso ao banco de produção.**
+
+**Causa raiz:** uma coluna de isolamento ficou anulável e três caminhos de escrita a deixaram vazia por
+meses (ver etapa 083). O dado nulo é o resíduo acumulado; como nenhuma policy baseada em workspace casa com
+nulo, ele não aparece em nenhuma tela que o dono use — então nunca vira reclamação e nunca é limpo.
+
+**Caminho recomendado:**
+
+1. **Faça a etapa 083 primeiro e confirme o deploy.** Limpar antes de fechar a porta significa recontar e
+   reexecutar depois; e o relatório "0 órfãos" ficaria falso no dia seguinte.
+2. **Primeiro medir, depois decidir, só então escrever.** Rode as duas consultas de leitura (contagem e
+   detalhe, em "Como verificar") pelo SQL Editor do painel do `qdlnzopxrlsoljcrcmzv` ou por MCP apontado
+   para ele. Rode **como `postgres`/`service_role`**: as policies de `agents` filtram por
+   `user_id = auth.uid()` (`supabase/migrations/20260331234304_...sql:3-20`), então uma sessão `authenticated`
+   mostra só os órfãos do próprio usuário e você concluiria "não tem nenhum".
+3. **Leve a contagem e o detalhe ao dono antes de qualquer `UPDATE`, com três baldes separados:**
+   - **dono com exatamente 1 workspace** → recuperável sem ambiguidade;
+   - **dono com 2+ workspaces** → não decida: só o dono sabe de qual cliente é o agente. Liste nome do
+     agente, e-mail do dono e workspaces candidatos;
+   - **dono sem nenhum workspace** (ou `user_id` que não existe mais em `auth.users`) → não há destino.
+     Proponha arquivar, não adivinhar.
+4. **Recupere só o primeiro balde, e só depois do "APROVADO" do dono**, com o `UPDATE` de "Como verificar".
+   Ele é escrito com `HAVING count(DISTINCT workspace_id) = 1`, ou seja, **a própria consulta se recusa a
+   tocar no caso ambíguo** — isso é de propósito: é o que impede que a limpeza mova o agente de um cliente
+   para o workspace de outro. Um achado de isolamento consertado às pressas abre o buraco em vez de fechar.
+5. **Antes do `UPDATE`, salve a lista de `id`s** (export CSV do resultado da consulta de detalhe, ou
+   `CREATE TABLE internal.agents_orfaos_YYYYMMDD AS SELECT id, user_id FROM public.agents WHERE workspace_id IS NULL;`).
+   É o que torna a reversão possível, e custa uma consulta.
+6. **Atalho tentador a evitar: um `UPDATE` único em todas as linhas**, do tipo
+   `SET workspace_id = (SELECT workspace_id FROM workspace_members WHERE user_id = a.user_id LIMIT 1)`.
+   O `LIMIT 1` sem `ORDER BY` escolhe uma linha arbitrária, e `workspace_members` não tem ordem garantida
+   (foi exatamente o problema que o PR #238 corrigiu no front —
+   `src/lib/agentService.ts:35-38` documenta isso). Num usuário com dois clientes, isso move o agente para o
+   workspace errado: vazamento entre inquilinos **criado pela correção**.
+7. **Segundo atalho a evitar: aplicar `ALTER TABLE public.agents ALTER COLUMN workspace_id SET NOT NULL`
+   nesta etapa.** Faz sentido como trava definitiva, mas (a) falha enquanto houver uma linha nula, inclusive
+   as do balde 3, que podem não ter destino; (b) é DDL em produção, com aprovação do dono e registro em
+   `supabase/migrations/` pelo fluxo de `docs/agentes/banco.md`; (c) com a etapa 083 no ar, nenhum caminho do
+   app grava nulo. Deixe como proposta separada para depois de os três baldes estarem zerados, e diga isso
+   no relatório em vez de forçar agora.
+
+**Arquivos e objetos a tocar:** nenhum arquivo de código. Objetos: tabela `public.agents` (coluna
+`workspace_id`) no projeto `qdlnzopxrlsoljcrcmzv`, em leitura para o inventário e em escrita apenas no
+`UPDATE` aprovado; opcionalmente uma tabela de backup `internal.agents_orfaos_<data>` criada no passo 5.
+
+**Não tocar / armadilhas:**
+
+- Não rode nada disso contra `pgxfvjmuubtbowutlide`, `doufsxqlfjyuvxuezpln` ou `tnnnlkbymytvtqngbbqh`: são
+  outros sistemas, só leitura (`AGENTS.md`, seção Banco). Sem MCP do projeto oficial, **pare e diga que não
+  consegue ler o banco** — não estime quantos órfãos existem.
+- Não `DELETE` em nenhuma hipótese: um órfão pode ser um agente em produção de um cliente, com traces e custo
+  associados.
+- Não escreva em `agent_traces`, `agent_usage`, `audit_events` nem em qualquer tabela derivada nesta etapa;
+  depois de `agents` ter workspace, as policies por workspace passam a casar sozinhas nas consultas que fazem
+  join com `agents`.
+- Não crie workspace novo para acomodar o balde 3.
+- Não use `max(uuid)`/`min(uuid)` para "escolher" o workspace: além de depender de versão do Postgres, é
+  escolha arbitrária disfarçada de determinismo. O `HAVING count(DISTINCT ...) = 1` é o que dá segurança.
+- Nada de dado sintético para "mostrar a tela" (`AGENTS.md`; já aconteceu em
+  `src/pages/PromptExperimentsPage.tsx`).
+
+**Depende de:** 083 · **Libera:** nenhuma
+
+**Risco e como reverter:** o `UPDATE` escreve em tabela de produção. Risco de mandar o agente para o
+workspace errado é o que o filtro de workspace único elimina; o risco restante é um agente voltar a aparecer
+para colegas do workspace do dono — que é o comportamento correto, mas pode surpreender, então avise o dono
+antes. Reverter: com a lista de `id`s do passo 5,
+`UPDATE public.agents SET workspace_id = NULL WHERE id = ANY($1::uuid[]);` devolve ao estado anterior; sem
+essa lista **não há reversão possível**, porque não sobra como distinguir a linha recuperada de uma correta.
+
+**Precisa de aprovação humana antes do merge:** **sim** — escrita em dado de produção, com acesso ao banco
+oficial; e também para a proposta de `NOT NULL` (DDL), se o dono quiser seguir com ela depois.
+
+**Como verificar:**
+
+1. Contagem (leitura, antes de qualquer escrita):
+   ```sql
+   SELECT count(*) AS orfaos, count(DISTINCT user_id) AS donos_afetados
+   FROM public.agents
+   WHERE workspace_id IS NULL;
+   ```
+   Resultado esperado: um número a registrar no progresso. Se vier `0`, feche a etapa como "nada a
+   recuperar" e registre a saída — o achado continua tratado pela 311.
+2. Detalhe, com o balde de cada linha:
+   ```sql
+   SELECT a.id, a.name, a.user_id, a.created_at,
+          (SELECT count(DISTINCT m.workspace_id)
+             FROM public.workspace_members m
+            WHERE m.user_id = a.user_id) AS workspaces_do_dono
+   FROM public.agents a
+   WHERE a.workspace_id IS NULL
+   ORDER BY a.created_at;
+   ```
+   Esperado: `workspaces_do_dono = 1` → recuperável; `>= 2` → decisão do dono; `0` → sem destino.
+3. Recuperação (só após "APROVADO", e só o balde sem ambiguidade):
+   ```sql
+   WITH unico AS (
+     SELECT user_id, (array_agg(DISTINCT workspace_id))[1] AS workspace_id
+     FROM public.workspace_members
+     GROUP BY user_id
+     HAVING count(DISTINCT workspace_id) = 1
+   )
+   UPDATE public.agents a
+   SET workspace_id = u.workspace_id
+   FROM unico u
+   WHERE a.user_id = u.user_id
+     AND a.workspace_id IS NULL
+   RETURNING a.id, a.name, a.workspace_id;
+   ```
+   Esperado: uma linha `RETURNING` por agente recuperado, com `workspace_id` preenchido; o número de linhas
+   tem de bater com a contagem de `workspaces_do_dono = 1` do passo 2.
+4. Confirmação: repetir o passo 1 → o novo total é igual ao antigo menos o número de linhas do `RETURNING`,
+   e o que sobra são exatamente os baldes 2 e 3, que vão para o relatório ao dono com nome do agente, e-mail
+   do dono e workspaces candidatos.
+   **Todos os quatro passos exigem acesso ao banco `qdlnzopxrlsoljcrcmzv` com papel que ignore RLS
+   (`postgres`/`service_role`, SQL Editor do painel).**
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados (nesta etapa: nenhum arquivo; só os objetos de banco citados)
+- [ ] typecheck, lint e testes dos arquivos tocados passam (não se aplica — nenhum código alterado)
+- [ ] verificação acima executada, com a evidência registrada (contagem antes, `RETURNING`, contagem depois)
+- [ ] deploy confirmado, quando se aplica (não há deploy; a escrita no banco É a operação, e a lista de `id`s
+      de backup está salva)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+## Onda 2 — Fluxos principais quebrados (etapas 085–122)
+
+### Etapa 085 — `syncSteps`: parar de apagar as etapas sem verificar se o delete funcionou
 
 **Onda / Severidade / Camada:** 2 / **Crítica** / Hooks / Perda de dado
 **Achados resolvidos:** WF-LOSS-01
@@ -5447,7 +7057,7 @@ ignorar o retorno é o mesmo que suprimir o erro.
 
 1. Desestruture e verifique: `const { error: delErr } = await supabaseExternal.from('workflow_steps')…;`
    e, se houver erro, **aborte `syncSteps` propagando** (`throw delErr`) — não apenas logue. Quem chama é o
-   `saveCanvas`, que precisa saber para não mostrar sucesso (etapa 075).
+   `saveCanvas`, que precisa saber para não mostrar sucesso (etapa 087).
 2. O padrão correto já existe no repositório, no arquivo vizinho:
    `src/services/approvalService.ts:26-31` (`approveWorkflowRun`) faz `if (error) throw error;`. Siga essa
    forma — `throw`, não `logger.error` e segue.
@@ -5457,7 +7067,7 @@ ignorar o retorno é o mesmo que suprimir o erro.
    **encurtou** (de 5 para 3 nós) deixaria as etapas 3 e 4 órfãs — o `upsert` não apaga.
 4. **A correção estrutural de verdade** é uma RPC `replace_workflow_steps(wf_id uuid, steps jsonb)` que faça
    `DELETE` + `INSERT` no corpo de uma função Postgres (uma transação só). **Não faça isso nesta etapa**: é
-   migration em produção, exige aprovação do dono, e as etapas 073-065 têm de poder ser mergeadas sem
+   migration em produção, exige aprovação do dono, e as etapas 065-085 têm de poder ser mergeadas sem
    esperar por ela. Registre a RPC como etapa de Onda 3 no arquivo de progresso.
 5. **Não corrija só este arquivo.** O mesmo defeito está copiado em
    `src/services/workflowsService.ts:361-381` (`syncWorkflowSteps`: `:362` apaga sem verificar, `:377-380`
@@ -5474,7 +7084,7 @@ Não mexa em `deleteCanvas` (`:211-227`) nesta etapa: lá o delete sem verifica�
 o workflow, onde a linha seguinte (`:215-220`) já trata o erro do delete do `workflows`. Não crie a
 constraint única. **Armadilha:** `src/test/regression-ui-invariants.test.tsx` importa este hook — rode-o.
 
-**Depende de:** — · **Libera:** 084, 085
+**Depende de:** — · **Libera:** 108, 109
 
 **Risco e como reverter:** baixo e localizado. O risco real é o inverso do atual: um erro de RLS que hoje
 passa calado vai passar a abortar o save. Isso é o comportamento desejado, mas pode aparecer como "não
@@ -5484,7 +7094,7 @@ defeito que esta etapa expõe. Reverter: `git revert` da PR.
 **Precisa de aprovação humana antes do merge:** **não** — mudança de código no front, sem DDL, sem segredo,
 sem CI. (Nota de contexto: `.github/workflows/edge-deploy.yml` publica edge function no merge, mas **não
 publica o front-end** — achado DEPLOY-01. Esta correção só chega ao usuário quando o front for publicado;
-veja a etapa 078.)
+veja a etapa 090.)
 
 **Como verificar:**
 
@@ -5509,7 +7119,7 @@ continua **3**. **Hoje**: o save "dá certo" e a contagem vira **6**. Registre a
 
 ---
 
-### Etapa 074 — `syncSteps`: propagar a falha do insert em vez de só registrar no log
+### Etapa 086 — `syncSteps`: propagar a falha do insert em vez de só registrar no log
 
 **Onda / Severidade / Camada:** 2 / **Crítica** / Hooks / Perda de dado
 **Achados resolvidos:** WF-LOSS-01
@@ -5524,7 +7134,7 @@ if (stepErr) {
 ```
 
 O erro é lido — e descartado num log do navegador. `syncSteps` devolve `Promise<void>` e quem chama
-(`:118` e `:157`) faz `await syncSteps(...)` sem nada para inspecionar. Como a etapa 073 garante que o delete
+(`:118` e `:157`) faz `await syncSteps(...)` sem nada para inspecionar. Como a etapa 085 garante que o delete
 já aconteceu, uma falha aqui deixa o workflow com **zero** etapas, e é permanente: a próxima gravação parte
 de um estado vazio. Não há retry, não há desfazer.
 
@@ -5556,13 +7166,13 @@ etapa está correto e mudar o shape quebra `loadCanvas:181-197`. **Armadilha:** 
 `if (nodes.length === 0) return;` em `:84`, depois do delete — isso é intencional (canvas vazio = zero
 etapas) e não é erro; não transforme esse caminho em exceção.
 
-**Depende de:** 073 · **Libera:** 085
+**Depende de:** 085 · **Libera:** 109
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
 **Precisa de aprovação humana antes do merge:** **não**.
 
-**Como verificar:** no mesmo Postgres descartável da etapa 073, revogue a policy de `INSERT` em
+**Como verificar:** no mesmo Postgres descartável da etapa 085, revogue a policy de `INSERT` em
 `workflow_steps` (deixando o `DELETE`) e salve um canvas com 3 nós.
 **Esperado:** toast de erro visível, `saving` volta a `false`, e no console o `logger.error`.
 **Hoje:** toast `Canvas salvo!` e `SELECT count(*) FROM workflow_steps WHERE workflow_id = …` = **0**.
@@ -5578,7 +7188,7 @@ Registre o print do toast e a contagem.
 
 ---
 
-### Etapa 075 — Tornar o toast de sucesso do canvas condicional ao resultado real
+### Etapa 087 — Tornar o toast de sucesso do canvas condicional ao resultado real
 
 **Onda / Severidade / Camada:** 2 / **Crítica** / Hooks / Interface
 **Achados resolvidos:** WF-LOSS-01
@@ -5596,7 +7206,7 @@ verificar e `:222` diz `toast.success('Workflow removido!')` — ali o erro do d
 cascatearia dependendo da FK — confirme o `ON DELETE` antes de concluir que é inofensivo).
 
 **Causa raiz:** a mensagem de sucesso foi posicionada como "fim do fluxo feliz" em vez de "consequência de
-um resultado verificado". É o mesmo padrão das etapas 073-064, na camada de UI.
+um resultado verificado". É o mesmo padrão das etapas 064-085, na camada de UI.
 
 **Caminho recomendado:**
 
@@ -5623,7 +7233,7 @@ do hook) — ele só consome `saving`/`saveCanvas` e não precisa mudar. **Armad
 roda depois do toast em `:123` e `:162`; se você mover o toast para depois do `fetchWorkflows`, o usuário vê
 a lista piscar antes da confirmação. Mantenha a ordem.
 
-**Depende de:** 073, 074 · **Libera:** —
+**Depende de:** 085, 086 · **Libera:** —
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -5636,7 +7246,7 @@ npx vitest run src/test/regression-ui-invariants.test.tsx
 npx tsc --noEmit
 ```
 
-E o teste de comportamento: repita o cenário da etapa 074 (insert recusado) e confirme que **nenhum** toast
+E o teste de comportamento: repita o cenário da etapa 086 (insert recusado) e confirme que **nenhum** toast
 de sucesso aparece; depois salve com as policies normais e confirme que `Canvas salvo!` aparece **e** que
 `SELECT count(*) FROM workflow_steps WHERE workflow_id = …` bate com o número de nós do canvas. Registre as
 duas execuções.
@@ -5651,7 +7261,7 @@ duas execuções.
 
 ---
 
-### Etapa 076 — Aguardar `syncExternalAuth` antes de liberar a tela
+### Etapa 088 — Aguardar `syncExternalAuth` antes de liberar a tela
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Services / Auth
 **Achados resolvidos:** SRV-RACE-01
@@ -5713,7 +7323,7 @@ suíte (`ci.yml:120-123`, limite de 300s) é que vai acusar. **Armadilha 2:** o 
 dependência e `isSupabaseConfigured` é lido em `:26` — não acrescente dependências, o `eslint-disable` de
 casos parecidos existe por isso.
 
-**Depende de:** — · **Libera:** 087
+**Depende de:** — · **Libera:** 111
 
 **Risco e como reverter:** médio. O risco é prender a tela de login num `loading` eterno se
 `syncExternalAuth` nunca resolver. Ela já tem `try/catch` (`externalClient.ts:62-64`) e nunca rejeita, mas
@@ -5739,7 +7349,7 @@ mocke `syncExternalAuth` com um `setTimeout` e asserte que `loading` só vira `f
 
 ---
 
-### Etapa 077 — `syncExternalAuth`: limpar a sessão do client externo no logout
+### Etapa 089 — `syncExternalAuth`: limpar a sessão do client externo no logout
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Services / Auth
 **Achados resolvidos:** SRV-RACE-01
@@ -5791,7 +7401,7 @@ do CI funcionando sem secrets, e é escopo do achado ENV-01. **Armadilha:** exis
 origem mas vive nos hooks; esta etapa fecha a parte da credencial, **não** a do cache de React Query. Não
 tente resolver as duas aqui.
 
-**Depende de:** 076 · **Libera:** —
+**Depende de:** 088 · **Libera:** —
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -5812,7 +7422,7 @@ sem `Authorization` ou com 401, e a aplicação redireciona para `/auth`. **Hoje
 
 ---
 
-### Etapa 078 — Criar o `vercel.json` que faz o endereço oficial responder a todas as rotas
+### Etapa 090 — Criar o `vercel.json` que faz o endereço oficial responder a todas as rotas
 
 **Onda / Severidade / Camada:** 2 / **Crítica** / Infraestrutura (deploy)
 **Achados resolvidos:** DEPLOY-01
@@ -5905,7 +7515,7 @@ Esperado hoje: **404** nas duas. Esperado depois: **200** nas duas, e a tela de 
 
 ---
 
-### Etapa 079 — CodeQL: publicar o resultado da análise e deixar de ignorar a falha
+### Etapa 091 — CodeQL: publicar o resultado da análise e deixar de ignorar a falha
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Infraestrutura (CI)
 **Achados resolvidos:** CQL-01
@@ -5979,7 +7589,7 @@ distribuição por `rule.security_severity_level`. Prova complementar:
 
 ---
 
-### Etapa 080 — Parar de regravar a baseline visual imediatamente antes de compará-la
+### Etapa 092 — Parar de regravar a baseline visual imediatamente antes de compará-la
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Infraestrutura (CI)
 **Achados resolvidos:** VIS-01
@@ -6026,12 +7636,12 @@ resolvido anulando a verificação. E a tolerância para esse exato problema **j
 exigir, `playwright.config.ts:27-33` e/ou as 4 imagens de `e2e/__screenshots__/visual.spec.ts/`.
 
 **Não tocar / armadilhas:** não toque no passo `npx playwright install --with-deps chromium` (`:151`) nesta
-etapa — a instalação do ffmpeg é a etapa 094, e misturar as duas torna impossível saber qual das duas
+etapa — a instalação do ffmpeg é a etapa 106, e misturar as duas torna impossível saber qual das duas
 destravou os testes. **Armadilha grande:** hoje os testes de E2E **falham por outro motivo** (ffmpeg ausente,
-26 de 26 falharam na medição da auditoria), então, antes da etapa 094, remover este passo pode parecer não
+26 de 26 falharam na medição da auditoria), então, antes da etapa 106, remover este passo pode parecer não
 ter efeito. **Faça a 084 primeiro** se quiser ver o resultado limpo.
 
-**Depende de:** 094 (recomendado, não obrigatório) · **Libera:** 106
+**Depende de:** 106 (recomendado, não obrigatório) · **Libera:** 130
 
 **Risco e como reverter:** baixo e reversível. Como `E2E Tests` **não** é check obrigatório da `main`, uma
 falha nova não bloqueia merge nenhum. Reverter: `git revert`.
@@ -6054,7 +7664,7 @@ artefato de diff.
 
 ---
 
-### Etapa 081 — Fazer o teste de RLS gritar em vez de pular em silêncio
+### Etapa 093 — Fazer o teste de RLS gritar em vez de pular em silêncio
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Banco / CI
 **Achados resolvidos:** RLS-TEST-01
@@ -6067,7 +7677,7 @@ artefato de diff.
 
 Sair **0** é o defeito. É o mesmo padrão do achado CI-02 (`scripts/db-drift-check.mjs:27-30`, que sai 0 com
 `::warning::` quando falta `DB_MCP_URL`): um verificador que não verificou nada e reporta sucesso. Se a
-etapa 082 ligar o job de CI e o secret for renomeado, removido ou expirado, o job fica **verde** e ninguém
+etapa 094 ligar o job de CI e o secret for renomeado, removido ou expirado, o job fica **verde** e ninguém
 descobre — e o que deixa de ser verificado é a única fronteira real de isolamento entre clientes.
 
 **Causa raiz:** o "opt-in silencioso" foi escolhido para manter o CI verde enquanto não havia credencial, e
@@ -6101,10 +7711,10 @@ the test suites self-skip with a clear message so CI stays green."_
 essa exclusão é correta (os testes de RLS batem num banco real e não devem rodar junto com os 6.226 testes
 unitários). Não mexa em `createTestUser`/`deleteTestUser` (`tests/rls/setup.ts:57-91`). **Armadilha:**
 `process.env.CI` também está definido na execução local do `act` e de alguns editores; se isso incomodar, use
-uma variável própria (`RLS_TESTS_REQUIRED=1`) definida pelo job da etapa 082 — mais explícito e sem efeito
+uma variável própria (`RLS_TESTS_REQUIRED=1`) definida pelo job da etapa 094 — mais explícito e sem efeito
 colateral.
 
-**Depende de:** — · **Libera:** 092
+**Depende de:** — · **Libera:** 116
 
 **Risco e como reverter:** nenhum para produção (é arquivo de teste fora da suíte principal). Reverter:
 `git revert`.
@@ -6133,7 +7743,7 @@ npx vitest run --config vitest.rls.config.ts ; echo "exit=$?"
 
 ---
 
-### Etapa 082 — Ligar `tests/rls/` a um job de CI com os secrets que já existem
+### Etapa 094 — Ligar `tests/rls/` a um job de CI com os secrets que já existem
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Banco / CI
 **Achados resolvidos:** RLS-TEST-01
@@ -6159,7 +7769,7 @@ achados da Causa Raiz A: o que está declarado não é o que está em execução
    um agendamento diário, e deixe a PR de fora. Se depois existir um Postgres descartável, mova para PR.
    Registre a escolha em comentário no YAML, com o motivo — foi a falta desse registro que produziu os
    achados CQL-01 e VIS-01.
-3. Garanta que o job **falhe** quando o teste pular: isso vem da etapa 081 e é a razão de ela vir antes.
+3. Garanta que o job **falhe** quando o teste pular: isso vem da etapa 093 e é a razão de ela vir antes.
    Passe a variável que a 071 definiu (`RLS_TESTS_REQUIRED=1`) no `env` do job.
 4. **Atalho tentador a evitar:** acrescentar `npm run test:rls` ao job `unit-tests` existente. Dois problemas:
    (a) `unit-tests` tem um gate de performance (`ci.yml:120-123`: falha se a suíte passar de 300s) e os
@@ -6173,12 +7783,12 @@ achados da Causa Raiz A: o que está declarado não é o que está em execução
 **Não tocar / armadilhas:** não acrescente os secrets a nenhum job disparado por `pull_request` de fora do
 repositório — `scripts/ci/check-pr-workflow-secrets.mjs` (rodado por `guards.yml:150`) proíbe exatamente
 isso e vai barrar a PR. Não altere o `notify-failure` (`ci.yml:291-305`) para incluir o job novo enquanto
-`SLACK_WEBHOOK_URL` não existir (etapa 091). **Armadilha:** os usuários de teste são criados com e-mail
+`SLACK_WEBHOOK_URL` não existir (etapa 103). **Armadilha:** os usuários de teste são criados com e-mail
 `@rls-tests.invalid` (`tests/rls/setup.ts:60`); se o `deleteTestUser` falhar (ele engole o erro com
 `.catch(() => undefined)` em `:90`), eles acumulam em `auth.users` de produção. Verifique a contagem depois
 do primeiro run.
 
-**Depende de:** 081 · **Libera:** 093
+**Depende de:** 093 · **Libera:** 117
 
 **Risco e como reverter:** **médio, e é escrita em produção** — o job cria e apaga usuários no projeto
 `qdlnzopxrlsoljcrcmzv`. Comece com `workflow_dispatch` e rode **uma vez** manualmente antes de ligar o
@@ -6209,7 +7819,7 @@ SELECT count(*) FROM auth.users WHERE email LIKE '%@rls-tests.invalid';
 
 ---
 
-### Etapa 083 — Tornar `RLS Tests` check obrigatório da `main`
+### Etapa 095 — Tornar `RLS Tests` check obrigatório da `main`
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Infraestrutura (GitHub) / Banco
 **Achados resolvidos:** RLS-TEST-01
@@ -6221,7 +7831,7 @@ clientes. E o `DB Drift Check`, que é o único que toca o banco, mede `RLS: 221
 ler o conteúdo das policies** — é a ressalva que a própria auditoria registrou, e a causa raiz L
 ("RLS ligado com policy que não restringe nada") é a prova de que ligar RLS não prova isolamento.
 
-Com as etapas 081 e 072 feitas, existirá um job que de fato prova isolamento. Enquanto não for obrigatório,
+Com as etapas 093 e 072 feitas, existirá um job que de fato prova isolamento. Enquanto não for obrigatório,
 ele é um aviso que alguém pode ignorar — foi o que aconteceu com `E2E Tests`, `Lighthouse CI`,
 `Load Test (k6)` e `Edge Function Contract Tests`, os 4 jobs não obrigatórios que apareceram `skipped` no
 run da `main` (achado E2E-01).
@@ -6237,17 +7847,17 @@ poder de barrar merge.
 2. Use `github_update_required_status_checks` para acrescentar `RLS Tests` à lista existente — não
    `github_update_branch_protection`, que substitui o objeto inteiro e pode apagar
    `required_linear_history` e `allow_force_pushes: false` se você não repetir todos os campos.
-3. **Atenção ao gatilho.** Se a etapa 082 configurou o job para rodar só em `push` na `main` (recomendado,
+3. **Atenção ao gatilho.** Se a etapa 094 configurou o job para rodar só em `push` na `main` (recomendado,
    porque ele escreve em produção), ele **nunca roda em PR** — e um check obrigatório que não roda na PR
    deixa toda PR pendente para sempre. Nesse caso, uma destas duas, e não as duas:
    - (a) o job roda **também** em `pull_request`, com o cuidado de `scripts/ci/check-pr-workflow-secrets.mjs`
-     (etapa 082, armadilha) e aceitando escrita em produção a cada PR; **ou**
+     (etapa 094, armadilha) e aceitando escrita em produção a cada PR; **ou**
    - (b) o job **não** entra na lista de obrigatórios e em vez disso é agendado com alerta — nesse caso
      esta etapa muda de "tornar obrigatório" para "ligar o alerta", e a decisão é do dono.
      Leve as duas opções ao dono com o custo de cada uma. Não escolha sozinho: é trade-off entre escrever em
      produção a cada PR e não ter o guard barrando merge.
 4. **Atalho tentador a evitar:** ligar o check obrigatório e, quando ele ficar vermelho por instabilidade de
-   rede, acrescentar `continue-on-error: true` ao job. Isso reproduz exatamente o CQL-01 (etapa 079): um
+   rede, acrescentar `continue-on-error: true` ao job. Isso reproduz exatamente o CQL-01 (etapa 091): um
    check obrigatório que não pode falhar é pior que nenhum, porque dá falsa garantia.
 
 **Arquivos e objetos a tocar:** nenhum arquivo. Objeto: a branch protection da `main` em
@@ -6260,7 +7870,7 @@ estou aqui". Não faça: ligar revisão obrigatória num repositório onde o COD
 `@nexus/*`, times inexistentes) deixa toda PR sem revisor possível, e isso é decisão de processo do dono,
 com etapa própria (059).
 
-**Depende de:** 082 · **Libera:** —
+**Depende de:** 094 · **Libera:** —
 
 **Risco e como reverter:** **alto se feito cedo** — pode travar todo merge no repositório. Reverter pelo
 painel do GitHub (Settings → Branches) ou por `github_update_required_status_checks` removendo o item.
@@ -6287,7 +7897,7 @@ merge fica bloqueado. Registre o estado da proteção antes e depois.
 
 ---
 
-### Etapa 084 — `authenticateRequest`: tornar a checagem de workspace o padrão, não o opt-in
+### Etapa 096 — `authenticateRequest`: tornar a checagem de workspace o padrão, não o opt-in
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Multi-inquilino
 **Achados resolvidos:** SEC-10
@@ -6321,7 +7931,7 @@ nasce com o default.
    `allowNoWorkspace?: boolean` e faça o corpo verificar sempre, exceto quando o chamador pedir
    explicitamente o contrário. Em seguida ajuste as 4 chamadas que hoje passam `{ requireWorkspace: true }`
    para não passar nada (o comportamento delas não muda) e as 20 que não passam nada — cada uma precisa
-   de uma decisão, que são as etapas 085-077 e as de Onda 3. **Não** faça a inversão e a migração das 20 na
+   de uma decisão, que são as etapas 077-097 e as de Onda 3. **Não** faça a inversão e a migração das 20 na
    mesma PR: o diff fica grande, e um erro de julgamento numa function quebra as 24.
 2. Torne a escolha determinística em `:106`. **Atenção à coluna:** `workspace_members` **não tem
    `created_at`** — as colunas são `id`, `workspace_id`, `user_id`, `role`, `name`, `invited_at`,
@@ -6329,7 +7939,7 @@ nasce com o default.
    `src/integrations/supabase/types.ts:13639-13647`). Ordenar por `created_at` **não compila**. Use
    `.order('invited_at', { ascending: true, nullsFirst: true }).order('id', { ascending: true })` — o
    `invited_at` é anulável, então o desempate por `id` é obrigatório para a ordem ser estável. Isso é o
-   mínimo; a resolução correta é a da etapa 088, que define um workspace ativo explícito — quando ela
+   mínimo; a resolução correta é a da etapa 100, que define um workspace ativo explícito — quando ela
    existir, este helper deve ler o mesmo critério.
 3. **O padrão a seguir já existe e está certo:** `supabase/functions/crm-bitrix-sync/index.ts:124-128` lê
    `workspace_id` do payload validado e **imediatamente** chama
@@ -6338,7 +7948,7 @@ nasce com o default.
    `crm-cadence-runner/index.ts:104-107` fazem igual. Esse é o alvo das 20 restantes.
 4. **Atalho tentador a evitar:** passar `requireWorkspace: true` nas 20 de uma vez, sem ler cada uma. Em
    `rag-embed-v2/index.ts:160-167` existe um caminho `isInternal` que roda com `service_role` e **não tem
-   usuário** — forçar a checagem ali derruba o backfill. Cada function tem de ser olhada (etapas 085-077 e
+   usuário** — forçar a checagem ali derruba o backfill. Cada function tem de ser olhada (etapas 077-097 e
    seguintes).
 5. **Segundo atalho a evitar:** confiar no header `x-workspace-id` como solução. Ele é controlado pelo
    cliente; o que o salva hoje é a validação de `:102-104`, que filtra por `user_id` **e** pelo
@@ -6357,7 +7967,7 @@ uma vez, porque `scripts/deploy-edge-functions.sh` itera sobre o diretório inte
 (`.github/workflows/edge-deploy.yml:10-15`) — esta mudança vai a produção no merge, sem janela.
 
 **Depende de:** 007 (o deploy tem de parar de usar `--no-verify-jwt`; sem isso a autenticação do helper é
-decorativa) · **Libera:** 085, 086, 087
+decorativa) · **Libera:** 097, 098, 099
 
 **Risco e como reverter:** médio-alto por alcance: toca o helper de autenticação de 24 functions. Mitigação:
 a PR não deve mudar o comportamento de nenhuma delas (as 4 que pediam a checagem continuam com ela; as 20
@@ -6390,7 +8000,7 @@ hoje, porque a migração dela é outra etapa. Registre os dois status.
 
 ---
 
-### Etapa 085 — `eval-engine-v2`: validar a filiação antes de gravar no workspace recebido no payload
+### Etapa 097 — `eval-engine-v2`: validar a filiação antes de gravar no workspace recebido no payload
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Multi-inquilino
 **Achados resolvidos:** SEC-10
@@ -6433,7 +8043,7 @@ cruzou de inquilino (ou que falhou).
    devolve. Parece a correção limpa, mas hoje esta function chama `authenticateRequest(req)` sem opções, e o
    helper devolve `null` nesse caso (`_shared/auth.ts:93-95`) — você trocaria "workspace errado" por
    "nenhuma gravação", silenciosamente, porque o `if` de `:225` simplesmente não entraria. Se quiser esse
-   caminho, faça-o **depois** da etapa 084 e passando a opção explícita.
+   caminho, faça-o **depois** da etapa 096 e passando a opção explícita.
 4. **Não** remova o `workspace_id` do schema de entrada. Ele é opcional e legítimo: o chamador pode querer
    gravar a avaliação num workspace específico entre os dele. O que falta é provar que é dele.
 
@@ -6474,7 +8084,7 @@ Authorization: Bearer <JWT de A>
 
 ---
 
-### Etapa 086 — `rag-embed-v2`: o caminho interno pega os segredos de um workspace aleatório
+### Etapa 098 — `rag-embed-v2`: o caminho interno pega os segredos de um workspace aleatório
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Backend (edge) / Multi-inquilino
 **Achados resolvidos:** SEC-10
@@ -6527,8 +8137,8 @@ front; aqui ele aparece com `service_role` e sem filtro, o que o transforma de "
    correção passa a ser removê-lo, que é menor e mais seguro.
 3. No ramo autenticado, torne a ordem estável com
    `.order('invited_at', { ascending: true, nullsFirst: true }).order('id', { ascending: true })` — **não**
-   `created_at`, que não existe em `workspace_members` (ver etapa 084, passo 2). Ou, melhor, troque pela
-   resolução canônica da etapa 088 se ela já existir do lado do servidor.
+   `created_at`, que não existe em `workspace_members` (ver etapa 096, passo 2). Ou, melhor, troque pela
+   resolução canônica da etapa 100 se ela já existir do lado do servidor.
 4. **Atalho tentador a evitar:** iterar sobre **todos** os workspaces e usar a primeira chave que encontrar.
    É o que a forma atual sugere ("qualquer chave serve"), e é pior: passa a usar credencial de vários
    clientes em sequência. A chave de um inquilino só pode ser usada para trabalho dele.
@@ -6569,7 +8179,7 @@ valor**).
 
 ---
 
-### Etapa 087 — `rag-rerank` e `rag-rerank-v2`: resolução de workspace determinística e obrigatória
+### Etapa 099 — `rag-rerank` e `rag-rerank-v2`: resolução de workspace determinística e obrigatória
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Multi-inquilino
 **Achados resolvidos:** SEC-10
@@ -6587,7 +8197,7 @@ workspace que o Postgres devolver primeiro, que pode mudar entre dois pedidos id
 `undefined`, os três blocos de rerank são pulados e a function devolve `usedMethod: 'original_order'`
 (`rag-rerank/index.ts:48`): **degrada em silêncio**, sem dizer que não reordenou nada.
 
-**Causa raiz:** a mesma da etapa 086 e do achado RBAC-04 — `.limit(1)` sem ordenação tratado como "pegar o
+**Causa raiz:** a mesma da etapa 098 e do achado RBAC-04 — `.limit(1)` sem ordenação tratado como "pegar o
 workspace do usuário", quando na verdade é "pegar um qualquer". Aqui o efeito extra é a degradação muda:
 "não tenho workspace" produz resultado pior em vez de erro.
 
@@ -6597,7 +8207,7 @@ workspace do usuário", quando na verdade é "pegar um qualquer". Aqui o efeito 
    gasta duas revisões para a mesma decisão, e o risco de divergirem (como `llm-gateway` e
    `providers/openai.ts` divergiram) é real.
 2. Substitua o bloco por uma chamada a `authenticateRequest(req)` **com a checagem de workspace ligada** (a
-   opção que a etapa 084 criou) e use `auth.workspaceId`. Assim a resolução passa a ser uma só, no helper, e
+   opção que a etapa 096 criou) e use `auth.workspaceId`. Assim a resolução passa a ser uma só, no helper, e
    a correção de ordenação feita na 074 vale para as duas de graça. É por isso que esta etapa depende da 074
    e não só da 007.
 3. Trate `wsId` ausente como **erro**, não como degradação: 403 com motivo, como o helper já faz
@@ -6621,7 +8231,7 @@ no `top_k`. **Armadilha:** `rag-rerank/index.ts:30` usa `RATE_LIMITS.standard` c
 disponível antes do rate limit — mantenha a ordem autenticar → rate limit → validar corpo, que é a ordem das
 24 functions que usam o helper. **Armadilha 3:** merge publica as functions na hora.
 
-**Depende de:** 084 · **Libera:** —
+**Depende de:** 096 · **Libera:** —
 
 **Risco e como reverter:** baixo-médio. Quem hoje recebe `original_order` calado passa a receber 403 — pode
 aparecer como "a busca parou de funcionar" para usuário sem workspace. Reverter: `git revert` +
@@ -6645,7 +8255,7 @@ cada chamada (pelo `key_name`/`workspace_id` no log, **nunca o valor da chave**)
 
 ---
 
-### Etapa 088 — Um só resolvedor de workspace no front, determinístico, e o RBAC passa a usá-lo
+### Etapa 100 — Um só resolvedor de workspace no front, determinístico, e o RBAC passa a usá-lo
 
 **Onda / Severidade / Camada:** 2 / **Média** / Hooks / Multi-inquilino
 **Achados resolvidos:** RBAC-04
@@ -6711,7 +8321,7 @@ workspace_members (compat com fluxos single-workspace)"_.
 3. Extraia a consulta para uma função pura, exportada do mesmo arquivo — por exemplo
    `export async function resolveWorkspaceId(userId: string): Promise<string | null>` — e faça
    `useCurrentWorkspace` chamá-la. Serviços (que não são componentes e não podem usar hook) passam a chamar
-   a função; componentes continuam no hook. É o que permite a etapa 090 trocar os 5 pontos restantes sem
+   a função; componentes continuam no hook. É o que permite a etapa 102 trocar os 5 pontos restantes sem
    duplicar lógica.
 4. Troque o bloco de `useRBAC.ts:52-57` por essa função. Faça **só o `useRBAC` nesta etapa** — é o ponto de
    maior consequência (decide 38 rotas) e tem de ser verificável sozinho.
@@ -6735,7 +8345,7 @@ assinatura do hook não muda. **Armadilha:** `useRBAC.ts:94` tem um
 `useEffect`, o lint vai pedir que entre nas dependências e, se ela não for estável, o efeito entra em laço
 (é o achado HK-LOOP-01 em outro arquivo). Declare a função **fora** do componente, no módulo.
 
-**Depende de:** — · **Libera:** 099, 100, 117, 118, 119, 120
+**Depende de:** — · **Libera:** 123, 124, 141, 142, 143, 144
 
 **Risco e como reverter:** médio. O `useRBAC` é a porta de 38 rotas: um erro aqui tranca o usuário fora de
 tudo (ou abre tudo). Mitigação: a mudança é só _qual_ linha é escolhida, não _se_ há escolha — para usuário
@@ -6773,7 +8383,7 @@ variar. Registre as duas séries.
 
 ---
 
-### Etapa 089 — Os três pontos que pegam o workspace **de qualquer usuário**, não do usuário logado
+### Etapa 101 — Os três pontos que pegam o workspace **de qualquer usuário**, não do usuário logado
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Services / Multi-inquilino
 **Achados resolvidos:** RBAC-04
@@ -6823,9 +8433,9 @@ torna a consulta correta é justamente o que mais fácil se perde ao copiar uma 
 
 **Caminho recomendado:**
 
-1. Troque os três blocos pela função `resolveWorkspaceId(userId)` da etapa 088. Não "acrescente o
+1. Troque os três blocos pela função `resolveWorkspaceId(userId)` da etapa 100. Não "acrescente o
    `.eq('user_id')`": isso corrige o filtro e deixa o não-determinismo, e deixa a quarta cópia nascer amanhã.
-2. Os três pontos são serviços, não componentes — por isso a etapa 088 exporta uma **função**, não só o hook.
+2. Os três pontos são serviços, não componentes — por isso a etapa 100 exporta uma **função**, não só o hook.
    O `userId` vem de `supabase.auth.getUser()`, como `securityService.ts:34` já faz
    (`if (!user) throw new Error('Not authenticated');`). Siga esse arquivo como referência: ele é o que está
    mais perto do correto (tem o filtro de usuário, falta a ordenação).
@@ -6836,7 +8446,7 @@ torna a consulta correta é justamente o que mais fácil se perde ao copiar uma 
    exatamente o tipo de erro que o usuário relata como "minha tela está vazia".
 4. **Atalho tentador a evitar:** passar o `workspace_id` como parâmetro dessas funções, vindo do componente.
    Parece mais limpo e move a decisão para 20 pontos de chamada em vez de um; e um `workspace_id` que chega
-   de fora da função não é fonte confiável — é a mesma falha que a etapa 085 corrige no `eval-engine-v2`.
+   de fora da função não é fonte confiável — é a mesma falha que a etapa 097 corrige no `eval-engine-v2`.
 5. Enquanto estiver no `monitoringService.ts`, **não** corrija os `select('*')` sem limite de
    `:17,51,65,84,148,170`. É o achado PERF-03 e tem etapas próprias (227-240).
 
@@ -6848,7 +8458,7 @@ torna a consulta correta é justamente o que mais fácil se perde ao copiar uma 
 direto em `:114` — o `fromTable` vem do ADR-004, que produziu o achado SRV-DEAD-01 (service autorizado
 contra tabela inexistente). Não troque um pelo outro nesta etapa; só a resolução de workspace muda.
 
-**Depende de:** 088 · **Libera:** —
+**Depende de:** 100 · **Libera:** —
 
 **Risco e como reverter:** baixo-médio. Quem hoje vê as regras de alerta de outro inquilino por acidente
 passa a ver as próprias (ou nenhuma). Pode aparecer como "os alertas desapareceram" — e se isso acontecer, é
@@ -6880,12 +8490,12 @@ Registre a saída das duas e o print da tela.
 
 ---
 
-### Etapa 090 — Migrar os 5 pontos restantes e impedir a 11ª cópia com um guard
+### Etapa 102 — Migrar os 5 pontos restantes e impedir a 11ª cópia com um guard
 
 **Onda / Severidade / Camada:** 2 / **Média** / Hooks / Services / Multi-inquilino
 **Achados resolvidos:** RBAC-04
 
-**Problema hoje:** depois das etapas 088 e 079 sobram cinco cópias do bloco, todas com `.eq('user_id', …)`
+**Problema hoje:** depois das etapas 100 e 079 sobram cinco cópias do bloco, todas com `.eq('user_id', …)`
 mas sem ordenação, portanto ainda não-determinísticas:
 
 - `src/hooks/use-workflow-persistence.ts:129-133` — define o `workspace_id` com que o **workflow novo é
@@ -6902,7 +8512,7 @@ impeça a reintrodução. Sem o segundo, o primeiro se desfaz na próxima featur
 
 **Caminho recomendado:**
 
-1. Troque os cinco pontos pela função da etapa 088. Comece pelos **três de escrita**
+1. Troque os cinco pontos pela função da etapa 100. Comece pelos **três de escrita**
    (`use-workflow-persistence.ts:129`, `agentService.ts:18` e `:158`, `agentExportImport.ts:74`): são os que
    gravam `workspace_id` em tabela, e o efeito de errar é dado no inquilino errado, não só visualização.
 2. Depois os dois de leitura (`securityService.ts:36`, `auditLogService.ts:73`).
@@ -6920,7 +8530,7 @@ impeça a reintrodução. Sem o segundo, o primeiro se desfaz na próxima featur
    (achado LINT-01), então um `// eslint-disable-next-line` basta para passar, e há **275** violações
    desativadas assim hoje. Um script em `scripts/ci/` não tem como ser suprimido por comentário.
 5. **Segundo atalho a evitar:** incluir `supabase/functions/` no guard. O servidor tem outra resolução
-   canônica (`_shared/auth.ts`, etapa 084) e outras exceções legítimas; um guard que cobre as duas camadas
+   canônica (`_shared/auth.ts`, etapa 096) e outras exceções legítimas; um guard que cobre as duas camadas
    vira uma lista de exceções que ninguém mantém. Um guard por camada.
 
 **Arquivos e objetos a tocar:** `src/hooks/use-workflow-persistence.ts:129-133`,
@@ -6931,11 +8541,11 @@ impeça a reintrodução. Sem o segundo, o primeiro se desfaz na próxima featur
 
 **Não tocar / armadilhas:** não mexa em `src/services/teamsService.ts:67,92` — são leitura da lista de
 membros, uso correto; só acrescente-os à allowlist do guard. **Armadilha:** em
-`use-workflow-persistence.ts` você vai estar no mesmo arquivo das etapas 073-065; faça esta **depois** delas
+`use-workflow-persistence.ts` você vai estar no mesmo arquivo das etapas 065-085; faça esta **depois** delas
 para não conflitar na mesma linha. **Armadilha 2:** o guard vai acusar os 10 pontos se for escrito antes das
 substituições — escreva-o no fim, no mesmo PR, com a allowlist final.
 
-**Depende de:** 088, 089, 075 · **Libera:** —
+**Depende de:** 100, 101, 087 · **Libera:** —
 
 **Risco e como reverter:** baixo para o código (é a mesma troca das etapas anteriores). O guard é novo passo
 de CI e pode ficar vermelho se a allowlist estiver incompleta — rode-o localmente antes de abrir a PR.
@@ -6966,7 +8576,7 @@ quatro saídas.
 
 ---
 
-### Etapa 091 — `SLACK_WEBHOOK_URL`: ou o alerta de falha de CI existe, ou o job sai
+### Etapa 103 — `SLACK_WEBHOOK_URL`: ou o alerta de falha de CI existe, ou o job sai
 
 **Onda / Severidade / Camada:** 2 / **Média** / Infraestrutura (CI) / Segredos
 **Achados resolvidos:** SLACK-01
@@ -6986,7 +8596,7 @@ que não avisa fica num `::warning::` dentro do log do job que ninguém abre.
 
 **Causa raiz:** um workflow que depende de um segredo que nunca foi provisionado, com o caso "segredo
 ausente" resolvido por degradação silenciosa. É o mesmo padrão de CI-02 (`db-drift-check` sai 0 sem o
-`DB_MCP_URL`) e de RLS-TEST-01 (etapa 081).
+`DB_MCP_URL`) e de RLS-TEST-01 (etapa 093).
 
 **Caminho recomendado:**
 
@@ -7016,11 +8626,11 @@ Objeto, no cenário 2: o secret `SLACK_WEBHOOK_URL` do repositório.
 E2E, `:282-284` para o k6) — cada um tem etapa própria e misturá-los impede saber qual mudança produziu
 qual efeito. **Armadilha:** há um **segundo** caminho de Slack no sistema, totalmente separado deste: a
 function `slack-alert-dispatcher`, acionada por trigger do banco via `http_post` com a chave `anon` embutida
-em `supabase/migrations/20261120162913_fix_exfil_trigger_urls.sql:28` (achado CRON-02, etapa 105). **Não
+em `supabase/migrations/20261120162913_fix_exfil_trigger_urls.sql:28` (achado CRON-02, etapa 117). **Não
 confunda os dois.** Este aqui é alerta de **CI**; aquele é alerta de **segurança da aplicação**. Corrigir um
 não corrige o outro.
 
-**Depende de:** — · **Libera:** 092
+**Depende de:** — · **Libera:** 116
 
 **Risco e como reverter:** nenhum risco para a aplicação. Reverter: `git revert` (e remover o secret, se
 tiver sido criado).
@@ -7044,7 +8654,7 @@ job `Notify Slack on Failure`.
 
 ---
 
-### Etapa 092 — `OPENCLAW_WEBHOOK_SECRET` ausente: o webhook do OpenClaw devolve 500 a tudo
+### Etapa 104 — `OPENCLAW_WEBHOOK_SECRET` ausente: o webhook do OpenClaw devolve 500 a tudo
 
 **Onda / Severidade / Camada:** 2 / **Alta** / Integrações / Segredos
 **Achados resolvidos:** SLACK-01 (o mesmo achado cobre os 4 secrets ausentes; este é o de maior impacto)
@@ -7087,7 +8697,7 @@ docs/` e leia `docs/agentes/integracoes.md` (o `AGENTS.md` registra que "quase t
    (guard que compara o declarado com o efeito).
 4. **Atalho tentador a evitar:** trocar o `500` de `:90` por um caminho que aceite o webhook sem verificar
    assinatura quando o segredo não estiver configurado. Isso transformaria um endpoint desligado num
-   endpoint aberto — é exatamente o achado WH-PUB-01 (etapa 099), onde `is_public = true` desliga a
+   endpoint aberto — é exatamente o achado WH-PUB-01 (etapa 111), onde `is_public = true` desliga a
    verificação.
 5. **Segundo atalho a evitar:** colocar um valor placeholder no secret "para a function subir". Ela subiria
    e passaria a devolver `401 invalid_signature` para todo pedido legítimo — você trocaria um erro honesto
@@ -7103,7 +8713,7 @@ registra que os 5 webhooks de entrada verificam HMAC corretamente e devolvem 401
 **Armadilha:** `OPENROUTER_API_KEY`, `GOOGLE_MAPS_API_KEY` e `MAPBOX_ACCESS_TOKEN` **existem** na lista de
 secrets; só `HERMES_*` e `OPENCLAW_WEBHOOK_SECRET` faltam. Não "reaplique" os que já funcionam.
 
-**Depende de:** — · **Libera:** 103
+**Depende de:** — · **Libera:** 127
 
 **Risco e como reverter:** baixo. Hoje o endpoint está 100 % indisponível; qualquer resultado é melhor.
 Reverter: remover o secret e `git revert` da mudança no workflow.
@@ -7134,7 +8744,7 @@ resposta correta para assinatura errada e a prova de que o segredo chegou. Regis
 
 ---
 
-### Etapa 093 — `HERMES_API_KEY`/`HERMES_BASE_URL`: decidir se o provedor existe, e parar de fingir
+### Etapa 105 — `HERMES_API_KEY`/`HERMES_BASE_URL`: decidir se o provedor existe, e parar de fingir
 
 **Onda / Severidade / Camada:** 2 / **Média** / Integrações / Segredos
 **Achados resolvidos:** SLACK-01
@@ -7206,7 +8816,7 @@ repositório (12 mensagens suprimidas, achado LINT-01) e **tem achado crítico p
 (COST-02, etapa 033: `if (!workspaceId) return { allowed: true }`). Não aproveite a visita para corrigir
 aquilo — é outra etapa, já escrita.
 
-**Depende de:** 092 · **Libera:** —
+**Depende de:** 104 · **Libera:** —
 
 **Risco e como reverter:** baixo nos cenários "remover" e "documentar". No cenário "configurar", o risco é
 custo: um provedor novo passa a receber tráfego real. Nesse caso **não mergeie antes da etapa 033**, que é a
@@ -7235,7 +8845,7 @@ de segredo e mudança em `.github/workflows/`.
 
 ---
 
-### Etapa 094 — Instalar o ffmpeg no CI: hoje o erro de gravação mascara a asserção real
+### Etapa 106 — Instalar o ffmpeg no CI: hoje o erro de gravação mascara a asserção real
 
 **Onda / Severidade / Camada:** 2 / **Média** / Infraestrutura (CI)
 **Achados resolvidos:** E2E-01
@@ -7276,13 +8886,13 @@ sobrescreve o resultado).
 
 **Arquivos e objetos a tocar:** `.github/workflows/ci.yml` (`:151`).
 
-**Não tocar / armadilhas:** não toque no passo de baseline visual de `:152-153` nesta etapa — é a etapa 080,
+**Não tocar / armadilhas:** não toque no passo de baseline visual de `:152-153` nesta etapa — é a etapa 092,
 e separá-las é o que permite saber qual das duas mudou o resultado. Não mexa em `playwright.config.ts`.
 **Armadilha:** o `forbidOnly: Boolean(process.env.CI)` de `playwright.config.ts:6` faz o job falhar se
 sobrar algum `test.only` — se o job ficar vermelho depois da sua mudança com mensagem sobre `.only`, é outro
 defeito, legítimo, e não uma regressão sua.
 
-**Depende de:** — · **Libera:** 090, 105, 106, 107
+**Depende de:** — · **Libera:** 114, 129, 130, 131
 
 **Risco e como reverter:** nenhum para a aplicação. O job pode ficar vermelho — pela primeira vez por um
 motivo verdadeiro. Reverter: `git revert`.
@@ -7310,7 +8920,7 @@ Registre a contagem final (`N passed` / `N failed`) das duas execuções.
 
 ---
 
-### Etapa 095 — Fazer os 4 jobs de verificação rodarem também em push na `main`
+### Etapa 107 — Fazer os 4 jobs de verificação rodarem também em push na `main`
 
 **Onda / Severidade / Camada:** 2 / **Média** / Infraestrutura (CI)
 **Achados resolvidos:** E2E-01
@@ -7335,7 +8945,7 @@ ele verifica contrato das functions que acabaram de ir ao ar.
 
 1. **Comece por `edge-contracts`, não pelo E2E.** É o mais barato (`timeout-minutes: 10`, só Deno, sem
    browser) e o de maior valor em push, pelo motivo acima. Remova o `if:` de `:182`.
-2. Depois `e2e-tests` (`:136`). Ele depende da etapa 094 para dar veredito confiável.
+2. Depois `e2e-tests` (`:136`). Ele depende da etapa 106 para dar veredito confiável.
 3. **Deixe `lighthouse` e `load-test` por último, ou fora.** O `load-test` é k6 contra o `llm-gateway`
    (`package.json:33`) — rodar em todo push na `main` gera **chamada de LLM paga** e tráfego real contra
    produção. Isso é custo recorrente: leve ao dono em uma linha antes de ligar. O `lighthouse` é caro em
@@ -7357,10 +8967,10 @@ e `:264`).
 **Não tocar / armadilhas:** não mexa nos `needs:` nem nos `timeout-minutes`. **Armadilha:** com o
 `e2e-tests` rodando em push, ele passa a rodar **com** os secrets `SUPABASE_SERVICE_ROLE_KEY` e
 `E2E_EMAIL`/`E2E_PASSWORD` em `main`, e `e2e/auth-flows.spec.ts` cria usuário sintético — é escrita em
-produção a cada push, pelo mesmo motivo da etapa 082. Dimensione isso antes; se incomodar, deixe o
+produção a cada push, pelo mesmo motivo da etapa 094. Dimensione isso antes; se incomodar, deixe o
 `e2e-tests` só em PR e ligue apenas o `edge-contracts`.
 
-**Depende de:** 094 · **Libera:** 106
+**Depende de:** 106 · **Libera:** 130
 
 **Risco e como reverter:** médio — custo de runner e, para o `load-test`, custo de LLM. Reverter:
 `git revert`.
@@ -7382,7 +8992,7 @@ Registre os dois conjuntos (antes e depois).
 
 ---
 
-### Etapa 096 — Tornar `E2E Tests` e `Edge Function Contract Tests` checks obrigatórios
+### Etapa 108 — Tornar `E2E Tests` e `Edge Function Contract Tests` checks obrigatórios
 
 **Onda / Severidade / Camada:** 2 / **Média** / Infraestrutura (GitHub)
 **Achados resolvidos:** E2E-01
@@ -7394,7 +9004,7 @@ com `required_pull_request_reviews` ausente (merge com zero aprovação, achado 
 resultado é: uma PR cujo E2E falha é mergeável por uma pessoa só, sem revisor.
 
 **Causa raiz:** os jobs foram escritos mas nunca promovidos a gate — e, enquanto o ffmpeg faltava (etapa
-094), promovê-los teria travado o repositório, então a decisão de não promover era até defensável. Com a 084
+106), promovê-los teria travado o repositório, então a decisão de não promover era até defensável. Com a 084
 e a 085 feitas, deixa de ser.
 
 **Caminho recomendado:**
@@ -7413,8 +9023,8 @@ e a 085 feitas, deixa de ser.
    `E2E Tests` (`ci.yml:133`) e `Edge Function Contract Tests` (`:179`). Errar o nome produz um check
    obrigatório que nunca reporta, e toda PR fica pendente para sempre.
 5. **Atalho tentador a evitar:** promover os jobs e, na primeira falha intermitente, acrescentar
-   `continue-on-error: true` ou `retries` maior. É o padrão que produziu CQL-01 (etapa 079) e VIS-01 (etapa
-   080): o controle fica no lugar e o efeito sai. Se um teste de E2E for instável, **conserte o teste**.
+   `continue-on-error: true` ou `retries` maior. É o padrão que produziu CQL-01 (etapa 091) e VIS-01 (etapa
+   092): o controle fica no lugar e o efeito sai. Se um teste de E2E for instável, **conserte o teste**.
 6. **Não** acrescente `required_pull_request_reviews` junto. É o achado CI-03, é decisão de processo do
    dono, depende de resolver o CODEOWNERS inerte (27 entradas `@nexus/*` de times inexistentes) e tem etapa
    própria (059).
@@ -7424,10 +9034,10 @@ e a 085 feitas, deixa de ser.
 
 **Não tocar / armadilhas:** não remova nem reordene os 5 checks atuais; não mexa em `strict`,
 `enforce_admins`, `required_linear_history`, `allow_force_pushes`, `allow_deletions`. **Armadilha:** se a
-etapa 095 deixou algum dos dois jobs rodando **só** em push na `main`, ele nunca reporta em PR e vira check
+etapa 107 deixou algum dos dois jobs rodando **só** em push na `main`, ele nunca reporta em PR e vira check
 obrigatório pendente eterno. Confirme que os dois disparam em `pull_request` antes de promover.
 
-**Depende de:** 094, 095 · **Libera:** —
+**Depende de:** 106, 107 · **Libera:** —
 
 **Risco e como reverter:** **alto se feito antes da 084** — travaria todo merge. Reverter pelo painel
 (Settings → Branches) ou por `github_update_required_status_checks` removendo os itens.
@@ -7454,7 +9064,7 @@ que o botão de merge fica bloqueado. Registre o estado da proteção antes e de
 
 ---
 
-### Etapa 097 — Provar que uma falha de E2E realmente reprova o job
+### Etapa 109 — Provar que uma falha de E2E realmente reprova o job
 
 **Onda / Severidade / Camada:** 2 / **Média** / Infraestrutura (CI) / Testes
 **Achados resolvidos:** E2E-01, VIS-01
@@ -7462,7 +9072,7 @@ que o botão de merge fica bloqueado. Registre o estado da proteção antes e de
 **Problema hoje:** o repositório acumulou **quatro** verificações que rodam e não podem reprovar: CodeQL com
 `upload: never` (CQL-01), baseline visual regravada antes da comparação (VIS-01), teste de RLS que pula e sai
 0 (RLS-TEST-01), e os testes de E2E cujo veredito era substituído pelo erro de ffmpeg (E2E-01). As etapas
-079, 070, 071 e 084 corrigem cada uma — mas **nada no repositório verifica que a correção continua
+091, 070, 071 e 084 corrigem cada uma — mas **nada no repositório verifica que a correção continua
 valendo**. A quinta vai nascer do mesmo jeito.
 
 Agrava: `e2e/security.spec.ts:13-19,29-36` é um caso já documentado disso — os 5 testes passam verificando
@@ -7486,7 +9096,7 @@ reprovar" — é a causa raiz A do `03-ACHADOS.md` aplicada ao próprio CI.
 3. Faça o mesmo para o visual, que é mais barato e mais direto: o script altera um pixel de uma baseline em
    `e2e/__screenshots__/visual.spec.ts/` numa **cópia temporária**, roda
    `npx playwright test e2e/visual.spec.ts` e exige saída diferente de 0. Isso é a verificação negativa que
-   a etapa 080 pede no campo "Como verificar", agora automatizada.
+   a etapa 092 pede no campo "Como verificar", agora automatizada.
 4. **Atalho tentador a evitar:** usar uma ferramenta de mutation testing (Stryker) sobre a suíte. É a
    solução "certa" num mundo com tempo de runner infinito; aqui ela roda milhares de mutações sobre 6.226
    testes e ninguém vai esperar. Duas mutações escolhidas à mão, nas duas verificações que já falharam, dão
@@ -7504,11 +9114,11 @@ reprovar" — é a causa raiz A do `03-ACHADOS.md` aplicada ao próprio CI.
 tem de ser aplicado e desfeito dentro do job, e o diretório de trabalho tem de voltar limpo (um
 `git diff --exit-code` no fim do job é a forma de garantir). Não toque em `e2e/security.spec.ts`: ele tem
 achado e etapas próprias (047-052), e corrigi-lo aqui misturaria o conserto do teste com o conserto dos
-cabeçalhos. **Armadilha:** o job precisa do browser instalado, então herda a correção da etapa 094 — se o
+cabeçalhos. **Armadilha:** o job precisa do browser instalado, então herda a correção da etapa 106 — se o
 ffmpeg faltar, a mutação "falha" por motivo errado e o guard fica verde por acidente, exatamente o defeito
 que ele existe para pegar.
 
-**Depende de:** 080, 094 · **Libera:** —
+**Depende de:** 092, 106 · **Libera:** —
 
 **Risco e como reverter:** baixo; é CI novo. Reverter: `git revert`.
 
@@ -7522,7 +9132,7 @@ node --test scripts/ci/check-e2e-can-fail.unit.mjs
 git diff --exit-code                                      # esperado: 0 (nada sobrou do patch)
 ```
 
-Teste do próprio guard: desfaça temporariamente a etapa 080 (devolva o `--update-snapshots` ao `ci.yml`) e
+Teste do próprio guard: desfaça temporariamente a etapa 092 (devolva o `--update-snapshots` ao `ci.yml`) e
 rode o guard da baseline visual → tem de sair **diferente de 0**. Registre as quatro saídas.
 
 **Checklist de conclusão:**
@@ -7535,7 +9145,7 @@ rode o guard da baseline visual → tem de sair **diferente de 0**. Registre as 
 
 ---
 
-### Etapa 098 — `bitrix24-webhook`: rejeitar por assinatura **antes** de consultar o dedupe
+### Etapa 110 — `bitrix24-webhook`: rejeitar por assinatura **antes** de consultar o dedupe
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Integrações
 **Achados resolvidos:** WH-ORDER-01
@@ -7580,7 +9190,7 @@ rejeitar tarde é o padrão; separar "calcular" de "agir sobre o resultado" abri
    Isso cega o chamador legítimo, que precisa saber se o evento foi aceito, e esconde erro de configuração
    do Bitrix.
 5. Confira se o rate limit vem antes de tudo: `_shared/rate-limiter.ts` é em memória de isolate (achado
-   RATE-01, etapas 103-094), então **não** conte com ele como proteção contra enumeração. Mover a rejeição
+   RATE-01, etapas 094-115), então **não** conte com ele como proteção contra enumeração. Mover a rejeição
    para a frente é o que de fato fecha isso.
 
 **Arquivos e objetos a tocar:** `supabase/functions/bitrix24-webhook/index.ts` (reordenar `:238-288`).
@@ -7628,7 +9238,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST \
 
 ---
 
-### Etapa 099 — `webhook-receiver`: fechar a porta `is_public` e tratar os `auth_type` não previstos
+### Etapa 111 — `webhook-receiver`: fechar a porta `is_public` e tratar os `auth_type` não previstos
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Integrações
 **Achados resolvidos:** WH-PUB-01
@@ -7737,7 +9347,7 @@ continua funcionando — essa é a regressão a vigiar. Registre os três result
 
 ---
 
-### Etapa 100 — Limitar o corpo do pedido pelo que foi lido, não pelo que o cliente declara
+### Etapa 112 — Limitar o corpo do pedido pelo que foi lido, não pelo que o cliente declara
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Segurança
 **Achados resolvidos:** SEC-07
@@ -7834,7 +9444,7 @@ Confirme também que um corpo normal (alguns KB) continua respondendo igual. Reg
 
 ---
 
-### Etapa 101 — CORS: substituir os curingas de subdomínio por hosts exatos
+### Etapa 113 — CORS: substituir os curingas de subdomínio por hosts exatos
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Segurança
 **Achados resolvidos:** SEC-08
@@ -7898,7 +9508,7 @@ produção antes (`https://superagent-lab.lovable.app`, medida nesta auditoria) 
 `ALLOWED_ORIGINS` — ela **não está** lá hoje; o que a cobre é justamente o curinga que você vai remover.
 **Isso é a armadilha principal desta etapa.**
 
-**Depende de:** 102 · **Libera:** —
+**Depende de:** 114 · **Libera:** —
 
 **Risco e como reverter:** **alto se a URL de produção não entrar na lista fixa** — derruba o produto.
 Mitigação: acrescente primeiro, remova depois, em dois commits dentro da mesma PR, e teste o preflight antes
@@ -7931,7 +9541,7 @@ origem. Hoje os dois vêm com o header. Registre as duas saídas, antes e depois
 
 ---
 
-### Etapa 102 — Impedir que o "modo desenvolvimento" devolva `*` em produção
+### Etapa 114 — Impedir que o "modo desenvolvimento" devolva `*` em produção
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Segurança
 **Achados resolvidos:** SEC-09
@@ -8012,7 +9622,7 @@ fechada) na versão nova. **Armadilha 2:** este arquivo é importado por **todas
 alcance do backend. Um erro aqui derruba as 89 de uma vez. **Armadilha 3:** merge publica as functions na
 hora.
 
-**Depende de:** 007 · **Libera:** 111
+**Depende de:** 007 · **Libera:** 135
 
 **Risco e como reverter:** médio por alcance. Mitigação: a mudança só pode **restringir** o modo dev, nunca
 alterar o caminho de produção (que já não passa pelo `if`). Reverter: `git revert` + `workflow_dispatch`.
@@ -8042,7 +9652,7 @@ Registre as duas saídas e também o resultado do `secrets list` do passo 1.
 
 ---
 
-### Etapa 103 — Parar de documentar o rate limiter em memória como se fosse global
+### Etapa 115 — Parar de documentar o rate limiter em memória como se fosse global
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Documentação
 **Achados resolvidos:** RATE-01
@@ -8077,7 +9687,7 @@ está resolvido.
    migration. Separar as duas é o que permite que a correção honesta vá a produção hoje, mesmo que a
    correção estrutural leve semanas.
 2. Corrija `mod.ts:11`: de `// Rate Limiting (Postgres-backed)` para
-   `// Rate Limiting (em memória do isolate — NÃO é global; ver rate-limiter.ts e a etapa 104)`.
+   `// Rate Limiting (em memória do isolate — NÃO é global; ver rate-limiter.ts e a etapa 116)`.
 3. Reforce o cabeçalho de `rate-limiter.ts:1-5`: diga, em uma frase, que o limite efetivo é
    `maxRequests × número de isolates ativos`, e que **os perfis `llm` e `oracle` não são teto de custo**.
    Quem for implementar controle de gasto precisa ler isso antes de contar com este módulo.
@@ -8101,7 +9711,7 @@ aquilo. Não mexa em `cleanup` (`:44-52`) nem em `getRateLimitIdentifier` (`:57-
 `mod.ts` é um barril; mudar um comentário não muda export nenhum, mas um erro de sintaxe ali quebra as 83
 functions de uma vez.
 
-**Depende de:** — · **Libera:** 114
+**Depende de:** — · **Libera:** 138
 
 **Risco e como reverter:** nenhum — é comentário. Reverter: `git revert`.
 
@@ -8115,7 +9725,7 @@ grep -rn "Postgres-backed" supabase/ docs/ AGENTS.md          # esperado: 0 resu
 deno check supabase/functions/_shared/mod.ts
 ```
 
-Registre as três saídas. (A prova do comportamento — que o limite não é global — é a etapa 104.)
+Registre as três saídas. (A prova do comportamento — que o limite não é global — é a etapa 116.)
 
 **Checklist de conclusão:**
 
@@ -8127,7 +9737,7 @@ Registre as três saídas. (A prova do comportamento — que o limite não é gl
 
 ---
 
-### Etapa 104 — Rate limit real (compartilhado) para os endpoints que gastam dinheiro
+### Etapa 116 — Rate limit real (compartilhado) para os endpoints que gastam dinheiro
 
 **Onda / Severidade / Camada:** 2 / **Média** / Backend (edge) / Custo
 **Achados resolvidos:** RATE-01
@@ -8183,7 +9793,7 @@ já tem achado de tabela sem limpeza). **Armadilha 2:** `AGENTS.md` manda **ler
 `DB_MCP_URL` — e sem o secret ele **sai 0 sem verificar nada** (`scripts/db-drift-check.mjs:27-30`, achado
 CI-02). Não aceite "o drift check passou" como prova local.
 
-**Depende de:** 103 · **Libera:** —
+**Depende de:** 115 · **Libera:** —
 
 **Risco e como reverter:** médio-alto: migration em produção + I/O novo no caminho de cada pedido dos
 endpoints convertidos. Reverter o código é `git revert` + `workflow_dispatch`; reverter a migration é uma
@@ -8215,7 +9825,7 @@ distribuições — a diferença entre elas **é** a evidência de que o achado 
 
 ---
 
-### Etapa 105 — Tirar a chave `anon` embutida das funções `SECURITY DEFINER` de alerta
+### Etapa 117 — Tirar a chave `anon` embutida das funções `SECURITY DEFINER` de alerta
 
 **Onda / Severidade / Camada:** 2 / **Média** / Banco / Operação
 **Achados resolvidos:** CRON-02
@@ -8321,7 +9931,7 @@ confirme que **aparece** o registro de falha — hoje não aparece nada. Registr
 
 ---
 
-### Etapa 106 — Upload com `upsert: true` sem policy de UPDATE: alinhar código e policy
+### Etapa 118 — Upload com `upsert: true` sem policy de UPDATE: alinhar código e policy
 
 **Onda / Severidade / Camada:** 2 / **Média** / Services / Storage
 **Achados resolvidos:** STOR-01
@@ -8376,7 +9986,7 @@ que mostraria a divergência.
    porque o próximo agente age sobre ela.
 4. **Atalho tentador a evitar:** acrescentar a policy de UPDATE "por simetria", já que as outras três
    existem. Permissão de escrita por simetria é como as 26 rotas acabaram com a mesma permissão errada
-   (RBAC-01, etapas 107-100). Policy só se houver caminho que precise dela.
+   (RBAC-01, etapas 100-119). Policy só se houver caminho que precise dela.
 5. **Segundo atalho a evitar:** testar com `service_role` para "ver se o upsert funciona". Com
    `service_role` a RLS é ignorada e o upsert funciona sempre — o teste daria o resultado errado. **O teste
    tem de ser com sessão autenticada de usuário comum**, que é exatamente o que o achado registra como
@@ -8429,7 +10039,7 @@ await supabase.storage
 
 ---
 
-### Etapa 107 — Congelar o mapa rota → permissão num teste, antes de mexer em qualquer rota
+### Etapa 119 — Congelar o mapa rota → permissão num teste, antes de mexer em qualquer rota
 
 **Onda / Severidade / Camada:** 2 / **Alta** / RBAC / Interface
 **Achados resolvidos:** RBAC-01, RBAC-02 (etapa de base; não muda comportamento)
@@ -8453,7 +10063,7 @@ São **6 permissões distintas** usadas em rota, de **37** declaradas em
 `/observability/chaos` (`:1223`→`:1226`), `/disaster-recovery` (`:1510`→`:1513`) e outras 20.
 
 O problema estrutural é que **nada no repositório registra qual permissão cada rota deveria exigir**. Sem
-isso, as etapas 108, 099 e 100 são mudanças sem referência: ninguém consegue revisar se o novo mapa está
+isso, as etapas 120, 099 e 100 são mudanças sem referência: ninguém consegue revisar se o novo mapa está
 certo, nem detectar que a 152ª rota nasceu sem guarda.
 
 **Causa raiz:** o guard foi copiado de rota em rota sem trocar a permissão. Não é falta de modelo — o modelo
@@ -8474,7 +10084,7 @@ tem 37 permissões, seedadas em `supabase/migrations/20260416180547_…sql:130-1
    `src/services/rbacService.ts:47-84` — isso já é garantido pelo TypeScript, mas a asserção documenta;
    (b) toda permissão do mapa esperado existe no **seed** de
    `supabase/migrations/20260416180547_…sql:130-168` — essa **não** é garantida por nada hoje, e é a que
-   pega o erro da etapa 110 (permissão no código que não existe no banco significa guarda que nega para
+   pega o erro da etapa 122 (permissão no código que não existe no banco significa guarda que nega para
    todo mundo, menos `workspace_admin`);
    (c) uma lista explícita de rotas que **conscientemente** não têm guarda, de modo que uma rota nova sem
    guarda e sem estar na lista reprove o teste.
@@ -8484,7 +10094,7 @@ tem 37 permissões, seedadas em `supabase/migrations/20260416180547_…sql:130-1
    ficam trancados fora da tela. Em um sistema onde quem testa é quase sempre admin, esse erro passa.
 5. **Atalho tentador a evitar:** gerar o mapa esperado automaticamente a partir do `App.tsx`. O teste
    passaria sempre e não verificaria nada — é o mesmo defeito de VIS-01 (baseline regravada antes da
-   comparação, etapa 080) e de CQL-01. O mapa esperado tem de ser **escrito à mão** e mudar só por commit
+   comparação, etapa 092) e de CQL-01. O mapa esperado tem de ser **escrito à mão** e mudar só por commit
    humano.
 6. **Segundo atalho a evitar:** fazer isto como guard em `scripts/ci/`. Aqui o teste unitário é melhor: ele
    roda em `Unit Tests`, que **é** check obrigatório da `main` (os 5 obrigatórios medidos:
@@ -8502,8 +10112,8 @@ parâmetro (`/rbac/roles/:roleKey`, `:898`) — normalize antes de comparar. **A
 `src/test/regression-ui-invariants.test.tsx` que já faz leitura estática de `src/`; use-o como referência de
 forma, para não inventar um segundo jeito de fazer a mesma coisa.
 
-**Depende de:** 088 (sem a resolução determinística de workspace, o conjunto de permissões carregado é de um
-workspace arbitrário e qualquer verificação de comportamento é inconclusiva) · **Libera:** 108, 109, 110
+**Depende de:** 100 (sem a resolução determinística de workspace, o conjunto de permissões carregado é de um
+workspace arbitrário e qualquer verificação de comportamento é inconclusiva) · **Libera:** 120, 121, 122
 
 **Risco e como reverter:** nenhum — é teste novo, sem mudança de produção. Reverter: `git revert`.
 
@@ -8530,7 +10140,7 @@ Teste negativo, que é o que prova o valor: troque **uma** permissão em `src/Ap
 
 ---
 
-### Etapa 108 — Guardar as 8 rotas de alto risco que não têm RBAC nenhum
+### Etapa 120 — Guardar as 8 rotas de alto risco que não têm RBAC nenhum
 
 **Onda / Severidade / Camada:** 2 / **Alta** / RBAC / Interface
 **Achados resolvidos:** RBAC-02
@@ -8556,7 +10166,7 @@ uso de computador, agente de navegador, publicação, canary, orçamento e pagam
 
 **Causa raiz:** nenhuma — é omissão. O guard existe, está importado no arquivo, e essas rotas nasceram sem
 ele. É a face "acesso de menos de controle" do mesmo descuido que pôs `settings.api_keys` em 26 rotas
-(etapa 109).
+(etapa 121).
 
 **Caminho recomendado:**
 
@@ -8588,7 +10198,7 @@ ele. É a face "acesso de menos de controle" do mesmo descuido que pôs `setting
    ```
    Referência literal: `src/App.tsx:731-740`. Inverter a ordem (guard por fora) muda o que acontece quando a
    página lança: o `SafePage` deixa de capturar.
-3. Atualize o mapa esperado do teste da etapa 107 **no mesmo commit**. É o que torna a mudança revisável: o
+3. Atualize o mapa esperado do teste da etapa 119 **no mesmo commit**. É o que torna a mudança revisável: o
    diff do teste é a lista de 8 decisões, em 8 linhas.
 4. **Atalho tentador a evitar:** usar `minRole="workspace_admin"` em vez de `permission`. O
    `ProtectedRoute` aceita (`:27,84-86`), é mais rápido de escrever e parece mais seguro — e é pior: amarra
@@ -8597,7 +10207,7 @@ ele. É a face "acesso de menos de controle" do mesmo descuido que pôs `setting
    os outros. O modelo do projeto é por permissão.
 5. **Segundo atalho a evitar:** criar uma permissão nova para cada uma das 8 ("deployments.read",
    "code.execute"…). Precisa de migration, do seed, da matriz de papéis e da aprovação do dono — e as 8 têm
-   encaixe razoável no que já existe. Permissão nova é a etapa 110, e só para o que **não** tem encaixe.
+   encaixe razoável no que já existe. Permissão nova é a etapa 122, e só para o que **não** tem encaixe.
 6. **Lembre do limite do guard:** por ADR-005 (`docs/adr/005-rbac-client-side.md`), o guard de rota é **UX,
    não fronteira de segurança** — a fronteira é a RLS. Esta etapa tira a tela da frente de quem não deve
    vê-la; ela **não** impede quem chamar a edge function ou a tabela direto. Isso é a RLS, cujas policies
@@ -8610,13 +10220,13 @@ ele. É a face "acesso de menos de controle" do mesmo descuido que pôs `setting
 
 **Não tocar / armadilhas:** não toque nas outras 143 rotas. Não mexa em `ProtectedRoute.tsx`. **Armadilha:**
 o `ProtectedRoute` renderiza um ecrã de carregamento enquanto `authLoading || rbacLoading` (`:45-54`) — se a
-etapa 088 não tiver sido feita, o `useRBAC` resolve o workspace de forma arbitrária e um usuário
+etapa 100 não tiver sido feita, o `useRBAC` resolve o workspace de forma arbitrária e um usuário
 multi-workspace pode ser negado numa carga e liberado na seguinte. **Faça a 078 antes.** **Armadilha 2:**
 confira se as 8 páginas existem e são as corretas antes de guardá-las: o achado UI-ORPH-01 registra **17
 rotas sem nenhuma porta de entrada** no produto. Se uma destas 8 for órfã, guardá-la não é errado, mas
 registre no progresso — pode ser que o certo seja removê-la.
 
-**Depende de:** 088, 107 · **Libera:** —
+**Depende de:** 100, 119 · **Libera:** —
 
 **Risco e como reverter:** médio — se a permissão escolhida não estiver atribuída ao papel de quem usa a
 tela hoje, a pessoa perde o acesso. Mitigação: antes de mergear, confira a matriz de
@@ -8649,7 +10259,7 @@ comportamento como **NÃO VERIFICADO**, deixando a do teste como evidência.
 
 ---
 
-### Etapa 109 — Separar as 26 rotas de `settings.api_keys` em três grupos, com as permissões que já existem
+### Etapa 121 — Separar as 26 rotas de `settings.api_keys` em três grupos, com as permissões que já existem
 
 **Onda / Severidade / Camada:** 2 / **Alta** / RBAC / Interface
 **Achados resolvidos:** RBAC-01
@@ -8702,14 +10312,14 @@ trocar a permissão.
    registro sem receber gestão de chave (de menos ↓).
 4. **Faça em commits por grupo, numa PR só.** Três commits (`monitoring.audit`, `settings.write`,
    confirmação do `settings.api_keys` restante) tornam a revisão um diff de três decisões, não de 26
-   linhas. E atualize o mapa esperado do teste da etapa 107 em cada commit — o teste é o que prova que você
+   linhas. E atualize o mapa esperado do teste da etapa 119 em cada commit — o teste é o que prova que você
    não esqueceu nenhuma.
 5. **Atalho tentador a evitar — e é o mais tentador aqui:** criar as permissões que faltariam para um mapa
    perfeito (`security.read`, `compliance.manage`, `governance.write`). É a correção **certa**, e é a etapa
    **100**: exige migration com seed em `permissions`, atualização da matriz `role_permissions`, extensão do
    tipo `PermissionKey` e aprovação do dono (DDL em produção). Fazer isso aqui transforma uma etapa
    mergeável numa etapa bloqueada, e deixa as 26 rotas erradas enquanto espera. **Melhore agora com o que
-   existe; refine depois.** Deixe um `// TODO etapa 110` em cada grupo, dizendo qual chave nova o
+   existe; refine depois.** Deixe um `// TODO etapa 122` em cada grupo, dizendo qual chave nova o
    substituiria.
 6. **Segundo atalho a evitar:** passar um array (`permission={['monitoring.audit','settings.write']}` com
    `mode="any"`, que o `ProtectedRoute` aceita em `:25,31,62`) para "não errar". Isso só alarga o acesso de
@@ -8728,11 +10338,11 @@ em `ProtectedRoute.tsx` nem em `rbacService.ts` nesta etapa. **Armadilha:** troq
 a do `path` — as duas ficam a 3 linhas de distância e um `sed` global erra. Use o mapa `path@N guard@M`
 acima. **Armadilha 2, séria:** se a permissão escolhida **não** estiver no seed do banco, a guarda nega para
 todos os papéis **menos** `workspace_admin` (que `useRBAC.ts:105` libera por desenho) — e quem testa é quase
-sempre admin, então o erro passa calado. A asserção (b) do teste da etapa 107 existe para isso: rode-a.
+sempre admin, então o erro passa calado. A asserção (b) do teste da etapa 119 existe para isso: rode-a.
 **Armadilha 3:** o `redirectTo` default do `ProtectedRoute` é `/agents` (`:38`); quem perder acesso vai cair
 lá, sem explicação de qual permissão falta. Não é regressão sua, mas registre.
 
-**Depende de:** 088, 107 · **Libera:** 120
+**Depende de:** 100, 119 · **Libera:** 144
 
 **Risco e como reverter:** **médio-alto em efeito humano**: 26 telas trocam de dono. Se alguém hoje acessa
 `/lgpd` por ter `settings.api_keys` e não tiver `monitoring.audit`, perde a tela no merge. Mitigação: antes
@@ -8753,7 +10363,7 @@ grep -oE 'permission="[^"]*"' src/App.tsx | sort | uniq -c
 ```
 
 **Esperado na terceira linha:** `20 monitoring.audit`, `5 settings.write`, `1 settings.api_keys`, mais as 13
-já existentes (ou 21 com as 8 da etapa 108). **Hoje:** `26 settings.api_keys`.
+já existentes (ou 21 com as 8 da etapa 120). **Hoje:** `26 settings.api_keys`.
 Comportamento: logado com papel `auditor`, `/lgpd` tem de abrir e `/security/secrets-rotation` tem de dar
 "Acesso Restrito". Hoje é o inverso para quem tem só `monitoring.audit`. Registre as duas telas (ou marque
 **NÃO VERIFICADO** se não houver credencial da área logada).
@@ -8768,12 +10378,12 @@ Comportamento: logado com papel `auditor`, `/lgpd` tem de abrir e `/security/sec
 
 ---
 
-### Etapa 110 — Criar as permissões que faltam, em vez de reaproveitar as que mais ou menos servem
+### Etapa 122 — Criar as permissões que faltam, em vez de reaproveitar as que mais ou menos servem
 
 **Onda / Severidade / Camada:** 2 / **Alta** / RBAC / Banco
 **Achados resolvidos:** RBAC-01, RBAC-02 (fechamento estrutural)
 
-**Problema hoje:** depois das etapas 108 e 099, as 46 rotas guardadas usam permissões **existentes** — e
+**Problema hoje:** depois das etapas 120 e 099, as 46 rotas guardadas usam permissões **existentes** — e
 várias dessas atribuições são aproximações declaradas: `/lgpd` sob `monitoring.audit`, `/sso` sob
 `settings.write`, `/code-interpreter` sob `tools.write`, `/governance` sob `team.roles`. Funciona e é melhor
 que o estado atual, mas o modelo de permissões não tem vocabulário para o que o produto faz: das **37**
@@ -8794,7 +10404,7 @@ Consequência concreta: não é possível dar a alguém "ver o registro de incid
 1. **Esta é a última etapa da sequência, e é a única que precisa do dono. Não a antecipe.** As 097-099 já
    tiraram o pior (rota de risco sem guarda, 26 telas sob a permissão de chave de API). Esta é refinamento, e
    ela custa migration em produção.
-2. Proponha o conjunto mínimo, derivado dos grupos da etapa 109 — **não** uma permissão por rota:
+2. Proponha o conjunto mínimo, derivado dos grupos da etapa 121 — **não** uma permissão por rota:
    `security.read` e `security.write`, `compliance.read` e `compliance.manage`, `governance.write`,
    `code.execute`, `payouts.manage`. Sete chaves cobrem os três grupos da 099 e as 8 rotas da 098 com
    precisão. Mais que isso vira modelo que ninguém administra.
@@ -8810,13 +10420,13 @@ Consequência concreta: não é possível dar a alguém "ver o registro de incid
    erro passa calado — é a armadilha central desta etapa.
 4. **Atalho tentador a evitar:** criar as permissões só no tipo TypeScript, sem a migration, "porque o
    `workspace_admin` libera tudo de qualquer jeito". Ficaria verde em typecheck, em lint e no teste da etapa
-   107 (a asserção (b) é justamente o que pega isso — não a remova), e trancaria todos os outros papéis fora
+   119 (a asserção (b) é justamente o que pega isso — não a remova), e trancaria todos os outros papéis fora
    das telas. É a pior falha possível aqui, porque é invisível para quem a introduz.
 5. **Segundo atalho a evitar:** deixar de atualizar a matriz `role_permissions` e esperar que alguém atribua
    as permissões novas pela tela `/rbac/permissions` (`src/App.tsx:908`→`:911`). Permissão existente e não
    atribuída a ninguém é tela inacessível para todo mundo menos o admin — mesmo efeito do atalho anterior,
    por outro caminho.
-6. Atualize o mapa esperado do teste da etapa 107 por último, e deixe `monitoring.audit` e `settings.write`
+6. Atualize o mapa esperado do teste da etapa 119 por último, e deixe `monitoring.audit` e `settings.write`
    **sem** as rotas que saíram — o diff do teste é o resumo revisável da etapa inteira.
 
 **Arquivos e objetos a tocar:** uma migration nova em `supabase/migrations/` (seed em `permissions` + matriz
@@ -8832,12 +10442,12 @@ DDL só pelo fluxo descrito lá. **Armadilha:** há **duas** migrations que seed
 `key` — confira qual venceu no banco antes de assumir o formato das colunas. **Armadilha 2:** migration
 registrada ≠ aplicada; o guard é `node scripts/db-drift-check.mjs`, que **sai 0 sem verificar nada** sem
 `DB_MCP_URL` (`scripts/db-drift-check.mjs:27-30`, achado CI-02) — confirme pelo log do job `DB Drift Check`
-no CI. **Armadilha 3:** merge na `main` **não publica o front** (DEPLOY-01, etapa 078); a migration vai ao
+no CI. **Armadilha 3:** merge na `main` **não publica o front** (DEPLOY-01, etapa 090); a migration vai ao
 banco e as rotas novas **não** chegam ao usuário até alguém publicar o front. Durante essa janela, o banco
 tem permissões que o front não conhece — inofensivo nessa direção, mas **o inverso derruba**, e é mais um
 motivo para a ordem do passo 3.
 
-**Depende de:** 107, 108, 109 · **Libera:** —
+**Depende de:** 119, 120, 121 · **Libera:** —
 
 **Risco e como reverter:** **alto** — mexe no modelo de autorização e em dado de produção
 (`permissions`, `role_permissions`). Teste a migration inteira em Postgres descartável antes. Reverter o
@@ -8862,7 +10472,7 @@ JOIN public.roles r ON r.id = rp.role_id
 GROUP BY r.key ORDER BY r.key;                  -- comparar com a contagem de antes
 ```
 
-E o teste: `npx vitest run src/test/rbac-route-permissions.test.tsx`, com a asserção (b) da etapa 107
+E o teste: `npx vitest run src/test/rbac-route-permissions.test.tsx`, com a asserção (b) da etapa 119
 (toda permissão do mapa existe no seed) **passando** — é ela que prova que (a)+(b)+(c) foram feitos na ordem
 certa. Comportamento: um usuário com `security.read` e **sem** `monitoring.audit` abre `/security/ir` e
 **não** abre a tela de log de auditoria. Registre as duas consultas, o teste e a verificação de
@@ -8878,9 +10488,9 @@ comportamento (ou **NÃO VERIFICADO**, se faltar credencial da área logada).
 
 ---
 
-## Onda 3 — Integridade de dados e regras de negócio (etapas 111–150)
+## Onda 3 — Integridade de dados e regras de negócio (etapas 123–162)
 
-### Etapa 111 — Unificar as três tabelas de preço das edge functions numa só, na mesma unidade
+### Etapa 123 — Unificar as três tabelas de preço das edge functions numa só, na mesma unidade
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Backend (edge, `_shared`)
 **Achados resolvidos:** COST-03
@@ -8919,12 +10529,12 @@ havia um lugar declarado como "a fonte de preço". `ai-provider.ts` chegou perto
    chute no repositório, não vários.
 4. Em `_shared/otel-edge.ts`, apague `MODEL_PRICES` (`:213-223`) e reescreva `estimateLlmCost` (`:225-231`)
    sobre `aiCostUsd`. Como ela devolve BRL hoje e não tem chamador, **mude-a para devolver USD e renomeie o
-   parâmetro de `logLlmMetrics` de `costBrl` para `costUsd`** (`:244`) — a etapa 114 vai usar essa função, e é
+   parâmetro de `logLlmMetrics` de `costBrl` para `costUsd`** (`:244`) — a etapa 126 vai usar essa função, e é
    melhor consertar a unidade agora, enquanto ninguém depende dela, do que depois.
 5. **Atalho tentador a evitar:** fazer `aiCostUsd` cair na tabela do banco (`model_pricing`) quando o modelo não
    estiver no mapa. Não faça aqui. `aiCostUsd` é uma função **síncrona e sem cliente de banco**, usada em
    caminho quente; transformá-la em `async` obriga a mexer em todos os chamadores e acopla `_shared` ao banco.
-   A consulta ao banco continua sendo responsabilidade do `llm-gateway` (etapa 112), que já tem o cliente.
+   A consulta ao banco continua sendo responsabilidade do `llm-gateway` (etapa 124), que já tem o cliente.
 
 **Arquivos e objetos a tocar:** `supabase/functions/_shared/ai-provider.ts` (`PRICES_PER_1M`, `aiCostUsd`, novo
 `FALLBACK_PRICE_PER_1M`); `supabase/functions/agent-eval-runner/index.ts` (função `estimateCost`,
@@ -8940,7 +10550,7 @@ ou `deepseek/deepseek-reasoner` (`:32`). Decida e documente num comentário: ou 
 **normalizado** (e então gemini/gpt-5 nunca casam e devem sair da tabela), ou `estimateCost` passa o id
 **original**. Esta é a armadilha que faz a correção sair errada em silêncio.
 
-**Depende de:** 007 · **Libera:** 122, 124
+**Depende de:** 007 · **Libera:** 146, 148
 
 **Risco e como reverter:** médio-baixo. O risco não é quebrar: é trocar um número errado por outro errado. Nenhum
 teste cobre preço hoje (`grep -rln "aiCostUsd\|estimateCost" src/test/ tests/` → vazio). Reverter: `git revert`
@@ -8974,7 +10584,7 @@ Depois do merge, confirme no run do `Edge Deploy` que `agent-eval-runner` subiu 
 
 ---
 
-### Etapa 112 — `llm-gateway`: tornar explícita a conversão por-1k → por-1M e eliminar o preço-fantasma
+### Etapa 124 — `llm-gateway`: tornar explícita a conversão por-1k → por-1M e eliminar o preço-fantasma
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Backend (edge) + Regra de negócio
 **Achados resolvidos:** COST-03
@@ -9028,7 +10638,7 @@ confira na migration da tabela antes de gravar `null`; se for `NOT NULL`, grave 
 registre no progresso que a lacuna só aparece no log. **Segunda armadilha:** `:1352` (`setAttribute`) quebra em
 runtime se receber `null` em alguns SDKs de OTel — use `?? 0` ali, com comentário.
 
-**Depende de:** 007, 111 · **Libera:** 124
+**Depende de:** 007, 123 · **Libera:** 148
 
 **Risco e como reverter:** médio. O custo gravado muda de valor para qualquer modelo que hoje cai no `:77` —
 isso é o objetivo, mas vai aparecer como "o custo mudou" nos painéis. Reverter: `git revert` + `workflow_dispatch`
@@ -9055,7 +10665,7 @@ cliente Supabase falso que devolve `{ data: [] }`, esperando `null`. Registre qu
 
 ---
 
-### Etapa 113 — Front: apagar a quarta e a quinta tabela de preço e a segunda cotação do dólar
+### Etapa 125 — Front: apagar a quarta e a quinta tabela de preço e a segunda cotação do dólar
 
 **Onda / Severidade / Camada:** 3 / **Média** / Interface + Services
 **Achados resolvidos:** COST-03
@@ -9095,7 +10705,7 @@ devolve número.
 3. Remova `USD_TO_BRL` fixo de `:89`: a função que o lê (`:95`) e a que o escreve (`:102`) mostram que já existe
    a intenção de injetar a cotação. Se não houver fonte de cotação, **mantenha o número mas marque-o na UI**
    ("cotação de referência: R$ 5,75") — número de câmbio sem data é o mesmo tipo de defeito dos painéis falsos
-   da etapa 118-118.
+   da etapa 118-130.
 4. **Atalho tentador a evitar:** copiar `PRICES_PER_1M` do `_shared/ai-provider.ts` para o front "para o
    fallback ficar certo". Isso cria a sexta tabela. O front já tem o caminho correto: `model_pricing` no banco,
    e o edge `cost-calculator` para a matemática — é o que o cabeçalho de `llmPricing.ts:2-3` manda fazer.
@@ -9107,10 +10717,10 @@ devolve número.
 **Não tocar / armadilhas:** não toque na tabela `model_pricing` nem no edge `cost-calculator`. **Armadilha:**
 `src/lib/llmPricing.ts:6` importa `supabase` do client de **auth** — isso é violação do ADR-006 (achado ADR-01),
 mas o arquivo **não** está entre os 34 contados (a contagem cobriu `src/services/` e `src/integrations/`). Se
-você mantiver o arquivo, **não** aproveite para trocar o client aqui: isso pertence à etapa 150, que estende o
+você mantiver o arquivo, **não** aproveite para trocar o client aqui: isso pertence à etapa 162, que estende o
 guard a `src/lib/`, `src/hooks/` e `src/stores/`. Diff mínimo.
 
-**Depende de:** 111 · **Libera:** —
+**Depende de:** 123 · **Libera:** —
 
 **Risco e como reverter:** baixo. Telas de estimativa de custo podem passar a mostrar vazio onde mostravam
 número — comportamento desejado. Reverter: `git revert` (é só front; o merge **não** publica o front-end, ver
@@ -9140,7 +10750,7 @@ Verificação de comportamento: abrir a tela que consome `getAllPricing` com a r
 
 ---
 
-### Etapa 114 — Gravar consumo no caminho do `ai-provider`: as 19 functions que gastam LLM fora do gateway
+### Etapa 126 — Gravar consumo no caminho do `ai-provider`: as 19 functions que gastam LLM fora do gateway
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Backend (edge) + Regra de negócio
 **Achados resolvidos:** COST-03, COST-01 (parcial — só a gravação de consumo)
@@ -9173,7 +10783,7 @@ chama o provedor direto (via `AI_CHAT_COMPLETIONS_URL`, `_shared/ai-provider.ts:
 model, inputTokens, outputTokens, costBrl, durationMs, success, errorMessage })`, que insere em
    `agent_usage` (tabela real: `supabase/migrations/20260330000001_schema_baseline.sql:34`), com `try/catch`
    best-effort (`:264-267`) e já exportada pelo barril (`_shared/mod.ts:110`). **Zero chamadores hoje.** A
-   etapa 111 já corrigiu a unidade do parâmetro (`costBrl` → `costUsd`).
+   etapa 123 já corrigiu a unidade do parâmetro (`costBrl` → `costUsd`).
 2. **Não instrumente as 19 de uma vez.** Faça esta etapa em **duas** functions e pare: escolha
    `agent-eval-runner` (já tem o custo calculado, `:116`, então é só gravar) e `quick-agent-test` (é a de
    caminho mais curto). Deixe as outras 17 para a Onda 4, listadas no progresso com o nome de cada uma. Uma
@@ -9195,7 +10805,7 @@ model, inputTokens, outputTokens, costBrl, durationMs, success, errorMessage })`
 
 **Arquivos e objetos a tocar:** `supabase/functions/agent-eval-runner/index.ts` (chamar `logLlmMetrics` depois
 de `estimateCost`); `supabase/functions/quick-agent-test/index.ts`; `supabase/functions/_shared/otel-edge.ts`
-só se a assinatura precisar de ajuste (a renomeação de `costBrl` já foi na etapa 111).
+só se a assinatura precisar de ajuste (a renomeação de `costBrl` já foi na etapa 123).
 
 **Não tocar / armadilhas:** não mexa em `recordTrace` do `llm-gateway` (`:338-450`) — ele já grava, e mexer
 nele duplicaria lançamento. **Armadilha real e importante:** `agent_usage` tem RLS; o insert precisa do cliente
@@ -9206,7 +10816,7 @@ funcionou sem ter gravado nada. **Verifique a linha no banco, não o status 200.
 (workspace_id, agent_id, user_id, date)`, inserts repetidos no mesmo dia violam a constraint e o `catch` esconde.
 Confira a migration antes; se for agregado, o certo é `upsert` com incremento, e isso é uma etapa de banco (DDL).
 
-**Depende de:** 111, 112 · **Libera:** —
+**Depende de:** 123, 124 · **Libera:** —
 
 **Risco e como reverter:** baixo para o fluxo (gravação é best-effort e não bloqueia). Risco alto de **falso
 sucesso**, pelos dois motivos da seção acima. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy`.
@@ -9235,7 +10845,7 @@ agent-eval-runner`), verificando a linha lá. **Não** valide pelo status HTTP: 
 
 ---
 
-### Etapa 115 — Remover o botão que grava 50 medições falsas em `prompt_experiment_runs`
+### Etapa 127 — Remover o botão que grava 50 medições falsas em `prompt_experiment_runs`
 
 **Onda / Severidade / Camada:** 3 / **Crítica** / Interface + Integridade de dado
 **Achados resolvidos:** DATA-01
@@ -9297,7 +10907,7 @@ porque `recordRun` não distingue origem (`:127-139` não tem campo para isso).
 (e é parte da decisão da 106). **Armadilha:** o botão "Promover" (`:369-376`) fica ao lado e **deve continuar
 funcionando** — o objetivo não é desligar a promoção, é tirar a fonte de dado inventado.
 
-**Depende de:** — · **Libera:** 126, 127
+**Depende de:** — · **Libera:** 150, 151
 
 **Risco e como reverter:** baixíssimo em código (remoção de UI). Reverter: `git revert` — mas **não reverta**:
 o botão é o defeito. Lembre que o merge na `main` **não publica o front-end** (achado DEPLOY-01,
@@ -9332,7 +10942,7 @@ estática (os três comandos acima) e diga isso no progresso.
 
 ---
 
-### Etapa 116 — Marcar a origem de cada linha de `prompt_experiment_runs`
+### Etapa 128 — Marcar a origem de cada linha de `prompt_experiment_runs`
 
 **Onda / Severidade / Camada:** 3 / **Crítica** / Banco + Services
 **Achados resolvidos:** DATA-01
@@ -9345,8 +10955,8 @@ estática (os três comandos acima) e diga isso no progresso.
 `quality_score`, `success`, `trace_id`, `created_at`. **Nenhuma coluna de origem.** Por isso o achado DATA-01
 conclui que, depois da simulação, "não há como separar, na tabela, medição real de medição simulada".
 
-A etapa 115 fechou a torneira. Esta etapa dá à tabela a capacidade de responder "isto foi medido?" — sem a qual
-a etapa 117 não tem o que filtrar.
+A etapa 127 fechou a torneira. Esta etapa dá à tabela a capacidade de responder "isto foi medido?" — sem a qual
+a etapa 129 não tem o que filtrar.
 
 **Causa raiz:** a tabela foi desenhada assumindo uma única origem de escrita (o caminho de medição real), e o
 atalho de demonstração usou a mesma porta.
@@ -9365,7 +10975,7 @@ atalho de demonstração usou a mesma porta.
    justamente no ponto onde o dado decide uma promoção de prompt.
 2. Em `src/services/promptExperimentService.ts:127-141`, acrescente `origin` ao tipo do parâmetro de `recordRun`
    como **obrigatório** (`origin: 'measured' | 'simulated'`), não opcional com default. O compilador então
-   aponta todos os chamadores — hoje, depois da etapa 115, não deve sobrar nenhum que grave simulação. É o
+   aponta todos os chamadores — hoje, depois da etapa 127, não deve sobrar nenhum que grave simulação. É o
    typecheck fazendo o trabalho de auditoria.
 3. **Não remova o `'unknown'` do CHECK** para "forçar" o chamador: o valor existe para as linhas antigas. O que
    impede gravar `'unknown'` daqui para frente é o tipo em TypeScript (passo 2), não o banco.
@@ -9378,7 +10988,7 @@ atalho de demonstração usou a mesma porta.
    outro significado (atribuição de variante por sessão, ver `assign_variant`,
    `promptExperimentService.ts:148-154`); sobrecarregá-la cria o próximo defeito.
 6. Anote no corpo da PR, para o dono, a pergunta que só ele responde: o que fazer com as linhas `'unknown'`
-   depois — manter e ignorar nas estatísticas (o que a etapa 117 faz), ou apagar o histórico dos experimentos
+   depois — manter e ignorar nas estatísticas (o que a etapa 129 faz), ou apagar o histórico dos experimentos
    afetados e recomeçar a medição. **Não decida isso sozinho.**
 
 **Arquivos e objetos a tocar:** nova migration em `supabase/migrations/` (nome no padrão do diretório);
@@ -9394,7 +11004,7 @@ ignorada por ela, e isso é proposital: a migration sozinha não muda comportame
 na tabela (`:71-78`); `ADD COLUMN` com `NOT NULL DEFAULT` em Postgres moderno não reescreve a tabela, mas
 confirme o volume antes se houver muitas linhas.
 
-**Depende de:** 115 · **Libera:** 127
+**Depende de:** 127 · **Libera:** 151
 
 **Risco e como reverter:** baixo tecnicamente (coluna aditiva com default). Reverter: migration de
 `DROP COLUMN origin` — mas isso perde a marcação, então prefira corrigir para frente.
@@ -9433,7 +11043,7 @@ existe ≠ funciona".
 
 ---
 
-### Etapa 117 — Fazer a estatística e o guardrail de promoção contarem só medição real
+### Etapa 129 — Fazer a estatística e o guardrail de promoção contarem só medição real
 
 **Onda / Severidade / Camada:** 3 / **Crítica** / Banco (RPC) + Interface
 **Achados resolvidos:** DATA-01
@@ -9479,7 +11089,7 @@ válidas". A contagem era um proxy aceitável enquanto houvesse uma única orige
    `limit` (default 500, a página passa 100 em `:268`) — a contagem seria truncada e passaria a depender da
    paginação. O z-test tem de rodar onde os dados estão.
 6. **Segundo atalho a evitar:** `DELETE` das linhas `'unknown'` para "não precisar do filtro". Isso é deleção
-   de dado em produção, decisão do dono (ver etapa 116, passo 6), e perde a informação de que houve
+   de dado em produção, decisão do dono (ver etapa 128, passo 6), e perde a informação de que houve
    contaminação.
 
 **Arquivos e objetos a tocar:** nova migration em `supabase/migrations/` com
@@ -9495,7 +11105,7 @@ perder o `SET search_path` numa função `SECURITY DEFINER` é vulnerabilidade c
 `runs = 0` e o botão "Promover" fica desabilitado. **Isso é o comportamento correto** e vai parecer regressão —
 escreva no corpo da PR, com o nome da tela, para o dono não ler como bug.
 
-**Depende de:** 116 · **Libera:** —
+**Depende de:** 128 · **Libera:** —
 
 **Risco e como reverter:** médio, pelo efeito visível: contagens caem e promoções travam. Reverter: migration
 com o corpo anterior da função (guarde o texto original de
@@ -9528,7 +11138,7 @@ provavelmente não tem (`docs/qa/01-INVENTARIO.md` §6); o Postgres descartável
 
 ---
 
-### Etapa 118 — `VectorSearchResults`: ligar na busca semântica que já funciona, ou apagar a aba
+### Etapa 130 — `VectorSearchResults`: ligar na busca semântica que já funciona, ou apagar a aba
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface
 **Achados resolvidos:** UI-MOCK-01
@@ -9616,7 +11226,7 @@ verificação estática.
 
 ---
 
-### Etapa 119 — `IngestionLogsPanel`: ligar nos eventos reais de ingestão
+### Etapa 131 — `IngestionLogsPanel`: ligar nos eventos reais de ingestão
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface
 **Achados resolvidos:** UI-MOCK-01
@@ -9631,7 +11241,7 @@ principal, ou seja: aparece para quem abre a página, sem precisar clicar em nad
 Um painel chamado "logs de ingestão" com data de maio de 2024 é a forma mais direta de enganar o dono: parece
 histórico.
 
-**Causa raiz:** a mesma da etapa 118 — maquete montada na navegação real.
+**Causa raiz:** a mesma da etapa 130 — maquete montada na navegação real.
 
 **Caminho recomendado:**
 
@@ -9663,7 +11273,7 @@ listVectorIndexes })` e `useQuery({ queryKey: ['chunk_embedding_stats'], queryFn
 `useQuery`); `src/pages/KnowledgePage.tsx:496` (passar a prop, se escolher (a)).
 
 **Não tocar / armadilhas:** não altere `src/services/documentIngestionService.ts` — ele já tem o que é
-necessário. **Armadilha:** esse service é um dos 34 que violam o ADR-006 (13 ocorrências, etapa 148). **Não
+necessário. **Armadilha:** esse service é um dos 34 que violam o ADR-006 (13 ocorrências, etapa 160). **Não
 aproveite esta etapa para trocar o client** — são PRs diferentes, e misturar as duas coisas torna impossível
 dizer qual mudança quebrou o que. **Segunda armadilha:** `subscribeIngestionEvents` cria subscription de
 Realtime; se usar, garanta o cleanup no retorno do `useEffect`, senão você acrescenta vazamento à lista.
@@ -9695,7 +11305,7 @@ com `created_at` de hoje. Sem credencial da área logada (que a auditoria não t
 
 ---
 
-### Etapa 120 — `RealtimeVectorCharts`: o card que diz "Live" e não mede nada
+### Etapa 132 — `RealtimeVectorCharts`: o card que diz "Live" e não mede nada
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface
 **Achados resolvidos:** UI-MOCK-01
@@ -9731,7 +11341,7 @@ O card se apresenta como **"Vector Telemetry"** (`:45`), com um selo **"Live"** 
    foi removido". Isso é o que impede alguém de reintroduzir a maquete em seis meses.
 5. **Atalho tentador a evitar:** manter os gráficos e trocar o selo "Live" por "Simulado". Já há três
    componentes neste repositório que fazem exatamente isso (`RAGModule`, `DeployModule`,
-   `AlertRuleEditor.tsx:38-41,242`) e a etapa 126 trata do problema que isso cria: o usuário aprende a ignorar
+   `AlertRuleEditor.tsx:38-41,242`) e a etapa 138 trata do problema que isso cria: o usuário aprende a ignorar
    o rótulo e lê o número. Um gráfico de latência rotulado "simulado" numa página de produção não informa nada
    e ocupa o espaço de um que informaria.
 
@@ -9770,7 +11380,7 @@ npx tsc --noEmit && npx eslint src/pages/KnowledgePage.tsx         # esperado: e
 
 ---
 
-### Etapa 121 — `RagVersionControl`: histórico de versões de pipeline que nunca existiu
+### Etapa 133 — `RagVersionControl`: histórico de versões de pipeline que nunca existiu
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface
 **Achados resolvidos:** UI-MOCK-01
@@ -9793,7 +11403,7 @@ O detalhe que torna isto pior que os outros três: um histórico com autor e car
 supabase/migrations/ src/` não retorna tabela, view, RPC nem service de versionamento de pipeline RAG. (Há
    `src/services/ragPipelineService.ts`, mas é configuração de pipeline, não histórico versionado — confirme
    antes de concluir, lendo os `from()` do arquivo.)
-2. **Portanto: remover a aba, como na etapa 120.** Apague o arquivo, o import (`:52`), o
+2. **Portanto: remover a aba, como na etapa 132.** Apague o arquivo, o import (`:52`), o
    `TabsContent value="versions"` (em torno de `:559-561`) e o `TabsTrigger` correspondente.
 3. **Antes de apagar, verifique se o conceito existe em outro lugar com outro nome.** Há versionamento real no
    repositório para outras entidades: `agent_versions` (escrito em `src/stores/agentBuilderStore.ts:272-274`),
@@ -9808,17 +11418,17 @@ supabase/migrations/ src/` não retorna tabela, view, RPC nem service de version
 `src/pages/KnowledgePage.tsx` (import `:52`, aba em torno de `:559-561` e o `TabsTrigger`).
 
 **Não tocar / armadilhas:** não toque em `src/services/ragPipelineService.ts` nem nas tabelas de versionamento
-existentes. **Armadilha:** as etapas 118 e 111 removem abas do **mesmo** `<Tabs>` de `KnowledgePage.tsx`. Se as
+existentes. **Armadilha:** as etapas 130 e 111 removem abas do **mesmo** `<Tabs>` de `KnowledgePage.tsx`. Se as
 duas forem feitas, faça-as em sequência e **rebase** a segunda — editar o mesmo bloco de `Tabs` em duas branches
 paralelas gera conflito. `AGENTS.md`: uma tarefa por vez, cada uma com sua branch/PR, e PR aberta nos mesmos
 arquivos → pare e avise o dono.
 
-**Depende de:** 118 (mesmo bloco `<Tabs>`; faça depois para evitar conflito) · **Libera:** —
+**Depende de:** 130 (mesmo bloco `<Tabs>`; faça depois para evitar conflito) · **Libera:** —
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
 **Precisa de aprovação humana antes do merge:** **sim** — remoção de aba visível do produto. Junte a pergunta
-com a da etapa 120 numa linha só, se as duas estiverem na mesma conversa.
+com a da etapa 132 numa linha só, se as duas estiverem na mesma conversa.
 
 **Como verificar:**
 
@@ -9838,7 +11448,7 @@ npx tsc --noEmit && npx eslint src/pages/KnowledgePage.tsx   # esperado: exit 0,
 
 ---
 
-### Etapa 122 — `MemoryModule`: o "% Prob. Hit" que muda a cada render
+### Etapa 134 — `MemoryModule`: o "% Prob. Hit" que muda a cada render
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface (Agent Builder)
 **Achados resolvidos:** UI-MOCK-01
@@ -9885,7 +11495,7 @@ exibe, e o espaço foi preenchido com `Math.random()`.
    número passa a parecer estável e, portanto, medido. Estabilidade é exatamente o que falta para o usuário
    acreditar no valor errado.
 5. **Segundo atalho a evitar:** trocar `Math.random()` por uma heurística de string (`input.length`, contagem
-   de palavras). Já existe esse padrão neste repositório e é o alvo da etapa 125: `PromptModule.tsx:169-179`
+   de palavras). Já existe esse padrão neste repositório e é o alvo da etapa 137: `PromptModule.tsx:169-179`
    usa `includes('JSON')` e prefixa a saída com `IA: `. Heurística apresentada como medição é a mesma classe de
    defeito, só mais difícil de detectar.
 
@@ -9924,7 +11534,7 @@ a verificação é estática.
 
 ---
 
-### Etapa 123 — `PromptABTestDialog`: a "Arena de Teste A/B" que não chama LLM nenhuma
+### Etapa 135 — `PromptABTestDialog`: a "Arena de Teste A/B" que não chama LLM nenhuma
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface (Agent Builder)
 **Achados resolvidos:** UI-MOCK-01
@@ -9966,8 +11576,8 @@ placar — todo sorteado. Isto está no fluxo de configuração de agente de pro
    reimplementar.** Registre isso no progresso.
 4. **Atalho tentador a evitar — o pior desta etapa:** fazer este diálogo gravar os resultados em
    `prompt_experiment_runs` "para aproveitar a estatística que já existe". Seria recriar exatamente o achado
-   DATA-01 (etapas 115-107) por outra porta, e com as 50 linhas sorteadas de novo. Se algum dia este diálogo
-   gravar, só grava com `origin: 'measured'` (coluna criada na etapa 116) e só com valor realmente medido.
+   DATA-01 (etapas 107-127) por outra porta, e com as 50 linhas sorteadas de novo. Se algum dia este diálogo
+   gravar, só grava com `origin: 'measured'` (coluna criada na etapa 128) e só com valor realmente medido.
 5. **Segundo atalho a evitar:** manter o sorteio e rotular "demonstração". A tela tem barra de progresso,
    percentual e vencedor — a forma comunica medição mais alto que qualquer rótulo.
 
@@ -9977,7 +11587,7 @@ função de execução, os tipos de resultado e a parte do JSX que exibe `metric
 
 **Não tocar / armadilhas:** não toque em `QuickAgentTestPanel.tsx` nem em `RealExamplePreview.tsx` — são a
 referência, estão certos. Não toque na edge `quick-agent-test`. **Armadilha:** `quick-agent-test` é uma das
-functions que gastam LLM **fora** do `llm-gateway` e não gravam consumo — a etapa 114 trata disso. Se você ligar
+functions que gastam LLM **fora** do `llm-gateway` e não gravam consumo — a etapa 126 trata disso. Se você ligar
 este diálogo nela, cada execução passa a custar dinheiro de verdade, 5 perguntas × 2 versões por clique. **Isso
 é relevante para o dono:** diga no corpo da PR que o botão deixa de ser grátis.
 
@@ -10013,7 +11623,7 @@ verificação estática.
 
 ---
 
-### Etapa 124 — `ToolSuggestions`: "sugestão de IA" com três ferramentas fixas
+### Etapa 136 — `ToolSuggestions`: "sugestão de IA" com três ferramentas fixas
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface (Agent Builder)
 **Achados resolvidos:** UI-MOCK-01
@@ -10057,7 +11667,7 @@ missão que o usuário escreveu. Não foi — `:24-27` só verifica se a missão
 renderiza `suggestions`); o componente pai que o monta, se for remoção.
 
 **Não tocar / armadilhas:** não altere as edges `skill-classify-llm`/`skill-describe-llm`. **Armadilha:** as
-duas estão entre as 19 que gastam LLM sem passar pelo `llm-gateway` e sem gravar consumo (etapa 114) — ligar
+duas estão entre as 19 que gastam LLM sem passar pelo `llm-gateway` e sem gravar consumo (etapa 126) — ligar
 este painel cria custo por clique; diga ao dono. **Segunda armadilha:** ambas podem estar na lista das 24
 functions sem autenticação própria (etapas 008-031); confirme que a function escolhida já foi corrigida antes de
 expô-la num botão da UI.
@@ -10091,7 +11701,7 @@ esse o contraste a registrar.
 
 ---
 
-### Etapa 125 — `PromptModule`: parar de atribuir a uma IA um texto montado por `if`
+### Etapa 137 — `PromptModule`: parar de atribuir a uma IA um texto montado por `if`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Interface (Agent Builder)
 **Achados resolvidos:** UI-MOCK-01
@@ -10123,7 +11733,7 @@ chamada de LLM não estava pronta, e o rótulo de IA ficou.
    algo verdadeiro (`'Resumo sugerido'`), remova o trecho fixo "e melhorou a clareza da persona" e remova o
    `setTimeout` de `:163` (a espera só servia para simular latência de rede; sem ela o botão fica instantâneo,
    que é o que ele é). **Isso já resolve o defeito reportado.**
-2. A heurística em si **pode ficar**, e aqui vale explicar por quê, porque é o oposto das etapas 122-114: o
+2. A heurística em si **pode ficar**, e aqui vale explicar por quê, porque é o oposto das etapas 114-134: o
    resultado é um **rascunho de texto que o usuário vê e edita antes de salvar** (`setVersionSummary` alimenta
    um campo editável), não um número que alimenta decisão. Comparar o tamanho do prompt e detectar `JSON`/`##`
    são fatos verificáveis sobre o texto. O defeito era chamar isso de IA, não fazê-lo.
@@ -10172,13 +11782,13 @@ Comportamento: clicar em gerar resumo → esperado texto **sem** o prefixo `IA:`
 
 ---
 
-### Etapa 126 — `RAGModule` e `DeployModule`: decidir o que fazer com os dois painéis rotulados "Simulado"
+### Etapa 138 — `RAGModule` e `DeployModule`: decidir o que fazer com os dois painéis rotulados "Simulado"
 
 **Onda / Severidade / Camada:** 3 / **Média** / Interface (Agent Builder)
 **Achados resolvidos:** UI-MOCK-01
 
 **Problema hoje:** dois painéis mostram dado inventado **com rótulo honesto na UI** — o que os separa dos das
-etapas 118-115 e é a razão de estarem juntos nesta:
+etapas 115-130 e é a razão de estarem juntos nesta:
 
 - `src/components/agent-builder/modules/RAGModule.tsx:120-146` (`handleSimulate`): `setTimeout(…, 1500)`
   (`:126`) + `const mockResults` (`:127-139`) com dois trechos de texto inventados e scores `0.89` e `0.76`,
@@ -10206,7 +11816,7 @@ quase o dobro do WhatsApp) e essa proporção é invenção.
 3. **`DeployModule` → remova o gráfico.** Tráfego por canal exige contagem de invocação por canal ao longo do
    tempo. O que existe em `agent_traces` (escrito pelo `llm-gateway`, `supabase/functions/llm-gateway/index.ts:351`)
    é `input.provider`/`caller`, não canal de entrada do agente, e **nada** é escrito pelas 19 functions fora do
-   gateway (etapa 114). Portanto a medição não existe e inventá-la é o defeito. Remova `channelTraffic`
+   gateway (etapa 126). Portanto a medição não existe e inventá-la é o defeito. Remova `channelTraffic`
    (`:244-249`) e o bloco do gráfico (a partir de `:261`), mantendo `activeChannels` (`:241`) — essa contagem é
    real, vem da configuração.
 4. **Atalho tentador a evitar:** ligar o gráfico do `DeployModule` em `agent_usage` ou `usage_records` "para ter
@@ -10255,7 +11865,7 @@ Hoje: os mesmos dois trechos sempre, sem requisição.
 
 ---
 
-### Etapa 127 — `HibernatedDatabasesPanel`: tirar do código a lista de bancos a monitorar
+### Etapa 139 — `HibernatedDatabasesPanel`: tirar do código a lista de bancos a monitorar
 
 **Onda / Severidade / Camada:** 3 / **Média** / Interface + Configuração
 **Achados resolvidos:** UI-MOCK-01
@@ -10350,7 +11960,7 @@ variável contendo o ref atual → o painel volta a mostrar o banco. Essas duas 
 
 ---
 
-### Etapa 128 — Triagem final do `Math.random` e guard para não reincidir
+### Etapa 140 — Triagem final do `Math.random` e guard para não reincidir
 
 **Onda / Severidade / Camada:** 3 / **Média** / Interface + Infraestrutura (CI)
 **Achados resolvidos:** UI-MOCK-01
@@ -10362,7 +11972,7 @@ legítima** — e isso é o ponto desta etapa: não existe regra "proibir `Math.
 
 | Uso                        | Arquivos                                                                                                                                                                                                                | Veredito                                                                  |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Métrica de negócio exibida | `MemoryModule.tsx:319-321`, `PromptABTestDialog.tsx:48-56`, `PromptExperimentsPage.tsx:285-299`                                                                                                                         | **defeito** — etapas 122, 113 e 105                                       |
+| Métrica de negócio exibida | `MemoryModule.tsx:319-321`, `PromptABTestDialog.tsx:48-56`, `PromptExperimentsPage.tsx:285-299`                                                                                                                         | **defeito** — etapas 134, 113 e 105                                       |
 | Geração de id              | `agents/wizard/draftStore.ts:188`, `promptHistoryStore.ts:31`, `wizard/QuickCreateWizard.tsx:273`, `billing/RealTimeCostStream.tsx:63`, `savedTestRunsStore.ts:47`                                                      | OK                                                                        |
 | Decoração / layout         | `auth/AuthBrandingPanel.tsx:48-53` (partícula), `ui/sidebar.tsx:633` (largura de skeleton), `workflows/WorkflowCanvas.tsx:182` (posição de nó novo), `shared/DashboardSkeleton.tsx:28` (altura de barra; arquivo órfão) | OK                                                                        |
 | Segredo                    | `src/hooks/use2FA.ts:48` (códigos de backup de 2FA)                                                                                                                                                                     | **defeito de segurança** — achado SEC-11, **etapa 046**, fora desta etapa |
@@ -10387,7 +11997,7 @@ para segredo. Sem um guard, as três categorias continuam convivendo no mesmo re
    `{ "baseline": N, "generatedAt": "...", "schemaVersion": 1 }`.
 3. Escreva `scripts/ci/math-random-ratchet.mjs` + `math-random-baseline.json` + `math-random-ratchet.unit.mjs`,
    contando ocorrências de `Math.random` em `src/`, com **lista de exceções nomeada arquivo por arquivo** (as
-   linhas "OK" da tabela acima). O baseline inicial é o número que sobrar depois das etapas 115, 112 e 113 — e
+   linhas "OK" da tabela acima). O baseline inicial é o número que sobrar depois das etapas 127, 112 e 113 — e
    a meta é que ele não suba. Registre a conta no commit.
 4. Pendure o guard no job `ratchets` de `.github/workflows/guards.yml` (`:65-83`), ao lado dos outros quatro, e
    acrescente o `*.unit.mjs` ao job `testes-dos-guards` (`:48-62`) — ele já roda
@@ -10412,9 +12022,9 @@ para segredo. Sem um guard, as três categorias continuam convivendo no mesmo re
 `scripts/ci/` e `scripts/edge-deploy/` existem e são onde vivem todos os guards. Siga a **realidade**
 (`scripts/ci/`) e, no mesmo PR, corrija a frase do `AGENTS.md` — é o que `AGENTS.md` manda fazer quando a
 documentação divergiu ("divergiu da realidade → corrija no mesmo PR do fix"). **Segunda armadilha:** se você
-rodar o ratchet antes das etapas 115/112/113 mergearem, o baseline nasce alto e nunca mais cai; rode **depois**.
+rodar o ratchet antes das etapas 127/112/113 mergearem, o baseline nasce alto e nunca mais cai; rode **depois**.
 
-**Depende de:** 115, 122, 123 · **Libera:** —
+**Depende de:** 127, 134, 135 · **Libera:** —
 
 **Risco e como reverter:** baixo; é código de CI. Risco real: baseline mal medido, que torna o guard inútil
 sem avisar. Reverter: `git revert`.
@@ -10443,7 +12053,7 @@ Registre as três saídas.
 
 ---
 
-### Etapa 129 — `tool_policies`: parar de engolir o erro do upsert de ferramentas do agente
+### Etapa 141 — `tool_policies`: parar de engolir o erro do upsert de ferramentas do agente
 
 **Onda / Severidade / Camada:** 3 / **Média** / Stores + Banco
 **Achados resolvidos:** HK-UPSERT-01
@@ -10509,14 +12119,14 @@ dos dois erros de aparecer.
 `logger` se ainda não existir no arquivo.
 
 **Não tocar / armadilhas:** não mexa no `onConflict` (`:263`) nem no `tool_integration_id: null` (`:253`) —
-são a etapa 130. Não toque no auto-versionamento logo abaixo (`:271-274`, `insert` em `agent_versions`).
+são a etapa 142. Não toque no auto-versionamento logo abaixo (`:271-274`, `insert` em `agent_versions`).
 **Armadilha:** o laço de `:247` dispara **uma** chamada por ferramenta, hoje sem `await`; colocar `await`
 dentro do `for` serializa as chamadas e pode deixar o save perceptivelmente mais lento num agente com muitas
 ferramentas. Use `await Promise.all(savedAgent.tools.map(…))` e agregue os erros, em vez de `await` em série.
 **Segunda armadilha:** este store é também onde mora o achado HK-CACHE-01 (`:183,210,273`, sem invalidação de
-query) — etapa 235. Não misture.
+query) — etapa 247. Não misture.
 
-**Depende de:** — · **Libera:** 140
+**Depende de:** — · **Libera:** 164
 
 **Risco e como reverter:** baixo. O comportamento gravado não muda; passa a aparecer no log e (opcionalmente)
 num toast. Reverter: `git revert`.
@@ -10526,7 +12136,7 @@ num toast. Reverter: `git revert`.
 **Como verificar:** salvar um agente com ao menos uma ferramenta habilitada, com o console do navegador aberto
 → esperado **uma linha de `logger.error` nomeando `tool_policies`** (que é a prova de que a escrita falha hoje)
 ou nenhuma, se ela funcionar. **Qualquer dos dois resultados é informação que hoje não existe** — registre o
-texto exato do erro no progresso, porque a etapa 130 depende dele. Exige credencial da área logada, que a
+texto exato do erro no progresso, porque a etapa 142 depende dele. Exige credencial da área logada, que a
 auditoria não teve (`docs/qa/01-INVENTARIO.md` §6); se você também não tiver, a alternativa é Postgres
 descartável com o esquema de `supabase/migrations/` e um teste que chame o mesmo `upsert`.
 
@@ -10540,7 +12150,7 @@ descartável com o esquema de `supabase/migrations/` e um teste que chame o mesm
 
 ---
 
-### Etapa 130 — `tool_policies`: corrigir a chave de conflito a partir do esquema real
+### Etapa 142 — `tool_policies`: corrigir a chave de conflito a partir do esquema real
 
 **Onda / Severidade / Camada:** 3 / **Média** / Banco + Stores
 **Achados resolvidos:** HK-UPSERT-01
@@ -10563,7 +12173,7 @@ esquema tem outra.
 
 **Caminho recomendado:**
 
-1. **Comece pelo log que a etapa 129 produziu.** Ele diz qual erro o banco devolve e, portanto, qual dos dois
+1. **Comece pelo log que a etapa 141 produziu.** Ele diz qual erro o banco devolve e, portanto, qual dos dois
    defeitos morde primeiro. Se a 119 não produziu erro nenhum, pare e reinvestigue antes de mexer no esquema —
    significa que a sua leitura (ou a minha) está errada.
 2. **Decida a chave lógica e registre a decisão.** Duas opções, e a escolha muda a migration:
@@ -10603,7 +12213,7 @@ DDL de lá; migration registrada ≠ aplicada neste repositório (`ESTADO-ATUAL.
 já tem linhas com `tool_integration_id IS NULL`, a opção (a) com `NOT NULL` exige decidir o que fazer com elas —
 mais uma pergunta para o dono, não para você.
 
-**Depende de:** 129 · **Libera:** —
+**Depende de:** 141 · **Libera:** —
 
 **Risco e como reverter:** médio — DDL + mudança de escrita. Reverter: `DROP INDEX` + `git revert` do código.
 
@@ -10636,7 +12246,7 @@ não INSERT). Esse é o teste que distingue as três hipóteses (erro, duplicata
 
 ---
 
-### Etapa 131 — `useSlackConfig`: declarar a chave de conflito nos dois upserts que têm `UNIQUE` no banco
+### Etapa 143 — `useSlackConfig`: declarar a chave de conflito nos dois upserts que têm `UNIQUE` no banco
 
 **Onda / Severidade / Camada:** 3 / **Média** / Hooks + Banco
 **Achados resolvidos:** HK-UPSERT-01
@@ -10681,7 +12291,7 @@ confirmados nas linhas citadas.
    - `:240` → `{ onConflict: 'workspace_id,agent_id,channel_id' }`
    - `:309` → `{ onConflict: 'workspace_id,channel_id' }`
 3. **Confira as colunas na migration antes de escrever**, uma a uma. Errar a ordem não importa, mas errar uma
-   coluna devolve o mesmo `42P10` da etapa 129 — e aí você troca um erro por outro.
+   coluna devolve o mesmo `42P10` da etapa 141 — e aí você troca um erro por outro.
 4. **Atalho tentador a evitar:** passar a enviar `id` do registro existente no payload para "o upsert achar a
    linha". Obriga a tela a buscar o `id` antes de salvar, o que é uma ida extra ao banco e uma janela de corrida
    (dois usuários configurando o mesmo canal). A chave natural existe no banco justamente para evitar isso.
@@ -10694,11 +12304,11 @@ confirmados nas linhas citadas.
 `:307-311`).
 
 **Não tocar / armadilhas:** **não** toque em `:384-391` (`slack_bot_bindings`) — está correto e é a referência.
-**Não** toque em `:99-124` (`slack_channel_routes`) — é a etapa 132, e lá o banco **não** tem a constraint, então
+**Não** toque em `:99-124` (`slack_channel_routes`) — é a etapa 144, e lá o banco **não** tem a constraint, então
 a correção é diferente. **Armadilha:** este hook usa o client de **auth** (`supabase`) para `from()` em `:75`,
 `:89`, `:107`, `:225`, `:238`, `:295`, `:307`, `:387` — violação do ADR-006 (achado ADR-01), mas `src/hooks/`
 **não** está entre os 34 arquivos contados (a contagem cobriu `src/services/` e `src/integrations/`). **Não
-troque o client aqui:** é a etapa 150, que estende o guard a hooks e stores. Misturar as duas mudanças no mesmo
+troque o client aqui:** é a etapa 162, que estende o guard a hooks e stores. Misturar as duas mudanças no mesmo
 diff impede dizer qual quebrou o que.
 
 **Depende de:** — · **Libera:** —
@@ -10726,7 +12336,7 @@ projeto (`docs/qa/01-INVENTARIO.md` §6), use o Postgres descartável chamando o
 
 ---
 
-### Etapa 132 — `slack_channel_routes`: a tabela não tem chave natural, então o upsert sempre insere
+### Etapa 144 — `slack_channel_routes`: a tabela não tem chave natural, então o upsert sempre insere
 
 **Onda / Severidade / Camada:** 3 / **Média** / Hooks + Banco
 **Achados resolvidos:** HK-UPSERT-01
@@ -10735,7 +12345,7 @@ projeto (`docs/qa/01-INVENTARIO.md` §6), use o Postgres descartável chamando o
 
 **Problema hoje:** `src/hooks/useSlackConfig.ts:99-124` (`upsertRoute`) monta o payload (`:102-106`) e faz
 `supabase.from('slack_channel_routes').upsert(payload).select().single()` (`:107-111`), **sem `onConflict`**.
-Diferente da etapa 131, aqui o banco **também** não ajuda:
+Diferente da etapa 143, aqui o banco **também** não ajuda:
 `supabase/migrations/20260722111023_29402337-9431-4982-b960-8853ae788102.sql:51-66` cria a tabela com
 `id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY` e **nenhuma** constraint `UNIQUE` — as colunas são
 `workspace_id`, `category` (com `CHECK` de 7 valores), `category_label`, `channel_id`, `channel_name`,
@@ -10782,14 +12392,14 @@ existia.
 passo 1); `src/hooks/useSlackConfig.ts:107-109` (`onConflict`).
 
 **Não tocar / armadilhas:** não altere o `CHECK` de `category` (`:54-57`) nem o de `min_severity` (`:60`), nem
-os `GRANT` de `:68-69`. Não toque nos outros três `upsert` do arquivo (etapa 131 e o correto de `:387-391`).
+os `GRANT` de `:68-69`. Não toque nos outros três `upsert` do arquivo (etapa 143 e o correto de `:387-391`).
 **Armadilha de integração:** quem lê `slack_channel_routes` é o caminho de alerta do Slack
 (`supabase/functions/_shared/slack.ts` e as funções `SECURITY DEFINER` que postam alerta, citadas na etapa 046);
 se existirem duplicatas hoje, **alertas estão sendo enviados em duplicata agora** — vale mencionar ao dono como
 consequência presente, não hipotética. **Armadilha de processo:** leia `docs/agentes/banco.md` antes do SQL;
 migration registrada ≠ aplicada (`ESTADO-ATUAL.md` §3).
 
-**Depende de:** 131 (faça depois, para reusar a mesma forma de `onConflict` e manter o arquivo consistente) ·
+**Depende de:** 143 (faça depois, para reusar a mesma forma de `onConflict` e manter o arquivo consistente) ·
 **Libera:** —
 
 **Risco e como reverter:** médio — DDL mais deduplicação de dado existente. Reverter: `DROP INDEX` +
@@ -10822,7 +12432,7 @@ rode em Postgres descartável com o esquema de `supabase/migrations/`.
 
 ---
 
-### Etapa 133 — `use2FA`: guard de cancelamento no efeito que carrega o estado do segundo fator
+### Etapa 145 — `use2FA`: guard de cancelamento no efeito que carrega o estado do segundo fator
 
 **Onda / Severidade / Camada:** 3 / **Média** / Hooks
 **Achados resolvidos:** HK-RACE-01
@@ -10894,11 +12504,11 @@ cancelamento é o `return` do `useEffect` — e a IIFE não deixa espaço para e
 **Não tocar / armadilhas:** não toque em `generateSecret` (`:31-35`), `verifyToken` (`:37-43`), `enable`
 (`:45-56`) nem `disable` (`:58+`). **Armadilha:** o cast gigante de `:25` (`supabase as unknown as { from: … }`)
 existe porque `user_2fa` é uma das 14 tabelas ausentes de `src/integrations/supabase/types.ts` (achado
-SRV-TYPE-01, etapas 155-148). **Não tente tipar isso aqui** — o cast tem de sobreviver intacto à sua mudança,
+SRV-TYPE-01, etapas 148-167). **Não tente tipar isso aqui** — o cast tem de sobreviver intacto à sua mudança,
 senão o typecheck quebra. **Segunda armadilha:** este hook também usa o client de **auth** para `from()`
-(`:26`), violação do ADR-006 — etapa 150, não esta.
+(`:26`), violação do ADR-006 — etapa 162, não esta.
 
-**Depende de:** — · **Libera:** 144
+**Depende de:** — · **Libera:** 168
 
 **Risco e como reverter:** baixíssimo. Reverter: `git revert`.
 
@@ -10929,14 +12539,14 @@ não sabe se o teste prova algo.
 
 ---
 
-### Etapa 134 — `use2FA`: parar de descartar o erro da consulta de estado do 2FA
+### Etapa 146 — `use2FA`: parar de descartar o erro da consulta de estado do 2FA
 
 **Onda / Severidade / Camada:** 3 / **Média** / Hooks
 **Achados resolvidos:** HK-RACE-01
 
 > **⚠️ Revalidado em 01/12/2026: parte do achado `HK-RACE-01` já foi corrigida na `main`.** Antes de mexer, leia o veredito em `docs/qa/06-REVALIDACAO.md` e reduza esta etapa ao que sobrou.
 
-**Problema hoje:** na mesma consulta da etapa 133, `src/hooks/use2FA.ts:25-26` desestrutura **apenas `data`**:
+**Problema hoje:** na mesma consulta da etapa 145, `src/hooks/use2FA.ts:25-26` desestrutura **apenas `data`**:
 `const { data } = await (…).from("user_2fa").select("enabled").eq("user_id", user.id).maybeSingle();`
 O `error` nunca é lido. Em seguida, `:27` grava
 `setState({ enabled: !!data?.enabled, loading: false, hasRecord: !!data })`.
@@ -10948,7 +12558,7 @@ erro, então não há como representar "não sei".
 
 Por que isto importa mais aqui que em outras telas: `hasRecord: false` significa, para a tela de segurança, "este
 usuário nunca configurou 2FA" — e é o que habilita o fluxo de ativação. Se a consulta falhou por RLS, por rede ou
-porque o token do client ainda não chegou (achado SRV-RACE-01, `AuthContext.tsx:38,47`, etapas 076-067 — e note
+porque o token do client ainda não chegou (achado SRV-RACE-01, `AuthContext.tsx:38,47`, etapas 067-088 — e note
 que `use2FA` usa o client de auth, que tem `persistSession: true`, então essa janela específica é menor aqui), a
 tela oferece **ativar o 2FA de um usuário que já tem 2FA**, cujo `upsert` em `:49-52` sobrescreve o `secret`
 existente e gera 8 códigos de backup novos. **Efeito possível: o usuário perde o segundo fator que já tinha
@@ -10986,20 +12596,20 @@ aplicada a um caminho de segurança.
 se o campo novo for obrigatório (`grep -rn "use2FA" src/` para listá-los antes).
 
 **Não tocar / armadilhas:** **não** toque em `:48` (`Math.random()` dos códigos de backup) — achado SEC-11,
-etapa 046. **Não** troque o client de auth pelo externo — etapa 150. **Armadilha:** mexer em `TwoFAState` muda
+etapa 046. **Não** troque o client de auth pelo externo — etapa 162. **Armadilha:** mexer em `TwoFAState` muda
 o tipo que os consumidores desestruturam; rode o `grep` do passo acima **antes** de alterar a interface, senão o
 typecheck acusa em arquivos que você não planejava tocar e a etapa deixa de ser atômica. **Segunda armadilha:**
 o cast de `:25` tipa o retorno como `Promise<{ data: … | null }>` — **sem** `error`. Para desestruturar `error`
-você precisa acrescentá-lo ao tipo do cast; não remova o cast (ver etapa 133, armadilha do `types.ts`).
+você precisa acrescentá-lo ao tipo do cast; não remova o cast (ver etapa 145, armadilha do `types.ts`).
 
-**Depende de:** 133 · **Libera:** —
+**Depende de:** 145 · **Libera:** —
 
 **Risco e como reverter:** baixo em código. Efeito visível desejado: a tela de 2FA passa a poder mostrar erro em
 vez de "não configurado". Reverter: `git revert`.
 
 **Precisa de aprovação humana antes do merge:** **não**.
 
-**Como verificar:** no mesmo arquivo de teste da etapa 133, acrescente um caso: mockar a consulta para resolver
+**Como verificar:** no mesmo arquivo de teste da etapa 145, acrescente um caso: mockar a consulta para resolver
 com `{ data: null, error: { message: 'permission denied' } }` e afirmar que (a) o estado expõe o erro e (b)
 chamar `enable(...)` **rejeita** sem fazer `upsert`.
 
@@ -11022,7 +12632,7 @@ a prova disponível e é suficiente aqui.
 
 ---
 
-### Etapa 135 — Decidir o ADR-006: sair de `Proposed` e escrever a regra em termos verificáveis
+### Etapa 147 — Decidir o ADR-006: sair de `Proposed` e escrever a regra em termos verificáveis
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Arquitetura (documentação)
 **Achados resolvidos:** ADR-01, SRV-ADR-01
@@ -11054,7 +12664,7 @@ Nenhuma quantidade de correção de código resolve isso se o texto continuar am
 1. **Faça esta etapa primeiro, e faça-a em documentação, sem tocar em código.** As 15 etapas seguintes
    (126-140) dependem de a regra estar dita de forma que um script possa checar.
 2. Mude `:3-4` para `Accepted`, com a data. Se o dono preferir `Rejected` (ou seja: abandonar a arquitetura de
-   dois bancos e usar um só), **esta é a decisão mais importante deste bloco** — e nesse caso as etapas 137-139
+   dois bancos e usar um só), **esta é a decisão mais importante deste bloco** — e nesse caso as etapas 139-149
    mudam de "trocar o client" para "remover o client externo", o que é mais simples. **Pergunte antes de
    escrever:** "os bancos do Datahub vão voltar a ser separados, ou passamos a usar um só? A resposta decide se
    34 arquivos mudam de client ou se um dos dois clients é removido."
@@ -11066,15 +12676,15 @@ Nenhuma quantidade de correção de código resolve isso se o texto continuar am
    - Exceção única e nominal: `isUserLockedOut` (`src/lib/supabaseExtended.ts:35-42`), que é auth e usa
      deliberadamente o client local — o guard atual já trava isso nos dois sentidos
      (`src/test/architecture-dual-client.test.ts:63-74`).
-     A formulação "nenhum `supabase.from(`" é o que a etapa 136 vai conseguir contar.
+     A formulação "nenhum `supabase.from(`" é o que a etapa 148 vai conseguir contar.
 4. **Registre no ADR o fato que muda a leitura de tudo:** hoje as duas URLs apontam para o mesmo projeto, então
    a violação é latente, não ativa. Quem ler o ADR em seis meses precisa saber disso, senão vai concluir que o
    problema é teórico. Cite `.env.example:10,14-21`.
 5. **Resolva a contradição com o ADR-004 no mesmo PR.** Acrescente ao 006 uma frase dizendo que o 004 não
    autoriza escolher o client — `(supabase as any).from(...)` para tabela planejada, se houver, usa o
    `supabaseExternal`. **Não** reescreva nem revogue o ADR-004 aqui: ele tem um achado próprio (SRV-DEAD-01,
-   etapas 151-144) e revogá-lo é decisão do dono.
-6. **Esclareça o ponto que o inventário corrigiu**, senão a etapa 136 conta errado: `fromTable()` e `rpcCall()`
+   etapas 144-163) e revogá-lo é decisão do dono.
+6. **Esclareça o ponto que o inventário corrigiu**, senão a etapa 148 conta errado: `fromTable()` e `rpcCall()`
    (`src/lib/supabaseExtended.ts:23,29,47-49`) estão ancorados no client **externo**
    (`looseClient = supabaseExternal`). Logo, um service que importa `client.ts` **e** usa `fromTable` **não**
    viola a regra por esse caminho — ele usa o client de auth só para `auth.*`/`functions.invoke`. As 220
@@ -11088,10 +12698,10 @@ Nenhuma quantidade de correção de código resolve isso se o texto continuar am
 uma seção nova com os fatos dos passos 4 e 6); `AGENTS.md` **só** se a frase sobre ADR 006 precisar de ajuste.
 
 **Não tocar / armadilhas:** **nenhum arquivo de código nesta etapa.** Não toque em `docs/adr/004-*`. Não toque em
-`src/test/architecture-dual-client.test.ts` (é a etapa 136). **Armadilha:** `AGENTS.md` tem um guard de
+`src/test/architecture-dual-client.test.ts` (é a etapa 148). **Armadilha:** `AGENTS.md` tem um guard de
 integridade — `node scripts/check-agents-md-integrity.mjs`; se você editar `AGENTS.md`, rode-o antes da PR.
 
-**Depende de:** — · **Libera:** 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160
+**Depende de:** — · **Libera:** 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184
 
 **Risco e como reverter:** nulo tecnicamente (só documentação). O risco é de **direção**: se o dono responder
 "vamos usar um banco só" depois de você mergear 13 etapas de migração de client, o trabalho foi na direção
@@ -11109,7 +12719,7 @@ grep -n "supabase.from(" docs/adr/006-dual-client-architecture.md         # espe
 node scripts/check-agents-md-integrity.mjs                               # esperado: exit 0 (se tocou AGENTS.md)
 ```
 
-A prova real desta etapa não é um comando: é a etapa 136 conseguir implementar o guard **sem ter que decidir
+A prova real desta etapa não é um comando: é a etapa 148 conseguir implementar o guard **sem ter que decidir
 nada**. Se, ao escrever o script, você precisar interpretar a regra, o texto ainda está ambíguo — volte aqui.
 
 **Checklist de conclusão:**
@@ -11123,7 +12733,7 @@ nada**. Se, ao escrever o script, você precisar interpretar a regra, o texto ai
 
 ---
 
-### Etapa 136 — Criar o ratchet de CI do ADR-006 com baseline em 220, antes de corrigir qualquer arquivo
+### Etapa 148 — Criar o ratchet de CI do ADR-006 com baseline em 220, antes de corrigir qualquer arquivo
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Infraestrutura (CI)
 **Achados resolvidos:** ADR-01, SRV-ADR-01
@@ -11166,7 +12776,7 @@ client errado, documentado em `:10-19` do próprio teste), não a regra do ADR.
      vincula, não pelo literal `supabase`.
 4. **Escopo inicial: `src/services/` e `src/integrations/`** — o mesmo escopo dos 171 arquivos que o inventário
    mediu, para o baseline ser **exatamente 220** e comparável. A extensão a `src/hooks/`, `src/stores/`,
-   `src/lib/` e `src/pages/` é a etapa 150, com baseline próprio: há violações conhecidas lá
+   `src/lib/` e `src/pages/` é a etapa 162, com baseline próprio: há violações conhecidas lá
    (`src/hooks/useSlackConfig.ts:75,89,107,225,238,295,307,387`, `src/hooks/use2FA.ts:26`,
    `src/hooks/useAutomationRules.ts:53-54`, `src/hooks/useAgentEvals.ts:63,76,91`,
    `src/hooks/useAgentWorkflows.ts:51`, `src/lib/llmPricing.ts:6`) que não entram neste baseline.
@@ -11195,13 +12805,13 @@ altere `src/test/architecture-dual-client.test.ts` (os 4 testes dele continuam v
 não cobre). **Armadilha:** se o seu script contar **219** ou **221**, **não ajuste o baseline para o que ele
 contou** antes de entender a diferença: o 220 do inventário está decomposto arquivo por arquivo, com linha, na
 tabela de `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/inv/services.md`
-§2 (e as etapas 137-139 deste plano somam exatamente 220). Divergência é informação: pode ser o seu regex, pode
+§2 (e as etapas 139-149 deste plano somam exatamente 220). Divergência é informação: pode ser o seu regex, pode
 ser arquivo novo entrando na `main` desde 2026-11-23. Investigue e registre a conta. **Segunda armadilha:** a
 convenção do `AGENTS.md` diz que `scripts/` não tem subpasta exceto `graphify/` e `maintenance/`, mas
-`scripts/ci/` existe e é onde vivem os guards; siga a realidade e corrija a frase no mesmo PR (a etapa 128 pode
+`scripts/ci/` existe e é onde vivem os guards; siga a realidade e corrija a frase no mesmo PR (a etapa 140 pode
 já ter feito isso).
 
-**Depende de:** 135 · **Libera:** 147 … 160
+**Depende de:** 147 · **Libera:** 171 … 184
 
 **Risco e como reverter:** baixo; é código de CI. Risco real: baseline mal medido, que torna o guard inútil sem
 avisar — e aí 13 etapas de correção não têm quem as proteja. Reverter: `git revert`.
@@ -11234,7 +12844,7 @@ node scripts/ci/adr006-ratchet.mjs                # esperado: exit 0, reportando
 
 ---
 
-### Etapa 137 — Bloco notebook: tirar a trilha de auditoria de um banco diferente do dado auditado
+### Etapa 149 — Bloco notebook: tirar a trilha de auditoria de um banco diferente do dado auditado
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01, SRV-ADR-01
@@ -11256,7 +12866,7 @@ ou seja, a auditoria se torna órfã do que ela audita, e `log_audit_entry` nem 
 **Causa raiz:** a função de auditoria foi tratada como "coisa de usuário", e portanto do client de auth, quando
 ela é registro de operação sobre dado — e o registro tem de viver junto do dado.
 
-**Caminho recomendado — esta etapa estabelece o padrão mecânico que as etapas 138 a 139 repetem; faça-a primeiro
+**Caminho recomendado — esta etapa estabelece o padrão mecânico que as etapas 150 a 139 repetem; faça-a primeiro
 e com cuidado.**
 
 1. **Comece por aqui, e não pelo arquivo maior, por três razões:** são 4 linhas (a mudança mais fácil de
@@ -11278,7 +12888,7 @@ e com cuidado.**
 5. **Atalho tentador a evitar:** centralizar a auditoria num helper novo (`auditService.ts` com
    `logAuditEntry()`), já que os quatro arquivos repetem a chamada. É a refatoração certa e **não é esta etapa**:
    `AGENTS.md` manda diff mínimo e proíbe refatorar o que não foi pedido, e o repositório já tem o caso de
-   advertência — `workspaceContextService.ts` (etapa 138) foi criado exatamente para centralizar um padrão
+   advertência — `workspaceContextService.ts` (etapa 150) foi criado exatamente para centralizar um padrão
    duplicado e **centralizou mantendo o desvio arquitetural**. Centralizar errado é pior que duplicar certo.
    Se quiser, registre a sugestão no progresso.
 6. **Segundo atalho a evitar:** trocar também os `from()` do arquivo "para ficar tudo igual". Eles já usam o
@@ -11300,7 +12910,7 @@ import. **Segunda armadilha:** `log_audit_entry` pode ser `SECURITY DEFINER` e d
 dois projetos apontando para o mesmo banco isso não muda nada hoje, mas registre a observação no corpo da PR
 para o dia da separação — a função precisará existir, com a mesma semântica, no projeto de dados.
 
-**Depende de:** 135, 136 · **Libera:** 148
+**Depende de:** 147, 148 · **Libera:** 172
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco em ambos os clients, `.env.example:10,19`). Reverter:
 `git revert`.
@@ -11336,7 +12946,7 @@ teste de comportamento que não existe.
 
 ---
 
-### Etapa 138 — `workspaceContextService`: o service que centralizou o padrão errado
+### Etapa 150 — `workspaceContextService`: o service que centralizou o padrão errado
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01, SRV-ADR-01
@@ -11354,12 +12964,12 @@ que esta etapa documenta para as 11 seguintes: mover código não corrige códig
 
 **Caminho recomendado:**
 
-1. Aplique o padrão mecânico da etapa 137: trocar o import de `:14` para
+1. Aplique o padrão mecânico da etapa 149: trocar o import de `:14` para
    `import { supabaseExternal } from '@/integrations/supabase/externalClient'` e as 4 chamadas
    (`:25`, `:40`, `:55`, `:73`) para `supabaseExternal.from('workspaces')`.
 2. **Antes, verifique se o arquivo usa `supabase.auth.*`.** Um service de contexto de workspace quase certamente
    precisa do usuário atual (`auth.getUser()`) para filtrar. Se usar, **mantenha os dois imports** — é o caso
-   legítimo, como nos quatro arquivos da etapa 137. `grep -n "supabase\." src/services/workspaceContextService.ts`
+   legítimo, como nos quatro arquivos da etapa 149. `grep -n "supabase\." src/services/workspaceContextService.ts`
    resolve em um comando.
 3. **Atenção especial a este arquivo, mais que aos outros:** `workspaces` é a tabela de tenant. O achado
    ADR-01 observa que no dia da separação "220 consultas passam a ler o banco errado" — para `workspaces`, ler
@@ -11386,7 +12996,7 @@ tenant/RLS em aberto sobre `workspaces` neste plano (etapas da onda 1 sobre tena
 arquivo, você tem PR concorrente: `AGENTS.md` manda parar e avisar o dono (liste com
 `github_list_pull_requests`).
 
-**Depende de:** 137 · **Libera:** 149
+**Depende de:** 149 · **Libera:** 173
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert`.
 
@@ -11417,7 +13027,7 @@ dois clients).
 
 ---
 
-### Etapa 139 — GRC, bloco risco e fornecedor: `riskService` + `vendorRiskService`
+### Etapa 151 — GRC, bloco risco e fornecedor: `riskService` + `vendorRiskService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11443,7 +13053,7 @@ importava o client errado. É por isso que as violações se agrupam por domíni
 
 **Caminho recomendado:**
 
-1. Aplique o padrão mecânico da etapa 137, arquivo por arquivo: trocar o import (`:1` em ambos) para
+1. Aplique o padrão mecânico da etapa 149, arquivo por arquivo: trocar o import (`:1` em ambos) para
    `supabaseExternal` e cada `supabase.from(`/`supabase.rpc(` para `supabaseExternal.`.
 2. **Faça os dois na mesma PR, mas em dois commits**, um por arquivo. São o mesmo domínio e a mesma mudança
    mecânica; separar em duas PRs multiplica revisão sem reduzir risco. `AGENTS.md` pede 1 commit atômico por PR —
@@ -11454,7 +13064,7 @@ importava o client errado. É por isso que as violações se agrupam por domíni
    Se não houver, remova o import; se houver, mantenha os dois.
 4. **Aproveite a leitura para registrar, sem corrigir, o que você vai ver:** `riskService.ts` tem
    `if (error) throw error` em todas as chamadas que eu li (`:126-127`, `:136-137`, `:142`, `:147-148`) — é um
-   dos arquivos **bem** tratados quanto a erro. Isso é útil saber porque os achados SRV-ERR-01 (etapas 196-200)
+   dos arquivos **bem** tratados quanto a erro. Isso é útil saber porque os achados SRV-ERR-01 (etapas 200-208)
    vão passar por aqui depois e não devem "corrigir" o que já está certo.
 5. **Atalho tentador a evitar:** apagar `riskService.ts`. Ele é **órfão total** — 0 importadores — e duplica o
    acesso a `risk_register` que `src/pages/RiskRegisterPage.tsx:9` faz direto. Apagá-lo "resolveria" 7
@@ -11475,7 +13085,7 @@ nele**; o typecheck é a única rede. Isso é mais um motivo para não fazer nad
 arquivo. **Segunda armadilha:** `vendorRiskService.ts` tem `rpc('offboard_vendor')` (`:166`) — nome que sugere
 operação destrutiva; **não** a execute para testar. A verificação desta etapa é estática.
 
-**Depende de:** 138 · **Libera:** 150
+**Depende de:** 150 · **Libera:** 174
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco nos dois clients). Reverter: `git revert`.
 
@@ -11506,7 +13116,7 @@ afirmar que testou.
 
 ---
 
-### Etapa 140 — GRC, bloco segurança técnica: `sbomService` + `pentestService` + `secretsRotationService`
+### Etapa 152 — GRC, bloco segurança técnica: `sbomService` + `pentestService` + `secretsRotationService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11526,11 +13136,11 @@ auth em `:1`:
   `:132` `rpc('record_secret_rotation')`, `:142` `rpc('mark_secret_retired')`,
   `:150` `from('secret_rotation_events')`, `:163` `rpc('refresh_secrets_status')` — **7**.
 
-**Causa raiz:** a mesma da etapa 139 — bloco copiado a partir de um modelo com o import errado.
+**Causa raiz:** a mesma da etapa 151 — bloco copiado a partir de um modelo com o import errado.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, nos três arquivos, um commit por arquivo.
+1. Padrão mecânico da etapa 149, nos três arquivos, um commit por arquivo.
 2. **`secretsRotationService.ts` merece um cuidado que os outros dois não merecem**, e vale dizer por quê: ele
    lida com `managed_secrets` e rotação de segredo, e o repositório está no meio de um incidente de credencial
    (etapas 001-005, achado SEC-01, rotação da `service_role`). **Leia o arquivo antes de editar** e confirme que
@@ -11557,7 +13167,7 @@ estes services via script, isso é outra etapa e exige aprovação do dono. Não
 de segredo (ver passo 2). **Armadilha:** `rpc('mark_secret_retired')` e `rpc('acknowledge_vulnerability')` são
 operações de estado; **não** as execute para "testar". A verificação é estática.
 
-**Depende de:** 139 · **Libera:** 151
+**Depende de:** 151 · **Libera:** 175
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert`.
 
@@ -11588,7 +13198,7 @@ Sem verificação de runtime, por construção. Registre os consumidores encontr
 
 ---
 
-### Etapa 141 — GRC, bloco conformidade e ativos: `complianceService` + `assetInventoryService`
+### Etapa 153 — GRC, bloco conformidade e ativos: `complianceService` + `assetInventoryService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11604,21 +13214,21 @@ Sem verificação de runtime, por construção. Registre os consumidores encontr
   `:61` `rpc('register_asset')`, `:91` `rpc('audit_asset')`, `:102` `rpc('decommission_asset')`,
   `:110` `from('asset_audits')` — **6**.
 
-**Causa raiz:** a mesma das etapas 139-130: bloco GRC copiado com o import errado.
+**Causa raiz:** a mesma das etapas 130-151: bloco GRC copiado com o import errado.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, um commit por arquivo.
+1. Padrão mecânico da etapa 149, um commit por arquivo.
 2. `grep -n "supabase\.\(auth\|functions\)" src/services/complianceService.ts src/services/assetInventoryService.ts`
    antes de remover imports.
 3. **Observação que vale registrar sem corrigir:** `compliance_evidence` e `compliance_reports` são tabelas de
-   evidência de conformidade — o mesmo tipo de dado que a etapa 137 tratou em `log_audit_entry`. Se os bancos se
+   evidência de conformidade — o mesmo tipo de dado que a etapa 149 tratou em `log_audit_entry`. Se os bancos se
    separarem com estas chamadas no client de auth, a evidência de conformidade fica num projeto e o dado
    comprovado em outro. É o argumento a usar no corpo da PR, porque conformidade é o tipo de coisa que alguém
    audita de fora.
 4. **Atalho tentador a evitar:** criar um `grcClient.ts` que reexporta `supabaseExternal` para "deixar explícito
    que é do bloco GRC". Mais um client no repositório é a última coisa de que este código precisa: o ADR-006
-   nomeia **dois** clients, e o guard da etapa 136 conta pelo identificador importado — um terceiro nome o
+   nomeia **dois** clients, e o guard da etapa 148 conta pelo identificador importado — um terceiro nome o
    cegaria. Importe `supabaseExternal` direto, como fazem os services corretos (ex.:
    `src/services/agentsService.ts:7`).
 5. Desça o baseline: 175 → **161**, comitado junto.
@@ -11634,7 +13244,7 @@ para testar. **Segunda armadilha:** `complianceService.ts` lê `compliance_frame
 vazias, `ESTADO-ATUAL.md` §2.2), provavelmente estão vazias — se você abrir a tela e vir nada, **não é a sua
 mudança**: era assim antes. Não "conserte" preenchendo dado.
 
-**Depende de:** 140 · **Libera:** 152
+**Depende de:** 152 · **Libera:** 176
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert`.
 
@@ -11663,7 +13273,7 @@ Sem verificação de runtime, por construção.
 
 ---
 
-### Etapa 142 — Resiliência, bloco continuidade: `bcpService` + `drDrillService` + `chaosService` + `syntheticService`
+### Etapa 154 — Resiliência, bloco continuidade: `bcpService` + `drDrillService` + `chaosService` + `syntheticService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11689,7 +13299,7 @@ precisa de conferência própria.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, **um commit por arquivo** (são quatro).
+1. Padrão mecânico da etapa 149, **um commit por arquivo** (são quatro).
 2. **Localize o import pelo conteúdo, não pela linha.** As linhas aqui vêm do inventário de 2026-11-23; se
    alguma PR tocou o arquivo desde então, elas deslocaram. Use
    `grep -n "integrations/supabase/client" src/services/<arquivo>.ts` para achar o import e
@@ -11718,7 +13328,7 @@ outro cliente. **Segunda armadilha:** `syntheticService.ts` tem 4 chamadas na me
 (`synthetic_checks`, `:44,71,81,86`); ao trocar com `sed` ou busca-e-substitui, confira que você não trocou
 ocorrências dentro de string ou comentário. Rode o eslint e releia o diff.
 
-**Depende de:** 141 · **Libera:** 153
+**Depende de:** 153 · **Libera:** 177
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert` do commit do arquivo
 específico.
@@ -11750,7 +13360,7 @@ Sem verificação de runtime, por construção. Registre a conferência do passo
 
 ---
 
-### Etapa 143 — Operação, bloco exercício e incidente: `gameDayService` + `incidentService`
+### Etapa 155 — Operação, bloco exercício e incidente: `gameDayService` + `incidentService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11771,7 +13381,7 @@ Sem verificação de runtime, por construção. Registre a conferência do passo
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, um commit por arquivo.
+1. Padrão mecânico da etapa 149, um commit por arquivo.
 2. **`incidentService.ts` tem três nomes que pedem leitura antes da troca:** `oncall_schedule`,
    `oncall_schedule_safe` (`:114`) e `oncall_schedule_emails` (`:141`). O sufixo `_safe` e a tabela separada de
    e-mails indicam que alguém já separou a visão pública da que contém dado pessoal — provavelmente uma **view**
@@ -11785,7 +13395,7 @@ Sem verificação de runtime, por construção. Registre a conferência do passo
    `/observability/game-days/:id/live` (`src/App.tsx:1256` → `GameDayLivePage`) é uma das 17 rotas **sem porta de
    entrada** — ou seja, este service alimenta uma tela que ninguém alcança pela navegação. Isso **não** muda a
    troca de client (faça-a), mas explica por que você não vai conseguir verificar nada em tela: registre no
-   progresso e deixe a rota órfã para as etapas 270-266.
+   progresso e deixe a rota órfã para as etapas 266-282.
 5. **Atalho tentador a evitar:** "não vale a pena, a tela está órfã". A troca de client custa 19 linhas e protege
    o dia da separação; a orfandade da rota é outro achado, com outra etapa. Deixar violação para trás porque a
    tela está órfã é como deixar o manifest errado porque o CI está verde.
@@ -11798,11 +13408,11 @@ Sem verificação de runtime, por construção. Registre a conferência do passo
 **Não tocar / armadilhas:** não troque `oncall_schedule_safe` por `oncall_schedule` nem o contrário (passo 2).
 Não toque em `src/pages/GameDayLivePage.tsx` nem nas rotas. **Armadilha:** `rpc('start_game_day')` (`:107`) e
 `rpc('complete_game_day')` (`:144`) mudam estado de um exercício; não execute para testar. **Segunda
-armadilha:** `gameDayService` e `postmortemService` (etapa 144) compartilham a tabela `game_days`
+armadilha:** `gameDayService` e `postmortemService` (etapa 156) compartilham a tabela `game_days`
 (`postmortemService.ts:172` faz `from('game_days')`) — se as duas etapas estiverem abertas ao mesmo tempo, não
 há conflito de arquivo, mas há de contexto; faça-as em sequência.
 
-**Depende de:** 142 · **Libera:** 154
+**Depende de:** 154 · **Libera:** 178
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert` do commit do arquivo.
 
@@ -11832,7 +13442,7 @@ Sem verificação de runtime, por construção (e a tela de game day está órf�
 
 ---
 
-### Etapa 144 — Operação, bloco resposta e postmortem: `irPlaybookService` + `postmortemService`
+### Etapa 156 — Operação, bloco resposta e postmortem: `irPlaybookService` + `postmortemService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11856,7 +13466,7 @@ Sem verificação de runtime, por construção (e a tela de game day está órf�
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, um commit por arquivo.
+1. Padrão mecânico da etapa 149, um commit por arquivo.
 2. **Este é o primeiro bloco grande o suficiente para a busca-e-substitui ser tentadora. Se usar, use com
    âncora e releia o diff inteiro.** `supabase.from(` → `supabaseExternal.from(` e `supabase.rpc(` →
    `supabaseExternal.rpc(` são seguros porque o prefixo é o identificador; o que não é seguro é um `s/supabase/`
@@ -11866,7 +13476,7 @@ Sem verificação de runtime, por construção (e a tela de game day está órf�
    antes de remover imports.
 4. **Nota de contexto:** o achado UI-ORPH-01 registra `/observability/postmortems/:id`
    (`src/App.tsx:1298` → `PostmortemEditorPage`) como rota **sem porta de entrada** — um editor completo que
-   ninguém alcança. Como na etapa 143, isso não muda a troca; registre e siga.
+   ninguém alcança. Como na etapa 155, isso não muda a troca; registre e siga.
 5. **Atalho tentador a evitar:** mexer no `select('*')` ou na paginação dos `from('postmortems')` enquanto está
    no arquivo. Há achados de listagem sem limite e de `select('*')` no plano (causa raiz I, outras etapas) e eles
    vão passar por aqui depois. Duas mudanças no mesmo arquivo na mesma PR tornam impossível atribuir uma
@@ -11879,13 +13489,13 @@ Sem verificação de runtime, por construção (e a tela de game day está órf�
 
 **Não tocar / armadilhas:** não execute `rpc('activate_ir_playbook')` (`:141`) nem `rpc('publish_postmortem')`
 (`:119`) para testar — ativar um playbook de resposta a incidente e publicar um postmortem são ações com efeito
-externo (notificação, Slack). **Armadilha:** `postmortemService.ts:172` lê `game_days`, tabela que a etapa 143
+externo (notificação, Slack). **Armadilha:** `postmortemService.ts:172` lê `game_days`, tabela que a etapa 155
 também toca por outro arquivo — não há conflito de arquivo, mas faça as duas em sequência. **Segunda
 armadilha:** `generate_postmortem_from_incident` (`:103`) e `generate_postmortem_from_gameday` (`:111`) podem
 chamar LLM dentro do banco via `pg_net`; se chamarem, executá-las custa dinheiro. Mais um motivo para a
 verificação ser estática.
 
-**Depende de:** 143 · **Libera:** 155
+**Depende de:** 155 · **Libera:** 179
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert` do commit do arquivo.
 
@@ -11915,7 +13525,7 @@ Sem verificação de runtime, por construção.
 
 ---
 
-### Etapa 145 — Mudança e janela de congelamento: `changeManagementService` + `freezeWindowService`
+### Etapa 157 — Mudança e janela de congelamento: `changeManagementService` + `freezeWindowService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -11935,12 +13545,12 @@ por dois services, com dois conjuntos de funções.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, um commit por arquivo.
+1. Padrão mecânico da etapa 149, um commit por arquivo.
 2. `grep -n "supabase\.\(auth\|functions\)" src/services/changeManagementService.ts src/services/freezeWindowService.ts`
    antes de remover imports.
 3. **Registre a duplicação, não a resolva.** Seis chamadas a `freeze_windows` em dois arquivos
    (`changeManagementService.ts:79,167` e `freezeWindowService.ts:16,38,59,70`) é candidato a consolidação — e
-   a etapa 138 mostrou o que acontece quando se consolida sem revisar a regra. Registre no progresso como
+   a etapa 150 mostrou o que acontece quando se consolida sem revisar a regra. Registre no progresso como
    pendência, com os seis `arquivo:linha`, e **não** consolide aqui.
 4. **Atalho tentador a evitar:** mover as duas chamadas de `changeManagementService` para o
    `freezeWindowService` "já que ele é o dono da tabela". Isso é a consolidação do passo 3, feita de carona, e
@@ -11957,7 +13567,7 @@ por dois services, com dois conjuntos de funções.
 janela de congelamento de deploy; se houver integração com o CI que consulte essa tabela, a troca de client não
 a afeta hoje (mesmo banco), mas registre a dependência no corpo da PR.
 
-**Depende de:** 144 · **Libera:** 156
+**Depende de:** 156 · **Libera:** 180
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert` do commit do arquivo.
 
@@ -11986,7 +13596,7 @@ Sem verificação de runtime, por construção, e **sem execução das RPCs** (v
 
 ---
 
-### Etapa 146 — Custo e orçamento: `budgetService` + `costAnomalyService` + `costCalculatorService`
+### Etapa 158 — Custo e orçamento: `budgetService` + `costAnomalyService` + `costCalculatorService`
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -12014,8 +13624,8 @@ passam a olhar bancos diferentes.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137, um commit por arquivo.
-2. **Ordem importa aqui:** faça `costCalculatorService.ts` **depois** da etapa 113, que mexe nas mesmas linhas
+1. Padrão mecânico da etapa 149, um commit por arquivo.
+2. **Ordem importa aqui:** faça `costCalculatorService.ts` **depois** da etapa 125, que mexe nas mesmas linhas
    (`getModelPricing` em `:39-69` e `getAllPricing` em `:72-86` são justamente onde estão os dois
    `from('model_pricing')`). Se as duas etapas estiverem abertas ao mesmo tempo, você tem PR concorrente no
    mesmo arquivo — `AGENTS.md` manda parar e avisar o dono. **Confirme com `github_list_pull_requests` antes de
@@ -12038,11 +13648,11 @@ passam a olhar bancos diferentes.
 
 **Não tocar / armadilhas:** **não execute** `rpc('reset_workspace_budget')` (`:109`), `rpc('enforce_budget')`
 (`:114`) nem `rpc('detect_cost_anomalies')` (`:54`) para testar — mudam estado de orçamento e podem disparar
-alerta. Não toque em `supabase/functions/llm-gateway/index.ts` nesta etapa. **Armadilha:** se a etapa 113 já
+alerta. Não toque em `supabase/functions/llm-gateway/index.ts` nesta etapa. **Armadilha:** se a etapa 125 já
 removeu o fallback de preço e você estiver trabalhando numa branch antiga, o `rebase` vai conflitar exatamente
 nas duas linhas que você quer mudar. Rebase em `main` atualizado antes de começar (`AGENTS.md`).
 
-**Depende de:** 113, 145 · **Libera:** 157
+**Depende de:** 125, 157 · **Libera:** 181
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert` do commit do arquivo.
 
@@ -12073,7 +13683,7 @@ Sem verificação de runtime, por construção.
 
 ---
 
-### Etapa 147 — Runtime de agente, sete services pequenos de uma vez
+### Etapa 159 — Runtime de agente, sete services pequenos de uma vez
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -12092,11 +13702,11 @@ tem concentração grande; todos têm o mesmo defeito. Note as linhas de import,
 | `src/services/agentTracesService.ts`     | `:5`               | `:56`, `:136` `from('agent_traces')` — **2**                                                                |
 
 **Causa raiz:** a mesma dos blocos anteriores. Aqui a dispersão mostra que não foi um bloco copiado de uma vez,
-e sim o padrão default da casa — o que reforça por que o guard da etapa 136 é indispensável.
+e sim o padrão default da casa — o que reforça por que o guard da etapa 148 é indispensável.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137. **Um commit por arquivo**, sete commits, uma PR. Com sete arquivos e 27 linhas,
+1. Padrão mecânico da etapa 149. **Um commit por arquivo**, sete commits, uma PR. Com sete arquivos e 27 linhas,
    a granularidade de reversão é o que protege: se um deles quebrar, você reverte um commit.
 2. **Localize cada import pelo conteúdo** (`grep -n "integrations/supabase/client" <arquivo>`): as linhas
    variam de `:1` a `:8` e podem ter deslocado desde 2026-11-23. Confira também a **contagem por arquivo**
@@ -12105,11 +13715,11 @@ e sim o padrão default da casa — o que reforça por que o guard da etapa 136 
    `codeInterpreterService` e `voiceAgentService` são fortes candidatos a usar `functions.invoke` (sessão de
    navegador, execução de código e voz são operações de edge function), e nesses o import de `client.ts` **fica**.
 4. **`agentTracesService.ts` tem uma particularidade a respeitar:** `agent_traces` é a tabela que o
-   `llm-gateway` escreve no backend (`supabase/functions/llm-gateway/index.ts:351`), e as etapas 111-104 mexem
+   `llm-gateway` escreve no backend (`supabase/functions/llm-gateway/index.ts:351`), e as etapas 104-123 mexem
    no que é gravado em `cost_usd`. A troca de client aqui **não** interfere, mas se você também estiver na etapa
-   112, confirme que não há PR concorrente.
+   124, confirme que não há PR concorrente.
 5. **Atalho tentador a evitar:** fazer os sete num commit só com uma busca-e-substitui global em
-   `src/services/`. Isso atingiria **todos** os 34 arquivos de uma vez, incluindo os das etapas 148 e 139, e
+   `src/services/`. Isso atingiria **todos** os 34 arquivos de uma vez, incluindo os das etapas 160 e 139, e
    produziria uma PR de 220 linhas que ninguém revisa — exatamente o oposto do "diff mínimo, zero churn" do
    `AGENTS.md`, e sem granularidade de reversão. O bloco foi dividido em 13 etapas por esse motivo; não o
    recombine.
@@ -12118,15 +13728,15 @@ e sim o padrão default da casa — o que reforça por que o guard da etapa 136 
 **Arquivos e objetos a tocar:** os sete arquivos da tabela acima (import + as linhas listadas);
 `scripts/ci/adr006-baseline.json` (68 → 41).
 
-**Não tocar / armadilhas:** não toque em `documentIngestionService.ts` (etapa 148) nem em
-`knowledgeManagementService.ts` (etapa 149), que também estão em `src/services/`. **Armadilha:**
+**Não tocar / armadilhas:** não toque em `documentIngestionService.ts` (etapa 160) nem em
+`knowledgeManagementService.ts` (etapa 161), que também estão em `src/services/`. **Armadilha:**
 `restorePresetsService.ts` tem 6 chamadas na mesma tabela e o import em `:8` — se houver outros imports de
 Supabase antes, confira qual você está trocando. **Segunda armadilha:** `replayForkService.ts` e
 `codeInterpreterService.ts` tocam tabelas que podem estar entre as 14 ausentes de
 `src/integrations/supabase/types.ts` (achado SRV-TYPE-01) — se a chamada estiver sob um cast
 (`as unknown as`), **preserve o cast**; removê-lo quebra o typecheck e não é escopo desta etapa.
 
-**Depende de:** 146 · **Libera:** 158
+**Depende de:** 158 · **Libera:** 182
 
 **Risco e como reverter:** baixíssimo hoje (mesmo banco). Reverter: `git revert` do commit do arquivo
 específico.
@@ -12162,7 +13772,7 @@ Sem verificação de runtime, por construção.
 
 ---
 
-### Etapa 148 — `documentIngestionService`: 13 chamadas, com Realtime no meio
+### Etapa 160 — `documentIngestionService`: 13 chamadas, com Realtime no meio
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01
@@ -12181,7 +13791,7 @@ evento. É o modo de falha mais silencioso do bloco inteiro.
 
 **Caminho recomendado:**
 
-1. Padrão mecânico da etapa 137 para as 13 chamadas.
+1. Padrão mecânico da etapa 149 para as 13 chamadas.
 2. **Antes de qualquer coisa, leia `:51-98` e `:345-...` e descubra em qual client as duas subscriptions são
    criadas.** Três casos, com correções diferentes:
    - se usarem `supabase.channel(...)` (client de auth): a subscription **também** está no client errado —
@@ -12192,7 +13802,7 @@ evento. É o modo de falha mais silencioso do bloco inteiro.
      `from()` arrasta a subscription — reteste com atenção.
      **Esta verificação é o trabalho real desta etapa**; as 13 trocas são mecânicas.
 3. **Esta é a etapa do bloco com a melhor verificação de comportamento disponível**, e vale usá-la: o fluxo de
-   ingestão de documento é exercitável pela UI (subir um PDF na página de Conhecimento) e a etapa 119 já liga o
+   ingestão de documento é exercitável pela UI (subir um PDF na página de Conhecimento) e a etapa 131 já liga o
    painel de logs nos eventos reais. Se você tiver credencial da área logada, suba um documento e confirme que
    (a) a lista de ingestões atualiza sozinha e (b) os eventos aparecem — as duas coisas dependem das
    subscriptions. Sem credencial (a auditoria não teve, `docs/qa/01-INVENTARIO.md` §6), registre que a
@@ -12213,7 +13823,7 @@ evento. É o modo de falha mais silencioso do bloco inteiro.
 passo 2 indicar, as duas funções de subscription em `:51` e `:345`);
 `scripts/ci/adr006-baseline.json` (41 → 28).
 
-**Não tocar / armadilhas:** não toque em `src/components/knowledge/IngestionLogsPanel.tsx` (etapa 119) — se as
+**Não tocar / armadilhas:** não toque em `src/components/knowledge/IngestionLogsPanel.tsx` (etapa 131) — se as
 duas etapas estiverem abertas, há dependência de contexto mas não de arquivo; ainda assim, confirme com
 `github_list_pull_requests`. **Armadilha:** `:262-265` faz três `from()` em sequência (`chunks`, `documents`,
 `document_ingestions`) dentro do que parece ser uma deleção em cascata — leia o bloco inteiro antes de editar e
@@ -12221,7 +13831,7 @@ duas etapas estiverem abertas, há dependência de contexto mas não de arquivo;
 precisa continuar removendo o canal do client **certo**; um `removeChannel` no client errado deixa o canal
 aberto.
 
-**Depende de:** 147 · **Libera:** 159
+**Depende de:** 159 · **Libera:** 183
 
 **Risco e como reverter:** baixo hoje (mesmo banco), **médio** se você mexer nas subscriptions sem reteste.
 Reverter: `git revert`.
@@ -12253,7 +13863,7 @@ eventos. Registre o que conseguiu e o que não.
 
 ---
 
-### Etapa 149 — `knowledgeManagementService`: a maior concentração, 28 chamadas num arquivo inteiro no client errado
+### Etapa 161 — `knowledgeManagementService`: a maior concentração, 28 chamadas num arquivo inteiro no client errado
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Services / Arquitetura
 **Achados resolvidos:** ADR-01, SRV-ADR-01
@@ -12282,8 +13892,8 @@ com o client errado — não houve momento em que alguém abriu o arquivo e viu 
    terão sido corrigidas em 12 PRs, o padrão estará estabelecido, o ratchet estará provado e você saberá
    exatamente quais armadilhas aparecem (import órfão, cast de tipo, `functions.invoke`, subscription). É o
    arquivo com maior chance de erro mecânico e o melhor momento para ele é com a mão treinada.
-2. Padrão mecânico da etapa 137, **em um único commit** desta vez: é um arquivo só, e 28 linhas da mesma
-   transformação. A granularidade por commit que as etapas 142/137 pediram não se aplica a arquivo único.
+2. Padrão mecânico da etapa 149, **em um único commit** desta vez: é um arquivo só, e 28 linhas da mesma
+   transformação. A granularidade por commit que as etapas 154/137 pediram não se aplica a arquivo único.
 3. **Troque o import de `:1` e releia o diff inteiro, linha por linha.** Com 28 ocorrências, busca-e-substitui é
    o caminho prático: `supabase.from(` → `supabaseExternal.from(`, com o prefixo como âncora. Nunca
    `s/supabase/supabaseExternal/` sem âncora — atingiria o caminho do import, strings e comentários.
@@ -12294,14 +13904,14 @@ com o client errado — não houve momento em que alguém abriu o arquivo e viu 
 5. **Esta é a etapa que zera o ratchet, e isso precisa ser verdade de fato.** Depois dela, o baseline vai a
    **0** — o que significa que, a partir daqui, **qualquer** `supabase.from(` novo em `src/services/` ou
    `src/integrations/` falha o CI. Confirme rodando o ratchet e lendo o número; se ele não disser 0, há violação
-   que este plano não contou e você precisa registrá-la (etapa 150 trata do fechamento).
+   que este plano não contou e você precisa registrá-la (etapa 162 trata do fechamento).
 6. **Atalho tentador a evitar:** quebrar o arquivo em três (`helpCenterService`, `kbService`, `forumService`)
    "já que são três domínios". É a refatoração certa e é proibida aqui: `AGENTS.md` manda diff mínimo e proíbe
    refatorar o que não foi pedido, e misturar a quebra com a troca de client torna impossível revisar qualquer
    das duas. Registre a sugestão no progresso, com a decomposição por tabela que está acima — ela é o mapa pronto
    para quem fizer.
 7. **Segundo atalho a evitar:** aproveitar para corrigir tratamento de erro. Este arquivo tem forte chance de
-   estar entre os 27 com destructuring sem `error` (achado SRV-ERR-01, 56 ocorrências, etapas 196-200). Se você
+   estar entre os 27 com destructuring sem `error` (achado SRV-ERR-01, 56 ocorrências, etapas 200-208). Se você
    vir, **registre e não corrija** — são etapas distintas, e um diff de 28 trocas de client mais N correções de
    erro é irrevisável.
 
@@ -12317,7 +13927,7 @@ abertas, não há conflito de arquivo, mas confirme com `github_list_pull_reques
 alguma das 7 tabelas estiver entre as 14 ausentes de `src/integrations/supabase/types.ts` (achado SRV-TYPE-01),
 a chamada pode estar sob cast — **preserve o cast**.
 
-**Depende de:** 148 · **Libera:** 160
+**Depende de:** 160 · **Libera:** 184
 
 **Risco e como reverter:** baixo hoje (mesmo banco), mas é o maior diff do bloco — o risco é erro mecânico, não
 arquitetural. Reverter: `git revert`.
@@ -12350,12 +13960,12 @@ Sem verificação de runtime, por construção.
 
 ---
 
-### Etapa 150 — Fechar o ratchet em zero e estendê-lo a hooks, stores, lib e pages
+### Etapa 162 — Fechar o ratchet em zero e estendê-lo a hooks, stores, lib e pages
 
 **Onda / Severidade / Camada:** 3 / **Alta** / Infraestrutura (CI) + Hooks + Stores
 **Achados resolvidos:** ADR-01, SRV-ADR-01
 
-**Problema hoje:** o escopo que o inventário mediu — e que as etapas 136-139 fecharam — foi
+**Problema hoje:** o escopo que o inventário mediu — e que as etapas 139-148 fecharam — foi
 `src/services/` + `src/integrations/` (171 arquivos, 220 violações em 34 arquivos). **A camada de hooks e stores
 tem o mesmo defeito e não foi contada.** As ocorrências conhecidas, por leitura:
 
@@ -12365,7 +13975,7 @@ tem o mesmo defeito e não foi contada.** As ocorrências conhecidas, por leitur
 - `src/hooks/useAutomationRules.ts:53-54`;
 - `src/hooks/useAgentEvals.ts:63,76,91`;
 - `src/hooks/useAgentWorkflows.ts:51`;
-- `src/lib/llmPricing.ts:6` — import do client de auth (etapa 113 pode já ter removido o arquivo).
+- `src/lib/llmPricing.ts:6` — import do client de auth (etapa 125 pode já ter removido o arquivo).
 
 Do outro lado da mesma camada, o inventário de hooks registra que `supabaseExternal` **é** usado corretamente em
 `use-data.ts`, `useRBAC.ts`, `useTracesData.ts`, `useBillingData.ts`, `use-workflow-persistence.ts`,
@@ -12382,7 +13992,7 @@ porque era a camada auditada. A regra do ADR-006, no entanto, não é sobre serv
 **Caminho recomendado:**
 
 1. **Primeiro confirme que o escopo atual está realmente em zero.** Rode
-   `node scripts/ci/adr006-ratchet.mjs` depois da etapa 149 e leia o número. Se não for 0, **pare aqui**: há
+   `node scripts/ci/adr006-ratchet.mjs` depois da etapa 161 e leia o número. Se não for 0, **pare aqui**: há
    violação em `src/services/`/`src/integrations/` que as 13 etapas não cobriram. Liste-as, registre no
    progresso e corrija-as nesta etapa antes de estender o escopo. Zerar o escopo pequeno é pré-requisito de
    ampliar.
@@ -12393,25 +14003,25 @@ porque era a camada auditada. A regra do ADR-006, no entanto, não é sobre serv
 3. **Meça o escopo novo antes de ligar o guard nele.** Rode o script com `--root` apontando para a árvore e
    contando também `src/hooks/`, `src/stores/`, `src/lib/` e `src/pages/`, e **registre o número** — ele será o
    baseline da segunda fase. Não corrija nada ainda: medir e trancar primeiro, corrigir depois, na mesma ordem
-   que funcionou nas etapas 136-139.
+   que funcionou nas etapas 139-148.
 4. **Estenda o script, não crie outro.** Acrescente uma segunda contagem (escopo ampliado) ao mesmo
    `scripts/ci/adr006-ratchet.mjs`, com um segundo campo no baseline (ex.:
    `{ "baseline": 0, "baselineExtended": N, … }`). Dois guards separados para a mesma regra divergem com o
    tempo; um guard com dois escopos não.
 5. **Corrija as violações da camada nova em etapas próprias, não aqui.** Esta etapa entrega o guard; as
    correções de hooks/stores são trabalho de Onda 4, e devem ser listadas no progresso **por arquivo**, com a
-   contagem de cada um, do mesmo jeito que as etapas 137-139 listaram os services. Escreva essa lista: é o que
+   contagem de cada um, do mesmo jeito que as etapas 139-149 listaram os services. Escreva essa lista: é o que
    permite a próxima sessão continuar sem reauditar.
 6. **Atenção a três arquivos que outras etapas deste plano já tocam** — não os corrija aqui, para não criar PR
-   concorrente: `src/hooks/useSlackConfig.ts` (etapas 131 e 122), `src/hooks/use2FA.ts` (etapas 133, 124 e 046)
-   e `src/lib/llmPricing.ts` (etapa 113). As três etapas dizem explicitamente "não troque o client aqui, é a
+   concorrente: `src/hooks/useSlackConfig.ts` (etapas 143 e 122), `src/hooks/use2FA.ts` (etapas 145, 124 e 046)
+   e `src/lib/llmPricing.ts` (etapa 125). As três etapas dizem explicitamente "não troque o client aqui, é a
    140" — e a 140 diz "não corrija, só meça". A correção fica para a Onda 4, quando nenhuma das duas PRs estiver
    aberta. Isso é deliberado: trocar o client no meio de uma correção de corrida ou de upsert impede dizer qual
    mudança causou o quê.
 7. **Atalho tentador a evitar:** estender o escopo **e** corrigir as ~15 ocorrências na mesma PR, "já que é
    pouco". Isso produz uma PR que mexe em CI (exige aprovação do dono) e em 6 arquivos de produto ao mesmo tempo,
    em hooks que estão sendo alterados por outras quatro etapas deste plano. É a receita de conflito. Guard e
-   correção são PRs diferentes — foi assim que as etapas 136-139 deram certo.
+   correção são PRs diferentes — foi assim que as etapas 139-148 deram certo.
 8. **Segundo atalho a evitar:** colocar `src/test/` no escopo. Testes mockam o client de propósito
    (`src/test/architecture-dual-client.test.ts:28-37` faz `vi.mock` dos dois) e qualquer contagem ali é ruído.
    Exclua `src/test/` e `**/*.test.*` explicitamente.
@@ -12432,7 +14042,7 @@ explicitamente no `*.unit.mjs`. **Segunda armadilha:** `src/pages/` tem acesso d
 caso conhecido (`src/pages/RiskRegisterPage.tsx:9`, citado no achado SRV-ORPH-01) — confira qual client ele usa
 antes de assumir o número.
 
-**Depende de:** 149 · **Libera:** —
+**Depende de:** 161 · **Libera:** —
 
 **Risco e como reverter:** baixo; é código de CI. Risco real: ligar o escopo novo com baseline mal medido, o que
 deixa o guard permissivo sem avisar. Reverter: `git revert`.
@@ -12466,9 +14076,9 @@ node scripts/ci/adr006-ratchet.mjs                # esperado: exit 0; escopo ant
 
 ---
 
-## Onda 4 — Funcionalidades incompletas (etapas 151–195)
+## Onda 4 — Funcionalidades incompletas (etapas 163–207)
 
-### Etapa 151 — Revogar o ADR-004 e travar por teste a regra que produziu a tabela fantasma
+### Etapa 163 — Revogar o ADR-004 e travar por teste a regra que produziu a tabela fantasma
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Services + Documentação
 **Achados resolvidos:** SRV-DEAD-01 (parte 1 de 4)
@@ -12494,7 +14104,7 @@ Corrigir o service sem revogar o ADR conserta um caso e deixa a regra que o crio
 **Caminho recomendado:**
 
 1. **Comece pelo ADR, não pelo código.** Mude `Status: Accepted` para
-   `Status: Superseded — ver ADR-006 e a etapa 151 do plano de correção` e reescreva a seção **Decision** para
+   `Status: Superseded — ver ADR-006 e a etapa 163 do plano de correção` e reescreva a seção **Decision** para
    o que o repositório de fato faz hoje: `fromTable()` (`src/lib/supabaseExtended.ts:29`) existe **só** para
    relaxar a tipagem gerada, para tabelas que **existem no banco** e ainda não entraram no `types.ts`
    (é o que o próprio comentário de `supabaseExtended.ts:12-16` diz: _"`fromTable`/`rpcCall` existem só para
@@ -12506,7 +14116,7 @@ Corrigir o service sem revogar o ADR conserta um caso e deixa a regra que o crio
    que explica por que o guard é estático ("falha no CI, não em produção") e usa `readFileSync` +
    `resolve` em vez de executar o código. Siga esse arquivo como modelo; **não** crie um framework novo.
 3. Rode o teste novo **antes** de corrigir o service. Ele deve falhar apontando `agent_configs` nos 4 pontos.
-   Essa falha é a evidência do achado; registre-a. Depois das etapas 152-144 ele passa.
+   Essa falha é a evidência do achado; registre-a. Depois das etapas 144-164 ele passa.
 4. **Atalho a evitar:** apagar o ADR-004. Apagar remove o rastro de por que 10 services usam `fromTable()` e
    faz o próximo agente reinventar a discussão. `Superseded` com ponteiro para o substituto é o que o
    diretório `docs/adr/` já faz nos outros registros.
@@ -12517,15 +14127,15 @@ Corrigir o service sem revogar o ADR conserta um caso e deixa a regra que o crio
 `src/test/architecture-dynamic-tables.test.ts` (novo).
 
 **Não tocar / armadilhas:** **não** altere `src/lib/supabaseExtended.ts` nesta etapa — `fromTable` continua
-necessário para as 13 tabelas que existem no banco e faltam no `types.ts` (SRV-TYPE-01, etapas 155-148), e
-mexer nele agora colide com a etapa 155. **Não** mexa em `src/test/architecture-dual-client.test.ts`: ele
+necessário para as 13 tabelas que existem no banco e faltam no `types.ts` (SRV-TYPE-01, etapas 148-167), e
+mexer nele agora colide com a etapa 167. **Não** mexa em `src/test/architecture-dual-client.test.ts`: ele
 guarda outra regra (qual client o helper usa) e o comentário dele `:14-15` cita `credential_vault`,
 `execution_history` e `dead_letter_queue` como "não existem no banco local" — isso é sobre o banco **local**,
 não sobre migration ausente, e confundir os dois faz o guard novo acusar 13 falsos positivos.
 **Armadilha:** o teste tem de casar `CREATE TABLE IF NOT EXISTS public.x`, `CREATE TABLE public.x` e
 `CREATE TABLE x` — as três formas aparecem em `supabase/migrations/`.
 
-**Depende de:** — · **Libera:** 162, 163, 164, 205
+**Depende de:** — · **Libera:** 186, 187, 188, 229
 
 **Risco e como reverter:** baixo. Nenhuma mudança de comportamento em runtime; é documento + teste. Reverter:
 `git revert` da PR.
@@ -12557,7 +14167,7 @@ grep -rc "agent_configs" supabase/                        # esperado: 0
 
 ---
 
-### Etapa 152 — `listAgentCards`: apontar para `agents` e destravar as duas telas de registro A2A
+### Etapa 164 — `listAgentCards`: apontar para `agents` e destravar as duas telas de registro A2A
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Services + Interface
 **Achados resolvidos:** SRV-DEAD-01 (parte 2 de 4)
@@ -12603,18 +14213,18 @@ agentes do produto é `agents` — usada em todo o resto do repositório
    DDL em produção, **precisa de aprovação humana**, exige ler `docs/agentes/banco.md` antes, e você ainda
    terá de decidir quem popula a tabela nova — hoje **nada** no repositório insere nela.
 6. **Atalho a evitar:** envolver a chamada num `try/catch` que devolve `[]`. Isso transforma o defeito em
-   comportamento permanente e é exatamente o que `AgentCardViewer.tsx:32` já faz (etapa 154).
+   comportamento permanente e é exatamente o que `AgentCardViewer.tsx:32` já faz (etapa 166).
 
 **Arquivos e objetos a tocar:** `src/services/agentCardService.ts` (função `listAgentCards`, `:276-300`);
 `src/components/agents/A2ARegistry.tsx`.
 
-**Não tocar / armadilhas:** não mexa nas outras 3 funções do service nesta etapa (são as etapas 153 e 144).
+**Não tocar / armadilhas:** não mexa nas outras 3 funções do service nesta etapa (são as etapas 165 e 144).
 Não altere `src/pages/A2APanelPage.tsx` nem `src/pages/SwarmOrchestrationPage.tsx`: elas só montam o
 componente. **Armadilha:** `A2APanelPage.tsx:114` e `src/pages/AgentDetailPage.tsx:147` montam o
 `AgentCardViewer`, que usa as **outras** funções — corrigir só o `listAgentCards` deixa o visualizador ainda
 quebrado, e a tela vai parecer meio funcionando. Faça 142, 143 e 144 na mesma leva.
 
-**Depende de:** 151 · **Libera:** 163
+**Depende de:** 163 · **Libera:** 187
 
 **Risco e como reverter:** baixo-médio. A tela hoje mostra zero; depois mostra agentes reais — mudança
 visível, mas é o comportamento pretendido. Reverter: `git revert` da PR. Não há migration envolvida.
@@ -12647,7 +14257,7 @@ não marque a etapa como concluída afirmando algo que não mediu.
 
 ---
 
-### Etapa 153 — `getAgentCard` e `saveAgentCard`: gravar o card onde o agente de fato mora
+### Etapa 165 — `getAgentCard` e `saveAgentCard`: gravar o card onde o agente de fato mora
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Services
 **Achados resolvidos:** SRV-DEAD-01 (parte 3 de 4)
@@ -12663,7 +14273,7 @@ não marque a etapa como concluída afirmando algo que não mediu.
   tratamento correto de `PGRST116` em `:244-245` (devolve `null` em "não encontrado" e propaga o resto).
 
 Como a tabela não existe, o `update` nunca grava nada e o `select` nunca devolve nada: o cache de agent card
-**não existe**, e cada abertura do visualizador recai no caminho de geração (etapa 154). O tratamento de erro
+**não existe**, e cada abertura do visualizador recai no caminho de geração (etapa 166). O tratamento de erro
 aqui está correto — o defeito é só o destino.
 
 **Causa raiz:** a mesma da 142. Esta etapa está separada porque envolve uma decisão que a 142 não envolve:
@@ -12683,7 +14293,7 @@ tem onde receber isso sem DDL.
    `budget_kill_switch`. Perder isso é perda de dado silenciosa. Leia o JSONB atual, mescle a chave
    `agent_card` e grave o objeto completo; ou use uma RPC que faça `jsonb_set`. **Esta é a armadilha central
    da etapa** e a razão de ela não ser um `sed` de nome de tabela.
-3. Troque `fromTable` por `supabaseExternal.from('agents')`, pelo mesmo motivo da etapa 152 (a tabela é
+3. Troque `fromTable` por `supabaseExternal.from('agents')`, pelo mesmo motivo da etapa 164 (a tabela é
    tipada; o helper só apagaria a checagem).
 4. Mantenha o tratamento de `PGRST116` de `:244-245` como está — é um dos poucos lugares do repositório que
    distingue "não encontrado" de "erro", e vale como referência para outras correções.
@@ -12697,9 +14307,9 @@ tem onde receber isso sem DDL.
 **Não tocar / armadilhas:** **não** escreva em `agents.config` sem fazer o merge do passo 2 — você apagaria
 `system_prompt` e `budget_kill_switch` de todo agente que tiver o card gerado. Não mexa em
 `supabase/functions/llm-gateway/index.ts` nem em `test-runner` nesta etapa, mesmo que você note problemas
-neles: `llm-gateway` tem etapa própria (033) e `test-runner` é a etapa 167.
+neles: `llm-gateway` tem etapa própria (033) e `test-runner` é a etapa 179.
 
-**Depende de:** 151, 152 · **Libera:** 164
+**Depende de:** 163, 164 · **Libera:** 188
 
 **Risco e como reverter:** **médio** — é a única etapa do bloco que escreve em coluna compartilhada. Faça a
 prova do passo 2 num Postgres descartável antes de mergear. Reverter o código é `git revert`; reverter um
@@ -12727,7 +14337,7 @@ qual coluna você escolheu e cole a prova do merge preservando as outras chaves.
 
 ---
 
-### Etapa 154 — `generateAndSaveAgentCard` e o `catch` que transforma erro em tela vazia
+### Etapa 166 — `generateAndSaveAgentCard` e o `catch` que transforma erro em tela vazia
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Services + Interface
 **Achados resolvidos:** SRV-DEAD-01 (parte 4 de 4)
@@ -12760,12 +14370,12 @@ SRV-ERR-01: ausência de dado e falha de consulta chegam na tela pelo mesmo cami
 
 **Caminho recomendado:**
 
-1. Corrija o destino de `generateAndSaveAgentCard` igual às etapas 152 e 143: `supabaseExternal.from('agents')`,
+1. Corrija o destino de `generateAndSaveAgentCard` igual às etapas 164 e 143: `supabaseExternal.from('agents')`,
    `select('*')`, `.single()`. O `const agent = data as unknown as AgentConfig` de `:267` continua necessário
    enquanto `agents.Row` não casar com `AgentConfig`; **não** acrescente um `as any` — a regra
    `@typescript-eslint/no-explicit-any` é gate de CI com zero tolerância (`AGENTS.md`).
 2. **No componente, separe os dois casos.** `getAgentCard` já devolve `null` para "não encontrado" e lança
-   para o resto (etapa 153). Então o `catch` interno de `:32` é redundante: tire-o e trate no `catch`
+   para o resto (etapa 165). Então o `catch` interno de `:32` é redundante: tire-o e trate no `catch`
    externo, que já existe e já emite o toast. O diff é a remoção de um `try/catch` — menor que parece.
 3. Acrescente um estado de erro visível no diálogo, não só o toast: um toast desaparece e o diálogo fica
    vazio, que é o sintoma atual. Siga os componentes que a auditoria verificou como corretos nos três estados
@@ -12782,7 +14392,7 @@ SRV-ERR-01: ausência de dado e falha de consulta chegam na tela pelo mesmo cami
 `AgentConfig`) — ela não toca banco e está correta. **Armadilha:** `AgentCardViewer` é montado em 3 lugares;
 teste os 3, porque dois passam `agent.id` vindo de listas diferentes.
 
-**Depende de:** 151, 152, 153 · **Libera:** 205
+**Depende de:** 163, 164, 165 · **Libera:** 229
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -12791,7 +14401,7 @@ teste os 3, porque dois passam `agent.id` vindo de listas diferentes.
 **Como verificar:**
 
 1. `npx vitest run src/test/architecture-dynamic-tables.test.ts` → **esperado: passa** (era a falha registrada
-   na etapa 151; é esta a prova de que o bloco 141-144 fechou).
+   na etapa 163; é esta a prova de que o bloco 141-144 fechou).
 2. `grep -rn "agent_configs" src/` → **esperado: 0**.
 3. Na UI, abra o diálogo "Agent Card" num agente real → o JSON do card aparece. Force um erro (agente com id
    inexistente) → **esperado:** mensagem de erro no diálogo, não diálogo vazio. Se não houver credencial da
@@ -12807,7 +14417,7 @@ teste os 3, porque dois passam `agent.id` vindo de listas diferentes.
 
 ---
 
-### Etapa 155 — Regenerar o `types.ts`: 13 das 14 tabelas "sem tipo" já existem no banco
+### Etapa 167 — Regenerar o `types.ts`: 13 das 14 tabelas "sem tipo" já existem no banco
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Banco
 **Achados resolvidos:** SRV-TYPE-01 (parte 1 de 4)
@@ -12834,7 +14444,7 @@ de `src/integrations/supabase/types.ts`**. Medição refeita nesta sessão, tabe
 | `workflow_handoffs`     | 1         | 0             | 6              |
 
 Ou seja: **13 das 14 existem em migration** e o problema é só que o `types.ts` está velho; **1**
-(`agent_configs`) não existe em lugar nenhum e é o SRV-DEAD-01, já tratado nas etapas 151-144. O `types.ts`
+(`agent_configs`) não existe em lugar nenhum e é o SRV-DEAD-01, já tratado nas etapas 144-163. O `types.ts`
 tem 15.459 linhas e não é escrito à mão: ele vem de `scripts/generate-types.sh:12`
 (`npx supabase gen types typescript --project-id "$PROJECT_ID"`), com `PROJECT_ID="qdlnzopxrlsoljcrcmzv"`
 (`:8`) — o projeto oficial declarado em `supabase/config.toml:1`. O cabeçalho do script ainda diz
@@ -12859,9 +14469,9 @@ entre migrations e banco (`node scripts/db-drift-check.mjs`) e **nenhum** entre 
    bloqueio do que entregar tipos errados.
 3. Compare o diff com a lista acima: **esperado** aparecerem as 13 tabelas e **não** aparecer `agent_configs`.
    Se `agent_configs` aparecer, o banco tem uma tabela que nenhuma migration cria — isso é drift e muda a
-   decisão das etapas 151-144; registre e avise o dono antes de prosseguir.
+   decisão das etapas 144-163; registre e avise o dono antes de prosseguir.
 4. Atualize o cabeçalho do script (`:3`) para não mentir o número de tabelas, e troque a mensagem de `:17-18`
-   por um ponteiro para as etapas 156-148.
+   por um ponteiro para as etapas 148-168.
 5. **Atalho a evitar:** rodar `supabase gen types --local` ou contra um Postgres descartável. O `types.ts`
    descreve o banco de **produção**; gerar do local produz um arquivo que compila e descreve outra coisa — é
    como o repositório chegou aqui.
@@ -12875,7 +14485,7 @@ seria editar à mão. **Armadilha 2:** se o gerador também **remover** tabelas 
 isso significa que o código usa tabelas que não existem mais em produção; levante a lista antes de mergear,
 porque `npx tsc --noEmit` vai apontar os call sites e você precisa saber se são código morto ou regressão.
 
-**Depende de:** — · **Libera:** 166, 167, 168
+**Depende de:** — · **Libera:** 190, 191, 192
 
 **Risco e como reverter:** médio: um `types.ts` novo pode fazer o `npx tsc --noEmit` passar de 0 para N erros,
 porque tabelas antes "sem tipo" passam a ser checadas. **Isso é o objetivo**, não um efeito colateral — mas
@@ -12909,7 +14519,7 @@ for t in alert_rules automation_templates batch_jobs connector_instances connect
 
 ---
 
-### Etapa 156 — Bloco workflow: trocar `fromTable()` por `from()` tipado em `workflowCheckpointService` e `agentHandoffService`
+### Etapa 168 — Bloco workflow: trocar `fromTable()` por `from()` tipado em `workflowCheckpointService` e `agentHandoffService`
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Banco
 **Achados resolvidos:** SRV-TYPE-01 (parte 2 de 4)
@@ -12930,13 +14540,13 @@ falha no `npx tsc --noEmit`** — que saiu 0 nesta sessão sem validar nada dess
 inteira. O risco concreto é checkpoint de workflow: se uma coluna for renomeada em migration, o save passa a
 falhar em runtime e o compilador não avisa.
 
-**Causa raiz:** `types.ts` velho (etapa 155) + `fromTable()` como caminho de menor resistência. Com a 145
+**Causa raiz:** `types.ts` velho (etapa 167) + `fromTable()` como caminho de menor resistência. Com a 145
 mergeada, o helper deixou de ser necessário aqui e virou dívida pura.
 
 **Caminho recomendado:**
 
 1. **Faça por arquivo, um commit por arquivo**, começando por `agentHandoffService.ts` (6 usos, 1 tabela, o
-   menor). O padrão mecânico já está descrito e em uso nas etapas 137-136 (bloco ADR-006): troque a chamada,
+   menor). O padrão mecânico já está descrito e em uso nas etapas 136-149 (bloco ADR-006): troque a chamada,
    deixe o resto do arquivo intacto, rode `npx tsc --noEmit` **a cada arquivo**.
 2. A troca é `fromTable('x')` → `supabaseExternal.from('x')`. **Não** troque para
    `supabase.from('x')`: `supabase` é o client **só de auth** (ADR-006, `src/integrations/supabase/client.ts`),
@@ -12947,7 +14557,7 @@ mergeada, o helper deixou de ser necessário aqui e virou dívida pura.
    compilador apontar como desnecessários**. Remover cast que ainda é necessário troca um erro de runtime por
    um erro de compilação em cascata, e o diff deixa de ser revisável.
 4. **Atalho a evitar:** um `sed -i 's/fromTable(/supabaseExternal.from(/g' src/services/*.ts`. Das ~51 tabelas
-   acessadas por `fromTable()`, só 13 ganharam tipo na etapa 155; um `sed` global quebra o resto e produz uma
+   acessadas por `fromTable()`, só 13 ganharam tipo na etapa 167; um `sed` global quebra o resto e produz uma
    PR que ninguém consegue revisar. É por isso que SRV-TYPE-01 está dividido em três etapas por bloco.
 
 **Arquivos e objetos a tocar:** `src/services/workflowCheckpointService.ts`,
@@ -12959,7 +14569,7 @@ migrations criando-a; se as duas divergirem em colunas, o tipo gerado reflete o 
 compilador vai acusar colunas que o código usa e o banco não tem — nesse caso o defeito é de esquema, não de
 tipo: registre e avise o dono em vez de forçar um cast.
 
-**Depende de:** 155 · **Libera:** 205
+**Depende de:** 167 · **Libera:** 229
 
 **Risco e como reverter:** baixo. Mudança de tipo, não de comportamento: a consulta enviada ao Postgres é
 idêntica. Se o compilador apontar colunas inexistentes, você encontrou um bug real — não silencie com cast.
@@ -12972,7 +14582,7 @@ Reverter: `git revert` por commit.
 ```bash
 grep -c "fromTable(" src/services/workflowCheckpointService.ts src/services/agentHandoffService.ts
 # esperado: 0 nos dois
-npx tsc --noEmit                       # esperado: mesma contagem de erros da etapa 155, sem erro novo
+npx tsc --noEmit                       # esperado: mesma contagem de erros da etapa 167, sem erro novo
 npx eslint src/services/workflowCheckpointService.ts src/services/agentHandoffService.ts
 npx vitest run src/test/architecture-dual-client.test.ts   # esperado: passa
 ```
@@ -12987,7 +14597,7 @@ npx vitest run src/test/architecture-dual-client.test.ts   # esperado: passa
 
 ---
 
-### Etapa 157 — Bloco credencial e conector: `credentialVaultService` e `connectorRegistryService` tipados
+### Etapa 169 — Bloco credencial e conector: `credentialVaultService` e `connectorRegistryService` tipados
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Banco + Segurança
 **Achados resolvidos:** SRV-TYPE-01 (parte 3 de 4)
@@ -13012,7 +14622,7 @@ guard do dual-client — ela é conhecida como ponto frágil e seguiu sem tipo.
 
 **Caminho recomendado:**
 
-1. Mesmo procedimento mecânico da etapa 156 (um commit por arquivo, `supabaseExternal.from`, `npx tsc --noEmit`
+1. Mesmo procedimento mecânico da etapa 168 (um commit por arquivo, `supabaseExternal.from`, `npx tsc --noEmit`
    a cada arquivo), mas com um passo extra **antes**: liste as colunas que o código escreve em
    `credential_audit_logs` e compare com o `Insert` gerado no `types.ts`. Se o código escreve coluna que não
    existe, você acabou de descobrir que a trilha de auditoria de credencial **não grava** — e isso é achado
@@ -13033,7 +14643,7 @@ guard do dual-client — ela é conhecida como ponto frágil e seguiu sem tipo.
 dois conceitos parecidos, `connector_registry` (catálogo) e `connector_instances` (instância configurada);
 confundi-los na troca produz consulta que compila e devolve a tabela errada. Confira o `select` de cada ponto.
 
-**Depende de:** 155 · **Libera:** 205
+**Depende de:** 167 · **Libera:** 229
 
 **Risco e como reverter:** baixo para o tipo; **médio** se o passo 1 revelar coluna inexistente em
 `credential_audit_logs` — aí a etapa para e vira relatório ao dono. Reverter: `git revert` por commit.
@@ -13063,7 +14673,7 @@ escreve × colunas que o `types.ts` declara), mesmo quando o resultado for "toda
 
 ---
 
-### Etapa 158 — Bloco fila, execução e template: os 6 últimos `fromTable()` com tipo disponível
+### Etapa 170 — Bloco fila, execução e template: os 6 últimos `fromTable()` com tipo disponível
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Banco
 **Achados resolvidos:** SRV-TYPE-01 (parte 4 de 4)
@@ -13086,19 +14696,19 @@ grava aqui significa **perda da própria evidência de perda**.
 
 **Caminho recomendado:**
 
-1. Mesmo procedimento das etapas 156 e 147. Ordem sugerida, do menor risco ao maior:
+1. Mesmo procedimento das etapas 168 e 147. Ordem sugerida, do menor risco ao maior:
    `automationTemplateService.ts` (6) → `retryEngineService.ts` (4) → `monitoringService.ts` (4) →
    `executionHistoryService.ts` (12) → `batchProcessorService.ts` (12).
 2. **`monitoringService.ts` é caso especial: não entre nele por inteiro.** Esse arquivo tem achado próprio e
-   mais grave — PERF-03, 6 `select('*')` sem limite em tabelas de volume, tratado nas etapas 238-229. Toque
+   mais grave — PERF-03, 6 `select('*')` sem limite em tabelas de volume, tratado nas etapas 229-250. Toque
    **apenas** as 4 linhas de `alert_rules` e deixe o resto para a 229, senão as duas PRs conflitam no mesmo
    arquivo (e `AGENTS.md` manda parar e avisar o dono quando há PR aberta nos mesmos arquivos).
 3. Depois de fechar os 5 arquivos, meça quanto sobrou: `grep -rc "fromTable(" src/ | grep -v ":0"`. O número
-   restante são as tabelas que **ainda não têm tipo** — e esse número é o baseline do guard da etapa 195.
+   restante são as tabelas que **ainda não têm tipo** — e esse número é o baseline do guard da etapa 207.
    Registre-o; sem ele o guard não tem onde ancorar.
 4. **Atalho a evitar:** aproveitar a passagem para "melhorar" as consultas (acrescentar limite, trocar
    `select('*')` por colunas). Parece eficiente e mistura duas ondas: esta etapa é de tipo, a paginação é a
-   onda das etapas 237-240, e um diff que faz as duas coisas não dá para revisar nem para reverter em
+   onda das etapas 240-249, e um diff que faz as duas coisas não dá para revisar nem para reverter em
    separado.
 
 **Arquivos e objetos a tocar:** `src/services/batchProcessorService.ts`,
@@ -13107,10 +14717,10 @@ grava aqui significa **perda da própria evidência de perda**.
 `alert_rules`).
 
 **Não tocar / armadilhas:** não altere `src/lib/supabaseExtended.ts`. **Não** toque nas linhas 17, 51, 65, 84,
-148 e 170 de `monitoringService.ts` — são da etapa 239. **Armadilha:** `installed_templates` e
+148 e 170 de `monitoringService.ts` — são da etapa 251. **Armadilha:** `installed_templates` e
 `automation_templates` vivem no mesmo arquivo e têm colunas parecidas; confira cada `select`.
 
-**Depende de:** 155 · **Libera:** 205
+**Depende de:** 167 · **Libera:** 229
 
 **Risco e como reverter:** baixo. Reverter: `git revert` por commit.
 
@@ -13125,7 +14735,7 @@ grep -c "fromTable(" src/services/batchProcessorService.ts src/services/executio
 grep -n "fromTable('alert_rules')" src/services/monitoringService.ts   # esperado: nenhuma linha
 npx tsc --noEmit
 npx vitest run src/test/architecture-dual-client.test.ts
-grep -rc "fromTable(" src/ | grep -v ":0"    # registre este número: é o baseline da etapa 195
+grep -rc "fromTable(" src/ | grep -v ":0"    # registre este número: é o baseline da etapa 207
 ```
 
 **Checklist de conclusão:**
@@ -13138,7 +14748,7 @@ grep -rc "fromTable(" src/ | grep -v ":0"    # registre este número: é o basel
 
 ---
 
-### Etapa 159 — Agendar o `rag-embed-backfill`: hoje ele só roda quando alguém reindexa um documento
+### Etapa 171 — Agendar o `rag-embed-backfill`: hoje ele só roda quando alguém reindexa um documento
 
 **Onda / Severidade / Camada:** 4 / **Média** / Backend (edge) + Banco (agendamento)
 **Achados resolvidos:** RAG-01
@@ -13218,7 +14828,7 @@ registrada ≠ aplicada (`ESTADO-ATUAL.md` §3); o guard é `node scripts/db-dri
 `::warning::` quando falta `DB_MCP_URL`** (`scripts/db-drift-check.mjs:27-30`, achado CI-02) — não aceite
 "o drift check passou" localmente como prova.
 
-**Depende de:** 006 · **Libera:** 170
+**Depende de:** 006 · **Libera:** 194
 
 **Risco e como reverter:** médio. O job passa a gastar dinheiro periodicamente com chamada de embedding, e é
 DDL em produção. Reverter é uma migration nova com
@@ -13250,7 +14860,7 @@ recorrente.
 
 ---
 
-### Etapa 160 — `EmbeddingCoverageCard`: o botão "reprocessar" zera o contador e não reprocessa nada
+### Etapa 172 — `EmbeddingCoverageCard`: o botão "reprocessar" zera o contador e não reprocessa nada
 
 **Onda / Severidade / Camada:** 4 / **Média** / Interface + Backend
 **Achados resolvidos:** RAG-01 (segunda metade — elo de UI)
@@ -13261,7 +14871,7 @@ recorrente.
 cobertura (`:78`). **Nada no caminho reprocessa.** A RPC zera `embed_attempts`(é o que o nome e o fluxo
 indicam); quem transformaria memória sem vetor em memória com vetor é o`rag-embed-backfill`, e a função
 **não é invocada** em nenhum ponto do arquivo (`grep -n "invoke" src/components/metrics/EmbeddingCoverageCard.tsx`
-→ nada). Sem o cron da etapa 159, as linhas "reenfileiradas" ficam exatamente onde estavam até alguém
+→ nada). Sem o cron da etapa 171, as linhas "reenfileiradas" ficam exatamente onde estavam até alguém
 reindexar algum documento. O usuário clica, lê "N memórias reenfileiradas", recarrega e vê o mesmo número —
 e a tela (`src/pages/AgentMetricsPage.tsx:297`) está viva.
 
@@ -13289,7 +14899,7 @@ funcionalidade pela metade: existe o botão, existe a RPC, falta o elo da edge i
    Isso é um achado de multi-inquilino, não uma melhoria de UX. **Não implemente esse caminho sem o dono.**
 4. Enquanto isso, o `load()` (`:42-65`) já trata os três estados corretamente (`error` em `:109`,
    `!data || data.total === 0` em `:111`, dado em `:116+`) — **mantenha**, é um dos poucos exemplos bons do
-   repositório e serve de referência para as etapas 152 e 144.
+   repositório e serve de referência para as etapas 164 e 144.
 5. **Atalho a evitar:** tirar o botão. A RPC `reset_embedding_dead_letter` existe, tem checagem de permissão
    (o `catch` de `:80-83` traduz `'unauthorized'` para "Apenas administradores podem reprocessar") e é a ação
    certa; o defeito é o texto prometer o que o sistema não faz.
@@ -13303,14 +14913,14 @@ DDL e sai do escopo desta etapa). **Armadilha:** o arquivo usa `supabase` (o cli
 as duas RPCs — isso é violação do ADR-006 e tem etapa própria no bloco 125-140; **não corrija aqui**, para não
 conflitar com aquela PR.
 
-**Depende de:** 159 · **Libera:** —
+**Depende de:** 171 · **Libera:** —
 
 **Risco e como reverter:** baixo — mudança de texto e de rótulo. Reverter: `git revert`.
 
 **Precisa de aprovação humana antes do merge:** **não** no caminho recomendado. **Sim** se o dono escolher o
 caminho do passo 3 (edge nova, mudança de arquitetura e de escopo de inquilino).
 
-**Como verificar:** com o cron da etapa 159 ativo e um workspace que tenha `dead_letter > 0`:
+**Como verificar:** com o cron da etapa 171 ativo e um workspace que tenha `dead_letter > 0`:
 
 1. clique em reprocessar → o toast deve citar o período, não prometer reprocessamento imediato;
 2. espere um período e recarregue o card → **esperado:** `embedded` subiu e `dead_letter` caiu.
@@ -13328,7 +14938,7 @@ caminho do passo 3 (edge nova, mudança de arquitetura e de escopo de inquilino)
 
 ---
 
-### Etapa 161 — Guardrails: registrar por teste que a policy salva nunca chega ao motor
+### Etapa 173 — Guardrails: registrar por teste que a policy salva nunca chega ao motor
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge) + Regra de negócio
 **Achados resolvidos:** item **D-06** do inventário de regras de domínio (`inv/regras.md` §6) — sem ID próprio
@@ -13362,7 +14972,7 @@ schema é o fóssil da intenção: alguém previu a leitura e não implementou.
 
 **Caminho recomendado:**
 
-1. **Esta etapa não corrige o motor. Ela trava o comportamento atual num teste, para que as etapas 162-155
+1. **Esta etapa não corrige o motor. Ela trava o comportamento atual num teste, para que as etapas 155-174
    sejam verificáveis.** Sem isso, cada uma delas termina em "parece melhor", que é o que já aconteceu aqui
    uma vez.
 2. Escreva um teste de contrato estático sobre o arquivo da edge (o repositório já faz isso em
@@ -13375,17 +14985,17 @@ schema é o fóssil da intenção: alguém previu a leitura e não implementou.
    `get_config` (`index.ts:123`). Hoje batem — isso é um **controle positivo**, e travá-lo evita que as
    etapas seguintes os desalinhem. O repositório já tem precedente desse tipo de teste de paridade front↔edge
    em `src/test/skill-classifier-parity.test.ts`.
-4. **Atalho a evitar:** começar pela etapa 165 ("ligar os guardrails no caminho real"). É a mais vistosa e a
+4. **Atalho a evitar:** começar pela etapa 177 ("ligar os guardrails no caminho real"). É a mais vistosa e a
    mais perigosa: ligar um motor cujos thresholds são ignorados significa bloquear tráfego real com regra que
    o dono não configurou. A ordem 151 → 152 → 153 → 154 → 155 existe por isso.
 
 **Arquivos e objetos a tocar:** `src/test/guardrails-policy-contract.test.ts` (novo).
 
 **Não tocar / armadilhas:** nenhum arquivo de produção nesta etapa. **Armadilha:** não asserte sobre o texto
-exato das expressões regulares de injeção (`index.ts:134-144`) — elas vão mudar na etapa 162 e um teste
+exato das expressões regulares de injeção (`index.ts:134-144`) — elas vão mudar na etapa 174 e um teste
 amarrado nelas vira atrito puro.
 
-**Depende de:** — · **Libera:** 172, 173, 174, 175
+**Depende de:** — · **Libera:** 196, 197, 198, 199
 
 **Risco e como reverter:** nulo em produção. Reverter: `git revert`.
 
@@ -13398,7 +15008,7 @@ npx vitest run src/test/guardrails-policy-contract.test.ts
 ```
 
 **Esperado agora:** 2 asserções falhando (uso de `agent_id`; presença de `guardrail_policies`) e as de
-paridade de rails passando. Registre a saída inteira: é o "antes" das etapas 162-155.
+paridade de rails passando. Registre a saída inteira: é o "antes" das etapas 155-174.
 
 **Checklist de conclusão:**
 
@@ -13410,7 +15020,7 @@ paridade de rails passando. Registre a saída inteira: é o "antes" das etapas 1
 
 ---
 
-### Etapa 162 — `guardrails-engine`: ler a policy do agente em vez de usar números fixos
+### Etapa 174 — `guardrails-engine`: ler a policy do agente em vez de usar números fixos
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge) + Regra de negócio
 **Achados resolvidos:** item **D-06** do inventário de regras (`inv/regras.md` §6)
@@ -13451,7 +15061,7 @@ configuração do front assume "pontuação × limiar × ação". São dois dese
 4. Quando **não** houver policy, use `DEFAULT_RULES`. Mas **duplicar os defaults no Deno é armadilha**: eles
    já existem em `src/lib/validations/guardrailPolicy.ts:23-28` e o repositório já tem dois casos de constante
    duplicada que divergiu (as 5 tabelas de preço de token, e os três modelos de decaimento de conhecimento —
-   `inv/regras.md` §3.1 e §3.3). Replique o valor **e** acrescente ao teste de paridade da etapa 161 uma
+   `inv/regras.md` §3.1 e §3.3). Replique o valor **e** acrescente ao teste de paridade da etapa 173 uma
    asserção que compare os dois arquivos, para a divergência falhar no CI em vez de em produção.
 5. Resolva o workspace **no servidor**, a partir do usuário autenticado — não aceite `workspace_id` do corpo.
    O padrão correto está em `supabase/functions/whatsapp-outbound/index.ts:9-11` ("workspace_id resolvido
@@ -13460,7 +15070,7 @@ configuração do front assume "pontuação × limiar × ação". São dois dese
    existe.
 6. **Atalho a evitar:** passar as regras **no corpo do pedido**, a partir do front. É mais fácil (o editor já
    tem `rules` em memória) e destrói o controle: um cliente poderia mandar `threshold: 1.0, action: 'log_only'`
-   e desligar os guardrails do próprio pedido. É exatamente o que o `runTest` faz hoje (ver etapa 163), e é
+   e desligar os guardrails do próprio pedido. É exatamente o que o `runTest` faz hoje (ver etapa 175), e é
    aceitável **só** para o console de teste, nunca para o caminho de decisão.
 
 **Arquivos e objetos a tocar:** `supabase/functions/guardrails-engine/index.ts`;
@@ -13473,13 +15083,13 @@ passando a valer, texto que hoje é bloqueado pode passar (threshold alto) e vic
 liste quem chama o motor: `grep -rn "guardrails-engine\|invokeGuardrailsEngine" src/ supabase/functions/` →
 hoje são **só caminhos de teste manual** (`GuardrailsPolicyEditor.tsx:130`, `GuardrailsConfig.tsx:30`,
 `GuardrailPolicies.tsx:240`) mais duas referências em `src/services/securityService.ts:134,238`; nenhuma
-execução real de agente passa por ele (é a etapa 165). Isso **reduz** o risco desta etapa — e é o motivo de ela
+execução real de agente passa por ele (é a etapa 177). Isso **reduz** o risco desta etapa — e é o motivo de ela
 vir antes da 155.
 **Armadilha 2:** toda etapa de edge function depende da **007** (parar de deployar as 89 com
 `--no-verify-jwt`); sem ela, esta function continua aberta e ler a policy do banco com `service_role` amplia o
 que um chamador anônimo alcança.
 
-**Depende de:** 007, 161 · **Libera:** 173, 175
+**Depende de:** 007, 173 · **Libera:** 197, 199
 
 **Risco e como reverter:** médio — mudança de comportamento de um controle de segurança. Reverter: `git revert`
 
@@ -13500,7 +15110,7 @@ segurança.
 - **hoje:** a mesma chamada devolve `action: 'warn'`, porque `matches.length === 1`.
   Rode a mesma chamada antes e depois e registre as duas respostas inteiras. Depois:
   `npx vitest run src/test/guardrails-policy-contract.test.ts` → **esperado: passa** (as 2 asserções que
-  falhavam na etapa 161).
+  falhavam na etapa 173).
 
 **Checklist de conclusão:**
 
@@ -13512,7 +15122,7 @@ segurança.
 
 ---
 
-### Etapa 163 — O console de teste manda `rails` e o motor descarta em silêncio
+### Etapa 175 — O console de teste manda `rails` e o motor descarta em silêncio
 
 **Onda / Severidade / Camada:** 4 / **Média** / Interface + Backend (edge)
 **Achados resolvidos:** item **D-06** do inventário de regras (`inv/regras.md` §6)
@@ -13528,7 +15138,7 @@ muda o teste. E como o pedido é aceito com 200, nada no log indica que um campo
 
 Mesmo problema, segundo caminho: `src/components/agent-builder/GuardrailsConfig.tsx:30` chama
 `invokeGuardrailsEngine({ action: 'check_full', text: testText })` sem `agent_id` — então, mesmo depois da
-etapa 162, esse console roda com os defaults e não com a policy do agente que está aberto na tela.
+etapa 174, esse console roda com os defaults e não com a policy do agente que está aberto na tela.
 
 **Causa raiz:** contrato entre front e edge não verificado por nada. Das 89 functions, só **29** usam
 `parseBody(req, Schema)` (achado F-01 do inventário de regras), e nenhuma delas é `.strict()` — então campo
@@ -13537,7 +15147,7 @@ controle de UI inerte.
 
 **Caminho recomendado:**
 
-1. **Decida qual é o contrato antes de mexer no código.** Com a etapa 162 feita, a verdade sobre quais rails
+1. **Decida qual é o contrato antes de mexer no código.** Com a etapa 174 feita, a verdade sobre quais rails
    estão ativos está no banco, e o front **não deveria** mandar `rails` — mandar `agent_id` basta. Então a
    correção certa é **remover `rails` do front** e **acrescentar `agent_id`** nas duas chamadas, não
    acrescentar `rails` ao schema da edge.
@@ -13557,7 +15167,7 @@ controle de UI inerte.
    `securityService.ts:134,238`); se algum mandar campo extra que você não corrigiu, ele passa a receber 400.
    Levante os 5 antes.
 5. **Atalho a evitar:** acrescentar `rails` ao schema e usá-lo para filtrar. Resolve o sintoma e cria o
-   problema do passo 6 da etapa 162: o cliente escolhendo quais guardrails se aplicam a ele.
+   problema do passo 6 da etapa 174: o cliente escolhendo quais guardrails se aplicam a ele.
 6. **Atalho a evitar (2):** `.strict()` em todas as 29 functions que usam `parseBody` "de uma vez". É
    tentador e é mudança de contrato em 29 endpoints num commit — exatamente o tipo de diff que ninguém revisa.
 
@@ -13570,7 +15180,7 @@ controle de UI inerte.
 genérico — leia o corpo que ele monta nos dois pontos antes de fechar o schema, senão o `.strict()` derruba um
 caminho que você não viu.
 
-**Depende de:** 162 · **Libera:** 174
+**Depende de:** 174 · **Libera:** 198
 
 **Risco e como reverter:** baixo-médio: o `.strict()` pode derrubar um chamador não mapeado. Reverter:
 `git revert` + `workflow_dispatch` do `Edge Deploy`.
@@ -13595,7 +15205,7 @@ caminho que você não viu.
 
 ---
 
-### Etapa 164 — `get_config` devolve um catálogo estático e a UI afirma que a policy é aplicada
+### Etapa 176 — `get_config` devolve um catálogo estático e a UI afirma que a policy é aplicada
 
 **Onda / Severidade / Camada:** 4 / **Média** / Backend (edge) + Interface / Documentação
 **Achados resolvidos:** item **D-06** do inventário de regras (`inv/regras.md` §6); mesma família de DOC-01
@@ -13617,8 +15227,8 @@ caminho que você não viu.
    `levels` não são lidos em lugar nenhum do arquivo.
 2. **Na tela.** `src/components/agent-builder/modules/GuardrailsModule.tsx:118-122` imprime como subtítulo:
    _"Rails ativos, thresholds e ações salvos em guardrail_policies e aplicados via guardrails-engine."_ O
-   título da seção é _"Policy Persistente (Backend)"_. Até a etapa 162, nada disso era verdade; e a parte
-   "aplicados" só passa a ser verdade na etapa 165.
+   título da seção é _"Policy Persistente (Backend)"_. Até a etapa 174, nada disso era verdade; e a parte
+   "aplicados" só passa a ser verdade na etapa 177.
 
 **Causa raiz:** a mesma de DOC-01 — o repositório descreve a intenção no lugar onde deveria descrever o
 comportamento, e a descrição é o que o próximo leitor acredita.
@@ -13627,7 +15237,7 @@ comportamento, e a descrição é o que o próximo leitor acredita.
 
 1. **Faça `get_config` devolver a policy efetiva do agente** (as regras resolvidas: as salvas, ou os defaults
    quando não há policy), **mais** o catálogo, em campos separados e com nomes que digam qual é qual — por
-   exemplo `effective_rules` e `catalog`. Depois da etapa 162 o handler já busca a policy; aqui é só expor.
+   exemplo `effective_rules` e `catalog`. Depois da etapa 174 o handler já busca a policy; aqui é só expor.
    Isso torna a ação útil e dá ao front uma forma de mostrar "o que o servidor vai aplicar", que é a pergunta
    que o usuário faz olhando esse painel.
 2. **Remova `dialog` e `runtime` de `layers` e remova `levels` por completo**, ou implemente. Deixar as
@@ -13639,7 +15249,7 @@ comportamento, e a descrição é o que o próximo leitor acredita.
 4. Reescreva o subtítulo de `GuardrailsModule.tsx:121` para o estado real **no momento do merge**. Se a 155
    ainda não estiver feita, o texto honesto é algo como: _"Rails, thresholds e ações salvos em
    `guardrail_policies` e usados pelo motor quando ele é chamado. A execução de agente ainda não passa pelo
-   motor — ver etapa 165."_ Texto que promete menos do que entrega é o único que não precisa ser corrigido
+   motor — ver etapa 177."_ Texto que promete menos do que entrega é o único que não precisa ser corrigido
    depois.
 5. **Atalho a evitar:** apagar o subtítulo. O usuário perde a única informação sobre onde a policy mora, e a
    próxima pessoa reescreve a promessa. Diga o que é.
@@ -13647,13 +15257,13 @@ comportamento, e a descrição é o que o próximo leitor acredita.
 **Arquivos e objetos a tocar:** `supabase/functions/guardrails-engine/index.ts` (bloco `get_config`
 `:121-127` e o cabeçalho `:1-7`); `src/components/agent-builder/modules/GuardrailsModule.tsx:118-122`.
 
-**Não tocar / armadilhas:** não mexa nos rails nem na decisão (etapa 162). **Armadilha:** se algum chamador
+**Não tocar / armadilhas:** não mexa nos rails nem na decisão (etapa 174). **Armadilha:** se algum chamador
 depender do formato atual de `get_config`, mudar o envelope quebra. Levante com
 `grep -rn "get_config" src/ supabase/functions/` **antes**; o repositório tem três envelopes de resposta
 competindo entre as 89 functions (16 com `{ok:true}`, 5 com `{success:true}`, ~68 com payload cru — inventário
 de edge §10), então não presuma que só o front consome.
 
-**Depende de:** 162, 163 · **Libera:** 175
+**Depende de:** 174, 175 · **Libera:** 199
 
 **Risco e como reverter:** baixo. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy`.
 
@@ -13684,7 +15294,7 @@ grep -n "aplicados via guardrails-engine" src/components/agent-builder/modules/G
 
 ---
 
-### Etapa 165 — Decidir se os guardrails entram no caminho de execução ou são declarados console de teste
+### Etapa 177 — Decidir se os guardrails entram no caminho de execução ou são declarados console de teste
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge) + Arquitetura
 **Achados resolvidos:** item **D-06** do inventário de regras (`inv/regras.md` §6)
@@ -13711,7 +15321,7 @@ telas dizem "Policy Persistente (Backend)" e "aplicados via guardrails-engine", 
 1. **Isto é decisão do dono, não do agente executor.** São dois desfechos válidos e caros de trocar depois:
    - **(A) Ligar no caminho real.** Chamar o motor dentro do `llm-gateway`, antes de enviar o prompt ao
      provedor (rails de `input`) e depois de receber a resposta (rails de `output`), com a policy do agente.
-   - **(B) Declarar console de teste.** Renomear o que a UI promete (etapa 164 já começou), tirar o rótulo
+   - **(B) Declarar console de teste.** Renomear o que a UI promete (etapa 176 já começou), tirar o rótulo
      "Backend", e registrar em `docs/adr/` que guardrails são hoje ferramenta de inspeção.
      **Pergunte ao dono qual é.** Envolve custo (A acrescenta uma chamada interna por pedido e latência), e
      `AGENTS.md` manda consultar o dono em "custo, arquitetura ou trade-off de negócio" — este item é os três.
@@ -13726,7 +15336,7 @@ telas dizem "Policy Persistente (Backend)" e "aplicados via guardrails-engine", 
 3. Ainda em (A): decida o que acontece quando a verificação **falha** (erro, não bloqueio). **Falhar fechado**
    (recusar o pedido) é o correto para um controle de segurança, mas derruba o produto se o módulo tiver bug.
    **Escolha, escreva a escolha em comentário, e emita log em cada falha** — foi exatamente a decisão que a
-   etapa 104 tomou para o rate limit, e vale seguir o mesmo critério aqui, invertido: rate limit falha aberto,
+   etapa 116 tomou para o rate limit, e vale seguir o mesmo critério aqui, invertido: rate limit falha aberto,
    guardrail de segurança falha fechado.
 4. Ainda em (A): há uma quarta política de injeção de prompt já no repositório
    (`src/lib/validations/promptSanitizer.ts` e as outras citadas em `inv/regras.md` §3.6). **Não as unifique
@@ -13749,7 +15359,7 @@ afeta todo o produto. **Armadilha 2:** `.github/workflows/edge-deploy.yml` publi
 automaticamente no merge (DEPLOY-01) — em (A), o `llm-gateway` vai a produção assim que a PR entra, sem passo
 manual. Confirme o run.
 
-**Depende de:** 007, 162, 163, 164 · **Libera:** —
+**Depende de:** 007, 174, 175, 176 · **Libera:** —
 
 **Risco e como reverter:** **alto** em (A): mexe no caminho de todo pedido de LLM, com efeito em latência,
 custo e disponibilidade. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy` — e confirme no log que
@@ -13775,7 +15385,7 @@ cobrada. Registre as duas. Em **(B)**: `grep -rn "guardrails-engine" supabase/fu
 
 ---
 
-### Etapa 166 — `test-runner`: aceitar `dataset_id`/`evaluation_run_id` e carregar os casos do dataset
+### Etapa 178 — `test-runner`: aceitar `dataset_id`/`evaluation_run_id` e carregar os casos do dataset
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge) + Regra de negócio
 **Achados resolvidos:** item **D-04** do inventário de regras (`inv/regras.md` §6) — parte 1 de 4
@@ -13795,7 +15405,7 @@ Confirmei por leitura: `grep -n "evaluation_run_id\|dataset_id\|evaluation_runs"
 
 **Correção de rumo em relação ao inventário:** `inv/regras.md` §6 (D-04) diz que "o run fica `running` para
 sempre". Isso **não** se aplica a este caminho: o `catch` marca `failed`. O run que fica preso em `running` é
-outro — o caminho sem dataset, tratado na etapa 168. Esta etapa corrige o contrato; a 157, a gravação.
+outro — o caminho sem dataset, tratado na etapa 180. Esta etapa corrige o contrato; a 157, a gravação.
 
 **Causa raiz:** a edge foi escrita para receber a lista de casos pronta ("rodar estes 50 casos"), e a UI
 evoluiu para o modelo "rodar o dataset X" — igual ao `eval-judge`, que recebe `dataset_id`. Ninguém ajustou o
@@ -13832,7 +15442,7 @@ dataset use o `supabase` que `authenticateRequest` devolveu (`:29`), que já est
 **não** um client novo com `service_role`: isso transformaria uma correção de contrato num furo de
 autorização igual aos das etapas 008-031.
 
-**Depende de:** 007 · **Libera:** 177, 178, 179
+**Depende de:** 007 · **Libera:** 201, 202, 203
 
 **Risco e como reverter:** médio. Um caminho que hoje sempre falha passa a executar chamadas de LLM reais e a
 gastar dinheiro — é o comportamento pretendido, mas é gasto novo. Reverter: `git revert` **e** confirmar o run
@@ -13865,7 +15475,7 @@ migrations aplicadas e **registre que a prova em produção ficou pendente**.
 
 ---
 
-### Etapa 167 — `test-runner`: gravar o resultado em `evaluation_runs`, como o `eval-judge` já faz
+### Etapa 179 — `test-runner`: gravar o resultado em `evaluation_runs`, como o `eval-judge` já faz
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge)
 **Achados resolvidos:** item **D-04** do inventário de regras (`inv/regras.md` §6) — parte 2 de 4
@@ -13905,20 +15515,20 @@ com RLS existe — e nada é gravado.
 `(supabase as any).from('evaluation_runs')` com `deno-lint-ignore` e comentário de exceção (`:303-305`) porque
 a tabela não está tipada no contexto da edge — **mantenha o mesmo padrão e o mesmo comentário de exceção**, ou
 o gate de lint `@typescript-eslint/no-explicit-any` (zero tolerância, `AGENTS.md`) barra a PR. **Armadilha 2:**
-sem a etapa 166 esta gravação nunca roda, porque a chamada não passa da validação.
+sem a etapa 178 esta gravação nunca roda, porque a chamada não passa da validação.
 
-**Depende de:** 166 · **Libera:** 179
+**Depende de:** 178 · **Libera:** 203
 
 **Risco e como reverter:** baixo. Escreve numa tabela que já é escrita pelo `eval-judge` com as mesmas colunas.
 Reverter: `git revert` + confirmar o run do `Edge Deploy`.
 
 **Precisa de aprovação humana antes do merge:** **não** — não há DDL; as colunas já existem e já são escritas.
 
-**Como verificar:** repita a chamada da etapa 166 e depois consulte a linha:
+**Como verificar:** repita a chamada da etapa 178 e depois consulte a linha:
 `select status, pass_rate, completed_at from evaluation_runs where id = '<uuid>';`
 **Hoje:** `status` com o que o diálogo deixou, `pass_rate` nulo ou 0, `completed_at` nulo.
 **Esperado:** `completed`, `pass_rate` entre 0 e 1 igual a `passed/total` do corpo da resposta, `completed_at`
-preenchido. Registre os dois estados. Mesma limitação de acesso da etapa 166.
+preenchido. Registre os dois estados. Mesma limitação de acesso da etapa 178.
 
 **Checklist de conclusão:**
 
@@ -13930,7 +15540,7 @@ preenchido. Registre os dois estados. Mesma limitação de acesso da etapa 166.
 
 ---
 
-### Etapa 168 — O caminho "avaliação sem dataset" cria um run que ninguém pode executar nem fechar
+### Etapa 180 — O caminho "avaliação sem dataset" cria um run que ninguém pode executar nem fechar
 
 **Onda / Severidade / Camada:** 4 / **Média** / Interface + Regra de negócio
 **Achados resolvidos:** item **D-04** do inventário de regras (`inv/regras.md` §6) — parte 3 de 4
@@ -13940,7 +15550,7 @@ preenchido. Registre os dois estados. Mesma limitação de acesso da etapa 166.
 no `else` de `:81`: `toast.success('Avaliação criada (sem dataset — execute manualmente)')`. O diálogo fecha,
 e a linha fica **`running` para sempre**: não existe nenhuma tela ou botão de "executar manualmente" no
 repositório — a única forma de disparar execução é este mesmo diálogo, que exige dataset para chamar edge.
-É o caso que o inventário descreveu como "run preso em `running`", e é **este** caminho, não o da etapa 166.
+É o caso que o inventário descreveu como "run preso em `running`", e é **este** caminho, não o da etapa 178.
 
 **Causa raiz:** o status inicial descreve uma execução que só começa em um dos três ramos do fluxo. O estado
 `running` foi usado como "criado", e a tela promete uma ação manual que não existe — um TODO redigido como
@@ -13968,7 +15578,7 @@ mensagem de sucesso.
 `updateEvaluationRun(…, { status: 'failed' })` aparece em **dois** ramos (`:67` e `:78`); se você trocar o
 status inicial, confira que nenhum deles depende de o valor anterior ser `running`.
 
-**Depende de:** — · **Libera:** 179
+**Depende de:** — · **Libera:** 203
 
 **Risco e como reverter:** baixo, só front. Reverter: `git revert`. **Atenção:** o merge na `main` publica o
 front pela integração de Git da Vercel, mas o endereço oficial da Vercel **404a em toda rota fora de `/`** por
@@ -13981,7 +15591,7 @@ botão manual. Confirme por onde o dono acessa antes de dizer "publicado".
 **Como verificar:** com a aplicação rodando e sessão válida, crie uma avaliação **sem** selecionar dataset e
 consulte: `select status from evaluation_runs order by created_at desc limit 1;`
 **Hoje:** `running`, e nenhuma tela permite sair desse estado. **Esperado:** `queued` (passo 2), ou o botão de
-criar bloqueado com mensagem de campo obrigatório (passo 3). Mesma limitação de credencial da etapa 166.
+criar bloqueado com mensagem de campo obrigatório (passo 3). Mesma limitação de credencial da etapa 178.
 
 **Checklist de conclusão:**
 
@@ -13993,7 +15603,7 @@ criar bloqueado com mensagem de campo obrigatório (passo 3). Mesma limitação 
 
 ---
 
-### Etapa 169 — `evaluation_runs.status`: um CHECK no banco e a varredura dos runs já presos
+### Etapa 181 — `evaluation_runs.status`: um CHECK no banco e a varredura dos runs já presos
 
 **Onda / Severidade / Camada:** 4 / **Média** / Banco
 **Achados resolvidos:** item **D-13** do inventário de regras (`inv/regras.md` §6)
@@ -14007,7 +15617,7 @@ param de mostrar a linha. Compare com o controle positivo do repositório: `chk_
 (`supabase/migrations/20260724000012_db_performance_indexes.sql:194-198`) restringe o status de `agents`.
 
 **Causa raiz:** a coluna nasceu como texto livre e o vocabulário ficou documentado só no TypeScript. Sem
-CHECK, o banco não é a fonte da verdade do estado da entidade — e as etapas 166-158 acabaram de passar a
+CHECK, o banco não é a fonte da verdade do estado da entidade — e as etapas 158-178 acabaram de passar a
 escrever esse campo de dois lugares (edge e front), que é exatamente quando a falta do CHECK morde.
 
 **Caminho recomendado:**
@@ -14025,7 +15635,7 @@ escrever esse campo de dois lugares (edge e front), que é exatamente quando a f
 4. Na mesma PR, acrescente a consulta de varredura dos runs presos ao material de operação (um `select` no
    corpo da PR basta; **não** crie script novo em `scripts/` para isso):
    `select id, created_at from evaluation_runs where status = 'running' and created_at < now() - interval '1 day';`
-   Esses são os runs que a etapa 168 explica. **Não os apague**: diga ao dono quantos são e deixe a decisão
+   Esses são os runs que a etapa 180 explica. **Não os apague**: diga ao dono quantos são e deixe a decisão
    com ele — deleção de dado é item de aprovação.
 5. **Atalho a evitar:** trocar a coluna por um `ENUM` do Postgres. Parece mais correto, mas acrescentar um
    valor a um enum exige DDL e o repositório já tem 6 vocabulários de status divergentes (`inv/regras.md` §5);
@@ -14041,7 +15651,7 @@ está lá e não é "aplicar pelo MCP". **Armadilha 2:** `node scripts/db-drift-
 e sai 0 com `::warning::` quando falta (achado CI-02) — um check verde aqui não prova que a constraint existe
 no banco.
 
-**Depende de:** 166, 167, 168 · **Libera:** —
+**Depende de:** 178, 179, 180 · **Libera:** —
 
 **Risco e como reverter:** médio — é DDL em produção. Reverter: `ALTER TABLE public.evaluation_runs DROP
 CONSTRAINT chk_evaluation_runs_status;` em migration nova (não `git revert` de migration aplicada).
@@ -14071,7 +15681,7 @@ confirmação em produção ficou pendente.
 
 ---
 
-### Etapa 170 — `purchase_skill`: a venda é registrada como paga sem que exista cobrança
+### Etapa 182 — `purchase_skill`: a venda é registrada como paga sem que exista cobrança
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Banco (RPC) + Regra de negócio
 **Achados resolvidos:** item **D-02** do inventário de regras (`inv/regras.md` §6) — parte 1 de 2
@@ -14095,7 +15705,7 @@ valor de produção. Como o status gravado é `completed`, nenhuma tela mostra q
 
 1. **Isto é decisão do dono: cobrar de verdade custa integração e dinheiro.** Há dois desfechos válidos:
    - **(A) Declarar simulação, de forma visível.** Trocar o literal `'completed'` por `'pending'` **não** é a
-     saída (a etapa 171 mostra que `pending` não tem quem resolva). O correto em (A) é manter `completed` e
+     saída (a etapa 183 mostra que `pending` não tem quem resolva). O correto em (A) é manter `completed` e
      **fazer a UI dizer que o provedor é `mock`** — o repositório já tem o padrão honesto para isso:
      `src/components/agents/alerts/AlertRuleEditor.tsx:38-41,242` marca canais com `mock: true` e exibe badge
      "simulado". Copie essa forma na tela de compra.
@@ -14105,7 +15715,7 @@ valor de produção. Como o status gravado é `completed`, nenhuma tela mostra q
    `CREATE OR REPLACE FUNCTION public.purchase_skill` final; não edite as duas antigas (editar migration
    aplicada piora o drift de `ESTADO-ATUAL.md` §3). A última definição aplicada é a que vale, e é por isso que
    a correção entra como migration nova, no fim da fila.
-3. Em (A), **não** mexa no cálculo do split (`:131-132`) — é a etapa 173.
+3. Em (A), **não** mexa no cálculo do split (`:131-132`) — é a etapa 185.
 4. **Atalho a evitar:** apagar a RPC e fazer o front inserir em `skill_purchases` direto. A policy de INSERT
    existe (`:50`), então funcionaria — e o comprador passaria a controlar `amount_cents` e
    `creator_payout_cents`. A RPC é `SECURITY DEFINER` (`:114`) precisamente para que o preço venha do servidor.
@@ -14121,7 +15731,7 @@ a tela que chama `purchaseSkill` (localize-a por `grep -rn "purchase_skill\|purc
 PR de (B). **Armadilha 2:** `payment_provider` tem `DEFAULT 'mock'` na própria coluna (`:42`), então remover o
 literal do `INSERT` não muda nada.
 
-**Depende de:** — · **Libera:** 181, 182, 183
+**Depende de:** — · **Libera:** 205, 206, 207
 
 **Risco e como reverter:** baixo em (A). **Alto** em (B): toca dinheiro. Reverter: migration nova que
 restabelece a definição anterior da função.
@@ -14150,7 +15760,7 @@ tela exibe o badge de simulação (prove com captura ou com o teste do component
 
 ---
 
-### Etapa 171 — `skill_purchases`: três dos quatro status não têm quem os escreva
+### Etapa 183 — `skill_purchases`: três dos quatro status não têm quem os escreva
 
 **Onda / Severidade / Camada:** 4 / **Média** / Banco + Regra de negócio
 **Achados resolvidos:** item **D-02** do inventário de regras (`inv/regras.md` §6) — parte 2 de 2
@@ -14164,8 +15774,8 @@ tela exibe o badge de simulação (prove com captura ou com o teste do component
 reembolso, nem de pagamento pendente, nem de falha. O vocabulário declara um ciclo de vida que o sistema não
 tem.
 
-**Causa raiz:** o CHECK foi escrito antecipando o provedor de pagamento real (etapa 170) e o provedor nunca
-veio. É o mesmo padrão do ADR-004 que a etapa 151 revogou: declarar o futuro no esquema e deixar o presente
+**Causa raiz:** o CHECK foi escrito antecipando o provedor de pagamento real (etapa 182) e o provedor nunca
+veio. É o mesmo padrão do ADR-004 que a etapa 163 revogou: declarar o futuro no esquema e deixar o presente
 inconsistente.
 
 **Caminho recomendado:**
@@ -14179,7 +15789,7 @@ inconsistente.
    diff mínimo é **não tocar no banco** e documentar. Nesse caso esta etapa é de documentação: registre em
    `docs/adr/` que `skill_purchases` tem três status inalcançáveis e por quê. **Diga qual das duas você fez.**
 3. **Atalho a evitar:** implementar um botão "reembolsar" que só faz `update status='refunded'`. Reembolso sem
-   provedor é o mesmo defeito da etapa 170 com sinal trocado: o banco passa a afirmar que o dinheiro voltou.
+   provedor é o mesmo defeito da etapa 182 com sinal trocado: o banco passa a afirmar que o dinheiro voltou.
    Se não há cobrança, não há reembolso.
 4. Segundo atalho a evitar: estreitar o CHECK **sem** medir antes. Se existir qualquer linha fora de
    `completed` em produção, o `ALTER TABLE` falha e derruba a aplicação da migration.
@@ -14190,9 +15800,9 @@ um registro novo em `docs/adr/` (se documentar).
 **Não tocar / armadilhas:** não edite as três migrations antigas. **Armadilha:** `skill_purchases` é lida por
 `src/services/marketplaceService.ts` (consulta por `creator_id` com `.limit(50)`, por volta de `:196-205`) —
 se a UI tem filtro ou badge por status, estreitar o CHECK não quebra a leitura, mas deixa opção de filtro sem
-resultado possível; é o mesmo defeito que a etapa 182 descreve em `vendors`. Confira a tela antes de concluir.
+resultado possível; é o mesmo defeito que a etapa 194 descreve em `vendors`. Confira a tela antes de concluir.
 
-**Depende de:** 170 · **Libera:** —
+**Depende de:** 182 · **Libera:** —
 
 **Risco e como reverter:** baixo se for documentação. Médio se for DDL. Reverter: migration nova restaurando
 o CHECK de quatro valores.
@@ -14221,7 +15831,7 @@ auditoria não encontrou; investigue antes de continuar). Depois do DDL:
 
 ---
 
-### Etapa 172 — `creator_payouts`: uma página inteira que lê uma tabela que nada no repositório escreve
+### Etapa 184 — `creator_payouts`: uma página inteira que lê uma tabela que nada no repositório escreve
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Interface + Regra de negócio
 **Achados resolvidos:** item **D-01** do inventário de regras (`inv/regras.md` §6)
@@ -14239,11 +15849,11 @@ O elo que falta é o **escritor**: rota existe, tela existe, tabela com RLS exis
 haverá linha.
 
 **Causa raiz:** o relatório foi construído antes do processo que gera o repasse. Como `creator_payouts`
-depende de `skill_purchases` ter dinheiro de verdade (etapa 170), o escritor nunca pôde existir.
+depende de `skill_purchases` ter dinheiro de verdade (etapa 182), o escritor nunca pôde existir.
 
 **Caminho recomendado:**
 
-1. **Não construa o gerador de payout nesta etapa.** Ele depende do desfecho da etapa 170: sem cobrança real,
+1. **Não construa o gerador de payout nesta etapa.** Ele depende do desfecho da etapa 182: sem cobrança real,
    gerar repasse é inventar dado financeiro — e `AGENTS.md` proíbe explicitamente gerar dado sintético em
    tabela de produção para "mostrar a tela" (já aconteceu em `src/pages/PromptExperimentsPage.tsx`,
    `ESTADO-ATUAL.md` §5.1). Esta etapa é sobre **a tela parar de mentir**.
@@ -14259,18 +15869,18 @@ depende de `skill_purchases` ter dinheiro de verdade (etapa 170), o escritor nun
    prova de que ninguém consome o dado. **Marque aprovação humana**: é remoção de feature de produto que o
    dono pode querer manter visível como promessa de roadmap.
 5. **Atalho a evitar:** popular `creator_payouts` por trigger a partir de `skill_purchases` "para a tela ter
-   conteúdo". Com o pagamento em `mock` (etapa 170), isso cria obrigação financeira falsa no banco.
+   conteúdo". Com o pagamento em `mock` (etapa 182), isso cria obrigação financeira falsa no banco.
 
 **Arquivos e objetos a tocar:** `src/pages/CreatorPayoutsPage.tsx`. Na alternativa do passo 4, também
 `src/App.tsx` (a rota) e `src/lib/routePrefetch.ts` (a entrada correspondente, se houver).
 
 **Não tocar / armadilhas:** **não** crie migration aqui. **Armadilha:** a página usa
 `supabase` de `@/integrations/supabase/client` para `.from()` (`:80`) — é uma das 220 violações do ADR-006
-(achado ADR-01), e a correção disso é das etapas 135-140. **Não corrija aqui**: tocar o mesmo arquivo nas duas
+(achado ADR-01), e a correção disso é das etapas 140-147. **Não corrija aqui**: tocar o mesmo arquivo nas duas
 frentes gera conflito, e `AGENTS.md` manda parar e avisar o dono quando há PR aberta nos mesmos arquivos.
 Registre a sobreposição no corpo da PR.
 
-**Depende de:** 170 · **Libera:** —
+**Depende de:** 182 · **Libera:** —
 
 **Risco e como reverter:** baixo no passo 2. Médio no passo 4 (tira tela do ar). Reverter: `git revert`.
 
@@ -14298,7 +15908,7 @@ limitação de credencial da área logada (`docs/qa/01-INVENTARIO.md` §6).
 
 ---
 
-### Etapa 173 — O split 70/30 do criador não tem UI e tem uma segunda cópia do número no front
+### Etapa 185 — O split 70/30 do criador não tem UI e tem uma segunda cópia do número no front
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services + Regra de negócio
 **Achados resolvidos:** item **D-03** do inventário de regras (`inv/regras.md` §6)
@@ -14335,7 +15945,7 @@ tabelas de preço e 3 modelos de decaimento.
    criador editar a linha dele — confirme a policy antes, e se permitir, o campo precisa de restrição no banco,
    não só na tela. (As policies de UPDATE criadas em massa são justamente o assunto das etapas 051-052: leia o
    desfecho delas antes.)
-4. Registre a divisão inteira em comentário no SQL da etapa 170, se ela for mexida: `(price*pct)/100` descarta
+4. Registre a divisão inteira em comentário no SQL da etapa 182, se ela for mexida: `(price*pct)/100` descarta
    centavo. Para R$ 9,99 a 70 %, o criador recebe 699 e a plataforma 300 — não é bug, é escolha, e precisa
    estar escrita.
 5. **Atalho a evitar:** recalcular o split no front para exibir ao criador. Já há uma cópia do 70; uma segunda
@@ -14347,10 +15957,10 @@ tela que chama `upsertSkillMeta` (localize por `grep -rn "upsertSkillMeta" src/`
 **Não tocar / armadilhas:** **não** mexa no cálculo SQL nesta etapa (é a 160, e são PRs diferentes no mesmo
 objeto). **Armadilha:** `upsertSkillMeta` usa `fromTable('skill_marketplace_meta')` (`:214`) embora a tabela
 **esteja** tipada em `src/integrations/supabase/types.ts:9462` — o `fromTable` aqui só apaga a checagem de tipo
-que você precisa ao acrescentar um campo. A troca por `.from()` tipado é das etapas 155-148; **não a faça
+que você precisa ao acrescentar um campo. A troca por `.from()` tipado é das etapas 148-167; **não a faça
 aqui**, mas se for mexer em `:214` no passo 3, combine com o responsável por 145-148 para não duplicar o diff.
 
-**Depende de:** 170 · **Libera:** —
+**Depende de:** 182 · **Libera:** —
 
 **Risco e como reverter:** baixo no passo 1. Médio no passo 3 (escrita de campo financeiro). Reverter:
 `git revert`.
@@ -14379,7 +15989,7 @@ depois de salvar pela tela — **esperado:** o valor muda. Mesma limitação de 
 
 ---
 
-### Etapa 174 — Skillbook do agente: o sistema lê e poda habilidades que nunca são aprendidas
+### Etapa 186 — Skillbook do agente: o sistema lê e poda habilidades que nunca são aprendidas
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Services + Regra de negócio
 **Achados resolvidos:** item **D-07** do inventário de regras (`inv/regras.md` §6) — parte 1 de 2, **com
@@ -14406,7 +16016,7 @@ aos dois exports de escrita acima — e por isso esta etapa é menor e mais prec
 
 **Causa raiz:** a evolução de agente foi ligada pela ponta da leitura (ver e podar o skillbook) e não pela
 ponta da escrita (registrar que o agente usou uma habilidade e com que resultado). O gancho de escrita teria de
-ficar no caminho de execução do agente — que é onde ninguém mexeu, pelo mesmo motivo da etapa 165 com os
+ficar no caminho de execução do agente — que é onde ninguém mexeu, pelo mesmo motivo da etapa 177 com os
 guardrails.
 
 **Caminho recomendado:**
@@ -14415,7 +16025,7 @@ guardrails.
    `updateSkillOutcome` só fazem sentido chamadas no fim de cada execução de agente — isto é, dentro do
    caminho crítico, com custo de latência e de escrita por pedido. É decisão de arquitetura e de custo:
    `AGENTS.md` manda perguntar.
-2. **Se for ligar:** o ponto de ligação é o mesmo que a etapa 165 discute para os guardrails — e a mesma
+2. **Se for ligar:** o ponto de ligação é o mesmo que a etapa 177 discute para os guardrails — e a mesma
    armadilha vale: **não** chame outra edge por HTTP a partir do caminho de execução. O padrão deste
    repositório para lógica compartilhada entre functions é `supabase/functions/_shared/` (30 arquivos, barril
    `_shared/mod.ts`). Se a escrita tem de acontecer no servidor, a regra de confiança sai de
@@ -14445,7 +16055,7 @@ arquivos de teste que cobrem este service (`src/test/agent-evolution.test.ts`,
 PR, nunca marcados `skip`. **Armadilha 3:** `src/pages/AgentInstalledSkillsPage.tsx` é tela viva — qualquer
 mudança ali precisa dos estados de erro/carregando/vazio que o `AGENTS.md` exige.
 
-**Depende de:** — · **Libera:** 185, 204
+**Depende de:** — · **Libera:** 209, 228
 
 **Risco e como reverter:** baixo se remover; **médio-alto** se ligar no caminho de execução (escrita por
 pedido). Reverter: `git revert`; se tocou edge, confirme também o run do `Edge Deploy`.
@@ -14476,7 +16086,7 @@ passa. Registre o que escolheu.
 
 ---
 
-### Etapa 175 — `reflectOnTraces` e `buildSkillbookPrompt`: a reflexão e o prompt que ninguém usa
+### Etapa 187 — `reflectOnTraces` e `buildSkillbookPrompt`: a reflexão e o prompt que ninguém usa
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services
 **Achados resolvidos:** item **D-07** do inventário de regras (`inv/regras.md` §6) — parte 2 de 2
@@ -14489,7 +16099,7 @@ produção. Medição EXECUTADA, fora do próprio service:
 
 `buildSkillbookPrompt` é a função que deveria **injetar as habilidades aprendidas no prompt do agente** —
 monta o texto só com habilidades de confiança ≥ 0.5 (`:139`). Como ninguém a chama, o skillbook **não
-influencia o comportamento de nenhum agente**: é um registro que o sistema mantém (ou manteria, ver etapa 174)
+influencia o comportamento de nenhum agente**: é um registro que o sistema mantém (ou manteria, ver etapa 186)
 e nunca lê na hora que importa. `reflectOnTraces` gera lição a partir de 2 usos (`:164,167`) e também não é
 chamada por nada — `reflectAndEvolve`, que **é** chamada pela tela (`AgentInstalledSkillsPage.tsx:158`), é
 outra função.
@@ -14505,7 +16115,7 @@ positivo do repositório). `buildSkillbookPrompt` é uma terceira montagem de pr
    como este repositório monta prompt com habilidades, nos dois lados, com o mesmo teto. Se o skillbook deve
    entrar no prompt, ele entra **ali**, como mais uma fonte de habilidade — não como uma função paralela que
    monta prompt por conta própria.
-2. Decida junto com o desfecho da etapa 174: sem `learnSkill` ligado, o skillbook está vazio e injetá-lo no
+2. Decida junto com o desfecho da etapa 186: sem `learnSkill` ligado, o skillbook está vazio e injetá-lo no
    prompt não muda nada. **Se 164 terminar em "não ligar", esta etapa é remoção** de `buildSkillbookPrompt` e
    `reflectOnTraces`, com os testes ajustados.
 3. Se for integrar, atenção ao teto: somar skillbook ao catálogo de habilidades pode estourar os 25 do
@@ -14525,14 +16135,14 @@ medidos nesta auditoria (item **B-27** de `inv/regras.md` §7), e desalinhá-lo 
 **Armadilha:** `reflectAndEvolve` (que a tela usa) e `reflectOnTraces` (que ninguém usa) têm nomes parecidos —
 remover a errada quebra a tela.
 
-**Depende de:** 174 · **Libera:** 204
+**Depende de:** 186 · **Libera:** 228
 
 **Risco e como reverter:** baixo se remover. Médio se integrar (muda o prompt enviado ao provedor, logo muda
 resposta e custo). Reverter: `git revert` e, se tocou `_shared/`, confirme o run do `Edge Deploy` — `_shared/`
 é consumido por dezenas de functions.
 
 **Precisa de aprovação humana antes do merge:** **sim** se integrar (muda o prompt de produção e o custo).
-**Não** se o desfecho for remoção acordada no mesmo bloco da etapa 174.
+**Não** se o desfecho for remoção acordada no mesmo bloco da etapa 186.
 
 **Como verificar:**
 
@@ -14555,7 +16165,7 @@ integração:** o prompt efetivo enviado ao gateway contém as habilidades do sk
 
 ---
 
-### Etapa 176 — `MiddlewarePipelinePanel`: a docstring afirma uma ligação que não existe, e um middleware fantasma conta no total
+### Etapa 188 — `MiddlewarePipelinePanel`: a docstring afirma uma ligação que não existe, e um middleware fantasma conta no total
 
 **Onda / Severidade / Camada:** 4 / **Média** / Interface
 **Achados resolvidos:** item **D-08** do inventário de regras (`inv/regras.md` §6) — parte 1 de 2
@@ -14587,13 +16197,13 @@ nota porque só afeta um contador.
    quer cost tracking como middleware, acrescente ao catálogo; se não, tire do estado inicial. **Diga qual fez.**
 2. Depois, torne a promessa honesta para o usuário. O padrão honesto do repositório é
    `src/components/agents/alerts/AlertRuleEditor.tsx:38-41,242`, que marca o que é simulado com badge
-   "simulado" na própria UI. Aplique a mesma forma aqui enquanto o service não estiver ligado (etapa 177), ou
+   "simulado" na própria UI. Aplique a mesma forma aqui enquanto o service não estiver ligado (etapa 189), ou
    reescreva `:41-42` para "configuração proposta — não aplicada ao tráfego".
 3. **Atalho a evitar:** importar `middlewarePipelineService` só para o lint parar de parecer errado, sem
    mudar comportamento. O service tem estado próprio em memória (cache de 100 entradas, TTL 5 min —
    `src/services/middlewarePipelineService.ts:181-183`) e instanciá-lo no componente cria um cache por
    montagem de tela, que não serve para nada e consome memória.
-4. Segundo atalho a evitar: apagar o painel inteiro nesta etapa. Decidir o destino do pipeline é a etapa 177;
+4. Segundo atalho a evitar: apagar o painel inteiro nesta etapa. Decidir o destino do pipeline é a etapa 189;
    aqui você só para de afirmar o que não é verdade.
 
 **Arquivos e objetos a tocar:** `src/components/monitoring/MiddlewarePipelinePanel.tsx` (`:3`, `:19`, `:41-42`).
@@ -14604,7 +16214,7 @@ nota porque só afeta um contador.
 **Armadilha 2:** o painel é montado na página de monitoramento; confirme pelo grep de
 `MiddlewarePipelinePanel` em `src/pages/` antes de alterar texto, para saber qual tela muda de aparência.
 
-**Depende de:** — · **Libera:** 187
+**Depende de:** — · **Libera:** 211
 
 **Risco e como reverter:** baixo. Texto e um id de estado inicial. Reverter: `git revert`.
 
@@ -14634,7 +16244,7 @@ grep -n "cost_tracker" src/components/monitoring/MiddlewarePipelinePanel.tsx
 
 ---
 
-### Etapa 177 — `middlewarePipelineService`: decidir entre ligar no gateway ou remover as 300 linhas
+### Etapa 189 — `middlewarePipelineService`: decidir entre ligar no gateway ou remover as 300 linhas
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services + Arquitetura
 **Achados resolvidos:** item **D-08** do inventário de regras (`inv/regras.md` §6) — parte 2 de 2
@@ -14643,7 +16253,7 @@ grep -n "cost_tracker" src/components/monitoring/MiddlewarePipelinePanel.tsx
 entradas com TTL de 5 minutos (`:181-183`), retry de 3 tentativas com base de 1000 ms exponencial (`:239-284`)
 e lista de erros retryáveis (`:242`) — e **nenhuma requisição do produto passa por ele**. Medição: o único
 arquivo de produção que menciona o nome é `src/components/monitoring/MiddlewarePipelinePanel.tsx`, e só num
-comentário (etapa 176); fora disso, `src/services/index.ts` (o barril, que mantém o arquivo referenciado para o
+comentário (etapa 188); fora disso, `src/services/index.ts` (o barril, que mantém o arquivo referenciado para o
 bundler) e 3 arquivos de teste.
 Enquanto isso, o caminho real de LLM tem a sua própria lógica: `supabase/functions/llm-gateway/index.ts` faz
 orçamento e kill switch (`:264-332`), `src/services/llmGatewayService.ts:94-… ` faz o seu próprio retry com
@@ -14660,10 +16270,10 @@ preocupação separadamente, no servidor. A abstração ficou sem lugar: no fron
 1. **O desfecho mais provável é remover, e a justificativa é a localização, não a qualidade do código.** Um
    pipeline de interceptors de requisição LLM só tem efeito onde a requisição acontece — e ela acontece no
    `llm-gateway`, em Deno. Mover isto para `supabase/functions/_shared/` seria reescrita, não ligação: é o
-   trabalho das etapas 111-104 (fonte única de preço) e 093-094 (rate limit real), que já estão no plano. **Não
+   trabalho das etapas 104-123 (fonte única de preço) e 093-094 (rate limit real), que já estão no plano. **Não
    duplique esse trabalho aqui.**
 2. **Se o dono quiser preservar:** a forma correta é extrair **só** a parte que falta no servidor para
-   `_shared/` e fazer o `llm-gateway` consumir — com a mesma ressalva da etapa 165: o `llm-gateway` é a
+   `_shared/` e fazer o `llm-gateway` consumir — com a mesma ressalva da etapa 177: o `llm-gateway` é a
    function mais crítica do sistema e qualquer coisa que adicione latência ou possa lançar exceção afeta todo o
    produto. E `_shared/rate-limiter.ts` já resolve rate limit; não acrescente um segundo.
 3. Se remover: apague `src/services/middlewarePipelineService.ts`, a entrada correspondente em
@@ -14678,12 +16288,12 @@ preocupação separadamente, no servidor. A abstração ficou sem lugar: no fron
 mais coisas; remova só o bloco relevante).
 
 **Não tocar / armadilhas:** **não** toque em `supabase/functions/llm-gateway/index.ts` (etapa 033 tem PR
-própria lá) nem em `_shared/rate-limiter.ts` (etapas 103-094). **Armadilha:** `src/services/index.ts` é
+própria lá) nem em `_shared/rate-limiter.ts` (etapas 094-115). **Armadilha:** `src/services/index.ts` é
 importado em muitos lugares; remover um `export` de lá sem rodar `npx tsc --noEmit` no projeto inteiro quebra
 o build do Vercel, não só o teste local. **Armadilha 2:** `src/tests/nexus-complete-test-suite.test.ts` é um
 arquivo grande e compartilhado — mexer nele além do bloco do pipeline é churn, e `AGENTS.md` pede diff mínimo.
 
-**Depende de:** 176 · **Libera:** 204
+**Depende de:** 188 · **Libera:** 228
 
 **Risco e como reverter:** baixo se remover (nada de produção depende). Reverter: `git revert`.
 
@@ -14713,7 +16323,7 @@ npx tsc --noEmit && npx vitest run src/test src/tests
 
 ---
 
-### Etapa 178 — `hf-autotrain`: o filtro de qualidade do dataset é lido para uma variável que ninguém usa
+### Etapa 190 — `hf-autotrain`: o filtro de qualidade do dataset é lido para uma variável que ninguém usa
 
 **Onda / Severidade / Camada:** 4 / **Média** / Backend (edge) + Regra de negócio
 **Achados resolvidos:** item **D-09** do inventário de regras (`inv/regras.md` §6) — parte 1 de 2, **com
@@ -14758,7 +16368,7 @@ variável com `_` silenciou o lint que teria apontado isso. Nada no CI pega "par
 
 **Arquivos e objetos a tocar:** `supabase/functions/hf-autotrain/index.ts` (`:18`, `:80`, e a consulta
 `:81-91`); no desfecho do passo 2, também `src/services/fineTuningService.ts:18` e
-`src/pages/FineTuningPage.tsx:263` (combine com a etapa 179, que toca a mesma linha).
+`src/pages/FineTuningPage.tsx:263` (combine com a etapa 191, que toca a mesma linha).
 
 **Não tocar / armadilhas:** `hf-autotrain` depende de `HF_API_TOKEN` (`:72`) e **esse segredo não está entre os
 secrets do repositório** (família do achado SLACK-01 / INT-07); não tente provar a etapa chamando o provedor —
@@ -14767,7 +16377,7 @@ a função usa `supabase` de `authenticateRequest` e lê `workspace_members` (`:
 `service_role` para "ver mais traces". **Armadilha 2:** os `deno-lint-ignore` e `eslint-disable` de `:87-93`
 existem porque é fronteira JSON; mantenha-os ao mexer no `filter`, ou o gate de lint barra a PR.
 
-**Depende de:** 007 · **Libera:** 189
+**Depende de:** 007 · **Libera:** 213
 
 **Risco e como reverter:** baixo-médio. Mudar o dataset de treino muda o modelo resultante — mas hoje nenhum
 corte existe, então qualquer corte reduz amostras. Reverter: `git revert` + confirmar o run do `Edge Deploy`.
@@ -14799,7 +16409,7 @@ desaparece do contrato. Registre os números. **Limitação:** sem credencial da
 
 ---
 
-### Etapa 179 — `FineTuningPage` manda 0.7 num campo que vai de 0 a 5
+### Etapa 191 — `FineTuningPage` manda 0.7 num campo que vai de 0 a 5
 
 **Onda / Severidade / Camada:** 4 / **Média** / Interface + Regra de negócio
 **Achados resolvidos:** item **D-09** do inventário de regras (`inv/regras.md` §6) — parte 2 de 2
@@ -14812,7 +16422,7 @@ desaparece do contrato. Registre os números. **Limitação:** sem credencial da
 escala **0 a 5**. Na escala da edge, `0.7` significa "aceitar praticamente tudo", o oposto do que o número
 sugere na tela. Além disso os três valores (`0.7`, `500`, `'text-generation'`) são **literais no corpo da
 função**, não configuráveis pelo usuário: a tela não tem campo para nenhum deles.
-Como o filtro não é aplicado (etapa 178), a divergência é hoje inócua — e é justamente por isso que ninguém a
+Como o filtro não é aplicado (etapa 190), a divergência é hoje inócua — e é justamente por isso que ninguém a
 viu. No dia em que 168 ligar o filtro no passo 3, o corte de qualidade entra em produção com o valor errado.
 
 **Causa raiz:** o número foi escrito no front sem olhar o schema da edge, e nenhum tipo compartilhado liga os
@@ -14827,7 +16437,7 @@ aceita 0.7 e aceitaria 500.
 2. Se o parâmetro **sobreviver**: a correção certa é tornar a faixa explícita no tipo do front, para o
    compilador pegar o erro. O padrão do repositório para "limite que vale nos dois lados" é um schema zod em
    `src/lib/validations/` espelhando o da edge — veja `src/lib/validations/researchConfig.ts:9-31`, que faz
-   exatamente isso para a pesquisa profunda (e cuja divergência de teto é a etapa 188). Crie o schema, valide
+   exatamente isso para a pesquisa profunda (e cuja divergência de teto é a etapa 200). Crie o schema, valide
    antes de invocar, e **use o mesmo mínimo/máximo da edge**.
 3. Corrija o valor: na escala 0-5, o equivalente a "70 % da nota máxima" é `3.5`. **Mas não escolha o número
    sozinho** — "qual a nota mínima de uma trace para entrar no treino" é regra de negócio. Se o dono não tiver
@@ -14848,7 +16458,7 @@ tipo de item que vira churn. **Armadilha 2:** há dois testes do service
 (`src/test/fine-tuning-jobs.test.ts`, `src/test/fine-tuning-page.test.tsx`) — se eles afirmam `0.7`, ajuste-os
 no mesmo commit; um teste que trava o valor errado é pior que nenhum teste.
 
-**Depende de:** 178 · **Libera:** —
+**Depende de:** 190 · **Libera:** —
 
 **Risco e como reverter:** baixo hoje (o filtro não é aplicado). Reverter: `git revert`.
 
@@ -14877,7 +16487,7 @@ fora da faixa. Registre a saída do grep antes e depois.
 
 ---
 
-### Etapa 180 — `risk_register`: duas rotas de acesso ao mesmo dado, e duas funções do service mortas
+### Etapa 192 — `risk_register`: duas rotas de acesso ao mesmo dado, e duas funções do service mortas
 
 **Onda / Severidade / Camada:** 4 / **Baixa** / Services
 **Achados resolvidos:** **SRV-ORPH-01** (parte que sobrou) · services §7.1 do inventário, **com correção de
@@ -14919,7 +16529,7 @@ simples ficaram onde estavam, e as versões do service nasceram sem consumidor.
 3. Para `:201`, acrescente ao service uma função de troca de status (ex.: `setRiskStatus`) seguindo a forma das
    que já existem ali, e **confira se `status` tem CHECK no banco**: `RiskStatus` é
    `'identified' | 'assessed' | 'treated' | 'monitored' | 'closed'` (`riskService.ts:5`), e se o banco não
-   restringe, a página pode gravar qualquer string — mesmo defeito da etapa 169 em outra tabela. Se não houver
+   restringe, a página pode gravar qualquer string — mesmo defeito da etapa 181 em outra tabela. Se não houver
    CHECK, **registre em "Próximos passos"**; não abra DDL dentro desta etapa.
 4. `getRisk` (`:86`) continua sem consumidor depois disso. **Remova-a**, com a evidência do grep. Não a deixe
    como "pode ser útil": é assim que se acumulam 3.741 linhas mortas (achado UI-ORPH-02).
@@ -14931,12 +16541,12 @@ simples ficaram onde estavam, e as versões do service nasceram sem consumidor.
 `src/test/risk-register-rpc-ui.test.tsx`.
 
 **Não tocar / armadilhas:** **ARMADILHA PRINCIPAL:** `riskService.ts` está nominalmente citado no achado
-ADR-01 (`riskService.ts:114,131,141,146` usam o client de auth para RPC) e é objeto da **etapa 139**, que
-migra `riskService` + `vendorRiskService` para o client correto. **Confirme o estado da etapa 139 antes de
+ADR-01 (`riskService.ts:114,131,141,146` usam o client de auth para RPC) e é objeto da **etapa 151**, que
+migra `riskService` + `vendorRiskService` para o client correto. **Confirme o estado da etapa 151 antes de
 começar**: se houver PR aberta nesse arquivo, `AGENTS.md` manda parar e avisar o dono. O ideal é fazer esta
 etapa **depois** da 129, para não conflitar; e **não** troque o client aqui.
 
-**Depende de:** 139 · **Libera:** 204
+**Depende de:** 151 · **Libera:** 228
 
 **Risco e como reverter:** baixo-médio: muda a listagem de uma tela viva. Reverter: `git revert`.
 
@@ -14967,7 +16577,7 @@ regressão, não melhoria. Mesma limitação de credencial da área logada.
 
 ---
 
-### Etapa 181 — `deleteAgent`: arquiva sem conferir se gravou, e tira o agente da tela de qualquer jeito
+### Etapa 193 — `deleteAgent`: arquiva sem conferir se gravou, e tira o agente da tela de qualquer jeito
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Stores / Perda de dado percebida
 **Achados resolvidos:** item **D-11** do inventário de regras (`inv/regras.md` §6)
@@ -15057,7 +16667,7 @@ Registre a saída. Em ambiente com sessão, repita o cenário real negando a pol
 
 ---
 
-### Etapa 182 — `vendors`: a tela tem filtro "Suspensos" para um status que nada no sistema escreve
+### Etapa 194 — `vendors`: a tela tem filtro "Suspensos" para um status que nada no sistema escreve
 
 **Onda / Severidade / Camada:** 4 / **Baixa** / Interface + Regra de negócio
 **Achados resolvidos:** item **D-12** do inventário de regras (`inv/regras.md` §6), **com correção de rumo**
@@ -15112,12 +16722,12 @@ não a partir das transições que existem: é a UI derivada do esquema em vez d
 migration nova em `supabase/migrations/` e `src/services/vendorRiskService.ts`.
 
 **Não tocar / armadilhas:** **não** mexa em `changeManagementService` — o inventário aponta defeito ali que
-**não existe** (ver correção de rumo acima); é a etapa 145 que toca esse arquivo, por outro motivo (client do
-ADR-006). **Armadilha:** `vendorRiskService` é objeto da **etapa 139** (migração de client); confirme se há PR
+**não existe** (ver correção de rumo acima); é a etapa 157 que toca esse arquivo, por outro motivo (client do
+ADR-006). **Armadilha:** `vendorRiskService` é objeto da **etapa 151** (migração de client); confirme se há PR
 aberta nele antes de começar. **Armadilha 2:** `:242` mapeia a cor do badge `suspended`; se você remover o
 filtro, **não** remova a cor — dado antigo com esse status (se existir) perderia a cor e ficaria sem rótulo.
 
-**Depende de:** 139 · **Libera:** —
+**Depende de:** 151 · **Libera:** —
 
 **Risco e como reverter:** baixo no passo 2. Médio no passo 3 (RPC nova com privilégio). Reverter:
 `git revert` (passo 2); migration nova com `DROP FUNCTION` (passo 3).
@@ -15148,7 +16758,7 @@ como membro comum é recusada. **Limitação:** sem acesso ao banco de produçã
 
 ---
 
-### Etapa 183 — `checkRequestBudget`: a guarda de orçamento por requisição vive numa variável do navegador e ninguém a chama
+### Etapa 195 — `checkRequestBudget`: a guarda de orçamento por requisição vive numa variável do navegador e ninguém a chama
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Custo
 **Achados resolvidos:** item **E-01** do inventário de regras (`inv/regras.md` §7)
@@ -15195,12 +16805,12 @@ existe em um caminho e o gasto acontece em outro.
 "Budget Management"), `src/services/index.ts` (`:63-69`), `src/test/cost-calculator.test.ts`.
 
 **Não tocar / armadilhas:** **não** toque em `supabase/functions/llm-gateway/index.ts` — etapa 033.
-**Armadilha:** `costCalculatorService` também é objeto da **etapa 146** (migração de client do ADR-006);
+**Armadilha:** `costCalculatorService` também é objeto da **etapa 158** (migração de client do ADR-006);
 confirme se há PR aberta nesse arquivo antes de começar. **Armadilha 2:** o mesmo service tem a tabela de
-preços do front, que é uma das 5 cópias de preço do repositório e assunto das etapas 111-104 — **não unifique
+preços do front, que é uma das 5 cópias de preço do repositório e assunto das etapas 104-123 — **não unifique
 preço aqui**.
 
-**Depende de:** 033 (como consumidor dos valores), 146 · **Libera:** 204
+**Depende de:** 033 (como consumidor dos valores), 158 · **Libera:** 228
 
 **Risco e como reverter:** baixo — remove código sem chamador. Reverter: `git revert`.
 
@@ -15229,7 +16839,7 @@ consumidor real existia.
 
 ---
 
-### Etapa 184 — `monthly_budget` e `budget_alert_threshold`: dois controles em duas telas, zero leitores nas 89 edges
+### Etapa 196 — `monthly_budget` e `budget_alert_threshold`: dois controles em duas telas, zero leitores nas 89 edges
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Interface + Custo
 **Achados resolvidos:** itens **E-02** e **E-03** do inventário de regras (`inv/regras.md` §7)
@@ -15270,7 +16880,7 @@ enquanto o gasto acontece em vários.
    rotule-o como o repositório rotula o que é simulado: badge "não aplicado" / "informativo", na forma de
    `src/components/agents/alerts/AlertRuleEditor.tsx:38-41,242`.
 3. Registre os dois campos, com arquivo e linha, no corpo da PR da etapa 033 — eles são o insumo dela.
-4. **Atalho a evitar:** implementar a checagem no front antes de invocar o gateway. Mesmo motivo da etapa 183:
+4. **Atalho a evitar:** implementar a checagem no front antes de invocar o gateway. Mesmo motivo da etapa 195:
    há sete endereços que chamam LLM por fora (COST-01) e o navegador não é fronteira de custo.
 5. Segundo atalho a evitar: criar coluna `monthly_budget` na tabela `agents`. Não existe (medido:
    `grep -rn "monthly_budget" supabase/migrations/` → **zero**) e não precisa existir: o valor já persiste em
@@ -15282,7 +16892,7 @@ enquanto o gasto acontece em vários.
 **Não tocar / armadilhas:** **não** mexa em `supabase/functions/llm-gateway/index.ts` (etapa 033) nem em
 `src/stores/agentBuilderHelpers.ts` (o espalhamento de `config` é frágil e mexer nele afeta todos os campos do
 agente). **Armadilha:** `DeployModule.tsx:244-249` tem `channelTraffic` com números fixos, catalogado em
-`inv/componentes.md` §4 #10 e endereçado pelas etapas 118-118 — **não o toque aqui**, é outra PR no mesmo
+`inv/componentes.md` §4 #10 e endereçado pelas etapas 118-130 — **não o toque aqui**, é outra PR no mesmo
 arquivo; combine a ordem com quem fizer 108-118 ou espere. **Armadilha 3:** `src/lib/agentReadiness.ts:76` usa
 o campo num check de prontidão; se você rotular o campo como informativo, o check de prontidão passa a validar
 algo informativo — decida e escreva a decisão.
@@ -15317,7 +16927,7 @@ acordado, e a barra de progresso de `BillingModule` deixa de sugerir bloqueio. M
 
 ---
 
-### Etapa 185 — `billingService.setBudget`: função sem chamador que grava 0.8 por cima do limiar escolhido
+### Etapa 197 — `billingService.setBudget`: função sem chamador que grava 0.8 por cima do limiar escolhido
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Custo
 **Achados resolvidos:** item **E-09** do inventário de regras (`inv/regras.md` §7) — parte 1 de 2
@@ -15331,7 +16941,7 @@ acordado, e a barra de progresso de `BillingModule` deixa de sugerir bloqueio. M
   `.upsert({ workspace_id, limit_usd: monthlyLimit, alert_threshold: 0.8 })` — **fixa 0.8**, ignorando qualquer
   limiar já gravado. Medição EXECUTADA: `grep -rn "setBudget" src/` fora de testes devolve apenas a definição
   em `:154`; o `setBudget` que aparece em `src/services/index.ts:66` é
-  `setBudget as setCostBudget`, vindo de `costCalculatorService` (etapa 183) — **não** deste arquivo. Os
+  `setBudget as setCostBudget`, vindo de `costCalculatorService` (etapa 195) — **não** deste arquivo. Os
   únicos chamadores de `billingService.setBudget` estão em `src/test/billing-service.test.ts`.
 
 Então é **código morto com uma bomba armada**: no dia em que alguém ligar `setBudget` numa tela, todo workspace
@@ -15347,12 +16957,12 @@ nada o exercitava.
 1. **Remova `setBudget` de `billingService.ts`** e o bloco de teste correspondente. A evidência é o grep acima:
    zero chamadores de produção, e a página já faz o trabalho com o valor correto. Esta é a decisão certa e não
    é "limpeza cosmética": é retirar um caminho que, se usado, perde configuração do usuário.
-2. **Se o dono preferir manter o service como a camada oficial** (coerente com o ADR-006 e com a etapa 180),
+2. **Se o dono preferir manter o service como a camada oficial** (coerente com o ADR-006 e com a etapa 192),
    então o caminho é o inverso: corrija a assinatura para receber o limiar
    (`setBudget(workspaceId, monthlyLimit, alertThreshold)`), **nunca** com default 0.8 implícito, e faça a
    página chamá-lo em vez do `insert` de `:118`. Nesse caso cuide de duas coisas: o `upsert` precisa de
    `onConflict` declarado (hoje não tem, e sem chave de conflito explícita o Supabase usa a primária, o que
-   pode **inserir** em vez de atualizar — é o mesmo defeito que as etapas 130-122 corrigiram em outras tabelas),
+   pode **inserir** em vez de atualizar — é o mesmo defeito que as etapas 122-142 corrigiram em outras tabelas),
    e a página insere também `name`, `period` e `is_active`, que o service não envia.
 3. **Atalho a evitar:** só trocar `0.8` por um parâmetro e deixar a função sem chamador. Fica um export morto
    com assinatura nova — zero ganho, e a bomba continua armada para quem a ligar sem ler.
@@ -15364,13 +16974,13 @@ nada o exercitava.
 `src/test/billing-service.test.ts` (bloco de `setBudget`); no passo 2, também `src/pages/BudgetsPage.tsx`
 (`:118-126`).
 
-**Não tocar / armadilhas:** **não** mexa em `checkBudgetStatus` aqui — é a etapa 186, no mesmo arquivo:
+**Não tocar / armadilhas:** **não** mexa em `checkBudgetStatus` aqui — é a etapa 198, no mesmo arquivo:
 **faça as duas na mesma PR** para não abrir dois diffs em `billingService.ts`. **Armadilha:** `budgets` é a
 tabela que o `llm-gateway` consulta no `checkBudget` (`:264-332`, etapa 033); mudar o formato do `alert_threshold`
 (fração vs porcentagem) afetaria a edge. **Não mude o formato** — ele é fração (0 a 1), como `BudgetsPage.tsx:113`,
 `:179` e `:290` mostram.
 
-**Depende de:** — · **Libera:** 196
+**Depende de:** — · **Libera:** 220
 
 **Risco e como reverter:** baixo (remove código sem chamador). Reverter: `git revert`.
 
@@ -15398,7 +17008,7 @@ bloco removido. Registre a saída antes e depois.
 
 ---
 
-### Etapa 186 — `checkBudgetStatus` ignora o limiar salvo e usa 80 escrito na linha
+### Etapa 198 — `checkBudgetStatus` ignora o limiar salvo e usa 80 escrito na linha
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Custo
 **Achados resolvidos:** item **E-09** do inventário de regras (`inv/regras.md` §7) — parte 2 de 2
@@ -15435,9 +17045,9 @@ teste, e por isso não dá para confiar na suíte como prova de que a regra est�
    unidade é exatamente o achado COST-03 em outro lugar do sistema. **Converta uma vez, num só lugar, e
    escreva a conversão em comentário.**
 2. **Depois decida o destino da função.** Se continuar sem chamador após a correção, o item honesto é
-   removê-la junto com `setBudget` (etapa 185) — ou ligá-la onde a `BudgetsPage` hoje recalcula, substituindo
+   removê-la junto com `setBudget` (etapa 197) — ou ligá-la onde a `BudgetsPage` hoje recalcula, substituindo
    os cálculos locais de `:179` e `:278` por uma chamada ao service. A segunda opção é melhor: elimina a
-   duplicação e é o sentido que o ADR-006 e a etapa 180 apontam (regra no service, UI na página).
+   duplicação e é o sentido que o ADR-006 e a etapa 192 apontam (regra no service, UI na página).
 3. Ajuste `src/test/billing-service.test.ts` para o comportamento novo: pelo menos um caso com
    `alert_threshold` diferente de 0.8, provando que o limiar salvo é respeitado. **Sem esse caso, a correção
    não está verificada** — e a suíte atual passaria igual com o literal de volta.
@@ -15454,7 +17064,7 @@ ela já foi a causa de um defeito igual (consumo zerado → status "ok" com orç
 devolve consumo real no seu ambiente antes de concluir que o status está correto, senão você estará validando
 um `ok` vazio.
 
-**Depende de:** 185 · **Libera:** —
+**Depende de:** 197 · **Libera:** —
 
 **Risco e como reverter:** baixo-médio: muda quando o alerta de orçamento aparece. Se a unidade for invertida,
 todo mundo entra em alerta — por isso o teste do passo 3 é obrigatório. Reverter: `git revert`.
@@ -15483,7 +17093,7 @@ Teste concreto a acrescentar: orçamento com `limit_usd = 100` e `alert_threshol
 
 ---
 
-### Etapa 187 — `oracle-research`: o teto de custo chega na edge, é devolvido no relatório e nunca interrompe a pesquisa
+### Etapa 199 — `oracle-research`: o teto de custo chega na edge, é devolvido no relatório e nunca interrompe a pesquisa
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge) / Custo
 **Achados resolvidos:** item **E-04** do inventário de regras (`inv/regras.md` §7) — parte 1 de 2, **com
@@ -15520,7 +17130,7 @@ ficou sem como ser avaliado.
 **Caminho recomendado:**
 
 1. **Não escreva uma sexta tabela de preço dentro desta function.** É o atalho óbvio e é o errado: as etapas
-   111-104 existem para criar a fonte única de preço. **Leia o desfecho delas primeiro** e consuma o que elas
+   104-123 existem para criar a fonte única de preço. **Leia o desfecho delas primeiro** e consuma o que elas
    produzirem. Se elas ainda não estiverem feitas, esta etapa fica bloqueada — e isso é a resposta correta, não
    um impedimento a contornar.
 2. Com a fonte de preço disponível, acrescente a quarta linha no mesmo bloco `:169-171`, no mesmo estilo:
@@ -15540,12 +17150,12 @@ acumulador de custo no laço, e `:300`).
 
 **Não tocar / armadilhas:** **não** altere `_shared/ai-provider.ts` — ele é objeto das etapas 039-045
 (achado COST-01) e tem PR própria. **Armadilha:** `oracle-research` é uma das functions **sem `checkRateLimit`**
-(etapa 191) e uma das que o `_shared/rate-limiter.ts` classificaria como `oracle` (3/min); ou seja, hoje não há
+(etapa 203) e uma das que o `_shared/rate-limiter.ts` classificaria como `oracle` (3/min); ou seja, hoje não há
 nem teto de custo nem limite de taxa nesta porta. Trate os dois, em etapas separadas, e **não** conclua que a
 porta está protegida depois de fazer só uma. **Armadilha 2:** `oracle-council` é outra function, mais caro
 ainda, e **não** é esta — não confunda os nomes.
 
-**Depende de:** 111, 112, 113, 114 · **Libera:** 198
+**Depende de:** 123, 124, 125, 126 · **Libera:** 222
 
 **Risco e como reverter:** médio. Um laço que hoje vai até o fim passa a parar antes — menos resultado por
 pesquisa, que é o comportamento pretendido, mas é mudança visível. Reverter: `git revert` + confirmar o run do
@@ -15578,7 +17188,7 @@ pendência em produção.
 
 ---
 
-### Etapa 188 — Teto de custo da pesquisa: a tela aceita até USD 50 e a edge recusa acima de USD 20
+### Etapa 200 — Teto de custo da pesquisa: a tela aceita até USD 50 e a edge recusa acima de USD 20
 
 **Onda / Severidade / Camada:** 4 / **Média** / Regra de negócio (front × edge)
 **Achados resolvidos:** item **E-04** do inventário de regras (`inv/regras.md` §7) — parte 2 de 2
@@ -15598,7 +17208,7 @@ usuário como erro genérico.
   ele salvou noutra tela. A pesquisa profunda simplesmente para de funcionar, e o caminho de volta não é óbvio.
   Os outros três limites **batem** nos dois lados (`max_tokens` 1.000–500.000, `max_sources` 5–50,
   `max_latency` 30–600 s ↔ 30.000–600.000 ms) — é mais uma evidência de que o `maxCostUsd` foi o campo esquecido,
-  o mesmo que a etapa 187 mostra não ser aplicado.
+  o mesmo que a etapa 199 mostra não ser aplicado.
 
 **Causa raiz:** dois schemas zod escritos à mão para o mesmo contrato, em linguagens diferentes (TS do front,
 TS do Deno), sem nada que os compare. O repositório tem um controle positivo para esse problema —
@@ -15630,13 +17240,13 @@ diz "Máximo USD 50.00"); `src/test/research-config-limits-parity.test.ts` (novo
 `src/test/research-config-schema.test.ts` (se ele afirma 50).
 
 **Não tocar / armadilhas:** **não** altere `supabase/functions/oracle-research/index.ts` nesta etapa — ela é
-objeto da etapa 187 e as duas PRs no mesmo arquivo conflitam. **Armadilha:** há **dois** arquivos de config de
+objeto da etapa 199 e as duas PRs no mesmo arquivo conflitam. **Armadilha:** há **dois** arquivos de config de
 pesquisa, `src/lib/validations/researchConfig.ts` (o schema) e `src/lib/researchConfig.ts` (o estado/hook);
 confirme em qual está o default salvo em localStorage antes de concluir que corrigiu — um usuário que **já**
 salvou 50 continua com 50 no navegador dele, e o schema novo precisa **coagir ou rejeitar** esse valor antigo na
 leitura, não só na escrita. Esse é o ponto mais fácil de errar nesta etapa.
 
-**Depende de:** 187 · **Libera:** —
+**Depende de:** 199 · **Libera:** —
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -15666,7 +17276,7 @@ salvo deve ser corrigido ou avisado ao carregar.
 
 ---
 
-### Etapa 189 — `notifications.retry_count` e `max_retries`: gravados em toda notificação, lidos por ninguém
+### Etapa 201 — `notifications.retry_count` e `max_retries`: gravados em toda notificação, lidos por ninguém
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services + Backend (edge)
 **Achados resolvidos:** item **E-10** do inventário de regras (`inv/regras.md` §7), **com correção de rumo**
@@ -15729,7 +17339,7 @@ mesmo padrão de `inv/regras.md` §3.
 alterá-lo afeta functions que nada têm a ver com notificação. **Não** mexa em `queue-worker/index.ts:174`: é
 outra tabela, e trocar ali quebra a fila. **Armadilha:** `notificationEngineService` usa `supabase` de
 `@/integrations/supabase/client` para o `insert` — é violação do ADR-006 (achado ADR-01) e é tratada nas etapas
-135-140; **não corrija aqui**, registre a sobreposição na PR. **Armadilha 2:** há testes
+140-147; **não corrija aqui**, registre a sobreposição na PR. **Armadilha 2:** há testes
 (`src/test/notification-engine.test.ts:130-131` afirma `retry_count: '2'` e `max_retries: '3'` como **strings**)
 — confira o que esse teste cobre antes de mudar o insert.
 
@@ -15765,7 +17375,7 @@ real de tentativas. Mesma limitação de acesso ao banco de produção (`docs/qa
 
 ---
 
-### Etapa 190 — `MAX_BULK_INSTALL`: o lote é cortado em 100 sem avisar, e no servidor não há teto nenhum
+### Etapa 202 — `MAX_BULK_INSTALL`: o lote é cortado em 100 sem avisar, e no servidor não há teto nenhum
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services + Banco
 **Achados resolvidos:** item **E-12** do inventário de regras (`inv/regras.md` §7)
@@ -15845,7 +17455,7 @@ retorno antes e depois.
 
 ---
 
-### Etapa 191 — As cinco edges sem limite de taxa, e três delas são as mais caras do sistema
+### Etapa 203 — As cinco edges sem limite de taxa, e três delas são as mais caras do sistema
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Backend (edge) / Custo
 **Achados resolvidos:** item **E-07** do inventário de regras (`inv/regras.md` §7), **com correção de rumo**
@@ -15870,7 +17480,7 @@ cinco "sem nenhum sinal de limite" em cima de "limite que não funciona".
 
 **Caminho recomendado:**
 
-1. **Faça esta etapa depois das etapas 103-094**, que decidem o que o limitador de taxa vai ser de fato
+1. **Faça esta etapa depois das etapas 094-115**, que decidem o que o limitador de taxa vai ser de fato
    (hoje ele é por isolate). Se você acrescentar `checkRateLimit` nas cinco agora, ganha o padrão certo e um
    freio fraco; se esperar, aplica o limitador já corrigido. **Se o dono quiser o freio imediato**, acrescente
    agora e **diga na PR** que o limite é por isolate até 093-094 entrarem — não o anuncie como proteção.
@@ -15901,13 +17511,13 @@ cinco "sem nenhum sinal de limite" em cima de "limite que não funciona".
 concluir que cabe).
 
 **Não tocar / armadilhas:** **não** altere `supabase/functions/_shared/rate-limiter.ts` — é objeto das etapas
-103-094 e é consumido por 83 functions. **Armadilha:** `geo-code` e `oracle-council` também aparecem em outras
+094-115 e é consumido por 83 functions. **Armadilha:** `geo-code` e `oracle-council` também aparecem em outras
 etapas desta faixa (183 e 177, respectivamente); combine a ordem para não abrir duas PRs no mesmo arquivo —
 `AGENTS.md` manda parar e avisar o dono quando há PR aberta nos mesmos arquivos. **Armadilha 2:** o merge na
 `main` publica as cinco automaticamente (`.github/workflows/edge-deploy.yml`); se o preset estiver apertado
 demais, o efeito é imediato em produção. Confirme o run e teste o caminho feliz depois do deploy.
 
-**Depende de:** 007, 103, 104 · **Libera:** —
+**Depende de:** 007, 115, 116 · **Libera:** —
 
 **Risco e como reverter:** médio. Um limite apertado demais recusa uso legítimo; um frouxo não protege.
 Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy`, confirmando no log que a versão revertida subiu.
@@ -15938,11 +17548,11 @@ Registre as duas saídas.
 
 ---
 
-### Etapa 192 — 45 arquivos invocam edge function pelo cliente que existe só para autenticação
+### Etapa 204 — 45 arquivos invocam edge function pelo cliente que existe só para autenticação
 
 **Onda / Severidade / Camada:** 4 / **Alta** / Services + Arquitetura
 **Achados resolvidos:** achado (e) do inventário de edge (`inv/edge.md` §9) — item sem ID próprio, **irmão do
-ADR-01 e não coberto pelas etapas 135-140**
+ADR-01 e não coberto pelas etapas 140-147**
 
 **Problema hoje:** o ADR-006 (`docs/adr/006-dual-client-architecture.md`) separa dois clientes —
 `src/integrations/supabase/client.ts` **só** para `auth`, `externalClient.ts` para dado. O ponto que ninguém
@@ -15972,13 +17582,13 @@ foram escritos "certo" segundo a leitura literal do ADR.
 
 **Caminho recomendado:**
 
-1. **Comece pelo ADR, não pelos 45 arquivos.** A **etapa 135** sai do `Proposed` e reescreve o ADR-006 "em
-   termos verificáveis"; a **etapa 136** cria o ratchet de CI com baseline em 220 violações. **Esta etapa é um
+1. **Comece pelo ADR, não pelos 45 arquivos.** A **etapa 147** sai do `Proposed` e reescreve o ADR-006 "em
+   termos verificáveis"; a **etapa 148** cria o ratchet de CI com baseline em 220 violações. **Esta etapa é um
    adendo àquele trabalho:** a frase do ADR precisa dizer explicitamente que `functions.invoke` segue a mesma
-   regra, e o ratchet da etapa 136 precisa de uma **segunda contagem** (45) para `functions.invoke`. Sem isso,
+   regra, e o ratchet da etapa 148 precisa de uma **segunda contagem** (45) para `functions.invoke`. Sem isso,
    corrigir arquivos aqui não impede o 46º.
 2. **Não migre os 45 numa PR.** O repositório já definiu a forma de fazer isso em escala: ratchet com baseline
-   e migração por bloco temático (etapas 137-140 fazem exatamente isso para `from()`/`rpc()`). Siga a mesma
+   e migração por bloco temático (etapas 140-149 fazem exatamente isso para `from()`/`rpc()`). Siga a mesma
    divisão de blocos, e faça o bloco que mais importa primeiro: `llmGatewayService.ts` + `AIStudioPage.tsx`
    (as 11 invocações com nome dinâmico que `inv/edge.md` §9 rastreou uma a uma) — é o caminho de LLM do produto
    inteiro.
@@ -15990,22 +17600,22 @@ foram escritos "certo" segundo a leitura literal do ADR.
    a dar 401. **Este é o ponto mais perigoso desta etapa; verifique-o antes de tocar o primeiro arquivo.**
 4. **Atalho a evitar:** `sed` trocando `supabase.functions.invoke` por `supabaseExternal.functions.invoke` nos
    45 arquivos. Além do risco do passo 3, muitos desses arquivos **também** usam `supabase` para `from()` (é a
-   violação do ADR-01, das etapas 135-140), e um `sed` cego colide com aquelas PRs.
+   violação do ADR-01, das etapas 140-147), e um `sed` cego colide com aquelas PRs.
 5. Segundo atalho a evitar: declarar o item resolvido porque "hoje as duas variáveis apontam para o mesmo
    projeto". É verdade (é o que torna o sintoma latente), e é exatamente o que o achado ADR-01 diz: no dia em
    que o Datahub voltar a ser projeto separado, 220 consultas **e** 45 invocações quebram juntas.
 
 **Arquivos e objetos a tocar:** `docs/adr/006-dual-client-architecture.md` (a frase sobre `functions.invoke`),
-o guard/ratchet criado na etapa 136, e — por bloco, em PRs seguintes — os 45 arquivos, começando por
+o guard/ratchet criado na etapa 148, e — por bloco, em PRs seguintes — os 45 arquivos, começando por
 `src/services/llmGatewayService.ts` (`:11`, `:59`) e `src/pages/AIStudioPage.tsx` (`:13`, `:25`).
 
-**Não tocar / armadilhas:** **não** abra PR em arquivo que as etapas 137-140 estejam migrando; cheque com
+**Não tocar / armadilhas:** **não** abra PR em arquivo que as etapas 140-149 estejam migrando; cheque com
 `github_list_pull_requests` antes, como `AGENTS.md` manda. **Armadilha:** `src/integrations/supabase/client.ts`
 e `externalClient.ts` são a fundação dos dois clientes — qualquer mudança neles afeta o produto inteiro e
-pertence à etapa 135, não a esta. **Armadilha 2:** `AuthContext.tsx` depende do cliente de auth; não o inclua
+pertence à etapa 147, não a esta. **Armadilha 2:** `AuthContext.tsx` depende do cliente de auth; não o inclua
 no lote.
 
-**Depende de:** 135, 136 · **Libera:** 205
+**Depende de:** 147, 148 · **Libera:** 229
 
 **Risco e como reverter:** **alto** se feito de uma vez (pode derrubar a autenticação de 45 caminhos, ver passo
 3). Baixo por bloco, com o ratchet guardando. Reverter: `git revert` do bloco.
@@ -16021,7 +17631,7 @@ n=0; for f in $(grep -rl "functions.invoke" src/ --include=*.ts --include=*.tsx)
   grep -q "from '@/integrations/supabase/client'" "$f" && n=$((n+1)); done; echo "$n"
 ```
 
-**Esperado:** o número cai a cada bloco e o ratchet da etapa 136 **falha** se subir. Prove que o guard morde:
+**Esperado:** o número cai a cada bloco e o ratchet da etapa 148 **falha** se subir. Prove que o guard morde:
 acrescente de propósito uma invocação pelo cliente errado num arquivo de teste descartável e confirme que o CI
 reprova. E, após cada bloco, **exercite ao menos uma invocação real** do bloco migrado com sessão válida — o
 risco do passo 3 só aparece em execução, não em typecheck. Mesma limitação de credencial da área logada
@@ -16037,7 +17647,7 @@ risco do passo 3 só aparece em execução, não em typecheck. Mesma limitação
 
 ---
 
-### Etapa 193 — Regressão: `geo-code`, `pg-net-smoke-test` e `slack-agent-notify` deixaram de ser functions mortas — travar isso por teste
+### Etapa 205 — Regressão: `geo-code`, `pg-net-smoke-test` e `slack-agent-notify` deixaram de ser functions mortas — travar isso por teste
 
 **Onda / Severidade / Camada:** 4 / **Baixa** / Backend (edge) + CI
 **Achados resolvidos:** **EDGE-DEAD-01** — **o achado está em grande parte corrigido na `main` de hoje**; esta
@@ -16063,8 +17673,8 @@ três casos foram resolvidos** e eu confirmei cada um no código de hoje:
 
 **O que sobrou de defeito real**, e é o conteúdo desta etapa: **(a)** `geoCodeService.ts:1` e
 `pgNetSmokeService.ts:10` importam `supabase` de `@/integrations/supabase/client` — são dois dos 45 arquivos da
-etapa 192, e invocam edge pelo cliente de auth; **(b)** `geo-code` é uma das cinco functions **sem**
-`checkRateLimit` (etapa 191); **(c)** nada impede que a próxima function nasça sem chamador — o inventário
+etapa 204, e invocam edge pelo cliente de auth; **(b)** `geo-code` é uma das cinco functions **sem**
+`checkRateLimit` (etapa 203); **(c)** nada impede que a próxima function nasça sem chamador — o inventário
 precisou de um script para descobrir as três.
 
 **Causa raiz:** o defeito que sobrou é o item (c), e a causa dele é que não existe guard que cruze "pasta em `supabase/functions/`" com "alguém invoca este
@@ -16072,7 +17682,7 @@ nome". A descoberta foi manual, e vai precisar ser manual de novo.
 
 **Caminho recomendado:**
 
-1. **Não refaça (a) nem (b) aqui.** Eles pertencem às etapas 192 e 181, e duplicar o diff gera conflito. O
+1. **Não refaça (a) nem (b) aqui.** Eles pertencem às etapas 204 e 181, e duplicar o diff gera conflito. O
    trabalho desta etapa é **(c)**: o guard.
 2. Escreva um teste estático que liste as pastas de `supabase/functions/` (ignorando `_shared`) e, para cada
    uma, exija **pelo menos uma** destas provas de chamador: nome literal em `src/`, nome em
@@ -16084,7 +17694,7 @@ nome". A descoberta foi manual, e vai precisar ser manual de novo.
 3. O padrão de guard estático do repositório é `src/test/architecture-dual-client.test.ts` — leia o cabeçalho
    (`:1-20`): ele explica por que o guard é estático (falha no CI, não em produção) e usa `readFileSync` +
    `resolve` em vez de executar o código. **Siga esse arquivo como modelo e não crie um framework novo.** O
-   guard de tabela inexistente da etapa 151 (`src/test/architecture-dynamic-tables.test.ts`) é o irmão deste;
+   guard de tabela inexistente da etapa 163 (`src/test/architecture-dynamic-tables.test.ts`) é o irmão deste;
    se já existir, ponha os dois no mesmo estilo.
 4. Rode o guard **antes** de qualquer outra mudança e registre a saída: ela é o inventário vivo de functions sem
    chamador, e substitui o script que a auditoria usou.
@@ -16096,13 +17706,13 @@ nome". A descoberta foi manual, e vai precisar ser manual de novo.
 **Arquivos e objetos a tocar:** `src/test/architecture-edge-callers.test.ts` (novo).
 
 **Não tocar / armadilhas:** **não** altere `geo-code`, `pg-net-smoke-test`, `slack-agent-notify`,
-`geoCodeService.ts` nem `pgNetSmokeService.ts` nesta etapa — são das etapas 191 e 182. **Armadilha:** o guard
+`geoCodeService.ts` nem `pgNetSmokeService.ts` nesta etapa — são das etapas 203 e 182. **Armadilha:** o guard
 vai acusar functions legítimas acionadas por cron/`pg_net` cujo agendamento está no banco e **não** na
-migration — `rag-embed-backfill` é justamente esse caso (etapa 159). Para cada uma, exija a prova **no
+migration — `rag-embed-backfill` é justamente esse caso (etapa 171). Para cada uma, exija a prova **no
 repositório** (migration ou lista explícita) e não aceite "existe um cron no banco" sem evidência, porque
 `ESTADO-ATUAL.md` §3 documenta drift real entre migration registrada e aplicada.
 
-**Depende de:** 151 (mesmo estilo de guard), 159 · **Libera:** 205
+**Depende de:** 163 (mesmo estilo de guard), 171 · **Libera:** 229
 
 **Risco e como reverter:** baixo — é teste. Reverter: `git revert`.
 
@@ -16131,11 +17741,11 @@ execuções; sem a segunda, você não sabe se o guard funciona.
 
 ---
 
-### Etapa 194 — Medir o número real de exports mortos em `src/services/` e registrar o baseline
+### Etapa 206 — Medir o número real de exports mortos em `src/services/` e registrar o baseline
 
 **Onda / Severidade / Camada:** 4 / **Média** / Services / Higiene
 **Achados resolvidos:** fecha a contabilidade dos itens **D-07 a D-12** (`inv/regras.md` §6) e de
-**SRV-ORPH-01** depois das etapas 174-176
+**SRV-ORPH-01** depois das etapas 176-186
 
 **Problema hoje:** o inventário registra, em `inv/regras.md` §6, a medição **"287 funções exportadas em
 `src/services/` sem nenhuma referência fora do próprio arquivo (excluindo testes); 5 services sem nenhum
@@ -16147,8 +17757,8 @@ faixa provaram que ela **envelheceu mal**: `agentEvolutionService` ganhou consum
 `skillDepartmentClassifier` ganhou (`src/lib/skills/classificationEfficacy.ts` e
 `departmentReclassification.ts`) — **cinco dos itens "0 consumidores" do inventário já não valem**. Em
 contrapartida, apareceram casos que o número 287 não distingue: export vivo pelo barril mas morto na prática
-(`checkRequestBudget`, etapa 183), export com chamador só em teste (`learnSkill`, etapa 174), export que grava
-constante errada e ninguém chama (`billingService.setBudget`, etapa 185).
+(`checkRequestBudget`, etapa 195), export com chamador só em teste (`learnSkill`, etapa 186), export que grava
+constante errada e ninguém chama (`billingService.setBudget`, etapa 197).
 Sem um número de hoje, não há como dizer se esta onda melhorou algo.
 
 **Causa raiz:** a contagem foi feita uma vez, por script, e não ficou no repositório. O que não é medido
@@ -16158,7 +17768,7 @@ razão.
 **Caminho recomendado:**
 
 1. **Meça antes de limpar nada.** Rode a contagem **duas vezes**: uma no commit em que você começar e uma
-   depois das etapas 174-176 estarem mergeadas. O valor interessa menos que a diferença, e a diferença é o que
+   depois das etapas 176-186 estarem mergeadas. O valor interessa menos que a diferença, e a diferença é o que
    você reporta ao dono.
 2. Conte com três categorias separadas, porque elas pedem decisões diferentes — é a lição das etapas desta
    faixa: **(i)** export sem nenhuma referência fora do arquivo; **(ii)** export referenciado **só** por
@@ -16173,7 +17783,7 @@ razão.
    "Próximos passos" da PR.
 5. **Atalho a evitar:** transformar a contagem em gate de CI de uma vez. Um gate com baseline de ~287 que
    ninguém sabe interpretar vira `::warning::` ignorado — é o que aconteceu com o `db-drift-check` (achado
-   CI-02, que sai 0 com aviso quando falta `DB_MCP_URL`). O gate é a etapa 195, e depois do número existir.
+   CI-02, que sai 0 com aviso quando falta `DB_MCP_URL`). O gate é a etapa 207, e depois do número existir.
 
 **Arquivos e objetos a tocar:** `scripts/services-dead-exports.mjs` (novo, ou extensão de um script existente
 em `scripts/maintenance/`).
@@ -16185,7 +17795,7 @@ isso a categoria (ii) existe e tem de ser separada. **Armadilha 2:** `src/servic
 `src/services/presets/` (5) são tipos e constantes importados por services, e `inv/services.md` §7.4 já os
 revisou como **sem defeito por desenho** — exclua-os da contagem ou o número infla sem significado.
 
-**Depende de:** 174, 175, 177, 180, 183 · **Libera:** 205
+**Depende de:** 186, 187, 189, 192, 195 · **Libera:** 229
 
 **Risco e como reverter:** nenhum — é script de leitura, não altera código de produção. Reverter: `git revert`.
 
@@ -16202,7 +17812,7 @@ node scripts/services-dead-exports.mjs
 Valide o script contra casos **conhecidos** desta faixa antes de confiar nele: `learnSkill` e
 `updateSkillOutcome` devem cair em (iii); `checkRequestBudget` em (ii); `getRisk` em (i) — se algum deles sair
 na categoria errada, o script está errado, não o inventário. Registre a saída inicial como baseline no corpo da
-PR, e a saída final depois das etapas 174-176.
+PR, e a saída final depois das etapas 176-186.
 
 **Checklist de conclusão:**
 
@@ -16214,20 +17824,20 @@ PR, e a saída final depois das etapas 174-176.
 
 ---
 
-### Etapa 195 — Fechar a Onda 4: um guard que reprova service contra tabela inexistente e export de produção sem consumidor
+### Etapa 207 — Fechar a Onda 4: um guard que reprova service contra tabela inexistente e export de produção sem consumidor
 
 **Onda / Severidade / Camada:** 4 / **Média** / CI + Arquitetura
-**Achados resolvidos:** fecha **SRV-DEAD-01** (liberada pela etapa 151), **SRV-ORPH-01** e a família **D** de
+**Achados resolvidos:** fecha **SRV-DEAD-01** (liberada pela etapa 163), **SRV-ORPH-01** e a família **D** de
 
 > **🔴 Revalidado em 01/12/2026: continua necessária.** O caso que originou o achado foi corrigido à mão (PR #199), sem nenhum guard: nada impede o próximo. `SRV-TYPE-01` ainda é válido e `docs/adr/004` ainda autoriza o padrão. **Execute esta etapa.**
 > `inv/regras.md` §6
 
 **Problema hoje:** as duas regras que esta onda inteira aplicou à mão não existem em nenhum lugar automático.
 
-- A etapa 151 criou `src/test/architecture-dynamic-tables.test.ts` para **uma** regra: literal passado a
+- A etapa 163 criou `src/test/architecture-dynamic-tables.test.ts` para **uma** regra: literal passado a
   `fromTable('x')` precisa ter `CREATE TABLE … x` em `supabase/migrations/`. Isso pegou `agent_configs`.
 - Nada cobre a regra irmã: `.from('x')` com literal, que é o caminho da maioria das consultas.
-- Nada cobre "export de service sem consumidor de produção" — a etapa 194 produz o número, e sem gate o número
+- Nada cobre "export de service sem consumidor de produção" — a etapa 206 produz o número, e sem gate o número
   volta a subir.
 - E os checks obrigatórios da `main` hoje são `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build` e
   `DB Drift Check`; os guards novos só valem se rodarem dentro de `Unit Tests`, que **é** obrigatório — então
@@ -16235,46 +17845,46 @@ PR, e a saída final depois das etapas 174-176.
 
 **Causa raiz:** as regras de arquitetura deste repositório moram em documento (`docs/adr/`) e em revisão humana.
 O ADR-004 provou onde isso leva: ficou `Accepted` por meses autorizando service contra tabela inexistente, e
-quatro métodos vivos quebrados com entrada na UI (etapas 151-144). O guard é o que transforma a decisão em fato.
+quatro métodos vivos quebrados com entrada na UI (etapas 144-163). O guard é o que transforma a decisão em fato.
 
 **Caminho recomendado:**
 
-1. **Estenda o guard da etapa 151; não crie um terceiro arquivo.** Abra
+1. **Estenda o guard da etapa 163; não crie um terceiro arquivo.** Abra
    `src/test/architecture-dynamic-tables.test.ts` e acrescente o caso de `.from('<literal>')` ao lado do
    `fromTable('<literal>')` que já está lá. Um arquivo, duas asserções sobre a mesma regra ("toda tabela citada
    em `src/` existe em migration") é mais fácil de manter que dois guards parecidos.
-2. Para a regra de export sem consumidor, **use as três categorias da etapa 194** e trave **só a categoria
+2. Para a regra de export sem consumidor, **use as três categorias da etapa 206** e trave **só a categoria
    (i)** — export sem nenhuma referência fora do próprio arquivo. As categorias (ii) barril e (iii) só-teste são
    legítimas em alguns casos (`inv/services.md` §7.4 documenta quais) e travá-las agora produziria falha de CI
    em código correto, que é o caminho mais curto para alguém desligar o guard.
-3. **Use baseline, não zero.** É o padrão que a etapa 136 estabeleceu para o ADR-006 (ratchet com baseline em
+3. **Use baseline, não zero.** É o padrão que a etapa 148 estabeleceu para o ADR-006 (ratchet com baseline em
    220): o guard reprova quando o número **sobe**, e você baixa o baseline a cada limpeza. Zero hoje reprovaria
    a `main` e o guard nasceria desligado.
 4. Siga `src/test/architecture-dual-client.test.ts` como modelo de forma (`readFileSync`, `resolve`, falha no CI
    e não em produção) — leia o cabeçalho `:1-20`. E **leia o aviso que já está lá**: o comentário de `:14-15`
    cita `credential_vault`, `execution_history` e `dead_letter_queue` como "não existem no banco **local**" —
    isso é sobre banco local, **não** sobre migration ausente. Confundir os dois faz o guard novo acusar 13
-   falsos positivos; a etapa 151 já registrou essa armadilha e ela continua valendo.
+   falsos positivos; a etapa 163 já registrou essa armadilha e ela continua valendo.
 5. **Atalho a evitar:** criar um workflow novo em `.github/workflows/` para rodar os guards. `Unit Tests` já é
    check obrigatório e já roda `vitest`; um workflow novo precisaria ser **adicionado à branch protection**, o
    que **exige aprovação do dono** e acrescenta um job ao CI por nada.
 6. Segundo atalho a evitar: marcar qualquer asserção como `it.skip` ou `todo` "até limpar". Guard desligado é
-   pior que nenhum, porque dá a impressão de cobertura — é a mesma frase da etapa 151, e é a lição do achado
+   pior que nenhum, porque dá a impressão de cobertura — é a mesma frase da etapa 163, e é a lição do achado
    CI-02 (`db-drift-check` que sai 0 com aviso) e do E2E-01 (quatro jobs `skipped` que ninguém notou).
 
 **Arquivos e objetos a tocar:** `src/test/architecture-dynamic-tables.test.ts` (estender) e
-`src/test/architecture-services-orphans.test.ts` (novo, consumindo a lógica do script da etapa 194 para não
+`src/test/architecture-services-orphans.test.ts` (novo, consumindo a lógica do script da etapa 206 para não
 duplicar a varredura).
 
 **Não tocar / armadilhas:** **não** toque em `.github/workflows/` nem em branch protection — se concluir que é
 necessário, **pare e chame o dono** (`AGENTS.md`). **Não** mexa em
 `src/test/architecture-dual-client.test.ts`: ele guarda outra regra (qual cliente o helper usa) e é referência
-das etapas 135-140. **Armadilha:** o guard de `.from()` vai acusar tabelas que existem no banco mas não em
+das etapas 140-147. **Armadilha:** o guard de `.from()` vai acusar tabelas que existem no banco mas não em
 migration — o drift documentado em `ESTADO-ATUAL.md` §3 e os 210 de 215 vazios de §2.2. **Não "corrija" o guard
 para ignorá-las:** acrescente-as a uma lista de exceção **nominal e comentada**, com o motivo de cada uma, para
 que a lista encolha com o tempo em vez de a regra afrouxar.
 
-**Depende de:** 151, 192, 193, 194 · **Libera:** —
+**Depende de:** 163, 204, 205, 206 · **Libera:** —
 
 **Risco e como reverter:** baixo — é teste. O risco real é social: um guard com falso positivo é desligado pela
 próxima pessoa. Por isso baseline e lista de exceção comentada. Reverter: `git revert`.
@@ -16308,9 +17918,9 @@ a única verificação que importa aqui:
 
 ---
 
-## Onda 5 — Robustez: erros, estados, concorrência (etapas 196–235)
+## Onda 5 — Robustez: erros, estados, concorrência (etapas 208–247)
 
-### Etapa 196 — `approvalService`: fazer "Rejeitado" significar rejeitado, e fixar a convenção de erro da camada
+### Etapa 208 — `approvalService`: fazer "Rejeitado" significar rejeitado, e fixar a convenção de erro da camada
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services + Interface
 **Achados resolvidos:** SRV-ERR-01 (caso exemplar)
@@ -16337,11 +17947,11 @@ gosto de quem a escreveu. O padrão canônico **já existe no repositório** e n
 
 **Caminho recomendado:**
 
-1. Comece por esta etapa e não por outra: ela é o molde que as etapas 197–199 vão copiar 107 vezes. Decida
+1. Comece por esta etapa e não por outra: ela é o molde que as etapas 199–209 vão copiar 107 vezes. Decida
    aqui a convenção e escreva-a no corpo da PR, para o executor das próximas não reinventar.
 2. A convenção, em três formas e nada mais:
    - **leitura consumida por `useQuery`** → `const { data, error } = …; if (error) throw error;`. Lançar é o
-     que transforma a falha em `isError`, e é o que as etapas 211–215 vão renderizar. Devolver `[]` é o que
+     que transforma a falha em `isError`, e é o que as etapas 215–223 vão renderizar. Devolver `[]` é o que
      produz o sintoma "tabela vazia" de `ESTADO-ATUAL.md` §2.2.
    - **escrita (`insert`/`update`/`delete`/`upsert`)** → mesma coisa, e **sempre** `if (error) throw error`.
      Escrita silenciosa é a classe de defeito mais caro deste achado.
@@ -16351,7 +17961,7 @@ gosto de quem a escreveu. O padrão canônico **já existe no repositório** e n
 3. Aplique: `rejectWorkflowRun` passa a destruturar `{ error }` e lançar, igual ao `approveWorkflowRun` do
    mesmo arquivo; `listPendingApprovals` passa a destruturar `{ data, error }` e lançar.
 4. Corrija o `return null` do painel: separe "consulta falhou" de "lista vazia". Use o componente que a
-   etapa 211 cria; se executar esta etapa antes da 201, use o padrão em linha de
+   etapa 223 cria; se executar esta etapa antes da 201, use o padrão em linha de
    `src/components/crm/CadenceRunsPanel.tsx:114-124` (três blocos: `isLoading` → `isError` → `length === 0`).
 5. **Atalho tentador a evitar:** criar um wrapper genérico (`safeQuery()`, `withError()`) e passar os 107
    pontos por ele. Não faça. Os três casos acima têm necessidades diferentes (lançar / devolver null /
@@ -16373,7 +17983,7 @@ novo `src/test/approval-service.test.ts`.
 faz a tela alternar entre erro e sucesso a cada ciclo enquanto o banco oscila — renderize o erro sem animação
 nem som, e **não** remova o `refetchInterval` (é fila de operação ao vivo).
 
-**Depende de:** — · **Libera:** 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 234
+**Depende de:** — · **Libera:** 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 258
 
 **Risco e como reverter:** baixo e local. O risco real é inverso ao aparente: telas que hoje parecem
 funcionar vão passar a mostrar erro — isso é o objetivo, não regressão. Reverter: `git revert`.
@@ -16401,7 +18011,7 @@ depois (`rejects.toThrow`). Registre as duas saídas.
 
 ---
 
-### Etapa 197 — `knowledgeService`: 17 chamadas sem checagem, incluindo um `delete` de chunks
+### Etapa 209 — `knowledgeService`: 17 chamadas sem checagem, incluindo um `delete` de chunks
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16423,7 +18033,7 @@ contadores: um erro não vira erro, vira **zero**, e zero é um número plausív
 
 **Caminho recomendado:**
 
-1. Aplique a convenção da etapa 196 **sem mexer na forma das consultas**. Diff mínimo: trocar
+1. Aplique a convenção da etapa 208 **sem mexer na forma das consultas**. Diff mínimo: trocar
    `const { data } =` por `const { data, error } =` e acrescentar `if (error) throw error;`.
 2. Comece por `:340` (o `delete`) e por `:85`/`:95` (as estatísticas), nessa ordem: o `delete` é perda de
    dado silenciosa; as estatísticas são o caso que já foi rastreado até a tela.
@@ -16431,7 +18041,7 @@ contadores: um erro não vira erro, vira **zero**, e zero é um número plausív
    cada elemento. Não troque `Promise.all` por `Promise.allSettled` — mudaria a semântica (hoje uma falha
    derruba o conjunto, o que está correto para um painel de totais).
 4. **Atalho tentador a evitar:** devolver `null` em vez de lançar nas funções de estatística, "para a tela não
-   quebrar". A tela já não quebra — ela mente. Quem decide o que mostrar é o componente (etapas 211–215), e
+   quebrar". A tela já não quebra — ela mente. Quem decide o que mostrar é o componente (etapas 215–223), e
    ele só pode decidir se o erro chegar até ele.
 5. Rode o teste que já existe para este arquivo antes e depois: `src/test/knowledge-service.test.ts`. Se
    algum caso lá esperava `[]` ou `0` em cenário de erro, **esse caso é a documentação do defeito** — atualize
@@ -16444,7 +18054,7 @@ contadores: um erro não vira erro, vira **zero**, e zero é um número plausív
 consumido por mais de uma tela; passar a lançar muda o comportamento de todas elas ao mesmo tempo. Liste os
 chamadores antes de mergear: `grep -rn "getCollectionStats\|listVectorIndexes" src/`.
 
-**Depende de:** 196 · **Libera:** 220
+**Depende de:** 208 · **Libera:** 244
 
 **Risco e como reverter:** médio-baixo: telas de conhecimento passam a mostrar erro onde mostravam zero.
 Reverter: `git revert`.
@@ -16472,7 +18082,7 @@ novo é seu.
 
 ---
 
-### Etapa 198 — `monitoringService`: o painel de monitoramento não sabe quando está cego
+### Etapa 210 — `monitoringService`: o painel de monitoramento não sabe quando está cego
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16494,7 +18104,7 @@ da ausência é a consulta ter falhado. O mesmo raciocínio está escrito no com
 
 **Caminho recomendado:**
 
-1. Aplique a convenção da etapa 196. Prioridade dentro do arquivo: `:84` (alertas), `:114`/`:123`
+1. Aplique a convenção da etapa 208. Prioridade dentro do arquivo: `:84` (alertas), `:114`/`:123`
    (resolução de workspace), `:107` (filtro) — nessa ordem, porque é a ordem do dano.
 2. Para `:114`/`:123`, a falha tem dois significados distintos que hoje colapsam em um: "o usuário não
    pertence a nenhum workspace" (`data === null`, `error === null`) e "não consegui perguntar"
@@ -16510,10 +18120,10 @@ da ausência é a consulta ter falhado. O mesmo raciocínio está escrito no com
 
 **Não tocar / armadilhas:** não toque em `src/services/workspaceContextService.ts` (está correto e é
 referência). **Armadilha:** `getAgentsForFilter` alimenta um `<Select>`; se passar a lançar sem que o
-componente trate (etapa 223), a tela de monitoramento pode ficar em branco em vez de parcialmente útil —
+componente trate (etapa 235), a tela de monitoramento pode ficar em branco em vez de parcialmente útil —
 coordene com a 213 ou faça as duas na mesma janela.
 
-**Depende de:** 196 · **Libera:** 220, 233
+**Depende de:** 208 · **Libera:** 244, 257
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -16539,7 +18149,7 @@ a função **rejeita** em vez de devolver `[]`.
 
 ---
 
-### Etapa 199 — `notesService`: salvar nota e etiqueta sem confirmar que salvou
+### Etapa 211 — `notesService`: salvar nota e etiqueta sem confirmar que salvou
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16575,7 +18185,7 @@ etiqueta de nota, a gravação **é** o produto; para a trilha de auditoria, a p
 consumindo). **Armadilha:** `:277` usa o client `supabase` (auth) e não `supabaseExternal` — isso é um
 achado separado de client errado; **não corrija aqui**, só trate o erro, senão o diff mistura dois assuntos.
 
-**Depende de:** 196 · **Libera:** 210, 220
+**Depende de:** 208 · **Libera:** 234, 244
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -16601,7 +18211,7 @@ como em `src/test/agents-service.test.ts:19-21`).
 
 ---
 
-### Etapa 200 — Família notebook: `notebooksService`, `noteTemplatesService`, `noteVersionsService`
+### Etapa 212 — Família notebook: `notebooksService`, `noteTemplatesService`, `noteVersionsService`
 
 **Onda / Severidade / Camada:** 5 / **Média** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16628,7 +18238,7 @@ como em `src/test/agents-service.test.ts:19-21`).
    criando duplicata. Leia o trecho inteiro antes de corrigir, porque a correção depende do que vem depois de
    `:109`: se a função decide "criar ou atualizar" com base em `existing`, lançar no `findErr` é obrigatório.
 3. Os três `log_audit_entry` (`notebooksService:142`, `noteTemplatesService:161`, `noteVersionsService:61`):
-   forma best-effort da etapa 199 — `logger.error`, sem lançar.
+   forma best-effort da etapa 211 — `logger.error`, sem lançar.
 4. As leituras: convenção da 186.
 5. **Atalho tentador a evitar:** criar um `logAudit()` compartilhado nesta etapa para os três
    `log_audit_entry`. É a extração certa, mas é **outra** tarefa: ela muda o ponto de chamada de três
@@ -16641,9 +18251,9 @@ como em `src/test/agents-service.test.ts:19-21`).
 **Não tocar / armadilhas:** não unifique os três serviços. **Armadilha:** `noteTemplatesService.ts:109` pode
 estar dentro de um fluxo de "upsert manual"; se houver `onConflict` em algum ponto do arquivo, confira se o
 caso não é o mesmo do achado HK-UPSERT-01 (`NULL` não casa em `ON CONFLICT`) — se for, **não corrija aqui**,
-registre: é etapa 129–122.
+registre: é etapa 122–141.
 
-**Depende de:** 199 · **Libera:** 220
+**Depende de:** 211 · **Libera:** 244
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -16668,10 +18278,10 @@ npx vitest run src/test/notebooks-service.test.ts
 
 ---
 
-### Etapa 201 — `knowledgeManagementService`: a base do Help Center público, sem checagem
+### Etapa 213 — `knowledgeManagementService`: a base do Help Center público, sem checagem
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services
-**Achados resolvidos:** SRV-ERR-01 (e é a raiz de dado do UI-LOAD-01, etapa 226)
+**Achados resolvidos:** SRV-ERR-01 (e é a raiz de dado do UI-LOAD-01, etapa 238)
 
 **Problema hoje:** 2 leituras sem `.error` e 5 escritas descartadas, verificadas:
 
@@ -16689,7 +18299,7 @@ npx vitest run src/test/notebooks-service.test.ts
 
 **Causa raiz:** convenção ausente (186). Agravante específico: `:326-327` é um par que deveria ser atômico e
 foi escrito como duas chamadas independentes do cliente — a mesma forma de defeito do
-`src/hooks/use-workflow-persistence.ts` (achado da etapa 073–065).
+`src/hooks/use-workflow-persistence.ts` (achado da etapa 065–085).
 
 **Caminho recomendado:**
 
@@ -16698,7 +18308,7 @@ foi escrito como duas chamadas independentes do cliente — a mesma forma de def
    estado parcial ao chamador. A correção de atomicidade de verdade é um RPC `SECURITY DEFINER` no banco, que
    é DDL e precisa do dono; registre isso em "Próximos passos" e **não** abra DDL dentro desta etapa.
 2. As escritas de artigo (`:106`, `:158`, `:260`): convenção da 186, forma "escrita", lançar.
-3. As leituras (`:61`, `:210`): lançar. Em `:61` isso é o que permite a etapa 226 distinguir "não existe" de
+3. As leituras (`:61`, `:210`): lançar. Em `:61` isso é o que permite a etapa 238 distinguir "não existe" de
    "não consegui perguntar".
 4. **Atalho tentador a evitar:** trocar `supabase` por `supabaseExternal` neste arquivo. Ele usa o client de
    auth em todas as chamadas, o que contraria o ADR-006 — mas o Help Center é **público** e a troca de client
@@ -16713,7 +18323,7 @@ foi escrito como duas chamadas independentes do cliente — a mesma forma de def
 Lovable (`index.html:38` → `https://superagent-lab.lovable.app`) e o deploy é manual. Não escreva "verificado
 em produção" depois de mergear sem o dono republicar.
 
-**Depende de:** 196 · **Libera:** 220, 236
+**Depende de:** 208 · **Libera:** 244, 260
 
 **Risco e como reverter:** baixo no código; atenção ao par `:326-327`, cujo comportamento visível muda.
 Reverter: `git revert`.
@@ -16741,7 +18351,7 @@ engolido.
 
 ---
 
-### Etapa 202 — `documentIngestionService`: dois `delete` com o erro explicitamente jogado fora
+### Etapa 214 — `documentIngestionService`: dois `delete` com o erro explicitamente jogado fora
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16776,16 +18386,16 @@ ficou fora do alcance da regra que o próprio repositório já considera obrigat
 3. `:40` e `:220`: convenção da 186.
 4. **Atalho tentador a evitar:** trocar `.then(() => {}, () => {})` por `.catch(() => {})`. O lint não
    reclama, o padrão de busca do guard não casa mais, e o erro continua jogado fora — você teria escondido o
-   defeito do guard que a etapa 210 vai ligar. O handler precisa **fazer** alguma coisa.
+   defeito do guard que a etapa 222 vai ligar. O handler precisa **fazer** alguma coisa.
 
 **Arquivos e objetos a tocar:** `src/services/documentIngestionService.ts`.
 
 **Não tocar / armadilhas:** não altere `src/test/silent-error-guard.test.ts` nesta etapa — estendê-lo para
-`src/` é a etapa 210, e ele vai **falhar** até esta etapa estar mergeada; essa é a ordem correta.
+`src/` é a etapa 222, e ele vai **falhar** até esta etapa estar mergeada; essa é a ordem correta.
 **Armadilha:** este arquivo usa o client `supabase` (auth) para `from()`, contra o ADR-006. É achado
 separado; não misture.
 
-**Depende de:** 196 · **Libera:** 220
+**Depende de:** 208 · **Libera:** 244
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -16811,7 +18421,7 @@ Esperado: o `grep` sai **sem nenhuma linha** (hoje devolve 2: `:262` e `:263`); 
 
 ---
 
-### Etapa 203 — `cerebroService`: totais do Super Cérebro que viram zero quando falham
+### Etapa 215 — `cerebroService`: totais do Super Cérebro que viram zero quando falham
 
 **Onda / Severidade / Camada:** 5 / **Média** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16847,10 +18457,10 @@ válido do domínio.
 
 **Não tocar / armadilhas:** não altere `src/test/cerebro-service.test.ts` para "fazer passar" sem olhar — se
 um caso existente esperava zero em cenário de erro, esse caso documenta o defeito; atualize-o dizendo por quê.
-**Armadilha:** os consumidores são as abas do Super Cérebro, que as etapas 211–203 vão tratar; se esta etapa
+**Armadilha:** os consumidores são as abas do Super Cérebro, que as etapas 203–223 vão tratar; se esta etapa
 entrar antes, essas abas podem ficar em branco. Faça 201 antes, ou as duas juntas.
 
-**Depende de:** 196 · **Libera:** 220, 221, 222, 223
+**Depende de:** 208 · **Libera:** 244, 245, 246, 247
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -16875,7 +18485,7 @@ função de totais **rejeita** em vez de devolver `0`.
 
 ---
 
-### Etapa 204 — Métricas de agente: `agentsService`, `agentDailyMetricsService`, `agentEvolutionService`, `agentTracesService`
+### Etapa 216 — Métricas de agente: `agentsService`, `agentDailyMetricsService`, `agentEvolutionService`, `agentTracesService`
 
 **Onda / Severidade / Camada:** 5 / **Média** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16919,10 +18529,10 @@ teste cobrindo caminhos de erro (`src/test/agents-service.test.ts:42-45`, caso
 
 **Não tocar / armadilhas:** não toque nas funções de `agentsService` já cobertas e corretas
 (`getAgentById`, `getAgentFailures`). **Armadilha:** `agentDailyMetricsService` alimenta
-`src/components/agents/detail/AgentRichMetrics.tsx:31,38,43` (3 `useQuery`), tratado na etapa 216 — se esta
+`src/components/agents/detail/AgentRichMetrics.tsx:31,38,43` (3 `useQuery`), tratado na etapa 228 — se esta
 entrar antes, aquele painel pode ficar em branco.
 
-**Depende de:** 196 · **Libera:** 220, 226
+**Depende de:** 208 · **Libera:** 244, 250
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -16948,7 +18558,7 @@ completo antes de abrir a PR se tocar `agentsService`, porque ele tem muitos con
 
 ---
 
-### Etapa 205 — Simulação e versões de prompt: `agentPromptSimulationService`, `agentSkillLoadService`, `promptVersionService`
+### Etapa 217 — Simulação e versões de prompt: `agentPromptSimulationService`, `agentSkillLoadService`, `promptVersionService`
 
 **Onda / Severidade / Camada:** 5 / **Média** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -16968,7 +18578,7 @@ completo antes de abrir a PR se tocar `agentsService`, porque ele tem muitos con
 
 **Causa raiz:** convenção ausente (186). O caso de `promptVersionService:114` é agravado por ser a primeira
 metade de um par "desativa a antiga, ativa a nova" sem transação — mesma classe de defeito de
-`knowledgeManagementService:326-327` (etapa 201).
+`knowledgeManagementService:326-327` (etapa 213).
 
 **Caminho recomendado:**
 
@@ -16991,7 +18601,7 @@ achado separado. **Armadilha:** se a correção de `:114` revelar que não exist
 ativação está em outro arquivo ou no banco), **pare e registre**: o problema é maior que tratamento de erro e
 precisa de desenho, não de patch.
 
-**Depende de:** 196 · **Libera:** 220
+**Depende de:** 208 · **Libera:** 244
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17016,7 +18626,7 @@ teste confirma que a ativação da nova versão **não** foi chamada (`expect(db
 
 ---
 
-### Etapa 206 — Família de skills: 8 arquivos, uma chamada cada
+### Etapa 218 — Família de skills: 8 arquivos, uma chamada cada
 
 **Onda / Severidade / Camada:** 5 / **Média** / Services
 **Achados resolvidos:** SRV-ERR-01
@@ -17051,7 +18661,7 @@ uma linha seriam oito revisões para o mesmo raciocínio.
    PostgREST. Aqui a correção não é só verificar: é decidir se a função devolve dado ou devolve a resposta.
    Devolva dado (`data`) e lance no erro, para ficar igual às outras nove.
 4. **Atalho tentador a evitar:** criar `skillQuery()` compartilhado para os oito arquivos. Mesmo argumento da
-   etapa 196, item 5.
+   etapa 208, item 5.
 
 **Arquivos e objetos a tocar:** os oito arquivos listados acima.
 
@@ -17060,7 +18670,7 @@ linhas e qualquer diff largo nele é irrevisável. **Armadilha:** `marketplaceSe
 `.eq('is_public', true)` — é caminho público; passar a lançar muda o comportamento de uma tela que pode estar
 visível sem login. Confira o consumidor antes (`grep -rn "marketplaceService" src/`).
 
-**Depende de:** 196 · **Libera:** 220, 229
+**Depende de:** 208 · **Libera:** 244, 253
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17087,7 +18697,7 @@ Esperado: suítes verdes e eslint com **0 erros** (as regras `nexus-design/*` e
 
 ---
 
-### Etapa 207 — Segurança e auditoria: `securityService`, `auditLogService`, `pentestService`
+### Etapa 219 — Segurança e auditoria: `securityService`, `auditLogService`, `pentestService`
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services + Segurança
 **Achados resolvidos:** SRV-ERR-01
@@ -17111,10 +18721,10 @@ verdade. O mesmo raciocínio está escrito em `src/test/silent-error-guard.test.
 
 **Caminho recomendado:**
 
-1. Trate `:36` e `:73` (resolução de workspace) como a etapa 198 item 2: separe "não pertence a workspace"
+1. Trate `:36` e `:73` (resolução de workspace) como a etapa 210 item 2: separe "não pertence a workspace"
    (`data === null`, `error === null`) de "não consegui perguntar" (`error !== null`). Em código de segurança
    essa distinção é obrigatória — confundir as duas é falhar aberto.
-2. `securityService.ts:85` e `pentestService.ts:72`: lance. E, nos componentes correspondentes (etapa 214),
+2. `securityService.ts:85` e `pentestService.ts:72`: lance. E, nos componentes correspondentes (etapa 226),
    a renderização de erro aqui não pode ser discreta: um painel de segurança que falhou precisa dizer
    "não foi possível consultar", não mostrar lista vazia.
 3. **Atalho tentador a evitar:** devolver lista vazia com uma flag (`{ alerts: [], degraded: true }`). Cria
@@ -17127,9 +18737,9 @@ verdade. O mesmo raciocínio está escrito em `src/test/silent-error-guard.test.
 **Não tocar / armadilhas:** não altere `src/lib/securityGuards.ts` (lógica local de PII/injection, sem
 banco). **Armadilha:** `auditLogService` alimenta `src/components/admin/AuditTrailPanel.tsx:71` e
 `src/components/security/AuditLogSection.tsx:10`, os dois com `refetchInterval` ou polling; coordene com a
-etapa 214 para não trocar "lista vazia" por "tela em branco".
+etapa 226 para não trocar "lista vazia" por "tela em branco".
 
-**Depende de:** 196 · **Libera:** 220, 224
+**Depende de:** 208 · **Libera:** 244, 248
 
 **Risco e como reverter:** baixo no código. Reverter: `git revert`.
 
@@ -17157,7 +18767,7 @@ workspace" **sem** lançar — provando que os dois casos ficaram separados.
 
 ---
 
-### Etapa 208 — Custo e deploy: `billingService`, `costAnomalyService`, `deploymentsService`
+### Etapa 220 — Custo e deploy: `billingService`, `costAnomalyService`, `deploymentsService`
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Services + Custo
 **Achados resolvidos:** SRV-ERR-01
@@ -17195,7 +18805,7 @@ achado COST-03, de outra onda. **Armadilha:** `billingService` tem suíte existe
 (`src/test/billing-service.test.ts`); se houver caso esperando `null`/`[]` em cenário de erro, atualize-o no
 mesmo commit e diga no corpo da PR.
 
-**Depende de:** 196 · **Libera:** 220, 234
+**Depende de:** 208 · **Libera:** 244, 258
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17220,7 +18830,7 @@ Esperado: suítes verdes com um caso novo por função tocada em que `error` inj
 
 ---
 
-### Etapa 209 — Resto da camada: `restorePresetsService`, `workflowsService`, `chatThreadService` — e corrigir 3 falsos positivos do inventário
+### Etapa 221 — Resto da camada: `restorePresetsService`, `workflowsService`, `chatThreadService` — e corrigir 3 falsos positivos do inventário
 
 **Onda / Severidade / Camada:** 5 / **Média** / Services
 **Achados resolvidos:** SRV-ERR-01 (encerramento do achado)
@@ -17231,7 +18841,7 @@ Esperado: suítes verdes com um caso novo por função tocada em que `error` inj
   descartado.
 - `src/services/workflowsService.ts:70` e `:128` — `const { data: stepsData } = await supabaseExternal.from('workflow_steps')…`
   sem `error`: **as etapas do workflow carregam vazias quando a consulta falha** — e vazio, aqui, é o mesmo
-  sintoma do achado de perda de dado em `use-workflow-persistence` (etapas 073–065).
+  sintoma do achado de perda de dado em `use-workflow-persistence` (etapas 065–085).
 - `src/services/chatThreadService.ts:276` —
   `const { data: messages, error: msgError } = await supabaseExternal…` — `msgError` **destruturado e nunca
   lido** (a segunda das 2 ocorrências de §8.2 do inventário). Mensagens do chat somem sem sinal.
@@ -17257,7 +18867,7 @@ quebrou o reconhecimento da atribuição.
 
 1. Corrija os seis pontos reais. `chatThreadService.ts:276` primeiro: `msgError` já existe, só falta
    `if (msgError) throw msgError;` — é a correção de uma linha com o maior efeito do arquivo.
-2. `workflowsService.ts:70` e `:128`: lance. Isso é pré-requisito para as etapas 073–065 fazerem sentido —
+2. `workflowsService.ts:70` e `:128`: lance. Isso é pré-requisito para as etapas 065–085 fazerem sentido —
    não dá para corrigir a perda de etapas de workflow enquanto a leitura das etapas devolve vazio em silêncio.
 3. `restorePresetsService.ts:50`, `:82`: escritas, lance.
 4. No corpo da PR, registre os quatro falsos positivos acima. Quem for conferir o achado SRV-ERR-01 depois
@@ -17265,7 +18875,7 @@ quebrou o reconhecimento da atribuição.
    é churn puro.
 5. **Atalho tentador a evitar:** usar `workspaceContextService.wrapErr` nos outros arquivos. Ele é a
    referência de **forma**, não uma biblioteca: é uma função local, não exportada, e exportá-la para 30
-   arquivos é a abstração que a etapa 196 item 5 manda não criar.
+   arquivos é a abstração que a etapa 208 item 5 manda não criar.
 
 **Arquivos e objetos a tocar:** `src/services/restorePresetsService.ts`, `src/services/workflowsService.ts`,
 `src/services/chatThreadService.ts`.
@@ -17276,7 +18886,7 @@ quebrou o reconhecimento da atribuição.
 `chatThreadService` também (`src/test/chat-thread-service.test.ts`); rode as duas antes de tocar, para ter
 baseline.
 
-**Depende de:** 196 · **Libera:** 220
+**Depende de:** 208 · **Libera:** 244
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17302,7 +18912,7 @@ desestruturação). Mais um caso novo: `error` injetado em `chat_messages` → a
 
 ---
 
-### Etapa 210 — Estender o guard de erro engolido, que já existe, para `src/`
+### Etapa 222 — Estender o guard de erro engolido, que já existe, para `src/`
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Testes / Guard de regressão
 **Achados resolvidos:** SRV-ERR-01 (trava a regressão)
@@ -17314,7 +18924,7 @@ desestruturação). Mais um caso novo: `error` injetado em `chat_messages` → a
 acumular sem nenhum sinal de CI. Medido agora:
 
 - `.then(() => {}, () => {})` em `src/`: **4 ocorrências** — `src/services/documentIngestionService.ts:262`,
-  `:263` (etapa 202) e `src/stores/agentBuilderStore.ts:265-267`, `:290-293` (etapas 227/219/225).
+  `:263` (etapa 214) e `src/stores/agentBuilderStore.ts:265-267`, `:290-293` (etapas 239/219/225).
 - `catch` literalmente vazio em `src/`: **zero** (a única linha que casa é o próprio comentário do guard,
   `src/test/silent-error-guard.test.ts:38`). Essa regra passa de graça e fica travada para o futuro.
 
@@ -17323,7 +18933,7 @@ escopo ficou colado ao incidente. A regra é geral; o diretório não.
 
 **Caminho recomendado:**
 
-1. Faça esta etapa **por último** no bloco 186–199, e **depois** das etapas 202, 217, 219 e 225 — são elas
+1. Faça esta etapa **por último** no bloco 186–199, e **depois** das etapas 214, 217, 219 e 225 — são elas
    que removem as 4 ocorrências. Ligar o guard antes deixa a `main` vermelha.
 2. A mudança é pequena e de propósito: acrescente `src` à lista de diretórios varridos, mantendo
    `supabase/functions`. Não reescreva o arquivo; é um diff de poucas linhas, como manda o `AGENTS.md`.
@@ -17356,10 +18966,10 @@ de `src/test`, regex `EMPTY_REJECTION_HANDLER`, limiar de `:48`).
 
 **Não tocar / armadilhas:** **não** mexa em `.github/workflows/` — o job `Unit Tests` já roda `vitest` e já é
 check obrigatório da `main`; nada de CI precisa mudar. Não estenda o guard a `supabase/migrations/` nem a
-`scripts/`. **Armadilha principal:** rodar o guard estendido antes das etapas 202/217/219/225 → 4 falhas, que
+`scripts/`. **Armadilha principal:** rodar o guard estendido antes das etapas 214/217/219/225 → 4 falhas, que
 são verdadeiras; não as silencie com exclusão de arquivo.
 
-**Depende de:** 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 227, 229, 235 ·
+**Depende de:** 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 239, 241, 247 ·
 **Libera:** — (fecha o achado)
 
 **Risco e como reverter:** baixo em código, mas **é um portão**: a partir daqui qualquer PR que engula erro
@@ -17376,7 +18986,7 @@ dando falso positivo demonstrado).
 npx vitest run src/test/silent-error-guard.test.ts
 ```
 
-Esperado **antes** das etapas 202/217/219/225: falha listando os 4 arquivos. Esperado **depois**: exit 0.
+Esperado **antes** das etapas 214/217/219/225: falha listando os 4 arquivos. Esperado **depois**: exit 0.
 Teste negativo (prova que o guard funciona): acrescente `.then(() => {}, () => {})` numa cópia local de
 qualquer arquivo de `src/services/` e rode de novo → tem de **falhar** apontando esse arquivo. Desfaça a cópia
 e registre as três saídas.
@@ -17391,7 +19001,7 @@ e registre as três saídas.
 
 ---
 
-### Etapa 211 — Criar o componente de estado de erro de consulta (`QueryErrorState`) e fixar a ordem dos três estados
+### Etapa 223 — Criar o componente de estado de erro de consulta (`QueryErrorState`) e fixar a ordem dos três estados
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface (design system interno)
 **Achados resolvidos:** UI-STATE-01 (abre o bloco 202–215; não fecha nenhuma tela sozinha)
@@ -17469,9 +19079,9 @@ mudá-los afeta todas as telas de uma vez. **Armadilha:** não exporte o compone
 circular em potencial; importe pelo caminho direto `@/components/shared/QueryErrorState`, como fazem as
 referências citadas.
 
-**Depende de:** 196, 203 · **Libera:** 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236
+**Depende de:** 208, 215 · **Libera:** 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260
 
-**Risco e como reverter:** praticamente nulo — é arquivo novo, sem consumidor até a etapa 212. Reverter:
+**Risco e como reverter:** praticamente nulo — é arquivo novo, sem consumidor até a etapa 224. Reverter:
 apagar os dois arquivos.
 
 **Precisa de aprovação humana antes do merge:** **não** (componente de front novo, sem DDL, sem segredo,
@@ -17500,7 +19110,7 @@ regra); (c) `tsc` sem erro novo (baseline da auditoria: 0 erros).
 
 ---
 
-### Etapa 212 — Super Cérebro, abas principais: falha de rede deixa de virar "zero documentos"
+### Etapa 224 — Super Cérebro, abas principais: falha de rede deixa de virar "zero documentos"
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface
 **Achados resolvidos:** UI-STATE-01 (4 de 59: `OverviewTab`, `KnowledgeAreasTab`, `KnowledgeHealthTab`, `KnowledgeGraphTab`)
@@ -17519,9 +19129,9 @@ primeiro. Confirmado no código de hoje:
   Dos quatro, `KnowledgeAreasTab` e `KnowledgeHealthTab` também estão na lista dos **17 sem estado vazio**
   (inventário §6.3), então aqui os três estados entram juntos.
 
-**Causa raiz:** o serviço por baixo (`cerebroService`, etapa 203) devolvia `0`/`[]` em caso de falha, e o
-componente foi escrito contra esse contrato. Mesmo depois da etapa 203 fazer o serviço lançar, **a tela
-continua errada** até ler `isError` — a etapa 203 só move o problema de lugar.
+**Causa raiz:** o serviço por baixo (`cerebroService`, etapa 215) devolvia `0`/`[]` em caso de falha, e o
+componente foi escrito contra esse contrato. Mesmo depois da etapa 215 fazer o serviço lançar, **a tela
+continua errada** até ler `isError` — a etapa 215 só move o problema de lugar.
 
 **Caminho recomendado:**
 
@@ -17529,7 +19139,7 @@ continua errada** até ler `isError` — a etapa 203 só move o problema de luga
    lançar, e enquanto esta etapa não entrar, as quatro abas trocam "zero" por **branco** — uma regressão
    visível. Se por algum motivo você executar a 202 antes da 193, nada quebra: `isError` simplesmente nunca
    fica `true` e o código novo fica dormente. Logo: **202 antes de 193 é seguro, 193 sem 202 não é.**
-2. Use `QueryErrorState` da etapa 211, `variant="block"`, passando o `refetch` que **já existe** em três dos
+2. Use `QueryErrorState` da etapa 223, `variant="block"`, passando o `refetch` que **já existe** em três dos
    quatro (`KnowledgeAreasTab.tsx:39`, `KnowledgeHealthTab.tsx:28`, `KnowledgeGraphTab.tsx:26`). Em
    `OverviewTab` acrescente `refetch` à desestruturação.
 3. Siga a sequência de `src/components/crm/CadenceRunsPanel.tsx:106-125`, nessa ordem exata:
@@ -17538,7 +19148,7 @@ continua errada** até ler `isError` — a etapa 203 só move o problema de luga
    três ramos.
 4. Em `OverviewTab.tsx`, com duas consultas independentes, **não** junte os dois erros num só banner no topo.
    Cada bloco mostra o erro da consulta que o alimenta — é o que permite a tela ficar parcialmente útil
-   quando só uma falha. Esse é o mesmo raciocínio do item 7 da etapa 211.
+   quando só uma falha. Esse é o mesmo raciocínio do item 7 da etapa 223.
 5. **Atalho tentador a evitar:** trocar `stats?.total ?? 0` por `stats?.total ?? '—'` e declarar o problema
    resolvido. Travessão no lugar do zero melhora, mas continua não dizendo que houve falha nem oferecendo
    "tentar de novo", e deixa a tela sem sinal nenhum nos logs do operador. O achado é sobre **não ter o que
@@ -17552,11 +19162,11 @@ continua errada** até ler `isError` — a etapa 203 só move o problema de luga
 
 **Não tocar / armadilhas:** não altere nenhum `queryKey` nem `queryFn` — mudança de chave invalida cache de
 quem já está com a tela aberta e não tem nada a ver com o achado. Não toque em `src/services/cerebroService.ts`
-(é a etapa 203). **Armadilha:** `KnowledgeAreasTab.tsx:39` tem `isFetching` separado de `isLoading`, usado
+(é a etapa 215). **Armadilha:** `KnowledgeAreasTab.tsx:39` tem `isFetching` separado de `isLoading`, usado
 para o indicador do botão de recarregar; `isFetching` fica `true` **também** durante as tentativas de retry
 de uma consulta que vai falhar — não use `isFetching` para decidir se mostra o erro, use `isError`.
 
-**Depende de:** 203, 211 · **Libera:** 235
+**Depende de:** 215, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo; o risco é de percepção, não técnico: telas que hoje mostram números
 passam a mostrar erro quando o banco não responde. É o objetivo. Reverter: `git revert`.
@@ -17588,7 +19198,7 @@ Supabase no DevTools, abra a aba Áreas de Conhecimento e registre o print — e
 
 ---
 
-### Etapa 213 — Super Cérebro, abas analíticas e notebook: 6 telas de relatório sem sinal de falha
+### Etapa 225 — Super Cérebro, abas analíticas e notebook: 6 telas de relatório sem sinal de falha
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface
 **Achados resolvidos:** UI-STATE-01 (6 de 59: `DecayDetectionTab`, `EntityResolutionTab`, `ExpertDiscoveryTab`, `TemporalGraphTab`, `notebook/AdvancedSearchPanel`, `notebook/SourcesPanel`)
@@ -17621,13 +19231,13 @@ acredita nela.
    resolver nada. O que falta é o ramo `isError`, não o default.
 3. `QueryErrorState` com `variant="block"` nas quatro abas (ocupam a área do conteúdo) e `variant="inline"`
    nos dois painéis do notebook (vivem dentro de um card ao lado do conteúdo). A referência de cada forma
-   está na etapa 211, item 2.
+   está na etapa 223, item 2.
 4. Em `SourcesPanel.tsx:29`, acrescente **os três** estados: `isLoading` com `Skeleton`, `isError` com
    `QueryErrorState`, e o vazio que já existe. Para o skeleton, o componente pronto é
    `src/components/shared/PageSkeleton.tsx` (`ListSkeleton`) — é o que o repositório usa; **não** use
    `src/components/shared/DashboardSkeleton.tsx`, que é órfão confirmado (inventário §3.1 #16) e usa
    `Math.random()` na altura das barras.
-5. Em `TemporalGraphTab.tsx:85,99`, um erro por bloco, não um banner único — igual ao item 4 da etapa 212.
+5. Em `TemporalGraphTab.tsx:85,99`, um erro por bloco, não um banner único — igual ao item 4 da etapa 224.
 6. **Atalho tentador a evitar:** em `AdvancedSearchPanel`, reaproveitar o texto de vazio ("nenhum
    resultado") com um ícone vermelho. O texto precisa ser **diferente** e dizer o que fazer: "Não foi
    possível buscar agora" + botão de tentar de novo. Vazio e falha com a mesma frase é o achado.
@@ -17641,13 +19251,13 @@ acredita nela.
 `src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx`,
 `src/components/super-cerebro/notebook/SourcesPanel.tsx`.
 
-**Não tocar / armadilhas:** não toque nos serviços (`cerebroService`, `notesService` — etapas 203 e 189). Não
-renomeie nada: `EntityResolutionTab` e `DataHubIdentityResolutionTab` (etapa 215) são telas diferentes e com
+**Não tocar / armadilhas:** não toque nos serviços (`cerebroService`, `notesService` — etapas 215 e 189). Não
+renomeie nada: `EntityResolutionTab` e `DataHubIdentityResolutionTab` (etapa 227) são telas diferentes e com
 nomes parecidos, confundi-las é fácil. **Armadilha:** `AdvancedSearchPanel` roda com `enabled` dependendo do
 termo digitado; com `enabled: false` o estado é `isPending` **sem** `isLoading`/`isError`, então não renderize
 erro antes da primeira busca — guarde com a mesma condição do `enabled`.
 
-**Depende de:** 199, 203, 211 · **Libera:** 235
+**Depende de:** 211, 215, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17676,7 +19286,7 @@ caso rejeitado mostrando o alerta.
 
 ---
 
-### Etapa 214 — Segurança e auditoria: a tela que audita não sabe quando parou de ver
+### Etapa 226 — Segurança e auditoria: a tela que audita não sabe quando parou de ver
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface + Segurança
 **Achados resolvidos:** UI-STATE-01 (5 de 59: `security/AuditLogSection`, `admin/AuditTrailPanel`, `security/AccessControlPanel`, `security/GuardrailPolicies`, `security/GuardrailsLibrary`) + o estado vazio de `admin/DetectorSloCard`
@@ -17720,7 +19330,7 @@ quem lê não tem como suspeitar. É o mesmo raciocínio que o comentário de
    evento encontrado no período ou falha de leitura". Frase ambígua é pior que frase errada: o operador não
    sabe o que fazer com ela. São dois estados, dois textos, dois comportamentos (um oferece "tentar de
    novo", o outro não).
-6. **Segundo atalho a evitar:** relatar o erro só no `logger`. Os serviços por baixo (etapa 207) já vão
+6. **Segundo atalho a evitar:** relatar o erro só no `logger`. Os serviços por baixo (etapa 219) já vão
    logar; o que falta é o **operador** saber, olhando a tela, que a lista é incompleta.
 
 **Arquivos e objetos a tocar:** `src/components/security/AuditLogSection.tsx`,
@@ -17735,7 +19345,7 @@ RLS nem policy de banco: a tela mostrando menos linhas por RLS é achado de outr
 `AccessControlPanel` é um arquivo de 389 linhas com três consultas em pontos distantes (`:137`, `:238`,
 `:334`); trate as três, mas em três diffs pequenos e localizados — não reorganize o arquivo.
 
-**Depende de:** 207, 211 · **Libera:** 235
+**Depende de:** 219, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo em código. Reverter: `git revert`.
 
@@ -17764,7 +19374,7 @@ Esperado, como asserção explícita: com a consulta rejeitada, `queryByText(/Ne
 
 ---
 
-### Etapa 215 — Conhecimento e DataHub: detalhe de base e resolução de identidade
+### Etapa 227 — Conhecimento e DataHub: detalhe de base e resolução de identidade
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface
 **Achados resolvidos:** UI-STATE-01 (2 de 59: `knowledge/KnowledgeBaseDetail`, `datahub/DataHubIdentityResolutionTab`) + o estado vazio de `datahub/DataHubHealthTab`
@@ -17803,12 +19413,12 @@ não é um erro invisível, são três.
 **Arquivos e objetos a tocar:** `src/components/knowledge/KnowledgeBaseDetail.tsx`,
 `src/components/datahub/DataHubIdentityResolutionTab.tsx`, `src/components/datahub/DataHubHealthTab.tsx`.
 
-**Não tocar / armadilhas:** não toque em `src/services/knowledgeService.ts` (etapa 197) nem em
+**Não tocar / armadilhas:** não toque em `src/services/knowledgeService.ts` (etapa 209) nem em
 `src/components/datahub/DataBrowser.tsx` (PR #283). **Armadilha:** `KnowledgeBaseDetail` tem 512 linhas e as
 três consultas ficam juntas no topo, mas os renders ficam espalhados — localize cada ponto de render pelo
 nome da variável (`collections`, `documents`, `chunks`) antes de editar, e não mova blocos de lugar.
 
-**Depende de:** 197, 211 · **Libera:** 235
+**Depende de:** 209, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17835,7 +19445,7 @@ cabeçalho da base renderiza **e** o alerta aparece só no painel de documentos.
 
 ---
 
-### Etapa 216 — Detalhe do agente: métricas, falhas e drill-down sem sinal de falha
+### Etapa 228 — Detalhe do agente: métricas, falhas e drill-down sem sinal de falha
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface
 **Achados resolvidos:** UI-STATE-01 (6 de 59: `agents/detail/AgentRichMetrics`, `agents/detail/AgentFailuresTable`, `agents/detail/DayDrillDownDrawer`, `agents/detail/RestorePresetMenu`, `agents/RecentCurationsPanel`, `agents/A2ARegistry`) + o estado vazio de `AgentRichMetrics` e `A2ARegistry`
@@ -17844,7 +19454,7 @@ cabeçalho da base renderiza **e** o alerta aparece só no painel de documentos.
 cala. Confirmado hoje:
 
 - `src/components/agents/detail/AgentRichMetrics.tsx:31`, `:38`, `:43`, `:48` — **quatro** `useQuery`
-  (uso, uso estendido, traces, alertas), nenhuma com `error`. Esta é a tela que a etapa 204 cita
+  (uso, uso estendido, traces, alertas), nenhuma com `error`. Esta é a tela que a etapa 216 cita
   explicitamente: com `agentDailyMetricsService` passando a lançar, aqui é onde o erro tem de aparecer. Está
   também na lista dos 17 **sem estado vazio** (§6.3) — hoje não distingue "agente novo, sem execução" de
   "não consegui ler as métricas".
@@ -17871,17 +19481,17 @@ de resultado neutro.
 2. Em `AgentFailuresTable`, o texto do erro precisa ser explícito sobre o risco:
    "Não foi possível carregar as falhas — a lista abaixo pode estar incompleta". Nunca deixe a tabela vazia
    renderizada **ao lado** do erro: com `isError`, não renderize a tabela.
-3. Em `AgentRichMetrics`, com quatro consultas, um erro por bloco (etapa 211, item 7). O arquivo já separa
+3. Em `AgentRichMetrics`, com quatro consultas, um erro por bloco (etapa 223, item 7). O arquivo já separa
    `usageLoading` de `tracesLoading` (`:31`, `:43`), então a granularidade por bloco já está no desenho —
    siga-a para o erro. Acrescente também o estado vazio que falta.
 4. Em `RecentCurationsPanel.tsx:116`, a consulta é de **identidade** (`currentUserId`), não de conteúdo: o
    tratamento certo não é um banner, é **não habilitar as ações** que dependem dela. Falhar aberto numa
-   decisão de permissão é o mesmo defeito do achado HK-GUARD-01 (etapa 234) em outra camada.
+   decisão de permissão é o mesmo defeito do achado HK-GUARD-01 (etapa 246) em outra camada.
 5. **Atalho tentador a evitar:** mexer em `src/components/agents/detail/SLOPanel.tsx`. É órfão confirmado
    (inventário §3.1 #2) — a versão viva é `InteractiveSLOPanel.tsx`, usada em `AgentRichMetrics.tsx:17,210`.
    Corrigir órfão é churn: ninguém vê.
 6. **Segundo atalho a evitar:** adicionar um `<ErrorBoundary>` em volta do detalhe do agente e declarar o
-   grupo resolvido. `ErrorBoundary.tsx:27-28` não captura `useQuery` rejeitada (etapa 211, problema de hoje).
+   grupo resolvido. `ErrorBoundary.tsx:27-28` não captura `useQuery` rejeitada (etapa 223, problema de hoje).
 
 **Arquivos e objetos a tocar:** `src/components/agents/detail/AgentRichMetrics.tsx`,
 `src/components/agents/detail/AgentFailuresTable.tsx`, `src/components/agents/detail/DayDrillDownDrawer.tsx`,
@@ -17890,9 +19500,9 @@ de resultado neutro.
 
 **Não tocar / armadilhas:** não toque em `src/components/agents/detail/SLOPanel.tsx` (órfão) nem em
 `src/pages/AgentsPage.tsx` (alterado na PR #283, commit `7037687`). **Armadilha:** `RecentCurationsPanel` tem
-748 linhas e já usa `useQueryClient` (`:126`); não confunda invalidação de cache (achado HK-CACHE-01, etapa 235) com estado de erro — aqui só o segundo.
+748 linhas e já usa `useQueryClient` (`:126`); não confunda invalidação de cache (achado HK-CACHE-01, etapa 247) com estado de erro — aqui só o segundo.
 
-**Depende de:** 204, 211 · **Libera:** 235
+**Depende de:** 216, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17919,7 +19529,7 @@ Esperado: em `AgentFailuresTable` com a consulta rejeitada, `getByRole('alert')`
 
 ---
 
-### Etapa 217 — Agent Builder: handoff, observabilidade e skills do editor
+### Etapa 229 — Agent Builder: handoff, observabilidade e skills do editor
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface
 **Achados resolvidos:** UI-STATE-01 (3 de 59: `agent-builder/HandoffPanel`, `agent-builder/modules/ObservabilityModule`, `agent-builder/modules/SkillsModule`) + o estado vazio de `ObservabilityModule`
@@ -17953,7 +19563,7 @@ configuração incompleta sem perceber.
    tem autosave a cada 5 s (`src/stores/agentBuilderStore.ts:99-105`, achado HK-SAVE-01) e re-render
    frequente; toast ligado a consulta aqui vira ruído contínuo. Erro **no lugar do conteúdo**, uma vez.
 5. **Segundo atalho a evitar:** aproveitar a passagem para "arrumar" o `useQueryClient` já presente em
-   `:372`/`:40` e acrescentar invalidações. Invalidação de cache é o achado HK-CACHE-01 (etapa 235), com
+   `:372`/`:40` e acrescentar invalidações. Invalidação de cache é o achado HK-CACHE-01 (etapa 247), com
    outro desenho e outro teste; misturar os dois na mesma PR torna impossível dizer qual mudança causou qual
    efeito.
 
@@ -17961,11 +19571,11 @@ configuração incompleta sem perceber.
 `src/components/agent-builder/modules/ObservabilityModule.tsx`,
 `src/components/agent-builder/modules/SkillsModule.tsx`.
 
-**Não tocar / armadilhas:** não toque em `src/stores/agentBuilderStore.ts` (etapas 227–219, 225) nem em
-`src/components/agent-builder/AgentBuilderLayout.tsx` (etapa 235). **Armadilha:** `ObservabilityModule` tem
+**Não tocar / armadilhas:** não toque em `src/stores/agentBuilderStore.ts` (etapas 219–239, 225) nem em
+`src/components/agent-builder/AgentBuilderLayout.tsx` (etapa 247). **Armadilha:** `ObservabilityModule` tem
 542 linhas; localize `:378` e `:392` e mexa só nos dois blocos de render correspondentes.
 
-**Depende de:** 211 · **Libera:** 235
+**Depende de:** 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -17992,7 +19602,7 @@ instalar está `disabled`.
 
 ---
 
-### Etapa 218 — Home, notificações e paleta de comandos: o que todo usuário vê primeiro
+### Etapa 230 — Home, notificações e paleta de comandos: o que todo usuário vê primeiro
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface
 **Achados resolvidos:** UI-STATE-01 (4 de 59 vivos: `dashboard/ActivityFeed`, `dashboard/DashboardAlerts`, `shared/NotificationsDrawer`, `shared/CommandPalette`) + o estado vazio de `openclaw/OpenclawStatusBadge` e `shared/SystemHealthBanner`
@@ -18004,7 +19614,7 @@ instalar está `disabled`.
   atividade.
 - `src/components/dashboard/DashboardAlerts.tsx:10` — `{ data: alerts = [] }`, **sem `isLoading`** (lista dos
   13, §6.2), e o render faz `return null` quando vazio (§6.4). Resultado: **a faixa de alertas desaparece
-  inteira na falha**, sem deixar rastro. É o mesmo padrão de `ApprovalQueuePanel` descrito na etapa 196.
+  inteira na falha**, sem deixar rastro. É o mesmo padrão de `ApprovalQueuePanel` descrito na etapa 208.
 - `src/components/shared/NotificationsDrawer.tsx:51` — `{ data: dbAlerts = [] }`, **sem `isLoading`**;
   o sino de notificação mostra zero.
 - `src/components/shared/CommandPalette.tsx:138`, `:152`, `:166`, `:180` — **quatro** consultas (agentes,
@@ -18023,7 +19633,7 @@ renderiza é churn puro. Com isso, dos 59 do achado, **3 são órfãos** (estes 
 
 **Causa raiz:** peça ausente — e, em `DashboardAlerts`, o agravante do `return null`: um componente que
 escolhe desaparecer em vez de mostrar estado não tem onde pendurar o erro. É a mesma decisão de desenho que a
-etapa 196 corrige em `ApprovalQueuePanel.tsx:44-45`.
+etapa 208 corrige em `ApprovalQueuePanel.tsx:44-45`.
 
 **Caminho recomendado:**
 
@@ -18034,7 +19644,7 @@ etapa 196 corrige em `ApprovalQueuePanel.tsx:44-45`.
    de erro, discreta, com "tentar de novo". Siga a forma de
    `src/components/shared/SystemHealthBanner.tsx:50-62`, que é exatamente esse caso e já está no repositório.
 3. Em `CommandPalette`, com quatro consultas e uma única caixa de resultado, **aqui** sim um aviso agregado é
-   o certo — e é a exceção à regra do item 7 da etapa 211. Motivo: o usuário não vê quatro listas, vê uma.
+   o certo — e é a exceção à regra do item 7 da etapa 223. Motivo: o usuário não vê quatro listas, vê uma.
    Mostre uma linha no rodapé da paleta: "Alguns resultados podem estar faltando (falha ao buscar agentes)".
    Não esconda a paleta nem bloqueie a digitação.
 4. `OpenclawStatusBadge` e `SystemHealthBanner` recebem **apenas** o estado vazio.
@@ -18055,7 +19665,7 @@ existente (`src/test/notifications-drawer.test.tsx`) — rode-a **antes** de edi
 caso lá esperar lista vazia em cenário de erro, esse caso documenta o defeito e muda no mesmo commit, dito no
 corpo da PR.
 
-**Depende de:** 211 · **Libera:** 235
+**Depende de:** 223 · **Libera:** 259
 
 **Risco e como reverter:** médio-baixo: são componentes montados em **toda** página logada
 (`NotificationsDrawer`, `CommandPalette`, `SystemHealthBanner`), então um erro de render aqui aparece em todo
@@ -18086,7 +19696,7 @@ Esperado: suíte existente de `NotificationsDrawer` continua verde; caso novo co
 
 ---
 
-### Etapa 219 — Skills: catálogo, recomendação e seleção — listas que decidem o que o agente pode fazer
+### Etapa 231 — Skills: catálogo, recomendação e seleção — listas que decidem o que o agente pode fazer
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface
 **Achados resolvidos:** UI-STATE-01 (5 de 59: `skills/SkillAutoRecommendationsPanel`, `skills/SkillLibraryInstallPanel`, `skills/SkillsPickerPanel`, `agents/wizard/quickSteps/StepQuickSkills`, `agents/TemplateLinkedSkillsPanel`) + o estado vazio de `skills/SkillLibraryInstallPanel` e `skills/SkillObservabilityPanel`
@@ -18108,7 +19718,7 @@ loadingCatalog }`; catálogo vazio por falha = biblioteca de skills aparentement
 - `src/components/agents/TemplateLinkedSkillsPanel.tsx:61`, `:69`, `:79` — três consultas (usuário,
   persistido, catálogo), nenhuma com `error`.
 - `src/components/skills/SkillObservabilityPanel.tsx:29` **já trata erro** (`:66-70` é a referência de banner
-  citada na etapa 211) — entra aqui só pelo estado vazio que falta (§6.3).
+  citada na etapa 223) — entra aqui só pelo estado vazio que falta (§6.3).
 
 **Causa raiz:** peça ausente. O padrão agravante deste grupo é o mesmo da 207 e vale repetir porque ele muda
 o **formato** da correção: todas as cinco são listas de escolha. O usuário não lê "a lista está vazia" como
@@ -18130,22 +19740,22 @@ interrompe é a lista não se apresentar como completa.
    num só lugar. É o atalho de aparência mais profissional e é o errado aqui: os cinco componentes consomem
    combinações diferentes (um só o catálogo, outro catálogo + instalados + herdados), o hook novo viraria o
    menor denominador comum de todos, e você estaria criando abstração no meio de uma etapa cujo objetivo é
-   tornar visível o que já existe. A etapa 196, item 5, já fixou essa decisão para a camada de services; vale
+   tornar visível o que já existe. A etapa 208, item 5, já fixou essa decisão para a camada de services; vale
    igual aqui.
 6. **Segundo atalho a evitar:** mexer em `src/services/templateSkillLinkService.ts` ou nos outros 7 serviços
-   da família (etapa 206). Esta etapa é só a camada de tela.
+   da família (etapa 218). Esta etapa é só a camada de tela.
 
 **Arquivos e objetos a tocar:** `src/components/skills/SkillAutoRecommendationsPanel.tsx`,
 `src/components/skills/SkillLibraryInstallPanel.tsx`, `src/components/skills/SkillsPickerPanel.tsx`,
 `src/components/agents/wizard/quickSteps/StepQuickSkills.tsx`,
 `src/components/agents/TemplateLinkedSkillsPanel.tsx`, `src/components/skills/SkillObservabilityPanel.tsx`.
 
-**Não tocar / armadilhas:** não toque nos serviços da etapa 206. **Armadilha:** há testes existentes sob
+**Não tocar / armadilhas:** não toque nos serviços da etapa 218. **Armadilha:** há testes existentes sob
 `src/components/agents/wizard/quickSteps/__tests__/` e `src/components/agents/wizard/__tests__/` — rode-os
 antes de editar `StepQuickSkills` para ter baseline; o wizard tem asserções sobre navegação entre passos e
 bloquear o "avançar" pode derrubá-las legitimamente (nesse caso o teste muda no mesmo commit, dito na PR).
 
-**Depende de:** 206, 211 · **Libera:** 235
+**Depende de:** 218, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo-médio (o wizard tem fluxo com estado). Reverter: `git revert`.
 
@@ -18172,7 +19782,7 @@ botão de avançar está `disabled`.
 
 ---
 
-### Etapa 220 — Integrações Bitrix24 e WhatsApp: painéis de webhook e monitor de roteamento
+### Etapa 232 — Integrações Bitrix24 e WhatsApp: painéis de webhook e monitor de roteamento
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface + Integrações
 **Achados resolvidos:** UI-STATE-01 (3 de 59 vivos: `integrations/Bitrix24WebhookPanel`, `integrations/WhatsAppWebhookPanel`, `routing/RoutingEventsMonitor`; `integrations/WhatsAppLiveConsole` é órfão — ver abaixo)
@@ -18203,13 +19813,13 @@ leitura" é o oposto disso.
    `RoutingEventsMonitor.tsx:20,26`) e só depois pelas listas de apoio (rotas, agentes).
 2. O texto do erro, aqui, tem de dizer o que **não** se pode concluir. Modelo: "Não foi possível ler os
    eventos — isto não significa que o webhook parou." Essa frase é a correção real do achado neste domínio.
-3. `RoutingEventsMonitor` tem duas listas lado a lado: um erro por lista (item 7 da etapa 211), nunca um
+3. `RoutingEventsMonitor` tem duas listas lado a lado: um erro por lista (item 7 da etapa 223), nunca um
    agregado — o valor da tela é justamente comparar os dois canais.
 4. Nas listas de apoio (rotas e agentes) use `variant="inline"` e, quando a lista alimenta um select de
-   roteamento, desabilite o campo, como na etapa 217 item 1.
+   roteamento, desabilite o campo, como na etapa 229 item 1.
 5. **Atalho tentador a evitar:** acrescentar `refetchInterval` "para o erro passar sozinho". Isso transforma
    uma falha de leitura em polling contra um endpoint que já está com problema — é o mesmo defeito do
-   ORA-RETRY-01 (etapa 231) em outra camada. Se a tela já tem `refetchInterval`, **mantenha** o valor atual e
+   ORA-RETRY-01 (etapa 243) em outra camada. Se a tela já tem `refetchInterval`, **mantenha** o valor atual e
    não o reduza.
 6. **Segundo atalho a evitar:** corrigir `WhatsAppLiveConsole`. Veja acima: órfão. Registre no corpo da PR.
 
@@ -18223,7 +19833,7 @@ estrutura quase idêntica; é tentador extrair um componente comum. Não extraia
 de ser "acrescentei um ramo de erro" e passaria a ser uma refatoração de dois painéis de integração ao mesmo
 tempo.
 
-**Depende de:** 211 · **Libera:** 235
+**Depende de:** 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -18249,7 +19859,7 @@ WhatsApp renderiza normalmente **e** há exatamente **um** nó com `role="alert"
 
 ---
 
-### Etapa 221 — Slack e Workflows: DLQ, binding, agendamentos e handoff
+### Etapa 233 — Slack e Workflows: DLQ, binding, agendamentos e handoff
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface
 **Achados resolvidos:** UI-STATE-01 (6 de 59: `slack/SlackAgentNotificationsPanel`, `slack/SlackBotBindingPanel`, `slack/SlackDlqPanel`, `workflows/WorkflowHandoffVisualizer`, `workflows/WorkflowScheduler`, `workflows/WorkflowSchedulerTab`) + o estado vazio de `slack/SlackDlqPanel`
@@ -18293,7 +19903,7 @@ leitura errada.
 5. **Atalho tentador a evitar:** reaproveitar o estado vazio como erro nos painéis de configuração, por ser
    "quase a mesma tela". É o engano que causa a duplicata. Dois textos, dois comportamentos de botão.
 6. **Segundo atalho a evitar:** mexer em `src/components/workflows/WorkflowCanvasTab.tsx`. Ele **não** está na
-   lista dos 59 e é o epicentro do laço de autosave (achado HK-LOOP-01, etapa 230) — um diff seu ali se
+   lista dos 59 e é o epicentro do laço de autosave (achado HK-LOOP-01, etapa 242) — um diff seu ali se
    confunde com o diff da 220 e torna impossível atribuir o efeito.
 
 **Arquivos e objetos a tocar:** `src/components/slack/SlackDlqPanel.tsx`,
@@ -18301,11 +19911,11 @@ leitura errada.
 `src/components/workflows/WorkflowScheduler.tsx`, `src/components/workflows/WorkflowSchedulerTab.tsx`,
 `src/components/workflows/WorkflowHandoffVisualizer.tsx`.
 
-**Não tocar / armadilhas:** não toque em `src/components/workflows/WorkflowCanvasTab.tsx` (etapa 230) nem em
+**Não tocar / armadilhas:** não toque em `src/components/workflows/WorkflowCanvasTab.tsx` (etapa 242) nem em
 `src/hooks/useSlackConfig.ts` (achado HK-UPSERT-01, outra etapa). **Armadilha:** existe
 `src/components/slack/__tests__/` — rode essa pasta antes e depois.
 
-**Depende de:** 211 · **Libera:** 235
+**Depende de:** 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -18332,7 +19942,7 @@ renderiza `0` e sim o alerta.
 
 ---
 
-### Etapa 222 — Configurações e avaliações: chaves de API, ambientes, datasets e RAGAS
+### Etapa 234 — Configurações e avaliações: chaves de API, ambientes, datasets e RAGAS
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface
 **Achados resolvidos:** UI-STATE-01 (5 de 59: `settings/ApiKeysTab`, `settings/EnvironmentsManager`, `evaluations/EvaluationDatasetsPanel`, `evaluations/RAGASMetricsPanel`, `prompts/CreateExperimentDialog`) + o estado vazio de `RAGASMetricsPanel` e `CreateExperimentDialog`
@@ -18342,7 +19952,7 @@ renderiza `0` e sim o alerta.
 - `src/components/settings/ApiKeysTab.tsx:19` — `{ data: secrets = [], isLoading: loadingSecrets }`, sem
   `error`. A tela de **chaves cadastradas** vazia por falha de leitura leva o usuário a cadastrar de novo uma
   chave que já existe — e, em tela de segredo, cadastrar de novo é uma operação com consequência (rotação
-  acidental). É o mesmo dano "induz escrita errada" da etapa 221, aqui aplicado a credencial.
+  acidental). É o mesmo dano "induz escrita errada" da etapa 233, aqui aplicado a credencial.
 - `src/components/settings/EnvironmentsManager.tsx:17` — `{ data: environments = [], isLoading }`; 75 linhas,
   sem erro.
 - `src/components/evaluations/EvaluationDatasetsPanel.tsx:52` e `:57` — datasets e casos de teste; na falha,
@@ -18367,7 +19977,7 @@ simplesmente não renderizar nada, porque o usuário fica com uma caixa em branc
    pior que erro visível.
 3. `RAGASMetricsPanel` recebe os três estados (falta loading, erro e vazio).
 4. `EvaluationDatasetsPanel` tem duas consultas em cascata (dataset selecionado → casos); mesma regra da
-   etapa 215 item 2: respeite o `enabled` e não mostre alerta no estado "ainda não habilitado".
+   etapa 227 item 2: respeite o `enabled` e não mostre alerta no estado "ainda não habilitado".
 5. **Atalho tentador a evitar:** em `ApiKeysTab`, exibir no erro o conteúdo cru que voltou do backend. Nunca.
    Esta é a única tela do bloco onde a mensagem de erro precisa ser **genérica** — `QueryErrorState` recebe o
    `error` cru e interpola `error.message`, o que é certo em 55 telas e **errado** nesta. Passe
@@ -18386,7 +19996,7 @@ contexto que esta etapa não tem. Não mexa em nenhum `secrets`/env do Supabase 
 `ApiKeysTab` lista segredos por **nome**, não por valor — confirme isso lendo `:19-40` antes de escrever a
 mensagem de erro, para não expor nada por acidente.
 
-**Depende de:** 211 · **Libera:** 235
+**Depende de:** 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -18416,7 +20026,7 @@ arquivo. Registre as três saídas.
 
 ---
 
-### Etapa 223 — Monitoramento e Oráculo: o painel que existe para avisar não avisa de si mesmo
+### Etapa 235 — Monitoramento e Oráculo: o painel que existe para avisar não avisa de si mesmo
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface + Observabilidade
 **Achados resolvidos:** UI-STATE-01 (3 de 59: `monitoring/AlertRulesPanel`, `monitoring/TracingPanel`, `oracle/OracleAnalyticsPanel`)
@@ -18430,43 +20040,43 @@ arquivo. Registre as três saídas.
   por falha aparecem como "nenhuma execução".
 - `src/components/oracle/OracleAnalyticsPanel.tsx:65` e `:71` — histórico e estatísticas de serviço, nenhuma
   com `error`; custo e latência do Oráculo aparecem como zero.
-  A etapa 198 aponta explicitamente para esta etapa: `src/services/monitoringService.ts:107`
+  A etapa 210 aponta explicitamente para esta etapa: `src/services/monitoringService.ts:107`
   (`getAgentsForFilter`) alimenta um `<Select>` desta área, e passar a lançar lá sem tratar aqui deixa a tela
   **em branco** em vez de parcialmente útil.
 
-**Causa raiz:** peça ausente, com a inversão de prioridade que a etapa 198 já nomeou: **num painel de
+**Causa raiz:** peça ausente, com a inversão de prioridade que a etapa 210 já nomeou: **num painel de
 monitoramento, ausência de alerta é lida como "está tudo bem"**. É o contrário da verdade quando a causa da
 ausência é a consulta ter falhado.
 
 **Caminho recomendado:**
 
-1. **Coordene com a etapa 198, ou faça as duas na mesma janela.** A 188 faz `monitoringService` lançar; sem
+1. **Coordene com a etapa 210, ou faça as duas na mesma janela.** A 188 faz `monitoringService` lançar; sem
    esta etapa, o `<Select>` de filtro fica vazio e a tela pode não renderizar. Se tiver de escolher a ordem:
    **213 antes de 188** é seguro (o ramo novo fica dormente), 188 sem 213 não é.
 2. Comece por `AlertRulesPanel.tsx:25` e acrescente os três estados — é o único dos três que também não tem
    loading.
-3. O texto do erro aqui segue o modelo da etapa 220 item 2, e por isso é o campo que mais importa deste
+3. O texto do erro aqui segue o modelo da etapa 232 item 2, e por isso é o campo que mais importa deste
    grupo: "Não foi possível ler as regras de alerta — **não conclua que não há alerta configurado**."
 4. Em `TracingPanel` (80 linhas, um `useQuery`), diff de poucas linhas: é o mais rápido do grupo.
 5. Para o `<Select>` de filtro alimentado por `getAgentsForFilter`: com erro, desabilite o select e mostre a
-   razão ao lado, como na etapa 217 item 1 — **não** renderize um select habilitado e vazio, que faz o
+   razão ao lado, como na etapa 229 item 1 — **não** renderize um select habilitado e vazio, que faz o
    operador acreditar que não há agente a monitorar.
 6. **Atalho tentador a evitar:** mandar o erro deste painel para o próprio sistema de alertas ("alertar que o
    painel de alerta falhou"). Circular: se a leitura do banco falhou, a escrita do alerta provavelmente
    também. O sinal tem de ser **na tela**, para o humano que está olhando.
 7. **Segundo atalho a evitar:** `refetchInterval` curto para "recuperar sozinho". Mesmo argumento da etapa
-   220 item 5 e do ORA-RETRY-01 (etapa 231).
+   232 item 5 e do ORA-RETRY-01 (etapa 243).
 
 **Arquivos e objetos a tocar:** `src/components/monitoring/AlertRulesPanel.tsx`,
 `src/components/monitoring/TracingPanel.tsx`, `src/components/oracle/OracleAnalyticsPanel.tsx`.
 
-**Não tocar / armadilhas:** não toque em `src/services/monitoringService.ts` (etapa 198) nem em
-`src/stores/oracleStore.ts` (etapas 231 e 222). **Armadilha:** `OracleAnalyticsPanel` lê histórico do Oráculo
+**Não tocar / armadilhas:** não toque em `src/services/monitoringService.ts` (etapa 210) nem em
+`src/stores/oracleStore.ts` (etapas 243 e 222). **Armadilha:** `OracleAnalyticsPanel` lê histórico do Oráculo
 que também é escrito por `saveOracleHistory` (`src/stores/oracleStore.ts:246-259`, que **já** trata erro com
 `logger.error` + toast) — não replique o toast aqui; leitura e escrita têm tratamentos diferentes de
 propósito.
 
-**Depende de:** 198, 211 · **Libera:** 235
+**Depende de:** 210, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo. Reverter: `git revert`.
 
@@ -18493,14 +20103,14 @@ Esperado: em `AlertRulesPanel` com a consulta rejeitada, `getByRole('alert')` ex
 
 ---
 
-### Etapa 224 — Custo, aprovação de deploy e CRM: fechar as 4 telas vivas que restam do UI-STATE-01
+### Etapa 236 — Custo, aprovação de deploy e CRM: fechar as 4 telas vivas que restam do UI-STATE-01
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Interface
 **Achados resolvidos:** UI-STATE-01 (4 de 59, as últimas vivas: `billing/CostOptimizationPanel`, `deployments/ApprovalQueuePanel`, `crm/CadenceStepsEditor`, `crm/IcpProfilePanel`) + o estado vazio de `IcpProfilePanel` — **fecha o achado na camada de componentes**
 
 **Problema hoje:**
 
-- `src/components/deployments/ApprovalQueuePanel.tsx` — a etapa 196 descreve o caso em detalhe e corrige o
+- `src/components/deployments/ApprovalQueuePanel.tsx` — a etapa 208 descreve o caso em detalhe e corrige o
   **service**; o render continua errado: `:44-45` é
   `if (isLoading && pending.length === 0) return null; if (pending.length === 0) return null;`. Com a consulta
   falhando, **a fila de aprovação crítica desaparece inteira da tela**, indistinguível de "nada pendente". E
@@ -18516,7 +20126,7 @@ Esperado: em `AlertRulesPanel` com a consulta rejeitada, `getByRole('alert')` ex
 
 **Causa raiz:** peça ausente. Em `ApprovalQueuePanel` há uma segunda causa, de desenho: o componente escolheu
 `return null` como resposta a "sem dado", e `return null` não tem onde pendurar erro — é o mesmo padrão de
-`DashboardAlerts` (etapa 218 item 2).
+`DashboardAlerts` (etapa 230 item 2).
 
 **Caminho recomendado:**
 
@@ -18526,19 +20136,19 @@ Esperado: em `AlertRulesPanel` com a consulta rejeitada, `getByRole('alert')` ex
    continua podendo ser `return null`** (fila sem item não precisa ocupar espaço); `isError` **não** pode.
 2. **Não remova o `refetchInterval: 10000` de `:17`** — é fila de operação ao vivo. Mas, por causa dele, o
    erro vai aparecer e desaparecer a cada ciclo enquanto o banco oscila: renderize o erro **sem animação e
-   sem som**, exatamente como a etapa 196 já determinou.
+   sem som**, exatamente como a etapa 208 já determinou.
 3. `CostOptimizationPanel` recebe os três estados (falta loading também).
 4. `CadenceStepsEditor` e `IcpProfilePanel` são editores: com `isError`, **desabilite o salvar**. A regra é a
-   da etapa 221 item 2 — não deixe escrever o que não se conseguiu ler.
+   da etapa 233 item 2 — não deixe escrever o que não se conseguiu ler.
 5. **Fechamento do achado:** ao concluir, registre no corpo da PR a contagem final para o próximo executor
-   não refazer a conta: dos 59 componentes do UI-STATE-01, **56 vivos** foram tratados nas etapas 212–214 e
+   não refazer a conta: dos 59 componentes do UI-STATE-01, **56 vivos** foram tratados nas etapas 214–224 e
    **3 são órfãos** e ficaram de fora de propósito — `dashboard/BudgetWidget.tsx`,
    `dashboard/CostAnomalyWidget.tsx` e `integrations/WhatsAppLiveConsole.tsx` (inventário §3.1 #5, #6, #9;
    confirmado hoje com `grep -rl` em `src/ e2e/ tests/`, zero importadores).
-6. **Atalho tentador a evitar:** deixar `ApprovalQueuePanel` para o fim "porque a etapa 196 já mexeu nele". A
+6. **Atalho tentador a evitar:** deixar `ApprovalQueuePanel` para o fim "porque a etapa 208 já mexeu nele". A
    186 corrige o service; sem esta etapa a fila continua invisível na falha, e o par 186+214 é o único do
    plano que resolve um caminho de aprovação de deploy.
-7. **Segundo atalho a evitar:** mexer em `src/services/billingService.ts` ou `deploymentsService.ts` (etapa 208) nesta PR.
+7. **Segundo atalho a evitar:** mexer em `src/services/billingService.ts` ou `deploymentsService.ts` (etapa 220) nesta PR.
 
 **Arquivos e objetos a tocar:** `src/components/deployments/ApprovalQueuePanel.tsx`,
 `src/components/billing/CostOptimizationPanel.tsx`, `src/components/crm/CadenceStepsEditor.tsx`,
@@ -18546,11 +20156,11 @@ Esperado: em `AlertRulesPanel` com a consulta rejeitada, `getByRole('alert')` ex
 
 **Não tocar / armadilhas:** **não** altere `src/components/crm/CadenceRunsPanel.tsx` — é a referência correta
 do repositório e qualquer diff ali destrói o padrão que 13 etapas citam. Não toque nos serviços das etapas
-196 e 198. **Armadilha:** com `refetchInterval: 10000`, um teste que espere o estado de erro precisa de
+208 e 198. **Armadilha:** com `refetchInterval: 10000`, um teste que espere o estado de erro precisa de
 `retry: false` **e** de `refetchInterval` desligado no `QueryClient` do teste, senão a asserção corre contra
 um refetch; o padrão de `QueryClient` de teste está em `src/test/cost-baseline-panel.test.tsx:45`.
 
-**Depende de:** 196, 208, 211 · **Libera:** 235
+**Depende de:** 208, 220, 223 · **Libera:** 259
 
 **Risco e como reverter:** baixo-médio: `ApprovalQueuePanel` passa de "invisível" a "visível com erro" numa
 tela de operação. É o objetivo. Reverter: `git revert`.
@@ -18578,7 +20188,7 @@ preservado). Em `CadenceStepsEditor`, botão de salvar `disabled` sob `isError`.
 
 ---
 
-### Etapa 225 — Guard de regressão: nova tela com `useQuery` não entra sem estado de erro
+### Etapa 237 — Guard de regressão: nova tela com `useQuery` não entra sem estado de erro
 
 **Onda / Severidade / Camada:** 5 / **Média** / Testes / Guard de regressão
 **Achados resolvidos:** UI-STATE-01 (trava a regressão; não corrige tela)
@@ -18587,7 +20197,7 @@ preservado). Em `CadenceStepsEditor`, botão de salvar `disabled` sob `isError`.
 propaga por imitação é a própria contagem: 59 de 83 componentes (71%) chegaram ao mesmo erro sem que nenhum
 sinal de CI aparecesse em nenhum momento. E o repositório **já tem o formato de guard certo** para isto:
 `src/test/silent-error-guard.test.ts` varre arquivos por regex e reprova padrões proibidos — hoje só em
-`supabase/functions` (`:20`), e a etapa 210 o estende para `src/`. Este guard é o irmão dele para a camada de
+`supabase/functions` (`:20`), e a etapa 222 o estende para `src/`. Este guard é o irmão dele para a camada de
 UI.
 
 **Causa raiz:** a convenção de UI nunca foi executável. `AGENTS.md` já exige "estados erro/loading/vazio"
@@ -18616,10 +20226,10 @@ para considerar uma funcionalidade pronta, mas isso é cobrado na revisão human
 6. **Atalho tentador a evitar:** escrever uma regra ESLint em `eslint-plugins/`. É o lugar natural
    (`eslint-plugins/nexus-design.js` existe e está em `error` no `eslint.config.js:33-35`), e é o caminho mais
    caro: regra de lint só vale se entrar no gate `Lint & Typecheck`, que é check obrigatório da `main`
-   protegida — isso puxa aprovação do dono e risco de travar o CI de todos. Mesma decisão que a etapa 210,
+   protegida — isso puxa aprovação do dono e risco de travar o CI de todos. Mesma decisão que a etapa 222,
    item 6, já tomou. Use o guard de vitest.
 7. **Segundo atalho a evitar:** fazer o guard exigir também `isLoading` e estado vazio na mesma etapa. Erro é
-   o buraco de 59; loading (13) e vazio (17) foram tratados dentro das etapas 212–214 e não têm marcador
+   o buraco de 59; loading (13) e vazio (17) foram tratados dentro das etapas 214–224 e não têm marcador
    textual confiável (um `Skeleton` pode vir de um componente filho). Guard com falso positivo é guard que
    alguém desliga.
 
@@ -18627,10 +20237,10 @@ para considerar uma funcionalidade pronta, mas isso é cobrado na revisão human
 
 **Não tocar / armadilhas:** **não** mexa em `.github/workflows/` — o job `Unit Tests` já roda `vitest` e já é
 check obrigatório; nada de CI precisa mudar (e mexer lá exige aprovação do dono). Não altere
-`src/test/silent-error-guard.test.ts` (é a etapa 210). Não estenda a varredura a `src/pages/` nesta etapa —
+`src/test/silent-error-guard.test.ts` (é a etapa 222). Não estenda a varredura a `src/pages/` nesta etapa —
 `src/pages/` não foi medido pelo inventário de componentes e o número da nota 4 não vale lá.
 
-**Depende de:** 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224 · **Libera:** — (fecha o achado)
+**Depende de:** 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236 · **Libera:** — (fecha o achado)
 
 **Risco e como reverter:** baixo em código, mas **é um portão**: a partir daqui qualquer PR com tela nova sem
 estado de erro fica vermelha. Reverter: `git revert` (só reverta com falso positivo demonstrado — e, nesse
@@ -18646,11 +20256,11 @@ gate de CI.)
 npx vitest run src/test/query-error-state-guard.test.ts
 ```
 
-Esperado **antes** das etapas 212–214: falha listando ~56 arquivos. Esperado **depois**: exit 0.
+Esperado **antes** das etapas 214–224: falha listando ~56 arquivos. Esperado **depois**: exit 0.
 Teste negativo (prova que o guard funciona): numa cópia local de qualquer componente, remova o `isError` que
-a etapa 212–214 acrescentou e rode de novo → tem de **falhar** apontando esse arquivo. Terceiro teste, o que
+a etapa 214–224 acrescentou e rode de novo → tem de **falhar** apontando esse arquivo. Terceiro teste, o que
 mais importa: rode o guard contra `src/components/agent-builder/modules/SkillsModule.tsx` **antes** da etapa
-217 — ele tem de **falhar**, apesar das três ocorrências de `logger.error`; se passar, a exclusão do item 3
+229 — ele tem de **falhar**, apesar das três ocorrências de `logger.error`; se passar, a exclusão do item 3
 não está funcionando. Registre as três saídas.
 
 **Checklist de conclusão:**
@@ -18663,7 +20273,7 @@ não está funcionando. Registre as três saídas.
 
 ---
 
-### Etapa 226 — `/help/<slug>`: a única tela pública medida em falha — localizada a linha exata
+### Etapa 238 — `/help/<slug>`: a única tela pública medida em falha — localizada a linha exata
 
 **Onda / Severidade / Camada:** 5 / **Média** / Interface (rota pública, sem login)
 **Achados resolvidos:** UI-LOAD-01
@@ -18706,7 +20316,7 @@ a conclusão dele é "o produto está quebrado" ou "este artigo não existe".
 1. Trate `:17/:23/:24` primeiro — é a tela medida. Ordem dos ramos: `isLoading` → `isError` → `!hc`
    ("não encontrado", que agora é verdade) → conteúdo. Padrão de referência:
    `src/components/crm/CadenceRunsPanel.tsx:106-125`.
-2. Use `QueryErrorState` da etapa 211 com `variant="block"` e `onRetry={refetch}` (acrescente `isError` e
+2. Use `QueryErrorState` da etapa 223 com `variant="block"` e `onRetry={refetch}` (acrescente `isError` e
    `refetch` à desestruturação de `:17`). Botão de tentar de novo importa mais aqui que em qualquer tela do
    plano: o visitante não tem outra via.
 3. Repita em `ArticleList` (`:60`, `:61`) com `variant="inline"` por lista, e em `ArticleView` (`:115`) — em
@@ -18721,7 +20331,7 @@ a conclusão dele é "o produto está quebrado" ou "este artigo não existe".
    página)". É uma linha e não corrige nada: continua sem distinguir falha de espera, continua sem retry e
    joga o trabalho para o visitante.
 6. **Segundo atalho a evitar:** envolver a rota num `ErrorBoundary` novo. `src/App.tsx:266` já envolve a rota
-   em `<SafePage>`, e `ErrorBoundary.tsx:27-28` não captura `useQuery` rejeitada (etapa 211). Boundary a mais
+   em `<SafePage>`, e `ErrorBoundary.tsx:27-28` não captura `useQuery` rejeitada (etapa 223). Boundary a mais
    aqui é código morto.
 7. **Terceiro atalho a evitar:** trocar `supabase` por `supabaseExternal` em `knowledgeManagementService.ts`
    "de passagem". Os serviços desta família usam o client de auth (`:1`, `import { supabase } from
@@ -18741,7 +20351,7 @@ pública. **Armadilha:** `:19` tem `queryFn: () => slug ? … : Promise.resolve(
 `enabled: !!slug` — sem `slug` a consulta **não roda** e `isLoading` é `false` com `hc` `undefined`. Esse
 caminho cai em `:24` e **não** é erro: não mostre alerta nele.
 
-**Depende de:** 211 · **Libera:** — (fecha o achado; a visibilidade da correção depende da 037)
+**Depende de:** 223 · **Libera:** — (fecha o achado; a visibilidade da correção depende da 037)
 
 **Risco e como reverter:** baixo. É rota pública, então um erro de render aqui é visível para qualquer um —
 rode o build antes do merge. Reverter: `git revert`.
@@ -18776,7 +20386,7 @@ Depois, com o app servido (preview local ou, se a 037 já estiver feita, o ender
 
 ---
 
-### Etapa 227 — Exclusão de agente: desfazer a remoção da tela quando o banco recusa
+### Etapa 239 — Exclusão de agente: desfazer a remoção da tela quando o banco recusa
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Stores
 **Achados resolvidos:** HK-OPT-01
@@ -18814,7 +20424,7 @@ se quisesse.
    **antes** de esperar, o que não é o caso.
 2. Essa inversão resolve os três defeitos de uma vez e o diff é de 2 linhas. Prefira-a a qualquer desenho
    maior.
-3. Quem chama precisa poder reagir. Lance o erro (não devolva `false`): é a convenção fixada na etapa 196, e
+3. Quem chama precisa poder reagir. Lance o erro (não devolva `false`): é a convenção fixada na etapa 208, e
    é o que faz a tela de lista mostrar o toast de falha em vez de "excluído".
 4. Localize os chamadores antes de mergear: `grep -rn "deleteAgent" src/`. Se algum deles faz
    `await deleteAgent(id); toast.success('Excluído')` sem `try/catch`, esse toast passa a não aparecer na
@@ -18831,12 +20441,12 @@ se quisesse.
 os chamadores que o `grep` do item 4 encontrar, se precisarem de `try/catch`; novo
 `src/test/agent-builder-store-delete.test.ts`.
 
-**Não tocar / armadilhas:** **não** mexa em `saveAgent` (`:140-296`) nesta etapa — é das etapas 228, 219 e
+**Não tocar / armadilhas:** **não** mexa em `saveAgent` (`:140-296`) nesta etapa — é das etapas 240, 219 e
 225, e um diff compartilhado nesse bloco torna impossível dizer qual mudança causou qual efeito. **Armadilha:**
 `audit.agentDeleted` (`:316`) é telemetria; ao movê-la para depois do `throw`, confira que ela continua
 **não-bloqueante** (se `audit` lançar, a exclusão bem-sucedida não pode virar erro na tela).
 
-**Depende de:** 196 · **Libera:** 220
+**Depende de:** 208 · **Libera:** 244
 
 **Risco e como reverter:** baixo e muito local (6 linhas). O efeito visível é o pretendido: excluir deixa de
 "funcionar sempre". Reverter: `git revert`.
@@ -18868,7 +20478,7 @@ da lista. (b) Sem erro, resolve e o id sai da lista. Registre as duas saídas, a
 
 ---
 
-### Etapa 228 — Versão do agente: usar a versão do banco, não a da memória, ao incrementar
+### Etapa 240 — Versão do agente: usar a versão do banco, não a da memória, ao incrementar
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Stores
 **Achados resolvidos:** HK-VER-01
@@ -18919,12 +20529,12 @@ sim/não, o código que segue perdeu a informação de qual versão o usuário a
 `saveAgent`); novo `src/test/agent-builder-store-version.test.ts`.
 
 **Não tocar / armadilhas:** não toque em `:265-268` nem em `:290-293` (os dois `.then(() => {}, () => {})`,
-que são das etapas 229/225 e do guard da etapa 210), nem em `deleteAgent` (etapa 227). **Armadilha:**
+que são das etapas 241/225 e do guard da etapa 222), nem em `deleteAgent` (etapa 239). **Armadilha:**
 `:174-177` usa `current` para gerar o sumário automático (`generateChangeSummary(oldAgent, agent)`); ao fazer
 `:158` lançar, esse caminho passa a exigir `current` válido — confira que o `if (current)` de `:164`
 continua guardando o acesso e que o sumário vazio não quebra `:282`.
 
-**Depende de:** 196 · **Libera:** 220
+**Depende de:** 208 · **Libera:** 244
 
 **Risco e como reverter:** médio-baixo. Risco real: com `:158` lançando, um save passa a **falhar** onde
 antes passava — correto, mas visível. Reverter: `git revert`.
@@ -18953,7 +20563,7 @@ na leitura de `:158` → `saveAgent` **rejeita** e **nenhum** `update` é emitid
 
 ---
 
-### Etapa 229 — Autosave do builder: o timer global que grava no agente errado
+### Etapa 241 — Autosave do builder: o timer global que grava no agente errado
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Stores
 **Achados resolvidos:** HK-SAVE-01
@@ -18990,23 +20600,23 @@ nova demais.
 1. Capture a identidade no **agendamento** e valide-a no **disparo**. É a correção mínima e suficiente:
    guarde o `agent.id` no momento de agendar e, dentro do `setTimeout`, só salve se
    `get().agent.id === idAgendado`. Se mudou, **descarte** o timer em silêncio — não salve nem o antigo nem o
-   novo. Salvar o antigo exigiria manter uma cópia do payload e reabriria a questão de versão da etapa 228.
+   novo. Salvar o antigo exigiria manter uma cópia do payload e reabriria a questão de versão da etapa 240.
 2. Limpe o timer nas trocas de agente: `loadAgent` (`:110`), `loadAgentFromDB` (`:112`) e `resetAgent`
    (`:108`) devem fazer `clearTimeout(autoSaveTimer)`. Isso é cinturão e suspensório junto com o item 1, e é
    o que impede o save fantasma logo após a troca.
 3. **Faça esta etapa depois da 218.** O autosave chama `saveAgent()` e a 218 conserta o número de versão que
    `saveAgent` grava; na ordem inversa você multiplica saves com versão errada enquanto testa.
 4. Aproveite para resolver o `.then(() => {}, () => {})` de `:265-268` (o `upsert` de `tool_policies`), que o
-   guard da etapa 210 vai reprovar: troque por `.then(() => {}, (e) => logger.error('Falha ao sincronizar
+   guard da etapa 222 vai reprovar: troque por `.then(() => {}, (e) => logger.error('Falha ao sincronizar
 tool_policies', { error: e?.message }))`. Mantenha **não-bloqueante** — é sincronização best-effort, e é
-   exatamente o terceiro caso da convenção da etapa 196.
+   exatamente o terceiro caso da convenção da etapa 208.
 5. **Atalho tentador a evitar:** mover o timer para dentro do estado do store (`set({ autoSaveTimer })`).
    Parece "mais correto por ser estado", e é pior: um `set` por agendamento dispara re-render em todo
    componente inscrito no store a cada tecla digitada, num editor. A variável de módulo é a escolha certa;
    o que falta nela é a identidade do alvo.
 6. **Segundo atalho a evitar:** substituir este autosave por `useWorkflowAutosave`
    (`src/hooks/useWorkflowAutosave.ts`). Tentador por ser "o hook de autosave do repositório" e é o caminho
-   para o próximo incidente: esse hook é exatamente o que está em laço no achado HK-LOOP-01 (etapa 230), por
+   para o próximo incidente: esse hook é exatamente o que está em laço no achado HK-LOOP-01 (etapa 242), por
    causa das deps `[watchValue, enabled]` de `:63`. Não migre para ele — nem antes nem depois da 220.
 7. **Terceiro atalho a evitar:** aumentar o debounce de 5 s para 30 s "para diminuir a chance". Reduz a
    janela, não fecha o defeito, e piora a perda de trabalho não salvo.
@@ -19015,12 +20625,12 @@ tool_policies', { error: e?.message }))`. Mantenha **não-bloqueante** — é si
 `resetAgent` `:108`, `loadAgent` `:110`, `loadAgentFromDB` `:112`, e o handler de `:265-268`); novo
 `src/test/agent-builder-store-autosave.test.ts`.
 
-**Não tocar / armadilhas:** não altere o corpo de `saveAgent` além do handler de `:265-268` (etapas 228 e
+**Não tocar / armadilhas:** não altere o corpo de `saveAgent` além do handler de `:265-268` (etapas 240 e
 225). **Armadilha:** `window.setTimeout` tipa como `number` no browser e como `Timeout` no Node — o teste roda
 em ambiente de DOM simulado; use `vi.useFakeTimers()` e **não** troque o tipo de `:60` para
 `ReturnType<typeof setTimeout>` só para o teste compilar, porque isso muda a assinatura usada em `:99`.
 
-**Depende de:** 196, 228 · **Libera:** 220
+**Depende de:** 208, 240 · **Libera:** 244
 
 **Risco e como reverter:** médio-baixo. O risco é perder um autosave legítimo se a comparação de id for
 escrita ao contrário — por isso o teste do item (b) abaixo é obrigatório. Reverter: `git revert`.
@@ -19050,7 +20660,7 @@ Esperado: (a) `updateAgent` no agente `A`, depois `loadAgent(B)`, depois `vi.adv
 
 ---
 
-### Etapa 230 — Canvas de workflow: cortar o laço de gravação a cada 3 segundos
+### Etapa 242 — Canvas de workflow: cortar o laço de gravação a cada 3 segundos
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Hooks / Performance + Custo
 **Achados resolvidos:** HK-LOOP-01
@@ -19118,7 +20728,7 @@ chamada `:49-54`); `src/hooks/use-workflow-persistence.ts` (apenas o `toast.succ
 **Não tocar / armadilhas:** **não** remova o `eslint-disable-next-line react-hooks/exhaustive-deps` de
 `useWorkflowAutosave.ts:62` nesta etapa — removê-lo faz o lint exigir `onSave` nas deps, o que **recria** o
 laço por outro caminho enquanto `onSave` não estiver em `useCallback`; só depois do item 2, e de preferência
-em outra PR. Não toque em `src/components/workflows/WorkflowSchedulerTab.tsx` (etapa 221). **Armadilha:**
+em outra PR. Não toque em `src/components/workflows/WorkflowSchedulerTab.tsx` (etapa 233). **Armadilha:**
 `persistence.workflows` é lido em `WorkflowCanvasTab.tsx:61` (`persistence.workflows.find(...)`) dentro de
 `handleLoad` — ao estabilizar `handleSave` com `useCallback`, não arraste `persistence` inteiro para as deps,
 senão o callback volta a mudar a cada `fetchWorkflows`.
@@ -19157,15 +20767,15 @@ teste unitário é a evidência. Registre o que você conseguiu rodar.
 
 ---
 
-### Entre as etapas 230 e 221 — nota de leitura
+### Entre as etapas 242 e 221 — nota de leitura
 
-As etapas 231 e 222 tocam **o mesmo arquivo** (`src/stores/oracleStore.ts`) em blocos distintos e próximos
+As etapas 243 e 222 tocam **o mesmo arquivo** (`src/stores/oracleStore.ts`) em blocos distintos e próximos
 (`:206-215` e `:277-286`). Faça-as em branches separadas, na ordem 221 → 222, e rebase a segunda antes de
 abrir a PR: duas PRs abertas nos mesmos arquivos é a situação que o `AGENTS.md` manda parar e avisar o dono.
 
 ---
 
-### Etapa 231 — Oráculo: parar a enxurrada de tentativas quando o serviço está fora
+### Etapa 243 — Oráculo: parar a enxurrada de tentativas quando o serviço está fora
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Stores / Robustez + Custo
 **Achados resolvidos:** ORA-RETRY-01
@@ -19209,7 +20819,7 @@ indisponibilidade **piora** a indisponibilidade.
    checagem de que o usuário não iniciou outra consulta nem cancelou.
 5. Depois do teto, a tela precisa dizer o que aconteceu. `:269-275` já põe `error: msg` no store — confirme
    que algum componente do Oráculo renderiza esse `error` **com** botão de tentar de novo manual; se não
-   renderizar, o componente certo é o alvo (e `QueryErrorState`, da etapa 211, não serve aqui, porque isto
+   renderizar, o componente certo é o alvo (e `QueryErrorState`, da etapa 223, não serve aqui, porque isto
    não é `useQuery`: é estado de store).
 6. Ajuste o texto de `:284`: "Tentando novamente em 3 segundos..." passa a ser verdade **uma** vez; depois
    da tentativa falhar, a mensagem tem de mudar para "não foi possível concluir", sem prometer nova
@@ -19227,13 +20837,13 @@ indisponibilidade **piora** a indisponibilidade.
 com `grep -rn "oracleStore\|submitQuery" src/components/oracle/`); novo
 `src/test/oracle-store-retry.test.ts`.
 
-**Não tocar / armadilhas:** **não** toque no bloco de leitura de SSE `:206-265` — é a etapa 232, e mexer nos
+**Não tocar / armadilhas:** **não** toque no bloco de leitura de SSE `:206-265` — é a etapa 244, e mexer nos
 dois ao mesmo tempo gera conflito no mesmo arquivo. Não altere `saveOracleHistory` (`:246-259`), que já trata
 erro corretamente com `logger.error` + toast. **Armadilha:** `:290` (`clearResults`) limpa `error`; se você
 guardar o contador em estado (contra o item 2), vai precisar limpá-lo aqui também — mais um motivo para usar
 parâmetro.
 
-**Depende de:** — · **Libera:** 242 (ordem recomendada no mesmo arquivo)
+**Depende de:** — · **Libera:** 266 (ordem recomendada no mesmo arquivo)
 
 **Risco e como reverter:** baixo em código, **alto em benefício**: é a etapa desta faixa com maior efeito em
 custo e em estabilidade do serviço sob falha. Reverter: `git revert` (mas reverter **restaura** o laço —
@@ -19265,7 +20875,7 @@ saídas.
 
 ---
 
-### Etapa 232 — Oráculo em tempo real: copiar o buffer de SSE que já existe no repositório
+### Etapa 244 — Oráculo em tempo real: copiar o buffer de SSE que já existe no repositório
 
 **Onda / Severidade / Camada:** 5 / **Média** / Stores
 **Achados resolvidos:** ORA-SSE-01
@@ -19290,7 +20900,7 @@ partido entre dois pacotes de rede sai corrompido; (b) `:211` quebra em linhas e
 iterações do `while`, então uma linha `data: {...}` que chegou pela metade é processada pela metade; (c) `:215`
 faz `JSON.parse` sem `try`, de modo que uma linha truncada **lança** — a exceção sobe para o `catch` de
 `:266`, zera o resultado em `:269-275` e, pior, cai na condição de `:278-283`: se a mensagem do
-`SyntaxError` contiver "fetch"/"network"/"502"/"503", dispara a re-tentativa da etapa 231. Ou seja, um pacote
+`SyntaxError` contiver "fetch"/"network"/"502"/"503", dispara a re-tentativa da etapa 243. Ou seja, um pacote
 partido no lugar errado **descarta a resposta já construída** e refaz a consulta inteira, com custo de LLM.
 E isto acontece com mais frequência conforme a resposta é mais longa — justamente nas consultas caras.
 
@@ -19317,7 +20927,7 @@ reuso.
    troque `:210` por `buffer += decoder.decode(value, { stream: true })`, `:211` por
    `const lines = buffer.split('\n')` e acrescente `buffer = lines.pop() || ''` logo depois. São 3 linhas.
 2. Envolva o `JSON.parse` de `:215` em `try/catch`. **Mas não copie o `catch` de
-   `useStreamingResponse.ts:248-259`** — ele é justamente o defeito do achado STR-ERR-01 (etapa 233), que
+   `useStreamingResponse.ts:248-259`** — ele é justamente o defeito do achado STR-ERR-01 (etapa 245), que
    trata falha de parse como token de texto. Aqui o tratamento certo é **ignorar a linha** e seguir o
    `while`, com um `logger.warn` de uma linha. Motivo: no Oráculo, a linha de `data:` é um evento
    estruturado (`type`/`data`, `:217-262`), não texto para exibir — uma linha ilegível não tem como virar
@@ -19330,7 +20940,7 @@ reuso.
 5. **Atalho tentador a evitar nº 1:** extrair um utilitário comum (`src/lib/sse.ts`) e migrar os dois
    leitores para ele. É a resposta "certa" de arquitetura e é a errada para esta etapa: os dois leitores têm
    formatos de evento diferentes (`type`/`data` aqui; `token`/`choices`/AG-UI lá), tratamento de erro que
-   **precisa** divergir (item 2) e um deles, `useStreamingResponse`, vai ser alterado na etapa 233.
+   **precisa** divergir (item 2) e um deles, `useStreamingResponse`, vai ser alterado na etapa 245.
    Unificá-los agora acopla duas correções independentes e dobra o risco das duas. Registre como próximo
    passo, depois de 222 e 223 mergeadas.
 6. **Atalho tentador a evitar nº 2:** só acrescentar o `try/catch` no `JSON.parse` e parar aí. Isso remove o
@@ -19341,13 +20951,13 @@ reuso.
 bloco `:206-215`); novo `src/test/oracle-store-sse.test.ts`.
 
 **Não tocar / armadilhas:** **não** altere `src/hooks/useStreamingResponse.ts` nesta etapa — é a referência
-**e** o alvo da etapa 233; qualquer diff seu ali colide. Não toque no bloco `:277-286` (etapa 231). Não mexa
+**e** o alvo da etapa 245; qualquer diff seu ali colide. Não toque no bloco `:277-286` (etapa 243). Não mexa
 na edge function do Oráculo. **Armadilha:** `:215` destrutura `const { type, data } = JSON.parse(...)`; ao
 envolver em `try`, as duas variáveis saem de escopo para o `if/else if` de `:217-262` — declare-as fora do
 `try` ou mova o `if/else` para dentro dele. Compilar sem reorganizar o bloco inteiro é o detalhe que mais
 atrasa esta etapa.
 
-**Depende de:** 231 (mesmo arquivo; ordem recomendada) · **Libera:** —
+**Depende de:** 243 (mesmo arquivo; ordem recomendada) · **Libera:** —
 
 **Risco e como reverter:** baixo-médio. Risco real: errar o `lines.pop()` faz **toda** linha ser retida e a
 resposta nunca aparecer. O teste (a) abaixo cobre exatamente isso. Reverter: `git revert`.
@@ -19377,7 +20987,7 @@ chamado, e os eventos seguintes **continuam** sendo processados. Registre as tr�
 
 ---
 
-### Etapa 233 — Streaming do agente: parar de exibir mensagem de erro como se fosse resposta
+### Etapa 245 — Streaming do agente: parar de exibir mensagem de erro como se fosse resposta
 
 **Onda / Severidade / Camada:** 5 / **Média** / Hooks
 **Achados resolvidos:** STR-ERR-01
@@ -19442,13 +21052,13 @@ uma frase gerada.
 6. **Atalho tentador a evitar:** remover o ramo de texto cru por inteiro. Tentador (é o que gera o defeito) e
    arriscado: algum provedor pode legitimamente enviar texto não JSON em `data:`. Em vez de apagar, **estreite**
    e **registre** — e deixe o `logger.warn` dizer quando o ramo foi usado, para a próxima auditoria ter dado.
-7. **Segundo atalho a evitar:** unificar com `oracleStore` (ver etapa 232, item 5). Não agora.
+7. **Segundo atalho a evitar:** unificar com `oracleStore` (ver etapa 244, item 5). Não agora.
 
 **Arquivos e objetos a tocar:** `src/hooks/useStreamingResponse.ts` (apenas o `catch` `:248-260`); novo
 `src/test/streaming-response-parse.test.ts`.
 
 **Não tocar / armadilhas:** **não** mexa em `:165-167` — é o buffer correto, citado como referência pela
-etapa 232; alterá-lo quebra as duas etapas. Não toque no fallback JSON de `:275-290` nem no laço de retry em
+etapa 244; alterá-lo quebra as duas etapas. Não toque no fallback JSON de `:275-290` nem no laço de retry em
 volta. **Armadilha:** este hook é consumido por mais de uma tela de chat/playground; `grep -rn
 "useStreamingResponse" src/` antes de mergear, e confira se algum consumidor depende de `onToken` receber
 linha crua — se depender, o contrato muda e isso precisa estar no corpo da PR.
@@ -19484,7 +21094,7 @@ porque essa é a informação que falta no achado.
 
 ---
 
-### Etapa 234 — Guardrail: parar de aprovar por falha, e fechar a porta antes de alguém usá-la
+### Etapa 246 — Guardrail: parar de aprovar por falha, e fechar a porta antes de alguém usá-la
 
 **Onda / Severidade / Camada:** 5 / **Alta** / Hooks / Segurança
 **Achados resolvidos:** HK-GUARD-01
@@ -19534,7 +21144,7 @@ aprovação real para quem chama. As três juntas transformam uma decisão de pr
    `{ status: 'allowed' } | { status: 'blocked'; result } | { status: 'unavailable'; error }`. Assim quem
    chama **tem que** tratar "não sei", e nenhuma barreira futura pode herdar aprovação por omissão.
 2. **Em qualquer caso, logue.** `catch {` sem parâmetro é o padrão que o guard de erro engolido existe para
-   impedir (`src/test/silent-error-guard.test.ts:36,39`) e que a etapa 210 estende a `src/`. Troque por
+   impedir (`src/test/silent-error-guard.test.ts:36,39`) e que a etapa 222 estende a `src/`. Troque por
    `catch (e) { logger.error('Guardrail indisponível', { error: e instanceof Error ? e.message : String(e) }) … }`,
    com `import { logger } from '@/lib/logger'` — é o módulo que o repositório usa (veja
    `src/hooks/use-workflow-persistence.ts:103,115`).
@@ -19565,13 +21175,13 @@ aprovação real para quem chama. As três juntas transformam uma decisão de pr
 
 **Não tocar / armadilhas:** não toque em `src/services/guardrailsMLService.ts` (`checkInput`/`checkOutput`)
 nem na edge `guardrails-engine`. Não altere `GuardrailsPolicyEditor` (`GuardrailsModule.tsx:123`) — é a
-policy persistida, outro caminho. Não toque em `src/components/security/GuardrailPolicies.tsx` (etapa 214).
+policy persistida, outro caminho. Não toque em `src/components/security/GuardrailPolicies.tsx` (etapa 226).
 **Armadilha:** mudar o tipo de retorno de `validateInput`/`validateOutput` é **mudança de contrato**; rode
 `npx tsc --noEmit` logo depois de editar o hook, antes de ajustar o consumidor, para a lista de erros do
 compilador servir de checklist dos pontos a corrigir — hoje deve apontar exatamente
 `GuardrailsModule.tsx:101-103` e nada mais.
 
-**Depende de:** — · **Libera:** 220 (remove um `catch` silencioso de `src/`)
+**Depende de:** — · **Libera:** 244 (remove um `catch` silencioso de `src/`)
 
 **Risco e como reverter:** baixo hoje (um consumidor, e ele é painel de teste). Reverter: `git revert`.
 
@@ -19602,7 +21212,7 @@ este plano, **cada novo consumidor tem de tratar `unavailable`** antes do merge.
 
 ---
 
-### Etapa 235 — Salvar agente e a lista continuar velha: invalidar o cache a partir do store
+### Etapa 247 — Salvar agente e a lista continuar velha: invalidar o cache a partir do store
 
 **Onda / Severidade / Camada:** 5 / **Média** / Hooks / Estado
 **Achados resolvidos:** HK-CACHE-01
@@ -19656,19 +21266,19 @@ outros achados desta faixa: não há erro engolido nem laço — a escrita funci
 5. Ordem: **faça esta etapa depois de 217, 218 e 219.** As três mexem em `saveAgent`/`deleteAgent`, e
    invalidar cache em cima de um save que ainda grava versão errada (218) ou no agente errado (219) só
    propaga o erro mais rápido para mais telas.
-6. Inclua `deleteAgent` (etapa 227) na mesma lógica: depois de arquivar, `['agents']` precisa ser invalidada,
+6. Inclua `deleteAgent` (etapa 239) na mesma lógica: depois de arquivar, `['agents']` precisa ser invalidada,
    senão a lista de outra tela mantém o agente excluído.
 7. Aproveite para resolver o `.then(() => {}, () => {})` de `:290-293` (o `insert` em `agent_versions`, com o
-   comentário "Ignore duplicate version errors"), que o guard da etapa 210 vai reprovar. Mantenha
+   comentário "Ignore duplicate version errors"), que o guard da etapa 222 vai reprovar. Mantenha
    não-bloqueante, mas **com log**: `(e) => logger.error('Falha ao gravar agent_versions', { error:
-e?.message })`. O comentário diz que erro de versão duplicada é esperado — com a etapa 228 corrigindo o
+e?.message })`. O comentário diz que erro de versão duplicada é esperado — com a etapa 240 corrigindo o
    número, essa duplicação deve **desaparecer**; o log é o que vai provar isso.
 8. **Atalho tentador a evitar nº 1:** `queryClient.invalidateQueries()` sem argumento, invalidando tudo.
    Resolve em uma linha e refaz **toda** consulta montada na aplicação a cada autosave de 5 s — troca um
-   defeito de dado velho por uma tempestade de requisições, no mesmo espírito do HK-LOOP-01 (etapa 230).
+   defeito de dado velho por uma tempestade de requisições, no mesmo espírito do HK-LOOP-01 (etapa 242).
 9. **Atalho tentador a evitar nº 2:** `setQueryData` para escrever o agente novo direto no cache, em vez de
    invalidar. Mais rápido na tela e exige replicar no front a forma exata da linha do banco (incluindo
-   `version`, que a etapa 228 acabou de mudar) — duas representações para manter em sincronia. Invalidar é
+   `version`, que a etapa 240 acabou de mudar) — duas representações para manter em sincronia. Invalidar é
    mais lento e é a verdade.
 
 **Arquivos e objetos a tocar:** `src/components/agent-builder/AgentBuilderLayout.tsx` (`useQueryClient`, o
@@ -19677,12 +21287,12 @@ handler de `:151`, e o `useEffect` do sinal do item 4); `src/stores/agentBuilder
 
 **Não tocar / armadilhas:** não importe `queryClient` de `src/App.tsx` em nenhum arquivo de `src/stores/`.
 Não altere `src/App.tsx:169-188` (`staleTime`, `retry`, `refetchOnWindowFocus` são decisão de produto e
-afetam todas as telas). Não toque em `:265-268` (etapa 229). **Armadilha nº 2:** o `useEffect` do sinal
+afetam todas as telas). Não toque em `:265-268` (etapa 241). **Armadilha nº 2:** o `useEffect` do sinal
 precisa ignorar o valor inicial, senão invalida no mount de todo builder — o padrão de "pular a primeira
 execução" já está escrito no repositório em `src/hooks/useWorkflowAutosave.ts:36,40-43`
 (`isFirstRunRef`); copie-o.
 
-**Depende de:** 227, 228, 229 · **Libera:** 220
+**Depende de:** 239, 240, 241 · **Libera:** 244
 
 **Risco e como reverter:** baixo-médio. O risco é invalidar demais (item 8) e gerar refetch em cascata a cada
 autosave — o teste (c) abaixo mede exatamente isso. Reverter: `git revert`.
@@ -19714,9 +21324,9 @@ chaves que realmente existem no código, e não as que o plano supôs. Registre 
 
 ---
 
-## Onda 6 — Performance (etapas 236–260)
+## Onda 6 — Performance (etapas 248–272)
 
-### Etapa 236 — `useCostEstimate`: debounce do texto antes de invocar a edge `cost-calculator`
+### Etapa 248 — `useCostEstimate`: debounce do texto antes de invocar a edge `cost-calculator`
 
 **Onda / Severidade / Camada:** 6 / **Média** / Hooks (frontend) + Custo
 
@@ -19751,7 +21361,7 @@ quebra, só se gasta invocação.
    (`useDebounce<T>(value, delay)` com `setTimeout`/`clearTimeout`). O padrão de uso já aplicado e aprovado
    está em `src/hooks/useGlobalSearch.ts:3` (import) e `:23` (`const debounced = useDebounce(query, 250)`),
    que alimenta uma edge function pelo mesmo mecanismo. Não instale biblioteca de debounce — a dependência
-   nova estouraria o orçamento de bundle (etapa 255).
+   nova estouraria o orçamento de bundle (etapa 267).
 3. Dentro de `useCostEstimate`, derive as duas strings debounced **antes** do `useEffect` e troque as
    dependências de `:118` por elas. Delay: 400 ms (`useGlobalSearch` usa 250 ms para busca, onde a resposta
    é a própria UI; aqui é um número de custo exibido ao lado, pode esperar mais). `input.model`,
@@ -19815,7 +21425,7 @@ seguidos no campo de system prompt em menos de 1 s.
 
 ---
 
-### Etapa 237 — Definir o padrão de paginação do projeto (um documento curto + um helper), antes de tocar em qualquer service
+### Etapa 249 — Definir o padrão de paginação do projeto (um documento curto + um helper), antes de tocar em qualquer service
 
 **Onda / Severidade / Camada:** 6 / **Alta** / Services + Documentação
 
@@ -19891,7 +21501,7 @@ brinde", perde o valor de ter um documento revisável sozinho. Não reescreva `A
 os agentes e `scripts/check-agents-md-integrity.mjs` existe para barrar alteração acidental. Não documente o
 que você não leu: cada número do documento tem de citar `arquivo:linha` conferido.
 
-**Depende de:** — · **Libera:** 248, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260
+**Depende de:** — · **Libera:** 272, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284
 
 **Risco e como reverter:** risco zero de runtime — só documentação. `git revert` da PR.
 
@@ -19919,7 +21529,7 @@ seguintes.
 
 ---
 
-### Etapa 238 — `monitoringService`: limitar `getSessionTraces` e `getTraceEvents`, as duas únicas consultas de verdade ilimitadas do arquivo
+### Etapa 250 — `monitoringService`: limitar `getSessionTraces` e `getTraceEvents`, as duas únicas consultas de verdade ilimitadas do arquivo
 
 **Onda / Severidade / Camada:** 6 / **Alta** / Services (observabilidade)
 
@@ -19935,7 +21545,7 @@ baixa linha nenhuma:
 - `:170-174` `getRecentTraceEvents` — `select('*')` **com** `.limit(limit)`, `limit = 50` (`:169`).
 - `:148` `getDashboardMetrics` — `select('*', { count: 'exact', head: true })`: `head: true` devolve
   **zero linhas**, só o número. Não é payload ilimitado; é varredura de tabela para contar (problema
-  diferente, tratado no documento da etapa 237).
+  diferente, tratado no documento da etapa 249).
 
 As **genuinamente ilimitadas** do arquivo são:
 
@@ -19954,7 +21564,7 @@ número de filhos cresce com a duração da execução do agente, não com o nú
 
 **Caminho recomendado:**
 
-1. **Leia a etapa 237 primeiro** e aplique a forma canônica de `src/services/agentTracesService.ts:49-60`:
+1. **Leia a etapa 249 primeiro** e aplique a forma canônica de `src/services/agentTracesService.ts:49-60`:
    parâmetro `limit` com default, `offset`, `{ count: 'exact' }`, `.range(offset, offset + limit - 1)` e
    retorno `{ data, total }`.
 2. Para `getSessionTraces` e `getTraceEvents`, use `limit = 500` (default de telemetria do padrão, igual
@@ -19968,9 +21578,9 @@ número de filhos cresce com a duração da execução do agente, não com o nú
    mínimo, mas cria o pior dos casos: a tela passa a mostrar **os primeiros 500 eventos silenciosamente**, sem
    indicar que há mais, e ninguém descobre que a linha de tempo está truncada. O `{ count: 'exact' }` com
    `total` exposto é o que permite a tela dizer "500 de 3.412". Em consulta com `.eq()` sobre coluna indexada
-   o `count` é barato; é diferente do `count` sem filtro que a etapa 237 adverte contra.
+   o `count` é barato; é diferente do `count` sem filtro que a etapa 249 adverte contra.
 5. Não mexa nas outras funções deste arquivo nesta etapa (`:12`, `:30`, `:78`, `:96`, `:106`, `:113`,
-   `:120`, `:134`, `:138`, `:144`, `:169`) — `:106` e `:113` são a etapa 239, `:148-150` também.
+   `:120`, `:134`, `:138`, `:144`, `:169`) — `:106` e `:113` são a etapa 251, `:148-150` também.
 
 **Arquivos e objetos a tocar:** `src/services/monitoringService.ts` — apenas `getSessionTraces` (`:50-62`) e
 `getTraceEvents` (`:64-74`) — e os chamadores que o `npx tsc --noEmit` apontar.
@@ -19979,12 +21589,12 @@ número de filhos cresce com a duração da execução do agente, não com o nú
 todo `from()`/RPC pelo `src/integrations/supabase/externalClient.ts`, e `:6` importa `supabase` só por causa
 de `supabase.auth.getUser()` em `:32` — isso é uso correto, não deixe um "padronizador" trocar. **Não**
 "corrija" `:148-149` aqui (os `count: 'exact', head: true`): é varredura de tabela, não payload, e a correção
-é outra (etapa 237 documenta). **Não** altere `getAgentTraces`, `getAlerts` nem `getRecentTraceEvents` para
+é outra (etapa 249 documenta). **Não** altere `getAgentTraces`, `getAlerts` nem `getRecentTraceEvents` para
 "melhorar o limite": elas já têm `limit`, e mexer nelas sem necessidade é churn que o `AGENTS.md` proíbe.
 Armadilha de leitura: se você tirar a evidência do achado PERF-03 em vez do arquivo, vai "corrigir" três
 funções que já estão certas.
 
-**Depende de:** 237 · **Libera:** 250, 260
+**Depende de:** 249 · **Libera:** 274, 284
 
 **Risco e como reverter:** médio-baixo. O risco real é de **tela**: se um chamador não for ajustado para ler
 `.data`, a lista renderiza vazia (não quebra, só fica em branco) — por isso o passo 3 é obrigatório e o
@@ -20020,7 +21630,7 @@ pendente — não afirme que verificou em produção.
 
 ---
 
-### Etapa 239 — `monitoringService`: limitar os três selects restantes (`agents` do dropdown, `alert_rules`, `usage_records` do dashboard)
+### Etapa 251 — `monitoringService`: limitar os três selects restantes (`agents` do dropdown, `alert_rules`, `usage_records` do dashboard)
 
 **Onda / Severidade / Camada:** 6 / **Média** / Services (observabilidade)
 
@@ -20064,7 +21674,7 @@ de soma, trouxe as linhas e somou no cliente. `:106` e `:113` são o padrão opo
    (`if (filters?.search) query = query.ilike('source_name', '%'+filters.search+'%')`). Se o consumidor atual
    não tem campo de busca, aplique só o `.limit(50)` **e** devolva `total` para a tela poder exibir
    "mostrando 50 de N" — nunca truncar em silêncio.
-4. `:113` (`listAlertRules`) — este é o caso simples e é onde aplicar a forma canônica da etapa 237 sem
+4. `:113` (`listAlertRules`) — este é o caso simples e é onde aplicar a forma canônica da etapa 249 sem
    ressalva: `limit = 50`, `offset`, `{ count: 'exact' }`, retorno `{ data, total }`, igual
    `src/services/executionHistoryService.ts:144-152`.
 5. Note o outro problema de `:113-114` e `:123`: as duas funções resolvem o workspace com
@@ -20083,7 +21693,7 @@ de soma, trouxe as linhas e somou no cliente. `:106` e `:113` são o padrão opo
 vem de `@/lib/supabaseExtended` (`:7`) e existe para tabelas fora do `Database` tipado; trocar causa erro de
 tipo. Não resolva o `workspace_id` "de passagem" (ponto 5).
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** baixo-médio. O risco é de UX, não de dado: um dropdown limitado a 50 sem campo de
 busca piora a tela em workspace grande — por isso o ponto 3 exige o `total` visível. `git revert` reverte
@@ -20117,13 +21727,13 @@ pendente.
 
 ---
 
-### Etapa 240 — Índices compostos para as consultas paginadas de trace e alerta (DDL em produção)
+### Etapa 252 — Índices compostos para as consultas paginadas de trace e alerta (DDL em produção)
 
 **Onda / Severidade / Camada:** 6 / **Média** / Banco (DDL)
 
 **Achados resolvidos:** PERF-03 (3 de 13 — a parte de banco)
 
-**Problema hoje:** depois das etapas 238 e 229 as consultas passam a ter `.range()` e `.order()`, e aí o
+**Problema hoje:** depois das etapas 250 e 229 as consultas passam a ter `.range()` e `.order()`, e aí o
 índice importa — paginar sem índice que cubra a ordenação faz o Postgres ler a tabela inteira e ordenar em
 memória para devolver 500 linhas. Os índices que existem hoje nessas três tabelas são de **uma coluna só**:
 
@@ -20190,7 +21800,7 @@ reaplique as 3 migrations de trigger que ainda referenciam `fqdohnmgmtaycfwsioik
 Não rode `DROP INDEX` em nada: remover `idx_trace_events_session_trace_id` "porque o composto o substitui"
 parece limpo e é destrutivo — é operação separada, com o dono, depois de medir `pg_stat_user_indexes`.
 
-**Depende de:** 238, 239 · **Libera:** —
+**Depende de:** 250, 251 · **Libera:** —
 
 **Risco e como reverter:** médio. Riscos concretos: (a) `CREATE INDEX` sem `CONCURRENTLY` bloqueia escrita de
 telemetria; (b) `CONCURRENTLY` interrompido deixa índice `INVALID`, que o planner ignora e que ocupa disco —
@@ -20245,7 +21855,7 @@ rodar o `EXPLAIN` depois é mudar o banco às cegas.
 
 ---
 
-### Etapa 241 — `billingService` e `agentsService`: paginar as séries de `usage_records` e `agent_usage`
+### Etapa 253 — `billingService` e `agentsService`: paginar as séries de `usage_records` e `agent_usage`
 
 **Onda / Severidade / Camada:** 6 / **Alta** / Services (billing / custo)
 
@@ -20276,7 +21886,7 @@ linha por chamada, não por dia.
 1. **Comece por `billingService.ts:67`**, não pelas outras: é a que o `checkBudgetStatus` usa (o comentário de
    `:65-66` registra que essa função já teve um bug de fonte de dado: "o budget vem do externo, o consumo
    vinha do local"), portanto é a de maior consequência de negócio — bloqueio de orçamento.
-2. **Aqui a forma canônica da etapa 237 não serve direto, e é o ponto mais importante desta etapa.** `:67` e
+2. **Aqui a forma canônica da etapa 249 não serve direto, e é o ponto mais importante desta etapa.** `:67` e
    `:97` não alimentam uma lista paginada: alimentam uma **agregação** (soma de custo, série diária). Paginar
    uma soma dá soma parcial. As opções, em ordem:
    - **(a) agregar no banco** — a correção certa. Requer RPC (`sum`/`date_trunc`/`group by`), que é **DDL em
@@ -20296,7 +21906,7 @@ linha por chamada, não por dia.
 4. `:119` (`budgets`) e `:180` (`model_pricing`) — aplique `limit = 50` do padrão. São tabelas de
    configuração; o limite aqui é higiene, não performance.
 5. Registre em "Próximos passos" a RPC de agregação de `usage_records` (ponto 2a), que é a mesma pendência
-   aberta pela etapa 239 ponto 2 — **é uma só etapa de DDL para as duas**, não duas.
+   aberta pela etapa 251 ponto 2 — **é uma só etapa de DDL para as duas**, não duas.
 
 **Arquivos e objetos a tocar:** `src/services/billingService.ts` (`:67-72`, `:97-101`, `:119`, `:180`),
 `src/services/agentsService.ts` (`:104-108`), e os chamadores que o typecheck apontar.
@@ -20304,10 +21914,10 @@ linha por chamada, não por dia.
 **Não tocar / armadilhas:** **não** mexa em `src/services/agentsService.ts:423`, que já usa
 `.range(offset, offset + (limit || 50) - 1)` — está correto e é churn. **Não** unifique o cálculo de preço
 deste arquivo com o de `supabase/functions/_shared/ai-provider.ts`: a divergência das duas tabelas de preço é
-um achado próprio (etapas 111-104) e tem outra correção. **Não** troque o cliente: ADR 006 manda
+um achado próprio (etapas 104-123) e tem outra correção. **Não** troque o cliente: ADR 006 manda
 `from()` pelo `externalClient`, que é o que `:67` já usa.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** **médio-alto, e o risco é de negócio, não de tela** — `checkBudgetStatus` decide
 se as chamadas de LLM são bloqueadas. Um limite mal aplicado aqui pode fazer o sistema achar que há
@@ -20344,7 +21954,7 @@ produção como pendente.
 
 ---
 
-### Etapa 242 — `knowledgeService`: paginar as 6 listagens de coleção, base e documento
+### Etapa 254 — `knowledgeService`: paginar as 6 listagens de coleção, base e documento
 
 **Onda / Severidade / Camada:** 6 / **Média** / Services (conhecimento / RAG)
 
@@ -20370,7 +21980,7 @@ com a correção de duas delas:
 **Correções ao achado (HIPÓTESE — NÃO VERIFICADO na forma em que foi registrado):** a tabela de
 "concentrações" do inventário aponta `knowledgeService.ts:95,281,322,340` como risco de `chunks`. Lendo:
 `:95-98` e `:281-284` são `select('*', { count: 'exact', head: true })` — **devolvem zero linhas**, só o
-número; não é payload, é varredura de tabela para contar (problema diferente, documentado na etapa 237).
+número; não é payload, é varredura de tabela para contar (problema diferente, documentado na etapa 249).
 `:322-329` `listChunksForDocuments` **já tem** `limit = 100` por default (`:322`) aplicado em `:328`
 (`.limit(limit)`) — está correta. `:340-344` `deleteDocument` é `DELETE`, não `select`. Ou seja: **a tabela
 `chunks` não é o risco de payload deste arquivo**; o risco são as 7 listagens acima.
@@ -20381,7 +21991,7 @@ que isso foi revisto é o último (`chunks`, `:322`), justamente o que todo mund
 
 **Caminho recomendado:**
 
-1. Aplique a forma canônica da etapa 237 (`src/services/agentTracesService.ts:49-60`) nas seis listagens,
+1. Aplique a forma canônica da etapa 249 (`src/services/agentTracesService.ts:49-60`) nas seis listagens,
    com `limit = 50` (default de listagem de tela). `listChunksForDocuments` (`:322`) **não se toca**.
 2. **Comece por `:198-201`, não pela primeira do arquivo.** É a única que não é "listagem para tela": é um
    passo intermediário que materializa `docIds` no navegador para alimentar `:95-98`. Paginar isso não
@@ -20408,7 +22018,7 @@ payload) nem `:340-344` (é `DELETE`). Não "otimize" o `deleteDocument` de `:34
 depois `documents` em duas chamadas sem transação — é um achado de integridade, não de performance, e
 misturar numa PR de performance esconde a mudança de comportamento.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** médio. O risco está no ponto 2: se a contagem de documentos/chunks passar a ser
 parcial sem a tela dizer, o dono lê um número menor que o real e decide errado sobre a base de conhecimento.
@@ -20441,7 +22051,7 @@ acessível** (idem): registre o que rodou no descartável/dev e marque a produç
 
 ---
 
-### Etapa 243 — RAG: limitar as duas varreduras de janela em `agent_memories` e `chunks` (`temporalKnowledgeService`) e proteger os `.in()` de `contextTiersService`
+### Etapa 255 — RAG: limitar as duas varreduras de janela em `agent_memories` e `chunks` (`temporalKnowledgeService`) e proteger os `.in()` de `contextTiersService`
 
 **Onda / Severidade / Camada:** 6 / **Alta** / Services (RAG / memória)
 
@@ -20463,7 +22073,7 @@ desenho (`chunks`, `agent_memories`):
   servidor e a requisição volta **414 URI Too Long** — a busca semântica falha inteira, não devagar.
 
 **Causa raiz:** são dois erros de desenho diferentes que parecem o mesmo. `temporalKnowledgeService` confunde
-"janela de tempo" com "limite de linhas" (o mesmo erro da etapa 241). `contextTiersService` delega o limite ao
+"janela de tempo" com "limite de linhas" (o mesmo erro da etapa 253). `contextTiersService` delega o limite ao
 chamador sem contrato: o nome das funções (`loadL1`, `loadL2`, "Phase 2 / Phase 3" nos comentários de `:40` e
 `:57`) mostra que foram escritas como etapas internas de um pipeline, onde "o chamador sabe o que faz" — e o
 chamador não sabe.
@@ -20471,13 +22081,13 @@ chamador não sabe.
 **Caminho recomendado:**
 
 1. **Trate os dois arquivos em etapas de raciocínio separadas dentro da mesma PR**, porque a correção difere.
-2. `temporalKnowledgeService.ts:82-86` e `:96-100` — igual ao ponto 2 da etapa 241: o consumidor é
+2. `temporalKnowledgeService.ts:82-86` e `:96-100` — igual ao ponto 2 da etapa 253: o consumidor é
    **agregação temporal**, não lista. Confira o que a função devolve (`:78-79` monta um `empty` de
    fallback, e o resto da função calcula a série). Se o que a tela mostra é uma curva por dia/hora, a
    correção certa é `date_trunc` + `group by` no banco — **RPC, portanto DDL, portanto etapa futura com o
    dono**. Nesta PR: `.limit(5000)` com `{ count: 'exact' }` e o retorno sinalizando truncamento, e a tela
    exibindo "janela longa — reduza o período". Registre a RPC em "Próximos passos" **na mesma linha da
-   pendência das etapas 239 e 231** — é uma só etapa de agregação para as três.
+   pendência das etapas 251 e 231** — é uma só etapa de agregação para as três.
 3. `contextTiersService.ts:41-45` e `:59-62` — aqui **não** acrescente `.limit()`: limitar silenciosamente
    faria o RAG devolver contexto incompleto, e uma resposta de LLM com metade dos chunks é pior que um erro.
    Faça o oposto: **valide e fatie na entrada**. O padrão para isso já existe no repositório:
@@ -20501,14 +22111,14 @@ chunk) … }`) e concatena os resultados. Copie essa forma em `loadL1` e `loadL2
 `src/services/contextTiersService.ts` (`loadL1` em `:40-45`, `loadL2` em `:57-62`).
 
 **Não tocar / armadilhas:** **não** toque em `src/services/cerebroService.ts` (ponto 5) nem em
-`src/services/knowledgeService.ts:322-329` (etapa 242 já registrou que está correta). Não transforme
+`src/services/knowledgeService.ts:322-329` (etapa 254 já registrou que está correta). Não transforme
 `loadL1`/`loadL2` em paginadas com `offset` visível ao chamador: elas são passos internos de pipeline, e
 mudar a assinatura obrigaria a reescrever o orquestrador do RAG — reescrita, não causa raiz. Armadilha de
 RAG: se você fatiar `loadL2` em lotes e **não** preservar a ordem/união dos resultados, o contexto montado
 muda e a resposta do agente muda — o `Promise.all` com `flat()` preserva, um `for` com `push` também;
 um `reduce` com `Object.assign` não.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** médio-alto para o RAG: mexer no que entra no contexto do LLM muda a resposta do
 agente. O lote do ponto 3 é desenhado para **não** mudar o conjunto devolvido (só a forma de buscá-lo) — é
@@ -20542,7 +22152,7 @@ saída, e marque a confirmação em produção como pendente.
 
 ---
 
-### Etapa 244 — Workflows: limitar as 4 consultas de `workflow_steps` e as 2 de `workflows`
+### Etapa 256 — Workflows: limitar as 4 consultas de `workflow_steps` e as 2 de `workflows`
 
 **Onda / Severidade / Camada:** 6 / **Média** / Services + Hooks (workflows)
 
@@ -20556,7 +22166,7 @@ tem limite:
 - `src/services/workflowsService.ts:68-73` — `.from('workflow_steps').select('*')
 .in('workflow_id', workflowIds).order('step_order', { ascending: true })`. O `workflowIds` vem de `:66`,
   derivado da listagem anterior sem limite: **o array de entrada do `.in()` é do tamanho da tabela
-  `workflows`**. Mesmo modo de falha do `.in()` descrito na etapa 243 (414 URI Too Long), mais o payload.
+  `workflows`**. Mesmo modo de falha do `.in()` descrito na etapa 255 (414 URI Too Long), mais o payload.
 - `src/services/workflowsService.ts:126-131` — refetch de `workflow_steps` por `.eq('workflow_id', …)`.
 - `src/services/workflowsService.ts:348-353` `getWorkflowSteps(workflowId)` — idêntica à anterior; duas
   funções fazendo a mesma consulta.
@@ -20588,7 +22198,7 @@ precisa ser corrigida, e é por isso que dar limite em cada uma é a correção 
    `select('*, workflow_steps(count)')` — **a forma já está em uso no repositório**, em
    `src/services/knowledgeService.ts:12` (`select('*, documents:documents(count)')`). Use essa. Não é
    micro-otimização: elimina a segunda viagem e, com ela, o `.in()` de array ilimitado.
-4. Só depois aplique o padrão da etapa 237 na listagem que sobrou: `limit = 50`, `offset`,
+4. Só depois aplique o padrão da etapa 249 na listagem que sobrou: `limit = 50`, `offset`,
    `{ count: 'exact' }`, retorno `{ data, total }`, como `src/services/executionHistoryService.ts:144-152`.
 5. Em `:126-131` e `:348-353` (passos de **um** workflow, por `.eq()`): aplique `limit = 500`. Um workflow
    com mais de 500 passos é um problema de produto, não de paginação — mas o limite impede que o editor de
@@ -20601,13 +22211,13 @@ precisa ser corrigida, e é por isso que dar limite em cada uma é a correção 
 `:348-353`), `src/hooks/use-workflow-persistence.ts` (`:26-68`) e os chamadores que o typecheck apontar.
 
 **Não tocar / armadilhas:** **não** mexa nas dependências `[user]` de `use-workflow-persistence.ts:64` nem
-no `useEffect` de `:66-68` nesta etapa — isso é PERF-05 e é a **etapa 258**; as duas correções se encostam no
+no `useEffect` de `:66-68` nesta etapa — isso é PERF-05 e é a **etapa 270**; as duas correções se encostam no
 mesmo arquivo e juntá-las numa PR impede reverter uma sem a outra. Não toque nas funções de escrita de
 `workflowsService` (`saveCanvas` e as demais) nem no `step_order`: alterar a ordem dos passos muda a execução
 do workflow. Não remova `getWorkflowSteps` se algum consumidor a usar — consolide a **chamada**, não
 necessariamente a função.
 
-**Depende de:** 237 · **Libera:** 260 · **Convive com:** 268 (mesmo arquivo, PR separada)
+**Depende de:** 249 · **Libera:** 284 · **Convive com:** 292 (mesmo arquivo, PR separada)
 
 **Risco e como reverter:** médio. O risco é de tela: o editor de workflow depende desses dados, e consolidar
 três caminhos em um pode deixar um consumidor sem dado. O `npx tsc --noEmit` pega assinatura, **não** pega
@@ -20640,7 +22250,7 @@ registre a contagem no dev server e marque produção como pendente.
 
 ---
 
-### Etapa 245 — Notebook/notas: limitar as 15 listagens da família `notesService` / `notebooksService` / `noteTemplatesService` / `canvasesService` / `notebookPodcastsService` / `e2eeService`
+### Etapa 257 — Notebook/notas: limitar as 15 listagens da família `notesService` / `notebooksService` / `noteTemplatesService` / `canvasesService` / `notebookPodcastsService` / `e2eeService`
 
 **Onda / Severidade / Camada:** 6 / **Média** / Services (notebook)
 
@@ -20661,7 +22271,7 @@ services §9.1 (medição EXECUTADA), com amostra conferida na leitura:
   `notebook_notes` e `documents` guardam **conteúdo** (texto do usuário), portanto o payload por linha é
   grande, não só o número de linhas.
 
-**Causa raiz:** a mesma de `knowledgeService` (etapa 242): CRUD de domínio hierárquico escrito nível por
+**Causa raiz:** a mesma de `knowledgeService` (etapa 254): CRUD de domínio hierárquico escrito nível por
 nível, cada nível assumindo que é pequeno. Aqui agrava um detalhe: as notas são o conteúdo que o usuário
 produz, logo a tabela cresce com o uso **do próprio usuário** — é a que ele mesmo vai encher.
 
@@ -20670,7 +22280,7 @@ produz, logo a tabela cresce com o uso **do próprio usuário** — é a que ele
 1. **Faça esta etapa depois da 232, não antes, e copie o que saiu dela.** São o mesmo problema no mesmo
    formato; se você resolver as duas em paralelo com duas pessoas/sessões, as assinaturas vão divergir. Abra
    o diff da 232 e reproduza a mesma forma.
-2. Padrão da etapa 237, `limit = 50` em todas as listagens, `{ count: 'exact' }`, retorno `{ data, total }`,
+2. Padrão da etapa 249, `limit = 50` em todas as listagens, `{ count: 'exact' }`, retorno `{ data, total }`,
    referência `src/services/executionHistoryService.ts:144-152`.
 3. **Comece por `notesService.ts:39` (`listNotes`)** — é a tela principal do notebook e a única com
    `.order("is_archived", …)` como primeira chave, o que significa que ela já traz nota arquivada misturada.
@@ -20699,7 +22309,7 @@ cifragem de `e2eeService` — só na forma de buscar (ponto 6). Não "padronize"
 colunas em `notebook_notes` sem ler o consumidor: a tela de nota usa praticamente todas as colunas e a troca
 quebraria por campo faltando, sem erro de typecheck.
 
-**Depende de:** 237, 242 · **Libera:** 260
+**Depende de:** 249, 254 · **Libera:** 284
 
 **Risco e como reverter:** médio. Dois riscos reais: (a) tela de notas paginada mostrando arquivadas na
 primeira página (ponto 3); (b) operação em lote de `e2eeService` truncada (ponto 6) — essa é a única com
@@ -20733,7 +22343,7 @@ arquivada** aparece na primeira página. **Área logada e banco de produção n�
 
 ---
 
-### Etapa 246 — Avaliação e versionamento de prompt: limitar `evaluationsService`, `promptVersionService` e a varredura de `agent_traces` do `agentEvolutionService`
+### Etapa 258 — Avaliação e versionamento de prompt: limitar `evaluationsService`, `promptVersionService` e a varredura de `agent_traces` do `agentEvolutionService`
 
 **Onda / Severidade / Camada:** 6 / **Média-Alta** / Services (avaliação / evolução de agente)
 
@@ -20767,9 +22377,9 @@ limite pareceria errado. O erro não é esquecimento: é a decisão de calcular 
 
 **Caminho recomendado:**
 
-1. Separe as dez em dois grupos, porque a correção é diferente — é o mesmo corte das etapas 239/231/233:
+1. Separe as dez em dois grupos, porque a correção é diferente — é o mesmo corte das etapas 251/231/233:
    - **Listagem para tela** (`:25`, `:38`, `:168` de `evaluations`; `:24`, `:47` de `promptVersion`; `:35`,
-     `:175` de `agentEvolution`): padrão da etapa 237, `limit = 50`,
+     `:175` de `agentEvolution`): padrão da etapa 249, `limit = 50`,
      referência `src/services/executionHistoryService.ts:144-152`.
    - **Insumo de cálculo** (`:51-56` `test_cases`; `:35-39` `listAllPromptVersions`; `:100-105`
      `agent_traces`): aqui limitar muda o número que a tela mostra. Trate um por um, pontos 2 a 4.
@@ -20785,7 +22395,7 @@ limite pareceria errado. O erro não é esquecimento: é a decisão de calcular 
    de `src/services/skillsRegistryService.ts:70-77` para buscar em páginas e processar todas; se for só
    exibição, `limit = 50` com `total`.
 4. `agentEvolutionService.ts:100-105` — é agregação de telemetria (a função calcula evolução a partir dos
-   traces). Mesma pendência de RPC das etapas 239/231/233: `.limit(5000)` + `{ count: 'exact' }` +
+   traces). Mesma pendência de RPC das etapas 251/231/233: `.limit(5000)` + `{ count: 'exact' }` +
    sinal de truncamento + aviso na tela nesta PR, e a RPC de agregação registrada em "Próximos passos" —
    **a mesma etapa de DDL já pendente**, não uma nova. **Troque também `select('*')` por
    `select('id, created_at, level, event, latency_ms, tokens_used, cost_usd')`**: a função calcula métricas,
@@ -20806,7 +22416,7 @@ padrão e já está correta (`:54-60`); alterá-la invalida as citações de 13 
 grave. Não mude o cálculo de score de avaliação: se o número na tela mudar, ninguém saberá se foi a
 paginação ou o cálculo.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** médio. O risco concreto é o ponto 3: truncar `test_cases` numa avaliação faz o
 score sair errado **sem erro nenhum** — número errado com cara de certo é o pior resultado possível aqui.
@@ -20840,7 +22450,7 @@ texto do prompt **não** vem na resposta. **Banco de produção e área logada n
 
 ---
 
-### Etapa 247 — Skills: limitar `skillsRegistryService`, `skillDemandService`, `skillHarvestService`, `templateSkillLinkService` e `skillbookAuditService`
+### Etapa 259 — Skills: limitar `skillsRegistryService`, `skillDemandService`, `skillHarvestService`, `templateSkillLinkService` e `skillbookAuditService`
 
 **Onda / Severidade / Camada:** 6 / **Média** / Services (skills)
 
@@ -20852,7 +22462,7 @@ mais acerta é também o que está na lista** — por isso esta etapa precisa de
 - `src/services/skillsRegistryService.ts` — `:72-75` `skill_registry(*)` com `.in('id', chunk)`, mas
   **dentro de um laço que já fatia o array** (`:70-71`: `for (let i = 0; i < unique.length; i += CHUNK)
 { const chunk = unique.slice(i, i + CHUNK); … }`): isto é o **padrão correto de lote** e é o que as etapas
-  243 e 235 mandam copiar. O que sobra sem limite é `:134`, `:156`, `:181` (`agent_installed_skills`).
+  255 e 235 mandam copiar. O que sobra sem limite é `:134`, `:156`, `:181` (`agent_installed_skills`).
   `:50` já usa `.range((page - 1) * limit, page * limit - 1)` — correto.
 - `src/services/skillDemandService.ts` — `:21` `skill_registry`, `:26` `template_skill_links` → **2**.
 - `src/services/skillHarvestService.ts` — `:485` `skill_harvest_checkpoints`, `:639-642`
@@ -20865,7 +22475,7 @@ mais acerta é também o que está na lista** — por isso esta etapa precisa de
 
 **Causa raiz:** `skillsRegistryService` mostra que o time **sabe** fazer certo (`:50` com `.range`, `:70-77`
 com lote). As outras quatro são do mesmo subdomínio e não herdaram nada disso — não houve padrão escrito,
-então o conhecimento ficou num arquivo. É exatamente o problema que a etapa 237 fecha.
+então o conhecimento ficou num arquivo. É exatamente o problema que a etapa 249 fecha.
 
 **Caminho recomendado:**
 
@@ -20882,9 +22492,9 @@ então o conhecimento ficou num arquivo. É exatamente o problema que a etapa 23
    corpo da skill.
 3. `skillHarvestService.ts:639-642` — contagem por departamento feita no navegador. A correção certa é
    `group by` no banco (RPC → DDL → etapa futura com o dono). Nesta PR: `.limit(5000)` + aviso de
-   aproximação, **e** registre na mesma pendência de RPC de agregação já aberta pelas etapas 239, 231, 233 e 236. Não abra uma quinta pendência.
+   aproximação, **e** registre na mesma pendência de RPC de agregação já aberta pelas etapas 251, 231, 233 e 236. Não abra uma quinta pendência.
 4. As demais (`skillsRegistry :134/:156/:181`, `skillDemand :21/:26`, `skillHarvest :485`,
-   `templateSkillLink :75/:1002/:1309`, `skillbookAudit :131`) são listagem comum: padrão da etapa 237,
+   `templateSkillLink :75/:1002/:1309`, `skillbookAudit :131`) são listagem comum: padrão da etapa 249,
    `limit = 50`.
 5. **O atalho tentador a evitar:** mexer em `skillsRegistryService.ts:50` ou `:70-77` para "uniformizar".
    Elas estão certas, são a referência citada por três etapas deste plano, e o `AGENTS.md` proíbe refatorar o
@@ -20903,7 +22513,7 @@ listadas, não leia o arquivo inteiro procurando o que melhorar. Armadilha do po
 não cobrir toda a tabela, a função **apaga** vínculos — é escrita, não leitura; confirme no teste que o
 número de vínculos antes e depois é igual quando nada mudou.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** **médio-alto**, concentrado no ponto 2: `rebuild` é operação destrutiva (recria
 vínculos). Um lote incompleto apaga dado. `git revert` reverte o código, **não** restaura os vínculos
@@ -20945,7 +22555,7 @@ acessível na auditoria** (`01-INVENTARIO.md` §6): rode no descartável e regis
 
 ---
 
-### Etapa 248 — Central de ajuda e fórum: limitar as 8 listagens de `knowledgeManagementService` (as únicas desta onda expostas a usuário não interno)
+### Etapa 260 — Central de ajuda e fórum: limitar as 8 listagens de `knowledgeManagementService` (as únicas desta onda expostas a usuário não interno)
 
 **Onda / Severidade / Camada:** 6 / **Média** / Services (help center / fórum)
 
@@ -20964,13 +22574,13 @@ acessível na auditoria** (`01-INVENTARIO.md` §6): rode no descartável e regis
 natural. E o comentário de `:239` ("Defense-in-depth: also filter is_published in queries (RLS enforces it
 too)") mostra que o autor pensou em segurança nessas consultas e não em volume.
 
-**Causa raiz:** a mesma falta de padrão (etapa 237). O agravante aqui é que `forum_posts` é a única tabela
+**Causa raiz:** a mesma falta de padrão (etapa 249). O agravante aqui é que `forum_posts` é a única tabela
 desta onda cujo crescimento não depende de uso interno, e portanto a única em que o problema aparece sem que
 ninguém "cause" nada.
 
 **Caminho recomendado:**
 
-1. Padrão da etapa 237 nas oito, referência `src/services/executionHistoryService.ts:144-152`.
+1. Padrão da etapa 249 nas oito, referência `src/services/executionHistoryService.ts:144-152`.
 2. **Comece por `:268-273` (`listPosts`)** — é a consulta com maior risco real (posts de uma thread) e a que
    define a decisão de ordenação para o resto. Em fórum, paginação **ascendente** (post mais antigo primeiro)
    é o que o usuário espera; cheque a `.order()` atual antes de escolher `limit`/`offset`, porque mudar a
@@ -20998,7 +22608,7 @@ ninguém "cause" nada.
 **Não tocar / armadilhas:** `.eq('is_published', true)` em `:244` e `:272` (ponto 4). O cliente
 `supabase` vs `supabaseExternal` (ponto 6). Nenhuma função de escrita do arquivo.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** médio. O risco de maior consequência não é performance: é perder o
 `is_published` (ponto 4), que publica conteúdo não publicado sem nenhum sinal. Faça o diff linha a linha, não
@@ -21031,7 +22641,7 @@ descartável e marque a produção como pendente.
 
 ---
 
-### Etapa 249 — GRC e resiliência: limitar as ~40 listagens dos 18 services de compliance, risco, incidente e continuidade
+### Etapa 261 — GRC e resiliência: limitar as ~40 listagens dos 18 services de compliance, risco, incidente e continuidade
 
 **Onda / Severidade / Camada:** 6 / **Baixa-Média** / Services (GRC / resiliência)
 
@@ -21077,9 +22687,9 @@ limite. Corrigir o molde é impossível (não existe mais); corrigir as 40 é me
 **Caminho recomendado:**
 
 1. **Esta é a única etapa desta faixa em que o diff mecânico é o caminho certo** — e dizer isso
-   explicitamente importa, porque as etapas 238-238 proíbem exatamente isso. A diferença: aqui as consultas
+   explicitamente importa, porque as etapas 238-250 proíbem exatamente isso. A diferença: aqui as consultas
    são listagem pura, o consumidor é uma tabela na tela, não há cálculo em cima do conjunto, e o formato é
-   idêntico. Aplique o padrão da etapa 237 com `limit = 50` em todas, referência
+   idêntico. Aplique o padrão da etapa 249 com `limit = 50` em todas, referência
    `src/services/executionHistoryService.ts:144-152`.
 2. **Mesmo assim, faça em duas PRs, não uma.** PR A: as 4 de volume (`sbomService.ts:107,117,128` e
    `gameDayService.ts:128`, `secretsRotationService.ts:150`) — são as que importam e merecem revisão
@@ -21092,12 +22702,12 @@ limite. Corrigir o molde é impossível (não existe mais); corrigir as 40 é me
    `src/services/skillsRegistryService.ts:70-77`.
 4. **Não troque `supabase` por `supabaseExternal` em nenhum destes 18 arquivos.** Todos usam o cliente de
    auth para `from()`, contra o ADR 006 — é um desvio real, mas é achado de arquitetura/tenant com etapa
-   própria, e trocar aqui mudaria qual banco cada tela de GRC lê. Mesma regra do ponto 6 da etapa 248.
+   própria, e trocar aqui mudaria qual banco cada tela de GRC lê. Mesma regra do ponto 6 da etapa 260.
 5. Não troque `select('*')` por lista de colunas neste grupo, salvo nos três de evento do ponto 2: nas
    tabelas de registro a tela usa quase todas as colunas, e a troca mecânica quebra tela sem erro de
    typecheck.
 6. **O atalho tentador a evitar:** escrever um helper `listAll(table, opts)` para cobrir os 18 de uma vez. É
-   a mesma tentação que a etapa 237 ponto 4 rejeita, e aqui com um agravante: cada um desses arquivos usa um
+   a mesma tentação que a etapa 249 ponto 4 rejeita, e aqui com um agravante: cada um desses arquivos usa um
    `.order()` diferente (`code`, `created_at`, `name`, `updated_at`) e alguns têm filtros próprios. O helper
    viraria um objeto de opções do tamanho da consulta que ele substitui.
 
@@ -21109,7 +22719,7 @@ Nenhuma função de escrita. Armadilha de contagem: `irPlaybookService.ts:134`, 
 inventário §9.2 como `select('*')` mas **não** em §9.1 — ou seja, já têm `single`/`maybeSingle`/limite.
 Confirme na leitura antes de "corrigir": são linhas que não precisam de mudança.
 
-**Depende de:** 237 · **Libera:** 260
+**Depende de:** 249 · **Libera:** 284
 
 **Risco e como reverter:** baixo — são listagens de tela em tabelas pequenas. As duas exceções: o ponto 3 (se
 `getSnapshotComponents` alimentar exportação, relatório de SBOM sai incompleto) e o ponto 5 (tela quebrada
@@ -21132,7 +22742,7 @@ Contagem antes/depois, que é a evidência desta etapa (ela é quantitativa por 
 grep -rn "\.select(" src/services/ | grep -v "limit(\|range(\|single()\|maybeSingle()\|count:" | wc -l
 ```
 
-Esperado: cair de 120 para próximo de 0 somando o efeito das etapas 238-239. Registre os dois números.
+Esperado: cair de 120 para próximo de 0 somando o efeito das etapas 239-250. Registre os dois números.
 Comportamento: abrir uma tela de GRC (ex. compliance) e confirmar `content-range: 0-49/<total>` e o total
 exibido. **Área logada não executável na auditoria** (`01-INVENTARIO.md` §6, sem credencial): registre no
 dev server e marque a produção como pendente.
@@ -21147,13 +22757,13 @@ dev server e marque a produção como pendente.
 
 ---
 
-### Etapa 250 — Guard de CI: ratchet que impede nova consulta sem limite de entrar no repositório
+### Etapa 262 — Guard de CI: ratchet que impede nova consulta sem limite de entrar no repositório
 
 **Onda / Severidade / Camada:** 6 / **Alta** / CI / Infraestrutura
 
 **Achados resolvidos:** PERF-03 (13 de 13 — a parte que impede o retorno)
 
-**Problema hoje:** as etapas 238-239 corrigem 120 consultas. Nada no repositório impede que a 121ª entre na
+**Problema hoje:** as etapas 239-250 corrigem 120 consultas. Nada no repositório impede que a 121ª entre na
 semana seguinte. A medição que achou as 120 foi um `grep` ad hoc do inventário (§9.1, critério: "cadeia com
 `.select(` e sem `.limit(`, `.range(`, `.single()`, `.maybeSingle()` nem `{ count: … }`"), rodado uma vez,
 por um auditor. Não existe nada equivalente na CI: os checks obrigatórios da `main` são `Security Audit`,
@@ -21173,7 +22783,7 @@ quarto caso do mesmo tipo e ainda não tem o seu.
    mais maduro (tem `SCHEMA_VERSION`, hash de normalização, modo `--staged` para pre-commit,
    `MAX_REPORTED_ISSUES`) — use-o como referência de estrutura, não como base para copiar inteiro.
 2. **Ratchet, não gate absoluto.** Esta é a decisão central da etapa. Um gate que exige zero consultas sem
-   limite barraria a `main` no primeiro dia, antes de as etapas 238-239 terminarem, e o `DB Drift Check` já
+   limite barraria a `main` no primeiro dia, antes de as etapas 239-250 terminarem, e o `DB Drift Check` já
    mostra a política do projeto para isso: `strict=false`, "PR atrasada não é barrada" (`AGENTS.md`). O
    ratchet registra o número de hoje por arquivo e falha só se **subir**, o que deixa as 12 etapas de
    correção baixarem o baseline progressivamente.
@@ -21215,7 +22825,7 @@ alterá-los pode liberar achado herdado sem ninguém notar. **Não** mexa em `es
 checks obrigatórios. `scripts/` não aceita subpasta nova (`AGENTS.md`: "sem subpasta exceto
 `scripts/graphify/` e `scripts/maintenance/`") — `scripts/ci/` já existe, use essa.
 
-**Depende de:** 238, 239, 241, 242, 243, 244, 245, 246, 247, 248, 249 (o baseline tem de ser gerado **depois**
+**Depende de:** 250, 251, 253, 254, 255, 256, 257, 258, 259, 260, 261 (o baseline tem de ser gerado **depois**
 das correções, senão você congela os 120) · **Libera:** —
 
 **Risco e como reverter:** baixo para o runtime (nada em `src/`), médio para o fluxo de trabalho: um guard
@@ -21258,7 +22868,7 @@ passo 5 aparece na primeira PR depois do merge, e é aí que você confirma o de
 
 ---
 
-### Etapa 251 — `manualChunks`: consertar os 6 matchers que deixam as dependências transitivas vazarem para o `vendor`
+### Etapa 263 — `manualChunks`: consertar os 6 matchers que deixam as dependências transitivas vazarem para o `vendor`
 
 **Onda / Severidade / Camada:** 6 / **Média** / Build / Infraestrutura
 
@@ -21300,7 +22910,7 @@ conjunto está incompleto, e o `return "vendor"` final transforma cada omissão 
 1. **Comece por esta etapa, antes de 242, 243 e 244.** É puramente reclassificação: nenhum módulo entra ou
    sai do bundle, só muda o arquivo em que cada um é escrito. Risco quase nulo, ganho imediato, e ela limpa o
    terreno — depois dela o que sobrar no `vendor` é de fato o que precisa de decisão de carregamento, que é o
-   assunto das etapas 252-244.
+   assunto das etapas 244-264.
 2. Acrescente/ajuste as regras **antes** do `return "vendor"` de `:79`, mantendo a ordem atual (a primeira
    que casa ganha, então regra mais específica vem antes):
    - na regra de editor (`:69`), junte `prosemirror` e `linkifyjs`;
@@ -21340,7 +22950,7 @@ precisa deles. Armadilha de cache: um chunk novo muda o hash de todos os que o i
 deploy depois desta PR invalida o cache do navegador de todos os usuários — é esperado e aceitável uma vez,
 não a cada release.
 
-**Depende de:** — · **Libera:** 262, 263, 264, 265
+**Depende de:** — · **Libera:** 286, 287, 288, 289
 
 **Risco e como reverter:** baixo. O risco real é ordem de execução de módulo: reclassificar pode mudar a
 ordem em que os módulos são avaliados e, num pacote com efeito colateral no topo (`side effect`), isso pode
@@ -21385,7 +22995,7 @@ login, diga quais rotas conseguiu abrir, em vez de afirmar que validou o app tod
 
 ---
 
-### Etapa 252 — Remover o `return "vendor"` final: é ele que anula os `import()` dinâmicos e põe 826 KB de `pdfjs-dist` na tela de login
+### Etapa 264 — Remover o `return "vendor"` final: é ele que anula os `import()` dinâmicos e põe 826 KB de `pdfjs-dist` na tela de login
 
 **Onda / Severidade / Camada:** 6 / **Média-Alta** / Build / Infraestrutura
 
@@ -21425,7 +23035,7 @@ segurança no maior chunk do projeto e **cancela** todo `import()` dinâmico de 
 
 **Caminho recomendado:**
 
-1. **Faça a etapa 251 primeiro.** Depois dela, o que sobra no `vendor` é só o que de fato não tem dono — e é
+1. **Faça a etapa 263 primeiro.** Depois dela, o que sobra no `vendor` é só o que de fato não tem dono — e é
    sobre isso que esta etapa decide. Fazer as duas juntas confunde "reclassifiquei" com "mudei o
    carregamento", e se algo quebrar você não sabe qual das duas foi.
 2. A mudança é **uma linha**: troque `return "vendor";` (`:79`) por `return undefined;`. `undefined` quer
@@ -21435,7 +23045,7 @@ segurança no maior chunk do projeto e **cancela** todo `import()` dinâmico de 
 3. **Rode o build e leia o resultado antes de decidir se precisa de mais alguma regra.** O desfecho esperado,
    por ordem de tamanho: `pdfjs-dist` (826,7 KB) sai da entrada e passa a carregar quando
    `documentIngestionService.ts:74` roda; `html2canvas`+`canvg` (566,2 KB) já foram para `vendor-pdf` na 241;
-   `mammoth` e a sua árvore saem para o chunk da página que a importa (etapa 253). É possível que apareçam
+   `mammoth` e a sua árvore saem para o chunk da página que a importa (etapa 265). É possível que apareçam
    mais chunks pequenos — isso é aceitável e é o que o Rollup faz de melhor. **Só** acrescente uma regra nova
    se o relatório mostrar o mesmo pacote duplicado em 3+ chunks de rota.
 4. **O atalho tentador a evitar, e é o atalho que a maioria tomaria:** manter o `return "vendor"` e
@@ -21456,7 +23066,7 @@ desta etapa. Não mexa em `:55` (`if (!id.includes("node_modules")) return undef
 é tratado pelo Rollup e mudar isso misturaria código da aplicação nos chunks de vendor. Não suba o
 `chunkSizeWarningLimit` (`:44`). Não toque em `package.json`/lock (fila do Dependabot).
 
-**Depende de:** 251 · **Libera:** 263, 264, 265
+**Depende de:** 263 · **Libera:** 287, 288, 289
 
 **Risco e como reverter:** **médio — o maior desta faixa.** Devolver a decisão ao Rollup muda a ordem de
 avaliação dos módulos de forma que o build não valida. Os dois modos de falha concretos: (a) pacote com
@@ -21504,7 +23114,7 @@ ou teste com um usuário local no dev server e registre qual dos dois foi.
 
 ---
 
-### Etapa 253 — `mammoth`: tornar dinâmico o import do leitor de .docx (ele e a árvore dele somam ~1,18 MB para um formato que quase ninguém abre)
+### Etapa 265 — `mammoth`: tornar dinâmico o import do leitor de .docx (ele e a árvore dele somam ~1,18 MB para um formato que quase ninguém abre)
 
 **Onda / Severidade / Camada:** 6 / **Média** / Frontend (componente) / Build
 
@@ -21536,19 +23146,19 @@ uma árvore de dependências de ambiente Node:
 Mais `core-js` (125,6 KB), que entra pelo mesmo ramo de polyfills. O caminho de import é
 `src/App.tsx:39` (`const SuperCerebroPage = lazy(() => import('./pages/SuperCerebroPage'));`) →
 `src/components/super-cerebro/CitationDialog.tsx:5` → `DocumentViewerDialog.tsx:6`. A página **é** lazy, então
-depois da etapa 252 esse 1,2 MB sai da entrada — mas cai inteiro em `SuperCerebroPage`, que hoje já tem
+depois da etapa 264 esse 1,2 MB sai da entrada — mas cai inteiro em `SuperCerebroPage`, que hoje já tem
 291,87 KB (`build.log:300`). Abrir o Super Cérebro passaria a baixar 1,5 MB, mesmo para quem só lê um PDF.
 
 **Causa raiz:** `import` estático no topo do arquivo para uma biblioteca usada atrás de um `if` de formato.
 É o padrão default de qualquer editor de código e ninguém revisou o custo — nem havia como notar, porque o
-`return "vendor"` do `manualChunks` (etapa 252) escondia o peso dentro de um chunk de 2,2 MB onde tudo
+`return "vendor"` do `manualChunks` (etapa 264) escondia o peso dentro de um chunk de 2,2 MB onde tudo
 parecia igual.
 
 **Caminho recomendado:**
 
 1. **Faça depois da 242.** Antes dela, tornar o import dinâmico não muda nada no bundle: o `manualChunks`
    devolveria `"vendor"` para `mammoth` do mesmo jeito e o `await import()` seria decorativo — exatamente o
-   que aconteceu com `pdfjs-dist` (etapa 252, fato 3). Esta é a lição central da faixa 241-244: **config
+   que aconteceu com `pdfjs-dist` (etapa 264, fato 3). Esta é a lição central da faixa 241-244: **config
    primeiro, código depois.**
 2. O padrão a seguir **já está no repositório, no arquivo irmão**:
    `src/services/documentIngestionService.ts:74` faz `const pdfjs = await import('pdfjs-dist');` dentro da
@@ -21572,7 +23182,7 @@ parecia igual.
 6. `jszip` (95,4 KB) aparece na lista acima por duas vias: como dependência do mammoth **e** como import
    direto em `src/services/vaultSyncService.ts:15` (`import JSZip from "jszip";`), consumido por
    `src/components/super-cerebro/notebook/VaultSyncPanel.tsx:21`. **Não** mexa nesse segundo caminho nesta
-   etapa — é outro arquivo, outro consumidor, e cabe na etapa 254.
+   etapa — é outro arquivo, outro consumidor, e cabe na etapa 266.
 
 **Arquivos e objetos a tocar:** `src/components/super-cerebro/DocumentViewerDialog.tsx` — remover `:6`,
 acrescentar o `await import('mammoth')` dentro do `try` do `useEffect` (`:64-70`).
@@ -21582,7 +23192,7 @@ em `src/services/vaultSyncService.ts` (ponto 6). Não mexa no `extractKeyPhrase`
 `kind`/`zoom` do componente. Armadilha de tipo: `import mammoth from 'mammoth'` é default import, então o
 dinâmico precisa de `.default` — sem ele o `npx tsc --noEmit` reclama, e é o typecheck que te salva aqui.
 
-**Depende de:** 252 · **Libera:** 265
+**Depende de:** 264 · **Libera:** 289
 
 **Risco e como reverter:** baixo-médio. O modo de falha é específico e visível: abrir um `.docx` e a conversão
 não acontecer (chunk não carregou). Como o componente já tem `loading` e `loadError`, a falha aparece como
@@ -21619,7 +23229,7 @@ dev server, e não afirme verificação em produção sem ter feito.
 
 ---
 
-### Etapa 254 — Tornar dinâmicos os quatro últimos pesos de uma tela só: `jszip`, `otpauth`, `qrcode.react` e `diff`
+### Etapa 266 — Tornar dinâmicos os quatro últimos pesos de uma tela só: `jszip`, `otpauth`, `qrcode.react` e `diff`
 
 **Onda / Severidade / Camada:** 6 / **Média-Baixa** / Frontend (componentes/hooks) / Build
 
@@ -21639,7 +23249,7 @@ chunk `vendor` de hoje):
 Somam **~260 KB** pré-minificação. Nenhum deles aparece em mais de duas telas, e três das quatro telas
 (configurar 2FA, exportar vault, SDK mobile) são visitadas uma vez na vida de um usuário.
 
-**Causa raiz:** a mesma da etapa 253 — `import` estático no topo para biblioteca de uso pontual. Aqui com um
+**Causa raiz:** a mesma da etapa 265 — `import` estático no topo para biblioteca de uso pontual. Aqui com um
 agravante de visibilidade: enquanto `mammoth` e `pdfjs-dist` eram grandes o bastante para alguém notar, 40-95
 KB cada passa batido, e somados são um quarto de megabyte no caminho crítico.
 
@@ -21648,7 +23258,7 @@ KB cada passa batido, e somados são um quarto de megabyte no caminho crítico.
 1. **Esta etapa é a de menor retorno das quatro de PERF-01. Faça-a por último e, se o orçamento de tempo
    apertar, pule-a** — 241 e 242 entregam a quase totalidade do ganho. Não vale atrasar a onda por 260 KB
    pré-minificação. Dito isso, ela é a mais barata de executar, porque é o mesmo diff quatro vezes.
-2. Mesmo padrão da etapa 253, mesma referência (`src/services/documentIngestionService.ts:74`): mova o import
+2. Mesmo padrão da etapa 265, mesma referência (`src/services/documentIngestionService.ts:74`): mova o import
    para dentro da função que usa, com `await import()`, **dentro do `try`**.
 3. `jszip` em `vaultSyncService.ts:15` — é um service, não componente: mova para dentro da função que monta o
    zip. Cuidado: `src/test/vaultSync.test.ts:2` importa `sanitizeFilename` do mesmo arquivo; se o `JSZip`
@@ -21670,7 +23280,7 @@ KB cada passa batido, e somados são um quarto de megabyte no caminho crítico.
    `package.json` (não em `devDependencies`), o que sugere que o `diff` é usado em `src/`; mas tipo em
    `dependencies` é desvio de empacotamento, não prova de uso em runtime.
 7. **O atalho tentador a evitar:** acrescentar regras `manualChunks` para os quatro (`vendor-zip`,
-   `vendor-otp`, …). É o mesmo erro do ponto 4 da etapa 252: chunk nomeado por `manualChunks` entra no grafo
+   `vendor-otp`, …). É o mesmo erro do ponto 4 da etapa 264: chunk nomeado por `manualChunks` entra no grafo
    estático e continua no primeiro paint. A correção é no import, no código.
 8. **Não mexa em `lucide-react`** (`vendor-icons`, **780,40 KB / gzip 136,55 KB**, `build.log:303`, e
    carregado na entrada por estar em `dist/index.html`), apesar de ser o segundo maior chunk. São 558
@@ -21682,13 +23292,13 @@ KB cada passa batido, e somados são um quarto de megabyte no caminho crítico.
 `src/components/security/TwoFactorSetup.tsx` (`:6`), `src/pages/MobileSDKPage.tsx` (`:10`), e o importador de
 `diff` que o ponto 6 identificar.
 
-**Não tocar / armadilhas:** `lucide-react` (ponto 8). `DOMPurify` (etapa 253, ponto 3). `package.json`/lock
+**Não tocar / armadilhas:** `lucide-react` (ponto 8). `DOMPurify` (etapa 265, ponto 3). `package.json`/lock
 (fila do Dependabot — e corrigir os pacotes de desenvolvimento que estão em `dependencies`, como
 `@axe-core/playwright`, `@testing-library/*`, `eslint-plugin-jsx-a11y`, `husky`, `lint-staged`, `prettier` e
 `rollup-plugin-visualizer`, é etapa própria com o dono, porque toca o arquivo da fila). Armadilha do ponto 4:
 `import()` no clique do botão de 2FA parece o diff mais limpo e é a pior UX da etapa.
 
-**Depende de:** 252, 253 · **Libera:** 265
+**Depende de:** 264, 265 · **Libera:** 289
 
 **Risco e como reverter:** baixo. O risco concentra-se no `otpauth` (ponto 4): se o chunk não carregar, o
 usuário não consegue concluir o 2FA — bloqueio de acesso, não lentidão. Por isso o pre-carregamento no mount
@@ -21725,7 +23335,7 @@ mergeie a parte do `otpauth` sem ter feito a validação de um código.
 
 ---
 
-### Etapa 255 — `bundle-budget.json`: o gate está em 96 % do total e **não tem orçamento nenhum para os 6 maiores chunks**
+### Etapa 267 — `bundle-budget.json`: o gate está em 96 % do total e **não tem orçamento nenhum para os 6 maiores chunks**
 
 **Onda / Severidade / Camada:** 6 / **Média** / CI / Build
 
@@ -21749,7 +23359,7 @@ mergeie a parte do `otpauth` sem ter feito a validação de um código.
     `(no budget)` em cinzento e segue. Ou seja: **o chunk de 670 KB gzip que é o objeto do PERF-01 nunca foi
     barrado por nada**; só o total de 2.600 KB o segura, e indiretamente.
   - `vendor-query` tem orçamento de 60 KB e o chunk sai com 1,16 KB gzip (`build.log:83`) — porque o
-    `query-core` vazou para o `vendor` (etapa 251). Orçamento de 60 para um chunk de 1 não mede nada.
+    `query-core` vazou para o `vendor` (etapa 263). Orçamento de 60 para um chunk de 1 não mede nada.
 
 **Causa raiz:** o orçamento foi escrito uma vez, no formato "os chunks que me preocupam", e os nomes dos
 chunks mudaram depois (o `manualChunks` de `vite.config.ts` evoluiu; `vendor-ui` virou `vendor-radix`). Nada
@@ -21758,7 +23368,7 @@ no guard detecta chunk **sem** orçamento — `check-bundle-size.mjs:72-74` trat
 
 **Caminho recomendado:**
 
-1. **Faça esta etapa por último da faixa 241-245.** Os números de chunk mudam nas etapas 251-244, e
+1. **Faça esta etapa por último da faixa 241-245.** Os números de chunk mudam nas etapas 244-263, e
    congelar orçamento antes é congelar o estado errado. Rode `npm run build && npm run check:bundle` **depois**
    de 244 mergeada e use a saída real como base.
 2. Três mudanças, nesta ordem de importância:
@@ -21771,7 +23381,7 @@ no guard detecta chunk **sem** orçamento — `check-bundle-size.mjs:72-74` trat
    - **(b) atualizar `bundle-budget.json`:** remover `vendor-ui` (chunk inexistente), e acrescentar entrada
      para **cada** chunk acima do piso, com o valor medido depois de 244 mais uma folga deliberada (sugestão:
      +15 %, arredondado). Corrija `vendor-query` para o valor real pós-241. Mantenha
-     `total_gzip_kb` e **só o ajuste se a soma medida mudar** — se as etapas 251-244 baixarem o total, baixe
+     `total_gzip_kb` e **só o ajuste se a soma medida mudar** — se as etapas 244-263 baixarem o total, baixe
      o `total_gzip_kb` junto: orçamento que não acompanha a melhoria devolve a folga para a próxima
      dependência entrar sem discussão.
    - **(c)** anotar no `$comment` de `bundle-budget.json:2` (que já manda "Updating these limits requires a
@@ -21780,8 +23390,8 @@ no guard detecta chunk **sem** orçamento — `check-bundle-size.mjs:72-74` trat
      ponto (a).
 3. **Não suba `total_gzip_kb` para dar folga.** É o atalho tentador e é o que PERF-02 descreve como estado
    atual: o número de 2.600 foi escolhido um dia, encheu até 96 %, e subi-lo transforma o gate num carimbo.
-   Se, depois das etapas 251-244, o total **não** couber com folga, o problema é o bundle, não o número — e a
-   resposta certa é a etapa 254 ponto 8 (`lucide-react`, 136,55 KB gzip na entrada), que ficou registrada
+   Se, depois das etapas 244-263, o total **não** couber com folga, o problema é o bundle, não o número — e a
+   resposta certa é a etapa 266 ponto 8 (`lucide-react`, 136,55 KB gzip na entrada), que ficou registrada
    como próxima.
 4. **Escreva o teste do guard.** `scripts/check-bundle-size.mjs` **não** tem um `.unit.mjs` ao lado, ao
    contrário de todos os guards de `scripts/ci/` (`check-bundle-secrets.unit.mjs`,
@@ -21808,7 +23418,7 @@ no guard detecta chunk **sem** orçamento — `check-bundle-size.mjs:72-74` trat
 completamente diferente (varre o `dist/` por JWT `service_role`), e confundir os dois é fácil. Não altere
 `vite.config.ts:44` (`chunkSizeWarningLimit`). Não toque em `package.json`/lock.
 
-**Depende de:** 251, 252, 253, 254 · **Libera:** —
+**Depende de:** 263, 264, 265, 266 · **Libera:** —
 
 **Risco e como reverter:** médio para o fluxo de trabalho, nulo para o runtime. O risco é o ponto (a) nascer
 muito apertado e barrar PRs legítimas do time — mitigado pelo piso de 20 KB e pela folga de 15 % do ponto
@@ -21858,7 +23468,7 @@ JSON": um gate que nunca foi visto falhando nos dois modos novos não está veri
 
 ---
 
-### Etapa 256 — `AuthContext`: memoizar o `value` e as 5 funções, hoje recriados a cada render
+### Etapa 268 — `AuthContext`: memoizar o `value` e as 5 funções, hoje recriados a cada render
 
 **Onda / Severidade / Camada:** 6 / **Média** / Contexto / Frontend
 
@@ -21887,7 +23497,7 @@ mas do lado do fallback, não do Provider.
 
 1. **Esta é a primeira das três etapas de PERF-05, e a única sem risco de mudança de comportamento. Faça-a
    sozinha, numa PR só dela.** Memoizar `value` não muda o que é entregue aos consumidores, só a frequência.
-   As etapas 257 e 248 mexem em **quando** os efeitos rodam, e essa é outra conversa.
+   As etapas 269 e 248 mexem em **quando** os efeitos rodam, e essa é outra conversa.
 2. Envolva as cinco funções em `useCallback` com a lista de dependências correta. Atenção: são `useCallback`
    com array **vazio** em quatro delas (`signUp`, `signOut`, `resetPassword`, `updatePassword` só usam
    `supabase` e `window.location.origin`, ambos estáveis — `supabase` é a constante de módulo exportada em
@@ -21912,7 +23522,7 @@ mas do lado do fallback, não do Provider.
 **Arquivos e objetos a tocar:** `src/contexts/AuthContext.tsx` — o import de `:1` (acrescentar `useCallback`
 e `useMemo`), as cinco funções (`:57`, `:66`, `:111`, `:115`, `:122`) e o `value` de `:129`.
 
-**Não tocar / armadilhas:** não toque em `:25-55` (etapa 257), em `FALLBACK_AUTH` (`:136-145`) nem em
+**Não tocar / armadilhas:** não toque em `:25-55` (etapa 269), em `FALLBACK_AUTH` (`:136-145`) nem em
 `useAuth` (`:147-153`). **Não** mexa no `syncExternalAuth()` de `:38` e `:47` — ele é o que sincroniza o
 token para o `externalClient` (ADR 006) e, sem ele, toda consulta com RLS passa a falhar; é a linha mais
 perigosa do arquivo e não tem nada a ver com esta etapa. Não mexa no `auth_attempts` de `:82-87` nem na
@@ -21920,7 +23530,7 @@ checagem de MFA de `:92-106` (lógica de segurança). Armadilha de `useCallback`
 de dependências de `signIn` "por segurança", ela volta a mudar a cada evento de auth e o `useMemo` com ela —
 só inclua o que a função de fato lê.
 
-**Depende de:** — · **Libera:** 267, 268
+**Depende de:** — · **Libera:** 291, 292
 
 **Risco e como reverter:** baixo-médio. Risco real e específico: closure obsoleta. Se uma das cinco funções
 de fato ler estado do componente e você passar `[]` como dependências, ela passa a ver o valor da primeira
@@ -21960,7 +23570,7 @@ re-renderizados por "Context changed".
 
 ---
 
-### Etapa 257 — `AuthContext`: parar de trocar a identidade do objeto `user` a cada `onAuthStateChange`
+### Etapa 269 — `AuthContext`: parar de trocar a identidade do objeto `user` a cada `onAuthStateChange`
 
 **Onda / Severidade / Camada:** 6 / **Média** / Contexto / Frontend
 
@@ -22031,10 +23641,10 @@ não mudam quem está logado — e o código trata todo evento como "o usuário 
 
 **Não tocar / armadilhas:** `setSession` em `:34` e `:44` (ponto 3). `syncExternalAuth()` em `:38` e `:47`
 (ponto 4). `setLoading` em `:36`, `:48`, `:51` e o `:26-29` (guarda de `isSupabaseConfigured`). O
-`subscription.unsubscribe()` de `:54`. Nenhuma das 5 funções de auth (etapa 256). **Nenhum** dos 13
-consumidores (etapa 258).
+`subscription.unsubscribe()` de `:54`. Nenhuma das 5 funções de auth (etapa 268). **Nenhum** dos 13
+consumidores (etapa 270).
 
-**Depende de:** 256 · **Libera:** 268
+**Depende de:** 268 · **Libera:** 292
 
 **Risco e como reverter:** **médio-alto, e o risco é de autenticação, não de performance.** Confundir
 `setUser` com `setSession` (ponto 3) produz falha silenciosa que só aparece depois de ~1 hora de sessão, na
@@ -22077,7 +23687,7 @@ Teste de sessão longa (**obrigatório**, é o que pega o risco do ponto 3), no 
 
 ---
 
-### Etapa 258 — Trocar `[user]` por `[user?.id]` nos 13 consumidores, para o contrato não depender da implementação do contexto
+### Etapa 270 — Trocar `[user]` por `[user?.id]` nos 13 consumidores, para o contrato não depender da implementação do contexto
 
 **Onda / Severidade / Camada:** 6 / **Média-Baixa** / Hooks e componentes / Frontend
 
@@ -22106,7 +23716,7 @@ próprio — ele chama o hook de `:8`):
 | `src/pages/OncallPage.tsx`                              | idem                                                                                                          |
 | `src/pages/VendorsPage.tsx`                             | idem                                                                                                          |
 
-**A etapa 257 já faz o sintoma desaparecer** — com o `user` estável, nenhum desses efeitos re-roda. Então
+**A etapa 269 já faz o sintoma desaparecer** — com o `user` estável, nenhum desses efeitos re-roda. Então
 por que esta etapa existe: porque o contrato continua errado. Qualquer mudança futura no `AuthContext`
 (alguém acrescenta um campo derivado, troca o `setUser`, divide o contexto) reativa os 14 efeitos de uma vez,
 e quem fizer a mudança não terá como saber. Declarar `[user?.id]` torna o consumidor **correto por si**,
@@ -22136,7 +23746,7 @@ opinião sobre **estabilidade de identidade** — é a lacuna clássica da regra
 4. **Em `use-workflow-persistence.ts:64` o caso é diferente dos outros 12 e precisa de atenção:** a
    dependência está num `useCallback` (`fetchWorkflows`, `:26-64`), não num `useEffect`, e o `useEffect` de
    `:66-68` depende de `[fetchWorkflows]`. Trocar para `[user?.id]` no `useCallback` resolve a cadeia inteira
-   — mas **esse arquivo também é tocado pela etapa 244** (as consultas sem limite de `:29-32` e `:44-47`). Se
+   — mas **esse arquivo também é tocado pela etapa 256** (as consultas sem limite de `:29-32` e `:44-47`). Se
    as duas PRs estiverem abertas ao mesmo tempo, haverá conflito: `AGENTS.md` manda parar e avisar o dono
    quando há PR aberta nos mesmos arquivos. Confira com `github_list_pull_requests` antes de abrir.
 5. **O atalho tentador a evitar:** fazer isto com um `sed` nos 15 resultados do `grep`. Dois deles não são o
@@ -22144,16 +23754,16 @@ opinião sobre **estabilidade de identidade** — é a lacuna clássica da regra
    `use-workflow-persistence.ts:64` é `useCallback` com cadeia (ponto 4). Um `sed` cego mexeria no teste e
    trataria o `useCallback` como se fosse `useEffect`.
 6. Não aproveite para "melhorar" nada nos 7 arquivos de `src/pages/` desta lista: eles são também o alvo da
-   etapa 249 (GRC: `AssetInventoryPage`, `BCPPage`, `ChangeManagementPage`, `IRPlaybooksPage`,
+   etapa 261 (GRC: `AssetInventoryPage`, `BCPPage`, `ChangeManagementPage`, `IRPlaybooksPage`,
    `IncidentPlaybooksPage`, `OncallPage`, `VendorsPage` consomem os services daquela etapa). Troque a linha
    da dependência e nada mais.
 
 **Arquivos e objetos a tocar:** os 13 arquivos da tabela, **uma linha em cada** (a lista de dependências).
 
 **Não tocar / armadilhas:** `src/test/design-improvements.test.tsx` (é teste). O corpo dos efeitos (ponto 2).
-Nenhum `eslint-disable` novo (ponto 3). `src/contexts/AuthContext.tsx` (etapas 256 e 247, já mergeadas).
+Nenhum `eslint-disable` novo (ponto 3). `src/contexts/AuthContext.tsx` (etapas 268 e 247, já mergeadas).
 
-**Depende de:** 256, 257 · **Convive com:** 244 (mesmo arquivo `use-workflow-persistence.ts`, PR separada —
+**Depende de:** 268, 269 · **Convive com:** 256 (mesmo arquivo `use-workflow-persistence.ts`, PR separada —
 ponto 4), 239 (as 7 páginas) · **Libera:** —
 
 **Risco e como reverter:** baixo. O único modo de falha realista: um efeito que **de fato** precisa re-rodar
@@ -22173,7 +23783,7 @@ node scripts/ci/lint-ratchet.mjs             # esperado: exit 0 (nenhuma regress
 grep -rn "\[user\]" src/ | grep -v "src/test/"   # esperado: nenhuma linha
 ```
 
-Comportamento: o mesmo teste de sessão longa da etapa 257 (forçar `refreshSession()` e observar que nada
+Comportamento: o mesmo teste de sessão longa da etapa 269 (forçar `refreshSession()` e observar que nada
 re-dispara) — aqui ele serve para confirmar que você não **reintroduziu** instabilidade ao mexer nos 13.
 **Área logada não executável na auditoria por falta de credencial** (`01-INVENTARIO.md` §6): se não tiver
 login, a verificação estática acima (`grep` + lint + ratchet) é suficiente para esta etapa, porque o ganho
@@ -22189,7 +23799,7 @@ funcional já foi provado na 247 — registre isso em vez de alegar teste que n�
 
 ---
 
-### Etapa 259 — Consolidar os 4 canais de realtime globais em um canal único (e registrar que eles escutam o banco de **auth**, não o de dados)
+### Etapa 271 — Consolidar os 4 canais de realtime globais em um canal único (e registrar que eles escutam o banco de **auth**, não o de dados)
 
 **Onda / Severidade / Camada:** 6 / **Média** / Componentes / Realtime
 
@@ -22209,7 +23819,7 @@ São **4 conexões de websocket** por aba aberta, onde o `supabase-js` permite v
 Os quatro fazem exactly a mesma coisa com o resultado: `toast` do `sonner`. Os quatro têm o mesmo esqueleto
 (`if (!user) return;` → `.channel(…)` → `.on('postgres_changes', …)` → `.subscribe()` →
 `return () => supabase.removeChannel(channel)`), e os quatro dependem de `[user]`, então **reconectam a cada
-refresh de token** (etapas 257/248).
+refresh de token** (etapas 269/248).
 
 **Achado adicional, não registrado em PERF-06 — HIPÓTESE, alta confiança:** os quatro importam
 `supabase` de `@/integrations/supabase/client` (`SyntheticAlertsMounter.tsx:7`,
@@ -22254,7 +23864,7 @@ errada também foi copiada quatro vezes.
 3. Preserve também o `subscribe((status) => { if (status === 'CHANNEL_ERROR') logger.error(…) })` de
    `IncidentRunsMounter.tsx:31-33` — é o **único** dos quatro que loga erro de canal, e no canal único ele
    passa a cobrir os quatro. Ganho de observabilidade de graça.
-4. Dependência do `useEffect`: `[user?.id]` (etapa 258), não `[user]`.
+4. Dependência do `useEffect`: `[user?.id]` (etapa 270), não `[user]`.
 5. **O atalho tentador a evitar:** manter os quatro componentes e só trocar o nome dos canais para um nome
    comum, achando que o `supabase-js` vai reaproveitar a conexão. Não vai: `supabase.channel('x')` chamado
    quatro vezes com o mesmo nome cria quatro subscrições (e o `removeChannel` de um pode derrubar o de
@@ -22278,7 +23888,7 @@ canal (`HealthAlertsMounter.tsx:10` importa `start`/`stop` de `@/services/health
 acrescente `event: '*'` "para pegar UPDATE também": os quatro escutam `INSERT` por desenho, e `*` multiplica
 toast.
 
-**Depende de:** 258, 260 · **Libera:** —
+**Depende de:** 270, 272 · **Libera:** —
 
 **Risco e como reverter:** **médio.** O risco é perder alerta: se um `.on()` for omitido na consolidação, o
 alerta correspondente simplesmente para de chegar e **ninguém percebe** (alerta que não dispara não gera
@@ -22329,7 +23939,7 @@ explícitos sobre dado sintético em tabela de produção.
 
 ---
 
-### Etapa 260 — Mover os 6 Mounters de `src/App.tsx:226-231` para dentro do `AuthGuardLayout`
+### Etapa 272 — Mover os 6 Mounters de `src/App.tsx:226-231` para dentro do `AuthGuardLayout`
 
 **Onda / Severidade / Camada:** 6 / **Média-Baixa** / Composição da aplicação / Frontend
 
@@ -22362,7 +23972,7 @@ têm guarda de usuário:
   `IncidentRunsMounter.tsx:14` — `if (!user) return;` antes de abrir o canal.
   Ou seja: **na tela de login não há polling nem websocket**. O custo real que sobra é menor e é este: os seis
   componentes **montam e desmontam ao ritmo do contexto de auth, não ao da navegação** — e por isso continuam
-  reagindo a `[user]` (etapas 257/248). E, por estarem fora do Router, eles não têm acesso a `useNavigate`,
+  reagindo a `[user]` (etapas 269/248). E, por estarem fora do Router, eles não têm acesso a `useNavigate`,
   o que explica os dois `window.location.href` de `useSLOAlerts.ts:55` e `IncidentRunsMounter.tsx:26`:
   navegação por recarga completa de página em vez de navegação client-side — o usuário clica em "Ver
   dashboard" num toast e a aplicação recarrega inteira, rebaixando todo o bundle.
@@ -22383,7 +23993,7 @@ verdade, e o preço — ficar fora do Router — não foi avaliado.
    Assim o componente nem é construído quando não há usuário — a guarda passa a ser estrutural, e não uma
    checagem repetida seis vezes.
 3. **Não remova os `if (!user) return;` de dentro dos seis.** É cinto e suspensório deliberado, pelo mesmo
-   raciocínio da etapa 258: se alguém montar um Mounter em outro lugar amanhã, a guarda interna continua
+   raciocínio da etapa 270: se alguém montar um Mounter em outro lugar amanhã, a guarda interna continua
    valendo. E remover a guarda do `HealthAlertsMounter.tsx:19-22` é especialmente ruim, porque o `stop()` do
    `:20` é o que para o timer global do `healthAlertsService` (o timer é módulo-level,
    `healthAlertsService.ts:41` `let pollTimer`, e `:216` documenta "Safe to call multiple times — replaces
@@ -22393,7 +24003,7 @@ verdade, e o preço — ficar fora do Router — não foi avaliado.
    `useSLOAlerts.ts:55` (`onClick: () => { window.location.href = '/observability/slo'; }`) e
    `IncidentRunsMounter.tsx:26` (`onClick: () => { window.location.href = '/observability/playbooks'; }`).
    Hoje cada clique nesses toasts recarrega a aplicação inteira e rebaixa os ~1,16 MB gzip da entrada
-   (etapa 252); depois, é uma troca de rota.
+   (etapa 264); depois, é uma troca de rota.
 5. **O atalho tentador a evitar:** mover os seis para dentro do `<BrowserRouter>` mas **fora** do
    `AuthGuardLayout` (por exemplo logo depois de `:237`). Resolve o `useNavigate` e **não** resolve a
    montagem na tela de login, que é o que PERF-06 pede. O lugar certo é dentro do `AuthGuardLayout`, porque
@@ -22417,7 +24027,7 @@ quem renderiza os toasts dos Mounters e precisa continuar **acima** deles na ár
 `AuthGuardLayout` junto faria o toast parar de aparecer na tela de login (onde ele é usado por outras
 coisas). Não remova as guardas internas (ponto 3). Não mexa no `prefetchIdleRoutes()` de `:218-220`.
 
-**Depende de:** 258 · **Libera:** 269
+**Depende de:** 270 · **Libera:** 293
 
 **Risco e como reverter:** baixo-médio. Dois riscos concretos: (a) o `Sonner` acabar abaixo dos Mounters na
 árvore e os toasts pararem de renderizar — **sem erro nenhum**, é só não aparecer (por isso a verificação
@@ -22443,7 +24053,7 @@ Comportamento, no dev server:
 1. **tela de login** (`/auth`), DevTools → Network: esperado **0** conexões `WS` e **0** requisições a SLO /
    health. (Hoje também é 0, pelas guardas internas — este passo serve para provar que você não **introduziu**
    nada; registre o resultado.)
-2. **após login:** esperado 4 conexões `WS` (ou 1, se a etapa 259 já estiver mergeada) e o polling começando.
+2. **após login:** esperado 4 conexões `WS` (ou 1, se a etapa 271 já estiver mergeada) e o polling começando.
 3. **clicar no toast** "Ver dashboard" de um alerta de SLO: esperado trocar de rota **sem** recarregar a
    página (o Network **não** deve baixar `index.html` nem os chunks de entrada de novo). É a prova do ponto 4.
 4. **logout:** esperado as conexões `WS` fecharem e o polling parar (ponto 6).
@@ -22462,9 +24072,9 @@ Comportamento, no dev server:
 
 ---
 
-## Onda 7 — Experiência de uso e consistência (etapas 261–290)
+## Onda 7 — Experiência de uso e consistência (etapas 273–300)
 
-### Etapa 261 — `NotificationBell`: dar handler próprio ao botão "marcar como lida" do item
+### Etapa 273 — `NotificationBell`: dar handler próprio ao botão "marcar como lida" do item
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (componente compartilhado)
 **Achados resolvidos:** UI-DEAD-01 (1 de 9)
@@ -22508,7 +24118,7 @@ transforme a linha em `<button>` nativo: ela contém `<p>` e o HTML proíbe cont
 `<button>`. Não toque em `src/components/shared/NotificationsDrawer.tsx` — é outro componente, com outro
 botão candidato (`:279`), fora desta etapa.
 
-**Depende de:** — · **Libera:** 279
+**Depende de:** — · **Libera:** 281
 
 **Risco e como reverter:** baixo; mudança de 3 linhas num componente de header. Reverter: `git revert` da PR.
 Nenhum efeito em banco.
@@ -22538,7 +24148,7 @@ Nenhum efeito em banco.
 
 ---
 
-### Etapa 262 — `MCPServerManager`: ligar o botão `RefreshCw` a "reconectar e redescobrir tools"
+### Etapa 274 — `MCPServerManager`: ligar o botão `RefreshCw` a "reconectar e redescobrir tools"
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (integrações)
 **Achados resolvidos:** UI-DEAD-01 (2 de 9)
@@ -22587,7 +24197,7 @@ componente (`:13-20`) **não** tem esses campos — não "alinhe" as duas interf
 já existem no banco. A tabela `mcp_servers` é acessada via `fromTable()` porque não está nos tipos gerados
 (comentário em `:3`) — não tente trocar por `supabaseExternal.from('mcp_servers')` tipado, não compila.
 
-**Depende de:** — · **Libera:** 279
+**Depende de:** — · **Libera:** 281
 
 **Risco e como reverter:** médio-baixo. O risco real é de rede: `client.connect()` faz requisição ao MCP
 server registrado pelo usuário, do navegador. Se o host não tiver CORS, a promessa rejeita — por isso o passo
@@ -22618,7 +24228,7 @@ server registrado pelo usuário, do navegador. Se o host não tiver CORS, a prom
 
 ---
 
-### Etapa 263 — `Bitrix24ApiTester`: transformar "Ver documentação oficial" em link real por método
+### Etapa 275 — `Bitrix24ApiTester`: transformar "Ver documentação oficial" em link real por método
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (integrações)
 **Achados resolvidos:** UI-DEAD-01 (3 de 9)
@@ -22665,7 +24275,7 @@ nele é churn. Atenção à regra de CI `nexus-design/no-adhoc-typography` (gate
 `AGENTS.md`): mantenha `text-meta`, não escreva `text-xs`. Componente montado em
 `src/pages/SettingsPage.tsx:262` (aba "Conexões").
 
-**Depende de:** — · **Libera:** 279
+**Depende de:** — · **Libera:** 281
 
 **Risco e como reverter:** baixo. Nenhuma chamada de API, nenhum estado novo. Reverter: `git revert`.
 
@@ -22691,7 +24301,7 @@ nele é churn. Atenção à regra de CI `nexus-design/no-adhoc-typography` (gate
 
 ---
 
-### Etapa 264 — `DeepResearchPanel`: ligar "Salvar Relatório" ao `downloadText` que já existe
+### Etapa 276 — `DeepResearchPanel`: ligar "Salvar Relatório" ao `downloadText` que já existe
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (Oráculo)
 **Achados resolvidos:** UI-DEAD-01 (4 de 9)
@@ -22735,7 +24345,7 @@ as duas telas. Não adicione exportação em PDF aqui (puxa `jspdf`/`jspdf-autot
 para um chunk que hoje não os carrega — custo de bundle sem pedido). Não toque em
 `ResearchSettingsDialog.tsx` (tem outro botão candidato em `:99`, fora desta etapa).
 
-**Depende de:** — · **Libera:** 279
+**Depende de:** — · **Libera:** 281
 
 **Risco e como reverter:** baixo; só leitura de estado já em memória e download no cliente. Reverter:
 `git revert`.
@@ -22765,7 +24375,7 @@ para um chunk que hoje não os carrega — custo de bundle sem pedido). Não toq
 
 ---
 
-### Etapa 265 — `RagVersionControl`: remover "Clonar Atual" e o botão de promover enquanto não houver backend
+### Etapa 277 — `RagVersionControl`: remover "Clonar Atual" e o botão de promover enquanto não houver backend
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (Conhecimento/RAG)
 **Achados resolvidos:** UI-DEAD-01 (5 e 6 de 9)
@@ -22811,7 +24421,7 @@ apagá-lo aqui deixa a tela em branco sem substituto. Não toque em `src/pages/K
 usados: `npx eslint` falha com `--max-warnings 0` no CI (`.github/workflows/ci.yml:64`) e
 `@typescript-eslint/no-unused-vars` é `warn` (`eslint.config.js:28`) — warning aqui **quebra o build**.
 
-**Depende de:** 118–128 · **Libera:** 276
+**Depende de:** 130–140 · **Libera:** 300
 
 **Risco e como reverter:** baixo. Nenhum comportamento se perde (os botões não faziam nada). Reverter:
 `git revert`.
@@ -22825,7 +24435,7 @@ tiverem decidido remover o componente inteiro, pare e avise o dono em vez de abr
    imports órfãos saíram).
 2. `npx tsc --noEmit` → 0.
 3. `grep -c "<Button" src/components/knowledge/RagVersionControl.tsx` → **2** (eram 4; sobram os de `:128` e
-   `:131`, que são a etapa 266).
+   `:131`, que são a etapa 278).
 4. Reexecute o scanner de botão morto da auditoria:
    `node /tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/btn2.mjs | grep RagVersionControl` → não deve mais listar `:71` nem `:109`.
 
@@ -22839,7 +24449,7 @@ tiverem decidido remover o componente inteiro, pare e avise o dono em vez de abr
 
 ---
 
-### Etapa 266 — `RagVersionControl`: remover "Reverter"/"Deletar" — que, além de mortos, são invisíveis
+### Etapa 278 — `RagVersionControl`: remover "Reverter"/"Deletar" — que, além de mortos, são invisíveis
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (Conhecimento/RAG)
 **Achados resolvidos:** UI-DEAD-01 (7 e 8 de 9)
@@ -22864,13 +24474,13 @@ onde o contêiner da linha declara `group` (conferir ao aplicar).
 1. **Remova o bloco `:127-134` inteiro.** Não adicione `group` ao `:78` para "fazer os botões aparecerem":
    isso tornaria visíveis dois botões sem handler sobre dado inventado — pioraria a tela em vez de
    melhorá-la. A ordem correta é: tirar o que não funciona agora; se e quando houver backend de versões de
-   pipeline (ver etapa 265, passo 3), os botões voltam com handler, `group` no pai e confirmação via
+   pipeline (ver etapa 277, passo 3), os botões voltam com handler, `group` no pai e confirmação via
    `DangerousActionDialog` para o "Deletar".
 2. Para o "Deletar" futuro, o padrão do repositório é `src/components/rbac/DangerousActionDialog.tsx` (o
    wrapper recebe o botão pela prop `trigger` e aplica `asChild` em `:187`) — ver uso em
    `src/components/settings/ApiKeysTab.tsx:91,96`. Registre isso no corpo da PR como o caminho, **não**
    implemente aqui.
-3. Remova os imports que ficam órfãos: `ArrowDownCircle` (`:7`) e `Trash2` (`:8`). Se depois da etapa 265 o
+3. Remova os imports que ficam órfãos: `ArrowDownCircle` (`:7`) e `Trash2` (`:8`). Se depois da etapa 277 o
    `Button` deixar de ser usado no arquivo, remova também o import de `:12`.
 
 **Arquivos e objetos a tocar:** `src/components/knowledge/RagVersionControl.tsx` — bloco `:127-134` e os
@@ -22878,10 +24488,10 @@ imports de `:7`, `:8` e, se ficar sem uso, `:12`.
 
 **Não tocar / armadilhas:** **não** adicione a classe `group` ao `:78` (ver passo 1). Não apague o
 `const versions` (`:28-56`) — é 108–118. Não confunda com os `group-hover:` **legítimos** de outros arquivos:
-a correção aqui é remover, não "consertar o hover" no repositório todo. Mesma armadilha de lint da etapa 265:
+a correção aqui é remover, não "consertar o hover" no repositório todo. Mesma armadilha de lint da etapa 277:
 import órfão = warning = CI vermelho (`.github/workflows/ci.yml:64`).
 
-**Depende de:** 265 · **Libera:** 279
+**Depende de:** 277 · **Libera:** 281
 
 **Risco e como reverter:** praticamente nulo — remove-se JSX que o usuário nunca viu. Reverter: `git revert`.
 
@@ -22904,7 +24514,7 @@ import órfão = warning = CI vermelho (`.github/workflows/ci.yml:64`).
 
 ---
 
-### Etapa 267 — `WhatsAppLiveConsole`: resolver "Ver Trace"/"Agente" junto com o destino do componente órfão
+### Etapa 279 — `WhatsAppLiveConsole`: resolver "Ver Trace"/"Agente" junto com o destino do componente órfão
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (integrações)
 **Achados resolvidos:** UI-DEAD-01 (9 de 9)
@@ -22941,10 +24551,10 @@ página. Nada disso está no ar. O arquivo também contém números fixos no rod
 
 **Não tocar / armadilhas:** não remova o arquivo por conta própria aqui — deleção de componente é 291–296, e
 duas PRs apagando o mesmo arquivo é conflito garantido. Não "corrija" os números fixos de `:193-198`: são
-UI-MOCK-01 (etapas 118–118). Não confunda com `src/components/integrations/WhatsAppWebhookPanel.tsx`, que é
+UI-MOCK-01 (etapas 118–130). Não confunda com `src/components/integrations/WhatsAppWebhookPanel.tsx`, que é
 outro arquivo.
 
-**Depende de:** 291–296 · **Libera:** 279
+**Depende de:** 291–296 · **Libera:** 281
 
 **Risco e como reverter:** nulo no cenário de fechar sem mexer. No cenário "plugar", o risco é o da etapa
 291–296, não desta.
@@ -22971,7 +24581,7 @@ ambíguo: "plugar ou apagar um console de WhatsApp" é decisão de produto, não
 
 ---
 
-### Etapa 268 — Fechar como falso positivo os 2 candidatos HIPÓTESE de botão morto e corrigir o registro
+### Etapa 280 — Fechar como falso positivo os 2 candidatos HIPÓTESE de botão morto e corrigir o registro
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend + documentação de achado
 **Achados resolvidos:** UI-DEAD-01 (os 2 candidatos marcados HIPÓTESE)
@@ -23008,7 +24618,7 @@ sobrescreve o handler que o Radix injeta.
 3. Encaminhe `WorkflowTemplatesGallery` para 291–296 (lista de órfãos) com a evidência do `grep`.
    **Não** o apague aqui.
 4. **O atalho tentador a evitar:** "melhorar" o `btn2.mjs` para olhar o JSX via AST. É o caminho certo em
-   tese, mas pertence à etapa 269 (regra de lint), que faz isso com o parser que o ESLint já tem, em vez de
+   tese, mas pertence à etapa 281 (regra de lint), que faz isso com o parser que o ESLint já tem, em vez de
    manter um script de auditoria no `/tmp`.
 
 **Arquivos e objetos a tocar:** `docs/qa/03-ACHADOS.md` (linha 688, UI-DEAD-01). Nenhum arquivo de `src/`.
@@ -23017,7 +24627,7 @@ sobrescreve o handler que o Radix injeta.
 sobrescreve o handler do Radix e o diálogo para de abrir; é exatamente o erro que esta etapa existe para
 prevenir. Não edite `docs/auditoria-estado-2026-08/` nem `ESTADO-ATUAL.md` nesta etapa.
 
-**Depende de:** — · **Libera:** 279
+**Depende de:** — · **Libera:** 281
 
 **Risco e como reverter:** nulo (só documentação). Reverter: `git revert`.
 
@@ -23045,15 +24655,15 @@ prevenir. Não edite `docs/auditoria-estado-2026-08/` nem `ESTADO-ATUAL.md` nest
 
 ---
 
-### Etapa 269 — Regra de lint `nexus-design/no-dead-button` para impedir que o problema volte
+### Etapa 281 — Regra de lint `nexus-design/no-dead-button` para impedir que o problema volte
 
 **Onda / Severidade / Camada:** 7 / Média / Ferramental (ESLint) + CI
 **Achados resolvidos:** UI-DEAD-01 (prevenção)
 
-**Problema hoje:** as etapas 261–258 corrigem 9 botões, mas nada no repositório impede que o décimo entre
+**Problema hoje:** as etapas 258–273 corrigem 9 botões, mas nada no repositório impede que o décimo entre
 amanhã. A varredura que encontrou os 9 foi um script ad-hoc fora do Git
 (`/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/btn2.mjs`), com heurística de 260 caracteres que já produziu 2
-falsos positivos (etapa 268) e 11 descartes manuais (`componentes.md` §5.4). O CI roda
+falsos positivos (etapa 280) e 11 descartes manuais (`componentes.md` §5.4). O CI roda
 `npx eslint src/ --ext .ts,.tsx --max-warnings 0` (`.github/workflows/ci.yml:64`) e não tem regra sobre isso.
 
 **Causa raiz:** o gate de qualidade do repositório cobre cor, tipografia, sombra e `any`
@@ -23099,7 +24709,7 @@ nativo nesta etapa: há dezenas de `<button>` legítimos sem `onClick` (dentro d
 e você geraria ruído. Cuidado com `disabled`: um `<Button disabled>` sem `onClick` é legítimo em alguns
 casos — decida e documente no `meta.docs.description`.
 
-**Depende de:** 261, 262, 263, 264, 266, 267, 268 · **Libera:** —
+**Depende de:** 273, 274, 275, 276, 278, 279, 280 · **Libera:** —
 
 **Risco e como reverter:** médio — uma regra mal calibrada deixa o CI vermelho no repositório inteiro. Mitigue
 rodando `npx eslint src/ --ext .ts,.tsx --rule '{"nexus-design/no-dead-button":"warn"}' -f json` **antes** de
@@ -23130,7 +24740,7 @@ repositório. Deixe a PR aberta e chame o dono, como manda o `AGENTS.md` para mu
 
 ---
 
-### Etapa 270 — Criar a porta de entrada do editor de postmortem (`/observability/postmortems/:id`)
+### Etapa 282 — Criar a porta de entrada do editor de postmortem (`/observability/postmortems/:id`)
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (rotas e navegação)
 **Achados resolvidos:** UI-ORPH-01 (1 de 17)
@@ -23211,7 +24821,7 @@ geral:** merge na `main` publica edge function automaticamente
 
 ---
 
-### Etapa 271 — Criar a porta de entrada do painel ao vivo de Game Day (`/observability/game-days/:id/live`)
+### Etapa 283 — Criar a porta de entrada do painel ao vivo de Game Day (`/observability/game-days/:id/live`)
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (rotas e navegação)
 **Achados resolvidos:** UI-ORPH-01 (2 de 17)
@@ -23262,7 +24872,7 @@ e o bloco de botões `:241-260`.
 **Depende de:** — · **Libera:** —
 
 **Risco e como reverter:** baixo-médio. O risco é de fluxo: se o `navigate` entrar antes do `await`, o
-operador vê a tela ao vivo com dado velho — por isso o passo 3. Mesma armadilha de deploy da etapa 270:
+operador vê a tela ao vivo com dado velho — por isso o passo 3. Mesma armadilha de deploy da etapa 282:
 merge **não** publica o front (DEPLOY-01). Reverter: `git revert`.
 
 **Precisa de aprovação humana antes do merge:** não (front, sem DDL, sem segredo, sem CI).
@@ -23290,7 +24900,7 @@ merge **não** publica o front (DEPLOY-01). Reverter: `git revert`.
 
 ---
 
-### Etapa 272 — Dar entrada na sidebar ao módulo de administração de RBAC (3 telas num laço fechado)
+### Etapa 284 — Dar entrada na sidebar ao módulo de administração de RBAC (3 telas num laço fechado)
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (navegação) + RBAC
 **Achados resolvidos:** UI-ORPH-01 (3 de 17 — `/rbac/permissions`)
@@ -23375,7 +24985,7 @@ o dono** se ele quer RBAC visível no menu para todos — é decisão de produto
 
 ---
 
-### Etapa 273 — Dar entrada a `/settings/slack` e a `/search`, as duas telas vivas sem alias
+### Etapa 285 — Dar entrada a `/settings/slack` e a `/search`, as duas telas vivas sem alias
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (navegação)
 **Achados resolvidos:** UI-ORPH-01 (4 e 5 de 17)
@@ -23425,7 +25035,7 @@ agravante é que `SettingsPage` já tem uma aba "Conexões" (`src/pages/Settings
 sidebar; e repare que o ícone precisa estar entre os já importados (`:13-34`) ou você acrescenta import.
 `/settings/slack` está sob `ProtectedRoute permission="settings.read"` (`src/App.tsx:791`), então o card pode
 aparecer para quem não tem a permissão e cair em "Acesso Restrito" — igual às outras 33 entradas; não tente
-resolver isso aqui (ver etapa 272, passo 3).
+resolver isso aqui (ver etapa 284, passo 3).
 
 **Depende de:** — · **Libera:** —
 
@@ -23442,7 +25052,7 @@ automaticamente, mas **não** publica o front — a verificação visual depende
 2. `grep -n "'/search'" src/components/shared/CommandPalette.tsx` → 1 ocorrência.
 3. `node /tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/p7.mjs` (cruzamento rota × superfícies de navegação) →
    `/settings/slack` e `/search` **saem** da lista de rotas sem porta de entrada, que cai de 17 para 15 itens
-   (contando também as etapas 270–262).
+   (contando também as etapas 262–282).
 4. `npx tsc --noEmit` → 0; `npx eslint src/pages/SettingsPage.tsx src/components/shared/CommandPalette.tsx`
    → 0 erro e 0 warning.
 5. **Pendente:** as duas telas são da área logada; sem credencial na auditoria
@@ -23458,7 +25068,7 @@ automaticamente, mas **não** publica o front — a verificação visual depende
 
 ---
 
-### Etapa 274 — Decidir o destino das 2 telas internas de engenharia (`/docs/typography`, `/super-cerebro/e2ee-simulacao`)
+### Etapa 286 — Decidir o destino das 2 telas internas de engenharia (`/docs/typography`, `/super-cerebro/e2ee-simulacao`)
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (rotas)
 **Achados resolvidos:** UI-ORPH-01 (6 e 7 de 17)
@@ -23535,7 +25145,7 @@ escolhida for expor na UI (passo 3) ou remover (passo 5) — nos dois casos é d
 
 ---
 
-### Etapa 275 — Remover os 6 paths-alias mortos e o deep-link sem gerador
+### Etapa 287 — Remover os 6 paths-alias mortos e o deep-link sem gerador
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (rotas)
 **Achados resolvidos:** UI-ORPH-01 (8, 9, 11, 12, 13, 14 e 15 de 17)
@@ -23601,7 +25211,7 @@ que deixarem de ser usados) e `src/lib/routePrefetch.ts` (`:14`, `:19`, `:21`).
 **Não tocar / armadilhas:** **não** toque em `/chat` e `/chat/:agentId` (`:377`, `:385`), em
 `/agents/:id/versions*` (`:343`, `:353`) nem em `/help/:slug*` (`:262`, `:270`, `:278`, `:286`): são os
 outros aliases do §9 de `rotas.md` e **estão** alcançáveis. Não toque em `/reset-password` (`:246`) nem em
-`/share/n` (`:254`) — ver etapa 276. Não mexa nas outras 15 chaves mortas de `routePrefetch.ts` (etapa 298),
+`/share/n` (`:254`) — ver etapa 288. Não mexa nas outras 15 chaves mortas de `routePrefetch.ts` (etapa 298),
 só nas 3 que esta etapa cria. `src/pages/Index.tsx` é etapa 297, não esta. Importante: `<Navigate>` já está
 importado em `App.tsx` (usado em `AuthGuardLayout`, `:203`) — não adicione import duplicado.
 
@@ -23643,7 +25253,7 @@ reclamar de link quebrado.
 
 ---
 
-### Etapa 276 — `/automations` × `/automation`: duas páginas diferentes com nomes quase iguais; e registrar as 2 rotas de entrada externa
+### Etapa 288 — `/automations` × `/automation`: duas páginas diferentes com nomes quase iguais; e registrar as 2 rotas de entrada externa
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (rotas) + documentação de achado
 **Achados resolvidos:** UI-ORPH-01 (10, 16 e 17 de 17 — fecha os 17)
@@ -23744,7 +25354,7 @@ vale: merge não publica o front.
 
 ---
 
-### Etapa 277 — Guarda de rota: apagar o `AuthGuard` órfão e corrigir o comentário que aponta para ele
+### Etapa 289 — Guarda de rota: apagar o `AuthGuard` órfão e corrigir o comentário que aponta para ele
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (autenticação e rotas)
 **Achados resolvidos:** GUARD-01
@@ -23836,7 +25446,7 @@ dormir à noite numa PR com "Auth" no título.
 
 ---
 
-### Etapa 278 — Painel de debug do cache de signed URLs: não montar em produção
+### Etapa 290 — Painel de debug do cache de signed URLs: não montar em produção
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (build e observabilidade)
 **Achados resolvidos:** DEBUG-01
@@ -23925,7 +25535,7 @@ do front.
 
 ---
 
-### Etapa 279 — Retirar a alegação "SOC 2" da página de login
+### Etapa 291 — Retirar a alegação "SOC 2" da página de login
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (marketing) — **risco jurídico**
 **Achados resolvidos:** MKT-01 (1 de 3)
@@ -23960,7 +25570,7 @@ conformidade.
 
 1. **Remova o selo "SOC 2" da linha `:146` agora; não espere decidir o texto substituto.** O risco está na
    presença da palavra, não na ausência de uma frase bonita no lugar. Diff mínimo: tirar ` · SOC 2` da string
-   de `:146`, deixando o resto da linha intacto (as outras duas alegações são as etapas 280 e 271).
+   de `:146`, deixando o resto da linha intacto (as outras duas alegações são as etapas 292 e 271).
 2. **Não substitua por nada equivalente por conta própria.** "SOC 2 (em andamento)", "SOC 2 Ready",
    "alinhado ao SOC 2", "práticas SOC 2" — todas são variações da mesma afirmação para quem lê, e algumas
    ("SOC 2 Type II em curso") só são verdadeiras se houver auditoria contratada. **O texto final é decisão do
@@ -23972,20 +25582,20 @@ conformidade.
 4. **O atalho tentador a evitar:** mover o selo para um lugar "menos visível" (rodapé, tooltip) em vez de
    remover. Não reduz o risco em nada — a afirmação continua publicada — e gasta a PR.
 5. Aproveite para linkar a página que **existe** e é verdadeira, se o dono quiser: `/lgpd`
-   (`src/pages/LGPDCompliancePage.tsx`). Só com o aval dele, e isso pertence à etapa 281.
+   (`src/pages/LGPDCompliancePage.tsx`). Só com o aval dele, e isso pertence à etapa 293.
 
 **Arquivos e objetos a tocar:** `src/components/auth/AuthBrandingPanel.tsx` — somente a string de `:146`.
 
 **Não tocar / armadilhas:** **não** mexa em `src/components/security/ComplianceFrameworks.tsx:40,45` nesta
-etapa — aquele número fabricado é achado de dado sintético (UI-MOCK-01, etapas 118–118); é tela interna, não
+etapa — aquele número fabricado é achado de dado sintético (UI-MOCK-01, etapas 118–130); é tela interna, não
 página pública, e misturar os dois impede reverter um sem o outro. Não toque em
 `src/services/vendorRiskService.ts` (SOC 2 de fornecedor é dado legítimo de negócio). Não toque no depoimento
-de `:129-141` (etapa 280) nem nas outras duas alegações de `:146` (etapa 281) — três etapas separadas porque
+de `:129-141` (etapa 292) nem nas outras duas alegações de `:146` (etapa 293) — três etapas separadas porque
 o dono pode aprovar uma e não as outras. O componente **não** usa i18n (`grep useI18n` em
 `AuthBrandingPanel.tsx` → nenhuma ocorrência; o texto é literal), então não há arquivo de tradução a
 atualizar.
 
-**Depende de:** — · **Libera:** 290, 291
+**Depende de:** — · **Libera:** 292, 293
 
 **Risco e como reverter:** técnico, nenhum — é texto estático numa página sem lógica. O risco é do lado
 oposto: **não** fazer. Reverter: `git revert`, mas não reverta sem o dono pedir. **DEPLOY-01 é determinante
@@ -24020,7 +25630,7 @@ redação final (remover vs. substituir) é decisão do dono, não do agente.
 
 ---
 
-### Etapa 280 — Remover ou substanciar o depoimento de cliente com nome, cargo e métrica
+### Etapa 292 — Remover ou substanciar o depoimento de cliente com nome, cargo e métrica
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (marketing) — **risco jurídico**
 **Achados resolvidos:** MKT-01 (2 de 3)
@@ -24070,14 +25680,14 @@ Empresa"`). Parece honesto e é pior: publica em produção uma página de login
 
 **Arquivos e objetos a tocar:** `src/components/auth/AuthBrandingPanel.tsx` — somente o bloco `:128-142`.
 
-**Não tocar / armadilhas:** não toque na linha `:146` (etapas 279 e 271) nem nos três `FeaturePill` de
+**Não tocar / armadilhas:** não toque na linha `:146` (etapas 291 e 271) nem nos três `FeaturePill` de
 `:123-127` — "Multi-modelo (GPT, Gemini, Claude)", "Guardrails & Observabilidade" e "Deploy em 1 clique" são
 afirmações de funcionalidade, não de cliente, e cada uma exigiria sua própria conferência (fora de escopo;
 registre como "Próximos passos" se quiser que sejam auditadas). Não toque em `src/pages/AuthPage.tsx`. Não
 mexa em `MeshGradient`/`GridBackground`/`GoogleIcon`, exportados do mesmo arquivo (`:13`, e importados em
 `AuthPage.tsx:12`) — apagar o bloco errado quebra a tela de login.
 
-**Depende de:** 279 · **Libera:** —
+**Depende de:** 291 · **Libera:** —
 
 **Risco e como reverter:** técnico, baixo (remoção de JSX estático, sem lógica). Verifique visualmente que o
 painel não fica com espaçamento quebrado — o bloco tem `mt-6` e `max-w-md` (`:128`), e o pai é um
@@ -24112,12 +25722,12 @@ resultado; só o dono sabe se há cliente e autorização, e só ele decide o te
 
 ---
 
-### Etapa 281 — Conferir "Criptografia ponta-a-ponta" e "LGPD Compliant" contra o que o sistema faz
+### Etapa 293 — Conferir "Criptografia ponta-a-ponta" e "LGPD Compliant" contra o que o sistema faz
 
 **Onda / Severidade / Camada:** 7 / Média / Frontend (marketing) — **risco jurídico**
 **Achados resolvidos:** MKT-01 (3 de 3)
 
-**Problema hoje:** depois da etapa 279 sobram duas alegações na mesma linha de
+**Problema hoje:** depois da etapa 291 sobram duas alegações na mesma linha de
 `src/components/auth/AuthBrandingPanel.tsx:145-147`, publicadas para todo visitante de `/auth`:
 `🔒 Criptografia ponta-a-ponta` e `LGPD Compliant`.
 
@@ -24137,7 +25747,7 @@ resultado; só o dono sabe se há cliente e autorização, e só ele decide o te
   estado, e LGPD não tem certificação emitida por terceiro como o SOC 2 — o que significa que a frase não é
   falsificável do mesmo jeito, mas também não é demonstrável.
 
-**Causa raiz:** a mesma da etapa 279 — selos de confiança escritos como marketing, sem passar por quem sabe o
+**Causa raiz:** a mesma da etapa 291 — selos de confiança escritos como marketing, sem passar por quem sabe o
 que o sistema faz. O agravante aqui é mais sutil que o SOC 2: a primeira frase é **parcialmente** verdadeira,
 e é por isso que ela sobreviveu à revisão.
 
@@ -24169,12 +25779,12 @@ e é por isso que ela sobreviveu à revisão.
 Possivelmente `src/App.tsx` **apenas para leitura**, para confirmar se `/lgpd` é pública.
 
 **Não tocar / armadilhas:** não toque em `src/pages/LGPDCompliancePage.tsx` nem em `src/services/e2eeService.ts`
-— esta etapa é só a frase. Não toque no depoimento (etapa 280) nem nos `FeaturePill` de `:123-127`. Armadilha
+— esta etapa é só a frase. Não toque no depoimento (etapa 292) nem nos `FeaturePill` de `:123-127`. Armadilha
 do link: `/lgpd` provavelmente é rota autenticada; linkar rota autenticada a partir de `/auth` manda o
 visitante para um redirect de volta a `/auth` (`AuthGuardLayout`, `src/App.tsx:203`) — confirme antes. O
 arquivo **não** usa i18n, então a mudança é no literal; não procure arquivo de tradução.
 
-**Depende de:** 279 · **Libera:** —
+**Depende de:** 291 · **Libera:** —
 
 **Risco e como reverter:** técnico, nenhum (texto estático). Reverter: `git revert`. **DEPLOY-01:** merge não
 publica o front; as frases continuam no ar até o deploy manual (`docs/agentes/deploy.md`).
@@ -24208,7 +25818,7 @@ código de cada uma, e deixe o dono escolher.
 
 ---
 
-### Etapa 282 — `AlertRulesPanel`: associar os 5 rótulos aos controles e tirar o `eslint-disable` do arquivo
+### Etapa 294 — `AlertRulesPanel`: associar os 5 rótulos aos controles e tirar o `eslint-disable` do arquivo
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y) — **etapa de referência do bloco 272–280**
 **Achados resolvidos:** A11Y-01 (5 das 31 supressões de `label-has-associated-control`)
@@ -24226,7 +25836,7 @@ código**: não são "composite/custom control". São `<label>` nus sobre contro
   Consequência real: leitor de tela anuncia 5 campos sem nome no formulário de criação de regra de alerta, e
   clicar no texto do rótulo não foca o campo.
 
-**Causa raiz (vale para as 9 etapas 282–280, leia aqui):** o CI roda
+**Causa raiz (vale para as 9 etapas 280–294, leia aqui):** o CI roda
 `npx eslint src/ --ext .ts,.tsx --max-warnings 0` (`.github/workflows/ci.yml:64`). As regras `jsx-a11y` são
 `warn` em `eslint.config.js:42-48` — com a intenção declarada em `:36-41` de "visibilidade sem falhar o
 build" — mas `--max-warnings 0` transforma todo `warn` em **build vermelho**. Resultado: a única forma de
@@ -24236,12 +25846,12 @@ genérica copiada em vários arquivos (ver `IdentityModule.tsx:1`, `ToolsModule.
 texto idêntico); **34 expressões JSX vazias `{}`** espalhadas por `src/`
 (`grep -rn "^\s*{}\s*$" src/ --include=*.tsx | wc -l` → 34), cada uma exatamente onde havia um
 `{/* eslint-disable-next-line */}` que foi trocado por supressão de arquivo; e um caso em que a troca
-corrompeu o JSX (etapa 290).
+corrompeu o JSX (etapa 280).
 
 **Caminho recomendado:**
 
 1. **Comece por este arquivo e não por outro.** Ele é o caso mais limpo (5 ocorrências, controles nativos,
-   formulário real) e o padrão que você estabelecer aqui será copiado nas etapas 285–278. Faça este primeiro
+   formulário real) e o padrão que você estabelecer aqui será copiado nas etapas 278–297. Faça este primeiro
    e mergeie antes dos outros.
 2. Para cada par: dê um `id` estável ao controle e `htmlFor` igual no rótulo. **Use `useId()` do React**, não
    string literal — o painel é montado em `/monitoring` e pode haver mais de uma instância; id duplicado é
@@ -24259,7 +25869,7 @@ corrompeu o JSX (etapa 290).
    quebrado.
 6. **O atalho tentador a evitar nº 3:** mudar `eslint.config.js` para `"off"` ou tirar o `--max-warnings 0`
    do CI. Isso resolveria os 47 de uma vez e é a pior saída possível: desliga o único sinal que existe. Se em
-   algum caso específico o rótulo legitimamente não rotula controle, a saída é a etapa 288/279, com escopo
+   algum caso específico o rótulo legitimamente não rotula controle, a saída é a etapa 300/279, com escopo
    explícito.
 
 **Arquivos e objetos a tocar:** `src/components/monitoring/AlertRulesPanel.tsx` — linha 1, os `{}` órfãos, e
@@ -24271,7 +25881,7 @@ de `@/services/monitoringService`) nem no `alertRuleSchema` (`@/lib/validations/
 `<select>` de `:95` tem `<option>` filhos — `htmlFor`/`id` em `<select>` funciona igual; não transforme em
 `<Select>` do Radix (mudaria o comportamento e o diff).
 
-**Depende de:** — · **Libera:** 295, 296, 297, 298
+**Depende de:** — · **Libera:** 297, 298, 299, 300
 
 **Risco e como reverter:** baixo. Atributos de acessibilidade não mudam comportamento. O único risco é id
 duplicado — resolvido pelo `useId()` do passo 2. Reverter: `git revert`.
@@ -24283,7 +25893,7 @@ duplicado — resolvido pelo `useId()` do passo 2. Reverter: `git revert`.
 1. **A verificação canônica deste bloco:**
    `npx eslint src/components/monitoring/AlertRulesPanel.tsx --no-inline-config -f json` → `"warningCount":0`
    e `"errorCount":0`. O `--no-inline-config` é o ponto: ele ignora qualquer `eslint-disable` restante, então
-   prova que o problema foi **corrigido**, não silenciado. Use este comando em todas as etapas 285–278.
+   prova que o problema foi **corrigido**, não silenciado. Use este comando em todas as etapas 278–297.
 2. `npx eslint src/components/monitoring/AlertRulesPanel.tsx` (sem a flag) → também 0/0.
 3. `grep -c "eslint-disable" src/components/monitoring/AlertRulesPanel.tsx` → **0**.
 4. `grep -cE "^\s*\{\}\s*$" src/components/monitoring/AlertRulesPanel.tsx` → **0**.
@@ -24306,7 +25916,7 @@ duplicado — resolvido pelo `useId()` do passo 2. Reverter: `git revert`.
 
 ---
 
-### Etapa 283 — `DocumentViewerDialog`: usar o sanitizador do projeto em vez do perfil genérico do DOMPurify
+### Etapa 295 — `DocumentViewerDialog`: usar o sanitizador do projeto em vez do perfil genérico do DOMPurify
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (segurança de renderização)
 **Achados resolvidos:** DOM-01
@@ -24413,7 +26023,7 @@ imagem podem passar a renderizar sem elas (passo 2). Reverter: `git revert`.
 
 ---
 
-### Etapa 284 — Atalhos de teclado: fazer o hook honrar `alt` e tirar a navegação por tecla nua
+### Etapa 296 — Atalhos de teclado: fazer o hook honrar `alt` e tirar a navegação por tecla nua
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (hook global + layout)
 **Achados resolvidos:** KEY-01
@@ -24523,7 +26133,7 @@ atalhos antes e depois — é mudança que o dono percebe no dia seguinte.
 
 ---
 
-### Etapa 285 — Agent Builder: 7 rótulos que já têm o `id` do campo ao lado, só falta o `htmlFor`
+### Etapa 297 — Agent Builder: 7 rótulos que já têm o `id` do campo ao lado, só falta o `htmlFor`
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y)
 **Achados resolvidos:** A11Y-01 (8 das 31 supressões de `label-has-associated-control`)
@@ -24549,15 +26159,15 @@ O oitavo é diferente: `IdentityModule.tsx:146` é um `<label>Avatar</label>` so
 emoji** (`:147-152`, `AVATAR_EMOJIS.map` → `<button type="button" onClick={…}>`). Não existe um controle para
 rotular — são N.
 Há também um `{}` órfão imediatamente acima de cada um desses rótulos (`ToolsModule.tsx:279,290,328,351,375`,
-`RAGModule.tsx:318,336`, `IdentityModule.tsx:145`): o fingerprint do codemod descrito na etapa 282.
+`RAGModule.tsx:318,336`, `IdentityModule.tsx:145`): o fingerprint do codemod descrito na etapa 294.
 
-**Causa raiz:** a mesma da etapa 282 (`--max-warnings 0` em `ci.yml:64` sobre regra `warn`). Aqui o detalhe
+**Causa raiz:** a mesma da etapa 294 (`--max-warnings 0` em `ci.yml:64` sobre regra `warn`). Aqui o detalhe
 revelador é que **alguém já tinha posto os `id`** nos campos — o trabalho estava 90 % feito e a supressão
 cobriu os 10 % restantes.
 
 **Caminho recomendado:**
 
-1. **Siga o padrão da etapa 282** (mergeada antes desta). Nos 7 casos da tabela, acrescente ao `<label>` o
+1. **Siga o padrão da etapa 294** (mergeada antes desta). Nos 7 casos da tabela, acrescente ao `<label>` o
    `htmlFor` com **exatamente a mesma expressão** do `id` do controle — inclusive o template literal:
    `htmlFor={`mcp-name-${server.id}`}`. Não invente um id novo e não use `useId()` aqui: o id já existe, é
    único por item da lista, e trocá-lo é diff maior sem ganho.
@@ -24581,12 +26191,12 @@ cobriu os 10 % restantes.
 **Não tocar / armadilhas:** não mexa em `updateMCP`/`updateSource`/`updateAgent` nem nos `onChange`. Não toque
 no `<SelectField label="Tipo" …>` de `RAGModule.tsx:328-333` — ele recebe o rótulo por **prop**, é outro
 componente, e não está entre as supressões. Não toque em `eslint.config.js` nem no CI.
-`src/components/agent-builder/ui/ConfigCard.tsx` tem supressões de outra regra e é a etapa 290 — não a
+`src/components/agent-builder/ui/ConfigCard.tsx` tem supressões de outra regra e é a etapa 280 — não a
 inclua aqui, para não criar conflito de arquivo entre PRs. Atenção: `ToolsModule.tsx` também é citado em
 `eslint.config.js:76-78` por padrões de nome de arquivo (`*FieldRenderers`, `*SubComponents`) — confira que
 não bateu nele antes de concluir que alguma regra está desligada ali.
 
-**Depende de:** 282 · **Libera:** —
+**Depende de:** 294 · **Libera:** —
 
 **Risco e como reverter:** baixo, com **uma** exceção: `htmlFor` apontando para o id errado (passo 4).
 Reverter: `git revert`.
@@ -24622,7 +26232,7 @@ Reverter: `git revert`.
 
 ---
 
-### Etapa 286 — Família Sandbox: 8 rótulos, 3 tipos diferentes de problema (e código duplicado entre 2 arquivos)
+### Etapa 298 — Família Sandbox: 8 rótulos, 3 tipos diferentes de problema (e código duplicado entre 2 arquivos)
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y)
 **Achados resolvidos:** A11Y-01 (8 das 31 supressões de `label-has-associated-control`)
@@ -24647,7 +26257,7 @@ a mesma correção — e é por isso que esta etapa precisa ser lida antes de se
 aparecem duas vezes cada. Não é achado de a11y, é duplicação de componente, e explica por que a correção
 "parece" dobrar de tamanho.
 
-**Causa raiz:** a mesma da etapa 282. Aqui a justificativa colada na linha 1 chega a variar entre
+**Causa raiz:** a mesma da etapa 294. Aqui a justificativa colada na linha 1 chega a variar entre
 "visual caption for composite/custom control" e "row/card click mirrors a primary action" (ver
 `SandboxConfigTab.tsx:1` vs `SandboxExecuteTab.tsx:1`) — texto de supressão escolhido por aproximação, não
 por análise do caso.
@@ -24657,10 +26267,10 @@ por análise do caso.
 1. **Classifique antes de corrigir, pelos três tipos da tabela.** Aplicar a mesma receita nos 8 é o erro que
    esta etapa existe para evitar — e é o que um `find-replace` faria.
 2. **Tipo "rótulo de 1 controle"** (`SandboxSecurityTab.tsx:97`, `SandboxExecutionPanel.tsx:421`): dê `id` ao
-   `<textarea>` com `useId()` e `htmlFor` igual no rótulo. É o padrão da etapa 282.
+   `<textarea>` com `useId()` e `htmlFor` igual no rótulo. É o padrão da etapa 294.
 3. **Tipo "rótulo de grupo"** (`SandboxConfigTab.tsx:93,120`, `SandboxExecutionPanel.tsx:160,187`): troque
    `<label>` por `<span id={…}>` com `useId()`, e no contêiner irmão ponha `role="group"` +
-   `aria-labelledby`. Mesma técnica da etapa 285 passo 2. Para o caso "Runtime", repare que os itens já são
+   `aria-labelledby`. Mesma técnica da etapa 297 passo 2. Para o caso "Runtime", repare que os itens já são
    `<div role="button">` (`SandboxConfigTab.tsx:96`) — se eles são **mutuamente exclusivos**, o correto é
    `role="radiogroup"` no contêiner e `role="radio"` + `aria-checked` nos itens. **Leia o `onClick` deles
    antes de decidir:** se o clique substitui a seleção, é radio; se acumula, é group com checkboxes. Não
@@ -24689,7 +26299,7 @@ supressão de a11y da linha 1 do arquivo, e **não** mexa na entrada do `eslint.
 `role="button"` operáveis por teclado; se você remover ao mexer no `role`, troca um warning por um bloqueio de
 teclado. Não altere `onUpdate`/`updateConfig` nem `RUNTIME_OPTIONS`.
 
-**Depende de:** 282 · **Libera:** —
+**Depende de:** 294 · **Libera:** —
 
 **Risco e como reverter:** baixo-médio. O risco está no passo 3: pôr `role="radiogroup"` num grupo que na
 verdade é múltipla escolha muda o que o leitor de tela anuncia e o comportamento esperado de setas. Se
@@ -24723,7 +26333,7 @@ houver dúvida, use `role="group"` — é o conservador e correto em ambos os ca
 
 ---
 
-### Etapa 287 — 6 rótulos que embrulham controle Radix: dar `id` + `htmlFor` em vez de confiar no aninhamento
+### Etapa 299 — 6 rótulos que embrulham controle Radix: dar `id` + `htmlFor` em vez de confiar no aninhamento
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y)
 **Achados resolvidos:** A11Y-01 (6 das 31 supressões de `label-has-associated-control`)
@@ -24794,12 +26404,12 @@ role="checkbox">` recebe `aria-labelledby` implícito via `label[for]`.
 **Não tocar / armadilhas:** `TimelineRangeFilter.tsx` e `ClearFiltersConfirm.tsx` estão listados em
 `eslint.config.js:79-80` no bloco que desliga `react-refresh/only-export-components` — **não** mexa nessas
 entradas; são outra regra. Não altere `setNewAsDefault`, `setSkip`, `setUsesSentiment` nem `setForm`. Não
-toque no `<Switch>` de `ObsidianModeToggle.tsx` (etapa 288) nem nos `role="button"`/`tabIndex` desses arquivos
-(etapa 290) — separar por PR evita conflito. `PublicForumPage` é **rota pública**
+toque no `<Switch>` de `ObsidianModeToggle.tsx` (etapa 300) nem nos `role="button"`/`tabIndex` desses arquivos
+(etapa 280) — separar por PR evita conflito. `PublicForumPage` é **rota pública**
 (`/help/:slug/forum`, `src/App.tsx:270`), então esta é uma das poucas correções desta onda verificável sem
 login.
 
-**Depende de:** 282 · **Libera:** —
+**Depende de:** 294 · **Libera:** —
 
 **Risco e como reverter:** baixo. O risco é regressão de clique-no-texto, coberto pelo passo 5 e pela
 verificação 4. Reverter: `git revert`.
@@ -24832,13 +26442,13 @@ verificação 4. Reverter: `git revert`.
 
 ---
 
-### Etapa 288 — 4 `<label>` que não rotulam controle nenhum: deixar de ser `<label>`
+### Etapa 300 — 4 `<label>` que não rotulam controle nenhum: deixar de ser `<label>`
 
 **Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y)
 **Achados resolvidos:** A11Y-01 (as 4 últimas das 31 supressões de `label-has-associated-control`)
 
 **Problema hoje:** quatro casos em que a tag está simplesmente errada — não há controle a associar, e por isso
-nenhuma das receitas das etapas 282/275/276/277 se aplica:
+nenhuma das receitas das etapas 294/275/276/277 se aplica:
 
 | local                                                    | o que o `<label>` cobre                                                                              | supressão                           |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
@@ -24867,7 +26477,7 @@ justificativa inline chega a admitir: `-- decorative label adjacent to control` 
    texto parar de alternar o `Switch`, e o `cursor-pointer` nas duas linhas (`:39`, `:60`) mostra que o
    clique é intencional. Duas saídas, em ordem de preferência:
    - dê `id` ao `<Switch>` (`useId()`) e mantenha `<label htmlFor={id}>` — resolve a regra **e** mantém o
-     clique, e aí este caso migra para a receita da etapa 287. **Prefira esta**;
+     clique, e aí este caso migra para a receita da etapa 299. **Prefira esta**;
    - ou troque para `<span>` e passe o `onClick` do contêiner para chamar `onToggle` — mais código, mesmo
      resultado. Não faça se a primeira funcionar.
      Com a primeira saída, remova o `aria-label` do `Switch`? **Não** — deixe os dois; `label[for]` e
@@ -24893,7 +26503,7 @@ justificativa inline chega a admitir: `-- decorative label adjacent to control` 
 par de switches. Não toque em `onToggle`/`onToggleAccent`. Não mexa no `{result.response}` de
 `AgentArenaPage.tsx:335`.
 
-**Depende de:** 282 · **Libera:** —
+**Depende de:** 294 · **Libera:** —
 
 **Risco e como reverter:** baixo, exceto a área de clique dos dois switches (passo 2) — coberto pela
 verificação 4. Reverter: `git revert`.
@@ -24906,7 +26516,7 @@ verificação 4. Reverter: `git revert`.
    `"warningCount":0`, `"errorCount":0`. Em `TypographyDocsPage.tsx`, confirme que **nenhuma**
    `nexus-design/*` apareceu (prova de que a exceção do config segue valendo).
 2. `grep -rn "jsx-a11y/label-has-associated-control" src/` → **saída vazia em todo o `src/`** (esta é a
-   última das 31; se sobrar alguma, uma das etapas 282/275/276/277 não foi concluída).
+   última das 31; se sobrar alguma, uma das etapas 294/275/276/277 não foi concluída).
 3. **Contagem global, que fecha metade do achado A11Y-01:**
    `npx eslint src/ --ext .ts,.tsx --no-inline-config -f json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sum(1 for f in d for m in f['messages'] if m['ruleId']=='jsx-a11y/label-has-associated-control'))"`
    → **0** (hoje: 31).
@@ -24927,1264 +26537,26 @@ verificação 4. Reverter: `git revert`.
 
 ---
 
-### Etapa 289 — Primitivos `ui/` e `autoFocus`: 5 supressões que são falso positivo legítimo — mover para o `eslint.config.js`
-
-**Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y) + configuração de lint
-**Achados resolvidos:** A11Y-01 (5 das 16 supressões de a11y que não são `label-has-associated-control`)
-
-**Problema hoje:** cinco supressões em que a regra **não tem como** estar certa, e que portanto não devem ser
-"corrigidas" no código:
-
-- `src/components/ui/pagination.tsx:36` — `jsx-a11y/anchor-has-content`. É um `forwardRef` de primitivo
-  shadcn: `<a aria-current={…} className={…} {...props} />` (`:36-44`). O conteúdo chega por `children` em
-  `{...props}`, em tempo de uso; o ESLint só vê a definição e conclui "âncora vazia".
-- `src/components/ui/alert.tsx:33` — `jsx-a11y/heading-has-content`. `AlertTitle` é
-  `React.forwardRef<…>(({ className, ...props }, ref) => (<h5 ref={ref} className={…} {...props} />))`
-  (`:31-38`). Mesmo mecanismo.
-- `src/components/ui/card.tsx:26` — idem, `CardTitle` com `<h3 … {...props} />` (`:24-31`).
-- `src/components/super-cerebro/NotebookFormDialog.tsx:50` — `jsx-a11y/no-autofocus`. `<Input id="nb-name" … autoFocus />`
-  **dentro de um diálogo** cujo rótulo está em `<Label htmlFor="nb-name">` (`:48`).
-- `src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx:108` — idem, `autoFocus` no campo de busca
-  de um painel que abre por ação do usuário.
-
-As três primeiras usam `eslint-disable` de **arquivo** (linha 1 de cada, com a justificativa correta:
-`-- a11y: forwardRef primitive renders content v…`). As duas de `autoFocus` usam
-`eslint-disable-next-line`.
-
-**Sobre o `autoFocus`:** a regra existe porque foco automático ao **carregar a página** desorienta. Dentro de
-um diálogo ou painel aberto por clique do usuário, mover o foco para o primeiro campo é o comportamento
-**esperado** (e o que as diretrizes de diálogo pedem). Os dois casos são isso. Então são falso positivo de
-contexto, não dívida.
-
-**Causa raiz:** o repositório tem exatamente o mecanismo certo para isso — blocos `files:` por caminho em
-`eslint.config.js` (`:51-58` para `TypographyDocsPage`, `:59-64` para `no-console`, `:65-97` para
-`react-refresh`) — e não o usou para a11y. Em vez disso, cada arquivo ganhou uma supressão própria, o que
-espalha a política por 5 arquivos e torna invisível que existe uma decisão deliberada.
-
-**Caminho recomendado:**
-
-1. **Para os 3 primitivos: um bloco `files:` em `eslint.config.js`**, no formato dos que já existem:
-   `{ files: ["src/components/ui/**/*.tsx"], rules: { "jsx-a11y/anchor-has-content": "off", "jsx-a11y/heading-has-content": "off" } }`,
-   com um comentário explicando que são `forwardRef` cujo conteúdo vem de `children`. Depois, **apague** as
-   linhas 1 de `pagination.tsx`, `alert.tsx` e `card.tsx`. Isso é melhor que manter as supressões por três
-   razões concretas: a decisão fica num lugar auditável; qualquer **novo** primitivo em `ui/` já nasce
-   coberto (hoje nasce com warning e o autor copia a supressão); e `src/components/ui/**` já é tratado como
-   família especial no config (`:70`).
-2. **Desligue apenas essas duas regras**, nunca `jsx-a11y` inteiro para o diretório. `ui/` é onde moram
-   `button`, `select`, `dialog` — justamente onde a11y importa mais.
-3. **Para os 2 `autoFocus`: mantenha o `eslint-disable-next-line` e melhore a justificativa.** Aqui a
-   supressão inline é a ferramenta certa, porque a decisão é **por ocorrência** (depende de o campo estar em
-   diálogo/painel), não por diretório. Troque o comentário nu de `NotebookFormDialog.tsx:49` e
-   `AdvancedSearchPanel.tsx:107` por um com `--` e motivo, no formato que o resto do repositório usa
-   (ver `pagination.tsx:1`): `-- autoFocus em diálogo aberto por ação do usuário; foco inicial esperado`.
-   Supressão com motivo é dívida documentada; supressão nua é dívida escondida.
-4. **O atalho tentador a evitar nº 1:** "corrigir" os primitivos dando conteúdo padrão
-   (`{props.children ?? <span className="sr-only">…</span>}`). Mudaria o comportamento de **todos** os
-   `CardTitle`/`AlertTitle`/`PaginationLink` do produto para satisfazer uma regra que estava errada. Não
-   toque no corpo dos primitivos.
-5. **O atalho tentador a evitar nº 2:** remover os `autoFocus`. Silencia a regra e piora a UX de dois
-   diálogos — o usuário abre "Novo notebook" e tem de clicar no campo.
-6. **O atalho tentador a evitar nº 3:** aproveitar o bloco novo do `eslint.config.js` para desligar também as
-   regras das etapas 285–278 "já que dá trabalho". É o que transformaria esta etapa no oposto do que a onda
-   faz. O bloco cobre `src/components/ui/**` e **duas** regras, ponto.
-
-**Arquivos e objetos a tocar:** `eslint.config.js` (um bloco novo, depois de `:97`),
-`src/components/ui/pagination.tsx` (linha 1), `src/components/ui/alert.tsx` (linha 1),
-`src/components/ui/card.tsx` (linha 1), `src/components/super-cerebro/NotebookFormDialog.tsx:49` e
-`src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx:107` (texto dos comentários).
-
-**Não tocar / armadilhas:** **não** mexa nos blocos existentes de `eslint.config.js` — em especial `:51-58`
-(exceção da `TypographyDocsPage`), `:65-97` (lista de 20+ arquivos com `react-refresh` desligado, onde
-`src/components/ui/**/*.tsx` já aparece em `:70`) e `:24-49` (regras globais). **Não** adicione nada ao bloco
-`--rule` de `.github/workflows/ci.yml:68-70` — mexer em `.github/workflows/` exige o dono. Não altere o corpo
-de nenhum primitivo de `src/components/ui/`: qualquer mudança ali atinge o produto inteiro.
-
-**Depende de:** — · **Libera:** —
-
-**Risco e como reverter:** médio pelo alcance: um bloco `files:` mal escrito pode desligar regra em mais
-caminho do que você quer, e o efeito é silencioso (menos warnings, não mais). Mitigação obrigatória antes de
-abrir a PR: rode a verificação 3 abaixo e compare a contagem total de ocorrências **por regra** antes e
-depois. Reverter: `git revert`.
-
-**Precisa de aprovação humana antes do merge:** **sim** — altera `eslint.config.js`, que é a política do gate
-de lint que barra toda PR do repositório, e desliga duas regras para um diretório inteiro. Deixe a PR aberta
-e chame o dono, como manda o `AGENTS.md` para mudança de CI/gate. Na PR, mostre o antes/depois da verificação
-3, para o dono ver que nada além do pretendido foi silenciado.
-
-**Como verificar:**
-
-1. `grep -c "eslint-disable" src/components/ui/pagination.tsx src/components/ui/alert.tsx src/components/ui/card.tsx`
-   → **0** em cada.
-2. `npx eslint src/components/ui/ -f json` → `"errorCount":0` e `"warningCount":0` para todo o diretório.
-3. **Verificação de não-regressão do gate — faça antes e depois e cole as duas saídas na PR:**
-   ```
-   npx eslint src/ --ext .ts,.tsx --no-inline-config -f json | python3 -c "
-   import json,sys,collections
-   d=json.load(sys.stdin)
-   c=collections.Counter(m['ruleId'] for f in d for m in f['messages'])
-   [print(k,v) for k,v in sorted(c.items(), key=lambda x:-x[1])]"
-   ```
-   A única diferença esperada entre antes e depois é `anchor-has-content` e `heading-has-content` caindo a 0
-   em `src/components/ui/`. **Qualquer outra regra que mude de contagem significa que o `files:` pegou mais
-   do que devia.**
-4. `npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json` (o comando exato do CI,
-   `.github/workflows/ci.yml:64`) → código de saída **0**.
-5. `grep -n "eslint-disable-next-line jsx-a11y/no-autofocus" src/components/super-cerebro/NotebookFormDialog.tsx src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx`
-   → as duas linhas agora têm `--` com motivo.
-6. `npx vitest run src/test/nexus-design-eslint.test.ts` → passa (garante que o plugin local não foi
-   afetado); `npm run build` → sucesso.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada
-- [ ] deploy confirmado, quando se aplica (front: deploy manual)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 290 — As 11 supressões de interação em elemento não-interativo — e o comentário de ESLint que está sendo renderizado na tela
-
-**Onda / Severidade / Camada:** 7 / Média / Frontend (a11y) — contém **bug visível em produção**
-**Achados resolvidos:** A11Y-01 (as 11 últimas supressões de a11y)
-
-**Problema hoje — comece pelo item (a), que não é a11y e é o mais urgente desta etapa.**
-
-**(a) Um comentário de ESLint está sendo renderizado como texto na interface.** Em
-`src/components/agents/traces/ExecutionTimeline.tsx:236-237`:
-
-```
-      // eslint-disable-next-line jsx-a11y/aria-activedescendant-has-tabindex -- tabIndex declarado
-      no container pai (linha 150)
-      {}
-```
-
-Essas duas linhas estão **dentro do JSX**, entre o `</span>` de `:235` e o `<ol` de `:239`. Em JSX, `//` não
-inicia comentário — é `JSXText`. Logo o React renderiza, visível na tela do usuário, a string
-`// eslint-disable-next-line jsx-a11y/aria-activedescendant-has-tabindex -- tabIndex declarado no container pai (linha 150)`.
-A forma correta seria `{/* … */}`, e a prova de que o comentário também não funciona como supressão é que a
-regra só está silenciada pelo `eslint-disable` de **arquivo** da linha 1
-(EXECUTADO: `npx eslint src/components/agents/traces/ExecutionTimeline.tsx -f json` → `warningCount 0` com
-3 entradas em `suppressedMessages`, todas com a justificativa da linha 1 — nenhuma com a de `:236`).
-**Este é um achado novo desta sessão, não está entre os 85.** `ExecutionTimeline` é componente vivo (área de
-traces).
-
-**(b) As 11 supressões de interação**, todas por `eslint-disable` de arquivo:
-
-| local                                                            | regras suprimidas                                                                                            | o que é                                                                                                                                                       |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/components/agent-builder/ui/ConfigCard.tsx:32,35`           | `no-static-element-interactions`, `no-noninteractive-tabindex`                                               | `<div>` com `role`/`tabIndex`/`onClick`/`onKeyDown` **condicionais** a `isClickable` (`:28`, `:33-37`)                                                        |
-| `src/components/agents/traces/ExecutionTimeline.tsx:195,198,239` | `no-noninteractive-element-interactions`, `no-noninteractive-tabindex`, `aria-activedescendant-has-tabindex` | widget de timeline navegável por teclado (`role="group"`, `tabIndex={0}`, `onKeyDown`, `:195-199`; `<ol role="listbox" aria-activedescendant>` em `:239-244`) |
-| `src/components/shared/OnboardingTour.tsx:142`                   | `click-events-have-key-events`, `no-noninteractive-element-interactions`                                     | `<div role="dialog">` com `onClick={(e) => e.stopPropagation()}` (`:142-148`), dentro de um overlay com `onClick={dismiss}` (`:139`)                          |
-| `src/components/chat/MessageBubble.tsx:84`                       | `no-noninteractive-element-interactions`                                                                     | `<div role="article">` com `onMouseEnter`/`onMouseLeave` (`:84-90`)                                                                                           |
-| `src/components/super-cerebro/notebook/KanbanBoard.tsx:119`      | `no-static-element-interactions`                                                                             | `<div>` coluna de kanban com `onDragOver` (`:119-124`)                                                                                                        |
-| `src/pages/DashboardPage.tsx:440`                                | `click-events-have-key-events`, `no-static-element-interactions`                                             | `<div className="… cursor-pointer">` com `onClick={() => navigate('/monitoring')}` (`:440-443`)                                                               |
-
-Essas **não são todas iguais**, e é aí que a etapa se ganha ou se perde:
-
-- `MessageBubble.tsx:84` e `KanbanBoard.tsx:119` são **falso positivo real**: `onMouseEnter`/`onMouseLeave` e
-  `onDragOver` não são ações que o teclado precisa replicar — hover e drag-over não têm equivalente de
-  teclado, e a regra não distingue.
-- `ConfigCard.tsx:32,35` é **falso positivo por análise condicional**: `role`, `tabIndex`, `onClick` e
-  `onKeyDown` são todos aplicados juntos quando `isClickable` (`:33-37`) — o código está **correto**, o
-  ESLint só não consegue provar a correlação.
-- `ExecutionTimeline.tsx:195,198` idem: `role="group"` + `tabIndex={0}` + `onKeyDown` juntos é o padrão de
-  widget composto.
-- `OnboardingTour.tsx:142` é **meio-caso**: o `onClick` do `:144` é só `stopPropagation`, não uma ação — mas o
-  overlay de `:139` tem `onClick={dismiss}` **sem** tecla equivalente, então fechar o tour com Esc não
-  funciona. Esse é defeito de verdade.
-- `DashboardPage.tsx:440` é **defeito de verdade**: `<div>` que navega ao clique, com `cursor-pointer`, sem
-  `role`, sem `tabIndex`, sem `onKeyDown`. Usuário de teclado não alcança.
-
-**Causa raiz:** a mesma da etapa 282 — e aqui ela produziu o pior resultado, porque a supressão de arquivo
-cobriu, no mesmo gesto, 9 falsos positivos e 2 defeitos reais, tornando-os indistinguíveis.
-
-**Caminho recomendado:**
-
-1. **Faça o item (a) primeiro, num commit separado dentro da PR.** Apague as linhas `:236-237` e o `{}` de
-   `:238` de `ExecutionTimeline.tsx`. É uma string visível ao usuário; não espere o resto da análise. Se
-   quiser preservar a nota, reescreva como `{/* … */}` — mas o `eslint-disable` de arquivo (linha 1) já
-   cobre a regra, então a nota é redundante: prefira apagar.
-2. **Corrija os 2 defeitos reais:**
-   - `DashboardPage.tsx:440` — acrescente `role="button"`, `tabIndex={0}` e
-     `onKeyDown={handleKeyboardClick}` de `src/lib/a11y.ts:23-29`. **Use esse helper, não escreva o
-     handler à mão:** é o padrão do repositório em 10+ arquivos (`NotificationBell.tsx:11,74`,
-     `AgentCard.tsx`, `PostmortemsPage.tsx:239`, `SandboxConfigTab.tsx`, …), e ele dispara um clique
-     sintético no próprio elemento (`e.currentTarget.click()`), mantendo o caminho de teclado e o de ponteiro
-     em sincronia sem duplicar o callback. Depois disso, as duas regras param de reclamar **de verdade** e a
-     supressão de arquivo pode ser removida — confira se não há outra ocorrência no arquivo antes de remover.
-   - `OnboardingTour.tsx` — adicione fechamento por `Escape`. O caminho certo não é `onKeyDown` no `<div>`
-     (que só recebe se tiver foco): é um `useEffect` com listener de `keydown` em `document` chamando
-     `dismiss` quando `e.key === 'Escape'`, com cleanup. Mantenha o `onClick={dismiss}` do overlay (`:139`).
-3. **Para os 9 falsos positivos, troque a supressão de arquivo por supressão por linha com justificativa
-   específica.** É a diferença que importa: `/* eslint-disable X */` na linha 1 silencia o arquivo **futuro**
-   também — a próxima interação errada que alguém adicionar a `ConfigCard` ou a `ExecutionTimeline` não vai
-   aparecer. `{/* eslint-disable-next-line X -- motivo concreto */}` marca só a ocorrência analisada. Use o
-   formato com `--` (como `pagination.tsx:1`) e escreva o motivo **daquele** caso (p. ex. "hover não tem
-   equivalente de teclado"), não o genérico "tracked for dedicated a11y pass" que está lá hoje.
-   **Cuidado:** em JSX, use `{/* … */}`; é literalmente o erro do item (a).
-4. **O atalho tentador a evitar nº 1:** manter as supressões de arquivo "porque a maioria é falso positivo".
-   Nove de onze são — mas as outras duas são um link inalcançável por teclado no **Dashboard** (a tela
-   inicial) e um diálogo que não fecha com Esc. A supressão de arquivo é exatamente o que escondeu as duas.
-5. **O atalho tentador a evitar nº 2:** transformar os `<div>` clicáveis em `<button>`. Em
-   `DashboardPage.tsx:440` o conteúdo tem `<div>`/`<p>` aninhados (`:445+`), e o HTML proíbe conteúdo de
-   fluxo dentro de `<button>` — React renderiza, o navegador reparenta, o layout quebra. `role="button"` +
-   `tabIndex` + `handleKeyboardClick` é a saída, e é a que o repositório já usa nesse exato formato.
-6. **Não** mexa em `ConfigCard.tsx:28-37` nem em `ExecutionTimeline.tsx:195-205` além do comentário de
-   supressão. Os dois estão corretos; qualquer edição ali é risco puro. Em especial o `onBlur` de
-   `ExecutionTimeline.tsx:201-205` ("Only blur when focus leaves the entire container") é lógica sutil de
-   foco.
-
-**Arquivos e objetos a tocar:** `src/components/agents/traces/ExecutionTimeline.tsx` (linha 1 e `:236-238`),
-`src/pages/DashboardPage.tsx` (linha 1 e `:440-443`), `src/components/shared/OnboardingTour.tsx` (linha 1,
-`:141`, e um `useEffect` novo), `src/components/agent-builder/ui/ConfigCard.tsx` (`:31`, `:34`),
-`src/components/chat/MessageBubble.tsx` (`:83`), `src/components/super-cerebro/notebook/KanbanBoard.tsx`
-(`:118`).
-
-**Não tocar / armadilhas:** `ConfigCard.tsx` **não** tem `eslint-disable` de arquivo — as supressões dele são
-`eslint-disable-next-line` em `:31` e `:34`, em posição de **comentário JS** (dentro do `return (`, antes do
-JSX) e de **atributo**, portanto válidas; só reescreva a justificativa, não a forma. Não toque em
-`src/lib/a11y.ts`. Não toque no `dismiss` do `OnboardingTour` nem na lógica de passos. Não altere
-`eslint.config.js` (é a etapa 289) — se as duas PRs se cruzarem, há conflito nesse arquivo. Não mexa em
-`src/components/shared/NotificationsDrawer.tsx` nem em outros arquivos com padrões parecidos que **não** estão
-na lista das 16: fora de escopo.
-
-**Depende de:** 282 · **Libera:** —
-
-**Risco e como reverter:** médio no `DashboardPage` — é a tela inicial, e você está acrescentando `role` e
-`tabIndex` a cada item de uma lista (`recentTraces.slice(0, 4).map`, `:439`), ou seja 4 paradas novas na
-ordem de tabulação da home. Isso é o comportamento correto, mas é perceptível; diga na PR. Risco baixo nos
-demais. Reverter: `git revert`. DEPLOY-01: o front não sobe no merge, então o texto do item (a) continua na
-tela até o deploy manual (`docs/agentes/deploy.md`).
-
-**Precisa de aprovação humana antes do merge:** não (front, sem DDL, sem segredo, sem CI).
-
-**Como verificar:**
-
-1. **Item (a), a verificação que fecha o bug visível:**
-   `grep -n "^\s*// eslint-disable" src/components/agents/traces/ExecutionTimeline.tsx` → saída **vazia**.
-   E a varredura de regressão no repositório inteiro:
-   ```
-   python3 - <<'PY'
-   import os
-   for root,_,fs in os.walk('src'):
-     for f in fs:
-       if not f.endswith('.tsx'): continue
-       p=os.path.join(root,f); L=open(p,encoding='utf8').read().split('\n')
-       for i,l in enumerate(L):
-         if not l.strip().startswith('// eslint-disable'): continue
-         j=i-1
-         while j>=0 and not L[j].strip(): j-=1
-         prev=L[j].strip() if j>=0 else ''
-         if prev.endswith('>') and not prev.endswith('=>') and not prev.startswith('//'):
-           print(f"{p}:{i+1}")
-   PY
-   ```
-   → **nenhuma saída** (hoje: 1 ocorrência, `ExecutionTimeline.tsx:236`).
-2. Teste de render que prova que o texto saiu da UI: renderizar `ExecutionTimeline` com uma execução mínima e
-   `expect(screen.queryByText(/eslint-disable/)).toBeNull()`.
-   `npx vitest run src/test/<arquivo>.test.tsx`.
-3. **DashboardPage por teclado:** renderizar `DashboardPage` com `recentTraces` mockado, pegar o primeiro
-   item com `getAllByRole('button')`, fazer `fireEvent.keyDown(item, { key: 'Enter' })` e afirmar que o
-   pathname virou `/monitoring`.
-4. **OnboardingTour com Esc:** renderizar, `fireEvent.keyDown(document, { key: 'Escape' })` → `dismiss`
-   chamado 1 vez.
-5. `npx eslint src/pages/DashboardPage.tsx --no-inline-config -f json` → `"warningCount":0` **sem** nenhum
-   `eslint-disable` no arquivo (`grep -c "eslint-disable" src/pages/DashboardPage.tsx` → 0): é a prova de que
-   esse caso foi corrigido e não silenciado.
-6. Para os 9 falsos positivos, a meta é diferente e deve ser dita assim na PR: `npx eslint <arquivo>` → 0/0
-   **com** supressão por linha e justificativa específica; `grep -c "eslint-disable jsx-a11y" <arquivo>`
-   (supressão de arquivo) → **0**.
-7. `grep -cE "^\s*\{\}\s*$" src/ -r --include=*.tsx` → o total cai de **34** para o número restante; registre
-   quantos sobraram e em quais arquivos (os que não são destas etapas ficam como "Próximos passos").
-8. `npx tsc --noEmit` → 0; `npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json` → saída 0;
-   `npm run build` → sucesso.
-9. **Pendente de credencial:** `/` (Dashboard), traces, chat, kanban e tour são área logada
-   (`docs/qa/01-INVENTARIO.md` §6); o axe só rodou em `/auth`. A confirmação com axe na área logada e a
-   conferência visual do item (a) em produção ficam pendentes do login **e** do deploy manual do front.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada
-- [ ] deploy confirmado, quando se aplica (front: deploy manual — é o que tira o texto do item (a) da tela)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-## Divergências entre o material de entrada e o código, encontradas ao escrever estas etapas
-
-Registradas aqui porque um executor futuro vai cruzar o plano com `docs/qa/03-ACHADOS.md` e precisa saber
-onde os dois discordam. Todas conferidas em arquivo nesta sessão.
-
-1. **UI-DEAD-01 / `NotificationBell.tsx:102`** — o achado diz que "o 'marcar como lida' por item não
-   funciona". **Não procede como descrito:** o `<Button>` está dentro do `<div role="button" onClick={() => isUnread && markOneRead(n.id)}>`
-   de `:71-77`, e o clique borbulha, então `markOneRead` **é** chamado. O defeito real é botão sem nome
-   acessível e `<button>` aninhado em `role="button"`. Ver etapa 261.
-2. **DEBUG-01** — o achado diz "Expõe caminhos de storage". **Não procede:** `SignedUrlCacheDebugPanel.tsx:77-97`
-   renderiza só contadores agregados (hits, misses, hit rate, latências, size). O que fica exposto é
-   telemetria de cache e **dois botões de ação** (`resetSignedUrlCacheStats` em `:61`, `clearSignedUrlCache`
-   em `:68`), para visitante **deslogado** inclusive, porque o painel é montado em `src/App.tsx:235`, fora
-   do `<BrowserRouter>` de `:236`. Ver etapa 278.
-3. **A11Y-01** — o enunciado da faixa fala em "31 `label-has-associated-control` e as **18** outras de a11y".
-   A contagem em `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/eslint-suprimidos.txt` é **31 + 16 = 47**
-   (`no-static-element-interactions` 3, `no-noninteractive-element-interactions` 3,
-   `no-noninteractive-tabindex` 2, `no-autofocus` 2, `heading-has-content` 2,
-   `click-events-have-key-events` 2, `aria-activedescendant-has-tabindex` 1, `anchor-has-content` 1). As
-   etapas 282 e 275–280 cobrem 47. As outras 107 linhas do arquivo de supressões são de regras que não são
-   `jsx-a11y` (p. ex. 6 de `@typescript-eslint/no-explicit-any`) e pertencem a outras ondas.
-4. **UI-ORPH-01** — a lista de 17 (§10.2 de `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/inv/rotas.md`) inclui
-   `/reset-password` e `/share/n`, que são **entrada externa esperada** (e-mail do Supabase via
-   `src/contexts/AuthContext.tsx:117`; link gerado em `src/services/shareService.ts:85`) — apagá-las quebra
-   recuperação de senha e links de nota já compartilhados. São 15 rotas órfãs reais, não 17. Ver etapa 276.
-   Além disso, `/rbac/roles` e `/rbac/roles/:roleKey` ficaram **fora** dos 17 por terem `Link` em `src/`,
-   mas esses `Link` formam um **laço fechado** (`RolesPage.tsx:102` ↔ `RolePermissionsPage.tsx:76,89`) sem
-   porta externa. Ver etapa 272.
-5. **UI-DEAD-01 / candidatos HIPÓTESE** — `WorkflowCanvasTab.tsx:123` e `WorkflowTemplatesGallery.tsx:46`
-   são **falso positivo**: filhos diretos de `<AlertDialogTrigger asChild>` (`:122`) e
-   `<DialogTrigger asChild>` (`:45`). Ver etapa 268.
-6. **Achado novo, não presente nos 85** — `src/components/agents/traces/ExecutionTimeline.tsx:236-237`:
-   comentário de ESLint escrito com `//` dentro do JSX, portanto renderizado como **texto visível** na
-   interface. Ver etapa 290, item (a).
-7. **Achado novo, não presente nos 85** — `src/components/knowledge/RagVersionControl.tsx:127`: contêiner com
-   `opacity-0 group-hover:opacity-100` sem nenhum ancestral com a classe `group` (o pai é `:78-86`), logo os
-   botões "Reverter" e "Deletar" são **permanentemente invisíveis**. Ver etapa 266.
-8. **Achado novo, não presente nos 85** — 34 expressões JSX vazias `{}` em `src/`
-   (`grep -rn "^\s*{}\s*$" src/ --include=*.tsx | wc -l` → 34), resto do codemod que trocou
-   `{/* eslint-disable-next-line */}` por supressão de arquivo. Removidas ao longo de 272 e 275–278; o saldo
-   final deve ser registrado na etapa 290, verificação 7.
-
----
-
-## Onda 8 — Higiene: código morto, CI, observabilidade (etapas 291–300)
-
-### Etapa 291 — Extrair o gate de lint do `ci.yml` para `scripts/lint-gate.mjs`, sem mudar comportamento
-
-**Onda / Severidade / Camada:** 8 / Média / CI / Infraestrutura
-
-**Achados resolvidos:** LINT-01 (1 de 10)
-
-**Problema hoje:** o gate que o `AGENTS.md` chama de "tolerância zero" é um `node -e "..."` de 13 linhas
-embutido numa string YAML (`.github/workflows/ci.yml:71-83`). Ele lê `./eslint-report.json`, monta um
-`Set` com 4 regras (`:73`), percorre `f.messages` (`:75`) e sai 1 se achar algo (`:80`). Não existe forma de
-rodar esse código localmente, não há teste para ele, e qualquer ajuste só se verifica abrindo PR e esperando
-o job. Como é arquivo em `.github/workflows/`, cada ajuste também exige aprovação do dono (`AGENTS.md`).
-
-**Causa raiz:** lógica de guard escrita inline no workflow, ao contrário de todos os outros guards deste
-repositório, que são scripts versionados chamados pelo YAML: `node scripts/db-drift-check.mjs`
-(`ci.yml:47`), `node scripts/check-agents-md-integrity.mjs` (`ci.yml:88`),
-`node scripts/edge-deploy/generate-manifest.mjs --check` (`.github/workflows/guards.yml:126`),
-`node scripts/ci/gerar-matriz-edge-tabela.mjs --check` (`guards.yml:124`).
-
-**Caminho recomendado:**
-
-1. **Comece por aqui, e não pela correção do gate.** As etapas 292 e 283 mudam o que o gate mede e onde ele
-   mede. Se você mudar as duas coisas dentro do YAML, qualquer vermelho no CI é ambíguo: foi a lógica nova
-   ou o escopo novo? Esta etapa isola o movimento mecânico (tirar do YAML) com comportamento **idêntico**,
-   para que as duas seguintes sejam diffs de 5 linhas num arquivo testável.
-2. Crie `scripts/lint-gate.mjs`. Regra do repositório: automação vive em `scripts/`, em `.mjs` ou `.sh`,
-   **sem subpasta** — as únicas exceções permitidas são `scripts/graphify/` e `scripts/maintenance/`
-   (`AGENTS.md`, seção "Stack e comandos"). Siga a forma de `scripts/db-drift-check.mjs`: recebe o caminho do
-   relatório por argumento, imprime o mesmo texto de hoje (`❌ N violação(ões) das regras protegidas
-detectada(s):`, corte em 50 com `… +N outras`, `✅ Nenhuma nova violação de nexus-design ou
-no-explicit-any.`) e usa `process.exit(1)` / `0`.
-3. Substitua `ci.yml:71-83` por uma única linha: `node scripts/lint-gate.mjs eslint-report.json`. **Não
-   toque** nas linhas `:68-70` (o comando do eslint) nesta etapa — é a etapa 293.
-4. Acrescente `scripts/lint-gate.unit.mjs` com 3 casos: relatório vazio → 0; relatório com uma mensagem de
-   regra vigiada → 1; relatório com mensagem de regra fora do `Set` → 0. O repositório já tem esse padrão de
-   teste unitário ao lado do script (`scripts/ci/inventario-banco.unit.mjs`,
-   `scripts/ai-context/gerar.unit.mjs`), então você não está inventando convenção.
-5. **Atalho tentador a evitar:** "já que estou mexendo, aproveito e conserto". Não. O valor desta etapa é
-   justamente ser um no-op verificável: se o `Lint & Typecheck` ficar verde com a mesma saída de antes, você
-   provou que o script reproduz o gate, e as etapas 292/283 passam a ser mudanças de uma linha cada.
-
-**Arquivos e objetos a tocar:** `scripts/lint-gate.mjs` (novo), `scripts/lint-gate.unit.mjs` (novo),
-`.github/workflows/ci.yml` (somente as linhas `:71-83`, substituídas por uma).
-
-**Não tocar / armadilhas:** não mexa em `ci.yml:64` (`npx eslint src/ … --max-warnings 0`) nem em `:68-70`
-— são as etapas 293 e 282. Não altere `eslint.config.js`. Não remova o `upload-artifact` de `:89-93`: é ele
-que entrega o `eslint-report.json` quando o job falha, e é por ele que você vai ler o delta nas etapas
-seguintes. Não mude o `|| true` de `:70` — sem ele o passo morre antes do gate rodar e a mensagem fica pior.
-
-**Depende de:** — · **Libera:** 292, 293
-
-**Risco e como reverter:** baixo e contido ao CI; nada de produção muda. Se o script tiver bug, o job
-`Lint & Typecheck` falha e nenhuma PR mergeia — então valide localmente **antes** de abrir a PR, com o
-comando do campo "Como verificar". Reverter: `git revert` da PR; o gate volta ao YAML inline.
-
-**Precisa de aprovação humana antes do merge:** **sim** — mexe em `.github/workflows/`.
-
-**Como verificar:**
-
-```bash
-npx eslint src/ --ext .ts,.tsx \
-  --rule '{"@typescript-eslint/no-explicit-any":"error","nexus-design/no-hardcoded-colors":"error","nexus-design/no-adhoc-typography":"error","nexus-design/no-adhoc-shadows":"error"}' \
-  -f json -o /tmp/eslint-report.json || true
-node scripts/lint-gate.mjs /tmp/eslint-report.json; echo "exit=$?"
-node --test scripts/lint-gate.unit.mjs   # ou o runner que o .unit.mjs vizinho usar
-```
-
-Esperado: `✅ Nenhuma nova violação de nexus-design ou no-explicit-any.` e `exit=0` — **o mesmo** que o CI
-imprime hoje (as 275 violações estão suprimidas, por isso o verde; é exatamente o que a etapa 292 corrige).
-Depois do push, confira no run da PR que o job `Lint & Typecheck` continua verde e com a mesma linha final.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada
-- [ ] deploy confirmado, quando se aplica (não se aplica: só CI)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 292 — O gate passa a contar `suppressedMessages`, em modo catraca com baseline
-
-**Onda / Severidade / Camada:** 8 / Média / CI / Higiene
-
-**Achados resolvidos:** LINT-01 (2 de 10)
-
-**Problema hoje:** o gate percorre apenas `f.messages` (`.github/workflows/ci.yml:75`, hoje já em
-`scripts/lint-gate.mjs` pela etapa 291). O ESLint devolve as violações desativadas por comentário numa lista
-**separada**, `suppressedMessages`, que o gate nunca abre. Consequência medida: `npx eslint src/ -f json` →
-**154 mensagens suprimidas** (88 `react-hooks/exhaustive-deps`, 31
-`jsx-a11y/label-has-associated-control`, 11 `no-control-regex`, 6 `@typescript-eslint/no-explicit-any`,
-1 `no-console`, 1 `react-refresh/only-export-components`, 15 outras de a11y) e
-`npx eslint supabase/functions scripts e2e tests -f json` → **121 suprimidas**, sendo **115
-`@typescript-eslint/no-explicit-any`**. **275 violações no total, com o CI verde.** Lista exata, regra a
-regra e linha a linha, em `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/eslint-suprimidos.txt`.
-
-**Causa raiz:** escrever `// eslint-disable-next-line` passou a ser a forma aprovada de atender o gate,
-porque o gate não vê isso. A prova de que foi uso em lote, e não julgamento caso a caso: o comentário
-`-- intentional: run-on-mount/derived deps; adding unstable deps would loop` aparece **35 vezes idêntico**
-em `src/` (medido com `grep -rn`), e o texto `tracked for dedicated a11y pass` aparece em outras ~20.
-
-**Caminho recomendado:**
-
-1. **Não faça o gate falhar nas 275 de uma vez.** É o atalho óbvio e é o errado: a `main` fica vermelha,
-   nenhuma PR mergeia (os checks são obrigatórios), e 88 `exhaustive-deps` não se resolvem numa PR — a
-   primeira sessão que tropeçar nisso reverte o seu trabalho. Pelo mesmo motivo, **não** acrescente
-   `--no-inline-config` ao comando do eslint: ele converte as 275 em erro num passo só.
-2. Faça **catraca**: `scripts/lint-gate.mjs` passa a somar `(f.suppressedMessages ?? [])` além de
-   `f.messages`, agrupa por `ruleId` **e por arquivo**, e compara com um `lint-suppressions-baseline.json`
-   na raiz. Falha só quando um par (regra, arquivo) sobe, e imprime o delta com arquivo:linha. Agrupar só
-   pelo total é armadilha: permitiria trocar um `any` novo por um `exhaustive-deps` removido e ninguém veria.
-3. O padrão de "guard que mede sem bloquear o passado" já existe aqui, cite-o na PR: `db-drift-check.mjs`
-   roda com `strict=false` (`AGENTS.md`, seção Banco) e o job `achados-herdados` de
-   `.github/workflows/guards.yml:128-132` é declaradamente "dívida que já existia na main antes destes
-   guards. NÃO bloqueia: serve para o número". Você está aplicando a mesma política a um número novo.
-4. Gere o baseline **com o escopo de hoje** (`src/` apenas). O escopo cresce na etapa 293, que regenera o
-   baseline no mesmo PR dela. Não antecipe.
-5. **Não** use `reportUnusedDisableDirectives` pensando que resolve: essa opção acusa `eslint-disable` que
-   não suprime nada — é o problema inverso, e útil depois, nas etapas 294-290, para pegar diretiva que
-   sobrou. Mencione na PR como próximo passo, não implemente aqui.
-6. Toda etapa de 284 a 290 termina baixando um número deste baseline. É isso que transforma "limpar lint"
-   de intenção em verificação.
-
-**Arquivos e objetos a tocar:** `scripts/lint-gate.mjs`, `scripts/lint-gate.unit.mjs`,
-`lint-suppressions-baseline.json` (novo, na raiz), `.github/workflows/ci.yml` (só se precisar passar um
-segundo argumento ao script).
-
-**Não tocar / armadilhas:** não altere `eslint.config.js` nesta etapa — nem para desligar regra, nem para
-rebaixar a `warn`. Não apague nenhum `eslint-disable` aqui: esta etapa só instala o medidor. Armadilha de
-contagem: `--max-warnings 0` em `ci.yml:64` conta `messages`, não `suppressedMessages`; o número do baseline
-e o número que faz o passo `:64` falhar são coisas diferentes, não os confunda ao ler o log.
-
-**Depende de:** 291 · **Libera:** 293, 294, 295, 296, 297, 298, 299, 300
-
-**Risco e como reverter:** médio, todo no CI. O erro provável é baseline gerado com versão de ESLint ou
-flags diferentes das do CI (o CI roda Node 22 em `ci.yml:57`; o Vercel builda com 24.x) e a contagem não
-bater, deixando a `main` vermelha sem causa real. Mitigação: registre no próprio JSON a versão do ESLint e o
-comando usados. Reverter: `git revert` — o gate volta a ler só `messages`.
-
-**Precisa de aprovação humana antes do merge:** **sim** — mexe em `.github/workflows/` (e o `AGENTS.md`
-manda chamar o dono mesmo para ajuste pequeno em workflow).
-
-**Como verificar:**
-
-```bash
-npx eslint src/ --ext .ts,.tsx -f json -o /tmp/r-src.json || true
-node -e "const r=require('/tmp/r-src.json');console.log('suprimidas src:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
-node scripts/lint-gate.mjs /tmp/r-src.json; echo "exit=$?"
-```
-
-Esperado: `suprimidas src: 154` e `exit=0` **com o baseline recém-gerado** (igual ao medido = passa).
-Depois, prove que a catraca morde: acrescente um `// eslint-disable-next-line @typescript-eslint/no-explicit-any`
-e um `const x: any = 1;` num arquivo qualquer de `src/`, rode de novo → `exit=1` apontando arquivo:linha.
-**Desfaça esse teste antes de commitar.**
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (os dois exits, 0 e 1)
-- [ ] deploy confirmado, quando se aplica (não se aplica)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 293 — Estender o gate de `src/` para `supabase/functions`, `scripts`, `e2e` e `tests`
-
-**Onda / Severidade / Camada:** 8 / Média / CI / Backend (edge)
-
-**Achados resolvidos:** LINT-01 (3 de 10)
-
-**Problema hoje:** os dois passos de lint do CI rodam só em `src/`: `ci.yml:64`
-(`npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json`) e `ci.yml:68` (o comando do gate). As **90**
-edge functions de `supabase/functions/` nunca passam por ele, embora `eslint.config.js:13` aplique o bloco
-principal a `**/*.{ts,tsx}` e `eslint.config.js:30` ponha `"@typescript-eslint/no-explicit-any": "error"`.
-Ou seja: a regra existe para as edges e simplesmente não é cobrada. `package.json:17` já tem
-`"lint": "eslint ."`, que cobriria tudo — o CI é que chama outro comando.
-
-**Agravante verificado nesta sessão, e é o argumento que importa:** `supabase/functions/` **não é
-typechecked por nada**. `tsconfig.app.json` tem `"include": ["src"]`, e `package.json:18` roda
-`tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json`. O único passo Deno do CI é
-`deno test --allow-net --allow-env --allow-read --no-check supabase/functions/_shared/edge-contract_test.ts`
-(`ci.yml:198-199`): um arquivo, e com `--no-check`, que desliga a checagem de tipo. Portanto o ESLint é a
-**única** ferramenta que olha o código das edges — e é essa a camada que escreve no banco com
-`service_role`.
-
-**Causa raiz:** o gate foi escrito quando `src/` era o produto; `supabase/functions/` cresceu para 90
-funções depois e ninguém voltou para ampliar o caminho.
-
-**Caminho recomendado:**
-
-1. Troque o caminho nos **dois** passos, `ci.yml:64` e `ci.yml:68`, por
-   `src supabase/functions scripts e2e tests`. Os dois, não um: o `:64` é o que falha por warning
-   (`--max-warnings 0`) e o `:68` é o que alimenta o gate. Mudar só um deixa metade do escopo sem cobrança.
-2. **Não** use `npx eslint .` mesmo sendo o que o `package.json` faz. `eslint.config.js:10` só ignora
-   `dist`, `eslint-plugins/**` e `**/*.css`; `.` pega `graphify-out/` (gerado por
-   `bash scripts/graphify/setup.sh`, fora do Git) e qualquer artefato local, e o resultado passa a depender
-   do que existe na máquina. Caminhos explícitos são determinísticos.
-3. Faça isto **no mesmo PR** que regenera o `lint-suppressions-baseline.json` da etapa 292 com o escopo
-   novo. Sem isso, o baseline (154) fica abaixo da medição nova (275) e a catraca acusa 121 "regressões" que
-   não são regressões.
-4. Confira antes se o escopo novo introduz erro **não suprimido**: a medição da auditoria em
-   `supabase/functions scripts e2e tests` deu **0 erros e 1 warning**. É esse 1 warning que faz o passo
-   `:64` (`--max-warnings 0`) ficar vermelho. Localize-o e decida: corrigir (preferível) ou registrar no
-   baseline — não eleve `--max-warnings` para esconder.
-5. **Atalho a evitar:** adicionar `supabase/functions` a `tsconfig.app.json` para "finalmente ter
-   typecheck". Não funciona e quebra o build: as edges importam de `https://esm.sh/...` e
-   `https://deno.land/...` (ex.: `supabase/functions/llm-gateway/index.ts:1-3`), usam `Deno.env` e dependem
-   de `allowImportingTsExtensions` com resolução Deno. O typecheck correto para elas é `deno check`, que é o
-   caminho da etapa 294 — não o `tsc` do front.
-
-**Arquivos e objetos a tocar:** `.github/workflows/ci.yml` (linhas `:64` e `:68`),
-`lint-suppressions-baseline.json` (regenerado com o escopo novo).
-
-**Não tocar / armadilhas:** não acrescente `supabase/functions` a `tsconfig*.json`. Não mexa no job
-`edge-contracts` (`ci.yml:178-199`) — ligar mais testes Deno é outro escopo e depende de secret
-(`VITE_SUPABASE_URL`, `:194-197`). Não altere `eslint.config.js:59-64` (o bloco que desliga `no-console` em
-`supabase/functions/**/*.ts`): é intencional, edge function loga em stdout. Não inclua `supabase/migrations`
-(é SQL, o ESLint não lê).
-
-**Depende de:** 291, 292 · **Libera:** 294, 295, 296, 297
-
-**Risco e como reverter:** médio no CI. O cenário ruim é o passo `:64` ficar vermelho por causa do warning
-fora de `src/` e travar todas as PRs; por isso o passo 4 vem antes do merge, não depois. Reverter:
-`git revert` — o escopo volta a `src/`.
-
-**Precisa de aprovação humana antes do merge:** **sim** — mexe em `.github/workflows/`.
-
-**Como verificar:**
-
-```bash
-npx eslint src supabase/functions scripts e2e tests --ext .ts,.tsx -f json -o /tmp/r-all.json || true
-node -e "const r=require('/tmp/r-all.json');const s=r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0);const e=r.reduce((a,f)=>a+f.errorCount,0);const w=r.reduce((a,f)=>a+f.warningCount,0);console.log({arquivos:r.length,erros:e,warnings:w,suprimidas:s})"
-node scripts/lint-gate.mjs /tmp/r-all.json; echo "exit=$?"
-```
-
-Esperado: `suprimidas: 275` (154 + 121), `erros: 0`, e `exit=0` com o baseline regenerado. Confirme também
-que `supabase/functions/llm-gateway/index.ts` e `supabase/functions/datahub-query/index.ts` aparecem no
-relatório — se não aparecerem, o caminho não pegou as edges e o resto da onda mede nada.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (os 4 números)
-- [ ] deploy confirmado, quando se aplica (não se aplica)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 294 — `llm-gateway`: remover as 5 `(supabase as any)` e corrigir os dois bugs que elas escondiam
-
-**Onda / Severidade / Camada:** 8 / **Alta** / Backend (edge)
-
-**Achados resolvidos:** LINT-01 (4 de 10)
-
-**Problema hoje:** a função de telemetria de `supabase/functions/llm-gateway/index.ts` tem 5
-`eslint-disable-next-line @typescript-eslint/no-explicit-any` seguidos de `(supabase as any).from(...)`:
-`:375-376` (`sessions`, select), `:382-383` (`sessions`, insert), `:390-391` (`session_traces`),
-`:408-409` (`trace_events`) e `:421-422` (`audit_events`). Logo acima, `:351` faz
-`supabase.from('agent_traces').insert({...})` **sem nenhum cast** e compila — prova de que o `any` não é
-exigido pelo `from()`.
-
-O que o `any` está escondendo são dois defeitos reais:
-
-1. **`.catch()` chamado direto num builder do PostgREST**, em `:405` (`.single().catch(() => null)`) e em
-   `:416` (`.insert({...}).catch(() => {})`). `PostgrestBuilder` **implementa apenas `PromiseLike`** —
-   declara `then`, não `catch`: `node_modules/@supabase/postgrest-js/dist/index.d.cts:739`
-   (`declare abstract class PostgrestBuilder<...> implements PromiseLike<...>`). Chamar `.catch` nele é
-   `undefined` → `TypeError`. O throw cai no `catch` do bloco em `:484-486`, que só faz
-   `console.error('Trace failed:', ...)`. Resultado: **tudo o que vem depois de `:405` dentro do `try` não
-   executa** — e o que vem depois são os blocos 3 e 4, `usage_records` (`:439`) e o agregado diário
-   `agent_usage` (`:450-480`). Ou seja, no caminho normal (`p.sessionId && p.userId` presentes, `:372`), o
-   registro de consumo e de custo de LLM **nunca é gravado**. Note o contraste: `:386-387` faz
-   `.then(() => {}).catch(() => {})` — correto, porque `.then` devolve Promise de verdade; `:405` e `:416`
-   pulam o `.then`.
-2. **`strace` lido com um nível de aninhamento a mais.** `:391` destrutura `const { data: strace } = await …`,
-   então `strace` **já é** o `data`. Mas `:407` testa `if (strace?.data?.id)` e `:412` usa
-   `strace.data.id`. Mesmo que o `.catch` não quebrasse, a condição seria sempre falsa e `trace_events`
-   nunca receberia linha.
-
-Isto conversa diretamente com o veredito do repositório: 210 de 215 tabelas vazias (`ESTADO-ATUAL.md`
-§2.2). Pelo menos para `usage_records`, `agent_usage`, `session_traces` e `trace_events`, aqui está um
-motivo concreto.
-
-**HIPÓTESE — NÃO VERIFICADO (parte do item 1):** confirmei a tipagem em `@supabase/postgrest-js` **2.119.0**
-instalado localmente; a edge importa `https://esm.sh/@supabase/supabase-js@2.49.4` (`:3`), que não li, e
-não pude executar nada: `deno` não está instalado nesta sessão (`which deno` → vazio) e não há MCP apontando
-para `qdlnzopxrlsoljcrcmzv` (`01-INVENTARIO.md` §6), então não li o log da função nem o banco. O design
-`PromiseLike`-só é o mesmo em toda a linha v2, mas **confirme com `deno check` e com o log antes de afirmar
-que as tabelas estão vazias por isto.**
-
-**Causa raiz:** o `as any` desligou a única checagem que veria o erro, e o `catch` genérico de `:484-486`
-transformou a quebra em uma linha de log que ninguém lê. Cast amplo + catch amplo: o defeito fica invisível
-nas duas pontas.
-
-**Caminho recomendado:**
-
-1. **Comece por esta function, e não pelo arquivo mais fácil.** As outras etapas de supressão (285-290) são
-   higiene; esta é um `fix:` de perda de dado em produção que estava fantasiado de higiene. Trate como bug,
-   com título `fix(llm-gateway):` e corpo de PR explicando os blocos 3 e 4.
-2. Remova os 5 `eslint-disable` e os 5 `as any`, deixando `supabase.from('sessions')` etc. — o padrão certo
-   está no próprio arquivo, em `:351` e em `:450-456`
-   (`const { data: existing } = await supabase.from('agent_usage').select(...).maybeSingle()`).
-3. Troque os `.catch(...)` pendurados em builder por `{ data, error }` + `if (error)`, que é o idioma vivo
-   do arquivo (`:450-456`, `:461-466`). Não envolva tudo num `try` só: dê a cada bloco (sessão, trace,
-   usage, agregado) o seu próprio tratamento, para que falhar ao gravar sessão **não** leve embora o
-   registro de custo. Esse é o defeito estrutural que o `.catch` quebrado expôs.
-4. Corrija `:407` para `if (strace?.id)` e `:412` para `strace.id`.
-5. Verifique se os blocos 3 e 4 precisam mesmo estar aninhados dentro do `if (p.sessionId && p.userId)` de
-   `:372`. O bloco 3 só exige `p.workspaceId` (`:438`) e o 4 exige `p.userId` (`:448`) — provavelmente
-   deveriam ser irmãos, não filhos. Decida lendo, não assuma; se mover, diga na PR que moveu.
-6. **Atalho tentador a evitar nº 1:** apagar só os `as any` e deixar o `.catch`. A PR fica **verde**, porque
-   `supabase/functions/` não é typechecked por nada (ver etapa 293) — e o bug continua no ar com o alerta
-   removido. **Atalho nº 2:** trocar `as any` por `as unknown as X`. É o mesmo buraco com outro nome; o
-   repositório já tem **267** `as unknown as` em `src/` por esse caminho (LINT-01). **Atalho nº 3:** pôr
-   `@ts-expect-error` em cima do `.catch`.
-
-**Arquivos e objetos a tocar:** `supabase/functions/llm-gateway/index.ts`, somente a função de telemetria
-entre `:330` e `:487` (as linhas `:341`, `:375-376`, `:382-383`, `:390-391`, `:405`, `:407`, `:408-409`,
-`:412`, `:416`, `:421-422`, `:433`, `:479-480`).
-
-**Não tocar / armadilhas:** não toque na supressão de `:341-342` (`guardrailsTriggered: any[]`) nesta etapa
-— é a assinatura do parâmetro, não o acesso ao banco, e mudar o tipo obriga a mexer em quem chama. Não mexa
-em `resolveFallbackChain` (`:497+`) nem no rate limiter (`:22-30`). Não "conserte" a ausência de validação de
-entrada nem a autenticação desta function: são achados de outras ondas (as etapas 008-031 autenticam as
-edges uma a uma) e misturar impede reverter uma sem a outra. **Armadilha de deploy:** o merge na `main`
-publica a edge function **automaticamente** (`.github/workflows/edge-deploy.yml:9-16`, gatilho em
-`supabase/functions/**`); já o front-end **não** tem publicação automática (achado DEPLOY-01: o HTML em
-produção é anterior a 2026-11-11). Então esta mudança vai a produção no merge — confirme o deploy no run do
-`Edge Deploy`.
-
-**Depende de:** 293 · **Libera:** 295
-
-**Risco e como reverter:** médio-alto, porque é a function mais quente do produto e a mudança é no caminho
-de escrita. Mitigação: a telemetria toda já está dentro de um `try/catch` que nunca propaga (`:484-486`), e
-você não está mexendo na resposta ao cliente — o pior caso é telemetria continuar não gravando, não é
-quebrar a chamada de LLM. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy` para republicar a
-versão anterior.
-
-**Precisa de aprovação humana antes do merge:** **não** (código de edge function; sem DDL, sem segredo, sem
-workflow). Mas registre no corpo da PR que o merge publica a function.
-
-**Como verificar:**
-
-1. Estático, e é o que prova a correção:
-   ```bash
-   # deno não está instalado por padrão neste ambiente — instale antes:
-   curl -fsSL https://deno.land/install.sh | sh    # ou use denoland/setup-deno no CI
-   deno check supabase/functions/llm-gateway/index.ts
-   ```
-   Esperado **depois** da correção: 0 erro. Para provar que o `any` escondia o bug, remova apenas os `as any`
-   (sem corrigir o `.catch`) e rode de novo: `deno check` deve acusar que `catch` não existe no tipo
-   retornado em `:405` e `:416`. Registre as duas saídas.
-2. Lint: `npx eslint supabase/functions/llm-gateway/index.ts -f json | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"`
-   → esperado **12 → 7** (as 5 removidas; as outras 7 são de outros pontos do arquivo).
-3. Comportamento, depois do deploy — faça um chat real pela UI e consulte:
-   `select count(*) from usage_records where created_at > now() - interval '15 minutes';` e
-   `select count(*) from trace_events where created_at > now() - interval '15 minutes';` → esperado **> 0**
-   nas duas (hoje: 0). E no log da function no painel do Supabase, **nenhuma** linha `Trace failed:`.
-   **Isto exige `DB_MCP_URL` ou o painel, e a área logada da UI — nada disso estava disponível na auditoria
-   (`01-INVENTARIO.md` §6: banco de produção inacessível, sem credencial para a área logada).** Se você
-   também não tiver, registre (1) e (2) como feitos e marque a confirmação de comportamento como
-   **pendente** — não escreva "verificado".
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam (`deno check` + eslint)
-- [ ] verificação acima executada, com a evidência registrada
-- [ ] deploy confirmado, quando se aplica (run do `Edge Deploy` verde)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 295 — `datahub-query`: tipar `ENTITY_MAPPINGS` e eliminar 10 das 15 supressões de uma vez
-
-**Onda / Severidade / Camada:** 8 / Média / Backend (edge)
-
-**Achados resolvidos:** LINT-01 (5 de 10)
-
-**Problema hoje:** `supabase/functions/datahub-query/index.ts` tem **15** supressões de
-`@typescript-eslint/no-explicit-any` (contagem por `grep -c`, confere com a medição do achado). A maioria
-não é independente: `:72-73` declara `const ENTITY_MAPPINGS: Record<string, any> = { … }` e, a partir daí,
-cada leitura do mapa precisa de um cast — `:1277-1278` (`(mapping as any).primary.connection`), `:1280-1281`
-(`.primary.table`), `:1283-1284` (`.secondary`), `:1285-1286` (`for (const sec of (mapping as any).secondary)`),
-`:1302-1303` (`getExternalClient((mapping as any).primary.connection)`), `:1305-1306` (`.from((mapping as
-any).primary.table)`), `:1308-1311` (`.primary.filter` e `applyStaticFilter`), `:1314-1315`
-(`tableSet.add((mapping as any).primary.table)`). São 10 supressões que existem por causa de **uma**
-declaração.
-
-Isso importa mais do que parece: esta function tem 1.359 linhas e 23 call sites no front, consulta bancos
-**externos** (`getExternalClient`, `:1303`) e monta a tabela de destino a partir do mapa (`:1306`). Se um
-campo do mapa for renomeado, nada acusa — e as edges não têm typecheck em CI nenhum (ver etapa 293).
-
-**Causa raiz:** um literal de configuração grande foi declarado como `Record<string, any>` para não precisar
-escrever a interface; os 9 casts seguintes são consequência mecânica disso.
-
-**Caminho recomendado:**
-
-1. **Leia os literais de `:74` até o fim do objeto antes de escrever a interface.** O mapa tem entradas com
-   forma desigual (`primary` sempre, `secondary` opcional e array, `filter` e `select` em algumas). Declare a
-   interface a partir do que **está lá**, não do que você imagina; campo inventado = `undefined` em runtime
-   sem erro de compilação.
-2. Declare algo na linha de:
-   ```ts
-   interface EntityMappingTable { connection: string; table: string; filter?: string; select?: string }
-   interface EntityMapping { primary: EntityMappingTable; secondary?: EntityMappingTable[] }
-   const ENTITY_MAPPINGS: Record<string, EntityMapping> = { … };
-   ```
-   Com isso os 9 `(mapping as any)` de `:1277-1315` caem sozinhos, e o `for (const [_connId, mapping] of
-Object.entries(ENTITY_MAPPINGS))` de `:1276` já entrega `mapping` tipado.
-3. Apague as 10 diretivas `eslint-disable-next-line` correspondentes. Se alguma linha também tiver
-   `// deno-lint-ignore no-explicit-any` logo acima (o arquivo faz isso em `:187` e `:212`), apague as duas —
-   diretiva que não suprime nada é acusada por `deno lint` como inútil.
-4. **Atalho tentador a evitar:** trocar `any` por `Record<string, unknown>`. Compila, o lint para de
-   reclamar, e cada acesso (`mapping.primary.table`) volta a exigir cast — você troca 9 `any` por 9
-   `as Record<string, string>` e não ganha checagem nenhuma. O ganho inteiro está em a **forma** do mapa
-   estar declarada.
-5. Nada de novo em `_shared/`: a interface é local a esta function, não há outro consumidor.
-
-**Arquivos e objetos a tocar:** `supabase/functions/datahub-query/index.ts` — a declaração de
-`ENTITY_MAPPINGS` (`:72-73` e o literal que a segue) e o bloco `list_tables` / montagem de consulta
-(`:1276-1316`).
-
-**Não tocar / armadilhas:** **não** toque nas supressões de `:38-39` (`sseEvent(event, data: any)`),
-`:187-189` (`applyStaticFilter(query: any, …)`), `:212-214` (`applyDynamicFilters(query: any, …)`) e nas de
-`:497` e `:518` — são as 5 da etapa 296, com solução diferente. Não acrescente validação de entrada aqui: o
-inventário registra esta function entre as 23 sem `parseBody` nem `z.object` e é o caso mais grave da lista
-(1.359 linhas, 23 call sites), mas é achado de outra onda. Não mexa em `applyStaticFilter`/`applyDynamicFilters`
-em si — o parser de filtro por regex (`:192`, `:200`) tem problema próprio, de outra etapa.
-
-**Depende de:** 293, 294 · **Libera:** 296
-
-**Risco e como reverter:** baixo — a mudança é de tipo, o JavaScript emitido é idêntico desde que você não
-altere nenhum literal. O risco real é tipar errado e "corrigir" um literal para caber na interface: não
-mude valor nenhum. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy`.
-
-**Precisa de aprovação humana antes do merge:** **não** (código de edge function). Registre na PR que o
-merge republica a function (`edge-deploy.yml:9-16`).
-
-**Como verificar:**
-
-```bash
-npx eslint supabase/functions/datahub-query/index.ts -f json \
-  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
-deno check supabase/functions/datahub-query/index.ts
-```
-
-Esperado: `suprimidas: 15` → **`5`**, e `deno check` com 0 erro. Depois do deploy, confirme que a function
-continua respondendo a `action: 'list_tables'` (o bloco que você mais tocou):
-`curl -s -X POST "$SUPABASE_URL/functions/v1/datahub-query" -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{"action":"list_tables"}'`
-→ JSON com a chave `tables` e a mesma lista de conexões/tabelas de antes. **O token da área logada não
-estava disponível na auditoria (`01-INVENTARIO.md` §6)** — sem ele, registre a verificação estática e marque
-a de request como pendente.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (15 → 5)
-- [ ] deploy confirmado, quando se aplica
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 296 — `datahub-query`: as 5 supressões restantes (`query: any` e `sseEvent(data: any)`)
-
-**Onda / Severidade / Camada:** 8 / Média / Backend (edge)
-
-**Achados resolvidos:** LINT-01 (6 de 10)
-
-**Problema hoje:** sobram 5 supressões em `supabase/functions/datahub-query/index.ts` depois da etapa 295.
-Três têm forma clara: `:38-39` (`function sseEvent(event: string, data: any)`), `:187-189`
-(`function applyStaticFilter(query: any, filterStr: string)`) e `:212-214`
-(`function applyDynamicFilters(query: any, filters: Array<Record<string, unknown>>)`); as outras duas estão
-em `:497` e `:518`. As duas de `query: any` carregam a justificativa honesta nas linhas de `deno-lint-ignore`
-logo acima (`:187`, `:212`): "Supabase query builder type is complex".
-
-**Causa raiz:** o tipo real do construtor de consulta do PostgREST tem 4+ parâmetros genéricos e, sem o
-`Database` gerado (que as edges não importam — `llm-gateway/index.ts:3` e as demais usam `SupabaseClient`
-sem genérico), tipá-lo nominalmente só empurra o `any` para dentro. `sseEvent` é diferente: é só desleixo,
-`JSON.stringify` aceita `unknown`.
-
-**Caminho recomendado:**
-
-1. `sseEvent` (`:39`): troque `data: any` por `data: unknown`. `JSON.stringify(data)` em `:40` aceita
-   `unknown` sem cast. É uma linha e resolve 1 das 5.
-2. `applyStaticFilter` e `applyDynamicFilters`: **tipe estruturalmente, com genérico**, em vez de nomear o
-   tipo do builder. Só os métodos que as funções realmente chamam entram na restrição — `eq` (`:196-198`),
-   `not` (`:203`), `neq` (`:204`) em `applyStaticFilter`, e o conjunto equivalente em `applyDynamicFilters`:
-   ```ts
-   type FilterableQuery<Q> = { eq(c: string, v: unknown): Q; not(c: string, op: string, v: unknown): Q; neq(c: string, v: unknown): Q };
-   function applyStaticFilter<Q extends FilterableQuery<Q>>(query: Q, filterStr: string): Q { … }
-   ```
-   O corpo das funções não muda: elas já reatribuem `query = query.eq(...)` e devolvem `query` (`:207`).
-   Quem chama (`:1311`) continua passando o builder e recebe o mesmo tipo de volta — e agora o retorno
-   deixa de ser `any`, o que é metade do ganho.
-3. Olhe `:497` e `:518` **antes** de decidir: podem ser do mesmo padrão `query: any` (então resolvem com o
-   mesmo genérico) ou fronteira de JSON externo (então `unknown` + narrowing). Não aplique a receita sem ler.
-4. Apague também os `// deno-lint-ignore no-explicit-any` de `:187` e `:212` quando o `any` sair: diretiva
-   sem violação é acusada por `deno lint`.
-5. **Atalho tentador a evitar:** `import type { PostgrestFilterBuilder } from 'https://esm.sh/@supabase/postgrest-js…'`
-   só para tipar o parâmetro. Acopla a function a uma versão do SDK vinda de URL, e sem o `Database` gerado
-   os genéricos viram `any` por dentro de novo — você paga o acoplamento e não ganha checagem. O genérico
-   estrutural não tem dependência e dá o mesmo resultado prático.
-6. Se, depois de ler, alguma das 5 for genuinamente fronteira dinâmica, **deixe a supressão** e escreva a
-   justificativa específica daquele caso no comentário. A meta desta onda não é zero; é que cada supressão
-   restante seja uma decisão com nome, não o texto genérico colado em 115 lugares.
-
-**Arquivos e objetos a tocar:** `supabase/functions/datahub-query/index.ts` — `:38-40`, `:185-208`,
-`:210-214` (assinaturas apenas), `:497`, `:518`, e a chamada em `:1311` se o genérico exigir ajuste.
-
-**Não tocar / armadilhas:** não reescreva o parser de filtro por regex (`:190-206`) — ele tem problema de
-desenho (aceita coluna arbitrária do cliente), mas é outro achado e outra etapa; aqui você só muda a
-assinatura. Não mexa em `ENTITY_MAPPINGS` (etapa 295, já feita). Não transforme `applyDynamicFilters` em
-"versão genérica única" fundida com `applyStaticFilter`: são dois contratos (filtro estático do mapa × filtro
-vindo do cliente) e fundi-los apaga a distinção que importa para segurança.
-
-**Depende de:** 295 · **Libera:** 297
-
-**Risco e como reverter:** baixo — mudança de tipo, JS emitido idêntico. Reverter: `git revert` +
-`workflow_dispatch` do `Edge Deploy`.
-
-**Precisa de aprovação humana antes do merge:** **não** (código de edge function).
-
-**Como verificar:**
-
-```bash
-npx eslint supabase/functions/datahub-query/index.ts -f json \
-  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
-deno check supabase/functions/datahub-query/index.ts
-node scripts/lint-gate.mjs <relatório do escopo completo>
-```
-
-Esperado: `suprimidas: 5` → **`0`** neste arquivo (ou o número que você justificou, com o baseline da etapa
-292 atualizado no mesmo PR e a justificativa por ocorrência no corpo da PR), `deno check` 0 erro, e o gate
-sai 0 porque o total **caiu**.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada
-- [ ] deploy confirmado, quando se aplica
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 297 — `test-runner/versioning_contract_test.ts`: as 17 supressões do maior bloco do repositório
-
-**Onda / Severidade / Camada:** 8 / Média / Backend (edge) / Testes
-
-**Achados resolvidos:** LINT-01 (7 de 10)
-
-**Problema hoje:** `supabase/functions/test-runner/versioning_contract_test.ts` (696 linhas) concentra
-**17** mensagens suprimidas — o maior número de um arquivo só em todo o repositório. São 16 diretivas, em
-`:47, :90, :108, :144, :161, :203, :245, :301, :318, :342, :391, :470, :515, :549, :564, :585` (uma linha
-tem dois `any`). Duas características que as diferenciam do resto do repositório: cada uma vem acompanhada de
-um `// deno-lint-ignore no-explicit-any` na linha de cima (`:46`, `:89`, `:107`, `:143`, …) e **nenhuma tem
-justificativa** — são `// eslint-disable-next-line @typescript-eslint/no-explicit-any` secos, sem o `-- …`
-que o resto do repositório usa.
-
-A forma é sempre a mesma: dois helpers com o parâmetro solto —
-`async function expect422(result: any, fieldPath?: string): Promise<any>` (`:48`) e
-`function expectSuccess(result: any): void` (`:91`) — e, nos testes, casts pontuais
-`assertEquals((result.data as any).event_type, 'order.created')` (`:109`, `:145`, e os demais).
-
-**Causa raiz:** o resultado do parse de contrato não tem tipo declarado em nenhum lugar, então todo helper e
-toda assertiva que toca `result.data` precisa de um cast. É uma declaração ausente multiplicada por 17.
-
-**Caminho recomendado:**
-
-1. **Faça esta etapa depois de 284-286, mas calibre o procedimento aqui.** Este é, de longe, o arquivo de
-   menor risco de toda a onda: é teste, e **não roda em CI** — o job `edge-contracts` executa apenas
-   `supabase/functions/_shared/edge-contract_test.ts`, e com `--no-check` (`ci.yml:198-199`). Use-o para
-   acertar a receita (apagar as duas diretivas, declarar o tipo, rodar `deno test`) antes de repetir em
-   arquivos que estão no caminho de produção.
-2. Declare **uma** interface local para o resultado, a partir do que os helpers já assumem:
-   `result.data` (`:49`, `:92`), `result.error` como `Response` (`:50`), `result.version` (`:106`, `:142`).
-   Algo como `interface ParseResult { data: unknown; error: Response | null; version?: string }`. Leia os 16
-   usos antes de fechar os campos — não invente campo que nenhum teste toca.
-3. Nos casts pontuais, troque `(result.data as any).event_type` por
-   `(result.data as Record<string, unknown>).event_type`. Em arquivo de teste isso é legítimo e não é
-   supressão: você está afirmando a forma do payload naquele teste, que é o papel do teste.
-4. Apague, em cada ponto, **as duas** diretivas: a do ESLint e a do `deno-lint-ignore` de cima. Deixar a do
-   Deno faz `deno lint` acusar diretiva inútil; deixar a do ESLint deixa a supressão no baseline.
-5. **Atalho tentador a evitar:** declarar o tipo do resultado em `supabase/functions/_shared/contracts.ts`
-   para "reaproveitar". Esse arquivo é importado por edges de produção (`llm-gateway/index.ts:14`); um tipo
-   criado para satisfazer um teste que nem roda no CI não deve entrar no caminho de produção. Mantenha a
-   interface local ao arquivo de teste.
-6. **Armadilha de verificação:** lint verde **não** prova que o teste continua passando, porque o CI não
-   roda este arquivo. Rode `deno test` localmente, **sem** `--no-check`.
-
-**Arquivos e objetos a tocar:** apenas `supabase/functions/test-runner/versioning_contract_test.ts`.
-
-**Não tocar / armadilhas:** **não** ligue este arquivo no job `edge-contracts` (`ci.yml:178-199`) nesta
-etapa — isso muda o escopo de um job, depende dos secrets `VITE_SUPABASE_URL` /
-`VITE_SUPABASE_PUBLISHABLE_KEY` (`:185-186`, com skip silencioso em `:194-197`) e precisa de aprovação de
-workflow; vale como próximo passo, não como parte desta. Não mexa em `_shared/contracts.ts` nem em
-`_shared/edge-contract_test.ts`. Não mexa nas outras funções da pasta `test-runner/`.
-
-**Depende de:** 293 · **Libera:** —
-
-**Risco e como reverter:** o menor da onda. É arquivo de teste que o CI não executa e nenhuma edge importa
-— mesmo que você o quebre, nada de produção muda (o que é, aliás, um segundo achado: 696 linhas de teste de
-contrato que ninguém roda). Reverter: `git revert`.
-
-**Precisa de aprovação humana antes do merge:** **não** (arquivo de teste; sem workflow, sem DDL, sem
-segredo).
-
-**Como verificar:**
-
-```bash
-npx eslint supabase/functions/test-runner/versioning_contract_test.ts -f json \
-  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
-deno test --allow-net --allow-env --allow-read supabase/functions/test-runner/versioning_contract_test.ts
-```
-
-Esperado: `suprimidas: 17` → **`0`**, e `deno test` com **o mesmo número de testes passando** que antes da
-mudança (rode e anote o número **antes** de editar — é a única forma de provar que você não neutralizou uma
-assertiva ao trocar o cast). Note que o `deno test` pode exigir rede/credencial; se ele não rodar nem antes
-nem depois, registre isso e marque a verificação funcional como **pendente**, sem afirmar "testado".
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (17 → 0 e contagem de testes antes/depois)
-- [ ] deploy confirmado, quando se aplica (não se aplica: arquivo de teste não vai para produção)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 298 — As 7 supressões de `exhaustive-deps` em `src/components/automation`: trocar `useToast` por `sonner`
-
-**Onda / Severidade / Camada:** 8 / Média / Frontend (componentes/hooks)
-
-**Achados resolvidos:** LINT-01 (8 de 10)
-
-**Problema hoje:** `src/components/automation/` concentra 7 das 88 supressões de
-`react-hooks/exhaustive-deps`, e 5 delas têm exatamente a mesma dependência faltante — `toast`:
-`BatchProcessorPanel.tsx:34`, `ConnectorRegistryPanel.tsx:29`, `CredentialVaultPanel.tsx:40`,
-`ExecutionHistoryPanel.tsx:52`, `WebhookManagerPanel.tsx:69`. As outras 2 são funções locais:
-`NotificationCenterPanel.tsx:93` (`loadAll`) e `QueueMonitorPanel.tsx:40` (`loadQueues`). Todas as 7
-carregam o mesmo comentário colado — `-- intentional: run-on-mount/derived deps; adding unstable deps would
-loop` — que aparece **35 vezes idêntico** em `src/`.
-
-**Causa raiz:** `const { toast } = useToast()` (`BatchProcessorPanel.tsx:23`,
-`ConnectorRegistryPanel.tsx:18`, `CredentialVaultPanel.tsx:29`, `ExecutionHistoryPanel.tsx:40`,
-`WebhookManagerPanel.tsx:61`) devolve uma referência **nova a cada render**. Incluir na dep array faz o
-efeito rodar em loop; então suprimiram. O comentário está tecnicamente certo e a conclusão está errada: a
-dependência instável é o problema, não a regra.
-
-**Caminho recomendado:**
-
-1. **Comece por este grupo, não pelos 30 de `src/pages/`.** Entre as 88 supressões de `exhaustive-deps`,
-   estas 5 são as únicas em que a dependência faltante tem **a mesma causa e uma correção já padronizada no
-   repositório** — então é aqui que se prova que o número cai sem risco. Distribuição medida das 88, para
-   você planejar o resto: 30 em `src/pages/`, 8 em `components/agents/wizard`, 7 em `hooks/`, 7 aqui, 7 em
-   `agents/wizard/quickSteps`, 5 em `super-cerebro/notebook`, 5 em `agents/versioning`, 4 em
-   `agents/traces`, e o pico num arquivo é `QuickCreateWizard.tsx` com 8.
-2. Para as 5 de `toast`: troque `import { useToast } from '@/hooks/use-toast'` +
-   `const { toast } = useToast()` por `import { toast } from 'sonner'`. `toast` passa a ser um binding de
-   módulo, referência estável, e **a dependência deixa de existir** — o disable sai por si, não é
-   silenciamento. Este é o padrão dominante e já instalado: **171** arquivos de `src/` importam
-   `from 'sonner'` contra **19** que ainda usam `useToast`, e os dois Toasters estão montados
-   (`src/App.tsx:233` `<Toaster />` e `:234` `<Sonner />`), então nada de infraestrutura precisa mudar.
-   Arquivo de referência de uso correto: `src/pages/RiskRegisterPage.tsx:7`.
-3. **Converta cada chamada, não só o import.** A API é diferente: hoje é
-   `toast({ title: 'Erro', variant: 'destructive' })` (`BatchProcessorPanel.tsx:31`,
-   `ConnectorRegistryPanel.tsx:26`, `CredentialVaultPanel.tsx:37`, e 7 chamadas em
-   `WebhookManagerPanel.tsx`, p.ex. `:66`, `:79`, `:89`, `:95`); em `sonner` é `toast.error('Erro')` e
-   `toast.success('…')`. Se você trocar só o import, o código compila (a assinatura de `sonner` aceita
-   string) mas o toast aparece **sem texto** — bug visual silencioso. Quatro dos cinco arquivos têm
-   **1** chamada só; `WebhookManagerPanel.tsx` tem 7, deixe-o por último.
-4. Para `NotificationCenterPanel.tsx:93` (`loadAll`) e `QueueMonitorPanel.tsx:40` (`loadQueues`): envolva a
-   função em `useCallback` com as dependências reais e **inclua-a** na dep array do `useEffect`. Não remova
-   o disable sem o `useCallback` — aí sim você reintroduz o loop que o comentário descreve.
-5. **Atalho tentador a evitar nº 1:** `const toastRef = useRef(toast)` para estabilizar a referência. Passa
-   o lint, adiciona código e mantém o acoplamento ao hook instável. **Atalho nº 2:** desligar
-   `react-hooks/exhaustive-deps` em `eslint.config.js` — a regra vem de
-   `reactHooks.configs.recommended.rules` (`eslint.config.js:25`) e é o único detector de efeito com
-   dependência errada que o repositório tem. **Atalho nº 3:** fazer os 88 de uma vez: cada um dos 30 de
-   `src/pages/` tem causa própria (`searchParams`, `form`, expressão complexa na dep array) e exige leitura
-   individual; PR gigante aqui é como se introduz loop de render em produção.
-
-**Arquivos e objetos a tocar:** `src/components/automation/BatchProcessorPanel.tsx`,
-`ConnectorRegistryPanel.tsx`, `CredentialVaultPanel.tsx`, `ExecutionHistoryPanel.tsx`,
-`WebhookManagerPanel.tsx` (import, declaração de `toast` e as chamadas), `NotificationCenterPanel.tsx`
-(`:93` e a declaração de `loadAll`), `QueueMonitorPanel.tsx` (`:40` e a declaração de `loadQueues`).
-
-**Não tocar / armadilhas:** não apague `src/hooks/use-toast.ts` nem `src/components/ui/use-toast.ts` —
-sobram 14 arquivos em `src/` usando `useToast` depois desta etapa, e o inventário registra **três camadas de
-toast coexistindo** (`ui/toast.tsx` + `ui/toaster.tsx` + `ui/use-toast.ts`, este último órfão, **e**
-`ui/sonner.tsx`); unificar as três é outro escopo. Não toque nos outros painéis de `automation/`
-(`CronSchedulerPanel.tsx` tem 6 chamadas `toast({…})` mas **nenhuma** supressão — está fora do achado).
-**Não apague `src/components/automation/index.ts` aqui**: é a etapa 295.
-
-**Depende de:** 292 · **Libera:** —
-
-**Risco e como reverter:** baixo-médio, e o risco é visual, não funcional: toast com texto errado ou vazio
-se você esquecer de converter uma chamada. Abra cada painel na UI e dispare um erro de propósito. Reverter:
-`git revert`. **Atenção ao deploy:** o merge **não** publica o front-end (achado DEPLOY-01 — não há caminho
-automático de publicação; o HTML em produção é anterior a 2026-11-11). Então esta correção fica na `main` e
-**não chega ao usuário** até alguém publicar pelo caminho de `docs/agentes/deploy.md`; não escreva "pronto"
-antes disso.
-
-**Precisa de aprovação humana antes do merge:** **não** (frontend; sem DDL, sem segredo, sem workflow).
-
-**Como verificar:**
-
-```bash
-npx eslint src/components/automation -f json \
-  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
-npx tsc --noEmit -p tsconfig.app.json
-npx vitest run src/test/notification-and-middleware.test.ts
-```
-
-Esperado: `suprimidas: 7` → **`0`** no diretório, `tsc` limpo, testes verdes. E na UI (depois de publicar):
-abra a tela de automação, provoque um erro de carregamento (desligue a rede no DevTools) → o toast aparece
-**com o texto** "Erro ao carregar webhooks" e não em branco. Verificar na UI exige a área logada, que a
-auditoria não pôde testar (`01-INVENTARIO.md` §6, sem credencial) — se você também não tiver, registre a
-verificação estática e marque a visual como pendente.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (7 → 0)
-- [ ] deploy confirmado, quando se aplica (o front **não** sobe no merge — ver DEPLOY-01)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 299 — As 31 supressões de `jsx-a11y/label-has-associated-control`: associar `Label` ao controle
-
-**Onda / Severidade / Camada:** 8 / Média / Frontend (acessibilidade)
-
-**Achados resolvidos:** LINT-01 (9 de 10)
-
-**Problema hoje:** 31 das 154 supressões de `src/` são da mesma regra,
-`jsx-a11y/label-has-associated-control`, com o mesmo texto colado: `a11y: visual caption for
-composite/custom control; tracked for dedicated a11y pass` (11 ocorrências literais desse texto, medidas por
-`grep`, mais variações com o sufixo `tracked for dedicated a11y pass` em outras ~9 linhas). O próprio
-repositório admite ali que o passe de a11y foi adiado. Concentrações:
-`src/components/monitoring/AlertRulesPanel.tsx:84,94,108,123,133` (5),
-`src/components/agent-builder/modules/ToolsModule.tsx:280,291,329,352,376` (5),
-`src/components/workflows/SandboxExecutionPanel.tsx:160,186,237,421` (4),
-`src/components/agent-builder/modules/RAGModule.tsx:319,337` (2),
-`src/components/agents/versioning/TimelineRangeFilter.tsx:182,257` (2),
-`src/components/super-cerebro/ObsidianModeToggle.tsx:39,60` (2), e unitárias em
-`agent-builder/modules/IdentityModule.tsx:146`, `agents/detail/RestorePresetMenu.tsx:175`,
-`agents/traces/ClearFiltersConfirm.tsx:99`, `pages/AgentArenaPage.tsx:331`,
-`pages/NLPPipelinePage.tsx:94`, `pages/PublicForumPage.tsx:123`, `pages/TypographyDocsPage.tsx:243`.
-
-**Causa raiz:** o `<Label>` do shadcn é usado como legenda visual ao lado de um controle composto do Radix
-(`Select`, `Switch`, `Slider`) sem `htmlFor`/`id`. A regra não "falha em detectar a composição": a
-associação realmente não existe no DOM, e o leitor de tela não anuncia o rótulo. A nota de
-`eslint.config.js:36-41` explica o rebaixamento a `warn` por falsos positivos do Radix — isso é verdade para
-_outras_ regras do grupo, mas não para esta: sem `htmlFor` não há associação.
-
-**Caminho recomendado:**
-
-1. **Faça a etapa 295 primeiro e reconte.** Quatro das 31 estão em componentes **órfãos** que a etapa 295
-   apaga: `src/components/sandbox/SandboxConfigTab.tsx:93,120`, `SandboxExecuteTab.tsx:34`,
-   `SandboxSecurityTab.tsx:97`. Corrigir a11y em código que será deletado é trabalho jogado fora. Depois da
-   295 sobram 27.
-2. Para cada uma das restantes, a correção é a real: dar `id` ao controle e `htmlFor` ao `Label`.
-   `src/components/ui/label.tsx` repassa props para o primitivo do Radix, então `htmlFor` funciona sem
-   alteração no primitivo. Em controle composto do Radix que não aceita `id` direto no elemento focável,
-   use `aria-labelledby` apontando para o `id` do `Label`. Faça um arquivo por commit dentro da mesma PR, ou
-   uma PR por diretório — não 27 de uma vez.
-3. Comece por `AlertRulesPanel.tsx` (5 numa tela só) e `ToolsModule.tsx` (5): são as maiores concentrações e
-   as duas são formulários de verdade, onde a falta de rótulo tem consequência de uso, não só de lint.
-4. **Atalho tentador a evitar nº 1:** `"jsx-a11y/label-has-associated-control": "off"` em
-   `eslint.config.js`. A regra já está em `warn` (`eslint.config.js:44`) exatamente para dar visibilidade; a
-   lista de 31 lugares **é** o inventário do problema, e desligar apaga o inventário sem corrigir nada.
-   **Atalho nº 2:** trocar `<Label>` por `<span>` para a regra parar de reclamar. Isso remove o aviso e
-   piora a acessibilidade — é o pior resultado possível. **Atalho nº 3:** pôr `htmlFor` apontando para um
-   `id` que não existe no DOM; a regra fica satisfeita e o leitor de tela continua sem rótulo. Confira o
-   `id` no elemento renderizado.
-5. Antes de fechar, rode o `axe`/Lighthouse na tela corrigida, ou escreva um teste que faça
-   `getByLabelText('<rótulo>')` — é a prova de que a associação existe, e `getByLabelText` falha se não
-   existir. O repositório já tem Vitest sobre `src/**` (`vitest.config.ts:11`) e Playwright em `e2e/`.
-
-**Arquivos e objetos a tocar:** os 13 arquivos listados acima, apenas nas linhas citadas (`Label` + o
-controle logo abaixo) e no `eslint-disable` correspondente.
-
-**Não tocar / armadilhas:** **mantenha** suprimidas as 3 de `jsx-a11y/heading-has-content` e
-`anchor-has-content` em `src/components/ui/alert.tsx:33`, `src/components/ui/card.tsx:26` e
-`src/components/ui/pagination.tsx:36`: são primitivos shadcn com `forwardRef` que renderizam o conteúdo via
-`children`, a regra não consegue ver, e a justificativa que elas já têm (`a11y: forwardRef primitive renders
-content via children`) está correta. Esses são o falso positivo real, e são 3, não 31. Também não mexa em
-`pages/TypographyDocsPage.tsx` além da linha `:243` — esse arquivo tem override próprio em
-`eslint.config.js:52-57`. Não rebaixe nem eleve nenhuma regra do bloco `eslint.config.js:42-48`.
-
-**Depende de:** 292, 295 · **Libera:** —
-
-**Risco e como reverter:** baixo e local a cada formulário; o erro possível é trocar o `id` de um controle
-que já é referenciado por outro `htmlFor` ou por um teste — procure o `id` antes de criar. Reverter:
-`git revert`. O front **não** sobe no merge (DEPLOY-01).
-
-**Precisa de aprovação humana antes do merge:** **não** (frontend).
-
-**Como verificar:**
-
-```bash
-npx eslint src/ --ext .ts,.tsx -f json -o /tmp/r.json || true
-node -e "const r=require('/tmp/r.json');const m={};for(const f of r)for(const s of (f.suppressedMessages||[]))m[s.ruleId]=(m[s.ruleId]||0)+1;console.log(m['jsx-a11y/label-has-associated-control'])"
-npx vitest run src/   # os testes que usam getByLabelText
-```
-
-Esperado: `31` → **`0`** (ou `4` se você ainda não fez a etapa 295, com as 4 em `components/sandbox/`).
-Para cada arquivo corrigido, registre no progresso o `getByLabelText` que passou, ou o relatório do axe com
-0 violação de `label` naquela tela.
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (contagem antes/depois da regra)
-- [ ] deploy confirmado, quando se aplica (o front **não** sobe no merge — DEPLOY-01)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
-### Etapa 300 — Os 11 `no-control-regex`: um override com escopo em `eslint.config.js`, no lugar de 11 disables
-
-**Onda / Severidade / Camada:** 8 / Baixa / Frontend (lint/config)
-
-**Achados resolvidos:** LINT-01 (10 de 10)
-
-**Problema hoje:** 11 supressões de `no-control-regex` espalhadas por 10 arquivos, **todos** sanitizadores,
-validadores ou os testes deles — gente que precisa casar `\x00-\x1f` por definição do trabalho:
-`src/lib/validations/promptSanitizer.ts:18`, `src/lib/promptAutoFixers.ts:11`,
-`src/lib/skills/attribution.ts:106,152`, `src/lib/skills/promptSimulation.ts:112,118`,
-`src/lib/skills/thresholdCalibration.ts:85`, `src/services/templateSkillLinkService.ts:1398`,
-`src/services/vaultSyncService.ts:21`, `src/test/curation-csv.test.ts:230`,
-`src/test/skill-attribution.test.ts:99`. Duas delas trazem a justificativa certa (`-- intentional: strip
-dangerous control chars`); as outras repetem comentário genérico. Junto com elas há 1 `no-console` em
-`src/lib/signedUrlCache.ts:99`, que é caso diferente e fica fora desta etapa.
-
-**Causa raiz:** a regra está certa em geral (regex com caractere de controle normalmente é bug de
-copy-paste) e errada para esta classe de arquivo. A resposta foi 11 comentários inline em vez de uma
-exceção de escopo — e comentário inline não é auditável: ninguém consegue responder "quais arquivos têm
-permissão de escrever regex de controle neste projeto?" sem fazer grep.
-
-**Caminho recomendado:**
-
-1. Acrescente um bloco novo em `eslint.config.js`, **depois** do bloco principal, com `files` listando os
-   caminhos e `rules: { "no-control-regex": "off" }`. O arquivo já usa exatamente esse padrão duas vezes:
-   `:51-58` (desliga 3 regras de design só em `TypographyDocsPage.tsx` e `index.css`) e `:59-64` (desliga
-   `no-console` em `supabase/functions/**/*.ts`, `src/lib/logger.ts`, `src/test/**/*.test.tsx`,
-   `scripts/**/*.ts`). Copie a forma, inclusive o comentário explicando **por que** — é assim que o próximo
-   agente entende sem precisar de arqueologia.
-2. **Liste os arquivos, não um glob largo.** `src/lib/**` ou `src/lib/skills/**` seria mais curto e é o
-   atalho errado: o ponto desta etapa é que a exceção fique nominal e revisável. Arquivo novo que precisar
-   da exceção entra na lista num diff de uma linha, que aparece na revisão.
-3. Só então apague as 11 diretivas `eslint-disable-next-line no-control-regex`. Se apagar antes, o lint fica
-   vermelho entre os dois commits.
-4. **Seja explícito na PR sobre o que esta etapa é.** Ela **reduz a contagem de suprimidas sem corrigir
-   nenhuma linha de código** — e isso é legítimo aqui, porque a supressão estava certa e o que estava errado
-   era o mecanismo. Mas é também, por construção, a forma de maquiar o número; então o corpo da PR tem de
-   dizer: "11 supressões saem da contagem porque passam a ser uma exceção de configuração declarada; nenhum
-   regex foi alterado". Atualize o `lint-suppressions-baseline.json` da etapa 292 **no mesmo PR**, com essa
-   frase.
-5. **Atalho tentador a evitar:** pôr `"no-control-regex": "off"` no bloco global de `eslint.config.js:24-49`.
-   Aí qualquer arquivo novo do projeto passa a poder escrever regex de controle sem ninguém ver — você
-   troca 11 supressões visíveis por um buraco invisível.
-6. Deixe o `no-console` de `src/lib/signedUrlCache.ts:99` fora desta etapa: `no-console` é `"error"` global
-   (`eslint.config.js:29`) e o repositório tem um logger próprio (`src/lib/logger.ts`, que é justamente uma
-   das exceções de `:60`). A correção lá é trocar `console` por `logger`, não suprimir — e é mudança de
-   comportamento de log, escopo diferente.
-
-**Arquivos e objetos a tocar:** `eslint.config.js` (um bloco novo depois de `:64`),
-`lint-suppressions-baseline.json`, e os 10 arquivos listados acima, somente para remover a diretiva.
-
-**Não tocar / armadilhas:** **não altere nenhum regex.** As faixas de controle em
-`promptSanitizer.ts:18` e `promptAutoFixers.ts:11` (`\x00, \x08, \x0b, \x0c, \x0e, \x1f`) são a regra de
-sanitização de prompt; "simplificar" uma delas é mudar o que o sistema considera entrada perigosa. Não
-inclua `supabase/functions/**` neste override — nenhuma edge aparece na lista das 11. Não toque no bloco
-`:59-64`.
-
-**Depende de:** 292 · **Libera:** —
-
-**Risco e como reverter:** baixo. O erro provável é errar um caminho na lista de `files` e deixar uma
-supressão órfã (diretiva removida, exceção não aplicada) → lint vermelho na própria PR, que é o melhor lugar
-para descobrir. Reverter: `git revert`.
-
-**Precisa de aprovação humana antes do merge:** **não** (configuração de lint; não é workflow, não é
-segredo, não é infraestrutura). Mas diga no corpo da PR, em uma linha, que o número do baseline cai sem
-mudança de código — é informação que muda a leitura do progresso.
-
-**Como verificar:**
-
-```bash
-npx eslint src/ --ext .ts,.tsx -f json -o /tmp/r.json || true
-node -e "const r=require('/tmp/r.json');const m={};for(const f of r)for(const s of (f.suppressedMessages||[]))m[s.ruleId]=(m[s.ruleId]||0)+1;console.log('no-control-regex suprimidas:',m['no-control-regex']||0);console.log('erros:',r.reduce((a,f)=>a+f.errorCount,0))"
-npx vitest run src/test/curation-csv.test.ts src/test/skill-attribution.test.ts
-git diff -- src/lib src/services src/test | grep -E '^[+-].*\\\\x' || echo "nenhum regex alterado — correto"
-```
-
-Esperado: `no-control-regex suprimidas: 0`, `erros: 0`, os dois testes verdes, e o último comando
-imprimindo `nenhum regex alterado — correto` (é a prova de que a etapa não mexeu em comportamento).
-
-**Checklist de conclusão:**
-
-- [ ] mudança aplicada só nos arquivos listados
-- [ ] typecheck, lint e testes dos arquivos tocados passam
-- [ ] verificação acima executada, com a evidência registrada (incluindo o diff vazio de regex)
-- [ ] deploy confirmado, quando se aplica (não se aplica: configuração de lint)
-- [ ] etapa marcada no arquivo de progresso
-
----
-
 ---
 
 ## Backlog — o que não couber nas 300 etapas
 
-> As últimas camadas do inventário (isolamento entre clientes, RBAC, variáveis de ambiente) revelaram
-> achados **críticos** depois que a numeração já estava fechada. Eles entraram na Onda 1, e as etapas
-> abaixo saíram das 300 — todas de severidade menor que as que entraram, ou superadas por uma versão
-> corrigida. São correções legítimas (salvo onde marcado SUPERADA): execute-as depois das 300, ou troque
-> a prioridade com o dono.
+> **Por que existe.** As últimas camadas do inventário (isolamento entre clientes, RBAC, variáveis de
+> ambiente) revelaram achados **Críticos e Altos** depois que a numeração já estava fechada: `SEC-02`,
+> `INT-01`, `TEN-01` a `TEN-05`, `RBAC-05` a `RBAC-07`, `DATA-02`, `ENV-01`. Eles entraram na Onda 1,
+> que foi de 62 para 84 etapas, e o excedente saiu das 300 pela cauda.
+>
+> **O que saiu: a Onda 8 inteira (higiene: código morto, CI, observabilidade) e 2 etapas da Onda 7.**
+> Nenhum achado Crítico ou Alto ficou sem etapa por causa disso — foi conferido por script. O que está
+> aqui é de severidade menor que tudo o que ficou dentro das 300, ou foi superado por uma versão
+> corrigida (marcada SUPERADA: **não execute** essas como estão).
+>
+> **⚠️ Comece por esta, se for mexer no backlog:** a etapa que era o nº 284 (`llm-gateway`: remover as
+> 5 `(supabase as any)`) é a única de severidade **Alta** aqui, e o motivo é que as conversões de tipo
+> escondem **dois bugs reais**, não só dívida de estilo. Ela está na Onda 8 por ser classificada como
+> higiene, não por ser de baixo impacto.
+>
+> Execute o backlog depois das 300, ou troque a prioridade com o dono.
 
 ### (fora das 300 — era o nº 068) — Fazer o repositório declarar que o merge não publica o front, e medir a defasagem
 
@@ -26286,6 +26658,1229 @@ publicação do front deve devolver `qdlnzopxrlsoljcrcmzv`. Registre as três sa
 - [ ] typecheck, lint e testes dos arquivos tocados passam
 - [ ] verificação acima executada, com a evidência registrada
 - [ ] deploy confirmado, quando se aplica
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 279) — Primitivos `ui/` e `autoFocus`: 5 supressões que são falso positivo legítimo — mover para o `eslint.config.js`
+
+**Onda / Severidade / Camada:** 7 / Baixa / Frontend (a11y) + configuração de lint
+**Achados resolvidos:** A11Y-01 (5 das 16 supressões de a11y que não são `label-has-associated-control`)
+
+**Problema hoje:** cinco supressões em que a regra **não tem como** estar certa, e que portanto não devem ser
+"corrigidas" no código:
+
+- `src/components/ui/pagination.tsx:36` — `jsx-a11y/anchor-has-content`. É um `forwardRef` de primitivo
+  shadcn: `<a aria-current={…} className={…} {...props} />` (`:36-44`). O conteúdo chega por `children` em
+  `{...props}`, em tempo de uso; o ESLint só vê a definição e conclui "âncora vazia".
+- `src/components/ui/alert.tsx:33` — `jsx-a11y/heading-has-content`. `AlertTitle` é
+  `React.forwardRef<…>(({ className, ...props }, ref) => (<h5 ref={ref} className={…} {...props} />))`
+  (`:31-38`). Mesmo mecanismo.
+- `src/components/ui/card.tsx:26` — idem, `CardTitle` com `<h3 … {...props} />` (`:24-31`).
+- `src/components/super-cerebro/NotebookFormDialog.tsx:50` — `jsx-a11y/no-autofocus`. `<Input id="nb-name" … autoFocus />`
+  **dentro de um diálogo** cujo rótulo está em `<Label htmlFor="nb-name">` (`:48`).
+- `src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx:108` — idem, `autoFocus` no campo de busca
+  de um painel que abre por ação do usuário.
+
+As três primeiras usam `eslint-disable` de **arquivo** (linha 1 de cada, com a justificativa correta:
+`-- a11y: forwardRef primitive renders content v…`). As duas de `autoFocus` usam
+`eslint-disable-next-line`.
+
+**Sobre o `autoFocus`:** a regra existe porque foco automático ao **carregar a página** desorienta. Dentro de
+um diálogo ou painel aberto por clique do usuário, mover o foco para o primeiro campo é o comportamento
+**esperado** (e o que as diretrizes de diálogo pedem). Os dois casos são isso. Então são falso positivo de
+contexto, não dívida.
+
+**Causa raiz:** o repositório tem exatamente o mecanismo certo para isso — blocos `files:` por caminho em
+`eslint.config.js` (`:51-58` para `TypographyDocsPage`, `:59-64` para `no-console`, `:65-97` para
+`react-refresh`) — e não o usou para a11y. Em vez disso, cada arquivo ganhou uma supressão própria, o que
+espalha a política por 5 arquivos e torna invisível que existe uma decisão deliberada.
+
+**Caminho recomendado:**
+
+1. **Para os 3 primitivos: um bloco `files:` em `eslint.config.js`**, no formato dos que já existem:
+   `{ files: ["src/components/ui/**/*.tsx"], rules: { "jsx-a11y/anchor-has-content": "off", "jsx-a11y/heading-has-content": "off" } }`,
+   com um comentário explicando que são `forwardRef` cujo conteúdo vem de `children`. Depois, **apague** as
+   linhas 1 de `pagination.tsx`, `alert.tsx` e `card.tsx`. Isso é melhor que manter as supressões por três
+   razões concretas: a decisão fica num lugar auditável; qualquer **novo** primitivo em `ui/` já nasce
+   coberto (hoje nasce com warning e o autor copia a supressão); e `src/components/ui/**` já é tratado como
+   família especial no config (`:70`).
+2. **Desligue apenas essas duas regras**, nunca `jsx-a11y` inteiro para o diretório. `ui/` é onde moram
+   `button`, `select`, `dialog` — justamente onde a11y importa mais.
+3. **Para os 2 `autoFocus`: mantenha o `eslint-disable-next-line` e melhore a justificativa.** Aqui a
+   supressão inline é a ferramenta certa, porque a decisão é **por ocorrência** (depende de o campo estar em
+   diálogo/painel), não por diretório. Troque o comentário nu de `NotebookFormDialog.tsx:49` e
+   `AdvancedSearchPanel.tsx:107` por um com `--` e motivo, no formato que o resto do repositório usa
+   (ver `pagination.tsx:1`): `-- autoFocus em diálogo aberto por ação do usuário; foco inicial esperado`.
+   Supressão com motivo é dívida documentada; supressão nua é dívida escondida.
+4. **O atalho tentador a evitar nº 1:** "corrigir" os primitivos dando conteúdo padrão
+   (`{props.children ?? <span className="sr-only">…</span>}`). Mudaria o comportamento de **todos** os
+   `CardTitle`/`AlertTitle`/`PaginationLink` do produto para satisfazer uma regra que estava errada. Não
+   toque no corpo dos primitivos.
+5. **O atalho tentador a evitar nº 2:** remover os `autoFocus`. Silencia a regra e piora a UX de dois
+   diálogos — o usuário abre "Novo notebook" e tem de clicar no campo.
+6. **O atalho tentador a evitar nº 3:** aproveitar o bloco novo do `eslint.config.js` para desligar também as
+   regras das etapas 275–278 "já que dá trabalho". É o que transformaria esta etapa no oposto do que a onda
+   faz. O bloco cobre `src/components/ui/**` e **duas** regras, ponto.
+
+**Arquivos e objetos a tocar:** `eslint.config.js` (um bloco novo, depois de `:97`),
+`src/components/ui/pagination.tsx` (linha 1), `src/components/ui/alert.tsx` (linha 1),
+`src/components/ui/card.tsx` (linha 1), `src/components/super-cerebro/NotebookFormDialog.tsx:49` e
+`src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx:107` (texto dos comentários).
+
+**Não tocar / armadilhas:** **não** mexa nos blocos existentes de `eslint.config.js` — em especial `:51-58`
+(exceção da `TypographyDocsPage`), `:65-97` (lista de 20+ arquivos com `react-refresh` desligado, onde
+`src/components/ui/**/*.tsx` já aparece em `:70`) e `:24-49` (regras globais). **Não** adicione nada ao bloco
+`--rule` de `.github/workflows/ci.yml:68-70` — mexer em `.github/workflows/` exige o dono. Não altere o corpo
+de nenhum primitivo de `src/components/ui/`: qualquer mudança ali atinge o produto inteiro.
+
+**Depende de:** — · **Libera:** —
+
+**Risco e como reverter:** médio pelo alcance: um bloco `files:` mal escrito pode desligar regra em mais
+caminho do que você quer, e o efeito é silencioso (menos warnings, não mais). Mitigação obrigatória antes de
+abrir a PR: rode a verificação 3 abaixo e compare a contagem total de ocorrências **por regra** antes e
+depois. Reverter: `git revert`.
+
+**Precisa de aprovação humana antes do merge:** **sim** — altera `eslint.config.js`, que é a política do gate
+de lint que barra toda PR do repositório, e desliga duas regras para um diretório inteiro. Deixe a PR aberta
+e chame o dono, como manda o `AGENTS.md` para mudança de CI/gate. Na PR, mostre o antes/depois da verificação
+3, para o dono ver que nada além do pretendido foi silenciado.
+
+**Como verificar:**
+
+1. `grep -c "eslint-disable" src/components/ui/pagination.tsx src/components/ui/alert.tsx src/components/ui/card.tsx`
+   → **0** em cada.
+2. `npx eslint src/components/ui/ -f json` → `"errorCount":0` e `"warningCount":0` para todo o diretório.
+3. **Verificação de não-regressão do gate — faça antes e depois e cole as duas saídas na PR:**
+   ```
+   npx eslint src/ --ext .ts,.tsx --no-inline-config -f json | python3 -c "
+   import json,sys,collections
+   d=json.load(sys.stdin)
+   c=collections.Counter(m['ruleId'] for f in d for m in f['messages'])
+   [print(k,v) for k,v in sorted(c.items(), key=lambda x:-x[1])]"
+   ```
+   A única diferença esperada entre antes e depois é `anchor-has-content` e `heading-has-content` caindo a 0
+   em `src/components/ui/`. **Qualquer outra regra que mude de contagem significa que o `files:` pegou mais
+   do que devia.**
+4. `npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json` (o comando exato do CI,
+   `.github/workflows/ci.yml:64`) → código de saída **0**.
+5. `grep -n "eslint-disable-next-line jsx-a11y/no-autofocus" src/components/super-cerebro/NotebookFormDialog.tsx src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx`
+   → as duas linhas agora têm `--` com motivo.
+6. `npx vitest run src/test/nexus-design-eslint.test.ts` → passa (garante que o plugin local não foi
+   afetado); `npm run build` → sucesso.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (front: deploy manual)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 280) — As 11 supressões de interação em elemento não-interativo — e o comentário de ESLint que está sendo renderizado na tela
+
+**Onda / Severidade / Camada:** 7 / Média / Frontend (a11y) — contém **bug visível em produção**
+**Achados resolvidos:** A11Y-01 (as 11 últimas supressões de a11y)
+
+**Problema hoje — comece pelo item (a), que não é a11y e é o mais urgente desta etapa.**
+
+**(a) Um comentário de ESLint está sendo renderizado como texto na interface.** Em
+`src/components/agents/traces/ExecutionTimeline.tsx:236-237`:
+
+```
+      // eslint-disable-next-line jsx-a11y/aria-activedescendant-has-tabindex -- tabIndex declarado
+      no container pai (linha 150)
+      {}
+```
+
+Essas duas linhas estão **dentro do JSX**, entre o `</span>` de `:235` e o `<ol` de `:239`. Em JSX, `//` não
+inicia comentário — é `JSXText`. Logo o React renderiza, visível na tela do usuário, a string
+`// eslint-disable-next-line jsx-a11y/aria-activedescendant-has-tabindex -- tabIndex declarado no container pai (linha 150)`.
+A forma correta seria `{/* … */}`, e a prova de que o comentário também não funciona como supressão é que a
+regra só está silenciada pelo `eslint-disable` de **arquivo** da linha 1
+(EXECUTADO: `npx eslint src/components/agents/traces/ExecutionTimeline.tsx -f json` → `warningCount 0` com
+3 entradas em `suppressedMessages`, todas com a justificativa da linha 1 — nenhuma com a de `:236`).
+**Este é um achado novo desta sessão, não está entre os 85.** `ExecutionTimeline` é componente vivo (área de
+traces).
+
+**(b) As 11 supressões de interação**, todas por `eslint-disable` de arquivo:
+
+| local                                                            | regras suprimidas                                                                                            | o que é                                                                                                                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/agent-builder/ui/ConfigCard.tsx:32,35`           | `no-static-element-interactions`, `no-noninteractive-tabindex`                                               | `<div>` com `role`/`tabIndex`/`onClick`/`onKeyDown` **condicionais** a `isClickable` (`:28`, `:33-37`)                                                        |
+| `src/components/agents/traces/ExecutionTimeline.tsx:195,198,239` | `no-noninteractive-element-interactions`, `no-noninteractive-tabindex`, `aria-activedescendant-has-tabindex` | widget de timeline navegável por teclado (`role="group"`, `tabIndex={0}`, `onKeyDown`, `:195-199`; `<ol role="listbox" aria-activedescendant>` em `:239-244`) |
+| `src/components/shared/OnboardingTour.tsx:142`                   | `click-events-have-key-events`, `no-noninteractive-element-interactions`                                     | `<div role="dialog">` com `onClick={(e) => e.stopPropagation()}` (`:142-148`), dentro de um overlay com `onClick={dismiss}` (`:139`)                          |
+| `src/components/chat/MessageBubble.tsx:84`                       | `no-noninteractive-element-interactions`                                                                     | `<div role="article">` com `onMouseEnter`/`onMouseLeave` (`:84-90`)                                                                                           |
+| `src/components/super-cerebro/notebook/KanbanBoard.tsx:119`      | `no-static-element-interactions`                                                                             | `<div>` coluna de kanban com `onDragOver` (`:119-124`)                                                                                                        |
+| `src/pages/DashboardPage.tsx:440`                                | `click-events-have-key-events`, `no-static-element-interactions`                                             | `<div className="… cursor-pointer">` com `onClick={() => navigate('/monitoring')}` (`:440-443`)                                                               |
+
+Essas **não são todas iguais**, e é aí que a etapa se ganha ou se perde:
+
+- `MessageBubble.tsx:84` e `KanbanBoard.tsx:119` são **falso positivo real**: `onMouseEnter`/`onMouseLeave` e
+  `onDragOver` não são ações que o teclado precisa replicar — hover e drag-over não têm equivalente de
+  teclado, e a regra não distingue.
+- `ConfigCard.tsx:32,35` é **falso positivo por análise condicional**: `role`, `tabIndex`, `onClick` e
+  `onKeyDown` são todos aplicados juntos quando `isClickable` (`:33-37`) — o código está **correto**, o
+  ESLint só não consegue provar a correlação.
+- `ExecutionTimeline.tsx:195,198` idem: `role="group"` + `tabIndex={0}` + `onKeyDown` juntos é o padrão de
+  widget composto.
+- `OnboardingTour.tsx:142` é **meio-caso**: o `onClick` do `:144` é só `stopPropagation`, não uma ação — mas o
+  overlay de `:139` tem `onClick={dismiss}` **sem** tecla equivalente, então fechar o tour com Esc não
+  funciona. Esse é defeito de verdade.
+- `DashboardPage.tsx:440` é **defeito de verdade**: `<div>` que navega ao clique, com `cursor-pointer`, sem
+  `role`, sem `tabIndex`, sem `onKeyDown`. Usuário de teclado não alcança.
+
+**Causa raiz:** a mesma da etapa 272 — e aqui ela produziu o pior resultado, porque a supressão de arquivo
+cobriu, no mesmo gesto, 9 falsos positivos e 2 defeitos reais, tornando-os indistinguíveis.
+
+**Caminho recomendado:**
+
+1. **Faça o item (a) primeiro, num commit separado dentro da PR.** Apague as linhas `:236-237` e o `{}` de
+   `:238` de `ExecutionTimeline.tsx`. É uma string visível ao usuário; não espere o resto da análise. Se
+   quiser preservar a nota, reescreva como `{/* … */}` — mas o `eslint-disable` de arquivo (linha 1) já
+   cobre a regra, então a nota é redundante: prefira apagar.
+2. **Corrija os 2 defeitos reais:**
+   - `DashboardPage.tsx:440` — acrescente `role="button"`, `tabIndex={0}` e
+     `onKeyDown={handleKeyboardClick}` de `src/lib/a11y.ts:23-29`. **Use esse helper, não escreva o
+     handler à mão:** é o padrão do repositório em 10+ arquivos (`NotificationBell.tsx:11,74`,
+     `AgentCard.tsx`, `PostmortemsPage.tsx:239`, `SandboxConfigTab.tsx`, …), e ele dispara um clique
+     sintético no próprio elemento (`e.currentTarget.click()`), mantendo o caminho de teclado e o de ponteiro
+     em sincronia sem duplicar o callback. Depois disso, as duas regras param de reclamar **de verdade** e a
+     supressão de arquivo pode ser removida — confira se não há outra ocorrência no arquivo antes de remover.
+   - `OnboardingTour.tsx` — adicione fechamento por `Escape`. O caminho certo não é `onKeyDown` no `<div>`
+     (que só recebe se tiver foco): é um `useEffect` com listener de `keydown` em `document` chamando
+     `dismiss` quando `e.key === 'Escape'`, com cleanup. Mantenha o `onClick={dismiss}` do overlay (`:139`).
+3. **Para os 9 falsos positivos, troque a supressão de arquivo por supressão por linha com justificativa
+   específica.** É a diferença que importa: `/* eslint-disable X */` na linha 1 silencia o arquivo **futuro**
+   também — a próxima interação errada que alguém adicionar a `ConfigCard` ou a `ExecutionTimeline` não vai
+   aparecer. `{/* eslint-disable-next-line X -- motivo concreto */}` marca só a ocorrência analisada. Use o
+   formato com `--` (como `pagination.tsx:1`) e escreva o motivo **daquele** caso (p. ex. "hover não tem
+   equivalente de teclado"), não o genérico "tracked for dedicated a11y pass" que está lá hoje.
+   **Cuidado:** em JSX, use `{/* … */}`; é literalmente o erro do item (a).
+4. **O atalho tentador a evitar nº 1:** manter as supressões de arquivo "porque a maioria é falso positivo".
+   Nove de onze são — mas as outras duas são um link inalcançável por teclado no **Dashboard** (a tela
+   inicial) e um diálogo que não fecha com Esc. A supressão de arquivo é exatamente o que escondeu as duas.
+5. **O atalho tentador a evitar nº 2:** transformar os `<div>` clicáveis em `<button>`. Em
+   `DashboardPage.tsx:440` o conteúdo tem `<div>`/`<p>` aninhados (`:445+`), e o HTML proíbe conteúdo de
+   fluxo dentro de `<button>` — React renderiza, o navegador reparenta, o layout quebra. `role="button"` +
+   `tabIndex` + `handleKeyboardClick` é a saída, e é a que o repositório já usa nesse exato formato.
+6. **Não** mexa em `ConfigCard.tsx:28-37` nem em `ExecutionTimeline.tsx:195-205` além do comentário de
+   supressão. Os dois estão corretos; qualquer edição ali é risco puro. Em especial o `onBlur` de
+   `ExecutionTimeline.tsx:201-205` ("Only blur when focus leaves the entire container") é lógica sutil de
+   foco.
+
+**Arquivos e objetos a tocar:** `src/components/agents/traces/ExecutionTimeline.tsx` (linha 1 e `:236-238`),
+`src/pages/DashboardPage.tsx` (linha 1 e `:440-443`), `src/components/shared/OnboardingTour.tsx` (linha 1,
+`:141`, e um `useEffect` novo), `src/components/agent-builder/ui/ConfigCard.tsx` (`:31`, `:34`),
+`src/components/chat/MessageBubble.tsx` (`:83`), `src/components/super-cerebro/notebook/KanbanBoard.tsx`
+(`:118`).
+
+**Não tocar / armadilhas:** `ConfigCard.tsx` **não** tem `eslint-disable` de arquivo — as supressões dele são
+`eslint-disable-next-line` em `:31` e `:34`, em posição de **comentário JS** (dentro do `return (`, antes do
+JSX) e de **atributo**, portanto válidas; só reescreva a justificativa, não a forma. Não toque em
+`src/lib/a11y.ts`. Não toque no `dismiss` do `OnboardingTour` nem na lógica de passos. Não altere
+`eslint.config.js` (é a etapa 279) — se as duas PRs se cruzarem, há conflito nesse arquivo. Não mexa em
+`src/components/shared/NotificationsDrawer.tsx` nem em outros arquivos com padrões parecidos que **não** estão
+na lista das 16: fora de escopo.
+
+**Depende de:** 272 · **Libera:** —
+
+**Risco e como reverter:** médio no `DashboardPage` — é a tela inicial, e você está acrescentando `role` e
+`tabIndex` a cada item de uma lista (`recentTraces.slice(0, 4).map`, `:439`), ou seja 4 paradas novas na
+ordem de tabulação da home. Isso é o comportamento correto, mas é perceptível; diga na PR. Risco baixo nos
+demais. Reverter: `git revert`. DEPLOY-01: o front não sobe no merge, então o texto do item (a) continua na
+tela até o deploy manual (`docs/agentes/deploy.md`).
+
+**Precisa de aprovação humana antes do merge:** não (front, sem DDL, sem segredo, sem CI).
+
+**Como verificar:**
+
+1. **Item (a), a verificação que fecha o bug visível:**
+   `grep -n "^\s*// eslint-disable" src/components/agents/traces/ExecutionTimeline.tsx` → saída **vazia**.
+   E a varredura de regressão no repositório inteiro:
+   ```
+   python3 - <<'PY'
+   import os
+   for root,_,fs in os.walk('src'):
+     for f in fs:
+       if not f.endswith('.tsx'): continue
+       p=os.path.join(root,f); L=open(p,encoding='utf8').read().split('\n')
+       for i,l in enumerate(L):
+         if not l.strip().startswith('// eslint-disable'): continue
+         j=i-1
+         while j>=0 and not L[j].strip(): j-=1
+         prev=L[j].strip() if j>=0 else ''
+         if prev.endswith('>') and not prev.endswith('=>') and not prev.startswith('//'):
+           print(f"{p}:{i+1}")
+   PY
+   ```
+   → **nenhuma saída** (hoje: 1 ocorrência, `ExecutionTimeline.tsx:236`).
+2. Teste de render que prova que o texto saiu da UI: renderizar `ExecutionTimeline` com uma execução mínima e
+   `expect(screen.queryByText(/eslint-disable/)).toBeNull()`.
+   `npx vitest run src/test/<arquivo>.test.tsx`.
+3. **DashboardPage por teclado:** renderizar `DashboardPage` com `recentTraces` mockado, pegar o primeiro
+   item com `getAllByRole('button')`, fazer `fireEvent.keyDown(item, { key: 'Enter' })` e afirmar que o
+   pathname virou `/monitoring`.
+4. **OnboardingTour com Esc:** renderizar, `fireEvent.keyDown(document, { key: 'Escape' })` → `dismiss`
+   chamado 1 vez.
+5. `npx eslint src/pages/DashboardPage.tsx --no-inline-config -f json` → `"warningCount":0` **sem** nenhum
+   `eslint-disable` no arquivo (`grep -c "eslint-disable" src/pages/DashboardPage.tsx` → 0): é a prova de que
+   esse caso foi corrigido e não silenciado.
+6. Para os 9 falsos positivos, a meta é diferente e deve ser dita assim na PR: `npx eslint <arquivo>` → 0/0
+   **com** supressão por linha e justificativa específica; `grep -c "eslint-disable jsx-a11y" <arquivo>`
+   (supressão de arquivo) → **0**.
+7. `grep -cE "^\s*\{\}\s*$" src/ -r --include=*.tsx` → o total cai de **34** para o número restante; registre
+   quantos sobraram e em quais arquivos (os que não são destas etapas ficam como "Próximos passos").
+8. `npx tsc --noEmit` → 0; `npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json` → saída 0;
+   `npm run build` → sucesso.
+9. **Pendente de credencial:** `/` (Dashboard), traces, chat, kanban e tour são área logada
+   (`docs/qa/01-INVENTARIO.md` §6); o axe só rodou em `/auth`. A confirmação com axe na área logada e a
+   conferência visual do item (a) em produção ficam pendentes do login **e** do deploy manual do front.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (front: deploy manual — é o que tira o texto do item (a) da tela)
+- [ ] etapa marcada no arquivo de progresso
+
+---
+
+## Divergências entre o material de entrada e o código, encontradas ao escrever estas etapas
+
+Registradas aqui porque um executor futuro vai cruzar o plano com `docs/qa/03-ACHADOS.md` e precisa saber
+onde os dois discordam. Todas conferidas em arquivo nesta sessão.
+
+1. **UI-DEAD-01 / `NotificationBell.tsx:102`** — o achado diz que "o 'marcar como lida' por item não
+   funciona". **Não procede como descrito:** o `<Button>` está dentro do `<div role="button" onClick={() => isUnread && markOneRead(n.id)}>`
+   de `:71-77`, e o clique borbulha, então `markOneRead` **é** chamado. O defeito real é botão sem nome
+   acessível e `<button>` aninhado em `role="button"`. Ver etapa 251.
+2. **DEBUG-01** — o achado diz "Expõe caminhos de storage". **Não procede:** `SignedUrlCacheDebugPanel.tsx:77-97`
+   renderiza só contadores agregados (hits, misses, hit rate, latências, size). O que fica exposto é
+   telemetria de cache e **dois botões de ação** (`resetSignedUrlCacheStats` em `:61`, `clearSignedUrlCache`
+   em `:68`), para visitante **deslogado** inclusive, porque o painel é montado em `src/App.tsx:235`, fora
+   do `<BrowserRouter>` de `:236`. Ver etapa 268.
+3. **A11Y-01** — o enunciado da faixa fala em "31 `label-has-associated-control` e as **18** outras de a11y".
+   A contagem em `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/eslint-suprimidos.txt` é **31 + 16 = 47**
+   (`no-static-element-interactions` 3, `no-noninteractive-element-interactions` 3,
+   `no-noninteractive-tabindex` 2, `no-autofocus` 2, `heading-has-content` 2,
+   `click-events-have-key-events` 2, `aria-activedescendant-has-tabindex` 1, `anchor-has-content` 1). As
+   etapas 272 e 275–280 cobrem 47. As outras 107 linhas do arquivo de supressões são de regras que não são
+   `jsx-a11y` (p. ex. 6 de `@typescript-eslint/no-explicit-any`) e pertencem a outras ondas.
+4. **UI-ORPH-01** — a lista de 17 (§10.2 de `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/inv/rotas.md`) inclui
+   `/reset-password` e `/share/n`, que são **entrada externa esperada** (e-mail do Supabase via
+   `src/contexts/AuthContext.tsx:117`; link gerado em `src/services/shareService.ts:85`) — apagá-las quebra
+   recuperação de senha e links de nota já compartilhados. São 15 rotas órfãs reais, não 17. Ver etapa 266.
+   Além disso, `/rbac/roles` e `/rbac/roles/:roleKey` ficaram **fora** dos 17 por terem `Link` em `src/`,
+   mas esses `Link` formam um **laço fechado** (`RolesPage.tsx:102` ↔ `RolePermissionsPage.tsx:76,89`) sem
+   porta externa. Ver etapa 262.
+5. **UI-DEAD-01 / candidatos HIPÓTESE** — `WorkflowCanvasTab.tsx:123` e `WorkflowTemplatesGallery.tsx:46`
+   são **falso positivo**: filhos diretos de `<AlertDialogTrigger asChild>` (`:122`) e
+   `<DialogTrigger asChild>` (`:45`). Ver etapa 258.
+6. **Achado novo, não presente nos 85** — `src/components/agents/traces/ExecutionTimeline.tsx:236-237`:
+   comentário de ESLint escrito com `//` dentro do JSX, portanto renderizado como **texto visível** na
+   interface. Ver etapa 280, item (a).
+7. **Achado novo, não presente nos 85** — `src/components/knowledge/RagVersionControl.tsx:127`: contêiner com
+   `opacity-0 group-hover:opacity-100` sem nenhum ancestral com a classe `group` (o pai é `:78-86`), logo os
+   botões "Reverter" e "Deletar" são **permanentemente invisíveis**. Ver etapa 256.
+8. **Achado novo, não presente nos 85** — 34 expressões JSX vazias `{}` em `src/`
+   (`grep -rn "^\s*{}\s*$" src/ --include=*.tsx | wc -l` → 34), resto do codemod que trocou
+   `{/* eslint-disable-next-line */}` por supressão de arquivo. Removidas ao longo de 272 e 275–278; o saldo
+   final deve ser registrado na etapa 280, verificação 7.
+
+### (fora das 300 — era o nº 281) — Extrair o gate de lint do `ci.yml` para `scripts/lint-gate.mjs`, sem mudar comportamento
+
+**Onda / Severidade / Camada:** 8 / Média / CI / Infraestrutura
+
+**Achados resolvidos:** LINT-01 (1 de 10)
+
+**Problema hoje:** o gate que o `AGENTS.md` chama de "tolerância zero" é um `node -e "..."` de 13 linhas
+embutido numa string YAML (`.github/workflows/ci.yml:71-83`). Ele lê `./eslint-report.json`, monta um
+`Set` com 4 regras (`:73`), percorre `f.messages` (`:75`) e sai 1 se achar algo (`:80`). Não existe forma de
+rodar esse código localmente, não há teste para ele, e qualquer ajuste só se verifica abrindo PR e esperando
+o job. Como é arquivo em `.github/workflows/`, cada ajuste também exige aprovação do dono (`AGENTS.md`).
+
+**Causa raiz:** lógica de guard escrita inline no workflow, ao contrário de todos os outros guards deste
+repositório, que são scripts versionados chamados pelo YAML: `node scripts/db-drift-check.mjs`
+(`ci.yml:47`), `node scripts/check-agents-md-integrity.mjs` (`ci.yml:88`),
+`node scripts/edge-deploy/generate-manifest.mjs --check` (`.github/workflows/guards.yml:126`),
+`node scripts/ci/gerar-matriz-edge-tabela.mjs --check` (`guards.yml:124`).
+
+**Caminho recomendado:**
+
+1. **Comece por aqui, e não pela correção do gate.** As etapas 282 e 283 mudam o que o gate mede e onde ele
+   mede. Se você mudar as duas coisas dentro do YAML, qualquer vermelho no CI é ambíguo: foi a lógica nova
+   ou o escopo novo? Esta etapa isola o movimento mecânico (tirar do YAML) com comportamento **idêntico**,
+   para que as duas seguintes sejam diffs de 5 linhas num arquivo testável.
+2. Crie `scripts/lint-gate.mjs`. Regra do repositório: automação vive em `scripts/`, em `.mjs` ou `.sh`,
+   **sem subpasta** — as únicas exceções permitidas são `scripts/graphify/` e `scripts/maintenance/`
+   (`AGENTS.md`, seção "Stack e comandos"). Siga a forma de `scripts/db-drift-check.mjs`: recebe o caminho do
+   relatório por argumento, imprime o mesmo texto de hoje (`❌ N violação(ões) das regras protegidas
+detectada(s):`, corte em 50 com `… +N outras`, `✅ Nenhuma nova violação de nexus-design ou
+no-explicit-any.`) e usa `process.exit(1)` / `0`.
+3. Substitua `ci.yml:71-83` por uma única linha: `node scripts/lint-gate.mjs eslint-report.json`. **Não
+   toque** nas linhas `:68-70` (o comando do eslint) nesta etapa — é a etapa 283.
+4. Acrescente `scripts/lint-gate.unit.mjs` com 3 casos: relatório vazio → 0; relatório com uma mensagem de
+   regra vigiada → 1; relatório com mensagem de regra fora do `Set` → 0. O repositório já tem esse padrão de
+   teste unitário ao lado do script (`scripts/ci/inventario-banco.unit.mjs`,
+   `scripts/ai-context/gerar.unit.mjs`), então você não está inventando convenção.
+5. **Atalho tentador a evitar:** "já que estou mexendo, aproveito e conserto". Não. O valor desta etapa é
+   justamente ser um no-op verificável: se o `Lint & Typecheck` ficar verde com a mesma saída de antes, você
+   provou que o script reproduz o gate, e as etapas 282/283 passam a ser mudanças de uma linha cada.
+
+**Arquivos e objetos a tocar:** `scripts/lint-gate.mjs` (novo), `scripts/lint-gate.unit.mjs` (novo),
+`.github/workflows/ci.yml` (somente as linhas `:71-83`, substituídas por uma).
+
+**Não tocar / armadilhas:** não mexa em `ci.yml:64` (`npx eslint src/ … --max-warnings 0`) nem em `:68-70`
+— são as etapas 283 e 282. Não altere `eslint.config.js`. Não remova o `upload-artifact` de `:89-93`: é ele
+que entrega o `eslint-report.json` quando o job falha, e é por ele que você vai ler o delta nas etapas
+seguintes. Não mude o `|| true` de `:70` — sem ele o passo morre antes do gate rodar e a mensagem fica pior.
+
+**Depende de:** — · **Libera:** 282, 283
+
+**Risco e como reverter:** baixo e contido ao CI; nada de produção muda. Se o script tiver bug, o job
+`Lint & Typecheck` falha e nenhuma PR mergeia — então valide localmente **antes** de abrir a PR, com o
+comando do campo "Como verificar". Reverter: `git revert` da PR; o gate volta ao YAML inline.
+
+**Precisa de aprovação humana antes do merge:** **sim** — mexe em `.github/workflows/`.
+
+**Como verificar:**
+
+```bash
+npx eslint src/ --ext .ts,.tsx \
+  --rule '{"@typescript-eslint/no-explicit-any":"error","nexus-design/no-hardcoded-colors":"error","nexus-design/no-adhoc-typography":"error","nexus-design/no-adhoc-shadows":"error"}' \
+  -f json -o /tmp/eslint-report.json || true
+node scripts/lint-gate.mjs /tmp/eslint-report.json; echo "exit=$?"
+node --test scripts/lint-gate.unit.mjs   # ou o runner que o .unit.mjs vizinho usar
+```
+
+Esperado: `✅ Nenhuma nova violação de nexus-design ou no-explicit-any.` e `exit=0` — **o mesmo** que o CI
+imprime hoje (as 275 violações estão suprimidas, por isso o verde; é exatamente o que a etapa 282 corrige).
+Depois do push, confira no run da PR que o job `Lint & Typecheck` continua verde e com a mesma linha final.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (não se aplica: só CI)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 282) — O gate passa a contar `suppressedMessages`, em modo catraca com baseline
+
+**Onda / Severidade / Camada:** 8 / Média / CI / Higiene
+
+**Achados resolvidos:** LINT-01 (2 de 10)
+
+**Problema hoje:** o gate percorre apenas `f.messages` (`.github/workflows/ci.yml:75`, hoje já em
+`scripts/lint-gate.mjs` pela etapa 281). O ESLint devolve as violações desativadas por comentário numa lista
+**separada**, `suppressedMessages`, que o gate nunca abre. Consequência medida: `npx eslint src/ -f json` →
+**154 mensagens suprimidas** (88 `react-hooks/exhaustive-deps`, 31
+`jsx-a11y/label-has-associated-control`, 11 `no-control-regex`, 6 `@typescript-eslint/no-explicit-any`,
+1 `no-console`, 1 `react-refresh/only-export-components`, 15 outras de a11y) e
+`npx eslint supabase/functions scripts e2e tests -f json` → **121 suprimidas**, sendo **115
+`@typescript-eslint/no-explicit-any`**. **275 violações no total, com o CI verde.** Lista exata, regra a
+regra e linha a linha, em `/tmp/claude-0/-home-user-Fator-X-V2/f00f75d2-7d5b-5e77-bc64-2cc3066ea6e7/scratchpad/eslint-suprimidos.txt`.
+
+**Causa raiz:** escrever `// eslint-disable-next-line` passou a ser a forma aprovada de atender o gate,
+porque o gate não vê isso. A prova de que foi uso em lote, e não julgamento caso a caso: o comentário
+`-- intentional: run-on-mount/derived deps; adding unstable deps would loop` aparece **35 vezes idêntico**
+em `src/` (medido com `grep -rn`), e o texto `tracked for dedicated a11y pass` aparece em outras ~20.
+
+**Caminho recomendado:**
+
+1. **Não faça o gate falhar nas 275 de uma vez.** É o atalho óbvio e é o errado: a `main` fica vermelha,
+   nenhuma PR mergeia (os checks são obrigatórios), e 88 `exhaustive-deps` não se resolvem numa PR — a
+   primeira sessão que tropeçar nisso reverte o seu trabalho. Pelo mesmo motivo, **não** acrescente
+   `--no-inline-config` ao comando do eslint: ele converte as 275 em erro num passo só.
+2. Faça **catraca**: `scripts/lint-gate.mjs` passa a somar `(f.suppressedMessages ?? [])` além de
+   `f.messages`, agrupa por `ruleId` **e por arquivo**, e compara com um `lint-suppressions-baseline.json`
+   na raiz. Falha só quando um par (regra, arquivo) sobe, e imprime o delta com arquivo:linha. Agrupar só
+   pelo total é armadilha: permitiria trocar um `any` novo por um `exhaustive-deps` removido e ninguém veria.
+3. O padrão de "guard que mede sem bloquear o passado" já existe aqui, cite-o na PR: `db-drift-check.mjs`
+   roda com `strict=false` (`AGENTS.md`, seção Banco) e o job `achados-herdados` de
+   `.github/workflows/guards.yml:128-132` é declaradamente "dívida que já existia na main antes destes
+   guards. NÃO bloqueia: serve para o número". Você está aplicando a mesma política a um número novo.
+4. Gere o baseline **com o escopo de hoje** (`src/` apenas). O escopo cresce na etapa 283, que regenera o
+   baseline no mesmo PR dela. Não antecipe.
+5. **Não** use `reportUnusedDisableDirectives` pensando que resolve: essa opção acusa `eslint-disable` que
+   não suprime nada — é o problema inverso, e útil depois, nas etapas 284-290, para pegar diretiva que
+   sobrou. Mencione na PR como próximo passo, não implemente aqui.
+6. Toda etapa de 284 a 290 termina baixando um número deste baseline. É isso que transforma "limpar lint"
+   de intenção em verificação.
+
+**Arquivos e objetos a tocar:** `scripts/lint-gate.mjs`, `scripts/lint-gate.unit.mjs`,
+`lint-suppressions-baseline.json` (novo, na raiz), `.github/workflows/ci.yml` (só se precisar passar um
+segundo argumento ao script).
+
+**Não tocar / armadilhas:** não altere `eslint.config.js` nesta etapa — nem para desligar regra, nem para
+rebaixar a `warn`. Não apague nenhum `eslint-disable` aqui: esta etapa só instala o medidor. Armadilha de
+contagem: `--max-warnings 0` em `ci.yml:64` conta `messages`, não `suppressedMessages`; o número do baseline
+e o número que faz o passo `:64` falhar são coisas diferentes, não os confunda ao ler o log.
+
+**Depende de:** 281 · **Libera:** 283, 284, 285, 286, 287, 288, 289, 290
+
+**Risco e como reverter:** médio, todo no CI. O erro provável é baseline gerado com versão de ESLint ou
+flags diferentes das do CI (o CI roda Node 22 em `ci.yml:57`; o Vercel builda com 24.x) e a contagem não
+bater, deixando a `main` vermelha sem causa real. Mitigação: registre no próprio JSON a versão do ESLint e o
+comando usados. Reverter: `git revert` — o gate volta a ler só `messages`.
+
+**Precisa de aprovação humana antes do merge:** **sim** — mexe em `.github/workflows/` (e o `AGENTS.md`
+manda chamar o dono mesmo para ajuste pequeno em workflow).
+
+**Como verificar:**
+
+```bash
+npx eslint src/ --ext .ts,.tsx -f json -o /tmp/r-src.json || true
+node -e "const r=require('/tmp/r-src.json');console.log('suprimidas src:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
+node scripts/lint-gate.mjs /tmp/r-src.json; echo "exit=$?"
+```
+
+Esperado: `suprimidas src: 154` e `exit=0` **com o baseline recém-gerado** (igual ao medido = passa).
+Depois, prove que a catraca morde: acrescente um `// eslint-disable-next-line @typescript-eslint/no-explicit-any`
+e um `const x: any = 1;` num arquivo qualquer de `src/`, rode de novo → `exit=1` apontando arquivo:linha.
+**Desfaça esse teste antes de commitar.**
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (os dois exits, 0 e 1)
+- [ ] deploy confirmado, quando se aplica (não se aplica)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 283) — Estender o gate de `src/` para `supabase/functions`, `scripts`, `e2e` e `tests`
+
+**Onda / Severidade / Camada:** 8 / Média / CI / Backend (edge)
+
+**Achados resolvidos:** LINT-01 (3 de 10)
+
+**Problema hoje:** os dois passos de lint do CI rodam só em `src/`: `ci.yml:64`
+(`npx eslint src/ --ext .ts,.tsx --max-warnings 0 --format=json`) e `ci.yml:68` (o comando do gate). As **90**
+edge functions de `supabase/functions/` nunca passam por ele, embora `eslint.config.js:13` aplique o bloco
+principal a `**/*.{ts,tsx}` e `eslint.config.js:30` ponha `"@typescript-eslint/no-explicit-any": "error"`.
+Ou seja: a regra existe para as edges e simplesmente não é cobrada. `package.json:17` já tem
+`"lint": "eslint ."`, que cobriria tudo — o CI é que chama outro comando.
+
+**Agravante verificado nesta sessão, e é o argumento que importa:** `supabase/functions/` **não é
+typechecked por nada**. `tsconfig.app.json` tem `"include": ["src"]`, e `package.json:18` roda
+`tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json`. O único passo Deno do CI é
+`deno test --allow-net --allow-env --allow-read --no-check supabase/functions/_shared/edge-contract_test.ts`
+(`ci.yml:198-199`): um arquivo, e com `--no-check`, que desliga a checagem de tipo. Portanto o ESLint é a
+**única** ferramenta que olha o código das edges — e é essa a camada que escreve no banco com
+`service_role`.
+
+**Causa raiz:** o gate foi escrito quando `src/` era o produto; `supabase/functions/` cresceu para 90
+funções depois e ninguém voltou para ampliar o caminho.
+
+**Caminho recomendado:**
+
+1. Troque o caminho nos **dois** passos, `ci.yml:64` e `ci.yml:68`, por
+   `src supabase/functions scripts e2e tests`. Os dois, não um: o `:64` é o que falha por warning
+   (`--max-warnings 0`) e o `:68` é o que alimenta o gate. Mudar só um deixa metade do escopo sem cobrança.
+2. **Não** use `npx eslint .` mesmo sendo o que o `package.json` faz. `eslint.config.js:10` só ignora
+   `dist`, `eslint-plugins/**` e `**/*.css`; `.` pega `graphify-out/` (gerado por
+   `bash scripts/graphify/setup.sh`, fora do Git) e qualquer artefato local, e o resultado passa a depender
+   do que existe na máquina. Caminhos explícitos são determinísticos.
+3. Faça isto **no mesmo PR** que regenera o `lint-suppressions-baseline.json` da etapa 282 com o escopo
+   novo. Sem isso, o baseline (154) fica abaixo da medição nova (275) e a catraca acusa 121 "regressões" que
+   não são regressões.
+4. Confira antes se o escopo novo introduz erro **não suprimido**: a medição da auditoria em
+   `supabase/functions scripts e2e tests` deu **0 erros e 1 warning**. É esse 1 warning que faz o passo
+   `:64` (`--max-warnings 0`) ficar vermelho. Localize-o e decida: corrigir (preferível) ou registrar no
+   baseline — não eleve `--max-warnings` para esconder.
+5. **Atalho a evitar:** adicionar `supabase/functions` a `tsconfig.app.json` para "finalmente ter
+   typecheck". Não funciona e quebra o build: as edges importam de `https://esm.sh/...` e
+   `https://deno.land/...` (ex.: `supabase/functions/llm-gateway/index.ts:1-3`), usam `Deno.env` e dependem
+   de `allowImportingTsExtensions` com resolução Deno. O typecheck correto para elas é `deno check`, que é o
+   caminho da etapa 284 — não o `tsc` do front.
+
+**Arquivos e objetos a tocar:** `.github/workflows/ci.yml` (linhas `:64` e `:68`),
+`lint-suppressions-baseline.json` (regenerado com o escopo novo).
+
+**Não tocar / armadilhas:** não acrescente `supabase/functions` a `tsconfig*.json`. Não mexa no job
+`edge-contracts` (`ci.yml:178-199`) — ligar mais testes Deno é outro escopo e depende de secret
+(`VITE_SUPABASE_URL`, `:194-197`). Não altere `eslint.config.js:59-64` (o bloco que desliga `no-console` em
+`supabase/functions/**/*.ts`): é intencional, edge function loga em stdout. Não inclua `supabase/migrations`
+(é SQL, o ESLint não lê).
+
+**Depende de:** 281, 282 · **Libera:** 284, 285, 286, 287
+
+**Risco e como reverter:** médio no CI. O cenário ruim é o passo `:64` ficar vermelho por causa do warning
+fora de `src/` e travar todas as PRs; por isso o passo 4 vem antes do merge, não depois. Reverter:
+`git revert` — o escopo volta a `src/`.
+
+**Precisa de aprovação humana antes do merge:** **sim** — mexe em `.github/workflows/`.
+
+**Como verificar:**
+
+```bash
+npx eslint src supabase/functions scripts e2e tests --ext .ts,.tsx -f json -o /tmp/r-all.json || true
+node -e "const r=require('/tmp/r-all.json');const s=r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0);const e=r.reduce((a,f)=>a+f.errorCount,0);const w=r.reduce((a,f)=>a+f.warningCount,0);console.log({arquivos:r.length,erros:e,warnings:w,suprimidas:s})"
+node scripts/lint-gate.mjs /tmp/r-all.json; echo "exit=$?"
+```
+
+Esperado: `suprimidas: 275` (154 + 121), `erros: 0`, e `exit=0` com o baseline regenerado. Confirme também
+que `supabase/functions/llm-gateway/index.ts` e `supabase/functions/datahub-query/index.ts` aparecem no
+relatório — se não aparecerem, o caminho não pegou as edges e o resto da onda mede nada.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (os 4 números)
+- [ ] deploy confirmado, quando se aplica (não se aplica)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 284) — `llm-gateway`: remover as 5 `(supabase as any)` e corrigir os dois bugs que elas escondiam
+
+**Onda / Severidade / Camada:** 8 / **Alta** / Backend (edge)
+
+**Achados resolvidos:** LINT-01 (4 de 10)
+
+**Problema hoje:** a função de telemetria de `supabase/functions/llm-gateway/index.ts` tem 5
+`eslint-disable-next-line @typescript-eslint/no-explicit-any` seguidos de `(supabase as any).from(...)`:
+`:375-376` (`sessions`, select), `:382-383` (`sessions`, insert), `:390-391` (`session_traces`),
+`:408-409` (`trace_events`) e `:421-422` (`audit_events`). Logo acima, `:351` faz
+`supabase.from('agent_traces').insert({...})` **sem nenhum cast** e compila — prova de que o `any` não é
+exigido pelo `from()`.
+
+O que o `any` está escondendo são dois defeitos reais:
+
+1. **`.catch()` chamado direto num builder do PostgREST**, em `:405` (`.single().catch(() => null)`) e em
+   `:416` (`.insert({...}).catch(() => {})`). `PostgrestBuilder` **implementa apenas `PromiseLike`** —
+   declara `then`, não `catch`: `node_modules/@supabase/postgrest-js/dist/index.d.cts:739`
+   (`declare abstract class PostgrestBuilder<...> implements PromiseLike<...>`). Chamar `.catch` nele é
+   `undefined` → `TypeError`. O throw cai no `catch` do bloco em `:484-486`, que só faz
+   `console.error('Trace failed:', ...)`. Resultado: **tudo o que vem depois de `:405` dentro do `try` não
+   executa** — e o que vem depois são os blocos 3 e 4, `usage_records` (`:439`) e o agregado diário
+   `agent_usage` (`:450-480`). Ou seja, no caminho normal (`p.sessionId && p.userId` presentes, `:372`), o
+   registro de consumo e de custo de LLM **nunca é gravado**. Note o contraste: `:386-387` faz
+   `.then(() => {}).catch(() => {})` — correto, porque `.then` devolve Promise de verdade; `:405` e `:416`
+   pulam o `.then`.
+2. **`strace` lido com um nível de aninhamento a mais.** `:391` destrutura `const { data: strace } = await …`,
+   então `strace` **já é** o `data`. Mas `:407` testa `if (strace?.data?.id)` e `:412` usa
+   `strace.data.id`. Mesmo que o `.catch` não quebrasse, a condição seria sempre falsa e `trace_events`
+   nunca receberia linha.
+
+Isto conversa diretamente com o veredito do repositório: 210 de 215 tabelas vazias (`ESTADO-ATUAL.md`
+§2.2). Pelo menos para `usage_records`, `agent_usage`, `session_traces` e `trace_events`, aqui está um
+motivo concreto.
+
+**HIPÓTESE — NÃO VERIFICADO (parte do item 1):** confirmei a tipagem em `@supabase/postgrest-js` **2.119.0**
+instalado localmente; a edge importa `https://esm.sh/@supabase/supabase-js@2.49.4` (`:3`), que não li, e
+não pude executar nada: `deno` não está instalado nesta sessão (`which deno` → vazio) e não há MCP apontando
+para `qdlnzopxrlsoljcrcmzv` (`01-INVENTARIO.md` §6), então não li o log da função nem o banco. O design
+`PromiseLike`-só é o mesmo em toda a linha v2, mas **confirme com `deno check` e com o log antes de afirmar
+que as tabelas estão vazias por isto.**
+
+**Causa raiz:** o `as any` desligou a única checagem que veria o erro, e o `catch` genérico de `:484-486`
+transformou a quebra em uma linha de log que ninguém lê. Cast amplo + catch amplo: o defeito fica invisível
+nas duas pontas.
+
+**Caminho recomendado:**
+
+1. **Comece por esta function, e não pelo arquivo mais fácil.** As outras etapas de supressão (285-290) são
+   higiene; esta é um `fix:` de perda de dado em produção que estava fantasiado de higiene. Trate como bug,
+   com título `fix(llm-gateway):` e corpo de PR explicando os blocos 3 e 4.
+2. Remova os 5 `eslint-disable` e os 5 `as any`, deixando `supabase.from('sessions')` etc. — o padrão certo
+   está no próprio arquivo, em `:351` e em `:450-456`
+   (`const { data: existing } = await supabase.from('agent_usage').select(...).maybeSingle()`).
+3. Troque os `.catch(...)` pendurados em builder por `{ data, error }` + `if (error)`, que é o idioma vivo
+   do arquivo (`:450-456`, `:461-466`). Não envolva tudo num `try` só: dê a cada bloco (sessão, trace,
+   usage, agregado) o seu próprio tratamento, para que falhar ao gravar sessão **não** leve embora o
+   registro de custo. Esse é o defeito estrutural que o `.catch` quebrado expôs.
+4. Corrija `:407` para `if (strace?.id)` e `:412` para `strace.id`.
+5. Verifique se os blocos 3 e 4 precisam mesmo estar aninhados dentro do `if (p.sessionId && p.userId)` de
+   `:372`. O bloco 3 só exige `p.workspaceId` (`:438`) e o 4 exige `p.userId` (`:448`) — provavelmente
+   deveriam ser irmãos, não filhos. Decida lendo, não assuma; se mover, diga na PR que moveu.
+6. **Atalho tentador a evitar nº 1:** apagar só os `as any` e deixar o `.catch`. A PR fica **verde**, porque
+   `supabase/functions/` não é typechecked por nada (ver etapa 283) — e o bug continua no ar com o alerta
+   removido. **Atalho nº 2:** trocar `as any` por `as unknown as X`. É o mesmo buraco com outro nome; o
+   repositório já tem **267** `as unknown as` em `src/` por esse caminho (LINT-01). **Atalho nº 3:** pôr
+   `@ts-expect-error` em cima do `.catch`.
+
+**Arquivos e objetos a tocar:** `supabase/functions/llm-gateway/index.ts`, somente a função de telemetria
+entre `:330` e `:487` (as linhas `:341`, `:375-376`, `:382-383`, `:390-391`, `:405`, `:407`, `:408-409`,
+`:412`, `:416`, `:421-422`, `:433`, `:479-480`).
+
+**Não tocar / armadilhas:** não toque na supressão de `:341-342` (`guardrailsTriggered: any[]`) nesta etapa
+— é a assinatura do parâmetro, não o acesso ao banco, e mudar o tipo obriga a mexer em quem chama. Não mexa
+em `resolveFallbackChain` (`:497+`) nem no rate limiter (`:22-30`). Não "conserte" a ausência de validação de
+entrada nem a autenticação desta function: são achados de outras ondas (as etapas 008-031 autenticam as
+edges uma a uma) e misturar impede reverter uma sem a outra. **Armadilha de deploy:** o merge na `main`
+publica a edge function **automaticamente** (`.github/workflows/edge-deploy.yml:9-16`, gatilho em
+`supabase/functions/**`); já o front-end **não** tem publicação automática (achado DEPLOY-01: o HTML em
+produção é anterior a 2026-11-11). Então esta mudança vai a produção no merge — confirme o deploy no run do
+`Edge Deploy`.
+
+**Depende de:** 283 · **Libera:** 285
+
+**Risco e como reverter:** médio-alto, porque é a function mais quente do produto e a mudança é no caminho
+de escrita. Mitigação: a telemetria toda já está dentro de um `try/catch` que nunca propaga (`:484-486`), e
+você não está mexendo na resposta ao cliente — o pior caso é telemetria continuar não gravando, não é
+quebrar a chamada de LLM. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy` para republicar a
+versão anterior.
+
+**Precisa de aprovação humana antes do merge:** **não** (código de edge function; sem DDL, sem segredo, sem
+workflow). Mas registre no corpo da PR que o merge publica a function.
+
+**Como verificar:**
+
+1. Estático, e é o que prova a correção:
+   ```bash
+   # deno não está instalado por padrão neste ambiente — instale antes:
+   curl -fsSL https://deno.land/install.sh | sh    # ou use denoland/setup-deno no CI
+   deno check supabase/functions/llm-gateway/index.ts
+   ```
+   Esperado **depois** da correção: 0 erro. Para provar que o `any` escondia o bug, remova apenas os `as any`
+   (sem corrigir o `.catch`) e rode de novo: `deno check` deve acusar que `catch` não existe no tipo
+   retornado em `:405` e `:416`. Registre as duas saídas.
+2. Lint: `npx eslint supabase/functions/llm-gateway/index.ts -f json | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"`
+   → esperado **12 → 7** (as 5 removidas; as outras 7 são de outros pontos do arquivo).
+3. Comportamento, depois do deploy — faça um chat real pela UI e consulte:
+   `select count(*) from usage_records where created_at > now() - interval '15 minutes';` e
+   `select count(*) from trace_events where created_at > now() - interval '15 minutes';` → esperado **> 0**
+   nas duas (hoje: 0). E no log da function no painel do Supabase, **nenhuma** linha `Trace failed:`.
+   **Isto exige `DB_MCP_URL` ou o painel, e a área logada da UI — nada disso estava disponível na auditoria
+   (`01-INVENTARIO.md` §6: banco de produção inacessível, sem credencial para a área logada).** Se você
+   também não tiver, registre (1) e (2) como feitos e marque a confirmação de comportamento como
+   **pendente** — não escreva "verificado".
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam (`deno check` + eslint)
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica (run do `Edge Deploy` verde)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 285) — `datahub-query`: tipar `ENTITY_MAPPINGS` e eliminar 10 das 15 supressões de uma vez
+
+**Onda / Severidade / Camada:** 8 / Média / Backend (edge)
+
+**Achados resolvidos:** LINT-01 (5 de 10)
+
+**Problema hoje:** `supabase/functions/datahub-query/index.ts` tem **15** supressões de
+`@typescript-eslint/no-explicit-any` (contagem por `grep -c`, confere com a medição do achado). A maioria
+não é independente: `:72-73` declara `const ENTITY_MAPPINGS: Record<string, any> = { … }` e, a partir daí,
+cada leitura do mapa precisa de um cast — `:1277-1278` (`(mapping as any).primary.connection`), `:1280-1281`
+(`.primary.table`), `:1283-1284` (`.secondary`), `:1285-1286` (`for (const sec of (mapping as any).secondary)`),
+`:1302-1303` (`getExternalClient((mapping as any).primary.connection)`), `:1305-1306` (`.from((mapping as
+any).primary.table)`), `:1308-1311` (`.primary.filter` e `applyStaticFilter`), `:1314-1315`
+(`tableSet.add((mapping as any).primary.table)`). São 10 supressões que existem por causa de **uma**
+declaração.
+
+Isso importa mais do que parece: esta function tem 1.359 linhas e 23 call sites no front, consulta bancos
+**externos** (`getExternalClient`, `:1303`) e monta a tabela de destino a partir do mapa (`:1306`). Se um
+campo do mapa for renomeado, nada acusa — e as edges não têm typecheck em CI nenhum (ver etapa 283).
+
+**Causa raiz:** um literal de configuração grande foi declarado como `Record<string, any>` para não precisar
+escrever a interface; os 9 casts seguintes são consequência mecânica disso.
+
+**Caminho recomendado:**
+
+1. **Leia os literais de `:74` até o fim do objeto antes de escrever a interface.** O mapa tem entradas com
+   forma desigual (`primary` sempre, `secondary` opcional e array, `filter` e `select` em algumas). Declare a
+   interface a partir do que **está lá**, não do que você imagina; campo inventado = `undefined` em runtime
+   sem erro de compilação.
+2. Declare algo na linha de:
+   ```ts
+   interface EntityMappingTable { connection: string; table: string; filter?: string; select?: string }
+   interface EntityMapping { primary: EntityMappingTable; secondary?: EntityMappingTable[] }
+   const ENTITY_MAPPINGS: Record<string, EntityMapping> = { … };
+   ```
+   Com isso os 9 `(mapping as any)` de `:1277-1315` caem sozinhos, e o `for (const [_connId, mapping] of
+Object.entries(ENTITY_MAPPINGS))` de `:1276` já entrega `mapping` tipado.
+3. Apague as 10 diretivas `eslint-disable-next-line` correspondentes. Se alguma linha também tiver
+   `// deno-lint-ignore no-explicit-any` logo acima (o arquivo faz isso em `:187` e `:212`), apague as duas —
+   diretiva que não suprime nada é acusada por `deno lint` como inútil.
+4. **Atalho tentador a evitar:** trocar `any` por `Record<string, unknown>`. Compila, o lint para de
+   reclamar, e cada acesso (`mapping.primary.table`) volta a exigir cast — você troca 9 `any` por 9
+   `as Record<string, string>` e não ganha checagem nenhuma. O ganho inteiro está em a **forma** do mapa
+   estar declarada.
+5. Nada de novo em `_shared/`: a interface é local a esta function, não há outro consumidor.
+
+**Arquivos e objetos a tocar:** `supabase/functions/datahub-query/index.ts` — a declaração de
+`ENTITY_MAPPINGS` (`:72-73` e o literal que a segue) e o bloco `list_tables` / montagem de consulta
+(`:1276-1316`).
+
+**Não tocar / armadilhas:** **não** toque nas supressões de `:38-39` (`sseEvent(event, data: any)`),
+`:187-189` (`applyStaticFilter(query: any, …)`), `:212-214` (`applyDynamicFilters(query: any, …)`) e nas de
+`:497` e `:518` — são as 5 da etapa 286, com solução diferente. Não acrescente validação de entrada aqui: o
+inventário registra esta function entre as 23 sem `parseBody` nem `z.object` e é o caso mais grave da lista
+(1.359 linhas, 23 call sites), mas é achado de outra onda. Não mexa em `applyStaticFilter`/`applyDynamicFilters`
+em si — o parser de filtro por regex (`:192`, `:200`) tem problema próprio, de outra etapa.
+
+**Depende de:** 283, 284 · **Libera:** 286
+
+**Risco e como reverter:** baixo — a mudança é de tipo, o JavaScript emitido é idêntico desde que você não
+altere nenhum literal. O risco real é tipar errado e "corrigir" um literal para caber na interface: não
+mude valor nenhum. Reverter: `git revert` + `workflow_dispatch` do `Edge Deploy`.
+
+**Precisa de aprovação humana antes do merge:** **não** (código de edge function). Registre na PR que o
+merge republica a function (`edge-deploy.yml:9-16`).
+
+**Como verificar:**
+
+```bash
+npx eslint supabase/functions/datahub-query/index.ts -f json \
+  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
+deno check supabase/functions/datahub-query/index.ts
+```
+
+Esperado: `suprimidas: 15` → **`5`**, e `deno check` com 0 erro. Depois do deploy, confirme que a function
+continua respondendo a `action: 'list_tables'` (o bloco que você mais tocou):
+`curl -s -X POST "$SUPABASE_URL/functions/v1/datahub-query" -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{"action":"list_tables"}'`
+→ JSON com a chave `tables` e a mesma lista de conexões/tabelas de antes. **O token da área logada não
+estava disponível na auditoria (`01-INVENTARIO.md` §6)** — sem ele, registre a verificação estática e marque
+a de request como pendente.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (15 → 5)
+- [ ] deploy confirmado, quando se aplica
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 286) — `datahub-query`: as 5 supressões restantes (`query: any` e `sseEvent(data: any)`)
+
+**Onda / Severidade / Camada:** 8 / Média / Backend (edge)
+
+**Achados resolvidos:** LINT-01 (6 de 10)
+
+**Problema hoje:** sobram 5 supressões em `supabase/functions/datahub-query/index.ts` depois da etapa 285.
+Três têm forma clara: `:38-39` (`function sseEvent(event: string, data: any)`), `:187-189`
+(`function applyStaticFilter(query: any, filterStr: string)`) e `:212-214`
+(`function applyDynamicFilters(query: any, filters: Array<Record<string, unknown>>)`); as outras duas estão
+em `:497` e `:518`. As duas de `query: any` carregam a justificativa honesta nas linhas de `deno-lint-ignore`
+logo acima (`:187`, `:212`): "Supabase query builder type is complex".
+
+**Causa raiz:** o tipo real do construtor de consulta do PostgREST tem 4+ parâmetros genéricos e, sem o
+`Database` gerado (que as edges não importam — `llm-gateway/index.ts:3` e as demais usam `SupabaseClient`
+sem genérico), tipá-lo nominalmente só empurra o `any` para dentro. `sseEvent` é diferente: é só desleixo,
+`JSON.stringify` aceita `unknown`.
+
+**Caminho recomendado:**
+
+1. `sseEvent` (`:39`): troque `data: any` por `data: unknown`. `JSON.stringify(data)` em `:40` aceita
+   `unknown` sem cast. É uma linha e resolve 1 das 5.
+2. `applyStaticFilter` e `applyDynamicFilters`: **tipe estruturalmente, com genérico**, em vez de nomear o
+   tipo do builder. Só os métodos que as funções realmente chamam entram na restrição — `eq` (`:196-198`),
+   `not` (`:203`), `neq` (`:204`) em `applyStaticFilter`, e o conjunto equivalente em `applyDynamicFilters`:
+   ```ts
+   type FilterableQuery<Q> = { eq(c: string, v: unknown): Q; not(c: string, op: string, v: unknown): Q; neq(c: string, v: unknown): Q };
+   function applyStaticFilter<Q extends FilterableQuery<Q>>(query: Q, filterStr: string): Q { … }
+   ```
+   O corpo das funções não muda: elas já reatribuem `query = query.eq(...)` e devolvem `query` (`:207`).
+   Quem chama (`:1311`) continua passando o builder e recebe o mesmo tipo de volta — e agora o retorno
+   deixa de ser `any`, o que é metade do ganho.
+3. Olhe `:497` e `:518` **antes** de decidir: podem ser do mesmo padrão `query: any` (então resolvem com o
+   mesmo genérico) ou fronteira de JSON externo (então `unknown` + narrowing). Não aplique a receita sem ler.
+4. Apague também os `// deno-lint-ignore no-explicit-any` de `:187` e `:212` quando o `any` sair: diretiva
+   sem violação é acusada por `deno lint`.
+5. **Atalho tentador a evitar:** `import type { PostgrestFilterBuilder } from 'https://esm.sh/@supabase/postgrest-js…'`
+   só para tipar o parâmetro. Acopla a function a uma versão do SDK vinda de URL, e sem o `Database` gerado
+   os genéricos viram `any` por dentro de novo — você paga o acoplamento e não ganha checagem. O genérico
+   estrutural não tem dependência e dá o mesmo resultado prático.
+6. Se, depois de ler, alguma das 5 for genuinamente fronteira dinâmica, **deixe a supressão** e escreva a
+   justificativa específica daquele caso no comentário. A meta desta onda não é zero; é que cada supressão
+   restante seja uma decisão com nome, não o texto genérico colado em 115 lugares.
+
+**Arquivos e objetos a tocar:** `supabase/functions/datahub-query/index.ts` — `:38-40`, `:185-208`,
+`:210-214` (assinaturas apenas), `:497`, `:518`, e a chamada em `:1311` se o genérico exigir ajuste.
+
+**Não tocar / armadilhas:** não reescreva o parser de filtro por regex (`:190-206`) — ele tem problema de
+desenho (aceita coluna arbitrária do cliente), mas é outro achado e outra etapa; aqui você só muda a
+assinatura. Não mexa em `ENTITY_MAPPINGS` (etapa 285, já feita). Não transforme `applyDynamicFilters` em
+"versão genérica única" fundida com `applyStaticFilter`: são dois contratos (filtro estático do mapa × filtro
+vindo do cliente) e fundi-los apaga a distinção que importa para segurança.
+
+**Depende de:** 285 · **Libera:** 287
+
+**Risco e como reverter:** baixo — mudança de tipo, JS emitido idêntico. Reverter: `git revert` +
+`workflow_dispatch` do `Edge Deploy`.
+
+**Precisa de aprovação humana antes do merge:** **não** (código de edge function).
+
+**Como verificar:**
+
+```bash
+npx eslint supabase/functions/datahub-query/index.ts -f json \
+  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
+deno check supabase/functions/datahub-query/index.ts
+node scripts/lint-gate.mjs <relatório do escopo completo>
+```
+
+Esperado: `suprimidas: 5` → **`0`** neste arquivo (ou o número que você justificou, com o baseline da etapa
+282 atualizado no mesmo PR e a justificativa por ocorrência no corpo da PR), `deno check` 0 erro, e o gate
+sai 0 porque o total **caiu**.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada
+- [ ] deploy confirmado, quando se aplica
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 287) — `test-runner/versioning_contract_test.ts`: as 17 supressões do maior bloco do repositório
+
+**Onda / Severidade / Camada:** 8 / Média / Backend (edge) / Testes
+
+**Achados resolvidos:** LINT-01 (7 de 10)
+
+**Problema hoje:** `supabase/functions/test-runner/versioning_contract_test.ts` (696 linhas) concentra
+**17** mensagens suprimidas — o maior número de um arquivo só em todo o repositório. São 16 diretivas, em
+`:47, :90, :108, :144, :161, :203, :245, :301, :318, :342, :391, :470, :515, :549, :564, :585` (uma linha
+tem dois `any`). Duas características que as diferenciam do resto do repositório: cada uma vem acompanhada de
+um `// deno-lint-ignore no-explicit-any` na linha de cima (`:46`, `:89`, `:107`, `:143`, …) e **nenhuma tem
+justificativa** — são `// eslint-disable-next-line @typescript-eslint/no-explicit-any` secos, sem o `-- …`
+que o resto do repositório usa.
+
+A forma é sempre a mesma: dois helpers com o parâmetro solto —
+`async function expect422(result: any, fieldPath?: string): Promise<any>` (`:48`) e
+`function expectSuccess(result: any): void` (`:91`) — e, nos testes, casts pontuais
+`assertEquals((result.data as any).event_type, 'order.created')` (`:109`, `:145`, e os demais).
+
+**Causa raiz:** o resultado do parse de contrato não tem tipo declarado em nenhum lugar, então todo helper e
+toda assertiva que toca `result.data` precisa de um cast. É uma declaração ausente multiplicada por 17.
+
+**Caminho recomendado:**
+
+1. **Faça esta etapa depois de 284-286, mas calibre o procedimento aqui.** Este é, de longe, o arquivo de
+   menor risco de toda a onda: é teste, e **não roda em CI** — o job `edge-contracts` executa apenas
+   `supabase/functions/_shared/edge-contract_test.ts`, e com `--no-check` (`ci.yml:198-199`). Use-o para
+   acertar a receita (apagar as duas diretivas, declarar o tipo, rodar `deno test`) antes de repetir em
+   arquivos que estão no caminho de produção.
+2. Declare **uma** interface local para o resultado, a partir do que os helpers já assumem:
+   `result.data` (`:49`, `:92`), `result.error` como `Response` (`:50`), `result.version` (`:106`, `:142`).
+   Algo como `interface ParseResult { data: unknown; error: Response | null; version?: string }`. Leia os 16
+   usos antes de fechar os campos — não invente campo que nenhum teste toca.
+3. Nos casts pontuais, troque `(result.data as any).event_type` por
+   `(result.data as Record<string, unknown>).event_type`. Em arquivo de teste isso é legítimo e não é
+   supressão: você está afirmando a forma do payload naquele teste, que é o papel do teste.
+4. Apague, em cada ponto, **as duas** diretivas: a do ESLint e a do `deno-lint-ignore` de cima. Deixar a do
+   Deno faz `deno lint` acusar diretiva inútil; deixar a do ESLint deixa a supressão no baseline.
+5. **Atalho tentador a evitar:** declarar o tipo do resultado em `supabase/functions/_shared/contracts.ts`
+   para "reaproveitar". Esse arquivo é importado por edges de produção (`llm-gateway/index.ts:14`); um tipo
+   criado para satisfazer um teste que nem roda no CI não deve entrar no caminho de produção. Mantenha a
+   interface local ao arquivo de teste.
+6. **Armadilha de verificação:** lint verde **não** prova que o teste continua passando, porque o CI não
+   roda este arquivo. Rode `deno test` localmente, **sem** `--no-check`.
+
+**Arquivos e objetos a tocar:** apenas `supabase/functions/test-runner/versioning_contract_test.ts`.
+
+**Não tocar / armadilhas:** **não** ligue este arquivo no job `edge-contracts` (`ci.yml:178-199`) nesta
+etapa — isso muda o escopo de um job, depende dos secrets `VITE_SUPABASE_URL` /
+`VITE_SUPABASE_PUBLISHABLE_KEY` (`:185-186`, com skip silencioso em `:194-197`) e precisa de aprovação de
+workflow; vale como próximo passo, não como parte desta. Não mexa em `_shared/contracts.ts` nem em
+`_shared/edge-contract_test.ts`. Não mexa nas outras funções da pasta `test-runner/`.
+
+**Depende de:** 283 · **Libera:** —
+
+**Risco e como reverter:** o menor da onda. É arquivo de teste que o CI não executa e nenhuma edge importa
+— mesmo que você o quebre, nada de produção muda (o que é, aliás, um segundo achado: 696 linhas de teste de
+contrato que ninguém roda). Reverter: `git revert`.
+
+**Precisa de aprovação humana antes do merge:** **não** (arquivo de teste; sem workflow, sem DDL, sem
+segredo).
+
+**Como verificar:**
+
+```bash
+npx eslint supabase/functions/test-runner/versioning_contract_test.ts -f json \
+  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
+deno test --allow-net --allow-env --allow-read supabase/functions/test-runner/versioning_contract_test.ts
+```
+
+Esperado: `suprimidas: 17` → **`0`**, e `deno test` com **o mesmo número de testes passando** que antes da
+mudança (rode e anote o número **antes** de editar — é a única forma de provar que você não neutralizou uma
+assertiva ao trocar o cast). Note que o `deno test` pode exigir rede/credencial; se ele não rodar nem antes
+nem depois, registre isso e marque a verificação funcional como **pendente**, sem afirmar "testado".
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (17 → 0 e contagem de testes antes/depois)
+- [ ] deploy confirmado, quando se aplica (não se aplica: arquivo de teste não vai para produção)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 288) — As 7 supressões de `exhaustive-deps` em `src/components/automation`: trocar `useToast` por `sonner`
+
+**Onda / Severidade / Camada:** 8 / Média / Frontend (componentes/hooks)
+
+**Achados resolvidos:** LINT-01 (8 de 10)
+
+**Problema hoje:** `src/components/automation/` concentra 7 das 88 supressões de
+`react-hooks/exhaustive-deps`, e 5 delas têm exatamente a mesma dependência faltante — `toast`:
+`BatchProcessorPanel.tsx:34`, `ConnectorRegistryPanel.tsx:29`, `CredentialVaultPanel.tsx:40`,
+`ExecutionHistoryPanel.tsx:52`, `WebhookManagerPanel.tsx:69`. As outras 2 são funções locais:
+`NotificationCenterPanel.tsx:93` (`loadAll`) e `QueueMonitorPanel.tsx:40` (`loadQueues`). Todas as 7
+carregam o mesmo comentário colado — `-- intentional: run-on-mount/derived deps; adding unstable deps would
+loop` — que aparece **35 vezes idêntico** em `src/`.
+
+**Causa raiz:** `const { toast } = useToast()` (`BatchProcessorPanel.tsx:23`,
+`ConnectorRegistryPanel.tsx:18`, `CredentialVaultPanel.tsx:29`, `ExecutionHistoryPanel.tsx:40`,
+`WebhookManagerPanel.tsx:61`) devolve uma referência **nova a cada render**. Incluir na dep array faz o
+efeito rodar em loop; então suprimiram. O comentário está tecnicamente certo e a conclusão está errada: a
+dependência instável é o problema, não a regra.
+
+**Caminho recomendado:**
+
+1. **Comece por este grupo, não pelos 30 de `src/pages/`.** Entre as 88 supressões de `exhaustive-deps`,
+   estas 5 são as únicas em que a dependência faltante tem **a mesma causa e uma correção já padronizada no
+   repositório** — então é aqui que se prova que o número cai sem risco. Distribuição medida das 88, para
+   você planejar o resto: 30 em `src/pages/`, 8 em `components/agents/wizard`, 7 em `hooks/`, 7 aqui, 7 em
+   `agents/wizard/quickSteps`, 5 em `super-cerebro/notebook`, 5 em `agents/versioning`, 4 em
+   `agents/traces`, e o pico num arquivo é `QuickCreateWizard.tsx` com 8.
+2. Para as 5 de `toast`: troque `import { useToast } from '@/hooks/use-toast'` +
+   `const { toast } = useToast()` por `import { toast } from 'sonner'`. `toast` passa a ser um binding de
+   módulo, referência estável, e **a dependência deixa de existir** — o disable sai por si, não é
+   silenciamento. Este é o padrão dominante e já instalado: **171** arquivos de `src/` importam
+   `from 'sonner'` contra **19** que ainda usam `useToast`, e os dois Toasters estão montados
+   (`src/App.tsx:233` `<Toaster />` e `:234` `<Sonner />`), então nada de infraestrutura precisa mudar.
+   Arquivo de referência de uso correto: `src/pages/RiskRegisterPage.tsx:7`.
+3. **Converta cada chamada, não só o import.** A API é diferente: hoje é
+   `toast({ title: 'Erro', variant: 'destructive' })` (`BatchProcessorPanel.tsx:31`,
+   `ConnectorRegistryPanel.tsx:26`, `CredentialVaultPanel.tsx:37`, e 7 chamadas em
+   `WebhookManagerPanel.tsx`, p.ex. `:66`, `:79`, `:89`, `:95`); em `sonner` é `toast.error('Erro')` e
+   `toast.success('…')`. Se você trocar só o import, o código compila (a assinatura de `sonner` aceita
+   string) mas o toast aparece **sem texto** — bug visual silencioso. Quatro dos cinco arquivos têm
+   **1** chamada só; `WebhookManagerPanel.tsx` tem 7, deixe-o por último.
+4. Para `NotificationCenterPanel.tsx:93` (`loadAll`) e `QueueMonitorPanel.tsx:40` (`loadQueues`): envolva a
+   função em `useCallback` com as dependências reais e **inclua-a** na dep array do `useEffect`. Não remova
+   o disable sem o `useCallback` — aí sim você reintroduz o loop que o comentário descreve.
+5. **Atalho tentador a evitar nº 1:** `const toastRef = useRef(toast)` para estabilizar a referência. Passa
+   o lint, adiciona código e mantém o acoplamento ao hook instável. **Atalho nº 2:** desligar
+   `react-hooks/exhaustive-deps` em `eslint.config.js` — a regra vem de
+   `reactHooks.configs.recommended.rules` (`eslint.config.js:25`) e é o único detector de efeito com
+   dependência errada que o repositório tem. **Atalho nº 3:** fazer os 88 de uma vez: cada um dos 30 de
+   `src/pages/` tem causa própria (`searchParams`, `form`, expressão complexa na dep array) e exige leitura
+   individual; PR gigante aqui é como se introduz loop de render em produção.
+
+**Arquivos e objetos a tocar:** `src/components/automation/BatchProcessorPanel.tsx`,
+`ConnectorRegistryPanel.tsx`, `CredentialVaultPanel.tsx`, `ExecutionHistoryPanel.tsx`,
+`WebhookManagerPanel.tsx` (import, declaração de `toast` e as chamadas), `NotificationCenterPanel.tsx`
+(`:93` e a declaração de `loadAll`), `QueueMonitorPanel.tsx` (`:40` e a declaração de `loadQueues`).
+
+**Não tocar / armadilhas:** não apague `src/hooks/use-toast.ts` nem `src/components/ui/use-toast.ts` —
+sobram 14 arquivos em `src/` usando `useToast` depois desta etapa, e o inventário registra **três camadas de
+toast coexistindo** (`ui/toast.tsx` + `ui/toaster.tsx` + `ui/use-toast.ts`, este último órfão, **e**
+`ui/sonner.tsx`); unificar as três é outro escopo. Não toque nos outros painéis de `automation/`
+(`CronSchedulerPanel.tsx` tem 6 chamadas `toast({…})` mas **nenhuma** supressão — está fora do achado).
+**Não apague `src/components/automation/index.ts` aqui**: é a etapa 295.
+
+**Depende de:** 282 · **Libera:** —
+
+**Risco e como reverter:** baixo-médio, e o risco é visual, não funcional: toast com texto errado ou vazio
+se você esquecer de converter uma chamada. Abra cada painel na UI e dispare um erro de propósito. Reverter:
+`git revert`. **Atenção ao deploy:** o merge **não** publica o front-end (achado DEPLOY-01 — não há caminho
+automático de publicação; o HTML em produção é anterior a 2026-11-11). Então esta correção fica na `main` e
+**não chega ao usuário** até alguém publicar pelo caminho de `docs/agentes/deploy.md`; não escreva "pronto"
+antes disso.
+
+**Precisa de aprovação humana antes do merge:** **não** (frontend; sem DDL, sem segredo, sem workflow).
+
+**Como verificar:**
+
+```bash
+npx eslint src/components/automation -f json \
+  | node -e "const r=JSON.parse(require('fs').readFileSync(0));console.log('suprimidas:',r.reduce((a,f)=>a+(f.suppressedMessages||[]).length,0))"
+npx tsc --noEmit -p tsconfig.app.json
+npx vitest run src/test/notification-and-middleware.test.ts
+```
+
+Esperado: `suprimidas: 7` → **`0`** no diretório, `tsc` limpo, testes verdes. E na UI (depois de publicar):
+abra a tela de automação, provoque um erro de carregamento (desligue a rede no DevTools) → o toast aparece
+**com o texto** "Erro ao carregar webhooks" e não em branco. Verificar na UI exige a área logada, que a
+auditoria não pôde testar (`01-INVENTARIO.md` §6, sem credencial) — se você também não tiver, registre a
+verificação estática e marque a visual como pendente.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (7 → 0)
+- [ ] deploy confirmado, quando se aplica (o front **não** sobe no merge — ver DEPLOY-01)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 289) — As 31 supressões de `jsx-a11y/label-has-associated-control`: associar `Label` ao controle
+
+**Onda / Severidade / Camada:** 8 / Média / Frontend (acessibilidade)
+
+**Achados resolvidos:** LINT-01 (9 de 10)
+
+**Problema hoje:** 31 das 154 supressões de `src/` são da mesma regra,
+`jsx-a11y/label-has-associated-control`, com o mesmo texto colado: `a11y: visual caption for
+composite/custom control; tracked for dedicated a11y pass` (11 ocorrências literais desse texto, medidas por
+`grep`, mais variações com o sufixo `tracked for dedicated a11y pass` em outras ~9 linhas). O próprio
+repositório admite ali que o passe de a11y foi adiado. Concentrações:
+`src/components/monitoring/AlertRulesPanel.tsx:84,94,108,123,133` (5),
+`src/components/agent-builder/modules/ToolsModule.tsx:280,291,329,352,376` (5),
+`src/components/workflows/SandboxExecutionPanel.tsx:160,186,237,421` (4),
+`src/components/agent-builder/modules/RAGModule.tsx:319,337` (2),
+`src/components/agents/versioning/TimelineRangeFilter.tsx:182,257` (2),
+`src/components/super-cerebro/ObsidianModeToggle.tsx:39,60` (2), e unitárias em
+`agent-builder/modules/IdentityModule.tsx:146`, `agents/detail/RestorePresetMenu.tsx:175`,
+`agents/traces/ClearFiltersConfirm.tsx:99`, `pages/AgentArenaPage.tsx:331`,
+`pages/NLPPipelinePage.tsx:94`, `pages/PublicForumPage.tsx:123`, `pages/TypographyDocsPage.tsx:243`.
+
+**Causa raiz:** o `<Label>` do shadcn é usado como legenda visual ao lado de um controle composto do Radix
+(`Select`, `Switch`, `Slider`) sem `htmlFor`/`id`. A regra não "falha em detectar a composição": a
+associação realmente não existe no DOM, e o leitor de tela não anuncia o rótulo. A nota de
+`eslint.config.js:36-41` explica o rebaixamento a `warn` por falsos positivos do Radix — isso é verdade para
+_outras_ regras do grupo, mas não para esta: sem `htmlFor` não há associação.
+
+**Caminho recomendado:**
+
+1. **Faça a etapa 295 primeiro e reconte.** Quatro das 31 estão em componentes **órfãos** que a etapa 295
+   apaga: `src/components/sandbox/SandboxConfigTab.tsx:93,120`, `SandboxExecuteTab.tsx:34`,
+   `SandboxSecurityTab.tsx:97`. Corrigir a11y em código que será deletado é trabalho jogado fora. Depois da
+   295 sobram 27.
+2. Para cada uma das restantes, a correção é a real: dar `id` ao controle e `htmlFor` ao `Label`.
+   `src/components/ui/label.tsx` repassa props para o primitivo do Radix, então `htmlFor` funciona sem
+   alteração no primitivo. Em controle composto do Radix que não aceita `id` direto no elemento focável,
+   use `aria-labelledby` apontando para o `id` do `Label`. Faça um arquivo por commit dentro da mesma PR, ou
+   uma PR por diretório — não 27 de uma vez.
+3. Comece por `AlertRulesPanel.tsx` (5 numa tela só) e `ToolsModule.tsx` (5): são as maiores concentrações e
+   as duas são formulários de verdade, onde a falta de rótulo tem consequência de uso, não só de lint.
+4. **Atalho tentador a evitar nº 1:** `"jsx-a11y/label-has-associated-control": "off"` em
+   `eslint.config.js`. A regra já está em `warn` (`eslint.config.js:44`) exatamente para dar visibilidade; a
+   lista de 31 lugares **é** o inventário do problema, e desligar apaga o inventário sem corrigir nada.
+   **Atalho nº 2:** trocar `<Label>` por `<span>` para a regra parar de reclamar. Isso remove o aviso e
+   piora a acessibilidade — é o pior resultado possível. **Atalho nº 3:** pôr `htmlFor` apontando para um
+   `id` que não existe no DOM; a regra fica satisfeita e o leitor de tela continua sem rótulo. Confira o
+   `id` no elemento renderizado.
+5. Antes de fechar, rode o `axe`/Lighthouse na tela corrigida, ou escreva um teste que faça
+   `getByLabelText('<rótulo>')` — é a prova de que a associação existe, e `getByLabelText` falha se não
+   existir. O repositório já tem Vitest sobre `src/**` (`vitest.config.ts:11`) e Playwright em `e2e/`.
+
+**Arquivos e objetos a tocar:** os 13 arquivos listados acima, apenas nas linhas citadas (`Label` + o
+controle logo abaixo) e no `eslint-disable` correspondente.
+
+**Não tocar / armadilhas:** **mantenha** suprimidas as 3 de `jsx-a11y/heading-has-content` e
+`anchor-has-content` em `src/components/ui/alert.tsx:33`, `src/components/ui/card.tsx:26` e
+`src/components/ui/pagination.tsx:36`: são primitivos shadcn com `forwardRef` que renderizam o conteúdo via
+`children`, a regra não consegue ver, e a justificativa que elas já têm (`a11y: forwardRef primitive renders
+content via children`) está correta. Esses são o falso positivo real, e são 3, não 31. Também não mexa em
+`pages/TypographyDocsPage.tsx` além da linha `:243` — esse arquivo tem override próprio em
+`eslint.config.js:52-57`. Não rebaixe nem eleve nenhuma regra do bloco `eslint.config.js:42-48`.
+
+**Depende de:** 282, 295 · **Libera:** —
+
+**Risco e como reverter:** baixo e local a cada formulário; o erro possível é trocar o `id` de um controle
+que já é referenciado por outro `htmlFor` ou por um teste — procure o `id` antes de criar. Reverter:
+`git revert`. O front **não** sobe no merge (DEPLOY-01).
+
+**Precisa de aprovação humana antes do merge:** **não** (frontend).
+
+**Como verificar:**
+
+```bash
+npx eslint src/ --ext .ts,.tsx -f json -o /tmp/r.json || true
+node -e "const r=require('/tmp/r.json');const m={};for(const f of r)for(const s of (f.suppressedMessages||[]))m[s.ruleId]=(m[s.ruleId]||0)+1;console.log(m['jsx-a11y/label-has-associated-control'])"
+npx vitest run src/   # os testes que usam getByLabelText
+```
+
+Esperado: `31` → **`0`** (ou `4` se você ainda não fez a etapa 295, com as 4 em `components/sandbox/`).
+Para cada arquivo corrigido, registre no progresso o `getByLabelText` que passou, ou o relatório do axe com
+0 violação de `label` naquela tela.
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (contagem antes/depois da regra)
+- [ ] deploy confirmado, quando se aplica (o front **não** sobe no merge — DEPLOY-01)
+- [ ] etapa marcada no arquivo de progresso
+
+### (fora das 300 — era o nº 290) — Os 11 `no-control-regex`: um override com escopo em `eslint.config.js`, no lugar de 11 disables
+
+**Onda / Severidade / Camada:** 8 / Baixa / Frontend (lint/config)
+
+**Achados resolvidos:** LINT-01 (10 de 10)
+
+**Problema hoje:** 11 supressões de `no-control-regex` espalhadas por 10 arquivos, **todos** sanitizadores,
+validadores ou os testes deles — gente que precisa casar `\x00-\x1f` por definição do trabalho:
+`src/lib/validations/promptSanitizer.ts:18`, `src/lib/promptAutoFixers.ts:11`,
+`src/lib/skills/attribution.ts:106,152`, `src/lib/skills/promptSimulation.ts:112,118`,
+`src/lib/skills/thresholdCalibration.ts:85`, `src/services/templateSkillLinkService.ts:1398`,
+`src/services/vaultSyncService.ts:21`, `src/test/curation-csv.test.ts:230`,
+`src/test/skill-attribution.test.ts:99`. Duas delas trazem a justificativa certa (`-- intentional: strip
+dangerous control chars`); as outras repetem comentário genérico. Junto com elas há 1 `no-console` em
+`src/lib/signedUrlCache.ts:99`, que é caso diferente e fica fora desta etapa.
+
+**Causa raiz:** a regra está certa em geral (regex com caractere de controle normalmente é bug de
+copy-paste) e errada para esta classe de arquivo. A resposta foi 11 comentários inline em vez de uma
+exceção de escopo — e comentário inline não é auditável: ninguém consegue responder "quais arquivos têm
+permissão de escrever regex de controle neste projeto?" sem fazer grep.
+
+**Caminho recomendado:**
+
+1. Acrescente um bloco novo em `eslint.config.js`, **depois** do bloco principal, com `files` listando os
+   caminhos e `rules: { "no-control-regex": "off" }`. O arquivo já usa exatamente esse padrão duas vezes:
+   `:51-58` (desliga 3 regras de design só em `TypographyDocsPage.tsx` e `index.css`) e `:59-64` (desliga
+   `no-console` em `supabase/functions/**/*.ts`, `src/lib/logger.ts`, `src/test/**/*.test.tsx`,
+   `scripts/**/*.ts`). Copie a forma, inclusive o comentário explicando **por que** — é assim que o próximo
+   agente entende sem precisar de arqueologia.
+2. **Liste os arquivos, não um glob largo.** `src/lib/**` ou `src/lib/skills/**` seria mais curto e é o
+   atalho errado: o ponto desta etapa é que a exceção fique nominal e revisável. Arquivo novo que precisar
+   da exceção entra na lista num diff de uma linha, que aparece na revisão.
+3. Só então apague as 11 diretivas `eslint-disable-next-line no-control-regex`. Se apagar antes, o lint fica
+   vermelho entre os dois commits.
+4. **Seja explícito na PR sobre o que esta etapa é.** Ela **reduz a contagem de suprimidas sem corrigir
+   nenhuma linha de código** — e isso é legítimo aqui, porque a supressão estava certa e o que estava errado
+   era o mecanismo. Mas é também, por construção, a forma de maquiar o número; então o corpo da PR tem de
+   dizer: "11 supressões saem da contagem porque passam a ser uma exceção de configuração declarada; nenhum
+   regex foi alterado". Atualize o `lint-suppressions-baseline.json` da etapa 282 **no mesmo PR**, com essa
+   frase.
+5. **Atalho tentador a evitar:** pôr `"no-control-regex": "off"` no bloco global de `eslint.config.js:24-49`.
+   Aí qualquer arquivo novo do projeto passa a poder escrever regex de controle sem ninguém ver — você
+   troca 11 supressões visíveis por um buraco invisível.
+6. Deixe o `no-console` de `src/lib/signedUrlCache.ts:99` fora desta etapa: `no-console` é `"error"` global
+   (`eslint.config.js:29`) e o repositório tem um logger próprio (`src/lib/logger.ts`, que é justamente uma
+   das exceções de `:60`). A correção lá é trocar `console` por `logger`, não suprimir — e é mudança de
+   comportamento de log, escopo diferente.
+
+**Arquivos e objetos a tocar:** `eslint.config.js` (um bloco novo depois de `:64`),
+`lint-suppressions-baseline.json`, e os 10 arquivos listados acima, somente para remover a diretiva.
+
+**Não tocar / armadilhas:** **não altere nenhum regex.** As faixas de controle em
+`promptSanitizer.ts:18` e `promptAutoFixers.ts:11` (`\x00, \x08, \x0b, \x0c, \x0e, \x1f`) são a regra de
+sanitização de prompt; "simplificar" uma delas é mudar o que o sistema considera entrada perigosa. Não
+inclua `supabase/functions/**` neste override — nenhuma edge aparece na lista das 11. Não toque no bloco
+`:59-64`.
+
+**Depende de:** 282 · **Libera:** —
+
+**Risco e como reverter:** baixo. O erro provável é errar um caminho na lista de `files` e deixar uma
+supressão órfã (diretiva removida, exceção não aplicada) → lint vermelho na própria PR, que é o melhor lugar
+para descobrir. Reverter: `git revert`.
+
+**Precisa de aprovação humana antes do merge:** **não** (configuração de lint; não é workflow, não é
+segredo, não é infraestrutura). Mas diga no corpo da PR, em uma linha, que o número do baseline cai sem
+mudança de código — é informação que muda a leitura do progresso.
+
+**Como verificar:**
+
+```bash
+npx eslint src/ --ext .ts,.tsx -f json -o /tmp/r.json || true
+node -e "const r=require('/tmp/r.json');const m={};for(const f of r)for(const s of (f.suppressedMessages||[]))m[s.ruleId]=(m[s.ruleId]||0)+1;console.log('no-control-regex suprimidas:',m['no-control-regex']||0);console.log('erros:',r.reduce((a,f)=>a+f.errorCount,0))"
+npx vitest run src/test/curation-csv.test.ts src/test/skill-attribution.test.ts
+git diff -- src/lib src/services src/test | grep -E '^[+-].*\\\\x' || echo "nenhum regex alterado — correto"
+```
+
+Esperado: `no-control-regex suprimidas: 0`, `erros: 0`, os dois testes verdes, e o último comando
+imprimindo `nenhum regex alterado — correto` (é a prova de que a etapa não mexeu em comportamento).
+
+**Checklist de conclusão:**
+
+- [ ] mudança aplicada só nos arquivos listados
+- [ ] typecheck, lint e testes dos arquivos tocados passam
+- [ ] verificação acima executada, com a evidência registrada (incluindo o diff vazio de regex)
+- [ ] deploy confirmado, quando se aplica (não se aplica: configuração de lint)
 - [ ] etapa marcada no arquivo de progresso
 
 ### (fora das 300 — era o nº 291) — Versionar o detector de órfãos como `scripts/find-orphans.mjs`, antes de apagar qualquer arquivo
