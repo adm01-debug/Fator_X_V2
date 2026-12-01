@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "15987ae2f339abb7d64db8c8eb9d2ec73384bded",
+  "commit": "709d91dbff8573940bb0dd5e16bb693e13e95819",
   "branch": "main",
-  "data_commit": "2026-12-01T08:50:05-03:00",
+  "data_commit": "2026-12-01T16:01:51-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "709d91d",
+    "data": "2026-12-01",
+    "assunto": "fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)"
+   },
    {
     "sha": "15987ae",
     "data": "2026-12-01",
@@ -126,18 +131,13 @@
     "sha": "1ee94fd",
     "data": "2026-11-29",
     "assunto": "fix(interpreter): remove metricas de runtime inventadas (#256)"
-   },
-   {
-    "sha": "1776940",
-    "data": "2026-11-29",
-    "assunto": "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)"
    }
   ],
-  "arquivos_mudados_7d": 252,
+  "arquivos_mudados_7d": 241,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "pasta": "package-lock.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "arquivo": "package-lock.json",
@@ -214,11 +214,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 11
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 10
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 168
+    "commits": 169
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2125,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330137,
+  "linhas_codigo": 330188,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33880
+   "linhas": 33931
   },
   "tailwind.config.ts": {
    "arquivos": 1,

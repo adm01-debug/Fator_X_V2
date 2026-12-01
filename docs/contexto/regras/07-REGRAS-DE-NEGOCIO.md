@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `15987ae2f3` · branch `main` · 2026-12-01 12:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709d91dbff` · branch `main` · 2026-12-01 19:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4518,6 +4518,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/functions/slack-agent-notify/index.ts` |
 | `notify_on` | `supabase/functions/slack-agent-notify/index.ts` |
 | `slack.ts` | `supabase/functions/slack-agent-notify/index.ts` |
+| `notify` | `supabase/functions/slack-alert-dispatcher/index.ts` |
 | `slack.ts` | `supabase/functions/slack-alert-dispatcher/index.ts` |
 | `slack.com` | `supabase/functions/slack-dlq-retry/index.ts` |
 | `slack.ts` | `supabase/functions/slack-dlq-retry/index.ts` |

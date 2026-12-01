@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `15987ae2f339abb7d64db8c8eb9d2ec73384bded` (2026-12-01T08:50:05-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `709d91dbff8573940bb0dd5e16bb693e13e95819` (2026-12-01T16:01:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2125 |
 | arquivos_codigo | 1506 |
-| linhas_codigo | 330137 |
+| linhas_codigo | 330188 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -342,7 +342,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `skill-describe-llm` — tabelas: -; chamada por 1 arquivo(s) do front
 - `skill-harvester` — tabelas: skill_harvest_candidates, skill_harvest_runs; chamada por 1 arquivo(s) do front
 - `slack-agent-notify` (verify_jwt=false) — tabelas: audit_events, slack_agent_notifications; chamada por 0 arquivo(s) do front, por SQL/cron
-- `slack-alert-dispatcher` — tabelas: audit_events, slack_channel_routes, slack_dispatch_dlq; chamada por 2 arquivo(s) do front, por SQL/cron
+- `slack-alert-dispatcher` — tabelas: audit_events, slack_channel_routes, slack_dispatch_dlq, workspace_members; chamada por 2 arquivo(s) do front, por SQL/cron
 - `slack-dlq-discard` — tabelas: slack_dispatch_dlq; chamada por 1 arquivo(s) do front
 - `slack-dlq-retry` — tabelas: slack_dispatch_dlq; chamada por 1 arquivo(s) do front, por SQL/cron
 - `slack-events-webhook` (verify_jwt=false) — tabelas: audit_events, slack_bot_bindings, slack_workspace_config; chamada por 0 arquivo(s) do front
@@ -411,7 +411,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Sentry, Supabase, react-query, zod
 - hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, huggingface.co, api.anthropic.com, exemplo.com, generativelanguage.googleapis.com, nexus.promobrindes.com.br, qdlnzopxrlsoljcrcmzv.supabase.co, slack.com, ai.gateway.lovable.dev, api-inference.huggingface.co, api.cohere.ai, api.exemplo.com, api.hermes.ai
 - webhooks recebidos: bitrix24-webhook, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
-- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
+- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
 - papéis no código: user (62), button (45), system (43), status (31), alert (17), assistant (15), group (7), tab (7), tablist (7), admin (6), listbox (6), option (6), progressbar (5), radio (5), radiogroup (5), dialog (4), region (4), agent (2), anon (2), editor (2), img (2), log (2), navigation (2), presentation (2), service_role (2), article (1), ausente (1), authenticated (1), banner (1), combobox (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), purchasing (1), sales (1), searchbox (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), textbox (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
@@ -437,18 +437,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15839 nós · 40352 arestas · 1416 comunidades · grafo do commit `15987ae2`
+- 15839 nós · 40353 arestas · 1416 comunidades · grafo do commit `709d91db`
 - comunidades maiores: Button (342), card.tsx (298), button.tsx (276), ref_https (184), logger.ts (171), lucide-react (141), badge.tsx (136), SuperCerebroPage.tsx (132), cn (119), ref_node_fs (117), react (110), useRBAC (108)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (38)
+- supabase/deployment-manifest.json (39)
 - package-lock.json (26)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
+- docs/migration/MATRIZ_EDGE_TABELA.md (11)
 - .github/workflows/ci.yml (10)
-- docs/migration/MATRIZ_EDGE_TABELA.md (10)
 - supabase/functions/llm-gateway/index.ts (8)
 - src/components/layout/AppSidebar.tsx (7)
 - .github/workflows/edge-deploy.yml (6)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-01 `709d91d` fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)
 - 2026-12-01 `15987ae` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)
 - 2026-11-30 `7037687` fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)
 - 2026-11-30 `2b71a4d` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `709807e` fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)
 - 2026-11-29 `b2ec3a0` docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)
 - 2026-11-29 `2eeec8f` fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)
-- 2026-11-29 `d41541f` fix(chat): usa o prompt do Builder no chat com agente (#266)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

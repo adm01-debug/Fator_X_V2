@@ -2379,7 +2379,7 @@
    "nome": "slack-alert-dispatcher",
    "entrada": "supabase/functions/slack-alert-dispatcher/index.ts",
    "arquivos": 1,
-   "linhas": 166,
+   "linhas": 217,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2388,10 +2388,13 @@
    "tabelas": [
     "audit_events",
     "slack_channel_routes",
-    "slack_dispatch_dlq"
+    "slack_dispatch_dlq",
+    "workspace_members"
    ],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SLACK_DISPATCH_SECRET"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)",
    "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)",
    "fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)",
    "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)",
-   "fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)",
-   "fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)"
+   "fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

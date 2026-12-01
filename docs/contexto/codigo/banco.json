@@ -39385,6 +39385,7 @@
     "rag-ingest",
     "rag-rerank",
     "rag-rerank-v2",
+    "slack-alert-dispatcher",
     "smolagent-runtime"
    ],
    "triggers": [

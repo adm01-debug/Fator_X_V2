@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "15987ae2f339abb7d64db8c8eb9d2ec73384bded",
+  "sha": "709d91dbff8573940bb0dd5e16bb693e13e95819",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-01 12:26 UTC",
+  "generated_at": "2026-12-01 19:02 UTC",
   "files_total": 2130,
   "code_files": 1894,
-  "code_lines": 375468
+  "code_lines": 375519
  },
  "version": "1.3.2",
- "facts_hash": "76dfcdd178014b22",
+ "facts_hash": "618ba03ab4124136",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -59423,7 +59423,7 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "agent_usage",
      "api_keys",
@@ -59434,12 +59434,15 @@
      "webhook_delivery_logs",
      "workspace_members"
     ],
-    "env": [],
+    "env": [
+     "SLACK_DISPATCH_SECRET"
+    ],
     "external": [],
     "invokes": [],
     "doc": "deno-lint-ignore-file no-explicit-any",
     "errors": [],
     "side_effects": [
+     "notify",
      "slack.ts"
     ],
     "webhook_events": [],
@@ -63672,7 +63675,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33880,
+   "lines": 33931,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -66157,6 +66160,7 @@
      "supabase/functions/rag-ingest/index.ts",
      "supabase/functions/rag-rerank-v2/index.ts",
      "supabase/functions/rag-rerank/index.ts",
+     "supabase/functions/slack-alert-dispatcher/index.ts",
      "supabase/functions/smolagent-runtime/index.ts",
      "tests/rls/personas.test.ts"
     ],
@@ -67522,6 +67526,9 @@
    "SLACK_BOT_TOKEN": [
     "supabase/functions/_shared/slack.ts",
     "supabase/functions/notification-sender/index.ts"
+   ],
+   "SLACK_DISPATCH_SECRET": [
+    "supabase/functions/slack-alert-dispatcher/index.ts"
    ],
    "SLACK_NOTIFY_SECRET": [
     "supabase/functions/slack-agent-notify/index.ts"
@@ -120276,6 +120283,10 @@
    {
     "file": "supabase/functions/slack-agent-notify/index.ts",
     "call": "slack.ts"
+   },
+   {
+    "file": "supabase/functions/slack-alert-dispatcher/index.ts",
+    "call": "notify"
    },
    {
     "file": "supabase/functions/slack-alert-dispatcher/index.ts",
@@ -196701,8 +196712,12 @@
   },
   "supabase/functions/slack-alert-dispatcher/index.ts": {
    "path": "supabase/functions/slack-alert-dispatcher/index.ts",
-   "lines": 166,
+   "lines": 217,
    "tables": [
+    {
+     "table": "workspace_members",
+     "op": "select"
+    },
     {
      "table": "slack_channel_routes",
      "op": "select"
@@ -196717,6 +196732,10 @@
     }
    ],
    "table_cols": {
+    "workspace_members": [
+     "user_id",
+     "workspace_id"
+    ],
     "slack_channel_routes": [
      "category",
      "channel_id",
@@ -196728,6 +196747,9 @@
      "workspace_id"
     ]
    },
+   "env": [
+    "SLACK_DISPATCH_SECRET"
+   ],
    "zod": [
     {
      "name": "AlertSchema",
@@ -196750,6 +196772,7 @@
    ],
    "doc": "deno-lint-ignore-file no-explicit-any",
    "side_effects": [
+    "notify",
     "slack.ts"
    ],
    "uses_service_role": true
@@ -201030,10 +201053,21 @@
   }
  },
  "git": {
-  "sha": "15987ae2f339abb7d64db8c8eb9d2ec73384bded",
+  "sha": "709d91dbff8573940bb0dd5e16bb693e13e95819",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "709d91d",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/slack-alert-dispatcher/index.ts"
+    ]
+   },
    {
     "sha": "15987ae",
     "date": "2026-12-01",
@@ -201346,23 +201380,16 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/datahub-mcp-server/index.ts"
     ]
-   },
-   {
-    "sha": "1f20d51",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(edges): faz product-mockup carregar e envia as respostas ao peer review (#250)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/oracle-council/index.ts",
-     "supabase/functions/product-mockup/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
     8
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    4
    ],
    [
     "src/App.tsx",
@@ -201373,16 +201400,16 @@
     3
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    3
-   ],
-   [
     "src/integrations/supabase/types.ts",
     3
    ],
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "supabase/functions/slack-alert-dispatcher/index.ts",
+    1
    ],
    [
     "bun.lock",
@@ -201434,10 +201461,6 @@
    ],
    [
     "0001-ci-warm-up-do-Deno-sem-o-deno.lock-versionado.patch",
-    1
-   ],
-   [
-    "src/pages/SettingsPage.tsx",
     1
    ]
   ]
