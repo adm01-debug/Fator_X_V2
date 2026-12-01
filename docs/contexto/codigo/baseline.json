@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7037687865daebbf29eb76b44982cdbb2810c3ba",
+  "commit": "15987ae2f339abb7d64db8c8eb9d2ec73384bded",
   "branch": "main",
-  "data_commit": "2026-11-30T15:34:56-03:00",
+  "data_commit": "2026-12-01T08:50:05-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "15987ae",
+    "data": "2026-12-01",
+    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)"
+   },
    {
     "sha": "7037687",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "1776940",
     "data": "2026-11-29",
     "assunto": "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)"
-   },
-   {
-    "sha": "5e9d6a9",
-    "data": "2026-11-29",
-    "assunto": "fix(alertas): corrige detectores internos que falhavam ao gravar alertas (#254)"
    }
   ],
-  "arquivos_mudados_7d": 251,
+  "arquivos_mudados_7d": 252,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "pasta": "package.json",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 167
+    "commits": 168
    },
    {
     "autor": "dependabot[bot]",
