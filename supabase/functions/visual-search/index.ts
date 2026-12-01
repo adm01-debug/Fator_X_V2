@@ -25,7 +25,11 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  fetchWithTimeout,
 } from '../_shared/mod.ts';
+// Visão (LLM com imagem) e a busca semântica interna; somam 65 s, abaixo dos 150 s do Supabase.
+const VISION_TIMEOUT_MS = 45_000;
+const SEARCH_TIMEOUT_MS = 20_000;
 const VisualSearchBodySchema = z
   .object({
     image: z.string().min(1).max(20_000_000),
@@ -79,7 +83,8 @@ serve(async (req) => {
     const apiKey = requireEnv(AI_API_KEY_ENV);
 
     // ── 1. Vision extraction ─────────────────────────────────────
-    const visionResp = await fetch(AI_CHAT_COMPLETIONS_URL, {
+    const visionResp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+      timeoutMs: VISION_TIMEOUT_MS,
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -141,7 +146,8 @@ serve(async (req) => {
     const SUPABASE_URL = requireEnv('SUPABASE_URL');
     const SERVICE_KEY = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
 
-    const searchResp = await fetch(`${SUPABASE_URL}/functions/v1/semantic-search`, {
+    const searchResp = await fetchWithTimeout(`${SUPABASE_URL}/functions/v1/semantic-search`, {
+      timeoutMs: SEARCH_TIMEOUT_MS,
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -166,6 +172,13 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      console.error('visual-search: tempo-limite na análise da imagem ou na busca semântica');
+      return new Response(
+        JSON.stringify({ error: 'A busca visual demorou demais para responder. Tente novamente.' }),
+        { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
     console.error('visual-search error', e);
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
