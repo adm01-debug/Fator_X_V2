@@ -749,13 +749,39 @@ serve(async (req) => {
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
-    const { data: member } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1)
-      .single();
-    const workspaceId = member?.workspace_id || workspace_id;
+    // Etapa 076 do docs/qa/04-PLANO.md (TEN-03, parte 3 de 3). Antes era
+    //   const workspaceId = member?.workspace_id || workspace_id;
+    // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
+    // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
+    // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
+    //
+    // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
+    // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
+    // function continua sem nenhum privilegio elevado (e por isso que os segredos de
+    // `workspace_secrets` seguem protegidos dela).
+    let workspaceId: string | undefined;
+    if (workspace_id) {
+      const { data: claimed } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .eq('workspace_id', workspace_id)
+        .maybeSingle();
+      if (!claimed?.workspace_id) {
+        return errorResponse(req, 'Unauthorized', 403);
+      }
+      workspaceId = claimed.workspace_id;
+    } else {
+      // `.maybeSingle()` e nao `.single()`: com `.single()` o zero-linhas vira erro que
+      // o codigo descartava em silencio.
+      const { data: member } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      workspaceId = member?.workspace_id ?? undefined;
+    }
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
     const chaosFault = await maybeInjectFault('llm-gateway', supabase);

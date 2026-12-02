@@ -140,6 +140,28 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
+    // Etapa 074 do docs/qa/04-PLANO.md (TEN-03, parte 1 de 3). A function autentica o
+    // usuario e DEPOIS le o grafo por id com a chave de servico, sem condicao de
+    // inquilino. Com isso, qualquer usuario autenticado que tenha um `graph_id`
+    // executava o grafo de outro cliente, lia a persona e a missao dos agentes dele e
+    // gravava a execucao no workspace alheio (`workspace_id: graph.workspace_id`).
+    // A checagem usa o client do USUARIO de proposito: assim a propria RLS de
+    // `workspace_members` e a segunda barreira, em vez de depender so desta linha.
+    const { data: membership } = await userClient
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', user.id)
+      .eq('workspace_id', graph.workspace_id)
+      .maybeSingle();
+    if (!membership) {
+      // 404 e nao 403 de proposito: responder 403 confirmaria que o uuid existe, o que
+      // transforma a function num oraculo de grafos de outros clientes.
+      return new Response(JSON.stringify({ error: 'Graph not found' }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const nodes: GraphNode[] = graph.nodes || [];
     const edges: GraphEdge[] = graph.edges || [];
     const entryId: string = graph.entry_node_id || nodes[0]?.id;
@@ -165,16 +187,40 @@ Deno.serve(async (req) => {
     if (ee || !exec) throw new Error('Failed to create execution: ' + ee?.message);
 
     // Pre-fetch agents
+    // Etapa 074 (TEN-03), segunda porta do mesmo vazamento: os `agent_id` saem de
+    // `graph.nodes`, que e JSON que o PROPRIO usuario escreve
+    // (`agentGraphService.updateGraph` faz UPDATE livre em `nodes`, e a policy
+    // "members update graphs" so confere `workspace_id`, nunca o conteudo do JSONB).
+    // Buscar `in('id', agentIds)` com a chave de servico e sem condicao de inquilino
+    // deixava o portao acima ser contornado por dentro: bastava por no no o uuid de
+    // um agente de outro cliente para a persona, a missao e as skills dele entrarem
+    // no system prompt (:215) e o nome dele no trace (:227, devolvido ao chamador e
+    // relido depois por `listExecutions`). O filtro amarra os agentes ao workspace DO
+    // GRAFO, com a mesma excecao de legado usada no resto desta PR: agente sem
+    // workspace continua valendo, mas so se for do proprio chamador.
+    // `graph.workspace_id` nao e nulo aqui — o portao acima exigiu uma linha de
+    // `workspace_members` com esse valor, e `.eq(col, null)` nao casa nada.
     const agentIds = [...new Set(nodes.map((n) => n.agent_id).filter(Boolean))] as string[];
     const { data: agents } = agentIds.length
-      ? await supabase.from('agents').select('id, name, persona, mission').in('id', agentIds)
+      ? await supabase
+          .from('agents')
+          .select('id, name, persona, mission')
+          .in('id', agentIds)
+          .or(
+            `workspace_id.eq.${graph.workspace_id},and(workspace_id.is.null,user_id.eq.${user.id})`,
+          )
       : { data: [] };
     const agentMap = new Map((agents || []).map((a) => [a.id, a]));
 
     // Pré-carrega as skills instaladas de cada agente (uma vez por grafo,
     // evitando N+1 dentro do loop BFS). Falha suave: mapa vazio.
+    // Itera sobre `agentMap`, nao sobre `agentIds`: `loadAgentSkills` tambem usa a
+    // chave de servico e filtra so por `agent_id` (`_shared/skills.ts`), entao a lista
+    // crua traria de volta as skills do agente que o filtro acima acabou de recusar.
+    // Agente recusado nao resolve e o no roda com o prompt genérico, exatamente como
+    // ja acontece hoje com agente apagado (:215-219) — nenhum caminho novo de erro.
     const skillsByAgent = new Map<string, RuntimeSkill[]>();
-    for (const id of agentIds) {
+    for (const id of agentMap.keys()) {
       skillsByAgent.set(id, await loadAgentSkills(supabase, id));
     }
 
