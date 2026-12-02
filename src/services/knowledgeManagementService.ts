@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { logger } from '@/lib/logger';
 
 // ============ Help Centers ============
 export async function listHelpCenters(workspaceId: string) {
@@ -103,10 +104,19 @@ export async function getPublicArticleBySlug(
     .maybeSingle();
   if (error) throw error;
   if (data) {
-    await supabase
+    // Contador de visualização: best-effort de propósito. Falhar aqui não pode
+    // impedir o leitor de abrir o artigo na rota pública do Help Center — mas
+    // sem log a perda da métrica era invisível.
+    const { error: erroContador } = await supabase
       .from('kb_articles')
       .update({ view_count: (data.view_count ?? 0) + 1 })
       .eq('id', data.id);
+    if (erroContador) {
+      logger.error('kb.article.viewCount.failed', {
+        articleId: data.id,
+        error: erroContador.message,
+      });
+    }
   }
   return data;
 }
@@ -155,10 +165,13 @@ export async function rateArticle(id: string, helpful: boolean) {
   if (!article) return;
   const field = helpful ? 'helpful_count' : 'not_helpful_count';
   const current = (article as unknown as Record<string, number>)[field] ?? 0;
-  await supabase
+  // Aqui a gravação é o produto do clique "isto foi útil?": engolir o erro
+  // deixava o usuário com a avaliação aparentemente registrada e nada no banco.
+  const { error } = await supabase
     .from('kb_articles')
     .update({ [field]: current + 1 } as never)
     .eq('id', id);
+  if (error) throw error;
 }
 
 // ============ Versions ============
@@ -288,11 +301,16 @@ export async function getThread(id: string): Promise<ForumThreadRow | null> {
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  if (data)
-    await supabase
+  if (data) {
+    // Contador de visualização: best-effort, como no artigo público.
+    const { error: erroContador } = await supabase
       .from('forum_threads')
       .update({ view_count: (data.view_count ?? 0) + 1 })
       .eq('id', id);
+    if (erroContador) {
+      logger.error('forum.thread.viewCount.failed', { threadId: id, error: erroContador.message });
+    }
+  }
   return (data as unknown as ForumThreadRow) ?? null;
 }
 
@@ -353,9 +371,32 @@ export async function createPost(payload: {
   return data;
 }
 
+/**
+ * Marca o post como resposta aceita e resolve a thread.
+ *
+ * São duas escritas independentes e o client PostgREST não tem transação, então
+ * não há como torná-las atômicas daqui. O que esta função garante é que o
+ * chamador saiba o que aconteceu: se a segunda falhar, o post já está marcado e
+ * a thread **não** está resolvida, e isso é relatado em vez de virar sucesso.
+ * A atomicidade de verdade exige um RPC `SECURITY DEFINER` no banco — é DDL e
+ * depende do dono.
+ */
 export async function markAsAnswer(postId: string, threadId: string) {
-  await supabase.from('forum_posts').update({ is_answer: true }).eq('id', postId);
-  await supabase.from('forum_threads').update({ is_resolved: true }).eq('id', threadId);
+  const { error: erroPost } = await supabase
+    .from('forum_posts')
+    .update({ is_answer: true })
+    .eq('id', postId);
+  if (erroPost) throw erroPost;
+
+  const { error: erroThread } = await supabase
+    .from('forum_threads')
+    .update({ is_resolved: true })
+    .eq('id', threadId);
+  if (erroThread) {
+    throw new Error(`Resposta marcada, mas a thread não foi resolvida: ${erroThread.message}`, {
+      cause: erroThread,
+    });
+  }
 }
 
 // ============ Saúde de embeddings dos chunks ============
@@ -439,7 +480,9 @@ export async function listDeadLetterChunks(workspaceId: string, limit = 20) {
   if (docIds.length === 0) return [];
   const { data, error } = await supabase
     .from('chunks')
-    .select('id, document_id, chunk_index, embed_attempts, embed_last_error, embed_last_attempt_at, content')
+    .select(
+      'id, document_id, chunk_index, embed_attempts, embed_last_error, embed_last_attempt_at, content',
+    )
     .in('document_id', docIds)
     .is('embedding', null)
     .gte('embed_attempts', 5)
