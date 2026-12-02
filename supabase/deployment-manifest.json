@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 88,
-    "source_file_count": 129,
+    "source_file_count": 130,
     "verify_jwt_true": 79,
     "verify_jwt_false": 9
   },
@@ -137,6 +137,11 @@
       "path": "supabase/functions/_shared/validation.ts",
       "bytes": 6440,
       "sha256": "e3eea34b39aef4b8bc0f48a4ee6636421ea04f7f7de2f22390ad7611709979f1"
+    },
+    {
+      "path": "supabase/functions/_shared/webhookHeaders.ts",
+      "bytes": 2285,
+      "sha256": "17da4d7d33ee92b5b85d8fe01adada3900b2089dcb6158290850514a4a426daa"
     },
     {
       "path": "supabase/functions/_shared/webhookSender.ts",
@@ -630,8 +635,8 @@
     },
     {
       "path": "supabase/functions/webhook-receiver/index.ts",
-      "bytes": 7612,
-      "sha256": "cfa2c41cd58eddbee0f3f1dc60637157d4edefda97ba4ca5c0228ba8e78af4b2"
+      "bytes": 7879,
+      "sha256": "9e42ebcd33ceab40ec34fc1518eb93e64a0da4ba4edaf8723d679064a9c4c00e"
     },
     {
       "path": "supabase/functions/whatsapp-outbound/index.ts",
@@ -2531,7 +2536,7 @@
       "name": "webhook-receiver",
       "entrypoint": "supabase/functions/webhook-receiver/index.ts",
       "verify_jwt": false,
-      "source_sha256": "c6e869633e71273ba94c8a21f5947b0c45ef4a8dd9732639eb2e015026eb7ee1",
+      "source_sha256": "990b4360f6eb7f35cefc9741326889b42677f66e5f1aa1057717efd10f38f5d2",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
@@ -2545,6 +2550,7 @@
         "supabase/functions/_shared/runtimeAlerts.ts",
         "supabase/functions/_shared/security.ts",
         "supabase/functions/_shared/validation.ts",
+        "supabase/functions/_shared/webhookHeaders.ts",
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/webhook-receiver/index.ts"
@@ -2664,5 +2670,5 @@
       ]
     }
   ],
-  "manifest_sha256": "9b00166cd24508d85969b7644cff3a7635c05346eb5d766aeb03872d9ce3e812"
+  "manifest_sha256": "02ee902f58d79277728b895c4a694e14146c137afc3eb264f41cff50731e1732"
 }
