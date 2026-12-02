@@ -167,7 +167,10 @@ export async function getRawBody(req: Request): Promise<{ body: string; error: R
 
   try {
     const body = await req.text();
-    if (body.length > MAX_BODY_SIZE) {
+    // Mesma medicao em bytes de validateRequest: `body.length` conta unidades
+    // UTF-16, e este helper existe justamente para validacao de HMAC de webhook,
+    // onde um corpo 3x maior que o limite nao pode entrar.
+    if (excedeLimiteEmBytes(body)) {
       return { body: '', error: errorResponse(req, 'Request body too large', 413) };
     }
     return { body, error: null };
