@@ -18,6 +18,7 @@
  *    distinguir "espere" (re-tentável) de "acabaram os créditos" (fatal).
  */
 import { z } from 'https://esm.sh/zod@3.23.8';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -123,6 +124,40 @@ function json(body: unknown, status: number, cors: Record<string, string>, extra
   });
 }
 
+/**
+ * Orcamento do workspace do chamador, com o client do usuario (RLS vale).
+ * Falha de leitura nao bloqueia a classificacao — mesmo critério do
+ * `llm-gateway` (`checkBudget`): o orcamento recusa, nao derruba.
+ */
+async function checkWorkspaceBudget(
+  req: Request,
+  userId: string,
+): Promise<{ allowed: boolean; reason?: string }> {
+  try {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) return { allowed: true };
+    const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: member } = await supabase
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .limit(1)
+      .maybeSingle();
+    const workspaceId = member?.workspace_id;
+    if (!workspaceId) return { allowed: true };
+    const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
+    if (bs && bs.configured && !bs.allowed) {
+      return { allowed: false, reason: bs.reason || 'budget_exceeded' };
+    }
+    return { allowed: true };
+  } catch (e) {
+    console.error('skill-classify-llm: leitura de orçamento falhou', e);
+    return { allowed: true };
+  }
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -137,6 +172,18 @@ Deno.serve(async (req) => {
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
     const rate = checkRateLimit(getRateLimitIdentifier(req, userId), CLASSIFY_RATE_LIMIT);
     if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+
+    // Orcamento antes da chamada paga. Nao roteia pelo llm-gateway porque a
+    // chamada usa `tools`/`tool_choice` e o gateway nao repassa `tools`: o
+    // veredito voltaria em texto livre e o parser quebraria em silencio.
+    const budget = await checkWorkspaceBudget(req, userId);
+    if (!budget.allowed) {
+      return json(
+        { error: 'Orçamento do workspace esgotado', reason: budget.reason ?? 'budget_exceeded' },
+        402,
+        corsHeaders,
+      );
+    }
 
     const parsed = InputSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
