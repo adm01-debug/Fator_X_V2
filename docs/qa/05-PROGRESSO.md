@@ -2,7 +2,8 @@
 
 ## Sessão de 02/12/2026 — o que foi executado, em uma tela
 
-**61 das 300 etapas saíram do zero** — Onda 1 inteira trabalhada, mais 13 da Onda 2 e 2 da Onda 3. O que
+**61 das 300 etapas saíram do zero** — 44 das 84 da Onda 1 (as outras **40 seguem `[ ]`**, em boa parte
+presas em aprovação do dono), mais 13 da Onda 2 e 2 da Onda 3. O que
 mudou de qualidade no meio da sessão: **passou a existir leitura direta do banco de produção** (MCP do
 projeto `qdlnzopxrlsoljcrcmzv`). Com isso, boa parte do que o plano registrava como hipótese virou medição —
 e **quatro afirmações do `04-PLANO.md` caíram**, cada uma registrada na etapa correspondente (097, 101, 098,
@@ -10,16 +11,20 @@ e **quatro afirmações do `04-PLANO.md` caíram**, cada uma registrada na etapa
 
 | Resultado                                                  | Quantas | O que significa                                                                          |
 | ---------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------- |
-| `[x]` concluída e verificada                               | 17      | inclui 8 que **já estavam corrigidas** por outro agente e eu confirmei no código de hoje |
+| `[x]` concluída e verificada                               | 16      | inclui 8 que **já estavam corrigidas** por outro agente e eu confirmei no código de hoje |
 | `[!]` aplicada, verificação de comportamento não executada | 8       | estão em produção; falta o request real                                                  |
 | `[?]` PR aberta                                            | 34      | CI do repositório com fila de ~119 jobs e ~2 em execução                                 |
-| `[~]` não aplicada, com motivo medido                      | 2       | 101 (exposição medida como nula) e 123 (arquivos presos em PR minha aberta)              |
+| `[~]` não aplicada, com motivo medido                      | 3       | 101 (exposição nula), 123 (arquivos presos em PR minha) e 090 (endereço atrás do SSO)    |
 
 **O que mudou em produção nesta sessão**, com evidência em cada etapa abaixo:
 
 - **Clickjacking fechado.** Os cinco cabeçalhos de segurança passaram a existir como HTTP em dev, preview
   e **produção** — medido na resposta do deploy da Vercel. Antes estavam em `<meta http-equiv>`, forma que o
   navegador ignora, e cinco testes versionados afirmavam que a proteção existia.
+  **Ressalva medida depois (02/12):** essa resposta foi obtida pelo MCP da Vercel, que **passa pelo SSO do
+  projeto**. O host `fator-x-v2.vercel.app` está atrás de proteção SSO (ver etapa 090), então o que foi
+  medido é o cabeçalho que o deploy emite, não o que um visitante anônimo recebe hoje — hoje ele recebe a
+  tela de login da Vercel.
 - **Duas policies de escrita cruzando inquilino fechadas** (`agent_templates`, `oncall_schedule`), medidas
   em `pg_policies` depois de aplicadas. As policies de UPDATE sem `WITH CHECK` caíram de 4 para 3, e as 3
   restantes são seguras (o `USING` delas já amarra o workspace).
@@ -223,7 +228,8 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **076** — `llm-gateway`: validar o `workspace_id` do corpo em vez de aceitá-lo por fallback — onda 1 — Alta
 - [ ] **077** — Trocar o guard global `is_workspace_admin(uuid)` por um guard de plataforma no catálogo compartilhado — onda 1 — Alta · **aprovação do dono**
 - [?] **078** — Medir e registrar qual dos dois modelos de papel realmente decide, antes de mexer em qualquer um — onda 1 — Alta · PR #321 aberta
-  Medido no banco de produção (02/12): `user_roles` tem 4 linhas, todas `workspace_admin`; `workspace_members` tem 7 (6 `admin`, 1 `workspace_admin`); o catálogo `roles` tem 6 chaves e **não inclui `admin` nem `owner`** — ou seja, o valor de 6 das 7 linhas não está no catálogo. As duas sobrecargas de `is_workspace_admin` leem fontes diferentes com vocabulários incompatíveis: a de 1 argumento exige `workspace_admin`, a de 2 aceita só `owner`/`admin`. Hoje **1 pessoa é admin no dado e não é admin para nenhum dos dois guardas**. Inventário em `docs/qa/07-INVENTARIO-PAPEIS.md`. Eleger a fonte (079) e normalizar (080) é DDL em produção: do dono.
+  Medido no banco de produção (02/12): `user_roles` tem 4 linhas, todas `workspace_admin`; `workspace_members` tem 7 (6 `admin`, 1 `workspace_admin`); o catálogo `roles` tem 6 chaves e **não inclui `admin` nem `owner`** — ou seja, o valor de 6 das 7 linhas não está no catálogo. **CORREÇÃO (medida em `pg_get_functiondef`):** a frase anterior dizia que a sobrecarga de 2 argumentos "aceita só `owner`/`admin`". Ela lê **três** fontes, em `OR`: `workspaces.owner_id`, `workspace_members.role IN ('owner','admin')` e `user_roles.role_key IN ('owner','admin','workspace_admin')`. A de 1 argumento lê **uma**: `user_roles.role_key = 'workspace_admin'`, sem olhar workspace. São vocabulários incompatíveis entre as duas, e o diagnóstico de divergência continua valendo — mas são 3 fontes num guarda e 1 no outro, não "duas fontes".
+  **CORREÇÃO 2:** a frase "1 pessoa é admin no dado e não é admin para nenhum dos dois guardas" descrevia a única linha `workspace_admin` de `workspace_members`. Medido linha por linha: as 6 linhas `admin` passam pelo guarda de 2 argumentos (e todas as 6 são, além disso, `owner` do próprio workspace); a 7ª (`workspace_admin`) não passa por nenhum caminho. Só que o `user_id` dela (`e8f4a2b1-c123-4567-89ab-cdef01234567`, hexadecimal sequencial) **não existe em `auth.users`** (6 usuários no total). Não é uma pessoa trancada fora: é **linha órfã de seed**. Ninguém está hoje sem acesso por causa disso — o que existe é dado sujo na tabela de papéis. Inventário em `docs/qa/07-INVENTARIO-PAPEIS.md`. Eleger a fonte (079) e normalizar (080) é DDL em produção: do dono.
 - [ ] **079** — Escolher `workspace_members.role` como fonte única de verdade de papel e registrar em ADR-007 — onda 1 — Alta · **aprovação do dono**
 - [ ] **080** — Fazer `is_workspace_admin` ler só a fonte escolhida e tipar o front com o mesmo vocabulário — onda 1 — Alta · **aprovação do dono**
 - [ ] **081** — `invite_workspace_member` recusa papel fora do vocabulário, e `'owner'` deixa de ser concedível — onda 1 — Alta · **aprovação do dono**
@@ -240,8 +246,10 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [?] **088** — Aguardar `syncExternalAuth` antes de liberar a tela — onda 2 — Alta · PR #320 aberta
 - [?] **089** — `syncExternalAuth`: limpar a sessão do client externo no logout — onda 2 — Alta · PR #320 aberta
   O logout não limpava o token do client de dados: o próximo usuário no mesmo navegador consultava o banco com a credencial de quem saiu.
-- [x] **090** — Criar o `vercel.json` que faz o endereço oficial responder a todas as rotas — onda 2 — Crítica · **aprovação do dono** · **já estava feito** — nada a aplicar
-      `vercel.json` existe na `main` desde a PR #164 (rewrite de SPA) e a PR #300 (cabeçalhos). **Medido em produção em 02/12 pelo MCP da Vercel:** `GET https://fator-x-v2.vercel.app/auth` → **200** servindo o `index.html`, com `x-frame-options: DENY`, `x-content-type-options: nosniff`, `permissions-policy`, `referrer-policy`, `strict-transport-security` e CSP com `frame-ancestors 'none'` **como cabeçalho HTTP**. Isso fecha também a verificação das etapas 047–050. **Resta decisão do dono:** o `index.html` servido declara `canonical`, `og:url` e JSON-LD apontando para `superagent-lab.lovable.app`, não para o host que funciona. Não consegui medir a defasagem do Lovable: o host não é alcançável deste container (DNS bloqueado) — **NÃO VERIFICADO**.
+- [~] **090** — Criar o `vercel.json` que faz o endereço oficial responder a todas as rotas — onda 2 — Crítica · **aprovação do dono** · o `vercel.json` já estava feito, mas **o endereço não responde ao público**
+  `vercel.json` existe na `main` desde a PR #164 (rewrite de SPA) e a PR #300 (cabeçalhos). **Medido pelo MCP da Vercel em 02/12:** `GET https://fator-x-v2.vercel.app/auth` → **200** servindo o `index.html`, com `x-frame-options: DENY`, `x-content-type-options: nosniff`, `permissions-policy`, `referrer-policy`, `strict-transport-security` e CSP com `frame-ancestors 'none'` **como cabeçalho HTTP**. O rewrite de SPA funciona.
+  **CORREÇÃO (medida depois, e ela muda o veredito):** esta etapa estava marcada `[x]` com base nesse 200, e o 200 veio por um caminho autenticado. `get_project` do projeto `fator-x-v2` (time `juca1`) devolve `ssoProtection: { enabled: true, deploymentType: "all_except_custom_domains" }` e `domains: ["fator-x-v2.vercel.app", "fator-x-v2-juca1.vercel.app", "fator-x-v2-git-main-juca1.vercel.app"]` — **nenhum domínio próprio**. Com essa configuração a proteção vale para tudo que não é domínio próprio, e os três endereços são `*.vercel.app`. Ou seja: **hoje um visitante anônimo não abre o sistema em nenhum endereço** — recebe a tela de SSO da Vercel. Não consegui confirmar isso com um pedido anônimo deste container (`curl https://fator-x-v2.vercel.app/auth` → `status=000`, o host não é alcançável daqui pela política de rede), então a evidência é a configuração do projeto, não um pedido de fora — **parcialmente NÃO VERIFICADO**.
+  **Para o dono, duas decisões:** (a) apontar um domínio próprio para o projeto, ou baixar a proteção SSO para que o `*.vercel.app` responda ao público; (b) o `index.html` servido declara `canonical`, `og:url` e JSON-LD apontando para `superagent-lab.lovable.app`, não para o host da Vercel. A defasagem do Lovable também não foi medida (host inalcançável deste container) — **NÃO VERIFICADO**.
 - [ ] **091** — CodeQL: publicar o resultado da análise e deixar de ignorar a falha — onda 2 — Alta · **aprovação do dono**
 - [ ] **092** — Parar de regravar a baseline visual imediatamente antes de compará-la — onda 2 — Alta · **aprovação do dono**
 - [?] **093** — Fazer o teste de RLS gritar em vez de pular em silêncio — onda 2 — Alta · PR #322 aberta
@@ -278,7 +286,7 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **116** — Rate limit real (compartilhado) para os endpoints que gastam dinheiro — onda 2 — Média · **aprovação do dono**
 - [ ] **117** — Tirar a chave `anon` embutida das funções `SECURITY DEFINER` de alerta — onda 2 — Média · **aprovação do dono**
 - [?] **118** — Upload com `upsert: true` sem policy de UPDATE: alinhar código e policy — onda 2 — Média · **aprovação do dono** · PR #329 aberta · **não precisa do dono** (removeu uso; não acrescentou policy)
-  Os dois diffs possíveis eram opostos e o plano manda decidir por medição. **Medido em `storage.objects`:** o bucket `knowledge-uploads` tem exatamente 3 policies — SELECT, INSERT, DELETE, **nenhuma de UPDATE**. E só **um** ponto escreve no bucket, e nunca reenvia (o caminho inclui `ingestion.id`, UUID novo por chamada; `retryIngestion` não reenvia). Logo `upsert: true` era código morto → removido, em vez de ampliar permissão. Corrigido também o comentário que afirmava reupload, comportamento que as policies tornam impossível.
+  Os dois diffs possíveis eram opostos e o plano manda decidir por medição. **Medido em `storage.objects`:** o bucket `knowledge-uploads` tem exatamente 3 policies — SELECT, INSERT, DELETE, **nenhuma de UPDATE**. **CORREÇÃO:** escrevi que só **um** ponto escreve no bucket. São **dois**. O segundo é `supabase/functions/notebook-podcast-generate/index.ts:298`, que grava `podcasts/<workspace_id>/<row.id>.mp3` com `upsert: true` usando `service_role` — e `service_role` passa por cima da RLS de storage, então a ausência de policy de UPDATE não o barra. Como ele regrava o mesmo caminho quando o podcast é gerado de novo, o `upsert: true` dele é **necessário** e foi deixado como está. O ponto do front (`src/services/documentIngestionService.ts`) é que nunca reenvia (o caminho inclui `ingestion.id`, UUID novo por chamada; `retryIngestion` não reenvia). Logo `upsert: true` era código morto → removido, em vez de ampliar permissão. Corrigido também o comentário que afirmava reupload, comportamento que as policies tornam impossível.
 - [ ] **119** — Congelar o mapa rota → permissão num teste, antes de mexer em qualquer rota — onda 2 — Alta
 - [ ] **120** — Guardar as 8 rotas de alto risco que não têm RBAC nenhum — onda 2 — Alta
 - [ ] **121** — Separar as 26 rotas de `settings.api_keys` em três grupos, com as permissões que já existem — onda 2 — Alta
