@@ -160,8 +160,8 @@
     },
     {
       "path": "supabase/functions/agent-eval-runner/index.ts",
-      "bytes": 12077,
-      "sha256": "085f2cfea22081e521860795f12eebd44228c2f54d4d02f0035dd381241d9a26"
+      "bytes": 12704,
+      "sha256": "dc5578616de289aa9bfcfdbba551f821a691074bc402bc2e280c824012de84ee"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -709,7 +709,7 @@
       "name": "agent-eval-runner",
       "entrypoint": "supabase/functions/agent-eval-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "3fdf003306bcc1a330bdec7d70d1dea9f6d1f0815e5dc384939c59b9d9aca4a5",
+      "source_sha256": "3c3bb0f2afed01c3598f5e8c5af86cf06340d3185540d1b1d8f69313f53b6e7b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2664,5 +2664,5 @@
       ]
     }
   ],
-  "manifest_sha256": "4a462ce313a5fc19f088da36f5058497804272dd8bffcbc588bcd405503eab6c"
+  "manifest_sha256": "a54f647d56bc1bf5cb70e72fccd8e1b1da5de006b7cf78d5a5e0ff495392dde0"
 }

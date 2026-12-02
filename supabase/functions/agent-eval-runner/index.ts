@@ -198,9 +198,11 @@ Deno.serve(async (req) => {
 
     const { data: agent, error: agErr } = await admin
       .from('agents')
-      .select('id, model, config, workspace_id')
+      .select('id, model, config, workspace_id, user_id')
       .eq('id', agent_id)
       .single();
+    // Mensagem unica para "nao existe" e "nao e seu": distinguir as duas confirmava
+    // ao chamador que um id existe no workspace de outro cliente.
     if (agErr || !agent) throw new Error('Agente não encontrado');
 
     // Etapa 075 do docs/qa/04-PLANO.md (TEN-03, parte 2 de 3). Dataset e agente eram
@@ -220,8 +222,14 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!membership) throw new Error('Dataset não encontrado');
 
-    if (agent.workspace_id !== dataset.workspace_id) {
-      throw new Error('Agente e dataset pertencem a workspaces diferentes');
+    // `agents.workspace_id` e NULLABLE (schema_baseline) e existem linhas com nulo
+    // em producao — e o que as etapas 083/084 tratam. Recusar por `!==` quebraria a
+    // avaliacao desses agentes legitimos, entao o nulo cai na regra de autoria, que
+    // e a mesma que a RLS de `agents` usa (`user_id = auth.uid()`).
+    const mesmoWorkspace = agent.workspace_id === dataset.workspace_id;
+    const semWorkspaceMasDoChamador = agent.workspace_id === null && agent.user_id === userId;
+    if (!mesmoWorkspace && !semWorkspaceMasDoChamador) {
+      throw new Error('Agente não encontrado');
     }
 
     const items = (dataset.items as EvalItem[]) ?? [];
