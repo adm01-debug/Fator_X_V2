@@ -6,9 +6,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
 export type IngestionStatus =
-  | 'pending' | 'uploading' | 'parsing' | 'ocr'
-  | 'chunking' | 'embedding' | 'ready' | 'error' | 'cancelled';
-
+  | 'pending'
+  | 'uploading'
+  | 'parsing'
+  | 'ocr'
+  | 'chunking'
+  | 'embedding'
+  | 'ready'
+  | 'error'
+  | 'cancelled';
 
 export type ExtractionMethod = 'text' | 'ocr' | 'hybrid' | 'docx';
 
@@ -48,22 +54,26 @@ export async function listIngestions(collectionId?: string): Promise<DocumentIng
   return (data ?? []) as DocumentIngestion[];
 }
 
-export function subscribeIngestions(
-  userId: string,
-  onChange: (row: DocumentIngestion) => void,
-) {
+export function subscribeIngestions(userId: string, onChange: (row: DocumentIngestion) => void) {
   const channel = supabase
     .channel(`ingestions:${userId}`)
     .on(
       'postgres_changes',
-      { event: '*', schema: 'public', table: 'document_ingestions', filter: `user_id=eq.${userId}` },
+      {
+        event: '*',
+        schema: 'public',
+        table: 'document_ingestions',
+        filter: `user_id=eq.${userId}`,
+      },
       (payload) => {
         const row = (payload.new ?? payload.old) as DocumentIngestion | undefined;
         if (row) onChange(row);
       },
     )
     .subscribe();
-  return () => { supabase.removeChannel(channel); };
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
@@ -91,7 +101,8 @@ async function rasterizePdfPages(file: File): Promise<Array<{ page: number; png_
     await page.render({ canvasContext: ctx, viewport, canvas }).promise;
     const dataUrl = canvas.toDataURL('image/png');
     out.push({ page: p, png_base64: dataUrl.split(',')[1] });
-    canvas.width = 0; canvas.height = 0;
+    canvas.width = 0;
+    canvas.height = 0;
   }
   return out;
 }
@@ -156,9 +167,19 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   // 2. Upload no bucket (path: {user_id}/{ingestion_id}/{filename})
   const storagePath = `${user.id}/${ingestion.id}/${file.name}`;
   opts.onStage?.('uploading');
+  // Etapa 118 do `docs/qa/04-PLANO.md` (STOR-01). Era `upsert: true`, e isso era código
+  // morto que piorava o diagnóstico. `upsert` só tem efeito quando o objeto já existe, e
+  // nesse caso a operação é um UPDATE — para o qual o bucket NÃO tem policy.
+  // Medido em produção em 02/12/2026 (`storage.objects`): existem exatamente 3 policies
+  // para `knowledge-uploads` — SELECT, INSERT e DELETE. Nenhuma de UPDATE.
+  // E colisão não acontece: `storagePath` inclui `ingestion.id`, que é um UUID novo a
+  // cada chamada, e `retryIngestion` não reenvia o arquivo (reaproveita `storage_path`).
+  // Único ponto de escrita no bucket em todo o repo (conferido por grep).
+  // Com `upsert: false`, uma colisão hipotética devolve "objeto já existe", tratável no
+  // `if (up.error)` abaixo, em vez de um erro de RLS opaco.
   const up = await supabase.storage.from('knowledge-uploads').upload(storagePath, file, {
     contentType: mime,
-    upsert: true,
+    upsert: false,
   });
   if (up.error) {
     await supabase
@@ -188,7 +209,6 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
       },
     });
 
-
   let res = await callParse();
 
   // 4. Retry com OCR se PDF escaneado
@@ -200,7 +220,9 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
         const raw = await ctx.text();
         errBody = raw ? JSON.parse(raw) : null;
       }
-    } catch { /* ignore parse */ }
+    } catch {
+      /* ignore parse */
+    }
 
     if (errBody?.error === 'ocr_pages_required' && mime === 'application/pdf') {
       opts.onStage?.('rasterizing');
@@ -218,10 +240,18 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 
   // 5. Fetch estado final
   const { data: final } = await supabase
-    .from('document_ingestions').select('*').eq('id', ingestion.id).maybeSingle();
+    .from('document_ingestions')
+    .select('*')
+    .eq('id', ingestion.id)
+    .maybeSingle();
   const finalRow = (final ?? ingestion) as DocumentIngestion;
-  // Reupload/upsert pode ter substituído o binário no mesmo storage_path — invalida cache
-  // para que futuras citações gerem uma signed URL fresca contra a nova versão do arquivo.
+  // Etapa 118 (STOR-01). O comentário anterior aqui dizia que "reupload/upsert pode ter
+  // substituído o binário no mesmo storage_path" — descrevia um comportamento que as
+  // policies do bucket tornam impossível (não há policy de UPDATE) e que nenhum caminho
+  // do código exercita. Era documentação afirmando o contrário do que o sistema faz.
+  // O motivo real de invalidar o cache é outro e continua valendo: o `document_id` só
+  // passa a existir depois do parse, então qualquer signed URL guardada antes disso foi
+  // gerada para um estado anterior da ingestão.
   if (finalRow.document_id) {
     const { invalidateSignedUrlForDocument } = await import('@/lib/signedUrlCache');
     await invalidateSignedUrlForDocument(finalRow.document_id);
@@ -231,7 +261,10 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 
 export async function retryIngestion(id: string): Promise<void> {
   const { data: ing, error } = await supabase
-    .from('document_ingestions').select('*').eq('id', id).maybeSingle();
+    .from('document_ingestions')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (error || !ing) throw error ?? new Error('Ingestion não encontrada');
   if (!ing.storage_path) throw new Error('Storage path ausente — reenvie o arquivo.');
   await supabase
@@ -256,11 +289,28 @@ export async function retryIngestion(id: string): Promise<void> {
 
 export async function deleteIngestion(ing: DocumentIngestion): Promise<void> {
   if (ing.storage_path) {
-    await supabase.storage.from('knowledge-uploads').remove([ing.storage_path]).catch(() => {});
+    await supabase.storage
+      .from('knowledge-uploads')
+      .remove([ing.storage_path])
+      .catch(() => {});
   }
   if (ing.document_id) {
-    await supabase.from('chunks').delete().eq('document_id', ing.document_id).then(() => {}, () => {});
-    await supabase.from('documents').delete().eq('id', ing.document_id).then(() => {}, () => {});
+    await supabase
+      .from('chunks')
+      .delete()
+      .eq('document_id', ing.document_id)
+      .then(
+        () => {},
+        () => {},
+      );
+    await supabase
+      .from('documents')
+      .delete()
+      .eq('id', ing.document_id)
+      .then(
+        () => {},
+        () => {},
+      );
   }
   const { error } = await supabase.from('document_ingestions').delete().eq('id', ing.id);
   if (error) throw error;
@@ -277,7 +327,6 @@ export function statusLabel(s: IngestionStatus): string {
     ready: 'Pronto',
     error: 'Erro',
     cancelled: 'Cancelado',
-
   };
   return map[s];
 }
@@ -362,5 +411,7 @@ export function subscribeIngestionEvents(
       },
     )
     .subscribe();
-  return () => { supabase.removeChannel(channel); };
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
