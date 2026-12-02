@@ -92,7 +92,7 @@
    "nome": "agent-conversational-builder",
    "entrada": "supabase/functions/agent-conversational-builder/index.ts",
    "arquivos": 1,
-   "linhas": 146,
+   "linhas": 158,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -119,7 +119,7 @@
    "nome": "agent-eval-runner",
    "entrada": "supabase/functions/agent-eval-runner/index.ts",
    "arquivos": 1,
-   "linhas": 293,
+   "linhas": 315,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -505,7 +505,7 @@
    "nome": "code-interpreter-execute",
    "entrada": "supabase/functions/code-interpreter-execute/index.ts",
    "arquivos": 1,
-   "linhas": 417,
+   "linhas": 436,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1070,7 +1070,7 @@
    "nome": "global-search",
    "entrada": "supabase/functions/global-search/index.ts",
    "arquivos": 1,
-   "linhas": 375,
+   "linhas": 387,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1595,7 +1595,7 @@
    "nome": "notebook-podcast-generate",
    "entrada": "supabase/functions/notebook-podcast-generate/index.ts",
    "arquivos": 1,
-   "linhas": 323,
+   "linhas": 338,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2073,7 +2073,7 @@
    "nome": "rag-rerank",
    "entrada": "supabase/functions/rag-rerank/index.ts",
    "arquivos": 1,
-   "linhas": 151,
+   "linhas": 173,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2780,7 +2780,7 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 176,
+   "linhas": 189,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

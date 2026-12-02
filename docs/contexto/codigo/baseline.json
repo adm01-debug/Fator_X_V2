@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "200caea2f91ced70048b9e12eb8ef2fc6d39dab6",
+  "commit": "05ac47e7a332c64a741b120508e52cd8bbb45aa8",
   "branch": "main",
-  "data_commit": "2026-12-02T08:16:02-03:00",
+  "data_commit": "2026-12-02T08:23:06-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "05ac47e",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)"
+   },
+   {
+    "sha": "f031c32",
+    "data": "2026-12-02",
+    "assunto": "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)"
+   },
    {
     "sha": "200caea",
     "data": "2026-12-02",
@@ -121,23 +131,13 @@
     "sha": "0f7860d",
     "data": "2026-11-29",
     "assunto": "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)"
-   },
-   {
-    "sha": "4f257b0",
-    "data": "2026-11-29",
-    "assunto": "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)"
-   },
-   {
-    "sha": "1570a29",
-    "data": "2026-11-29",
-    "assunto": "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)"
    }
   ],
-  "arquivos_mudados_7d": 254,
+  "arquivos_mudados_7d": 261,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 41
+    "mudancas": 42
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 41
+    "mudancas": 42
    },
    {
     "arquivo": "package-lock.json",
@@ -246,6 +246,14 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 5
    },
@@ -282,15 +290,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 174
+    "commits": 176
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2127,
+  "arquivos_total": 2128,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330228,
+  "linhas_codigo": 330343,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 385,
+  "migrations": 386,
   "cron_jobs": 40,
   "testes": 272,
   "workflows": 15,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33947
+   "linhas": 34062
   },
   "tailwind.config.ts": {
    "arquivos": 1,

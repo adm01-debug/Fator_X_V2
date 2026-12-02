@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "200caea2f91ced70048b9e12eb8ef2fc6d39dab6",
+  "sha": "05ac47e7a332c64a741b120508e52cd8bbb45aa8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 11:16 UTC",
-  "files_total": 2132,
-  "code_files": 1895,
-  "code_lines": 375600
+  "generated_at": "2026-12-02 11:23 UTC",
+  "files_total": 2133,
+  "code_files": 1896,
+  "code_lines": 375782
  },
  "version": "1.3.2",
- "facts_hash": "f8e2006ad2cd8e8f",
+ "facts_hash": "398a7fe6a53ae2f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 729,
    ".tsx": 717,
-   ".sql": 388,
+   ".sql": 389,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -31459,16 +31459,6 @@
     "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
    },
    {
-    "name": "templates_insert",
-    "table": "agent_templates",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "created_by = auth.uid()",
-    "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
-   },
-   {
     "name": "Admins can insert workspace secrets",
     "table": "workspace_secrets",
     "cmd": "INSERT",
@@ -37987,6 +37977,26 @@
     "using": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid())) OR user_id = auth.uid()",
     "check": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))",
     "src": "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql"
+   },
+   {
+    "name": "templates_insert",
+    "table": "agent_templates",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
+   },
+   {
+    "name": "templates_update",
+    "table": "agent_templates",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = (SELECT auth.uid())",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
    }
   ],
   "triggers": [
@@ -48782,6 +48792,7 @@
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
    "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
+   "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -59246,7 +59257,6 @@
      "HF_API_TOKEN"
     ],
     "external": [
-     "https://api.cohere.ai/v1/…",
      "https://router.huggingface.co/hf-inference/models/…"
     ],
     "invokes": [],
@@ -63696,7 +63706,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33947,
+   "lines": 34062,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -63940,8 +63950,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 385,
-   "lines": 45061,
+   "files": 386,
+   "lines": 45128,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -68500,9 +68510,6 @@
    ],
    "https://${projectRef}.supabase.co": [
     "supabase/functions/rag-ingest/index.ts"
-   ],
-   "https://api.cohere.ai": [
-    "supabase/functions/rag-rerank/index.ts"
    ],
    "https://api.github.com": [
     "src/pages/CodeInterpreterPage.tsx"
@@ -77364,12 +77371,28 @@
     "text": "* Parse raw body without JSON parsing (for webhook HMAC validation)."
    },
    {
+    "file": "supabase/functions/agent-conversational-builder/index.ts",
+    "text": "Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro."
+   },
+   {
+    "file": "supabase/functions/agent-conversational-builder/index.ts",
+    "text": "120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro."
+   },
+   {
+    "file": "supabase/functions/agent-eval-runner/index.ts",
+    "text": "Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado"
+   },
+   {
     "file": "supabase/functions/automation-pipeline/index.ts",
     "text": "* automation-pipeline — executa uma regra de automação (módulo #16)"
    },
    {
     "file": "supabase/functions/bitrix24-webhook/index.ts",
     "text": "─── HMAC validation (Bitrix24 sends application_token in payload) ───"
+   },
+   {
+    "file": "supabase/functions/code-interpreter-execute/index.ts",
+    "text": "Execução simulada por LLM (python/node): 45 s, abaixo do limite de 150 s do Supabase."
    },
    {
     "file": "supabase/functions/crm-bitrix-sync/index.ts",
@@ -77473,6 +77496,10 @@
    },
    {
     "file": "supabase/functions/notebook-podcast-generate/index.ts",
+    "text": "Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:"
+   },
+   {
+    "file": "supabase/functions/notebook-podcast-generate/index.ts",
     "text": "Retry apenas em 429/5xx; erros 4xx são definitivos."
    },
    {
@@ -77534,6 +77561,10 @@
    {
     "file": "supabase/functions/rag-embed-v2/index.ts",
     "text": "devolver resultados errados com aparência de confiança. Quem grava DEVE"
+   },
+   {
+    "file": "supabase/functions/rag-rerank/index.ts",
+    "text": "Tempo-limite por tentativa; esgotou → cai para a camada HF/lexical abaixo."
    },
    {
     "file": "supabase/functions/semantic-search/index.ts",
@@ -91724,6 +91755,21 @@
     "value": "100000"
    },
    {
+    "file": "supabase/functions/agent-conversational-builder/index.ts",
+    "name": "LLM_STREAM_TIMEOUT_MS",
+    "value": "120"
+   },
+   {
+    "file": "supabase/functions/agent-eval-runner/index.ts",
+    "name": "AGENT_TIMEOUT_MS",
+    "value": "60"
+   },
+   {
+    "file": "supabase/functions/agent-eval-runner/index.ts",
+    "name": "JUDGE_TIMEOUT_MS",
+    "value": "30"
+   },
+   {
     "file": "supabase/functions/audio-transcribe/index.ts",
     "name": "WHISPER_MODEL",
     "value": "'openai/whisper-large-v3-turbo'"
@@ -91757,6 +91803,11 @@
     "file": "supabase/functions/code-interpreter-execute/index.ts",
     "name": "TIMEOUT_MS",
     "value": "30"
+   },
+   {
+    "file": "supabase/functions/code-interpreter-execute/index.ts",
+    "name": "SIMULATION_TIMEOUT_MS",
+    "value": "45"
    },
    {
     "file": "supabase/functions/cost-calculator/index.ts",
@@ -91794,6 +91845,11 @@
     "value": "3"
    },
    {
+    "file": "supabase/functions/global-search/index.ts",
+    "name": "RERANK_TIMEOUT_MS",
+    "value": "8"
+   },
+   {
     "file": "supabase/functions/graph-execute/index.ts",
     "name": "MAX_NODES",
     "value": "15"
@@ -91812,6 +91868,16 @@
     "file": "supabase/functions/llm-gateway/index.ts",
     "name": "HF_INJECTION_TIMEOUT_MS",
     "value": "3000"
+   },
+   {
+    "file": "supabase/functions/notebook-podcast-generate/index.ts",
+    "name": "SCRIPT_TIMEOUT_MS",
+    "value": "50"
+   },
+   {
+    "file": "supabase/functions/notebook-podcast-generate/index.ts",
+    "name": "TTS_TIMEOUT_MS",
+    "value": "80"
    },
    {
     "file": "supabase/functions/openclaw-webhook/index.ts",
@@ -92032,6 +92098,16 @@
     "file": "supabase/functions/text-to-speech/index.ts",
     "name": "TTS_TIMEOUT_MS",
     "value": "15000"
+   },
+   {
+    "file": "supabase/functions/visual-search/index.ts",
+    "name": "VISION_TIMEOUT_MS",
+    "value": "45"
+   },
+   {
+    "file": "supabase/functions/visual-search/index.ts",
+    "name": "SEARCH_TIMEOUT_MS",
+    "value": "20"
    },
    {
     "file": "supabase/functions/whatsapp-router/index.ts",
@@ -106805,7 +106881,7 @@
    },
    {
     "file": "supabase/functions/rag-rerank/index.ts",
-    "line": "relevance_score: 1 - (i * 0.05),"
+    "line": "relevance_score: 1 - i * 0.05,"
    },
    {
     "file": "supabase/functions/replay-fork-execute/index.ts",
@@ -120440,16 +120516,6 @@
     "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
    },
    {
-    "name": "templates_insert",
-    "table": "agent_templates",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "created_by = auth.uid()",
-    "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
-   },
-   {
     "name": "Admins can insert workspace secrets",
     "table": "workspace_secrets",
     "cmd": "INSERT",
@@ -126968,6 +127034,26 @@
     "using": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid())) OR user_id = auth.uid()",
     "check": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))",
     "src": "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql"
+   },
+   {
+    "name": "templates_insert",
+    "table": "agent_templates",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
+   },
+   {
+    "name": "templates_update",
+    "table": "agent_templates",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = (SELECT auth.uid())",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
    }
   ],
   "db_triggers": [
@@ -137238,9 +137324,11 @@
      "authenticated: is_public = true OR created_by = auth.uid()"
     ],
     "INSERT": [
-     "authenticated: created_by = auth.uid()"
+     "authenticated: created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT "
     ],
-    "UPDATE": [],
+    "UPDATE": [
+     "authenticated: created_by = (SELECT auth.uid())"
+    ],
     "DELETE": []
    },
    "agent_traces": {
@@ -190788,7 +190876,7 @@
   },
   "supabase/functions/agent-conversational-builder/index.ts": {
    "path": "supabase/functions/agent-conversational-builder/index.ts",
-   "lines": 146,
+   "lines": 158,
    "errors": [
     "OPENROUTER_API_KEY not configured"
    ],
@@ -190799,6 +190887,12 @@
      "body": "{ messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z.union([z.string(), z.array(z.record(z.unknown())), z.null()]).optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.unknown()).nullable().optional(), }",
      "refines": [],
      "chain": []
+    }
+   ],
+   "params": [
+    {
+     "name": "LLM_STREAM_TIMEOUT_MS",
+     "value": "120"
     }
    ],
    "status_values": [
@@ -190863,11 +190957,15 @@
      "kind": "escreve"
     }
    ],
+   "rule_comments": [
+    "Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.",
+    "120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro."
+   ],
    "doc": "Agent Conversational Builder — chat-to-agent via Lovable AI"
   },
   "supabase/functions/agent-eval-runner/index.ts": {
    "path": "supabase/functions/agent-eval-runner/index.ts",
-   "lines": 293,
+   "lines": 315,
    "tables": [
     {
      "table": "agent_eval_datasets",
@@ -190929,6 +191027,16 @@
      "chain": []
     }
    ],
+   "params": [
+    {
+     "name": "AGENT_TIMEOUT_MS",
+     "value": "60"
+    },
+    {
+     "name": "JUDGE_TIMEOUT_MS",
+     "value": "30"
+    }
+   ],
    "status_values": [
     {
      "field": "role",
@@ -190960,6 +191068,9 @@
      "value": "failed",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado"
    ],
    "doc": "Eval Suite runner — executa dataset contra agente + LLM-as-judge",
    "uses_service_role": true
@@ -192042,7 +192153,7 @@
   },
   "supabase/functions/code-interpreter-execute/index.ts": {
    "path": "supabase/functions/code-interpreter-execute/index.ts",
-   "lines": 417,
+   "lines": 436,
    "tables": [
     {
      "table": "code_executions",
@@ -192082,6 +192193,10 @@
     {
      "name": "TIMEOUT_MS",
      "value": "30"
+    },
+    {
+     "name": "SIMULATION_TIMEOUT_MS",
+     "value": "45"
     }
    ],
    "status_values": [
@@ -192115,6 +192230,9 @@
      "value": "stdout",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Execução simulada por LLM (python/node): 45 s, abaixo do limite de 150 s do Supabase."
    ]
   },
   "supabase/functions/computer-use-execute/index.ts": {
@@ -193519,7 +193637,7 @@
   },
   "supabase/functions/global-search/index.ts": {
    "path": "supabase/functions/global-search/index.ts",
-   "lines": 375,
+   "lines": 387,
    "tables": [
     {
      "table": "agents",
@@ -193601,6 +193719,12 @@
      "body": "{ query: z.string().max(500).default(''), limit: z.number().int().min(1).max(20).default(8), semantic: z.boolean().optional(), }",
      "refines": [],
      "chain": []
+    }
+   ],
+   "params": [
+    {
+     "name": "RERANK_TIMEOUT_MS",
+     "value": "8"
     }
    ],
    "status_values": [
@@ -194955,7 +195079,7 @@
   },
   "supabase/functions/notebook-podcast-generate/index.ts": {
    "path": "supabase/functions/notebook-podcast-generate/index.ts",
-   "lines": 323,
+   "lines": 338,
    "tables": [
     {
      "table": "collections",
@@ -195049,6 +195173,16 @@
      "chain": []
     }
    ],
+   "params": [
+    {
+     "name": "SCRIPT_TIMEOUT_MS",
+     "value": "50"
+    },
+    {
+     "name": "TTS_TIMEOUT_MS",
+     "value": "80"
+    }
+   ],
    "status_values": [
     {
      "field": "status",
@@ -195099,6 +195233,7 @@
    "rule_comments": [
     "2. Coleta notas + snippets de documentos do notebook (limite 40 fontes).",
     "- Rate limit: 1 geração em andamento por usuário/notebook (checa `status IN (queued,generating)`).",
+    "Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:",
     "Retry apenas em 429/5xx; erros 4xx são definitivos."
    ],
    "pagination": [
@@ -196007,7 +196142,7 @@
   },
   "supabase/functions/rag-rerank/index.ts": {
    "path": "supabase/functions/rag-rerank/index.ts",
-   "lines": 151,
+   "lines": 173,
    "tables": [
     {
      "table": "workspace_members",
@@ -196030,7 +196165,6 @@
     ]
    },
    "external_urls": [
-    "https://api.cohere.ai/v1/…",
     "https://router.huggingface.co/hf-inference/models/…"
    ],
    "env": [
@@ -196045,11 +196179,14 @@
      "chain": []
     }
    ],
+   "rule_comments": [
+    "Tempo-limite por tentativa; esgotou → cai para a camada HF/lexical abaixo."
+   ],
    "temporal": [
     "const timeout = setTimeout(() => controller.abort(), 5000);"
    ],
    "percents": [
-    "relevance_score: 1 - (i * 0.05),"
+    "relevance_score: 1 - i * 0.05,"
    ],
    "pagination": [
     "1"
@@ -197772,7 +197909,7 @@
   },
   "supabase/functions/visual-search/index.ts": {
    "path": "supabase/functions/visual-search/index.ts",
-   "lines": 176,
+   "lines": 189,
    "zod": [
     {
      "name": "VisualSearchBodySchema",
@@ -197780,6 +197917,16 @@
      "body": "{ image: z.string().min(1).max(20_000_000), hint: z.string().max(2000).optional(), knowledge_base_id: z.string().uuid().nullable().optional(), top_k: z.number().int().min(1).max(50).optional(), }",
      "refines": [],
      "chain": []
+    }
+   ],
+   "params": [
+    {
+     "name": "VISION_TIMEOUT_MS",
+     "value": "45"
+    },
+    {
+     "name": "SEARCH_TIMEOUT_MS",
+     "value": "20"
     }
    ],
    "status_values": [
@@ -200939,6 +201086,10 @@
    "path": "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
    "lines": 38
   },
+  "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql": {
+   "path": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
+   "lines": 67
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -201100,10 +201251,35 @@
   }
  },
  "git": {
-  "sha": "200caea2f91ced70048b9e12eb8ef2fc6d39dab6",
+  "sha": "05ac47e7a332c64a741b120508e52cd8bbb45aa8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "05ac47e",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)",
+    "files": [
+     "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
+    ]
+   },
+   {
+    "sha": "f031c32",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/agent-conversational-builder/index.ts",
+     "supabase/functions/agent-eval-runner/index.ts",
+     "supabase/functions/code-interpreter-execute/index.ts",
+     "supabase/functions/global-search/index.ts",
+     "supabase/functions/notebook-podcast-generate/index.ts",
+     "supabase/functions/rag-rerank/index.ts",
+     "supabase/functions/visual-search/index.ts"
+    ]
+   },
    {
     "sha": "200caea",
     "date": "2026-12-02",
@@ -201413,32 +201589,12 @@
      "src/pages/AuthPage.tsx",
      "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
     ]
-   },
-   {
-    "sha": "8b096aa",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)",
-    "files": [
-     "src/components/security/TwoFactorSetup.tsx",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
-    ]
-   },
-   {
-    "sha": "1ee94fd",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(interpreter): remove metricas de runtime inventadas (#256)",
-    "files": [
-     "src/pages/CodeInterpreterPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    8
+    9
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -201453,16 +201609,48 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
     "supabase/functions/agent-workflow-runner/index.ts",
     2
    ],
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
+    1
+   ],
+   [
+    "supabase/functions/agent-conversational-builder/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/agent-eval-runner/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/code-interpreter-execute/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/global-search/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/notebook-podcast-generate/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/rag-rerank/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/visual-search/index.ts",
+    1
    ],
    [
     "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql",
@@ -201482,38 +201670,6 @@
    ],
    [
     ".github/workflows/inventario-estado-semanal.yml",
-    1
-   ],
-   [
-    "docs/qa/00-RESUMO.md",
-    1
-   ],
-   [
-    "docs/qa/01-INVENTARIO.md",
-    1
-   ],
-   [
-    "docs/qa/02-CENARIOS.md",
-    1
-   ],
-   [
-    "docs/qa/03-ACHADOS.md",
-    1
-   ],
-   [
-    "docs/qa/04-PLANO.md",
-    1
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
-    1
-   ],
-   [
-    "docs/qa/06-REVALIDACAO.md",
-    1
-   ],
-   [
-    "supabase/functions/slack-alert-dispatcher/index.ts",
     1
    ]
   ]

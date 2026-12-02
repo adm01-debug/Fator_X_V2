@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `200caea2f9` · branch `main` · 2026-12-02 11:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `05ac47e7a3` · branch `main` · 2026-12-02 11:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -15,7 +15,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workspaces` | Users can insert workspaces | INSERT | authenticated | permissive |  | `owner_id = auth.uid()` |
 | `workspace_members` | Members see workspace members | SELECT | authenticated | permissive | `workspace_id IN ( SELECT workspace_id FROM public.workspace_members wm WHERE wm.user_id = auth.uid() )` |  |
 | `agent_templates` | templates_public_select | SELECT | authenticated | permissive | `is_public = true OR created_by = auth.uid()` |  |
-| `agent_templates` | templates_insert | INSERT | authenticated | permissive |  | `created_by = auth.uid()` |
 | `workspace_secrets` | Admins can insert workspace secrets | INSERT | authenticated | permissive |  | `workspace_id IN ( SELECT ws.id FROM public.workspaces ws WHERE ws.owner_id = auth.uid() )` |
 | `workspace_secrets` | Admins can update workspace secrets | UPDATE | authenticated | permissive | `workspace_id IN ( SELECT ws.id FROM public.workspaces ws WHERE ws.owner_id = auth.uid() )` |  |
 | `workspace_secrets` | Admins can delete workspace secrets | DELETE | authenticated | permissive | `workspace_id IN ( SELECT ws.id FROM public.workspaces ws WHERE ws.owner_id = auth.uid() )` |  |
@@ -311,7 +310,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `change_approvals` | Admins insert approvals | INSERT | public | permissive |  | `approver_id = auth.uid() AND EXISTS ( SELECT 1 FROM public.change_requests cr WHERE cr.id = change_id AND public.is_workspace_admin(auth.uid(), cr.workspace_id) )` |
 | `freeze_windows` | Members view freeze windows | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +357 linhas — lista completa em `context.json` | | | | | | |
+| `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
+| … +358 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -3063,7 +3063,7 @@ _nenhum item encontrado_
 | `if (posScore >= 2) return { label: 'positive', score: Math.min(0.95, 0.6 + posScore * 0.1), emoji: '😍' };` | `supabase/functions/nlp-pipeline/index.ts` |
 | `(reviewData.consensus_degree \|\| 85) * 0.9 +` | `supabase/functions/oracle-council/index.ts` |
 | `if (overlap >= chunkSize) overlap = Math.floor(chunkSize * 0.2);` | `supabase/functions/rag-ingest/index.ts` |
-| `relevance_score: 1 - (i * 0.05),` | `supabase/functions/rag-rerank/index.ts` |
+| `relevance_score: 1 - i * 0.05,` | `supabase/functions/rag-rerank/index.ts` |
 | `cost_usd: Math.round(remainingCount * 0.0023 * 1e6) / 1e6,` | `supabase/functions/replay-fork-execute/index.ts` |
 | `const costCents = Math.ceil(tokens * 0.0003); // ~$0.30/1M tokens flash` | `supabase/functions/voice-synthesize/index.ts` |
 
@@ -3288,6 +3288,9 @@ _nenhum item encontrado_
 | `MAX_MEDIUM_STRING` | `5000` | `supabase/functions/_shared/validation.ts` |
 | `MAX_LONG_STRING` | `50000` | `supabase/functions/_shared/validation.ts` |
 | `MAX_MESSAGE_CONTENT` | `100000` | `supabase/functions/_shared/validation.ts` |
+| `LLM_STREAM_TIMEOUT_MS` | `120` | `supabase/functions/agent-conversational-builder/index.ts` |
+| `AGENT_TIMEOUT_MS` | `60` | `supabase/functions/agent-eval-runner/index.ts` |
+| `JUDGE_TIMEOUT_MS` | `30` | `supabase/functions/agent-eval-runner/index.ts` |
 | `WHISPER_MODEL` | `'openai/whisper-large-v3-turbo'` | `supabase/functions/audio-transcribe/index.ts` |
 | `WHISPER_TIMEOUT_MS` | `30000` | `supabase/functions/audio-transcribe/index.ts` |
 | `MAX_CITATIONS` | `8` | `supabase/functions/cerebro-query/index.ts` |
@@ -3295,6 +3298,7 @@ _nenhum item encontrado_
 | `MAX_PROMPT_CHARS` | `32000` | `supabase/functions/cerebro-query/index.ts` |
 | `MAX_CODE_BYTES` | `50` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `TIMEOUT_MS` | `30` | `supabase/functions/code-interpreter-execute/index.ts` |
+| `SIMULATION_TIMEOUT_MS` | `45` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `USD_TO_BRL` | `5.75` | `supabase/functions/cost-calculator/index.ts` |
 | `MAX_ATTEMPTS` | `5` | `supabase/functions/crm-cadence-runner/index.ts` |
 | `OCR_MODEL` | `'ibm-granite/granite-vision-3.3-2b'` | `supabase/functions/doc-ocr/index.ts` |
@@ -3302,10 +3306,13 @@ _nenhum item encontrado_
 | `MAX_BYTES` | `20` | `supabase/functions/doc-parse/index.ts` |
 | `OCR_MIN_TEXT_PER_PAGE` | `40` | `supabase/functions/doc-parse/index.ts` |
 | `OCR_CONCURRENCY` | `3` | `supabase/functions/doc-parse/index.ts` |
+| `RERANK_TIMEOUT_MS` | `8` | `supabase/functions/global-search/index.ts` |
 | `MAX_NODES` | `15` | `supabase/functions/graph-execute/index.ts` |
 | `RATE_LIMIT_MAX` | `30` | `supabase/functions/llm-gateway/index.ts` |
 | `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/llm-gateway/index.ts` |
 | `HF_INJECTION_TIMEOUT_MS` | `3000` | `supabase/functions/llm-gateway/index.ts` |
+| `SCRIPT_TIMEOUT_MS` | `50` | `supabase/functions/notebook-podcast-generate/index.ts` |
+| `TTS_TIMEOUT_MS` | `80` | `supabase/functions/notebook-podcast-generate/index.ts` |
 | `MAX_BODY` | `1024` | `supabase/functions/openclaw-webhook/index.ts` |
 | `REPLAY_WINDOW_MS` | `5` | `supabase/functions/openclaw-webhook/index.ts` |
 | `ORACLE_RATE_LIMIT_MAX` | `10` | `supabase/functions/oracle-council/index.ts` |
@@ -3350,6 +3357,8 @@ _nenhum item encontrado_
 | `STEP_TIMEOUT` | `30000` | `supabase/functions/smolagent-runtime/index.ts` |
 | `MAX_CONTEXT_MESSAGES` | `8` | `supabase/functions/smolagent-runtime/index.ts` |
 | `TTS_TIMEOUT_MS` | `15000` | `supabase/functions/text-to-speech/index.ts` |
+| `VISION_TIMEOUT_MS` | `45` | `supabase/functions/visual-search/index.ts` |
+| `SEARCH_TIMEOUT_MS` | `20` | `supabase/functions/visual-search/index.ts` |
 | `CONTEXT_TURNS` | `10` | `supabase/functions/whatsapp-router/index.ts` |
 | `MAX_INBOUND_AGE_MS` | `5` | `supabase/functions/whatsapp-router/index.ts` |
 | `REPLAY_WINDOW_MS` | `5` | `supabase/functions/whatsapp-webhook/index.ts` |
@@ -4846,4 +4855,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +188 linhas — lista completa em `context.json` | |
+| … +194 linhas — lista completa em `context.json` | |
