@@ -63,7 +63,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Fluxo Git — detalhe em `docs/agentes/github-ci.md`
 
-- Repo `adm01-debug/Fator_X_V2`, `main`, **privado**. Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
+- Repo `adm01-debug/Fator_X_V2`, `main`, **público** (medido em 02/12/2026: a API devolve `"private": false`, `"visibility": "public"`; a decisão de fechar é do dono — etapa 004 do `docs/qa/04-PLANO.md`). Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
   (`github_push_files`: `files` + `delete` num commit); `git push`/`gh` só em repo autorizado na sessão.
 - Nunca commite em `main` (protegida: histórico linear, sem force-push, `enforce_admins` ligado). Só escreva
   em branch que **você** criou nesta sessão; branch alheia ou já existente é somente leitura. Antes do push,
@@ -103,9 +103,11 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Serviços
 
-- **Deploy** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Dois caminhos vivos:
-  Vercel (projeto `fator-x-v2`, time `juca1`, SSO ligado) e Lovable (`docs/RUNBOOK.md`). Edge functions **não**
-  sobem no merge: `bash scripts/deploy-edge-functions.sh` (confira o PROJECT_ID) ou o painel.
+- **Deploy** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Medido em 02/12/2026:
+  **merge em `main` publica produção na Vercel** (projeto `fator-x-v2`, time `juca1`) — 6 deploys `READY` seguidos
+  nesta data, um por merge. Lovable segue como caminho alternativo (`docs/RUNBOOK.md`). Edge functions **sobem
+  no merge** pelo workflow `.github/workflows/edge-deploy.yml` (88 publicadas no run 46870723669), que respeita
+  o `verify_jwt` por função do manifesto; `bash scripts/deploy-edge-functions.sh` é o caminho manual.
 - **Integrações** — ler `docs/agentes/integracoes.md` ao mexer em Slack, Bitrix24, WhatsApp/OpenClaw,
   HuggingFace, LLM gateway, MCP ou A2A. Quase tudo é PARCIAL: confirme o fio antes de prometer.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em settings, branch protection ou workflows.
