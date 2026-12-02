@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b866366ac1de8ebda05990a9e613209f8c8056b6",
+  "sha": "af6ba3c7f900cf7d79bc6a223cd11386a4df31c8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 13:24 UTC",
+  "generated_at": "2026-12-02 14:37 UTC",
   "files_total": 2137,
   "code_files": 1900,
   "code_lines": 376422
@@ -201318,10 +201318,22 @@
   }
  },
  "git": {
-  "sha": "b866366ac1de8ebda05990a9e613209f8c8056b6",
+  "sha": "af6ba3c7f900cf7d79bc6a223cd11386a4df31c8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "af6ba3c",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(qa): estado real do plano, medido em produção (#306)",
+    "files": [
+     "AGENTS.md",
+     "ESTADO-ATUAL.md",
+     "docs/agentes/deploy.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "b866366",
     "date": "2026-12-02",
@@ -201647,27 +201659,12 @@
     "files": [
      "scripts/deploy-edge-functions.sh"
     ]
-   },
-   {
-    "sha": "0f7860d",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/rag-embed-backfill/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    11
-   ],
-   [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    3
+    10
    ],
    [
     "src/components/layout/AppSidebar.tsx",
@@ -201678,12 +201675,32 @@
     3
    ],
    [
+    "AGENTS.md",
+    2
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
     "supabase/functions/agent-workflow-runner/index.ts",
+    2
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
     2
    ],
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "ESTADO-ATUAL.md",
+    1
+   ],
+   [
+    "docs/agentes/deploy.md",
+    1
    ],
    [
     "supabase/functions/_shared/callerIdentity.ts",
@@ -201723,22 +201740,6 @@
    ],
    [
     "supabase/functions/incident-orchestrator/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/openclaw-proxy/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/quick-agent-test/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/workflow-engine-v2/index.ts",
-    1
-   ],
-   [
-    "e2e/security.spec.ts",
     1
    ]
   ]

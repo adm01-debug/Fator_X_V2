@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b866366ac1de8ebda05990a9e613209f8c8056b6",
+  "commit": "af6ba3c7f900cf7d79bc6a223cd11386a4df31c8",
   "branch": "main",
-  "data_commit": "2026-12-02T09:47:30-03:00",
+  "data_commit": "2026-12-02T11:15:29-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "af6ba3c",
+    "data": "2026-12-02",
+    "assunto": "docs(qa): estado real do plano, medido em produção (#306)"
+   },
    {
     "sha": "b866366",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "5af8de6",
     "data": "2026-11-29",
     "assunto": "fix(bitrix24): aceita action=status no schema de query (#269)"
-   },
-   {
-    "sha": "709807e",
-    "data": "2026-11-29",
-    "assunto": "fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)"
    }
   ],
-  "arquivos_mudados_7d": 277,
+  "arquivos_mudados_7d": 279,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -192,7 +192,7 @@
     "mudancas": 6
    },
    {
-    "pasta": "scripts/automation.config.json",
+    "pasta": "AGENTS.md",
     "mudancas": 5
    }
   ],
@@ -246,6 +246,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 5
    },
@@ -267,10 +271,6 @@
    },
    {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "AGENTS.md",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 181
+    "commits": 182
    },
    {
     "autor": "dependabot[bot]",

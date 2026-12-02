@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b866366ac1de8ebda05990a9e613209f8c8056b6` (2026-12-02T09:47:30-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `af6ba3c7f900cf7d79bc6a223cd11386a4df31c8` (2026-12-02T11:15:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -438,8 +438,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16220 nós · 41534 arestas · 1449 comunidades · grafo do commit `b866366a`
-- comunidades maiores: react (360), lucide-react (348), App.tsx (252), ref_https (180), SuperCerebroPage.tsx (172), AgentDetailPage.tsx (136), .from (120), handleCorsPreflight (119), cn (109), BCPPage.tsx (104), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (103), constantTimeEqual (102)
+- 16221 nós · 41544 arestas · 1434 comunidades · grafo do commit `af6ba3c7`
+- comunidades maiores: input.tsx (335), badge.tsx (284), App.tsx (247), logger.ts (223), ref_https (181), lucide-react (163), fromTable (156), agentTypes.ts (136), getWorkspaceId (131), services/index.ts (114), cn (114), AgentBuilder.tsx (111)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -456,9 +456,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/App.tsx (6)
 - supabase/functions/agent-workflow-runner/index.ts (6)
 - supabase/functions/workflow-engine-v2/index.ts (6)
+- AGENTS.md (5)
 - scripts/automation.config.json (5)
 - supabase/functions/agent-conversational-builder/index.ts (5)
-- supabase/functions/code-interpreter-execute/index.ts (5)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -522,7 +522,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Documentos (raiz e docs/)
 - `.github/PULL_REQUEST_TEMPLATE.md` (31 linhas)
 - `.github/pull_request_template.md` (26 linhas)
-- `AGENTS.md` — AGENTS.md — Fator X V2 (Nexus Agents Studio) (135 linhas)
+- `AGENTS.md` — AGENTS.md — Fator X V2 (Nexus Agents Studio) (137 linhas)
 - `BACKLOG-10-10.md` — 🎯 Backlog 10/10 — Nexus Agents Studio / FATOR X (166 linhas)
 - `CHANGELOG.md` — Changelog (190 linhas)
 - `CLAUDE.md` (2 linhas)
@@ -530,7 +530,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CONTRIBUTING.md` — Guia de Contribuição — Nexus / Agent Studio (53 linhas)
 - `COVERAGE-REPORT.md` — 📊 Coverage Report — Nexus Agents Studio / FATOR X (101 linhas)
 - `DESIGN.md` — 🎨 DESIGN.md — Nexus Agents Studio / FATOR X (516 linhas)
-- `ESTADO-ATUAL.md` — ESTADO ATUAL DO SISTEMA — Fator X V2 / Nexus Agents Studio (468 linhas)
+- `ESTADO-ATUAL.md` — ESTADO ATUAL DO SISTEMA — Fator X V2 / Nexus Agents Studio (488 linhas)
 - `FUNCIONALIDADES-DO-SISTEMA.md` — 🚀 Nexus Agents Studio — Funcionalidades do Sistema (712 linhas)
 - `GAP-ANALYSIS-GITHUB-TOPICS-AGENT-2026-04-05.md` — 🔍 ANÁLISE EXAUSTIVA: GitHub /topics/agent vs NEXUS AGENTS STUDIO (183 linhas)
 - `HANDOFF-AGENTIC-FRAMEWORK-ANALYSIS.md` — 🔄 HANDOFF: Análise Exaustiva GitHub /topics/agentic-framework (245 linhas)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `af6ba3c` docs(qa): estado real do plano, medido em produção (#306)
 - 2026-12-02 `b866366` fix(seguranca): portão de identidade único nas edges de job (#298)
 - 2026-12-02 `de19419` fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)
 - 2026-12-02 `58d1147` fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `bdbbf21` chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)
 - 2026-12-01 `709d91d` fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)
 - 2026-12-01 `15987ae` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)
-- 2026-11-30 `7037687` fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
