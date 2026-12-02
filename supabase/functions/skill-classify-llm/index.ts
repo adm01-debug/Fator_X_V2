@@ -18,12 +18,11 @@
  *    distinguir "espere" (re-tentável) de "acabaram os créditos" (fatal).
  */
 import { z } from 'https://esm.sh/zod@3.23.8';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
+  authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
   fetchWithTimeout,
-  getAuthUserId,
   getCorsHeaders,
   getRateLimitIdentifier,
   requireEnv,
@@ -130,23 +129,12 @@ function json(body: unknown, status: number, cors: Record<string, string>, extra
  * `llm-gateway` (`checkBudget`): o orcamento recusa, nao derruba.
  */
 async function checkWorkspaceBudget(
-  req: Request,
-  userId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cliente do supabase-js vindo do helper de auth; tipar aqui nao agrega.
+  supabase: any,
+  workspaceId: string | null,
 ): Promise<{ allowed: boolean; reason?: string }> {
+  if (!workspaceId) return { allowed: true };
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) return { allowed: true };
-    const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: member } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', userId)
-      .limit(1)
-      .maybeSingle();
-    const workspaceId = member?.workspace_id;
-    if (!workspaceId) return { allowed: true };
     const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
     if (bs && bs.configured && !bs.allowed) {
       return { allowed: false, reason: bs.reason || 'budget_exceeded' };
@@ -164,9 +152,14 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
 
   try {
-    // verify_jwt = false é o padrão do deploy; a validação é feita aqui.
-    const userId = await getAuthUserId(req);
-    if (!userId) return json({ error: 'Não autenticado' }, 401, corsHeaders);
+    // `verify_jwt` do gateway NAO e tratado como defesa: medido em 01/12, ele nao
+    // barra requisicao sem cabecalho de autorizacao (docs/qa/06-REVALIDACAO.md
+    // §1.2). Quem autentica e este codigo. O `getAuthUserId` anterior validava o
+    // token de verdade, mas nao resolvia workspace — e sem workspace nao havia
+    // como aplicar orcamento nem dizer de quem e a classificacao.
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const userId = auth.user!.id;
 
     // Limite por usuário autenticado, não por IP: o identificador de IP
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
@@ -176,7 +169,7 @@ Deno.serve(async (req) => {
     // Orcamento antes da chamada paga. Nao roteia pelo llm-gateway porque a
     // chamada usa `tools`/`tool_choice` e o gateway nao repassa `tools`: o
     // veredito voltaria em texto livre e o parser quebraria em silencio.
-    const budget = await checkWorkspaceBudget(req, userId);
+    const budget = await checkWorkspaceBudget(auth.supabase, auth.workspaceId);
     if (!budget.allowed) {
       return json(
         { error: 'Orçamento do workspace esgotado', reason: budget.reason ?? 'budget_exceeded' },
