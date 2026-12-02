@@ -181,6 +181,7 @@
     "src/hooks/useAgentWorkflows.ts"
    ],
    "chamada_por_edges": [
+    "cron-executor",
     "synthetic-runner"
    ],
    "chamada_por_sql_ou_cron": false,
@@ -710,7 +711,7 @@
    "nome": "cron-executor",
    "entrada": "supabase/functions/cron-executor/index.ts",
    "arquivos": 1,
-   "linhas": 217,
+   "linhas": 291,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -726,7 +727,10 @@
     "SUPABASE_URL"
    ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "agent-workflow-runner",
+    "smolagent-runtime"
+   ],
    "hosts_externos": [],
    "usa_shared": [
     "mod.ts",
@@ -736,7 +740,7 @@
     "src/services/cronSchedulerService.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 0
   },
@@ -2636,6 +2640,7 @@
    ],
    "chamada_por_edges": [
     "a2a-server",
+    "cron-executor",
     "workflow-engine-v2"
    ],
    "chamada_por_sql_ou_cron": false,

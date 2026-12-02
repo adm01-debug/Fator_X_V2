@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 385,
+ "migrations": 387,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -1271,6 +1271,12 @@
    "nome": "cost-baselines-daily",
    "agenda": "0 3 * * *",
    "migration": "20260418011629_10215e66-8af6-43ef-8878-dfad3008e2ef.sql"
+  },
+  {
+   "nome": "cron-executor-tick",
+   "agenda": "* * * * *",
+   "migration": "20261201020000_agendar_cron_executor.sql",
+   "chama_edge": "cron-executor"
   },
   {
    "nome": "detect-health-trend-every-15min",

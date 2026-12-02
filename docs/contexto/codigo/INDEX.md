@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f031c32ef1b298e1012ca7ea6dcb72e1278812a5` (2026-12-02T08:23:03-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d413842643f2a9c458dbd8145b4db89ecb3ec014` (2026-12-02T08:33:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1446), SQL (388), Markdown (146), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1446), SQL (390), Markdown (146), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2127 |
+| arquivos_total | 2129 |
 | arquivos_codigo | 1506 |
-| linhas_codigo | 330343 |
+| linhas_codigo | 330417 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,8 +46,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 76 |
 | edge_functions | 88 |
 | tabelas | 328 |
-| migrations | 385 |
-| cron_jobs | 40 |
+| migrations | 387 |
+| cron_jobs | 41 |
 | testes | 272 |
 | workflows | 15 |
 | scripts | 47 |
@@ -295,7 +295,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `crm-bitrix-sync` — tabelas: crm_activities, workspace_secrets; chamada por 1 arquivo(s) do front
 - `crm-cadence-runner` — tabelas: crm_activities, crm_cadence_enrollments, crm_cadence_runs, crm_cadence_steps, crm_cadences, crm_companies, crm_contacts, crm_deals, slack_channel_routes; chamada por 1 arquivo(s) do front
 - `crm-enrich` — tabelas: crm_activities, crm_companies, crm_contacts; chamada por 1 arquivo(s) do front
-- `cron-executor` — tabelas: cron_schedule_executions, cron_schedules; chamada por 1 arquivo(s) do front
+- `cron-executor` — tabelas: cron_schedule_executions, cron_schedules; chamada por 1 arquivo(s) do front, por SQL/cron
 - `datahub-mcp-server` — tabelas: -; chamada por 2 arquivo(s) do front
 - `datahub-query` — tabelas: -; chamada por 12 arquivo(s) do front
 - `doc-ocr` — tabelas: -; chamada por 0 arquivo(s) do front
@@ -373,6 +373,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `cleanup-orphan-sessions` */10 * * * * (20260712221325_43a8ea08-bda6-4ab8-a468-36bd9d01b3d3.sql)
 - `cost-anomalies-15min` */15 * * * * (20260418011629_10215e66-8af6-43ef-8878-dfad3008e2ef.sql)
 - `cost-baselines-daily` 0 3 * * * (20260418011629_10215e66-8af6-43ef-8878-dfad3008e2ef.sql)
+- `cron-executor-tick` * * * * * → edge cron-executor (20261201020000_agendar_cron_executor.sql)
 - `detect-health-trend-every-15min` */15 * * * * (20260722150725_4521cb94-3976-49fb-bb41-77e85d84133d.sql)
 - `detect-slo-breach-every-15min` 3,18,33,48 * * * * (20260722155416_27f52f22-f229-45f3-bb70-630ae935d1d7.sql)
 - `detect-slow-queries-every-15min` */15 * * * * (20260722131714_a629dcc0-0085-420c-b3e8-cd4aa9ba2a44.sql)
@@ -437,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16208 nós · 41506 arestas · 1437 comunidades · grafo do commit `f031c32e`
+- 16210 nós · 41506 arestas · 1439 comunidades · grafo do commit `d4138426`
 - comunidades maiores: badge.tsx (278), react (273), ref_https (207), lucide-react (204), App.tsx (172), VendorsPage.tsx (169), lib/utils.ts (132), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (128), PageHeader.tsx (120), templateSkillLinkService.ts (120), mod.ts (114), fetchWithTimeout (108)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (42)
+- supabase/deployment-manifest.json (43)
 - package-lock.json (26)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
@@ -590,6 +591,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `d413842` fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)
+- 2026-12-02 `05ac47e` fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)
 - 2026-12-02 `f031c32` fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)
 - 2026-12-02 `200caea` fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)
 - 2026-12-02 `8fc0051` fix(oncall): exige workspace do usuario no plantao (S7) (#292)
@@ -603,8 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `dd3057e` fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)
 - 2026-11-29 `c8bc481` fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)
 - 2026-11-29 `63929d8` fix(tenancy): remove a tela de multi-tenancy ficticia e aponta para Equipe (#274)
-- 2026-11-29 `aa5c973` fix(dr): /disaster-recovery passa a apontar para o DR real (#273)
-- 2026-11-29 `313017f` fix(cost-optimizer): pagina usa gasto, orcamento e anomalias reais (#272)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

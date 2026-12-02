@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f031c32ef1` · branch `main` · 2026-12-02 11:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d413842643` · branch `main` · 2026-12-02 11:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -31,7 +31,7 @@
 | `agent_permissions` | enabled | public: user_id = auth.uid()<br>public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' |
 | `agent_routing_config` | enabled | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>authenticated: public.is_workspace_admin(auth.uid(), workspace_id)<br>service_role: true | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>service_role: true | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>service_role: true | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )<br>service_role: true |
 | `agent_skills` | enabled | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() ) OR current_setting('request.jwt.cla | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin', 'membe | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin', 'membe | public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin') ) OR c |
-| `agent_templates` | enabled | authenticated: is_public = true OR created_by = auth.uid() | authenticated: created_by = auth.uid() | — | — |
+| `agent_templates` | enabled | authenticated: is_public = true OR created_by = auth.uid() | authenticated: created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT  | authenticated: created_by = (SELECT auth.uid()) | — |
 | `agent_traces` | enabled | public: auth.uid() = user_id<br>authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = agent_traces.agent_id AND a.user_id = (SELECT auth.uid()) )<br>authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = agent_traces.agent_id AND public.is_workspace_admin((SELECT auth.uid()),  | authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = agent_traces.agent_id AND a.user_id = (SELECT auth.uid()) ) | — | — |
 | `agent_traces_v2` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `agent_traces_v2_2026_04` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 208 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 209 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -472,7 +472,7 @@
 - `supabase/migrations/20260724000010_lgpd_required_tables.sql`
 - `supabase/migrations/20260724000011_auth_attempts_hardening.sql`
 - `supabase/migrations/20260726161137_21809199-94e6-4a51-ad42-1a224926b6db.sql`
-- … +58 (lista completa em `context.json`)
+- … +59 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

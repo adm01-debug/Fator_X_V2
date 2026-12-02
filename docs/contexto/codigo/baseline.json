@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f031c32ef1b298e1012ca7ea6dcb72e1278812a5",
+  "commit": "d413842643f2a9c458dbd8145b4db89ecb3ec014",
   "branch": "main",
-  "data_commit": "2026-12-02T08:23:03-03:00",
+  "data_commit": "2026-12-02T08:33:24-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d413842",
+    "data": "2026-12-02",
+    "assunto": "fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)"
+   },
+   {
+    "sha": "05ac47e",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)"
+   },
    {
     "sha": "f031c32",
     "data": "2026-12-02",
@@ -121,23 +131,13 @@
     "sha": "e9d6777",
     "data": "2026-11-29",
     "assunto": "fix(seguranca): deploy respeita verify_jwt de cada edge (#264)"
-   },
-   {
-    "sha": "0f7860d",
-    "data": "2026-11-29",
-    "assunto": "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)"
-   },
-   {
-    "sha": "4f257b0",
-    "data": "2026-11-29",
-    "assunto": "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)"
    }
   ],
-  "arquivos_mudados_7d": 260,
+  "arquivos_mudados_7d": 263,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 42
+    "mudancas": 43
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 42
+    "mudancas": 43
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 175
+    "commits": 177
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2127,
+  "arquivos_total": 2129,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330343,
+  "linhas_codigo": 330417,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,8 +322,8 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 385,
-  "cron_jobs": 40,
+  "migrations": 387,
+  "cron_jobs": 41,
   "testes": 272,
   "workflows": 15,
   "scripts": 47,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 34062
+   "linhas": 34136
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f031c32ef1b298e1012ca7ea6dcb72e1278812a5",
+  "sha": "d413842643f2a9c458dbd8145b4db89ecb3ec014",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 11:25 UTC",
-  "files_total": 2132,
-  "code_files": 1895,
-  "code_lines": 375715
+  "generated_at": "2026-12-02 11:34 UTC",
+  "files_total": 2134,
+  "code_files": 1897,
+  "code_lines": 375902
  },
  "version": "1.3.2",
- "facts_hash": "d41cced8d271d931",
+ "facts_hash": "eae209c09c0d74e3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 729,
    ".tsx": 717,
-   ".sql": 388,
+   ".sql": 390,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -31459,16 +31459,6 @@
     "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
    },
    {
-    "name": "templates_insert",
-    "table": "agent_templates",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "created_by = auth.uid()",
-    "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
-   },
-   {
     "name": "Admins can insert workspace secrets",
     "table": "workspace_secrets",
     "cmd": "INSERT",
@@ -37987,6 +37977,26 @@
     "using": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid())) OR user_id = auth.uid()",
     "check": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))",
     "src": "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql"
+   },
+   {
+    "name": "templates_insert",
+    "table": "agent_templates",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
+   },
+   {
+    "name": "templates_update",
+    "table": "agent_templates",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = (SELECT auth.uid())",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
    }
   ],
   "triggers": [
@@ -48781,7 +48791,9 @@
    "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
+   "supabase/migrations/20261201020000_agendar_cron_executor.sql",
    "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
+   "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -63695,7 +63707,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 34062,
+   "lines": 34136,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -63939,8 +63951,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 385,
-   "lines": 45061,
+   "files": 387,
+   "lines": 45174,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -77434,6 +77446,10 @@
    {
     "file": "supabase/functions/crm-enrich/index.ts",
     "text": "* Desliga a camada 3 quando o operador quer apenas o gratuito. */"
+   },
+   {
+    "file": "supabase/functions/cron-executor/index.ts",
+    "text": "Antes estes dois casos apenas atribuiam 'success' sem executar"
    },
    {
     "file": "supabase/functions/datahub-mcp-server/index.ts",
@@ -120505,16 +120521,6 @@
     "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
    },
    {
-    "name": "templates_insert",
-    "table": "agent_templates",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "created_by = auth.uid()",
-    "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql"
-   },
-   {
     "name": "Admins can insert workspace secrets",
     "table": "workspace_secrets",
     "cmd": "INSERT",
@@ -127033,6 +127039,26 @@
     "using": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid())) OR user_id = auth.uid()",
     "check": "workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))",
     "src": "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql"
+   },
+   {
+    "name": "templates_insert",
+    "table": "agent_templates",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
+   },
+   {
+    "name": "templates_update",
+    "table": "agent_templates",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = (SELECT auth.uid())",
+    "check": "created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid()))) ) AND ( COALESCE(is_public, false) = false OR public.is_workspace_admin((SELECT auth.uid())) )",
+    "src": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
    }
   ],
   "db_triggers": [
@@ -137303,9 +137329,11 @@
      "authenticated: is_public = true OR created_by = auth.uid()"
     ],
     "INSERT": [
-     "authenticated: created_by = auth.uid()"
+     "authenticated: created_by = (SELECT auth.uid()) AND ( workspace_id IS NULL OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT "
     ],
-    "UPDATE": [],
+    "UPDATE": [
+     "authenticated: created_by = (SELECT auth.uid())"
+    ],
     "DELETE": []
    },
    "agent_traces": {
@@ -141609,6 +141637,7 @@
    "supabase/migrations/20261129170000_credential_vault_servidor.sql",
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+   "supabase/migrations/20261201020000_agendar_cron_executor.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -192597,7 +192626,7 @@
   },
   "supabase/functions/cron-executor/index.ts": {
    "path": "supabase/functions/cron-executor/index.ts",
-   "lines": 217,
+   "lines": 291,
    "tables": [
     {
      "table": "cron_schedules",
@@ -192640,6 +192669,9 @@
      "value": "active",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "Antes estes dois casos apenas atribuiam 'success' sem executar"
    ],
    "calc_fns": [
     {
@@ -201059,9 +201091,18 @@
    "path": "supabase/migrations/20261201000000_catalogo_de_agentes_por_squad.sql",
    "lines": 62
   },
+  "supabase/migrations/20261201020000_agendar_cron_executor.sql": {
+   "path": "supabase/migrations/20261201020000_agendar_cron_executor.sql",
+   "lines": 46,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261202000000_pricing_com_vigencia.sql": {
    "path": "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
    "lines": 38
+  },
+  "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql": {
+   "path": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
+   "lines": 67
   },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
@@ -201224,10 +201265,30 @@
   }
  },
  "git": {
-  "sha": "f031c32ef1b298e1012ca7ea6dcb72e1278812a5",
+  "sha": "d413842643f2a9c458dbd8145b4db89ecb3ec014",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "d413842",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/cron-executor/index.ts",
+     "supabase/migrations/20261201020000_agendar_cron_executor.sql"
+    ]
+   },
+   {
+    "sha": "05ac47e",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)",
+    "files": [
+     "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql"
+    ]
+   },
    {
     "sha": "f031c32",
     "date": "2026-12-02",
@@ -201538,45 +201599,15 @@
      "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
      "supabase/migrations/20261129160000_totp_correto.sql"
     ]
-   },
-   {
-    "sha": "10a72df",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)",
-    "files": [
-     "src/App.tsx",
-     "src/components/security/TwoFactorChallenge.tsx",
-     "src/components/security/TwoFactorChallengeGate.tsx",
-     "src/contexts/AuthContext.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/pages/AuthPage.tsx",
-     "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
-    ]
-   },
-   {
-    "sha": "8b096aa",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)",
-    "files": [
-     "src/components/security/TwoFactorSetup.tsx",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261129130000_aviso_mfa_admin.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    10
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
-    4
-   ],
-   [
-    "src/App.tsx",
     4
    ],
    [
@@ -201584,7 +201615,7 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "src/App.tsx",
     3
    ],
    [
@@ -201594,6 +201625,18 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "supabase/functions/cron-executor/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261201020000_agendar_cron_executor.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
+    1
    ],
    [
     "supabase/functions/agent-conversational-builder/index.ts",
@@ -201637,14 +201680,6 @@
    ],
    [
     "supabase/functions/geo-code/index.ts",
-    1
-   ],
-   [
-    ".github/workflows/inventario-estado-semanal.yml",
-    1
-   ],
-   [
-    "docs/qa/00-RESUMO.md",
     1
    ]
   ]
