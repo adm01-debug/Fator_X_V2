@@ -150,8 +150,8 @@
     },
     {
       "path": "supabase/functions/agent-conversational-builder/index.ts",
-      "bytes": 6141,
-      "sha256": "852aa061bd031ab044c92d334d81f7f7b3eb78e89fdeb5b96aac12fbb1b0b510"
+      "bytes": 7126,
+      "sha256": "ee835ace40a9078a735fad923b07a508cf2a69416c868a68225077ffb21c4b75"
     },
     {
       "path": "supabase/functions/agent-eval-runner/index.ts",
@@ -340,8 +340,8 @@
     },
     {
       "path": "supabase/functions/kb-translate-article/index.ts",
-      "bytes": 4814,
-      "sha256": "91b34547afd885dd948d91a3024c6c43d76b799ac654c50580fee5b6425025d3"
+      "bytes": 6520,
+      "sha256": "685466bfcfc17e9658b6cebd5f3982d5a8899bba28a147c725e966e34bf3caa2"
     },
     {
       "path": "supabase/functions/lgpd-manager/index.ts",
@@ -350,8 +350,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 62959,
-      "sha256": "4733a93237ab9cfe50c49cdae3498db1a5c0ff786cc103afc50977af322e049c"
+      "bytes": 63493,
+      "sha256": "54fea29e50918d0b29458ea5ceb9479fe221c3095e0af283da971146a4367c2d"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -605,8 +605,8 @@
     },
     {
       "path": "supabase/functions/visual-search/index.ts",
-      "bytes": 7381,
-      "sha256": "b5e4580b796195b2601b881d25d8084b82cff77be95dd3df831eac80d503eacf"
+      "bytes": 9138,
+      "sha256": "8a3ae2d8ae070667ad471089eca4de1b4ca7a80dd31c76ddbb585e2615e02490"
     },
     {
       "path": "supabase/functions/voice-session/index.ts",
@@ -681,7 +681,7 @@
       "name": "agent-conversational-builder",
       "entrypoint": "supabase/functions/agent-conversational-builder/index.ts",
       "verify_jwt": true,
-      "source_sha256": "91b500d1e3f3f8548b98ad872ab7210a09d53d7998a7562c1420e9254e54e07b",
+      "source_sha256": "ec73e5160a0c10277b1b8ae6840078ac3d353991f2330894d6744646a3c0104f",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1518,7 +1518,7 @@
       "name": "kb-translate-article",
       "entrypoint": "supabase/functions/kb-translate-article/index.ts",
       "verify_jwt": true,
-      "source_sha256": "cd460f4bb724aa0e65e00ff78962bde6745293e078a90934385a2ce7cf703f02",
+      "source_sha256": "9dc81bfa708da35eaee5f7f21548954d2f8591e7efee168171841d7e86521b5d",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1563,7 +1563,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f2ab6f82401ffa0554e6ae55bd00da1bfd9433305aad68379ef8895b90f5b94a",
+      "source_sha256": "15249ae1859a42b73eabfc057a80b9ad06557b92b7991734aa8187cec3f573ea",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2432,7 +2432,7 @@
       "name": "visual-search",
       "entrypoint": "supabase/functions/visual-search/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ac1496438567eb274970e0e1cce7e213606e626a4a851ce6b5e1b475f69e68cc",
+      "source_sha256": "bbdca69116ff7b14ca224bc49ef8f2bde3b5d0024f3d111c618e6ab7fc87b80f",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2656,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "b31a4cbbeacc22469dd27c32bb0e9190e526cd241c3553ef895f85af1c54d08b"
+  "manifest_sha256": "9fccb98767d3dc80add98f161518d4725e24bacb62b6d09c0be7ce1ea029bdca"
 }
