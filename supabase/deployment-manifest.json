@@ -425,8 +425,8 @@
     },
     {
       "path": "supabase/functions/openclaw-proxy/index.ts",
-      "bytes": 10773,
-      "sha256": "0e426c31fdd76b315af2d826f21c61e6a1054cc3b71753b25713bf01740d82c8"
+      "bytes": 11011,
+      "sha256": "fadd5519799a95150d6799216211483a36358b758789c7260e36a5330364a849"
     },
     {
       "path": "supabase/functions/openclaw-webhook/index.ts",
@@ -1716,7 +1716,7 @@
       "name": "openclaw-proxy",
       "entrypoint": "supabase/functions/openclaw-proxy/index.ts",
       "verify_jwt": true,
-      "source_sha256": "44a87df564e6d169d446b53a709d16154348ad9d0a3acd5d98e17da2d892d595",
+      "source_sha256": "e4efc83ab4661c0108f1a7c03603309c42f2c9bd8a8632d4ab260042d60c667b",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
@@ -2664,5 +2664,5 @@
       ]
     }
   ],
-  "manifest_sha256": "573bf6f42c8bd8af58e6a9ba30419132a6545e84b6d4ebebeabf0ba9cf4eca4a"
+  "manifest_sha256": "427cef5d84fc2fabd35ff69bdadb4a807efb0541b6297e1406981c3098d6b8c9"
 }
