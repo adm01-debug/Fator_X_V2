@@ -246,7 +246,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 205,
+   "linhas": 206,
    "dominio": "contexts",
    "tabelas": [
     "user_roles"
@@ -1759,7 +1759,7 @@
    "hooks_exportados": [
     "useAgentBuilderStore"
    ],
-   "linhas": 579,
+   "linhas": 606,
    "dominio": "stores",
    "tabelas": [
     "agent_versions",
@@ -1802,7 +1802,7 @@
     "src/pages/AgentBuilder.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/stores/agentDrilldownStore.ts",

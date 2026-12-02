@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1447)",
+   "TypeScript (1452)",
    "SQL (392)",
-   "Markdown (146)",
+   "Markdown (147)",
    "JavaScript (56)",
    "JSON (25)",
    "YAML (21)",
@@ -976,11 +976,11 @@
    "arquivos_md": 10
   },
   {
-   "pasta": "docs/adr",
-   "arquivos_md": 7
+   "pasta": "docs/qa",
+   "arquivos_md": 8
   },
   {
-   "pasta": "docs/qa",
+   "pasta": "docs/adr",
    "arquivos_md": 7
   },
   {
@@ -1641,6 +1641,10 @@
    {
     "papel": "service_role",
     "ocorrencias": 2
+   },
+   {
+    "papel": "agent_editor",
+    "ocorrencias": 1
    },
    {
     "papel": "article",

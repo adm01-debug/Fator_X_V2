@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d61c9d0bf6` · branch `main` · 2026-12-02 18:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `742e7fe126` · branch `main` · 2026-12-02 18:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3928,6 +3928,7 @@ _nenhum item encontrado_
 | Faça login para criar agentes | `src/components/agents/wizard/QuickCreateWizard.tsx` |
 | Nada para compartilhar | `src/components/agents/wizard/QuickCreateWizard.tsx` |
 | Não consegui copiar | `src/components/agents/wizard/QuickCreateWizard.tsx` |
+| Não foi possível identificar o workspace | `src/components/agents/wizard/QuickCreateWizard.tsx` |
 | Prompt muito curto | `src/components/agents/wizard/QuickCreateWizard.tsx` |
 | Seleção acima do teto de skills | `src/components/agents/wizard/QuickCreateWizard.tsx` |
 | Seções obrigatórias incompletas | `src/components/agents/wizard/QuickCreateWizard.tsx` |
@@ -4082,8 +4083,7 @@ _nenhum item encontrado_
 | ; import { fetchPromptEvidenceLedger } from  | `src/components/skills/SkillPromptEvidenceLedgerCard.tsx` |
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
 | Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
-| Descreva o motivo da rejeição — é o que fica na auditoria. | `src/components/skills/SkillReclassificationReviewPanel.tsx` |
-| … +572 linhas — lista completa em `context.json` | |
+| … +577 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4119,7 +4119,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3227 testes em 245 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3251 testes em 250 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4264,6 +4264,7 @@ _nenhum item encontrado_
 | `src/test/searchDsl.test.ts` | 8 | searchDsl · faz match por termo livre insensível a acento · filtra por tag · nega filtros com prefixo - … |
 | `src/test/skill-license-filter-persistence.test.ts` | 8 | normalizeLicenseFilter — totalidade sob payload persistido · preserva todos os modos válidos em suas variações textuais · degrada qualquer payload hostil para  · é idempotente: normalizar duas vezes não muda o resultado … |
 | `src/test/skills-registry-bulk-install.test.ts` | 8 | normalizeSkillIdList · remove duplicatas, vazios e não-strings · aplica limite máximo · lista vazia é no-op … |
+| `src/test/team-atribuir-papel.test.ts` | 8 | setMemberRole · grava o papel em user_roles (a tabela que decide acesso) e em workspace_members · aceita chave do catálogo que não está no tipo RoleKey (a FK é com roles(key)) · escreve user_roles antes de workspace_members … |
 | `src/test/voice-agents-service.test.ts` | 8 | voiceAgentService · startSession invokes voice-session with action=start · endSession throws when error returned · transcribeAudio base64-encodes blob and forwards … |
 | `src/test/wikilink.test.ts` | 8 | wikilink parser · extrai wikilinks simples · suporta alias e seção · identifica documentos e entidades … |
 | `src/test/workflow-tracer.test.ts` | 8 | executeWorkflow — tracer instrumentation · wraps execution in a trace named workflow.<name> · engine path creates exactly one engine_invoke span · engine path returns the steps_executed and cost from the engine … |
@@ -4318,6 +4319,7 @@ _nenhum item encontrado_
 | `src/test/account-lockout.test.ts` | 5 | accountLockoutService · lista bloqueios pela RPC com guard de administrador · propaga erro em vez de devolver lista vazia · libera o bloqueio pelo id … |
 | `src/test/architecture-dual-client.test.ts` | 5 | arquitetura dual-client · fromTable() resolve para o banco EXTERNO, não para o de auth · rpcCall() resolve para o banco EXTERNO · isUserLockedOut permanece no client LOCAL (é auth, não dado) … |
 | `src/test/chat-message-bubble.test.tsx` | 5 | MessageBubble — sanitization · não executa <script> em payload malicioso · bloqueia <iframe> · renderiza anexos como links clicáveis com nome e tamanho … |
+| `src/test/cost-calculator-contrato.test.ts` | 5 | estimateCost — contrato com a edge cost-calculator · manda inputTokens/outputTokens, os nomes que o schema da edge exige · lê costUsd da resposta, não cost_usd · resposta no formato antigo (cost_usd) cai no preço local, não devolve 0 … |
 | `src/test/guardrails-ml-service.test.ts` | 5 | guardrailsMLService · checkInput returns guardrail response · checkOutput returns guardrail response · isTextSafe returns boolean … |
 | `src/test/health-alerts-service.test.ts` | 5 | healthAlertsService · checkOnce runs without error · getCurrentState returns state shape · start and stop manage polling … |
 | `src/test/memory-tiers.test.ts` | 5 | computeTier (Autograph) · pinned sempre retorna core · mapeia relevância aos 5 tiers · valores inválidos caem em archive … |
@@ -4338,6 +4340,8 @@ _nenhum item encontrado_
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
 | `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
+| `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
+| `src/test/auth-sessao-externa.test.ts` | 4 | syncExternalAuth · com sessão, repassa o access_token para o client externo · sem sessão (logout), limpa a sessão do client externo · falha ao ler a sessão não propaga erro para quem chama |
 | `src/test/cost-anomaly-service.test.ts` | 4 | costAnomalyService.listBaselines · ordena pelas mais recentes e aplica o teto informado · filtra por escopo apenas quando informado · lança em erro — o painel precisa distinguir falha de baseline ausente |
 | `src/test/error-boundary.test.tsx` | 4 | ErrorBoundary · renders children when there is no error · renders error UI when a child throws · renders custom fallback when provided |
 | `src/test/gate-prontidao-publicacao.test.tsx` | 4 | gate de prontidao para publicacao · agente vazio fica abaixo do minimo de producao · o limiar usado no gate e o mesmo da classificacao production_ready · score completo classifica como production_ready |
@@ -4355,6 +4359,7 @@ _nenhum item encontrado_
 | `src/test/workspace-switcher-ui.test.tsx` | 4 | WorkspaceSwitcher · mostra o workspace ativo mesmo com um unico vinculo · anuncia que o workspace pode ser trocado quando ha mais de um · nao renderiza nada sem workspace |
 | `src/security.test.ts` | 3 | Security Service · fetches security alerts correctly · resolves security alerts correctly |
 | `src/test/agent-installed-skills-page.test.tsx` | 3 | AgentInstalledSkillsPage — skills aprendidas · mostra o skillbook do agente escolhido, com confiança e taxa de acerto · mostra o erro do skillbook em vez de tela vazia |
+| `src/test/agente-exige-workspace.test.ts` | 3 | saveAgent — workspace obrigatório · não grava nada quando o usuário não tem workspace · grava o workspace resolvido, nunca nulo |
 | `src/test/catalogo-templates-banco.test.ts` | 3 | enrichTemplate com linha de agent_templates · deriva emoji, model, prompt, tools e memory do config aninhado · preserva os campos de identidade que a galeria filtra |
 | `src/test/edge-symbol-guard.test.ts` | 3 | Edge Functions — símbolos compartilhados · varre um conjunto representativo de arquivos · não usa helper compartilhado sem import nem definição local |
 | `src/test/knowledge-embeddings-health.test.tsx` | 3 | Embedding health tab · mostra os tres contadores de chunks sem vetor · lista o chunk travado escopado ao workspace e devolve para a fila |
@@ -4438,6 +4443,7 @@ _nenhum item encontrado_
 | `notify_emails` | `src/integrations/supabase/types.ts` |
 | `notify_on` | `src/integrations/supabase/types.ts` |
 | `invoke(` | `src/lib/llmPricing.ts` |
+| `invoke(` | `src/lib/otel-genai.ts` |
 | `notify` | `src/lib/signedUrlCache.ts` |
 | `enqueue(` | `src/lib/ag-ui/protocol.ts` |
 | `sendNotification` | `src/lib/mcp/mcpClient.ts` |
@@ -4856,4 +4862,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +197 linhas — lista completa em `context.json` | |
+| … +198 linhas — lista completa em `context.json` | |

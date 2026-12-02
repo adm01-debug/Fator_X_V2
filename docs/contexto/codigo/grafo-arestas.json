@@ -1076,6 +1076,7 @@
    "src/data/quickAgentTemplates.ts",
    "src/hooks/useChecklistAutoUnlock.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/agentService.ts",
    "src/lib/auditService.ts",
    "src/lib/skills/installCapAudit.ts",
    "src/lib/skills/installGuard.ts",
@@ -4016,7 +4017,6 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
-   "src/lib/logger.ts",
    "src/types/agentTypes.ts"
   ],
   "src/lib/alertMetrics.ts": [
@@ -4073,6 +4073,7 @@
    "src/stores/oracleStore.ts"
   ],
   "src/lib/otel-genai.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/lib/promptAutoFixers.ts": [
@@ -6019,8 +6020,10 @@
    "src/components/shared/PageSkeleton.tsx",
    "src/components/shared/StatusBadge.tsx",
    "src/components/ui/button.tsx",
+   "src/components/ui/select.tsx",
    "src/contexts/AuthContext.tsx",
    "src/lib/agentService.ts",
+   "src/services/rbacService.ts",
    "src/services/teamsService.ts"
   ],
   "src/pages/ToolsPage.tsx": [
@@ -6944,6 +6947,7 @@
    "src/data/agentBuilderData.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/agentService.ts",
    "src/lib/auditService.ts",
    "src/services/agentDraftVersionsService.ts",
    "src/stores/agentBuilderHelpers.ts",

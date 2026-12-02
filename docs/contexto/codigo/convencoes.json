@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (229)",
+   "co-localizado (*.test) (234)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)",
-   "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)",
-   "docs(qa): estado real do plano, medido em produção (#306)",
-   "fix(seguranca): portão de identidade único nas edges de job (#298)",
-   "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)"
+   "fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)",
+   "feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)",
+   "fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)",
+   "fix(custo): corrige o contrato da chamada ao cost-calculator no front (etapa 027) (#316)",
+   "chore(qa): inventário de papéis medido no banco de produção (etapa 078) (#321)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

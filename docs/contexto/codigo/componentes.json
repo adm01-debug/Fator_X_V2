@@ -1793,7 +1793,7 @@
     "QuickCreateWizard"
    ],
    "export_default": null,
-   "linhas": 1520,
+   "linhas": 1538,
    "dominio": "components/agents",
    "hooks_locais": [
     "useAuth",
@@ -7731,7 +7731,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 133,
+   "usado_por": 134,
    "orfao": false
   },
   {
@@ -8242,7 +8242,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 205,
+   "linhas": 206,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuth"
@@ -10263,7 +10263,7 @@
     "TeamPage"
    ],
    "export_default": "TeamPage",
-   "linhas": 159,
+   "linhas": 285,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 272,
+ "total": 277,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 256
+  "unit": 261
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 229
+   "arquivos": 234
   },
   {
    "padrao": "outro",
@@ -478,6 +478,25 @@
    "casos": 12
   },
   {
+   "arquivo": "src/test/agente-builder-nao-move-workspace.test.ts",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/stores/agentBuilderStore.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/agente-exige-workspace.test.ts",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/lib/agentService.ts",
+    "src/types/agentTypes.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/agents-service.test.ts",
    "tipo": "unit",
    "linhas": 191,
@@ -531,6 +550,15 @@
     "src/contexts/AuthContext.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/auth-sessao-externa.test.ts",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [
+    "src/integrations/supabase/externalClient.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/test/automation-template.test.ts",
@@ -698,6 +726,15 @@
     "src/components/cost/CostBaselinePanel.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/cost-calculator-contrato.test.ts",
+   "tipo": "unit",
+   "linhas": 52,
+   "testa": [
+    "src/lib/otel-genai.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/cost-calculator.test.ts",
@@ -1057,7 +1094,7 @@
   {
    "arquivo": "src/test/genai-protocol-panel.test.tsx",
    "tipo": "unit",
-   "linhas": 90,
+   "linhas": 101,
    "testa": [
     "src/components/monitoring/GenAIProtocolPanel.tsx"
    ],
@@ -2113,6 +2150,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/test/team-atribuir-papel.test.ts",
+   "tipo": "unit",
+   "linhas": 118,
+   "testa": [
+    "src/services/teamsService.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/test/teams-members-full.test.ts",
    "tipo": "unit",
    "linhas": 83,
@@ -2647,10 +2693,10 @@
   "src/i18n/I18nProvider.tsx": 1,
   "src/i18n/translations.ts": 1,
   "src/integrations/supabase/client.ts": 1,
-  "src/integrations/supabase/externalClient.ts": 3,
+  "src/integrations/supabase/externalClient.ts": 4,
   "src/lib/ag-ui/protocol.ts": 1,
   "src/lib/agentReadinessScore.ts": 1,
-  "src/lib/agentService.ts": 1,
+  "src/lib/agentService.ts": 2,
   "src/lib/auditService.ts": 1,
   "src/lib/citationValidation.ts": 1,
   "src/lib/curationHighlight.ts": 1,
@@ -2659,7 +2705,7 @@
   "src/lib/memory/tiers.ts": 1,
   "src/lib/normalize.ts": 2,
   "src/lib/openclawCompiler.ts": 1,
-  "src/lib/otel-genai.ts": 1,
+  "src/lib/otel-genai.ts": 2,
   "src/lib/promptCompiler.ts": 5,
   "src/lib/searchDsl.ts": 1,
   "src/lib/securityGuards.ts": 1,
@@ -2769,7 +2815,7 @@
   "src/services/skillRecommenderService.ts": 2,
   "src/services/skillsRegistryService.ts": 9,
   "src/services/skillsSimulationService.ts": 1,
-  "src/services/teamsService.ts": 2,
+  "src/services/teamsService.ts": 3,
   "src/services/templateSkillLinkService.ts": 10,
   "src/services/templateSkillRegistry.ts": 4,
   "src/services/userFilterPreferencesService.ts": 1,
@@ -2782,8 +2828,9 @@
   "src/services/workflowCheckpointService.ts": 1,
   "src/services/workflowsService.ts": 3,
   "src/services/workspaceContextService.ts": 1,
+  "src/stores/agentBuilderStore.ts": 1,
   "src/stores/uiStore.ts": 1,
-  "src/types/agentTypes.ts": 2,
+  "src/types/agentTypes.ts": 3,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
   "supabase/functions/_shared/alternation.ts": 1,
@@ -2985,7 +3032,6 @@
    "src/services/notebooksService.ts",
    "src/services/noteTemplatesService.ts",
    "src/services/noteVersionsService.ts",
-   "src/stores/agentBuilderStore.ts",
    "src/stores/agentDrilldownStore.ts",
    "src/stores/cerebroStore.ts",
    "src/stores/datahubStore.ts",

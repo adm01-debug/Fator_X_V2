@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1235,
- "arestas": 5375,
+ "arestas": 5379,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 176
+   "importado_por": 175
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -38,11 +38,11 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 134
+   "importado_por": 135
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 121
+   "importado_por": 123
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/lib/agentService.ts",
-   "importado_por": 44
+   "importado_por": 47
   },
   {
    "arquivo": "supabase/functions/_shared/retry.ts",
@@ -121,6 +121,10 @@
    "importado_por": 28
   },
   {
+   "arquivo": "src/stores/agentBuilderStore.ts",
+   "importado_por": 28
+  },
+  {
    "arquivo": "src/components/ui/alert.tsx",
    "importado_por": 27
   },
@@ -129,16 +133,12 @@
    "importado_por": 27
   },
   {
-   "arquivo": "src/stores/agentBuilderStore.ts",
-   "importado_por": 27
-  },
-  {
    "arquivo": "src/stores/cerebroStore.ts",
    "importado_por": 27
   },
   {
    "arquivo": "src/types/agentTypes.ts",
-   "importado_por": 26
+   "importado_por": 27
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",

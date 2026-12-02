@@ -1075,7 +1075,8 @@
     "skill_registry",
     "template_skill_links",
     "user_roles",
-    "workspace_members"
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
@@ -1103,7 +1104,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 102
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
@@ -1485,6 +1486,7 @@
     "trace_events",
     "usage_records",
     "usage_records_cost_safe",
+    "user_roles",
     "vector_indexes",
     "workflow_runs",
     "workflow_steps",
