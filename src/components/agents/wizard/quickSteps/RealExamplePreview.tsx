@@ -62,7 +62,11 @@ function hashString(s: string): string {
   return (h >>> 0).toString(36);
 }
 
-export function RealExamplePreview({ form, activeVariantLabel = null, lastChangeKind = null }: Props) {
+export function RealExamplePreview({
+  form,
+  activeVariantLabel = null,
+  lastChangeKind = null,
+}: Props) {
   const type = form.type as QuickAgentType;
   const mocks = QUICK_AGENT_MOCK_INPUTS[type] ?? [{ label: 'Mensagem', input: 'Olá!' }];
 
@@ -129,10 +133,11 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
 
   const curlCommand = useMemo(() => {
     const url = `${import.meta.env.VITE_SUPABASE_URL ?? 'https://<project>.supabase.co'}/functions/v1/quick-agent-test`;
-    const anon = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '<ANON_KEY>';
+    // A edge passou a exigir JWT de usuario (etapa 042): o exemplo com a chave
+    // anon devolvia 401 e virava chamado de suporte.
     return [
       `curl -X POST '${url}' \\`,
-      `  -H 'Authorization: Bearer ${anon}' \\`,
+      `  -H 'Authorization: Bearer <SEU_ACCESS_TOKEN>' \\`,
       `  -H 'Content-Type: application/json' \\`,
       `  -d '${JSON.stringify(payload).replace(/'/g, "'\\''")}'`,
     ].join('\n');
@@ -222,7 +227,10 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
             <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5 flex-wrap">
               Exemplo real de envio
               {activeVariantLabel && (
-                <Badge variant="outline" className="text-meta font-mono border-primary/30 text-primary bg-primary/5">
+                <Badge
+                  variant="outline"
+                  className="text-meta font-mono border-primary/30 text-primary bg-primary/5"
+                >
                   {activeVariantLabel}
                 </Badge>
               )}
@@ -233,7 +241,8 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
               )}
             </p>
             <p className="text-meta text-muted-foreground">
-              Veja exatamente como o agente vai receber sua chamada e simule o envio antes de salvar.
+              Veja exatamente como o agente vai receber sua chamada e simule o envio antes de
+              salvar.
             </p>
           </div>
         </div>
@@ -284,7 +293,9 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
 
       {/* User message editor */}
       <div className="space-y-1.5">
-        <p className="text-meta uppercase tracking-wider text-muted-foreground">Mensagem do usuário</p>
+        <p className="text-meta uppercase tracking-wider text-muted-foreground">
+          Mensagem do usuário
+        </p>
         <Textarea
           value={userMessage}
           onChange={(e) => {
@@ -360,7 +371,11 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
                 onClick={() => copy(payloadJson, 'json')}
                 className="absolute top-1.5 right-1.5 h-6 gap-1 text-meta"
               >
-                {copied === 'json' ? <Check className="h-3 w-3 text-nexus-emerald" /> : <Copy className="h-3 w-3" />}
+                {copied === 'json' ? (
+                  <Check className="h-3 w-3 text-nexus-emerald" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
                 {copied === 'json' ? 'Copiado' : 'Copiar JSON'}
               </Button>
               <pre className="text-meta font-mono leading-relaxed text-foreground/85 whitespace-pre-wrap break-words p-3 pr-24">
@@ -378,7 +393,11 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
                 onClick={() => copy(curlCommand, 'curl')}
                 className="absolute top-1.5 right-1.5 h-6 gap-1 text-meta"
               >
-                {copied === 'curl' ? <Check className="h-3 w-3 text-nexus-emerald" /> : <Copy className="h-3 w-3" />}
+                {copied === 'curl' ? (
+                  <Check className="h-3 w-3 text-nexus-emerald" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
                 {copied === 'curl' ? 'Copiado' : 'Copiar cURL'}
               </Button>
               <pre className="text-meta font-mono leading-relaxed text-foreground/85 whitespace-pre-wrap break-words p-3 pr-24">
@@ -461,13 +480,17 @@ export function RealExamplePreview({ form, activeVariantLabel = null, lastChange
             <div className="flex items-center gap-1.5 text-meta font-mono text-muted-foreground">
               <span>{formatLatency(result.latency_ms)}</span>
               <span className="opacity-50">·</span>
-              <span>{result.input_tokens}→{result.output_tokens} tk</span>
+              <span>
+                {result.input_tokens}→{result.output_tokens} tk
+              </span>
               <span className="opacity-50">·</span>
               <span className="text-nexus-emerald">{formatBrl(result.cost_brl)}</span>
             </div>
           </div>
           <pre className="whitespace-pre-wrap break-words text-meta text-foreground font-sans leading-relaxed max-h-64 overflow-y-auto">
-            {result.response || <span className="text-muted-foreground italic">(resposta vazia)</span>}
+            {result.response || (
+              <span className="text-muted-foreground italic">(resposta vazia)</span>
+            )}
           </pre>
           <p className="text-meta font-mono text-muted-foreground/70 pt-1 border-t border-nexus-emerald/15">
             servido por: {result.model_used}
