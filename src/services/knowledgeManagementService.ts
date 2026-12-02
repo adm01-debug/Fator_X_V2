@@ -393,9 +393,12 @@ export async function markAsAnswer(postId: string, threadId: string) {
     .update({ is_resolved: true })
     .eq('id', threadId);
   if (erroThread) {
-    throw new Error(`Resposta marcada, mas a thread não foi resolvida: ${erroThread.message}`, {
-      cause: erroThread,
-    });
+    // `new Error(msg, { cause })` exige lib ES2022; o projeto compila abaixo
+    // disso, então o código do Postgres vai no texto.
+    throw new Error(
+      `Resposta marcada, mas a thread não foi resolvida: ${erroThread.message}` +
+        (erroThread.code ? ` (${erroThread.code})` : ''),
+    );
   }
 }
 
