@@ -160,8 +160,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 10107,
-      "sha256": "ce46172abefae701fe16478769068b8ce91297d3631d8cf8dca73cdd114b824a"
+      "bytes": 10753,
+      "sha256": "5ae4d6fc5beccd8eb06636143f31e0cc9b4d36467e7abc176faab0a1c4df3d3d"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -728,7 +728,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b351067f90e1615bf456efbdfbc5fd30e56f5d57a08c1cf8839ae9ea3e10a289",
+      "source_sha256": "56ef4f358c90e9463c1ceb1ee6bcb9f7cc14da12db573541390edafa6c70a3e4",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2656,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "6fff484965cd6161f32f865522e6111575de93367121e3b2a7b3bf2c96ecd707"
+  "manifest_sha256": "baac403a150c1aaab87f1f4b40bab8ff8e344e878290e2ceaf18ecd312d62a96"
 }
