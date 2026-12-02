@@ -6,9 +6,20 @@
 -- `cron-executor-tick` (`* * * * *`, agendado por
 -- 20261201020000_agendar_cron_executor.sql) monta a chamada com
 --   'Authorization', 'Bearer ' || current_setting('app.settings.service_role_key', true)
--- e esse GUC nao existe no banco (`is null` -> true). O header sai vazio; o tick
--- so "funcionava" porque as edges estavam publicadas sem verificacao de JWT.
--- Sem esta migration, o tick passaria a receber 401 a cada minuto, em silencio.
+-- e esse GUC nao existe no banco (`is null` -> true), entao o header sai vazio.
+--
+-- MEDIDO em producao em 02/12/2026T13:48Z, em `net._http_response`: o tick NAO
+-- esta funcionando -- ele recebe 401 `{"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` a
+-- cada minuto (134 respostas, de 11:35 a 13:48, a janela inteira que a tabela
+-- retem). O agendamento de tarefas esta morto em producao hoje: nenhum tick
+-- chega ao handler. Mandar `Authorization` vazio e pior que nao mandar nenhum --
+-- o gateway recusa antes de rotear.
+--
+-- MEDIDO no mesmo lugar, para o padrao que esta migration adota: o job
+-- `slack-dlq-retry` (`*/5 * * * *`, migration 20261202130000) manda
+-- `x-cron-secret` e NENHUM `Authorization`, e responde 200 `{"processed":0}`
+-- (72 respostas, ate 13:45). O padrao esta provado em producao; quem defende a
+-- edge e o portao do proprio handler (`identifyCaller`), nao o gateway.
 --
 -- Mesmo mecanismo das etapas 006/009/015/019, nao um novo:
 --   internal.cron_tokens(name, token)        token gerado pelo banco, >= 32 chars
