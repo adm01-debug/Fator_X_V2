@@ -42,20 +42,39 @@ function jsonResponse(body: unknown, status = 200, corsHeaders: Record<string, s
 }
 
 /**
- * Mapeia o id amigavel do wizard para um modelo suportado.
+ * Modelos que o wizard de fato manda, em formato canonico de gateway.
+ * ESPELHO de `quickModelSchema` (src/lib/validations/quickAgentSchema.ts):
+ * `src/test/quick-agent-test-modelos-paridade.test.ts` quebra se divergirem.
+ * Sao repassados como vieram — remapear aqui rebaixaria em silencio o modelo
+ * que o usuario escolheu.
+ */
+const MODELOS_CANONICOS = new Set([
+  'google/gemini-2.5-flash',
+  'google/gemini-2.5-flash-lite',
+  'google/gemini-2.5-pro',
+  'google/gemini-3-flash-preview',
+  'google/gemini-3.1-pro-preview',
+  'openai/gpt-5',
+  'openai/gpt-5-mini',
+  'openai/gpt-5-nano',
+  'openai/gpt-5.2',
+]);
+
+/**
+ * Resolve o modelo pedido para um id que o gateway aceita.
  * Lista fechada: antes, qualquer string caia num default generico, e quem chama
  * escolhia o modelo — ou seja, o preco por token. Fora da lista agora e 400.
+ * Os ids "amigaveis" (gpt-4o, claude-*, llama-4) vem do catalogo antigo
+ * (src/lib/validations/agentSchema.ts) e seguem mapeados por compatibilidade.
  */
 function mapModel(model: string): string | null {
   const m = model.toLowerCase();
+  if (MODELOS_CANONICOS.has(m)) return m;
   if (m.includes('gpt-4o') || m.includes('gpt-4-turbo')) return 'openai/gpt-5-mini';
-  if (m.includes('claude-3-opus')) return 'google/gemini-2.5-pro';
-  if (m.includes('claude-3.5-sonnet') || m.includes('claude')) return 'google/gemini-2.5-pro';
-  if (m.includes('gemini-1.5-pro') || m.includes('gemini-2.5-pro')) return 'google/gemini-2.5-pro';
+  if (m.includes('claude')) return 'google/gemini-2.5-pro';
+  if (m.includes('gemini-1.5-pro')) return 'google/gemini-2.5-pro';
   if (m.includes('gemini')) return 'google/gemini-2.5-flash';
   if (m.includes('llama')) return 'google/gemini-2.5-flash-lite';
-  // 'custom' do wizard: nao nomeia modelo nenhum, entao vai para o mais barato.
-  if (m === 'custom') return 'google/gemini-2.5-flash-lite';
   return null;
 }
 
@@ -168,7 +187,10 @@ Deno.serve(async (req) => {
       input_tokens: Number(usage.prompt ?? 0),
       output_tokens: Number(usage.completion ?? 0),
       total_tokens: Number(usage.total ?? 0),
-      model_used: mapped,
+      // O gateway pode trocar o modelo por cadeia de fallback; `data.model` e o
+      // que de fato rodou. Antes a tela mostrava o pedido como se fosse o usado.
+      model_used: data?.model ?? mapped,
+      resolved_model: mapped,
       requested_model: model,
       skills_injected_count: skillsInjectedCount,
     });

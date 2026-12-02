@@ -455,8 +455,8 @@
     },
     {
       "path": "supabase/functions/quick-agent-test/index.ts",
-      "bytes": 5723,
-      "sha256": "5323df181a85f308845ce5242532c4f2d6652b36035707d347d36b74d0e1ea24"
+      "bytes": 7510,
+      "sha256": "721f45ba87d23f103c61ccecdd0722fba3253171490989c5527ed0a4877f1444"
     },
     {
       "path": "supabase/functions/rag-embed-backfill/index.ts",
@@ -1858,9 +1858,8 @@
       "name": "quick-agent-test",
       "entrypoint": "supabase/functions/quick-agent-test/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ff4f19feac1840c1f4dd97223299ab995a2d3d0620143e3c0a2b3365258b82ed",
+      "source_sha256": "cabaa3ef4807ecf6e3a2c95da06f0557edf1982b15b11558c189f5a3f5562ede",
       "source_files": [
-        "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/json.ts",
@@ -2656,5 +2655,5 @@
       ]
     }
   ],
-  "manifest_sha256": "b31a4cbbeacc22469dd27c32bb0e9190e526cd241c3553ef895f85af1c54d08b"
+  "manifest_sha256": "3dba2dd7b17804631986a0e69497d1f8555eec70717307a13a824fb3a211936c"
 }
