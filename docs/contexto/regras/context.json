@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8fc0051e6eeac07960cfc412f77a5472478346ac",
+  "sha": "200caea2f91ced70048b9e12eb8ef2fc6d39dab6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 11:11 UTC",
+  "generated_at": "2026-12-02 11:16 UTC",
   "files_total": 2132,
   "code_files": 1895,
-  "code_lines": 375586
+  "code_lines": 375600
  },
  "version": "1.3.2",
- "facts_hash": "23bcc3fc3b1b82db",
+ "facts_hash": "f8e2006ad2cd8e8f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63696,7 +63696,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 33933,
+   "lines": 33947,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -190966,7 +190966,7 @@
   },
   "supabase/functions/agent-workflow-runner/index.ts": {
    "path": "supabase/functions/agent-workflow-runner/index.ts",
-   "lines": 265,
+   "lines": 279,
    "tables": [
     {
      "table": "agents",
@@ -201100,10 +201100,20 @@
   }
  },
  "git": {
-  "sha": "8fc0051e6eeac07960cfc412f77a5472478346ac",
+  "sha": "200caea2f91ced70048b9e12eb8ef2fc6d39dab6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "200caea",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/agent-workflow-runner/index.ts"
+    ]
+   },
    {
     "sha": "8fc0051",
     "date": "2026-12-02",
@@ -201423,22 +201433,12 @@
     "files": [
      "src/pages/CodeInterpreterPage.tsx"
     ]
-   },
-   {
-    "sha": "1776940",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(ui): remove dado inventado no painel OTEL e na tela de SSO (#255)",
-    "files": [
-     "src/pages/EnterpriseSSOPage.tsx",
-     "src/pages/ObservabilityOTelPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    8
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -201457,6 +201457,10 @@
     3
    ],
    [
+    "supabase/functions/agent-workflow-runner/index.ts",
+    2
+   ],
+   [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
    ],
@@ -201466,10 +201470,6 @@
    ],
    [
     "scripts/edge-validation/test-exaustivo.cjs",
-    1
-   ],
-   [
-    "supabase/functions/agent-workflow-runner/index.ts",
     1
    ],
    [

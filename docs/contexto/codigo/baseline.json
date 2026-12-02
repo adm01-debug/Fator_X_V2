@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8fc0051e6eeac07960cfc412f77a5472478346ac",
+  "commit": "200caea2f91ced70048b9e12eb8ef2fc6d39dab6",
   "branch": "main",
-  "data_commit": "2026-12-02T08:11:05-03:00",
+  "data_commit": "2026-12-02T08:16:02-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "200caea",
+    "data": "2026-12-02",
+    "assunto": "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)"
+   },
    {
     "sha": "8fc0051",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "1570a29",
     "data": "2026-11-29",
     "assunto": "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)"
-   },
-   {
-    "sha": "caa4559",
-    "data": "2026-11-29",
-    "assunto": "fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)"
    }
   ],
   "arquivos_mudados_7d": 254,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 40
+    "mudancas": 41
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 40
+    "mudancas": 41
    },
    {
     "arquivo": "package-lock.json",
@@ -238,11 +238,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 5
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 173
+    "commits": 174
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2127,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330214,
+  "linhas_codigo": 330228,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33933
+   "linhas": 33947
   },
   "tailwind.config.ts": {
    "arquivos": 1,
