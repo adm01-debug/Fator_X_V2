@@ -12,12 +12,35 @@ import { resolve } from 'path';
  */
 const MAX = 10 * 1024 * 1024;
 
-/** Mesma função que `_shared/validation.ts` aplica, reescrita aqui para ser exercida. */
-function excedeLimiteEmBytes(rawBody: string, max = MAX): boolean {
-  if (rawBody.length > max) return true;
-  if (rawBody.length <= max / 3) return false;
-  return new TextEncoder().encode(rawBody).byteLength > max;
+/**
+ * A revisão adversarial cobrou com razão: a primeira versão deste teste exercia uma
+ * CÓPIA da função, e cópia que diverge do original não prova nada. Agora o corpo da
+ * função é extraído do arquivo que vai para produção e executado de verdade — se o
+ * código mudar, este teste passa a exercer o código novo, não a lembrança dele.
+ */
+function carregarExcedeLimite(): (rawBody: string, max?: number) => boolean {
+  const bruto = readFileSync(
+    resolve(process.cwd(), 'supabase/functions/_shared/validation.ts'),
+    'utf-8',
+  );
+  const assinatura = 'function excedeLimiteEmBytes(rawBody: string): boolean {';
+  const inicio = bruto.indexOf(assinatura);
+  if (inicio === -1) {
+    throw new Error('assinatura de excedeLimiteEmBytes mudou: ajuste este teste junto');
+  }
+  const abre = inicio + assinatura.length;
+  const fecha = bruto.indexOf('\n}', abre);
+  if (fecha === -1) throw new Error('fim do corpo de excedeLimiteEmBytes nao encontrado');
+  const corpo = bruto.slice(abre, fecha);
+  // O corpo só usa `rawBody`, `MAX_BODY_SIZE` e `TextEncoder` (global no Node).
+  const fn = new Function('rawBody', 'MAX_BODY_SIZE', corpo) as (
+    rawBody: string,
+    max: number,
+  ) => boolean;
+  return (rawBody: string, max = MAX) => fn(rawBody, max);
 }
+
+const excedeLimiteEmBytes = carregarExcedeLimite();
 
 function lerValidation(): string {
   const bruto = readFileSync(
@@ -65,6 +88,20 @@ describe('limite de corpo — bytes, não unidades UTF-16', () => {
     expect(src, 'parseInt no guard de tamanho foi reintroduzido').not.toMatch(
       /parseInt\(contentLength/,
     );
+  });
+
+  it('getRawBody mede pelo mesmo critério (não ficou de fora)', () => {
+    // Furo que a revisão achou: `getRawBody` — o helper feito justamente para
+    // validação de HMAC de webhook — continuava comparando `body.length` com o
+    // limite, o mesmo defeito, no mesmo arquivo, numa função vizinha.
+    const src = lerValidation();
+    const i = src.indexOf('export async function getRawBody(');
+    expect(i, 'getRawBody nao encontrado').toBeGreaterThan(-1);
+    const trecho = src.slice(i, src.indexOf('\n}', i));
+    expect(trecho, 'getRawBody voltou a medir o corpo em unidades UTF-16').not.toMatch(
+      /body\.length\s*>\s*MAX_BODY_SIZE/,
+    );
+    expect(trecho).toMatch(/excedeLimiteEmBytes\(body\)/);
   });
 
   it('o corpo lido é medido em bytes, não em .length', () => {
