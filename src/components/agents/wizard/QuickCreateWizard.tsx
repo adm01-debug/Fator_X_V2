@@ -61,6 +61,7 @@ import {
   PROMPT_VARIANT_META as VARIANT_META_FOR_DIALOG,
 } from '@/data/quickAgentTemplates';
 import { PromptVariantDiffDialog } from './quickSteps/PromptVariantDiffDialog';
+import { getWorkspaceId } from '@/lib/agentService';
 import {
   loadDrafts,
   saveDrafts,
@@ -907,10 +908,27 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       return;
     }
     setSaving(true);
+
+    // Etapa 083 do docs/qa/04-PLANO.md (DATA-02): este `insert` nao mencionava
+    // `workspace_id`, entao todo agente criado pelo wizard nascia orfao de workspace —
+    // invisivel para colega de equipe e para o admin, fora de qualquer contagem por
+    // workspace, e com as policies de `agent_traces` resolvendo nulo.
+    let workspaceId: string;
+    try {
+      workspaceId = await getWorkspaceId();
+    } catch {
+      setSaving(false);
+      toast.error('Não foi possível identificar o workspace', {
+        description: 'O agente não foi criado. Entre em um workspace antes de continuar.',
+      });
+      return;
+    }
+
     const { data: inserted, error } = await supabaseExternal
       .from('agents')
       .insert({
         user_id: user.id,
+        workspace_id: workspaceId,
         name: form.name.trim(),
         mission: form.mission.trim(),
         persona: PERSONA_FROM_TYPE[form.type as QuickAgentType],

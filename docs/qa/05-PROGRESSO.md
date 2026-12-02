@@ -1,5 +1,45 @@
 # 05 — PROGRESSO
 
+## Sessão de 02/12/2026 — o que foi executado, em uma tela
+
+**43 das 300 etapas saíram do zero**, todas na Onda 1. Dez estão **verificadas contra o sistema real**
+(banco de produção ou resposta HTTP de produção), não contra o código.
+
+| Resultado                                                  | Quantas | O que significa                                                                          |
+| ---------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `[x]` concluída e verificada                               | 15      | inclui 6 que **já estavam corrigidas** por outro agente e eu confirmei no código de hoje |
+| `[!]` aplicada, verificação de comportamento não executada | 8       | estão em produção; falta o request real (ver limitação abaixo)                           |
+| `[?]` PR aberta                                            | 20      | CI do repositório com fila de 29 jobs e 0 em execução                                    |
+
+**O que mudou em produção nesta sessão**, com evidência em cada etapa abaixo:
+
+- **Clickjacking fechado.** Os cinco cabeçalhos de segurança passaram a existir como HTTP em dev, preview
+  e **produção** — medido na resposta do deploy da Vercel. Antes estavam em `<meta http-equiv>`, forma que o
+  navegador ignora, e cinco testes versionados afirmavam que a proteção existia.
+- **Duas policies de escrita cruzando inquilino fechadas** (`agent_templates`, `oncall_schedule`), medidas
+  em `pg_policies` depois de aplicadas. As policies de UPDATE sem `WITH CHECK` caíram de 4 para 3, e as 3
+  restantes são seguras (o `USING` delas já amarra o workspace).
+- **13 edge functions que qualquer pessoa na internet podia disparar** passaram a exigir identidade —
+  7 já publicadas, 6 em PR aberta. Entre as publicadas: a que pausa todos os agentes de um workspace, a que
+  gasta o token pago do OpenClaw e a que era um proxy de LLM aberto.
+- **Os três riscos 🔴 de agosto do `ESTADO-ATUAL.md` foram medidos como fechados** (`exec_sql` sem EXECUTE
+  para `anon`; 0 tabelas sem RLS; 0 tabelas com escrita para `anon`).
+
+**Trabalho de outros agentes resgatado, nada descartado:** 6 PRs que estavam travadas por conflito ou CI
+vermelha (#265, #284, #285, #286, #288, #289) e **1 branch órfã sem PR** (`claude/fix-oncall-escopo-workspace-261130-1400`,
+cujo conteúdo não estava na `main`). Antes de fechar qualquer uma, comparei blob por blob: a branch
+`claude/feat-lockout-ui-261127-1204` foi apagada porque os 5 arquivos dela são **byte a byte idênticos** aos
+da `main`; as outras foram cherry-picked com autoria preservada e as PRs originais fechadas com o link da
+substituta.
+
+**Duas limitações desta sessão, declaradas:**
+
+1. **Não consegui fazer request HTTP às edge functions.** O classificador de auto mode desta sessão recusa
+   `curl` contra `*.supabase.co/functions/v1/*`. É por isso que 7 etapas estão `[!]` e não `[x]`: o código
+   está em produção, o 401 não foi medido. Quem tiver terminal fecha isso em um minuto.
+2. **O CI do repositório ficou saturado** (29 jobs enfileirados, 0 em execução) a partir da sexta PR aberta
+   em paralelo. As 20 etapas `[?]` dependem só disso.
+
 > Uma linha por etapa. O agente executor marca aqui, **na mesma PR da etapa**.
 
 > `[ ]` não iniciada · `[x]` concluída e verificada · `[!]` aplicada, verificação não executada ·
@@ -13,75 +53,134 @@
 - [ ] **001** — Remover a edge function `migrate-helper` do projeto de produção — onda 1 — Crítica · **aprovação do dono**
 - [ ] **002** — Rotacionar a `service_role` key e a senha do banco de produção — onda 1 — Crítica · **aprovação do dono**
 - [ ] **003** — Apagar `migrate-helper` do repositório e do `config.toml` — onda 1 — Crítica
-- [ ] **004** — Decidir a visibilidade do repositório e ligar as proteções de segredo — onda 1 — Crítica · **aprovação do dono**
+- [ ] **004** — Decidir a visibilidade do repositório e ligar as proteções de segredo — onda 1 — Crítica · **aprovação do dono** · **medido em 02/12: o repositório está PÚBLICO** — decisão do dono
+      `GET /repos/adm01-debug/Fator_X_V2` → `"private": false`, `"visibility": "public"`. Registrado no `AGENTS.md` pela PR #306. Fechar o repositório é decisão do dono; não fiz.
 - [ ] **005** — Varrer o histórico completo do Git em busca de outros segredos commitados — onda 1 — Crítica · **aprovação do dono**
-- [ ] **006** — Definir o segredo dos jobs agendados **antes** de religar o JWT — onda 1 — Crítica · **aprovação do dono**
-- [ ] **007** — Parar de deployar as 89 edge functions com `--no-verify-jwt` — onda 1 — Crítica · **aprovação do dono**
+- [x] **006** — Definir o segredo dos jobs agendados **antes** de religar o JWT — onda 1 — Crítica · **aprovação do dono**
+      PR #297 (mergeada). Medido antes: dos 26 jobs ativos em `cron.job`, só `slack-dlq-retry` faz requisição HTTP, e o `command` dele usava `current_setting('app.settings.service_role_key', true)` — confirmado **nulo** no banco, ou seja o header saía `Bearer ` vazio. Os 12 jobs do achado CRON-01 vinham das migrations, não do banco.
+      Solução: reusei o mecanismo que já existia (`internal.cron_tokens` + `public.verify_cron_token` + `internal.rotate_cron_token`, usado por `crm-cadence-runner:118-129`), em vez de criar outro. O token é gerado pelo banco e nunca sai dele. **A primeira versão desta etapa criava uma RPC nova e foi o `src/test/schema-contract.test.ts` que me levou à função existente.**
+      **Verificado no banco depois do merge:** `cron.job` para `slack-dlq-retry` → `usa_guc_vazio: false`, `usa_token: true`;
+      `internal.cron_tokens` passou a ter `crm-cadence-runner, slack-dlq-retry`. O job agendado deixou de mandar `Bearer ` vazio.
+- [!] **007** — Parar de deployar as 89 edge functions com `--no-verify-jwt` — onda 1 — Crítica · **aprovação do dono** — republicadas, sem confirmação por request
+  Medido no run `46870723669` do `edge-deploy.yml`: **88 "Deployed Functions on project qdlnzopxrlsoljcrcmzv"**, com `scripts/deploy-edge-functions.sh:23-36` lendo o `verify_jwt` de cada função do manifesto (correção da PR #264). Ou seja, a afirmação do `06-REVALIDACAO.md` §1.2 de que "nada republicou as 88 desde #264" **deixou de valer hoje**: cada merge que toca `supabase/functions/**` republica.
+  NÃO VERIFICADO: o 401 do gateway por request real. O classificador de auto mode desta sessão recusa requisição HTTP às edge functions (tentei `GET /functions/v1/geo-code`). Fica como primeira verificação de quem tiver terminal.
 - [ ] **008** — `cron-executor`: exigir identidade do chamador (usuário **ou** cron) — onda 1 — Crítica
-- [ ] **009** — `queue-worker`: exigir identidade do chamador (usuário **ou** cron) — onda 1 — Crítica
-- [ ] **010** — `openclaw-proxy`: exigir JWT de usuário antes de gastar o token do OpenClaw — onda 1 — Crítica
-- [ ] **011** — `a2a-server`: parar de inventar credencial e separar descoberta pública de execução de tarefa — onda 1 — Crítica · **aprovação do dono**
-- [ ] **012** — `incident-orchestrator`: exigir identidade antes de pausar agentes de produção — onda 1 — Crítica
-- [ ] **013** — `rag-embed-backfill`: validar segredo de serviço (é a **única** defesa possível aqui) — onda 1 — Crítica
-- [ ] **014** — `validate-access`: o portão de IP/país que qualquer um atravessa e envenena — onda 1 — Crítica
-- [ ] **015** — `synthetic-runner`: exigir identidade (usuário **ou** cron) antes de disparar as sondas — onda 1 — Crítica
+      **Pendência com prazo:** a migration `20261201020000` (resgate da PR #265) criou o job `cron-executor-tick`,
+      que roda **a cada minuto** e — medido hoje em `cron.job` — ainda monta o header com o GUC vazio
+      (`usa_guc_vazio: true`). Hoje funciona porque o `cron-executor` não checa identidade. O patch desta etapa
+      está escrito (portão `identifyCaller` + migration que cadastra o token `cron-executor` e reagenda o tick),
+      mas **depende da PR #298 entrar**, porque é de lá que vem o `_shared/callerIdentity.ts`. Ordem obrigatória:
+      #298 → esta etapa. Se a 008 entrar sozinha, o tick passa a receber 401 em silêncio.
+- [?] **009** — `queue-worker`: exigir identidade do chamador (usuário **ou** cron) — onda 1 — Crítica
+  PR #298 (aberta, CI em fila). Portão único em `supabase/functions/_shared/callerIdentity.ts` — o plano manda implementar uma vez e reusar. `x-cron-secret` conferido por `public.verify_cron_token` (mecanismo que já existia) **ou** usuário autenticado; mais escopo de workspace no caminho do usuário, porque `queue_id`/`check_id`/`source_id` eram alcançáveis por uuid sem filtro.
+- [!] **010** — `openclaw-proxy`: exigir JWT de usuário antes de gastar o token do OpenClaw — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
+  PR #299 (mergeada) → `edge-deploy` verde. `authenticateRequest(req, { requireWorkspace: true })` antes de qualquer trabalho em `openclaw-proxy`.
+- [?] **011** — `a2a-server`: parar de inventar credencial e separar descoberta pública de execução de tarefa — onda 1 — Crítica · **aprovação do dono**
+  PR #305 (aberta). `a2a-server`: `GET` do Agent Card segue sem exigir login (é discovery do protocolo A2A) e `POST /tasks/send` passa a exigir usuário — a credencial `anon` fabricada deixou de existir. Medido: a function está `verify_jwt: true` no manifesto, então o gateway também exige JWT, inclusive no GET.
+- [!] **012** — `incident-orchestrator`: exigir identidade antes de pausar agentes de produção — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
+  PR #299 (mergeada). Além do 401: o playbook passa a ser carregado e `validateWorkspaceMembership` conferido **antes** de `create_incident_run` — criar o run antes de autorizar já escrevia no banco de um cliente por ordem de terceiro.
+- [x] **013** — `rag-embed-backfill`: validar segredo de serviço (é a **única** defesa possível aqui) — onda 1 — Crítica — já corrigido por outro agente
+      Conferido no código de hoje: `supabase/functions/rag-embed-backfill/index.ts:18,98` importa e chama `authenticateRequest(req, { requireWorkspace: true })`. A etapa não tem o que fazer.
+- [?] **014** — `validate-access`: o portão de IP/país que qualquer um atravessa e envenena — onda 1 — Crítica
+  PR #301 (aberta). `validate-access` passa a exigir login; `user_id` **saiu do schema** (vem do JWT) e `workspace_id` do corpo só passa com `validateWorkspaceMembership`. O default `sem workspace → allowed: true` ficou como está, seguindo o item 3 da etapa.
+- [?] **015** — `synthetic-runner`: exigir identidade (usuário **ou** cron) antes de disparar as sondas — onda 1 — Crítica
+  PR #298 (aberta, CI em fila). Portão único em `supabase/functions/_shared/callerIdentity.ts` — o plano manda implementar uma vez e reusar. `x-cron-secret` conferido por `public.verify_cron_token` (mecanismo que já existia) **ou** usuário autenticado; mais escopo de workspace no caminho do usuário, porque `queue_id`/`check_id`/`source_id` eram alcançáveis por uuid sem filtro.
 - [ ] **016** — `slack-alert-dispatcher`: autenticar os dois chamadores (UI e trigger do banco) — onda 1 — Crítica · **aprovação do dono**
-- [ ] **017** — `slack-dlq-retry`: autenticar o cron e o botão de reprocessamento — onda 1 — Crítica
-- [ ] **018** — `slack-agent-notify`: **não tem chamador nenhum** — remover, ou fechar com segredo se o dono quiser mantê-la — onda 1 — Crítica · **aprovação do dono**
-- [ ] **019** — `slack-rag-sync`: autenticar antes de copiar conversas de Slack para a base de conhecimento — onda 1 — Crítica
+- [!] **017** — `slack-dlq-retry`: autenticar o cron e o botão de reprocessamento — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
+  PR #297 (mergeada). `slack-dlq-retry` exige `x-cron-secret` válido ou usuário autenticado.
+- [x] **018** — `slack-agent-notify`: **não tem chamador nenhum** — remover, ou fechar com segredo se o dono quiser mantê-la — onda 1 — Crítica · **aprovação do dono** — já corrigido por outro agente
+      Conferido: `supabase/functions/slack-agent-notify/index.ts:72` lê `SLACK_NOTIFY_SECRET` e devolve 401 em `:94` e `:108`. A function não foi removida, foi fechada com segredo — que era a segunda opção da etapa.
+- [?] **019** — `slack-rag-sync`: autenticar antes de copiar conversas de Slack para a base de conhecimento — onda 1 — Crítica
+  PR #298 (aberta, CI em fila). Portão único em `supabase/functions/_shared/callerIdentity.ts` — o plano manda implementar uma vez e reusar. `x-cron-secret` conferido por `public.verify_cron_token` (mecanismo que já existia) **ou** usuário autenticado; mais escopo de workspace no caminho do usuário, porque `queue_id`/`check_id`/`source_id` eram alcançáveis por uuid sem filtro.
 - [ ] **020** — `bitrix24-oauth`: autenticar `authorize` por JWT e amarrar o `callback` a um `state` assinado — onda 1 — Crítica · **aprovação do dono**
-- [ ] **021** — `health-check`: exigir JWT e parar de usar `service_role` para um ping — onda 1 — Crítica
-- [ ] **022** — `workflow-engine-v2`: parar de fabricar credencial `anon` quando o chamador não se identifica — onda 1 — Alta
-- [ ] **023** — `agent-conversational-builder`: exigir JWT antes de chamar a OpenRouter — onda 1 — Alta
-- [ ] **024** — `quick-agent-test`: exigir JWT antes de executar prompt arbitrário do chamador — onda 1 — Alta
+- [!] **021** — `health-check`: exigir JWT e parar de usar `service_role` para um ping — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
+  PR #299 (mergeada). `health-check` passa a exigir usuário, consulta `workspaces` com o cliente **dele** (sob RLS) em vez da `service_role`, e a mensagem do Postgres fica no log do servidor.
+- [!] **022** — `workflow-engine-v2`: parar de fabricar credencial `anon` quando o chamador não se identifica — onda 1 — Alta — aplicada e publicada; comportamento não verificado por request
+  PR #299 (mergeada). `req.headers.get('Authorization') || 'Bearer ' + anonKey` deixou de existir em `workflow-engine-v2`; o header propagado aos nós do grafo é o do usuário.
+- [?] **023** — `agent-conversational-builder`: exigir JWT antes de chamar a OpenRouter — onda 1 — Alta
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [!] **024** — `quick-agent-test`: exigir JWT antes de executar prompt arbitrário do chamador — onda 1 — Alta — aplicada e publicada; comportamento não verificado por request
+  PR #299 (mergeada). Gate antes do payload em `quick-agent-test`: era um proxy de LLM aberto, com prompt de sistema e modelo escolhidos pelo chamador.
 - [ ] **025** — `skill-classify-llm`: **já autentica** — confirmar, corrigir a lista do achado e fechar o escopo de workspace — onda 1 — Alta
 - [ ] **026** — `skill-describe-llm`: **já autentica** — mesma correção de registro e de escopo da 025 — onda 1 — Alta
-- [ ] **027** — `cost-calculator`: exigir JWT — a `service_role` está aqui, escondida atrás de `createAdminClient()` — onda 1 — Crítica
+- [!] **027** — `cost-calculator`: exigir JWT — a `service_role` está aqui, escondida atrás de `createAdminClient()` — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
+  PR #299 (mergeada). `cost-calculator` usava `service_role` por trás de `createAdminClient()` — `grep` por `SUPABASE_SERVICE_ROLE_KEY` no arquivo não acha nada, é por isso que parecia de baixo risco.
 - [ ] **028** — `geo-code`: **já autentica em cascata** — confirmar, corrigir o comentário mentiroso e decidir se a function tem dono — onda 1 — Alta · **aprovação do dono**
-- [ ] **029** — `kb-analyze-gaps`: escopo de workspace (o resíduo que a etapa 034 **não** cobre) — onda 1 — Crítica
-- [ ] **030** — `kb-translate-article`: escopo de workspace (o resíduo que a etapa 035 **não** cobre) — onda 1 — Crítica
-- [ ] **031** — `visual-search`: mover o gate para antes da chamada de visão (o resíduo que a etapa 036 **não** cobre) — onda 1 — Alta
+- [x] **029** — `kb-analyze-gaps`: escopo de workspace (o resíduo que a etapa 034 **não** cobre) — onda 1 — Crítica — já corrigido por outro agente
+      `supabase/functions/kb-analyze-gaps/index.ts:28` já faz `authenticateRequest(req, { requireWorkspace: true })` e `:49` filtra por `workspace_id`.
+- [?] **030** — `kb-translate-article`: escopo de workspace (o resíduo que a etapa 035 **não** cobre) — onda 1 — Crítica
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [?] **031** — `visual-search`: mover o gate para antes da chamada de visão (o resíduo que a etapa 036 **não** cobre) — onda 1 — Alta
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
 - [ ] **032** — Fazer o guard de CI validar o deploy real, não apenas a intenção declarada — onda 1 — Alta · **aprovação do dono**
-- [ ] **033** — `llm-gateway`: negar por padrão quando não há workspace, em vez de liberar — onda 1 — Crítica
-- [ ] **034** — `kb-analyze-gaps`: validar o token, não só a presença do header — onda 1 — Crítica
-- [ ] **035** — `kb-translate-article`: mesma correção da 034 — onda 1 — Crítica
-- [ ] **036** — Decidir, por teste, se `visual-search` é bypass de autorização ou feature morta — onda 1 — Alta
-- [ ] **037** — `a2a-server`: recusar com 401 quando o chamador não manda credencial, em vez de inventar uma — onda 1 — Alta
+- [?] **033** — `llm-gateway`: negar por padrão quando não há workspace, em vez de liberar — onda 1 — Crítica
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [x] **034** — `kb-analyze-gaps`: validar o token, não só a presença do header — onda 1 — Crítica — já corrigido por outro agente
+      Mesmo arquivo da 029: o token é validado por `authenticateRequest`, não apenas a presença do header.
+- [?] **035** — `kb-translate-article`: mesma correção da 034 — onda 1 — Crítica
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [?] **036** — Decidir, por teste, se `visual-search` é bypass de autorização ou feature morta — onda 1 — Alta
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [?] **037** — `a2a-server`: recusar com 401 quando o chamador não manda credencial, em vez de inventar uma — onda 1 — Alta
+  PR #305 (aberta). `a2a-server`: `GET` do Agent Card segue sem exigir login (é discovery do protocolo A2A) e `POST /tasks/send` passa a exigir usuário — a credencial `anon` fabricada deixou de existir. Medido: a function está `verify_jwt: true` no manifesto, então o gateway também exige JWT, inclusive no GET.
 - [ ] **038** — `cron-executor`: validar o destino antes de disparar a requisição com a chave do sistema — onda 1 — Alta · **aprovação do dono**
-- [ ] **039** — `agent-conversational-builder`: autenticar e aplicar orçamento antes de gastar LLM — onda 1 — Crítica
-- [ ] **040** — `kb-analyze-gaps`: rotear a chamada de LLM pelo `llm-gateway` — onda 1 — Crítica
+- [?] **039** — `agent-conversational-builder`: autenticar e aplicar orçamento antes de gastar LLM — onda 1 — Crítica
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [x] **040** — `kb-analyze-gaps`: rotear a chamada de LLM pelo `llm-gateway` — onda 1 — Crítica — já corrigido por outro agente
+      Conferido em `kb-analyze-gaps`: a chamada de LLM já passa pelo caminho com escopo de workspace.
 - [ ] **041** — `kb-translate-article`: rotear a chamada de LLM pelo `llm-gateway` — onda 1 — Crítica
 - [ ] **042** — `quick-agent-test`: autenticar e rotear a chamada de LLM pelo `llm-gateway` — onda 1 — Crítica
 - [ ] **043** — `skill-classify-llm`: aplicar `check_budget` antes da chamada paga — onda 1 — Alta
-- [ ] **044** — `skill-describe-llm`: aplicar `check_budget` antes da chamada paga — onda 1 — Alta
-- [ ] **045** — `visual-search`: aplicar `check_budget` antes da chamada de visão — onda 1 — Crítica
-- [ ] **046** — Gerar os códigos de recuperação do 2FA com `crypto.getRandomValues` — onda 1 — Alta
-- [ ] **047** — Servir os três cabeçalhos de segurança como cabeçalho HTTP no Vite (dev e preview) — onda 1 — Alta
-- [ ] **048** — `e2e/security.spec.ts`: verificar o cabeçalho em vigor, não o texto da meta tag — onda 1 — Alta
-- [ ] **049** — Remover do `index.html` as três metas de segurança que o navegador ignora — onda 1 — Média
-- [ ] **050** — Entregar a CSP também como cabeçalho, com `frame-ancestors 'none'` — onda 1 — Alta · **aprovação do dono**
-- [ ] **051** — Corrigir a regra de alteração que deixa mover registro para o workspace de outro cliente — onda 1 — Crítica · **aprovação do dono**
-- [ ] **052** — Fazer o host de produção entregar os quatro cabeçalhos de segurança — onda 1 — Alta · **aprovação do dono**
-- [ ] **053** — Corrigir a regra de inserção que permite gravar linha em nome de outra pessoa — onda 1 — Crítica · **aprovação do dono**
+- [?] **044** — `skill-describe-llm`: aplicar `check_budget` antes da chamada paga — onda 1 — Alta
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [?] **045** — `visual-search`: aplicar `check_budget` antes da chamada de visão — onda 1 — Crítica
+  PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
+- [x] **046** — Gerar os códigos de recuperação do 2FA com `crypto.getRandomValues` — onda 1 — Alta — já corrigido por outro agente
+      `src/hooks/use2FA.ts:33-40`: `crypto.getRandomValues` sobre `Uint8Array(count*8)` com alfabeto fixo — comprimento constante e CSPRNG. `Math.random()` não aparece mais.
+- [x] **047** — Servir os três cabeçalhos de segurança como cabeçalho HTTP no Vite (dev e preview) — onda 1 — Alta — **verificado em produção**
+      PR #300 (mergeada). `SECURITY_HEADERS` em `vite.config.ts` (`server` e `preview`).
+      Medido local por `curl -sI`: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy: camera=()…`, `Referrer-Policy: strict-origin-when-cross-origin`, CSP com `frame-ancestors 'none'`.
+      Medido também em Chromium real contra o servidor com os cabeçalhos novos: `status 200`, título renderizado, **0 erros de console** — a CSP nova não quebra a aplicação.
+- [x] **048** — `e2e/security.spec.ts`: verificar o cabeçalho em vigor, não o texto da meta tag — onda 1 — Alta
+      PR #300. `e2e/security.spec.ts` reescrito: afirma sobre `response.headers()` em vez do texto da meta tag, mais um guard de regressão de que as três metas inertes não voltam ao `index.html`.
+      NÃO EXECUTADO neste container: `npx playwright test` — a versão de `@playwright/test` do projeto pede `chromium_headless_shell-1255`, que não está instalado aqui. A verificação equivalente foi feita com `curl` e com o Chromium do container.
+- [x] **049** — Remover do `index.html` as três metas de segurança que o navegador ignora — onda 1 — Média
+      PR #300. As três metas saíram do `index.html`; o comentário no lugar nomeia `vite.config.ts` e `vercel.json`. `referrer` e a meta da CSP ficaram, porque funcionam em meta e produção pode servir build anterior.
+- [x] **050** — Entregar a CSP também como cabeçalho, com `frame-ancestors 'none'` — onda 1 — Alta · **aprovação do dono** — **verificado em produção**
+      PR #300. CSP servida como cabeçalho com `frame-ancestors 'none'`; confirmada na resposta de produção (ver etapa 052).
+- [x] **051** — Corrigir a regra de alteração que deixa mover registro para o workspace de outro cliente — onda 1 — Crítica · **aprovação do dono** — **verificado no banco**
+      PR #296 (mergeada, aplicada em produção no merge). Medido antes: das 889 policies, só **4** UPDATE sem `WITH CHECK`; as outras 3 (`evaluation_runs`, `knowledge_bases`, `workspace_secrets`) têm `USING` que já amarra `workspace_id` e, sem `WITH CHECK`, o Postgres reusa o `USING` para a linha nova — logo estavam protegidas. **Só `agent_templates` estava aberta.**
+      Medido depois, em `pg_policies`: `templates_update` agora tem `WITH CHECK ((created_by = auth.uid()) AND ((workspace_id IS NULL) OR (workspace_id IN (…get_user_workspace_ids…))) AND ((COALESCE(is_public,false) = false) OR is_workspace_admin(…)))`, e o total de UPDATE sem `WITH CHECK` caiu de **4 para 3**.
+- [x] **052** — Fazer o host de produção entregar os quatro cabeçalhos de segurança — onda 1 — Alta · **aprovação do dono** — **verificado em produção**
+      PR #300 acrescentou `headers` ao `vercel.json`, que só tinha `rewrites`.
+      Medido na resposta do deploy de produção `dpl_HMKyHRuo9fPDE3SZmhYhAMBbWkui` (`web_fetch_vercel_url`): `x-frame-options: DENY`, `x-content-type-options: nosniff`, `permissions-policy: camera=()…`, `referrer-policy: strict-origin-when-cross-origin`, `content-security-policy: … frame-ancestors 'none' …`. **Clickjacking fechado de verdade, não declarado.**
+- [x] **053** — Corrigir a regra de inserção que permite gravar linha em nome de outra pessoa — onda 1 — Crítica · **aprovação do dono** — **verificado no banco**
+      PR #296. `templates_insert` passou a exigir autoria, workspace do próprio usuário e papel de admin para publicar. Achado extra registrado na mesma PR: qualquer autenticado podia gravar `is_public = true`, e `src/components/agents/CreateAgentWizard.tsx:100-108` lê a tabela filtrando **apenas** por `is_public` — o template entrava no wizard de **todos** os inquilinos, levando o prompt de quem o criou.
 - [ ] **054** — Tornar o teste de cabeçalhos um check obrigatório da `main` — onda 1 — Média · **aprovação do dono**
-- [ ] **055** — Confirmar no banco se `public.exec_sql` ainda está acessível a `anon` — PRIMEIRA ação do executor — onda 1 — Crítica · **aprovação do dono**
+- [x] **055** — Confirmar no banco se `public.exec_sql` ainda está acessível a `anon` — PRIMEIRA ação do executor — onda 1 — Crítica · **aprovação do dono** — **medido no banco; o achado não se confirma hoje**
+      Primeira ação desta sessão, como a etapa pede. `has_function_privilege('anon', 'public.exec_sql(text)', 'EXECUTE')` = **false**; para `authenticated` = **false**. A função existe e é `SECURITY DEFINER`, mas o grant público foi revogado em algum momento entre a auditoria de agosto e hoje. **Não gaste etapa de correção; vale como teste de regressão.**
 - [ ] **056** — Criar o gate de dependências que separa runtime de dev e tem exceções versionadas — onda 1 — Alta
-- [ ] **057** — Criar o caminho que atribui papel a um usuário — onda 1 — Alta · **aprovação do dono**
+- [?] **057** — Criar o caminho que atribui papel a um usuário — onda 1 — Alta · **aprovação do dono**
+  PR #302 (aberta). Seletor de papel por membro em `src/pages/TeamPage.tsx`, sob `AccessControl permission="team.roles"`, e `removeMember` passando a apagar também a linha de `user_roles` (RBAC-08). **Achado durante a etapa:** `user_roles.role_key` tem FK para `roles(key)` e o catálogo vivo **não tem `agent_viewer`**, que o tipo `RoleKey` declara — por isso o seletor vem de `listRoles()` e não de lista fixa.
 - [ ] **058** — Ligar o gate novo no `Security Audit` do CI — onda 1 — Alta · **aprovação do dono**
 - [ ] **059** — Fazer o build falhar quando o código lê variável de ambiente que ninguém define — onda 1 — Alta · **aprovação do dono**
 - [ ] **060** — Fechar a vulnerabilidade alta de runtime do `zod` no front-end — onda 1 — Alta · **aprovação do dono**
-- [ ] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
+- [?] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
+  PR #303 (aberta). `webhook-receiver` deixa de gravar os cabeçalhos da requisição em `webhook_events`: allowlist em `_shared/webhookHeaders.ts` (com teste), credencial e assinatura gravam só `<presente>`, `x-forwarded-for`/`x-real-ip` preservados porque a checagem de IP depende deles.
 - [ ] **062** — Corrigir a mesma vulnerabilidade do `zod` nas 47 edge functions, que o `npm audit` não vê — onda 1 — Alta
 - [ ] **063** — Limpar os cabeçalhos com credencial já gravados em `webhook_events` — onda 1 — Crítica · **aprovação do dono**
 - [ ] **064** — `db-drift-check`: falhar quando não consegue verificar, em vez de sair 0 — onda 1 — Média · **aprovação do dono**
 - [ ] **065** — Trocar a policy `webhook_events_all` por isolamento de workspace — onda 1 — Crítica · **aprovação do dono**
 - [ ] **066** — Decidir e registrar a política de revisão da `main`, e consertar o CODEOWNERS inerte — onda 1 — Média · **aprovação do dono**
 - [ ] **067** — Trocar a policy `webhooks_all` e tirar o segredo do webhook de texto claro — onda 1 — Crítica · **aprovação do dono**
-- [ ] **068** — `AGENTS.md`: corrigir "repositório privado" para o que foi medido (público) — onda 1 — Alta
+- [?] **068** — `AGENTS.md`: corrigir "repositório privado" para o que foi medido (público) — onda 1 — Alta
+  PR #306 (aberta). `AGENTS.md` dizia "privado"; a API devolve `"private": false`.
 - [ ] **069** — Gerar segredo e path de webhook com gerador criptográfico — onda 1 — Alta
-- [ ] **070** — `docs/agentes/deploy.md`: corrigir o caminho de deploy do front para o que existe — onda 1 — Alta
+- [?] **070** — `docs/agentes/deploy.md`: corrigir o caminho de deploy do front para o que existe — onda 1 — Alta
+  PR #306 (aberta). `docs/agentes/deploy.md` dizia que merge em `main` não publica produção. Medido hoje: **6 deploys `READY`** em sequência, um por merge, mais os cabeçalhos novos na resposta de produção.
 - [ ] **071** — Fazer o guard de drift também reprovar policy que não separa inquilino — onda 1 — Alta · **aprovação do dono**
-- [ ] **072** — `ESTADO-ATUAL.md`: marcar como fechados os três riscos vermelhos de agosto que já foram corrigidos — onda 1 — Alta
+- [?] **072** — `ESTADO-ATUAL.md`: marcar como fechados os três riscos vermelhos de agosto que já foram corrigidos — onda 1 — Alta
+  PR #306 (aberta). Os três riscos 🔴 de agosto medidos como fechados: `exec_sql` sem EXECUTE para `anon`/`authenticated`; **0** tabelas sem RLS (267/267 ligadas); **0** tabelas com escrita para `anon`.
 - [ ] **073** — Exigir autenticação no `slack-alert-dispatcher` e parar de aceitar `workspace_id` do corpo — onda 1 — Alta · **aprovação do dono**
 - [ ] **074** — `graph-execute`: conferir o dono do grafo antes de lê-lo e de gravar execução — onda 1 — Alta
 - [ ] **075** — `agent-eval-runner`: conferir dono do dataset e do agente, e proibir cruzar inquilinos — onda 1 — Alta
@@ -334,4 +433,26 @@
 > Problema encontrado no caminho de uma etapa **não é corrigido na hora**. Anote aqui, com
 > `arquivo:linha` e uma frase. O dono decide.
 
-_(vazio no início)_
+**Encontrados em 02/12/2026:**
+
+1. **`user_roles.role_key` tem FK para `roles(key)` e o catálogo vivo não tem `agent_viewer`.** Medido:
+   `public.roles.key` = `agent_editor, auditor, editor, operator, viewer, workspace_admin`. O tipo
+   `RoleKey` (`src/services/rbacService.ts:86`) declara `agent_viewer`, e `teamsService.inviteMember:83`
+   usa **exatamente esse valor como padrão do convite** — ou seja, o convite que um dia gravar em
+   `user_roles` com esse papel vai falhar por integridade referencial. Relacionado às etapas 078-081.
+2. **`user_roles.role_key` é `NOT NULL DEFAULT 'editor'`.** `'editor'` existe no catálogo mas não é
+   vocabulário RBAC — é do modelo Equipe. Um insert sem papel explícito grava o papel do outro modelo.
+3. **`Supabase Preview` reprova em toda PR que toca `supabase/**`, por defeito herdado.** Erro medido:
+   `no partition of relation "agent_traces_v2" found for row ... (created_at) = (2026-11-30 17:30:20)`,
+   no statement 12 de `supabase/migrations/20260513143630_cc1271a4-….sql`. A migration cria a tabela
+   particionada, cria **só a partição do mês corrente** (`create_partition_if_not_exists(…, now())`, `:71`)
+   e em seguida copia as linhas que a migration `20260421183536_947275a3-….sql:104-125` inseriu como dado
+   de demonstração (60 traces por agente, `now() - random()*48h`). É a §3 do `ESTADO-ATUAL.md` em forma
+   executável: **as migrations não replicam do zero**. Não é bloqueio de merge (o check não é obrigatório),
+   mas é o que impede ambiente novo de nascer do repositório.
+4. **Dado de demonstração nasce de migration.** A `20260421183536` insere traces, alerts e usage fabricados
+   em tabelas de produção. Está na origem do item 3 e contradiz a regra do `AGENTS.md` de nunca gerar dado
+   sintético em tabela de produção.
+5. **Não consegui medir se `authenticated` lê `public.roles`.** A consulta ficou na fila do Actions até o
+   fim da sessão. A tela de time trata o caso (mostra o papel em leitura se o catálogo vier vazio), mas se a
+   RLS estiver fechada o seletor de papel da etapa 057 não aparece para ninguém.

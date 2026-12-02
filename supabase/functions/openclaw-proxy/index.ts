@@ -63,6 +63,10 @@ serve(async (req) => {
   // Chamador unico: a UI (`src/services/openclawDeployService.ts:90`).
   const auth = await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
+  // O balde do circuit breaker e o workspace_id dos eventos vem DAQUI, nunca do
+  // corpo nem do header: quem escolhia o proprio balde escapava do breaker do
+  // vizinho e gravava evento no nome de outro cliente.
+  const callerWorkspaceId = auth.workspaceId ?? 'global';
 
   try {
     const rawUrl = (Deno.env.get('OPENCLAW_URL') ?? '').trim();
@@ -102,9 +106,9 @@ serve(async (req) => {
       });
     }
 
-    // Workspace scoping para circuit breaker (isolamento multi-tenant)
-    const workspaceId =
-      (payload?.workspace_id as string) ?? req.headers.get('x-workspace-id') ?? 'global';
+    // Workspace scoping para circuit breaker (isolamento multi-tenant):
+    // resolvido no servidor pelo authenticateRequest, acima.
+    const workspaceId = callerWorkspaceId;
     const breaker = getBreaker(`openclaw:${workspaceId}`, {
       failureThreshold: 5,
       openMs: 60_000,
@@ -266,7 +270,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const isTimeout = error instanceof DOMException && error.name === 'AbortError';
-    const workspaceId = req.headers.get('x-workspace-id') ?? 'global';
+    const workspaceId = callerWorkspaceId;
     const breaker = getBreaker(`openclaw:${workspaceId}`);
     breaker.recordFailure(error);
     const t = breaker._drainTransition();
