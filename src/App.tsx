@@ -747,7 +747,7 @@ const App = () => {
                       path="/security"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <SecurityPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -757,7 +757,7 @@ const App = () => {
                       path="/security/performance"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <PerformancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -817,7 +817,7 @@ const App = () => {
                       path="/lgpd"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <LGPDCompliancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -827,7 +827,7 @@ const App = () => {
                       path="/lgpd-governanca"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <LGPDGovernancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1148,7 +1148,7 @@ const App = () => {
                       path="/compliance-reports"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <ComplianceReportsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1158,7 +1158,7 @@ const App = () => {
                       path="/compliance-frameworks"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <ComplianceFrameworksPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1178,7 +1178,7 @@ const App = () => {
                       path="/security/forensic-snapshots"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <ForensicSnapshotsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1241,7 +1241,7 @@ const App = () => {
                       path="/observability/chaos"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <ChaosLabPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1299,7 +1299,7 @@ const App = () => {
                       path="/observability/dr-drills"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <DRDrillsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1325,7 +1325,7 @@ const App = () => {
                       path="/security/sbom"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <SBOMPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1335,7 +1335,7 @@ const App = () => {
                       path="/security/vulnerabilities"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <VulnerabilitiesPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1345,7 +1345,7 @@ const App = () => {
                       path="/security/pentests"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <PentestPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1355,7 +1355,7 @@ const App = () => {
                       path="/security/pentest-findings"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <PentestFindingsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1365,7 +1365,7 @@ const App = () => {
                       path="/security/risks"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <RiskRegisterPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1375,7 +1375,7 @@ const App = () => {
                       path="/security/vendors"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <VendorsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1385,7 +1385,7 @@ const App = () => {
                       path="/security/bcp"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <BCPPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1395,7 +1395,7 @@ const App = () => {
                       path="/security/changes"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <ChangeManagementPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1405,7 +1405,7 @@ const App = () => {
                       path="/security/ir"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <IRPlaybooksPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1415,7 +1415,7 @@ const App = () => {
                       path="/security/assets"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <AssetInventoryPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1469,7 +1469,7 @@ const App = () => {
                       path="/security/bcp-tests"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <BCPTestRunsPage />
                           </ProtectedRoute>
                         </SafePage>
