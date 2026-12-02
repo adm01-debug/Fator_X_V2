@@ -23,30 +23,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { RoleKey } from '@/services/rbacService';
+import { listRoles } from '@/services/rbacService';
 
 const roleLabels: Record<string, string> = {
   workspace_admin: 'Admin do workspace',
   agent_editor: 'Editor de agentes',
-  agent_viewer: 'Leitor',
+  agent_viewer: 'Leitor de agentes',
   operator: 'Operador',
   auditor: 'Auditor',
-  // Rotulos do registro antigo, ainda presentes em linhas gravadas antes da etapa 057.
-  admin: 'Admin (legado)',
-  editor: 'Editor (legado)',
-  viewer: 'Viewer (legado)',
+  admin: 'Admin',
+  editor: 'Editor',
+  viewer: 'Leitor',
   owner: 'Owner (legado)',
 };
-
-// Etapa 057: so o vocabulario oficial e oferecido. E o `user_roles.role_key` que o
-// `useRBAC` le para abrir as rotas protegidas.
-const assignableRoles: RoleKey[] = [
-  'workspace_admin',
-  'agent_editor',
-  'agent_viewer',
-  'operator',
-  'auditor',
-];
 
 export default function TeamPage() {
   const { user } = useAuth();
@@ -62,6 +51,15 @@ export default function TeamPage() {
       const wsId = await getWorkspaceId();
       return listMembersForTeam(wsId);
     },
+  });
+
+  // Etapa 057: o seletor vem do catálogo `public.roles`, não de uma lista fixa.
+  // `user_roles.role_key` tem FK para `roles(key)`: papel fora do catálogo dá erro de
+  // integridade. Medido em 02/12 que o catálogo vivo não tem `agent_viewer`, que o tipo
+  // `RoleKey` declara — uma lista fixa no código quebraria exatamente nesse item.
+  const { data: assignableRoles = [] } = useQuery({
+    queryKey: ['roles_catalog'],
+    queryFn: listRoles,
   });
 
   // Pending invitations for the current user
@@ -82,7 +80,7 @@ export default function TeamPage() {
     }
   };
 
-  const handleRoleChange = async (userId: string | null, newRole: RoleKey) => {
+  const handleRoleChange = async (userId: string | null, newRole: string) => {
     if (!userId) {
       toast.error('Convite ainda não aceito', {
         description: 'O papel pode ser definido depois que o membro aceitar o convite.',
@@ -198,31 +196,39 @@ export default function TeamPage() {
                         </span>
                       }
                     >
-                      <Select
-                        value={
-                          assignableRoles.includes(m.role as RoleKey)
-                            ? (m.role as RoleKey)
-                            : undefined
-                        }
-                        onValueChange={(value) => handleRoleChange(m.user_id, value as RoleKey)}
-                        disabled={m.user_id === user?.id}
-                      >
-                        <SelectTrigger
-                          className="h-8 w-[200px] text-meta"
-                          aria-label="Papel do membro"
+                      {assignableRoles.length === 0 ? (
+                        // Sem catálogo legível (a RLS de `public.roles` decide), mostra
+                        // o papel em leitura em vez de um seletor vazio.
+                        <span className="nexus-badge-primary">
+                          {roleLabels[m.role ?? ''] ?? m.role ?? '—'}
+                        </span>
+                      ) : (
+                        <Select
+                          value={
+                            assignableRoles.some((r) => r.key === m.role)
+                              ? (m.role as string)
+                              : undefined
+                          }
+                          onValueChange={(value) => handleRoleChange(m.user_id, value)}
+                          disabled={m.user_id === user?.id}
                         >
-                          <SelectValue
-                            placeholder={roleLabels[m.role ?? ''] ?? m.role ?? 'Definir papel'}
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {assignableRoles.map((role) => (
-                            <SelectItem key={role} value={role} className="text-meta">
-                              {roleLabels[role]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                          <SelectTrigger
+                            className="h-8 w-[200px] text-meta"
+                            aria-label="Papel do membro"
+                          >
+                            <SelectValue
+                              placeholder={roleLabels[m.role ?? ''] ?? m.role ?? 'Definir papel'}
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {assignableRoles.map((role) => (
+                              <SelectItem key={role.key} value={role.key} className="text-meta">
+                                {roleLabels[role.key] ?? role.name ?? role.key}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                     </AccessControl>
                   </td>
                   <td className="px-5 py-3">

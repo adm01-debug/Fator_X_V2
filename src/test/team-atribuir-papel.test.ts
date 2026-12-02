@@ -58,6 +58,16 @@ describe('setMemberRole', () => {
     expect(external.calls.update).toHaveBeenCalledWith({ role: 'agent_editor' });
   });
 
+  it('aceita chave do catálogo que não está no tipo RoleKey (a FK é com roles(key))', async () => {
+    // Medido em produção: o catálogo tem `viewer` e não tem `agent_viewer`. O serviço
+    // não pode restringir ao tipo, senão a tela oferece o que o banco recusa.
+    await setMemberRole('ws1', 'u2', 'viewer');
+    expect(external.calls.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ role_key: 'viewer' }),
+      { onConflict: 'user_id,workspace_id' },
+    );
+  });
+
   it('escreve user_roles antes de workspace_members', async () => {
     const order: string[] = [];
     external.calls.upsert.mockImplementation(() => {

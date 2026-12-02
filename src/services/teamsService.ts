@@ -160,9 +160,12 @@ export async function updateMemberRole(workspaceId: string, userId: string, newR
  * fazendo outra — foi medido em producao: `workspace_members` tem 6 linhas `admin` e 1
  * `workspace_admin`, enquanto `user_roles` tem 4 linhas, todas `workspace_admin`.
  *
- * O vocabulario oficial e o `RoleKey` (`workspace_admin`, `agent_editor`,
- * `agent_viewer`, `operator`, `auditor`), porque e o que decide permissao. `admin`,
- * `editor` e `viewer` sao resquicio do registro antigo e nao sao oferecidos aqui.
+ * O papel recebido TEM de ser uma chave do catalogo `public.roles`, porque
+ * `user_roles.role_key` tem FK para `roles(key)` — gravar fora do catalogo da erro de
+ * integridade. Por isso a tela monta o seletor a partir de `listRoles()` e nao de uma
+ * lista fixa no codigo: medido em 02/12 que o catalogo vivo tem
+ * `workspace_admin, agent_editor, operator, auditor, editor, viewer` e **nao** tem
+ * `agent_viewer`, que o tipo `RoleKey` declara. Lista fixa aqui quebraria em producao.
  *
  * `user_roles` vem primeiro de proposito: se a segunda escrita falhar, o membro fica
  * com o papel correto no lugar que decide acesso e a tela mostra o rotulo antigo, o que
@@ -171,7 +174,7 @@ export async function updateMemberRole(workspaceId: string, userId: string, newR
 export async function setMemberRole(
   workspaceId: string,
   userId: string,
-  newRole: RoleKey,
+  newRole: string,
 ): Promise<void> {
   const {
     data: { user },
@@ -192,7 +195,16 @@ export async function setMemberRole(
   );
   if (roleError) throw roleError;
 
-  await updateMemberRole(workspaceId, userId, newRole);
+  // `workspace_members.role` e texto livre (sem CHECK e sem FK, medido nas 329
+  // migrations), entao recebe a mesma chave do catalogo que foi gravada em
+  // `user_roles.role_key`. Assim os dois registros passam a falar o mesmo
+  // vocabulario, que e o pre-requisito das etapas 079-081.
+  const { error: memberError } = await supabaseExternal
+    .from('workspace_members')
+    .update({ role: newRole })
+    .eq('workspace_id', workspaceId)
+    .eq('user_id', userId);
+  if (memberError) throw memberError;
 }
 
 export async function insertWorkspaceMember(member: {
