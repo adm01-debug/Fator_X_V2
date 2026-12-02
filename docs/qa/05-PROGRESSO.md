@@ -59,10 +59,18 @@ substituta.
 - [x] **006** — Definir o segredo dos jobs agendados **antes** de religar o JWT — onda 1 — Crítica · **aprovação do dono**
       PR #297 (mergeada). Medido antes: dos 26 jobs ativos em `cron.job`, só `slack-dlq-retry` faz requisição HTTP, e o `command` dele usava `current_setting('app.settings.service_role_key', true)` — confirmado **nulo** no banco, ou seja o header saía `Bearer ` vazio. Os 12 jobs do achado CRON-01 vinham das migrations, não do banco.
       Solução: reusei o mecanismo que já existia (`internal.cron_tokens` + `public.verify_cron_token` + `internal.rotate_cron_token`, usado por `crm-cadence-runner:118-129`), em vez de criar outro. O token é gerado pelo banco e nunca sai dele. **A primeira versão desta etapa criava uma RPC nova e foi o `src/test/schema-contract.test.ts` que me levou à função existente.**
+      **Verificado no banco depois do merge:** `cron.job` para `slack-dlq-retry` → `usa_guc_vazio: false`, `usa_token: true`;
+      `internal.cron_tokens` passou a ter `crm-cadence-runner, slack-dlq-retry`. O job agendado deixou de mandar `Bearer ` vazio.
 - [!] **007** — Parar de deployar as 89 edge functions com `--no-verify-jwt` — onda 1 — Crítica · **aprovação do dono** — republicadas, sem confirmação por request
   Medido no run `46870723669` do `edge-deploy.yml`: **88 "Deployed Functions on project qdlnzopxrlsoljcrcmzv"**, com `scripts/deploy-edge-functions.sh:23-36` lendo o `verify_jwt` de cada função do manifesto (correção da PR #264). Ou seja, a afirmação do `06-REVALIDACAO.md` §1.2 de que "nada republicou as 88 desde #264" **deixou de valer hoje**: cada merge que toca `supabase/functions/**` republica.
   NÃO VERIFICADO: o 401 do gateway por request real. O classificador de auto mode desta sessão recusa requisição HTTP às edge functions (tentei `GET /functions/v1/geo-code`). Fica como primeira verificação de quem tiver terminal.
 - [ ] **008** — `cron-executor`: exigir identidade do chamador (usuário **ou** cron) — onda 1 — Crítica
+      **Pendência com prazo:** a migration `20261201020000` (resgate da PR #265) criou o job `cron-executor-tick`,
+      que roda **a cada minuto** e — medido hoje em `cron.job` — ainda monta o header com o GUC vazio
+      (`usa_guc_vazio: true`). Hoje funciona porque o `cron-executor` não checa identidade. O patch desta etapa
+      está escrito (portão `identifyCaller` + migration que cadastra o token `cron-executor` e reagenda o tick),
+      mas **depende da PR #298 entrar**, porque é de lá que vem o `_shared/callerIdentity.ts`. Ordem obrigatória:
+      #298 → esta etapa. Se a 008 entrar sozinha, o tick passa a receber 401 em silêncio.
 - [?] **009** — `queue-worker`: exigir identidade do chamador (usuário **ou** cron) — onda 1 — Crítica
   PR #298 (aberta, CI em fila). Portão único em `supabase/functions/_shared/callerIdentity.ts` — o plano manda implementar uma vez e reusar. `x-cron-secret` conferido por `public.verify_cron_token` (mecanismo que já existia) **ou** usuário autenticado; mais escopo de workspace no caminho do usuário, porque `queue_id`/`check_id`/`source_id` eram alcançáveis por uuid sem filtro.
 - [!] **010** — `openclaw-proxy`: exigir JWT de usuário antes de gastar o token do OpenClaw — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
