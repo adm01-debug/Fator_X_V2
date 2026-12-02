@@ -66,7 +66,9 @@ export async function importAgentFromJSON(json: string): Promise<string> {
   const agent = validateImportedAgent(parsed);
   if (!agent) throw new Error('Formato de arquivo inválido. Use um arquivo exportado pelo Nexus.');
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Não autenticado');
 
   // Get workspace
@@ -77,20 +79,35 @@ export async function importAgentFromJSON(json: string): Promise<string> {
     .limit(1)
     .maybeSingle();
 
-  const { data, error } = await supabaseExternal.from('agents').insert({
-    user_id: user.id,
-    workspace_id: member?.workspace_id,
-    name: `${agent.name} (importado)`,
-    mission: agent.mission,
-    persona: agent.persona,
-    model: agent.model,
-    avatar_emoji: agent.avatar_emoji,
-    reasoning: agent.reasoning,
-    tags: agent.tags,
-    config: agent.config as unknown as Json,
-    status: 'draft',
-    version: 1,
-  }).select('id').single();
+  // Quarto caminho de criacao de agente (os outros tres estao em agentService,
+  // agentBuilderStore e QuickCreateWizard): sem este guard, importar um JSON
+  // gravava agente com workspace_id nulo — invisivel para todos e fora do
+  // alcance da RLS de inquilino.
+  const workspaceId = member?.workspace_id;
+  if (!workspaceId) {
+    throw new Error(
+      'Não foi possível identificar o workspace. O agente não foi importado; entre em um workspace e tente de novo.',
+    );
+  }
+
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .insert({
+      user_id: user.id,
+      workspace_id: workspaceId,
+      name: `${agent.name} (importado)`,
+      mission: agent.mission,
+      persona: agent.persona,
+      model: agent.model,
+      avatar_emoji: agent.avatar_emoji,
+      reasoning: agent.reasoning,
+      tags: agent.tags,
+      config: agent.config as unknown as Json,
+      status: 'draft',
+      version: 1,
+    })
+    .select('id')
+    .single();
 
   if (error) throw error;
   return data.id;
