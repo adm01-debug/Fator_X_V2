@@ -41,6 +41,27 @@ ALTER TABLE public.audit_log_v2 ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Admins can view audit logs" ON public.audit_log_v2
     FOR SELECT USING (auth.uid() IN (SELECT user_id FROM public.user_roles WHERE role_key = 'admin'));
 
+-- Criar uma partição para CADA mês presente nos dados existentes.
+--
+-- Sem este laço a migration só criava a partição do mês em que ela roda
+-- (`create_partition_if_not_exists('audit_log_v2', now())`, acima) e então
+-- copiava TODAS as linhas de `audit_log`. Qualquer linha de outro mês não tem
+-- partição e o INSERT morre com 23514 ("no partition of relation ... found for
+-- row"). Em produção passou porque rodou com os dados do próprio mês; num banco
+-- novo com os dados de hoje, quebra — medido no Preview Branch em 02/12/2026.
+DO $$
+DECLARE
+    mes timestamptz;
+BEGIN
+    FOR mes IN
+        SELECT DISTINCT date_trunc('month', created_at)
+        FROM public.audit_log
+        WHERE created_at IS NOT NULL
+    LOOP
+        PERFORM public.create_partition_if_not_exists('audit_log_v2', mes);
+    END LOOP;
+END $$;
+
 -- Migrar dados existentes e substituir tabela antiga
 INSERT INTO public.audit_log_v2 SELECT * FROM public.audit_log;
 DROP TABLE public.audit_log CASCADE;
@@ -71,6 +92,22 @@ SELECT public.create_partition_if_not_exists('agent_traces_v2', now());
 ALTER TABLE public.agent_traces_v2 ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can see their own traces" ON public.agent_traces_v2
     FOR SELECT USING (auth.uid() = user_id);
+
+-- Mesma correção do `audit_log_v2`: uma partição por mês presente nos dados.
+-- Este é o INSERT que de fato estourou (`SQLSTATE 23514`, linha de
+-- 2026-11-30) quando o histórico foi replicado num banco novo.
+DO $$
+DECLARE
+    mes timestamptz;
+BEGIN
+    FOR mes IN
+        SELECT DISTINCT date_trunc('month', created_at)
+        FROM public.agent_traces
+        WHERE created_at IS NOT NULL
+    LOOP
+        PERFORM public.create_partition_if_not_exists('agent_traces_v2', mes);
+    END LOOP;
+END $$;
 
 -- Migrar dados existentes e substituir tabela antiga
 INSERT INTO public.agent_traces_v2 (id, agent_id, user_id, session_id, level, event, input, output, metadata, latency_ms, tokens_used, cost_usd, created_at)
