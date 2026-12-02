@@ -565,8 +565,8 @@
     },
     {
       "path": "supabase/functions/slack-dlq-retry/index.ts",
-      "bytes": 5292,
-      "sha256": "361147e78db478f897e9f755f8f5c9ce1a45d5ef08c995e1356fe5df37367ecd"
+      "bytes": 6122,
+      "sha256": "2e1662e97a1005b0a9d28e4ef309806a1cd1091932ec7a2d118fd4b6feb22375"
     },
     {
       "path": "supabase/functions/slack-events-webhook/index.ts",
@@ -2212,7 +2212,7 @@
       "name": "slack-dlq-retry",
       "entrypoint": "supabase/functions/slack-dlq-retry/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5dcab2d7bdbbb6ee3e946547138833680b5c2b9c29e52ae2e1dc41b468b64787",
+      "source_sha256": "e95f895de3c80c82f348e8e62088761ad2ca71d00a64b09399af34fbb8a2417a",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
@@ -2668,5 +2668,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a1e9bf15885b2d2df2c995e761128447d7d77135f0b47e06a1a09e9307fa403b"
+  "manifest_sha256": "c858c258610e44d2cbdae1cdf274a0f550499d191e2bacf1193029c69de9154f"
 }
