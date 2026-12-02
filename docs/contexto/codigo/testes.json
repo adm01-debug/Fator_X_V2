@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 277,
+ "total": 279,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 261
+  "unit": 263
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 234
+   "arquivos": 236
   },
   {
    "padrao": "outro",
@@ -1582,6 +1582,13 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/rbac-route-permissions.test.tsx",
+   "tipo": "unit",
+   "linhas": 320,
+   "testa": [],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/rbac-service.test.ts",
    "tipo": "unit",
    "linhas": 38,
@@ -2466,6 +2473,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/workflow-steps-salvamento.test.ts",
+   "tipo": "unit",
+   "linhas": 101,
+   "testa": [
+    "src/services/workflowsService.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/workflow-tracer.test.ts",
    "tipo": "unit",
    "linhas": 202,
@@ -2826,7 +2842,7 @@
   "src/services/whatsappOutboundService.ts": 1,
   "src/services/whatsappWebhookService.ts": 1,
   "src/services/workflowCheckpointService.ts": 1,
-  "src/services/workflowsService.ts": 3,
+  "src/services/workflowsService.ts": 4,
   "src/services/workspaceContextService.ts": 1,
   "src/stores/agentBuilderStore.ts": 1,
   "src/stores/uiStore.ts": 1,
