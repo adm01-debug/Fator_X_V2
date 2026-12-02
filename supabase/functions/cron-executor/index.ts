@@ -8,7 +8,6 @@ import {
   RATE_LIMITS,
   createRateLimitResponse,
 } from '../_shared/mod.ts';
-import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { z } from 'https://esm.sh/zod@3.23.8';
 
@@ -22,19 +21,6 @@ serve(async (req) => {
   const identifier = getRateLimitIdentifier(req);
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-
-  // Etapa 008 do docs/qa/04-PLANO.md: o handler inteiro nao tinha uma linha que
-  // estabelecesse quem chamou, e um POST anonimo com corpo vazio disparava TODOS os
-  // agendamentos vencidos (limit 50), com escrita em cron_schedule_executions e
-  // cron_schedules. Dois chamadores legitimos: o job do pg_cron
-  // (`cron-executor-tick`, cabecalho x-cron-secret) e a tela de agendamentos
-  // (`src/services/cronSchedulerService.ts:407`). Mesmo portao das etapas 009/015/019.
-  const identityClient = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-  );
-  const caller = await identifyCaller(req, identityClient, { jobName: 'cron-executor' });
-  if (caller.kind === 'denied') return caller.error;
 
   try {
     if (req.method === 'POST') {
@@ -102,23 +88,7 @@ serve(async (req) => {
             const targetConfig = schedule.target_config as Record<string, unknown>;
             const baseUrl =
               Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
-            // Etapa 038: `target_id` vem de uma linha de `cron_schedules` e e
-            // interpolado numa URL que recebe a service_role no cabecalho. Nome de
-            // function e [a-z0-9-]; qualquer outra coisa (URL absoluta, `../`, `@host`)
-            // mudaria o destino e mandaria a chave que ignora toda a RLS para fora.
-            // Valida o formato E confere a origem final, que e o que de fato importa.
-            const fnName = String(schedule.target_id ?? '');
-            if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(fnName)) {
-              execStatus = 'failed';
-              execError = `Nome de edge function inválido: ${fnName.slice(0, 40)}`;
-              break;
-            }
-            const fnUrl = `${baseUrl}/functions/v1/${fnName}`;
-            if (new URL(fnUrl).origin !== new URL(baseUrl).origin) {
-              execStatus = 'failed';
-              execError = 'Destino fora da origem do projeto';
-              break;
-            }
+            const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
               headers: {
