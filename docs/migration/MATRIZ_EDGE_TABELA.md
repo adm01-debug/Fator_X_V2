@@ -78,7 +78,7 @@
 | `slack-agent-notify` | `audit_events`, `slack_agent_notifications` |
 | `slack-alert-dispatcher` | `audit_events`, `slack_channel_routes`, `slack_dispatch_dlq`, `workspace_members` |
 | `slack-dlq-discard` | `slack_dispatch_dlq` |
-| `slack-dlq-retry` | `slack_dispatch_dlq` |
+| `slack-dlq-retry` | `slack_dispatch_dlq`, `workspace_members` |
 | `slack-events-webhook` | `audit_events`, `slack_bot_bindings`, `slack_workspace_config` |
 | `slack-rag-sync` | `agent_memories_v2`, `slack_rag_sources` |
 | `slack-verify-connection` | `audit_events`, `slack_workspace_config` |
@@ -195,6 +195,6 @@
 | `workflow_runs` | `workflow-engine-v2` |
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
-| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `smolagent-runtime` |
+| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
 | `workspace_secrets` | `bitrix24-api`, `bitrix24-oauth`, `bitrix24-webhook`, `crm-bitrix-sync`, `eval-judge`, `llm-gateway`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
