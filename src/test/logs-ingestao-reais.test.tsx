@@ -15,12 +15,13 @@ import { resolve } from 'path';
  */
 const listIngestions = vi.fn();
 const listIngestionEvents = vi.fn();
-const subscribeIngestionEvents = vi.fn(() => () => {});
+const subscribeIngestionEvents = vi.fn((_id: string, _aoEvento: unknown) => () => {});
 
 vi.mock('@/services/documentIngestionService', () => ({
   listIngestions: (...a: unknown[]) => listIngestions(...a),
   listIngestionEvents: (...a: unknown[]) => listIngestionEvents(...a),
-  subscribeIngestionEvents: (...a: unknown[]) => subscribeIngestionEvents(...a),
+  subscribeIngestionEvents: (id: string, aoEvento: unknown) =>
+    subscribeIngestionEvents(id, aoEvento),
 }));
 
 const { IngestionLogsPanel } = await import('@/components/knowledge/IngestionLogsPanel');
