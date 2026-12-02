@@ -155,8 +155,8 @@
     },
     {
       "path": "supabase/functions/a2a-server/index.ts",
-      "bytes": 10410,
-      "sha256": "41e40b032fdff3cceb1703fca91d094603a1065d9229281ef54ec4b4f8f5260d"
+      "bytes": 11641,
+      "sha256": "97ee16caf0b7af3ec74a96a7eb1bdf2894539e54028e17141a3871ae3fa600b0"
     },
     {
       "path": "supabase/functions/agent-conversational-builder/index.ts",
@@ -669,7 +669,7 @@
       "name": "a2a-server",
       "entrypoint": "supabase/functions/a2a-server/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d157a4645adeef3c278d8b46660346151d6640011bc2f4855147b0ba5cb55731",
+      "source_sha256": "8436bbcaf15cd63500724518949ff70d1e5d62e1b6457d8fc541682795105506",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2668,5 +2668,5 @@
       ]
     }
   ],
-  "manifest_sha256": "df45aebbc12965ac7b10afc088294d626cf91a4c23159bbc1b570bfb521f38fc"
+  "manifest_sha256": "f544c190b6945c087460ec02638f98a7aa23dc49ee5b74263e317fdc7fe55371"
 }
