@@ -27,6 +27,13 @@ const CAMINHO = 'src/hooks/useSlackConfig.ts';
 
 const fonte = readFileSync(resolve(process.cwd(), CAMINHO), 'utf-8');
 const semComentario = fonte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+/**
+ * Prettier reformata o hook: quebra linha onde quiser e normaliza aspas duplas em
+ * simples. Guard amarrado em espaço ou em aspas falha por motivo errado — aconteceu
+ * nesta PR, pego pelo gate rodado depois do commit. Aqui espaço e aspas são
+ * normalizados antes de casar.
+ */
+const compacto = semComentario.replace(/\s+/g, ' ').replace(/"/g, "'");
 
 describe('useSlackConfig — gravação por chave natural, sem depender de UNIQUE', () => {
   it('nenhum upsert sobrou no hook', () => {
@@ -48,8 +55,8 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
       'slack_rag_sources',
       'slack_bot_bindings',
     ]) {
-      expect(semComentario, `${tabela} não busca pela chave natural antes de gravar`).toMatch(
-        new RegExp(`acharIdPorChaveNatural\\("${tabela}"`),
+      expect(compacto, `${tabela} não busca pela chave natural antes de gravar`).toMatch(
+        new RegExp(`acharIdPorChaveNatural\\( ?'${tabela}'`),
       );
     }
   });
@@ -61,11 +68,11 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
       'slack_rag_sources',
       'slack_bot_bindings',
     ]) {
-      expect(semComentario, `${tabela} perdeu o update por id`).toMatch(
-        new RegExp(`from\\("${tabela}"\\)\\.update\\(payload\\)\\.eq\\("id"`),
+      expect(compacto, `${tabela} perdeu o update por id`).toMatch(
+        new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.update\\(payload\\) ?\\.eq\\( ?'id'`),
       );
-      expect(semComentario, `${tabela} perdeu o insert`).toMatch(
-        new RegExp(`from\\("${tabela}"\\)\\.insert\\(payload\\)`),
+      expect(compacto, `${tabela} perdeu o insert`).toMatch(
+        new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.insert\\(payload\\)`),
       );
     }
   });
@@ -73,23 +80,23 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
   it('as chaves naturais são as que a migration pretendia', () => {
     // Se o dono aplicar a DDL, estes são os índices únicos a criar — e a chave
     // usada aqui tem de continuar batendo com eles.
-    expect(semComentario).toMatch(
-      /acharIdPorChaveNatural\("slack_agent_notifications", \{\s*workspace_id: workspaceId,\s*agent_id: input\.agent_id,\s*channel_id: input\.channel_id,/,
+    expect(compacto).toMatch(
+      /acharIdPorChaveNatural\( ?'slack_agent_notifications', ?\{ ?workspace_id: workspaceId, ?agent_id: input\.agent_id, ?channel_id: input\.channel_id,/,
     );
-    expect(semComentario).toMatch(
-      /acharIdPorChaveNatural\("slack_rag_sources", \{\s*workspace_id: workspaceId,\s*channel_id: input\.channel_id,/,
+    expect(compacto).toMatch(
+      /acharIdPorChaveNatural\( ?'slack_rag_sources', ?\{ ?workspace_id: workspaceId, ?channel_id: input\.channel_id,/,
     );
-    expect(semComentario).toMatch(
-      /acharIdPorChaveNatural\("slack_bot_bindings", \{\s*workspace_id: workspaceId,/,
+    expect(compacto).toMatch(
+      /acharIdPorChaveNatural\( ?'slack_bot_bindings', ?\{ ?workspace_id: workspaceId,/,
     );
   });
 
   it('a busca é determinística, porque pode haver duplicata herdada', () => {
-    const corpo = semComentario.slice(
-      semComentario.indexOf('async function acharIdPorChaveNatural'),
-      semComentario.indexOf('export interface UpsertRouteInput'),
+    const corpo = compacto.slice(
+      compacto.indexOf('async function acharIdPorChaveNatural'),
+      compacto.indexOf('export interface UpsertRouteInput'),
     );
-    expect(corpo).toMatch(/\.order\("id", \{ ascending: true \}\)/);
+    expect(corpo).toMatch(/\.order\( ?'id', ?\{ ?ascending: true ?\} ?\)/);
     expect(corpo).toMatch(/\.limit\(1\)/);
     // Erro de leitura não pode virar "não existe" e disparar um insert duplicado.
     expect(corpo, 'o erro da busca voltou a ser engolido').toMatch(/if \(error\) throw error/);
