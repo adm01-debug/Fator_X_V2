@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "23e84030c85d4f96165e582acc8ea4d12bc14e89",
+  "commit": "ef18287c50e3d4f9449632a0437224c45a8420b4",
   "branch": "main",
-  "data_commit": "2026-12-02T18:56:26Z",
+  "data_commit": "2026-12-02T19:01:21Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "ef18287",
+    "data": "2026-12-02",
+    "assunto": "fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)"
+   },
    {
     "sha": "23e8403",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "b5366f6",
     "data": "2026-12-02",
     "assunto": "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)"
-   },
-   {
-    "sha": "fa0f264",
-    "data": "2026-12-02",
-    "assunto": "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)"
    }
   ],
-  "arquivos_mudados_7d": 301,
+  "arquivos_mudados_7d": 304,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 195
+    "commits": 196
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2141,
-  "arquivos_codigo": 1515,
-  "linhas_codigo": 332328,
+  "arquivos_total": 2142,
+  "arquivos_codigo": 1516,
+  "linhas_codigo": 332433,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 280,
+  "testes": 281,
   "workflows": 15,
   "scripts": 47,
   "docs_md": 147
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 230,
-   "linhas": 33161
+   "arquivos": 231,
+   "linhas": 33223
   },
   "src/tests": {
    "arquivos": 2,
@@ -556,7 +556,7 @@
   },
   "tests/rls": {
    "arquivos": 2,
-   "linhas": 269
+   "linhas": 307
   },
   "vite.config.ts": {
    "arquivos": 1,
@@ -568,7 +568,7 @@
   },
   "vitest.rls.config.ts": {
    "arquivos": 1,
-   "linhas": 23
+   "linhas": 28
   }
  },
  "maiores_arquivos": [
@@ -678,7 +678,7 @@
   "console_log": 115,
   "ts_ignore": 0,
   "eslint_disable": 5,
-  "todos": 16,
+  "todos": 17,
   "arquivos_acima_500_linhas": 97
  },
  "todos": [
@@ -771,6 +771,12 @@
    "linha": 4,
    "tipo": "TODO",
    "texto": "template departamental encontre skills instaláveis no"
+  },
+  {
+   "arquivo": "vitest.rls.config.ts",
+   "linha": 15,
+   "tipo": "TODO",
+   "texto": ""
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -918,6 +924,7 @@
    "DEV",
    "MODE",
    "PROD",
+   "RLS_TESTS_REQUIRED",
    "VITEST",
    "VITE_SUPABASE_ANON_KEY"
   ],

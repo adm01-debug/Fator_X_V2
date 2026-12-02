@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1455)",
+   "TypeScript (1456)",
    "SQL (392)",
    "Markdown (147)",
    "JavaScript (56)",
@@ -1042,6 +1042,7 @@
    "DEV",
    "MODE",
    "PROD",
+   "RLS_TESTS_REQUIRED",
    "VITEST",
    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
    "VITE_EXTERNAL_SUPABASE_URL",
@@ -1126,6 +1127,7 @@
    "DEV",
    "MODE",
    "PROD",
+   "RLS_TESTS_REQUIRED",
    "VITEST",
    "VITE_SUPABASE_ANON_KEY"
   ],

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "23e84030c85d4f96165e582acc8ea4d12bc14e89",
+  "sha": "ef18287c50e3d4f9449632a0437224c45a8420b4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 19:01 UTC",
-  "files_total": 2146,
-  "code_files": 1908,
-  "code_lines": 377893
+  "generated_at": "2026-12-02 19:04 UTC",
+  "files_total": 2147,
+  "code_files": 1909,
+  "code_lines": 377998
  },
  "version": "1.3.2",
- "facts_hash": "b07d7c958799ce34",
+ "facts_hash": "e0ac922d70f78a18",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 737,
+   ".ts": 738,
    ".tsx": 718,
    ".sql": 392,
    ".mjs": 49,
@@ -62025,7 +62025,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 483,
+   "lines": 488,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -63531,8 +63531,8 @@
   },
   {
    "module": "src/test",
-   "files": 230,
-   "lines": 33161,
+   "files": 231,
+   "lines": 33223,
    "tables": [
     "tabela"
    ],
@@ -64055,7 +64055,7 @@
   {
    "module": "tests",
    "files": 4,
-   "lines": 434,
+   "lines": 472,
    "tables": [
     "agents",
     "api_keys",
@@ -64066,11 +64066,10 @@
    ],
    "exports": [
     "llm-gateway.k6.js: options, handleSummary",
-    "setup.ts: RLS_TESTS_ENABLED, RLS_SKIP_REASON, TestUser, getServiceClient, getAuthedClient, createTestUser"
+    "setup.ts: RLS_MISSING_VARS, RLS_TESTS_ENABLED, RLS_SKIP_REASON, rlsTestsRequired, RLS_TESTS_REQUIRED, TestUser"
    ],
    "docs": [
-    "personas.test.ts: ═══════════════════════════════════════════════════════════════ RLS Persona Tests — Cross-Tenant Isolation ═══════════════════════════════════════════════════════════════ Validates that Row-Level Security policies prevent data leakage across users/workspaces and that sensitive tables (secrets, audit …",
-    "setup.ts: ═══════════════════════════════════════════════════════════════ RLS Persona Tests — Shared Setup Helpers ═══════════════════════════════════════════════════════════════ Opt-in via SUPABASE_SERVICE_ROLE_KEY env var. When absent, the test suites self-skip with a clear message so CI stays green."
+    "personas.test.ts: ═══════════════════════════════════════════════════════════════ RLS Persona Tests — Cross-Tenant Isolation ═══════════════════════════════════════════════════════════════ Validates that Row-Level Security policies prevent data leakage across users/workspaces and that sensitive tables (secrets, audit …"
    ],
    "deps": [
     "@playwright/test",
@@ -67559,6 +67558,9 @@
    "RESEND_API_KEY": [
     "scripts/ai-context/gerar.unit.mjs",
     "supabase/functions/notification-sender/index.ts"
+   ],
+   "RLS_TESTS_REQUIRED": [
+    "src/test/rls-exigencia.test.ts"
    ],
    "SB_FUNCTION_NAME": [
     "supabase/functions/_shared/runtimeAlerts.ts"
@@ -75730,6 +75732,10 @@
    },
    {
     "file": "tests/rls/setup.ts",
+    "msg": "Testes de RLS exigidos neste ambiente e sem credencial para rodar. "
+   },
+   {
+    "file": "tests/rls/setup.ts",
     "msg": "createTestUser failed: ${createErr?.message ?? "
    },
    {
@@ -77855,6 +77861,10 @@
    {
     "file": "tests/load/llm-gateway.k6.js",
     "text": "* Required env:"
+   },
+   {
+    "file": "tests/rls/setup.ts",
+    "text": "a FALHAR: um verificador que nao verificou nada nao pode reportar"
    }
   ],
   "db_constraints": [
@@ -114379,6 +114389,34 @@
    {
     "file": "src/test/risk-register-rpc-ui.test.tsx",
     "name": "encerra o risco por close_risk (auditoria) em vez de update direto"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "rlsTestsRequired"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "exige quando CI está definido e nada foi dito explicitamente"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "não exige fora de CI"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "RLS_TESTS_REQUIRED vence CI nos dois sentidos"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "RLS_TESTS_REQUIRED vazio não conta como decisão explícita"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "vitest.rls.config.ts — o guard é herdado por todo arquivo de tests/rls/"
+   },
+   {
+    "file": "src/test/rls-exigencia.test.ts",
+    "name": "a config carrega o setup como setupFiles"
    },
    {
     "file": "src/test/schema-contract.test.ts",
@@ -150939,7 +150977,7 @@
   },
   "vitest.rls.config.ts": {
    "path": "vitest.rls.config.ts",
-   "lines": 23,
+   "lines": 28,
    "exports": [
     "default defineConfig"
    ],
@@ -187687,6 +187725,23 @@
     "encerra o risco por close_risk (auditoria) em vez de update direto"
    ]
   },
+  "src/test/rls-exigencia.test.ts": {
+   "path": "src/test/rls-exigencia.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "env": [
+    "RLS_TESTS_REQUIRED"
+   ],
+   "tests": [
+    "rlsTestsRequired",
+    "exige quando CI está definido e nada foi dito explicitamente",
+    "não exige fora de CI",
+    "RLS_TESTS_REQUIRED vence CI nos dois sentidos",
+    "RLS_TESTS_REQUIRED vazio não conta como decisão explícita",
+    "vitest.rls.config.ts — o guard é herdado por todo arquivo de tests/rls/",
+    "a config carrega o setup como setupFiles"
+   ]
+  },
   "src/test/schema-contract.test.ts": {
    "path": "src/test/schema-contract.test.ts",
    "lines": 145,
@@ -201714,10 +201769,13 @@
   },
   "tests/rls/setup.ts": {
    "path": "tests/rls/setup.ts",
-   "lines": 92,
+   "lines": 130,
    "exports": [
+    "const RLS_MISSING_VARS",
     "const RLS_TESTS_ENABLED",
     "const RLS_SKIP_REASON",
+    "function rlsTestsRequired",
+    "const RLS_TESTS_REQUIRED",
     "interface TestUser",
     "function getServiceClient",
     "function getAuthedClient",
@@ -201737,18 +201795,32 @@
    ],
    "errors": [
     "Service client requested but RLS tests not enabled.",
+    "Testes de RLS exigidos neste ambiente e sem credencial para rodar. ",
     "createTestUser failed: ${createErr?.message ?? ",
     "signIn failed: ${signErr?.message ?? "
    ],
-   "doc": "═══════════════════════════════════════════════════════════════ RLS Persona Tests — Shared Setup Helpers ═══════════════════════════════════════════════════════════════ Opt-in via SUPABASE_SERVICE_ROLE_KEY env var. When absent, the test suites self-skip with a clear message so CI stays green.",
+   "rule_comments": [
+    "a FALHAR: um verificador que nao verificou nada nao pode reportar"
+   ],
    "uses_service_role": true
   }
  },
  "git": {
-  "sha": "23e84030c85d4f96165e582acc8ea4d12bc14e89",
+  "sha": "ef18287c50e3d4f9449632a0437224c45a8420b4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "ef18287",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)",
+    "files": [
+     "src/test/rls-exigencia.test.ts",
+     "tests/rls/setup.ts",
+     "vitest.rls.config.ts"
+    ]
+   },
    {
     "sha": "23e8403",
     "date": "2026-12-02",
@@ -202074,15 +202146,6 @@
      "src/components/security/SecurityMonitoringPanel.tsx",
      "src/pages/AgentsPage.tsx"
     ]
-   },
-   {
-    "sha": "2b71a4d",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)",
-    "files": [
-     "AGENTS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -202099,12 +202162,20 @@
     2
    ],
    [
-    "AGENTS.md",
+    "supabase/functions/agent-workflow-runner/index.ts",
     2
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
-    2
+    "src/test/rls-exigencia.test.ts",
+    1
+   ],
+   [
+    "tests/rls/setup.ts",
+    1
+   ],
+   [
+    "vitest.rls.config.ts",
+    1
    ],
    [
     "src/services/documentIngestionService.ts",
@@ -202156,14 +202227,6 @@
    ],
    [
     "src/lib/agentExportImport.ts",
-    1
-   ],
-   [
-    "src/lib/agentService.ts",
-    1
-   ],
-   [
-    "src/stores/agentBuilderStore.ts",
     1
    ]
   ]
