@@ -11,6 +11,7 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  authenticateRequest,
 } from '../_shared/mod.ts';
 
 /**
@@ -40,6 +41,13 @@ serve(async (req) => {
 
   const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+
+  // Etapa 027 do docs/qa/04-PLANO.md: nao havia checagem de identidade, e a
+  // `service_role` entra aqui escondida atras de `createAdminClient()` (grep por
+  // SUPABASE_SERVICE_ROLE_KEY neste arquivo nao acha nada — a chave esta em
+  // `_shared/auth.ts:55-64`). Chamador unico: a UI.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
 
   try {
     const parsed = await parseBody(req, CostRequestSchema);
