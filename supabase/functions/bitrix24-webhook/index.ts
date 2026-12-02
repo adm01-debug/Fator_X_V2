@@ -236,11 +236,13 @@ serve(async (req) => {
 
   const rawBodyText = contentType.includes('application/json') ? JSON.stringify(parsed) : ''; // Placeholder as we already parsed
   const signatureValid = await validateSignature(parsed, rawBodyText);
-  const workspaceId = await resolveWorkspace(client, domain);
 
-  // Audit base — populated incrementally
+  // Audit base — populated incrementally.
+  // `workspace_id` fica nulo até a assinatura ser validada: resolver o workspace
+  // é uma consulta a `workspace_secrets` e não pode rodar antes da autenticação.
+  // O domínio alegado não se perde — vai inteiro em `raw_payload`.
   const audit: AuditRow = {
-    workspace_id: workspaceId,
+    workspace_id: null,
     event_type: eventType,
     bitrix_event_id: bitrixEventId,
     raw_payload: parsed,
@@ -269,6 +271,10 @@ serve(async (req) => {
       },
     );
   }
+
+  // Só agora, com a assinatura conferida, o handler toca o banco.
+  const workspaceId = await resolveWorkspace(client, domain);
+  audit.workspace_id = workspaceId;
 
   // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
   // Etapa 110 do `docs/qa/04-PLANO.md` (WH-ORDER-01). Este bloco rodava ANTES da
