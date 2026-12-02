@@ -198,10 +198,39 @@ Deno.serve(async (req) => {
 
     const { data: agent, error: agErr } = await admin
       .from('agents')
-      .select('id, model, config, workspace_id')
+      .select('id, model, config, workspace_id, user_id')
       .eq('id', agent_id)
       .single();
+    // Mensagem unica para "nao existe" e "nao e seu": distinguir as duas confirmava
+    // ao chamador que um id existe no workspace de outro cliente.
     if (agErr || !agent) throw new Error('Agente não encontrado');
+
+    // Etapa 075 do docs/qa/04-PLANO.md (TEN-03, parte 2 de 3). Dataset e agente eram
+    // lidos por id com a chave de servico, sem condicao de inquilino e de forma
+    // INDEPENDENTE. Duas consequencias: (1) usuario de qualquer inquilino disparava uma
+    // run paga no workspace de outro cliente, porque a run nasce em
+    // `dataset.workspace_id`; (2) dava para CRUZAR um dataset de um cliente com o
+    // agente de outro, e o `system_prompt` do agente alheio ia para a chamada de LLM.
+    //
+    // Entao sao duas checagens, nao uma: o usuario tem de pertencer ao workspace do
+    // dataset, e o agente tem de ser do MESMO workspace do dataset.
+    const { data: membership } = await userClient
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .eq('workspace_id', dataset.workspace_id)
+      .maybeSingle();
+    if (!membership) throw new Error('Dataset não encontrado');
+
+    // `agents.workspace_id` e NULLABLE (schema_baseline) e existem linhas com nulo
+    // em producao — e o que as etapas 083/084 tratam. Recusar por `!==` quebraria a
+    // avaliacao desses agentes legitimos, entao o nulo cai na regra de autoria, que
+    // e a mesma que a RLS de `agents` usa (`user_id = auth.uid()`).
+    const mesmoWorkspace = agent.workspace_id === dataset.workspace_id;
+    const semWorkspaceMasDoChamador = agent.workspace_id === null && agent.user_id === userId;
+    if (!mesmoWorkspace && !semWorkspaceMasDoChamador) {
+      throw new Error('Agente não encontrado');
+    }
 
     const items = (dataset.items as EvalItem[]) ?? [];
     const model = agent.model || 'google/gemini-2.5-flash';
