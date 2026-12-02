@@ -129,6 +129,26 @@ Distribuição de nomes, para contexto: das 326 migrations, 288 têm nome-UUID (
 
 ## 4. Riscos de segurança, por gravidade
 
+> ## ✅ Atualização medida em 02/12/2026 — os três riscos vermelhos de agosto estão fechados
+>
+> Esta seção foi escrita com medições de **2026-08-16**. Remedi os três riscos 🔴 hoje, por consulta SQL
+> direta ao banco de produção `qdlnzopxrlsoljcrcmzv` (workflow `schema-probe`, Management API):
+>
+> | Risco de agosto                                          | Medição de 02/12/2026                                                                                                                     | Veredito    |
+> | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+> | 🔴 1. `exec_sql` com `EXECUTE` para `anon`               | A função existe e é `SECURITY DEFINER`, mas `has_function_privilege('anon', …, 'EXECUTE')` = **false** e para `authenticated` = **false** | **Fechado** |
+> | 🔴 2. `user_roles` com RLS desligado e `anon` escrevendo | **0 tabelas** do schema `public` com RLS desligado; **0 tabelas** com `INSERT/UPDATE/DELETE/TRUNCATE` para `anon`                         | **Fechado** |
+> | 🔴 3. 176 de 215 tabelas sem RLS                         | **267 de 267** tabelas com RLS ligado; 889 policies                                                                                       | **Fechado** |
+>
+> Outras medições da mesma consulta, para dimensionar o quanto o sistema andou desde agosto: **203 RPCs**
+> em `public` (eram 21), **139 triggers** (eram 2), **25 tabelas com linhas** (eram 5), **26 jobs ativos**
+> no `pg_cron` (eram 0). A §2.2 ("210 de 215 tabelas vazias") e a §3.1 ("106 RPCs declaradas que não
+> existem") **não valem mais** nesses números.
+>
+> O que **não** foi medido como fechado: a chave de serviço exposta no histórico público do Git (risco
+> separado, decisão do dono), e o repositório segue **público** — medido hoje: a API devolve
+> `"private": false`.
+
 ### 🔴 1. Execução de SQL arbitrário exposta ao público
 
 `public.exec_sql(query text)` existe em produção: `SECURITY DEFINER`, owner `postgres`, e **`anon` tem `EXECUTE`** (`has_function_privilege` = true). O ramo final da função (`EXECUTE query; RETURN '[]'`) aceita qualquer comando, inclusive DDL. Uma chamada bem-sucedida executa SQL com os privilégios do owner e ignora todo o RLS.
