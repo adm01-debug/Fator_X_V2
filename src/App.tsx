@@ -635,7 +635,9 @@ const App = () => {
                       path="/governance"
                       element={
                         <SafePage>
-                          <GovernancePage />
+                          <ProtectedRoute permission="team.roles">
+                            <GovernancePage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -643,7 +645,9 @@ const App = () => {
                       path="/budgets"
                       element={
                         <SafePage>
-                          <BudgetsPage />
+                          <ProtectedRoute permission="settings.billing">
+                            <BudgetsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -651,7 +655,9 @@ const App = () => {
                       path="/deployments"
                       element={
                         <SafePage>
-                          <DeploymentsPage />
+                          <ProtectedRoute permission="agents.deploy">
+                            <DeploymentsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -994,7 +1000,9 @@ const App = () => {
                       path="/browser-agent"
                       element={
                         <SafePage>
-                          <BrowserAgentPage />
+                          <ProtectedRoute permission="workflows.execute">
+                            <BrowserAgentPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1046,7 +1054,9 @@ const App = () => {
                       path="/computer-use"
                       element={
                         <SafePage>
-                          <ComputerUsePage />
+                          <ProtectedRoute permission="workflows.execute">
+                            <ComputerUsePage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1094,7 +1104,9 @@ const App = () => {
                       path="/canary"
                       element={
                         <SafePage>
-                          <CanaryDeploymentsPage />
+                          <ProtectedRoute permission="agents.deploy">
+                            <CanaryDeploymentsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1110,7 +1122,9 @@ const App = () => {
                       path="/code-interpreter"
                       element={
                         <SafePage>
-                          <CodeInterpreterPage />
+                          <ProtectedRoute permission="workflows.execute">
+                            <CodeInterpreterPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1206,10 +1220,7 @@ const App = () => {
                       path="/federated-learning"
                       element={<Navigate to="/fine-tuning" replace />}
                     />
-                    <Route
-                      path="/multi-tenancy"
-                      element={<Navigate to="/team" replace />}
-                    />
+                    <Route path="/multi-tenancy" element={<Navigate to="/team" replace />} />
                     <Route
                       path="/observability"
                       element={
@@ -1509,7 +1520,9 @@ const App = () => {
                       path="/creator-payouts"
                       element={
                         <SafePage>
-                          <CreatorPayoutsPage />
+                          <ProtectedRoute permission="settings.billing">
+                            <CreatorPayoutsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
