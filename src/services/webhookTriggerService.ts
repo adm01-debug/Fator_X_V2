@@ -37,25 +37,49 @@ import type {
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Etapa 069 do `docs/qa/04-PLANO.md`.
+ *
+ * As duas funções abaixo usavam `Math.random()`. O gerador do V8 (xorshift128+) tem
+ * estado recuperável a partir de algumas saídas, e os caracteres saem em sequência do
+ * mesmo estado — quem observar um valor deriva os seguintes. Isso vale para **os dois**:
+ *
+ * - o **segredo** (`whsec_…`) é o que autentica o webhook por HMAC: adivinhá-lo é
+ *   assinar requisição em nome de quem chama;
+ * - o **path** é o endereço público do webhook, e quem o descobre consegue entregar
+ *   payload no endpoint do cliente.
+ *
+ * Trocado por `crypto.getRandomValues` (CSPRNG, disponível em todo navegador que a
+ * aplicação suporta), com rejeição de módulo para não enviesar a distribuição: o resto
+ * de 256 dividido pelo tamanho do alfabeto não é zero, então usar `byte % len` daria
+ * peso maior aos primeiros caracteres.
+ */
+function randomFromAlphabet(length: number, alphabet: string): string {
+  const max = Math.floor(256 / alphabet.length) * alphabet.length;
+  const out: string[] = [];
+  const buffer = new Uint8Array(length * 2);
+  while (out.length < length) {
+    crypto.getRandomValues(buffer);
+    for (const byte of buffer) {
+      if (out.length === length) break;
+      if (byte < max) out.push(alphabet[byte % alphabet.length]);
+    }
+  }
+  return out.join('');
+}
+
 function generateWebhookPath(): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const segments = [8, 4, 4].map((len) =>
-    Array.from({ length: len }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join(
-      '',
-    ),
-  );
+  const segments = [8, 4, 4].map((len) => randomFromAlphabet(len, chars));
   return `/webhooks/${segments.join('-')}`;
 }
 
 function generateWebhookSecret(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  return (
-    'whsec_' +
-    Array.from({ length: 32 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join(
-      '',
-    )
-  );
+  return 'whsec_' + randomFromAlphabet(32, chars);
 }
+
+export const __testing = { randomFromAlphabet, generateWebhookPath, generateWebhookSecret };
 
 export async function verifyHmacSignature(
   payload: string,

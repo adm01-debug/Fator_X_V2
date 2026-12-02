@@ -11,6 +11,11 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['tests/rls/**/*.test.ts'],
+    // `setup.ts` carrega a exigencia de credencial (ele lanca quando o ambiente
+    // exige RLS e nao tem como rodar). Como setupFiles, isso vale para TODO
+    // arquivo de tests/rls/, inclusive um novo que esqueca de importar o modulo
+    // — sem isso o guard protege so quem se lembra dele.
+    setupFiles: ['tests/rls/setup.ts'],
     testTimeout: 30_000,
     hookTimeout: 30_000,
     pool: 'forks',
