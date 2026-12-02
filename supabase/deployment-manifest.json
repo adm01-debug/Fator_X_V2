@@ -520,8 +520,8 @@
     },
     {
       "path": "supabase/functions/skill-classify-llm/index.ts",
-      "bytes": 9855,
-      "sha256": "ccf2b7769b30d6b4ccf1ab1211735f644982c6c2c908f49db6b5f76cfeddd8d3"
+      "bytes": 11632,
+      "sha256": "666939421c69fe36a9379123d259790050190588dc7c3ca085cdb5ddc6991fd6"
     },
     {
       "path": "supabase/functions/skill-describe-llm/index.ts",
@@ -2071,7 +2071,7 @@
       "name": "skill-classify-llm",
       "entrypoint": "supabase/functions/skill-classify-llm/index.ts",
       "verify_jwt": true,
-      "source_sha256": "901d3b793b6ffc661aeb8c48cc32a93a71cad55590dd9c6de79367892923382b",
+      "source_sha256": "868e6eb042275503a2c080937b7adf4eb454ed4d75d42902326609fe108c44b2",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2669,5 +2669,5 @@
       ]
     }
   ],
-  "manifest_sha256": "7a3c1bfe74e6498c79cdd84c66c0183663f84b4dfc57c4a2fa716db7f45432c9"
+  "manifest_sha256": "ebd2a5b8ba8f330024f62a6f4511e0f468280f3021e8cc8878e0944547ce9e9a"
 }
