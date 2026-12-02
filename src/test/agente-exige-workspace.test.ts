@@ -2,7 +2,7 @@
  * Etapa 083 do `docs/qa/04-PLANO.md` (achado DATA-02) — agente não pode nascer sem
  * workspace.
  *
- * Havia **três** caminhos de criação de agente e os três podiam gravar
+ * Há **quatro** caminhos de criação de agente e todos podiam gravar
  * `workspace_id` nulo:
  *
  * 1. `src/lib/agentService.ts` — um `try/catch` engolia a falha de `getWorkspaceId()`
@@ -10,7 +10,9 @@
  * 2. `src/stores/agentBuilderStore.ts` — o botão "Salvar" do builder não passa por
  *    `saveAgent`, e `agentToDbRow` fazia `workspace_id: workspace_id || undefined`;
  * 3. `src/components/agents/wizard/QuickCreateWizard.tsx` — o `insert` nem mencionava
- *    `workspace_id`.
+ *    `workspace_id`;
+ * 4. `src/lib/agentExportImport.ts` — `importAgentFromJSON` resolvia o inquilino por
+ *    conta própria e inseria `member?.workspace_id` sem guard nenhum.
  *
  * O que quebra na prática não é o agente "desaparecer" (o criador ainda o vê, pela
  * policy `user_id = auth.uid()`), é o **isolamento por workspace**: colega de equipe e
@@ -18,7 +20,9 @@
  * policies de `agent_traces` resolvem `is_workspace_admin(auth.uid(), a.workspace_id)`
  * como nulo — nem o admin vê o histórico.
  *
- * Este teste cobre o caminho 1, que é o do service. Os caminhos 2 e 3 são de
+ * Este teste cobre o caminho 1 (o do service). Os caminhos 2 (agentBuilderStore),
+ * 3 (QuickCreateWizard) e 4 (importAgentFromJSON) têm o mesmo guard, verificado
+ * por leitura do código, não por teste automatizado. Os caminhos 2 e 3 são de
  * componente/store e estão cobertos pela mesma função (`getWorkspaceId`) falhando alto.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';

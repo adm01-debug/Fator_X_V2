@@ -199,6 +199,11 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
       // Bump version on update
       row.version = (agent.version || 1) + 1;
+      // NAO reescrever o inquilino num UPDATE: `workspaceId` e o workspace do
+      // chamador, e o agente pode pertencer a outro. Mandar esta coluna aqui
+      // MOVERIA o agente de workspace — pior que o defeito que esta correcao
+      // fecha. O gate acima vale para a criacao, onde a coluna e preenchida.
+      delete (row as Record<string, unknown>).workspace_id;
 
       const { error: e } = await supabaseExternal
         .from('agents')
@@ -210,7 +215,9 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
         supabaseExternal
           .from('audit_events')
           .insert({
-            workspace_id: row.workspace_id,
+            // O workspace do AGENTE, nao o do chamador: `row.workspace_id` foi
+            // removido acima de proposito para o UPDATE nao mover o agente.
+            workspace_id: (current?.workspace_id as string | null) ?? workspaceId,
             user_id: user.id,
             event_type: 'agent_updated',
             resource_type: 'agent',
