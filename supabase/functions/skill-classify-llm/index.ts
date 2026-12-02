@@ -135,7 +135,14 @@ async function checkWorkspaceBudget(
 ): Promise<{ allowed: boolean; reason?: string }> {
   if (!workspaceId) return { allowed: true };
   try {
-    const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
+    const { data: bs, error } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
+    // supabase-js devolve o erro da RPC em `error` e NAO lança: sem esta leitura, o
+    // `catch` abaixo só pegava falha de transporte, e RPC ausente ou permissao negada
+    // passava em silencio como "tem orcamento" — um ponto cego, nao um log.
+    if (error) {
+      console.error('skill-classify-llm: leitura de orçamento falhou', error.message);
+      return { allowed: true };
+    }
     if (bs && bs.configured && !bs.allowed) {
       return { allowed: false, reason: bs.reason || 'budget_exceeded' };
     }
