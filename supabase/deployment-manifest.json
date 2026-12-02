@@ -160,8 +160,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 10064,
-      "sha256": "b30a309accef926e963e6f2dd1edc82b27169537eb560522ae3544108f48ebcb"
+      "bytes": 10107,
+      "sha256": "ce46172abefae701fe16478769068b8ce91297d3631d8cf8dca73cdd114b824a"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -215,8 +215,8 @@
     },
     {
       "path": "supabase/functions/computer-use-execute/index.ts",
-      "bytes": 5564,
-      "sha256": "bedddeabf62da97ff97995be933d5f3350c813255a0e6c1ba01bac0c9819d82c"
+      "bytes": 5642,
+      "sha256": "563c869b5b93efa70f0138219ab54e9ade04d4691a43b5305a6ae037cd17dde1"
     },
     {
       "path": "supabase/functions/cost-calculator/index.ts",
@@ -290,8 +290,8 @@
     },
     {
       "path": "supabase/functions/geo-code/index.ts",
-      "bytes": 5287,
-      "sha256": "deccd7b4fc6f02cac9a2e62c7f373b2f566355d142bd3409690755ccfee5475e"
+      "bytes": 5365,
+      "sha256": "1e86ef012439ed24f59296e95cad45b606f21cb0f8af77280524bc3fb2d641bf"
     },
     {
       "path": "supabase/functions/global-search/index.ts",
@@ -728,7 +728,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b17950a981f11d25c29efa81642d39bc37769b03c22037485d0edc1ce92697fd",
+      "source_sha256": "b351067f90e1615bf456efbdfbc5fd30e56f5d57a08c1cf8839ae9ea3e10a289",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -978,7 +978,7 @@
       "name": "computer-use-execute",
       "entrypoint": "supabase/functions/computer-use-execute/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b66bd055418994d9d34433c18bee563a853b801a09f3303b504d65a33e575086",
+      "source_sha256": "899c4e9a8bff1f61133a34fe6b95766c9ec4c13e2cb0c8be4c2db9172776f564",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -1292,7 +1292,7 @@
       "name": "geo-code",
       "entrypoint": "supabase/functions/geo-code/index.ts",
       "verify_jwt": true,
-      "source_sha256": "60642ece6116d3bb0e78a2edf08eaf2dcf5dfc5ca0dbf7018f09fc7dbeec16db",
+      "source_sha256": "d9cbfde10191ee39bb4c0ea3fc28f528804c5f625e107ed71eb93115516e77f9",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2656,5 +2656,5 @@
       ]
     }
   ],
-  "manifest_sha256": "c7103cd3fa2667f74343889eac3b1414f90bdd816b96fce9ad3d830dc872c7cb"
+  "manifest_sha256": "6fff484965cd6161f32f865522e6111575de93367121e3b2a7b3bf2c96ecd707"
 }
