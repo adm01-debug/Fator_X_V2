@@ -28,10 +28,13 @@ import { setMemberRole, removeMember } from '@/services/teamsService';
 const external = getSharedSupabaseMock('papel-external');
 const local = getSharedSupabaseMock('papel-local');
 
+/** O mock expoe `client` como Record<string, unknown>; mesmo cast de supabase-mock-simulation.test.ts. */
+const localAuth = () => local.client.auth as { getUser: ReturnType<typeof vi.fn> };
+
 beforeEach(() => {
   external.reset();
   local.reset();
-  local.client.auth.getUser = vi
+  localAuth().getUser = vi
     .fn()
     .mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null });
 });
@@ -48,7 +51,6 @@ describe('setMemberRole', () => {
         user_id: 'u2',
         workspace_id: 'ws1',
         role_key: 'agent_editor',
-        role: 'agent_editor',
         assigned_by: 'admin-1',
       },
       { onConflict: 'user_id,workspace_id' },
@@ -75,7 +77,7 @@ describe('setMemberRole', () => {
   });
 
   it('não grava nada quando não há usuário autenticado', async () => {
-    local.client.auth.getUser = vi.fn().mockResolvedValue({ data: { user: null }, error: null });
+    localAuth().getUser = vi.fn().mockResolvedValue({ data: { user: null }, error: null });
 
     await expect(setMemberRole('ws1', 'u2', 'agent_viewer')).rejects.toThrow('Not authenticated');
     expect(external.calls.upsert).not.toHaveBeenCalled();

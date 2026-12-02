@@ -178,12 +178,14 @@ export async function setMemberRole(
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  // So `role_key` e gravada: e a coluna que o `useRBAC` le e a unica declarada em
+  // `types.ts` para esta tabela. O banco tem tambem uma coluna `role` legada
+  // (medida em 02/12: nullable, sem default) que nenhum leitor do produto usa.
   const { error: roleError } = await supabaseExternal.from('user_roles').upsert(
     {
       user_id: userId,
       workspace_id: workspaceId,
       role_key: newRole,
-      role: newRole,
       assigned_by: user.id,
     },
     { onConflict: 'user_id,workspace_id' },
