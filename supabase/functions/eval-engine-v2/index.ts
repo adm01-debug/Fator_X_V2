@@ -27,7 +27,6 @@ import {
   jsonResponse,
   errorResponse,
   authenticateRequest,
-  validateWorkspaceMembership,
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -185,7 +184,7 @@ serve(async (req) => {
   try {
     const auth = await authenticateRequest(req);
     if (auth.error) return auth.error;
-    const { user, supabase, supabaseAdmin } = auth;
+    const { user, supabase } = auth;
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -258,8 +257,34 @@ serve(async (req) => {
     // caso (`_shared/auth.ts`), o que trocaria "workspace errado" por "nunca grava".
     let persisted = false;
     if (workspace_id && agent_id) {
-      const ehMembro = await validateWorkspaceMembership(supabaseAdmin, user.id, workspace_id);
-      if (!ehMembro) {
+      // O portão usa a MESMA definição que a RLS desta tabela usa, de proposito.
+      //
+      // A primeira versao disto chamava `validateWorkspaceMembership`, que olha so
+      // `workspace_members`. A policy `eval_runs_member_insert` usa
+      // `get_user_workspace_ids`, que e `workspace_members` UNION
+      // `workspaces.owner_id` (lido em producao em 02/12/2026). Ou seja, o portao era
+      // MAIS ESTREITO que a propria RLS: DONO de workspace sem linha de membership
+      // passava pela policy e tomava 403 aqui. Medido em producao: 6 workspaces com
+      // dono, 0 deles sem linha de membership — exposicao zero hoje, mas criar um
+      // workspace e ser dono dele sem virar membro e um estado normal, e a divergencia
+      // apareceria na primeira vez.
+      //
+      // Chamar a RPC resolve a classe, nao o caso: portao e policy nao podem mais
+      // divergir. A funcao e SECURITY DEFINER e só responde quando `auth.uid()` e o
+      // proprio `_user_id` (ou o chamador e service_role), entao perguntar pelo
+      // workspace de outra pessoa nao e possivel.
+      const { data: workspacesDoUsuario, error: wsErr } = await supabase.rpc(
+        'get_user_workspace_ids',
+        { _user_id: user.id },
+      );
+      if (wsErr) {
+        // Portao de autorizacao falha FECHADO, e com status distinto do 403 para nao
+        // dizer "nao e seu" quando a verdade e "nao consegui verificar".
+        console.error('eval-engine-v2: falha ao resolver workspaces do usuário', wsErr.message);
+        return errorResponse(req, 'Não foi possível verificar o workspace', 503);
+      }
+      const permitido = (workspacesDoUsuario as string[] | null)?.includes(workspace_id) ?? false;
+      if (!permitido) {
         return errorResponse(req, 'Workspace não encontrado', 403);
       }
       const { error: evalErr } = await supabase.from('eval_runs').insert({
