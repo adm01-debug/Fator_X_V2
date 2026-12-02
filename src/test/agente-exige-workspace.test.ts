@@ -20,10 +20,12 @@
  * policies de `agent_traces` resolvem `is_workspace_admin(auth.uid(), a.workspace_id)`
  * como nulo — nem o admin vê o histórico.
  *
- * Este teste cobre o caminho 1 (o do service). Os caminhos 2 (agentBuilderStore),
- * 3 (QuickCreateWizard) e 4 (importAgentFromJSON) têm o mesmo guard, verificado
- * por leitura do código, não por teste automatizado. Os caminhos 2 e 3 são de
- * componente/store e estão cobertos pela mesma função (`getWorkspaceId`) falhando alto.
+ * Este teste cobre o caminho 1 (o do service). O caminho 2 (agentBuilderStore) tem
+ * teste próprio em `src/test/agente-builder-nao-move-workspace.test.ts`, que cobre
+ * tambem o UPDATE nao reescrever o inquilino. Os caminhos 3 (QuickCreateWizard) e
+ * 4 (importAgentFromJSON) têm o mesmo guard, verificado por leitura do código, não
+ * por teste automatizado — os dois dependem da mesma função (`getWorkspaceId`)
+ * falhando alto.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
