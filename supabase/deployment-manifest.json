@@ -605,8 +605,8 @@
     },
     {
       "path": "supabase/functions/validate-access/index.ts",
-      "bytes": 6737,
-      "sha256": "a006483549f907fb5716d4f5e5e588624f932d033b919932d913f9075dcdc091"
+      "bytes": 8478,
+      "sha256": "715c84223bfff692cae63b2663b700fc8691e7f23f68621c265f277e6314b6d6"
     },
     {
       "path": "supabase/functions/visual-search/index.ts",
@@ -2418,7 +2418,7 @@
       "name": "validate-access",
       "entrypoint": "supabase/functions/validate-access/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c8ec62e392554353bbfe021cc86b045056e5a5f859e1f1ecc0d6f5495ac50cee",
+      "source_sha256": "c04aded0594bcb8f7ada08bdceb47c6b9ea1f46a7d2e27430e72cc20b7371ac0",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2664,5 +2664,5 @@
       ]
     }
   ],
-  "manifest_sha256": "427cef5d84fc2fabd35ff69bdadb4a807efb0541b6297e1406981c3098d6b8c9"
+  "manifest_sha256": "8f5e901e42a6b4927f60e3ee7b1310f53d426a7e8ea75eaf8582f07cd89dba8d"
 }
