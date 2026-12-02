@@ -12,7 +12,7 @@
 |---|---|
 | `a2a-server` | `agents` |
 | `agent-conversational-builder` | — |
-| `agent-eval-runner` | `agent_eval_datasets`, `agent_eval_results`, `agent_eval_runs`, `agents` |
+| `agent-eval-runner` | `agent_eval_datasets`, `agent_eval_results`, `agent_eval_runs`, `agents`, `workspace_members` |
 | `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents` |
 | `audio-transcribe` | — |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
@@ -40,7 +40,7 @@
 | `eval-judge` | `agents`, `evaluation_runs`, `test_cases`, `workspace_members`, `workspace_secrets` |
 | `geo-code` | — |
 | `global-search` | `agent_eval_datasets`, `agent_workflows`, `agents`, `automation_rules`, `documents`, `kb_articles`, `knowledge_bases` |
-| `graph-execute` | `agent_graphs`, `agents`, `graph_executions` |
+| `graph-execute` | `agent_graphs`, `agents`, `graph_executions`, `workspace_members` |
 | `guardrails-engine` | — |
 | `guardrails-ml` | — |
 | `health-check` | `workspaces` |
@@ -194,6 +194,6 @@
 | `workflow_runs` | `workflow-engine-v2` |
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
-| `workspace_members` | `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `slack-alert-dispatcher`, `smolagent-runtime` |
+| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `slack-alert-dispatcher`, `smolagent-runtime` |
 | `workspace_secrets` | `bitrix24-api`, `bitrix24-oauth`, `bitrix24-webhook`, `crm-bitrix-sync`, `eval-judge`, `llm-gateway`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
