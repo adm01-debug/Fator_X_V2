@@ -3,7 +3,7 @@
  *
  * Contexto (por que este arquivo existe):
  * O ADR-004 autorizava, por escrito, escrever service contra tabela que não
- * existe — `(supabase as any).from('table')` para "tables planned but not yet
+ * existe — um cast de tipo sobre o client, para "tables planned but not yet
  * created" — e a própria seção Consequences admitia que esses services falhariam
  * em runtime. O efeito medido: `agentCardService` acessou `agent_configs` em 4
  * pontos, com entrada na UI, por meses; a tabela nunca existiu em migration
@@ -28,12 +28,23 @@ import { execFileSync } from 'node:child_process';
 
 const RAIZ = process.cwd();
 
-/** Todo literal passado a `fromTable('x')` em `src/`. */
+/** Todo literal de tabela passado a `fromTable` em `src/`, fora de teste. */
 function literaisDeFromTable(): string[] {
   // `git grep` é o que o repositório tem à mão e não depende de walk manual.
+  // `:(exclude)` tira os arquivos de teste da varredura: um guard não deve se
+  // varrer, e o guard de schema deste repositório já acusou um literal que
+  // estava num comentário deste próprio arquivo.
   const saida = execFileSync(
     'git',
-    ['grep', '-hoE', "fromTable\\(\\s*'[a-z0-9_]+'", '--', 'src/'],
+    [
+      'grep',
+      '-hoE',
+      "fromTable\\(\\s*'[a-z0-9_]+'",
+      '--',
+      'src/',
+      ':(exclude)src/test/',
+      ':(exclude)src/tests/',
+    ],
     { cwd: RAIZ, encoding: 'utf-8' },
   );
   const nomes = new Set<string>();
