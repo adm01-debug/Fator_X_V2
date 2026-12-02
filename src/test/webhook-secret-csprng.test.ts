@@ -36,12 +36,13 @@ describe('geração de segredo e path de webhook', () => {
     // `% 10` daria '5' e os primeiros caracteres ficariam mais prováveis.
     const alphabet = '0123456789';
     let call = 0;
-    vi.spyOn(crypto, 'getRandomValues').mockImplementation((arr: ArrayBufferView) => {
-      const bytes = arr as Uint8Array;
-      bytes.fill(call === 0 ? 255 : 7);
-      call += 1;
-      return arr;
-    });
+    vi.spyOn(crypto, 'getRandomValues').mockImplementation(
+      <T extends ArrayBufferView | null>(array: T): T => {
+        (array as unknown as Uint8Array).fill(call === 0 ? 255 : 7);
+        call += 1;
+        return array;
+      },
+    );
 
     // Primeira rodada é toda de bytes 255 (descartados); a segunda, de 7.
     expect(randomFromAlphabet(4, alphabet)).toBe('7777');
