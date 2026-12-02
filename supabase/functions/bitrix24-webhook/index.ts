@@ -252,23 +252,6 @@ serve(async (req) => {
     processed_at: new Date().toISOString(),
   };
 
-  // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
-  if (bitrixEventId && workspaceId) {
-    const { data: existing } = await client
-      .from('bitrix24_webhook_events')
-      .select('id')
-      .eq('workspace_id', workspaceId)
-      .eq('event_type', eventType)
-      .eq('bitrix_event_id', bitrixEventId)
-      .maybeSingle();
-    if (existing) {
-      return new Response(JSON.stringify({ ok: true, deduped: true, trace_id: traceId }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-  }
-
   // ─── 1. Reject if signature invalid ───
   if (!signatureValid) {
     audit.routing_status = 'invalid_signature';
@@ -285,6 +268,30 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       },
     );
+  }
+
+  // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
+  // Etapa 110 do `docs/qa/04-PLANO.md` (WH-ORDER-01). Este bloco rodava ANTES da
+  // rejeicao por assinatura, e a diferenca entre as duas respostas era um oraculo:
+  // quem acertasse um dominio Bitrix registrado recebia 200 `deduped:true` para um
+  // `data[FIELDS][ID]` ja processado e 401 para um id novo — isto e, dava para
+  // enumerar quais eventos ja foram processados sem conhecer o token. Alem disso a
+  // consulta ao banco acontecia antes de autenticar, o que e vetor de carga.
+  // A ordem agora e: assinatura -> rejeita -> workspace -> dedupe -> processa.
+  if (bitrixEventId && workspaceId) {
+    const { data: existing } = await client
+      .from('bitrix24_webhook_events')
+      .select('id')
+      .eq('workspace_id', workspaceId)
+      .eq('event_type', eventType)
+      .eq('bitrix_event_id', bitrixEventId)
+      .maybeSingle();
+    if (existing) {
+      return new Response(JSON.stringify({ ok: true, deduped: true, trace_id: traceId }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
   }
 
   // ─── 2. No workspace = no-op (still log) ───
