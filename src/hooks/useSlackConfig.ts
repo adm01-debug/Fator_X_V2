@@ -146,16 +146,23 @@ export function useSlackConfig() {
   const upsertRoute = useMutation({
     mutationFn: async (input: UpsertRouteInput) => {
       if (!workspaceId) throw new Error('Workspace não identificado');
+      const { id: idDoFormulario, ...camposDaRota } = input;
       const payload = {
-        ...input,
+        ...camposDaRota,
         workspace_id: workspaceId,
         mention_users: input.mention_users ?? [],
       };
-      const existenteId = await acharIdPorChaveNatural('slack_channel_routes', {
-        workspace_id: workspaceId,
-        category: input.category,
-        channel_id: input.channel_id,
-      });
+      // `input.id` vem do formulário de edição e tem precedência sobre a chave
+      // natural: editando uma rota e trocando a categoria ou o canal, a busca
+      // pela chave natural não acha nada e isto cairia no `insert`, criando uma
+      // segunda linha em vez de alterar a que o usuário abriu.
+      const existenteId =
+        idDoFormulario ??
+        (await acharIdPorChaveNatural('slack_channel_routes', {
+          workspace_id: workspaceId,
+          category: input.category,
+          channel_id: input.channel_id,
+        }));
       const consulta = existenteId
         ? supabase.from('slack_channel_routes').update(payload).eq('id', existenteId)
         : supabase.from('slack_channel_routes').insert(payload);
@@ -292,12 +299,17 @@ export function useSlackAgentNotifications() {
       },
     ) => {
       if (!workspaceId) throw new Error('Workspace não identificado');
-      const payload = { ...input, workspace_id: workspaceId };
-      const existenteId = await acharIdPorChaveNatural('slack_agent_notifications', {
-        workspace_id: workspaceId,
-        agent_id: input.agent_id,
-        channel_id: input.channel_id,
-      });
+      const { id: idDoFormulario, ...camposDaNotificacao } = input;
+      const payload = { ...camposDaNotificacao, workspace_id: workspaceId };
+      // Mesma precedência da rota: trocar o agente ou o canal de uma
+      // notificação existente não pode criar uma segunda linha.
+      const existenteId =
+        idDoFormulario ??
+        (await acharIdPorChaveNatural('slack_agent_notifications', {
+          workspace_id: workspaceId,
+          agent_id: input.agent_id,
+          channel_id: input.channel_id,
+        }));
       const consulta = existenteId
         ? supabase.from('slack_agent_notifications').update(payload).eq('id', existenteId)
         : supabase.from('slack_agent_notifications').insert(payload);
@@ -371,9 +383,10 @@ export function useSlackRagSources() {
       enabled: boolean;
     }) => {
       if (!workspaceId) throw new Error('Workspace não identificado');
-      const payload = { ...input, workspace_id: workspaceId };
+      const { id: idDoFormulario, ...camposDaFonte } = input;
+      const payload = { ...camposDaFonte, workspace_id: workspaceId };
       const existenteId =
-        input.id ??
+        idDoFormulario ??
         (await acharIdPorChaveNatural('slack_rag_sources', {
           workspace_id: workspaceId,
           channel_id: input.channel_id,

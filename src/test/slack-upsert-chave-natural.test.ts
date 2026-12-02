@@ -102,6 +102,39 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
     expect(corpo, 'o erro da busca voltou a ser engolido').toMatch(/if \(error\) throw error/);
   });
 
+  it('o id do formulário tem precedência sobre a chave natural', () => {
+    /**
+     * Regressão real pega na revisão adversarial desta PR. A busca pela chave
+     * natural de `slack_channel_routes` é `(workspace_id, category, channel_id)`.
+     * Editando uma rota e trocando a categoria ou o canal, a busca não acha
+     * nada e a gravação caía no `insert`: em vez de alterar a rota que o
+     * usuário abriu, criava uma segunda. `slack_agent_notifications` tinha o
+     * mesmo defeito (trocar agente ou canal). `slack_rag_sources` já estava
+     * certo — era a inconsistência que denunciava os outros dois.
+     *
+     * `slack_bot_bindings` fica fora de propósito: a chave é só
+     * `workspace_id` e o input não tem `id`.
+     */
+    for (const tabela of [
+      'slack_channel_routes',
+      'slack_agent_notifications',
+      'slack_rag_sources',
+    ]) {
+      // `includes` e não RegExp: `??`, `(` e `.` exigiriam escape triplo dentro
+      // de template literal e já quebraram este guard uma vez.
+      expect(
+        compacto,
+        `${tabela}: a busca pela chave natural precisa vir depois de idDoFormulario ??`,
+      ).toContain(`idDoFormulario ?? (await acharIdPorChaveNatural('${tabela}'`);
+    }
+    // E o `id` não pode seguir no payload: num insert ele colidiria com a
+    // primary key da linha que o usuário estava editando. As três gravações
+    // acima tiram o `id` do input antes de montar o payload — `slack_bot_bindings`
+    // continua com `...input` de propósito, porque seu input não tem `id`.
+    const retiradas = compacto.match(/\{ id: idDoFormulario, \.\.\./g) ?? [];
+    expect(retiradas.length, 'alguma gravação voltou a espalhar o id no payload').toBe(3);
+  });
+
   it('o erro da gravação continua propagando para o toast', () => {
     // O hook mostra `toast.error` no onError; engolir aqui apagaria a mensagem.
     const gravacoes =
