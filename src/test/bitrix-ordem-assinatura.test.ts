@@ -50,6 +50,28 @@ describe('bitrix24-webhook — autentica antes de consultar o banco', () => {
     );
   });
 
+  it('nenhuma consulta ao banco roda antes da rejeição por assinatura', () => {
+    // A revisão pegou o furo da primeira versão desta PR: o dedupe tinha saído da
+    // frente, mas `resolveWorkspace` — que consulta `workspace_secrets` com o domínio
+    // que o chamador manda — continuava rodando antes de validar a assinatura. Ou
+    // seja, a PR não entregava o que o título diz. Este caso trava o handler inteiro,
+    // não só o dedupe.
+    const src = lerFn('bitrix24-webhook');
+    const inicioHandler = src.indexOf('serve(async (req)');
+    const rejeicao = src.indexOf('if (!signatureValid)');
+    expect(inicioHandler).toBeGreaterThan(-1);
+    expect(rejeicao).toBeGreaterThan(inicioHandler);
+    const antesDaRejeicao = src.slice(inicioHandler, rejeicao);
+    expect(
+      antesDaRejeicao,
+      'resolveWorkspace voltou a consultar workspace_secrets antes de autenticar',
+    ).not.toMatch(/resolveWorkspace\(/);
+    expect(
+      antesDaRejeicao,
+      'apareceu consulta ao banco antes da autenticação no handler',
+    ).not.toMatch(/client\s*\n?\s*\.from\(|client\.from\(/);
+  });
+
   it('as duas respostas seguem distintas (não uniformizadas)', () => {
     const src = lerFn('bitrix24-webhook');
     // O plano alerta contra "devolver sempre 200 para não dar pista": isso cegaria o
