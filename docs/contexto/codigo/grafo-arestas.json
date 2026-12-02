@@ -6979,6 +6979,10 @@
   "supabase/functions/_shared/breakerEvents.ts": [
    "supabase/functions/_shared/circuitBreaker.ts"
   ],
+  "supabase/functions/_shared/callerIdentity.ts": [
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/cors.ts"
+  ],
   "supabase/functions/_shared/mod.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
@@ -7274,6 +7278,7 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/queue-worker/index.ts": [
+   "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
@@ -7361,6 +7366,7 @@
    "supabase/functions/_shared/slack.ts"
   ],
   "supabase/functions/slack-rag-sync/index.ts": [
+   "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/slack.ts"
@@ -7376,6 +7382,7 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/synthetic-runner/index.ts": [
+   "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mod.ts"
   ],

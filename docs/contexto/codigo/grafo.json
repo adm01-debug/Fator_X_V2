@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1234,
- "arestas": 5370,
+ "nos": 1235,
+ "arestas": 5375,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -142,7 +142,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 24
+   "importado_por": 25
   },
   {
    "arquivo": "src/hooks/use-toast.ts",

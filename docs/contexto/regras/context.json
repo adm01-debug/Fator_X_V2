@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "de19419d69ff554bd898a7a335a7d2dc03b95cd9",
+  "sha": "b866366ac1de8ebda05990a9e613209f8c8056b6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 12:16 UTC",
-  "files_total": 2135,
-  "code_files": 1898,
-  "code_lines": 376244
+  "generated_at": "2026-12-02 13:24 UTC",
+  "files_total": 2137,
+  "code_files": 1900,
+  "code_lines": 376422
  },
  "version": "1.3.2",
- "facts_hash": "30b310421915d622",
+ "facts_hash": "61ce258983b0c50e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,9 +278,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 729,
+   ".ts": 730,
    ".tsx": 717,
-   ".sql": 391,
+   ".sql": 392,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -48795,6 +48795,7 @@
    "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
    "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
    "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql",
+   "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -63704,8 +63705,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 138,
-   "lines": 34347,
+   "files": 139,
+   "lines": 34501,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -63813,6 +63814,7 @@
     "alternation.ts: ChatRole, ChatTurn, RepairOptions, repairAlternation",
     "auth.ts: AuthResult, AuthError, AuthResponse, createSupabaseClients, createAdminClient, authenticateRequest",
     "breakerEvents.ts: drainBreakerTransition",
+    "callerIdentity.ts: CRON_SECRET_HEADER, CallerIdentity, isCronCall, identifyCaller",
     "chaos.ts: ChaosFault, maybeInjectFault, applyFault",
     "chunker.ts: ChunkStrategy, ChunkOptions, CHUNK_LIMITS, normalizeChunkOptions, chunkText",
     "circuitBreaker.ts: BreakerOptions, BreakerSnapshot, getBreaker, snapshotAll",
@@ -63847,8 +63849,7 @@
     "openrouter.ts: callOpenRouter",
     "embedder.ts: CANONICAL_DIM, HF_MODEL_MAP, hasExactDimension, hashEmbed, isPgVectorCompatible",
     "departments.ts: SKILL_DEPARTMENTS, SkillDepartment, DEPARTMENT_HINT, isDepartment",
-    "index.ts: MIN_DESCRIPTION, MAX_DESCRIPTION, isPlaceholderDescription, isEcho",
-    "departments.ts: SKILL_DEPARTMENTS, SkillDepartment, DEPARTMENT_LEXICON, ALLOWED_LICENSES, BLOCKED_LICENSES, isLicenseAllowed"
+    "index.ts: MIN_DESCRIPTION, MAX_DESCRIPTION, isPlaceholderDescription, isEcho"
    ],
    "docs": [
     "ai-provider.ts: Provedor de IA (chat) das edge functions: OpenRouter (API compatível com OpenAI). Substitui o DeepSeek direto (DEEPSEEK_API_KEY) e o Lovable AI Gateway (LOVABLE_API_KEY), que não existem mais no projeto. Hermes API é suportada via HERMES_API_KEY (+ HERMES_BASE_URL). Secret obrigatório: OPENROUTER_AP …",
@@ -63870,6 +63871,7 @@
     "supabase/functions/_shared/alternation.ts",
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/_shared/breakerEvents.ts",
+    "supabase/functions/_shared/callerIdentity.ts",
     "supabase/functions/_shared/chaos.ts",
     "supabase/functions/_shared/chunker.ts",
     "supabase/functions/_shared/circuitBreaker.ts",
@@ -63943,14 +63945,13 @@
     "supabase/functions/llm-gateway/types.ts",
     "supabase/functions/llm-gateway/utils.ts",
     "supabase/functions/llm-gateway/providers/anthropic.ts",
-    "supabase/functions/llm-gateway/providers/huggingface.ts",
-    "supabase/functions/llm-gateway/providers/lovable.ts"
+    "supabase/functions/llm-gateway/providers/huggingface.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 388,
-   "lines": 45230,
+   "files": 389,
+   "lines": 45254,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -67143,7 +67144,6 @@
     "workspace_id"
    ],
    "task_queues": [
-    "id",
     "is_paused"
    ],
    "template_skill_links": [
@@ -68156,6 +68156,7 @@
     "src/services/credentialVaultService.ts"
    ],
    "verify_cron_token": [
+    "supabase/functions/_shared/callerIdentity.ts",
     "supabase/functions/crm-cadence-runner/index.ts",
     "supabase/functions/slack-dlq-retry/index.ts"
    ],
@@ -77225,6 +77226,10 @@
     "text": "Fire-and-forget por design (o breaker não pode bloquear no log), mas a"
    },
    {
+    "file": "supabase/functions/_shared/callerIdentity.ts",
+    "text": "function. `options.requireWorkspace` vale apenas para o caminho do usuario (o job"
+   },
+   {
     "file": "supabase/functions/_shared/chaos.ts",
     "text": "injects faults (latency, errors, timeouts) for resilience validation."
    },
@@ -77539,6 +77544,10 @@
    {
     "file": "supabase/functions/product-mockup/index.ts",
     "text": "* All actions use HF Gradio Spaces as backend (no GPU required locally)"
+   },
+   {
+    "file": "supabase/functions/queue-worker/index.ts",
+    "text": "Chamador usuario ve apenas as filas do proprio workspace; o job agendado"
    },
    {
     "file": "supabase/functions/rag-embed-backfill/index.ts",
@@ -141465,6 +141474,7 @@
    "src/services/securityService.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/breakerEvents.ts",
+   "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/otel.ts",
    "supabase/functions/_shared/requireEnv.ts",
    "supabase/functions/_shared/runtimeAlerts.ts",
@@ -189861,6 +189871,23 @@
    "doc": "_shared/breakerEvents.ts — persistência de transições do circuit breaker. Grava eventos em public.openclaw_events (source='other', kind='breaker.<state>') para dar observabilidade sem criar nova tabela. Fire-and-forget: nunca bloqueia o caller nem lança exceção. Uso: const cb = getBreaker('openai'); …",
    "uses_service_role": true
   },
+  "supabase/functions/_shared/callerIdentity.ts": {
+   "path": "supabase/functions/_shared/callerIdentity.ts",
+   "lines": 100,
+   "exports": [
+    "const CRON_SECRET_HEADER",
+    "type CallerIdentity",
+    "function isCronCall",
+    "function identifyCaller"
+   ],
+   "rpc": [
+    "verify_cron_token"
+   ],
+   "rule_comments": [
+    "function. `options.requireWorkspace` vale apenas para o caminho do usuario (o job"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/_shared/chaos.ts": {
    "path": "supabase/functions/_shared/chaos.ts",
    "lines": 80,
@@ -195704,12 +195731,8 @@
   },
   "supabase/functions/queue-worker/index.ts": {
    "path": "supabase/functions/queue-worker/index.ts",
-   "lines": 230,
+   "lines": 246,
    "tables": [
-    {
-     "table": "task_queues",
-     "op": "select"
-    },
     {
      "table": "task_queues",
      "op": "select"
@@ -195745,7 +195768,6 @@
    ],
    "table_cols": {
     "task_queues": [
-     "id",
      "is_paused"
     ],
     "queue_items": [
@@ -195801,6 +195823,9 @@
      "value": "pending",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "Chamador usuario ve apenas as filas do proprio workspace; o job agendado"
    ],
    "uses_service_role": true
   },
@@ -197143,7 +197168,7 @@
   },
   "supabase/functions/slack-rag-sync/index.ts": {
    "path": "supabase/functions/slack-rag-sync/index.ts",
-   "lines": 226,
+   "lines": 248,
    "tables": [
     {
      "table": "slack_rag_sources",
@@ -197571,7 +197596,7 @@
   },
   "supabase/functions/synthetic-runner/index.ts": {
    "path": "supabase/functions/synthetic-runner/index.ts",
-   "lines": 200,
+   "lines": 216,
    "tables": [
     {
      "table": "synthetic_checks",
@@ -201128,6 +201153,10 @@
    "lines": 56,
    "uses_service_role": true
   },
+  "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql": {
+   "path": "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql",
+   "lines": 24
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -201289,10 +201318,24 @@
   }
  },
  "git": {
-  "sha": "de19419d69ff554bd898a7a335a7d2dc03b95cd9",
+  "sha": "b866366ac1de8ebda05990a9e613209f8c8056b6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "b866366",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): portão de identidade único nas edges de job (#298)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/callerIdentity.ts",
+     "supabase/functions/queue-worker/index.ts",
+     "supabase/functions/slack-rag-sync/index.ts",
+     "supabase/functions/synthetic-runner/index.ts",
+     "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql"
+    ]
+   },
    {
     "sha": "de19419",
     "date": "2026-12-02",
@@ -201615,16 +201658,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/rag-embed-backfill/index.ts"
     ]
-   },
-   {
-    "sha": "4f257b0",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/rag-ingest/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -201651,6 +201684,26 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "supabase/functions/_shared/callerIdentity.ts",
+    1
+   ],
+   [
+    "supabase/functions/queue-worker/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/slack-rag-sync/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/synthetic-runner/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql",
+    1
    ],
    [
     "supabase/functions/slack-dlq-retry/index.ts",
@@ -201686,26 +201739,6 @@
    ],
    [
     "e2e/security.spec.ts",
-    1
-   ],
-   [
-    "index.html",
-    1
-   ],
-   [
-    "vercel.json",
-    1
-   ],
-   [
-    "vite.config.ts",
-    1
-   ],
-   [
-    "supabase/functions/cron-executor/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201020000_agendar_cron_executor.sql",
     1
    ]
   ]

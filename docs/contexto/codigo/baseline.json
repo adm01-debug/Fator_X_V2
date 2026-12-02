@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "de19419d69ff554bd898a7a335a7d2dc03b95cd9",
+  "commit": "b866366ac1de8ebda05990a9e613209f8c8056b6",
   "branch": "main",
-  "data_commit": "2026-12-02T08:58:05-03:00",
+  "data_commit": "2026-12-02T09:47:30-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "b866366",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): portão de identidade único nas edges de job (#298)"
+   },
    {
     "sha": "de19419",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "709807e",
     "data": "2026-11-29",
     "assunto": "fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)"
-   },
-   {
-    "sha": "b2ec3a0",
-    "data": "2026-11-29",
-    "assunto": "docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)"
    }
   ],
-  "arquivos_mudados_7d": 272,
+  "arquivos_mudados_7d": 277,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 45
+    "mudancas": 46
    },
    {
     "pasta": "package-lock.json",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 45
+    "mudancas": 46
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 180
+    "commits": 181
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2130,
-  "arquivos_codigo": 1506,
-  "linhas_codigo": 330703,
+  "arquivos_total": 2132,
+  "arquivos_codigo": 1507,
+  "linhas_codigo": 330857,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 388,
+  "migrations": 389,
   "cron_jobs": 41,
   "testes": 272,
   "workflows": 15,
@@ -539,8 +539,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 138,
-   "linhas": 34347
+   "arquivos": 139,
+   "linhas": 34501
   },
   "tailwind.config.ts": {
    "arquivos": 1,

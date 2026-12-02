@@ -20,6 +20,7 @@
   "supabase/functions/_shared/alternation.ts",
   "supabase/functions/_shared/auth.ts",
   "supabase/functions/_shared/breakerEvents.ts",
+  "supabase/functions/_shared/callerIdentity.ts",
   "supabase/functions/_shared/chaos.ts",
   "supabase/functions/_shared/chunker.ts",
   "supabase/functions/_shared/circuitBreaker.ts",
@@ -1895,7 +1896,7 @@
    "nome": "queue-worker",
    "entrada": "supabase/functions/queue-worker/index.ts",
    "arquivos": 1,
-   "linhas": 230,
+   "linhas": 246,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1913,6 +1914,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "callerIdentity.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -2515,7 +2517,7 @@
    "nome": "slack-rag-sync",
    "entrada": "supabase/functions/slack-rag-sync/index.ts",
    "arquivos": 1,
-   "linhas": 226,
+   "linhas": 248,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2531,6 +2533,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "callerIdentity.ts",
     "cors.ts",
     "mod.ts",
     "slack.ts"
@@ -2650,7 +2653,7 @@
    "nome": "synthetic-runner",
    "entrada": "supabase/functions/synthetic-runner/index.ts",
    "arquivos": 1,
-   "linhas": 200,
+   "linhas": 216,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2669,6 +2672,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "callerIdentity.ts",
     "cors.ts",
     "mod.ts"
    ],
