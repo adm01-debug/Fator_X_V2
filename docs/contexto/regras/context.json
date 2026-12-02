@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "709d91dbff8573940bb0dd5e16bb693e13e95819",
+  "sha": "fa0f26484e9dfbac1f9c24346b7c6e8109399949",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-01 19:02 UTC",
-  "files_total": 2130,
+  "generated_at": "2026-12-02 11:02 UTC",
+  "files_total": 2131,
   "code_files": 1894,
   "code_lines": 375519
  },
@@ -201053,10 +201053,34 @@
   }
  },
  "git": {
-  "sha": "709d91dbff8573940bb0dd5e16bb693e13e95819",
+  "sha": "fa0f26484e9dfbac1f9c24346b7c6e8109399949",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "fa0f264",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)",
+    "files": [
+     ".github/workflows/inventario-estado-semanal.yml"
+    ]
+   },
+   {
+    "sha": "bdbbf21",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)",
+    "files": [
+     "docs/qa/00-RESUMO.md",
+     "docs/qa/01-INVENTARIO.md",
+     "docs/qa/02-CENARIOS.md",
+     "docs/qa/03-ACHADOS.md",
+     "docs/qa/04-PLANO.md",
+     "docs/qa/05-PROGRESSO.md",
+     "docs/qa/06-REVALIDACAO.md"
+    ]
+   },
    {
     "sha": "709d91d",
     "date": "2026-12-01",
@@ -201360,32 +201384,12 @@
      "src/pages/DeploymentsPage.tsx",
      "src/services/deploymentsService.ts"
     ]
-   },
-   {
-    "sha": "7609f20",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(workflows): liga as arestas do editor ao motor de execucao (#252)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/workflow-engine-v2/index.ts"
-    ]
-   },
-   {
-    "sha": "491837e",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(datahub): restringe run_query a allowlist com service_role (#251)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-mcp-server/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    8
+    6
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -201406,6 +201410,38 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    ".github/workflows/inventario-estado-semanal.yml",
+    1
+   ],
+   [
+    "docs/qa/00-RESUMO.md",
+    1
+   ],
+   [
+    "docs/qa/01-INVENTARIO.md",
+    1
+   ],
+   [
+    "docs/qa/02-CENARIOS.md",
+    1
+   ],
+   [
+    "docs/qa/03-ACHADOS.md",
+    1
+   ],
+   [
+    "docs/qa/04-PLANO.md",
+    1
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    1
+   ],
+   [
+    "docs/qa/06-REVALIDACAO.md",
+    1
    ],
    [
     "supabase/functions/slack-alert-dispatcher/index.ts",
@@ -201429,38 +201465,6 @@
    ],
    [
     "src/components/security/SecurityMonitoringPanel.tsx",
-    1
-   ],
-   [
-    "src/pages/AgentsPage.tsx",
-    1
-   ],
-   [
-    "AGENTS.md",
-    1
-   ],
-   [
-    "src/pages/FederatedLearningPage.tsx",
-    1
-   ],
-   [
-    "src/pages/MultiTenancyPage.tsx",
-    1
-   ],
-   [
-    "src/pages/DisasterRecoveryPage.tsx",
-    1
-   ],
-   [
-    "src/pages/CostOptimizerPage.tsx",
-    1
-   ],
-   [
-    "src/pages/KnowledgeGraphPage.tsx",
-    1
-   ],
-   [
-    "0001-ci-warm-up-do-Deno-sem-o-deno.lock-versionado.patch",
     1
    ]
   ]

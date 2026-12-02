@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "709d91dbff8573940bb0dd5e16bb693e13e95819",
+  "commit": "fa0f26484e9dfbac1f9c24346b7c6e8109399949",
   "branch": "main",
-  "data_commit": "2026-12-01T16:01:51-03:00",
+  "data_commit": "2026-12-02T08:01:34-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "fa0f264",
+    "data": "2026-12-02",
+    "assunto": "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)"
+   },
+   {
+    "sha": "bdbbf21",
+    "data": "2026-12-02",
+    "assunto": "chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)"
+   },
    {
     "sha": "709d91d",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "10a72df",
     "data": "2026-11-29",
     "assunto": "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)"
-   },
-   {
-    "sha": "8b096aa",
-    "data": "2026-11-29",
-    "assunto": "feat(seguranca): avisa administradores sobre o prazo do 2fa obrigatorio (#257)"
-   },
-   {
-    "sha": "1ee94fd",
-    "data": "2026-11-29",
-    "assunto": "fix(interpreter): remove metricas de runtime inventadas (#256)"
    }
   ],
-  "arquivos_mudados_7d": 241,
+  "arquivos_mudados_7d": 249,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -254,6 +254,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": ".github/workflows/inventario-estado-semanal.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": "AGENTS.md",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/crm-enrich/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/doc-rechunk/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 169
+    "commits": 171
    },
    {
     "autor": "dependabot[bot]",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2125,
+  "arquivos_total": 2126,
   "arquivos_codigo": 1506,
   "linhas_codigo": 330188,
   "rotas": 153,
@@ -327,7 +327,7 @@
   "testes": 272,
   "workflows": 15,
   "scripts": 47,
-  "docs_md": 145
+  "docs_md": 146
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {

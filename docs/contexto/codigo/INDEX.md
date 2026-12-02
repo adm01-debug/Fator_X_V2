@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `709d91dbff8573940bb0dd5e16bb693e13e95819` (2026-12-01T16:01:51-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fa0f26484e9dfbac1f9c24346b7c6e8109399949` (2026-12-02T08:01:34-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1446), SQL (387), Markdown (145), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1446), SQL (387), Markdown (146), JavaScript (56), JSON (25), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2125 |
+| arquivos_total | 2126 |
 | arquivos_codigo | 1506 |
 | linhas_codigo | 330188 |
 | rotas | 153 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 272 |
 | workflows | 15 |
 | scripts | 47 |
-| docs_md | 145 |
+| docs_md | 146 |
 
 ## Onde ficam as coisas
 - telas: src/pages (139)
@@ -437,8 +437,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 15839 nós · 40353 arestas · 1416 comunidades · grafo do commit `709d91db`
-- comunidades maiores: Button (342), card.tsx (298), button.tsx (276), ref_https (184), logger.ts (171), lucide-react (141), badge.tsx (136), SuperCerebroPage.tsx (132), cn (119), ref_node_fs (117), react (110), useRBAC (108)
+- 16205 nós · 41490 arestas · 1447 comunidades · grafo do commit `fa0f2648`
+- comunidades maiores: lucide-react (317), App.tsx (248), button.tsx (234), mod.ts (227), react (202), logger.ts (150), templateSkillLinkService.ts (144), BCPPage.tsx (118), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (115), constantTimeEqual (106), AgentBuilder.tsx (106), fetchWithTimeout (102)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -457,7 +457,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/workflow-engine-v2/index.ts (5)
 - .github/workflows/contexto.yml (4)
 - .github/workflows/guards.yml (4)
-- AGENTS.md (4)
+- .github/workflows/inventario-estado-semanal.yml (4)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -586,10 +586,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SLACK-INTEGRATION.md` — Integração Slack — Documentação Técnica (88 linhas)
 - `docs/TYPOGRAPHY-MIGRATION-REPORT.md` — Relatório da Migração de Tipografia — Fator X (79 linhas)
 - `docs/prod-readiness.md` (59 linhas)
-- subpastas de docs/: docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/auditoria-funcionalidades-2026-11 (10), docs/adr (7), docs/agentes (6), docs/qa (6), docs/architecture (2), docs/contexto (2), docs/runbooks (2), docs/banco (1), docs/migration (1)
+- subpastas de docs/: docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/auditoria-funcionalidades-2026-11 (10), docs/adr (7), docs/qa (7), docs/agentes (6), docs/architecture (2), docs/contexto (2), docs/runbooks (2), docs/banco (1), docs/migration (1)
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `fa0f264` fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)
+- 2026-12-02 `bdbbf21` chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)
 - 2026-12-01 `709d91d` fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)
 - 2026-12-01 `15987ae` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)
 - 2026-11-30 `7037687` fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)
@@ -603,8 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `3c49f9f` feat(configuracoes): matriz de notificacoes passa a persistir (#270)
 - 2026-11-29 `5af8de6` fix(bitrix24): aceita action=status no schema de query (#269)
 - 2026-11-29 `709807e` fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)
-- 2026-11-29 `b2ec3a0` docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)
-- 2026-11-29 `2eeec8f` fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
