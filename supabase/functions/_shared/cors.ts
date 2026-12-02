@@ -91,9 +91,13 @@ function isDevelopment(): boolean {
 }
 export function getCorsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('Origin');
-  if (isDevelopment()) {
+  // Etapa 114 do `docs/qa/04-PLANO.md` pede a remocao do curinga, e ele sai:
+  // sem `Origin` nao existe pedido CORS, e o caminho final ja devolve os headers
+  // certos sem `Access-Control-Allow-Origin`. Assim nenhum caminho deste arquivo
+  // pode emitir `*` — nem se `isDevelopment()` for afrouxado um dia.
+  if (isDevelopment() && origin) {
     return {
-      'Access-Control-Allow-Origin': origin || '*',
+      'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Headers': ALLOWED_HEADERS,
       'Access-Control-Allow-Methods': ALLOWED_METHODS,
       'Access-Control-Max-Age': MAX_AGE,
