@@ -17,6 +17,7 @@
 import { useEffect, useState } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
 /**
@@ -34,6 +35,21 @@ export async function resolveWorkspaceId(userId: string): Promise<string | null>
     .maybeSingle();
   if (error) throw error;
   return (data?.workspace_id as string | undefined) ?? null;
+}
+
+/**
+ * Mesma resolução, para quem não tem o `userId` em mão: pega o usuário
+ * autenticado e devolve o workspace dele. Etapa 101 — os três pontos de
+ * `monitoringService`/`knowledgeService` consultavam `workspace_members` SEM
+ * nenhum filtro de usuário, então o workspace saía arbitrário entre todas as
+ * linhas que a consulta enxergasse.
+ */
+export async function resolveWorkspaceIdAtual(): Promise<string | null> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.id) return null;
+  return resolveWorkspaceId(user.id);
 }
 
 export function useCurrentWorkspace(): { workspaceId: string | null; loading: boolean } {
