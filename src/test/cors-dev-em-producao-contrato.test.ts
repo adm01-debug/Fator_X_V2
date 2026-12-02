@@ -67,6 +67,17 @@ describe('CORS — modo desenvolvimento não pode valer em produção', () => {
     ).toMatch(/catch\s*{\s*return true;/);
   });
 
+  it('nenhum caminho emite Access-Control-Allow-Origin: *', () => {
+    // A etapa 114 pede a remocao do curinga, e a primeira versao desta PR o
+    // deixou no lugar sem dizer — a revisao cobrou. Ele saiu: sem `Origin` nao
+    // existe pedido CORS, e o caminho final devolve os headers sem ACAO.
+    const src = lerCors();
+    expect(src, "curinga '*' voltou ao cors.ts").not.toMatch(/'\*'/);
+    expect(src, 'o ramo de desenvolvimento voltou a responder sem Origin').toMatch(
+      /if\s*\(isDevelopment\(\)\s*&&\s*origin\)/,
+    );
+  });
+
   it('o ref do projeto de produção é o que o repo declara', () => {
     const src = lerCors();
     expect(src).toMatch(/const PROJETO_DE_PRODUCAO = 'qdlnzopxrlsoljcrcmzv'/);
