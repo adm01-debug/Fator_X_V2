@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5366f6dea55b16b3a0632c474e807db78d3792f",
+  "commit": "8fc0051e6eeac07960cfc412f77a5472478346ac",
   "branch": "main",
-  "data_commit": "2026-12-02T08:07:23-03:00",
+  "data_commit": "2026-12-02T08:11:05-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8fc0051",
+    "data": "2026-12-02",
+    "assunto": "fix(oncall): exige workspace do usuario no plantao (S7) (#292)"
+   },
    {
     "sha": "b5366f6",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "caa4559",
     "data": "2026-11-29",
     "assunto": "fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)"
-   },
-   {
-    "sha": "cf0151d",
-    "data": "2026-11-29",
-    "assunto": "fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)"
    }
   ],
-  "arquivos_mudados_7d": 253,
+  "arquivos_mudados_7d": 254,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 172
+    "commits": 173
    },
    {
     "autor": "dependabot[bot]",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2126,
+  "arquivos_total": 2127,
   "arquivos_codigo": 1506,
   "linhas_codigo": 330214,
   "rotas": 153,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 384,
+  "migrations": 385,
   "cron_jobs": 40,
   "testes": 272,
   "workflows": 15,
