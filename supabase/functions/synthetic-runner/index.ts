@@ -16,6 +16,7 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 const SyntheticBodySchema = z
   .object({
     check_id: z.string().uuid().optional(),
@@ -35,9 +36,7 @@ interface Check {
   last_run_at: string | null;
 }
 
-async function pingTarget(
-  target: string,
-): Promise<{
+async function pingTarget(target: string): Promise<{
   success: boolean;
   latency_ms: number;
   status_code: number | null;
@@ -113,6 +112,18 @@ Deno.serve(async (req) => {
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
+  // Etapa 015 do docs/qa/04-PLANO.md: o handler nao estabelecia quem chamou, e um
+  // POST anonimo fazia o sistema disparar sondas autenticadas com a service_role
+  // contra o llm-gateway (chamada de LLM paga) e o agent-workflow-runner. Dois
+  // chamadores legitimos: o job agendado (`x-cron-secret`) e o modo on-demand da
+  // tela (`src/services/syntheticService.ts:100`). Mesmo portao das etapas
+  // 008/009/019 — ver `_shared/callerIdentity.ts`.
+  const caller = await identifyCaller(req, admin, {
+    jobName: 'synthetic-runner',
+    requireWorkspace: true,
+  });
+  if (caller.kind === 'denied') return caller.error;
+
   try {
     let checks: Check[] = [];
 
@@ -131,12 +142,17 @@ Deno.serve(async (req) => {
       }
       const body = parsedBody.data;
       if (body.check_id) {
-        const { data } = await admin
+        // Chamador usuario so alcanca check do proprio workspace: sem este filtro
+        // o `check_id` seria a credencial de fato (etapa 015, item 3).
+        let query = admin
           .from('synthetic_checks')
           .select('*')
           .eq('id', body.check_id)
-          .eq('enabled', true)
-          .maybeSingle();
+          .eq('enabled', true);
+        if (caller.kind === 'user' && caller.workspaceId) {
+          query = query.eq('workspace_id', caller.workspaceId);
+        }
+        const { data } = await query.maybeSingle();
         if (data) checks = [data as Check];
       }
     }
