@@ -490,13 +490,13 @@
     },
     {
       "path": "supabase/functions/rag-rerank-v2/index.ts",
-      "bytes": 8616,
-      "sha256": "40ae09a8166a2b9639f0d90282c44c4977f882cedb7fcaaa17719898781615f3"
+      "bytes": 9461,
+      "sha256": "d17d5b1d357cba939ac7af8f4f3a221830cefd9c31d7f940b3a3c8c284f3fe37"
     },
     {
       "path": "supabase/functions/rag-rerank/index.ts",
-      "bytes": 6314,
-      "sha256": "265f22ff930be64d0921b0d0e665eb2db89dc3b62495f2a7a484e4e4966b5430"
+      "bytes": 7080,
+      "sha256": "73c848225b4f52dc08f594d0663de8e2f9be0deecd5eb5d09974c7099ba65729"
     },
     {
       "path": "supabase/functions/replay-fork-execute/index.ts",
@@ -1959,7 +1959,7 @@
       "name": "rag-rerank",
       "entrypoint": "supabase/functions/rag-rerank/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b062a499e5260e4db13d5de9d31cbbbf038e7469c7250c736c37713a35b659d4",
+      "source_sha256": "9d021800d4a4a52d536d019f3a7efbed42db205b55b163594ef7f6eadfb7124f",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -1982,7 +1982,7 @@
       "name": "rag-rerank-v2",
       "entrypoint": "supabase/functions/rag-rerank-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "07cbb4194bc1a743f26f798278cfcb83e75788c3f5035006b9eb1367a0639cc4",
+      "source_sha256": "6379baac5e0a59ee5cfde73ad647a9ebaecbaf0d9d133b7d5c84cce961fb4251",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2668,5 +2668,5 @@
       ]
     }
   ],
-  "manifest_sha256": "8c5fac493e179a885f5b6b2e45655da5aac104e69b3fb2248bf4e47f9acd01ec"
+  "manifest_sha256": "b63c2be80bb4c263876d28ea38c35abf698689da014296e271c6fd4e9bfe5d01"
 }

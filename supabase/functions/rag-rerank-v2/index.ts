@@ -18,24 +18,35 @@
  * Used by: src/services/ragPipelineService.ts → rerankDocuments()
  * ═══════════════════════════════════════════════════════════════
  */
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { fetchWithTimeout } from "../_shared/retry.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
 
 // ═══ Input Schema ═══
 const RerankInput = z.object({
   query: z.string().min(1).max(2000),
-  documents: z.array(z.object({
-    id: z.string(),
-    content: z.string().min(1).max(8000),
-    score: z.number().optional(),
-  })).min(1).max(200),
+  documents: z
+    .array(
+      z.object({
+        id: z.string(),
+        content: z.string().min(1).max(8000),
+        score: z.number().optional(),
+      }),
+    )
+    .min(1)
+    .max(200),
   top_k: z.number().int().min(1).max(50).default(5),
   model: z.string().optional().default('qwen3-reranker-8b'),
 });
@@ -58,19 +69,19 @@ async function rerankWithCohere(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cohereKey}`,
+        Authorization: `Bearer ${cohereKey}`,
       },
       body: JSON.stringify({
         model: 'rerank-v3.5',
         query,
-        documents: documents.map(d => d.content),
+        documents: documents.map((d) => d.content),
         top_n: topK,
         return_documents: false,
       }),
     });
     if (!resp.ok) return null;
     const data = await resp.json();
-    return (data.results as Array<{ index: number; relevance_score: number }>).map(r => ({
+    return (data.results as Array<{ index: number; relevance_score: number }>).map((r) => ({
       id: documents[r.index].id,
       content: documents[r.index].content,
       relevance_score: r.relevance_score,
@@ -93,13 +104,13 @@ async function rerankWithHF(
     const resp = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${hfKey}`,
+        Authorization: `Bearer ${hfKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         inputs: {
           source_sentence: query,
-          sentences: documents.map(d => d.content),
+          sentences: documents.map((d) => d.content),
         },
         options: { wait_for_model: true },
       }),
@@ -130,14 +141,15 @@ function rerankBM25(
   const b = 0.75;
 
   const tokenize = (s: string): string[] =>
-    s.toLowerCase()
+    s
+      .toLowerCase()
       .replace(/[^\p{L}\p{N}\s]/gu, ' ')
       .split(/\s+/)
-      .filter(t => t.length > 2);
+      .filter((t) => t.length > 2);
 
   const queryTokens = tokenize(query);
   const N = documents.length;
-  const docTokens = documents.map(d => tokenize(d.content));
+  const docTokens = documents.map((d) => tokenize(d.content));
   const avgLen = docTokens.reduce((s, t) => s + t.length, 0) / N || 1;
 
   // IDF per query token
@@ -153,7 +165,7 @@ function rerankBM25(
     const docLen = tokens.length || 1;
     let score = 0;
     for (const qt of queryTokens) {
-      const tf = tokens.filter(t => t === qt).length;
+      const tf = tokens.filter((t) => t === qt).length;
       if (tf === 0) continue;
       const numerator = tf * (k1 + 1);
       const denominator = tf + k1 * (1 - b + b * (docLen / avgLen));
@@ -173,9 +185,9 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
-    const auth = await authenticateRequest(req);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    const { user, supabase, workspaceId } = auth;
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -185,13 +197,20 @@ serve(async (req) => {
     if (parsed.error) return parsed.error;
     const { query, documents, top_k, model } = parsed.data;
 
-    // Workspace lookup for secrets
-    const { data: members } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1);
-    const wsId = members?.[0]?.workspace_id;
+    // ═══ Workspace ═══
+    // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10). Aqui havia
+    //   .from('workspace_members').select('workspace_id').eq('user_id', user.id).limit(1)
+    // SEM `order()`. Para quem participa de mais de um workspace, a chave lida logo
+    // abaixo — e portanto a conta cobrada pelo rerank — era a do workspace que o
+    // Postgres devolvesse primeiro, e isso pode mudar entre dois pedidos identicos.
+    // E quando saia `undefined`, as camadas de rerank eram puladas e a resposta vinha
+    // `original_order`: degradava em silencio, sem dizer que nao reordenou nada.
+    //
+    // A resolucao passa a ser UMA, no helper, com `requireWorkspace` ligado: workspace
+    // ausente vira 403 com motivo, em vez de resultado pior calado. Medido em producao
+    // em 02/12/2026: 0 usuarios sem linha em `workspace_members`, entao o 403 nao
+    // tira funcionalidade de ninguem hoje.
+    const wsId = workspaceId ?? undefined;
 
     let cohereKey: string | undefined;
     let hfKey: string | undefined;
