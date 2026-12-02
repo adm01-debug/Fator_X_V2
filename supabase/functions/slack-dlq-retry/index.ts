@@ -64,6 +64,39 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
+  // Etapa 017: esta function reprocessa a fila de Slack com a service_role e nao
+  // checava nada — qualquer requisicao da internet disparava o lote. Sao dois
+  // chamadores legitimos:
+  //   1. o job do pg_cron, que manda `x-cron-secret` (etapa 006). A edge nunca
+  //      recebe o valor do token: pergunta ao banco se o que chegou confere, por
+  //      `public.verify_cron_token` — o mesmo mecanismo que
+  //      `crm-cadence-runner/index.ts:118-129` ja usa (internal.cron_tokens).
+  //   2. o botao "reprocessar" de src/components/slack/SlackDlqPanel.tsx:45, que
+  //      chama via supabase.functions.invoke e manda o JWT do usuario.
+  // `verify_jwt` do gateway nao e tratado como defesa aqui: medido em 01/12, ele
+  // nao barra requisicao sem cabecalho (docs/qa/06-REVALIDACAO.md §1.2).
+  const cronSecret = req.headers.get('x-cron-secret');
+  let authorized = false;
+  if (cronSecret) {
+    const { data: secretOk } = await supabase.rpc('verify_cron_token', {
+      _name: 'slack-dlq-retry',
+      _token: cronSecret,
+    });
+    authorized = secretOk === true;
+  }
+  if (!authorized) {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) return errorResponse(req, 'Unauthorized', 401);
+    const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const {
+      data: { user },
+    } = await userClient.auth.getUser();
+    if (!user) return errorResponse(req, 'Unauthorized', 401);
+  }
+
   const { data: pending, error } = await supabase
     .from('slack_dispatch_dlq')
     .select('id, workspace_id, alert_id, payload, attempts')
