@@ -3,11 +3,21 @@
  * Uses agentCardService to generate the card.
  */
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { IdCard, Copy, Check, Download } from 'lucide-react';
-import { generateAndSaveAgentCard, getAgentCard, type AgentCard } from '@/services/agentCardService';
+import {
+  generateAndSaveAgentCard,
+  getAgentCard,
+  type AgentCard,
+} from '@/services/agentCardService';
 import { toast } from 'sonner';
 
 interface Props {
@@ -20,24 +30,41 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
   const [card, setCard] = useState<AgentCard | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  /**
+   * Etapa 166 do `docs/qa/04-PLANO.md` (achado SRV-DEAD-01, parte 4).
+   *
+   * Havia um `catch { generated = null; }` aqui — sem variável e sem log — que
+   * engolia a falha de geração. O `catch` externo emite o toast e NUNCA era
+   * alcançado, porque o interno já tinha capturado. Resultado: o diálogo "Agent
+   * Card" abria vazio, sem mensagem, em três pontos de entrada
+   * (`AgentCard.tsx:144`, `A2APanelPage.tsx:114`, `AgentDetailPage.tsx:147`).
+   *
+   * `getAgentCard` já distingue os dois casos: devolve `null` para "não
+   * encontrado" (PGRST116) e lança para qualquer outro erro. Então o `catch`
+   * interno era redundante — e o que ele escondia era justamente a falha real.
+   */
+  const carregar = async () => {
+    setLoading(true);
+    setErro(null);
+    try {
+      // Cache primeiro; sem cache, gera e grava.
+      const cacheado = await getAgentCard(agentId);
+      setCard(cacheado ?? (await generateAndSaveAgentCard(agentId)));
+    } catch (e) {
+      const motivo = e instanceof Error ? e.message : 'Erro desconhecido';
+      setErro(motivo);
+      setCard(null);
+      toast.error('Erro ao gerar Agent Card');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleOpen = async (isOpen: boolean) => {
     setOpen(isOpen);
-    if (isOpen && !card) {
-      setLoading(true);
-      try {
-        // Try cached first, then generate
-        let generated = await getAgentCard(agentId);
-        if (!generated) {
-          try { generated = await generateAndSaveAgentCard(agentId); } catch { generated = null; }
-        }
-        setCard(generated);
-      } catch {
-        toast.error('Erro ao gerar Agent Card');
-      } finally {
-        setLoading(false);
-      }
-    }
+    if (isOpen && !card) await carregar();
   };
 
   const handleCopy = async () => {
@@ -72,7 +99,9 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
           <DialogTitle className="flex items-center gap-2">
             <IdCard className="h-5 w-5" />
             Agent Card — {agentName}
-            <Badge variant="outline" className="text-meta">A2A Protocol</Badge>
+            <Badge variant="outline" className="text-meta">
+              A2A Protocol
+            </Badge>
           </DialogTitle>
         </DialogHeader>
 
@@ -83,11 +112,21 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
         ) : card ? (
           <>
             <div className="flex gap-2 mb-3">
-              <Button variant="outline" size="sm" className="gap-1.5 text-meta" onClick={handleCopy}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-meta"
+                onClick={handleCopy}
+              >
                 {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 {copied ? 'Copiado!' : 'Copiar JSON'}
               </Button>
-              <Button variant="outline" size="sm" className="gap-1.5 text-meta" onClick={handleDownload}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-meta"
+                onClick={handleDownload}
+              >
                 <Download className="h-3 w-3" /> Download
               </Button>
             </div>
@@ -99,7 +138,9 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
                 <p className="text-meta text-muted-foreground">Skills</p>
               </div>
               <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-center">
-                <p className="text-meta font-semibold">{card.capabilities.streaming ? '✅' : '❌'}</p>
+                <p className="text-meta font-semibold">
+                  {card.capabilities.streaming ? '✅' : '❌'}
+                </p>
                 <p className="text-meta text-muted-foreground">Streaming</p>
               </div>
               <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-center">
@@ -116,8 +157,12 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
             </div>
           </>
         ) : (
-          <div className="py-12 text-center text-body-sm text-muted-foreground">
-            Erro ao carregar Agent Card
+          <div className="py-12 text-center space-y-3">
+            <p className="text-body-sm font-bold">Não foi possível montar o Agent Card.</p>
+            {erro ? <p className="text-meta font-mono text-muted-foreground">{erro}</p> : null}
+            <Button variant="outline" size="sm" onClick={carregar} disabled={loading}>
+              Tentar de novo
+            </Button>
           </div>
         )}
       </DialogContent>
