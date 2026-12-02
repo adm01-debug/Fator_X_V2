@@ -11,13 +11,15 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  fetchWithTimeout,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiCostUsd, aiModel } from '../_shared/ai-provider.ts';
-validateRequiredEnv([
-  'SUPABASE_URL',
-  'SUPABASE_SERVICE_ROLE_KEY',
-  'SUPABASE_ANON_KEY',
-]);
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  aiCostUsd,
+  aiModel,
+} from '../_shared/ai-provider.ts';
+validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
 const EvalRunnerBodySchema = z
   .object({
     agent_id: z.string().uuid().optional(),
@@ -34,10 +36,26 @@ interface EvalItem {
 }
 
 const LOVABLE_AI_URL = AI_CHAT_COMPLETIONS_URL;
+// Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado
+// como erro com mensagem clara e o run segue para o próximo item.
+const AGENT_TIMEOUT_MS = 60_000;
+const JUDGE_TIMEOUT_MS = 30_000;
+
+function timeoutMessage(e: unknown, what: string, ms: number): unknown {
+  if (e instanceof DOMException && e.name === 'TimeoutError') {
+    console.error(`agent-eval-runner: ${what} não respondeu em ${ms / 1000}s`);
+    return new Error(`${what} não respondeu em ${ms / 1000}s (tempo-limite)`);
+  }
+  return e;
+}
 
 async function callAgent(systemPrompt: string, userInput: string, model: string, apiKey: string) {
   const t0 = Date.now();
-  const resp = await fetch(LOVABLE_AI_URL, {
+  const onError = (e: unknown) => {
+    throw timeoutMessage(e, 'Agente', AGENT_TIMEOUT_MS);
+  };
+  const resp = await fetchWithTimeout(LOVABLE_AI_URL, {
+    timeoutMs: AGENT_TIMEOUT_MS,
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -47,8 +65,8 @@ async function callAgent(systemPrompt: string, userInput: string, model: string,
         { role: 'user', content: userInput },
       ],
     }),
-  });
-  const data = await resp.json();
+  }).catch(onError);
+  const data = await resp.json().catch(onError);
   if (!resp.ok) throw new Error(data?.error?.message || `Agent call failed (${resp.status})`);
   const text = data?.choices?.[0]?.message?.content ?? '';
   const usage = data?.usage ?? {};
@@ -76,15 +94,19 @@ Responda APENAS um JSON válido (sem markdown, sem \`\`\`):
 
 Use score >= 0.7 para passed=true.`;
 
-  const resp = await fetch(LOVABLE_AI_URL, {
+  const onError = (e: unknown) => {
+    throw timeoutMessage(e, 'Juiz (LLM-as-judge)', JUDGE_TIMEOUT_MS);
+  };
+  const resp = await fetchWithTimeout(LOVABLE_AI_URL, {
+    timeoutMs: JUDGE_TIMEOUT_MS,
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: aiModel('google/gemini-2.5-flash-lite'),
       messages: [{ role: 'user', content: judgePrompt }],
     }),
-  });
-  const data = await resp.json();
+  }).catch(onError);
+  const data = await resp.json().catch(onError);
   if (!resp.ok) throw new Error(data?.error?.message || 'Judge failed');
   let raw = String(data?.choices?.[0]?.message?.content ?? '{}').trim();
   raw = raw
