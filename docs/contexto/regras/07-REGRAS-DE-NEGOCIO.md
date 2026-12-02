@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `05ac47e7a3` · branch `main` · 2026-12-02 11:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f031c32ef1` · branch `main` · 2026-12-02 11:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -15,6 +15,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workspaces` | Users can insert workspaces | INSERT | authenticated | permissive |  | `owner_id = auth.uid()` |
 | `workspace_members` | Members see workspace members | SELECT | authenticated | permissive | `workspace_id IN ( SELECT workspace_id FROM public.workspace_members wm WHERE wm.user_id = auth.uid() )` |  |
 | `agent_templates` | templates_public_select | SELECT | authenticated | permissive | `is_public = true OR created_by = auth.uid()` |  |
+| `agent_templates` | templates_insert | INSERT | authenticated | permissive |  | `created_by = auth.uid()` |
 | `workspace_secrets` | Admins can insert workspace secrets | INSERT | authenticated | permissive |  | `workspace_id IN ( SELECT ws.id FROM public.workspaces ws WHERE ws.owner_id = auth.uid() )` |
 | `workspace_secrets` | Admins can update workspace secrets | UPDATE | authenticated | permissive | `workspace_id IN ( SELECT ws.id FROM public.workspaces ws WHERE ws.owner_id = auth.uid() )` |  |
 | `workspace_secrets` | Admins can delete workspace secrets | DELETE | authenticated | permissive | `workspace_id IN ( SELECT ws.id FROM public.workspaces ws WHERE ws.owner_id = auth.uid() )` |  |
@@ -310,8 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `change_approvals` | Admins insert approvals | INSERT | public | permissive |  | `approver_id = auth.uid() AND EXISTS ( SELECT 1 FROM public.change_requests cr WHERE cr.id = change_id AND public.is_workspace_admin(auth.uid(), cr.workspace_id) )` |
 | `freeze_windows` | Members view freeze windows | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
-| … +358 linhas — lista completa em `context.json` | | | | | | |
+| … +357 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)",
    "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)",
    "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)",
    "fix(oncall): exige workspace do usuario no plantao (S7) (#292)",
-   "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)"
+   "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)",
+   "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

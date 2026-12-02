@@ -2,16 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "05ac47e7a332c64a741b120508e52cd8bbb45aa8",
+  "commit": "f031c32ef1b298e1012ca7ea6dcb72e1278812a5",
   "branch": "main",
-  "data_commit": "2026-12-02T08:23:06-03:00",
+  "data_commit": "2026-12-02T08:23:03-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
-   {
-    "sha": "05ac47e",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)"
-   },
    {
     "sha": "f031c32",
     "data": "2026-12-02",
@@ -131,9 +126,14 @@
     "sha": "0f7860d",
     "data": "2026-11-29",
     "assunto": "fix(seguranca): autentica o rag-embed-backfill e escopa por workspace (#263)"
+   },
+   {
+    "sha": "4f257b0",
+    "data": "2026-11-29",
+    "assunto": "fix(rag): gera embedding mesmo sem chave OpenAI no workspace (#262)"
    }
   ],
-  "arquivos_mudados_7d": 261,
+  "arquivos_mudados_7d": 260,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 176
+    "commits": 175
    },
    {
     "autor": "dependabot[bot]",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2128,
+  "arquivos_total": 2127,
   "arquivos_codigo": 1506,
   "linhas_codigo": 330343,
   "rotas": 153,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 386,
+  "migrations": 385,
   "cron_jobs": 40,
   "testes": 272,
   "workflows": 15,
