@@ -174,7 +174,12 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   // para `knowledge-uploads` — SELECT, INSERT e DELETE. Nenhuma de UPDATE.
   // E colisão não acontece: `storagePath` inclui `ingestion.id`, que é um UUID novo a
   // cada chamada, e `retryIngestion` não reenvia o arquivo (reaproveita `storage_path`).
-  // Único ponto de escrita no bucket em todo o repo (conferido por grep).
+  // NÃO é o único escritor do bucket: `notebook-podcast-generate/index.ts:298` também
+  // faz upload, com `upsert: true`. A diferença é que lá o client é `admin`
+  // (service_role), que IGNORA a RLS do storage — então o upsert funciona sem policy de
+  // UPDATE, e é necessário, porque o podcast é regravado no mesmo caminho
+  // (`podcasts/{workspace_id}/{id}.mp3`) a cada geração. Aqui o client é o do usuário,
+  // sob RLS: é por isso que o upsert é inútil neste ponto e necessário no outro.
   // Com `upsert: false`, uma colisão hipotética devolve "objeto já existe", tratável no
   // `if (up.error)` abaixo, em vez de um erro de RLS opaco.
   const up = await supabase.storage.from('knowledge-uploads').upload(storagePath, file, {

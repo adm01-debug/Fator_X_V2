@@ -58,16 +58,37 @@ describe('upload de documento — sem upsert', () => {
     );
   });
 
-  it('só existe um ponto de escrita no bucket', () => {
+  it('o segundo escritor do bucket MANTÉM upsert, porque lá ele é necessário', () => {
+    // Correção de uma afirmação errada da versão anterior deste teste: o upload do
+    // ingestion NÃO é o único escritor do bucket. `notebook-podcast-generate` também
+    // escreve, e lá o `upsert: true` tem de FICAR — o client é `admin` (service_role),
+    // que ignora a RLS do storage, e o podcast é regravado no mesmo caminho
+    // (`podcasts/{workspace_id}/{id}.mp3`) a cada geração.
+    //
+    // Este caso existe para impedir que alguém "limpe por simetria" o upsert de lá
+    // depois de ver que ele saiu daqui. São situações opostas: sob RLS o upsert é
+    // inútil; com service_role ele é o que faz a regravação funcionar.
+    const podcast = lerCodigo('supabase/functions/notebook-podcast-generate/index.ts');
+    expect(podcast, 'o segundo escritor do bucket desapareceu').toMatch(
+      /from\('knowledge-uploads'\)[\s\S]{0,200}\.upload\(/,
+    );
+    expect(
+      podcast,
+      'upsert removido do podcast: ele regrava o mesmo caminho e usa service_role, então precisa dele',
+    ).toMatch(/upsert:\s*true/);
+  });
+
+  it('nenhum escritor novo sob RLS entrou no bucket sem decisão', () => {
+    // Os dois escritores conhecidos. Um terceiro ponto de upload reprova aqui, para a
+    // decisão "upsert ou não" ser tomada de propósito, com a regra acima na mão.
     for (const caminho of [
       'src/services/documentIngestionService.ts',
-      'src/services/notebookPodcastsService.ts',
+      'supabase/functions/notebook-podcast-generate/index.ts',
     ]) {
-      const uploads = (
-        lerSrc(caminho).match(/storage\.from\(["']knowledge-uploads["']\)\.upload\(/g) ?? []
+      const n = (
+        lerCodigo(caminho).match(/from\(["']knowledge-uploads["']\)[\s\S]{0,200}?\.upload\(/g) ?? []
       ).length;
-      const esperado = caminho.includes('documentIngestion') ? 1 : 0;
-      expect(uploads, `${caminho}: número de uploads mudou`).toBe(esperado);
+      expect(n, `${caminho}: número de uploads mudou`).toBe(1);
     }
   });
 
