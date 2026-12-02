@@ -121,7 +121,7 @@
    "nome": "agent-eval-runner",
    "entrada": "supabase/functions/agent-eval-runner/index.ts",
    "arquivos": 1,
-   "linhas": 315,
+   "linhas": 344,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -130,7 +130,8 @@
     "agent_eval_datasets",
     "agent_eval_results",
     "agent_eval_runs",
-    "agents"
+    "agents",
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [],
@@ -1111,7 +1112,7 @@
    "nome": "graph-execute",
    "entrada": "supabase/functions/graph-execute/index.ts",
    "arquivos": 1,
-   "linhas": 269,
+   "linhas": 315,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1119,7 +1120,8 @@
    "tabelas": [
     "agent_graphs",
     "agents",
-    "graph_executions"
+    "graph_executions",
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [],
@@ -1422,7 +1424,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 9,
-   "linhas": 2037,
+   "linhas": 2063,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

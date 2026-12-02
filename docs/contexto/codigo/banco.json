@@ -39389,10 +39389,12 @@
    "usada_no_front": 10,
    "usada_em_edges": [
     "_shared",
+    "agent-eval-runner",
     "cerebro-brain",
     "cerebro-query",
     "doc-rechunk",
     "eval-judge",
+    "graph-execute",
     "hf-autotrain",
     "kb-analyze-gaps",
     "lgpd-manager",

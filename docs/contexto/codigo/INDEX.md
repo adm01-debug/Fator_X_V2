@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4ab0a38f11fdce30c3bd9df8618d69b720a6d179` (2026-12-02T19:14:04Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `672d9d3fd6c2f888c32a37d2a01859050e609833` (2026-12-02T19:27:29Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2145 |
 | arquivos_codigo | 1519 |
-| linhas_codigo | 332685 |
+| linhas_codigo | 332786 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -278,7 +278,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Edge functions
 - `a2a-server` — tabelas: agents; chamada por 1 arquivo(s) do front
 - `agent-conversational-builder` — tabelas: -; chamada por 1 arquivo(s) do front
-- `agent-eval-runner` — tabelas: agent_eval_datasets, agent_eval_results, agent_eval_runs, agents; chamada por 1 arquivo(s) do front
+- `agent-eval-runner` — tabelas: agent_eval_datasets, agent_eval_results, agent_eval_runs, agents, workspace_members; chamada por 1 arquivo(s) do front
 - `agent-workflow-runner` — tabelas: agent_workflow_runs, agent_workflows, agents; chamada por 1 arquivo(s) do front
 - `audio-transcribe` — tabelas: -; chamada por 1 arquivo(s) do front
 - `automation-pipeline` — tabelas: automation_logs, automation_rules; chamada por 1 arquivo(s) do front
@@ -306,7 +306,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `eval-judge` — tabelas: agents, evaluation_runs, test_cases, workspace_members, workspace_secrets; chamada por 1 arquivo(s) do front
 - `geo-code` — tabelas: -; chamada por 1 arquivo(s) do front
 - `global-search` — tabelas: agent_eval_datasets, agent_workflows, agents, automation_rules, documents, kb_articles, knowledge_bases; chamada por 1 arquivo(s) do front
-- `graph-execute` — tabelas: agent_graphs, agents, graph_executions; chamada por 1 arquivo(s) do front
+- `graph-execute` — tabelas: agent_graphs, agents, graph_executions, workspace_members; chamada por 1 arquivo(s) do front
 - `guardrails-engine` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `guardrails-ml` — tabelas: -; chamada por 1 arquivo(s) do front
 - `health-check` — tabelas: workspaces; chamada por 1 arquivo(s) do front
@@ -438,19 +438,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16287 nós · 41678 arestas · 1424 comunidades · grafo do commit `4ab0a38f`
+- 16287 nós · 41678 arestas · 1424 comunidades · grafo do commit `672d9d3f`
 - comunidades maiores: badge.tsx (292), button.tsx (252), select.tsx (222), lucide-react (204), ref_https (177), useRBAC (158), logger.ts (147), cn (134), react-router-dom (130), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (127), App.tsx (125), templateSkillLinkService.ts (123)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (49)
+- supabase/deployment-manifest.json (50)
 - package-lock.json (26)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
-- docs/migration/MATRIZ_EDGE_TABELA.md (11)
+- docs/migration/MATRIZ_EDGE_TABELA.md (12)
 - .github/workflows/ci.yml (10)
-- supabase/functions/llm-gateway/index.ts (8)
+- supabase/functions/llm-gateway/index.ts (9)
 - src/components/layout/AppSidebar.tsx (7)
 - .github/workflows/edge-deploy.yml (6)
 - src/App.tsx (6)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `672d9d3` fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)
 - 2026-12-02 `4ab0a38` fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)
 - 2026-12-02 `18a8e38` chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)
 - 2026-12-02 `ef18287` fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `93cb2cf` fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)
 - 2026-12-02 `070e7c4` fix(custo): corrige o contrato da chamada ao cost-calculator no front (etapa 027) (#316)
 - 2026-12-02 `77f2c80` chore(qa): inventário de papéis medido no banco de produção (etapa 078) (#321)
-- 2026-12-02 `d61c9d0` fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

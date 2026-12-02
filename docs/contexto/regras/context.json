@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4ab0a38f11fdce30c3bd9df8618d69b720a6d179",
+  "sha": "672d9d3fd6c2f888c32a37d2a01859050e609833",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 19:15 UTC",
+  "generated_at": "2026-12-02 19:28 UTC",
   "files_total": 2150,
   "code_files": 1912,
-  "code_lines": 378250
+  "code_lines": 378351
  },
  "version": "1.3.2",
- "facts_hash": "ded0dfa510a0bdf1",
+ "facts_hash": "3e25731a936ce211",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63718,7 +63718,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 34607,
+   "lines": 34708,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -66194,10 +66194,12 @@
      "src/services/monitoringService.ts",
      "src/services/securityService.ts",
      "supabase/functions/_shared/auth.ts",
+     "supabase/functions/agent-eval-runner/index.ts",
      "supabase/functions/cerebro-brain/index.ts",
      "supabase/functions/cerebro-query/index.ts",
      "supabase/functions/doc-rechunk/index.ts",
      "supabase/functions/eval-judge/index.ts",
+     "supabase/functions/graph-execute/index.ts",
      "supabase/functions/hf-autotrain/index.ts",
      "supabase/functions/kb-analyze-gaps/index.ts",
      "supabase/functions/lgpd-manager/index.ts",
@@ -77465,6 +77467,10 @@
     "text": "Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado"
    },
    {
+    "file": "supabase/functions/agent-eval-runner/index.ts",
+    "text": "avaliacao desses agentes legitimos, entao o nulo cai na regra de autoria, que"
+   },
+   {
     "file": "supabase/functions/automation-pipeline/index.ts",
     "text": "* automation-pipeline — executa uma regra de automação (módulo #16)"
    },
@@ -77571,6 +77577,10 @@
    {
     "file": "supabase/functions/llm-gateway/index.ts",
     "text": "Parse and Validate body with contract validation"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/index.ts",
+    "text": "ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,"
    },
    {
     "file": "supabase/functions/notebook-podcast-generate/index.ts",
@@ -141864,6 +141874,7 @@
    "supabase/functions/incident-orchestrator/index.ts",
    "supabase/functions/kb-analyze-gaps/index.ts",
    "supabase/functions/kb-translate-article/index.ts",
+   "supabase/functions/llm-gateway/index.ts",
    "supabase/functions/notebook-podcast-generate/index.ts",
    "supabase/functions/notification-sender/index.ts",
    "supabase/functions/openclaw-proxy/index.ts",
@@ -191640,7 +191651,7 @@
   },
   "supabase/functions/agent-eval-runner/index.ts": {
    "path": "supabase/functions/agent-eval-runner/index.ts",
-   "lines": 315,
+   "lines": 344,
    "tables": [
     {
      "table": "agent_eval_datasets",
@@ -191648,6 +191659,10 @@
     },
     {
      "table": "agents",
+     "op": "select"
+    },
+    {
+     "table": "workspace_members",
      "op": "select"
     },
     {
@@ -191679,6 +191694,11 @@
      "config",
      "id",
      "model",
+     "user_id",
+     "workspace_id"
+    ],
+    "workspace_members": [
+     "user_id",
      "workspace_id"
     ],
     "agent_eval_runs": [
@@ -191745,7 +191765,8 @@
     }
    ],
    "rule_comments": [
-    "Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado"
+    "Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado",
+    "avaliacao desses agentes legitimos, entao o nulo cai na regra de autoria, que"
    ],
    "doc": "Eval Suite runner — executa dataset contra agente + LLM-as-judge",
    "uses_service_role": true
@@ -194515,10 +194536,14 @@
   },
   "supabase/functions/graph-execute/index.ts": {
    "path": "supabase/functions/graph-execute/index.ts",
-   "lines": 269,
+   "lines": 315,
    "tables": [
     {
      "table": "agent_graphs",
+     "op": "select"
+    },
+    {
+     "table": "workspace_members",
      "op": "select"
     },
     {
@@ -194541,6 +194566,10 @@
    "table_cols": {
     "agent_graphs": [
      "id"
+    ],
+    "workspace_members": [
+     "user_id",
+     "workspace_id"
     ],
     "agents": [
      "id",
@@ -195188,7 +195217,7 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 1648,
+   "lines": 1674,
    "tables": [
     {
      "table": "model_pricing",
@@ -195256,6 +195285,10 @@
     },
     {
      "table": "workspace_secrets",
+     "op": "select"
+    },
+    {
+     "table": "workspace_members",
      "op": "select"
     },
     {
@@ -195412,7 +195445,8 @@
    ],
    "rule_comments": [
     "Validation logic removed — now using parseBody with LLMGatewayContracts",
-    "Parse and Validate body with contract validation"
+    "Parse and Validate body with contract validation",
+    "ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,"
    ],
    "calc_fns": [
     {
@@ -195429,7 +195463,8 @@
    ],
    "pagination": [
     "1"
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/llm-gateway/providers.ts": {
    "path": "supabase/functions/llm-gateway/providers.ts",
@@ -201955,10 +201990,23 @@
   }
  },
  "git": {
-  "sha": "4ab0a38f11fdce30c3bd9df8618d69b720a6d179",
+  "sha": "672d9d3fd6c2f888c32a37d2a01859050e609833",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "672d9d3",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/agent-eval-runner/index.ts",
+     "supabase/functions/graph-execute/index.ts",
+     "supabase/functions/llm-gateway/index.ts"
+    ]
+   },
    {
     "sha": "4ab0a38",
     "date": "2026-12-02",
@@ -202287,17 +202335,6 @@
      "docs/qa/05-PROGRESSO.md",
      "docs/qa/06-REVALIDACAO.md"
     ]
-   },
-   {
-    "sha": "709d91d",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/slack-alert-dispatcher/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -202310,12 +202347,28 @@
     3
    ],
    [
+    "supabase/functions/agent-eval-runner/index.ts",
+    2
+   ],
+   [
     "supabase/functions/openclaw-proxy/index.ts",
     2
    ],
    [
     "supabase/functions/agent-workflow-runner/index.ts",
     2
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    1
+   ],
+   [
+    "supabase/functions/graph-execute/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    1
    ],
    [
     "src/services/webhookTriggerService.ts",
@@ -202363,22 +202416,6 @@
    ],
    [
     "src/services/documentIngestionService.ts",
-    1
-   ],
-   [
-    "src/test/upload-sem-upsert.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/validate-access/index.ts",
-    1
-   ],
-   [
-    "docs/pendencias/exfil-001-migrations-projeto-alheio.md",
-    1
-   ],
-   [
-    "docs/pendencias/tbl-001-webhook-events-ausente.md",
     1
    ]
   ]

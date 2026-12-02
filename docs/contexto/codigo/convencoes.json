@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)",
    "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)",
    "chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)",
    "fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)",
-   "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)",
-   "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)"
+   "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

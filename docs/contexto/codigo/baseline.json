@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ab0a38f11fdce30c3bd9df8618d69b720a6d179",
+  "commit": "672d9d3fd6c2f888c32a37d2a01859050e609833",
   "branch": "main",
-  "data_commit": "2026-12-02T19:14:04Z",
+  "data_commit": "2026-12-02T19:27:29Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "672d9d3",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)"
+   },
    {
     "sha": "4ab0a38",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "f031c32",
     "data": "2026-12-02",
     "assunto": "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)"
-   },
-   {
-    "sha": "200caea",
-    "data": "2026-12-02",
-    "assunto": "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)"
    }
   ],
-  "arquivos_mudados_7d": 312,
+  "arquivos_mudados_7d": 313,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "pasta": "package-lock.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "pasta": ".github/workflows/ci.yml",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "arquivo": "package-lock.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/layout/AppSidebar.tsx",
@@ -294,14 +294,14 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 198
+    "commits": 199
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2145,
   "arquivos_codigo": 1519,
-  "linhas_codigo": 332685,
+  "linhas_codigo": 332786,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 34607
+   "linhas": 34708
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -590,7 +590,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1648
+   "linhas": 1674
   },
   {
    "arquivo": "src/App.tsx",
