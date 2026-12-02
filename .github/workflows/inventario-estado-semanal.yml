@@ -109,9 +109,11 @@ jobs:
             - main de origem: `${{ github.sha }}`
             - run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           labels: inventario
+          # Glob e nao a lista fixa: sem schema-manifest o passo do banco sai verde sem
+          # gerar banco.json, e um caminho inexistente aqui fazia o `git add` da action
+          # abortar ("pathspec ... did not match any files") e o job ficar vermelho.
           add-paths: |
-            inventario/estado/banco.json
-            inventario/estado/edges.json
+            inventario/estado/*.json
 
       # PR aberto com GITHUB_TOKEN não dispara workflows: os checks nascem em action_required.
       # Mesmo destravamento do types-sync.yml (provado no run 36134562996), restrito à branch deste PR.
