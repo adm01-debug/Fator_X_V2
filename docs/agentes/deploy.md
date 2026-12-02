@@ -14,6 +14,26 @@ padrão — reative a Vercel antes de considerar o Lovable.
 | **Vercel** — projeto `fator-x-v2`, time `juca1` | Git integration no repo; framework `vite`, Node **24.x**                       | Último deploy de **produção**: `main` em **2026-09-05 18:27 UTC** (commit da PR #54). Último deploy de qualquer tipo: **preview** da branch `fix/security-audit-main-29-10`, 2026-10-29 |
 | **Lovable** — `docs/RUNBOOK.md`                 | edição no Lovable Chat → preview → botão **Publish**; rollback por **History** | Caminho documentado como oficial no RUNBOOK; `lovable-tagger` e `@lovable.dev/cloud-auth-js` estão no `package.json`                                                                    |
 
+> ## ⚠️ Atualização medida em 02/12/2026 — a Vercel voltou a publicar produção
+>
+> Tudo o que está abaixo desta nota descreve o estado de **2026-11-08** e **não vale mais** para a
+> primeira pergunta ("merge em `main` publica?"). Medido hoje por `list_deployments` (MCP Vercel,
+> `app=fator-x-v2`, `target=production`): **6 deploys de produção `READY` em sequência**, um para cada
+> merge em `main` desta sessão — commits `200caea2`, `05ac47e7`, `f031c32e`, `d4138426`, `9307085c`,
+> `58d11477`. Nenhum `BLOCKED`.
+>
+> Também medido hoje: os cabeçalhos de segurança do `vercel.json` chegam na resposta de produção
+> (`x-frame-options: DENY`, CSP com `frame-ancestors 'none'`), o que só é possível se o build novo
+> estiver no ar.
+>
+> **Portanto: merge em `main` = produção publicada na Vercel.** O que continua valendo do texto antigo é
+> o aviso de instabilidade do check `Vercel` em PR e a nota sobre o `Vercel Agent Review`. Confirme sempre
+> pelo `state` do deploy, nunca pela PR anterior ter passado.
+>
+> Edge functions: medido no run `46870723669` que o merge publica as **88** pelo
+> `.github/workflows/edge-deploy.yml`, e que o `scripts/deploy-edge-functions.sh` lê o `verify_jwt` de cada
+> uma do manifesto (não passa mais `--no-verify-jwt` para todas).
+
 **Consequência prática:** os merges na `main` posteriores a 2026-09-05 **não têm deploy de produção
 correspondente** na Vercel, e o projeto está com `live: false`. Ou seja: **merge em `main` não está, hoje,
 publicando produção pela Vercel.** Por que parou é **NÃO VERIFICADO** (não abri a configuração de Git do
