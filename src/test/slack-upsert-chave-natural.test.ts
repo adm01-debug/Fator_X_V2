@@ -1,0 +1,106 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+
+/**
+ * Etapa 143 do `docs/qa/04-PLANO.md` (achado HK-UPSERT-01).
+ *
+ * CORREÇÃO AO DIAGNÓSTICO, medida no banco de produção em 02/12. O plano parte de
+ * que as tabelas de Slack têm `UNIQUE` na chave natural e que só falta declarar
+ * `onConflict`. Não têm: `pg_indexes` mostra EXATAMENTE um índice único por tabela
+ * (`slack_agent_notifications_pkey`, `slack_rag_sources_pkey`,
+ * `slack_bot_bindings_pkey`, `slack_channel_routes_pkey`), todos sobre `(id)`. A
+ * migration `20260722112903_…sql`, que cria esses `UNIQUE`, não está aplicada.
+ *
+ * Consequências medidas, as duas contrárias ao que o plano previa:
+ *  - `upsert` sem `onConflict` e sem `id` NÃO falha com 23505: é INSERT puro e
+ *    duplica a linha a cada gravação;
+ *  - `upsert` COM `onConflict` em coluna sem índice único falha com 42P10 — é o
+ *    caso de `slack_bot_bindings`, que o plano indica como "o padrão correto da
+ *    casa, copie-o".
+ *
+ * O hook consome `supabase` do client real; um teste de comportamento exigiria
+ * banco. O que este arquivo trava é a forma: nenhum `upsert` sobrevive no hook, e
+ * cada gravação decide entre `update` e `insert` pela chave natural.
+ */
+const CAMINHO = 'src/hooks/useSlackConfig.ts';
+
+const fonte = readFileSync(resolve(process.cwd(), CAMINHO), 'utf-8');
+const semComentario = fonte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
+describe('useSlackConfig — gravação por chave natural, sem depender de UNIQUE', () => {
+  it('nenhum upsert sobrou no hook', () => {
+    // Enquanto não houver índice único, `upsert` é INSERT puro (duplica) ou 42P10.
+    expect(semComentario, 'voltou um upsert ao hook de Slack').not.toMatch(/\.upsert\(/);
+  });
+
+  it('o onConflict que falha com 42P10 saiu', () => {
+    expect(semComentario, 'onConflict voltou sem índice único no banco').not.toMatch(/onConflict/);
+  });
+
+  it('as quatro gravações passam pela busca por chave natural', () => {
+    const chamadas = semComentario.match(/acharIdPorChaveNatural\(/g) ?? [];
+    // 1 declaração + 4 usos.
+    expect(chamadas.length).toBe(5);
+    for (const tabela of [
+      'slack_channel_routes',
+      'slack_agent_notifications',
+      'slack_rag_sources',
+      'slack_bot_bindings',
+    ]) {
+      expect(semComentario, `${tabela} não busca pela chave natural antes de gravar`).toMatch(
+        new RegExp(`acharIdPorChaveNatural\\("${tabela}"`),
+      );
+    }
+  });
+
+  it('cada gravação escolhe entre update e insert', () => {
+    for (const tabela of [
+      'slack_channel_routes',
+      'slack_agent_notifications',
+      'slack_rag_sources',
+      'slack_bot_bindings',
+    ]) {
+      expect(semComentario, `${tabela} perdeu o update por id`).toMatch(
+        new RegExp(`from\\("${tabela}"\\)\\.update\\(payload\\)\\.eq\\("id"`),
+      );
+      expect(semComentario, `${tabela} perdeu o insert`).toMatch(
+        new RegExp(`from\\("${tabela}"\\)\\.insert\\(payload\\)`),
+      );
+    }
+  });
+
+  it('as chaves naturais são as que a migration pretendia', () => {
+    // Se o dono aplicar a DDL, estes são os índices únicos a criar — e a chave
+    // usada aqui tem de continuar batendo com eles.
+    expect(semComentario).toMatch(
+      /acharIdPorChaveNatural\("slack_agent_notifications", \{\s*workspace_id: workspaceId,\s*agent_id: input\.agent_id,\s*channel_id: input\.channel_id,/,
+    );
+    expect(semComentario).toMatch(
+      /acharIdPorChaveNatural\("slack_rag_sources", \{\s*workspace_id: workspaceId,\s*channel_id: input\.channel_id,/,
+    );
+    expect(semComentario).toMatch(
+      /acharIdPorChaveNatural\("slack_bot_bindings", \{\s*workspace_id: workspaceId,/,
+    );
+  });
+
+  it('a busca é determinística, porque pode haver duplicata herdada', () => {
+    const corpo = semComentario.slice(
+      semComentario.indexOf('async function acharIdPorChaveNatural'),
+      semComentario.indexOf('export interface UpsertRouteInput'),
+    );
+    expect(corpo).toMatch(/\.order\("id", \{ ascending: true \}\)/);
+    expect(corpo).toMatch(/\.limit\(1\)/);
+    // Erro de leitura não pode virar "não existe" e disparar um insert duplicado.
+    expect(corpo, 'o erro da busca voltou a ser engolido').toMatch(/if \(error\) throw error/);
+  });
+
+  it('o erro da gravação continua propagando para o toast', () => {
+    // O hook mostra `toast.error` no onError; engolir aqui apagaria a mensagem.
+    const gravacoes =
+      semComentario.match(
+        /const \{ data, error \} = await consulta[\s\S]{0,80}?if \(error\) throw error/g,
+      ) ?? [];
+    expect(gravacoes.length).toBe(4);
+  });
+});
