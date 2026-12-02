@@ -6,6 +6,8 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  authenticateRequest,
+  createAdminClient,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
 
@@ -58,6 +60,25 @@ Deno.serve(async (req) => {
   const identifier = getRateLimitIdentifier(req);
   const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rateResult.allowed) return createRateLimitResponse(rateResult, corsHeaders);
+
+  // Etapas 023 e 039 do docs/qa/04-PLANO.md: a function nao estabelecia quem chamou e
+  // chamava a OpenRouter com a chave do dono. O gate vem antes de ler o payload:
+  // prompt e modelo de uma chamada paga nao sao definidos por desconhecido.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
+
+  // Etapa 039: orcamento do workspace antes de gastar, no padrao do llm-gateway
+  // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.
+  const admin = createAdminClient();
+  const { data: budget } = await admin.rpc('check_budget', {
+    p_workspace_id: auth.workspaceId,
+  });
+  if (budget && budget.configured && !budget.allowed) {
+    return new Response(
+      JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+      { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
+  }
 
   try {
     const OPENROUTER_API_KEY = Deno.env.get(AI_API_KEY_ENV);

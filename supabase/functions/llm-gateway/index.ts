@@ -262,7 +262,13 @@ async function checkBudget(
   workspaceId: string | undefined,
   agentId: string | undefined,
 ): Promise<{ allowed: boolean; reason?: string; warning?: boolean; pct?: number }> {
-  if (!workspaceId) return { allowed: true };
+  // Etapa 033 do docs/qa/04-PLANO.md (COST-02): aqui era `return { allowed: true }`.
+  // Sem workspace, nao se chamava `check_budget`, nao se varria `budgets` e nao se
+  // aplicava o kill switch por agente — o orcamento inteiro do sistema era opcional
+  // para quem chamasse. "Nao sei de quem e esta chamada" nao e "nao ha regra a
+  // aplicar". O workspace ja e resolvido server-side a partir do usuario autenticado
+  // (`workspace_members`, no handler); se depois disso ainda nao houver, nega.
+  if (!workspaceId) return { allowed: false, reason: 'workspace_required' };
   // 1) New workspace_budgets enforcement (Sprint 31)
   try {
     const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
