@@ -19,15 +19,22 @@
  * Used by: src/services/evalEngineService.ts
  * ═══════════════════════════════════════════════════════════════
  */
-import { fetchWithTimeout } from "../_shared/retry.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { fetchWithTimeout } from '../_shared/retry.ts';
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  validateWorkspaceMembership,
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
 
 // ═══ Input Schema ═══
 const TestCase = z.object({
@@ -57,16 +64,17 @@ interface RAGASScores {
 // ═══ Lexical Fallback (Jaccard similarity over token sets) ═══
 function tokenize(s: string): Set<string> {
   return new Set(
-    s.toLowerCase()
+    s
+      .toLowerCase()
       .replace(/[^\p{L}\p{N}\s]/gu, ' ')
       .split(/\s+/)
-      .filter(t => t.length > 2),
+      .filter((t) => t.length > 2),
   );
 }
 
 function jaccard(a: Set<string>, b: Set<string>): number {
   if (a.size === 0 && b.size === 0) return 1;
-  const inter = new Set([...a].filter(x => b.has(x)));
+  const inter = new Set([...a].filter((x) => b.has(x)));
   const union = new Set([...a, ...b]);
   return inter.size / union.size;
 }
@@ -84,7 +92,7 @@ function evalLexical(tc: TestCaseT): RAGASScores {
   const answerRelevancy = jaccard(queryTokens, answerTokens);
 
   // context_precision: how relevant the contexts are to the query
-  const contextPrecisions = tc.contexts.map(c => jaccard(queryTokens, tokenize(c)));
+  const contextPrecisions = tc.contexts.map((c) => jaccard(queryTokens, tokenize(c)));
   const contextPrecision = contextPrecisions.length
     ? contextPrecisions.reduce((s, v) => s + v, 0) / contextPrecisions.length
     : 0;
@@ -135,7 +143,7 @@ Metrics:
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': authHeader,
+        Authorization: authHeader,
       },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
@@ -177,7 +185,7 @@ serve(async (req) => {
   try {
     const auth = await authenticateRequest(req);
     if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    const { user, supabase, supabaseAdmin } = auth;
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -218,26 +226,61 @@ serve(async (req) => {
     }
 
     const overall_score = Number(
-      ((avg.faithfulness + avg.answer_relevancy + avg.context_precision + avg.context_recall + avg.answer_correctness) / 5).toFixed(3),
+      (
+        (avg.faithfulness +
+          avg.answer_relevancy +
+          avg.context_precision +
+          avg.context_recall +
+          avg.answer_correctness) /
+        5
+      ).toFixed(3),
     );
 
-    // Persist if eval_runs table exists (best-effort, don't fail if missing)
+    // Etapa 097 do `docs/qa/04-PLANO.md` (SEC-10). Tres coisas estavam erradas aqui:
+    //
+    // 1. O comentario dizia "table may not exist yet". MEDIDO em producao em
+    //    02/12/2026: `public.eval_runs` EXISTE, com RLS ligada e 4 policies. O
+    //    comentario era falso e o `catch` vazio escondia erro real.
+    // 2. `supabase-js` NAO lança no erro de escrita: devolve `{ error }`. Como o
+    //    resultado nao era desestruturado, o erro era simplesmente descartado — o
+    //    `catch` nunca chegava a rodar. Recusa de RLS virava resposta 200 "avaliado",
+    //    sem linha gravada e sem log. Perda silenciosa.
+    // 3. O `workspace_id` vinha do corpo sem nenhuma checagem de pertencimento.
+    //    A RLS de INSERT (`eval_runs_member_insert`: `workspace_id IN
+    //    get_user_workspace_ids(auth.uid())`) ja barra o cruzamento, porque este
+    //    `supabase` e o client DO USUARIO — logo o cruzamento nao gravava mesmo antes.
+    //    Mas o chamador recebia 200 em vez de 403, e a defesa ficava inteira na policy:
+    //    bastava alguem trocar este client pelo de servico para o buraco abrir. A
+    //    checagem abaixo diz 403 na hora e nao depende da RLS para isso.
+    //
+    // De proposito NAO troquei o `workspace_id` do corpo por `auth.workspaceId`:
+    // `authenticateRequest(req)` e chamado sem opcoes, e o helper devolve null nesse
+    // caso (`_shared/auth.ts`), o que trocaria "workspace errado" por "nunca grava".
+    let persisted = false;
     if (workspace_id && agent_id) {
-      try {
-        await supabase.from('eval_runs').insert({
-          workspace_id,
-          agent_id,
-          metric_type: 'ragas',
-          scores: { ...avg, overall_score },
-          sample_count: n,
-          created_by: user.id,
-        });
-      } catch {
-        // Best effort — table may not exist yet
+      const ehMembro = await validateWorkspaceMembership(supabaseAdmin, user.id, workspace_id);
+      if (!ehMembro) {
+        return errorResponse(req, 'Workspace não encontrado', 403);
+      }
+      const { error: evalErr } = await supabase.from('eval_runs').insert({
+        workspace_id,
+        agent_id,
+        metric_type: 'ragas',
+        scores: { ...avg, overall_score },
+        sample_count: n,
+        created_by: user.id,
+      });
+      if (evalErr) {
+        console.error('eval-engine-v2: falha ao gravar eval_runs', evalErr.message);
+      } else {
+        persisted = true;
       }
     }
 
     return jsonResponse(req, {
+      // `persisted` existe para o chamador (e o teste) poderem distinguir "avaliei e
+      // gravei" de "avaliei e a gravacao falhou". Antes os dois casos eram o mesmo 200.
+      persisted,
       ragas: {
         ...avg,
         overall_score,
