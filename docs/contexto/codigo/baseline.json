@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fa0f26484e9dfbac1f9c24346b7c6e8109399949",
+  "commit": "b5366f6dea55b16b3a0632c474e807db78d3792f",
   "branch": "main",
-  "data_commit": "2026-12-02T08:01:34-03:00",
+  "data_commit": "2026-12-02T08:07:23-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "b5366f6",
+    "data": "2026-12-02",
+    "assunto": "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)"
+   },
    {
     "sha": "fa0f264",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "cf0151d",
     "data": "2026-11-29",
     "assunto": "fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)"
-   },
-   {
-    "sha": "10a72df",
-    "data": "2026-11-29",
-    "assunto": "feat(seguranca): fecha o 2FA com desafio no login e codigo de recuperacao (#258)"
    }
   ],
-  "arquivos_mudados_7d": 249,
+  "arquivos_mudados_7d": 253,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 39
+    "mudancas": 40
    },
    {
     "pasta": "package-lock.json",
@@ -188,18 +188,18 @@
     "mudancas": 6
    },
    {
-    "pasta": "scripts/automation.config.json",
-    "mudancas": 5
+    "pasta": "supabase/functions/geo-code",
+    "mudancas": 6
    },
    {
-    "pasta": "supabase/functions/geo-code",
+    "pasta": "scripts/automation.config.json",
     "mudancas": 5
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 39
+    "mudancas": 40
    },
    {
     "arquivo": "package-lock.json",
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 5
    },
    {
@@ -282,10 +286,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 4
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 171
+    "commits": 172
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2126,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330188,
+  "linhas_codigo": 330214,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -424,7 +424,7 @@
   },
   "scripts/edge-validation": {
    "arquivos": 2,
-   "linhas": 1143
+   "linhas": 1167
   },
   "scripts/generate-audit-pdf.mjs": {
    "arquivos": 1,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 33931
+   "linhas": 33933
   },
   "tailwind.config.ts": {
    "arquivos": 1,

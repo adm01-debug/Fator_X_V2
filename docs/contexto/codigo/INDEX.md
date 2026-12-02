@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fa0f26484e9dfbac1f9c24346b7c6e8109399949` (2026-12-02T08:01:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b5366f6dea55b16b3a0632c474e807db78d3792f` (2026-12-02T08:07:23-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2126 |
 | arquivos_codigo | 1506 |
-| linhas_codigo | 330188 |
+| linhas_codigo | 330214 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -437,13 +437,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16205 nós · 41490 arestas · 1447 comunidades · grafo do commit `fa0f2648`
+- 16205 nós · 41490 arestas · 1447 comunidades · grafo do commit `b5366f6d`
 - comunidades maiores: lucide-react (317), App.tsx (248), button.tsx (234), mod.ts (227), react (202), logger.ts (150), templateSkillLinkService.ts (144), BCPPage.tsx (118), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (115), constantTimeEqual (106), AgentBuilder.tsx (106), fetchWithTimeout (102)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (39)
+- supabase/deployment-manifest.json (40)
 - package-lock.json (26)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
@@ -454,10 +454,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/edge-deploy.yml (6)
 - src/App.tsx (6)
 - scripts/automation.config.json (5)
+- supabase/functions/agent-workflow-runner/index.ts (5)
 - supabase/functions/workflow-engine-v2/index.ts (5)
 - .github/workflows/contexto.yml (4)
 - .github/workflows/guards.yml (4)
-- .github/workflows/inventario-estado-semanal.yml (4)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `b5366f6` fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)
 - 2026-12-02 `fa0f264` fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)
 - 2026-12-02 `bdbbf21` chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)
 - 2026-12-01 `709d91d` fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `0bd67eb` fix(knowledge-graph): pagina passa a usar o grafo real do cerebro-brain (#271)
 - 2026-11-29 `3c49f9f` feat(configuracoes): matriz de notificacoes passa a persistir (#270)
 - 2026-11-29 `5af8de6` fix(bitrix24): aceita action=status no schema de query (#269)
-- 2026-11-29 `709807e` fix(integracoes): Bitrix24 OAuth conecta e webhook do WhatsApp responde o cliente (#268)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

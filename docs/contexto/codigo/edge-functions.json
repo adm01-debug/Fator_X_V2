@@ -538,7 +538,7 @@
    "nome": "computer-use-execute",
    "entrada": "supabase/functions/computer-use-execute/index.ts",
    "arquivos": 1,
-   "linhas": 168,
+   "linhas": 169,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1036,7 +1036,7 @@
    "nome": "geo-code",
    "entrada": "supabase/functions/geo-code/index.ts",
    "arquivos": 2,
-   "linhas": 339,
+   "linhas": 340,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

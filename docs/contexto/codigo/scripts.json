@@ -277,7 +277,7 @@
   {
    "arquivo": "scripts/edge-validation/test-exaustivo.cjs",
    "descricao": "* SIMULAÇÃO EXAUSTIVA V2 — Edge Functions — Fator X V2",
-   "linhas": 519,
+   "linhas": 543,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

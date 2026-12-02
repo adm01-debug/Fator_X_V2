@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)",
    "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)",
    "chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)",
    "fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)",
-   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)",
-   "fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)"
+   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
