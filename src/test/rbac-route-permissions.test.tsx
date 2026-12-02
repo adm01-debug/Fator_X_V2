@@ -49,8 +49,8 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
   '/rbac/permissions': 'team.roles',
-  '/sso': 'settings.api_keys',
-  '/residency': 'settings.api_keys',
+  '/sso': 'settings.write',
+  '/residency': 'settings.write',
   '/compliance-reports': 'monitoring.audit',
   '/compliance-frameworks': 'monitoring.audit',
   '/security/secrets-rotation': 'settings.api_keys',
@@ -67,8 +67,8 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/security/changes': 'monitoring.audit',
   '/security/ir': 'monitoring.audit',
   '/security/assets': 'monitoring.audit',
-  '/security/ip-whitelist': 'settings.api_keys',
-  '/governance/freeze-windows': 'settings.api_keys',
+  '/security/ip-whitelist': 'settings.write',
+  '/governance/freeze-windows': 'settings.write',
   '/security/bcp-tests': 'monitoring.audit',
 };
 
