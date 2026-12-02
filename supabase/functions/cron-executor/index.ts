@@ -108,12 +108,20 @@ serve(async (req) => {
             // `target_id` vem da tabela, que a UI preenche: sem esta checagem um
             // valor como `../../x` ou uma URL inteira redirecionava a requisicao
             // — e ela leva a chave do sistema no cabecalho.
-            if (!/^[a-z0-9][a-z0-9-]{0,62}$/u.test(String(schedule.target_id))) {
+            const fnName = String(schedule.target_id ?? '');
+            if (!/^[a-z0-9][a-z0-9-]{0,62}$/u.test(fnName)) {
               execStatus = 'failed';
-              execError = `Invalid edge function name: ${schedule.target_id}`;
+              execError = `Nome de edge function inválido: ${fnName.slice(0, 40)}`;
               break;
             }
-            const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
+            const fnUrl = `${baseUrl}/functions/v1/${fnName}`;
+            // Cinto e suspensorio: valida o formato E confere a origem final, que e
+            // o que de fato importa quando a requisicao leva a chave do sistema.
+            if (new URL(fnUrl).origin !== new URL(baseUrl).origin) {
+              execStatus = 'failed';
+              execError = 'Destino fora da origem do projeto';
+              break;
+            }
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
               headers: {
