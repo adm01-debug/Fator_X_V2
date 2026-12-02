@@ -8,7 +8,7 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
-import { authenticateRequest } from '../_shared/auth.ts';
+import { authenticateRequest, validateWorkspaceMembership } from '../_shared/auth.ts';
 const InputSchema = z.object({
   knowledge_base_id: z.string().uuid(),
 });
@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     // usava service_role para ler oracle_history de TODOS os tenants.
     const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
-    const { supabaseAdmin, workspaceId } = auth;
+    const { supabaseAdmin } = auth;
 
     const raw = await req.json().catch(() => null);
     const parsed = InputSchema.safeParse(raw);
@@ -41,13 +41,22 @@ Deno.serve(async (req) => {
 
     // knowledge_base_id vem do payload: sem esta checagem um membro do workspace A
     // gravava e lia lacunas da base de qualquer outro workspace.
+    //
+    // Confere a FILIACAO do chamador ao workspace DA BASE, nao a igualdade com o
+    // workspace que o authenticateRequest resolveu: esse helper faz
+    // `workspace_members ... .limit(1).maybeSingle()` sem ORDER BY, entao para quem
+    // e membro de mais de um workspace ele devolve um deles de forma arbitraria —
+    // e comparar por igualdade recusaria base legitima.
     const { data: kb } = await supabase
       .from('knowledge_bases')
-      .select('id')
+      .select('id, workspace_id')
       .eq('id', knowledge_base_id)
-      .eq('workspace_id', workspaceId!)
       .maybeSingle();
-    if (!kb) {
+    const baseWorkspaceId = kb?.workspace_id as string | null | undefined;
+    const autorizado =
+      !!baseWorkspaceId &&
+      (await validateWorkspaceMembership(supabase, auth.user!.id, baseWorkspaceId));
+    if (!autorizado) {
       return new Response(
         JSON.stringify({ error: 'Base de conhecimento não pertence ao workspace' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -59,7 +68,7 @@ Deno.serve(async (req) => {
     const { data: members } = await supabase
       .from('workspace_members')
       .select('user_id')
-      .eq('workspace_id', workspaceId!);
+      .eq('workspace_id', baseWorkspaceId);
     const memberIds = (members ?? []).map((m: { user_id: string }) => m.user_id);
     if (memberIds.length === 0) {
       return new Response(JSON.stringify({ inserted: 0, open_gaps: 0 }), {
