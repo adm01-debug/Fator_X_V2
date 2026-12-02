@@ -18,6 +18,10 @@ import { resolve } from 'path';
  * Medido em 02/12/2026 no `App.tsx` da `main`: **153 rotas com `path`, 36 com guarda de
  * permissão, 117 sem.** (O plano registra 151/38 e 26 em `settings.api_keys`; o medido é
  * 153/36 e 25.)
+ *
+ * Etapa 120 guardou as 8 rotas de alto risco: agora são **44 com guarda, 109 sem**. As 8
+ * linhas novas de `MAPA_ESPERADO` (logo depois de `/approvals`) sao as 8 decisoes desta
+ * etapa; o plano manda que o diff do teste seja essa lista.
  */
 
 /** Rota → permissão exigida. Estado atual, escrito à mão. */
@@ -33,6 +37,14 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/lgpd': 'settings.api_keys',
   '/lgpd-governanca': 'settings.api_keys',
   '/approvals': 'agents.deploy',
+  '/governance': 'team.roles',
+  '/budgets': 'settings.billing',
+  '/deployments': 'agents.deploy',
+  '/browser-agent': 'workflows.execute',
+  '/computer-use': 'workflows.execute',
+  '/canary': 'agents.deploy',
+  '/code-interpreter': 'workflows.execute',
+  '/creator-payouts': 'settings.billing',
   '/skills/harvest': 'team.roles',
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
@@ -96,25 +108,18 @@ const SEM_GUARDA_CONHECIDAS: string[] = [
   '/automation',
   '/automations',
   '/brain',
-  '/browser-agent',
-  '/budgets',
   '/builder',
   '/builder/:id',
-  '/canary',
   '/chat',
   '/chat/:agentId',
-  '/code-interpreter',
-  '/computer-use',
   '/cost-optimizer',
   '/cost-simulator',
-  '/creator-payouts',
   '/crm',
   '/dashboard',
   '/data-storage',
   '/datahub',
   '/debugger',
   '/deploy/openclaw',
-  '/deployments',
   '/disaster-recovery',
   '/docs/partitioning',
   '/docs/typography',
@@ -123,7 +128,6 @@ const SEM_GUARDA_CONHECIDAS: string[] = [
   '/evaluations',
   '/federated-learning',
   '/fine-tuning',
-  '/governance',
   '/graph-executions',
   '/help/:slug',
   '/help/:slug/:articleSlug',
@@ -312,7 +316,7 @@ describe('mapa rota → permissão (congelado)', () => {
 
   it('a contagem medida não mudou sem alguém notar', () => {
     const { comGuarda, semGuarda } = extrairRotas(lerApp());
-    expect(Object.keys(comGuarda)).toHaveLength(36);
+    expect(Object.keys(comGuarda)).toHaveLength(44);
     expect(new Set(semGuarda).size).toBe(SEM_GUARDA_CONHECIDAS.length);
     expect(Object.keys(comGuarda).length + new Set(semGuarda).size).toBe(153);
   });
