@@ -88,7 +88,7 @@
 | `test-runner` | `agents` |
 | `text-to-speech` | — |
 | `validate-access` | `access_blocked_log`, `geo_allowed_countries`, `ip_whitelist` |
-| `visual-search` | — |
+| `visual-search` | `knowledge_bases` |
 | `voice-session` | `voice_sessions`, `workspaces` |
 | `voice-synthesize` | `agents`, `voice_sessions` |
 | `voice-transcribe` | `voice_sessions` |
@@ -153,7 +153,7 @@
 | `kb_articles` | `global-search`, `kb-translate-article` |
 | `kb_query_gaps` | `kb-analyze-gaps` |
 | `kb_translations` | `kb-translate-article` |
-| `knowledge_bases` | `cerebro-brain`, `cerebro-query`, `global-search`, `kb-analyze-gaps` |
+| `knowledge_bases` | `cerebro-brain`, `cerebro-query`, `global-search`, `kb-analyze-gaps`, `visual-search` |
 | `knowledge_entities` | `cerebro-brain` |
 | `knowledge_relations` | `cerebro-brain` |
 | `model_pricing` | `cost-calculator`, `llm-gateway` |
