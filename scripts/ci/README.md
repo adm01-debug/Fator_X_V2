@@ -1,7 +1,7 @@
 # scripts/ci — guards portados do Zapp Web V2
 
 Guards e ratchets rodados por `.github/workflows/guards.yml`. Cada `*.mjs` tem o `*.unit.mjs` ao
-lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (230 testes).
+lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (245 testes).
 
 ## Ratchets — não exigem repo limpo, exigem que não piore
 

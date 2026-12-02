@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { avaliar, extrairVulnerabilidades, idDoAdvisory, validarBaseline } from './audit-gate.mjs';
+import {
+  avaliar,
+  extrairVulnerabilidades,
+  idDoAdvisory,
+  relatorioInvalido,
+  validarBaseline,
+} from './audit-gate.mjs';
 
 const GHSA_ZOD = 'https://github.com/advisories/GHSA-mrhx-c7xc-m3w5';
 
 function relatorio(pacotes) {
-  return {
-    vulnerabilities: Object.fromEntries(
-      Object.entries(pacotes).map(([nome, [severity, range, url]]) => [
-        nome,
-        { severity, range, via: url ? [{ url }] : [] },
-      ]),
-    ),
-  };
+  const vulnerabilities = Object.fromEntries(
+    Object.entries(pacotes).map(([nome, [severity, range, url]]) => [
+      nome,
+      // `url` string -> advisory direto; array -> `via` cru (string = transitiva).
+      { severity, range, via: Array.isArray(url) ? url : url ? [{ url }] : [] },
+    ]),
+  );
+  return { vulnerabilities, metadata: { vulnerabilities: { high: 0, critical: 0 } } };
 }
 
 test('extrairVulnerabilidades mantem so high e critical', () => {
@@ -116,4 +122,55 @@ test('baseline sem a lista excecoes e erro estrutural', () => {
   const { erros, entradas } = validarBaseline({}, '2026-12-02');
   assert.deepEqual(entradas, []);
   assert.deepEqual(erros, ['baseline sem a lista `excecoes`']);
+});
+
+test('relatorio com {error} e invalido — o gate nao pode passar sem medir', () => {
+  assert.match(
+    relatorioInvalido({ error: { code: 'ENETUNREACH', summary: 'registry fora' } }),
+    /ENETUNREACH/u,
+  );
+});
+
+test('relatorio sem `vulnerabilities` e invalido', () => {
+  assert.match(relatorioInvalido({ metadata: {} }), /vulnerabilities/u);
+});
+
+test('relatorio bom e valido', () => {
+  assert.equal(relatorioInvalido(relatorio({})), null);
+});
+
+test('vulnerabilidade transitiva (via com string) nao traz advisory', () => {
+  const [v] = extrairVulnerabilidades(relatorio({ sucrase: ['high', '<3.35.0', ['postcss']] }));
+  assert.deepEqual(v.advisories, []);
+  assert.deepEqual(v.viaPacotes, ['postcss']);
+});
+
+test('transitiva pode ser aceita pelo nome do pacote no baseline', () => {
+  const r = avaliar({
+    runtime: relatorio({ sucrase: ['high', '<3.35.0', ['postcss']] }),
+    completo: relatorio({ sucrase: ['high', '<3.35.0', ['postcss']] }),
+    baseline: {
+      excecoes: [
+        {
+          advisory: 'sem-url-transitiva',
+          pacote: 'sucrase',
+          motivo: 'sem release limpo na cadeia',
+          revisar_em: '2027-01-01',
+        },
+      ],
+    },
+    hoje: '2026-12-02',
+  });
+  assert.deepEqual(r.bloqueios, []);
+  assert.equal(r.aceitas.length, 1);
+});
+
+test('transitiva sem excecao continua bloqueando', () => {
+  const r = avaliar({
+    runtime: relatorio({ sucrase: ['high', '<3.35.0', ['postcss']] }),
+    completo: relatorio({ sucrase: ['high', '<3.35.0', ['postcss']] }),
+    baseline: { excecoes: [] },
+    hoje: '2026-12-02',
+  });
+  assert.equal(r.bloqueios.length, 1);
 });

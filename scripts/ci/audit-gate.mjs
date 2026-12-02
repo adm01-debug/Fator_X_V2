@@ -30,19 +30,51 @@ const BASELINE_PADRAO = 'scripts/ci/audit-baseline.json';
 const SEVERIDADES_BLOQUEANTES = new Set(['high', 'critical']);
 const CAMPOS_OBRIGATORIOS = ['advisory', 'pacote', 'motivo', 'revisar_em'];
 
-/** Extrai {pacote, severidade, faixa, advisories} do JSON do `npm audit`. */
+/**
+ * Verdadeiro quando o relatorio nao e uma auditoria utilizavel.
+ * `npm audit --json` imprime `{"error":{...}}` no stdout quando nao conseguiu
+ * auditar (lockfile ausente, registry fora do ar, 429). Sem esta checagem o gate
+ * saia 0 dizendo "OK" — exatamente o fail-open que ele existe para impedir.
+ */
+export function relatorioInvalido(relatorio) {
+  if (!relatorio || typeof relatorio !== 'object') return 'relatorio nao e objeto';
+  if (relatorio.error) {
+    const e = relatorio.error;
+    return `npm audit falhou: ${e.code ?? ''} ${e.summary ?? e.detail ?? ''}`.trim();
+  }
+  if (!relatorio.vulnerabilities || typeof relatorio.vulnerabilities !== 'object') {
+    return 'relatorio sem a chave `vulnerabilities`';
+  }
+  if (!relatorio.metadata?.vulnerabilities) return 'relatorio sem `metadata.vulnerabilities`';
+  return null;
+}
+
+/**
+ * Extrai {pacote, severidade, faixa, advisories} do JSON do `npm audit`.
+ * `via` traz objetos (advisory direto) OU strings com nome de pacote, quando a
+ * vulnerabilidade e transitiva. Nos dois casos e preciso ter uma chave estavel
+ * para o baseline, senao a transitiva bloqueia sem ter como ser registrada.
+ */
 export function extrairVulnerabilidades(relatorio) {
   const vulnerabilidades = relatorio?.vulnerabilities ?? {};
   return Object.entries(vulnerabilidades)
-    .map(([pacote, dados]) => ({
-      pacote,
-      severidade: String(dados?.severity ?? 'info'),
-      faixa: String(dados?.range ?? ''),
-      advisories: (Array.isArray(dados?.via) ? dados.via : [])
-        .filter((via) => via && typeof via === 'object' && via.url)
-        .map((via) => String(via.url))
-        .sort((a, b) => a.localeCompare(b)),
-    }))
+    .map(([pacote, dados]) => {
+      const via = Array.isArray(dados?.via) ? dados.via : [];
+      return {
+        pacote,
+        severidade: String(dados?.severity ?? 'info'),
+        faixa: String(dados?.range ?? ''),
+        advisories: via
+          .filter((v) => v && typeof v === 'object' && v.url)
+          .map((v) => String(v.url))
+          .sort((a, b) => a.localeCompare(b)),
+        // Nome dos pacotes por onde a vulnerabilidade chega (via transitiva).
+        viaPacotes: via
+          .filter((v) => typeof v === 'string')
+          .map((v) => String(v))
+          .sort((a, b) => a.localeCompare(b)),
+      };
+    })
     .filter((v) => SEVERIDADES_BLOQUEANTES.has(v.severidade))
     .sort((a, b) => a.pacote.localeCompare(b.pacote));
 }
@@ -85,13 +117,19 @@ export function avaliar({ runtime, completo, baseline, hoje }) {
   const { erros: errosBaseline, entradas } = validarBaseline(baseline, hoje);
   const aceitos = new Set(entradas.map((e) => idDoAdvisory(e.advisory)));
 
+  // Excecao tambem pode ser registrada pelo nome do pacote, para a transitiva
+  // que nao traz URL de advisory nenhuma.
+  const pacotesAceitos = new Set(entradas.map((e) => String(e.pacote)));
+
   const deRuntime = extrairVulnerabilidades(runtime);
   const bloqueios = [];
   const aceitas = [];
   for (const vuln of deRuntime) {
-    const todosAceitos =
+    const porAdvisory =
       vuln.advisories.length > 0 && vuln.advisories.every((url) => aceitos.has(idDoAdvisory(url)));
-    (todosAceitos ? aceitas : bloqueios).push(vuln);
+    // Sem advisory identificavel (via transitiva), vale a excecao pelo pacote.
+    const porPacote = vuln.advisories.length === 0 && pacotesAceitos.has(vuln.pacote);
+    (porAdvisory || porPacote ? aceitas : bloqueios).push(vuln);
   }
 
   const pacotesRuntime = new Set(deRuntime.map((v) => v.pacote));
@@ -126,6 +164,17 @@ export function main(raiz = process.cwd(), argv = process.argv.slice(2)) {
 
   const runtime = rodarAudit(raiz, ['--omit=dev']);
   const completo = rodarAudit(raiz, []);
+  for (const [rotulo, relatorio] of [
+    ['runtime', runtime],
+    ['completo', completo],
+  ]) {
+    const motivo = relatorioInvalido(relatorio);
+    if (motivo) {
+      console.error(`FALHA: auditoria de ${rotulo} inutilizavel — ${motivo}`);
+      console.error('O gate NAO passa quando nao consegue medir. Corrija o ambiente e rode de novo.');
+      return 1;
+    }
+  }
   const { bloqueios, aceitas, somenteDev, errosBaseline } = avaliar({
     runtime,
     completo,
@@ -156,6 +205,7 @@ export function main(raiz = process.cwd(), argv = process.argv.slice(2)) {
       console.error(`  ${vuln.severidade} ${vuln.pacote} ${vuln.faixa} ${vuln.advisories.join(' ')}`);
     }
     console.error(`Corrija a dependencia, ou registre a excecao em ${BASELINE_PADRAO} com motivo e revisar_em.`);
+    console.error('Para vulnerabilidade transitiva (sem URL de advisory), registre pelo nome do pacote.');
     codigo = 1;
   }
   if (codigo === 0) {
