@@ -305,8 +305,8 @@
     },
     {
       "path": "supabase/functions/graph-execute/index.ts",
-      "bytes": 11150,
-      "sha256": "24ac47f0939b65e53fcd1ea001991cf169893eff1b29b3d957194dd95caede4a"
+      "bytes": 12800,
+      "sha256": "31daa749bd105f1c4035428e259b884e3edd11e58424b16f5f9c94d29396e007"
     },
     {
       "path": "supabase/functions/guardrails-engine/index.ts",
@@ -1343,7 +1343,7 @@
       "name": "graph-execute",
       "entrypoint": "supabase/functions/graph-execute/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f688e7ccda6c3099747ba441d01c19526c48b5d0b7551a928572f71ad23d469d",
+      "source_sha256": "d15da660c58541d03dd5712e9f70be70cd554110da176ef82ca02942f7155d7b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2664,5 +2664,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a54f647d56bc1bf5cb70e72fccd8e1b1da5de006b7cf78d5a5e0ff495392dde0"
+  "manifest_sha256": "cdefe5e7ad61c9914d1cdb8bba79245e0276ba6aa4e04cafe11b40710129862a"
 }
