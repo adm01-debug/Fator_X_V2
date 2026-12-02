@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d8400fc40ff15cd7723b28e647e856701ed1f426` (2026-12-02T14:44:19-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d61c9d0bf6a5078c74443efc775c661a4044429b` (2026-12-02T15:07:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2132 |
 | arquivos_codigo | 1507 |
-| linhas_codigo | 330861 |
+| linhas_codigo | 330913 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -438,7 +438,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16221 nós · 41544 arestas · 1434 comunidades · grafo do commit `d8400fc4`
+- 16221 nós · 41544 arestas · 1434 comunidades · grafo do commit `d61c9d0b`
 - comunidades maiores: input.tsx (335), badge.tsx (284), App.tsx (247), logger.ts (223), ref_https (181), lucide-react (163), fromTable (156), agentTypes.ts (136), getWorkspaceId (131), services/index.ts (114), cn (114), AgentBuilder.tsx (111)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `d61c9d0` fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)
 - 2026-12-02 `d8400fc` fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)
 - 2026-12-02 `af6ba3c` docs(qa): estado real do plano, medido em produção (#306)
 - 2026-12-02 `b866366` fix(seguranca): portão de identidade único nas edges de job (#298)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `b5366f6` fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)
 - 2026-12-02 `fa0f264` fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)
 - 2026-12-02 `bdbbf21` chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)
-- 2026-12-01 `709d91d` fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

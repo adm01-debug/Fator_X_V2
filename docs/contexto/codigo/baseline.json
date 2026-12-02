@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d8400fc40ff15cd7723b28e647e856701ed1f426",
+  "commit": "d61c9d0bf6a5078c74443efc775c661a4044429b",
   "branch": "main",
-  "data_commit": "2026-12-02T14:44:19-03:00",
+  "data_commit": "2026-12-02T15:07:36-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d61c9d0",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)"
+   },
    {
     "sha": "d8400fc",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "0bd67eb",
     "data": "2026-11-29",
     "assunto": "fix(knowledge-graph): pagina passa a usar o grafo real do cerebro-brain (#271)"
-   },
-   {
-    "sha": "3c49f9f",
-    "data": "2026-11-29",
-    "assunto": "feat(configuracoes): matriz de notificacoes passa a persistir (#270)"
    }
   ],
   "arquivos_mudados_7d": 279,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 183
+    "commits": 184
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2132,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 330861,
+  "linhas_codigo": 330913,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -492,7 +492,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4506
+   "linhas": 4534
   },
   "src/i18n": {
    "arquivos": 2,
@@ -528,7 +528,7 @@
   },
   "src/test": {
    "arquivos": 222,
-   "linhas": 32159
+   "linhas": 32183
   },
   "src/tests": {
    "arquivos": 2,

@@ -2305,11 +2305,11 @@
   {
    "arquivo": "src/test/use2fa.test.ts",
    "tipo": "unit",
-   "linhas": 151,
+   "linhas": 175,
    "testa": [
     "src/hooks/use2FA.ts"
    ],
-   "casos": 6
+   "casos": 8
   },
   {
    "arquivo": "src/test/utils/supabaseMock.ts",

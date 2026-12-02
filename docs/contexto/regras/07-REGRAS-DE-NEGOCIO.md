@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d8400fc40f` · branch `main` · 2026-12-02 17:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d61c9d0bf6` · branch `main` · 2026-12-02 18:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2542,7 +2542,7 @@ _nenhum item encontrado_
   ```
 - **generateBackupCodes(count = BACKUP_CODE_COUNT)** — `src/hooks/use2FA.ts`
   ```
-  const bytes = new Uint8Array(count * 8); crypto.getRandomValues(bytes); return Array.from({ length: count }, (_, index) => Array.from(bytes.subarray(index * 8, index * 8 + 8)) .map((byte) => BACKUP_ALPHABET[byte % BACKUP_ALPHABET.length]) .join(''), );
+  const limite = Math.floor(256 / BACKUP_ALPHABET.length) * BACKUP_ALPHABET.length; const codigos: string[] = []; let buffer = new Uint8Array(0); let cursor = 0; const proximoByte = (): number => { if (cursor >= buffer.length) { // Lote folgado: com 8/256 de descarte (bytes 248..255), 64 bytes bastam // para 10 símbolos com margem larga, e o laço repõe se faltar. buffer = new Uint8Array(64); crypto.getRandomValues(buffer); cursor = 0; } return buffer[cursor++]; }; while (codigos.length < count) { …
   ```
 - **computeVariantStats(runs: ExperimentRun[], variant: ExperimentVariant)** — `src/hooks/useAgentExperiments.ts`
   ```
@@ -3141,6 +3141,7 @@ _nenhum item encontrado_
 | `ISSUER` | `'Fator X'` | `src/hooks/use2FA.ts` |
 | `BACKUP_CODE_COUNT` | `8` | `src/hooks/use2FA.ts` |
 | `BACKUP_ALPHABET` | `'ABCDEFGHJKMNPQRSTUVWXYZ23456789'` | `src/hooks/use2FA.ts` |
+| `BACKUP_CODE_LENGTH` | `10` | `src/hooks/use2FA.ts` |
 | `CURATION_PENDING_CAP` | `99` | `src/hooks/useCurationRealtime.ts` |
 | `POLL_MS` | `5` | `src/hooks/useSLOAlerts.ts` |
 | `MAX_RETRIES` | `2` | `src/hooks/useStreamingResponse.ts` |
@@ -4118,7 +4119,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3224 testes em 245 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3227 testes em 245 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4214,6 +4215,7 @@ _nenhum item encontrado_
 | `src/test/skills-registry-install-single.test.ts` | 13 | installSkill · retorna true quando a linha é inserida · retorna false quando a skill já estava instalada · propaga erro real do banco … |
 | `src/test/threshold-calibration-instability.test.ts` | 13 | detectCalibrationInstability · lista vazia é estável · duas calibrações na janela ainda são estáveis · três calibrações na janela disparam alerta por volume … |
 | `src/test/threshold-calibration.test.ts` | 13 | parseThresholdCalibrations · converte uma linha completa · ignora ações de outros domínios · descarta linha sem id estável … |
+| `src/test/use2fa.test.ts` | 13 | use2FA lê o status pela RPC get_my_2fa_status · usa a RPC como fonte e não consulta a tabela direto · sem linha na RPC, o usuário aparece como desativado · enable grava pela RPC enable_my_2fa … |
 | `src/components/agents/wizard/__tests__/RestoreFeedbackBanner.keyboard.test.tsx` | 12 | RestoreFeedbackBanner — navegação por teclado · Banner completo (3 ações + dispensar) · Tab percorre na ordem: Copiar link → Corrigir agora → Ir ao campo → Dispensar · Shift+Tab volta na ordem inversa do banner … |
 | `src/components/agents/wizard/__tests__/promptVariantState.test.ts` | 12 | wizard / prompt variant state · 1) Apply variant + reload · restores the explicitly picked variant — not the auto-detected fallback · still restores the user pick when text happens to match a different variant … |
 | `src/test/execution-history.test.ts` | 12 | executionHistoryService — compareExecutions · calculates duration diff correctly · calculates duration diff percentage · handles zero duration_ms in percentage calc … |
@@ -4235,7 +4237,6 @@ _nenhum item encontrado_
 | `src/test/e2ee-service.test.ts` | 10 | e2eeService — encrypt/decrypt round-trip · cifra e decifra preservando o payload · cada cifragem produz IV/salt distintos · rejeita passphrase curta … |
 | `src/test/geo-code-service.test.ts` | 10 | geoCodeService · geocodeAddress envia action=geocode com o endereço · reverseGeocode envia action=reverse com latitude/longitude numéricos · sem envelope data rejeita com mensagem legível … |
 | `src/test/skill-departments-parity.test.ts` | 10 | paridade taxonomia frontend x espelho Deno · o espelho declara exatamente os mesmos departamentos · o espelho do classificador LLM lista os mesmos departamentos, na mesma ordem · todo departamento tem uma dica semântica no prompt do classificador … |
-| `src/test/use2fa.test.ts` | 10 | use2FA lê o status pela RPC get_my_2fa_status · usa a RPC como fonte e não consulta a tabela direto · sem linha na RPC, o usuário aparece como desativado · enable grava pela RPC enable_my_2fa … |
 | `supabase/functions/rag-embed-v2/index.test.ts` | 10 | dimensão canônica espelha as colunas vector(1536) · hashEmbed devolve exatamente a dimensão pedida · hashEmbed é determinístico e normalizado em L2 · hashEmbed nunca produz NaN/Infinity … |
 | `e2e/agent-builder.spec.ts` | 9 | Agent Builder (unauthenticated) · redirects to auth when not logged in · Landing Page · renders the landing page … |
 | `e2e/auth.spec.ts` | 9 | Auth Page · has no critical/serious a11y violations on initial render · renders login form with all required elements · shows validation errors for empty fields … |
