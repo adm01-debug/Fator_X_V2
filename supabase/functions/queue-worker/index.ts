@@ -8,6 +8,7 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { z } from 'https://esm.sh/zod@3.23.8';
 
@@ -26,6 +27,26 @@ serve(async (req) => {
   if (!rateLimit.allowed) return createRateLimitResponse(rateLimit, corsHeaders);
 
   try {
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    );
+
+    // Etapa 009 do docs/qa/04-PLANO.md: o handler lia a service_role e drenava a
+    // fila de TODOS os workspaces sem estabelecer quem chamou — um POST anonimo
+    // marcava itens como `processing` e disparava a function de destino com a
+    // service_role no header. Dois chamadores legitimos: o job agendado
+    // (`x-cron-secret`) e o botao "processar agora" da tela de filas
+    // (`src/services/queueManagerService.ts:308`). O gate vem ANTES do
+    // `req.json()` de proposito: `batch_size` vai a 20 e cada item dispara uma
+    // function externa, entao validar payload antes de saber quem e daria a um
+    // anonimo controle sobre quanto trabalho o sistema executa.
+    const caller = await identifyCaller(req, supabase, {
+      jobName: 'queue-worker',
+      requireWorkspace: true,
+    });
+    if (caller.kind === 'denied') return caller.error;
+
     const rawBody = await req.json().catch(() => ({}));
     const parsed = BodySchema.safeParse(rawBody);
     if (!parsed.success) {
@@ -50,22 +71,17 @@ serve(async (req) => {
     const workerId = parsed.data.worker_id ?? `worker-${crypto.randomUUID().slice(0, 8)}`;
     const batchSize = parsed.data.batch_size ?? 5;
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
-
     // Get queue config
+    // Chamador usuario ve apenas as filas do proprio workspace; o job agendado
+    // varre todos por desenho.
     let queues: Array<Record<string, unknown>> = [];
-    if (queueId) {
-      const { data } = await supabase
-        .from('task_queues')
-        .select('*')
-        .eq('id', queueId)
-        .eq('is_paused', false);
-      queues = data ?? [];
-    } else {
-      const { data } = await supabase.from('task_queues').select('*').eq('is_paused', false);
+    {
+      let query = supabase.from('task_queues').select('*').eq('is_paused', false);
+      if (queueId) query = query.eq('id', queueId);
+      if (caller.kind === 'user' && caller.workspaceId) {
+        query = query.eq('workspace_id', caller.workspaceId);
+      }
+      const { data } = await query;
       queues = data ?? [];
     }
 
@@ -221,9 +237,9 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error('queue-worker error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

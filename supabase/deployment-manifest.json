@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 88,
-    "source_file_count": 128,
+    "source_file_count": 129,
     "verify_jwt_true": 79,
     "verify_jwt_false": 9
   },
@@ -32,6 +32,11 @@
       "path": "supabase/functions/_shared/breakerEvents.ts",
       "bytes": 2401,
       "sha256": "eafdb73dde191b3bc22ec79de58983a618c1a746028608fb132de4c1f24ba136"
+    },
+    {
+      "path": "supabase/functions/_shared/callerIdentity.ts",
+      "bytes": 3803,
+      "sha256": "60404e7de3c56731502c378167c95e76541a8b87dda4bbb7d71b16a4aebb3a95"
     },
     {
       "path": "supabase/functions/_shared/chaos.ts",
@@ -450,8 +455,8 @@
     },
     {
       "path": "supabase/functions/queue-worker/index.ts",
-      "bytes": 7684,
-      "sha256": "400cd0429e68a8b9fe936aee83e4c1f9362ce9d8cd6e29bdea922c4f6ceddbd9"
+      "bytes": 8727,
+      "sha256": "c05ddaef4d083b383bbf2740e1956d2674699e901b110070085b5e88c92ce1ee"
     },
     {
       "path": "supabase/functions/quick-agent-test/index.ts",
@@ -565,8 +570,8 @@
     },
     {
       "path": "supabase/functions/slack-rag-sync/index.ts",
-      "bytes": 7214,
-      "sha256": "da0801cca3efc6a4375e7bd899359522ee9267e089a09677ebb73e12bd08a396"
+      "bytes": 8375,
+      "sha256": "28cac312beca5420e2ca6dd95ec0bff2f42ab825d3e18fcc7fb9de80bf8e0154"
     },
     {
       "path": "supabase/functions/slack-verify-connection/index.ts",
@@ -585,8 +590,8 @@
     },
     {
       "path": "supabase/functions/synthetic-runner/index.ts",
-      "bytes": 6152,
-      "sha256": "22782232b241490296e878a9034d05c904ddc55663f872b54c8739c03d3b1a80"
+      "bytes": 7145,
+      "sha256": "be783d470bfeff887b614e0ebe1e340946df532c2282f259251aef30a7021b32"
     },
     {
       "path": "supabase/functions/test-runner/index.ts",
@@ -1835,9 +1840,10 @@
       "name": "queue-worker",
       "entrypoint": "supabase/functions/queue-worker/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ba4f8577b05580886b3e7ab26812c361ea4cec2d7723306d32e1a5444948265f",
+      "source_sha256": "f004934e7ac6b44b7ab4d350e62696a1da797b6ceacedd0f8453b58cd7e850d7",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2251,9 +2257,10 @@
       "name": "slack-rag-sync",
       "entrypoint": "supabase/functions/slack-rag-sync/index.ts",
       "verify_jwt": true,
-      "source_sha256": "58c154ae5412ce3b1cad65ccb129a760ba24990f35e4fda8c37856b1c437cab0",
+      "source_sha256": "6e2349f77962fe715bc8efe403112c735ab1fcc871b26568dd4c802e4590733a",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/json.ts",
@@ -2343,9 +2350,10 @@
       "name": "synthetic-runner",
       "entrypoint": "supabase/functions/synthetic-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "3c20df7976ae7a65e33b8ef689bf8022af6b5a7cc5bbf132d927f3e773794f6a",
+      "source_sha256": "f5a7e2cdf5dc8895f9a008541509c6fbcbc715145f1259b025d3a47ab10489aa",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2655,5 +2663,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e262c785e3b464db5a48b2eb6871a3054eec8911c85867c8d3059873a71db3db"
+  "manifest_sha256": "50cbfdedc9d2de702d8978bea03ce864863aa25a7fae072e308a308e65eb1c9b"
 }
