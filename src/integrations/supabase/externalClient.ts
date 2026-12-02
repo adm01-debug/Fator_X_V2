@@ -58,6 +58,11 @@ export async function syncExternalAuth() {
         access_token: sessionData.session.access_token,
         refresh_token: sessionData.session.refresh_token,
       });
+    } else {
+      // Sem este `else`, o logout nao limpava nada: `persistSession: false`
+      // guarda o token do usuario anterior em memoria, e o proximo usuario no
+      // mesmo navegador continuava consultando com a credencial dele.
+      await supabaseExternal.auth.signOut({ scope: 'local' });
     }
   } catch (e) {
     logger.warn('⚠️ Failed to sync external auth session in externalClient', e);

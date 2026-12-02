@@ -3,6 +3,13 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+// `estimateCost` passou a chamar a edge por `functions.invoke` (etapa 027): o
+// `fetch` global nao e mais o caminho, e o campo da resposta e `costUsd`.
+const invoke = vi.fn();
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
+}));
+
 import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
 
 describe('GenAIProtocolPanel', () => {
@@ -12,6 +19,7 @@ describe('GenAIProtocolPanel', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockReset();
+    invoke.mockReset();
     writeText.mockClear();
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -35,20 +43,23 @@ describe('GenAIProtocolPanel', () => {
   });
 
   it('estima o custo pelo valor devolvido pela edge cost-calculator', async () => {
-    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ cost_usd: 0.012345 }) });
+    invoke.mockResolvedValue({ data: { costUsd: 0.012345 }, error: null });
     render(<GenAIProtocolPanel />);
 
     fireEvent.click(screen.getByRole('button', { name: /Estimar custo/i }));
 
     expect(await screen.findByText(/0\.012345/)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toContain('/functions/v1/cost-calculator');
-    expect(JSON.parse(String(init.body)).model).toBe('claude-sonnet-4-20250514');
+    expect(invoke).toHaveBeenCalledTimes(1);
+    const [nome, opcoes] = invoke.mock.calls[0] as [string, { body: Record<string, unknown> }];
+    expect(nome).toBe('cost-calculator');
+    expect(opcoes.body.model).toBe('claude-sonnet-4-20250514');
+    // Nomes do schema da edge, nao os antigos em snake_case.
+    expect(opcoes.body).toHaveProperty('inputTokens');
+    expect(opcoes.body).toHaveProperty('outputTokens');
   });
 
   it('cai na tabela local quando a edge cost-calculator esta indisponivel', async () => {
-    fetchMock.mockRejectedValue(new Error('edge indisponivel'));
+    invoke.mockResolvedValue({ data: null, error: new Error('edge indisponivel') });
     render(<GenAIProtocolPanel />);
 
     fireEvent.click(screen.getByRole('button', { name: /Estimar custo/i }));
