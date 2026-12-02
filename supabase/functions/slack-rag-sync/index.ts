@@ -32,6 +32,7 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { slackApiCall } from '../_shared/slack.ts';
 
 const BodySchema = z
@@ -95,6 +96,19 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
+  // Etapa 019 do docs/qa/04-PLANO.md: o handler nao estabelecia quem chamou, e o
+  // `BodySchema` aceita `workspace_id` OU `source_id` vindos do payload. Um POST
+  // anonimo com um uuid valido sincronizava ate 500 mensagens por canal para
+  // `agent_memories_v2` — conversa de cliente entrando na base de conhecimento por
+  // ordem de desconhecido. Dois chamadores: o job agendado (`x-cron-secret`) e o
+  // modo manual da tela (`src/hooks/useSlackConfig.ts:336`). Mesmo portao das
+  // etapas 008/009/015 — ver `_shared/callerIdentity.ts`.
+  const caller = await identifyCaller(req, supabase, {
+    jobName: 'slack-rag-sync',
+    requireWorkspace: true,
+  });
+  if (caller.kind === 'denied') return caller.error;
+
   const query = supabase
     .from('slack_rag_sources')
     .select('id, workspace_id, channel_id, channel_name, oldest_ts, message_count')
@@ -102,6 +116,14 @@ Deno.serve(async (req) => {
 
   if (body.source_id) query.eq('id', body.source_id);
   else if (body.workspace_id) query.eq('workspace_id', body.workspace_id);
+
+  // Com `source_id` nao da para validar pertencimento antes de ler a linha: o
+  // workspace so aparece aqui. Entao o escopo do usuario e aplicado na propria
+  // consulta — sem isso o `source_id` continuaria sendo a credencial de fato
+  // (etapa 019, item 2).
+  if (caller.kind === 'user' && caller.workspaceId) {
+    query.eq('workspace_id', caller.workspaceId);
+  }
 
   const { data: sources, error: srcErr } = await query;
   if (srcErr) {
