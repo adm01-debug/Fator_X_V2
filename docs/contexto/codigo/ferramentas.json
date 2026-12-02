@@ -1162,7 +1162,7 @@
    "build": null,
    "rewrites": 1,
    "redirects": 0,
-   "headers": 0,
+   "headers": 1,
    "ignore_command": null,
    "crons": []
   }
@@ -1197,18 +1197,22 @@
    },
    {
     "host": "openrouter.ai",
-    "arquivos": 9
+    "arquivos": 10
    },
    {
     "host": "api.openai.com",
     "arquivos": 5
    },
    {
+    "host": "api.anthropic.com",
+    "arquivos": 4
+   },
+   {
     "host": "huggingface.co",
     "arquivos": 4
    },
    {
-    "host": "api.anthropic.com",
+    "host": "api-inference.huggingface.co",
     "arquivos": 3
    },
    {
@@ -1233,10 +1237,6 @@
    },
    {
     "host": "ai.gateway.lovable.dev",
-    "arquivos": 2
-   },
-   {
-    "host": "api-inference.huggingface.co",
     "arquivos": 2
    },
    {
@@ -1332,6 +1332,10 @@
     "arquivos": 1
    },
    {
+    "host": "cdn.gpteng.co",
+    "arquivos": 1
+   },
+   {
     "host": "cloud.langfuse.com",
     "arquivos": 1
    },
@@ -1369,6 +1373,14 @@
    },
    {
     "host": "fator-x-v2.vercel.app",
+    "arquivos": 1
+   },
+   {
+    "host": "fonts.googleapis.com",
+    "arquivos": 1
+   },
+   {
+    "host": "fonts.gstatic.com",
     "arquivos": 1
    },
    {

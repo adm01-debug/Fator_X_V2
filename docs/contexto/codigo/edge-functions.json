@@ -572,7 +572,7 @@
    "nome": "cost-calculator",
    "entrada": "supabase/functions/cost-calculator/index.ts",
    "arquivos": 1,
-   "linhas": 103,
+   "linhas": 111,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1193,7 +1193,7 @@
    "nome": "health-check",
    "entrada": "supabase/functions/health-check/index.ts",
    "arquivos": 1,
-   "linhas": 56,
+   "linhas": 70,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1202,10 +1202,7 @@
     "workspaces"
    ],
    "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
@@ -1289,7 +1286,7 @@
    "nome": "incident-orchestrator",
    "entrada": "supabase/functions/incident-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 163,
+   "linhas": 185,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1678,7 +1675,7 @@
    "nome": "openclaw-proxy",
    "entrada": "supabase/functions/openclaw-proxy/index.ts",
    "arquivos": 1,
-   "linhas": 189,
+   "linhas": 305,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1931,7 +1928,7 @@
    "nome": "quick-agent-test",
    "entrada": "supabase/functions/quick-agent-test/index.ts",
    "arquivos": 1,
-   "linhas": 148,
+   "linhas": 156,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -3092,7 +3089,7 @@
    "nome": "workflow-engine-v2",
    "entrada": "supabase/functions/workflow-engine-v2/index.ts",
    "arquivos": 1,
-   "linhas": 527,
+   "linhas": 537,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

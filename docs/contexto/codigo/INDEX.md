@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d413842643f2a9c458dbd8145b4db89ecb3ec014` (2026-12-02T08:33:24-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `58d11477b2e7f1d72bb831c3f1588dfa1898640d` (2026-12-02T08:45:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2129 |
 | arquivos_codigo | 1506 |
-| linhas_codigo | 330417 |
+| linhas_codigo | 330670 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -410,7 +410,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, huggingface.co, api.anthropic.com, exemplo.com, generativelanguage.googleapis.com, nexus.promobrindes.com.br, qdlnzopxrlsoljcrcmzv.supabase.co, slack.com, ai.gateway.lovable.dev, api-inference.huggingface.co, api.cohere.ai, api.exemplo.com, api.hermes.ai
+- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, api.anthropic.com, huggingface.co, api-inference.huggingface.co, exemplo.com, generativelanguage.googleapis.com, nexus.promobrindes.com.br, qdlnzopxrlsoljcrcmzv.supabase.co, slack.com, ai.gateway.lovable.dev, api.cohere.ai, api.exemplo.com, api.hermes.ai
 - webhooks recebidos: bitrix24-webhook, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
 - env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16210 nós · 41506 arestas · 1439 comunidades · grafo do commit `d4138426`
-- comunidades maiores: badge.tsx (278), react (273), ref_https (207), lucide-react (204), App.tsx (172), VendorsPage.tsx (169), lib/utils.ts (132), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (128), PageHeader.tsx (120), templateSkillLinkService.ts (120), mod.ts (114), fetchWithTimeout (108)
+- 16213 nós · 41516 arestas · 1444 comunidades · grafo do commit `58d11477`
+- comunidades maiores: badge.tsx (266), App.tsx (255), button.tsx (247), react (211), ref_https (150), VendorsPage.tsx (149), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (148), templateSkillLinkService.ts (132), logger.ts (129), cn (122), handleCorsPreflight (115), mod.ts (112)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (43)
+- supabase/deployment-manifest.json (44)
 - package-lock.json (26)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
@@ -455,10 +455,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/edge-deploy.yml (6)
 - src/App.tsx (6)
 - supabase/functions/agent-workflow-runner/index.ts (6)
+- supabase/functions/workflow-engine-v2/index.ts (6)
 - scripts/automation.config.json (5)
 - supabase/functions/agent-conversational-builder/index.ts (5)
 - supabase/functions/code-interpreter-execute/index.ts (5)
-- supabase/functions/workflow-engine-v2/index.ts (5)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -591,6 +591,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `58d1147` fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)
+- 2026-12-02 `9307085` fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)
 - 2026-12-02 `d413842` fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)
 - 2026-12-02 `05ac47e` fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)
 - 2026-12-02 `f031c32` fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)
@@ -604,8 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-30 `7037687` fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)
 - 2026-11-30 `2b71a4d` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#282)
 - 2026-11-29 `dd3057e` fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)
-- 2026-11-29 `c8bc481` fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)
-- 2026-11-29 `63929d8` fix(tenancy): remove a tela de multi-tenancy ficticia e aponta para Equipe (#274)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

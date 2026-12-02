@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)",
+   "fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)",
    "fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)",
    "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)",
-   "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)",
-   "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)",
-   "fix(oncall): exige workspace do usuario no plantao (S7) (#292)"
+   "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

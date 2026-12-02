@@ -97,11 +97,11 @@
   {
    "arquivo": "e2e/security.spec.ts",
    "tipo": "e2e",
-   "linhas": 52,
+   "linhas": 88,
    "testa": [
     "playwright-fixture.ts"
    ],
-   "casos": 5
+   "casos": 8
   },
   {
    "arquivo": "e2e/visual.spec.ts",

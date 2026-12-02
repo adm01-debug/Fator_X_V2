@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d413842643f2a9c458dbd8145b4db89ecb3ec014",
+  "sha": "58d11477b2e7f1d72bb831c3f1588dfa1898640d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 11:34 UTC",
+  "generated_at": "2026-12-02 11:48 UTC",
   "files_total": 2134,
   "code_files": 1897,
-  "code_lines": 375902
+  "code_lines": 376155
  },
  "version": "1.3.2",
- "facts_hash": "eae209c09c0d74e3",
+ "facts_hash": "885826c6f900a525",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -58522,10 +58522,7 @@
      "workspace_members",
      "workspaces"
     ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -62017,12 +62014,12 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 444,
+   "lines": 483,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
     "playwright.config.ts: defineConfig",
-    "vite.config.ts: defineConfig",
+    "vite.config.ts: SECURITY_HEADERS, defineConfig",
     "vitest.config.ts: defineConfig",
     "vitest.rls.config.ts: defineConfig"
    ],
@@ -62064,7 +62061,7 @@
   {
    "module": "e2e",
    "files": 9,
-   "lines": 638,
+   "lines": 674,
    "tables": [],
    "exports": [
     "a11y.ts: A11yOptions, expectNoA11yViolations",
@@ -63707,7 +63704,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 34136,
+   "lines": 34314,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67629,7 +67626,6 @@
     "supabase/functions/datahub-mcp-server/index.ts",
     "supabase/functions/doc-parse/index.ts",
     "supabase/functions/doc-rechunk/index.ts",
-    "supabase/functions/health-check/index.ts",
     "supabase/functions/notification-sender/index.ts",
     "supabase/functions/openclaw-proxy/index.ts",
     "supabase/functions/openclaw-webhook/index.ts",
@@ -67660,7 +67656,6 @@
     "supabase/functions/doc-parse/index.ts",
     "supabase/functions/doc-rechunk/index.ts",
     "supabase/functions/eval-engine-v2/index.ts",
-    "supabase/functions/health-check/index.ts",
     "supabase/functions/llm-gateway/index.ts",
     "supabase/functions/notification-sender/index.ts",
     "supabase/functions/openclaw-proxy/index.ts",
@@ -102507,12 +102502,6 @@
    {
     "file": "supabase/functions/health-check/index.ts",
     "field": "status",
-    "value": "down",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/health-check/index.ts",
-    "field": "status",
     "value": "healthy",
     "kind": "escreve"
    },
@@ -102568,6 +102557,12 @@
     "file": "supabase/functions/incident-orchestrator/index.ts",
     "field": "type",
     "value": "notify",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/incident-orchestrator/index.ts",
+    "field": "status",
+    "value": "paused",
     "kind": "escreve"
    },
    {
@@ -107080,27 +107075,39 @@
    },
    {
     "file": "e2e/security.spec.ts",
-    "name": "Security Headers"
+    "name": "Cabeçalhos de segurança (em vigor, não declarados)"
    },
    {
     "file": "e2e/security.spec.ts",
-    "name": "CSP meta tag is present"
+    "name": "X-Frame-Options vem como cabeçalho HTTP"
    },
    {
     "file": "e2e/security.spec.ts",
-    "name": "X-Frame-Options meta tag is present"
+    "name": "X-Content-Type-Options vem como cabeçalho HTTP"
    },
    {
     "file": "e2e/security.spec.ts",
-    "name": "Referrer policy meta tag is present"
+    "name": "Permissions-Policy vem como cabeçalho HTTP"
    },
    {
     "file": "e2e/security.spec.ts",
-    "name": "Permissions-Policy meta tag is present"
+    "name": "Referrer-Policy vem como cabeçalho HTTP"
    },
    {
     "file": "e2e/security.spec.ts",
-    "name": "no inline scripts violate CSP"
+    "name": "CSP vem como cabeçalho e traz frame-ancestors"
+   },
+   {
+    "file": "e2e/security.spec.ts",
+    "name": "a CSP em meta continua presente para o HTML antigo servido em produção"
+   },
+   {
+    "file": "e2e/security.spec.ts",
+    "name": "as metas inertes não voltaram ao index.html"
+   },
+   {
+    "file": "e2e/security.spec.ts",
+    "name": "nenhuma violação de CSP no carregamento inicial"
    },
    {
     "file": "e2e/visual.spec.ts",
@@ -141466,6 +141473,7 @@
    "supabase/functions/bitrix24-oauth/index.ts",
    "supabase/functions/bitrix24-webhook/index.ts",
    "supabase/functions/computer-use-execute/index.ts",
+   "supabase/functions/cost-calculator/index.ts",
    "supabase/functions/crm-cadence-runner/index.ts",
    "supabase/functions/cron-executor/index.ts",
    "supabase/functions/datahub-mcp-server/index.ts",
@@ -150646,8 +150654,9 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 85,
+   "lines": 124,
    "exports": [
+    "const SECURITY_HEADERS",
     "default defineConfig"
    ],
    "rule_comments": [
@@ -150775,15 +150784,18 @@
   },
   "e2e/security.spec.ts": {
    "path": "e2e/security.spec.ts",
-   "lines": 52,
+   "lines": 88,
    "is_test": true,
    "tests": [
-    "Security Headers",
-    "CSP meta tag is present",
-    "X-Frame-Options meta tag is present",
-    "Referrer policy meta tag is present",
-    "Permissions-Policy meta tag is present",
-    "no inline scripts violate CSP"
+    "Cabeçalhos de segurança (em vigor, não declarados)",
+    "X-Frame-Options vem como cabeçalho HTTP",
+    "X-Content-Type-Options vem como cabeçalho HTTP",
+    "Permissions-Policy vem como cabeçalho HTTP",
+    "Referrer-Policy vem como cabeçalho HTTP",
+    "CSP vem como cabeçalho e traz frame-ancestors",
+    "a CSP em meta continua presente para o HTML antigo servido em produção",
+    "as metas inertes não voltaram ao index.html",
+    "nenhuma violação de CSP no carregamento inicial"
    ]
   },
   "e2e/visual.spec.ts": {
@@ -192279,7 +192291,7 @@
   },
   "supabase/functions/cost-calculator/index.ts": {
    "path": "supabase/functions/cost-calculator/index.ts",
-   "lines": 103,
+   "lines": 111,
    "tables": [
     {
      "table": "model_pricing",
@@ -192311,7 +192323,8 @@
      "name": "USD_TO_BRL",
      "value": "5.75"
     }
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/crm-bitrix-sync/index.ts": {
    "path": "supabase/functions/crm-bitrix-sync/index.ts",
@@ -193963,7 +193976,7 @@
   },
   "supabase/functions/health-check/index.ts": {
    "path": "supabase/functions/health-check/index.ts",
-   "lines": 56,
+   "lines": 70,
    "tables": [
     {
      "table": "workspaces",
@@ -193975,16 +193988,7 @@
      "id"
     ]
    },
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "down",
-     "kind": "escreve"
-    },
     {
      "field": "status",
      "value": "down",
@@ -194132,8 +194136,12 @@
   },
   "supabase/functions/incident-orchestrator/index.ts": {
    "path": "supabase/functions/incident-orchestrator/index.ts",
-   "lines": 163,
+   "lines": 185,
    "tables": [
+    {
+     "table": "agents",
+     "op": "update"
+    },
     {
      "table": "incident_playbooks",
      "op": "select"
@@ -194181,6 +194189,11 @@
     {
      "field": "type",
      "value": "notify",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "paused",
      "kind": "escreve"
     },
     {
@@ -195306,7 +195319,7 @@
   },
   "supabase/functions/openclaw-proxy/index.ts": {
    "path": "supabase/functions/openclaw-proxy/index.ts",
-   "lines": 189,
+   "lines": 305,
    "tables": [
     {
      "table": "openclaw_events",
@@ -195790,7 +195803,7 @@
   },
   "supabase/functions/quick-agent-test/index.ts": {
    "path": "supabase/functions/quick-agent-test/index.ts",
-   "lines": 148,
+   "lines": 156,
    "zod": [
     {
      "name": "BodySchema",
@@ -198591,7 +198604,7 @@
   },
   "supabase/functions/workflow-engine-v2/index.ts": {
    "path": "supabase/functions/workflow-engine-v2/index.ts",
-   "lines": 527,
+   "lines": 537,
    "tables": [
     {
      "table": "workflows",
@@ -201265,10 +201278,37 @@
   }
  },
  "git": {
-  "sha": "d413842643f2a9c458dbd8145b4db89ecb3ec014",
+  "sha": "58d11477b2e7f1d72bb831c3f1588dfa1898640d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "58d1147",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/cost-calculator/index.ts",
+     "supabase/functions/health-check/index.ts",
+     "supabase/functions/incident-orchestrator/index.ts",
+     "supabase/functions/openclaw-proxy/index.ts",
+     "supabase/functions/quick-agent-test/index.ts",
+     "supabase/functions/workflow-engine-v2/index.ts"
+    ]
+   },
+   {
+    "sha": "9307085",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)",
+    "files": [
+     "e2e/security.spec.ts",
+     "index.html",
+     "vercel.json",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "d413842",
     "date": "2026-12-02",
@@ -201575,36 +201615,12 @@
      "supabase/functions/kb-analyze-gaps/index.ts",
      "supabase/functions/memory-manager/index.ts"
     ]
-   },
-   {
-    "sha": "caa4559",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): cofre de credenciais decifravel pelo navegador (#260)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "src/services/credentialVaultService.ts",
-     "src/test/credential-vault.test.ts",
-     "src/tests/automation-services.test.ts",
-     "src/tests/nexus-complete-test-suite.test.ts",
-     "supabase/migrations/20261129170000_credential_vault_servidor.sql"
-    ]
-   },
-   {
-    "sha": "cf0151d",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): corrige o HMAC do TOTP e faz o 2FA validar de verdade (#259)",
-    "files": [
-     "supabase/migrations/20261129150000_corrige_totp_hmac.sql",
-     "supabase/migrations/20261129160000_totp_correto.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -201627,6 +201643,46 @@
     2
    ],
    [
+    "supabase/functions/cost-calculator/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/health-check/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/incident-orchestrator/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/openclaw-proxy/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/quick-agent-test/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/workflow-engine-v2/index.ts",
+    1
+   ],
+   [
+    "e2e/security.spec.ts",
+    1
+   ],
+   [
+    "index.html",
+    1
+   ],
+   [
+    "vercel.json",
+    1
+   ],
+   [
+    "vite.config.ts",
+    1
+   ],
+   [
     "supabase/functions/cron-executor/index.ts",
     1
    ],
@@ -201640,46 +201696,6 @@
    ],
    [
     "supabase/functions/agent-conversational-builder/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/agent-eval-runner/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/code-interpreter-execute/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/global-search/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/notebook-podcast-generate/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/rag-rerank/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/visual-search/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql",
-    1
-   ],
-   [
-    "scripts/edge-validation/test-exaustivo.cjs",
-    1
-   ],
-   [
-    "supabase/functions/computer-use-execute/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/geo-code/index.ts",
     1
    ]
   ]
