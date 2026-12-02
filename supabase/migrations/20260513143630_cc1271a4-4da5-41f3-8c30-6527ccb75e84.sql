@@ -34,7 +34,26 @@ CREATE TABLE IF NOT EXISTS public.audit_log_v2 (
 ) PARTITION BY RANGE (created_at);
 
 -- Criar partição inicial (mês atual)
+-- CORRECAO DE REPLAY (02/12/2026) -- nao altera producao, onde esta migration ja
+-- foi aplicada; `supabase db push` so executa versao nao aplicada. O que isto conserta
+-- e o replay do zero (branch de preview do Supabase, ambiente novo), que falhava:
+--
+--   ERROR: no partition of relation "audit_log_v2" / "agent_traces_v2" found for row
+--   Partition key of the failing row contains (created_at) = (2026-11-30 ...)
+--
+-- Causa: criava-se SO a particao do mes corrente (`now()`) e em seguida copiava-se a
+-- tabela antiga inteira. A migration 20260421183536 insere dado de demonstracao com
+-- `now() - random() * interval '48 hours'`, entao num replay rodado nos dois primeiros
+-- dias do mes parte das linhas cai no mes ANTERIOR, fora da unica particao existente.
+-- Agora a particao de cada mes presente nos dados e criada antes da copia.
 SELECT public.create_partition_if_not_exists('audit_log_v2', now());
+DO $parts$
+DECLARE d timestamptz;
+BEGIN
+  FOR d IN SELECT DISTINCT date_trunc('month', created_at) FROM public.audit_log LOOP
+    PERFORM public.create_partition_if_not_exists('audit_log_v2', d);
+  END LOOP;
+END $parts$;
 
 -- Habilitar RLS e configurar políticas
 ALTER TABLE public.audit_log_v2 ENABLE ROW LEVEL SECURITY;
@@ -65,7 +84,15 @@ CREATE TABLE IF NOT EXISTS public.agent_traces_v2 (
 ) PARTITION BY RANGE (created_at);
 
 -- Criar partição inicial (mês atual)
+-- Mesma correcao de replay do bloco de `audit_log_v2` acima.
 SELECT public.create_partition_if_not_exists('agent_traces_v2', now());
+DO $parts$
+DECLARE d timestamptz;
+BEGIN
+  FOR d IN SELECT DISTINCT date_trunc('month', created_at) FROM public.agent_traces LOOP
+    PERFORM public.create_partition_if_not_exists('agent_traces_v2', d);
+  END LOOP;
+END $parts$;
 
 -- Habilitar RLS e configurar políticas
 ALTER TABLE public.agent_traces_v2 ENABLE ROW LEVEL SECURITY;
