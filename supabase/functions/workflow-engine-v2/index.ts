@@ -10,6 +10,7 @@ import {
   RATE_LIMITS,
   deliverWebhook,
   createRateLimitResponse,
+  authenticateRequest,
 } from '../_shared/mod.ts';
 
 // ═══ Types ═══
@@ -80,10 +81,19 @@ serve(async (req) => {
   const rate = checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
+  // Etapa 022 do docs/qa/04-PLANO.md: a linha
+  //   const authHeader = req.headers.get('Authorization') || `Bearer ${anonKey}`
+  // tratava AUSENCIA de credencial como credencial `anon` valida (mesma forma do
+  // SEC-05 em a2a-server:235), e esse header fabricado era repassado a cada no do
+  // grafo que chama outra function — propagando identidade inventada pelo motor
+  // inteiro. Agora o motor exige um usuario de verdade e propaga o header dele.
+  const auth = await authenticateRequest(req);
+  if (auth.error) return auth.error;
+  const authHeader = req.headers.get('Authorization')!;
+
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const authHeader = req.headers.get('Authorization') || `Bearer ${supabaseKey}`;
     const supabase = createClient(supabaseUrl, supabaseKey, {
       global: { headers: { Authorization: authHeader } },
     });

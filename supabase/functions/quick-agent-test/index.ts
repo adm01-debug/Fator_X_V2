@@ -6,6 +6,7 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  authenticateRequest,
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
@@ -61,6 +62,13 @@ Deno.serve(async (req) => {
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+
+  // Etapa 024 do docs/qa/04-PLANO.md: sem identidade, com `system_prompt` livre de
+  // 20.000 caracteres e `model` escolhido pelo chamador, esta function era um proxy
+  // generico de LLM aberto na internet, pago com a chave do dono (AI_API_KEY_ENV).
+  // O gate vem antes do payload: quem define prompt e modelo precisa ser conhecido.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
 
   try {
     if (req.method !== 'POST') {
