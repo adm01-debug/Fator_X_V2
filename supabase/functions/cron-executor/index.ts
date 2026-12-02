@@ -73,8 +73,15 @@ serve(async (req) => {
       .eq('status', 'active')
       .lte('next_run_at', now);
     // O job varre todos os workspaces por desenho; o usuario, somente o seu.
+    // `cron_schedules.workspace_id` so passou a ser preenchido agora
+    // (`src/services/cronSchedulerService.ts`), entao as linhas antigas tem nulo:
+    // filtrar so por workspace deixaria o botao "rodar agora" sem efeito nenhum
+    // para todo agendamento ja existente. A autoria cobre essas, sem abrir o
+    // agendamento de outro cliente.
     if (caller.kind === 'user') {
-      query = query.eq('workspace_id', caller.workspaceId!);
+      query = query.or(
+        `workspace_id.eq.${caller.workspaceId},and(workspace_id.is.null,created_by.eq.${caller.userId})`,
+      );
     }
     const { data: dueSchedules, error: fetchError } = await query
       .order('next_run_at', { ascending: true })
@@ -105,23 +112,9 @@ serve(async (req) => {
             const targetConfig = schedule.target_config as Record<string, unknown>;
             const baseUrl =
               Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
-            // `target_id` vem da tabela, que a UI preenche: sem esta checagem um
-            // valor como `../../x` ou uma URL inteira redirecionava a requisicao
-            // — e ela leva a chave do sistema no cabecalho.
-            const fnName = String(schedule.target_id ?? '');
-            if (!/^[a-z0-9][a-z0-9-]{0,62}$/u.test(fnName)) {
-              execStatus = 'failed';
-              execError = `Nome de edge function inválido: ${fnName.slice(0, 40)}`;
-              break;
-            }
-            const fnUrl = `${baseUrl}/functions/v1/${fnName}`;
-            // Cinto e suspensorio: valida o formato E confere a origem final, que e
-            // o que de fato importa quando a requisicao leva a chave do sistema.
-            if (new URL(fnUrl).origin !== new URL(baseUrl).origin) {
-              execStatus = 'failed';
-              execError = 'Destino fora da origem do projeto';
-              break;
-            }
+            // A validacao de `target_id` e a etapa 038, em PR propria: o plano
+            // proibe junta-la aqui porque impediria reverter uma sem a outra.
+            const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
               headers: {

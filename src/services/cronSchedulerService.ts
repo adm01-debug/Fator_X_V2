@@ -4,6 +4,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { fromTable } from '@/lib/supabaseExtended';
+import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 
 export type {
@@ -240,8 +241,13 @@ export async function createSchedule(input: CreateScheduleInput): Promise<CronSc
   else if (input.frequency === 'weekly') next_run_at = getNextCronRun('0 0 * * 1').toISOString();
   else if (input.frequency === 'monthly') next_run_at = getNextCronRun('0 0 1 * *').toISOString();
   const { data: userData } = await supabase.auth.getUser();
+  // Sem `workspace_id` toda linha nascia com nulo, e nenhum escopo por inquilino
+  // era possivel: o agendamento ficava fora de contagem, de cobranca e de
+  // qualquer filtro de workspace.
+  const workspaceId = await getWorkspaceId();
   const { data, error } = await fromTable('cron_schedules')
     .insert({
+      workspace_id: workspaceId,
       name: input.name,
       description: input.description ?? '',
       frequency: input.frequency,
