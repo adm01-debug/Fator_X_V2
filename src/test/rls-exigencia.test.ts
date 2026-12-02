@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 
 /**
  * Guarda a semântica de `rlsTestsRequired`: é ela que decide se a ausência de
@@ -38,5 +40,22 @@ describe('rlsTestsRequired', () => {
   it('RLS_TESTS_REQUIRED vazio não conta como decisão explícita', () => {
     expect(rlsTestsRequired({ CI: 'true', RLS_TESTS_REQUIRED: '' })).toBe(true);
     expect(rlsTestsRequired({ RLS_TESTS_REQUIRED: '' })).toBe(false);
+  });
+});
+
+/**
+ * A revisão adversarial pegou o furo: o guard só valia para quem importasse
+ * `tests/rls/setup.ts`. `personas.test.ts` importa, mas um arquivo NOVO em
+ * `tests/rls/` que esquecesse o import voltava a passar verde em CI sem
+ * credencial — medido: com a config sem `setupFiles`, um arquivo assim sai
+ * `1 passed` com CI=1 e nenhuma variável definida.
+ */
+describe('vitest.rls.config.ts — o guard é herdado por todo arquivo de tests/rls/', () => {
+  it('a config carrega o setup como setupFiles', () => {
+    const cfg = readFileSync(resolve(process.cwd(), 'vitest.rls.config.ts'), 'utf-8');
+    expect(
+      cfg,
+      'setupFiles saiu da config: arquivo novo em tests/rls/ volta a passar verde sem rodar',
+    ).toMatch(/setupFiles:\s*\[\s*'tests\/rls\/setup\.ts'\s*\]/);
   });
 });
