@@ -7433,6 +7433,7 @@
   "supabase/functions/webhook-receiver/index.ts": [
    "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/mod.ts",
+   "supabase/functions/_shared/webhookHeaders.ts",
    "supabase/functions/_shared/webhookSignature.ts"
   ],
   "supabase/functions/whatsapp-outbound/index.ts": [

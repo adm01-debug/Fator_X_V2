@@ -6399,7 +6399,7 @@
    "modulo": "services",
    "arquivos": 155,
    "testes": 1,
-   "linhas": 33666,
+   "linhas": 33690,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7304,7 +7304,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 231,
+   "testes": 233,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

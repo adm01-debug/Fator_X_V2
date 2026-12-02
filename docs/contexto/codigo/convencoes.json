@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (238)",
+   "co-localizado (*.test) (240)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)",
+   "chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)",
    "fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)",
    "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)",
-   "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)",
-   "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)",
-   "docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)"
+   "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

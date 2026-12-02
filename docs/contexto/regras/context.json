@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ef18287c50e3d4f9449632a0437224c45a8420b4",
+  "sha": "4ab0a38f11fdce30c3bd9df8618d69b720a6d179",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 19:04 UTC",
-  "files_total": 2147,
-  "code_files": 1909,
-  "code_lines": 377998
+  "generated_at": "2026-12-02 19:15 UTC",
+  "files_total": 2150,
+  "code_files": 1912,
+  "code_lines": 378250
  },
  "version": "1.3.2",
- "facts_hash": "e0ac922d70f78a18",
+ "facts_hash": "ded0dfa510a0bdf1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 738,
+   ".ts": 741,
    ".tsx": 718,
    ".sql": 392,
    ".mjs": 49,
@@ -63195,7 +63195,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 34944,
+   "lines": 34968,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63531,8 +63531,8 @@
   },
   {
    "module": "src/test",
-   "files": 231,
-   "lines": 33223,
+   "files": 233,
+   "lines": 33380,
    "tables": [
     "tabela"
    ],
@@ -63717,8 +63717,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 139,
-   "lines": 34536,
+   "files": 140,
+   "lines": 34607,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -63848,6 +63848,7 @@
     "skills.ts: MAX_PROMPT_SKILLS, RuntimeSkill, buildSkillsSection, appendSkillsToPrompt, loadAgentSkills, countInjectedSkills",
     "slack.ts: SLACK_API_BASE, SlackSignatureVerification, verifySlackSignature, SlackCallOptions, SlackApiResponse, slackApiCall",
     "validation.ts: ParseSuccess, ParseFailure, ParseResult, parseBody, getRawBody, CommonSchemas",
+    "webhookHeaders.ts: DIAGNOSTIC_HEADERS, PRESENCE_ONLY_HEADERS, PRESENCE_MARKER, pickSafeHeaders",
     "webhookSender.ts: WebhookPayload, WebhookDeliveryResult, WebhookSenderOptions, deliverWebhook, deliverWebhookWithLogging",
     "webhookSignature.ts: hmacSha256Hex, verifyHmac, validateWebhookRequest",
     "index.ts: OcrPageEvent",
@@ -63860,8 +63861,7 @@
     "openai.ts: callOpenAICompatible",
     "openrouter.ts: callOpenRouter",
     "embedder.ts: CANONICAL_DIM, HF_MODEL_MAP, hasExactDimension, hashEmbed, isPgVectorCompatible",
-    "departments.ts: SKILL_DEPARTMENTS, SkillDepartment, DEPARTMENT_HINT, isDepartment",
-    "index.ts: MIN_DESCRIPTION, MAX_DESCRIPTION, isPlaceholderDescription, isEcho"
+    "departments.ts: SKILL_DEPARTMENTS, SkillDepartment, DEPARTMENT_HINT, isDepartment"
    ],
    "docs": [
     "ai-provider.ts: Provedor de IA (chat) das edge functions: OpenRouter (API compatível com OpenAI). Substitui o DeepSeek direto (DEEPSEEK_API_KEY) e o Lovable AI Gateway (LOVABLE_API_KEY), que não existem mais no projeto. Hermes API é suportada via HERMES_API_KEY (+ HERMES_BASE_URL). Secret obrigatório: OPENROUTER_AP …",
@@ -63908,6 +63908,7 @@
     "supabase/functions/_shared/skills.ts",
     "supabase/functions/_shared/slack.ts",
     "supabase/functions/_shared/validation.ts",
+    "supabase/functions/_shared/webhookHeaders.ts",
     "supabase/functions/_shared/webhookSender.ts",
     "supabase/functions/_shared/webhookSignature.ts",
     "supabase/functions/a2a-server/index.ts",
@@ -63956,8 +63957,7 @@
     "supabase/functions/llm-gateway/providers.ts",
     "supabase/functions/llm-gateway/types.ts",
     "supabase/functions/llm-gateway/utils.ts",
-    "supabase/functions/llm-gateway/providers/anthropic.ts",
-    "supabase/functions/llm-gateway/providers/huggingface.ts"
+    "supabase/functions/llm-gateway/providers/anthropic.ts"
    ]
   },
   {
@@ -72210,6 +72210,16 @@
     "values": "unset | ok | error"
    },
    {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "name": "DIAGNOSTIC_HEADERS",
+    "values": "'content-type', 'user-agent', 'x-forwarded-for', 'x-real-ip', 'x-request-id', 'x-event-type', 'x-github-event', 'x-github-delivery',"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "name": "PRESENCE_ONLY_HEADERS",
+    "values": "'authorization', 'x-api-key', 'x-hub-signature', 'x-hub-signature-256', 'x-signature', 'x-slack-signature', 'x-webhook-secret', 'cookie',"
+   },
+   {
     "file": "supabase/functions/skill-classify-llm/departments.ts",
     "name": "SKILL_DEPARTMENTS",
     "values": "'financeiro', 'comercial', 'rh', 'ti', 'marketing', 'juridico', 'logistica', 'pos_venda', 'dados', 'executivo', 'transversal',"
@@ -77425,6 +77435,22 @@
    {
     "file": "supabase/functions/_shared/validation.ts",
     "text": "* Parse raw body without JSON parsing (for webhook HMAC validation)."
+   },
+   {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "text": "* Esta função mora em `_shared/` por um motivo específico: a regra de redação é a"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "text": "parte que não pode errar, e aqui ela tem teste (`src/test/webhook-headers.test.ts`)."
+   },
+   {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "text": "é apenas o que vai para o banco."
+   },
+   {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "text": "* Credenciais e assinaturas: grava-se apenas o FATO de estarem presentes, porque"
    },
    {
     "file": "supabase/functions/agent-conversational-builder/index.ts",
@@ -91836,6 +91862,11 @@
     "value": "100000"
    },
    {
+    "file": "supabase/functions/_shared/webhookHeaders.ts",
+    "name": "PRESENCE_MARKER",
+    "value": "'<presente>'"
+   },
+   {
     "file": "supabase/functions/agent-conversational-builder/index.ts",
     "name": "LLM_STREAM_TIMEOUT_MS",
     "value": "120"
@@ -105286,13 +105317,13 @@
     "file": "src/services/webhookTriggerService.ts",
     "name": "generateWebhookPath",
     "params": "",
-    "body": "const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; const segments = [8, 4, 4].map((len) => Array.from({ length: len }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join( '', ), ); return `/webhooks/${segments.join('-')}`;"
+    "body": "const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; const segments = [8, 4, 4].map((len) => randomFromAlphabet(len, chars)); return `/webhooks/${segments.join('-')}`;"
    },
    {
     "file": "src/services/webhookTriggerService.ts",
     "name": "generateWebhookSecret",
     "params": "",
-    "body": "const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return ( 'whsec_' + Array.from({ length: 32 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join( '', ) );"
+    "body": "const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return 'whsec_' + randomFromAlphabet(32, chars);"
    },
    {
     "file": "src/services/webhookTriggerService.ts",
@@ -118821,6 +118852,58 @@
    {
     "file": "src/test/voice-ciclo-real.test.ts",
     "name": "propaga erro da edge em vez de devolver resposta inventada"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "pickSafeHeaders"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "nunca deixa passar o valor de um cabeçalho de credencial ou assinatura"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "mantém o cabeçalho diagnóstico com o valor, porque é ele que serve para depurar"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "preserva x-forwarded-for e x-real-ip — a checagem de IP do receiver depende deles"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "descarta cabeçalho desconhecido — allowlist, não blocklist"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "não inventa chave para cabeçalho ausente"
+   },
+   {
+    "file": "src/test/webhook-headers.test.ts",
+    "name": "as duas listas não se sobrepõem"
+   },
+   {
+    "file": "src/test/webhook-secret-csprng.test.ts",
+    "name": "geração de segredo e path de webhook"
+   },
+   {
+    "file": "src/test/webhook-secret-csprng.test.ts",
+    "name": "usa crypto.getRandomValues, não Math.random"
+   },
+   {
+    "file": "src/test/webhook-secret-csprng.test.ts",
+    "name": "descarta o byte que enviesaria a distribuição (rejeição de módulo)"
+   },
+   {
+    "file": "src/test/webhook-secret-csprng.test.ts",
+    "name": "mantém o formato que o resto do sistema espera"
+   },
+   {
+    "file": "src/test/webhook-secret-csprng.test.ts",
+    "name": "não repete valor entre chamadas"
+   },
+   {
+    "file": "src/test/webhook-secret-csprng.test.ts",
+    "name": "respeita o comprimento pedido"
    },
    {
     "file": "src/test/webhook-trigger.test.ts",
@@ -183385,8 +183468,9 @@
   },
   "src/services/webhookTriggerService.ts": {
    "path": "src/services/webhookTriggerService.ts",
-   "lines": 391,
+   "lines": 415,
    "exports": [
+    "const __testing",
     "function verifyHmacSignature",
     "function applyTransform",
     "function createWebhook",
@@ -183424,12 +183508,12 @@
     {
      "name": "generateWebhookPath",
      "params": "",
-     "body": "const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; const segments = [8, 4, 4].map((len) => Array.from({ length: len }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join( '', ), ); return `/webhooks/${segments.join('-')}`;"
+     "body": "const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; const segments = [8, 4, 4].map((len) => randomFromAlphabet(len, chars)); return `/webhooks/${segments.join('-')}`;"
     },
     {
      "name": "generateWebhookSecret",
      "params": "",
-     "body": "const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return ( 'whsec_' + Array.from({ length: 32 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join( '', ) );"
+     "body": "const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return 'whsec_' + randomFromAlphabet(32, chars);"
     },
     {
      "name": "applyTransform",
@@ -189594,6 +189678,39 @@
     "invoke("
    ]
   },
+  "src/test/webhook-headers.test.ts": {
+   "path": "src/test/webhook-headers.test.ts",
+   "lines": 89,
+   "is_test": true,
+   "rule_comments": [
+    "* Etapa 061 do `docs/qa/04-PLANO.md` — `webhook_events.headers` não pode carregar",
+    "* O teste é da regra de redação, não do handler: é ela que não pode errar, e é ela"
+   ],
+   "doc": "Etapa 061 do `docs/qa/04-PLANO.md` — `webhook_events.headers` não pode carregar credencial. `webhook-receiver` copiava todos os cabeçalhos da requisição e gravava o objeto inteiro, inclusive nos caminhos de rejeição. Entre eles vêm `authorization`, `x-api-key` e as assinaturas HMAC — ou seja, a cred …",
+   "tests": [
+    "pickSafeHeaders",
+    "nunca deixa passar o valor de um cabeçalho de credencial ou assinatura",
+    "mantém o cabeçalho diagnóstico com o valor, porque é ele que serve para depurar",
+    "preserva x-forwarded-for e x-real-ip — a checagem de IP do receiver depende deles",
+    "descarta cabeçalho desconhecido — allowlist, não blocklist",
+    "não inventa chave para cabeçalho ausente",
+    "as duas listas não se sobrepõem"
+   ]
+  },
+  "src/test/webhook-secret-csprng.test.ts": {
+   "path": "src/test/webhook-secret-csprng.test.ts",
+   "lines": 68,
+   "is_test": true,
+   "doc": "Etapa 069 do `docs/qa/04-PLANO.md` — segredo e path de webhook com gerador criptográfico. As duas funções usavam `Math.random()`. O gerador do V8 tem estado recuperável a partir de algumas saídas, e os caracteres saem em sequência do mesmo estado: quem observa um valor deriva os seguintes. O segredo …",
+   "tests": [
+    "geração de segredo e path de webhook",
+    "usa crypto.getRandomValues, não Math.random",
+    "descarta o byte que enviesaria a distribuição (rejeição de módulo)",
+    "mantém o formato que o resto do sistema espera",
+    "não repete valor entre chamadas",
+    "respeita o comprimento pedido"
+   ]
+  },
   "src/test/webhook-trigger.test.ts": {
    "path": "src/test/webhook-trigger.test.ts",
    "lines": 131,
@@ -191211,6 +191328,38 @@
    "rule_comments": [
     "Returns raw body string for HMAC validation if needed.",
     "* Parse raw body without JSON parsing (for webhook HMAC validation)."
+   ]
+  },
+  "supabase/functions/_shared/webhookHeaders.ts": {
+   "path": "supabase/functions/_shared/webhookHeaders.ts",
+   "lines": 68,
+   "exports": [
+    "const DIAGNOSTIC_HEADERS",
+    "const PRESENCE_ONLY_HEADERS",
+    "const PRESENCE_MARKER",
+    "function pickSafeHeaders"
+   ],
+   "enums": [
+    {
+     "name": "DIAGNOSTIC_HEADERS",
+     "values": "'content-type', 'user-agent', 'x-forwarded-for', 'x-real-ip', 'x-request-id', 'x-event-type', 'x-github-event', 'x-github-delivery',"
+    },
+    {
+     "name": "PRESENCE_ONLY_HEADERS",
+     "values": "'authorization', 'x-api-key', 'x-hub-signature', 'x-hub-signature-256', 'x-signature', 'x-slack-signature', 'x-webhook-secret', 'cookie',"
+    }
+   ],
+   "params": [
+    {
+     "name": "PRESENCE_MARKER",
+     "value": "'<presente>'"
+    }
+   ],
+   "rule_comments": [
+    "* Esta função mora em `_shared/` por um motivo específico: a regra de redação é a",
+    "parte que não pode errar, e aqui ela tem teste (`src/test/webhook-headers.test.ts`).",
+    "é apenas o que vai para o banco.",
+    "* Credenciais e assinaturas: grava-se apenas o FATO de estarem presentes, porque"
    ]
   },
   "supabase/functions/_shared/webhookSender.ts": {
@@ -198670,7 +198819,7 @@
   },
   "supabase/functions/webhook-receiver/index.ts": {
    "path": "supabase/functions/webhook-receiver/index.ts",
-   "lines": 260,
+   "lines": 263,
    "tables": [
     {
      "table": "webhook_endpoints",
@@ -201806,10 +201955,35 @@
   }
  },
  "git": {
-  "sha": "ef18287c50e3d4f9449632a0437224c45a8420b4",
+  "sha": "4ab0a38f11fdce30c3bd9df8618d69b720a6d179",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "4ab0a38",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)",
+    "files": [
+     "src/services/webhookTriggerService.ts",
+     "src/test/webhook-headers.test.ts",
+     "src/test/webhook-secret-csprng.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/webhookHeaders.ts",
+     "supabase/functions/webhook-receiver/index.ts"
+    ]
+   },
+   {
+    "sha": "18a8e38",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)",
+    "files": [
+     "docs/pendencias/int-001-keyvalue-para-encrypted.md",
+     "docs/pendencias/int-002-bitrix24-webhook-config.md",
+     "docs/pendencias/int-004-whatsapp-browser-risco.md"
+    ]
+   },
    {
     "sha": "ef18287",
     "date": "2026-12-02",
@@ -202124,34 +202298,12 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/slack-alert-dispatcher/index.ts"
     ]
-   },
-   {
-    "sha": "15987ae",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)",
-    "files": [
-     "bun.lock",
-     "package-lock.json"
-    ]
-   },
-   {
-    "sha": "7037687",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)",
-    "files": [
-     "src/components/datahub/DataBrowser.tsx",
-     "src/components/security/SecurityMonitoringPanel.test.tsx",
-     "src/components/security/SecurityMonitoringPanel.tsx",
-     "src/pages/AgentsPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -202164,6 +202316,38 @@
    [
     "supabase/functions/agent-workflow-runner/index.ts",
     2
+   ],
+   [
+    "src/services/webhookTriggerService.ts",
+    1
+   ],
+   [
+    "src/test/webhook-headers.test.ts",
+    1
+   ],
+   [
+    "src/test/webhook-secret-csprng.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/webhookHeaders.ts",
+    1
+   ],
+   [
+    "supabase/functions/webhook-receiver/index.ts",
+    1
+   ],
+   [
+    "docs/pendencias/int-001-keyvalue-para-encrypted.md",
+    1
+   ],
+   [
+    "docs/pendencias/int-002-bitrix24-webhook-config.md",
+    1
+   ],
+   [
+    "docs/pendencias/int-004-whatsapp-browser-risco.md",
+    1
    ],
    [
     "src/test/rls-exigencia.test.ts",
@@ -202195,38 +202379,6 @@
    ],
    [
     "docs/pendencias/tbl-001-webhook-events-ausente.md",
-    1
-   ],
-   [
-    "docs/pendencias/tbl-002-game-day-events-ausente.md",
-    1
-   ],
-   [
-    "docs/pendencias/tbl-003-rpcs-grc-ausentes.md",
-    1
-   ],
-   [
-    "src/hooks/use-workflow-persistence.ts",
-    1
-   ],
-   [
-    "src/services/workflowsService.ts",
-    1
-   ],
-   [
-    "src/test/workflow-steps-salvamento.test.ts",
-    1
-   ],
-   [
-    "src/test/rbac-route-permissions.test.tsx",
-    1
-   ],
-   [
-    "src/components/agents/wizard/QuickCreateWizard.tsx",
-    1
-   ],
-   [
-    "src/lib/agentExportImport.ts",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef18287c50` · branch `main` · 2026-12-02 19:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ab0a38f11` · branch `main` · 2026-12-02 19:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1659,6 +1659,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | MemoryTier | core \| active \| warm \| cold \| archive | `supabase/functions/_shared/memory-tiers.ts` |
 | SpanKind | server \| client \| llm \| tool \| auth \| guardrail \| db \| http \| custom | `supabase/functions/_shared/otel.ts` |
 | SpanStatus | unset \| ok \| error | `supabase/functions/_shared/otel.ts` |
+| DIAGNOSTIC_HEADERS | 'content-type', 'user-agent', 'x-forwarded-for', 'x-real-ip', 'x-request-id', 'x-event-type', 'x-github-event', 'x-github-delivery', | `supabase/functions/_shared/webhookHeaders.ts` |
+| PRESENCE_ONLY_HEADERS | 'authorization', 'x-api-key', 'x-hub-signature', 'x-hub-signature-256', 'x-signature', 'x-slack-signature', 'x-webhook-secret', 'cookie', | `supabase/functions/_shared/webhookHeaders.ts` |
 | SKILL_DEPARTMENTS | 'financeiro', 'comercial', 'rh', 'ti', 'marketing', 'juridico', 'logistica', 'pos_venda', 'dados', 'executivo', 'transversal', | `supabase/functions/skill-classify-llm/departments.ts` |
 | SKILL_DEPARTMENTS | 'financeiro', 'comercial', 'rh', 'ti', 'marketing', 'juridico', 'logistica', 'pos_venda', 'dados', 'executivo', 'transversal', | `supabase/functions/skill-harvester/departments.ts` |
 | WhatsAppProvider | twilio \| meta \| zapi \| evolution | `supabase/functions/whatsapp-outbound/index.ts` |
@@ -2854,11 +2856,11 @@ _nenhum item encontrado_
   ```
 - **generateWebhookPath()** — `src/services/webhookTriggerService.ts`
   ```
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; const segments = [8, 4, 4].map((len) => Array.from({ length: len }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join( '', ), ); return `/webhooks/${segments.join('-')}`;
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; const segments = [8, 4, 4].map((len) => randomFromAlphabet(len, chars)); return `/webhooks/${segments.join('-')}`;
   ```
 - **generateWebhookSecret()** — `src/services/webhookTriggerService.ts`
   ```
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return ( 'whsec_' + Array.from({ length: 32 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join( '', ) );
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return 'whsec_' + randomFromAlphabet(32, chars);
   ```
 - **applyTransform(payload: Record<string, unknown>, script: string,)** — `src/services/webhookTriggerService.ts`
   ```
@@ -3289,6 +3291,7 @@ _nenhum item encontrado_
 | `MAX_MEDIUM_STRING` | `5000` | `supabase/functions/_shared/validation.ts` |
 | `MAX_LONG_STRING` | `50000` | `supabase/functions/_shared/validation.ts` |
 | `MAX_MESSAGE_CONTENT` | `100000` | `supabase/functions/_shared/validation.ts` |
+| `PRESENCE_MARKER` | `'<presente>'` | `supabase/functions/_shared/webhookHeaders.ts` |
 | `LLM_STREAM_TIMEOUT_MS` | `120` | `supabase/functions/agent-conversational-builder/index.ts` |
 | `AGENT_TIMEOUT_MS` | `60` | `supabase/functions/agent-eval-runner/index.ts` |
 | `JUDGE_TIMEOUT_MS` | `30` | `supabase/functions/agent-eval-runner/index.ts` |
@@ -4119,7 +4122,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3276 testes em 254 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3289 testes em 256 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4286,6 +4289,7 @@ _nenhum item encontrado_
 | `src/test/skills-selection-diff.test.ts` | 7 | computeSkillSelectionDiff · detecta adições e remoções · seleção idêntica é no-op · limpar a seleção remove tudo … |
 | `src/test/template-skill-links-rebuild.test.ts` | 7 | rebuildTemplateSkillLinks · remove apenas vínculos automáticos ativos, preservando curadoria manual · ressuscita vínculos soft-deletados zerando deleted_at/deleted_by · grava somente vínculos com origem automática … |
 | `src/test/upload-sem-upsert.test.ts` | 7 | upload de documento — sem upsert · o upload não pede upsert · o caminho do objeto continua incluindo o id da ingestão (nunca colide) · a retentativa não reenvia o arquivo … |
+| `src/test/webhook-headers.test.ts` | 7 | pickSafeHeaders · nunca deixa passar o valor de um cabeçalho de credencial ou assinatura · mantém o cabeçalho diagnóstico com o valor, porque é ele que serve para depurar · preserva x-forwarded-for e x-real-ip — a checagem de IP do receiver depende deles … |
 | `src/test/whatsapp-outbound.test.ts` | 7 | whatsappOutboundService — sendWhatsAppMessage · delegates to the whatsapp-outbound edge and returns its result · sends an image message with caption · sends a document message … |
 | `src/test/workflow-checkpoint.test.ts` | 7 | workflowCheckpointService — types · WorkflowExecution interface has expected shape · WorkflowCheckpoint interface has expected shape · CheckpointCreateInput allows optional fields … |
 | `supabase/functions/geo-code/geo.test.ts` | 7 | mapboxGeocode: normaliza endereço completo · mapboxReverse: inverte coordenadas · mapboxGeocode: sem resultados lança erro · mapboxGeocode: erro HTTP lança … |
@@ -4316,6 +4320,7 @@ _nenhum item encontrado_
 | `src/test/template-skill-links.test.ts` | 6 | template ↔ skill links · vincula todos os templates a pelo menos uma skill · produz apenas vínculos fortes com o catálogo curado · nunca marca coletâneas como vínculo forte … |
 | `src/test/templateEngine.test.ts` | 6 | templateEngine · substitui placeholders conhecidos · preserva placeholders desconhecidos sem quebrar · é insensível a caixa e espaços em placeholders … |
 | `src/test/voice-ciclo-real.test.ts` | 6 | voiceAgentService - edges reais do estudo de voz · abre a sessao na edge voice-session · encerra a sessao pelo id · transcreve o audio na edge voice-transcribe … |
+| `src/test/webhook-secret-csprng.test.ts` | 6 | geração de segredo e path de webhook · usa crypto.getRandomValues, não Math.random · descarta o byte que enviesaria a distribuição (rejeição de módulo) · mantém o formato que o resto do sistema espera … |
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
@@ -4866,4 +4871,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +201 linhas — lista completa em `context.json` | |
+| … +205 linhas — lista completa em `context.json` | |

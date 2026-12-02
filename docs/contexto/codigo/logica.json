@@ -9958,6 +9958,7 @@
     "WEBHOOK_TEMPLATES",
     "WebhookReceiverInvokeInput",
     "WebhookReceiverInvokeResult",
+    "__testing",
     "applyTransform",
     "createWebhook",
     "deleteWebhook",
@@ -9973,7 +9974,7 @@
     "verifyHmacSignature"
    ],
    "export_default": null,
-   "linhas": 391,
+   "linhas": 415,
    "tabelas": [],
    "rpcs": [],
    "edges": [
@@ -9989,7 +9990,7 @@
     "components/automation",
     "services"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {

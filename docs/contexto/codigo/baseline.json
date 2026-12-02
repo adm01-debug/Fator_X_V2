@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ef18287c50e3d4f9449632a0437224c45a8420b4",
+  "commit": "4ab0a38f11fdce30c3bd9df8618d69b720a6d179",
   "branch": "main",
-  "data_commit": "2026-12-02T19:01:21Z",
+  "data_commit": "2026-12-02T19:14:04Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4ab0a38",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)"
+   },
+   {
+    "sha": "18a8e38",
+    "data": "2026-12-02",
+    "assunto": "chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)"
+   },
    {
     "sha": "ef18287",
     "data": "2026-12-02",
@@ -121,23 +131,13 @@
     "sha": "200caea",
     "data": "2026-12-02",
     "assunto": "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)"
-   },
-   {
-    "sha": "8fc0051",
-    "data": "2026-12-02",
-    "assunto": "fix(oncall): exige workspace do usuario no plantao (S7) (#292)"
-   },
-   {
-    "sha": "b5366f6",
-    "data": "2026-12-02",
-    "assunto": "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)"
    }
   ],
-  "arquivos_mudados_7d": 304,
+  "arquivos_mudados_7d": 312,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "pasta": "package-lock.json",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 196
+    "commits": 198
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2142,
-  "arquivos_codigo": 1516,
-  "linhas_codigo": 332433,
+  "arquivos_total": 2145,
+  "arquivos_codigo": 1519,
+  "linhas_codigo": 332685,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 281,
+  "testes": 283,
   "workflows": 15,
   "scripts": 47,
   "docs_md": 147
@@ -520,15 +520,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 34944
+   "linhas": 34968
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 231,
-   "linhas": 33223
+   "arquivos": 233,
+   "linhas": 33380
   },
   "src/tests": {
    "arquivos": 2,
@@ -539,8 +539,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 139,
-   "linhas": 34536
+   "arquivos": 140,
+   "linhas": 34607
   },
   "tailwind.config.ts": {
    "arquivos": 1,

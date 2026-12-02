@@ -45,6 +45,7 @@
   "supabase/functions/_shared/skills.ts",
   "supabase/functions/_shared/slack.ts",
   "supabase/functions/_shared/validation.ts",
+  "supabase/functions/_shared/webhookHeaders.ts",
   "supabase/functions/_shared/webhookSender.ts",
   "supabase/functions/_shared/webhookSignature.ts"
  ],
@@ -2911,7 +2912,7 @@
    "nome": "webhook-receiver",
    "entrada": "supabase/functions/webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 260,
+   "linhas": 263,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2930,6 +2931,7 @@
    "usa_shared": [
     "contracts.ts",
     "mod.ts",
+    "webhookHeaders.ts",
     "webhookSignature.ts"
    ],
    "chamada_pelo_front": [
