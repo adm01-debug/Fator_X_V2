@@ -1,28 +1,65 @@
-import { TableSkeleton } from "@/components/shared/PageSkeleton";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { Users, Trash2, CheckCircle } from "lucide-react";
-import { AccessControl, DangerousActionDialog } from "@/components/rbac";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getWorkspaceId } from "@/lib/agentService";
-import { useAuth } from "@/contexts/AuthContext";
-import { InviteMemberDialog } from "@/components/dialogs/InviteMemberDialog";
-import { toast } from "sonner";
-import { listMembersForTeam, removeMember, getPendingInvites, acceptInvite } from "@/services/teamsService";
+import { TableSkeleton } from '@/components/shared/PageSkeleton';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { StatusBadge } from '@/components/shared/StatusBadge';
+import { Button } from '@/components/ui/button';
+import { Users, Trash2, CheckCircle } from 'lucide-react';
+import { AccessControl, DangerousActionDialog } from '@/components/rbac';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getWorkspaceId } from '@/lib/agentService';
+import { useAuth } from '@/contexts/AuthContext';
+import { InviteMemberDialog } from '@/components/dialogs/InviteMemberDialog';
+import { toast } from 'sonner';
+import {
+  listMembersForTeam,
+  removeMember,
+  getPendingInvites,
+  acceptInvite,
+  setMemberRole,
+} from '@/services/teamsService';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { listRoles } from '@/services/rbacService';
 
-const roleLabels: Record<string, string> = { admin: 'Admin', editor: 'Editor', viewer: 'Viewer', operator: 'Operator', owner: 'Owner' };
+const roleLabels: Record<string, string> = {
+  workspace_admin: 'Admin do workspace',
+  agent_editor: 'Editor de agentes',
+  agent_viewer: 'Leitor de agentes',
+  operator: 'Operador',
+  auditor: 'Auditor',
+  admin: 'Admin',
+  editor: 'Editor',
+  viewer: 'Leitor',
+  owner: 'Owner (legado)',
+};
 
 export default function TeamPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: members = [], isLoading, refetch } = useQuery({
+  const {
+    data: members = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['workspace_members'],
     queryFn: async () => {
       const wsId = await getWorkspaceId();
       return listMembersForTeam(wsId);
     },
+  });
+
+  // Etapa 057: o seletor vem do catálogo `public.roles`, não de uma lista fixa.
+  // `user_roles.role_key` tem FK para `roles(key)`: papel fora do catálogo dá erro de
+  // integridade. Medido em 02/12 que o catálogo vivo não tem `agent_viewer`, que o tipo
+  // `RoleKey` declara — uma lista fixa no código quebraria exatamente nesse item.
+  const { data: assignableRoles = [] } = useQuery({
+    queryKey: ['roles_catalog'],
+    queryFn: listRoles,
   });
 
   // Pending invitations for the current user
@@ -40,6 +77,26 @@ export default function TeamPage() {
       queryClient.invalidateQueries({ queryKey: ['pending_invites'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro ao aceitar convite');
+    }
+  };
+
+  const handleRoleChange = async (userId: string | null, newRole: string) => {
+    if (!userId) {
+      toast.error('Convite ainda não aceito', {
+        description: 'O papel pode ser definido depois que o membro aceitar o convite.',
+      });
+      return;
+    }
+    try {
+      const wsId = await getWorkspaceId();
+      await setMemberRole(wsId, userId, newRole);
+      toast.success(`Papel alterado para ${roleLabels[newRole] ?? newRole}`);
+      queryClient.invalidateQueries({ queryKey: ['workspace_members'] });
+      await refetch();
+    } catch (e) {
+      toast.error('Falha ao alterar o papel', {
+        description: e instanceof Error ? e.message : 'Erro inesperado',
+      });
     }
   };
 
@@ -67,14 +124,22 @@ export default function TeamPage() {
       {pendingInvites.length > 0 && (
         <div className="space-y-2">
           {pendingInvites.map((invite) => (
-            <div key={invite.id}
+            <div
+              key={invite.id}
               className="nexus-card border-primary/30 flex items-center justify-between"
             >
               <div>
-                <p className="text-body-sm font-medium text-foreground">Convite pendente para um workspace</p>
-                <p className="text-meta text-muted-foreground">Papel: {roleLabels[invite.role || 'editor'] || invite.role}</p>
+                <p className="text-body-sm font-medium text-foreground">
+                  Convite pendente para um workspace
+                </p>
+                <p className="text-meta text-muted-foreground">
+                  Papel: {roleLabels[invite.role || 'editor'] || invite.role}
+                </p>
               </div>
-              <Button onClick={() => handleAcceptInvite(invite.id)} className="nexus-gradient-bg text-primary-foreground gap-1.5">
+              <Button
+                onClick={() => handleAcceptInvite(invite.id)}
+                className="nexus-gradient-bg text-primary-foreground gap-1.5"
+              >
                 <CheckCircle className="h-4 w-4" /> Aceitar
               </Button>
             </div>
@@ -88,7 +153,9 @@ export default function TeamPage() {
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Users className="h-12 w-12 text-muted-foreground mb-4" />
           <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum membro</h2>
-          <p className="text-body-sm text-muted-foreground">Convide membros para colaborar no workspace.</p>
+          <p className="text-body-sm text-muted-foreground">
+            Convide membros para colaborar no workspace.
+          </p>
         </div>
       ) : (
         <div className="nexus-card overflow-hidden p-0">
@@ -103,34 +170,93 @@ export default function TeamPage() {
             </thead>
             <tbody>
               {members.map((m) => (
-                <tr key={m.id} className="border-b border-border/30 hover:bg-secondary/30 transition-colors">
+                <tr
+                  key={m.id}
+                  className="border-b border-border/30 hover:bg-secondary/30 transition-colors"
+                >
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-full nexus-gradient-bg flex items-center justify-center text-meta font-semibold text-primary-foreground">
                         {(m.name || m.email || '?')[0].toUpperCase()}
                       </div>
                       <div>
-                        <p className="text-body-sm font-medium text-foreground">{m.name || 'Sem nome'}</p>
+                        <p className="text-body-sm font-medium text-foreground">
+                          {m.name || 'Sem nome'}
+                        </p>
                         <p className="text-meta text-muted-foreground">{m.email || '—'}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3"><span className="nexus-badge-primary">{roleLabels[m.role || 'editor'] || m.role}</span></td>
-                  <td className="px-5 py-3"><StatusBadge status={m.accepted_at ? 'active' : 'invited'} /></td>
+                  <td className="px-5 py-3">
+                    <AccessControl
+                      permission="team.roles"
+                      fallback={
+                        <span className="nexus-badge-primary">
+                          {roleLabels[m.role ?? ''] ?? m.role ?? '—'}
+                        </span>
+                      }
+                    >
+                      {assignableRoles.length === 0 ? (
+                        // Sem catálogo legível (a RLS de `public.roles` decide), mostra
+                        // o papel em leitura em vez de um seletor vazio.
+                        <span className="nexus-badge-primary">
+                          {roleLabels[m.role ?? ''] ?? m.role ?? '—'}
+                        </span>
+                      ) : (
+                        <Select
+                          value={
+                            assignableRoles.some((r) => r.key === m.role)
+                              ? (m.role as string)
+                              : undefined
+                          }
+                          onValueChange={(value) => handleRoleChange(m.user_id, value)}
+                          disabled={m.user_id === user?.id}
+                        >
+                          <SelectTrigger
+                            className="h-8 w-[200px] text-meta"
+                            aria-label="Papel do membro"
+                          >
+                            <SelectValue
+                              placeholder={roleLabels[m.role ?? ''] ?? m.role ?? 'Definir papel'}
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {assignableRoles.map((role) => (
+                              <SelectItem key={role.key} value={role.key} className="text-meta">
+                                {roleLabels[role.key] ?? role.name ?? role.key}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </AccessControl>
+                  </td>
+                  <td className="px-5 py-3">
+                    <StatusBadge status={m.accepted_at ? 'active' : 'invited'} />
+                  </td>
                   <td className="px-5 py-3 text-right">
                     {m.user_id !== user?.id && (
                       <AccessControl permission="team.remove">
                         <DangerousActionDialog
                           trigger={
-                            <Button variant="ghost" size="sm" className="h-7 text-meta text-destructive gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-meta text-destructive gap-1"
+                            >
                               <Trash2 className="h-3 w-3" /> Remover
                             </Button>
                           }
                           title="Remover membro do workspace"
                           description={
                             <>
-                              <p>O membro perderá imediatamente todos os acessos a este workspace.</p>
-                              <p>Conteúdo criado por ele permanece, mas não poderá mais acessar agentes, bases ou configurações.</p>
+                              <p>
+                                O membro perderá imediatamente todos os acessos a este workspace.
+                              </p>
+                              <p>
+                                Conteúdo criado por ele permanece, mas não poderá mais acessar
+                                agentes, bases ou configurações.
+                              </p>
                             </>
                           }
                           action="permission_revoke"
