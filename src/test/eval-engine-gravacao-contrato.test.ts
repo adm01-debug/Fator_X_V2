@@ -41,19 +41,31 @@ describe('eval-engine-v2 — gravação não pode falhar em silêncio', () => {
     expect(resposta, '`persisted` não está no corpo da resposta').toMatch(/persisted,/);
   });
 
-  it('a filiação ao workspace do corpo é conferida antes de gravar', () => {
+  it('a autorização usa a MESMA definição da RLS, e vem antes de gravar', () => {
     const src = lerFn('eval-engine-v2');
-    const checagem = src.indexOf(
-      'validateWorkspaceMembership(supabaseAdmin, user.id, workspace_id)',
-    );
+    // Tolera a quebra de linha que o prettier põe entre `rpc(` e o nome da função.
+    const checagem = src.search(/\.rpc\(\s*'get_user_workspace_ids'/);
     const insert = src.indexOf("from('eval_runs').insert(");
     expect(
       checagem,
-      'sem checagem de filiação: volta a responder 200 para workspace alheio',
+      'o portão voltou a usar uma definição própria: get_user_workspace_ids é workspace_members UNION workspaces.owner_id, e é o que a policy eval_runs_member_insert usa',
     ).toBeGreaterThan(-1);
     expect(insert).toBeGreaterThan(-1);
     expect(checagem, 'a checagem tem de vir ANTES do insert').toBeLessThan(insert);
     expect(src, 'sem 403 o chamador não sabe que foi recusado').toMatch(/403\)/);
+
+    // Regressão que a revisão adversarial pegou: `validateWorkspaceMembership` olha só
+    // `workspace_members`, então é MAIS ESTREITO que a RLS — dono de workspace sem
+    // linha de membership passa pela policy e tomaria 403 aqui.
+    expect(
+      src,
+      'validateWorkspaceMembership de volta: nega para dono de workspace que a RLS aceita',
+    ).not.toMatch(/validateWorkspaceMembership/);
+
+    // Falha de leitura do portão não pode virar 403 ("não é seu") nem liberar.
+    expect(src, 'falha ao resolver workspaces precisa falhar fechado, com status próprio').toMatch(
+      /503\)/,
+    );
   });
 
   it('o workspace_id segue opcional no schema (não foi removido)', () => {
