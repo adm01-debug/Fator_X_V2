@@ -12,6 +12,8 @@ const ISSUER = 'Fator X';
 const BACKUP_CODE_COUNT = 8;
 // Sem 0/O e 1/I/L: código de recuperação é digitado à mão.
 const BACKUP_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+// 10 caracteres sobre 31 símbolos ≈ 49,5 bits por código, contra 39,6 com 8.
+const BACKUP_CODE_LENGTH = 10;
 
 interface TwoFAState {
   enabled: boolean;
@@ -29,15 +31,41 @@ const INACTIVE_STATE: TwoFAState = {
   configuredAt: null,
 };
 
-/** Códigos de recuperação via CSPRNG — Math.random não serve para segredos. */
+/**
+ * Códigos de recuperação via CSPRNG — Math.random não serve para segredos.
+ *
+ * O `byte % 31` anterior era enviesado: 256 não é múltiplo de 31, então os 8
+ * primeiros símbolos do alfabeto saíam com probabilidade 9/256 e os outros 23
+ * com 8/256. Aqui os bytes >= 248 (o maior múltiplo de 31 abaixo de 256) são
+ * descartados, o que deixa a distribuição uniforme.
+ */
 export function generateBackupCodes(count = BACKUP_CODE_COUNT): string[] {
-  const bytes = new Uint8Array(count * 8);
-  crypto.getRandomValues(bytes);
-  return Array.from({ length: count }, (_, index) =>
-    Array.from(bytes.subarray(index * 8, index * 8 + 8))
-      .map((byte) => BACKUP_ALPHABET[byte % BACKUP_ALPHABET.length])
-      .join(''),
-  );
+  const limite = Math.floor(256 / BACKUP_ALPHABET.length) * BACKUP_ALPHABET.length;
+  const codigos: string[] = [];
+  let buffer = new Uint8Array(0);
+  let cursor = 0;
+
+  const proximoByte = (): number => {
+    if (cursor >= buffer.length) {
+      // Lote folgado: com 8/256 de descarte (bytes 248..255), 64 bytes bastam
+      // para 10 símbolos com margem larga, e o laço repõe se faltar.
+      buffer = new Uint8Array(64);
+      crypto.getRandomValues(buffer);
+      cursor = 0;
+    }
+    return buffer[cursor++];
+  };
+
+  while (codigos.length < count) {
+    let codigo = '';
+    while (codigo.length < BACKUP_CODE_LENGTH) {
+      const byte = proximoByte();
+      if (byte >= limite) continue; // descarta para não enviesar
+      codigo += BACKUP_ALPHABET[byte % BACKUP_ALPHABET.length];
+    }
+    codigos.push(codigo);
+  }
+  return codigos;
 }
 
 export function use2FA() {

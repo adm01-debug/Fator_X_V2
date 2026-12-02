@@ -37,18 +37,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
-      setLoading(false);
-      // Sync access token to external DB client so RLS works
-      syncExternalAuth();
+      // O callback do Supabase precisa seguir sincrono. `loading` so cai depois
+      // que o client externo tem (ou perde) o token: antes, a tela liberava e as
+      // primeiras consultas saiam sem JWT, voltando vazias ou 401.
+      void syncExternalAuth().finally(() => setLoading(false));
     });
 
     supabase.auth
       .getSession()
-      .then(({ data: { session } }) => {
+      .then(async ({ data: { session } }) => {
         setSession(session);
         setUser(session?.user ?? null);
         // Sync access token to external DB client on initial load
-        syncExternalAuth();
+        await syncExternalAuth();
         setLoading(false);
       })
       .catch(() => {
