@@ -314,6 +314,29 @@ describe('mapa rota → permissão (congelado)', () => {
     ).toEqual([]);
   });
 
+  it('settings.api_keys sobrou só onde é chave de verdade', () => {
+    /*
+     * Etapa 121 do `docs/qa/04-PLANO.md` (RBAC-01), grupo 3 de 3. A permissão
+     * "Gerenciar API Keys" cobria 25 rotas; agora cobre uma — a rotação de segredo,
+     * que é literalmente chave. Este caso é o que impede a cópia-e-cola de voltar.
+     *
+     * Desvio declarado: o passo 5 do plano pede um `// TODO etapa 122` em cada grupo.
+     * A regra do repositório proíbe deixar TODO em código, então o registro fica aqui,
+     * uma vez, em vez de espalhado por 25 blocos de `Route`. As chaves que a etapa 122
+     * criaria e que substituiriam as escolhidas agora, quando houver migration:
+     * `security.read` (no lugar de `monitoring.audit` nas 20 telas de registro),
+     * `compliance.manage` e `governance.write` (no lugar de `settings.write` nas 4 de
+     * configuração de plataforma).
+     */
+    const src = lerApp();
+    const ocorrencias = src.match(/permission="settings\.api_keys"/g) ?? [];
+    expect(ocorrencias, 'settings.api_keys voltou a ser copiada para outras rotas').toHaveLength(1);
+    const { comGuarda } = extrairRotas(src);
+    expect(Object.entries(comGuarda).filter(([, perm]) => perm === 'settings.api_keys')).toEqual([
+      ['/security/secrets-rotation', 'settings.api_keys'],
+    ]);
+  });
+
   it('a contagem medida não mudou sem alguém notar', () => {
     const { comGuarda, semGuarda } = extrairRotas(lerApp());
     expect(Object.keys(comGuarda)).toHaveLength(44);
