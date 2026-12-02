@@ -32,8 +32,14 @@ function workflowsUpsertOk() {
   };
 }
 
+/** Erro no formato que o supabase-js devolve em `{ error }`. */
+type ErroSimulado = { message: string } | null;
+
 /** `fromTable('workflow_steps')` com erro escolhido no delete ou no insert. */
-function stepsTable({ delErr = null, insErr = null } = {}) {
+function stepsTable({
+  delErr = null,
+  insErr = null,
+}: { delErr?: ErroSimulado; insErr?: ErroSimulado } = {}) {
   return {
     delete: () => ({ eq: async () => ({ error: delErr }) }),
     insert: async () => ({ error: insErr }),
