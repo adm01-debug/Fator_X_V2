@@ -2449,7 +2449,7 @@
    "nome": "slack-dlq-retry",
    "entrada": "supabase/functions/slack-dlq-retry/index.ts",
    "arquivos": 1,
-   "linhas": 125,
+   "linhas": 158,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2458,7 +2458,9 @@
    "tabelas": [
     "slack_dispatch_dlq"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "verify_cron_token"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],

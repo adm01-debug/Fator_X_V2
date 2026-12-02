@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `58d11477b2` · branch `main` · 2026-12-02 11:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `de19419d69` · branch `main` · 2026-12-02 12:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 210 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 211 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -472,7 +472,7 @@
 - `supabase/migrations/20260724000009_audit_log_append_only.sql`
 - `supabase/migrations/20260724000010_lgpd_required_tables.sql`
 - `supabase/migrations/20260724000011_auth_attempts_hardening.sql`
-- … +60 (lista completa em `context.json`)
+- … +61 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

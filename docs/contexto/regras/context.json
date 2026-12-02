@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "58d11477b2e7f1d72bb831c3f1588dfa1898640d",
+  "sha": "de19419d69ff554bd898a7a335a7d2dc03b95cd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 11:48 UTC",
-  "files_total": 2134,
-  "code_files": 1897,
-  "code_lines": 376155
+  "generated_at": "2026-12-02 12:16 UTC",
+  "files_total": 2135,
+  "code_files": 1898,
+  "code_lines": 376244
  },
  "version": "1.3.2",
- "facts_hash": "885826c6f900a525",
+ "facts_hash": "30b310421915d622",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 729,
    ".tsx": 717,
-   ".sql": 390,
+   ".sql": 391,
    ".mjs": 49,
    ".js": 5,
    ".py": 5,
@@ -48794,6 +48794,7 @@
    "supabase/migrations/20261201020000_agendar_cron_executor.sql",
    "supabase/migrations/20261202000000_pricing_com_vigencia.sql",
    "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
+   "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -59507,7 +59508,7 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "agent_usage",
      "api_keys",
@@ -63704,7 +63705,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 34314,
+   "lines": 34347,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -63948,8 +63949,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 387,
-   "lines": 45174,
+   "files": 388,
+   "lines": 45230,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -68155,7 +68156,8 @@
     "src/services/credentialVaultService.ts"
    ],
    "verify_cron_token": [
-    "supabase/functions/crm-cadence-runner/index.ts"
+    "supabase/functions/crm-cadence-runner/index.ts",
+    "supabase/functions/slack-dlq-retry/index.ts"
    ],
    "verify_my_2fa_or_backup": [
     "src/components/security/TwoFactorChallenge.tsx"
@@ -141646,6 +141648,7 @@
    "supabase/migrations/20261130120000_criar_view_slack_dlq_stats.sql",
    "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
    "supabase/migrations/20261201020000_agendar_cron_executor.sql",
+   "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -197019,7 +197022,7 @@
   },
   "supabase/functions/slack-dlq-retry/index.ts": {
    "path": "supabase/functions/slack-dlq-retry/index.ts",
-   "lines": 125,
+   "lines": 158,
    "tables": [
     {
      "table": "slack_dispatch_dlq",
@@ -197045,6 +197048,9 @@
      "workspace_id"
     ]
    },
+   "rpc": [
+    "verify_cron_token"
+   ],
    "params": [
     {
      "name": "MAX_ATTEMPTS",
@@ -201117,6 +201123,11 @@
    "path": "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
    "lines": 67
   },
+  "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql": {
+   "path": "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql",
+   "lines": 56,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -201278,10 +201289,21 @@
   }
  },
  "git": {
-  "sha": "58d11477b2e7f1d72bb831c3f1588dfa1898640d",
+  "sha": "de19419d69ff554bd898a7a335a7d2dc03b95cd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "de19419",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/slack-dlq-retry/index.ts",
+     "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql"
+    ]
+   },
    {
     "sha": "58d1147",
     "date": "2026-12-02",
@@ -201603,18 +201625,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/rag-ingest/index.ts"
     ]
-   },
-   {
-    "sha": "1570a29",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): escopa memoria e analise de gaps ao tenant dono (#261)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/kb-analyze-gaps/index.ts",
-     "supabase/functions/memory-manager/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -201624,7 +201634,7 @@
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
-    4
+    3
    ],
    [
     "src/components/layout/AppSidebar.tsx",
@@ -201641,6 +201651,14 @@
    [
     "supabase/functions/bitrix24-oauth/index.ts",
     2
+   ],
+   [
+    "supabase/functions/slack-dlq-retry/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql",
+    1
    ],
    [
     "supabase/functions/cost-calculator/index.ts",
@@ -201688,14 +201706,6 @@
    ],
    [
     "supabase/migrations/20261201020000_agendar_cron_executor.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
-    1
-   ],
-   [
-    "supabase/functions/agent-conversational-builder/index.ts",
     1
    ]
   ]

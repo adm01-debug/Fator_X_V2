@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 387,
+ "migrations": 388,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -40189,7 +40189,7 @@
   {
    "nome": "verify_cron_token",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "verify_my_2fa_or_backup",

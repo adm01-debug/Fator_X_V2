@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "58d11477b2e7f1d72bb831c3f1588dfa1898640d",
+  "commit": "de19419d69ff554bd898a7a335a7d2dc03b95cd9",
   "branch": "main",
-  "data_commit": "2026-12-02T08:45:09-03:00",
+  "data_commit": "2026-12-02T08:58:05-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "de19419",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)"
+   },
    {
     "sha": "58d1147",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "b2ec3a0",
     "data": "2026-11-29",
     "assunto": "docs(auditoria): lista funcionalidades planejadas nao implementadas ou parciais (#233)"
-   },
-   {
-    "sha": "2eeec8f",
-    "data": "2026-11-29",
-    "assunto": "fix(simulacao): Agent Simulation Lab passa a chamar o modelo de verdade (#267)"
    }
   ],
-  "arquivos_mudados_7d": 270,
+  "arquivos_mudados_7d": 272,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 44
+    "mudancas": 45
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 44
+    "mudancas": 45
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 179
+    "commits": 180
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2129,
+  "arquivos_total": 2130,
   "arquivos_codigo": 1506,
-  "linhas_codigo": 330670,
+  "linhas_codigo": 330703,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 387,
+  "migrations": 388,
   "cron_jobs": 41,
   "testes": 272,
   "workflows": 15,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 34314
+   "linhas": 34347
   },
   "tailwind.config.ts": {
    "arquivos": 1,
