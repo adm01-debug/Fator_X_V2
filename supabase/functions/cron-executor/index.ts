@@ -9,6 +9,7 @@ import {
   createRateLimitResponse,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { z } from 'https://esm.sh/zod@3.23.8';
 
 // Body vazio ou opcional — invocado por cron.
@@ -52,14 +53,30 @@ serve(async (req) => {
     }
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
+    // Etapa 008 do docs/qa/04-PLANO.md: o handler lia a service_role e executava
+    // agendamento de QUALQUER cliente sem estabelecer quem chamou — qualquer
+    // anonimo adiantava o lote de todos os workspaces. Dois chamadores legitimos:
+    // o job `cron-executor-tick` (x-cron-secret conferido no banco) e um usuario
+    // na tela, que so pode disparar os agendamentos do proprio workspace.
+    const caller = await identifyCaller(req, supabase, {
+      jobName: 'cron-executor-tick',
+      requireWorkspace: true,
+    });
+    if (caller.kind === 'denied') return caller.error;
+
     const now = new Date().toISOString();
 
     // Find all due schedules
-    const { data: dueSchedules, error: fetchError } = await supabase
+    let query = supabase
       .from('cron_schedules')
       .select('*')
       .eq('status', 'active')
-      .lte('next_run_at', now)
+      .lte('next_run_at', now);
+    // O job varre todos os workspaces por desenho; o usuario, somente o seu.
+    if (caller.kind === 'user') {
+      query = query.eq('workspace_id', caller.workspaceId!);
+    }
+    const { data: dueSchedules, error: fetchError } = await query
       .order('next_run_at', { ascending: true })
       .limit(50);
 
@@ -88,6 +105,14 @@ serve(async (req) => {
             const targetConfig = schedule.target_config as Record<string, unknown>;
             const baseUrl =
               Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
+            // `target_id` vem da tabela, que a UI preenche: sem esta checagem um
+            // valor como `../../x` ou uma URL inteira redirecionava a requisicao
+            // — e ela leva a chave do sistema no cabecalho.
+            if (!/^[a-z0-9][a-z0-9-]{0,62}$/u.test(String(schedule.target_id))) {
+              execStatus = 'failed';
+              execError = `Invalid edge function name: ${schedule.target_id}`;
+              break;
+            }
             const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
