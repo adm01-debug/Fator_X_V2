@@ -14,6 +14,7 @@ import {
 } from '../_shared/mod.ts';
 import { WebhookReceiverContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
+import { pickSafeHeaders } from '../_shared/webhookHeaders.ts';
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -198,7 +199,7 @@ serve(async (req) => {
     const { error: insertError } = await supabase.from('webhook_events').insert({
       webhook_id: webhook.id,
       method: req.method,
-      headers,
+      headers: pickSafeHeaders(headers),
       query_params: queryParams,
       body,
       source_ip: sourceIp,
@@ -248,7 +249,9 @@ async function logEvent(
   await supabase.from('webhook_events').insert({
     webhook_id: webhookId,
     method,
-    headers,
+    // Etapa 061: a redacao fica aqui, no ponto de gravacao, e nao nos 6 chamadores —
+    // assim nenhum caminho novo escapa dela por esquecimento.
+    headers: pickSafeHeaders(headers),
     query_params: queryParams,
     body,
     source_ip: sourceIp,
