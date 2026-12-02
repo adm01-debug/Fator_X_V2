@@ -1,4 +1,5 @@
 import { logger } from '@/lib/logger';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 /**
  * OpenTelemetry GenAI Semantic Conventions for Nexus
  * Spec: https://opentelemetry.io/docs/specs/semconv/gen-ai/
@@ -10,9 +11,9 @@ import { logger } from '@/lib/logger';
 // GenAI Semantic Convention attribute keys
 export const GEN_AI = {
   // System
-  SYSTEM: 'gen_ai.system',                      // 'anthropic', 'openai', 'openrouter'
-  REQUEST_MODEL: 'gen_ai.request.model',         // 'claude-sonnet-4-20250514'
-  RESPONSE_MODEL: 'gen_ai.response.model',       // actual model used
+  SYSTEM: 'gen_ai.system', // 'anthropic', 'openai', 'openrouter'
+  REQUEST_MODEL: 'gen_ai.request.model', // 'claude-sonnet-4-20250514'
+  RESPONSE_MODEL: 'gen_ai.response.model', // actual model used
 
   // Token usage
   REQUEST_MAX_TOKENS: 'gen_ai.request.max_tokens',
@@ -46,8 +47,8 @@ export const GEN_AI = {
   NEXUS_COST_USD: 'nexus.cost.usd',
   NEXUS_GUARDRAIL_TRIGGERED: 'nexus.guardrail.triggered',
   NEXUS_RAG_CHUNKS_USED: 'nexus.rag.chunks_used',
-  NEXUS_CONTEXT_TIER: 'nexus.context.tier',      // L0, L1, L2
-  NEXUS_SKILL_USED: 'nexus.skill.used',          // Self-evolution skill
+  NEXUS_CONTEXT_TIER: 'nexus.context.tier', // L0, L1, L2
+  NEXUS_SKILL_USED: 'nexus.skill.used', // Self-evolution skill
 } as const;
 
 // Create a span-compatible attributes object for LLM calls
@@ -69,7 +70,8 @@ export function createGenAIAttributes(params: {
 
   if (params.inputTokens !== undefined) attrs[GEN_AI.USAGE_INPUT_TOKENS] = params.inputTokens;
   if (params.outputTokens !== undefined) attrs[GEN_AI.USAGE_OUTPUT_TOKENS] = params.outputTokens;
-  if (params.inputTokens && params.outputTokens) attrs[GEN_AI.USAGE_TOTAL_TOKENS] = params.inputTokens + params.outputTokens;
+  if (params.inputTokens && params.outputTokens)
+    attrs[GEN_AI.USAGE_TOTAL_TOKENS] = params.inputTokens + params.outputTokens;
   if (params.temperature !== undefined) attrs[GEN_AI.REQUEST_TEMPERATURE] = params.temperature;
   if (params.finishReason) attrs[GEN_AI.RESPONSE_FINISH_REASON] = params.finishReason;
   if (params.agentId) attrs[GEN_AI.NEXUS_AGENT_ID] = params.agentId;
@@ -81,30 +83,33 @@ export function createGenAIAttributes(params: {
 
 /**
  * LLM Cost Estimator (Frontend Fallback)
- * 
- * IMPORTANT: This is for UI preview only. The "Single Source of Truth" 
+ *
+ * IMPORTANT: This is for UI preview only. The "Single Source of Truth"
  * is the 'cost-calculator' Edge Function.
  */
-export async function estimateCost(model: string, inputTokens: number, outputTokens: number): Promise<number> {
+export async function estimateCost(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+): Promise<number> {
   try {
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-    
-    const response = await fetch(`${supabaseUrl}/functions/v1/cost-calculator`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${supabaseKey}`
-      },
-      body: JSON.stringify({ model, input_tokens: inputTokens, output_tokens: outputTokens })
+    // Três defeitos no mesmo caminho, que faziam esta chamada SEMPRE cair no
+    // fallback local sem ninguém perceber:
+    //  1. mandava a chave anon, e a edge passou a exigir JWT de usuário (401);
+    //  2. mandava input_tokens/output_tokens, e o schema da edge é
+    //     inputTokens/outputTokens (400 de payload inválido);
+    //  3. lia cost_usd, e a edge devolve costUsd (0 mesmo quando dava 200).
+    // `functions.invoke` repassa o JWT da sessão automaticamente.
+    const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', {
+      body: { model, inputTokens, outputTokens },
     });
-    
-    if (response.ok) {
-      const data = await response.json();
-      return data.cost_usd ?? 0;
-    }
+    if (!error && typeof data?.costUsd === 'number') return data.costUsd;
+    if (error) throw error;
   } catch (err) {
-    logger.error('Failed to fetch from cost-calculator edge function, falling back to local estimation in otel-genai', err);
+    logger.error(
+      'Failed to fetch from cost-calculator edge function, falling back to local estimation in otel-genai',
+      err,
+    );
   }
 
   // Local fallback if edge function is unreachable
@@ -119,7 +124,7 @@ export async function estimateCost(model: string, inputTokens: number, outputTok
     'deepseek-chat': { input: 0.14, output: 0.28 },
   };
 
-  const normalizedModel = Object.keys(pricing).find(k => model.includes(k)) || '';
+  const normalizedModel = Object.keys(pricing).find((k) => model.includes(k)) || '';
   const price = pricing[normalizedModel] || { input: 1, output: 3 };
 
   return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
