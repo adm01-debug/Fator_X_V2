@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)",
    "docs(qa): estado real do plano, medido em produção (#306)",
    "fix(seguranca): portão de identidade único nas edges de job (#298)",
    "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)",
-   "fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)",
-   "fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)"
+   "fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "af6ba3c7f900cf7d79bc6a223cd11386a4df31c8",
+  "commit": "d8400fc40ff15cd7723b28e647e856701ed1f426",
   "branch": "main",
-  "data_commit": "2026-12-02T11:15:29-03:00",
+  "data_commit": "2026-12-02T14:44:19-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d8400fc",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)"
+   },
    {
     "sha": "af6ba3c",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "3c49f9f",
     "data": "2026-11-29",
     "assunto": "feat(configuracoes): matriz de notificacoes passa a persistir (#270)"
-   },
-   {
-    "sha": "5af8de6",
-    "data": "2026-11-29",
-    "assunto": "fix(bitrix24): aceita action=status no schema de query (#269)"
    }
   ],
   "arquivos_mudados_7d": 279,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 182
+    "commits": 183
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2132,
   "arquivos_codigo": 1507,
-  "linhas_codigo": 330857,
+  "linhas_codigo": 330861,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 139,
-   "linhas": 34501
+   "linhas": 34505
   },
   "tailwind.config.ts": {
    "arquivos": 1,

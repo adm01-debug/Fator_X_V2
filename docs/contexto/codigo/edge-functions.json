@@ -1676,7 +1676,7 @@
    "nome": "openclaw-proxy",
    "entrada": "supabase/functions/openclaw-proxy/index.ts",
    "arquivos": 1,
-   "linhas": 305,
+   "linhas": 309,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

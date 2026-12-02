@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "af6ba3c7f900cf7d79bc6a223cd11386a4df31c8",
+  "sha": "d8400fc40ff15cd7723b28e647e856701ed1f426",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 14:37 UTC",
+  "generated_at": "2026-12-02 17:55 UTC",
   "files_total": 2137,
   "code_files": 1900,
-  "code_lines": 376422
+  "code_lines": 376426
  },
  "version": "1.3.2",
- "facts_hash": "61ce258983b0c50e",
+ "facts_hash": "787042b7b7332114",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63706,7 +63706,7 @@
   {
    "module": "supabase/functions",
    "files": 139,
-   "lines": 34501,
+   "lines": 34505,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -195349,7 +195349,7 @@
   },
   "supabase/functions/openclaw-proxy/index.ts": {
    "path": "supabase/functions/openclaw-proxy/index.ts",
-   "lines": 305,
+   "lines": 309,
    "tables": [
     {
      "table": "openclaw_events",
@@ -201318,10 +201318,20 @@
   }
  },
  "git": {
-  "sha": "af6ba3c7f900cf7d79bc6a223cd11386a4df31c8",
+  "sha": "d8400fc40ff15cd7723b28e647e856701ed1f426",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "d8400fc",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/openclaw-proxy/index.ts"
+    ]
+   },
    {
     "sha": "af6ba3c",
     "date": "2026-12-02",
@@ -201650,21 +201660,12 @@
      "src/components/chat/AgentListPane.tsx",
      "src/pages/ChatWithAgentPage.tsx"
     ]
-   },
-   {
-    "sha": "e9d6777",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): deploy respeita verify_jwt de cada edge (#264)",
-    "files": [
-     "scripts/deploy-edge-functions.sh"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
    ],
    [
     "src/components/layout/AppSidebar.tsx",
@@ -201673,6 +201674,10 @@
    [
     "src/App.tsx",
     3
+   ],
+   [
+    "supabase/functions/openclaw-proxy/index.ts",
+    2
    ],
    [
     "AGENTS.md",
@@ -201736,10 +201741,6 @@
    ],
    [
     "supabase/functions/health-check/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/incident-orchestrator/index.ts",
     1
    ]
   ]
