@@ -10159,7 +10159,7 @@
     "toggleWorkflowStatus"
    ],
    "export_default": null,
-   "linhas": 423,
+   "linhas": 428,
    "tabelas": [
     "workflow_runs",
     "workflow_steps",
@@ -10187,7 +10187,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {

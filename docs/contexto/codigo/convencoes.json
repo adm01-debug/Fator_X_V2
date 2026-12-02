@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (235)",
+   "co-localizado (*.test) (236)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(workflows): salvar etapas que falharam deixa de virar \"Canvas salvo!\" (etapas 085/086/087) (#319)",
    "test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)",
    "fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)",
    "feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)",
-   "fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)",
-   "fix(custo): corrige o contrato da chamada ao cost-calculator no front (etapa 027) (#316)"
+   "fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
