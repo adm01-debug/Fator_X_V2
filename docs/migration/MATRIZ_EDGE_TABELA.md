@@ -41,7 +41,7 @@
 | `geo-code` | — |
 | `global-search` | `agent_eval_datasets`, `agent_workflows`, `agents`, `automation_rules`, `documents`, `kb_articles`, `knowledge_bases` |
 | `graph-execute` | `agent_graphs`, `agents`, `graph_executions`, `workspace_members` |
-| `guardrails-engine` | — |
+| `guardrails-engine` | `guardrail_policies` |
 | `guardrails-ml` | — |
 | `health-check` | `workspaces` |
 | `hf-autotrain` | `agent_traces`, `workspace_members` |
@@ -147,6 +147,7 @@
 | `evaluation_runs` | `eval-judge` |
 | `geo_allowed_countries` | `validate-access` |
 | `graph_executions` | `graph-execute` |
+| `guardrail_policies` | `guardrails-engine` |
 | `incident_playbooks` | `incident-orchestrator` |
 | `ip_whitelist` | `validate-access` |
 | `kb_articles` | `global-search`, `kb-translate-article` |
