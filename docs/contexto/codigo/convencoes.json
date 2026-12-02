@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)",
+   "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)",
+   "docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)",
    "fix(workflows): salvar etapas que falharam deixa de virar \"Canvas salvo!\" (etapas 085/086/087) (#319)",
-   "test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)",
-   "fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)",
-   "feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)",
-   "fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)"
+   "test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

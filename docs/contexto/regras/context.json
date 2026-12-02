@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4ff3ffc9faecd4a5f7b16a2c2f7ee27623e1ab2b",
+  "sha": "4b8b62187162797c39352c0c114daff919e03215",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 18:31 UTC",
+  "generated_at": "2026-12-02 18:57 UTC",
   "files_total": 2145,
   "code_files": 1907,
-  "code_lines": 377703
+  "code_lines": 377734
  },
  "version": "1.3.2",
- "facts_hash": "a2d7efd960d33853",
+ "facts_hash": "6fc8fe5f6e2e141a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63718,7 +63718,7 @@
   {
    "module": "supabase/functions",
    "files": 139,
-   "lines": 34505,
+   "lines": 34536,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -70518,7 +70518,7 @@
     "file": "supabase/functions/validate-access/index.ts",
     "name": "ValidateAccessBodySchema",
     "kind": "object",
-    "body": "{ workspace_id: z.string().uuid().nullable().optional(), user_id: z.string().uuid().nullable().optional(), }",
+    "body": "{ workspace_id: z.string().uuid().nullable().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -77798,6 +77798,14 @@
    {
     "file": "supabase/functions/test-runner/versioning_contract_test.ts",
     "text": "Verify each required top-level key with correct type / value"
+   },
+   {
+    "file": "supabase/functions/validate-access/index.ts",
+    "text": "nome de terceiro, (b) servia de oraculo sobre quais workspaces tem regra de IP ou"
+   },
+   {
+    "file": "supabase/functions/validate-access/index.ts",
+    "text": "Sem contexto de workspace, apenas sinaliza o que foi detectado."
    },
    {
     "file": "supabase/functions/webhook-receiver/index.ts",
@@ -198280,7 +198288,7 @@
   },
   "supabase/functions/validate-access/index.ts": {
    "path": "supabase/functions/validate-access/index.ts",
-   "lines": 172,
+   "lines": 203,
    "tables": [
     {
      "table": "ip_whitelist",
@@ -198314,10 +198322,14 @@
     {
      "name": "ValidateAccessBodySchema",
      "kind": "object",
-     "body": "{ workspace_id: z.string().uuid().nullable().optional(), user_id: z.string().uuid().nullable().optional(), }",
+     "body": "{ workspace_id: z.string().uuid().nullable().optional(), }",
      "refines": [],
      "chain": []
     }
+   ],
+   "rule_comments": [
+    "nome de terceiro, (b) servia de oraculo sobre quais workspaces tem regra de IP ou",
+    "Sem contexto de workspace, apenas sinaliza o que foi detectado."
    ],
    "uses_service_role": true
   },
@@ -201679,10 +201691,41 @@
   }
  },
  "git": {
-  "sha": "4ff3ffc9faecd4a5f7b16a2c2f7ee27623e1ab2b",
+  "sha": "4b8b62187162797c39352c0c114daff919e03215",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "4b8b621",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/validate-access/index.ts"
+    ]
+   },
+   {
+    "sha": "4c03869",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)",
+    "files": [
+     "docs/pendencias/exfil-001-migrations-projeto-alheio.md",
+     "docs/pendencias/tbl-001-webhook-events-ausente.md",
+     "docs/pendencias/tbl-002-game-day-events-ausente.md",
+     "docs/pendencias/tbl-003-rpcs-grc-ausentes.md"
+    ]
+   },
+   {
+    "sha": "b16c70c",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "4ff3ffc",
     "date": "2026-12-02",
@@ -201985,51 +202028,15 @@
     "files": [
      "src/components/layout/AppSidebar.tsx"
     ]
-   },
-   {
-    "sha": "c8bc481",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(treino): remove Federated Learning ficticio e duplicata de Fine-tuning no menu (#275)",
-    "files": [
-     "src/App.tsx",
-     "src/components/layout/AppSidebar.tsx",
-     "src/pages/FederatedLearningPage.tsx"
-    ]
-   },
-   {
-    "sha": "63929d8",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(tenancy): remove a tela de multi-tenancy ficticia e aponta para Equipe (#274)",
-    "files": [
-     "src/App.tsx",
-     "src/components/layout/AppSidebar.tsx",
-     "src/pages/MultiTenancyPage.tsx"
-    ]
-   },
-   {
-    "sha": "aa5c973",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(dr): /disaster-recovery passa a apontar para o DR real (#273)",
-    "files": [
-     "src/App.tsx",
-     "src/pages/DisasterRecoveryPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    10
    ],
    [
-    "src/components/layout/AppSidebar.tsx",
-    3
-   ],
-   [
-    "src/App.tsx",
+    "docs/qa/05-PROGRESSO.md",
     3
    ],
    [
@@ -202041,12 +202048,28 @@
     2
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "supabase/functions/agent-workflow-runner/index.ts",
     2
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
-    2
+    "supabase/functions/validate-access/index.ts",
+    1
+   ],
+   [
+    "docs/pendencias/exfil-001-migrations-projeto-alheio.md",
+    1
+   ],
+   [
+    "docs/pendencias/tbl-001-webhook-events-ausente.md",
+    1
+   ],
+   [
+    "docs/pendencias/tbl-002-game-day-events-ausente.md",
+    1
+   ],
+   [
+    "docs/pendencias/tbl-003-rpcs-grc-ausentes.md",
+    1
    ],
    [
     "src/hooks/use-workflow-persistence.ts",
@@ -202086,18 +202109,6 @@
    ],
    [
     "src/test/agente-exige-workspace.test.ts",
-    1
-   ],
-   [
-    "src/pages/TeamPage.tsx",
-    1
-   ],
-   [
-    "src/services/teamsService.ts",
-    1
-   ],
-   [
-    "src/test/team-atribuir-papel.test.ts",
     1
    ]
   ]

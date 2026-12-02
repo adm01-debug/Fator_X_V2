@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4ff3ffc9faecd4a5f7b16a2c2f7ee27623e1ab2b` (2026-12-02T15:21:04-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4b8b62187162797c39352c0c114daff919e03215` (2026-12-02T18:54:31Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2140 |
 | arquivos_codigo | 1514 |
-| linhas_codigo | 332138 |
+| linhas_codigo | 332169 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16264 nós · 41626 arestas · 1429 comunidades · grafo do commit `4ff3ffc9`
-- comunidades maiores: react (306), card.tsx (251), ref_https (220), badge.tsx (217), logger (185), App.tsx (152), templateSkillLinkService.ts (142), lucide-react (135), VendorsPage.tsx (125), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (113), agent-workflow-runner/index.ts (113), getWorkspaceId (110)
+- 16268 nós · 41638 arestas · 1440 comunidades · grafo do commit `4b8b6218`
+- comunidades maiores: lucide-react (355), react (350), App.tsx (248), logger.ts (169), agentTypes.ts (144), ref_https (144), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (130), cn (130), VendorsPage.tsx (123), PostmortemsPage.tsx (106), .from (104), services/index.ts (104)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (47)
+- supabase/deployment-manifest.json (48)
 - package-lock.json (26)
 - package.json (25)
 - src/integrations/supabase/types.ts (13)
@@ -591,6 +591,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-02 `4b8b621` fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)
+- 2026-12-02 `4c03869` docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)
+- 2026-12-02 `b16c70c` docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)
 - 2026-12-02 `4ff3ffc` fix(workflows): salvar etapas que falharam deixa de virar "Canvas salvo!" (etapas 085/086/087) (#319)
 - 2026-12-02 `ef57aba` test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)
 - 2026-12-02 `742e7fe` fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)
@@ -603,9 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `af6ba3c` docs(qa): estado real do plano, medido em produção (#306)
 - 2026-12-02 `b866366` fix(seguranca): portão de identidade único nas edges de job (#298)
 - 2026-12-02 `de19419` fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)
-- 2026-12-02 `58d1147` fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)
-- 2026-12-02 `9307085` fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)
-- 2026-12-02 `d413842` fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

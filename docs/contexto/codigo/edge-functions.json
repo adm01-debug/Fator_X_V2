@@ -2756,7 +2756,7 @@
    "nome": "validate-access",
    "entrada": "supabase/functions/validate-access/index.ts",
    "arquivos": 1,
-   "linhas": 172,
+   "linhas": 203,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

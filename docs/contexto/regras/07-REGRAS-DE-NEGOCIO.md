@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ff3ffc9fa` · branch `main` · 2026-12-02 18:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4b8b621871` · branch `main` · 2026-12-02 18:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2249,7 +2249,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **ValidateAccessBodySchema** (`supabase/functions/validate-access/index.ts`, z.object):
   ```ts
-  { workspace_id: z.string().uuid().nullable().optional(), user_id: z.string().uuid().nullable().optional(), }
+  { workspace_id: z.string().uuid().nullable().optional(), }
   ```
 - **VisualSearchBodySchema** (`supabase/functions/visual-search/index.ts`, z.object):
   ```ts
@@ -4864,4 +4864,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +198 linhas — lista completa em `context.json` | |
+| … +200 linhas — lista completa em `context.json` | |

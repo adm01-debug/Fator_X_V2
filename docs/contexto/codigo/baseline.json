@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ff3ffc9faecd4a5f7b16a2c2f7ee27623e1ab2b",
+  "commit": "4b8b62187162797c39352c0c114daff919e03215",
   "branch": "main",
-  "data_commit": "2026-12-02T15:21:04-03:00",
+  "data_commit": "2026-12-02T18:54:31Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4b8b621",
+    "data": "2026-12-02",
+    "assunto": "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)"
+   },
+   {
+    "sha": "4c03869",
+    "data": "2026-12-02",
+    "assunto": "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)"
+   },
+   {
+    "sha": "b16c70c",
+    "data": "2026-12-02",
+    "assunto": "docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)"
+   },
    {
     "sha": "4ff3ffc",
     "data": "2026-12-02",
@@ -116,28 +131,13 @@
     "sha": "bdbbf21",
     "data": "2026-12-02",
     "assunto": "chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)"
-   },
-   {
-    "sha": "709d91d",
-    "data": "2026-12-01",
-    "assunto": "fix(slack): dispatcher exige credencial e filiação no workspace do alerta (#290)"
-   },
-   {
-    "sha": "15987ae",
-    "data": "2026-12-01",
-    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#287)"
-   },
-   {
-    "sha": "7037687",
-    "data": "2026-11-30",
-    "assunto": "fix(ui): corrige closures obsoletas em agentes, segurança e DataHub (resgate pr19) (#283)"
    }
   ],
-  "arquivos_mudados_7d": 294,
+  "arquivos_mudados_7d": 299,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "arquivo": "package-lock.json",
@@ -278,6 +278,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/pages/FineTuningPage.tsx",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/crm-enrich/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 191
+    "commits": 194
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2140,
   "arquivos_codigo": 1514,
-  "linhas_codigo": 332138,
+  "linhas_codigo": 332169,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 139,
-   "linhas": 34505
+   "linhas": 34536
   },
   "tailwind.config.ts": {
    "arquivos": 1,
