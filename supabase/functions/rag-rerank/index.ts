@@ -28,9 +28,9 @@ serve(async (req) => {
 
   try {
     // ═══ Auth ═══
-    const auth = await authenticateRequest(req);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    const { user, supabase, workspaceId } = auth;
 
     // ═══ Rate Limiting ═══
     const identifier = getRateLimitIdentifier(req, user.id);
@@ -42,13 +42,20 @@ serve(async (req) => {
     if (parsed.error) return parsed.error;
     const { query, chunks, top_k: topK } = parsed.data;
 
-    // ═══ Workspace lookup ═══
-    const { data: members } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1);
-    const wsId = members?.[0]?.workspace_id;
+    // ═══ Workspace ═══
+    // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10). Aqui havia
+    //   .from('workspace_members').select('workspace_id').eq('user_id', user.id).limit(1)
+    // SEM `order()`. Para quem participa de mais de um workspace, a chave lida logo
+    // abaixo — e portanto a conta cobrada pelo rerank — era a do workspace que o
+    // Postgres devolvesse primeiro, e isso pode mudar entre dois pedidos identicos.
+    // E quando saia `undefined`, as camadas de rerank eram puladas e a resposta vinha
+    // `original_order`: degradava em silencio, sem dizer que nao reordenou nada.
+    //
+    // A resolucao passa a ser UMA, no helper, com `requireWorkspace` ligado: workspace
+    // ausente vira 403 com motivo, em vez de resultado pior calado. Medido em producao
+    // em 02/12/2026: 0 usuarios sem linha em `workspace_members`, entao o 403 nao
+    // tira funcionalidade de ninguem hoje.
+    const wsId = workspaceId ?? undefined;
     const hfConfig = await loadHfConfig(supabase, wsId);
 
     // ═══ Reranking Pipeline (3 layers) ═══
