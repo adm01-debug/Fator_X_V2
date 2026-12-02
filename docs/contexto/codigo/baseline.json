@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4b8b62187162797c39352c0c114daff919e03215",
+  "commit": "23e84030c85d4f96165e582acc8ea4d12bc14e89",
   "branch": "main",
-  "data_commit": "2026-12-02T18:54:31Z",
+  "data_commit": "2026-12-02T18:56:26Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "23e8403",
+    "data": "2026-12-02",
+    "assunto": "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)"
+   },
    {
     "sha": "4b8b621",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "fa0f264",
     "data": "2026-12-02",
     "assunto": "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)"
-   },
-   {
-    "sha": "bdbbf21",
-    "data": "2026-12-02",
-    "assunto": "chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)"
    }
   ],
-  "arquivos_mudados_7d": 299,
+  "arquivos_mudados_7d": 301,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 194
+    "commits": 195
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2140,
-  "arquivos_codigo": 1514,
-  "linhas_codigo": 332169,
+  "arquivos_total": 2141,
+  "arquivos_codigo": 1515,
+  "linhas_codigo": 332328,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 279,
+  "testes": 280,
   "workflows": 15,
   "scripts": 47,
   "docs_md": 147
@@ -520,15 +520,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 34888
+   "linhas": 34944
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 229,
-   "linhas": 33058
+   "arquivos": 230,
+   "linhas": 33161
   },
   "src/tests": {
    "arquivos": 2,

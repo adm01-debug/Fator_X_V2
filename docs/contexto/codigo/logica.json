@@ -5802,7 +5802,7 @@
     "uploadDocument"
    ],
    "export_default": null,
-   "linhas": 367,
+   "linhas": 423,
    "tabelas": [
     "chunks",
     "document_ingestion_events",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4b8b621871` · branch `main` · 2026-12-02 18:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `23e84030c8` · branch `main` · 2026-12-02 19:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4119,7 +4119,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3262 testes em 252 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3269 testes em 253 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4284,6 +4284,7 @@ _nenhum item encontrado_
 | `src/test/skill-recommender-pending.test.ts` | 7 | computePendingSkillIds · filtra as já instaladas · preserva a ordem de ranking · remove duplicatas … |
 | `src/test/skills-selection-diff.test.ts` | 7 | computeSkillSelectionDiff · detecta adições e remoções · seleção idêntica é no-op · limpar a seleção remove tudo … |
 | `src/test/template-skill-links-rebuild.test.ts` | 7 | rebuildTemplateSkillLinks · remove apenas vínculos automáticos ativos, preservando curadoria manual · ressuscita vínculos soft-deletados zerando deleted_at/deleted_by · grava somente vínculos com origem automática … |
+| `src/test/upload-sem-upsert.test.ts` | 7 | upload de documento — sem upsert · o upload não pede upsert · o caminho do objeto continua incluindo o id da ingestão (nunca colide) · a retentativa não reenvia o arquivo … |
 | `src/test/whatsapp-outbound.test.ts` | 7 | whatsappOutboundService — sendWhatsAppMessage · delegates to the whatsapp-outbound edge and returns its result · sends an image message with caption · sends a document message … |
 | `src/test/workflow-checkpoint.test.ts` | 7 | workflowCheckpointService — types · WorkflowExecution interface has expected shape · WorkflowCheckpoint interface has expected shape · CheckpointCreateInput allows optional fields … |
 | `supabase/functions/geo-code/geo.test.ts` | 7 | mapboxGeocode: normaliza endereço completo · mapboxReverse: inverte coordenadas · mapboxGeocode: sem resultados lança erro · mapboxGeocode: erro HTTP lança … |

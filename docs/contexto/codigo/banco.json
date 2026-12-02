@@ -1459,7 +1459,7 @@
   {
    "nome": "knowledge-uploads",
    "criado_em_sql": false,
-   "usado_em": 3
+   "usado_em": 4
   },
   {
    "nome": "storage_bucket",

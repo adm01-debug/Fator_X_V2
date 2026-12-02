@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4b8b62187162797c39352c0c114daff919e03215",
+  "sha": "23e84030c85d4f96165e582acc8ea4d12bc14e89",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 18:57 UTC",
-  "files_total": 2145,
-  "code_files": 1907,
-  "code_lines": 377734
+  "generated_at": "2026-12-02 19:01 UTC",
+  "files_total": 2146,
+  "code_files": 1908,
+  "code_lines": 377893
  },
  "version": "1.3.2",
- "facts_hash": "6fc8fe5f6e2e141a",
+ "facts_hash": "b07d7c958799ce34",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 736,
+   ".ts": 737,
    ".tsx": 718,
    ".sql": 392,
    ".mjs": 49,
@@ -63195,7 +63195,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 34888,
+   "lines": 34944,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63531,8 +63531,8 @@
   },
   {
    "module": "src/test",
-   "files": 229,
-   "lines": 33058,
+   "files": 230,
+   "lines": 33161,
    "tables": [
     "tabela"
    ],
@@ -68457,6 +68457,7 @@
    "knowledge-uploads": [
     "src/services/documentIngestionService.ts",
     "src/services/notebookPodcastsService.ts",
+    "src/test/upload-sem-upsert.test.ts",
     "supabase/functions/doc-parse/index.ts",
     "supabase/functions/notebook-podcast-generate/index.ts"
    ],
@@ -118384,6 +118385,34 @@
     "name": "legacy addLegacySpan stores OTel attributes"
    },
    {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "upload de documento — sem upsert"
+   },
+   {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "o upload não pede upsert"
+   },
+   {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "o caminho do objeto continua incluindo o id da ingestão (nunca colide)"
+   },
+   {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "a retentativa não reenvia o arquivo"
+   },
+   {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "o segundo escritor do bucket MANTÉM upsert, porque lá ele é necessário"
+   },
+   {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "nenhum escritor novo sob RLS entrou no bucket sem decisão"
+   },
+   {
+    "file": "src/test/upload-sem-upsert.test.ts",
+    "name": "o comentário que afirmava reupload foi corrigido"
+   },
+   {
     "file": "src/test/use-mobile.test.ts",
     "name": "useIsMobile"
    },
@@ -141683,10 +141712,12 @@
    "src/pages/DeploymentsPage.tsx",
    "src/pages/PartitioningDocsPage.tsx",
    "src/services/crmCadenceService.ts",
+   "src/services/documentIngestionService.ts",
    "src/services/presets/connectorPresets.ts",
    "src/services/presets/credentialPresets.ts",
    "src/services/secretsRotationService.ts",
    "src/services/securityService.ts",
+   "src/test/upload-sem-upsert.test.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/breakerEvents.ts",
    "supabase/functions/_shared/callerIdentity.ts",
@@ -177213,7 +177244,7 @@
   },
   "src/services/documentIngestionService.ts": {
    "path": "src/services/documentIngestionService.ts",
-   "lines": 367,
+   "lines": 423,
    "exports": [
     "type IngestionStatus",
     "type ExtractionMethod",
@@ -177395,7 +177426,8 @@
    "pagination": [
     "200",
     "50"
-   ]
+   ],
+   "uses_service_role": true
   },
   "src/services/drDrillService.ts": {
    "path": "src/services/drDrillService.ts",
@@ -189325,6 +189357,28 @@
     "legacy tracer.startTrace + addSpan + endTrace works",
     "legacy addLegacySpan stores OTel attributes"
    ]
+  },
+  "src/test/upload-sem-upsert.test.ts": {
+   "path": "src/test/upload-sem-upsert.test.ts",
+   "lines": 103,
+   "is_test": true,
+   "storage": [
+    "knowledge-uploads"
+   ],
+   "rule_comments": [
+    "ampliar permissão de escrita para habilitar um caminho que ninguém usa. Este guard",
+    "decisão \"upsert ou não\" ser tomada de propósito, com a regra acima na mão."
+   ],
+   "tests": [
+    "upload de documento — sem upsert",
+    "o upload não pede upsert",
+    "o caminho do objeto continua incluindo o id da ingestão (nunca colide)",
+    "a retentativa não reenvia o arquivo",
+    "o segundo escritor do bucket MANTÉM upsert, porque lá ele é necessário",
+    "nenhum escritor novo sob RLS entrou no bucket sem decisão",
+    "o comentário que afirmava reupload foi corrigido"
+   ],
+   "uses_service_role": true
   },
   "src/test/use-mobile.test.ts": {
    "path": "src/test/use-mobile.test.ts",
@@ -201691,10 +201745,20 @@
   }
  },
  "git": {
-  "sha": "4b8b62187162797c39352c0c114daff919e03215",
+  "sha": "23e84030c85d4f96165e582acc8ea4d12bc14e89",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "23e8403",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)",
+    "files": [
+     "src/services/documentIngestionService.ts",
+     "src/test/upload-sem-upsert.test.ts"
+    ]
+   },
    {
     "sha": "4b8b621",
     "date": "2026-12-02",
@@ -202019,15 +202083,6 @@
     "files": [
      "AGENTS.md"
     ]
-   },
-   {
-    "sha": "dd3057e",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(menu): remove entradas duplicadas de Roteamento e Pentests (#276)",
-    "files": [
-     "src/components/layout/AppSidebar.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -202050,6 +202105,14 @@
    [
     "supabase/functions/agent-workflow-runner/index.ts",
     2
+   ],
+   [
+    "src/services/documentIngestionService.ts",
+    1
+   ],
+   [
+    "src/test/upload-sem-upsert.test.ts",
+    1
    ],
    [
     "supabase/functions/validate-access/index.ts",
@@ -202101,14 +202164,6 @@
    ],
    [
     "src/stores/agentBuilderStore.ts",
-    1
-   ],
-   [
-    "src/test/agente-builder-nao-move-workspace.test.ts",
-    1
-   ],
-   [
-    "src/test/agente-exige-workspace.test.ts",
     1
    ]
   ]
