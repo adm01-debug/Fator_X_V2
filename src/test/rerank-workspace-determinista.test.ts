@@ -18,6 +18,12 @@ import { resolve } from 'path';
  */
 const RERANKERS = ['rag-rerank', 'rag-rerank-v2'];
 
+/** Lê um arquivo do repo pelo caminho, sem comentários. */
+function lerFn2(caminho: string): string {
+  const bruto = readFileSync(resolve(process.cwd(), caminho), 'utf-8');
+  return bruto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+}
+
 function lerFn(nome: string): string {
   const bruto = readFileSync(
     resolve(process.cwd(), `supabase/functions/${nome}/index.ts`),
@@ -59,6 +65,22 @@ describe('rerank — workspace resolvido num só lugar', () => {
       expect(corpo, `${fn}: corpo validado antes de autenticar`).toBeGreaterThan(rate);
     });
   }
+
+  it('o helper onde a resolução foi centralizada é determinístico', () => {
+    // Regressão que a revisão adversarial pegou: centralizar a resolução em
+    // `authenticateRequest` não resolvia nada enquanto a escolha LÁ continuasse
+    // arbitrária — só movia o sorteio para um lugar só. `id` é o único desempate
+    // garantido: `invited_at` e `created_at` são nuláveis nesta tabela.
+    const auth = lerFn2('supabase/functions/_shared/auth.ts');
+    const i = auth.indexOf("from('workspace_members')");
+    expect(i, 'consulta de filiação não encontrada no helper').toBeGreaterThan(-1);
+    const trecho = auth.slice(i, auth.indexOf('.limit(', i));
+    expect(
+      trecho,
+      'o helper voltou a escolher workspace sem order(): o não-determinismo só mudou de lugar',
+    ).toMatch(/\.order\('id'/);
+    expect(trecho).toMatch(/\.order\('invited_at'/);
+  });
 
   it('as três camadas de rerank seguem de pé nas duas', () => {
     // O plano manda não mexer na cadeia Cohere -> modelo local -> ordem original.
