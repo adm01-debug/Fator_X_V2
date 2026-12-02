@@ -1034,7 +1034,7 @@ const App = () => {
                       path="/sso"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="settings.write">
                             <EnterpriseSSOPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1044,7 +1044,7 @@ const App = () => {
                       path="/residency"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="settings.write">
                             <DataResidencyPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1425,7 +1425,7 @@ const App = () => {
                       path="/security/ip-whitelist"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="settings.write">
                             <IPWhitelistPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1435,7 +1435,7 @@ const App = () => {
                       path="/governance/freeze-windows"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="settings.write">
                             <FreezeWindowsPage />
                           </ProtectedRoute>
                         </SafePage>
