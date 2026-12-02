@@ -5,6 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
 import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
+import { toast } from 'sonner';
+import { getWorkspaceId } from '@/lib/agentService';
 import type { DbRow } from '@/types/dbRow';
 
 export interface PlaygroundSeed {
@@ -149,7 +151,25 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     }
 
     const agent = get().agent;
-    const row = agentToDbRow(agent, user.id);
+
+    // Etapa 083 do docs/qa/04-PLANO.md (DATA-02). O botao "Salvar" do builder nao passa
+    // por `saveAgent` do service: monta a linha com `agentToDbRow`, que fazia
+    // `workspace_id: workspace_id || undefined`. E `dbRowToAgent` nao le `workspace_id`
+    // do banco, entao o campo chegava sempre vazio aqui e o agente nascia orfao de
+    // workspace. Resolver o inquilino antes de montar a linha, e falhar alto, e o que
+    // os outros ~20 chamadores de `getWorkspaceId()` ja fazem.
+    let workspaceId: string;
+    try {
+      workspaceId = await getWorkspaceId();
+    } catch {
+      set({ isSaving: false });
+      toast.error('Não foi possível identificar o workspace', {
+        description: 'O agente não foi salvo. Entre em um workspace antes de salvar.',
+      });
+      return;
+    }
+
+    const row = agentToDbRow({ ...agent, workspace_id: workspaceId }, user.id);
     let autoSummary = '';
 
     let error;
