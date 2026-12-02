@@ -140,6 +140,28 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
+    // Etapa 074 do docs/qa/04-PLANO.md (TEN-03, parte 1 de 3). A function autentica o
+    // usuario e DEPOIS le o grafo por id com a chave de servico, sem condicao de
+    // inquilino. Com isso, qualquer usuario autenticado que tenha um `graph_id`
+    // executava o grafo de outro cliente, lia a persona e a missao dos agentes dele e
+    // gravava a execucao no workspace alheio (`workspace_id: graph.workspace_id`).
+    // A checagem usa o client do USUARIO de proposito: assim a propria RLS de
+    // `workspace_members` e a segunda barreira, em vez de depender so desta linha.
+    const { data: membership } = await userClient
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', user.id)
+      .eq('workspace_id', graph.workspace_id)
+      .maybeSingle();
+    if (!membership) {
+      // 404 e nao 403 de proposito: responder 403 confirmaria que o uuid existe, o que
+      // transforma a function num oraculo de grafos de outros clientes.
+      return new Response(JSON.stringify({ error: 'Graph not found' }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const nodes: GraphNode[] = graph.nodes || [];
     const edges: GraphEdge[] = graph.edges || [];
     const entryId: string = graph.entry_node_id || nodes[0]?.id;
