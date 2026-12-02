@@ -109,6 +109,18 @@ export async function removeMember(workspaceId: string, userId: string) {
     .eq('user_id', userId);
 
   if (error) throw error;
+
+  // Achado RBAC-08: apagar so de `workspace_members` deixava a linha de `user_roles`
+  // viva, e e ela que o `useRBAC` le — o membro saia da lista e continuava com o
+  // privilegio. Com a atribuicao de papel ligada (etapa 057), conceder sem conseguir
+  // revogar seria pior que nao conceder.
+  const { error: roleError } = await supabaseExternal
+    .from('user_roles')
+    .delete()
+    .eq('workspace_id', workspaceId)
+    .eq('user_id', userId);
+
+  if (roleError) throw roleError;
 }
 
 export async function getPendingInvites(email: string) {
@@ -122,7 +134,9 @@ export async function getPendingInvites(email: string) {
 }
 
 export async function acceptInvite(memberId: string) {
-  const { error } = await supabaseExternal.rpc('accept_workspace_invitation', { p_member_id: memberId });
+  const { error } = await supabaseExternal.rpc('accept_workspace_invitation', {
+    p_member_id: memberId,
+  });
   if (error) throw error;
 }
 
@@ -134,6 +148,49 @@ export async function updateMemberRole(workspaceId: string, userId: string, newR
     .eq('user_id', userId);
 
   if (error) throw error;
+}
+
+/**
+ * Etapa 057 do docs/qa/04-PLANO.md — atribuir papel a um membro.
+ *
+ * Por que escreve nas DUAS tabelas: existem dois registros de papel e eles tem
+ * leitores diferentes. `user_roles.role_key` e o que o `useRBAC` le, e portanto o que
+ * abre (ou nao) as rotas com `ProtectedRoute`; `workspace_members.role` e o que a tela
+ * de time mostra. Escrever so em um deixa a tela dizendo uma coisa e a permissao
+ * fazendo outra — foi medido em producao: `workspace_members` tem 6 linhas `admin` e 1
+ * `workspace_admin`, enquanto `user_roles` tem 4 linhas, todas `workspace_admin`.
+ *
+ * O vocabulario oficial e o `RoleKey` (`workspace_admin`, `agent_editor`,
+ * `agent_viewer`, `operator`, `auditor`), porque e o que decide permissao. `admin`,
+ * `editor` e `viewer` sao resquicio do registro antigo e nao sao oferecidos aqui.
+ *
+ * `user_roles` vem primeiro de proposito: se a segunda escrita falhar, o membro fica
+ * com o papel correto no lugar que decide acesso e a tela mostra o rotulo antigo, o que
+ * e visivel e corrigivel. Na ordem inversa, a tela mentiria sobre o acesso.
+ */
+export async function setMemberRole(
+  workspaceId: string,
+  userId: string,
+  newRole: RoleKey,
+): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { error: roleError } = await supabaseExternal.from('user_roles').upsert(
+    {
+      user_id: userId,
+      workspace_id: workspaceId,
+      role_key: newRole,
+      role: newRole,
+      assigned_by: user.id,
+    },
+    { onConflict: 'user_id,workspace_id' },
+  );
+  if (roleError) throw roleError;
+
+  await updateMemberRole(workspaceId, userId, newRole);
 }
 
 export async function insertWorkspaceMember(member: {
