@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+
+/**
+ * Gate de dependencias: separa vulnerabilidade de runtime de vulnerabilidade de
+ * dev e torna cada excecao visivel e datada.
+ *
+ * Por que existe: o check `Security Audit` era `npm audit --audit-level=critical
+ * --omit=dev` (.github/workflows/ci.yml:30). O limiar global foi escolhido para
+ * acomodar UMA excecao conhecida (react-router, sem release limpo) e, com isso,
+ * passou a liberar tudo que nao fosse critico — inclusive `high` de runtime.
+ *
+ * Comportamento:
+ *  - falha com qualquer `high`/`critical` de RUNTIME que nao esteja no baseline;
+ *  - apenas relata as que existem so em dev (nao vao para o navegador);
+ *  - falha quando uma entrada do baseline tem `revisar_em` no passado — e isso
+ *    que impede a excecao de virar permanente.
+ *
+ * Nao e ligado em workflow nenhum nesta etapa (ver etapa 058 do plano).
+ */
+
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+import { resolverExecutavel } from '../lib/seguranca-processo.mjs';
+
+const SCHEMA_VERSION = 1;
+const BASELINE_PADRAO = 'scripts/ci/audit-baseline.json';
+const SEVERIDADES_BLOQUEANTES = new Set(['high', 'critical']);
+const CAMPOS_OBRIGATORIOS = ['advisory', 'pacote', 'motivo', 'revisar_em'];
+
+/** Extrai {pacote, severidade, faixa, advisories} do JSON do `npm audit`. */
+export function extrairVulnerabilidades(relatorio) {
+  const vulnerabilidades = relatorio?.vulnerabilities ?? {};
+  return Object.entries(vulnerabilidades)
+    .map(([pacote, dados]) => ({
+      pacote,
+      severidade: String(dados?.severity ?? 'info'),
+      faixa: String(dados?.range ?? ''),
+      advisories: (Array.isArray(dados?.via) ? dados.via : [])
+        .filter((via) => via && typeof via === 'object' && via.url)
+        .map((via) => String(via.url))
+        .sort((a, b) => a.localeCompare(b)),
+    }))
+    .filter((v) => SEVERIDADES_BLOQUEANTES.has(v.severidade))
+    .sort((a, b) => a.pacote.localeCompare(b.pacote));
+}
+
+/** O identificador do advisory (GHSA-...) dentro da URL. */
+export function idDoAdvisory(url) {
+  const match = /GHSA-[0-9a-z-]+/iu.exec(String(url ?? ''));
+  return match ? match[0] : String(url ?? '');
+}
+
+/** Erros estruturais e excecoes vencidas do baseline. */
+export function validarBaseline(baseline, hoje) {
+  const erros = [];
+  const entradas = Array.isArray(baseline?.excecoes) ? baseline.excecoes : [];
+  if (!Array.isArray(baseline?.excecoes)) {
+    erros.push('baseline sem a lista `excecoes`');
+    return { erros, entradas: [] };
+  }
+  for (const [indice, entrada] of entradas.entries()) {
+    for (const campo of CAMPOS_OBRIGATORIOS) {
+      if (!entrada?.[campo]) erros.push(`excecoes[${indice}]: campo \`${campo}\` ausente`);
+    }
+    const revisarEm = String(entrada?.revisar_em ?? '');
+    if (revisarEm && !/^\d{4}-\d{2}-\d{2}$/u.test(revisarEm)) {
+      erros.push(`excecoes[${indice}]: \`revisar_em\` precisa ser AAAA-MM-DD`);
+    } else if (revisarEm && revisarEm < hoje) {
+      erros.push(
+        `excecoes[${indice}]: excecao de \`${entrada.pacote}\` venceu em ${revisarEm} — revise ou remova`,
+      );
+    }
+  }
+  return { erros, entradas };
+}
+
+/**
+ * Compara a medicao com o baseline.
+ * `runtime` e `completo` sao os JSONs de `npm audit --omit=dev` e `npm audit`.
+ */
+export function avaliar({ runtime, completo, baseline, hoje }) {
+  const { erros: errosBaseline, entradas } = validarBaseline(baseline, hoje);
+  const aceitos = new Set(entradas.map((e) => idDoAdvisory(e.advisory)));
+
+  const deRuntime = extrairVulnerabilidades(runtime);
+  const bloqueios = [];
+  const aceitas = [];
+  for (const vuln of deRuntime) {
+    const todosAceitos =
+      vuln.advisories.length > 0 && vuln.advisories.every((url) => aceitos.has(idDoAdvisory(url)));
+    (todosAceitos ? aceitas : bloqueios).push(vuln);
+  }
+
+  const pacotesRuntime = new Set(deRuntime.map((v) => v.pacote));
+  const somenteDev = extrairVulnerabilidades(completo).filter((v) => !pacotesRuntime.has(v.pacote));
+
+  return { bloqueios, aceitas, somenteDev, errosBaseline };
+}
+
+function rodarAudit(raiz, argumentos) {
+  const resultado = spawnSync(resolverExecutavel('npm'), ['audit', '--json', ...argumentos], {
+    cwd: raiz,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  // `npm audit` sai !=0 quando encontra algo; o relatorio vem no stdout de todo jeito.
+  const saida = resultado.stdout ?? '';
+  if (!saida.trim()) {
+    throw new Error(`npm audit nao produziu relatorio: ${resultado.stderr ?? 'sem stderr'}`);
+  }
+  return JSON.parse(saida);
+}
+
+function hojeIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function main(raiz = process.cwd(), argv = process.argv.slice(2)) {
+  const caminhoBaseline = path.join(raiz, BASELINE_PADRAO);
+  const baseline = existsSync(caminhoBaseline)
+    ? JSON.parse(readFileSync(caminhoBaseline, 'utf8'))
+    : { schema_version: SCHEMA_VERSION, excecoes: [] };
+
+  const runtime = rodarAudit(raiz, ['--omit=dev']);
+  const completo = rodarAudit(raiz, []);
+  const { bloqueios, aceitas, somenteDev, errosBaseline } = avaliar({
+    runtime,
+    completo,
+    baseline,
+    hoje: hojeIso(),
+  });
+
+  for (const vuln of somenteDev) {
+    console.log(`DEV (nao bloqueia): ${vuln.severidade} ${vuln.pacote} ${vuln.faixa}`);
+  }
+  for (const vuln of aceitas) {
+    console.log(`ACEITA no baseline: ${vuln.severidade} ${vuln.pacote} ${vuln.faixa}`);
+  }
+
+  if (argv.includes('--relatorio')) {
+    console.log(JSON.stringify({ bloqueios, aceitas, somenteDev, errosBaseline }, null, 2));
+  }
+
+  let codigo = 0;
+  if (errosBaseline.length > 0) {
+    console.error(`FALHA: ${BASELINE_PADRAO} invalido ou com excecao vencida:`);
+    for (const erro of errosBaseline) console.error(`  ${erro}`);
+    codigo = 1;
+  }
+  if (bloqueios.length > 0) {
+    console.error(`FALHA: ${bloqueios.length} vulnerabilidade(s) high/critical de RUNTIME sem excecao:`);
+    for (const vuln of bloqueios) {
+      console.error(`  ${vuln.severidade} ${vuln.pacote} ${vuln.faixa} ${vuln.advisories.join(' ')}`);
+    }
+    console.error(`Corrija a dependencia, ou registre a excecao em ${BASELINE_PADRAO} com motivo e revisar_em.`);
+    codigo = 1;
+  }
+  if (codigo === 0) {
+    console.log('OK: nenhuma vulnerabilidade high/critical de runtime fora do baseline.');
+  }
+  return codigo;
+}
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  process.exit(main());
+}
