@@ -4,6 +4,12 @@
 > Commit auditado: `d912348` (= `origin/main` em 2026-11-21T19:41Z) · Auditoria executada em 2026-11-22/23
 > **Sessão somente leitura.** Nenhum arquivo do repositório foi alterado, nenhuma migration aplicada,
 > nenhuma escrita em banco, storage ou serviço externo. `git status --porcelain` vazio ao fim de cada fase.
+>
+> **⚠️ Fotografia de 21–23/11/2026.** De lá para cá 115 pull requests entraram na `main` e os números abaixo
+> se moveram — por exemplo: 89 edge functions passaram a 88 (`migrate-helper` foi apagada), `vercel.json`
+> passou a existir, e os arquivos de migration passaram de 338 a 384 (medido agora com `ls supabase/migrations/ | wc -l`). O inventário **não** foi refeito; o que foi refeito é
+> a conferência dos achados, em `docs/qa/06-REVALIDACAO.md`. Para contagem de hoje, meça de novo; para saber
+> se um defeito ainda existe, use o `06-REVALIDACAO.md`.
 
 ## Como ler este arquivo
 
