@@ -47,8 +47,8 @@ export function generateBackupCodes(count = BACKUP_CODE_COUNT): string[] {
 
   const proximoByte = (): number => {
     if (cursor >= buffer.length) {
-      // Lote folgado: com 31/256 de descarte, 64 bytes bastam para 10 símbolos
-      // com margem larga, e o laço repõe se faltar.
+      // Lote folgado: com 8/256 de descarte (bytes 248..255), 64 bytes bastam
+      // para 10 símbolos com margem larga, e o laço repõe se faltar.
       buffer = new Uint8Array(64);
       crypto.getRandomValues(buffer);
       cursor = 0;
