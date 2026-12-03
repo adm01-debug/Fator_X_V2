@@ -1,17 +1,17 @@
 # Graph Report - Fator_X_V2  (2026-12-03)
 
 ## Corpus Check
-- 2111 files · ~2,009,462 words
+- 2111 files · ~2,009,586 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 10, .toml 5, .css 3)
 
 ## Summary
-- 16442 nodes · 42008 edges · 1438 communities (690 shown, 748 thin omitted)
+- 16442 nodes · 42009 edges · 1438 communities (690 shown, 748 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 2256 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `adf3eb27`
+- Built from commit: `c5faa115`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

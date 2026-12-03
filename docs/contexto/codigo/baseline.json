@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
+  "commit": "c5faa115d0ba4bddc7baa25a9113098c20123a4d",
   "branch": "main",
-  "data_commit": "2026-12-03T16:34:56-03:00",
+  "data_commit": "2026-12-03T16:48:25-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c5faa11",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)"
+   },
    {
     "sha": "adf3eb2",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "519670c",
     "data": "2026-12-03",
     "assunto": "docs(qa): varredura de segredos no histórico completo do Git (etapa 005) (#337)"
-   },
-   {
-    "sha": "aa46f5c",
-    "data": "2026-12-03",
-    "assunto": "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)"
    }
   ],
-  "arquivos_mudados_7d": 373,
+  "arquivos_mudados_7d": 374,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 235
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2177,
   "arquivos_codigo": 1548,
-  "linhas_codigo": 337938,
+  "linhas_codigo": 338002,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35398
+   "linhas": 35462
   },
   "tailwind.config.ts": {
    "arquivos": 1,

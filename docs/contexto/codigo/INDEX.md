@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `adf3eb278c6144d35e10c485ee8647ae07e1fabe` (2026-12-03T16:34:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c5faa115d0ba4bddc7baa25a9113098c20123a4d` (2026-12-03T16:48:25-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2177 |
 | arquivos_codigo | 1548 |
-| linhas_codigo | 337938 |
+| linhas_codigo | 338002 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16442 nós · 42008 arestas · 1438 comunidades · grafo do commit `adf3eb27`
+- 16442 nós · 42009 arestas · 1438 comunidades · grafo do commit `c5faa115`
 - comunidades maiores: lucide-react (294), App.tsx (265), logger.ts (222), input.tsx (216), ref_https (205), react (202), agentTypes.ts (171), VendorsPage.tsx (139), templateSkillLinkService.ts (136), cn (135), mod.ts (118), vitest (115)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (61)
+- supabase/deployment-manifest.json (62)
 - package-lock.json (30)
 - package.json (28)
 - docs/migration/MATRIZ_EDGE_TABELA.md (17)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-03 `c5faa11` fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)
 - 2026-12-03 `adf3eb2` fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)
 - 2026-12-03 `f3d1d1f` fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)
 - 2026-12-03 `e3d32c9` fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `999f7ff` fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)
 - 2026-12-03 `95f4ada` feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)
 - 2026-12-03 `95da066` fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)
-- 2026-12-03 `cd45844` fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

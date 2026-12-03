@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `adf3eb278c` · branch `main` · 2026-12-03 19:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5faa115d0` · branch `main` · 2026-12-03 19:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1906,7 +1906,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **A2ATaskSchema** (`supabase/functions/a2a-server/index.ts`, z.object):
   ```ts
-  { message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z.array(z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), })).min(1).max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }
+  { message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z .array( z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), }), ) .min(1) .max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }
   ```
 - **BuilderBodySchema** (`supabase/functions/agent-conversational-builder/index.ts`, z.object):
   ```ts

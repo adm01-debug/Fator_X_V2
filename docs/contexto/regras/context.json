@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
+  "sha": "c5faa115d0ba4bddc7baa25a9113098c20123a4d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 19:36 UTC",
+  "generated_at": "2026-12-03 19:48 UTC",
   "files_total": 2182,
   "code_files": 1942,
-  "code_lines": 383592
+  "code_lines": 383656
  },
  "version": "1.3.2",
- "facts_hash": "7642d4a5ed76964a",
+ "facts_hash": "8e7851009d1e7f15",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63795,7 +63795,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 35398,
+   "lines": 35462,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -69923,7 +69923,7 @@
     "file": "supabase/functions/a2a-server/index.ts",
     "name": "A2ATaskSchema",
     "kind": "object",
-    "body": "{ message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z.array(z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), })).min(1).max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }",
+    "body": "{ message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z .array( z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), }), ) .min(1) .max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -192923,7 +192923,7 @@
   },
   "supabase/functions/a2a-server/index.ts": {
    "path": "supabase/functions/a2a-server/index.ts",
-   "lines": 259,
+   "lines": 323,
    "tables": [
     {
      "table": "agents",
@@ -192956,7 +192956,7 @@
     {
      "name": "A2ATaskSchema",
      "kind": "object",
-     "body": "{ message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z.array(z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), })).min(1).max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }",
+     "body": "{ message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z .array( z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), }), ) .min(1) .max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }",
      "refines": [],
      "chain": []
     }
@@ -203626,10 +203626,20 @@
   }
  },
  "git": {
-  "sha": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
+  "sha": "c5faa115d0ba4bddc7baa25a9113098c20123a4d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c5faa11",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/a2a-server/index.ts"
+    ]
+   },
    {
     "sha": "adf3eb2",
     "date": "2026-12-03",
@@ -203952,22 +203962,12 @@
      "src/components/knowledge/IngestionLogsPanel.tsx",
      "src/test/logs-ingestao-reais.test.tsx"
     ]
-   },
-   {
-    "sha": "f8ac33e",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(metricas): card de cobertura para de afirmar um backfill que não existe (etapa 172) (#356)",
-    "files": [
-     "src/components/metrics/EmbeddingCoverageCard.tsx",
-     "src/test/cobertura-embedding-sem-cron.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    8
+    9
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -203980,6 +203980,10 @@
    [
     "src/hooks/useCurrentWorkspace.ts",
     2
+   ],
+   [
+    "supabase/functions/a2a-server/index.ts",
+    1
    ],
    [
     "supabase/functions/agent-conversational-builder/index.ts",
@@ -204039,10 +204043,6 @@
    ],
    [
     "src/test/workspace-sem-filtro-usuario.test.ts",
-    1
-   ],
-   [
-    "src/App.tsx",
     1
    ]
   ]

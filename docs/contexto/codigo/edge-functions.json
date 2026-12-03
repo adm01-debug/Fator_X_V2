@@ -54,7 +54,7 @@
    "nome": "a2a-server",
    "entrada": "supabase/functions/a2a-server/index.ts",
    "arquivos": 1,
-   "linhas": 259,
+   "linhas": 323,
    "verify_jwt": true,
    "metodos": [
     "GET",

@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
+ "commit_do_grafo": "c5faa115d0ba4bddc7baa25a9113098c20123a4d",
  "grafo_atual": true,
  "nos": 16442,
- "arestas": 42008,
+ "arestas": 42009,
  "comunidades_total": 1438,
  "relacoes": {
   "calls": 4935,
@@ -16,7 +16,7 @@
   "defines": 13,
   "dynamic_import": 278,
   "extends": 5,
-  "imports": 10943,
+  "imports": 10944,
   "imports_from": 8265,
   "indexes": 662,
   "indirect_call": 209,
@@ -29,7 +29,7 @@
   "triggers": 128
  },
  "origem": {
-  "EXTRACTED": 39752,
+  "EXTRACTED": 39753,
   "INFERRED": 2256
  },
  "comunidades": [
@@ -1741,11 +1741,11 @@
    "comunidade": "VendorsPage.tsx"
   },
   {
-   "id": "src_pages_assetinventorypage",
-   "rotulo": "AssetInventoryPage.tsx",
-   "arquivo": "src/pages/AssetInventoryPage.tsx",
-   "grau": 87,
-   "comunidade": "VendorsPage.tsx"
+   "id": "supabase_functions_shared_auth_authenticaterequest",
+   "rotulo": "authenticateRequest()",
+   "arquivo": "supabase/functions/_shared/auth.ts",
+   "grau": 88,
+   "comunidade": "authenticateRequest"
   }
  ],
  "mais_chamados": [
