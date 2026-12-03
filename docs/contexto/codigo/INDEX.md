@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `711e63bb167a118b09d9105bbea98e8b6703b534` (2026-12-03T11:13:30-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5ddb5ddb2c0138e8e8436f810dd4bb5616f61891` (2026-12-03T11:14:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -438,15 +438,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16298 nós · 41687 arestas · 1447 comunidades · grafo do commit `711e63bb`
-- comunidades maiores: badge.tsx (321), App.tsx (293), Button (226), react (220), ref_https (168), cn (149), BCPPage.tsx (134), agentTypes.ts (127), mod.ts (120), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (110), constantTimeEqual (107), fetchWithTimeout (106)
+- 16301 nós · 41689 arestas · 1434 comunidades · grafo do commit `5ddb5ddb`
+- comunidades maiores: Badge (297), ref_https (254), App.tsx (236), react (226), button.tsx (184), logger.ts (171), useAuth (168), cn (148), lucide-react (147), fromTable (131), llm-gateway/index.ts (114), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (114)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (52)
-- package-lock.json (28)
-- package.json (26)
+- package-lock.json (30)
+- package.json (28)
 - docs/migration/MATRIZ_EDGE_TABELA.md (13)
 - src/integrations/supabase/types.ts (13)
 - .github/workflows/ci.yml (10)
@@ -591,6 +591,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-03 `5ddb5dd` fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)
+- 2026-12-03 `e8e7618` chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)
+- 2026-12-03 `9a24b18` chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)
 - 2026-12-03 `711e63b` chore(deps-dev)(deps-dev): bump typescript-eslint (#279)
 - 2026-12-03 `932bfa6` chore(deps)(deps): bump @sentry/react (#278)
 - 2026-12-03 `bc89c75` fix(custo): quick-agent-test roteia pelo gateway e fecha a lista de modelos (etapa 042) (#311)
@@ -603,9 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `23e8403` fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)
 - 2026-12-02 `4b8b621` fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)
 - 2026-12-02 `4c03869` docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)
-- 2026-12-02 `b16c70c` docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)
-- 2026-12-02 `4ff3ffc` fix(workflows): salvar etapas que falharam deixa de virar "Canvas salvo!" (etapas 085/086/087) (#319)
-- 2026-12-02 `ef57aba` test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

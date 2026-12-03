@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `711e63bb16` · branch `main` · 2026-12-03 14:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5ddb5ddb2c` · branch `main` · 2026-12-03 14:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3541,6 +3541,7 @@ _nenhum item encontrado_
 | `now() - (interval '1 day' * (a.version - v.version) * 7) - (random() * interval '6 hours')` | `supabase/migrations/20260421183536_947275a3-1cd6-4aa8-8dc1-47725d8738cc.sql` |
 | `now() - (random() * interval '14 days')` | `supabase/migrations/20260421183536_947275a3-1cd6-4aa8-8dc1-47725d8738cc.sql` |
 | `now() - (random() * interval '48 hours')` | `supabase/migrations/20260421183536_947275a3-1cd6-4aa8-8dc1-47725d8738cc.sql` |
+| `-- `now() - random() * interval '48 hours'`, entao num replay rodado nos dois primeiros` | `supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql` |
 | `end_date := start_date + interval '1 month';` | `supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql` |
 | `AND created_at > (now() - interval '15 minutes');` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `AND created_at > (now() - interval '1 minute');` | `supabase/migrations/20260513175210_4dba7ebe-924a-4906-af1c-31e94145799f.sql` |

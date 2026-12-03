@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "711e63bb167a118b09d9105bbea98e8b6703b534",
+  "commit": "5ddb5ddb2c0138e8e8436f810dd4bb5616f61891",
   "branch": "main",
-  "data_commit": "2026-12-03T11:13:30-03:00",
+  "data_commit": "2026-12-03T11:14:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5ddb5dd",
+    "data": "2026-12-03",
+    "assunto": "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)"
+   },
+   {
+    "sha": "e8e7618",
+    "data": "2026-12-03",
+    "assunto": "chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)"
+   },
+   {
+    "sha": "9a24b18",
+    "data": "2026-12-03",
+    "assunto": "chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)"
+   },
    {
     "sha": "711e63b",
     "data": "2026-12-03",
@@ -116,24 +131,9 @@
     "sha": "d8400fc",
     "data": "2026-12-02",
     "assunto": "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)"
-   },
-   {
-    "sha": "af6ba3c",
-    "data": "2026-12-02",
-    "assunto": "docs(qa): estado real do plano, medido em produção (#306)"
-   },
-   {
-    "sha": "b866366",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): portão de identidade único nas edges de job (#298)"
-   },
-   {
-    "sha": "de19419",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)"
    }
   ],
-  "arquivos_mudados_7d": 311,
+  "arquivos_mudados_7d": 312,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 24
    },
    {
     "pasta": "package.json",
-    "mudancas": 19
+    "mudancas": 21
    },
    {
     "pasta": "src/integrations/supabase",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 28
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 28
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 202
+    "commits": 203
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 22
+    "commits": 24
    }
   ]
  },

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)",
+   "chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)",
+   "chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)",
    "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)",
-   "chore(deps)(deps): bump @sentry/react (#278)",
-   "fix(custo): quick-agent-test roteia pelo gateway e fecha a lista de modelos (etapa 042) (#311)",
-   "test(arquitetura): guard que barra edge function sem chamador (#349)",
-   "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)"
+   "chore(deps)(deps): bump @sentry/react (#278)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
