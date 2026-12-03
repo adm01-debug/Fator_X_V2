@@ -285,8 +285,8 @@
     },
     {
       "path": "supabase/functions/eval-engine-v2/index.ts",
-      "bytes": 9104,
-      "sha256": "404d14e663b441af8a25fc4be729eb3041d8e8e6f92bc96f29cb2bcc5e7dfb2b"
+      "bytes": 12685,
+      "sha256": "686dc2ecccbe849e8ffaae9da5533d26f281037ea90ac68cea3d8fdfeeac131a"
     },
     {
       "path": "supabase/functions/eval-judge/index.ts",
@@ -1258,7 +1258,7 @@
       "name": "eval-engine-v2",
       "entrypoint": "supabase/functions/eval-engine-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "418ea1dd221c6fa965505a26d0f2b19e77cb98c47b56a5cda03b01e460d70981",
+      "source_sha256": "88e88c0d2ed8286db687480a0846182da8c683a5945e82cd8f3178abfe75a29f",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2668,5 +2668,5 @@
       ]
     }
   ],
-  "manifest_sha256": "9054d29692a372344f324c50e4432570c68cf2b17ce35378a739ed9a98c4d97a"
+  "manifest_sha256": "a1e9bf15885b2d2df2c995e761128447d7d77135f0b47e06a1a09e9307fa403b"
 }
