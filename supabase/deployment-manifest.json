@@ -315,8 +315,8 @@
     },
     {
       "path": "supabase/functions/guardrails-engine/index.ts",
-      "bytes": 6212,
-      "sha256": "8a1d8499467a99bb70a32b721fccc9d6c95c20407661e09e685cd7166b40cc39"
+      "bytes": 12252,
+      "sha256": "96ebefcf4f857ead896d21d3fd91d82780e3e08070421a595cd1e7bac3d012d1"
     },
     {
       "path": "supabase/functions/guardrails-ml/index.ts",
@@ -1373,7 +1373,7 @@
       "name": "guardrails-engine",
       "entrypoint": "supabase/functions/guardrails-engine/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5cfed52487e57923d0b2946f37067afac7c6df9e34484d8b851157dbfc0007df",
+      "source_sha256": "ba2fe09bb65c7c48719a1a9b5b2b4a2c679d84ed6c368517c6ca0db795fdb923",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2668,5 +2668,5 @@
       ]
     }
   ],
-  "manifest_sha256": "df45aebbc12965ac7b10afc088294d626cf91a4c23159bbc1b570bfb521f38fc"
+  "manifest_sha256": "de536d7571cbddef0b689ae5c7ce6c9731aa79918673145d19b98d4f2ebf63ac"
 }
