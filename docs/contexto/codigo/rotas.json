@@ -30,6 +30,7 @@
     "useCallback",
     "useChartDimensions",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useId",
     "useMemo",
@@ -46,6 +47,7 @@
     "useAuth",
     "useAutomationDashboard",
     "useChartDimensions",
+    "useCurrentWorkspace",
     "useRBAC",
     "useToast"
    ],
@@ -85,7 +87,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 69
   },
   {
    "protegida": false,
@@ -214,6 +216,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -228,6 +231,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useRBAC",
     "useUnsavedChanges"
@@ -248,7 +252,7 @@
    "papeis": [
     "workspace_admin"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -627,6 +631,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useMemo",
@@ -643,6 +648,7 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useRBAC",
     "useWorkspace",
@@ -669,7 +675,7 @@
     "status",
     "workspace_admin"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -2799,6 +2805,7 @@
     "useCallback",
     "useChartDimensions",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useId",
     "useMemo",
@@ -2815,6 +2822,7 @@
     "useAuth",
     "useAutomationDashboard",
     "useChartDimensions",
+    "useCurrentWorkspace",
     "useRBAC",
     "useToast"
    ],
@@ -2854,7 +2862,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 69
   },
   {
    "protegida": false,
@@ -3799,6 +3807,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useNavigate",
@@ -3810,6 +3819,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useRBAC"
    ],
    "tabelas": [
@@ -3854,7 +3864,7 @@
     "toolbar",
     "workspace_admin"
    ],
-   "arquivos_puxados": 58
+   "arquivos_puxados": 59
   },
   {
    "protegida": false,
@@ -4113,6 +4123,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -4127,6 +4138,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useRBAC",
     "useUnsavedChanges"
@@ -4154,7 +4166,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,
@@ -4303,6 +4315,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -4317,6 +4330,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useRBAC",
     "useUnsavedChanges"
@@ -4341,7 +4355,7 @@
    "papeis": [
     "workspace_admin"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -4666,6 +4680,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useMutation",
@@ -4676,6 +4691,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCurrentWorkspace",
     "useRBAC"
    ],
    "tabelas": [
@@ -4699,7 +4715,7 @@
    "papeis": [
     "workspace_admin"
    ],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 19
   },
   {
    "protegida": true,
@@ -5261,6 +5277,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useOracleStore",
@@ -5272,6 +5289,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useOracleStore",
     "useRBAC",
     "useResearchConfig"
@@ -5298,7 +5316,7 @@
    "papeis": [
     "workspace_admin"
    ],
-   "arquivos_puxados": 54
+   "arquivos_puxados": 55
   },
   {
    "protegida": false,
@@ -5417,6 +5435,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -5433,6 +5452,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useRBAC",
     "useUnsavedChanges"
@@ -5456,7 +5476,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -5899,6 +5919,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useMemo",
@@ -5915,6 +5936,7 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useRBAC",
     "useWorkspace",
@@ -5963,7 +5985,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 63
+   "arquivos_puxados": 64
   },
   {
    "protegida": true,
@@ -6883,6 +6905,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useHfConfig",
     "useInvalidate",
@@ -6902,6 +6925,7 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCurrentWorkspace",
     "useHfConfig",
     "useInvalidate",
     "useRBAC",
@@ -6938,7 +6962,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 53
   },
   {
    "protegida": true,
@@ -8015,6 +8039,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -8029,6 +8054,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useRBAC",
     "useUnsavedChanges"
@@ -8058,7 +8084,7 @@
     "status",
     "workspace_admin"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -8079,6 +8105,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -8093,6 +8120,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useRBAC",
     "useUnsavedChanges"
@@ -8132,7 +8160,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -8501,6 +8529,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useQuery",
@@ -8516,6 +8545,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useRBAC",
     "useWorkflowAutosave",
     "useWorkflowKeyboard",
@@ -8549,7 +8579,7 @@
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 49
   }
  ],
  "rotas_http_backend": [

@@ -1128,6 +1128,7 @@
    "componentes": 1,
    "hooks_locais": [
     "useAuth",
+    "useCurrentWorkspace",
     "useRBAC"
    ],
    "hooks_definidos": [],
@@ -2731,6 +2732,7 @@
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
+    "useCurrentWorkspace",
     "useRBAC"
    ],
    "hooks_definidos": [
@@ -2984,6 +2986,7 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useRBAC",
     "useWorkspace",
@@ -3094,6 +3097,7 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCurrentWorkspace",
     "useHfConfig",
     "useInvalidate",
     "useRBAC",
@@ -4153,7 +4157,7 @@
    "modulo": "hooks",
    "arquivos": 45,
    "testes": 0,
-   "linhas": 4570,
+   "linhas": 4591,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7312,7 +7316,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 243,
+   "testes": 244,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

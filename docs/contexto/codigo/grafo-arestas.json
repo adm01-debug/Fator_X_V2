@@ -3953,7 +3953,7 @@
   ],
   "src/hooks/useRBAC.ts": [
    "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/externalClient.ts",
+   "src/hooks/useCurrentWorkspace.ts",
    "src/services/rbacService.ts"
   ],
   "src/hooks/useRetryAction.ts": [

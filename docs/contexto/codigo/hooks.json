@@ -932,7 +932,7 @@
    "hooks_exportados": [
     "useCurrentWorkspace"
    ],
-   "linhas": 52,
+   "linhas": 75,
    "dominio": "hooks",
    "tabelas": [
     "workspace_members"
@@ -945,7 +945,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 17,
+   "usado_por": 18,
    "usado_por_arquivos": [
     "src/components/slack/SlackAgentNotificationsPanel.tsx",
     "src/components/slack/SlackBotBindingPanel.tsx",
@@ -960,12 +960,13 @@
     "src/components/super-cerebro/notebook/NotebookWorkspace.tsx",
     "src/components/super-cerebro/notebook/StudioPanel.tsx",
     "src/components/super-cerebro/notebook/VaultSyncPanel.tsx",
+    "src/hooks/useRBAC.ts",
     "src/hooks/useSlackConfig.ts",
     "src/pages/AgentMetricsPage.tsx",
     "src/pages/SuperCerebroPage.tsx",
     "src/pages/SyntheticDataPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useFilterPersistence.ts",
@@ -1214,11 +1215,9 @@
    "hooks_exportados": [
     "useRBAC"
    ],
-   "linhas": 148,
+   "linhas": 146,
    "dominio": "hooks",
-   "tabelas": [
-    "workspace_members"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [

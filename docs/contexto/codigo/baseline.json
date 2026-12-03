@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "38b2cf522cb548f16d16ca98dccb1dd9807003f9",
+  "commit": "85a6c8de4697cad99c82ed95a28c74766bbdeadd",
   "branch": "main",
-  "data_commit": "2026-12-03T13:55:52-03:00",
+  "data_commit": "2026-12-03T14:32:52-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "85a6c8d",
+    "data": "2026-12-03",
+    "assunto": "fix(rbac): um só resolvedor de workspace no front, e determinístico (#338)"
+   },
    {
     "sha": "38b2cf5",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "4c03869",
     "data": "2026-12-02",
     "assunto": "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)"
-   },
-   {
-    "sha": "b16c70c",
-    "data": "2026-12-02",
-    "assunto": "docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)"
    }
   ],
-  "arquivos_mudados_7d": 335,
+  "arquivos_mudados_7d": 338,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 212
+    "commits": 213
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2160,
-  "arquivos_codigo": 1532,
-  "linhas_codigo": 334721,
+  "arquivos_total": 2161,
+  "arquivos_codigo": 1533,
+  "linhas_codigo": 334845,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 294,
+  "testes": 295,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 148
@@ -492,7 +492,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4570
+   "linhas": 4591
   },
   "src/i18n": {
    "arquivos": 2,
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 243,
-   "linhas": 34274
+   "arquivos": 244,
+   "linhas": 34377
   },
   "src/tests": {
    "arquivos": 2,

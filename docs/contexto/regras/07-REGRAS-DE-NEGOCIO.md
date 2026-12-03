@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `38b2cf522c` · branch `main` · 2026-12-03 17:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `85a6c8de46` · branch `main` · 2026-12-03 17:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4127,7 +4127,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3350 testes em 266 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3358 testes em 267 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4277,6 +4277,7 @@ _nenhum item encontrado_
 | `src/test/voice-agents-service.test.ts` | 8 | voiceAgentService · startSession invokes voice-session with action=start · endSession throws when error returned · transcribeAudio base64-encodes blob and forwards … |
 | `src/test/wikilink.test.ts` | 8 | wikilink parser · extrai wikilinks simples · suporta alias e seção · identifica documentos e entidades … |
 | `src/test/workflow-tracer.test.ts` | 8 | executeWorkflow — tracer instrumentation · wraps execution in a trace named workflow.<name> · engine path creates exactly one engine_invoke span · engine path returns the steps_executed and cost from the engine … |
+| `src/test/workspace-resolvedor-unico.test.ts` | 8 | resolveWorkspaceId — escolha determinística de workspace · ordena por invited_at e depois por id, antes do limit · consulta a tabela certa, filtrando pelo usuário · devolve null quando o usuário não tem filiação … |
 | `tests/rls/personas.test.ts` | 8 | agents — Bob cannot SELECT Alice agents · agents — Bob cannot UPDATE Alice agent · agents — Bob cannot DELETE Alice agent · workspace_secrets — direct SELECT is blocked for everyone … |
 | `src/test/architecture-edge-callers.test.ts` | 7 | toda edge function publicada tem quem a chame · a varredura achou as functions (se der zero, o guard virou decoração) · nenhuma function sem chamador e sem justificativa · a lista de receptores inbound não apodrece … |
 | `src/test/cobertura-embedding-sem-cron.test.ts` | 7 | EmbeddingCoverageCard — nenhuma promessa de agendamento · não afirma periodicidade do backfill · os rótulos descrevem estado, não processo em curso · o toast do botão não promete reprocessamento imediato … |
@@ -4705,8 +4706,11 @@ _nenhum item encontrado_
 | * Decide se um evento de mudança deve invalidar o feed do filtro ativo. | `src/hooks/useCurationRealtime.ts` |
 | * Zera apenas o recorte que acabou de ser atualizado na tela. | `src/hooks/useCurationRealtime.ts` |
 | * Assina as mudanças da tabela e reage apenas aos eventos relevantes. | `src/hooks/useCurationRealtime.ts` |
+| serviços chamam, porque serviço não é componente e não pode usar hook. Criar um | `src/hooks/useCurrentWorkspace.ts` |
+| `order()`, o Postgres não garante ordem em `SELECT … LIMIT 1`, e quem participa | `src/hooks/useCurrentWorkspace.ts` |
 | `data-scope="super-cerebro"`. O hook cuida apenas de estado + persistência. | `src/hooks/useObsidianMode.ts` |
 | usando a API do Have I Been Pwned com k-anonymity (apenas os 5 primeiros | `src/hooks/usePasswordBreachCheck.ts` |
+| saiu daqui. Era `.limit(1)` sem `order()`, e este workspace decide o | `src/hooks/useRBAC.ts` |
 | * Check if user has permission(s). | `src/hooks/useRBAC.ts` |
 | @param required - Single permission key or array of keys | `src/hooks/useRBAC.ts` |
 | * Check permission(s) */ | `src/hooks/useRBAC.ts` |
@@ -4883,7 +4887,4 @@ _nenhum item encontrado_
 | pode significar "sem eventos" ou "sem permissão": quem chama deve dizer qual. | `src/services/securityService.ts` |
 | limite defensivo (URLs muito longas quebram em alguns browsers) | `src/services/shareService.ts` |
 | apenas contar cliques do curador. | `src/services/skillClassificationTimelineService.ts` |
-| permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
-| * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
-| - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +214 linhas — lista completa em `context.json` | |
+| … +217 linhas — lista completa em `context.json` | |

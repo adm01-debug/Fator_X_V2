@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 123
+   "importado_por": 122
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
