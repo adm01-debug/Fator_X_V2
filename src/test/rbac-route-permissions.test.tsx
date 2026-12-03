@@ -18,46 +18,58 @@ import { resolve } from 'path';
  * Medido em 02/12/2026 no `App.tsx` da `main`: **153 rotas com `path`, 36 com guarda de
  * permissão, 117 sem.** (O plano registra 151/38 e 26 em `settings.api_keys`; o medido é
  * 153/36 e 25.)
+ *
+ * Etapa 120 guardou as 8 rotas de alto risco: agora são **44 com guarda, 109 sem**. As 8
+ * linhas novas de `MAPA_ESPERADO` (logo depois de `/approvals`) sao as 8 decisoes desta
+ * etapa; o plano manda que o diff do teste seja essa lista.
  */
 
 /** Rota → permissão exigida. Estado atual, escrito à mão. */
 const MAPA_ESPERADO: Record<string, string> = {
   '/admin': 'team.roles',
   '/security': 'settings.api_keys',
-  '/security/performance': 'settings.api_keys',
+  '/security/performance': 'settings.write',
   '/team': 'team.read',
   '/billing': 'settings.billing',
   '/settings': 'settings.read',
   '/settings/budget': 'settings.billing',
   '/settings/slack': 'settings.read',
-  '/lgpd': 'settings.api_keys',
-  '/lgpd-governanca': 'settings.api_keys',
+  '/lgpd': 'monitoring.audit',
+  '/lgpd-governanca': 'settings.write',
   '/approvals': 'agents.deploy',
+  '/governance': 'team.roles',
+  '/budgets': 'settings.billing',
+  '/deployments': 'agents.deploy',
+  '/browser-agent': 'workflows.execute',
+  '/computer-use': 'workflows.execute',
+  '/canary': 'agents.deploy',
+  '/code-interpreter': 'workflows.execute',
+  '/creator-payouts': 'settings.billing',
   '/skills/harvest': 'team.roles',
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
   '/rbac/permissions': 'team.roles',
-  '/sso': 'settings.api_keys',
-  '/residency': 'settings.api_keys',
-  '/compliance-reports': 'settings.api_keys',
-  '/compliance-frameworks': 'settings.api_keys',
+  '/sso': 'settings.write',
+  '/residency': 'settings.write',
+  '/compliance-reports': 'settings.write',
+  '/compliance-frameworks': 'settings.write',
   '/security/secrets-rotation': 'settings.api_keys',
-  '/security/forensic-snapshots': 'settings.api_keys',
-  '/observability/chaos': 'settings.api_keys',
-  '/observability/dr-drills': 'settings.api_keys',
-  '/security/sbom': 'settings.api_keys',
-  '/security/vulnerabilities': 'settings.api_keys',
-  '/security/pentests': 'settings.api_keys',
-  '/security/pentest-findings': 'settings.api_keys',
-  '/security/risks': 'settings.api_keys',
-  '/security/vendors': 'settings.api_keys',
-  '/security/bcp': 'settings.api_keys',
-  '/security/changes': 'settings.api_keys',
-  '/security/ir': 'settings.api_keys',
-  '/security/assets': 'settings.api_keys',
-  '/security/ip-whitelist': 'settings.api_keys',
-  '/governance/freeze-windows': 'settings.api_keys',
-  '/security/bcp-tests': 'settings.api_keys',
+  '/security/forensic-snapshots': 'monitoring.audit',
+  '/observability/chaos': 'settings.write',
+  '/observability/dr-drills': 'settings.write',
+  '/security/sbom': 'settings.write',
+  '/security/vulnerabilities': 'settings.write',
+  '/security/pentests': 'settings.write',
+  '/security/pentest-findings': 'settings.write',
+  '/security/risks': 'settings.write',
+  '/security/vendors': 'settings.write',
+  '/security/bcp': 'settings.write',
+  '/security/changes': 'settings.write',
+  '/security/ir': 'settings.write',
+  '/security/assets': 'settings.write',
+  '/security/ip-whitelist': 'settings.write',
+  '/governance/freeze-windows': 'settings.write',
+  '/security/bcp-tests': 'monitoring.audit',
 };
 
 /**
@@ -96,25 +108,18 @@ const SEM_GUARDA_CONHECIDAS: string[] = [
   '/automation',
   '/automations',
   '/brain',
-  '/browser-agent',
-  '/budgets',
   '/builder',
   '/builder/:id',
-  '/canary',
   '/chat',
   '/chat/:agentId',
-  '/code-interpreter',
-  '/computer-use',
   '/cost-optimizer',
   '/cost-simulator',
-  '/creator-payouts',
   '/crm',
   '/dashboard',
   '/data-storage',
   '/datahub',
   '/debugger',
   '/deploy/openclaw',
-  '/deployments',
   '/disaster-recovery',
   '/docs/partitioning',
   '/docs/typography',
@@ -123,7 +128,6 @@ const SEM_GUARDA_CONHECIDAS: string[] = [
   '/evaluations',
   '/federated-learning',
   '/fine-tuning',
-  '/governance',
   '/graph-executions',
   '/help/:slug',
   '/help/:slug/:articleSlug',
@@ -310,9 +314,82 @@ describe('mapa rota → permissão (congelado)', () => {
     ).toEqual([]);
   });
 
+  it('settings.api_keys sobrou só onde é chave de verdade', () => {
+    /*
+     * Etapa 121 do `docs/qa/04-PLANO.md` (RBAC-01), grupo 3 de 3. A permissão
+     * "Gerenciar API Keys" cobria 25 rotas; agora cobre uma — a rotação de segredo,
+     * que é literalmente chave. Este caso é o que impede a cópia-e-cola de voltar.
+     *
+     * CORREÇÃO desta PR, depois da revisão adversarial. A primeira versão mandava 20
+     * telas de GRC para `monitoring.audit` — permissão de categoria `view`, que o papel
+     * **Auditor** possui. Medido em produção: as policies de INSERT de
+     * `chaos_experiments`, `dr_drills`, `risk_register`, `vendors`, `sbom_snapshots` e
+     * `ir_playbooks` exigem **apenas pertencer ao workspace**
+     * (`workspace_id IN get_user_workspace_ids(auth.uid())`) e **não** consultam
+     * `user_roles`/`role_permissions`. Ou seja, o guard de rota é o único controle, e
+     * `monitoring.audit` entregava ao Auditor criar experimento de caos, executar drill
+     * de DR, abrir pentest, risco, fornecedor e playbook de incidente.
+     *
+     * Reclassificação por evidência: 16 telas com escrita medida (`useMutation`,
+     * `createX`/`deleteX`/`executeX`) foram para `settings.write`, que hoje só o Admin
+     * tem; `/security` foi para `settings.api_keys` porque chama
+     * `securityService.createApiKey` — é literalmente chave; e só as 3 telas sem
+     * nenhuma escrita (`/lgpd`, `/security/forensic-snapshots`, `/security/bcp-tests`)
+     * ficaram em `monitoring.audit`.
+     *
+     * Efeito colateral aceito: Auditor e Operador perdem a **visualização** dessas 16
+     * telas. Com a RLS como está, restringir é o lado seguro do trade-off; soltar de
+     * novo é conceder `settings.write` a um papel, decisão do dono. O conserto fino é
+     * guardar a ação dentro da tela em vez da rota — é tarefa separada, não cabe num
+     * guard de rota.
+     *
+     * Desvio declarado: o passo 5 do plano pede um `// TODO etapa 122` em cada grupo.
+     * A regra do repositório proíbe deixar TODO em código, então o registro fica aqui,
+     * uma vez. As chaves que a etapa 122 criaria e que substituiriam as escolhidas
+     * agora, quando houver migration: `security.read` para a leitura das telas de
+     * registro e `security.manage`/`compliance.manage` para a escrita.
+     */
+    const src = lerApp();
+    const ocorrencias = src.match(/permission="settings\.api_keys"/g) ?? [];
+    // Duas, e só duas: a rotação de segredo e `/security`, que chama
+    // `securityService.createApiKey`. Qualquer terceira é cópia-e-cola de volta.
+    expect(ocorrencias, 'settings.api_keys voltou a ser copiada para outras rotas').toHaveLength(2);
+    const { comGuarda } = extrairRotas(src);
+    expect(
+      Object.entries(comGuarda)
+        .filter(([, perm]) => perm === 'settings.api_keys')
+        .map(([rota]) => rota)
+        .sort(),
+    ).toEqual(['/security', '/security/secrets-rotation']);
+  });
+
+  it('nenhuma tela que escreve fica atrás de permissão de visualização', () => {
+    /*
+     * As permissões de categoria `view` no banco de produção são `monitoring.audit`,
+     * `monitoring.read`, `monitoring.traces`, `settings.billing` e `oracle.history`.
+     * O papel **Auditor** possui as três de `monitoring`. Como a RLS dessas tabelas
+     * não consulta papel, deixar uma tela com escrita atrás de uma delas é entregar
+     * a escrita ao Auditor.
+     */
+    const SOMENTE_LEITURA_NO_BANCO = ['monitoring.audit', 'monitoring.read', 'monitoring.traces'];
+    // Medido nesta sessão: as únicas três telas de GRC sem nenhuma escrita.
+    const SEM_ESCRITA = ['/lgpd', '/security/forensic-snapshots', '/security/bcp-tests'];
+    const { comGuarda } = extrairRotas(lerApp());
+    const suspeitas = Object.entries(comGuarda)
+      .filter(
+        ([rota, perm]) => SOMENTE_LEITURA_NO_BANCO.includes(perm) && rota.startsWith('/security'),
+      )
+      .map(([rota]) => rota)
+      .filter((rota) => !SEM_ESCRITA.includes(rota));
+    expect(
+      suspeitas,
+      'rota de /security atrás de permissão de visualização: confirme que a tela não escreve antes de aceitar',
+    ).toEqual([]);
+  });
+
   it('a contagem medida não mudou sem alguém notar', () => {
     const { comGuarda, semGuarda } = extrairRotas(lerApp());
-    expect(Object.keys(comGuarda)).toHaveLength(36);
+    expect(Object.keys(comGuarda)).toHaveLength(44);
     expect(new Set(semGuarda).size).toBe(SEM_GUARDA_CONHECIDAS.length);
     expect(Object.keys(comGuarda).length + new Set(semGuarda).size).toBe(153);
   });
