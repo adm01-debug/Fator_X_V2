@@ -714,7 +714,7 @@
    "nome": "cron-executor",
    "entrada": "supabase/functions/cron-executor/index.ts",
    "arquivos": 1,
-   "linhas": 291,
+   "linhas": 317,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -736,6 +736,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "callerIdentity.ts",
     "mod.ts",
     "retry.ts"
    ],

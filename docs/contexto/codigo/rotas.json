@@ -62,7 +62,8 @@
     "security_events",
     "user_roles",
     "workspace_members",
-    "workspace_secrets"
+    "workspace_secrets",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
@@ -84,10 +85,11 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 72
   },
   {
    "protegida": false,
@@ -2877,7 +2879,8 @@
     "security_events",
     "user_roles",
     "workspace_members",
-    "workspace_secrets"
+    "workspace_secrets",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
@@ -2899,10 +2902,11 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 72
   },
   {
    "protegida": false,
@@ -8648,11 +8652,13 @@
     "useWorkflowStore"
    ],
    "tabelas": [
+    "agents",
     "user_roles",
     "workflow_runs",
     "workflow_steps",
     "workflows",
-    "workspace_members"
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
@@ -8668,13 +8674,14 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "admin",
     "button",
     "img",
     "system",
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 49
+   "arquivos_puxados": 52
   }
  ],
  "rotas_http_backend": [

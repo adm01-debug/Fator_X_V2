@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45a1cfbd62c8247031c561aa6501288683c536cd",
+  "commit": "e3d32c9f530f9f765a72088a5ce6f478fa854213",
   "branch": "main",
-  "data_commit": "2026-12-03T15:37:10-03:00",
+  "data_commit": "2026-12-03T16:09:11-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "e3d32c9",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)"
+   },
    {
     "sha": "45a1cfb",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "98bec29",
     "data": "2026-12-03",
     "assunto": "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)"
-   },
-   {
-    "sha": "b5ee747",
-    "data": "2026-12-03",
-    "assunto": "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)"
    }
   ],
-  "arquivos_mudados_7d": 372,
+  "arquivos_mudados_7d": 374,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 231
+    "commits": 232
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2176,
+  "arquivos_total": 2177,
   "arquivos_codigo": 1548,
-  "linhas_codigo": 337795,
+  "linhas_codigo": 337827,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
-  "migrations": 389,
+  "migrations": 390,
   "cron_jobs": 41,
   "testes": 310,
   "workflows": 15,
@@ -520,7 +520,7 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35229
+   "linhas": 35235
   },
   "src/stores": {
    "arquivos": 12,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35261
+   "linhas": 35287
   },
   "tailwind.config.ts": {
    "arquivos": 1,

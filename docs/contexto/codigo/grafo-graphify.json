@@ -4,20 +4,20 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "45a1cfbd62c8247031c561aa6501288683c536cd",
+ "commit_do_grafo": "e3d32c9f530f9f765a72088a5ce6f478fa854213",
  "grafo_atual": true,
- "nos": 16441,
- "arestas": 41997,
+ "nos": 16442,
+ "arestas": 42002,
  "comunidades_total": 1446,
  "relacoes": {
-  "calls": 4934,
+  "calls": 4935,
   "cites": 10,
   "contains": 12731,
   "defines": 13,
   "dynamic_import": 278,
   "extends": 5,
-  "imports": 10935,
-  "imports_from": 8263,
+  "imports": 10937,
+  "imports_from": 8265,
   "indexes": 662,
   "indirect_call": 209,
   "inherits": 23,
@@ -29,7 +29,7 @@
   "triggers": 128
  },
  "origem": {
-  "EXTRACTED": 39741,
+  "EXTRACTED": 39746,
   "INFERRED": 2256
  },
  "comunidades": [
@@ -87,8 +87,8 @@
   {
    "id": 3,
    "nome": "mod.ts",
-   "nos": 237,
-   "callables": 84,
+   "nos": 234,
+   "callables": 87,
    "arquivos": 63,
    "exemplos_arquivos": [
     "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
@@ -239,6 +239,23 @@
   },
   {
    "id": 12,
+   "nome": "fetchWithTimeout",
+   "nos": 114,
+   "callables": 51,
+   "arquivos": 23,
+   "exemplos_arquivos": [
+    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
+    "docs/SIMULACAO-CENARIOS-2026-07-22.md",
+    "docs/SIMULACAO-CENARIOS-FASE7.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/03-ACHADOS.md",
+    "docs/qa/06-REVALIDACAO.md",
+    "supabase/functions/_shared/breakerEvents.ts",
+    "supabase/functions/_shared/circuitBreaker.ts"
+   ]
+  },
+  {
+   "id": 13,
    "nome": "services/index.ts",
    "nos": 113,
    "callables": 76,
@@ -255,7 +272,7 @@
    ]
   },
   {
-   "id": 13,
+   "id": 14,
    "nome": "supabaseExtended.ts",
    "nos": 109,
    "callables": 19,
@@ -269,23 +286,6 @@
     "docs/qa/04-PLANO.md",
     "docs/qa/06-REVALIDACAO.md",
     "scripts/db-drift-check.mjs"
-   ]
-  },
-  {
-   "id": 14,
-   "nome": "fetchWithTimeout",
-   "nos": 105,
-   "callables": 44,
-   "arquivos": 25,
-   "exemplos_arquivos": [
-    "docs/EDGE-FUNCTIONS-AUDIT-2026-07-21.md",
-    "docs/SIMULACAO-CENARIOS-2026-07-22.md",
-    "docs/SIMULACAO-CENARIOS-FASE7.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "docs/qa/06-REVALIDACAO.md",
-    "src/test/auth-context-signin.test.tsx",
-    "supabase/functions/_shared/circuitBreaker.ts"
    ]
   },
   {
@@ -358,6 +358,23 @@
   },
   {
    "id": 19,
+   "nome": "whatsapp-webhook/index.ts",
+   "nos": 95,
+   "callables": 36,
+   "arquivos": 16,
+   "exemplos_arquivos": [
+    "docs/pendencias/_linha-de-base.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/03-ACHADOS.md",
+    "docs/qa/04-PLANO.md",
+    "docs/qa/06-REVALIDACAO.md",
+    "src/pages/WebhookEventsPage.tsx",
+    "src/test/auth-context-signin.test.tsx",
+    "src/test/webhook-headers.test.ts"
+   ]
+  },
+  {
+   "id": 20,
    "nome": "crm-enrich/index.ts",
    "nos": 93,
    "callables": 43,
@@ -374,7 +391,7 @@
    ]
   },
   {
-   "id": 20,
+   "id": 21,
    "nome": "dependencies",
    "nos": 91,
    "callables": 0,
@@ -384,7 +401,7 @@
    ]
   },
   {
-   "id": 21,
+   "id": 22,
    "nome": "fromTable",
    "nos": 89,
    "callables": 76,
@@ -401,7 +418,7 @@
    ]
   },
   {
-   "id": 22,
+   "id": 23,
    "nome": "RoutingConfigPage.tsx",
    "nos": 88,
    "callables": 50,
@@ -418,7 +435,7 @@
    ]
   },
   {
-   "id": 23,
+   "id": 24,
    "nome": "Onda 5 — Robustez: erros, estados, concorrência (etapas 208–247)",
    "nos": 81,
    "callables": 12,
@@ -435,7 +452,7 @@
    ]
   },
   {
-   "id": 24,
+   "id": 25,
    "nome": "gerar.mjs",
    "nos": 80,
    "callables": 14,
@@ -445,7 +462,7 @@
    ]
   },
   {
-   "id": 25,
+   "id": 26,
    "nome": "SecurityPage.tsx",
    "nos": 79,
    "callables": 50,
@@ -462,7 +479,7 @@
    ]
   },
   {
-   "id": 26,
+   "id": 27,
    "nome": "AgentDetailPage.tsx",
    "nos": 78,
    "callables": 58,
@@ -479,7 +496,7 @@
    ]
   },
   {
-   "id": 27,
+   "id": 28,
    "nome": "StepQuickPrompt.tsx",
    "nos": 78,
    "callables": 47,
@@ -496,7 +513,7 @@
    ]
   },
   {
-   "id": 28,
+   "id": 29,
    "nome": "lib.ts",
    "nos": 78,
    "callables": 39,
@@ -507,23 +524,6 @@
     "supabase/functions/skill-harvester/github.ts",
     "supabase/functions/skill-harvester/index.ts",
     "supabase/functions/skill-harvester/lib.ts"
-   ]
-  },
-  {
-   "id": 29,
-   "nome": "whatsapp-webhook/index.ts",
-   "nos": 76,
-   "callables": 25,
-   "arquivos": 13,
-   "exemplos_arquivos": [
-    "docs/pendencias/_linha-de-base.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "docs/qa/04-PLANO.md",
-    "docs/qa/06-REVALIDACAO.md",
-    "src/pages/WebhookEventsPage.tsx",
-    "src/test/webhook-headers.test.ts",
-    "supabase/functions/_shared/cors.ts"
    ]
   },
   {
@@ -649,23 +649,6 @@
   },
   {
    "id": 38,
-   "nome": "parseBody",
-   "nos": 68,
-   "callables": 27,
-   "arquivos": 8,
-   "exemplos_arquivos": [
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/04-PLANO.md",
-    "supabase/functions/_shared/contracts.ts",
-    "supabase/functions/_shared/validation.ts",
-    "supabase/functions/llm-gateway/index.ts",
-    "supabase/functions/nlp-pipeline/index.ts",
-    "supabase/functions/test-runner/contract_test.ts",
-    "supabase/functions/test-runner/versioning_contract_test.ts"
-   ]
-  },
-  {
-   "id": 39,
    "nome": "SkillClassificationEfficacyCard.tsx",
    "nos": 67,
    "callables": 38,
@@ -682,7 +665,7 @@
    ]
   },
   {
-   "id": 40,
+   "id": 39,
    "nome": "useAgentBuilderStore",
    "nos": 66,
    "callables": 43,
@@ -699,7 +682,7 @@
    ]
   },
   {
-   "id": 41,
+   "id": 40,
    "nome": "quickAgentSchema.ts",
    "nos": 66,
    "callables": 47,
@@ -716,7 +699,7 @@
    ]
   },
   {
-   "id": 42,
+   "id": 41,
    "nome": "QuickCreateWizard.tsx",
    "nos": 66,
    "callables": 38,
@@ -733,7 +716,7 @@
    ]
   },
   {
-   "id": 43,
+   "id": 42,
    "nome": "skillDepartmentClassifier.ts",
    "nos": 63,
    "callables": 26,
@@ -750,7 +733,7 @@
    ]
   },
   {
-   "id": 44,
+   "id": 43,
    "nome": "notificationEngineService.ts",
    "nos": 61,
    "callables": 46,
@@ -767,7 +750,7 @@
    ]
   },
   {
-   "id": 45,
+   "id": 44,
    "nome": "SLODashboard.tsx",
    "nos": 61,
    "callables": 43,
@@ -784,7 +767,7 @@
    ]
   },
   {
-   "id": 46,
+   "id": 45,
    "nome": "InteractiveSLOPanel.tsx",
    "nos": 61,
    "callables": 48,
@@ -798,6 +781,22 @@
     "src/components/agents/detail/agentMetricsHelpers.ts",
     "src/components/agents/detail/sloReportPdf.ts",
     "src/components/agents/detail/sloTimelineCsv.ts"
+   ]
+  },
+  {
+   "id": 46,
+   "nome": "parseBody",
+   "nos": 60,
+   "callables": 26,
+   "arquivos": 7,
+   "exemplos_arquivos": [
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/04-PLANO.md",
+    "supabase/functions/_shared/contracts.ts",
+    "supabase/functions/_shared/validation.ts",
+    "supabase/functions/nlp-pipeline/index.ts",
+    "supabase/functions/test-runner/contract_test.ts",
+    "supabase/functions/test-runner/versioning_contract_test.ts"
    ]
   },
   {
@@ -1559,7 +1558,7 @@
    "id": "src_lib_agentservice_getworkspaceid",
    "rotulo": "getWorkspaceId()",
    "arquivo": "src/lib/agentService.ts",
-   "grau": 126,
+   "grau": 128,
    "comunidade": "fromTable"
   },
   {
@@ -1735,7 +1734,7 @@
   },
   {
    "simbolo": "getWorkspaceId() (src/lib/agentService.ts)",
-   "chamadas": 76
+   "chamadas": 77
   },
   {
    "simbolo": "useAuth() (src/contexts/AuthContext.tsx)",
@@ -2242,7 +2241,7 @@
   "docs/pendencias/exfil-001-migrations-projeto-alheio.md": "P0 · Exfil-001 — Migrations apontam para Supabase de terceiro",
   "docs/pendencias/int-001-keyvalue-para-encrypted.md": "P1 · Int-001 — workspace_secrets.key_value lido por 6 pontos apos remocao da coluna",
   "docs/pendencias/int-002-bitrix24-webhook-config.md": "P1 · Int-002 — bitrix24-webhook fora do config.toml (401 no gateway)",
-  "docs/pendencias/int-003-notification-sender-mente.md": "rag-embed-v2/index.ts",
+  "docs/pendencias/int-003-notification-sender-mente.md": "retry.ts",
   "docs/pendencias/int-004-whatsapp-browser-risco.md": "P1 · Int-004 — Credenciais WhatsApp/Twilio lidas no browser (risco de vazamento)",
   "docs/pendencias/int-005-env-example-segredo-fantasma.md": "P1 · Int-005 — .env.example documenta segredo que nenhuma linha le",
   "docs/pendencias/tbl-001-webhook-events-ausente.md": "webhookTriggerService.ts",
@@ -2252,7 +2251,7 @@
   "docs/qa/00-RESUMO.md": "Os 10 maiores riscos, em ordem",
   "docs/qa/01-INVENTARIO.md": "postmortemService.ts",
   "docs/qa/02-CENARIOS.md": "2. Cenários RASTREADOS",
-  "docs/qa/03-ACHADOS.md": "supabaseExtended.ts",
+  "docs/qa/03-ACHADOS.md": "fetchWithTimeout",
   "docs/qa/04-PLANO.md": "postmortemService.ts",
   "docs/qa/05-PROGRESSO.md": "services/index.ts",
   "docs/qa/06-REVALIDACAO.md": "postmortemService.ts",
@@ -3374,7 +3373,7 @@
   "src/services/schemaDictionaryService.ts": "schemaDictionaryService.ts",
   "src/services/searchService.ts": "App.tsx",
   "src/services/secretsRotationService.ts": "secretsRotationService.ts",
-  "src/services/securityService.ts": "SecurityEventsPanel.tsx",
+  "src/services/securityService.ts": "securityService.ts",
   "src/services/settingsService.ts": "settingsService.ts",
   "src/services/shareService.ts": "shareService.ts",
   "src/services/sketchService.ts": "sketchService.ts",
@@ -3458,7 +3457,7 @@
   "src/test/architecture-dynamic-tables.test.ts": "ref_node_fs",
   "src/test/architecture-edge-callers.test.ts": "ref_node_fs",
   "src/test/auditService-cobertura.test.ts": "vitest",
-  "src/test/auth-context-signin.test.tsx": "fetchWithTimeout",
+  "src/test/auth-context-signin.test.tsx": "14. Infraestrutura, deploy, CI e variáveis de ambiente",
   "src/test/auth-sessao-externa.test.ts": "supabaseExtended.ts",
   "src/test/automation-template.test.ts": "services/index.ts",
   "src/test/basesService.test.ts": "BasesPanel.tsx",
@@ -3710,16 +3709,16 @@
   "supabase/functions/_shared/alternation.test.ts": "whatsapp-router/index.ts",
   "supabase/functions/_shared/alternation.ts": "whatsapp-router/index.ts",
   "supabase/functions/_shared/auth.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–084)",
-  "supabase/functions/_shared/breakerEvents.ts": "slack.ts",
+  "supabase/functions/_shared/breakerEvents.ts": "fetchWithTimeout",
   "supabase/functions/_shared/callerIdentity.ts": "mod.ts",
   "supabase/functions/_shared/chaos.ts": "agent-workflow-runner/index.ts",
   "supabase/functions/_shared/chunker.ts": "doc-parse/index.ts",
-  "supabase/functions/_shared/circuitBreaker.ts": "slack.ts",
+  "supabase/functions/_shared/circuitBreaker.ts": "fetchWithTimeout",
   "supabase/functions/_shared/contracts.ts": "parseBody",
   "supabase/functions/_shared/cors.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/crmNormalize.ts": "crm-bitrix-sync/index.ts",
   "supabase/functions/_shared/edge-contract_test.ts": "edge-contract_test.ts",
-  "supabase/functions/_shared/hf-config.ts": "supabaseExtended.ts",
+  "supabase/functions/_shared/hf-config.ts": "fetchWithTimeout",
   "supabase/functions/_shared/idempotency.ts": "crm-enrich/index.ts",
   "supabase/functions/_shared/json.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–084)",
   "supabase/functions/_shared/magic-bytes.ts": "magic-bytes.ts",
@@ -3734,7 +3733,7 @@
   "supabase/functions/_shared/runtimeAlerts.ts": "runtimeAlerts.ts",
   "supabase/functions/_shared/security.ts": "whatsapp-router/index.ts",
   "supabase/functions/_shared/skills.ts": "agent-workflow-runner/index.ts",
-  "supabase/functions/_shared/slack.ts": "slack.ts",
+  "supabase/functions/_shared/slack.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/validation.ts": "parseBody",
   "supabase/functions/_shared/webhookHeaders.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/_shared/webhookSender.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–084)",
@@ -3756,7 +3755,7 @@
   "supabase/functions/computer-use-execute/index.ts": "mod.ts",
   "supabase/functions/cost-calculator/index.ts": "mod.ts",
   "supabase/functions/crm-bitrix-sync/index.ts": "crm-bitrix-sync/index.ts",
-  "supabase/functions/crm-cadence-runner/index.ts": "slack.ts",
+  "supabase/functions/crm-cadence-runner/index.ts": "whatsapp-webhook/index.ts",
   "supabase/functions/crm-enrich/index.ts": "crm-enrich/index.ts",
   "supabase/functions/cron-executor/index.ts": "Onda 1 — Segurança e risco de perda de dado (etapas 001–084)",
   "supabase/functions/datahub-mcp-server/index.ts": "datahub-mcp-server/index.ts",
@@ -3791,24 +3790,24 @@
   "supabase/functions/llm-gateway/types.ts": "fetchWithTimeout",
   "supabase/functions/llm-gateway/utils.ts": "fetchWithTimeout",
   "supabase/functions/memory-manager/index.ts": "mod.ts",
-  "supabase/functions/memory-tools/index.ts": "mod.ts",
+  "supabase/functions/memory-tools/index.ts": "retry.ts",
   "supabase/functions/nlp-pipeline/index.ts": "parseBody",
   "supabase/functions/notebook-podcast-generate/index.ts": "crm-enrich/index.ts",
-  "supabase/functions/notification-sender/index.ts": "rag-embed-v2/index.ts",
+  "supabase/functions/notification-sender/index.ts": "retry.ts",
   "supabase/functions/openclaw-proxy/index.ts": "crm-enrich/index.ts",
   "supabase/functions/openclaw-webhook/index.ts": "whatsapp-router/index.ts",
-  "supabase/functions/oracle-council/index.ts": "fetchWithTimeout",
+  "supabase/functions/oracle-council/index.ts": "retry.ts",
   "supabase/functions/oracle-research/index.ts": "mod.ts",
   "supabase/functions/pg-net-smoke-test/index.ts": "mod.ts",
   "supabase/functions/product-mockup/index.ts": "mod.ts",
   "supabase/functions/queue-worker/index.ts": "mod.ts",
   "supabase/functions/quick-agent-test/index.ts": "mod.ts",
   "supabase/functions/rag-embed-backfill/index.ts": "mod.ts",
-  "supabase/functions/rag-embed-v2/embedder.ts": "rag-embed-v2/index.ts",
-  "supabase/functions/rag-embed-v2/index.test.ts": "rag-embed-v2/index.ts",
-  "supabase/functions/rag-embed-v2/index.ts": "rag-embed-v2/index.ts",
+  "supabase/functions/rag-embed-v2/embedder.ts": "retry.ts",
+  "supabase/functions/rag-embed-v2/index.test.ts": "retry.ts",
+  "supabase/functions/rag-embed-v2/index.ts": "retry.ts",
   "supabase/functions/rag-ingest/index.ts": "mod.ts",
-  "supabase/functions/rag-rerank-v2/index.ts": "fetchWithTimeout",
+  "supabase/functions/rag-rerank-v2/index.ts": "mod.ts",
   "supabase/functions/rag-rerank/index.ts": "mod.ts",
   "supabase/functions/replay-fork-execute/index.ts": "mod.ts",
   "supabase/functions/sbom-scanner/index.ts": "mod.ts",
@@ -4235,6 +4234,7 @@
   "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql": "20261202120000_agent_templates_escopo_e_publicacao.sql",
   "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql": "20261202130000_credencial_do_job_slack_dlq_retry.sql",
   "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql": "20261202140000_tokens_de_cron_das_edges_de_job.sql",
+  "supabase/migrations/20261202160000_credencial_do_tick_do_cron_executor.sql": "20261202160000_credencial_do_tick_do_cron_executor.sql",
   "tailwind.config.ts": "package.json",
   "tests/e2e/security-audits.spec.ts": "auth-flows.spec.ts",
   "tests/load/README.md": "Load Testing — k6",

@@ -1140,7 +1140,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 45,
+   "usado_por": 46,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -5612,7 +5612,7 @@
     "updateSchedule"
    ],
    "export_default": null,
-   "linhas": 416,
+   "linhas": 422,
    "tabelas": [],
    "rpcs": [],
    "edges": [

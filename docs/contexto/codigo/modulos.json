@@ -3968,11 +3968,13 @@
     "workflow-engine-v2"
    ],
    "tabelas": [
+    "agents",
     "user_roles",
     "workflow_runs",
     "workflow_steps",
     "workflows",
-    "workspace_members"
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
@@ -3994,6 +3996,7 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "button",
     "img",
     "system",
@@ -6445,7 +6448,7 @@
    "modulo": "services",
    "arquivos": 155,
    "testes": 1,
-   "linhas": 33951,
+   "linhas": 33957,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

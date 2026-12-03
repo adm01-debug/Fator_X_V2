@@ -6408,6 +6408,7 @@
   ],
   "src/services/cronSchedulerService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/presets/cronPresets.ts",
@@ -7117,6 +7118,7 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/cron-executor/index.ts": [
+   "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
