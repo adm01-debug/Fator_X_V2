@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "_leia": "Cada excecao e uma vulnerabilidade high/critical de RUNTIME que o dono decidiu aceitar por ora. `revisar_em` vencido faz o gate falhar, de proposito: excecao sem data vira permanente. Nao registre aqui o que pode ser corrigido com um bump.",
+  "excecoes": []
+}

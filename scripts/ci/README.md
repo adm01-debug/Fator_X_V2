@@ -1,7 +1,7 @@
 # scripts/ci — guards portados do Zapp Web V2
 
 Guards e ratchets rodados por `.github/workflows/guards.yml`. Cada `*.mjs` tem o `*.unit.mjs` ao
-lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (230 testes).
+lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (245 testes).
 
 ## Ratchets — não exigem repo limpo, exigem que não piore
 
@@ -14,6 +14,16 @@ lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (230 testes).
 
 O ratchet falha só quando aparece ocorrência **nova**. Baixar o número é bem-vindo: rode com
 `--update-baseline` no mesmo PR que corrige.
+
+## Gate de dependências — ainda **não** ligado no CI
+
+| Script | Baseline | Medido aqui em 2026-12-02 | Status |
+|---|---|---|---|
+| `audit-gate.mjs` | `audit-baseline.json` (vazio) | 1 high de runtime (`zod <4.6.6`), 1 high só de dev (`vite`) | criado na etapa 056; ligar no `Security Audit` é a etapa 058 |
+
+Falha com `high`/`critical` de **runtime** fora do baseline, só relata as de **dev**, e falha quando
+uma exceção do baseline tem `revisar_em` no passado — é isso que impede a exceção de virar
+permanente, que é o defeito do `npm audit --audit-level=critical` atual (`ci.yml:30`).
 
 ## Guards que passam limpos hoje (bloqueiam no CI)
 

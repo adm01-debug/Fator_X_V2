@@ -214,6 +214,22 @@
       "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-audit-gate",
+      "kind": "legacy",
+      "files": ["scripts/ci/audit-gate.mjs"],
+      "manual": ["node", "scripts/ci/audit-gate.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de vulnerabilidades de dependências sobre npm audit, comparado ao scripts/ci/audit-baseline.json. Ainda NÃO está ligado a nenhum job de .github/workflows/: a inclusão no guards.yml é a etapa 058 e depende do dono (mexe em workflow). Até lá, execução manual controlada; o dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-audit-gate-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/audit-gate.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/audit-gate.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-69a9adf6db7328d1",
       "kind": "legacy",
       "files": ["scripts/ci/check-bundle-secrets.mjs"],
@@ -496,10 +512,10 @@
     {
       "id": "legacy-e0f789971225ac50",
       "kind": "legacy",
-            "files": ["scripts/supabase_snapshot/test_snapshot.py"],
-            "manual": ["python3", "scripts/supabase_snapshot/test_snapshot.py"],
-            "triggers": ["manual"],
-            "reason": "Teste manual sem chamador literal no inventário; mantido para execução manual controlada e verificação local do snapshot. O dispatcher não executa esta operação."
+      "files": ["scripts/supabase_snapshot/test_snapshot.py"],
+      "manual": ["python3", "scripts/supabase_snapshot/test_snapshot.py"],
+      "triggers": ["manual"],
+      "reason": "Teste manual sem chamador literal no inventário; mantido para execução manual controlada e verificação local do snapshot. O dispatcher não executa esta operação."
     },
     {
       "id": "edge-validation",
@@ -508,13 +524,8 @@
         "scripts/edge-validation/test-exaustivo.cjs",
         "scripts/edge-validation/validacao-exaustiva.cjs"
       ],
-      "manual": [
-        "node",
-        "scripts/edge-validation/validacao-exaustiva.cjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
+      "manual": ["node", "scripts/edge-validation/validacao-exaustiva.cjs"],
+      "triggers": ["manual"],
       "reason": "Preservacao do agente pr19-resolved: simulacao exaustiva S1-S30 (29/30) de supabase/functions. Auditoria manual - reporta FAIL sem exit code, nao gate CI."
     }
   ],
