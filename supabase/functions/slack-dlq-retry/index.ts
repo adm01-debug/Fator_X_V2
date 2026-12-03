@@ -77,6 +77,8 @@ Deno.serve(async (req) => {
   // nao barra requisicao sem cabecalho (docs/qa/06-REVALIDACAO.md §1.2).
   const cronSecret = req.headers.get('x-cron-secret');
   let authorized = false;
+  // null = chamador e o job, que varre todos os workspaces por desenho.
+  let callerWorkspaceIds: string[] | null = null;
   if (cronSecret) {
     const { data: secretOk } = await supabase.rpc('verify_cron_token', {
       _name: 'slack-dlq-retry',
@@ -95,14 +97,27 @@ Deno.serve(async (req) => {
       data: { user },
     } = await userClient.auth.getUser();
     if (!user) return errorResponse(req, 'Unauthorized', 401);
+    // O lote global e do job. Um usuario no botao "reprocessar" so pode mexer
+    // na fila dos workspaces dele: antes, qualquer usuario autenticado
+    // reprocessava alerta de Slack de qualquer cliente.
+    const { data: memberships } = await supabase
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', user.id);
+    callerWorkspaceIds = (memberships ?? [])
+      .map((m: { workspace_id: string | null }) => m.workspace_id)
+      .filter((id: string | null): id is string => !!id);
+    if (callerWorkspaceIds.length === 0) return jsonResponse(req, { processed: 0 });
   }
 
-  const { data: pending, error } = await supabase
+  let query = supabase
     .from('slack_dispatch_dlq')
     .select('id, workspace_id, alert_id, payload, attempts')
     .is('resolved_at', null)
     .lte('next_retry_at', new Date().toISOString())
-    .lt('attempts', MAX_ATTEMPTS)
+    .lt('attempts', MAX_ATTEMPTS);
+  if (callerWorkspaceIds) query = query.in('workspace_id', callerWorkspaceIds);
+  const { data: pending, error } = await query
     .order('next_retry_at', { ascending: true })
     .limit(BATCH_SIZE);
 
