@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 286,
+ "total": 287,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 270
+  "unit": 271
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 243
+   "arquivos": 244
   },
   {
    "padrao": "outro",
@@ -688,6 +688,13 @@
     "src/services/chatThreadService.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/test/cobertura-embedding-sem-cron.test.ts",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "src/test/connector-registry.test.ts",

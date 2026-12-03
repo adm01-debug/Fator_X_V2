@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4a6b5ef502` · branch `main` · 2026-12-03 14:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f8ac33e989` · branch `main` · 2026-12-03 16:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 217 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 218 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -345,6 +345,7 @@
 - `src/services/secretsRotationService.ts`
 - `src/services/securityService.ts`
 - `src/test/architecture-edge-callers.test.ts`
+- `src/test/cobertura-embedding-sem-cron.test.ts`
 - `src/test/upload-sem-upsert.test.ts`
 - `supabase/functions/_shared/auth.ts`
 - `supabase/functions/_shared/breakerEvents.ts`
@@ -471,8 +472,7 @@
 - `supabase/migrations/20260723152443_d19bbd30-ca0d-47d0-be15-b91d873dcb3a.sql`
 - `supabase/migrations/20260724000001_search_path_security_definer.sql`
 - `supabase/migrations/20260724000002_rls_credential_vault.sql`
-- `supabase/migrations/20260724000003_rls_automation_workspace_scoped.sql`
-- … +67 (lista completa em `context.json`)
+- … +68 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

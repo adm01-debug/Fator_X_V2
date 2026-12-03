@@ -4003,7 +4003,7 @@
     "EmbeddingCoverageCard"
    ],
    "export_default": null,
-   "linhas": 212,
+   "linhas": 249,
    "dominio": "components/metrics",
    "hooks_locais": [],
    "tabelas": [],

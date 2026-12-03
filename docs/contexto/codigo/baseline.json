@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4a6b5ef5026b29ae7abc6f4a443e89e075b3500f",
+  "commit": "f8ac33e9898d1c8a2ffdd32db60a6e4deb8ab07a",
   "branch": "main",
-  "data_commit": "2026-12-03T11:16:15-03:00",
+  "data_commit": "2026-12-03T13:32:08-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "f8ac33e",
+    "data": "2026-12-03",
+    "assunto": "fix(metricas): card de cobertura para de afirmar um backfill que não existe (etapa 172) (#356)"
+   },
    {
     "sha": "4a6b5ef",
     "data": "2026-12-03",
@@ -126,11 +131,6 @@
     "sha": "77f2c80",
     "data": "2026-12-02",
     "assunto": "chore(qa): inventário de papéis medido no banco de produção (etapa 078) (#321)"
-   },
-   {
-    "sha": "d61c9d0",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)"
    }
   ],
   "arquivos_mudados_7d": 314,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 204
+    "commits": 205
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2148,
-  "arquivos_codigo": 1522,
-  "linhas_codigo": 333224,
+  "arquivos_total": 2149,
+  "arquivos_codigo": 1523,
+  "linhas_codigo": 333352,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 286,
+  "testes": 287,
   "workflows": 15,
   "scripts": 47,
   "docs_md": 147
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 566,
-   "linhas": 105627
+   "linhas": 105664
   },
   "src/config": {
    "arquivos": 10,
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 236,
-   "linhas": 33638
+   "arquivos": 237,
+   "linhas": 33729
   },
   "src/tests": {
    "arquivos": 2,
