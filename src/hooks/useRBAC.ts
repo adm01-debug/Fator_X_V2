@@ -12,7 +12,7 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   getUserRole,
@@ -48,15 +48,13 @@ export function useRBAC() {
 
     async function loadPermissions() {
       try {
-        // Get workspace ID
-        const { data: membership } = await supabaseExternal
-          .from('workspace_members')
-          .select('workspace_id')
-          .eq('user_id', user!.id)
-          .limit(1)
-          .maybeSingle();
+        // Etapa 100 do `docs/qa/04-PLANO.md` (RBAC-04): a escolha do workspace
+        // saiu daqui. Era `.limit(1)` sem `order()`, e este workspace decide o
+        // conjunto de permissoes que libera 44 rotas — a mesma pessoa podia ver
+        // telas diferentes a cada F5. Agora vem do resolvedor canonico, que ordena.
+        const workspaceId = await resolveWorkspaceId(user!.id);
 
-        if (!membership?.workspace_id) {
+        if (!workspaceId) {
           if (!cancelled) {
             setState({ role: null, permissions: new Set(), loading: false, error: null });
           }
@@ -64,8 +62,8 @@ export function useRBAC() {
         }
 
         const [userRole, permissions] = await Promise.all([
-          getUserRole(user!.id, membership.workspace_id),
-          getUserPermissions(user!.id, membership.workspace_id),
+          getUserRole(user!.id, workspaceId),
+          getUserPermissions(user!.id, workspaceId),
         ]);
 
         if (!cancelled) {
