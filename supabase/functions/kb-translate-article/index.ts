@@ -9,6 +9,8 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  authenticateRequest,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
 const InputSchema = z.object({
@@ -31,14 +33,15 @@ Deno.serve(async (req) => {
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-  try {
-    const auth = req.headers.get('Authorization');
-    if (!auth)
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+  // Etapas 035 e 030 do docs/qa/04-PLANO.md: a versao anterior checava apenas a
+  // PRESENCA do cabecalho Authorization -- `Bearer qualquer-coisa` passava, e a
+  // traducao (chamada de IA paga) rodava com a chave do dono. E o `article_id` vinha
+  // do payload sem nenhum filtro de workspace, lido com service_role: conhecer o uuid
+  // era a credencial.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
 
+  try {
     const raw = await req.json().catch(() => null);
     const parsed = InputSchema.safeParse(raw);
     if (!parsed.success)
@@ -54,9 +57,12 @@ Deno.serve(async (req) => {
     );
     const lovableKey = requireEnv(AI_API_KEY_ENV);
 
+    // `kb_articles` nao tem workspace_id: o escopo vem de `knowledge_bases`
+    // (knowledge_base_id -> workspace_id). O join `!inner` garante que artigo sem base
+    // nao passa, e o pertencimento e conferido abaixo.
     const { data: article } = await supabase
       .from('kb_articles')
-      .select('*')
+      .select('*, knowledge_bases!inner(workspace_id)')
       .eq('id', article_id)
       .maybeSingle();
     if (!article)
@@ -64,6 +70,30 @@ Deno.serve(async (req) => {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+
+    const articleWorkspaceId = (article as { knowledge_bases?: { workspace_id?: string } })
+      .knowledge_bases?.workspace_id;
+    const isMember =
+      !!articleWorkspaceId &&
+      (await validateWorkspaceMembership(supabase, auth.user.id, articleWorkspaceId));
+    if (!isMember)
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+
+    // Etapa 044: a traducao e chamada de IA paga — o orcamento do workspace e
+    // consultado antes de gastar, no mesmo padrao do llm-gateway.
+    // Mesma forma do llm-gateway (`index.ts:268`): `check_budget` devolve objeto com
+    // `configured` e `allowed`; orcamento nao configurado nao bloqueia nada.
+    const { data: budget } = await supabase.rpc('check_budget', {
+      p_workspace_id: articleWorkspaceId,
+    });
+    if (budget && budget.configured && !budget.allowed)
+      return new Response(
+        JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
 
     const sourceText = JSON.stringify({ title: article.title, content: article.content_json });
     const hash = await sha256(sourceText);
