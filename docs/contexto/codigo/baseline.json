@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f8ac33e9898d1c8a2ffdd32db60a6e4deb8ab07a",
+  "commit": "98bec29aebeb429c59e2a803529f0164e4b4da09",
   "branch": "main",
-  "data_commit": "2026-12-03T13:32:08-03:00",
+  "data_commit": "2026-12-03T13:32:34-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "98bec29",
+    "data": "2026-12-03",
+    "assunto": "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)"
+   },
+   {
+    "sha": "b5ee747",
+    "data": "2026-12-03",
+    "assunto": "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)"
+   },
+   {
+    "sha": "daa1d54",
+    "data": "2026-12-03",
+    "assunto": "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)"
+   },
    {
     "sha": "f8ac33e",
     "data": "2026-12-03",
@@ -116,24 +131,9 @@
     "sha": "8d5bbbe",
     "data": "2026-12-02",
     "assunto": "feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)"
-   },
-   {
-    "sha": "93cb2cf",
-    "data": "2026-12-02",
-    "assunto": "fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)"
-   },
-   {
-    "sha": "070e7c4",
-    "data": "2026-12-02",
-    "assunto": "fix(custo): corrige o contrato da chamada ao cost-calculator no front (etapa 027) (#316)"
-   },
-   {
-    "sha": "77f2c80",
-    "data": "2026-12-02",
-    "assunto": "chore(qa): inventário de papéis medido no banco de produção (etapa 078) (#321)"
    }
   ],
-  "arquivos_mudados_7d": 314,
+  "arquivos_mudados_7d": 323,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -180,6 +180,10 @@
     "mudancas": 6
    },
    {
+    "pasta": "scripts/automation.config.json",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/App.tsx",
     "mudancas": 6
    },
@@ -190,10 +194,6 @@
    {
     "pasta": "supabase/functions/geo-code",
     "mudancas": 6
-   },
-   {
-    "pasta": "AGENTS.md",
-    "mudancas": 5
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -234,6 +234,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 6
    },
@@ -247,10 +251,6 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 205
+    "commits": 208
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2149,
-  "arquivos_codigo": 1523,
-  "linhas_codigo": 333352,
+  "arquivos_total": 2153,
+  "arquivos_codigo": 1526,
+  "linhas_codigo": 333938,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,9 +324,9 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 287,
+  "testes": 289,
   "workflows": 15,
-  "scripts": 47,
+  "scripts": 48,
   "docs_md": 147
  },
  "por_pasta": {
@@ -411,8 +411,8 @@
    "linhas": 42
   },
   "scripts/ci": {
-   "arquivos": 25,
-   "linhas": 6217
+   "arquivos": 27,
+   "linhas": 6614
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 566,
-   "linhas": 105664
+   "linhas": 105737
   },
   "src/config": {
    "arquivos": 10,
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 237,
-   "linhas": 33729
+   "arquivos": 238,
+   "linhas": 33845
   },
   "src/tests": {
    "arquivos": 2,
@@ -675,7 +675,7 @@
  ],
  "qualidade": {
   "any": 114,
-  "console_log": 115,
+  "console_log": 119,
   "ts_ignore": 0,
   "eslint_disable": 5,
   "todos": 17,

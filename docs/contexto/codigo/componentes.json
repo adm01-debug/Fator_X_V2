@@ -3788,7 +3788,7 @@
     "IngestionLogsPanel"
    ],
    "export_default": null,
-   "linhas": 159,
+   "linhas": 232,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],

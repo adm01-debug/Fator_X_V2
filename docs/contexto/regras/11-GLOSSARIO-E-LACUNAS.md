@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f8ac33e989` · branch `main` · 2026-12-03 16:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98bec29aeb` · branch `main` · 2026-12-03 16:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -378,11 +378,7 @@ _nenhum item encontrado_
 | status | valor `half-open` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/circuitBreaker.ts` |
 | status | valor `background_removal` para `step` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-mockup/index.ts` |
 | status | valor `background_generation` para `step` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-mockup/index.ts` |
-| status | valor `Parsing` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/knowledge/IngestionLogsPanel.tsx` |
-| status | valor `Chunking` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/knowledge/IngestionLogsPanel.tsx` |
-| status | valor `Metadata` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/knowledge/IngestionLogsPanel.tsx` |
-| status | valor `Embeddings` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/knowledge/IngestionLogsPanel.tsx` |
-| status | valor `Indexing` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/knowledge/IngestionLogsPanel.tsx` |
+| status | valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/pg-net-smoke-test/index.ts` |
 | status | valor `NEW` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/automationTemplateService.ts` |
 | status | valor `WON` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/automationTemplateService.ts` |
 | status | valor `start` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/agent-workflow-runner/index.ts`<br>`escreve:supabase/functions/rag-ingest/index.ts` |
@@ -390,7 +386,6 @@ _nenhum item encontrado_
 | status | valor `browser` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/computer-use-execute/index.ts` |
 | status | valor `db_insert` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/rag-ingest/index.ts` |
 | status | valor `complete` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/rag-ingest/index.ts` |
-| status | valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/pg-net-smoke-test/index.ts` |
 | coluna | coluna `event_type` usada no código não existe no schema de `agent_traces` |  |
 | coluna | coluna `knowledge_base_id` usada no código não existe no schema de `documents` |  |
 | coluna | coluna `workspace_id` usada no código não existe no schema de `documents` |  |

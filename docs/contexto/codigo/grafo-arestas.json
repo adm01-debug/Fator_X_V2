@@ -8,6 +8,9 @@
   "scripts/ai-context/cenarios.mjs": [
    "src/hooks/index.ts"
   ],
+  "scripts/ci/audit-gate.mjs": [
+   "scripts/lib/seguranca-processo.mjs"
+  ],
   "scripts/ci/lint-ratchet.mjs": [
    "scripts/lib/seguranca-processo.mjs"
   ],
@@ -2017,8 +2020,8 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
-   "src/lib/a11y.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/services/documentIngestionService.ts"
   ],
   "src/components/knowledge/KnowledgeBaseDetail.tsx": [
    "src/components/ui/alert-dialog.tsx",

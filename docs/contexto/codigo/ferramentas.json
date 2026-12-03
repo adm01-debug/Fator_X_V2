@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1463)",
+   "TypeScript (1464)",
    "SQL (392)",
    "Markdown (147)",
-   "JavaScript (56)",
-   "JSON (25)",
+   "JavaScript (58)",
+   "JSON (26)",
    "YAML (21)",
    "Shell (10)",
    "Python (5)"
@@ -1012,6 +1012,10 @@
  "env": {
   "declaradas_no_env_example": [
    "ANTHROPIC_API_KEY",
+   "BITRIX24_APP_TOKEN",
+   "BITRIX24_CLIENT_ID",
+   "BITRIX24_CLIENT_SECRET",
+   "BITRIX24_DOMAIN",
    "HERMES_API_KEY",
    "HERMES_BASE_URL",
    "HUGGINGFACE_API_KEY",
@@ -1480,6 +1484,7 @@
   ],
   "env_de_integracao": [
    "ANTHROPIC_API_KEY",
+   "BITRIX24_APP_TOKEN",
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
    "COHERE_API_KEY",
@@ -1550,7 +1555,7 @@
    },
    {
     "papel": "button",
-    "ocorrencias": 45
+    "ocorrencias": 44
    },
    {
     "papel": "system",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f8ac33e9898d1c8a2ffdd32db60a6e4deb8ab07a",
+  "sha": "98bec29aebeb429c59e2a803529f0164e4b4da09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 16:32 UTC",
-  "files_total": 2154,
-  "code_files": 1916,
-  "code_lines": 378944
+  "generated_at": "2026-12-03 16:34 UTC",
+  "files_total": 2158,
+  "code_files": 1919,
+  "code_lines": 379530
  },
  "version": "1.3.2",
- "facts_hash": "011ad3e73b4d0a04",
+ "facts_hash": "c0cbf25ecfbad9fe",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,9 +279,9 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 745,
-   ".tsx": 718,
+   ".tsx": 719,
    ".sql": 392,
-   ".mjs": 49,
+   ".mjs": 51,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -56336,6 +56336,8 @@
     "tables_transitive": [
      "chunks",
      "collections",
+     "document_ingestion_events",
+     "document_ingestions",
      "documents",
      "knowledge_bases",
      "prompt_versions",
@@ -56346,6 +56348,7 @@
     ],
     "invokes_transitive": [
      "audio-transcribe",
+     "doc-parse",
      "product-mockup",
      "rag-embed-v2",
      "rag-rerank",
@@ -56358,7 +56361,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 55
+    "deps_count": 56
    },
    {
     "path": "",
@@ -62140,8 +62143,8 @@
   },
   {
    "module": "scripts",
-   "files": 61,
-   "lines": 22021,
+   "files": 63,
+   "lines": 22418,
    "tables": [
     "a",
     "contacts",
@@ -62170,6 +62173,7 @@
     "gerar.unit.mjs: AppRoutes, useContacts",
     "a11y-button-name-ratchet.mjs: readTagEnd, listSourceFiles, scanFile, scanAll, runRatchet, main",
     "a11y-button-name-ratchet.unit.mjs: IconButton, SearchSelect, TabsDemo, TabsDemo, IconButton, IconButton",
+    "audit-gate.mjs: relatorioInvalido, extrairVulnerabilidades, idDoAdvisory, validarBaseline, avaliar, main",
     "check-bundle-secrets.mjs: extrairTokens, decodificarPayload, ehArquivoVarrido, listarArquivosVarridos, varrer, varrerEnv",
     "check-e2e-artifact-secrets.mjs: CAMINHOS_SENSIVEIS, VARIAVEIS_CREDENCIAL, REDATOR, semComentarios, usaCredencial, uploads",
     "check-edge-error-exposure.mjs: acharExposicoes, listarFontes, main",
@@ -62261,6 +62265,8 @@
     "scripts/ai-context/gerar.unit.mjs",
     "scripts/ci/a11y-button-name-ratchet.mjs",
     "scripts/ci/a11y-button-name-ratchet.unit.mjs",
+    "scripts/ci/audit-gate.mjs",
+    "scripts/ci/audit-gate.unit.mjs",
     "scripts/ci/check-bundle-secrets.mjs",
     "scripts/ci/check-bundle-secrets.unit.mjs",
     "scripts/ci/check-e2e-artifact-secrets.mjs",
@@ -62346,7 +62352,7 @@
   {
    "module": "src/components",
    "files": 566,
-   "lines": 105664,
+   "lines": 105737,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -63537,8 +63543,8 @@
   },
   {
    "module": "src/test",
-   "files": 237,
-   "lines": 33729,
+   "files": 238,
+   "lines": 33845,
    "tables": [
     "tabela"
    ],
@@ -72290,6 +72296,10 @@
    {
     "file": "scripts/ci/a11y-button-name-ratchet.mjs",
     "msg": "Valor ausente para ${arg}."
+   },
+   {
+    "file": "scripts/ci/audit-gate.mjs",
+    "msg": "npm audit nao produziu relatorio: ${resultado.stderr ?? "
    },
    {
     "file": "scripts/ci/check-bundle-secrets.mjs",
@@ -94126,92 +94136,8 @@
    },
    {
     "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "stage",
-    "value": "Parsing",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
     "field": "status",
     "value": "pending",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "stage",
-    "value": "Parsing",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "stage",
-    "value": "Chunking",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "stage",
-    "value": "Metadata",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "stage",
-    "value": "Embeddings",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "processing",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "stage",
-    "value": "Indexing",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "failed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "processing",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/knowledge/IngestionLogsPanel.tsx",
-    "field": "status",
-    "value": "failed",
     "kind": "compara"
    },
    {
@@ -112459,6 +112385,34 @@
    {
     "file": "src/test/local-graph-view.test.tsx",
     "name": "trunca labels longos"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "IngestionLogsPanel — eventos reais, não log inventado"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "usa a ingestão mais recente quando nenhuma é passada, e diz qual é"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "respeita a ingestão passada por prop, sem buscar a lista"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "estado vazio quando não existe ingestão nenhuma"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "estado vazio quando a ingestão não tem evento"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "mostra o erro de leitura em vez de painel mudo"
+   },
+   {
+    "file": "src/test/logs-ingestao-reais.test.tsx",
+    "name": "o arquivo não tem mais log inventado nem métrica literal"
    },
    {
     "file": "src/test/mcp-client.test.ts",
@@ -136132,7 +136086,6 @@
       "compara:src/components/agent-builder/modules/OrchestratorModule.tsx",
       "compara:src/components/agent-builder/modules/TestingModule.tsx",
       "compara:src/components/automation/ExecutionTimelineDialog.tsx",
-      "compara:src/components/knowledge/IngestionLogsPanel.tsx",
       "compara:src/components/oracle/OracleComparisonPanel.tsx",
       "compara:src/components/replay/ForkHistoryPanel.tsx",
       "compara:src/components/sandbox/SandboxOutputTab.tsx",
@@ -136160,7 +136113,6 @@
       "compara:src/services/queueManagerService.ts",
       "escreve:src/components/agent-builder/modules/DeployModule.tsx",
       "escreve:src/components/dialogs/CreateEvaluationDialog.tsx",
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx",
       "escreve:src/components/oracle/OracleComparisonPanel.tsx",
       "escreve:src/components/rbac/DangerousActionDialog.tsx",
       "escreve:src/components/workflows/SandboxExecutionPanel.tsx",
@@ -136187,6 +136139,7 @@
      "pending": [
       "compara:src/components/agent-builder/HandoffPanel.tsx",
       "compara:src/components/agent-builder/modules/TestingModule.tsx",
+      "compara:src/components/knowledge/IngestionLogsPanel.tsx",
       "compara:src/components/oracle/OracleComparisonPanel.tsx",
       "compara:src/components/replay/ForkHistoryPanel.tsx",
       "compara:src/pages/ComplianceReportsPage.tsx",
@@ -136199,7 +136152,6 @@
       "escreve:src/components/agent-builder/modules/TestingModule.tsx",
       "escreve:src/components/chat/ChatComposer.tsx",
       "escreve:src/components/datahub/DataHubSyncTab.tsx",
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx",
       "escreve:src/components/knowledge/KnowledgeBaseDetail.tsx",
       "escreve:src/components/oracle/OracleComparisonPanel.tsx",
       "escreve:src/hooks/useStreamingResponse.ts",
@@ -136318,7 +136270,6 @@
      "completed": [
       "compara:src/components/agent-builder/modules/EvalsModule.tsx",
       "compara:src/components/agent-builder/modules/OrchestratorModule.tsx",
-      "compara:src/components/knowledge/IngestionLogsPanel.tsx",
       "compara:src/components/sandbox/SandboxOutputTab.tsx",
       "compara:src/components/shared/NotificationsDrawer.tsx",
       "compara:src/components/workflows/SandboxExecutionPanel.tsx",
@@ -136349,7 +136300,6 @@
       "compara:supabase/functions/browser-agent-run/index.ts",
       "escreve:src/components/agent-builder/modules/ExperimentsModule.tsx",
       "escreve:src/components/agent-builder/modules/ObservabilityModule.tsx",
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx",
       "escreve:src/hooks/useAgentExperiments.ts",
       "escreve:src/pages/VoiceTelephonyPage.tsx",
       "escreve:src/services/agentHandoffService.ts",
@@ -136648,20 +136598,6 @@
      "err": [
       "escreve:src/components/integrations/Bitrix24ApiTester.tsx"
      ],
-     "processing": [
-      "compara:src/components/knowledge/IngestionLogsPanel.tsx",
-      "compara:src/pages/CreatorPayoutsPage.tsx",
-      "compara:src/pages/LGPDGovernancePage.tsx",
-      "compara:src/services/queueManagerService.ts",
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx",
-      "escreve:src/services/queueManagerService.ts",
-      "escreve:supabase/functions/doc-parse/index.ts",
-      "escreve:supabase/functions/doc-rechunk/index.ts",
-      "escreve:supabase/functions/queue-worker/index.ts",
-      "escreve:supabase/functions/rag-ingest/index.ts",
-      "filtra:src/services/queueManagerService.ts",
-      "filtra:supabase/functions/queue-worker/index.ts"
-     ],
      "unset": [
       "compara:src/lib/tracing.ts",
       "compara:supabase/functions/_shared/otel.ts",
@@ -136884,6 +136820,18 @@
      ],
      "paid": [
       "compara:src/pages/CreatorPayoutsPage.tsx"
+     ],
+     "processing": [
+      "compara:src/pages/CreatorPayoutsPage.tsx",
+      "compara:src/pages/LGPDGovernancePage.tsx",
+      "compara:src/services/queueManagerService.ts",
+      "escreve:src/services/queueManagerService.ts",
+      "escreve:supabase/functions/doc-parse/index.ts",
+      "escreve:supabase/functions/doc-rechunk/index.ts",
+      "escreve:supabase/functions/queue-worker/index.ts",
+      "escreve:supabase/functions/rag-ingest/index.ts",
+      "filtra:src/services/queueManagerService.ts",
+      "filtra:supabase/functions/queue-worker/index.ts"
      ],
      "scheduled": [
       "compara:src/pages/DRDrillsPage.tsx",
@@ -137399,48 +137347,6 @@
       "escreve:supabase/functions/whatsapp-webhook/index.ts"
      ]
     },
-    "stage": {
-     "Parsing": [
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-     ],
-     "Chunking": [
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-     ],
-     "Metadata": [
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-     ],
-     "Embeddings": [
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-     ],
-     "Indexing": [
-      "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-     ],
-     "NEW": [
-      "escreve:src/services/automationTemplateService.ts"
-     ],
-     "WON": [
-      "escreve:src/services/automationTemplateService.ts"
-     ],
-     "start": [
-      "escreve:supabase/functions/agent-workflow-runner/index.ts",
-      "escreve:supabase/functions/rag-ingest/index.ts"
-     ],
-     "init": [
-      "escreve:supabase/functions/computer-use-execute/index.ts"
-     ],
-     "browser": [
-      "escreve:supabase/functions/computer-use-execute/index.ts"
-     ],
-     "chunking": [
-      "escreve:supabase/functions/rag-ingest/index.ts"
-     ],
-     "db_insert": [
-      "escreve:supabase/functions/rag-ingest/index.ts"
-     ],
-     "complete": [
-      "escreve:supabase/functions/rag-ingest/index.ts"
-     ]
-    },
     "embedding_status": {
      "completed": [
       "compara:src/components/knowledge/KnowledgeBaseDetail.tsx"
@@ -137516,6 +137422,33 @@
     "ir_playbook_status": {
      "draft": [
       "escreve:src/integrations/supabase/types.ts"
+     ]
+    },
+    "stage": {
+     "NEW": [
+      "escreve:src/services/automationTemplateService.ts"
+     ],
+     "WON": [
+      "escreve:src/services/automationTemplateService.ts"
+     ],
+     "start": [
+      "escreve:supabase/functions/agent-workflow-runner/index.ts",
+      "escreve:supabase/functions/rag-ingest/index.ts"
+     ],
+     "init": [
+      "escreve:supabase/functions/computer-use-execute/index.ts"
+     ],
+     "browser": [
+      "escreve:supabase/functions/computer-use-execute/index.ts"
+     ],
+     "chunking": [
+      "escreve:supabase/functions/rag-ingest/index.ts"
+     ],
+     "db_insert": [
+      "escreve:supabase/functions/rag-ingest/index.ts"
+     ],
+     "complete": [
+      "escreve:supabase/functions/rag-ingest/index.ts"
      ]
     },
     "overall_status": {
@@ -150264,37 +150197,9 @@
    },
    {
     "kind": "status",
-    "msg": "valor `Parsing` para `stage` usado no código não existe em nenhum enum do banco/TS",
+    "msg": "valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS",
     "where": [
-     "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `Chunking` para `stage` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `Metadata` para `stage` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `Embeddings` para `stage` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `Indexing` para `stage` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:src/components/knowledge/IngestionLogsPanel.tsx"
+     "escreve:supabase/functions/pg-net-smoke-test/index.ts"
     ]
    },
    {
@@ -150345,13 +150250,6 @@
     "msg": "valor `complete` para `stage` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/rag-ingest/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:supabase/functions/pg-net-smoke-test/index.ts"
     ]
    },
    {
@@ -152142,6 +152040,52 @@
     "Agora: mesma contagem deve passar"
    ],
    "doc": "!/usr/bin/env node Unit tests for a11y-button-name-ratchet.mjs. Uses fixture files in a temp directory to exercise red and green cases."
+  },
+  "scripts/ci/audit-gate.mjs": {
+   "path": "scripts/ci/audit-gate.mjs",
+   "lines": 220,
+   "exports": [
+    "function relatorioInvalido",
+    "function extrairVulnerabilidades",
+    "function idDoAdvisory",
+    "function validarBaseline",
+    "function avaliar",
+    "function main"
+   ],
+   "errors": [
+    "npm audit nao produziu relatorio: ${resultado.stderr ?? "
+   ],
+   "params": [
+    {
+     "name": "SCHEMA_VERSION",
+     "value": "1"
+    },
+    {
+     "name": "BASELINE_PADRAO",
+     "value": "'scripts/ci/audit-baseline.json'"
+    }
+   ],
+   "rule_comments": [
+    "- apenas relata as que existem so em dev (nao vao para o navegador);"
+   ],
+   "doc": "!/usr/bin/env node",
+   "calc_fns": [
+    {
+     "name": "validarBaseline",
+     "params": "baseline, hoje",
+     "body": "const erros = []; const entradas = Array.isArray(baseline?.excecoes) ? baseline.excecoes : []; if (!Array.isArray(baseline?.excecoes)) { erros.push('baseline sem a lista `excecoes`'); return { erros, entradas: [] }; } for (const [indice, entrada] of entradas.entries()) { for (const campo of CAMPOS_OBRIGATORIOS) { if (!entrada?.[campo]) erros.push(`excecoes[${indice}]: campo \\`${campo}\\` ausente`); } const revisarEm = String(entrada?.revisar_em ?? ''); if (revisarEm && !/^\\d{4}-\\d{2}-\\d{2}$/u.tes …"
+    }
+   ]
+  },
+  "scripts/ci/audit-gate.unit.mjs": {
+   "path": "scripts/ci/audit-gate.unit.mjs",
+   "lines": 177,
+   "params": [
+    {
+     "name": "GHSA_ZOD",
+     "value": "'https://github.com/advisories/GHSA-mrhx-c7xc-m3w5'"
+    }
+   ]
   },
   "scripts/ci/check-bundle-secrets.mjs": {
    "path": "scripts/ci/check-bundle-secrets.mjs",
@@ -159549,84 +159493,14 @@
   },
   "src/components/knowledge/IngestionLogsPanel.tsx": {
    "path": "src/components/knowledge/IngestionLogsPanel.tsx",
-   "lines": 159,
+   "lines": 232,
    "exports": [
     "function IngestionLogsPanel"
    ],
    "status_values": [
     {
-     "field": "stage",
-     "value": "Parsing",
-     "kind": "escreve"
-    },
-    {
      "field": "status",
      "value": "pending",
-     "kind": "escreve"
-    },
-    {
-     "field": "stage",
-     "value": "Parsing",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "stage",
-     "value": "Chunking",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "stage",
-     "value": "Metadata",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "stage",
-     "value": "Embeddings",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "processing",
-     "kind": "escreve"
-    },
-    {
-     "field": "stage",
-     "value": "Indexing",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "failed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "processing",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "failed",
      "kind": "compara"
     }
    ]
@@ -187091,6 +186965,20 @@
     "trunca labels longos"
    ]
   },
+  "src/test/logs-ingestao-reais.test.tsx": {
+   "path": "src/test/logs-ingestao-reais.test.tsx",
+   "lines": 116,
+   "is_test": true,
+   "tests": [
+    "IngestionLogsPanel — eventos reais, não log inventado",
+    "usa a ingestão mais recente quando nenhuma é passada, e diz qual é",
+    "respeita a ingestão passada por prop, sem buscar a lista",
+    "estado vazio quando não existe ingestão nenhuma",
+    "estado vazio quando a ingestão não tem evento",
+    "mostra o erro de leitura em vez de painel mudo",
+    "o arquivo não tem mais log inventado nem métrica literal"
+   ]
+  },
   "src/test/mcp-client.test.ts": {
    "path": "src/test/mcp-client.test.ts",
    "lines": 17,
@@ -202206,10 +202094,44 @@
   }
  },
  "git": {
-  "sha": "f8ac33e9898d1c8a2ffdd32db60a6e4deb8ab07a",
+  "sha": "98bec29aebeb429c59e2a803529f0164e4b4da09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "98bec29",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)",
+    "files": [
+     ".env.example",
+     "docs/pendencias/int-003-notification-sender-mente.md",
+     "docs/pendencias/int-005-env-example-segredo-fantasma.md"
+    ]
+   },
+   {
+    "sha": "b5ee747",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)",
+    "files": [
+     "scripts/automation.config.json",
+     "scripts/ci/README.md",
+     "scripts/ci/audit-baseline.json",
+     "scripts/ci/audit-gate.mjs",
+     "scripts/ci/audit-gate.unit.mjs"
+    ]
+   },
+   {
+    "sha": "daa1d54",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)",
+    "files": [
+     "src/components/knowledge/IngestionLogsPanel.tsx",
+     "src/test/logs-ingestao-reais.test.tsx"
+    ]
+   },
    {
     "sha": "f8ac33e",
     "date": "2026-12-03",
@@ -202496,49 +202418,12 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/openclaw-proxy/index.ts"
     ]
-   },
-   {
-    "sha": "af6ba3c",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs(qa): estado real do plano, medido em produção (#306)",
-    "files": [
-     "AGENTS.md",
-     "ESTADO-ATUAL.md",
-     "docs/agentes/deploy.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "b866366",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): portão de identidade único nas edges de job (#298)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/callerIdentity.ts",
-     "supabase/functions/queue-worker/index.ts",
-     "supabase/functions/slack-rag-sync/index.ts",
-     "supabase/functions/synthetic-runner/index.ts",
-     "supabase/migrations/20261202140000_tokens_de_cron_das_edges_de_job.sql"
-    ]
-   },
-   {
-    "sha": "de19419",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/slack-dlq-retry/index.ts",
-     "supabase/migrations/20261202130000_credencial_do_job_slack_dlq_retry.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    7
    ],
    [
     "package-lock.json",
@@ -202553,8 +202438,44 @@
     2
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    2
+    ".env.example",
+    1
+   ],
+   [
+    "docs/pendencias/int-003-notification-sender-mente.md",
+    1
+   ],
+   [
+    "docs/pendencias/int-005-env-example-segredo-fantasma.md",
+    1
+   ],
+   [
+    "scripts/automation.config.json",
+    1
+   ],
+   [
+    "scripts/ci/README.md",
+    1
+   ],
+   [
+    "scripts/ci/audit-baseline.json",
+    1
+   ],
+   [
+    "scripts/ci/audit-gate.mjs",
+    1
+   ],
+   [
+    "scripts/ci/audit-gate.unit.mjs",
+    1
+   ],
+   [
+    "src/components/knowledge/IngestionLogsPanel.tsx",
+    1
+   ],
+   [
+    "src/test/logs-ingestao-reais.test.tsx",
+    1
    ],
    [
     "src/components/metrics/EmbeddingCoverageCard.tsx",
@@ -202578,42 +202499,6 @@
    ],
    [
     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
-    1
-   ],
-   [
-    "src/test/quick-agent-test-modelos-paridade.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/quick-agent-test/index.ts",
-    1
-   ],
-   [
-    "src/test/architecture-edge-callers.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/kb-analyze-gaps/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/agent-eval-runner/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/graph-execute/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/llm-gateway/index.ts",
-    1
-   ],
-   [
-    "src/services/webhookTriggerService.ts",
-    1
-   ],
-   [
-    "src/test/webhook-headers.test.ts",
     1
    ]
   ]

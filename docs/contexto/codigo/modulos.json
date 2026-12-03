@@ -1745,7 +1745,7 @@
    "modulo": "components/knowledge",
    "arquivos": 11,
    "testes": 0,
-   "linhas": 1977,
+   "linhas": 2050,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1755,6 +1755,7 @@
    "edges": [
     "audio-transcribe",
     "cerebro-query",
+    "doc-parse",
     "product-mockup",
     "rag-embed-v2",
     "rag-ingest",
@@ -1765,6 +1766,8 @@
    "tabelas": [
     "chunks",
     "collections",
+    "document_ingestion_events",
+    "document_ingestions",
     "documents",
     "knowledge_bases",
     "prompt_versions",
@@ -1776,8 +1779,13 @@
     "get_masked_secrets",
     "is_user_locked_out"
    ],
-   "buckets": [],
-   "canais_realtime": [],
+   "buckets": [
+    "knowledge-uploads"
+   ],
+   "canais_realtime": [
+    "ingestion-events:${ingestionId}",
+    "ingestions:${userId}"
+   ],
    "env": [
     "DEV",
     "MODE",
@@ -7304,7 +7312,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 237,
+   "testes": 238,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

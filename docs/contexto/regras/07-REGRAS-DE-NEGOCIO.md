@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f8ac33e989` · branch `main` · 2026-12-03 16:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98bec29aeb` · branch `main` · 2026-12-03 16:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1301,7 +1301,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `canceled` | escreve | `supabase/functions/notebook-podcast-generate/index.ts` |
 | `status` | `cancelled` | compara, escreve | `src/components/super-cerebro/DocumentUploadTab.tsx`<br>`src/services/batchProcessorService.ts`<br>`src/services/documentIngestionService.ts`<br>`src/services/notificationEngineService.ts`<br>`supabase/functions/browser-agent-run/index.ts`<br>… +2 |
 | `status` | `closed` | compara | `src/pages/RiskRegisterPage.tsx`<br>`supabase/migrations/20260418134141_767d2a2b-4edb-4e37-9a3e-59845e843de2.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agent-builder/modules/ObservabilityModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/knowledge/IngestionLogsPanel.tsx`<br>… +42 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agent-builder/modules/ObservabilityModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/sandbox/SandboxOutputTab.tsx`<br>… +41 |
 | `status` | `compliant` | compara | `src/components/security/ComplianceFrameworks.tsx` |
 | `status` | `concluido` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `connected` | compara, escreve | `src/components/automation/ConnectorRegistryPanel.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/integrations/MCPServerManager.tsx`<br>`src/components/settings/MCPServersPanel.tsx`<br>`src/lib/mcp/mcpClient.ts`<br>… +8 |
@@ -1328,7 +1328,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `executando` | compara | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | `status` | `expired` | compara, escreve | `src/components/automation/CredentialVaultPanel.tsx`<br>`src/pages/FreezeWindowsPage.tsx`<br>`src/services/credentialVaultService.ts` |
 | `status` | `fail` | compara, escreve | `src/services/evaluationsService.ts` |
-| `status` | `failed` | compara, escreve | `src/components/admin/AuditTrailPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>… +41 |
+| `status` | `failed` | compara, escreve | `src/components/admin/AuditTrailPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>… +40 |
 | `status` | `falhou` | compara | `src/components/skills/SkillReclassifyDialog.tsx`<br>`src/lib/skills/queueFailureSummary.ts` |
 | `status` | `false_positive` | compara | `src/pages/PentestFindingsPage.tsx`<br>`src/services/pentestService.ts` |
 | `status` | `fixed` | compara, escreve | `src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/VulnerabilitiesPage.tsx`<br>`src/services/pentestService.ts` |
@@ -1373,13 +1373,13 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `planned` | escreve | `src/pages/DataStoragePage.tsx` |
 | `status` | `preparing` | escreve | `src/services/fineTuningService.ts` |
 | `status` | `processed` | compara, escreve | `src/components/automation/WebhookManagerPanel.tsx`<br>`supabase/functions/webhook-receiver/index.ts` |
-| `status` | `processing` | compara, escreve, filtra | `src/components/knowledge/IngestionLogsPanel.tsx`<br>`src/pages/CreatorPayoutsPage.tsx`<br>`src/pages/LGPDGovernancePage.tsx`<br>`src/services/queueManagerService.ts`<br>`supabase/functions/doc-parse/index.ts`<br>… +3 |
+| `status` | `processing` | compara, escreve, filtra | `src/pages/CreatorPayoutsPage.tsx`<br>`src/pages/LGPDGovernancePage.tsx`<br>`src/services/queueManagerService.ts`<br>`supabase/functions/doc-parse/index.ts`<br>`supabase/functions/doc-rechunk/index.ts`<br>… +2 |
 | `status` | `production` | compara, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>… +8 |
 | `status` | `promoted` | compara, escreve | `src/pages/SkillHarvestPage.tsx`<br>`src/services/skillHarvestService.ts` |
 | `status` | `published` | compara, escreve, filtra | `src/pages/ArticleEditorPage.tsx`<br>`src/pages/ComplianceReportsPage.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +2 |
 | `status` | `queued` | compara, escreve | `src/components/super-cerebro/notebook/PodcastPanel.tsx`<br>`src/components/workflows/sandbox/sandboxTypes.ts`<br>`src/hooks/useAgentEvals.ts`<br>`src/pages/FineTuningPage.tsx`<br>`src/services/notebookPodcastsService.ts`<br>… +1 |
 | `status` | `read` | compara, escreve | `src/hooks/useNotifications.ts`<br>`src/services/notificationEngineService.ts` |
-| … +112 linhas — lista completa em `context.json` | | | |
+| … +107 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3798,6 +3798,7 @@ _nenhum item encontrado_
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
 | Argumento desconhecido: ${arg} | `scripts/ci/a11y-button-name-ratchet.mjs` |
 | Valor ausente para ${arg}. | `scripts/ci/a11y-button-name-ratchet.mjs` |
+| npm audit nao produziu relatorio: ${resultado.stderr ??  | `scripts/ci/audit-gate.mjs` |
 | Argumento desconhecido: ${argv[i]} | `scripts/ci/check-bundle-secrets.mjs` |
 | ), { recursive: true });   mkdirSync(path.join(raiz,  | `scripts/ci/check-edge-error-exposure.unit.mjs` |
 | TypeScript local nao encontrado em ${tscEntry}.  | `scripts/ci/implicit-any-ratchet.mjs` |
@@ -4087,8 +4088,7 @@ _nenhum item encontrado_
 | ; import { fetchAgentSkillLoads } from  | `src/components/skills/SkillOverflowAlertCard.tsx` |
 | ; import { fetchPromptEvidenceLedger } from  | `src/components/skills/SkillPromptEvidenceLedgerCard.tsx` |
 | Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
-| Não foi possível gerar o artefato | `src/components/skills/SkillPromptSimulator.tsx` |
-| … +579 linhas — lista completa em `context.json` | |
+| … +580 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4124,7 +4124,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3312 testes em 260 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3319 testes em 261 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4283,6 +4283,7 @@ _nenhum item encontrado_
 | `src/test/hooks.test.ts` | 7 | useDebounce · returns initial value immediately · debounces value updates · cancels previous timer on rapid changes … |
 | `src/test/i18n-interpolation.test.tsx` | 7 | I18nProvider interpolation · substitutes a single {n} placeholder · substitutes multiple placeholders · returns key when no translation exists … |
 | `src/test/llm-gateway-service.test.ts` | 7 | llmGatewayService · invokeLLMGateway calls llm-gateway · invokeGuardrailsEngine calls guardrails-engine · invokeTestRunner calls test-runner … |
+| `src/test/logs-ingestao-reais.test.tsx` | 7 | IngestionLogsPanel — eventos reais, não log inventado · usa a ingestão mais recente quando nenhuma é passada, e diz qual é · respeita a ingestão passada por prop, sem buscar a lista · estado vazio quando não existe ingestão nenhuma … |
 | `src/test/network-status.test.ts` | 7 | useNetworkStatus · registers offline and online event listeners · cleans up event listeners on unmount · shows error toast when initially offline … |
 | `src/test/normalize-fold.test.ts` | 7 | stripDiacritics · remove acentos comuns PT-BR · preserva caracteres sem diacríticos · lida com null/undefined … |
 | `src/test/openclaw-compiler.test.ts` | 7 | compileAgentForOpenclaw · gera SOUL.md com system prompt e tom · lista guardrails ativos e ferramentas em AGENTS.md · cria um SKILL.md por ferramenta com filename normalizado … |

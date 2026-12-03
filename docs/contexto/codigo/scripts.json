@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 47,
+ "total": 48,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -107,6 +107,15 @@
    "workflows": [
     "guards.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/audit-gate.mjs",
+   "descricao": "* Gate de dependencias: separa vulnerabilidade de runtime de vulnerabilidade de",
+   "linhas": 220,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {

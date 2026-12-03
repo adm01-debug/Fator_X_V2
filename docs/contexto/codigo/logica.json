@@ -891,7 +891,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 34,
+   "usado_por": 33,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -5820,8 +5820,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/knowledge",
     "components/super-cerebro"
    ],
    "coberto_por_testes": 0,

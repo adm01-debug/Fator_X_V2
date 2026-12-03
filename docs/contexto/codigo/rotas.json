@@ -3815,6 +3815,8 @@
    "tabelas": [
     "chunks",
     "collections",
+    "document_ingestion_events",
+    "document_ingestions",
     "documents",
     "knowledge_bases",
     "prompt_versions",
@@ -3833,6 +3835,7 @@
    "edges": [
     "audio-transcribe",
     "cerebro-query",
+    "doc-parse",
     "product-mockup",
     "rag-embed-v2",
     "rag-ingest",
@@ -3840,7 +3843,10 @@
     "rag-rerank-v2",
     "text-to-speech"
    ],
-   "canais_realtime": [],
+   "canais_realtime": [
+    "ingestion-events:${ingestionId}",
+    "ingestions:${userId}"
+   ],
    "flags": [],
    "papeis": [
     "button",
@@ -3848,7 +3854,7 @@
     "toolbar",
     "workspace_admin"
    ],
-   "arquivos_puxados": 56
+   "arquivos_puxados": 58
   },
   {
    "protegida": false,

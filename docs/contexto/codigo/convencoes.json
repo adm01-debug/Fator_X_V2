@@ -21,14 +21,14 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (244)",
-   "outro (23)",
+   "co-localizado (*.test) (245)",
+   "outro (24)",
    "e2e/ (9)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (11)",
+   "scripts/ci (12)",
    "scripts/inventario (4)",
    "scripts/maintenance (4)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)",
+   "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)",
+   "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)",
    "fix(metricas): card de cobertura para de afirmar um backfill que não existe (etapa 172) (#356)",
-   "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)",
-   "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)",
-   "chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)",
-   "chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)"
+   "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
