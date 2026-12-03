@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2cce90332f55f26ec644b37f6a8ffad9156d0a65",
+  "sha": "aa46f5c9a87860ac308ea8598faf6380ddbb81a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 16:49 UTC",
-  "files_total": 2162,
-  "code_files": 1923,
-  "code_lines": 379990
+  "generated_at": "2026-12-03 16:56 UTC",
+  "files_total": 2163,
+  "code_files": 1924,
+  "code_lines": 380188
  },
  "version": "1.3.2",
- "facts_hash": "f6c3d684598c5edd",
+ "facts_hash": "a7c0d4a465b5f0e2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 747,
-   ".tsx": 721,
+   ".tsx": 722,
    ".sql": 392,
    ".mjs": 51,
    ".js": 5,
@@ -62352,7 +62352,7 @@
   {
    "module": "src/components",
    "files": 567,
-   "lines": 105840,
+   "lines": 105912,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -63207,7 +63207,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 34968,
+   "lines": 34985,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63543,8 +63543,8 @@
   },
   {
    "module": "src/test",
-   "files": 241,
-   "lines": 34075,
+   "files": 242,
+   "lines": 34184,
    "tables": [
     "tabela"
    ],
@@ -71446,6 +71446,11 @@
     "file": "src/services/adminCrudService.ts",
     "name": "ALLOWED_ADMIN_TABLES",
     "values": "'agents', 'agent_traces', 'knowledge_bases', 'prompt_versions', 'evaluation_runs', 'oracle_history',"
+   },
+   {
+    "file": "src/services/agentCardService.ts",
+    "name": "STATUS_DESCOBRIVEIS",
+    "values": "'testing', 'production'"
    },
    {
     "file": "src/services/agentRoutingService.ts",
@@ -114289,6 +114294,38 @@
     "name": "shows zero totals on empty state"
    },
    {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "A2ARegistry — erro e vazio deixam de parecer "
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "mostra o erro da consulta, com botão de tentar de novo"
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "lista vazia diz que é vazia, e explica qual status aparece"
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "com agente, lista o agente"
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "listAgentCards — vocabulário de status"
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "não filtra mais por um status que não existe"
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "filtra pelos status descobríveis, e a decisão está versionada"
+   },
+   {
+    "file": "src/test/registro-a2a-status.test.tsx",
+    "name": "os status escolhidos são do vocabulário de ciclo de vida do agente"
+   },
+   {
     "file": "src/test/regression-ui-invariants.test.tsx",
     "name": "Design Tokens: nexus-* declaradas em src/index.css"
    },
@@ -155304,7 +155341,7 @@
   },
   "src/components/agents/A2ARegistry.tsx": {
    "path": "src/components/agents/A2ARegistry.tsx",
-   "lines": 109,
+   "lines": 181,
    "exports": [
     "function A2ARegistry"
    ]
@@ -174366,7 +174403,7 @@
   },
   "src/services/agentCardService.ts": {
    "path": "src/services/agentCardService.ts",
-   "lines": 400,
+   "lines": 417,
    "exports": [
     "interface AgentSkill",
     "interface AgentProvider",
@@ -174378,6 +174415,7 @@
     "function saveAgentCard",
     "function getAgentCard",
     "function generateAndSaveAgentCard",
+    "const STATUS_DESCOBRIVEIS",
     "function listAgentCards",
     "function searchAgentCards",
     "function validateAgentCard"
@@ -174388,6 +174426,12 @@
     "Failed to list agents: ${error.message}",
     "Failed to save agent card: ${error.message}",
     "Failed to save agent card: ${readError.message}"
+   ],
+   "enums": [
+    {
+     "name": "STATUS_DESCOBRIVEIS",
+     "values": "'testing', 'production'"
+    }
    ],
    "status_values": [
     {
@@ -187943,6 +187987,21 @@
     "pause button toggles label between Pausar and Retomar",
     "clear button is disabled when there are no events",
     "shows zero totals on empty state"
+   ]
+  },
+  "src/test/registro-a2a-status.test.tsx": {
+   "path": "src/test/registro-a2a-status.test.tsx",
+   "lines": 109,
+   "is_test": true,
+   "tests": [
+    "A2ARegistry — erro e vazio deixam de parecer ",
+    "mostra o erro da consulta, com botão de tentar de novo",
+    "lista vazia diz que é vazia, e explica qual status aparece",
+    "com agente, lista o agente",
+    "listAgentCards — vocabulário de status",
+    "não filtra mais por um status que não existe",
+    "filtra pelos status descobríveis, e a decisão está versionada",
+    "os status escolhidos são do vocabulário de ciclo de vida do agente"
    ]
   },
   "src/test/regression-ui-invariants.test.tsx": {
@@ -202300,10 +202359,21 @@
   }
  },
  "git": {
-  "sha": "2cce90332f55f26ec644b37f6a8ffad9156d0a65",
+  "sha": "aa46f5c9a87860ac308ea8598faf6380ddbb81a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "aa46f5c",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)",
+    "files": [
+     "src/components/agents/A2ARegistry.tsx",
+     "src/services/agentCardService.ts",
+     "src/test/registro-a2a-status.test.tsx"
+    ]
+   },
    {
     "sha": "2cce903",
     "date": "2026-12-03",
@@ -202623,16 +202693,6 @@
     "files": [
      "docs/qa/07-INVENTARIO-PAPEIS.md"
     ]
-   },
-   {
-    "sha": "d61c9d0",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)",
-    "files": [
-     "src/hooks/use2FA.ts",
-     "src/test/use2fa.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -202651,6 +202711,18 @@
    [
     "package.json",
     3
+   ],
+   [
+    "src/components/agents/A2ARegistry.tsx",
+    1
+   ],
+   [
+    "src/services/agentCardService.ts",
+    1
+   ],
+   [
+    "src/test/registro-a2a-status.test.tsx",
+    1
    ],
    [
     "src/components/shared/QueryErrorState.tsx",
@@ -202702,18 +202774,6 @@
    ],
    [
     "scripts/automation.config.json",
-    1
-   ],
-   [
-    "scripts/ci/README.md",
-    1
-   ],
-   [
-    "scripts/ci/audit-baseline.json",
-    1
-   ],
-   [
-    "scripts/ci/audit-gate.mjs",
     1
    ]
   ]

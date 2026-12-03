@@ -947,7 +947,7 @@
     "A2ARegistry"
    ],
    "export_default": null,
-   "linhas": 109,
+   "linhas": 181,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -7303,7 +7303,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 411,
+   "usado_por": 412,
    "orfao": false
   },
   {

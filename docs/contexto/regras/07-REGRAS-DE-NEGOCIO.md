@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2cce90332f` · branch `main` · 2026-12-03 16:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aa46f5c9a8` · branch `main` · 2026-12-03 16:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1502,6 +1502,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | SKILL_CATEGORY_VALUES | 'tools', 'knowledge', 'prompts', 'workflows', 'integrations', | `src/lib/validations/skillImport.ts` |
 | HARVEST_STATUS_VALUES | 'pending', 'accepted', 'rejected', 'promoted', 'auto_rejected', | `src/lib/validations/skillImport.ts` |
 | ALLOWED_ADMIN_TABLES | 'agents', 'agent_traces', 'knowledge_bases', 'prompt_versions', 'evaluation_runs', 'oracle_history', | `src/services/adminCrudService.ts` |
+| STATUS_DESCOBRIVEIS | 'testing', 'production' | `src/services/agentCardService.ts` |
 | RoutingSource | bitrix24 \| whatsapp \| gmail \| slack | `src/services/agentRoutingService.ts` |
 | SimulatedErrorType | timeout \| rate_limit \| tool_failure \| hallucination \| context_overflow \| unsafe_output \| parsing_error | `src/services/agentTestSimulationService.ts` |
 | TraceLevel | info \| warning \| error | `src/services/agentTracesService.ts` |
@@ -4125,7 +4126,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3337 testes em 264 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3345 testes em 265 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4267,6 +4268,7 @@ _nenhum item encontrado_
 | `src/test/metric-card.test.tsx` | 8 | MetricCard · renders title and value · renders string value · renders subtitle when provided … |
 | `src/test/nexus-design-eslint.test.ts` | 8 | nexus-design/no-hardcoded-colors · mapeia cores diretas em className · cobre template literals usados em cn() · não confunde tokens nexus-* nem palavras contendo cores … |
 | `src/test/rbac-service.test.ts` | 8 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
+| `src/test/registro-a2a-status.test.tsx` | 8 | A2ARegistry — erro e vazio deixam de parecer  · mostra o erro da consulta, com botão de tentar de novo · lista vazia diz que é vazia, e explica qual status aparece · com agente, lista o agente … |
 | `src/test/searchDsl.test.ts` | 8 | searchDsl · faz match por termo livre insensível a acento · filtra por tag · nega filtros com prefixo - … |
 | `src/test/skill-license-filter-persistence.test.ts` | 8 | normalizeLicenseFilter — totalidade sob payload persistido · preserva todos os modos válidos em suas variações textuais · degrada qualquer payload hostil para  · é idempotente: normalizar duas vezes não muda o resultado … |
 | `src/test/skills-registry-bulk-install.test.ts` | 8 | normalizeSkillIdList · remove duplicatas, vazios e não-strings · aplica limite máximo · lista vazia é no-op … |

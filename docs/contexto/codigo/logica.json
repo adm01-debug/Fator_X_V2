@@ -3942,6 +3942,7 @@
     "AgentCard",
     "AgentProvider",
     "AgentSkill",
+    "STATUS_DESCOBRIVEIS",
     "generateAgentCard",
     "generateAgentCardJSON",
     "generateAndSaveAgentCard",
@@ -3952,7 +3953,7 @@
     "validateAgentCard"
    ],
    "export_default": null,
-   "linhas": 400,
+   "linhas": 417,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

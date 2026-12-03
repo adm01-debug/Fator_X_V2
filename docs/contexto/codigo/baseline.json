@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2cce90332f55f26ec644b37f6a8ffad9156d0a65",
+  "commit": "aa46f5c9a87860ac308ea8598faf6380ddbb81a7",
   "branch": "main",
-  "data_commit": "2026-12-03T13:46:32-03:00",
+  "data_commit": "2026-12-03T13:55:24-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "aa46f5c",
+    "data": "2026-12-03",
+    "assunto": "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)"
+   },
    {
     "sha": "2cce903",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "ef57aba",
     "data": "2026-12-02",
     "assunto": "test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)"
-   },
-   {
-    "sha": "742e7fe",
-    "data": "2026-12-02",
-    "assunto": "fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)"
    }
   ],
-  "arquivos_mudados_7d": 330,
+  "arquivos_mudados_7d": 332,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 209
+    "commits": 210
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2157,
-  "arquivos_codigo": 1530,
-  "linhas_codigo": 334398,
+  "arquivos_total": 2158,
+  "arquivos_codigo": 1531,
+  "linhas_codigo": 334596,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 292,
+  "testes": 293,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 147
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 567,
-   "linhas": 105840
+   "linhas": 105912
   },
   "src/config": {
    "arquivos": 10,
@@ -520,15 +520,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 34968
+   "linhas": 34985
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 241,
-   "linhas": 34075
+   "arquivos": 242,
+   "linhas": 34184
   },
   "src/tests": {
    "arquivos": 2,

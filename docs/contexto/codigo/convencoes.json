@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (248)",
+   "co-localizado (*.test) (249)",
    "outro (24)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)",
    "fix: resgata o conteudo de 6 branches orfas sem PR (#357)",
    "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)",
    "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)",
-   "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)",
-   "fix(metricas): card de cobertura para de afirmar um backfill que não existe (etapa 172) (#356)"
+   "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
