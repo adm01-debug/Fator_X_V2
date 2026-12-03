@@ -39,6 +39,10 @@ async function embedBatch(
   texts: string[],
   authHeader: string,
   projectRef: string,
+  // Etapa 098 (SEC-10): esta function chama o embedder com a chave de SERVICO, ou
+  // seja pelo caminho interno. O embedder nao escolhe mais inquilino sozinho — quem
+  // chama precisa dizer de quem e o trabalho, senao a chave usada e a do ambiente.
+  workspaceId: string | null,
 ): Promise<EmbedBatchResult> {
   const url = `https://${projectRef}.supabase.co/functions/v1/rag-embed-v2`;
   const res = await fetch(url, {
@@ -50,7 +54,11 @@ async function embedBatch(
     // O campo é `dimension` (singular). Antes enviávamos `dimensions`, que o
     // schema Zod do embedder simplesmente ignorava: caía no default de 1024 e
     // toda linha era rejeitada por dimensão inválida, indo para o dead-letter.
-    body: JSON.stringify({ texts, dimension: EMBED_DIM }),
+    body: JSON.stringify({
+      texts,
+      dimension: EMBED_DIM,
+      ...(workspaceId ? { workspace_id: workspaceId } : {}),
+    }),
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`embed batch failed: ${res.status}`);
@@ -202,6 +210,7 @@ Deno.serve(async (req) => {
           batch.map((r) => r.content.slice(0, 8000)),
           authHeader,
           projectRef,
+          callerWorkspaceId,
         );
 
         for (let j = 0; j < batch.length; j++) {
@@ -270,6 +279,7 @@ Deno.serve(async (req) => {
             batch.map((r) => r.content.slice(0, 8000)),
             authHeader,
             projectRef,
+            callerWorkspaceId,
           );
           for (let j = 0; j < batch.length; j++) {
             if (vectors[j].length !== EMBED_DIM) {
