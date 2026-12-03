@@ -2093,13 +2093,12 @@
    "nome": "rag-rerank",
    "entrada": "supabase/functions/rag-rerank/index.ts",
    "arquivos": 1,
-   "linhas": 173,
+   "linhas": 180,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "workspace_members",
     "workspace_secrets"
    ],
    "rpcs": [],
@@ -2132,13 +2131,12 @@
    "nome": "rag-rerank-v2",
    "entrada": "supabase/functions/rag-rerank-v2/index.ts",
    "arquivos": 1,
-   "linhas": 246,
+   "linhas": 265,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "workspace_members",
     "workspace_secrets"
    ],
    "rpcs": [],

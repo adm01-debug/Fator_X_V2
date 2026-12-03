@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 309,
+ "total": 310,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 292
+  "unit": 293
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 265
+   "arquivos": 266
   },
   {
    "padrao": "outro",
@@ -1818,6 +1818,13 @@
     "src/services/relatedNotesService.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/rerank-workspace-determinista.test.ts",
+   "tipo": "unit",
+   "linhas": 96,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "src/test/research-config-schema.test.ts",

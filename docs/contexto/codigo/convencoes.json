@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (265)",
+   "co-localizado (*.test) (266)",
    "outro (24)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(rag): rerank para de sortear o workspace que paga a conta (#328)",
    "revert: desfaz o merge da #355 (migration de particionamento) (#359)",
    "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)",
    "feat(rbac): as 8 rotas de alto risco passam a exigir permissão (#335)",
-   "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)",
-   "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)"
+   "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

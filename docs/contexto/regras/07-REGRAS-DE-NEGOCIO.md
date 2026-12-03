@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8f0dff4e6` · branch `main` · 2026-12-03 18:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45a1cfbd62` · branch `main` · 2026-12-03 18:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2178,7 +2178,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **RerankInput** (`supabase/functions/rag-rerank-v2/index.ts`, z.object):
   ```ts
-  { query: z.string().min(1).max(2000), documents: z.array(z.object({ id: z.string(), content: z.string().min(1).max(8000), score: z.number().optional(), })).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), model: z.string().optional().default('qwen3-reranker-8b'), }
+  { query: z.string().min(1).max(2000), documents: z .array( z.object({ id: z.string(), content: z.string().min(1).max(8000), score: z.number().optional(), }), ) .min(1) .max(200), top_k: z.number().int().min(1).max(50).default(5), model: z.string().optional().default('qwen3-reranker-8b'), }
   ```
 - **ForkRequestSchema** (`supabase/functions/replay-fork-execute/index.ts`, z.object):
   ```ts
@@ -2875,11 +2875,11 @@ _nenhum item encontrado_
   ```
   const changes: string[] = []; if (oldAgent.name !== newAgent.name) changes.push(`Nome alterado para "${newAgent.name}"`); if (oldAgent.mission !== newAgent.mission) changes.push('Missão atualizada'); if (oldAgent.model !== newAgent.model) changes.push(`Modelo trocado para ${newAgent.model}`); if (oldAgent.system_prompt !== newAgent.system_prompt) changes.push('Prompt do sistema alterado'); const oldTools = oldAgent.tools.filter(t => t.enabled).length; const newTools = newAgent.tools.filter(t => …
   ```
-- **validateApiKey(req: Request)** — `supabase/functions/_shared/auth.ts`
+- **validateApiKey(req: Request,)** — `supabase/functions/_shared/auth.ts`
   ```
   valid: boolean; workspaceId: string | null; agentId: string | null
   ```
-- **validateWorkspaceMembership(supabaseAdmin: SupabaseClient, userId: string, workspaceId: string)** — `supabase/functions/_shared/auth.ts`
+- **validateWorkspaceMembership(supabaseAdmin: SupabaseClient, userId: string, workspaceId: string,)** — `supabase/functions/_shared/auth.ts`
   ```
   const { data } = await supabaseAdmin .from('workspace_members') .select('id') .eq('user_id', userId) .eq('workspace_id', workspaceId) .maybeSingle(); return !!data;
   ```
@@ -3053,6 +3053,7 @@ _nenhum item encontrado_
 | `* 0.6 × keyword-match (Jaccard sobre tokens de nome+descrição+tags)` | `src/services/skillRecommenderService.ts` |
 | `const toolMultiplier = 1 + (a.tools.filter(t => t.enabled).length * 0.05);` | `src/stores/agentBuilderHelpers.ts` |
 | `const toolMultiplier = 1 + a.tools.filter((t) => t.enabled).length * 0.05;` | `src/stores/agentBuilderStore.ts` |
+| `// Nao muda comportamento para quem tem um workspace so, que e 100% dos usuarios` | `supabase/functions/_shared/auth.ts` |
 | `const costCents = Math.ceil(steps.length * 0.5); // ~0.5¢ per step` | `supabase/functions/browser-agent-run/index.ts` |
 | `// 100% scanned OR forced → require client-provided PNGs` | `supabase/functions/doc-parse/index.ts` |
 | `if (drift > Number(snap.row_count) * 0.1) {` | `supabase/functions/dr-orchestrator/index.ts` |
@@ -4127,7 +4128,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3468 testes em 281 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3474 testes em 282 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4336,6 +4337,7 @@ _nenhum item encontrado_
 | `src/test/openclaw-runtime.test.tsx` | 6 | OpenclawDeployPage (Runtime OpenClaw) · renderiza o título Runtime OpenClaw · mostra saúde do runtime após carregar · lista agents retornados pelo service … |
 | `src/test/oracle-service.test.ts` | 6 | oracleService exports · module exports the documented public surface · oracleService types · exports exactly 3 functions … |
 | `src/test/real-time-cost-stream.test.tsx` | 6 | RealTimeCostStream · renders header, totals and waiting state on mount · starts with CONECTANDO badge before subscribe callback fires · pause button toggles label between Pausar and Retomar … |
+| `src/test/rerank-workspace-determinista.test.ts` | 6 | rerank — workspace resolvido num só lugar · ${fn}: não resolve workspace por conta própria · ${fn}: exige workspace no helper, em vez de degradar calado · ${fn}: mantém a ordem autenticar -> rate limit -> validar corpo … |
 | `src/test/security-events-panel.test.tsx` | 6 | SecurityEventsPanel · mostra o evento com a severidade real, o IP e o autor · lê o evento sem filtro na abertura · filtra por severidade ao clicar em Críticos … |
 | `src/test/skill-classifier-parity.test.ts` | 6 | paridade classificador app ↔ harvester (Deno) · os léxicos das duas implementações são idênticos, departamento a departamento · as stopwords de plataforma são idênticas · a procedência gravada no staging reflete o tier que produziu o rótulo … |
 | `src/test/template-link-coverage.test.ts` | 6 | cobertura de vínculos template ↔ skill · gera ao menos um vínculo para todo template · nunca ultrapassa o teto de vínculos nem repete skills · é determinístico entre execuções … |
@@ -4901,4 +4903,4 @@ _nenhum item encontrado_
 | Limit hot-loaded skills | `src/services/progressiveSkillLoader.ts` |
 | Elevated 10/10 with diffing, analytics and real-time validation | `src/services/promptVersionService.ts` |
 | * Por quê? O wizard rápido recomendava skills apenas por similaridade textual | `src/services/quickTypeTemplateMap.ts` |
-| … +230 linhas — lista completa em `context.json` | |
+| … +233 linhas — lista completa em `context.json` | |

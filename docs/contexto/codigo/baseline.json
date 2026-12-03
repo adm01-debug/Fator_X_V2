@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c8f0dff4e6a6c2d7b39d37c23cb8465e8fcde715",
+  "commit": "45a1cfbd62c8247031c561aa6501288683c536cd",
   "branch": "main",
-  "data_commit": "2026-12-03T14:59:10-03:00",
+  "data_commit": "2026-12-03T15:37:10-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "45a1cfb",
+    "data": "2026-12-03",
+    "assunto": "fix(rag): rerank para de sortear o workspace que paga a conta (#328)"
+   },
    {
     "sha": "c8f0dff",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "b5ee747",
     "data": "2026-12-03",
     "assunto": "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)"
-   },
-   {
-    "sha": "daa1d54",
-    "data": "2026-12-03",
-    "assunto": "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)"
    }
   ],
-  "arquivos_mudados_7d": 369,
+  "arquivos_mudados_7d": 372,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "pasta": "package-lock.json",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "arquivo": "package-lock.json",
@@ -282,6 +282,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/rag-rerank/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
     "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/FineTuningPage.tsx",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 230
+    "commits": 231
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2175,
-  "arquivos_codigo": 1547,
-  "linhas_codigo": 337631,
+  "arquivos_total": 2176,
+  "arquivos_codigo": 1548,
+  "linhas_codigo": 337795,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 309,
+  "testes": 310,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 148
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 258,
-   "linhas": 36016
+   "arquivos": 259,
+   "linhas": 36112
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35193
+   "linhas": 35261
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -39406,8 +39406,6 @@
     "notebook-podcast-generate",
     "rag-embed-v2",
     "rag-ingest",
-    "rag-rerank",
-    "rag-rerank-v2",
     "skill-classify-llm",
     "slack-alert-dispatcher",
     "smolagent-runtime"
