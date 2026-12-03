@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "672d9d3fd6c2f888c32a37d2a01859050e609833",
+  "sha": "8dafe0cb2a809f047c215fd2dd891afea2f2dcd5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-02 19:28 UTC",
+  "generated_at": "2026-12-03 12:33 UTC",
   "files_total": 2150,
   "code_files": 1912,
-  "code_lines": 378351
+  "code_lines": 378394
  },
  "version": "1.3.2",
- "facts_hash": "3e25731a936ce211",
+ "facts_hash": "20940939aae05f41",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -58628,12 +58628,16 @@
      "agent_usage",
      "api_keys",
      "kb_query_gaps",
+     "knowledge_bases",
      "openclaw_events",
      "oracle_history",
      "webhook_delivery_logs",
      "workspace_members"
     ],
-    "env": [],
+    "env": [
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_URL"
+    ],
     "external": [],
     "invokes": [],
     "doc": "Knowledge Gap Analysis: detecta queries sem boas respostas e sugere artigos",
@@ -63718,7 +63722,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 34708,
+   "lines": 34751,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -65291,7 +65295,8 @@
      "src/services/notebooksService.ts",
      "supabase/functions/cerebro-brain/index.ts",
      "supabase/functions/cerebro-query/index.ts",
-     "supabase/functions/global-search/index.ts"
+     "supabase/functions/global-search/index.ts",
+     "supabase/functions/kb-analyze-gaps/index.ts"
     ],
     "delete": [
      "src/services/knowledgeService.ts"
@@ -67613,6 +67618,7 @@
     "supabase/functions/code-interpreter-execute/index.ts",
     "supabase/functions/computer-use-execute/index.ts",
     "supabase/functions/datahub-mcp-server/index.ts",
+    "supabase/functions/kb-analyze-gaps/index.ts",
     "supabase/functions/llm-gateway/index.ts",
     "supabase/functions/notification-sender/index.ts",
     "supabase/functions/oracle-council/index.ts",
@@ -67680,6 +67686,7 @@
     "supabase/functions/doc-parse/index.ts",
     "supabase/functions/doc-rechunk/index.ts",
     "supabase/functions/eval-engine-v2/index.ts",
+    "supabase/functions/kb-analyze-gaps/index.ts",
     "supabase/functions/llm-gateway/index.ts",
     "supabase/functions/notification-sender/index.ts",
     "supabase/functions/openclaw-proxy/index.ts",
@@ -77569,6 +77576,10 @@
    {
     "file": "supabase/functions/hf-autotrain/index.ts",
     "text": "huggingface.co/api/models?author=${hfUsername}&sort=lastModified&direction=-1&limit=20`, { headers: { 'Authorization': `Bearer ${hfToken}` } });"
+   },
+   {
+    "file": "supabase/functions/kb-analyze-gaps/index.ts",
+    "text": "`workspace_members ... .limit(1).maybeSingle()` sem ORDER BY, entao para quem"
    },
    {
     "file": "supabase/functions/llm-gateway/index.ts",
@@ -133485,6 +133496,10 @@
    },
    {
     "file": "supabase/functions/hf-autotrain/index.ts",
+    "limit": "1"
+   },
+   {
+    "file": "supabase/functions/kb-analyze-gaps/index.ts",
     "limit": "1"
    },
    {
@@ -194926,8 +194941,12 @@
   },
   "supabase/functions/kb-analyze-gaps/index.ts": {
    "path": "supabase/functions/kb-analyze-gaps/index.ts",
-   "lines": 155,
+   "lines": 198,
    "tables": [
+    {
+     "table": "knowledge_bases",
+     "op": "select"
+    },
     {
      "table": "workspace_members",
      "op": "select"
@@ -194950,6 +194969,10 @@
     }
    ],
    "table_cols": {
+    "knowledge_bases": [
+     "id",
+     "workspace_id"
+    ],
     "workspace_members": [
      "user_id",
      "workspace_id"
@@ -194967,6 +194990,10 @@
      "suggested_topic"
     ]
    },
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
    "zod": [
     {
      "name": "InputSchema",
@@ -194993,8 +195020,12 @@
      "kind": "filtra"
     }
    ],
+   "rule_comments": [
+    "`workspace_members ... .limit(1).maybeSingle()` sem ORDER BY, entao para quem"
+   ],
    "doc": "Knowledge Gap Analysis: detecta queries sem boas respostas e sugere artigos",
    "pagination": [
+    "1",
     "10",
     "100"
    ],
@@ -201990,10 +202021,21 @@
   }
  },
  "git": {
-  "sha": "672d9d3fd6c2f888c32a37d2a01859050e609833",
+  "sha": "8dafe0cb2a809f047c215fd2dd891afea2f2dcd5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8dafe0c",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/kb-analyze-gaps/index.ts"
+    ]
+   },
    {
     "sha": "672d9d3",
     "date": "2026-12-02",
@@ -202320,34 +202362,23 @@
     "files": [
      ".github/workflows/inventario-estado-semanal.yml"
     ]
-   },
-   {
-    "sha": "bdbbf21",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(qa): revalida os 103 achados contra a main e fecha o plano em 300 etapas (#288)",
-    "files": [
-     "docs/qa/00-RESUMO.md",
-     "docs/qa/01-INVENTARIO.md",
-     "docs/qa/02-CENARIOS.md",
-     "docs/qa/03-ACHADOS.md",
-     "docs/qa/04-PLANO.md",
-     "docs/qa/05-PROGRESSO.md",
-     "docs/qa/06-REVALIDACAO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    11
+    12
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    3
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    2
    ],
    [
     "supabase/functions/agent-eval-runner/index.ts",
+    2
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
     2
    ],
    [
@@ -202359,7 +202390,7 @@
     2
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "supabase/functions/kb-analyze-gaps/index.ts",
     1
    ],
    [
@@ -202412,10 +202443,6 @@
    ],
    [
     "vitest.rls.config.ts",
-    1
-   ],
-   [
-    "src/services/documentIngestionService.ts",
     1
    ]
   ]

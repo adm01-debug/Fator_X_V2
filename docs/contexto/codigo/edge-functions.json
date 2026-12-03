@@ -1325,23 +1325,28 @@
    "nome": "kb-analyze-gaps",
    "entrada": "supabase/functions/kb-analyze-gaps/index.ts",
    "arquivos": 1,
-   "linhas": 155,
+   "linhas": 198,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "kb_query_gaps",
+    "knowledge_bases",
     "oracle_history",
     "workspace_members"
    ],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "llm-gateway"
+   ],
    "hosts_externos": [],
    "usa_shared": [
-    "ai-provider.ts",
     "auth.ts",
     "mod.ts",
     "retry.ts"
@@ -1497,6 +1502,7 @@
     "datahub-query",
     "eval-engine-v2",
     "eval-judge",
+    "kb-analyze-gaps",
     "memory-tools",
     "oracle-council",
     "oracle-research",

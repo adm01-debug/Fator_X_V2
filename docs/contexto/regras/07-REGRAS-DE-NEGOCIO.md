@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `672d9d3fd6` · branch `main` · 2026-12-02 19:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8dafe0cb2a` · branch `main` · 2026-12-03 12:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3765,6 +3765,7 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/eval-judge/index.ts` |
 | 1 | `supabase/functions/health-check/index.ts` |
 | 1 | `supabase/functions/hf-autotrain/index.ts` |
+| 1 | `supabase/functions/kb-analyze-gaps/index.ts` |
 | 10 | `supabase/functions/kb-analyze-gaps/index.ts` |
 | 100 | `supabase/functions/kb-analyze-gaps/index.ts` |
 | 1000 | `supabase/functions/lgpd-manager/index.ts` |
@@ -4871,4 +4872,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +207 linhas — lista completa em `context.json` | |
+| … +208 linhas — lista completa em `context.json` | |

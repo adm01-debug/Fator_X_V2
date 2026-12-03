@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "672d9d3fd6c2f888c32a37d2a01859050e609833",
+  "commit": "8dafe0cb2a809f047c215fd2dd891afea2f2dcd5",
   "branch": "main",
-  "data_commit": "2026-12-02T19:27:29Z",
+  "data_commit": "2026-12-03T09:32:29-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8dafe0c",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)"
+   },
    {
     "sha": "672d9d3",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "05ac47e",
     "data": "2026-12-02",
     "assunto": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)"
-   },
-   {
-    "sha": "f031c32",
-    "data": "2026-12-02",
-    "assunto": "fix(edge): tempo-limite nas chamadas de IA das edge functions (#294)"
    }
   ],
-  "arquivos_mudados_7d": 313,
+  "arquivos_mudados_7d": 311,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "pasta": "package-lock.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "arquivo": "package-lock.json",
@@ -210,12 +210,12 @@
     "mudancas": 25
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 13
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 12
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -266,6 +266,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 199
+    "commits": 200
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2145,
   "arquivos_codigo": 1519,
-  "linhas_codigo": 332786,
+  "linhas_codigo": 332829,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 34708
+   "linhas": 34751
   },
   "tailwind.config.ts": {
    "arquivos": 1,

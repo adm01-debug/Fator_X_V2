@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `672d9d3fd6c2f888c32a37d2a01859050e609833` (2026-12-02T19:27:29Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8dafe0cb2a809f047c215fd2dd891afea2f2dcd5` (2026-12-03T09:32:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2145 |
 | arquivos_codigo | 1519 |
-| linhas_codigo | 332786 |
+| linhas_codigo | 332829 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -313,7 +313,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `hf-autotrain` — tabelas: agent_traces, workspace_members; chamada por 1 arquivo(s) do front
 - `image-analysis` — tabelas: -; chamada por 1 arquivo(s) do front
 - `incident-orchestrator` — tabelas: agents, chaos_experiments, incident_playbooks; chamada por 1 arquivo(s) do front
-- `kb-analyze-gaps` — tabelas: kb_query_gaps, oracle_history, workspace_members; chamada por 1 arquivo(s) do front
+- `kb-analyze-gaps` — tabelas: kb_query_gaps, knowledge_bases, oracle_history, workspace_members; chamada por 1 arquivo(s) do front
 - `kb-translate-article` — tabelas: kb_articles, kb_translations; chamada por 1 arquivo(s) do front
 - `lgpd-manager` — tabelas: agent_eval_runs, agent_memories, consent_records, data_deletion_requests, security_events, sessions, traces, workspace_members; chamada por 1 arquivo(s) do front
 - `llm-gateway` — tabelas: agent_traces, agent_usage, agents, audit_events, budgets, model_pricing, session_traces, sessions, trace_events, usage_records, workspace_members, workspace_secrets; chamada por 3 arquivo(s) do front
@@ -438,17 +438,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16287 nós · 41678 arestas · 1424 comunidades · grafo do commit `672d9d3f`
-- comunidades maiores: badge.tsx (292), button.tsx (252), select.tsx (222), lucide-react (204), ref_https (177), useRBAC (158), logger.ts (147), cn (134), react-router-dom (130), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (127), App.tsx (125), templateSkillLinkService.ts (123)
+- 16287 nós · 41675 arestas · 1426 comunidades · grafo do commit `8dafe0cb`
+- comunidades maiores: badge.tsx (292), button.tsx (252), select.tsx (222), lucide-react (204), ref_https (194), useRBAC (158), logger.ts (147), cn (134), react-router-dom (130), App.tsx (125), templateSkillLinkService.ts (123), lib/utils.ts (119)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (50)
+- supabase/deployment-manifest.json (51)
 - package-lock.json (26)
 - package.json (25)
+- docs/migration/MATRIZ_EDGE_TABELA.md (13)
 - src/integrations/supabase/types.ts (13)
-- docs/migration/MATRIZ_EDGE_TABELA.md (12)
 - .github/workflows/ci.yml (10)
 - supabase/functions/llm-gateway/index.ts (9)
 - src/components/layout/AppSidebar.tsx (7)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-03 `8dafe0c` fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)
 - 2026-12-02 `672d9d3` fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)
 - 2026-12-02 `4ab0a38` fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)
 - 2026-12-02 `18a8e38` chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `8d5bbbe` feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)
 - 2026-12-02 `93cb2cf` fix(auth): logout limpa a sessão do client externo e a tela espera o token (etapas 088/089) (#320)
 - 2026-12-02 `070e7c4` fix(custo): corrige o contrato da chamada ao cost-calculator no front (etapa 027) (#316)
-- 2026-12-02 `77f2c80` chore(qa): inventário de papéis medido no banco de produção (etapa 078) (#321)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

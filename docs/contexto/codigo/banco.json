@@ -22111,7 +22111,8 @@
    "usada_em_edges": [
     "cerebro-brain",
     "cerebro-query",
-    "global-search"
+    "global-search",
+    "kb-analyze-gaps"
    ],
    "triggers": [
     "increment_knowledge_bases_version"
