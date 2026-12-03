@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)",
+   "chore(deps)(deps): bump @sentry/react (#278)",
    "fix(custo): quick-agent-test roteia pelo gateway e fecha a lista de modelos (etapa 042) (#311)",
    "test(arquitetura): guard que barra edge function sem chamador (#349)",
-   "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)",
-   "fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)",
-   "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)"
+   "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

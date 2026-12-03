@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "bc89c754483b66db28435864650611ec9de9dd12",
+  "sha": "711e63bb167a118b09d9105bbea98e8b6703b534",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 13:14 UTC",
+  "generated_at": "2026-12-03 14:14 UTC",
   "files_total": 2152,
   "code_files": 1914,
   "code_lines": 378644
@@ -202104,10 +202104,29 @@
   }
  },
  "git": {
-  "sha": "bc89c754483b66db28435864650611ec9de9dd12",
+  "sha": "711e63bb167a118b09d9105bbea98e8b6703b534",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "711e63b",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "932bfa6",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump @sentry/react (#278)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "bc89c75",
     "date": "2026-12-03",
@@ -202425,31 +202444,16 @@
      "supabase/functions/rag-rerank/index.ts",
      "supabase/functions/visual-search/index.ts"
     ]
-   },
-   {
-    "sha": "200caea",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(edge): agent-workflow-runner volta a iniciar e religa a injeção de falhas (Sprint 28) (#293)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/agent-workflow-runner/index.ts"
-    ]
-   },
-   {
-    "sha": "8fc0051",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(oncall): exige workspace do usuario no plantao (S7) (#292)",
-    "files": [
-     "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    12
+    11
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "supabase/functions/quick-agent-test/index.ts",
@@ -202470,6 +202474,10 @@
    [
     "supabase/functions/openclaw-proxy/index.ts",
     2
+   ],
+   [
+    "package.json",
+    1
    ],
    [
     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
@@ -202517,14 +202525,6 @@
    ],
    [
     "docs/pendencias/int-001-keyvalue-para-encrypted.md",
-    1
-   ],
-   [
-    "docs/pendencias/int-002-bitrix24-webhook-config.md",
-    1
-   ],
-   [
-    "docs/pendencias/int-004-whatsapp-browser-risco.md",
     1
    ]
   ]

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc89c754483b66db28435864650611ec9de9dd12",
+  "commit": "711e63bb167a118b09d9105bbea98e8b6703b534",
   "branch": "main",
-  "data_commit": "2026-12-03T10:09:43-03:00",
+  "data_commit": "2026-12-03T11:13:30-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "711e63b",
+    "data": "2026-12-03",
+    "assunto": "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)"
+   },
+   {
+    "sha": "932bfa6",
+    "data": "2026-12-03",
+    "assunto": "chore(deps)(deps): bump @sentry/react (#278)"
+   },
    {
     "sha": "bc89c75",
     "data": "2026-12-03",
@@ -121,16 +131,6 @@
     "sha": "de19419",
     "data": "2026-12-02",
     "assunto": "fix(seguranca): chamada agendada do slack-dlq-retry passa a ter credencial (#297)"
-   },
-   {
-    "sha": "58d1147",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): exige identidade nas 6 edges de chamador unico (UI) (#299)"
-   },
-   {
-    "sha": "9307085",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)"
    }
   ],
   "arquivos_mudados_7d": 311,
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 22
    },
    {
     "pasta": "package.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "pasta": "src/integrations/supabase",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 26
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -305,7 +305,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 20
+    "commits": 22
    }
   ]
  },
