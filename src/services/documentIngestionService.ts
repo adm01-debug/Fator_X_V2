@@ -187,16 +187,28 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
     upsert: false,
   });
   if (up.error) {
-    await supabase
+    // Marcar a ingestão como 'error' é best-effort aqui: o erro que interessa ao
+    // usuário é o do upload, e lançar o erro desta gravação o esconderia. Mas
+    // falhar sem registro deixava a ingestão parada em 'uploading' para sempre.
+    const { error: erroMarcarFalha } = await supabase
       .from('document_ingestions')
       .update({ status: 'error', error_message: `Upload: ${up.error.message}` })
       .eq('id', ingestion.id);
+    if (erroMarcarFalha) {
+      logger.error('ingestao.marcarErroUpload.falhou', {
+        ingestion_id: ingestion.id,
+        error: erroMarcarFalha.message,
+      });
+    }
     throw up.error;
   }
-  await supabase
+  // Transição de estado da ingestão. Perder esta gravação em silêncio é o
+  // defeito que aparece como "o documento ficou processando para sempre".
+  const { error: erroEstadoParsing } = await supabase
     .from('document_ingestions')
     .update({ storage_path: storagePath, status: 'parsing', progress_pct: 10 })
     .eq('id', ingestion.id);
+  if (erroEstadoParsing) throw erroEstadoParsing;
 
   // 3. Dispara doc-parse (com Idempotency-Key para dedup por conteúdo)
   opts.onStage?.('parsing');
@@ -244,11 +256,20 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   }
 
   // 5. Fetch estado final
-  const { data: final } = await supabase
+  const { data: final, error: erroEstadoFinal } = await supabase
     .from('document_ingestions')
     .select('*')
     .eq('id', ingestion.id)
     .maybeSingle();
+  if (erroEstadoFinal) {
+    // Fallback deliberado: o arquivo já subiu e o doc-parse já rodou, então
+    // falhar aqui não pode transformar um upload bem-sucedido em erro na tela.
+    // O que faltava era o registro.
+    logger.error('ingestao.lerEstadoFinal.falhou', {
+      ingestion_id: ingestion.id,
+      error: erroEstadoFinal.message,
+    });
+  }
   const finalRow = (final ?? ingestion) as DocumentIngestion;
   // Etapa 118 (STOR-01). O comentário anterior aqui dizia que "reupload/upsert pode ter
   // substituído o binário no mesmo storage_path" — descrevia um comportamento que as
@@ -272,10 +293,11 @@ export async function retryIngestion(id: string): Promise<void> {
     .maybeSingle();
   if (error || !ing) throw error ?? new Error('Ingestion não encontrada');
   if (!ing.storage_path) throw new Error('Storage path ausente — reenvie o arquivo.');
-  await supabase
+  const { error: erroReiniciarEstado } = await supabase
     .from('document_ingestions')
     .update({ status: 'parsing', progress_pct: 10, error_message: null })
     .eq('id', id);
+  if (erroReiniciarEstado) throw erroReiniciarEstado;
   const { error: fErr } = await supabase.functions.invoke('doc-parse', {
     body: {
       ingestion_id: ing.id,
@@ -294,28 +316,37 @@ export async function retryIngestion(id: string): Promise<void> {
 
 export async function deleteIngestion(ing: DocumentIngestion): Promise<void> {
   if (ing.storage_path) {
-    await supabase.storage
+    // Best-effort: o objeto pode já não existir no bucket, e isso não pode
+    // impedir o usuário de remover o registro. Mas o handler vazio escondia
+    // qualquer outra causa.
+    const { error: erroStorage } = await supabase.storage
       .from('knowledge-uploads')
-      .remove([ing.storage_path])
-      .catch(() => {});
+      .remove([ing.storage_path]);
+    if (erroStorage) {
+      logger.error('ingestao.removerArquivo.falhou', {
+        ingestion_id: ing.id,
+        storage_path: ing.storage_path,
+        error: erroStorage.message,
+      });
+    }
   }
   if (ing.document_id) {
-    await supabase
+    // Estes dois NÃO são best-effort: falhar em silêncio deixava chunks órfãos
+    // visíveis na busca e um documento fantasma, enquanto o registro da
+    // ingestão era apagado — ou seja, sem nenhuma forma de tentar de novo.
+    // Lançando antes de apagar `document_ingestions`, o registro sobrevive e o
+    // usuário pode repetir a exclusão.
+    const { error: erroChunks } = await supabase
       .from('chunks')
       .delete()
-      .eq('document_id', ing.document_id)
-      .then(
-        () => {},
-        () => {},
-      );
-    await supabase
+      .eq('document_id', ing.document_id);
+    if (erroChunks) throw erroChunks;
+
+    const { error: erroDocumento } = await supabase
       .from('documents')
       .delete()
-      .eq('id', ing.document_id)
-      .then(
-        () => {},
-        () => {},
-      );
+      .eq('id', ing.document_id);
+    if (erroDocumento) throw erroDocumento;
   }
   const { error } = await supabase.from('document_ingestions').delete().eq('id', ing.id);
   if (error) throw error;
