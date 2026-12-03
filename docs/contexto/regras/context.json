@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "12ca09f5386b6788c69d41996a8c1710b309d12a",
+  "sha": "664b996be5e3bab909bc1df4b3c68518c69cd3b7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 17:37 UTC",
+  "generated_at": "2026-12-03 17:40 UTC",
   "files_total": 2178,
   "code_files": 1938,
-  "code_lines": 382892
+  "code_lines": 382929
  },
  "version": "1.3.2",
- "facts_hash": "a9e4bae238d42581",
+ "facts_hash": "9dd66ec1bb80b669",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63982,7 +63982,7 @@
   {
    "module": "supabase/migrations",
    "files": 389,
-   "lines": 45281,
+   "lines": 45318,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -201607,7 +201607,7 @@
   },
   "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql": {
    "path": "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
-   "lines": 125,
+   "lines": 162,
    "temporal": [
     "-- `now() - random() * interval '48 hours'`, entao num replay rodado nos dois primeiros",
     "end_date := start_date + interval '1 month';"
@@ -203261,10 +203261,19 @@
   }
  },
  "git": {
-  "sha": "12ca09f5386b6788c69d41996a8c1710b309d12a",
+  "sha": "664b996be5e3bab909bc1df4b3c68518c69cd3b7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "664b996",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)",
+    "files": [
+     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql"
+    ]
+   },
    {
     "sha": "12ca09f",
     "date": "2026-12-03",
@@ -203576,35 +203585,28 @@
     "files": [
      "src/test/architecture-edge-callers.test.ts"
     ]
-   },
-   {
-    "sha": "8dafe0c",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/kb-analyze-gaps/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    6
+    5
    ],
    [
     "package-lock.json",
     4
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "package.json",
     3
    ],
    [
-    "package.json",
-    3
+    "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
+    2
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    2
    ],
    [
     "src/components/knowledge/VectorSearchResults.tsx",
@@ -203664,10 +203666,6 @@
    ],
    [
     "src/components/deployments/ApprovalQueuePanel.tsx",
-    1
-   ],
-   [
-    "src/services/approvalService.ts",
     1
    ]
   ]

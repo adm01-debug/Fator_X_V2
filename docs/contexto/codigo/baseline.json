@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "12ca09f5386b6788c69d41996a8c1710b309d12a",
+  "commit": "664b996be5e3bab909bc1df4b3c68518c69cd3b7",
   "branch": "main",
-  "data_commit": "2026-12-03T14:33:56-03:00",
+  "data_commit": "2026-12-03T14:38:20-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "664b996",
+    "data": "2026-12-03",
+    "assunto": "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)"
+   },
    {
     "sha": "12ca09f",
     "data": "2026-12-03",
@@ -126,11 +131,6 @@
     "sha": "e8e7618",
     "data": "2026-12-03",
     "assunto": "chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)"
-   },
-   {
-    "sha": "9a24b18",
-    "data": "2026-12-03",
-    "assunto": "chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)"
    }
   ],
   "arquivos_mudados_7d": 364,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 225
+    "commits": 226
    },
    {
     "autor": "dependabot[bot]",
