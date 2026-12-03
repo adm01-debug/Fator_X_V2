@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { TOTP, Secret } from 'otpauth';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { logger } from '@/lib/logger';
 
 const ISSUER = 'Fator X';
 const BACKUP_CODE_COUNT = 8;
@@ -21,6 +22,12 @@ interface TwoFAState {
   hasRecord: boolean;
   lastVerifiedAt: string | null;
   configuredAt: string | null;
+  /**
+   * Não nulo quando a leitura do estado falhou. `hasRecord: false` por falha é
+   * diferente de `hasRecord: false` por ausência de registro: só o segundo
+   * autoriza oferecer a ativação (que sobrescreveria o segredo existente).
+   */
+  error: string | null;
 }
 
 const INACTIVE_STATE: TwoFAState = {
@@ -29,7 +36,11 @@ const INACTIVE_STATE: TwoFAState = {
   hasRecord: false,
   lastVerifiedAt: null,
   configuredAt: null,
+  error: null,
 };
+
+export const UNKNOWN_2FA_STATE_MESSAGE =
+  'Não foi possível confirmar o estado atual do 2FA. Tente novamente.';
 
 /**
  * Códigos de recuperação via CSPRNG — Math.random não serve para segredos.
@@ -79,8 +90,18 @@ export function use2FA() {
     }
     let active = true;
     (async () => {
-      const { data } = await supabase.rpc('get_my_2fa_status');
+      const { data, error } = await supabase.rpc('get_my_2fa_status');
       if (!active) return;
+      if (error) {
+        // Sem ler o erro, "falhou" e "não tem registro" viravam o mesmo estado —
+        // e a tela oferecia ativar o 2FA de quem já tinha, apagando o segredo.
+        logger.error('[use2FA] falha ao ler o estado do 2FA', { code: error.code });
+        setState({
+          ...INACTIVE_STATE,
+          error: error.message || UNKNOWN_2FA_STATE_MESSAGE,
+        });
+        return;
+      }
       const status = data?.[0] ?? null;
       setState({
         enabled: Boolean(status?.enabled),
@@ -88,6 +109,7 @@ export function use2FA() {
         hasRecord: status !== null,
         lastVerifiedAt: status?.last_verified_at ?? null,
         configuredAt: status?.configured_at ?? null,
+        error: null,
       });
     })();
     return () => {
@@ -123,6 +145,9 @@ export function use2FA() {
   const enable = useCallback(
     async (secret: string, token: string) => {
       if (!user?.id) throw new Error('Not authenticated');
+      // Com o estado desconhecido, ativar sobrescreveria o segredo de quem já
+      // tem 2FA configurado e geraria códigos de recuperação novos.
+      if (state.error) throw new Error(UNKNOWN_2FA_STATE_MESSAGE);
       const backupCodes = generateBackupCodes();
       const { data, error } = await supabase.rpc('enable_my_2fa', {
         _secret: secret,
@@ -139,10 +164,11 @@ export function use2FA() {
         loading: false,
         lastVerifiedAt: verifiedAt,
         configuredAt: previous.configuredAt ?? verifiedAt,
+        error: null,
       }));
       return backupCodes;
     },
-    [user?.id],
+    [user?.id, state.error],
   );
 
   const disable = useCallback(async () => {

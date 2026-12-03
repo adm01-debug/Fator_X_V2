@@ -6,6 +6,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
 import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
 import type { DbRow } from '@/types/dbRow';
 
@@ -269,30 +270,51 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       } else if (savedAgent.id) {
         audit.agentCreated(savedAgent.id as string, savedAgent.name);
       }
-      // Sync tool_policies to DB (non-blocking)
+      // ═══ Política de ferramentas (tool_policies) ═══
+      // A chave lógica é (agent_id, config->>'name'): o índice único correspondente
+      // ainda é DDL pendente de aprovação, então sem onConflict o PostgREST resolve
+      // pela primary key e o upsert vira INSERT. Por isso a gravação procura a linha
+      // pela chave natural e decide entre update e insert — mesma forma de
+      // useSlackConfig. O que NÃO pode continuar é o erro ser descartado.
       if (agentId && savedAgent.tools?.length > 0) {
+        const falhas: string[] = [];
         for (const tool of savedAgent.tools) {
-          supabaseExternal
+          const payload = {
+            agent_id: agentId,
+            is_allowed: tool.enabled,
+            max_calls_per_run: tool.max_calls_per_session,
+            requires_approval: tool.requires_approval,
+            config: {
+              name: tool.name,
+              category: tool.category,
+              permission_level: tool.permission_level,
+            },
+          };
+          const { data: existentes, error: erroBusca } = await supabaseExternal
             .from('tool_policies')
-            .upsert(
-              {
-                agent_id: agentId,
-                tool_integration_id: null,
-                is_allowed: tool.enabled,
-                max_calls_per_run: tool.max_calls_per_session,
-                requires_approval: tool.requires_approval,
-                config: {
-                  name: tool.name,
-                  category: tool.category,
-                  permission_level: tool.permission_level,
-                },
-              },
-              { onConflict: 'agent_id,tool_integration_id' },
-            )
-            .then(
-              () => {},
-              () => {},
-            );
+            .select('id')
+            .eq('agent_id', agentId)
+            .eq('config->>name', tool.name)
+            .order('id', { ascending: true })
+            .limit(1);
+          if (erroBusca) {
+            falhas.push(`${tool.name}: ${erroBusca.message}`);
+            continue;
+          }
+          const existenteId = existentes?.[0]?.id as string | undefined;
+          const { error: erroGrava } = existenteId
+            ? await supabaseExternal.from('tool_policies').update(payload).eq('id', existenteId)
+            : await supabaseExternal.from('tool_policies').insert(payload);
+          if (erroGrava) falhas.push(`${tool.name}: ${erroGrava.message}`);
+        }
+        if (falhas.length > 0) {
+          logger.error('[agentBuilder] políticas de ferramenta não gravadas', {
+            agentId,
+            falhas,
+          });
+          toast.warning(
+            `Agente salvo, mas ${falhas.length} política(s) de ferramenta não foi(ram) gravada(s).`,
+          );
         }
       }
       // ═══ Auto-versioning: snapshot agent config on every save ═══

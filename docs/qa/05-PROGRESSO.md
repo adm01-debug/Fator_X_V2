@@ -318,12 +318,13 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **138** — `RAGModule` e `DeployModule`: decidir o que fazer com os dois painéis rotulados "Simulado" — onda 3 — Média · **aprovação do dono**
 - [ ] **139** — `HibernatedDatabasesPanel`: tirar do código a lista de bancos a monitorar — onda 3 — Média · **aprovação do dono**
 - [ ] **140** — Triagem final do `Math.random` e guard para não reincidir — onda 3 — Média · **aprovação do dono**
-- [ ] **141** — `tool_policies`: parar de engolir o erro do upsert de ferramentas do agente — onda 3 — Média
-- [ ] **142** — `tool_policies`: corrigir a chave de conflito a partir do esquema real — onda 3 — Média · **aprovação do dono**
-- [ ] **143** — `useSlackConfig`: declarar a chave de conflito nos dois upserts que têm `UNIQUE` no banco — onda 3 — Média
-- [ ] **144** — `slack_channel_routes`: a tabela não tem chave natural, então o upsert sempre insere — onda 3 — Média · **aprovação do dono**
-- [ ] **145** — `use2FA`: guard de cancelamento no efeito que carrega o estado do segundo fator — onda 3 — Média
-- [ ] **146** — `use2FA`: parar de descartar o erro da consulta de estado do 2FA — onda 3 — Média
+- [x] **141** — `tool_policies`: parar de engolir o erro do upsert de ferramentas do agente — onda 3 — Média · **o erro agora é lido e reportado (`logger.error` + `toast.warning`); a gravação busca a linha por `(agent_id, config->>name)` e decide entre `update` e `insert`, porque o `onConflict: 'agent_id,tool_integration_id'` dava 42P10 (banco medido: `tool_policies` só tem PK `id`). Índice único = etapa 142, DDL.**
+- [ ] **142** — `tool_policies`: corrigir a chave de conflito a partir do esquema real — onda 3 — Média · **aprovação do dono** · parcial: o cliente já não depende da constraint (etapa 141); falta o índice único `(agent_id, (config->>'name'))` — DDL em produção
+- [x] **143** — `useSlackConfig`: declarar a chave de conflito nos dois upserts que têm `UNIQUE` no banco — onda 3 — Média · **feito por forma equivalente: o banco medido NÃO tem `UNIQUE (workspace_id, agent_id, channel_id)` nem `(workspace_id, channel_id)` — só a PK `id` —, então `onConflict` daria 42P10. `acharIdPorChaveNatural` busca pela chave natural e usa `update`/`insert`. Ver `docs/qa/06-REVALIDACAO.md`**
+- [x] **144** — `slack_channel_routes`: a tabela não tem chave natural, então o upsert sempre insere — onda 3 — Média · **duplicação fechada no cliente (busca pela chave natural + `update`/`insert`). O índice único que fecha a corrida entre duas gravações simultâneas continua pendente: DDL aguardando o dono (é a mesma família da 142)**
+- [x] **145** — `use2FA`: guard de cancelamento no efeito que carrega o estado do segundo fator — onda 3 — Média · **o guard `active` já existia (src/hooks/use2FA.ts:80,93-96) e o hook usa a RPC `get_my_2fa_status`, não a tabela**
+- [x] **146** — `use2FA`: parar de descartar o erro da consulta de estado do 2FA — onda 3 — Média · **`error` no `TwoFAState`, `logger.error` sem PII e `enable` recusando quando o estado é desconhecido; `TwoFactorSetup` mostra o erro e desabilita "Ativar 2FA". Teste em `src/test/use2fa.test.ts`**
+
 - [ ] **147** — Decidir o ADR-006: sair de `Proposed` e escrever a regra em termos verificáveis — onda 3 — Alta · **aprovação do dono**
 - [ ] **148** — Criar o ratchet de CI do ADR-006 com baseline em 220, antes de corrigir qualquer arquivo — onda 3 — Alta · **aprovação do dono**
 - [ ] **149** — Bloco notebook: tirar a trilha de auditoria de um banco diferente do dado auditado — onda 3 — Alta
