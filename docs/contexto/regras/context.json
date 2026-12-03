@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f3d1d1f3dddfafccb4451938af218946caa8d93f",
+  "sha": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 19:22 UTC",
+  "generated_at": "2026-12-03 19:36 UTC",
   "files_total": 2182,
   "code_files": 1942,
-  "code_lines": 383496
+  "code_lines": 383592
  },
  "version": "1.3.2",
- "facts_hash": "cd21fa6917b60faa",
+ "facts_hash": "7642d4a5ed76964a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -59822,6 +59822,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "knowledge_bases",
      "openclaw_events",
      "webhook_delivery_logs",
      "workspace_members"
@@ -63794,7 +63795,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 35302,
+   "lines": 35398,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -65372,7 +65373,8 @@
      "supabase/functions/cerebro-brain/index.ts",
      "supabase/functions/cerebro-query/index.ts",
      "supabase/functions/global-search/index.ts",
-     "supabase/functions/kb-analyze-gaps/index.ts"
+     "supabase/functions/kb-analyze-gaps/index.ts",
+     "supabase/functions/visual-search/index.ts"
     ],
     "delete": [
      "src/services/knowledgeService.ts"
@@ -67944,8 +67946,11 @@
    ],
    "check_budget": [
     "src/services/budgetService.ts",
+    "supabase/functions/agent-conversational-builder/index.ts",
+    "supabase/functions/kb-translate-article/index.ts",
     "supabase/functions/llm-gateway/index.ts",
-    "supabase/functions/skill-classify-llm/index.ts"
+    "supabase/functions/skill-classify-llm/index.ts",
+    "supabase/functions/visual-search/index.ts"
    ],
    "claim_due_cadence_enrollments": [
     "supabase/functions/crm-cadence-runner/index.ts"
@@ -77795,8 +77800,16 @@
     "text": "`workspace_members ... .limit(1).maybeSingle()` sem ORDER BY, entao para quem"
    },
    {
+    "file": "supabase/functions/kb-translate-article/index.ts",
+    "text": "Etapas 035 e 030 do docs/qa/04-PLANO.md: a versao anterior checava apenas a"
+   },
+   {
     "file": "supabase/functions/llm-gateway/index.ts",
     "text": "Validation logic removed — now using parseBody with LLMGatewayContracts"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/index.ts",
+    "text": "para quem chamasse. \"Nao sei de quem e esta chamada\" nao e \"nao ha regra a"
    },
    {
     "file": "supabase/functions/llm-gateway/index.ts",
@@ -78089,6 +78102,10 @@
    {
     "file": "supabase/functions/validate-access/index.ts",
     "text": "Sem contexto de workspace, apenas sinaliza o que foi detectado."
+   },
+   {
+    "file": "supabase/functions/visual-search/index.ts",
+    "text": "tempo-limite) antes de qualquer autorizacao. O gate vem ANTES do payload: quem"
    },
    {
     "file": "supabase/functions/webhook-receiver/index.ts",
@@ -193058,7 +193075,10 @@
   },
   "supabase/functions/agent-conversational-builder/index.ts": {
    "path": "supabase/functions/agent-conversational-builder/index.ts",
-   "lines": 158,
+   "lines": 179,
+   "rpc": [
+    "check_budget"
+   ],
    "errors": [
     "OPENROUTER_API_KEY not configured"
    ],
@@ -196552,7 +196572,7 @@
   },
   "supabase/functions/kb-translate-article/index.ts": {
    "path": "supabase/functions/kb-translate-article/index.ts",
-   "lines": 137,
+   "lines": 167,
    "tables": [
     {
      "table": "kb_articles",
@@ -196577,6 +196597,9 @@
      "target_language"
     ]
    },
+   "rpc": [
+    "check_budget"
+   ],
    "errors": [
     "AI gateway error: ${r.status}"
    ],
@@ -196600,6 +196623,9 @@
      "value": "user",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "Etapas 035 e 030 do docs/qa/04-PLANO.md: a versao anterior checava apenas a"
    ],
    "doc": "Tradução com cache (translation memory) via Lovable AI",
    "uses_service_role": true
@@ -196767,7 +196793,7 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 1674,
+   "lines": 1680,
    "tables": [
     {
      "table": "model_pricing",
@@ -196995,6 +197021,7 @@
    ],
    "rule_comments": [
     "Validation logic removed — now using parseBody with LLMGatewayContracts",
+    "para quem chamasse. \"Nao sei de quem e esta chamada\" nao e \"nao ha regra a",
     "Parse and Validate body with contract validation",
     "ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,"
    ],
@@ -200213,7 +200240,22 @@
   },
   "supabase/functions/visual-search/index.ts": {
    "path": "supabase/functions/visual-search/index.ts",
-   "lines": 189,
+   "lines": 228,
+   "tables": [
+    {
+     "table": "knowledge_bases",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "knowledge_bases": [
+     "id",
+     "workspace_id"
+    ]
+   },
+   "rpc": [
+    "check_budget"
+   ],
    "zod": [
     {
      "name": "VisualSearchBodySchema",
@@ -200249,6 +200291,9 @@
      "value": "image_url",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "tempo-limite) antes de qualquer autorizacao. O gate vem ANTES do payload: quem"
    ],
    "uses_service_role": true
   },
@@ -203581,10 +203626,24 @@
   }
  },
  "git": {
-  "sha": "f3d1d1f3dddfafccb4451938af218946caa8d93f",
+  "sha": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "adf3eb2",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/agent-conversational-builder/index.ts",
+     "supabase/functions/kb-translate-article/index.ts",
+     "supabase/functions/llm-gateway/index.ts",
+     "supabase/functions/visual-search/index.ts"
+    ]
+   },
    {
     "sha": "f3d1d1f",
     "date": "2026-12-03",
@@ -203903,17 +203962,6 @@
      "src/components/metrics/EmbeddingCoverageCard.tsx",
      "src/test/cobertura-embedding-sem-cron.test.ts"
     ]
-   },
-   {
-    "sha": "4a6b5ef",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)",
-    "files": [
-     "src/test/eval-engine-gravacao-contrato.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/eval-engine-v2/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -203923,7 +203971,7 @@
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
-    3
+    4
    ],
    [
     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
@@ -203932,6 +203980,22 @@
    [
     "src/hooks/useCurrentWorkspace.ts",
     2
+   ],
+   [
+    "supabase/functions/agent-conversational-builder/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/kb-translate-article/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/visual-search/index.ts",
+    1
    ],
    [
     "supabase/functions/slack-dlq-retry/index.ts",
@@ -203979,22 +204043,6 @@
    ],
    [
     "src/App.tsx",
-    1
-   ],
-   [
-    "src/test/rbac-route-permissions.test.tsx",
-    1
-   ],
-   [
-    "src/test/bitrix-ordem-assinatura.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/bitrix24-webhook/index.ts",
-    1
-   ],
-   [
-    "src/components/knowledge/VectorSearchResults.tsx",
     1
    ]
   ]

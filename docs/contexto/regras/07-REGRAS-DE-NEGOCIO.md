@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f3d1d1f3dd` · branch `main` · 2026-12-03 19:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `adf3eb278c` · branch `main` · 2026-12-03 19:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4903,4 +4903,4 @@ _nenhum item encontrado_
 | Limit hot-loaded skills | `src/services/progressiveSkillLoader.ts` |
 | Elevated 10/10 with diffing, analytics and real-time validation | `src/services/promptVersionService.ts` |
 | * Por quê? O wizard rápido recomendava skills apenas por similaridade textual | `src/services/quickTypeTemplateMap.ts` |
-| … +235 linhas — lista completa em `context.json` | |
+| … +238 linhas — lista completa em `context.json` | |

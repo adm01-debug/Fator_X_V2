@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)",
    "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)",
    "fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)",
    "fix(rag): rerank para de sortear o workspace que paga a conta (#328)",
-   "revert: desfaz o merge da #355 (migration de particionamento) (#359)",
-   "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)"
+   "revert: desfaz o merge da #355 (migration de particionamento) (#359)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

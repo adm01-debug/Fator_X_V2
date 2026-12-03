@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f3d1d1f3dddfafccb4451938af218946caa8d93f",
+  "commit": "adf3eb278c6144d35e10c485ee8647ae07e1fabe",
   "branch": "main",
-  "data_commit": "2026-12-03T16:21:43-03:00",
+  "data_commit": "2026-12-03T16:34:56-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "adf3eb2",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)"
+   },
    {
     "sha": "f3d1d1f",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "aa46f5c",
     "data": "2026-12-03",
     "assunto": "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)"
-   },
-   {
-    "sha": "2cce903",
-    "data": "2026-12-03",
-    "assunto": "fix: resgata o conteudo de 6 branches orfas sem PR (#357)"
    }
   ],
-  "arquivos_mudados_7d": 374,
+  "arquivos_mudados_7d": 373,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "pasta": "package-lock.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "pasta": "src/integrations/supabase",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "pasta": ".github/workflows/ci.yml",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/App.tsx",
@@ -246,6 +246,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 6
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "src/contexts/AuthContext.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
     "mudancas": 5
    },
    {
@@ -290,18 +290,18 @@
     "mudancas": 5
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 4
+    "arquivo": "supabase/functions/visual-search/index.ts",
+    "mudancas": 5
    },
    {
-    "arquivo": ".github/workflows/guards.yml",
+    "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 234
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2177,
   "arquivos_codigo": 1548,
-  "linhas_codigo": 337842,
+  "linhas_codigo": 337938,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35302
+   "linhas": 35398
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -590,7 +590,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1674
+   "linhas": 1680
   },
   {
    "arquivo": "src/App.tsx",

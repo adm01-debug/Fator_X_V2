@@ -22114,7 +22114,8 @@
     "cerebro-brain",
     "cerebro-query",
     "global-search",
-    "kb-analyze-gaps"
+    "kb-analyze-gaps",
+    "visual-search"
    ],
    "triggers": [
     "increment_knowledge_bases_version"
@@ -39724,7 +39725,7 @@
   {
    "nome": "check_budget",
    "definida": true,
-   "usada_em": 3
+   "usada_em": 6
   },
   {
    "nome": "claim_due_cadence_enrollments",

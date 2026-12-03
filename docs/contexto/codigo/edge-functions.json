@@ -94,13 +94,15 @@
    "nome": "agent-conversational-builder",
    "entrada": "supabase/functions/agent-conversational-builder/index.ts",
    "arquivos": 1,
-   "linhas": 158,
+   "linhas": 179,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
-   "rpcs": [],
+   "rpcs": [
+    "check_budget"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],
@@ -1368,7 +1370,7 @@
    "nome": "kb-translate-article",
    "entrada": "supabase/functions/kb-translate-article/index.ts",
    "arquivos": 1,
-   "linhas": 137,
+   "linhas": 167,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1377,7 +1379,9 @@
     "kb_articles",
     "kb_translations"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_budget"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],
@@ -1434,7 +1438,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 9,
-   "linhas": 2063,
+   "linhas": 2069,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2809,13 +2813,17 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 189,
+   "linhas": 228,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "knowledge_bases"
+   ],
+   "rpcs": [
+    "check_budget"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [
