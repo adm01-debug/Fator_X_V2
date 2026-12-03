@@ -3,7 +3,8 @@
  *
  * Consome:
  *  - RPC `get_embedding_coverage(_workspace_id)` → total, embedded, dead_letter, pct
- *  - RPC `reset_embedding_dead_letter(_workspace_id)` → reprocessamento manual
+ *  - RPC `reset_embedding_dead_letter(_workspace_id)` → zera `embed_attempts`
+ *    (libera para nova tentativa; NÃO gera embedding — ver etapa 172)
  *  - RPC `get_chunk_embedding_coverage(_workspace_id)` → cobertura dos chunks de
  *    documentos (RAG), pipeline separado das memórias
  */
@@ -37,10 +38,17 @@ interface Props {
   workspaceId: string | null | undefined;
 }
 
+/**
+ * O card mede ESTADO, não progresso. Os rótulos anteriores ("Backfill em
+ * andamento" / "Backfill pendente") afirmavam um processo em curso que não
+ * existe: medido em produção em 02/12/2026, nenhum dos 27 jobs de `cron.job`
+ * chama `rag-embed-backfill` e a tabela `cron_schedules`, que o
+ * `cron-executor` varre a cada minuto, tem 0 linhas.
+ */
 function toneFor(pct: number): { label: string; variant: 'default' | 'secondary' | 'outline' } {
   if (pct >= 95) return { label: 'Semântica ativa', variant: 'default' };
-  if (pct >= 50) return { label: 'Backfill em andamento', variant: 'secondary' };
-  return { label: 'Backfill pendente', variant: 'outline' };
+  if (pct >= 50) return { label: 'Cobertura parcial', variant: 'secondary' };
+  return { label: 'Sem cobertura', variant: 'outline' };
 }
 
 export function EmbeddingCoverageCard({ workspaceId }: Props) {
@@ -111,15 +119,27 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
     setResetting(true);
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: count, error: rpcErr } = await (supabase.rpc as any)('reset_embedding_dead_letter', {
-        _workspace_id: workspaceId,
-      });
+      const { data: count, error: rpcErr } = await (supabase.rpc as any)(
+        'reset_embedding_dead_letter',
+        {
+          _workspace_id: workspaceId,
+        },
+      );
       if (rpcErr) throw rpcErr;
-      toast.success(`${count ?? 0} memórias reenfileiradas para reprocessamento`);
+      // A RPC zera `embed_attempts`; ela não reprocessa nada. Quem gera o vetor é
+      // a edge `rag-embed-backfill`, invocada só por `doc-parse` e `doc-rechunk`
+      // (medido: são os dois únicos chamadores no repositório). Dizer
+      // "reenfileiradas para reprocessamento" prometia um processo que não parte
+      // deste clique.
+      toast.success(
+        `${count ?? 0} memória(s) liberada(s) para nova tentativa · o reprocessamento roda no próximo envio ou refatiamento de documento`,
+      );
       await load();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro desconhecido';
-      toast.error(msg === 'unauthorized' ? 'Apenas administradores podem reprocessar' : `Falha: ${msg}`);
+      toast.error(
+        msg === 'unauthorized' ? 'Apenas administradores podem reprocessar' : `Falha: ${msg}`,
+      );
     } finally {
       setResetting(false);
     }
@@ -140,7 +160,13 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
             <Sparkles className="h-4 w-4 text-primary" />
             Cobertura de embeddings
           </span>
-          <Button size="icon" variant="ghost" onClick={() => void load()} disabled={loading} aria-label="Atualizar">
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => void load()}
+            disabled={loading}
+            aria-label="Atualizar"
+          >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </CardTitle>
@@ -152,7 +178,8 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
           <p className="text-meta text-destructive">Falha: {error}</p>
         ) : !data || data.total === 0 ? (
           <p className="text-meta text-muted-foreground">
-            Nenhuma memória neste workspace ainda. A cobertura será computada assim que agentes escreverem em <code>agent_memories_v2</code>.
+            Nenhuma memória neste workspace ainda. A cobertura será computada assim que agentes
+            escreverem em <code>agent_memories_v2</code>.
           </p>
         ) : (
           <>
@@ -160,7 +187,8 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
               <div>
                 <p className="text-heading-lg font-heading font-semibold">{data.pct.toFixed(1)}%</p>
                 <p className="text-meta text-muted-foreground">
-                  {data.embedded.toLocaleString('pt-BR')} de {data.total.toLocaleString('pt-BR')} memórias com embedding
+                  {data.embedded.toLocaleString('pt-BR')} de {data.total.toLocaleString('pt-BR')}{' '}
+                  memórias com embedding
                 </p>
               </div>
               {tone && <Badge variant={tone.variant}>{tone.label}</Badge>}
@@ -175,10 +203,17 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
                     <p className="font-medium text-foreground">
                       {data.dead_letter.toLocaleString('pt-BR')} memória(s) em Dead-Letter
                     </p>
-                    <p className="text-meta text-muted-foreground">Falharam 3× consecutivas — reprocessar zera o contador.</p>
+                    <p className="text-meta text-muted-foreground">
+                      Falharam 3× consecutivas — reprocessar zera o contador.
+                    </p>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => void resetDeadLetter()} disabled={resetting}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void resetDeadLetter()}
+                  disabled={resetting}
+                >
                   <RotateCcw className={`h-3.5 w-3.5 mr-1 ${resetting ? 'animate-spin' : ''}`} />
                   Reprocessar
                 </Button>
@@ -186,7 +221,8 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
             )}
 
             <p className="text-meta text-muted-foreground">
-              Backfill roda a cada 5 min · até 200 memórias por ciclo · máx. 3 tentativas.
+              Sem agendamento: o reprocessamento roda quando algum documento é enviado ou refatiado
+              · até 200 memórias por ciclo · máx. 3 tentativas.
             </p>
           </>
         )}
@@ -199,7 +235,8 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
             </div>
             <Progress value={chunks.pct} className="h-1.5" />
             <p className="text-meta text-muted-foreground">
-              {chunks.embedded.toLocaleString('pt-BR')} de {chunks.total.toLocaleString('pt-BR')} chunks com embedding
+              {chunks.embedded.toLocaleString('pt-BR')} de {chunks.total.toLocaleString('pt-BR')}{' '}
+              chunks com embedding
               {chunks.pending > 0 ? ` · ${chunks.pending.toLocaleString('pt-BR')} pendentes` : ''}
               {chunks.models > 0 ? ` · ${chunks.models} modelo(s)` : ''}
             </p>
