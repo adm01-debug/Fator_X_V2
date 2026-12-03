@@ -19018,7 +19018,9 @@
     "so_no_types": []
    },
    "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "guardrails-engine"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false

@@ -1267,7 +1267,7 @@
     "useSlackConfig",
     "useSlackRagSources"
    ],
-   "linhas": 405,
+   "linhas": 499,
    "dominio": "hooks",
    "tabelas": [
     "slack_agent_notifications",
@@ -1588,7 +1588,7 @@
     "useNotebooks",
     "useUpdateNotebook"
    ],
-   "linhas": 182,
+   "linhas": 244,
    "dominio": "services",
    "tabelas": [
     "collections",
@@ -1613,7 +1613,7 @@
     "src/components/super-cerebro/SearchTab.tsx",
     "src/components/super-cerebro/notebook/NotebookWorkspace.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/services/notesService.ts",
@@ -1625,7 +1625,7 @@
     "useOutgoingLinks",
     "useUpdateNote"
    ],
-   "linhas": 341,
+   "linhas": 373,
    "dominio": "services",
    "tabelas": [
     "documents",
@@ -1673,7 +1673,7 @@
     "src/services/relatedNotesService.ts",
     "src/services/vaultSyncService.ts"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/services/noteTemplatesService.ts",
@@ -1683,7 +1683,7 @@
     "useTemplates",
     "useUpdateTemplate"
    ],
-   "linhas": 208,
+   "linhas": 219,
    "dominio": "services",
    "tabelas": [
     "notebook_note_templates",
@@ -1712,7 +1712,7 @@
     "useRestoreVersion",
     "useVersions"
    ],
-   "linhas": 144,
+   "linhas": 153,
    "dominio": "services",
    "tabelas": [
     "notebook_note_versions"
@@ -1731,7 +1731,7 @@
    "usado_por_arquivos": [
     "src/components/super-cerebro/notebook/VersionHistoryPanel.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/services/relatedNotesService.ts",

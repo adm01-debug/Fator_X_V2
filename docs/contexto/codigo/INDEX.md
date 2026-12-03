@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `85a6c8de4697cad99c82ed95a28c74766bbdeadd` (2026-12-03T14:32:52-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `12ca09f5386b6788c69d41996a8c1710b309d12a` (2026-12-03T14:33:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1471), SQL (392), Markdown (148), JavaScript (58), JSON (26), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1483), SQL (392), Markdown (148), JavaScript (58), JSON (26), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2161 |
-| arquivos_codigo | 1533 |
-| linhas_codigo | 334845 |
+| arquivos_total | 2173 |
+| arquivos_codigo | 1545 |
+| linhas_codigo | 337300 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 328 |
 | migrations | 389 |
 | cron_jobs | 41 |
-| testes | 295 |
+| testes | 307 |
 | workflows | 15 |
 | scripts | 48 |
 | docs_md | 148 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (526), src/pages (140), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (175), src/lib (91), src/stores (12)
-- testes: co-localizado (*.test) (251), outro (24), e2e/ (9)
+- testes: co-localizado (*.test) (263), outro (24), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (12), scripts/inventario (4), scripts/maintenance (4)
@@ -80,7 +80,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/deployments | 0 | 0 | 5 | 0 | 3 | 4 |
 | components/dialogs | 0 | 0 | 5 | 0 | 4 | 20 |
 | components/integrations | 0 | 0 | 7 | 0 | 3 | 8 |
-| components/knowledge | 0 | 0 | 11 | 0 | 9 | 10 |
+| components/knowledge | 0 | 0 | 11 | 0 | 11 | 10 |
 | components/monitoring | 0 | 0 | 9 | 0 | 1 | 7 |
 | components/oracle | 0 | 0 | 13 | 2 | 1 | 3 |
 | components/security | 0 | 0 | 20 | 8 | 1 | 13 |
@@ -307,7 +307,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `geo-code` — tabelas: -; chamada por 1 arquivo(s) do front
 - `global-search` — tabelas: agent_eval_datasets, agent_workflows, agents, automation_rules, documents, kb_articles, knowledge_bases; chamada por 1 arquivo(s) do front
 - `graph-execute` — tabelas: agent_graphs, agents, graph_executions, workspace_members; chamada por 1 arquivo(s) do front
-- `guardrails-engine` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `guardrails-engine` — tabelas: guardrail_policies; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `guardrails-ml` — tabelas: -; chamada por 1 arquivo(s) do front
 - `health-check` — tabelas: workspaces; chamada por 1 arquivo(s) do front
 - `hf-autotrain` — tabelas: agent_traces, workspace_members; chamada por 1 arquivo(s) do front
@@ -438,16 +438,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16368 nós · 41833 arestas · 1439 comunidades · grafo do commit `85a6c8de`
-- comunidades maiores: lucide-react (325), App.tsx (258), Button (239), ref_https (213), react (175), BCPPage.tsx (143), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (120), cn (115), services/index.ts (110), sonner (108), agent-workflow-runner/index.ts (107), mod.ts (106)
+- 16430 nós · 41970 arestas · 1455 comunidades · grafo do commit `12ca09f5`
+- comunidades maiores: lucide-react (283), react (272), input.tsx (232), logger.ts (202), ref_https (195), lib/utils.ts (182), cn (140), VendorsPage.tsx (137), fetchWithTimeout (124), App.tsx (123), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (121), handleCorsPreflight (119)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (55)
+- supabase/deployment-manifest.json (56)
 - package-lock.json (30)
 - package.json (28)
-- docs/migration/MATRIZ_EDGE_TABELA.md (14)
+- docs/migration/MATRIZ_EDGE_TABELA.md (15)
 - src/integrations/supabase/types.ts (13)
 - .github/workflows/ci.yml (10)
 - supabase/functions/llm-gateway/index.ts (9)
@@ -591,21 +591,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-03 `12ca09f` feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)
+- 2026-12-03 `be2843f` fix(agent-builder): o "% Prob. Hit" da memória era sorteado a cada render (#340)
+- 2026-12-03 `999f7ff` fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)
+- 2026-12-03 `95f4ada` feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)
+- 2026-12-03 `95da066` fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)
+- 2026-12-03 `cd45844` fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)
+- 2026-12-03 `c526d36` chore(adr): revoga o ADR-004, que autorizava service contra tabela inexistente (#348)
+- 2026-12-03 `996d1d9` fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)
+- 2026-12-03 `106e669` fix(notes): etiqueta de nota e rede de links deixam de ser gravadas no escuro (etapa 211) (#351)
+- 2026-12-03 `0b0baf3` fix(notebook): família notebook deixa de descartar o erro do banco (etapa 212) (#352)
+- 2026-12-03 `f12ee66` fix(help-center): resposta aceita sem thread resolvida deixa de virar sucesso (etapa 213) (#353)
+- 2026-12-03 `325450e` fix(ingestao): exclusão de documento deixa de apagar o registro e manter os chunks (etapa 214) (#354)
 - 2026-12-03 `85a6c8d` fix(rbac): um só resolvedor de workspace no front, e determinístico (#338)
 - 2026-12-03 `38b2cf5` fix(seguranca): modo desenvolvimento deixa de poder abrir CORS em produção (#324)
 - 2026-12-03 `519670c` docs(qa): varredura de segredos no histórico completo do Git (etapa 005) (#337)
-- 2026-12-03 `aa46f5c` fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)
-- 2026-12-03 `2cce903` fix: resgata o conteudo de 6 branches orfas sem PR (#357)
-- 2026-12-03 `98bec29` chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)
-- 2026-12-03 `b5ee747` chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)
-- 2026-12-03 `daa1d54` feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)
-- 2026-12-03 `f8ac33e` fix(metricas): card de cobertura para de afirmar um backfill que não existe (etapa 172) (#356)
-- 2026-12-03 `4a6b5ef` fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)
-- 2026-12-03 `5ddb5dd` fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)
-- 2026-12-03 `e8e7618` chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)
-- 2026-12-03 `9a24b18` chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)
-- 2026-12-03 `711e63b` chore(deps-dev)(deps-dev): bump typescript-eslint (#279)
-- 2026-12-03 `932bfa6` chore(deps)(deps): bump @sentry/react (#278)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

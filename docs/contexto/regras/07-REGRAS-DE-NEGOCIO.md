@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `85a6c8de46` · branch `main` · 2026-12-03 17:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `12ca09f538` · branch `main` · 2026-12-03 17:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1101,6 +1101,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `add` | compara, escreve | `src/components/replay/StateDiff.tsx` |
 | `type` | `added` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptUnlockDiffDialog.tsx`<br>`src/components/agents/wizard/quickSteps/PromptVariantDiffDialog.tsx`<br>`src/components/prompts/PromptDiff.tsx` |
 | `type` | `agent` | compara, escreve | `src/components/agent-builder/orchestrator/nodes/CustomNodes.tsx`<br>`src/components/shared/CommandPalette.tsx`<br>`src/components/super-cerebro/ExpertDiscoveryTab.tsx`<br>`src/components/super-cerebro/KnowledgeGraphSvg.tsx`<br>`src/config/workflow-templates.ts`<br>… +4 |
+| `type` | `agent_rails` | filtra | `supabase/functions/guardrails-engine/index.ts` |
 | `type` | `alert` | compara | `src/components/shared/GenerativeUI.tsx` |
 | `type` | `analyst` | compara, escreve | `src/components/agents/CreateAgentWizard.tsx`<br>`src/data/quickAgentTemplates.ts` |
 | `type` | `api_key` | escreve | `src/services/presets/credentialPresets.ts` |
@@ -1378,8 +1379,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `promoted` | compara, escreve | `src/pages/SkillHarvestPage.tsx`<br>`src/services/skillHarvestService.ts` |
 | `status` | `published` | compara, escreve, filtra | `src/pages/ArticleEditorPage.tsx`<br>`src/pages/ComplianceReportsPage.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +2 |
 | `status` | `queued` | compara, escreve | `src/components/super-cerebro/notebook/PodcastPanel.tsx`<br>`src/components/workflows/sandbox/sandboxTypes.ts`<br>`src/hooks/useAgentEvals.ts`<br>`src/pages/FineTuningPage.tsx`<br>`src/services/notebookPodcastsService.ts`<br>… +1 |
-| `status` | `read` | compara, escreve | `src/hooks/useNotifications.ts`<br>`src/services/notificationEngineService.ts` |
-| … +107 linhas — lista completa em `context.json` | | | |
+| … +108 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2785,7 +2785,7 @@ _nenhum item encontrado_
   ```
 - **computeLineDiff(a: string[], b: string[])** — `src/services/noteVersionsService.ts`
   ```
-  const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: "same", text: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: "remov …
+  const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: 'same', text: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: 'remov …
   ```
 - **generateFromIncident(incidentRunId: string)** — `src/services/postmortemService.ts`
   ```
@@ -3058,6 +3058,7 @@ _nenhum item encontrado_
 | `if (drift > Number(snap.row_count) * 0.1) {` | `supabase/functions/dr-orchestrator/index.ts` |
 | `if (matches > 0) return 0.4 + (matches / words.length) * 0.25;` | `supabase/functions/global-search/index.ts` |
 | `return { text, latency: Date.now() - start, cost_cents: Math.ceil(tokens * 0.0002) };` | `supabase/functions/graph-execute/index.ts` |
+| `* 0.1) com aparência de medição. `log_only` simplesmente não existia aqui: um` | `supabase/functions/guardrails-engine/index.ts` |
 | `const score = Math.min(1, hits * 0.2);` | `supabase/functions/guardrails-ml/index.ts` |
 | `const score = Math.min(1, hits * 0.35);` | `supabase/functions/guardrails-ml/index.ts` |
 | `score: Math.min(1, found.length * 0.25),` | `supabase/functions/guardrails-ml/index.ts` |
@@ -3381,7 +3382,6 @@ _nenhum item encontrado_
 | `}, 60 * 60 * 1000);` | `src/main.tsx` |
 | `toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {` | `src/components/agent-builder/modules/DeployModule.tsx` |
 | `await new Promise((resolve) => setTimeout(resolve, 2000));` | `src/components/agent-builder/modules/OrchestratorModule.tsx` |
-| `await new Promise((resolve) => setTimeout(resolve, 1500));` | `src/components/agent-builder/modules/PromptModule.tsx` |
 | `await new Promise((resolve) => setTimeout(resolve, 1500));` | `src/components/agent-builder/modules/RAGModule.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/agent-builder/ui/CodeBlock.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/agents/AgentCardViewer.tsx` |
@@ -3691,6 +3691,7 @@ _nenhum item encontrado_
 | 50 | `src/hooks/useAutomationRules.ts` |
 | 1 | `src/hooks/useCurrentWorkspace.ts` |
 | 1 | `src/hooks/useRBAC.ts` |
+| 1 | `src/hooks/useSlackConfig.ts` |
 | 1 | `src/lib/agentExportImport.ts` |
 | 1 | `src/lib/agentService.ts` |
 | 50 | `src/lib/oracleHistory.ts` |
@@ -3766,6 +3767,7 @@ _nenhum item encontrado_
 | 5 | `supabase/functions/datahub-query/index.ts` |
 | 50 | `supabase/functions/datahub-query/index.ts` |
 | 1 | `supabase/functions/eval-judge/index.ts` |
+| 1 | `supabase/functions/guardrails-engine/index.ts` |
 | 1 | `supabase/functions/health-check/index.ts` |
 | 1 | `supabase/functions/hf-autotrain/index.ts` |
 | 1 | `supabase/functions/kb-analyze-gaps/index.ts` |
@@ -3898,7 +3900,6 @@ _nenhum item encontrado_
 | Precisa de pelo menos 2 versões de prompt | `src/components/agent-builder/modules/ObservabilityModule.tsx` |
 | Erro ao gerar documentação | `src/components/agent-builder/modules/OrchestratorModule.tsx` |
 | Sem workspace ativo | `src/components/agent-builder/modules/OrchestratorModule.tsx` |
-| Erro ao gerar resumo | `src/components/agent-builder/modules/PromptModule.tsx` |
 | System prompt está vazio | `src/components/agent-builder/modules/PromptModule.tsx` |
 | Erro na simulação | `src/components/agent-builder/modules/RAGModule.tsx` |
 | Não foi possível adicionar a skill | `src/components/agent-builder/modules/SkillsModule.tsx` |
@@ -4091,6 +4092,7 @@ _nenhum item encontrado_
 | Não foi possível carregar as skills sem descrição. | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | ; import { fetchInstallCapLedger } from  | `src/components/skills/SkillInstallCapLedgerCard.tsx` |
 | ; import { fetchAgentSkillLoads } from  | `src/components/skills/SkillOverflowAlertCard.tsx` |
+| ; import { fetchPromptEvidenceLedger } from  | `src/components/skills/SkillPromptEvidenceLedgerCard.tsx` |
 | … +582 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
@@ -4127,7 +4129,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3358 testes em 267 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3455 testes em 279 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4233,6 +4235,7 @@ _nenhum item encontrado_
 | `src/test/status-badge.test.tsx` | 12 | StatusBadge · renders known status with correct label · renders unknown status with raw value as label · applies success class for production status … |
 | `supabase/functions/_shared/retry.test.ts` | 12 | sucesso imediato — 1 call · erro network transitório — recupera antes de esgotar · exaustão — sempre erro transitório · não-retriable — 4xx não repete … |
 | `src/test/accessibility.test.tsx` | 11 | Accessibility · EmptyState · has role=status and aria-label · hides icon from assistive tech … |
+| `src/test/agent-card-erro-visivel.test.tsx` | 11 | AgentCardViewer — a falha deixa de virar diálogo vazio · mostra o motivo da falha no diálogo, não só um toast que desaparece · o erro de leitura do cache também aparece (antes era engolido na geração) · o botão de tentar de novo refaz a busca … |
 | `src/test/auditService-cobertura.test.ts` | 11 | logAudit · envia action, entity_type, entity_id e metadata para log_audit_entry · normaliza entity_id e metadata ausentes para null e objeto vazio · nao lanca quando o rpc retorna erro — auditar nunca quebra o fluxo do chamador … |
 | `src/test/curation-realtime.test.ts` | 11 | shouldRefreshCurationFeed — casos determinísticos · INSERT manual ativo dispara em  · soft delete dispara nos dois filtros (sai de um, entra no outro) · escrita automática é ignorada em todos os filtros … |
 | `src/test/fine-tuning-page.test.tsx` | 11 | FineTuningPage · lista os jobs devolvidos pelo servico em vez de dados fixos · nao inventa progresso nem loss que a edge nao produz · mostra estado vazio quando o servico nao devolve jobs … |
@@ -4242,8 +4245,10 @@ _nenhum item encontrado_
 | `src/lib/validations/__tests__/contradictionAutoFix.test.ts` | 10 | contradiction detector + auto-fix integration · detects a polarity contradiction in the sample prompt · builds an auto-fix whose fixedPrompt removes the contradiction · preserves unrelated lines when splicing the unified rule … |
 | `src/test/batch-processor.test.ts` | 10 | batchProcessorService — processBatch · processes a small array with default settings · processor receives the correct index for each item · captures errors in result.error without stopping (continue_all) … |
 | `src/test/connector-registry.test.ts` | 10 | connectorRegistryService — BUILTIN_CONNECTORS · has at least 5 built-in connectors · all connectors have required fields · connectors have unique slugs … |
+| `src/test/document-ingestion-service.test.ts` | 10 | nenhum handler de rejeição vazio no arquivo · não há  · deleteIngestion · lança quando os chunks não podem ser apagados, preservando o registro da ingestão … |
 | `src/test/e2ee-service.test.ts` | 10 | e2eeService — encrypt/decrypt round-trip · cifra e decifra preservando o payload · cada cifragem produz IV/salt distintos · rejeita passphrase curta … |
 | `src/test/geo-code-service.test.ts` | 10 | geoCodeService · geocodeAddress envia action=geocode com o endereço · reverseGeocode envia action=reverse com latitude/longitude numéricos · sem envelope data rejeita com mensagem legível … |
+| `src/test/notebooks-service.test.ts` | 10 | família notebook · notebooksService.listNotebooks · lança quando a contagem de documentos falha, em vez de mostrar  · notebooksService.createNotebook … |
 | `src/test/skill-departments-parity.test.ts` | 10 | paridade taxonomia frontend x espelho Deno · o espelho declara exatamente os mesmos departamentos · o espelho do classificador LLM lista os mesmos departamentos, na mesma ordem · todo departamento tem uma dica semântica no prompt do classificador … |
 | `supabase/functions/rag-embed-v2/index.test.ts` | 10 | dimensão canônica espelha as colunas vector(1536) · hashEmbed devolve exatamente a dimensão pedida · hashEmbed é determinístico e normalizado em L2 · hashEmbed nunca produz NaN/Infinity … |
 | `e2e/agent-builder.spec.ts` | 9 | Agent Builder (unauthenticated) · redirects to auth when not logged in · Landing Page · renders the landing page … |
@@ -4252,14 +4257,19 @@ _nenhum item encontrado_
 | `src/test/basesService.test.ts` | 9 | basesService · extrai frontmatter, tags e wikilinks · filtra por eq no frontmatter · filtra por contains no title (case-insensitive) … |
 | `src/test/document-title.test.ts` | 9 | useDocumentTitle · sets title for dashboard · sets title for agents page · sets title for oracle page … |
 | `src/test/fine-tuning-jobs.test.ts` | 9 | mapHubStatus · traduz o status do Hub para o enum de finetune_jobs · recordFineTuneJob · grava o job com o usuário autenticado e o workspace do contexto … |
+| `src/test/guardrails-policy-contract.test.ts` | 9 | guardrails-engine — a policy salva chega ao motor · o motor lê guardrail_policies · agent_id é usado, não só declarado no schema · a decisão compara pontuação com o threshold da regra … |
 | `src/test/harvest-checkpoint-list.test.ts` | 9 | listHarvestCheckpoints · calcula a idade em horas e mapeia os campos do banco · mantém como válido o checkpoint exatamente no limite do TTL (24h) · marca como stale o checkpoint que ultrapassou o TTL … |
 | `src/test/harvest-checkpoint-purge.test.ts` | 9 | purgeStaleLocalCheckpoints · mantém checkpoints dentro do TTL de 24h · remove checkpoints vencidos · trata a fronteira exata de 24h como ainda válida … |
+| `src/test/notes-service.test.ts` | 9 | notesService · syncNoteLinks · lança quando a gravação das etiquetas é recusada, em vez de perder as tags · lança quando o delete das arestas antigas falha, em vez de duplicar a rede … |
 | `src/test/research-config-schema.test.ts` | 9 | researchConfigSchema — happy path · aceita um draft válido · coage strings numéricas via z.coerce · researchConfigSchema — ranges e mensagens PT-BR … |
+| `src/test/slack-upsert-chave-natural.test.ts` | 9 | useSlackConfig — gravação por chave natural, sem depender de UNIQUE · nenhum upsert sobrou no hook · o onConflict que falha com 42P10 saiu · as quatro gravações passam pela busca por chave natural … |
 | `src/test/span-tree-view.test.tsx` | 9 | SpanTreeView · shows empty fallback when no spans · renders header row when spans are present · renders flat spans as multiple roots … |
 | `src/test/supabase-mock-simulation.test.ts` | 9 | createSupabaseMock — simulação combinatória · resolve todas as ${VERBS.length * FILTERS.length * MODIFIERS.length * TERMINATORS.length} combinações de cadeia sem TypeError · propaga erro em todas as combinações verbo × terminador · isola resultados por tabela, com fallback para o padrão … |
 | `src/test/template-canvas-preview.test.tsx` | 9 | TemplateCanvasPreview · renders an SVG with the right viewBox dimensions · renders one rect per node · renders one path per valid edge … |
 | `src/test/template-skill-registry.test.ts` | 9 | templateSkillRegistry · converte todos os templates para o formato do registry · resolve o id original do template a partir do id virtual · mapeia cada template para um departamento conhecido … |
 | `e2e/navigation.spec.ts` | 8 | Navigation & Routing · auth page renders login form · protected routes redirect unauthenticated users · 404 page renders for unknown routes … |
+| `src/test/approval-service.test.ts` | 8 | approvalService · listPendingApprovals · propaga o erro do banco em vez de devolver lista vazia · devolve as execuções aguardando aprovação … |
+| `src/test/architecture-dynamic-tables.test.ts` | 8 | fromTable() só aponta para tabela ou view que existe no schema · a varredura encontrou os literais (se der zero, o guard virou decoração) · nenhum literal aponta para tabela inexistente · ADR-004 — a regra que produziu a tabela fantasma está revogada … |
 | `src/test/browser-sessions-service.test.ts` | 8 | browserAgentService · runAgent invokes browser-agent-run with full input · runAgent throws on edge function error · cancelSession passes session_id … |
 | `src/test/curated-skills.test.ts` | 8 | curatedSkills · não possui slugs duplicados · usa slugs kebab-case prefixados com nexus- · referencia apenas departamentos da taxonomia canônica … |
 | `src/test/deep-link-sources.test.ts` | 8 | sourceIdsSync · parse vazio/nulo · filtra IDs inválidos · deduplica … |
@@ -4280,6 +4290,7 @@ _nenhum item encontrado_
 | `src/test/workspace-resolvedor-unico.test.ts` | 8 | resolveWorkspaceId — escolha determinística de workspace · ordena por invited_at e depois por id, antes do limit · consulta a tabela certa, filtrando pelo usuário · devolve null quando o usuário não tem filiação … |
 | `tests/rls/personas.test.ts` | 8 | agents — Bob cannot SELECT Alice agents · agents — Bob cannot UPDATE Alice agent · agents — Bob cannot DELETE Alice agent · workspace_secrets — direct SELECT is blocked for everyone … |
 | `src/test/architecture-edge-callers.test.ts` | 7 | toda edge function publicada tem quem a chame · a varredura achou as functions (se der zero, o guard virou decoração) · nenhuma function sem chamador e sem justificativa · a lista de receptores inbound não apodrece … |
+| `src/test/busca-vetorial-real.test.tsx` | 7 | VectorSearchResults — busca de verdade, não maquete · não renderiza nada antes de alguém buscar · busca o termo digitado e mostra o resultado que o serviço devolveu · mostra estado vazio quando a busca não acha nada … |
 | `src/test/cobertura-embedding-sem-cron.test.ts` | 7 | EmbeddingCoverageCard — nenhuma promessa de agendamento · não afirma periodicidade do backfill · os rótulos descrevem estado, não processo em curso · o toast do botão não promete reprocessamento imediato … |
 | `src/test/draft-store-skills.test.ts` | 7 | draftStore — selectedSkillIds · persiste e recarrega os IDs selecionados · preserva a seleção existente quando o campo é omitido no upsert · sobrescreve com lista vazia quando explicitamente informado … |
 | `src/test/embedding-dimension-contract.test.ts` | 7 | contrato de dimensão de embeddings · o embedder declara 1536 como dimensão canônica · nenhum consumidor usa o nome de campo errado ( · os consumidores pedem exatamente a dimensão canônica … |
@@ -4287,6 +4298,7 @@ _nenhum item encontrado_
 | `src/test/harvest-checkpoint-bulk-purge.test.ts` | 7 | deleteStaleHarvestCheckpoints · corta exatamente no TTL de 24h usando updated_at < cutoff · devolve a quantidade removida · limpa o espelho local apenas das chaves efetivamente removidas … |
 | `src/test/hooks.test.ts` | 7 | useDebounce · returns initial value immediately · debounces value updates · cancels previous timer on rapid changes … |
 | `src/test/i18n-interpolation.test.tsx` | 7 | I18nProvider interpolation · substitutes a single {n} placeholder · substitutes multiple placeholders · returns key when no translation exists … |
+| `src/test/knowledge-management-service.test.ts` | 7 | markAsAnswer — o par que não é atômico · relata o estado parcial quando a thread não resolve, em vez de dizer  · propaga a falha do primeiro update sem tocar a thread · resolve sem erro quando as duas escritas passam … |
 | `src/test/llm-gateway-service.test.ts` | 7 | llmGatewayService · invokeLLMGateway calls llm-gateway · invokeGuardrailsEngine calls guardrails-engine · invokeTestRunner calls test-runner … |
 | `src/test/logs-ingestao-reais.test.tsx` | 7 | IngestionLogsPanel — eventos reais, não log inventado · usa a ingestão mais recente quando nenhuma é passada, e diz qual é · respeita a ingestão passada por prop, sem buscar a lista · estado vazio quando não existe ingestão nenhuma … |
 | `src/test/network-status.test.ts` | 7 | useNetworkStatus · registers offline and online event listeners · cleans up event listeners on unmount · shows error toast when initially offline … |
@@ -4347,6 +4359,7 @@ _nenhum item encontrado_
 | `src/test/memory-tiers.test.ts` | 5 | computeTier (Autograph) · pinned sempre retorna core · mapeia relevância aos 5 tiers · valores inválidos caem em archive … |
 | `src/test/notifications-drawer.test.tsx` | 5 | NotificationsDrawer · renders bell button · opens drawer and shows empty state · does not show mark-all-read when empty … |
 | `src/test/privacy-rights.test.ts` | 5 | lgpdService - direitos do titular · requestDeletion apenas registra o pedido, sem apagar dados · deleteMyData executa a exclusao de verdade · anonymizeMyData usa a acao anonymize com escopo all … |
+| `src/test/prompt-resumo-sem-falsa-ia.test.tsx` | 5 | PromptModule — o resumo não se apresenta como IA · não há prefixo  · não há elogio constante colado no resumo · não há espera artificial para parecer chamada de rede … |
 | `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
 | `src/test/relatedNotes.test.ts` | 5 | findRelatedNotes · excludes the active note itself · skips archived notes · boosts shared tags and wikilinks … |
 | `src/test/ri[REDACTED].test.tsx` | 5 | RiskRegisterPage — RPCs do registro de riscos · alimenta os indicadores com get_risk_summary · registra risco por register_risk em vez de insert direto na tabela · mostra o histórico e grava a revisão por review_risk … |
@@ -4370,6 +4383,7 @@ _nenhum item encontrado_
 | `src/test/error-boundary.test.tsx` | 4 | ErrorBoundary · renders children when there is no error · renders error UI when a child throws · renders custom fallback when provided |
 | `src/test/gate-prontidao-publicacao.test.tsx` | 4 | gate de prontidao para publicacao · agente vazio fica abaixo do minimo de producao · o limiar usado no gate e o mesmo da classificacao production_ready · score completo classifica como production_ready |
 | `src/test/knowledge-embedding-health-service.test.ts` | 4 | getEmbeddingHealth · resolve documento do workspace antes de contar chunks · devolve zero sem tocar em chunks quando o workspace nao tem base · para antes de collections quando nao ha knowledge_base |
+| `src/test/memoria-prob-hit.test.tsx` | 4 | MemoryModule — nenhum número sorteado na tela · o arquivo não tem mais Math.random nem  · mostra Ativa/Desativada conforme a configuração salva, e nada de percentual · a mesma configuração renderiza o mesmo texto duas vezes (não sorteia) |
 | `src/test/metrics-embedding-coverage.test.tsx` | 4 | EmbeddingCoverageCard · mostra a cobertura dos chunks de documentos junto da cobertura de memórias · não derruba o card quando a cobertura de chunks falha · não mostra a seção de chunks quando o workspace não tem chunks |
 | `src/test/nlp-pipeline-service.test.ts` | 4 | nlpPipelineService · analyzeText returns NLP result · analyzeText throws on error · analyzeWhatsAppMessage returns structured result |
 | `src/test/openclaw-whatsapp-setup.test.tsx` | 4 | OpenclawWhatsappSetup · renderiza o formulário inicial com badge de estado idle · exibe o QR Code retornado pelo serviço após pareamento · exibe erro quando o pareamento falha |
@@ -4654,6 +4668,7 @@ _nenhum item encontrado_
 | * Persisted user rule: when true, edits coming from the section checklist | `src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx` |
 | * Ready-to-use templates for each required prompt section | `src/components/agents/wizard/quickSteps/sectionTemplates.ts` |
 | * Budget Widget — Dashboard summary card showing current spend vs limit. | `src/components/dashboard/BudgetWidget.tsx` |
+| Consulta falhou: a fila crítica não pode desaparecer em silêncio como se | `src/components/deployments/ApprovalQueuePanel.tsx` |
 | preserva erros existentes + atualiza apenas para o campo alterado | `src/components/oracle/ResearchSettingsDialog.tsx` |
 | <AccessControl permission="agents.create"> | `src/components/rbac/AccessControl.tsx` |
 | *   <AccessControl permission={['agents.update', 'agents.delete']} mode="all" fallback={<Badge>Sem acesso</Badge>}> | `src/components/rbac/AccessControl.tsx` |
@@ -4714,6 +4729,10 @@ _nenhum item encontrado_
 | * Check if user has permission(s). | `src/hooks/useRBAC.ts` |
 | @param required - Single permission key or array of keys | `src/hooks/useRBAC.ts` |
 | * Check permission(s) */ | `src/hooks/useRBAC.ts` |
+| * Limite honesto: sem `UNIQUE`, duas gravações simultâneas da mesma chave ainda | `src/hooks/useSlackConfig.ts` |
+| `order` + `limit(1)`: sem índice único pode haver duplicata herdada, e a | `src/hooks/useSlackConfig.ts` |
+| escolha não pode depender do plano do Postgres. | `src/hooks/useSlackConfig.ts` |
+| notificação existente não pode criar uma segunda linha. | `src/hooks/useSlackConfig.ts` |
 | Retry on 429 (rate limit) and 503 (cold start) | `src/hooks/useStreamingResponse.ts` |
 | - nav, action, common, errors, validation, dialog, time | `src/i18n/translations.ts` |
 | ─── Errors / Validation ─── | `src/i18n/translations.ts` |
@@ -4866,9 +4885,12 @@ _nenhum item encontrado_
 | * Move um negócio de estágio e registra a mudança na timeline. | `src/services/crmService.ts` |
 | A atividade é o registro auditável — a coluna `stage_id` guarda apenas o | `src/services/crmService.ts` |
 | * O webhook entrega apenas o ID da entidade, criando registros "casca" | `src/services/crmService.ts` |
+| falhar aqui não pode transformar um upload bem-sucedido em erro na tela. | `src/services/documentIngestionService.ts` |
+| Best-effort: o objeto pode já não existir no bucket, e isso não pode | `src/services/documentIngestionService.ts` |
 | Passphrase mudou vs checkpoint antigo? Não é fatal — apenas re-carimba. | `src/services/e2eeAutoSync.ts` |
 | - A passphrase NUNCA é persistida no servidor. Vive apenas na sessão do | `src/services/e2eeService.ts` |
 | * Loads up to `limit` recent memories and runs entity resolution | `src/services/entityResolutionService.ts` |
+| Contador de visualização: best-effort de propósito. Falhar aqui não pode | `src/services/knowledgeManagementService.ts` |
 | (Art. 48), as solicitações do titular (Art. 18, prazo de 15 dias), as | `src/services/lgpdGovernanceService.ts` |
 | * Aqui ficam apenas as leituras/escritas diretas nessas tabelas; a RLS decide | `src/services/lgpdGovernanceService.ts` |
 | * Prazo do Art. 18 §1 a partir de uma data (padrão: agora). */ | `src/services/lgpdGovernanceService.ts` |
@@ -4879,12 +4901,4 @@ _nenhum item encontrado_
 | Elevated 10/10 with diffing, analytics and real-time validation | `src/services/promptVersionService.ts` |
 | * Por quê? O wizard rápido recomendava skills apenas por similaridade textual | `src/services/quickTypeTemplateMap.ts` |
 | - Todo id listado aqui DEVE existir em `AGENT_TEMPLATES` (há teste guardando); | `src/services/quickTypeTemplateMap.ts` |
-| ═══ Permission Check (client-side) ═══ | `src/services/rbacService.ts` |
-| Each snapshot's previous_hash must match the prior snapshot's chain_hash. | `src/services/replayForkService.ts` |
-| * A tabela so aceita escrita por service_role, entao o front nao pode fazer | `src/services/securityService.ts` |
-| operacao de negocio que a originou, mas tambem nunca fica silenciosa. | `src/services/securityService.ts` |
-| A RLS libera a leitura apenas para admin do workspace, então lista vazia | `src/services/securityService.ts` |
-| pode significar "sem eventos" ou "sem permissão": quem chama deve dizer qual. | `src/services/securityService.ts` |
-| limite defensivo (URLs muito longas quebram em alguns browsers) | `src/services/shareService.ts` |
-| apenas contar cliques do curador. | `src/services/skillClassificationTimelineService.ts` |
-| … +217 linhas — lista completa em `context.json` | |
+| … +228 linhas — lista completa em `context.json` | |

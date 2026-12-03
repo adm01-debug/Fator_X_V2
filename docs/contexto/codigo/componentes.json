@@ -431,7 +431,7 @@
     "MemoryModule"
    ],
    "export_default": null,
-   "linhas": 377,
+   "linhas": 775,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -513,7 +513,7 @@
     "PromptModule"
    ],
    "export_default": null,
-   "linhas": 549,
+   "linhas": 548,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -989,7 +989,7 @@
     "AgentCardViewer"
    ],
    "export_default": null,
-   "linhas": 127,
+   "linhas": 172,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -3441,7 +3441,7 @@
     "ApprovalQueuePanel"
    ],
    "export_default": null,
-   "linhas": 150,
+   "linhas": 229,
    "dominio": "components/deployments",
    "hooks_locais": [],
    "tabelas": [],
@@ -3876,7 +3876,7 @@
     "VectorSearchResults"
    ],
    "export_default": null,
-   "linhas": 112,
+   "linhas": 196,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -7303,7 +7303,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 412,
+   "usado_por": 413,
    "orfao": false
   },
   {
@@ -7337,7 +7337,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 208,
+   "usado_por": 207,
    "orfao": false
   },
   {
@@ -7562,7 +7562,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 191,
+   "usado_por": 192,
    "orfao": false
   },
   {
@@ -9849,7 +9849,7 @@
     "PublicForumPage"
    ],
    "export_default": "PublicForumPage",
-   "linhas": 321,
+   "linhas": 330,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"

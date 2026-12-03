@@ -563,7 +563,7 @@
     "pages",
     "stores"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1484,7 +1484,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 175,
+   "usado_por": 176,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -3546,7 +3546,7 @@
    "usado_por_modulos": [
     "components/agent-builder"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -4449,7 +4449,7 @@
     "rejectWorkflowRun"
    ],
    "export_default": null,
-   "linhas": 41,
+   "linhas": 49,
    "tabelas": [
     "workflow_runs"
    ],
@@ -4468,7 +4468,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -5803,7 +5803,7 @@
     "uploadDocument"
    ],
    "export_default": null,
-   "linhas": 423,
+   "linhas": 454,
    "tabelas": [
     "chunks",
     "document_ingestion_events",
@@ -5826,7 +5826,7 @@
     "components/knowledge",
     "components/super-cerebro"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -6698,7 +6698,7 @@
     "updateHelpCenter"
    ],
    "export_default": null,
-   "linhas": 460,
+   "linhas": 506,
    "tabelas": [
     "chunks",
     "collections",
@@ -6728,7 +6728,7 @@
    "usado_por_modulos": [
     "pages"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -7215,7 +7215,7 @@
     "useUpdateNotebook"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 244,
    "tabelas": [
     "collections",
     "documents",
@@ -7236,7 +7236,7 @@
    "usado_por_modulos": [
     "components/super-cerebro"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -7263,7 +7263,7 @@
     "useUpdateNote"
    ],
    "export_default": null,
-   "linhas": 341,
+   "linhas": 373,
    "tabelas": [
     "documents",
     "knowledge_entities",
@@ -7287,7 +7287,7 @@
     "pages",
     "services"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -7307,7 +7307,7 @@
     "useUpdateTemplate"
    ],
    "export_default": null,
-   "linhas": 208,
+   "linhas": 219,
    "tabelas": [
     "notebook_note_templates",
     "notebook_notes"
@@ -7344,7 +7344,7 @@
     "useVersions"
    ],
    "export_default": null,
-   "linhas": 144,
+   "linhas": 153,
    "tabelas": [
     "notebook_note_versions"
    ],
@@ -7363,7 +7363,7 @@
    "usado_por_modulos": [
     "components/super-cerebro"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -8332,8 +8332,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
+    "components/knowledge",
     "components/search",
     "pages",
     "services"

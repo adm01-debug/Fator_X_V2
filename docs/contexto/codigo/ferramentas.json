@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1471)",
+   "TypeScript (1483)",
    "SQL (392)",
    "Markdown (148)",
    "JavaScript (58)",
@@ -1369,6 +1369,10 @@
    },
    {
     "host": "duckduckgo.com",
+    "arquivos": 1
+   },
+   {
+    "host": "exemplo.invalid",
     "arquivos": 1
    },
    {

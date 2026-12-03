@@ -1149,12 +1149,14 @@
    "nome": "guardrails-engine",
    "entrada": "supabase/functions/guardrails-engine/index.ts",
    "arquivos": 1,
-   "linhas": 160,
+   "linhas": 313,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "guardrail_policies"
+   ],
    "rpcs": [],
    "env": [],
    "buckets": [],

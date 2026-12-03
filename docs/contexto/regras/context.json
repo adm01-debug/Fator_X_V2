@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "85a6c8de4697cad99c82ed95a28c74766bbdeadd",
+  "sha": "12ca09f5386b6788c69d41996a8c1710b309d12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 17:33 UTC",
-  "files_total": 2166,
-  "code_files": 1926,
-  "code_lines": 380437
+  "generated_at": "2026-12-03 17:37 UTC",
+  "files_total": 2178,
+  "code_files": 1938,
+  "code_lines": 382892
  },
  "version": "1.3.2",
- "facts_hash": "40a7e1b001603fe8",
+ "facts_hash": "a9e4bae238d42581",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,8 +278,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 749,
-   ".tsx": 722,
+   ".ts": 757,
+   ".tsx": 726,
    ".sql": 392,
    ".mjs": 51,
    ".js": 5,
@@ -55386,7 +55386,7 @@
      "kb-translate-article"
     ],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "",
@@ -56352,7 +56352,9 @@
      "product-mockup",
      "rag-embed-v2",
      "rag-rerank",
-     "rag-rerank-v2"
+     "rag-rerank-v2",
+     "semantic-search",
+     "visual-search"
     ],
     "rpc_transitive": [
      "check_auth_security",
@@ -56361,7 +56363,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 57
+    "deps_count": 58
    },
    {
     "path": "",
@@ -56832,7 +56834,7 @@
      "kb-translate-article"
     ],
     "rpc_transitive": [],
-    "deps_count": 9
+    "deps_count": 10
    },
    {
     "path": "",
@@ -58481,6 +58483,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "guardrail_policies",
      "openclaw_events",
      "webhook_delivery_logs",
      "workspace_members"
@@ -58488,7 +58491,7 @@
     "env": [],
     "external": [],
     "invokes": [],
-    "doc": "═══════════════════════════════════════════════════════════════ Nexus Agents Studio — Guardrails Engine ═══════════════════════════════════════════════════════════════ 4-layer defense-in-depth: Input → Dialog → Output → Runtime Reference: NeMo Guardrails (NVIDIA), LlamaFirewall (Meta), LLM Guard",
+    "doc": "",
     "errors": [],
     "side_effects": [],
     "webhook_events": [],
@@ -62352,7 +62355,7 @@
   {
    "module": "src/components",
    "files": 567,
-   "lines": 105912,
+   "lines": 106517,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -62645,7 +62648,7 @@
   {
    "module": "src/hooks",
    "files": 45,
-   "lines": 4591,
+   "lines": 4685,
    "tables": [
     "agent_eval_datasets",
     "agent_eval_results",
@@ -63012,7 +63015,7 @@
   {
    "module": "src/pages",
    "files": 140,
-   "lines": 52676,
+   "lines": 52685,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -63207,7 +63210,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 34985,
+   "lines": 35184,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63543,9 +63546,11 @@
   },
   {
    "module": "src/test",
-   "files": 244,
-   "lines": 34377,
+   "files": 256,
+   "lines": 35772,
    "tables": [
+    "chunks",
+    "documents",
     "tabela"
    ],
    "exports": [
@@ -63602,6 +63607,7 @@
    "file_list": [
     "src/test/accessibility.test.tsx",
     "src/test/account-lockout.test.ts",
+    "src/test/agent-card-erro-visivel.test.tsx",
     "src/test/agent-card-service.test.ts",
     "src/test/agent-evolucao-aprende.test.ts",
     "src/test/agent-evolution.test.ts",
@@ -63614,7 +63620,9 @@
     "src/test/agents-service.test.ts",
     "src/test/animated-counter.test.tsx",
     "src/test/app-sidebar.test.tsx",
+    "src/test/approval-service.test.ts",
     "src/test/architecture-dual-client.test.ts",
+    "src/test/architecture-dynamic-tables.test.ts",
     "src/test/architecture-edge-callers.test.ts",
     "src/test/auditService-cobertura.test.ts",
     "src/test/auth-context-signin.test.tsx",
@@ -63625,6 +63633,7 @@
     "src/test/billing-service.test.ts",
     "src/test/bitrix24-webhook.test.ts",
     "src/test/browser-sessions-service.test.ts",
+    "src/test/busca-vetorial-real.test.tsx",
     "src/test/calibration-csv-export.test.ts",
     "src/test/calibration-governance.test.ts",
     "src/test/calibration-scale-partition.test.ts",
@@ -63658,6 +63667,7 @@
     "src/test/deployments-service.test.ts",
     "src/test/design-improvements.test.tsx",
     "src/test/dialog-validations.test.ts",
+    "src/test/document-ingestion-service.test.ts",
     "src/test/document-title.test.ts",
     "src/test/draft-store-skills.test.ts",
     "src/test/e2ee-service.test.ts",
@@ -63674,12 +63684,7 @@
     "src/test/extended-services.test.ts",
     "src/test/fine-tuning-jobs.test.ts",
     "src/test/fine-tuning-page.test.tsx",
-    "src/test/forum-safe-views.test.ts",
-    "src/test/freeze-window-service.test.ts",
-    "src/test/frontmatter.test.ts",
-    "src/test/gate-prontidao-publicacao.test.tsx",
-    "src/test/genai-protocol-panel.test.tsx",
-    "src/test/geo-code-service.test.ts"
+    "src/test/forum-safe-views.test.ts"
    ]
   },
   {
@@ -63731,7 +63736,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 35027,
+   "lines": 35180,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -63779,6 +63784,7 @@
     "evaluation_runs",
     "geo_allowed_countries",
     "graph_executions",
+    "guardrail_policies",
     "hf_config",
     "idempotency_keys",
     "incident_playbooks",
@@ -64641,7 +64647,8 @@
     ],
     "delete": [
      "src/services/documentIngestionService.ts",
-     "src/services/knowledgeService.ts"
+     "src/services/knowledgeService.ts",
+     "src/test/document-ingestion-service.test.ts"
     ],
     "update": [
      "src/services/knowledgeManagementService.ts",
@@ -64921,7 +64928,8 @@
     ],
     "delete": [
      "src/services/documentIngestionService.ts",
-     "src/services/knowledgeService.ts"
+     "src/services/knowledgeService.ts",
+     "src/test/document-ingestion-service.test.ts"
     ],
     "update": [
      "supabase/functions/doc-parse/index.ts",
@@ -65131,7 +65139,8 @@
    "guardrail_policies": {
     "select": [
      "src/components/agent-builder/GuardrailsPolicyEditor.tsx",
-     "src/services/securityService.ts"
+     "src/services/securityService.ts",
+     "supabase/functions/guardrails-engine/index.ts"
     ],
     "update": [
      "src/components/agent-builder/GuardrailsPolicyEditor.tsx",
@@ -65807,7 +65816,10 @@
      "src/hooks/useSlackConfig.ts",
      "supabase/functions/slack-agent-notify/index.ts"
     ],
-    "upsert": [
+    "update": [
+     "src/hooks/useSlackConfig.ts"
+    ],
+    "insert": [
      "src/hooks/useSlackConfig.ts"
     ],
     "delete": [
@@ -65819,7 +65831,10 @@
      "src/hooks/useSlackConfig.ts",
      "supabase/functions/slack-events-webhook/index.ts"
     ],
-    "upsert": [
+    "update": [
+     "src/hooks/useSlackConfig.ts"
+    ],
+    "insert": [
      "src/hooks/useSlackConfig.ts"
     ]
    },
@@ -65829,7 +65844,10 @@
      "supabase/functions/crm-cadence-runner/index.ts",
      "supabase/functions/slack-alert-dispatcher/index.ts"
     ],
-    "upsert": [
+    "update": [
+     "src/hooks/useSlackConfig.ts"
+    ],
+    "insert": [
      "src/hooks/useSlackConfig.ts"
     ],
     "delete": [
@@ -65857,14 +65875,15 @@
      "src/hooks/useSlackConfig.ts",
      "supabase/functions/slack-rag-sync/index.ts"
     ],
-    "upsert": [
+    "update": [
+     "src/hooks/useSlackConfig.ts",
+     "supabase/functions/slack-rag-sync/index.ts"
+    ],
+    "insert": [
      "src/hooks/useSlackConfig.ts"
     ],
     "delete": [
      "src/hooks/useSlackConfig.ts"
-    ],
-    "update": [
-     "supabase/functions/slack-rag-sync/index.ts"
     ]
    },
    "slack_workspace_config": {
@@ -67136,6 +67155,7 @@
     "channel_overrides",
     "default_agent_id",
     "enabled",
+    "id",
     "workspace_id"
    ],
    "slack_channel_routes": [
@@ -68601,6 +68621,10 @@
    {
     "file": "src/hooks/use-paginated-query.ts",
     "count": 2
+   },
+   {
+    "file": "src/hooks/useSlackConfig.ts",
+    "count": 1
    },
    {
     "file": "src/lib/signedUrlCache.ts",
@@ -72695,10 +72719,6 @@
    },
    {
     "file": "src/components/agent-builder/modules/PromptModule.tsx",
-    "msg": "Erro ao gerar resumo"
-   },
-   {
-    "file": "src/components/agent-builder/modules/PromptModule.tsx",
     "msg": "System prompt está vazio"
    },
    {
@@ -75134,6 +75154,10 @@
     "msg": "Login necessário"
    },
    {
+    "file": "src/services/knowledgeManagementService.ts",
+    "msg": "Resposta marcada, mas a thread não foi resolvida: ${erroThread.message}"
+   },
+   {
     "file": "src/services/knowledgeService.ts",
     "msg": "Forneça imageBase64 ou imageUrl"
    },
@@ -76182,6 +76206,10 @@
     "text": "* Budget Widget — Dashboard summary card showing current spend vs limit."
    },
    {
+    "file": "src/components/deployments/ApprovalQueuePanel.tsx",
+    "text": "Consulta falhou: a fila crítica não pode desaparecer em silêncio como se"
+   },
+   {
     "file": "src/components/oracle/ResearchSettingsDialog.tsx",
     "text": "preserva erros existentes + atualiza apenas para o campo alterado"
    },
@@ -76420,6 +76448,22 @@
    {
     "file": "src/hooks/useRBAC.ts",
     "text": "* Check permission(s) */"
+   },
+   {
+    "file": "src/hooks/useSlackConfig.ts",
+    "text": "* Limite honesto: sem `UNIQUE`, duas gravações simultâneas da mesma chave ainda"
+   },
+   {
+    "file": "src/hooks/useSlackConfig.ts",
+    "text": "`order` + `limit(1)`: sem índice único pode haver duplicata herdada, e a"
+   },
+   {
+    "file": "src/hooks/useSlackConfig.ts",
+    "text": "escolha não pode depender do plano do Postgres."
+   },
+   {
+    "file": "src/hooks/useSlackConfig.ts",
+    "text": "notificação existente não pode criar uma segunda linha."
    },
    {
     "file": "src/hooks/useStreamingResponse.ts",
@@ -77030,6 +77074,14 @@
     "text": "* O webhook entrega apenas o ID da entidade, criando registros \"casca\""
    },
    {
+    "file": "src/services/documentIngestionService.ts",
+    "text": "falhar aqui não pode transformar um upload bem-sucedido em erro na tela."
+   },
+   {
+    "file": "src/services/documentIngestionService.ts",
+    "text": "Best-effort: o objeto pode já não existir no bucket, e isso não pode"
+   },
+   {
     "file": "src/services/e2eeAutoSync.ts",
     "text": "Passphrase mudou vs checkpoint antigo? Não é fatal — apenas re-carimba."
    },
@@ -77040,6 +77092,10 @@
    {
     "file": "src/services/entityResolutionService.ts",
     "text": "* Loads up to `limit` recent memories and runs entity resolution"
+   },
+   {
+    "file": "src/services/knowledgeManagementService.ts",
+    "text": "Contador de visualização: best-effort de propósito. Falhar aqui não pode"
    },
    {
     "file": "src/services/lgpdGovernanceService.ts",
@@ -77632,6 +77688,18 @@
    {
     "file": "supabase/functions/global-search/index.ts",
     "text": "Limit candidates sent to LLM for cost/latency control"
+   },
+   {
+    "file": "supabase/functions/guardrails-engine/index.ts",
+    "text": "* Aplica a regra do usuário à pontuação medida. */"
+   },
+   {
+    "file": "supabase/functions/guardrails-engine/index.ts",
+    "text": "`order('id')` + `limit(1)` para a escolha não depender do plano do Postgres."
+   },
+   {
+    "file": "supabase/functions/guardrails-engine/index.ts",
+    "text": "Falha de leitura não pode virar \"sem guardrail\": cai no padrão."
    },
    {
     "file": "supabase/functions/hf-autotrain/index.ts",
@@ -102616,6 +102684,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/guardrails-engine/index.ts",
+    "field": "type",
+    "value": "agent_rails",
+    "kind": "filtra"
+   },
+   {
     "file": "supabase/functions/health-check/index.ts",
     "field": "status",
     "value": "down",
@@ -105219,7 +105293,7 @@
     "file": "src/services/noteVersionsService.ts",
     "name": "computeLineDiff",
     "params": "a: string[], b: string[]",
-    "body": "const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: \"same\", text: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: \"remov …"
+    "body": "const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: 'same', text: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: 'remov …"
    },
    {
     "file": "src/services/postmortemService.ts",
@@ -105534,10 +105608,6 @@
    {
     "file": "src/components/agent-builder/modules/OrchestratorModule.tsx",
     "line": "await new Promise((resolve) => setTimeout(resolve, 2000));"
-   },
-   {
-    "file": "src/components/agent-builder/modules/PromptModule.tsx",
-    "line": "await new Promise((resolve) => setTimeout(resolve, 1500));"
    },
    {
     "file": "src/components/agent-builder/modules/RAGModule.tsx",
@@ -106974,6 +107044,10 @@
     "line": "return { text, latency: Date.now() - start, cost_cents: Math.ceil(tokens * 0.0002) };"
    },
    {
+    "file": "supabase/functions/guardrails-engine/index.ts",
+    "line": "* 0.1) com aparência de medição. `log_only` simplesmente não existia aqui: um"
+   },
+   {
     "file": "supabase/functions/guardrails-ml/index.ts",
     "line": "const score = Math.min(1, hits * 0.2);"
    },
@@ -107688,6 +107762,50 @@
     "name": "falha de liberacao nao e silenciada"
    },
    {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "AgentCardViewer — a falha deixa de virar diálogo vazio"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "mostra o motivo da falha no diálogo, não só um toast que desaparece"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "o erro de leitura do cache também aparece (antes era engolido na geração)"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "o botão de tentar de novo refaz a busca"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "com cache, usa o cache e não gera de novo"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "sem cache, gera e mostra"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "o catch que engolia a falha não voltou"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "agentCardService — etapa 165 segue corrigida (regressão)"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "a tabela que nunca existiu não voltou"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "saveAgentCard mescla o config em vez de substituir"
+   },
+   {
+    "file": "src/test/agent-card-erro-visivel.test.tsx",
+    "name": "getAgentCard distingue "
+   },
+   {
     "file": "src/test/agent-card-service.test.ts",
     "name": "agentCardService"
    },
@@ -108204,6 +108322,38 @@
     "name": "renders workspace info"
    },
    {
+    "file": "src/test/approval-service.test.ts",
+    "name": "approvalService"
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "listPendingApprovals"
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "propaga o erro do banco em vez de devolver lista vazia"
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "devolve as execuções aguardando aprovação"
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "devolve lista vazia quando o banco responde sem dado e sem erro"
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "rejectWorkflowRun"
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "propaga o erro da escrita em vez de deixar a tela dizer "
+   },
+   {
+    "file": "src/test/approval-service.test.ts",
+    "name": "grava status failed com o motivo da rejeição"
+   },
+   {
     "file": "src/test/architecture-dual-client.test.ts",
     "name": "arquitetura dual-client"
    },
@@ -108222,6 +108372,38 @@
    {
     "file": "src/test/architecture-dual-client.test.ts",
     "name": "só existe uma implementação de syncExternalAuth"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "fromTable() só aponta para tabela ou view que existe no schema"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "a varredura encontrou os literais (se der zero, o guard virou decoração)"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "nenhum literal aponta para tabela inexistente"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "ADR-004 — a regra que produziu a tabela fantasma está revogada"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "não está mais Accepted"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "não autoriza mais service contra tabela inexistente"
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "não lista mais "
+   },
+   {
+    "file": "src/test/architecture-dynamic-tables.test.ts",
+    "name": "aponta para o ADR que substitui a decisão"
    },
    {
     "file": "src/test/architecture-edge-callers.test.ts",
@@ -108670,6 +108852,34 @@
    {
     "file": "src/test/browser-sessions-service.test.ts",
     "name": "deleteSession throws when supabase errors"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "VectorSearchResults — busca de verdade, não maquete"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "não renderiza nada antes de alguém buscar"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "busca o termo digitado e mostra o resultado que o serviço devolveu"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "mostra estado vazio quando a busca não acha nada"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "mostra o erro do serviço em vez de tela muda"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "não busca com campo vazio"
+   },
+   {
+    "file": "src/test/busca-vetorial-real.test.tsx",
+    "name": "o arquivo não tem mais dado inventado nem badge fixo"
    },
    {
     "file": "src/test/calibration-csv-export.test.ts",
@@ -110892,6 +111102,46 @@
     "name": "rejects content over 50000 chars"
    },
    {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "nenhum handler de rejeição vazio no arquivo"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "não há "
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "deleteIngestion"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "lança quando os chunks não podem ser apagados, preservando o registro da ingestão"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "lança quando o documento não pode ser apagado"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "remove o registro mesmo com o arquivo do bucket recusado, mas registra o erro"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "retryIngestion"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "lança quando a volta para "
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "transições de estado da ingestão não são silenciosas"
+   },
+   {
+    "file": "src/test/document-ingestion-service.test.ts",
+    "name": "as duas gravações de status lançam o erro do banco"
+   },
+   {
     "file": "src/test/document-title.test.ts",
     "name": "useDocumentTitle"
    },
@@ -111744,6 +111994,42 @@
     "name": "throws on edge function error"
    },
    {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "guardrails-engine — a policy salva chega ao motor"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "o motor lê guardrail_policies"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "agent_id é usado, não só declarado no schema"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "a decisão compara pontuação com o threshold da regra"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "log_only existe no motor e não escala a decisão"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "o confidence literal deu lugar a pontuação medida"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "os rails do front são exatamente os que o motor anuncia em get_config"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "os DEFAULT_RULES replicados no Deno são iguais aos do front"
+   },
+   {
+    "file": "src/test/guardrails-policy-contract.test.ts",
+    "name": "o workspace não é aceito do corpo do pedido"
+   },
+   {
     "file": "src/test/harvest-checkpoint-bulk-purge.test.ts",
     "name": "deleteStaleHarvestCheckpoints"
    },
@@ -112034,6 +112320,34 @@
    {
     "file": "src/test/knowledge-embeddings-health.test.tsx",
     "name": "lista o chunk travado escopado ao workspace e devolve para a fila"
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "markAsAnswer — o par que não é atômico"
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "relata o estado parcial quando a thread não resolve, em vez de dizer "
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "propaga a falha do primeiro update sem tocar a thread"
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "resolve sem erro quando as duas escritas passam"
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "getThread — contador de visualização é best-effort, mas observável"
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "devolve a thread mesmo com o contador recusado, e registra o erro"
+   },
+   {
+    "file": "src/test/knowledge-management-service.test.ts",
+    "name": "não registra erro quando o contador passa"
    },
    {
     "file": "src/test/knowledge-service.test.ts",
@@ -112526,6 +112840,22 @@
    {
     "file": "src/test/mcp-client.test.ts",
     "name": "creates client instance"
+   },
+   {
+    "file": "src/test/memoria-prob-hit.test.tsx",
+    "name": "MemoryModule — nenhum número sorteado na tela"
+   },
+   {
+    "file": "src/test/memoria-prob-hit.test.tsx",
+    "name": "o arquivo não tem mais Math.random nem "
+   },
+   {
+    "file": "src/test/memoria-prob-hit.test.tsx",
+    "name": "mostra Ativa/Desativada conforme a configuração salva, e nada de percentual"
+   },
+   {
+    "file": "src/test/memoria-prob-hit.test.tsx",
+    "name": "a mesma configuração renderiza o mesmo texto duas vezes (não sorteia)"
    },
    {
     "file": "src/test/memory-service.test.ts",
@@ -113138,6 +113468,82 @@
    {
     "file": "src/test/notebook-search-service.test.ts",
     "name": "propaga o erro da RPC"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "família notebook"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "notebooksService.listNotebooks"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "lança quando a contagem de documentos falha, em vez de mostrar "
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "notebooksService.createNotebook"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "lança ao buscar a KB do workspace, em vez de criar uma segunda"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "noteVersionsService.diffAgainstCurrent"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "lança quando a consulta da versão falha, em vez de dizer "
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "devolve [] quando a versão realmente não existe"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "noteVersionsService.restoreVersion — auditoria"
+   },
+   {
+    "file": "src/test/notebooks-service.test.ts",
+    "name": "restaura a versão mesmo com a trilha falhando, mas registra o erro"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "notesService"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "syncNoteLinks"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "lança quando a gravação das etiquetas é recusada, em vez de perder as tags"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "lança quando o delete das arestas antigas falha, em vez de duplicar a rede"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "grava as etiquetas extraídas do markdown quando o banco aceita"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "auditoria (log_audit_entry)"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "não bloqueia o salvamento quando a trilha falha, mas registra o erro"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "listBacklinks"
+   },
+   {
+    "file": "src/test/notes-service.test.ts",
+    "name": "lança quando a hidratação dos títulos falha, em vez de mostrar "
    },
    {
     "file": "src/test/notification-and-middleware.test.ts",
@@ -113910,6 +114316,26 @@
    {
     "file": "src/test/prompt-compiler-skills.test.ts",
     "name": "preserva a interpolação de variáveis"
+   },
+   {
+    "file": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
+    "name": "PromptModule — o resumo não se apresenta como IA"
+   },
+   {
+    "file": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
+    "name": "não há prefixo "
+   },
+   {
+    "file": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
+    "name": "não há elogio constante colado no resumo"
+   },
+   {
+    "file": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
+    "name": "não há espera artificial para parecer chamada de rede"
+   },
+   {
+    "file": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
+    "name": "a heurística de verdade continua lá, com os três fatos verificáveis"
    },
    {
     "file": "src/test/query-error-state.test.tsx",
@@ -117630,6 +118056,42 @@
    {
     "file": "src/test/skills-selection-diff.test.ts",
     "name": "estado inicial vazio instala tudo"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "useSlackConfig — gravação por chave natural, sem depender de UNIQUE"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "nenhum upsert sobrou no hook"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "o onConflict que falha com 42P10 saiu"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "as quatro gravações passam pela busca por chave natural"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "cada gravação escolhe entre update e insert"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "as chaves naturais são as que a migration pretendia"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "a busca é determinística, porque pode haver duplicata herdada"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "o id do formulário tem precedência sobre a chave natural"
+   },
+   {
+    "file": "src/test/slack-upsert-chave-natural.test.ts",
+    "name": "o erro da gravação continua propagando para o toast"
    },
    {
     "file": "src/test/span-tree-view.test.tsx",
@@ -133460,6 +133922,10 @@
     "limit": "1"
    },
    {
+    "file": "src/hooks/useSlackConfig.ts",
+    "limit": "1"
+   },
+   {
     "file": "src/lib/agentExportImport.ts",
     "limit": "1"
    },
@@ -133757,6 +134223,10 @@
    },
    {
     "file": "supabase/functions/eval-judge/index.ts",
+    "limit": "1"
+   },
+   {
+    "file": "supabase/functions/guardrails-engine/index.ts",
     "limit": "1"
    },
    {
@@ -136190,6 +136660,9 @@
      ],
      "array": [
       "escreve:supabase/functions/global-search/index.ts"
+     ],
+     "agent_rails": [
+      "filtra:supabase/functions/guardrails-engine/index.ts"
      ],
      "model": [
       "escreve:supabase/functions/hf-autotrain/index.ts"
@@ -150929,6 +151402,13 @@
     "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
+     "src/hooks/useSlackConfig.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
      "src/lib/signedUrlCache.ts"
     ]
    },
@@ -154999,7 +155479,7 @@
   },
   "src/components/agent-builder/modules/MemoryModule.tsx": {
    "path": "src/components/agent-builder/modules/MemoryModule.tsx",
-   "lines": 377,
+   "lines": 775,
    "exports": [
     "function MemoryModule"
    ]
@@ -155097,16 +155577,12 @@
   },
   "src/components/agent-builder/modules/PromptModule.tsx": {
    "path": "src/components/agent-builder/modules/PromptModule.tsx",
-   "lines": 549,
+   "lines": 548,
    "exports": [
     "function PromptModule"
    ],
    "errors": [
-    "Erro ao gerar resumo",
     "System prompt está vazio"
-   ],
-   "temporal": [
-    "await new Promise((resolve) => setTimeout(resolve, 1500));"
    ]
   },
   "src/components/agent-builder/modules/RAGModule.tsx": {
@@ -155486,7 +155962,7 @@
   },
   "src/components/agents/AgentCardViewer.tsx": {
    "path": "src/components/agents/AgentCardViewer.tsx",
-   "lines": 127,
+   "lines": 172,
    "exports": [
     "function AgentCardViewer"
    ],
@@ -159266,7 +159742,7 @@
   },
   "src/components/deployments/ApprovalQueuePanel.tsx": {
    "path": "src/components/deployments/ApprovalQueuePanel.tsx",
-   "lines": 150,
+   "lines": 229,
    "exports": [
     "function ApprovalQueuePanel"
    ],
@@ -159314,6 +159790,9 @@
      "value": "approve",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Consulta falhou: a fila crítica não pode desaparecer em silêncio como se"
    ]
   },
   "src/components/deployments/DeploymentWizard.tsx": {
@@ -159846,7 +160325,7 @@
   },
   "src/components/knowledge/VectorSearchResults.tsx": {
    "path": "src/components/knowledge/VectorSearchResults.tsx",
-   "lines": 112,
+   "lines": 196,
    "exports": [
     "function VectorSearchResults"
    ]
@@ -166455,7 +166934,7 @@
   },
   "src/hooks/useSlackConfig.ts": {
    "path": "src/hooks/useSlackConfig.ts",
-   "lines": 405,
+   "lines": 499,
    "exports": [
     "type SlackSeverity",
     "type SlackCategory",
@@ -166481,7 +166960,11 @@
     },
     {
      "table": "slack_channel_routes",
-     "op": "select,upsert"
+     "op": "update"
+    },
+    {
+     "table": "slack_channel_routes",
+     "op": "insert"
     },
     {
      "table": "slack_channel_routes",
@@ -166493,7 +166976,11 @@
     },
     {
      "table": "slack_agent_notifications",
-     "op": "select,upsert"
+     "op": "update"
+    },
+    {
+     "table": "slack_agent_notifications",
+     "op": "insert"
     },
     {
      "table": "slack_agent_notifications",
@@ -166505,7 +166992,11 @@
     },
     {
      "table": "slack_rag_sources",
-     "op": "select,upsert"
+     "op": "update"
+    },
+    {
+     "table": "slack_rag_sources",
+     "op": "insert"
     },
     {
      "table": "slack_rag_sources",
@@ -166517,7 +167008,11 @@
     },
     {
      "table": "slack_bot_bindings",
-     "op": "select,upsert"
+     "op": "update"
+    },
+    {
+     "table": "slack_bot_bindings",
+     "op": "insert"
     }
    ],
    "table_cols": {
@@ -166537,9 +167032,11 @@
      "workspace_id"
     ],
     "slack_bot_bindings": [
+     "id",
      "workspace_id"
     ]
    },
+   "dyn_from": 1,
    "invokes": [
     "slack-alert-dispatcher",
     "slack-rag-sync",
@@ -166558,6 +167055,12 @@
      "values": "security_alert | partition_automation_failure | circuit_breaker | high_cost | agent_failure | system_error | custom"
     }
    ],
+   "rule_comments": [
+    "* Limite honesto: sem `UNIQUE`, duas gravações simultâneas da mesma chave ainda",
+    "`order` + `limit(1)`: sem índice único pode haver duplicata herdada, e a",
+    "escolha não pode depender do plano do Postgres.",
+    "notificação existente não pode criar uma segunda linha."
+   ],
    "doc": "useSlackConfig — Slack integration config (Módulo 1) Reads/writes: - slack_workspace_config (workspace-scoped, one row per workspace) - slack_channel_routes (list of routes) All queries are workspace-scoped and rely on RLS for admin gating.",
    "hooks": [
     "useSlackConfig",
@@ -166568,6 +167071,9 @@
    "side_effects": [
     "invoke(",
     "notify_on"
+   ],
+   "pagination": [
+    "1"
    ]
   },
   "src/hooks/useStreamingResponse.ts": {
@@ -173197,7 +173703,7 @@
   },
   "src/pages/PublicForumPage.tsx": {
    "path": "src/pages/PublicForumPage.tsx",
-   "lines": 321,
+   "lines": 330,
    "exports": [
     "function PublicForumPage"
    ],
@@ -175348,7 +175854,7 @@
   },
   "src/services/approvalService.ts": {
    "path": "src/services/approvalService.ts",
-   "lines": 41,
+   "lines": 49,
    "exports": [
     "interface PendingApproval",
     "function listPendingApprovals",
@@ -177597,7 +178103,7 @@
   },
   "src/services/documentIngestionService.ts": {
    "path": "src/services/documentIngestionService.ts",
-   "lines": 423,
+   "lines": 454,
    "exports": [
     "type IngestionStatus",
     "type ExtractionMethod",
@@ -177761,6 +178267,10 @@
      "value": "error",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "falhar aqui não pode transformar um upload bem-sucedido em erro na tela.",
+    "Best-effort: o objeto pode já não existir no bucket, e isso não pode"
    ],
    "doc": "Document Ingestion Service — Upload de PDF/DOCX para o Super Cérebro. Fluxo: Storage → doc-parse (Edge Function) → chunks + embeddings.",
    "calc_fns": [
@@ -179040,7 +179550,7 @@
   },
   "src/services/knowledgeManagementService.ts": {
    "path": "src/services/knowledgeManagementService.ts",
-   "lines": 460,
+   "lines": 506,
    "exports": [
     "function listHelpCenters",
     "function getHelpCenterBySlug",
@@ -179297,7 +179807,8 @@
     "kb-translate-article"
    ],
    "errors": [
-    "Login necessário"
+    "Login necessário",
+    "Resposta marcada, mas a thread não foi resolvida: ${erroThread.message}"
    ],
    "status_values": [
     {
@@ -179325,6 +179836,9 @@
      "value": "failed",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "Contador de visualização: best-effort de propósito. Falhar aqui não pode"
    ],
    "side_effects": [
     "invoke("
@@ -179971,7 +180485,7 @@
   },
   "src/services/noteTemplatesService.ts": {
    "path": "src/services/noteTemplatesService.ts",
-   "lines": 208,
+   "lines": 219,
    "exports": [
     "interface NoteTemplate",
     "function listTemplates",
@@ -180041,7 +180555,7 @@
   },
   "src/services/noteVersionsService.ts": {
    "path": "src/services/noteVersionsService.ts",
-   "lines": 144,
+   "lines": 153,
    "exports": [
     "interface NoteVersion",
     "function listVersions",
@@ -180087,7 +180601,7 @@
     {
      "name": "computeLineDiff",
      "params": "a: string[], b: string[]",
-     "body": "const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: \"same\", text: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: \"remov …"
+     "body": "const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: 'same', text: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: 'remov …"
     }
    ],
    "pagination": [
@@ -180182,7 +180696,7 @@
   },
   "src/services/notebooksService.ts": {
    "path": "src/services/notebooksService.ts",
-   "lines": 182,
+   "lines": 244,
    "exports": [
     "interface Notebook",
     "interface NotebookInput",
@@ -180262,7 +180776,7 @@
   },
   "src/services/notesService.ts": {
    "path": "src/services/notesService.ts",
-   "lines": 341,
+   "lines": 373,
    "exports": [
     "interface NotebookNote",
     "interface KnowledgeLink",
@@ -185065,6 +185579,24 @@
     "falha de liberacao nao e silenciada"
    ]
   },
+  "src/test/agent-card-erro-visivel.test.tsx": {
+   "path": "src/test/agent-card-erro-visivel.test.tsx",
+   "lines": 136,
+   "is_test": true,
+   "tests": [
+    "AgentCardViewer — a falha deixa de virar diálogo vazio",
+    "mostra o motivo da falha no diálogo, não só um toast que desaparece",
+    "o erro de leitura do cache também aparece (antes era engolido na geração)",
+    "o botão de tentar de novo refaz a busca",
+    "com cache, usa o cache e não gera de novo",
+    "sem cache, gera e mostra",
+    "o catch que engolia a falha não voltou",
+    "agentCardService — etapa 165 segue corrigida (regressão)",
+    "a tabela que nunca existiu não voltou",
+    "saveAgentCard mescla o config em vez de substituir",
+    "getAgentCard distingue "
+   ]
+  },
   "src/test/agent-card-service.test.ts": {
    "path": "src/test/agent-card-service.test.ts",
    "lines": 98,
@@ -185297,6 +185829,24 @@
     "renders workspace info"
    ]
   },
+  "src/test/approval-service.test.ts": {
+   "path": "src/test/approval-service.test.ts",
+   "lines": 102,
+   "is_test": true,
+   "rule_comments": [
+    "* approvalService — a fila de aprovação crítica não pode falhar em silêncio."
+   ],
+   "tests": [
+    "approvalService",
+    "listPendingApprovals",
+    "propaga o erro do banco em vez de devolver lista vazia",
+    "devolve as execuções aguardando aprovação",
+    "devolve lista vazia quando o banco responde sem dado e sem erro",
+    "rejectWorkflowRun",
+    "propaga o erro da escrita em vez de deixar a tela dizer ",
+    "grava status failed com o motivo da rejeição"
+   ]
+  },
   "src/test/architecture-dual-client.test.ts": {
    "path": "src/test/architecture-dual-client.test.ts",
    "lines": 91,
@@ -185313,6 +185863,33 @@
     "rpcCall() resolve para o banco EXTERNO",
     "isUserLockedOut permanece no client LOCAL (é auth, não dado)",
     "só existe uma implementação de syncExternalAuth"
+   ]
+  },
+  "src/test/architecture-dynamic-tables.test.ts": {
+   "path": "src/test/architecture-dynamic-tables.test.ts",
+   "lines": 140,
+   "is_test": true,
+   "rule_comments": [
+    "pede este guard, para a regra passar a valer no CI em vez de na boa vontade.",
+    "`:(exclude)` tira os arquivos de teste da varredura: um guard não deve se",
+    "E diz, afirmativamente, qual é a regra agora."
+   ],
+   "calc_fns": [
+    {
+     "name": "literaisDeFromTable",
+     "params": "",
+     "body": "// `git grep` é o que o repositório tem à mão e não depende de walk manual. // `:(exclude)` tira os arquivos de teste da varredura: um guard não deve se // varrer, e o guard de schema deste repositório já acusou um literal que // estava num comentário deste próprio arquivo. const saida = execFileSync( 'git', [ 'grep', '-hoE', \"fromTable\\\\(\\\\s*'[a-z0-9_]+'\", '--', 'src/', ':(exclude)src/test/', ':(exclude)src/tests/', ], { cwd: RAIZ, encoding: 'utf-8' }, ); const nomes = new Set<string>(); for (c …"
+    }
+   ],
+   "tests": [
+    "fromTable() só aponta para tabela ou view que existe no schema",
+    "a varredura encontrou os literais (se der zero, o guard virou decoração)",
+    "nenhum literal aponta para tabela inexistente",
+    "ADR-004 — a regra que produziu a tabela fantasma está revogada",
+    "não está mais Accepted",
+    "não autoriza mais service contra tabela inexistente",
+    "não lista mais ",
+    "aponta para o ADR que substitui a decisão"
    ]
   },
   "src/test/architecture-edge-callers.test.ts": {
@@ -185527,6 +186104,20 @@
     "listSessions throws on error",
     "getSession uses maybeSingle",
     "deleteSession throws when supabase errors"
+   ]
+  },
+  "src/test/busca-vetorial-real.test.tsx": {
+   "path": "src/test/busca-vetorial-real.test.tsx",
+   "lines": 115,
+   "is_test": true,
+   "tests": [
+    "VectorSearchResults — busca de verdade, não maquete",
+    "não renderiza nada antes de alguém buscar",
+    "busca o termo digitado e mostra o resultado que o serviço devolveu",
+    "mostra estado vazio quando a busca não acha nada",
+    "mostra o erro do serviço em vez de tela muda",
+    "não busca com campo vazio",
+    "o arquivo não tem mais dado inventado nem badge fixo"
    ]
   },
   "src/test/calibration-csv-export.test.ts": {
@@ -186440,6 +187031,36 @@
     "rejects content over 50000 chars"
    ]
   },
+  "src/test/document-ingestion-service.test.ts": {
+   "path": "src/test/document-ingestion-service.test.ts",
+   "lines": 136,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "chunks",
+     "op": "delete"
+    },
+    {
+     "table": "documents",
+     "op": "delete"
+    }
+   ],
+   "rule_comments": [
+    "aquele guard varre apenas `supabase/functions`, então `src/` acumulou o padrão sem"
+   ],
+   "tests": [
+    "nenhum handler de rejeição vazio no arquivo",
+    "não há ",
+    "deleteIngestion",
+    "lança quando os chunks não podem ser apagados, preservando o registro da ingestão",
+    "lança quando o documento não pode ser apagado",
+    "remove o registro mesmo com o arquivo do bucket recusado, mas registra o erro",
+    "retryIngestion",
+    "lança quando a volta para ",
+    "transições de estado da ingestão não são silenciosas",
+    "as duas gravações de status lançam o erro do banco"
+   ]
+  },
   "src/test/document-title.test.ts": {
    "path": "src/test/document-title.test.ts",
    "lines": 72,
@@ -186856,6 +187477,33 @@
     "throws on edge function error"
    ]
   },
+  "src/test/guardrails-policy-contract.test.ts": {
+   "path": "src/test/guardrails-policy-contract.test.ts",
+   "lines": 128,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CAMINHO",
+     "value": "'supabase/functions/guardrails-engine/index.ts'"
+    }
+   ],
+   "rule_comments": [
+    ">=\\s*regra\\.threshold/,",
+    "E a ação vem da regra do usuário, não de constante.",
+    "disparou\\s*\\?\\s*regra\\.action/);"
+   ],
+   "tests": [
+    "guardrails-engine — a policy salva chega ao motor",
+    "o motor lê guardrail_policies",
+    "agent_id é usado, não só declarado no schema",
+    "a decisão compara pontuação com o threshold da regra",
+    "log_only existe no motor e não escala a decisão",
+    "o confidence literal deu lugar a pontuação medida",
+    "os rails do front são exatamente os que o motor anuncia em get_config",
+    "os DEFAULT_RULES replicados no Deno são iguais aos do front",
+    "o workspace não é aceito do corpo do pedido"
+   ]
+  },
   "src/test/harvest-checkpoint-bulk-purge.test.ts": {
    "path": "src/test/harvest-checkpoint-bulk-purge.test.ts",
    "lines": 101,
@@ -187034,6 +187682,23 @@
     "Embedding health tab",
     "mostra os tres contadores de chunks sem vetor",
     "lista o chunk travado escopado ao workspace e devolve para a fila"
+   ]
+  },
+  "src/test/knowledge-management-service.test.ts": {
+   "path": "src/test/knowledge-management-service.test.ts",
+   "lines": 99,
+   "is_test": true,
+   "rule_comments": [
+    "* Limite conhecido do mock compartilhado: ele responde o mesmo para leitura e escrita"
+   ],
+   "tests": [
+    "markAsAnswer — o par que não é atômico",
+    "relata o estado parcial quando a thread não resolve, em vez de dizer ",
+    "propaga a falha do primeiro update sem tocar a thread",
+    "resolve sem erro quando as duas escritas passam",
+    "getThread — contador de visualização é best-effort, mas observável",
+    "devolve a thread mesmo com o contador recusado, e registra o erro",
+    "não registra erro quando o contador passa"
    ]
   },
   "src/test/knowledge-service.test.ts": {
@@ -187268,6 +187933,17 @@
     "MCP Client",
     "can import NexusMCPClient",
     "creates client instance"
+   ]
+  },
+  "src/test/memoria-prob-hit.test.tsx": {
+   "path": "src/test/memoria-prob-hit.test.tsx",
+   "lines": 80,
+   "is_test": true,
+   "tests": [
+    "MemoryModule — nenhum número sorteado na tela",
+    "o arquivo não tem mais Math.random nem ",
+    "mostra Ativa/Desativada conforme a configuração salva, e nada de percentual",
+    "a mesma configuração renderiza o mesmo texto duas vezes (não sorteia)"
    ]
   },
   "src/test/memory-service.test.ts": {
@@ -187541,6 +188217,42 @@
     "cai para busca textual pura quando o embedding falha",
     "normaliza os escores numéricos e preenche conteúdo nulo",
     "propaga o erro da RPC"
+   ]
+  },
+  "src/test/notebooks-service.test.ts": {
+   "path": "src/test/notebooks-service.test.ts",
+   "lines": 123,
+   "is_test": true,
+   "tests": [
+    "família notebook",
+    "notebooksService.listNotebooks",
+    "lança quando a contagem de documentos falha, em vez de mostrar ",
+    "notebooksService.createNotebook",
+    "lança ao buscar a KB do workspace, em vez de criar uma segunda",
+    "noteVersionsService.diffAgainstCurrent",
+    "lança quando a consulta da versão falha, em vez de dizer ",
+    "devolve [] quando a versão realmente não existe",
+    "noteVersionsService.restoreVersion — auditoria",
+    "restaura a versão mesmo com a trilha falhando, mas registra o erro"
+   ]
+  },
+  "src/test/notes-service.test.ts": {
+   "path": "src/test/notes-service.test.ts",
+   "lines": 128,
+   "is_test": true,
+   "rule_comments": [
+    "é proibido, é a regra que `src/test/silent-error-guard.test.ts` já cobra nas edges."
+   ],
+   "tests": [
+    "notesService",
+    "syncNoteLinks",
+    "lança quando a gravação das etiquetas é recusada, em vez de perder as tags",
+    "lança quando o delete das arestas antigas falha, em vez de duplicar a rede",
+    "grava as etiquetas extraídas do markdown quando o banco aceita",
+    "auditoria (log_audit_entry)",
+    "não bloqueia o salvamento quando a trilha falha, mas registra o erro",
+    "listBacklinks",
+    "lança quando a hidratação dos títulos falha, em vez de mostrar "
    ]
   },
   "src/test/notification-and-middleware.test.ts": {
@@ -187860,6 +188572,24 @@
     "injeta a seção antes da linha de meta",
     "contabiliza as skills nas estatísticas de tokens",
     "preserva a interpolação de variáveis"
+   ]
+  },
+  "src/test/prompt-resumo-sem-falsa-ia.test.tsx": {
+   "path": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
+   "lines": 61,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CAMINHO",
+     "value": "'src/components/agent-builder/modules/PromptModule.tsx'"
+    }
+   ],
+   "tests": [
+    "PromptModule — o resumo não se apresenta como IA",
+    "não há prefixo ",
+    "não há elogio constante colado no resumo",
+    "não há espera artificial para parecer chamada de rede",
+    "a heurística de verdade continua lá, com os três fatos verificáveis"
    ]
   },
   "src/test/query-error-state.test.tsx": {
@@ -189427,6 +190157,32 @@
     "nunca coloca o mesmo id em toAdd e toRemove",
     "sanitiza ids inválidos e duplicados",
     "estado inicial vazio instala tudo"
+   ]
+  },
+  "src/test/slack-upsert-chave-natural.test.ts": {
+   "path": "src/test/slack-upsert-chave-natural.test.ts",
+   "lines": 147,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CAMINHO",
+     "value": "'src/hooks/useSlackConfig.ts'"
+    }
+   ],
+   "rule_comments": [
+    "Erro de leitura não pode virar \"não existe\" e disparar um insert duplicado.",
+    "E o `id` não pode seguir no payload: num insert ele colidiria com a"
+   ],
+   "tests": [
+    "useSlackConfig — gravação por chave natural, sem depender de UNIQUE",
+    "nenhum upsert sobrou no hook",
+    "o onConflict que falha com 42P10 saiu",
+    "as quatro gravações passam pela busca por chave natural",
+    "cada gravação escolhe entre update e insert",
+    "as chaves naturais são as que a migration pretendia",
+    "a busca é determinística, porque pode haver duplicata herdada",
+    "o id do formulário tem precedência sobre a chave natural",
+    "o erro da gravação continua propagando para o toast"
    ]
   },
   "src/test/span-tree-view.test.tsx": {
@@ -195074,7 +195830,21 @@
   },
   "supabase/functions/guardrails-engine/index.ts": {
    "path": "supabase/functions/guardrails-engine/index.ts",
-   "lines": 160,
+   "lines": 313,
+   "tables": [
+    {
+     "table": "guardrail_policies",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "guardrail_policies": [
+     "config",
+     "is_enabled",
+     "name",
+     "type"
+    ]
+   },
    "zod": [
     {
      "name": "GuardrailInput",
@@ -195084,7 +195854,24 @@
      "chain": []
     }
    ],
-   "doc": "═══════════════════════════════════════════════════════════════ Nexus Agents Studio — Guardrails Engine ═══════════════════════════════════════════════════════════════ 4-layer defense-in-depth: Input → Dialog → Output → Runtime Reference: NeMo Guardrails (NVIDIA), LlamaFirewall (Meta), LLM Guard"
+   "status_values": [
+    {
+     "field": "type",
+     "value": "agent_rails",
+     "kind": "filtra"
+    }
+   ],
+   "rule_comments": [
+    "* Aplica a regra do usuário à pontuação medida. */",
+    "`order('id')` + `limit(1)` para a escolha não depender do plano do Postgres.",
+    "Falha de leitura não pode virar \"sem guardrail\": cai no padrão."
+   ],
+   "percents": [
+    "* 0.1) com aparência de medição. `log_only` simplesmente não existia aqui: um"
+   ],
+   "pagination": [
+    "1"
+   ]
   },
   "supabase/functions/guardrails-ml/index.ts": {
    "path": "supabase/functions/guardrails-ml/index.ts",
@@ -202474,10 +203261,136 @@
   }
  },
  "git": {
-  "sha": "85a6c8de4697cad99c82ed95a28c74766bbdeadd",
+  "sha": "12ca09f5386b6788c69d41996a8c1710b309d12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "12ca09f",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)",
+    "files": [
+     "src/components/knowledge/VectorSearchResults.tsx",
+     "src/test/busca-vetorial-real.test.tsx"
+    ]
+   },
+   {
+    "sha": "be2843f",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(agent-builder): o \"% Prob. Hit\" da memória era sorteado a cada render (#340)",
+    "files": [
+     "src/components/agent-builder/modules/MemoryModule.tsx",
+     "src/test/memoria-prob-hit.test.tsx"
+    ]
+   },
+   {
+    "sha": "999f7ff",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)",
+    "files": [
+     "src/components/agent-builder/modules/PromptModule.tsx",
+     "src/test/prompt-resumo-sem-falsa-ia.test.tsx"
+    ]
+   },
+   {
+    "sha": "95f4ada",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "src/test/guardrails-policy-contract.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/guardrails-engine/index.ts"
+    ]
+   },
+   {
+    "sha": "95da066",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)",
+    "files": [
+     "src/components/agents/AgentCardViewer.tsx",
+     "src/test/agent-card-erro-visivel.test.tsx"
+    ]
+   },
+   {
+    "sha": "cd45844",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)",
+    "files": [
+     "src/hooks/useSlackConfig.ts",
+     "src/test/slack-upsert-chave-natural.test.ts"
+    ]
+   },
+   {
+    "sha": "c526d36",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(adr): revoga o ADR-004, que autorizava service contra tabela inexistente (#348)",
+    "files": [
+     "docs/adr/004-dynamic-table-access.md",
+     "src/test/architecture-dynamic-tables.test.ts"
+    ]
+   },
+   {
+    "sha": "996d1d9",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)",
+    "files": [
+     "src/components/deployments/ApprovalQueuePanel.tsx",
+     "src/services/approvalService.ts",
+     "src/test/approval-service.test.ts"
+    ]
+   },
+   {
+    "sha": "106e669",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(notes): etiqueta de nota e rede de links deixam de ser gravadas no escuro (etapa 211) (#351)",
+    "files": [
+     "src/services/notesService.ts",
+     "src/test/notes-service.test.ts"
+    ]
+   },
+   {
+    "sha": "0b0baf3",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(notebook): família notebook deixa de descartar o erro do banco (etapa 212) (#352)",
+    "files": [
+     "src/services/noteTemplatesService.ts",
+     "src/services/noteVersionsService.ts",
+     "src/services/notebooksService.ts",
+     "src/test/notebooks-service.test.ts"
+    ]
+   },
+   {
+    "sha": "f12ee66",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(help-center): resposta aceita sem thread resolvida deixa de virar sucesso (etapa 213) (#353)",
+    "files": [
+     "src/pages/PublicForumPage.tsx",
+     "src/services/knowledgeManagementService.ts",
+     "src/test/knowledge-management-service.test.ts"
+    ]
+   },
+   {
+    "sha": "325450e",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(ingestao): exclusão de documento deixa de apagar o registro e manter os chunks (etapa 214) (#354)",
+    "files": [
+     "src/services/documentIngestionService.ts",
+     "src/test/document-ingestion-service.test.ts"
+    ]
+   },
    {
     "sha": "85a6c8d",
     "date": "2026-12-03",
@@ -202674,147 +203587,12 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/kb-analyze-gaps/index.ts"
     ]
-   },
-   {
-    "sha": "672d9d3",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/agent-eval-runner/index.ts",
-     "supabase/functions/graph-execute/index.ts",
-     "supabase/functions/llm-gateway/index.ts"
-    ]
-   },
-   {
-    "sha": "4ab0a38",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)",
-    "files": [
-     "src/services/webhookTriggerService.ts",
-     "src/test/webhook-headers.test.ts",
-     "src/test/webhook-secret-csprng.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/webhookHeaders.ts",
-     "supabase/functions/webhook-receiver/index.ts"
-    ]
-   },
-   {
-    "sha": "18a8e38",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)",
-    "files": [
-     "docs/pendencias/int-001-keyvalue-para-encrypted.md",
-     "docs/pendencias/int-002-bitrix24-webhook-config.md",
-     "docs/pendencias/int-004-whatsapp-browser-risco.md"
-    ]
-   },
-   {
-    "sha": "ef18287",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)",
-    "files": [
-     "src/test/rls-exigencia.test.ts",
-     "tests/rls/setup.ts",
-     "vitest.rls.config.ts"
-    ]
-   },
-   {
-    "sha": "23e8403",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)",
-    "files": [
-     "src/services/documentIngestionService.ts",
-     "src/test/upload-sem-upsert.test.ts"
-    ]
-   },
-   {
-    "sha": "4b8b621",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/validate-access/index.ts"
-    ]
-   },
-   {
-    "sha": "4c03869",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)",
-    "files": [
-     "docs/pendencias/exfil-001-migrations-projeto-alheio.md",
-     "docs/pendencias/tbl-001-webhook-events-ausente.md",
-     "docs/pendencias/tbl-002-game-day-events-ausente.md",
-     "docs/pendencias/tbl-003-rpcs-grc-ausentes.md"
-    ]
-   },
-   {
-    "sha": "b16c70c",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs(qa): progresso com o que foi medido no banco, não com o que o plano supunha (#330)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "4ff3ffc",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(workflows): salvar etapas que falharam deixa de virar \"Canvas salvo!\" (etapas 085/086/087) (#319)",
-    "files": [
-     "src/hooks/use-workflow-persistence.ts",
-     "src/services/workflowsService.ts",
-     "src/test/workflow-steps-salvamento.test.ts"
-    ]
-   },
-   {
-    "sha": "ef57aba",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "test(rbac): congela o mapa rota → permissão antes de mexer em qualquer rota (etapa 119) (#334)",
-    "files": [
-     "src/test/rbac-route-permissions.test.tsx"
-    ]
-   },
-   {
-    "sha": "742e7fe",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)",
-    "files": [
-     "src/components/agents/wizard/QuickCreateWizard.tsx",
-     "src/lib/agentExportImport.ts",
-     "src/lib/agentService.ts",
-     "src/stores/agentBuilderStore.ts",
-     "src/test/agente-builder-nao-move-workspace.test.ts",
-     "src/test/agente-exige-workspace.test.ts"
-    ]
-   },
-   {
-    "sha": "8d5bbbe",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)",
-    "files": [
-     "src/pages/TeamPage.tsx",
-     "src/services/teamsService.ts",
-     "src/test/team-atribuir-papel.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    8
+    6
    ],
    [
     "package-lock.json",
@@ -202829,67 +203607,67 @@
     3
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    2
-   ],
-   [
-    "src/hooks/useCurrentWorkspace.ts",
+    "src/components/knowledge/VectorSearchResults.tsx",
     1
    ],
    [
-    "src/hooks/useRBAC.ts",
+    "src/test/busca-vetorial-real.test.tsx",
     1
    ],
    [
-    "src/test/workspace-resolvedor-unico.test.ts",
+    "src/components/agent-builder/modules/MemoryModule.tsx",
     1
    ],
    [
-    "src/test/cors-dev-em-producao-contrato.test.ts",
+    "src/test/memoria-prob-hit.test.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/cors.ts",
+    "src/components/agent-builder/modules/PromptModule.tsx",
     1
    ],
    [
-    "docs/qa/08-VARREDURA-SEGREDOS.md",
+    "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
     1
    ],
    [
-    "src/components/agents/A2ARegistry.tsx",
+    "src/test/guardrails-policy-contract.test.ts",
     1
    ],
    [
-    "src/services/agentCardService.ts",
+    "supabase/functions/guardrails-engine/index.ts",
     1
    ],
    [
-    "src/test/registro-a2a-status.test.tsx",
+    "src/components/agents/AgentCardViewer.tsx",
     1
    ],
    [
-    "src/components/shared/QueryErrorState.tsx",
+    "src/test/agent-card-erro-visivel.test.tsx",
     1
    ],
    [
-    "src/test/limite-corpo-em-bytes.test.ts",
+    "src/hooks/useSlackConfig.ts",
     1
    ],
    [
-    "src/test/query-error-state.test.tsx",
+    "src/test/slack-upsert-chave-natural.test.ts",
     1
    ],
    [
-    "src/test/rag-embed-inquilino-contrato.test.ts",
+    "docs/adr/004-dynamic-table-access.md",
     1
    ],
    [
-    "supabase/functions/_shared/validation.ts",
+    "src/test/architecture-dynamic-tables.test.ts",
     1
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
+    "src/components/deployments/ApprovalQueuePanel.tsx",
+    1
+   ],
+   [
+    "src/services/approvalService.ts",
     1
    ]
   ]

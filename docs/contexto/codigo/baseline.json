@@ -2,11 +2,71 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "85a6c8de4697cad99c82ed95a28c74766bbdeadd",
+  "commit": "12ca09f5386b6788c69d41996a8c1710b309d12a",
   "branch": "main",
-  "data_commit": "2026-12-03T14:32:52-03:00",
+  "data_commit": "2026-12-03T14:33:56-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "12ca09f",
+    "data": "2026-12-03",
+    "assunto": "feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)"
+   },
+   {
+    "sha": "be2843f",
+    "data": "2026-12-03",
+    "assunto": "fix(agent-builder): o \"% Prob. Hit\" da memória era sorteado a cada render (#340)"
+   },
+   {
+    "sha": "999f7ff",
+    "data": "2026-12-03",
+    "assunto": "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)"
+   },
+   {
+    "sha": "95f4ada",
+    "data": "2026-12-03",
+    "assunto": "feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)"
+   },
+   {
+    "sha": "95da066",
+    "data": "2026-12-03",
+    "assunto": "fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)"
+   },
+   {
+    "sha": "cd45844",
+    "data": "2026-12-03",
+    "assunto": "fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)"
+   },
+   {
+    "sha": "c526d36",
+    "data": "2026-12-03",
+    "assunto": "chore(adr): revoga o ADR-004, que autorizava service contra tabela inexistente (#348)"
+   },
+   {
+    "sha": "996d1d9",
+    "data": "2026-12-03",
+    "assunto": "fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)"
+   },
+   {
+    "sha": "106e669",
+    "data": "2026-12-03",
+    "assunto": "fix(notes): etiqueta de nota e rede de links deixam de ser gravadas no escuro (etapa 211) (#351)"
+   },
+   {
+    "sha": "0b0baf3",
+    "data": "2026-12-03",
+    "assunto": "fix(notebook): família notebook deixa de descartar o erro do banco (etapa 212) (#352)"
+   },
+   {
+    "sha": "f12ee66",
+    "data": "2026-12-03",
+    "assunto": "fix(help-center): resposta aceita sem thread resolvida deixa de virar sucesso (etapa 213) (#353)"
+   },
+   {
+    "sha": "325450e",
+    "data": "2026-12-03",
+    "assunto": "fix(ingestao): exclusão de documento deixa de apagar o registro e manter os chunks (etapa 214) (#354)"
+   },
    {
     "sha": "85a6c8d",
     "data": "2026-12-03",
@@ -71,73 +131,13 @@
     "sha": "9a24b18",
     "data": "2026-12-03",
     "assunto": "chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)"
-   },
-   {
-    "sha": "711e63b",
-    "data": "2026-12-03",
-    "assunto": "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)"
-   },
-   {
-    "sha": "932bfa6",
-    "data": "2026-12-03",
-    "assunto": "chore(deps)(deps): bump @sentry/react (#278)"
-   },
-   {
-    "sha": "bc89c75",
-    "data": "2026-12-03",
-    "assunto": "fix(custo): quick-agent-test roteia pelo gateway e fecha a lista de modelos (etapa 042) (#311)"
-   },
-   {
-    "sha": "fdeadba",
-    "data": "2026-12-03",
-    "assunto": "test(arquitetura): guard que barra edge function sem chamador (#349)"
-   },
-   {
-    "sha": "8dafe0c",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): kb-analyze-gaps valida a base e roteia o LLM pelo gateway (etapas 029/040) (#310)"
-   },
-   {
-    "sha": "672d9d3",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): fecha o cruzamento entre inquilinos em 3 edges (etapas 074/075/076) (#308)"
-   },
-   {
-    "sha": "4ab0a38",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): webhooks — para de gravar credencial e gera segredo com CSPRNG (etapas 061/069) (#303)"
-   },
-   {
-    "sha": "18a8e38",
-    "data": "2026-12-02",
-    "assunto": "chore(pendencias): Int-002 e Int-004 já resolvidas; Int-001 tem a premissa invertida (#333)"
-   },
-   {
-    "sha": "ef18287",
-    "data": "2026-12-02",
-    "assunto": "fix(rls): teste de isolamento entre clientes deixa de sair 0 sem ter rodado (#322)"
-   },
-   {
-    "sha": "23e8403",
-    "data": "2026-12-02",
-    "assunto": "fix(storage): upload deixa de pedir upsert, que o bucket não permite (#329)"
-   },
-   {
-    "sha": "4b8b621",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): validate-access exige login e para de ler identidade do corpo (#301)"
-   },
-   {
-    "sha": "4c03869",
-    "data": "2026-12-02",
-    "assunto": "docs(pendencias): 4 pendências medidas no banco — 3 já resolvidas, 1 reescopada (#331)"
    }
   ],
-  "arquivos_mudados_7d": 338,
+  "arquivos_mudados_7d": 364,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 55
+    "mudancas": 56
    },
    {
     "pasta": "package-lock.json",
@@ -148,12 +148,12 @@
     "mudancas": 21
    },
    {
-    "pasta": "src/integrations/supabase",
+    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 15
    },
    {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 14
+    "pasta": "src/integrations/supabase",
+    "mudancas": 15
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -192,14 +192,14 @@
     "mudancas": 6
    },
    {
-    "pasta": "supabase/functions/agent-workflow-runner",
+    "pasta": "src/components/agent-builder",
     "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 55
+    "mudancas": 56
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 213
+    "commits": 225
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2161,
-  "arquivos_codigo": 1533,
-  "linhas_codigo": 334845,
+  "arquivos_total": 2173,
+  "arquivos_codigo": 1545,
+  "linhas_codigo": 337300,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 295,
+  "testes": 307,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 148
@@ -476,7 +476,7 @@
   },
   "src/components": {
    "arquivos": 567,
-   "linhas": 105912
+   "linhas": 106517
   },
   "src/config": {
    "arquivos": 10,
@@ -492,7 +492,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4591
+   "linhas": 4685
   },
   "src/i18n": {
    "arquivos": 2,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 140,
-   "linhas": 52676
+   "linhas": 52685
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -520,15 +520,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 34985
+   "linhas": 35184
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 244,
-   "linhas": 34377
+   "arquivos": 256,
+   "linhas": 35772
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35027
+   "linhas": 35180
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -674,12 +674,12 @@
   }
  ],
  "qualidade": {
-  "any": 114,
+  "any": 115,
   "console_log": 119,
   "ts_ignore": 0,
   "eslint_disable": 5,
   "todos": 17,
-  "arquivos_acima_500_linhas": 98
+  "arquivos_acima_500_linhas": 100
  },
  "todos": [
   {

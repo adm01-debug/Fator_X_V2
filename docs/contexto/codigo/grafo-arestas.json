@@ -410,7 +410,6 @@
    "src/components/agent-builder/ui/NexusBadge.tsx",
    "src/components/agent-builder/ui/PipelineFlow.tsx",
    "src/components/agent-builder/ui/index.ts",
-   "src/components/ui/card.tsx",
    "src/stores/agentBuilderStore.ts",
    "src/types/agentTypes.ts"
   ],
@@ -2059,9 +2058,12 @@
   ],
   "src/components/knowledge/VectorSearchResults.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
    "src/components/ui/scroll-area.tsx",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/services/searchService.ts"
   ],
   "src/components/layout/AppLayout.tsx": [
    "src/components/layout/AppSidebar.tsx",
@@ -6576,7 +6578,8 @@
    "src/lib/logger.ts"
   ],
   "src/services/knowledgeManagementService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/services/knowledgeService.ts": [
    "src/integrations/supabase/client.ts",
