@@ -11,6 +11,14 @@ lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (245 testes).
 | `typecheck-ratchet.mjs` | `typecheck-baseline.json` | 14 erros de tipo | idem |
 | `implicit-any-ratchet.mjs` | `implicit-any-baseline.json` | 0 | já está em zero: qualquer novo quebra |
 | `a11y-button-name-ratchet.mjs` | `a11y-button-name-baseline.json` | 280 violações | idem |
+| `math-random-ratchet.mjs` | `math-random-baseline.json` | 0 fora da lista de exceções | idem |
+
+`math-random-ratchet.mjs` (etapa 140 de `docs/qa/04-PLANO.md`) conta `Math.random` em `src/` fora
+de `ALLOWED_FILES`, que lista arquivo por arquivo os usos legítimos (id descartável, jitter visual,
+backoff) com o motivo. Comentários e arquivos `*.test.*`/`*.spec.*` não contam. Uso novo em arquivo
+não listado **pode** ser legítimo: acrescente ao `ALLOWED_FILES` com o motivo no mesmo PR, ou use uma
+API melhor (`crypto.randomUUID`). O guard existe porque `Math.random` virou métrica de negócio na
+tela em três lugares (etapas 105, 134, 135) — nunca é para isso.
 
 O ratchet falha só quando aparece ocorrência **nova**. Baixar o número é bem-vindo: rode com
 `--update-baseline` no mesmo PR que corrige.
