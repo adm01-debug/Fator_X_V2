@@ -2094,7 +2094,7 @@
     "RealExamplePreview"
    ],
    "export_default": null,
-   "linhas": 480,
+   "linhas": 503,
    "dominio": "components/agents",
    "hooks_locais": [
     "useCostEstimate"

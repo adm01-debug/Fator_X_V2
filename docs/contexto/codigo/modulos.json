@@ -645,7 +645,7 @@
    "modulo": "components/agents",
    "arquivos": 104,
    "testes": 3,
-   "linhas": 29977,
+   "linhas": 30000,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7304,7 +7304,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 234,
+   "testes": 235,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fdeadba89c` · branch `main` · 2026-12-03 12:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bc89c75448` · branch `main` · 2026-12-03 13:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4123,7 +4123,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3296 testes em 257 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3300 testes em 258 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4361,6 +4361,7 @@ _nenhum item encontrado_
 | `src/test/nlp-pipeline-service.test.ts` | 4 | nlpPipelineService · analyzeText returns NLP result · analyzeText throws on error · analyzeWhatsAppMessage returns structured result |
 | `src/test/openclaw-whatsapp-setup.test.tsx` | 4 | OpenclawWhatsappSetup · renderiza o formulário inicial com badge de estado idle · exibe o QR Code retornado pelo serviço após pareamento · exibe erro quando o pareamento falha |
 | `src/test/partitioning-docs-route.test.tsx` | 4 | Partitioning docs route · registra a rota /docs/partitioning no App.tsx · expõe o playbook de particionamento no sidebar · página de docs existe e tem conteúdo esperado |
+| `src/test/quick-agent-test-modelos-paridade.test.ts` | 4 | quick-agent-test — paridade de modelos entre wizard e edge · o wizard declara modelos · todo modelo do wizard é aceito pela edge, sem remapeamento · a edge não inventa modelo que o wizard não oferece |
 | `src/test/rate-limiter.test.ts` | 4 | Rate Limiter Logic · allows requests within limit · blocks requests exceeding limit · cleans expired timestamps |
 | `src/test/sidebar-persistence.test.ts` | 4 | Sidebar persistence (getDefaultOpen logic) · returns true when no stored value · returns false when stored as  · returns true when stored as  |
 | `src/test/silent-error-guard.test.ts` | 4 | edge functions não engolem erros em silêncio · encontra arquivos para inspecionar · não usa handler de rejeição vazio em .then() · não usa bloco catch vazio |

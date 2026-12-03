@@ -7286,7 +7286,6 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/quick-agent-test/index.ts": [
-   "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",

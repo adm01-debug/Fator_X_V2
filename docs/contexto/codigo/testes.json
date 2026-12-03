@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 284,
+ "total": 285,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 268
+  "unit": 269
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 241
+   "arquivos": 242
   },
   {
    "padrao": "outro",
@@ -1559,6 +1559,13 @@
     "src/types/dbRow.ts"
    ],
    "casos": 15
+  },
+  {
+   "arquivo": "src/test/quick-agent-test-modelos-paridade.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [],
+   "casos": 3
   },
   {
    "arquivo": "src/test/quick-type-template-map.test.ts",

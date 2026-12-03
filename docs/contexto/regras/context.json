@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fdeadba89c723897964c64823b148acd2a8e2cac",
+  "sha": "bc89c754483b66db28435864650611ec9de9dd12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 12:34 UTC",
-  "files_total": 2151,
-  "code_files": 1913,
-  "code_lines": 378536
+  "generated_at": "2026-12-03 13:14 UTC",
+  "files_total": 2152,
+  "code_files": 1914,
+  "code_lines": 378644
  },
  "version": "1.3.2",
- "facts_hash": "dfa802c1f33dcdeb",
+ "facts_hash": "993f64b51d0402f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 742,
+   ".ts": 743,
    ".tsx": 718,
    ".sql": 392,
    ".mjs": 49,
@@ -59117,7 +59117,9 @@
      "webhook_delivery_logs",
      "workspace_members"
     ],
-    "env": [],
+    "env": [
+     "SUPABASE_ANON_KEY"
+    ],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -62344,7 +62346,7 @@
   {
    "module": "src/components",
    "files": 566,
-   "lines": 105604,
+   "lines": 105627,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -63535,8 +63537,8 @@
   },
   {
    "module": "src/test",
-   "files": 234,
-   "lines": 33522,
+   "files": 235,
+   "lines": 33561,
    "tables": [
     "tabela"
    ],
@@ -63723,7 +63725,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 34751,
+   "lines": 34797,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67625,6 +67627,7 @@
     "supabase/functions/oracle-council/index.ts",
     "supabase/functions/oracle-research/index.ts",
     "supabase/functions/product-mockup/index.ts",
+    "supabase/functions/quick-agent-test/index.ts",
     "supabase/functions/test-runner/index.ts",
     "supabase/functions/workflow-engine-v2/index.ts",
     "tests/rls/setup.ts"
@@ -67749,7 +67752,6 @@
     "scripts/ci/check-supabase-url-import-meta.unit.mjs",
     "scripts/maintenance/maintenance.unit.mjs",
     "src/components/agent-builder/ConversationalBuilder.tsx",
-    "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
     "src/components/integrations/A2APanel.tsx",
     "src/hooks/useStreamingResponse.ts",
     "src/integrations/supabase/client.ts",
@@ -113960,6 +113962,22 @@
     "name": "returns ok:true fallback when data is null but no error"
    },
    {
+    "file": "src/test/quick-agent-test-modelos-paridade.test.ts",
+    "name": "quick-agent-test — paridade de modelos entre wizard e edge"
+   },
+   {
+    "file": "src/test/quick-agent-test-modelos-paridade.test.ts",
+    "name": "o wizard declara modelos"
+   },
+   {
+    "file": "src/test/quick-agent-test-modelos-paridade.test.ts",
+    "name": "todo modelo do wizard é aceito pela edge, sem remapeamento"
+   },
+   {
+    "file": "src/test/quick-agent-test-modelos-paridade.test.ts",
+    "name": "a edge não inventa modelo que o wizard não oferece"
+   },
+   {
     "file": "src/test/quick-type-template-map.test.ts",
     "name": "QUICK_TYPE_TEMPLATE_MAP — contrato"
    },
@@ -157334,7 +157352,7 @@
   },
   "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx": {
    "path": "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
-   "lines": 480,
+   "lines": 503,
    "exports": [
     "function RealExamplePreview"
    ],
@@ -157342,7 +157360,6 @@
     "quick-agent-test"
    ],
    "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
    "errors": [
@@ -187637,6 +187654,17 @@
     "returns ok:true fallback when data is null but no error"
    ]
   },
+  "src/test/quick-agent-test-modelos-paridade.test.ts": {
+   "path": "src/test/quick-agent-test-modelos-paridade.test.ts",
+   "lines": 39,
+   "is_test": true,
+   "tests": [
+    "quick-agent-test — paridade de modelos entre wizard e edge",
+    "o wizard declara modelos",
+    "todo modelo do wizard é aceito pela edge, sem remapeamento",
+    "a edge não inventa modelo que o wizard não oferece"
+   ]
+  },
   "src/test/quick-type-template-map.test.ts": {
    "path": "src/test/quick-type-template-map.test.ts",
    "lines": 142,
@@ -196576,7 +196604,10 @@
   },
   "supabase/functions/quick-agent-test/index.ts": {
    "path": "supabase/functions/quick-agent-test/index.ts",
-   "lines": 156,
+   "lines": 202,
+   "env": [
+    "SUPABASE_ANON_KEY"
+   ],
    "zod": [
     {
      "name": "BodySchema",
@@ -202073,10 +202104,22 @@
   }
  },
  "git": {
-  "sha": "fdeadba89c723897964c64823b148acd2a8e2cac",
+  "sha": "bc89c754483b66db28435864650611ec9de9dd12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "bc89c75",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(custo): quick-agent-test roteia pelo gateway e fecha a lista de modelos (etapa 042) (#311)",
+    "files": [
+     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
+     "src/test/quick-agent-test-modelos-paridade.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/quick-agent-test/index.ts"
+    ]
+   },
    {
     "sha": "fdeadba",
     "date": "2026-12-03",
@@ -202401,25 +202444,16 @@
     "files": [
      "supabase/migrations/20261130140000_oncall_escopo_workspace_obrigatorio.sql"
     ]
-   },
-   {
-    "sha": "b5366f6",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(edge): Content-Type JSON no geo-code e ajuste de falso positivo no validador (#291)",
-    "files": [
-     "scripts/edge-validation/test-exaustivo.cjs",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/agent-workflow-runner/index.ts",
-     "supabase/functions/computer-use-execute/index.ts",
-     "supabase/functions/geo-code/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
     12
+   ],
+   [
+    "supabase/functions/quick-agent-test/index.ts",
+    2
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -202438,8 +202472,12 @@
     2
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
-    2
+    "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
+    1
+   ],
+   [
+    "src/test/quick-agent-test-modelos-paridade.test.ts",
+    1
    ],
    [
     "src/test/architecture-edge-callers.test.ts",
@@ -202487,14 +202525,6 @@
    ],
    [
     "docs/pendencias/int-004-whatsapp-browser-risco.md",
-    1
-   ],
-   [
-    "src/test/rls-exigencia.test.ts",
-    1
-   ],
-   [
-    "tests/rls/setup.ts",
     1
    ]
   ]

@@ -1506,6 +1506,7 @@
     "memory-tools",
     "oracle-council",
     "oracle-research",
+    "quick-agent-test",
     "slack-events-webhook",
     "smolagent-runtime",
     "synthetic-runner",
@@ -1939,7 +1940,7 @@
    "nome": "quick-agent-test",
    "entrada": "supabase/functions/quick-agent-test/index.ts",
    "arquivos": 1,
-   "linhas": 156,
+   "linhas": 202,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1947,12 +1948,15 @@
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SUPABASE_ANON_KEY"
+   ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "llm-gateway"
+   ],
    "hosts_externos": [],
    "usa_shared": [
-    "ai-provider.ts",
     "cors.ts",
     "mod.ts",
     "retry.ts",
