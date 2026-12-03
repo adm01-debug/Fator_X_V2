@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "aa46f5c9a87860ac308ea8598faf6380ddbb81a7",
+  "sha": "38b2cf522cb548f16d16ca98dccb1dd9807003f9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 16:56 UTC",
-  "files_total": 2163,
-  "code_files": 1924,
-  "code_lines": 380188
+  "generated_at": "2026-12-03 17:00 UTC",
+  "files_total": 2165,
+  "code_files": 1925,
+  "code_lines": 380313
  },
  "version": "1.3.2",
- "facts_hash": "a7c0d4a465b5f0e2",
+ "facts_hash": "5bfb533dca78bdaa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 747,
+   ".ts": 748,
    ".tsx": 722,
    ".sql": 392,
    ".mjs": 51,
@@ -63543,8 +63543,8 @@
   },
   {
    "module": "src/test",
-   "files": 242,
-   "lines": 34184,
+   "files": 243,
+   "lines": 34274,
    "tables": [
     "tabela"
    ],
@@ -63636,6 +63636,7 @@
     "src/test/connector-registry.test.ts",
     "src/test/consent-service.test.ts",
     "src/test/context-tiers.test.ts",
+    "src/test/cors-dev-em-producao-contrato.test.ts",
     "src/test/cost-anomaly-service.test.ts",
     "src/test/cost-baseline-panel.test.tsx",
     "src/test/cost-calculator-contrato.test.ts",
@@ -63678,8 +63679,7 @@
     "src/test/frontmatter.test.ts",
     "src/test/gate-prontidao-publicacao.test.tsx",
     "src/test/genai-protocol-panel.test.tsx",
-    "src/test/geo-code-service.test.ts",
-    "src/test/guardrails-ml-service.test.ts"
+    "src/test/geo-code-service.test.ts"
    ]
   },
   {
@@ -63731,7 +63731,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 34992,
+   "lines": 35027,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67423,6 +67423,7 @@
     "supabase/functions/llm-gateway/index.ts"
    ],
    "ENVIRONMENT": [
+    "src/test/cors-dev-em-producao-contrato.test.ts",
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/otel-edge.ts"
    ],
@@ -67683,6 +67684,7 @@
     "scripts/ai-context/cenarios.mjs",
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/_shared/breakerEvents.ts",
+    "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/edge-contract_test.ts",
     "supabase/functions/_shared/otel.ts",
     "supabase/functions/_shared/runtimeAlerts.ts",
@@ -91878,6 +91880,11 @@
     "value": "'86400'"
    },
    {
+    "file": "supabase/functions/_shared/cors.ts",
+    "name": "PROJETO_DE_PRODUCAO",
+    "value": "'qdlnzopxrlsoljcrcmzv'"
+   },
+   {
     "file": "supabase/functions/_shared/edge-contract_test.ts",
     "name": "ORIGIN",
     "value": "'https://app.promobrindes.com.br'"
@@ -109056,6 +109063,26 @@
    {
     "file": "src/test/context-tiers.test.ts",
     "name": "generates L0/L1 from content"
+   },
+   {
+    "file": "src/test/cors-dev-em-producao-contrato.test.ts",
+    "name": "CORS — modo desenvolvimento não pode valer em produção"
+   },
+   {
+    "file": "src/test/cors-dev-em-producao-contrato.test.ts",
+    "name": "isDevelopment recusa antes de olhar as variáveis de ambiente"
+   },
+   {
+    "file": "src/test/cors-dev-em-producao-contrato.test.ts",
+    "name": "na dúvida sobre o ambiente, assume produção (fecha, não abre)"
+   },
+   {
+    "file": "src/test/cors-dev-em-producao-contrato.test.ts",
+    "name": "nenhum caminho emite Access-Control-Allow-Origin: *"
+   },
+   {
+    "file": "src/test/cors-dev-em-producao-contrato.test.ts",
+    "name": "o ref do projeto de produção é o que o repo declara"
    },
    {
     "file": "src/test/cost-anomaly-service.test.ts",
@@ -185695,6 +185722,30 @@
     "generates L0/L1 from content"
    ]
   },
+  "src/test/cors-dev-em-producao-contrato.test.ts": {
+   "path": "src/test/cors-dev-em-producao-contrato.test.ts",
+   "lines": 90,
+   "is_test": true,
+   "env": [
+    "ENVIRONMENT"
+   ],
+   "errors": [
+    "corpo de ${nome} não fechou"
+   ],
+   "params": [
+    {
+     "name": "PROJETO_DE_PRODUCAO",
+     "value": "'qdlnzopxrlsoljcrcmzv'"
+    }
+   ],
+   "tests": [
+    "CORS — modo desenvolvimento não pode valer em produção",
+    "isDevelopment recusa antes de olhar as variáveis de ambiente",
+    "na dúvida sobre o ambiente, assume produção (fecha, não abre)",
+    "nenhum caminho emite Access-Control-Allow-Origin: *",
+    "o ref do projeto de produção é o que o repo declara"
+   ]
+  },
   "src/test/cost-anomaly-service.test.ts": {
    "path": "src/test/cost-anomaly-service.test.ts",
    "lines": 51,
@@ -190965,7 +191016,7 @@
   },
   "supabase/functions/_shared/cors.ts": {
    "path": "supabase/functions/_shared/cors.ts",
-   "lines": 104,
+   "lines": 139,
    "exports": [
     "function getCorsHeaders",
     "function handleCorsPreflight",
@@ -190974,7 +191025,8 @@
    ],
    "env": [
     "DENO_ENV",
-    "ENVIRONMENT"
+    "ENVIRONMENT",
+    "SUPABASE_URL"
    ],
    "params": [
     {
@@ -190984,6 +191036,10 @@
     {
      "name": "MAX_AGE",
      "value": "'86400'"
+    },
+    {
+     "name": "PROJETO_DE_PRODUCAO",
+     "value": "'qdlnzopxrlsoljcrcmzv'"
     }
    ],
    "doc": "Nexus Agents Studio - Shared CORS (HARDENED) FIX P0-08: whitelist .lovable.app + x-workspace-id header + Vary: Origin FIX CORS-01: adiciona *.vercel.app ao ALLOWED_ORIGIN_PATTERNS"
@@ -202359,10 +202415,31 @@
   }
  },
  "git": {
-  "sha": "aa46f5c9a87860ac308ea8598faf6380ddbb81a7",
+  "sha": "38b2cf522cb548f16d16ca98dccb1dd9807003f9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "38b2cf5",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): modo desenvolvimento deixa de poder abrir CORS em produção (#324)",
+    "files": [
+     "src/test/cors-dev-em-producao-contrato.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/cors.ts"
+    ]
+   },
+   {
+    "sha": "519670c",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "docs(qa): varredura de segredos no histórico completo do Git (etapa 005) (#337)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "docs/qa/08-VARREDURA-SEGREDOS.md"
+    ]
+   },
    {
     "sha": "aa46f5c",
     "date": "2026-12-03",
@@ -202673,32 +202750,12 @@
      "src/integrations/supabase/externalClient.ts",
      "src/test/auth-sessao-externa.test.ts"
     ]
-   },
-   {
-    "sha": "070e7c4",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(custo): corrige o contrato da chamada ao cost-calculator no front (etapa 027) (#316)",
-    "files": [
-     "src/lib/otel-genai.ts",
-     "src/test/cost-calculator-contrato.test.ts",
-     "src/test/genai-protocol-panel.test.tsx"
-    ]
-   },
-   {
-    "sha": "77f2c80",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(qa): inventário de papéis medido no banco de produção (etapa 078) (#321)",
-    "files": [
-     "docs/qa/07-INVENTARIO-PAPEIS.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    8
    ],
    [
     "package-lock.json",
@@ -202711,6 +202768,22 @@
    [
     "package.json",
     3
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
+    "src/test/cors-dev-em-producao-contrato.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/cors.ts",
+    1
+   ],
+   [
+    "docs/qa/08-VARREDURA-SEGREDOS.md",
+    1
    ],
    [
     "src/components/agents/A2ARegistry.tsx",
@@ -202758,22 +202831,6 @@
    ],
    [
     "supabase/functions/skill-classify-llm/index.ts",
-    1
-   ],
-   [
-    ".env.example",
-    1
-   ],
-   [
-    "docs/pendencias/int-003-notification-sender-mente.md",
-    1
-   ],
-   [
-    "docs/pendencias/int-005-env-example-segredo-fantasma.md",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
     1
    ]
   ]

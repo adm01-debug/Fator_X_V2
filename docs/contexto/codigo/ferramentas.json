@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1469)",
+   "TypeScript (1470)",
    "SQL (392)",
-   "Markdown (147)",
+   "Markdown (148)",
    "JavaScript (58)",
    "JSON (26)",
    "YAML (21)",
@@ -977,7 +977,7 @@
   },
   {
    "pasta": "docs/qa",
-   "arquivos_md": 8
+   "arquivos_md": 9
   },
   {
    "pasta": "docs/adr",
@@ -1044,6 +1044,7 @@
   ],
   "usadas_no_front": [
    "DEV",
+   "ENVIRONMENT",
    "MODE",
    "PROD",
    "RLS_TESTS_REQUIRED",
@@ -1129,6 +1130,7 @@
   ],
   "usadas_mas_nao_declaradas": [
    "DEV",
+   "ENVIRONMENT",
    "MODE",
    "PROD",
    "RLS_TESTS_REQUIRED",

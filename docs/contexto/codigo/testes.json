@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 293,
+ "total": 294,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 277
+  "unit": 278
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 249
+   "arquivos": 250
   },
   {
    "padrao": "outro",
@@ -731,6 +731,13 @@
     "src/services/contextTiersService.ts"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/test/cors-dev-em-producao-contrato.test.ts",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/cost-anomaly-service.test.ts",

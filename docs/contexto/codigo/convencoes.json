@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (249)",
+   "co-localizado (*.test) (250)",
    "outro (24)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): modo desenvolvimento deixa de poder abrir CORS em produção (#324)",
+   "docs(qa): varredura de segredos no histórico completo do Git (etapa 005) (#337)",
    "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)",
    "fix: resgata o conteudo de 6 branches orfas sem PR (#357)",
-   "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)",
-   "chore(ci): cria o gate de dependências que separa runtime de dev (etapa 056) (#313)",
-   "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)"
+   "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
