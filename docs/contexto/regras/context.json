@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d2f6c2aee5f59660260f00fbd79e38ee47f100da",
+  "sha": "c8f0dff4e6a6c2d7b39d37c23cb8465e8fcde715",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 18:01 UTC",
-  "files_total": 2179,
-  "code_files": 1939,
-  "code_lines": 383025
+  "generated_at": "2026-12-03 18:05 UTC",
+  "files_total": 2180,
+  "code_files": 1940,
+  "code_lines": 383223
  },
  "version": "1.3.2",
- "facts_hash": "10bd6c194d264162",
+ "facts_hash": "7f9989f173e99b6c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 758,
+   ".ts": 759,
    ".tsx": 726,
    ".sql": 392,
    ".mjs": 51,
@@ -55516,7 +55516,7 @@
      "vault_read_credential",
      "vault_update_credential"
     ],
-    "deps_count": 117
+    "deps_count": 118
    },
    {
     "path": "",
@@ -56005,6 +56005,7 @@
      "session_traces",
      "sessions",
      "trace_events",
+     "user_roles",
      "whatsapp_webhook_events",
      "workflow_runs",
      "workspace_members",
@@ -56016,11 +56017,14 @@
      "workflow-engine-v2"
     ],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
+     "get_my_2fa_status",
      "is_user_locked_out",
+     "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
-    "deps_count": 35
+    "deps_count": 37
    },
    {
     "path": "",
@@ -56315,6 +56319,7 @@
      "kb_translations",
      "knowledge_bases",
      "prompt_versions",
+     "user_roles",
      "vector_indexes",
      "workspace_members",
      "workspace_secrets",
@@ -56325,9 +56330,12 @@
      "kb-translate-article"
     ],
     "rpc_transitive": [
-     "get_masked_secrets"
+     "check_auth_security",
+     "get_masked_secrets",
+     "get_my_2fa_status",
+     "record_auth_attempt"
     ],
-    "deps_count": 30
+    "deps_count": 32
    },
    {
     "path": "",
@@ -56477,6 +56485,7 @@
      "session_traces",
      "sessions",
      "trace_events",
+     "user_roles",
      "workspace_members"
     ],
     "invokes_transitive": [
@@ -56484,9 +56493,12 @@
      "health-check"
     ],
     "rpc_transitive": [
-     "is_user_locked_out"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
-    "deps_count": 50
+    "deps_count": 52
    },
    {
     "path": "",
@@ -56519,15 +56531,19 @@
      "session_traces",
      "sessions",
      "trace_events",
+     "user_roles",
      "workspace_members"
     ],
     "invokes_transitive": [
      "health-check"
     ],
     "rpc_transitive": [
-     "is_user_locked_out"
+     "check_auth_security",
+     "get_my_2fa_status",
+     "is_user_locked_out",
+     "record_auth_attempt"
     ],
-    "deps_count": 12
+    "deps_count": 14
    },
    {
     "path": "",
@@ -56767,17 +56783,21 @@
      "prompt_versions",
      "security_alerts",
      "security_events",
+     "user_roles",
      "vector_indexes",
      "workspace_members",
      "workspace_secrets"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
+     "check_auth_security",
      "get_masked_secrets",
+     "get_my_2fa_status",
      "is_user_locked_out",
+     "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
-    "deps_count": 25
+    "deps_count": 27
    },
    {
     "path": "",
@@ -60423,14 +60443,14 @@
    {
     "path": "/browser-agent",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
    {
     "path": "/budgets",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -60458,7 +60478,7 @@
    {
     "path": "/canary",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -60479,7 +60499,7 @@
    {
     "path": "/code-interpreter",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -60500,7 +60520,7 @@
    {
     "path": "/computer-use",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -60521,7 +60541,7 @@
    {
     "path": "/creator-payouts",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -60570,7 +60590,7 @@
    {
     "path": "/deployments",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -60647,7 +60667,7 @@
    {
     "path": "/governance",
     "component": "SafePage",
-    "guard": "",
+    "guard": "ProtectedRoute",
     "roles": [],
     "file": "src/App.tsx"
    },
@@ -62025,6 +62045,38 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "src/components/rbac/ProtectedRoute.tsx"
    },
    {
@@ -62317,7 +62369,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 1631,
+   "lines": 1644,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -62648,7 +62700,7 @@
   {
    "module": "src/hooks",
    "files": 45,
-   "lines": 4685,
+   "lines": 4701,
    "tables": [
     "agent_eval_datasets",
     "agent_eval_results",
@@ -62697,7 +62749,7 @@
     "useChecklistAutoUnlock.ts: useChecklistAutoUnlock",
     "useCostEstimate.ts: CostEstimateInput, CostEstimateResult, useCostEstimate",
     "useCurationRealtime.ts: CurationRealtimeRow, CurationRealtimeEvent, shouldRefreshCurationFeed, CURATION_PENDING_CAP, applyCurationPendingEvent, formatPendingLabel",
-    "useCurrentWorkspace.ts: resolveWorkspaceId, useCurrentWorkspace",
+    "useCurrentWorkspace.ts: resolveWorkspaceId, resolveWorkspaceIdAtual, useCurrentWorkspace",
     "useFilterPersistence.ts: SyncStatus, useFilterPersistence",
     "useGlobalSearch.ts: GlobalSearchHit, GlobalSearchResponse, useGlobalSearch",
     "useGuardrails.ts: useGuardrails",
@@ -63210,7 +63262,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35184,
+   "lines": 35229,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -63399,6 +63451,7 @@
     "src/components",
     "src/config",
     "src/data",
+    "src/hooks",
     "src/integrations",
     "src/lib",
     "src/stores",
@@ -63546,8 +63599,8 @@
   },
   {
    "module": "src/test",
-   "files": 257,
-   "lines": 35855,
+   "files": 258,
+   "lines": 36016,
    "tables": [
     "chunks",
     "documents",
@@ -63565,6 +63618,7 @@
     "bitrix24-webhook.test.ts: Bitrix24 webhook routing tests. Migrado do `makeQB()` local para o mock compartilhado. O mock antigo resolvia sempre `{data: [], error: null}` — o caminho de erro era inalcançável, e \"retorna um array\" passava mesmo com o serviço quebrado. As asserções abaixo verificam o isolamento por workspace + s …"
    ],
    "deps": [
+    "@\\/hooks\\",
     "@tanstack/react-query",
     "@testing-library/jest-dom",
     "@testing-library/react",
@@ -63982,7 +64036,7 @@
   {
    "module": "supabase/migrations",
    "files": 389,
-   "lines": 45318,
+   "lines": 45281,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -66222,8 +66276,6 @@
      "src/lib/agentExportImport.ts",
      "src/lib/agentService.ts",
      "src/services/auditLogService.ts",
-     "src/services/knowledgeService.ts",
-     "src/services/monitoringService.ts",
      "src/services/securityService.ts",
      "supabase/functions/_shared/auth.ts",
      "supabase/functions/agent-eval-runner/index.ts",
@@ -75170,6 +75222,10 @@
     "msg": "Not authenticated"
    },
    {
+    "file": "src/services/knowledgeService.ts",
+    "msg": "Workspace não identificado"
+   },
+   {
     "file": "src/services/lgpdGovernanceService.ts",
     "msg": "Faça login para abrir uma solicitação"
    },
@@ -75188,6 +75244,10 @@
    {
     "file": "src/services/marketplaceService.ts",
     "msg": "Login necessário"
+   },
+   {
+    "file": "src/services/monitoringService.ts",
+    "msg": "Workspace não identificado"
    },
    {
     "file": "src/services/nlpPipelineService.ts",
@@ -77116,6 +77176,10 @@
    {
     "file": "src/services/marketplaceService.ts",
     "text": "').eq('is_public', true).limit(limit);"
+   },
+   {
+    "file": "src/services/monitoringService.ts",
+    "text": "como dono da regra de alerta."
    },
    {
     "file": "src/services/pgNetSmokeService.ts",
@@ -114723,6 +114787,14 @@
    },
    {
     "file": "src/test/rbac-route-permissions.test.tsx",
+    "name": "settings.api_keys sobrou só onde é chave de verdade"
+   },
+   {
+    "file": "src/test/rbac-route-permissions.test.tsx",
+    "name": "nenhuma tela que escreve fica atrás de permissão de visualização"
+   },
+   {
+    "file": "src/test/rbac-route-permissions.test.tsx",
     "name": "a contagem medida não mudou sem alguém notar"
    },
    {
@@ -120108,6 +120180,30 @@
    {
     "file": "src/test/workspace-selecao.test.ts",
     "name": "falha explicita quando o usuario nao tem workspace"
+   },
+   {
+    "file": "src/test/workspace-sem-filtro-usuario.test.ts",
+    "name": "serviços — ninguém mais resolve workspace por conta própria"
+   },
+   {
+    "file": "src/test/workspace-sem-filtro-usuario.test.ts",
+    "name": "${caminho} não consulta workspace_members direto"
+   },
+   {
+    "file": "src/test/workspace-sem-filtro-usuario.test.ts",
+    "name": "o resolvedor usado é o canônico, do arquivo que 17 outros consomem"
+   },
+   {
+    "file": "src/test/workspace-sem-filtro-usuario.test.ts",
+    "name": "sem workspace, a escrita falha em vez de gravar nulo"
+   },
+   {
+    "file": "src/test/workspace-sem-filtro-usuario.test.ts",
+    "name": "a leitura sem workspace devolve lista vazia, não lista de outro workspace"
+   },
+   {
+    "file": "src/test/workspace-sem-filtro-usuario.test.ts",
+    "name": "o resolvedor do usuário logado existe e usa o client de auth"
    },
    {
     "file": "src/test/workspace-switcher-ui.test.tsx",
@@ -134118,16 +134214,8 @@
     "limit": "50"
    },
    {
-    "file": "src/services/knowledgeService.ts",
-    "limit": "1"
-   },
-   {
     "file": "src/services/marketplaceService.ts",
     "limit": "50"
-   },
-   {
-    "file": "src/services/monitoringService.ts",
-    "limit": "1"
    },
    {
     "file": "src/services/noteVersionsService.ts",
@@ -148359,6 +148447,38 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "src/components/rbac/ProtectedRoute.tsx"
    },
    {
@@ -148396,6 +148516,34 @@
     "file": "src/App.tsx"
    },
    {
+    "path": "/browser-agent",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/budgets",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/canary",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/code-interpreter",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
     "path": "/compliance-frameworks",
     "component": "SafePage",
     "guard": "ProtectedRoute",
@@ -148404,6 +148552,34 @@
    },
    {
     "path": "/compliance-reports",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/computer-use",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/creator-payouts",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/deployments",
+    "component": "SafePage",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/governance",
     "component": "SafePage",
     "guard": "ProtectedRoute",
     "roles": [],
@@ -153901,7 +154077,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 1540,
+   "lines": 1553,
    "exports": [
     "default App"
    ],
@@ -154203,19 +154379,19 @@
     {
      "path": "/governance",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
      "path": "/budgets",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
      "path": "/deployments",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
@@ -154449,7 +154625,7 @@
     {
      "path": "/browser-agent",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
@@ -154485,7 +154661,7 @@
     {
      "path": "/computer-use",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
@@ -154521,7 +154697,7 @@
     {
      "path": "/canary",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
@@ -154533,7 +154709,7 @@
     {
      "path": "/code-interpreter",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
@@ -154809,7 +154985,7 @@
     {
      "path": "/creator-payouts",
      "component": "SafePage",
-     "guard": "",
+     "guard": "ProtectedRoute",
      "roles": []
     },
     {
@@ -154829,6 +155005,14 @@
     "Operação falhou"
    ],
    "guards": [
+    "ProtectedRoute",
+    "ProtectedRoute",
+    "ProtectedRoute",
+    "ProtectedRoute",
+    "ProtectedRoute",
+    "ProtectedRoute",
+    "ProtectedRoute",
+    "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
@@ -166624,9 +166808,10 @@
   },
   "src/hooks/useCurrentWorkspace.ts": {
    "path": "src/hooks/useCurrentWorkspace.ts",
-   "lines": 75,
+   "lines": 91,
    "exports": [
     "function resolveWorkspaceId",
+    "function resolveWorkspaceIdAtual",
     "function useCurrentWorkspace"
    ],
    "tables": [
@@ -179870,7 +180055,7 @@
   },
   "src/services/knowledgeService.ts": {
    "path": "src/services/knowledgeService.ts",
-   "lines": 409,
+   "lines": 417,
    "exports": [
     "function listCollections",
     "function createCollection",
@@ -179957,10 +180142,6 @@
     },
     {
      "table": "documents",
-     "op": "select"
-    },
-    {
-     "table": "workspace_members",
      "op": "select"
     },
     {
@@ -180057,9 +180238,6 @@
     "knowledge_bases": [
      "id"
     ],
-    "workspace_members": [
-     "workspace_id"
-    ],
     "prompt_versions": [
      "agent_id",
      "change_summary",
@@ -180075,7 +180253,8 @@
    "errors": [
     "Forneça imageBase64 ou imageUrl",
     "Knowledge search failed",
-    "Not authenticated"
+    "Not authenticated",
+    "Workspace não identificado"
    ],
    "status_values": [
     {
@@ -180106,9 +180285,6 @@
      "params": "query: string, chunks: Record<string, unknown>[], options?: { topK?: number; knowledgeBaseId?: string },",
      "body": "const { data: { session }, } = await supabase.auth.getSession(); if (!session) throw new Error('Not authenticated'); const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rag-rerank`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, }, body: JSON.stringify({ query, chunks, top_k: options?.topK || 5, knowledge_base_id: options?.knowledgeBaseId, }), }); if ( …"
     }
-   ],
-   "pagination": [
-    "1"
    ]
   },
   "src/services/lgpdGovernanceService.ts": {
@@ -180388,7 +180564,7 @@
   },
   "src/services/monitoringService.ts": {
    "path": "src/services/monitoringService.ts",
-   "lines": 181,
+   "lines": 218,
    "exports": [
     "function getAgentTraces",
     "function getSessions",
@@ -180435,14 +180611,6 @@
      "op": "select"
     },
     {
-     "table": "workspace_members",
-     "op": "select"
-    },
-    {
-     "table": "workspace_members",
-     "op": "select"
-    },
-    {
      "table": "trace_events",
      "op": "select"
     },
@@ -180473,17 +180641,17 @@
     "agents": [
      "id",
      "name"
-    ],
-    "workspace_members": [
-     "workspace_id"
     ]
    },
+   "errors": [
+    "Workspace não identificado"
+   ],
+   "rule_comments": [
+    "como dono da regra de alerta."
+   ],
    "doc": "Nexus Agents Studio — Monitoring Service Traces, metrics, alerts, sessions, and observability data.",
    "temporal": [
     "const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);"
-   ],
-   "pagination": [
-    "1"
    ]
   },
   "src/services/nlpPipelineService.ts": {
@@ -188789,7 +188957,7 @@
   },
   "src/test/rbac-route-permissions.test.tsx": {
    "path": "src/test/rbac-route-permissions.test.tsx",
-   "lines": 320,
+   "lines": 397,
    "is_test": true,
    "guards": [
     "ProtectedRoute"
@@ -188802,7 +188970,11 @@
     "(ADR-005). Logo, uma permissão que não existe no banco **nega para todos os outros",
     "* Extrai os pares (path, permission) do `App.tsx`.",
     "(`<SafePage><ProtectedRoute permission=\"…\">`), então procurar `permission=` logo",
-    "`<Route>` é fatiado até o próximo `<Route>` e `permission=` é procurado no bloco"
+    "`<Route>` é fatiado até o próximo `<Route>` e `permission=` é procurado no bloco",
+    "* Etapa 121 do `docs/qa/04-PLANO.md` (RBAC-01), grupo 3 de 3. A permissão",
+    "telas de GRC para `monitoring.audit` — permissão de categoria `view`, que o papel",
+    "`ir_playbooks` exigem **apenas pertencer ao workspace**",
+    "A regra do repositório proíbe deixar TODO em código, então o registro fica aqui,"
    ],
    "tests": [
     "mapa rota → permissão (congelado)",
@@ -188810,6 +188982,8 @@
     "(a) toda permissão usada em rota existe em PermissionKey",
     "(b) toda permissão usada em rota existe no seed E no banco de produção",
     "(c) toda rota sem guarda está na lista de conhecidas",
+    "settings.api_keys sobrou só onde é chave de verdade",
+    "nenhuma tela que escreve fica atrás de permissão de visualização",
     "a contagem medida não mudou sem alguém notar"
    ]
   },
@@ -191141,6 +191315,19 @@
     "respeita o workspace escolhido pelo usuario",
     "ignora escolha salva de workspace que o usuario nao tem mais",
     "falha explicita quando o usuario nao tem workspace"
+   ]
+  },
+  "src/test/workspace-sem-filtro-usuario.test.ts": {
+   "path": "src/test/workspace-sem-filtro-usuario.test.ts",
+   "lines": 84,
+   "is_test": true,
+   "tests": [
+    "serviços — ninguém mais resolve workspace por conta própria",
+    "${caminho} não consulta workspace_members direto",
+    "o resolvedor usado é o canônico, do arquivo que 17 outros consomem",
+    "sem workspace, a escrita falha em vez de gravar nulo",
+    "a leitura sem workspace devolve lista vazia, não lista de outro workspace",
+    "o resolvedor do usuário logado existe e usa o client de auth"
    ]
   },
   "src/test/workspace-switcher-ui.test.tsx": {
@@ -201644,7 +201831,7 @@
   },
   "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql": {
    "path": "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
-   "lines": 162,
+   "lines": 125,
    "temporal": [
     "-- `now() - random() * interval '48 hours'`, entao num replay rodado nos dois primeiros",
     "end_date := start_date + interval '1 month';"
@@ -203298,10 +203485,41 @@
   }
  },
  "git": {
-  "sha": "d2f6c2aee5f59660260f00fbd79e38ee47f100da",
+  "sha": "c8f0dff4e6a6c2d7b39d37c23cb8465e8fcde715",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c8f0dff",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "revert: desfaz o merge da #355 (migration de particionamento) (#359)",
+    "files": [
+     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql"
+    ]
+   },
+   {
+    "sha": "fcce3ed",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)",
+    "files": [
+     "src/hooks/useCurrentWorkspace.ts",
+     "src/services/knowledgeService.ts",
+     "src/services/monitoringService.ts",
+     "src/test/workspace-sem-filtro-usuario.test.ts"
+    ]
+   },
+   {
+    "sha": "9999556",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(rbac): as 8 rotas de alto risco passam a exigir permissão (#335)",
+    "files": [
+     "src/App.tsx",
+     "src/test/rbac-route-permissions.test.tsx"
+    ]
+   },
    {
     "sha": "d2f6c2a",
     "date": "2026-12-03",
@@ -203593,59 +203811,52 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "711e63b",
-    "date": "2026-12-03",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "932bfa6",
-    "date": "2026-12-03",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump @sentry/react (#278)",
-    "files": [
-     "package-lock.json"
-    ]
-   },
-   {
-    "sha": "bc89c75",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(custo): quick-agent-test roteia pelo gateway e fecha a lista de modelos (etapa 042) (#311)",
-    "files": [
-     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
-     "src/test/quick-agent-test-modelos-paridade.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/quick-agent-test/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    6
-   ],
-   [
-    "package-lock.json",
-    4
-   ],
-   [
-    "package.json",
-    3
+    5
    ],
    [
     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
+    3
+   ],
+   [
+    "src/hooks/useCurrentWorkspace.ts",
     2
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    "src/services/knowledgeService.ts",
+    1
+   ],
+   [
+    "src/services/monitoringService.ts",
+    1
+   ],
+   [
+    "src/test/workspace-sem-filtro-usuario.test.ts",
+    1
+   ],
+   [
+    "src/App.tsx",
+    1
+   ],
+   [
+    "src/test/rbac-route-permissions.test.tsx",
+    1
    ],
    [
     "src/test/bitrix-ordem-assinatura.test.ts",
@@ -203681,30 +203892,6 @@
    ],
    [
     "src/test/guardrails-policy-contract.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/guardrails-engine/index.ts",
-    1
-   ],
-   [
-    "src/components/agents/AgentCardViewer.tsx",
-    1
-   ],
-   [
-    "src/test/agent-card-erro-visivel.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useSlackConfig.ts",
-    1
-   ],
-   [
-    "src/test/slack-upsert-chave-natural.test.ts",
-    1
-   ],
-   [
-    "docs/adr/004-dynamic-table-access.md",
     1
    ]
   ]

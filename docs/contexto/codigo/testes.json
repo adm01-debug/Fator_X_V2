@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 308,
+ "total": 309,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 291
+  "unit": 292
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 264
+   "arquivos": 265
   },
   {
    "padrao": "outro",
@@ -1764,9 +1764,9 @@
   {
    "arquivo": "src/test/rbac-route-permissions.test.tsx",
    "tipo": "unit",
-   "linhas": 320,
+   "linhas": 397,
    "testa": [],
-   "casos": 5
+   "casos": 7
   },
   {
    "arquivo": "src/test/rbac-service.test.ts",
@@ -2754,6 +2754,13 @@
    "testa": [
     "src/lib/agentService.ts"
    ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/workspace-sem-filtro-usuario.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [],
    "casos": 5
   },
   {

@@ -274,12 +274,15 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useCallback",
     "useChartDimensions",
+    "useContext",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -319,11 +322,13 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useChartDimensions",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -364,16 +369,20 @@
     "tool_policies",
     "trace_events",
     "usage_records",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "edges": [
     "agent-conversational-builder",
@@ -400,7 +409,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 149
+   "arquivos_puxados": 151
   },
   {
    "protegida": false,
@@ -1440,8 +1449,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -1452,6 +1463,8 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useToast",
     "useUnsavedChanges"
@@ -1505,11 +1518,14 @@
    ],
    "rpcs": [
     "accept_workspace_invitation",
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "get_pending_invites_for_email",
     "increment_skill_installs",
     "invite_workspace_member",
     "is_user_locked_out",
+    "record_auth_attempt",
     "registrar_evento_seguranca",
     "vault_create_credential",
     "vault_read_credential",
@@ -1555,7 +1571,7 @@
     "system",
     "user"
    ],
-   "arquivos_puxados": 122
+   "arquivos_puxados": 124
   },
   {
    "protegida": false,
@@ -1834,9 +1850,10 @@
    "arquivos_puxados": 147
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -1868,9 +1885,10 @@
    "arquivos_puxados": 12
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -1946,12 +1964,15 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useCallback",
     "useChartDimensions",
+    "useContext",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -1991,11 +2012,13 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useChartDimensions",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -2036,16 +2059,20 @@
     "tool_policies",
     "trace_events",
     "usage_records",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "edges": [
     "agent-conversational-builder",
@@ -2072,7 +2099,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 149
+   "arquivos_puxados": 151
   },
   {
    "protegida": false,
@@ -2094,12 +2121,15 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useCallback",
     "useChartDimensions",
+    "useContext",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -2139,11 +2169,13 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useChartDimensions",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -2184,16 +2216,20 @@
     "tool_policies",
     "trace_events",
     "usage_records",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "edges": [
     "agent-conversational-builder",
@@ -2220,12 +2256,13 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 149
+   "arquivos_puxados": 151
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -2399,9 +2436,10 @@
    "arquivos_puxados": 41
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -2551,9 +2589,10 @@
    "arquivos_puxados": 28
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -2679,9 +2718,10 @@
    "arquivos_puxados": 22
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -3048,9 +3088,10 @@
    "arquivos_puxados": 28
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -3062,14 +3103,20 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
+    "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useQuery",
     "useQueryClient",
     "useState"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "tabelas": [
     "agent_traces",
     "agents",
@@ -3082,14 +3129,18 @@
     "session_traces",
     "sessions",
     "trace_events",
+    "user_roles",
     "whatsapp_webhook_events",
     "workflow_runs",
     "workspace_members",
     "workspace_secrets"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "is_user_locked_out",
+    "record_auth_attempt",
     "registrar_evento_seguranca"
    ],
    "edges": [
@@ -3104,7 +3155,7 @@
    "papeis": [
     "status"
    ],
-   "arquivos_puxados": 36
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -3427,9 +3478,10 @@
    "arquivos_puxados": 26
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
-    "SafePage"
+    "SafePage",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -3965,8 +4017,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -3977,6 +4031,8 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
@@ -3995,14 +4051,18 @@
     "kb_translations",
     "knowledge_bases",
     "prompt_versions",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
-    "is_user_locked_out"
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "cerebro-query",
@@ -4015,7 +4075,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 34
   },
   {
    "protegida": false,
@@ -4430,7 +4490,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useChartDimensions",
+    "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useId",
     "useMemo",
@@ -4439,7 +4502,9 @@
     "useState"
    ],
    "hooks_locais": [
-    "useChartDimensions"
+    "useAuth",
+    "useChartDimensions",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
     "agent_traces",
@@ -4448,10 +4513,14 @@
     "session_traces",
     "sessions",
     "trace_events",
+    "user_roles",
     "workspace_members"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "cost-calculator",
@@ -4463,7 +4532,7 @@
     "button",
     "status"
    ],
-   "arquivos_puxados": 51
+   "arquivos_puxados": 53
   },
   {
    "protegida": false,
@@ -4604,9 +4673,17 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
-    "useQuery"
+    "useAuth",
+    "useContext",
+    "useCurrentWorkspace",
+    "useEffect",
+    "useQuery",
+    "useState"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "tabelas": [
     "agent_traces",
     "agents",
@@ -4614,10 +4691,14 @@
     "session_traces",
     "sessions",
     "trace_events",
+    "user_roles",
     "workspace_members"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "health-check"
@@ -4625,7 +4706,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 15
   },
   {
    "protegida": true,
@@ -5382,11 +5463,18 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
+    "useContext",
+    "useCurrentWorkspace",
+    "useEffect",
     "useNavigate",
     "useQuery",
     "useState"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "tabelas": [
     "agents",
     "api_keys",
@@ -5398,13 +5486,17 @@
     "prompt_versions",
     "security_alerts",
     "security_events",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "is_user_locked_out",
+    "record_auth_attempt",
     "registrar_evento_seguranca"
    ],
    "edges": [
@@ -5417,7 +5509,7 @@
     "button",
     "status"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,

@@ -932,7 +932,7 @@
    "hooks_exportados": [
     "useCurrentWorkspace"
    ],
-   "linhas": 75,
+   "linhas": 91,
    "dominio": "hooks",
    "tabelas": [
     "workspace_members"
@@ -945,7 +945,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 18,
+   "usado_por": 20,
    "usado_por_arquivos": [
     "src/components/slack/SlackAgentNotificationsPanel.tsx",
     "src/components/slack/SlackBotBindingPanel.tsx",
@@ -964,7 +964,9 @@
     "src/hooks/useSlackConfig.ts",
     "src/pages/AgentMetricsPage.tsx",
     "src/pages/SuperCerebroPage.tsx",
-    "src/pages/SyntheticDataPage.tsx"
+    "src/pages/SyntheticDataPage.tsx",
+    "src/services/knowledgeService.ts",
+    "src/services/monitoringService.ts"
    ],
    "coberto_por_testes": 1
   },

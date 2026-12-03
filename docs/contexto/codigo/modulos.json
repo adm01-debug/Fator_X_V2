@@ -505,11 +505,13 @@
     "useAgentVersions",
     "useAgentWorkflows",
     "useAgents",
+    "useAuth",
     "useBillingData",
     "useChartDimensions",
     "useCostEstimate",
     "useCreateEvalDataset",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -564,16 +566,20 @@
     "tool_policies",
     "trace_events",
     "usage_records",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -824,7 +830,9 @@
    "rotas_http": [],
    "componentes": 13,
    "hooks_locais": [
+    "useAuth",
     "useAutomationDashboard",
+    "useCurrentWorkspace",
     "useToast"
    ],
    "hooks_definidos": [],
@@ -907,11 +915,14 @@
    ],
    "rpcs": [
     "accept_workspace_invitation",
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "get_pending_invites_for_email",
     "increment_skill_installs",
     "invite_workspace_member",
     "is_user_locked_out",
+    "record_auth_attempt",
     "registrar_evento_seguranca",
     "vault_create_credential",
     "vault_read_credential",
@@ -1519,7 +1530,10 @@
    "telas": [],
    "rotas_http": [],
    "componentes": 5,
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "hooks_definidos": [],
    "edges": [
     "cerebro-query",
@@ -1551,10 +1565,13 @@
    ],
    "rpcs": [
     "accept_workspace_invitation",
+    "check_auth_security",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "get_pending_invites_for_email",
     "invite_workspace_member",
     "is_user_locked_out",
+    "record_auth_attempt",
     "registrar_evento_seguranca"
    ],
    "buckets": [],
@@ -1751,7 +1768,10 @@
    "telas": [],
    "rotas_http": [],
    "componentes": 11,
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "hooks_definidos": [],
    "edges": [
     "audio-transcribe",
@@ -1774,13 +1794,17 @@
     "documents",
     "knowledge_bases",
     "prompt_versions",
+    "user_roles",
     "vector_indexes",
     "workspace_members",
     "workspace_secrets"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
-    "is_user_locked_out"
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -2448,7 +2472,10 @@
    "telas": [],
    "rotas_http": [],
    "componentes": 9,
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "hooks_definidos": [],
    "edges": [
     "cost-calculator"
@@ -2460,10 +2487,14 @@
     "session_traces",
     "sessions",
     "trace_events",
+    "user_roles",
     "workspace_members"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -4159,7 +4190,7 @@
    "modulo": "hooks",
    "arquivos": 45,
    "testes": 0,
-   "linhas": 4685,
+   "linhas": 4701,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4452,7 +4483,8 @@
     "components/super-cerebro",
     "components/ui",
     "components/workflows",
-    "pages"
+    "pages",
+    "services"
    ],
    "depende_de_modulos": [
     "components/ui",
@@ -6413,12 +6445,13 @@
    "modulo": "services",
    "arquivos": 155,
    "testes": 1,
-   "linhas": 33906,
+   "linhas": 33951,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [
+    "useAuth",
     "useBacklinks",
     "useBaseRows",
     "useCancelPodcast",
@@ -6428,6 +6461,7 @@
     "useCreateNote",
     "useCreateNotebook",
     "useCreateTemplate",
+    "useCurrentWorkspace",
     "useDeleteCanvas",
     "useDeletePodcast",
     "useDeleteTemplate",
@@ -6678,6 +6712,7 @@
     "apply_skill_description",
     "assess_vendor",
     "audit_asset",
+    "check_auth_security",
     "check_budget",
     "close_risk",
     "complete_game_day",
@@ -6701,6 +6736,7 @@
     "get_current_spend",
     "get_ir_summary",
     "get_masked_secrets",
+    "get_my_2fa_status",
     "get_pending_invites_for_email",
     "get_pentest_summary",
     "get_risk_summary",
@@ -6718,6 +6754,7 @@
     "offboard_vendor",
     "publish_compliance_report",
     "publish_postmortem",
+    "record_auth_attempt",
     "record_bcp_test",
     "record_game_day_event",
     "record_pentest_finding",
@@ -7071,6 +7108,7 @@
     "components/chat",
     "config",
     "data",
+    "hooks",
     "integrations/supabase",
     "lib",
     "lib/skillComposer",
@@ -7318,7 +7356,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 257,
+   "testes": 258,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

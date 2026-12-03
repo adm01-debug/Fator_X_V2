@@ -726,7 +726,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 170,
+   "usado_por": 171,
    "usado_por_modulos": [
     "components/admin",
     "components/agent-builder",
@@ -6766,15 +6766,14 @@
     "updateKnowledgeBase"
    ],
    "export_default": null,
-   "linhas": 409,
+   "linhas": 417,
    "tabelas": [
     "chunks",
     "collections",
     "documents",
     "knowledge_bases",
     "prompt_versions",
-    "vector_indexes",
-    "workspace_members"
+    "vector_indexes"
    ],
    "rpcs": [],
    "edges": [
@@ -7080,15 +7079,14 @@
     "toggleAlertRule"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 218,
    "tabelas": [
     "agent_traces",
     "agents",
     "alerts",
     "session_traces",
     "sessions",
-    "trace_events",
-    "workspace_members"
+    "trace_events"
    ],
    "rpcs": [],
    "edges": [],

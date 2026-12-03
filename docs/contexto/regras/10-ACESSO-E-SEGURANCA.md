@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d2f6c2aee5` · branch `main` · 2026-12-03 18:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8f0dff4e6` · branch `main` · 2026-12-03 18:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -692,8 +692,16 @@
 | /app | ProtectedRoute |  | `scripts/ai-context/gerar.unit.mjs` |
 | /approvals | ProtectedRoute |  | `src/App.tsx` |
 | /billing | ProtectedRoute |  | `src/App.tsx` |
+| /browser-agent | ProtectedRoute |  | `src/App.tsx` |
+| /budgets | ProtectedRoute |  | `src/App.tsx` |
+| /canary | ProtectedRoute |  | `src/App.tsx` |
+| /code-interpreter | ProtectedRoute |  | `src/App.tsx` |
 | /compliance-frameworks | ProtectedRoute |  | `src/App.tsx` |
 | /compliance-reports | ProtectedRoute |  | `src/App.tsx` |
+| /computer-use | ProtectedRoute |  | `src/App.tsx` |
+| /creator-payouts | ProtectedRoute |  | `src/App.tsx` |
+| /deployments | ProtectedRoute |  | `src/App.tsx` |
+| /governance | ProtectedRoute |  | `src/App.tsx` |
 | /governance/freeze-windows | ProtectedRoute |  | `src/App.tsx` |
 | /lgpd | ProtectedRoute |  | `src/App.tsx` |
 | /lgpd-governanca | ProtectedRoute |  | `src/App.tsx` |

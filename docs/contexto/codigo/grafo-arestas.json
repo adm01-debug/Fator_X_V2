@@ -3922,6 +3922,7 @@
   ],
   "src/hooks/useCurrentWorkspace.ts": [
    "src/contexts/AuthContext.tsx",
+   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
@@ -6582,6 +6583,7 @@
    "src/lib/logger.ts"
   ],
   "src/services/knowledgeService.ts": [
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/services/llmGatewayService.ts",
@@ -6622,6 +6624,7 @@
    "src/lib/logger.ts"
   ],
   "src/services/monitoringService.ts": [
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",

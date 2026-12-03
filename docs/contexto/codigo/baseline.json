@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d2f6c2aee5f59660260f00fbd79e38ee47f100da",
+  "commit": "c8f0dff4e6a6c2d7b39d37c23cb8465e8fcde715",
   "branch": "main",
-  "data_commit": "2026-12-03T14:58:46-03:00",
+  "data_commit": "2026-12-03T14:59:10-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c8f0dff",
+    "data": "2026-12-03",
+    "assunto": "revert: desfaz o merge da #355 (migration de particionamento) (#359)"
+   },
+   {
+    "sha": "fcce3ed",
+    "data": "2026-12-03",
+    "assunto": "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)"
+   },
+   {
+    "sha": "9999556",
+    "data": "2026-12-03",
+    "assunto": "feat(rbac): as 8 rotas de alto risco passam a exigir permissão (#335)"
+   },
    {
     "sha": "d2f6c2a",
     "data": "2026-12-03",
@@ -116,24 +131,9 @@
     "sha": "daa1d54",
     "data": "2026-12-03",
     "assunto": "feat(conhecimento): o painel de logs de ingestão passa a ler eventos reais (#342)"
-   },
-   {
-    "sha": "f8ac33e",
-    "data": "2026-12-03",
-    "assunto": "fix(metricas): card de cobertura para de afirmar um backfill que não existe (etapa 172) (#356)"
-   },
-   {
-    "sha": "4a6b5ef",
-    "data": "2026-12-03",
-    "assunto": "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)"
-   },
-   {
-    "sha": "5ddb5dd",
-    "data": "2026-12-03",
-    "assunto": "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)"
    }
   ],
-  "arquivos_mudados_7d": 366,
+  "arquivos_mudados_7d": 369,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -172,6 +172,10 @@
     "mudancas": 8
    },
    {
+    "pasta": "src/App.tsx",
+    "mudancas": 7
+   },
+   {
     "pasta": "src/components/layout",
     "mudancas": 7
    },
@@ -185,10 +189,6 @@
    },
    {
     "pasta": "scripts/automation.config.json",
-    "mudancas": 6
-   },
-   {
-    "pasta": "src/App.tsx",
     "mudancas": 6
    },
    {
@@ -226,6 +226,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 7
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/App.tsx",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 227
+    "commits": 230
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2174,
-  "arquivos_codigo": 1546,
-  "linhas_codigo": 337396,
+  "arquivos_total": 2175,
+  "arquivos_codigo": 1547,
+  "linhas_codigo": 337631,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 308,
+  "testes": 309,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 148
@@ -472,7 +472,7 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1540
+   "linhas": 1553
   },
   "src/components": {
    "arquivos": 567,
@@ -492,7 +492,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4685
+   "linhas": 4701
   },
   "src/i18n": {
    "arquivos": 2,
@@ -520,15 +520,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35184
+   "linhas": 35229
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 257,
-   "linhas": 35855
+   "arquivos": 258,
+   "linhas": 36016
   },
   "src/tests": {
    "arquivos": 2,
@@ -594,7 +594,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1540
+   "linhas": 1553
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
@@ -678,7 +678,7 @@
   "console_log": 119,
   "ts_ignore": 0,
   "eslint_disable": 5,
-  "todos": 17,
+  "todos": 19,
   "arquivos_acima_500_linhas": 100
  },
  "todos": [
@@ -735,6 +735,18 @@
    "linha": 6,
    "tipo": "TODO",
    "texto": "o registry para cada template. Persistir o resultado permite"
+  },
+  {
+   "arquivo": "src/test/rbac-route-permissions.test.tsx",
+   "linha": 346,
+   "tipo": "TODO",
+   "texto": "etapa 122` em cada grupo."
+  },
+  {
+   "arquivo": "src/test/rbac-route-permissions.test.tsx",
+   "linha": 347,
+   "tipo": "TODO",
+   "texto": "em código, então o registro fica aqui,"
   },
   {
    "arquivo": "src/test/security-service.test.ts",

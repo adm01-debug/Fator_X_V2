@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1238,
- "arestas": 5384,
+ "arestas": 5387,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 171
+   "importado_por": 172
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -153,15 +153,15 @@
    "importado_por": 21
   },
   {
+   "arquivo": "src/hooks/useCurrentWorkspace.ts",
+   "importado_por": 21
+  },
+  {
    "arquivo": "src/integrations/supabase/types.ts",
    "importado_por": 21
   },
   {
    "arquivo": "src/components/shared/EmptyState.tsx",
-   "importado_por": 20
-  },
-  {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 20
   }
  ],
@@ -248,7 +248,7 @@
   },
   {
    "modulo": "services",
-   "depende_de": 11,
+   "depende_de": 12,
    "importado_por": 37
   },
   {
@@ -259,7 +259,7 @@
   {
    "modulo": "hooks",
    "depende_de": 10,
-   "importado_por": 20
+   "importado_por": 21
   },
   {
    "modulo": "integrations/supabase",

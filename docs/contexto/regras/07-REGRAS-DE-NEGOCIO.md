@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d2f6c2aee5` · branch `main` · 2026-12-03 18:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8f0dff4e6` · branch `main` · 2026-12-03 18:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3734,9 +3734,7 @@ _nenhum item encontrado_
 | 200 | `src/services/documentIngestionService.ts` |
 | 50 | `src/services/documentIngestionService.ts` |
 | 50 | `src/services/drDrillService.ts` |
-| 1 | `src/services/knowledgeService.ts` |
 | 50 | `src/services/marketplaceService.ts` |
-| 1 | `src/services/monitoringService.ts` |
 | 50 | `src/services/noteVersionsService.ts` |
 | 1 | `src/services/notebooksService.ts` |
 | 1 | `src/services/notesService.ts` |
@@ -4093,7 +4091,7 @@ _nenhum item encontrado_
 | ; import { fetchInstallCapLedger } from  | `src/components/skills/SkillInstallCapLedgerCard.tsx` |
 | ; import { fetchAgentSkillLoads } from  | `src/components/skills/SkillOverflowAlertCard.tsx` |
 | ; import { fetchPromptEvidenceLedger } from  | `src/components/skills/SkillPromptEvidenceLedgerCard.tsx` |
-| … +582 linhas — lista completa em `context.json` | |
+| … +584 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4129,7 +4127,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3460 testes em 280 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3468 testes em 281 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4278,6 +4276,7 @@ _nenhum item encontrado_
 | `src/test/lgpd-governance.test.ts` | 8 | lgpdGovernanceService · calcula o prazo do Art. 18 §1 em 15 dias · abre a solicitação para o usuário autenticado, com prazo e sem dados do cliente forjados · recusa abrir solicitação sem sessão … |
 | `src/test/metric-card.test.tsx` | 8 | MetricCard · renders title and value · renders string value · renders subtitle when provided … |
 | `src/test/nexus-design-eslint.test.ts` | 8 | nexus-design/no-hardcoded-colors · mapeia cores diretas em className · cobre template literals usados em cn() · não confunde tokens nexus-* nem palavras contendo cores … |
+| `src/test/rbac-route-permissions.test.tsx` | 8 | mapa rota → permissão (congelado) · o App.tsx tem exatamente o mapa esperado · (a) toda permissão usada em rota existe em PermissionKey · (b) toda permissão usada em rota existe no seed E no banco de produção … |
 | `src/test/rbac-service.test.ts` | 8 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
 | `src/test/registro-a2a-status.test.tsx` | 8 | A2ARegistry — erro e vazio deixam de parecer  · mostra o erro da consulta, com botão de tentar de novo · lista vazia diz que é vazia, e explica qual status aparece · com agente, lista o agente … |
 | `src/test/searchDsl.test.ts` | 8 | searchDsl · faz match por termo livre insensível a acento · filtra por tag · nega filtros com prefixo - … |
@@ -4336,7 +4335,6 @@ _nenhum item encontrado_
 | `src/test/notebook-search-service.test.ts` | 6 | searchNotebookChunks · não consulta o banco com query vazia · envia o vetor da consulta quando o embedding está disponível · cai para busca textual pura quando o embedding falha … |
 | `src/test/openclaw-runtime.test.tsx` | 6 | OpenclawDeployPage (Runtime OpenClaw) · renderiza o título Runtime OpenClaw · mostra saúde do runtime após carregar · lista agents retornados pelo service … |
 | `src/test/oracle-service.test.ts` | 6 | oracleService exports · module exports the documented public surface · oracleService types · exports exactly 3 functions … |
-| `src/test/rbac-route-permissions.test.tsx` | 6 | mapa rota → permissão (congelado) · o App.tsx tem exatamente o mapa esperado · (a) toda permissão usada em rota existe em PermissionKey · (b) toda permissão usada em rota existe no seed E no banco de produção … |
 | `src/test/real-time-cost-stream.test.tsx` | 6 | RealTimeCostStream · renders header, totals and waiting state on mount · starts with CONECTANDO badge before subscribe callback fires · pause button toggles label between Pausar and Retomar … |
 | `src/test/security-events-panel.test.tsx` | 6 | SecurityEventsPanel · mostra o evento com a severidade real, o IP e o autor · lê o evento sem filtro na abertura · filtra por severidade ao clicar em Críticos … |
 | `src/test/skill-classifier-parity.test.ts` | 6 | paridade classificador app ↔ harvester (Deno) · os léxicos das duas implementações são idênticos, departamento a departamento · as stopwords de plataforma são idênticas · a procedência gravada no staging reflete o tier que produziu o rótulo … |
@@ -4346,6 +4344,7 @@ _nenhum item encontrado_
 | `src/test/voice-ciclo-real.test.ts` | 6 | voiceAgentService - edges reais do estudo de voz · abre a sessao na edge voice-session · encerra a sessao pelo id · transcreve o audio na edge voice-transcribe … |
 | `src/test/webhook-secret-csprng.test.ts` | 6 | geração de segredo e path de webhook · usa crypto.getRandomValues, não Math.random · descarta o byte que enviesaria a distribuição (rejeição de módulo) · mantém o formato que o resto do sistema espera … |
 | `src/test/workspace-selecao.test.ts` | 6 | escolha do workspace ativo · ordena por nome, entao o padrao nao varia entre consultas · sem escolha salva, usa o primeiro da ordem estavel · respeita o workspace escolhido pelo usuario … |
+| `src/test/workspace-sem-filtro-usuario.test.ts` | 6 | serviços — ninguém mais resolve workspace por conta própria · ${caminho} não consulta workspace_members direto · o resolvedor usado é o canônico, do arquivo que 17 outros consomem · sem workspace, a escrita falha em vez de gravar nulo … |
 | `supabase/functions/_shared/alternation.test.ts` | 6 | colapsa runs consecutivos de user · mantém alternation válida intacta · remove leading assistant e trailing assistant · descarta vazios e system fica no topo … |
 | `e2e/visual.spec.ts` | 5 | Visual regression — public screens · auth page — desktop 1280x720 · auth page — mobile 375x667 · auth page — signup variant … |
 | `src/test/account-lockout.test.ts` | 5 | accountLockoutService · lista bloqueios pela RPC com guard de administrador · propaga erro em vez de devolver lista vazia · libera o bloqueio pelo id … |
@@ -4897,9 +4896,9 @@ _nenhum item encontrado_
 | * Prazo do Art. 18 §1 a partir de uma data (padrão: agora). */ | `src/services/lgpdGovernanceService.ts` |
 | All read/write operations MUST go through lgpd-manager Edge Function | `src/services/lgpdService.ts` |
 | ').eq('is_public', true).limit(limit); | `src/services/marketplaceService.ts` |
+| como dono da regra de alerta. | `src/services/monitoringService.ts` |
 | * A aba "pg_net" de System Jobs exibia apenas histórico e afirmava que o teste | `src/services/pgNetSmokeService.ts` |
 | Limit hot-loaded skills | `src/services/progressiveSkillLoader.ts` |
 | Elevated 10/10 with diffing, analytics and real-time validation | `src/services/promptVersionService.ts` |
 | * Por quê? O wizard rápido recomendava skills apenas por similaridade textual | `src/services/quickTypeTemplateMap.ts` |
-| - Todo id listado aqui DEVE existir em `AGENT_TEMPLATES` (há teste guardando); | `src/services/quickTypeTemplateMap.ts` |
-| … +229 linhas — lista completa em `context.json` | |
+| … +230 linhas — lista completa em `context.json` | |
