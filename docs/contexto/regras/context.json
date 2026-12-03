@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5ddb5ddb2c0138e8e8436f810dd4bb5616f61891",
+  "sha": "4a6b5ef5026b29ae7abc6f4a443e89e075b3500f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 14:15 UTC",
-  "files_total": 2152,
-  "code_files": 1914,
-  "code_lines": 378671
+  "generated_at": "2026-12-03 14:16 UTC",
+  "files_total": 2153,
+  "code_files": 1915,
+  "code_lines": 378816
  },
  "version": "1.3.2",
- "facts_hash": "54a16430351f8efa",
+ "facts_hash": "a4d4f94355ace2b6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 743,
+   ".ts": 744,
    ".tsx": 718,
    ".sql": 392,
    ".mjs": 49,
@@ -63537,8 +63537,8 @@
   },
   {
    "module": "src/test",
-   "files": 235,
-   "lines": 33561,
+   "files": 236,
+   "lines": 33638,
    "tables": [
     "tabela"
    ],
@@ -63658,6 +63658,7 @@
     "src/test/edge-symbol-guard.test.ts",
     "src/test/embedding-dimension-contract.test.ts",
     "src/test/error-boundary.test.tsx",
+    "src/test/eval-engine-gravacao-contrato.test.ts",
     "src/test/evaluations-scoring.test.ts",
     "src/test/evaluations-service.test.ts",
     "src/test/example.test.ts",
@@ -63672,8 +63673,7 @@
     "src/test/genai-protocol-panel.test.tsx",
     "src/test/geo-code-service.test.ts",
     "src/test/guardrails-ml-service.test.ts",
-    "src/test/harvest-checkpoint-bulk-purge.test.ts",
-    "src/test/harvest-checkpoint-list.test.ts"
+    "src/test/harvest-checkpoint-bulk-purge.test.ts"
    ]
   },
   {
@@ -63725,7 +63725,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 34797,
+   "lines": 34865,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -68017,6 +68017,9 @@
    ],
    "get_synthetic_summary": [
     "src/services/syntheticService.ts"
+   ],
+   "get_user_workspace_ids": [
+    "supabase/functions/eval-engine-v2/index.ts"
    ],
    "get_vendor_summary": [
     "src/services/vendorRiskService.ts"
@@ -111102,6 +111105,26 @@
     "name": "renders custom fallback when provided"
    },
    {
+    "file": "src/test/eval-engine-gravacao-contrato.test.ts",
+    "name": "eval-engine-v2 — gravação não pode falhar em silêncio"
+   },
+   {
+    "file": "src/test/eval-engine-gravacao-contrato.test.ts",
+    "name": "o erro do insert é lido, não descartado"
+   },
+   {
+    "file": "src/test/eval-engine-gravacao-contrato.test.ts",
+    "name": "a resposta diz se gravou"
+   },
+   {
+    "file": "src/test/eval-engine-gravacao-contrato.test.ts",
+    "name": "a autorização usa a MESMA definição da RLS, e vem antes de gravar"
+   },
+   {
+    "file": "src/test/eval-engine-gravacao-contrato.test.ts",
+    "name": "o workspace_id segue opcional no schema (não foi removido)"
+   },
+   {
     "file": "src/test/evaluations-scoring.test.ts",
     "name": "scoreDeterministic"
    },
@@ -141936,6 +141959,7 @@
    "supabase/functions/doc-parse/index.ts",
    "supabase/functions/doc-rechunk/index.ts",
    "supabase/functions/dr-orchestrator/index.ts",
+   "supabase/functions/eval-engine-v2/index.ts",
    "supabase/functions/graph-execute/index.ts",
    "supabase/functions/health-check/index.ts",
    "supabase/functions/incident-orchestrator/index.ts",
@@ -186375,6 +186399,21 @@
     "renders custom fallback when provided"
    ]
   },
+  "src/test/eval-engine-gravacao-contrato.test.ts": {
+   "path": "src/test/eval-engine-gravacao-contrato.test.ts",
+   "lines": 77,
+   "is_test": true,
+   "rule_comments": [
+    "Falha de leitura do portão não pode virar 403 (\"não é seu\") nem liberar."
+   ],
+   "tests": [
+    "eval-engine-v2 — gravação não pode falhar em silêncio",
+    "o erro do insert é lido, não descartado",
+    "a resposta diz se gravou",
+    "a autorização usa a MESMA definição da RLS, e vem antes de gravar",
+    "o workspace_id segue opcional no schema (não foi removido)"
+   ]
+  },
   "src/test/evaluations-scoring.test.ts": {
    "path": "src/test/evaluations-scoring.test.ts",
    "lines": 161,
@@ -194222,12 +194261,15 @@
   },
   "supabase/functions/eval-engine-v2/index.ts": {
    "path": "supabase/functions/eval-engine-v2/index.ts",
-   "lines": 253,
+   "lines": 321,
    "tables": [
     {
      "table": "eval_runs",
      "op": "insert"
     }
+   ],
+   "rpc": [
+    "get_user_workspace_ids"
    ],
    "env": [
     "SUPABASE_URL"
@@ -194254,7 +194296,8 @@
      "value": "user",
      "kind": "escreve"
     }
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/eval-judge/index.ts": {
    "path": "supabase/functions/eval-judge/index.ts",
@@ -202109,10 +202152,21 @@
   }
  },
  "git": {
-  "sha": "5ddb5ddb2c0138e8e8436f810dd4bb5616f61891",
+  "sha": "4a6b5ef5026b29ae7abc6f4a443e89e075b3500f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "4a6b5ef",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)",
+    "files": [
+     "src/test/eval-engine-gravacao-contrato.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/eval-engine-v2/index.ts"
+    ]
+   },
    {
     "sha": "5ddb5dd",
     "date": "2026-12-03",
@@ -202430,24 +202484,12 @@
      "supabase/functions/quick-agent-test/index.ts",
      "supabase/functions/workflow-engine-v2/index.ts"
     ]
-   },
-   {
-    "sha": "9307085",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): cabecalhos de seguranca passam a valer como HTTP (dev, preview e producao) (#300)",
-    "files": [
-     "e2e/security.spec.ts",
-     "index.html",
-     "vercel.json",
-     "vite.config.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    10
    ],
    [
     "package-lock.json",
@@ -202472,6 +202514,14 @@
    [
     "supabase/functions/openclaw-proxy/index.ts",
     2
+   ],
+   [
+    "src/test/eval-engine-gravacao-contrato.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/eval-engine-v2/index.ts",
+    1
    ],
    [
     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
@@ -202515,14 +202565,6 @@
    ],
    [
     "src/test/webhook-secret-csprng.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/webhookHeaders.ts",
-    1
-   ],
-   [
-    "supabase/functions/webhook-receiver/index.ts",
     1
    ]
   ]

@@ -39960,6 +39960,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_user_workspace_ids",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_vendor_summary",
    "definida": true,
    "usada_em": 1

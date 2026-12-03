@@ -970,7 +970,7 @@
    "nome": "eval-engine-v2",
    "entrada": "supabase/functions/eval-engine-v2/index.ts",
    "arquivos": 1,
-   "linhas": 253,
+   "linhas": 321,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -978,7 +978,9 @@
    "tabelas": [
     "eval_runs"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "get_user_workspace_ids"
+   ],
    "env": [
     "SUPABASE_URL"
    ],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5ddb5ddb2c0138e8e8436f810dd4bb5616f61891",
+  "commit": "4a6b5ef5026b29ae7abc6f4a443e89e075b3500f",
   "branch": "main",
-  "data_commit": "2026-12-03T11:14:32-03:00",
+  "data_commit": "2026-12-03T11:16:15-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4a6b5ef",
+    "data": "2026-12-03",
+    "assunto": "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)"
+   },
    {
     "sha": "5ddb5dd",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "d61c9d0",
     "data": "2026-12-02",
     "assunto": "fix(seguranca): tira o viés de módulo dos códigos de recuperação do 2FA (etapa 046) (#317)"
-   },
-   {
-    "sha": "d8400fc",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)"
    }
   ],
-  "arquivos_mudados_7d": 312,
+  "arquivos_mudados_7d": 314,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 203
+    "commits": 204
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2147,
-  "arquivos_codigo": 1521,
-  "linhas_codigo": 333079,
+  "arquivos_total": 2148,
+  "arquivos_codigo": 1522,
+  "linhas_codigo": 333224,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 285,
+  "testes": 286,
   "workflows": 15,
   "scripts": 47,
   "docs_md": 147
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 235,
-   "linhas": 33561
+   "arquivos": 236,
+   "linhas": 33638
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 34797
+   "linhas": 34865
   },
   "tailwind.config.ts": {
    "arquivos": 1,

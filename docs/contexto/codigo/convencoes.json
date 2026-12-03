@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (242)",
+   "co-localizado (*.test) (243)",
    "outro (23)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(avaliacao): gravação de avaliação para de falhar em silêncio e confere o workspace (#327)",
    "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)",
    "chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)",
    "chore(deps)(deps): bump pdfjs-dist from 6.2.108 to 6.5.438 (#280)",
-   "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)",
-   "chore(deps)(deps): bump @sentry/react (#278)"
+   "chore(deps-dev)(deps-dev): bump typescript-eslint (#279)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

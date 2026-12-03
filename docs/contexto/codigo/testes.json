@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 285,
+ "total": 286,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 269
+  "unit": 270
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 242
+   "arquivos": 243
   },
   {
    "padrao": "outro",
@@ -988,6 +988,13 @@
     "src/components/shared/ErrorBoundary.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/eval-engine-gravacao-contrato.test.ts",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/evaluations-scoring.test.ts",
