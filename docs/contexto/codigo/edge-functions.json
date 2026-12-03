@@ -2471,14 +2471,15 @@
    "nome": "slack-dlq-retry",
    "entrada": "supabase/functions/slack-dlq-retry/index.ts",
    "arquivos": 1,
-   "linhas": 158,
+   "linhas": 173,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
-    "slack_dispatch_dlq"
+    "slack_dispatch_dlq",
+    "workspace_members"
    ],
    "rpcs": [
     "verify_cron_token"

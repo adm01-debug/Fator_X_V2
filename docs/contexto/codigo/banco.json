@@ -39408,6 +39408,7 @@
     "rag-ingest",
     "skill-classify-llm",
     "slack-alert-dispatcher",
+    "slack-dlq-retry",
     "smolagent-runtime"
    ],
    "triggers": [

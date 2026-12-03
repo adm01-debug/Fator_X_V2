@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e3d32c9f530f9f765a72088a5ce6f478fa854213",
+  "commit": "f3d1d1f3dddfafccb4451938af218946caa8d93f",
   "branch": "main",
-  "data_commit": "2026-12-03T16:09:11-03:00",
+  "data_commit": "2026-12-03T16:21:43-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "f3d1d1f",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)"
+   },
    {
     "sha": "e3d32c9",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "2cce903",
     "data": "2026-12-03",
     "assunto": "fix: resgata o conteudo de 6 branches orfas sem PR (#357)"
-   },
-   {
-    "sha": "98bec29",
-    "data": "2026-12-03",
-    "assunto": "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)"
    }
   ],
   "arquivos_mudados_7d": 374,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "pasta": "package-lock.json",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "pasta": "src/integrations/supabase",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -286,22 +286,22 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/slack-dlq-retry/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 4
    },
    {
     "arquivo": ".github/workflows/guards.yml",
     "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 232
+    "commits": 233
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2177,
   "arquivos_codigo": 1548,
-  "linhas_codigo": 337827,
+  "linhas_codigo": 337842,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35287
+   "linhas": 35302
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e3d32c9f530f9f765a72088a5ce6f478fa854213",
+  "sha": "f3d1d1f3dddfafccb4451938af218946caa8d93f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 19:10 UTC",
+  "generated_at": "2026-12-03 19:22 UTC",
   "files_total": 2182,
   "code_files": 1942,
-  "code_lines": 383481
+  "code_lines": 383496
  },
  "version": "1.3.2",
- "facts_hash": "b5866bcd6f771bdd",
+ "facts_hash": "cd21fa6917b60faa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -63794,7 +63794,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 35287,
+   "lines": 35302,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -66300,6 +66300,7 @@
      "supabase/functions/rag-rerank/index.ts",
      "supabase/functions/skill-classify-llm/index.ts",
      "supabase/functions/slack-alert-dispatcher/index.ts",
+     "supabase/functions/slack-dlq-retry/index.ts",
      "supabase/functions/smolagent-runtime/index.ts",
      "tests/rls/personas.test.ts"
     ],
@@ -199285,8 +199286,12 @@
   },
   "supabase/functions/slack-dlq-retry/index.ts": {
    "path": "supabase/functions/slack-dlq-retry/index.ts",
-   "lines": 158,
+   "lines": 173,
    "tables": [
+    {
+     "table": "workspace_members",
+     "op": "select"
+    },
     {
      "table": "slack_dispatch_dlq",
      "op": "select"
@@ -199301,6 +199306,10 @@
     }
    ],
    "table_cols": {
+    "workspace_members": [
+     "user_id",
+     "workspace_id"
+    ],
     "slack_dispatch_dlq": [
      "alert_id",
      "attempts",
@@ -203572,10 +203581,21 @@
   }
  },
  "git": {
-  "sha": "e3d32c9f530f9f765a72088a5ce6f478fa854213",
+  "sha": "f3d1d1f3dddfafccb4451938af218946caa8d93f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "f3d1d1f",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/slack-dlq-retry/index.ts"
+    ]
+   },
    {
     "sha": "e3d32c9",
     "date": "2026-12-03",
@@ -203894,33 +203914,28 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/eval-engine-v2/index.ts"
     ]
-   },
-   {
-    "sha": "5ddb5dd",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)",
-    "files": [
-     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    8
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    3
    ],
    [
     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
-    3
+    2
    ],
    [
     "src/hooks/useCurrentWorkspace.ts",
     2
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    2
+    "supabase/functions/slack-dlq-retry/index.ts",
+    1
    ],
    [
     "src/services/cronSchedulerService.ts",
@@ -203980,10 +203995,6 @@
    ],
    [
     "src/components/knowledge/VectorSearchResults.tsx",
-    1
-   ],
-   [
-    "src/test/busca-vetorial-real.test.tsx",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e3d32c9f530f9f765a72088a5ce6f478fa854213` (2026-12-03T16:09:11-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f3d1d1f3dddfafccb4451938af218946caa8d93f` (2026-12-03T16:21:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2177 |
 | arquivos_codigo | 1548 |
-| linhas_codigo | 337827 |
+| linhas_codigo | 337842 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -344,7 +344,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `slack-agent-notify` (verify_jwt=false) — tabelas: audit_events, slack_agent_notifications; chamada por 0 arquivo(s) do front, por SQL/cron
 - `slack-alert-dispatcher` — tabelas: audit_events, slack_channel_routes, slack_dispatch_dlq, workspace_members; chamada por 2 arquivo(s) do front, por SQL/cron
 - `slack-dlq-discard` — tabelas: slack_dispatch_dlq; chamada por 1 arquivo(s) do front
-- `slack-dlq-retry` — tabelas: slack_dispatch_dlq; chamada por 1 arquivo(s) do front, por SQL/cron
+- `slack-dlq-retry` — tabelas: slack_dispatch_dlq, workspace_members; chamada por 1 arquivo(s) do front, por SQL/cron
 - `slack-events-webhook` (verify_jwt=false) — tabelas: audit_events, slack_bot_bindings, slack_workspace_config; chamada por 0 arquivo(s) do front
 - `slack-rag-sync` — tabelas: agent_memories_v2, slack_rag_sources; chamada por 1 arquivo(s) do front
 - `slack-verify-connection` — tabelas: audit_events, slack_workspace_config; chamada por 1 arquivo(s) do front
@@ -438,16 +438,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16442 nós · 42002 arestas · 1446 comunidades · grafo do commit `e3d32c9f`
+- 16442 nós · 42002 arestas · 1446 comunidades · grafo do commit `f3d1d1f3`
 - comunidades maiores: badge.tsx (382), logger.ts (275), react (242), mod.ts (234), lucide-react (214), agentTypes.ts (171), react-router-dom (158), Onda 1 — Segurança e risco de perda de dado (etapas 001–084) (147), templateSkillLinkService.ts (136), cn (135), App.tsx (131), nexus-complete-test-suite.test.ts (123)
 - símbolos mais chamados: cn() (src/lib/utils.ts), fromTable() (src/lib/supabaseExtended.ts), getWorkspaceId() (src/lib/agentService.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useCerebroStore (src/stores/cerebroStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (59)
+- supabase/deployment-manifest.json (60)
 - package-lock.json (30)
 - package.json (28)
-- docs/migration/MATRIZ_EDGE_TABELA.md (15)
+- docs/migration/MATRIZ_EDGE_TABELA.md (16)
 - src/integrations/supabase/types.ts (13)
 - .github/workflows/ci.yml (10)
 - supabase/functions/llm-gateway/index.ts (9)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-03 `f3d1d1f` fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)
 - 2026-12-03 `e3d32c9` fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)
 - 2026-12-03 `45a1cfb` fix(rag): rerank para de sortear o workspace que paga a conta (#328)
 - 2026-12-03 `c8f0dff` revert: desfaz o merge da #355 (migration de particionamento) (#359)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `95da066` fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)
 - 2026-12-03 `cd45844` fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)
 - 2026-12-03 `c526d36` chore(adr): revoga o ADR-004, que autorizava service contra tabela inexistente (#348)
-- 2026-12-03 `996d1d9` fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
