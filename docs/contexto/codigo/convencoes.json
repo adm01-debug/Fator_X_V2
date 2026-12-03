@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (263)",
+   "co-localizado (*.test) (264)",
    "outro (24)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)",
    "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)",
    "feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)",
    "fix(agent-builder): o \"% Prob. Hit\" da memória era sorteado a cada render (#340)",
-   "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)",
-   "feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)"
+   "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

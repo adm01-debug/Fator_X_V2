@@ -321,7 +321,7 @@
    "nome": "bitrix24-webhook",
    "entrada": "supabase/functions/bitrix24-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 417,
+   "linhas": 430,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",

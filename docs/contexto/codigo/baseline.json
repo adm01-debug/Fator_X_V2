@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "664b996be5e3bab909bc1df4b3c68518c69cd3b7",
+  "commit": "d2f6c2aee5f59660260f00fbd79e38ee47f100da",
   "branch": "main",
-  "data_commit": "2026-12-03T14:38:20-03:00",
+  "data_commit": "2026-12-03T14:58:46-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d2f6c2a",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)"
+   },
    {
     "sha": "664b996",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "5ddb5dd",
     "data": "2026-12-03",
     "assunto": "fix(banco): migrations voltam a replicar do zero (particao do mes anterior) (#307)"
-   },
-   {
-    "sha": "e8e7618",
-    "data": "2026-12-03",
-    "assunto": "chore(deps)(deps): bump vaul from 0.9.9 to 1.1.2 (#281)"
    }
   ],
-  "arquivos_mudados_7d": 364,
+  "arquivos_mudados_7d": 366,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "package-lock.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 226
+    "commits": 227
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2173,
-  "arquivos_codigo": 1545,
-  "linhas_codigo": 337300,
+  "arquivos_total": 2174,
+  "arquivos_codigo": 1546,
+  "linhas_codigo": 337396,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 307,
+  "testes": 308,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 148
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 256,
-   "linhas": 35772
+   "arquivos": 257,
+   "linhas": 35855
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 35180
+   "linhas": 35193
   },
   "tailwind.config.ts": {
    "arquivos": 1,
