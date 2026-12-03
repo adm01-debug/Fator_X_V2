@@ -307,14 +307,14 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
       O commit `b684427` (PR #235, 28/11) trocou a mutação `simulate` por `previewAssignment`, que não grava. O plano registrava um resíduo: "as linhas fabricadas antes de 28/11 continuam na tabela — contá-las exige acesso ao banco". **Medido em 02/12: `public.prompt_experiment_runs` tem 0 linhas.** Não há dado fabricado para limpar, e o guardrail de promoção (`runs >= 50`) não pode ser satisfeito por medição falsa hoje. Resíduo que permanece: `promptExperimentService.recordRun` segue **sem chamador** — não removi, porque as etapas 128/129 (migrations, do dono) voltam a usá-la.
 - [ ] **128** — Marcar a origem de cada linha de `prompt_experiment_runs` — onda 3 — Crítica · **aprovação do dono**
 - [ ] **129** — Fazer a estatística e o guardrail de promoção contarem só medição real — onda 3 — Crítica · **aprovação do dono**
-- [ ] **130** — `VectorSearchResults`: ligar na busca semântica que já funciona, ou apagar a aba — onda 3 — Alta · **aprovação do dono**
-- [ ] **131** — `IngestionLogsPanel`: ligar nos eventos reais de ingestão — onda 3 — Alta
+- [x] **130** — `VectorSearchResults`: ligar na busca semântica que já funciona, ou apagar a aba — onda 3 — Alta · **ligado na busca real (`src/components/knowledge/VectorSearchResults.tsx`); teste `src/test/busca-vetorial-real.test.tsx`**
+- [x] **131** — `IngestionLogsPanel`: ligar nos eventos reais de ingestão — onda 3 — Alta · **`document_ingestion_events` via `listIngestionEvents` + Realtime, com os três estados; `mockLogs` e "Pipeline Health 99.8%" saíram. Teste `src/test/logs-ingestao-reais.test.tsx`**
 - [ ] **132** — `RealtimeVectorCharts`: o card que diz "Live" e não mede nada — onda 3 — Alta · **aprovação do dono**
 - [ ] **133** — `RagVersionControl`: histórico de versões de pipeline que nunca existiu — onda 3 — Alta · **aprovação do dono**
-- [ ] **134** — `MemoryModule`: o "% Prob. Hit" que muda a cada render — onda 3 — Alta
+- [x] **134** — `MemoryModule`: o "% Prob. Hit" que muda a cada render — onda 3 — Alta · **valor aleatório removido (`src/components/agent-builder/modules/MemoryModule.tsx:686`); teste `src/test/memoria-prob-hit.test.tsx`**
 - [ ] **135** — `PromptABTestDialog`: a "Arena de Teste A/B" que não chama LLM nenhuma — onda 3 — Alta · **aprovação do dono**
 - [ ] **136** — `ToolSuggestions`: "sugestão de IA" com três ferramentas fixas — onda 3 — Alta · **aprovação do dono**
-- [ ] **137** — `PromptModule`: parar de atribuir a uma IA um texto montado por `if` — onda 3 — Alta
+- [x] **137** — `PromptModule`: parar de atribuir a uma IA um texto montado por `if` — onda 3 — Alta · **prefixo `IA: `, toast falso, elogio constante e espera de 1500 ms removidos; heurística fica como rascunho editável. Teste `src/test/prompt-resumo-sem-falsa-ia.test.tsx`**
 - [ ] **138** — `RAGModule` e `DeployModule`: decidir o que fazer com os dois painéis rotulados "Simulado" — onda 3 — Média · **aprovação do dono**
 - [ ] **139** — `HibernatedDatabasesPanel`: tirar do código a lista de bancos a monitorar — onda 3 — Média · **aprovação do dono**
 - [ ] **140** — Triagem final do `Math.random` e guard para não reincidir — onda 3 — Média · **aprovação do dono**
