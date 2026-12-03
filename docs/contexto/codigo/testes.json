@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 283,
+ "total": 284,
  "por_tipo": {
   "contrato": 4,
   "e2e": 10,
   "pytest": 2,
-  "unit": 267
+  "unit": 268
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 240
+   "arquivos": 241
   },
   {
    "padrao": "outro",
@@ -532,6 +532,13 @@
     "src/lib/supabaseExtended.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/architecture-edge-callers.test.ts",
+   "tipo": "unit",
+   "linhas": 142,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "src/test/auditService-cobertura.test.ts",

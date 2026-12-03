@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8dafe0cb2a809f047c215fd2dd891afea2f2dcd5",
+  "sha": "fdeadba89c723897964c64823b148acd2a8e2cac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 12:33 UTC",
-  "files_total": 2150,
-  "code_files": 1912,
-  "code_lines": 378394
+  "generated_at": "2026-12-03 12:34 UTC",
+  "files_total": 2151,
+  "code_files": 1913,
+  "code_lines": 378536
  },
  "version": "1.3.2",
- "facts_hash": "20940939aae05f41",
+ "facts_hash": "dfa802c1f33dcdeb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 741,
+   ".ts": 742,
    ".tsx": 718,
    ".sql": 392,
    ".mjs": 49,
@@ -63535,8 +63535,8 @@
   },
   {
    "module": "src/test",
-   "files": 233,
-   "lines": 33380,
+   "files": 234,
+   "lines": 33522,
    "tables": [
     "tabela"
    ],
@@ -63564,6 +63564,7 @@
     "eslint",
     "fs",
     "lucide-react",
+    "node:child_process",
     "node:fs",
     "node:path",
     "node:url",
@@ -63606,6 +63607,7 @@
     "src/test/animated-counter.test.tsx",
     "src/test/app-sidebar.test.tsx",
     "src/test/architecture-dual-client.test.ts",
+    "src/test/architecture-edge-callers.test.ts",
     "src/test/auditService-cobertura.test.ts",
     "src/test/auth-context-signin.test.tsx",
     "src/test/auth-sessao-externa.test.ts",
@@ -63669,8 +63671,7 @@
     "src/test/geo-code-service.test.ts",
     "src/test/guardrails-ml-service.test.ts",
     "src/test/harvest-checkpoint-bulk-purge.test.ts",
-    "src/test/harvest-checkpoint-list.test.ts",
-    "src/test/harvest-checkpoint-purge.test.ts"
+    "src/test/harvest-checkpoint-list.test.ts"
    ]
   },
   {
@@ -108231,6 +108232,34 @@
     "name": "só existe uma implementação de syncExternalAuth"
    },
    {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "toda edge function publicada tem quem a chame"
+   },
+   {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "a varredura achou as functions (se der zero, o guard virou decoração)"
+   },
+   {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "nenhuma function sem chamador e sem justificativa"
+   },
+   {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "a lista de receptores inbound não apodrece"
+   },
+   {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "cada receptor inbound tem a justificativa escrita"
+   },
+   {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "as três do EDGE-DEAD-01 continuam com chamador"
+   },
+   {
+    "file": "src/test/architecture-edge-callers.test.ts",
+    "name": "migrate-helper não voltou ao repositório"
+   },
+   {
     "file": "src/test/auditService-cobertura.test.ts",
     "name": "logAudit"
    },
@@ -141863,6 +141892,7 @@
    "src/services/presets/credentialPresets.ts",
    "src/services/secretsRotationService.ts",
    "src/services/securityService.ts",
+   "src/test/architecture-edge-callers.test.ts",
    "src/test/upload-sem-upsert.test.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/breakerEvents.ts",
@@ -185109,6 +185139,28 @@
     "só existe uma implementação de syncExternalAuth"
    ]
   },
+  "src/test/architecture-edge-callers.test.ts": {
+   "path": "src/test/architecture-edge-callers.test.ts",
+   "lines": 142,
+   "is_test": true,
+   "rule_comments": [
+    "`scripts/edge-validation/` fica FORA da busca de propósito: o"
+   ],
+   "tests": [
+    "toda edge function publicada tem quem a chame",
+    "a varredura achou as functions (se der zero, o guard virou decoração)",
+    "nenhuma function sem chamador e sem justificativa",
+    "a lista de receptores inbound não apodrece",
+    "cada receptor inbound tem a justificativa escrita",
+    "as três do EDGE-DEAD-01 continuam com chamador",
+    "migrate-helper não voltou ao repositório"
+   ],
+   "side_effects": [
+    "invoke(",
+    "notify"
+   ],
+   "uses_service_role": true
+  },
   "src/test/auditService-cobertura.test.ts": {
    "path": "src/test/auditService-cobertura.test.ts",
    "lines": 160,
@@ -202021,10 +202073,19 @@
   }
  },
  "git": {
-  "sha": "8dafe0cb2a809f047c215fd2dd891afea2f2dcd5",
+  "sha": "fdeadba89c723897964c64823b148acd2a8e2cac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "fdeadba",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "test(arquitetura): guard que barra edge function sem chamador (#349)",
+    "files": [
+     "src/test/architecture-edge-callers.test.ts"
+    ]
+   },
    {
     "sha": "8dafe0c",
     "date": "2026-12-03",
@@ -202353,15 +202414,6 @@
      "supabase/functions/computer-use-execute/index.ts",
      "supabase/functions/geo-code/index.ts"
     ]
-   },
-   {
-    "sha": "fa0f264",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(ci): PR do inventario nao quebra quando o banco.json nao foi gerado (#289)",
-    "files": [
-     ".github/workflows/inventario-estado-semanal.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -202388,6 +202440,10 @@
    [
     "supabase/functions/agent-workflow-runner/index.ts",
     2
+   ],
+   [
+    "src/test/architecture-edge-callers.test.ts",
+    1
    ],
    [
     "supabase/functions/kb-analyze-gaps/index.ts",
@@ -202439,10 +202495,6 @@
    ],
    [
     "tests/rls/setup.ts",
-    1
-   ],
-   [
-    "vitest.rls.config.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8dafe0cb2a809f047c215fd2dd891afea2f2dcd5",
+  "commit": "fdeadba89c723897964c64823b148acd2a8e2cac",
   "branch": "main",
-  "data_commit": "2026-12-03T09:32:29-03:00",
+  "data_commit": "2026-12-03T09:32:43-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "fdeadba",
+    "data": "2026-12-03",
+    "assunto": "test(arquitetura): guard que barra edge function sem chamador (#349)"
+   },
    {
     "sha": "8dafe0c",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "d413842",
     "data": "2026-12-02",
     "assunto": "fix(automacao): cron-executor executa workflow/agent de verdade e passa a ser agendado (#295)"
-   },
-   {
-    "sha": "05ac47e",
-    "data": "2026-12-02",
-    "assunto": "fix(seguranca): agent_templates exige workspace do usuario e admin para publicar (#296)"
    }
   ],
-  "arquivos_mudados_7d": 311,
+  "arquivos_mudados_7d": 312,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 200
+    "commits": 201
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2145,
-  "arquivos_codigo": 1519,
-  "linhas_codigo": 332829,
+  "arquivos_total": 2146,
+  "arquivos_codigo": 1520,
+  "linhas_codigo": 332971,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 283,
+  "testes": 284,
   "workflows": 15,
   "scripts": 47,
   "docs_md": 147
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 233,
-   "linhas": 33380
+   "arquivos": 234,
+   "linhas": 33522
   },
   "src/tests": {
    "arquivos": 2,
