@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "98bec29aebeb429c59e2a803529f0164e4b4da09",
+  "commit": "2cce90332f55f26ec644b37f6a8ffad9156d0a65",
   "branch": "main",
-  "data_commit": "2026-12-03T13:32:34-03:00",
+  "data_commit": "2026-12-03T13:46:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2cce903",
+    "data": "2026-12-03",
+    "assunto": "fix: resgata o conteudo de 6 branches orfas sem PR (#357)"
+   },
    {
     "sha": "98bec29",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "742e7fe",
     "data": "2026-12-02",
     "assunto": "fix(dados): agente não nasce mais sem workspace nos três caminhos (etapa 083) (#309)"
-   },
-   {
-    "sha": "8d5bbbe",
-    "data": "2026-12-02",
-    "assunto": "feat(rbac): tela de time passa a atribuir papel a membro (etapa 057) (#302)"
    }
   ],
-  "arquivos_mudados_7d": 323,
+  "arquivos_mudados_7d": 330,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 53
+    "mudancas": 54
    },
    {
     "pasta": "package-lock.json",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -176,6 +176,10 @@
     "mudancas": 7
    },
    {
+    "pasta": "src/components/shared",
+    "mudancas": 7
+   },
+   {
     "pasta": ".github/workflows/edge-deploy.yml",
     "mudancas": 6
    },
@@ -188,18 +192,14 @@
     "mudancas": 6
    },
    {
-    "pasta": "src/components/shared",
-    "mudancas": 6
-   },
-   {
-    "pasta": "supabase/functions/geo-code",
+    "pasta": "supabase/functions/agent-workflow-runner",
     "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 53
+    "mudancas": 54
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -230,6 +230,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/edge-deploy.yml",
     "mudancas": 6
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "src/App.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 6
    },
    {
@@ -274,6 +274,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/pages/FineTuningPage.tsx",
     "mudancas": 4
-   },
-   {
-    "arquivo": "src/services/securityService.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 208
+    "commits": 209
    },
    {
     "autor": "dependabot[bot]",
@@ -310,21 +310,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2153,
-  "arquivos_codigo": 1526,
-  "linhas_codigo": 333938,
+  "arquivos_total": 2157,
+  "arquivos_codigo": 1530,
+  "linhas_codigo": 334398,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 118,
   "modulos": 73,
-  "componentes": 669,
+  "componentes": 670,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 328,
   "migrations": 389,
   "cron_jobs": 41,
-  "testes": 289,
+  "testes": 292,
   "workflows": 15,
   "scripts": 48,
   "docs_md": 147
@@ -475,8 +475,8 @@
    "linhas": 1540
   },
   "src/components": {
-   "arquivos": 566,
-   "linhas": 105737
+   "arquivos": 567,
+   "linhas": 105840
   },
   "src/config": {
    "arquivos": 10,
@@ -527,8 +527,8 @@
    "linhas": 1809
   },
   "src/test": {
-   "arquivos": 238,
-   "linhas": 33845
+   "arquivos": 241,
+   "linhas": 34075
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 140,
-   "linhas": 34865
+   "linhas": 34992
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -880,6 +880,7 @@
    "src/components/shared/GenerativeUI.tsx",
    "src/components/shared/LoadingSpinner.tsx",
    "src/components/shared/PaginationControls.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/super-cerebro/CerebroTabNav.tsx",
    "src/components/super-cerebro/tabs/HealthTab.tsx",
    "src/components/super-cerebro/tabs/SandboxTab.tsx",

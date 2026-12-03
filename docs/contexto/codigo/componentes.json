@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 669,
- "orfaos": 36,
+ "total": 670,
+ "orfaos": 37,
  "nomes_duplicados": {
   "AddressCard": [
    "src/components/datahub/RecordFieldRenderers.tsx",
@@ -5434,6 +5434,20 @@
    "orfao": true
   },
   {
+   "arquivo": "src/components/shared/QueryErrorState.tsx",
+   "exports": [
+    "QueryErrorState"
+   ],
+   "export_default": null,
+   "linhas": 103,
+   "dominio": "components/shared",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/shared/QuickActionsBar.tsx",
    "exports": [
     "QuickActionsBar"
@@ -7289,7 +7303,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 410,
+   "usado_por": 411,
    "orfao": false
   },
   {

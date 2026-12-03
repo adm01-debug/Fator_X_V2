@@ -39406,6 +39406,7 @@
     "rag-ingest",
     "rag-rerank",
     "rag-rerank-v2",
+    "skill-classify-llm",
     "slack-alert-dispatcher",
     "smolagent-runtime"
    ],
@@ -39722,7 +39723,7 @@
   {
    "nome": "check_budget",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 3
   },
   {
    "nome": "claim_due_cadence_enrollments",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98bec29aeb` · branch `main` · 2026-12-03 16:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2cce90332f` · branch `main` · 2026-12-03 16:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2165,7 +2165,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **EmbedInput** (`supabase/functions/rag-embed-v2/index.ts`, z.object):
   ```ts
-  { texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), }
+  { texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), // Etapa 098 do docs/qa/04-PLANO.md (SEC-10). So o caminho INTERNO le este campo: // quem chama com a chave de servico sabe para qual inquilino esta trabalhando, e // precisa dizer. No caminho autenticado ele e ignorado de proposito — lá o // workspace sai da filiacao do usuario, nunca do corpo do pedido. workspace_id: z.string().uuid().optional(), }
   ```
 - **IngestBodySchema** (`supabase/functions/rag-ingest/index.ts`, z.object):
   ```ts
@@ -3779,6 +3779,7 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/rag-ingest/index.ts` |
 | 1 | `supabase/functions/rag-rerank/index.ts` |
 | 1 | `supabase/functions/rag-rerank-v2/index.ts` |
+| 1 | `supabase/functions/skill-classify-llm/index.ts` |
 | 1 | `supabase/functions/smolagent-runtime/index.ts` |
 | 50 | `supabase/functions/synthetic-runner/index.ts` |
 | 1 | `supabase/functions/voice-session/index.ts` |
@@ -4067,6 +4068,8 @@ _nenhum item encontrado_
 |  aria-live= | `src/components/shared/ErrorBoundary.tsx` |
 | : return <AlertWidget key={i} widget={w} />;           case  | `src/components/shared/GenerativeUI.tsx` |
 | ⚠️ Falha no agente: ${row.event} | `src/components/shared/NotificationsDrawer.tsx` |
+|          className= | `src/components/shared/QueryErrorState.tsx` |
+|        className= | `src/components/shared/QueryErrorState.tsx` |
 | Synthetic check falhou | `src/components/shared/SyntheticAlertsMounter.tsx` |
 | Não foi possível descartar | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
@@ -4086,9 +4089,7 @@ _nenhum item encontrado_
 | Não foi possível carregar as skills sem descrição. | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | ; import { fetchInstallCapLedger } from  | `src/components/skills/SkillInstallCapLedgerCard.tsx` |
 | ; import { fetchAgentSkillLoads } from  | `src/components/skills/SkillOverflowAlertCard.tsx` |
-| ; import { fetchPromptEvidenceLedger } from  | `src/components/skills/SkillPromptEvidenceLedgerCard.tsx` |
-| Não foi possível copiar o prompt | `src/components/skills/SkillPromptSimulator.tsx` |
-| … +580 linhas — lista completa em `context.json` | |
+| … +582 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4124,7 +4125,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3319 testes em 261 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3337 testes em 264 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4287,6 +4288,7 @@ _nenhum item encontrado_
 | `src/test/network-status.test.ts` | 7 | useNetworkStatus · registers offline and online event listeners · cleans up event listeners on unmount · shows error toast when initially offline … |
 | `src/test/normalize-fold.test.ts` | 7 | stripDiacritics · remove acentos comuns PT-BR · preserva caracteres sem diacríticos · lida com null/undefined … |
 | `src/test/openclaw-compiler.test.ts` | 7 | compileAgentForOpenclaw · gera SOUL.md com system prompt e tom · lista guardrails ativos e ferramentas em AGENTS.md · cria um SKILL.md por ferramenta com filename normalizado … |
+| `src/test/query-error-state.test.tsx` | 7 | QueryErrorState · anuncia como alerta, não como status neutro · mostra a mensagem real do erro · usa o título padrão e aceita um título próprio … |
 | `src/test/rls-exigencia.test.ts` | 7 | rlsTestsRequired · exige quando CI está definido e nada foi dito explicitamente · não exige fora de CI · RLS_TESTS_REQUIRED vence CI nos dois sentidos … |
 | `src/test/skill-department-classifier-invariants.test.ts` | 7 | classificador de departamento — invariantes · monotonicidade: somar um termo do léxico nunca reduz o score daquele departamento · não acumula termos transversais: boilerplate puro nunca vira departamento de negócio · transversal jamais compete com um departamento de negócio com sinal … |
 | `src/test/skill-description-parity.test.ts` | 7 | paridade de placeholders frontend ↔ Edge Function · a Edge Function declara exatamente os mesmos marcadores · todo marcador da Edge é reconhecido como vazio pelo módulo canônico · marcadores dobrados não colidem em uma forma vazia inesperada … |
@@ -4311,6 +4313,7 @@ _nenhum item encontrado_
 | `src/test/genai-protocol-panel.test.tsx` | 6 | GenAIProtocolPanel · monta os atributos semanticos gen_ai a partir dos campos da tela · estima o custo pelo valor devolvido pela edge cost-calculator · cai na tabela local quando a edge cost-calculator esta indisponivel … |
 | `src/test/kanbanService.test.ts` | 6 | kanbanService · getGroupValue returns UNSTATUSED when property missing · getGroupValue normalizes case and trims · buildColumns preserves order and appends  … |
 | `src/test/knowledge-service.test.ts` | 6 | knowledgeService exports · module exports the documented public surface · knowledgeService types · exports at least 15 functions … |
+| `src/test/limite-corpo-em-bytes.test.ts` | 6 | limite de corpo — bytes, não unidades UTF-16 · o defeito existe: corpo sob o limite em .length e acima em bytes · o atalho de performance é seguro: bytes <= 3x unidades · não barra corpo legítimo pequeno … |
 | `src/test/local-graph-view.test.tsx` | 6 | LocalGraphView · mostra empty state quando não há links · renderiza nó central e periféricos in/out · clique em nó backlink chama setActiveNote com source_id … |
 | `src/test/model-router-service.test.ts` | 6 | modelRouterService · routeQuery falls back to local heuristic · routes simple queries to fast tier · routes complex queries to higher tier … |
 | `src/test/monitoring-service.test.ts` | 6 | monitoringService exports · module exports the documented public surface · monitoringService types · exports at least 9 functions … |
@@ -4339,6 +4342,7 @@ _nenhum item encontrado_
 | `src/test/memory-tiers.test.ts` | 5 | computeTier (Autograph) · pinned sempre retorna core · mapeia relevância aos 5 tiers · valores inválidos caem em archive … |
 | `src/test/notifications-drawer.test.tsx` | 5 | NotificationsDrawer · renders bell button · opens drawer and shows empty state · does not show mark-all-read when empty … |
 | `src/test/privacy-rights.test.ts` | 5 | lgpdService - direitos do titular · requestDeletion apenas registra o pedido, sem apagar dados · deleteMyData executa a exclusao de verdade · anonymizeMyData usa a acao anonymize com escopo all … |
+| `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
 | `src/test/relatedNotes.test.ts` | 5 | findRelatedNotes · excludes the active note itself · skips archived notes · boosts shared tags and wikilinks … |
 | `src/test/ri[REDACTED].test.tsx` | 5 | RiskRegisterPage — RPCs do registro de riscos · alimenta os indicadores com get_risk_summary · registra risco por register_risk em vez de insert direto na tabela · mostra o histórico e grava a revisão por review_risk … |
 | `src/test/schema-contract.test.ts` | 5 | contrato de schema entre código e banco · encontra arquivos para analisar · todo .rpc() referencia uma função existente no schema · todo .from() referencia uma tabela ou view existente no schema … |
@@ -4878,4 +4882,4 @@ _nenhum item encontrado_
 | permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata | `src/services/skillClassificationTimelineService.ts` |
 | * Leitura apenas: a agregação acontece no cliente porque ambos os conjuntos | `src/services/skillDemandService.ts` |
 | - `domain`: um departamento de negócio venceu por léxico próprio; | `src/services/skillDepartmentClassifier.ts` |
-| … +208 linhas — lista completa em `context.json` | |
+| … +214 linhas — lista completa em `context.json` | |

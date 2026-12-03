@@ -2682,6 +2682,9 @@
    "src/components/ui/button.tsx",
    "src/hooks/use-paginated-query.ts"
   ],
+  "src/components/shared/QueryErrorState.tsx": [
+   "src/components/ui/button.tsx"
+  ],
   "src/components/shared/SLOAlertsMounter.tsx": [
    "src/hooks/useSLOAlerts.ts"
   ],

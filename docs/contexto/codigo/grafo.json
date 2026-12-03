@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1237,
- "arestas": 5379,
+ "nos": 1238,
+ "arestas": 5380,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 412
+   "importado_por": 413
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -199,6 +199,7 @@
   "src/components/shared/GenerativeUI.tsx",
   "src/components/shared/LoadingSpinner.tsx",
   "src/components/shared/PaginationControls.tsx",
+  "src/components/shared/QueryErrorState.tsx",
   "src/components/super-cerebro/CerebroTabNav.tsx",
   "src/components/super-cerebro/tabs/HealthTab.tsx",
   "src/components/super-cerebro/tabs/SandboxTab.tsx",

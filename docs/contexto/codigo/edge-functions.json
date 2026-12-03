@@ -1977,7 +1977,7 @@
    "nome": "rag-embed-backfill",
    "entrada": "supabase/functions/rag-embed-backfill/index.ts",
    "arquivos": 1,
-   "linhas": 327,
+   "linhas": 337,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2008,7 +2008,7 @@
    "nome": "rag-embed-v2",
    "entrada": "supabase/functions/rag-embed-v2/index.ts",
    "arquivos": 2,
-   "linhas": 350,
+   "linhas": 373,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2265,14 +2265,18 @@
    "nome": "skill-classify-llm",
    "entrada": "supabase/functions/skill-classify-llm/index.ts",
    "arquivos": 2,
-   "linhas": 306,
+   "linhas": 353,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "workspace_members"
+   ],
+   "rpcs": [
+    "check_budget"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],

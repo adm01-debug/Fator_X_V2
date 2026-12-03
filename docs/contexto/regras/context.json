@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "98bec29aebeb429c59e2a803529f0164e4b4da09",
+  "sha": "2cce90332f55f26ec644b37f6a8ffad9156d0a65",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-03 16:34 UTC",
-  "files_total": 2158,
-  "code_files": 1919,
-  "code_lines": 379530
+  "generated_at": "2026-12-03 16:49 UTC",
+  "files_total": 2162,
+  "code_files": 1923,
+  "code_lines": 379990
  },
  "version": "1.3.2",
- "facts_hash": "c0cbf25ecfbad9fe",
+ "facts_hash": "f6c3d684598c5edd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,8 +278,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 745,
-   ".tsx": 719,
+   ".ts": 747,
+   ".tsx": 721,
    ".sql": 392,
    ".mjs": 51,
    ".js": 5,
@@ -61427,7 +61427,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 566,
+  "components_count": 567,
   "hooks": [
    {
     "name": "useContacts",
@@ -62351,8 +62351,8 @@
   },
   {
    "module": "src/components",
-   "files": 566,
-   "lines": 105737,
+   "files": 567,
+   "lines": 105840,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -63543,8 +63543,8 @@
   },
   {
    "module": "src/test",
-   "files": 238,
-   "lines": 33845,
+   "files": 241,
+   "lines": 34075,
    "tables": [
     "tabela"
    ],
@@ -63731,7 +63731,7 @@
   {
    "module": "supabase/functions",
    "files": 140,
-   "lines": 34865,
+   "lines": 34992,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -66224,6 +66224,7 @@
      "supabase/functions/rag-ingest/index.ts",
      "supabase/functions/rag-rerank-v2/index.ts",
      "supabase/functions/rag-rerank/index.ts",
+     "supabase/functions/skill-classify-llm/index.ts",
      "supabase/functions/slack-alert-dispatcher/index.ts",
      "supabase/functions/smolagent-runtime/index.ts",
      "tests/rls/personas.test.ts"
@@ -67865,7 +67866,8 @@
    ],
    "check_budget": [
     "src/services/budgetService.ts",
-    "supabase/functions/llm-gateway/index.ts"
+    "supabase/functions/llm-gateway/index.ts",
+    "supabase/functions/skill-classify-llm/index.ts"
    ],
    "claim_due_cadence_enrollments": [
     "supabase/functions/crm-cadence-runner/index.ts"
@@ -70366,7 +70368,7 @@
     "file": "supabase/functions/rag-embed-v2/index.ts",
     "name": "EmbedInput",
     "kind": "object",
-    "body": "{ texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), }",
+    "body": "{ texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), // Etapa 098 do docs/qa/04-PLANO.md (SEC-10). So o caminho INTERNO le este campo: // quem chama com a chave de servico sabe para qual inquilino esta trabalhando, e // precisa dizer. No caminho autenticado ele e ignorado de proposito — lá o // workspace sai da filiacao do usuario, nunca do corpo do pedido. workspace_id: z.string().uuid().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -73372,6 +73374,14 @@
    {
     "file": "src/components/shared/NotificationsDrawer.tsx",
     "msg": "⚠️ Falha no agente: ${row.event}"
+   },
+   {
+    "file": "src/components/shared/QueryErrorState.tsx",
+    "msg": "\n        className="
+   },
+   {
+    "file": "src/components/shared/QueryErrorState.tsx",
+    "msg": "\n      className="
    },
    {
     "file": "src/components/shared/SyntheticAlertsMounter.tsx",
@@ -77455,6 +77465,22 @@
    },
    {
     "file": "supabase/functions/_shared/validation.ts",
+    "text": "* Etapa 112 (SEC-07). O limite era comparado com `rawBody.length`, que conta unidades"
+   },
+   {
+    "file": "supabase/functions/_shared/validation.ts",
+    "text": "limite ficava frouxo em ate 3x — 10 MB declarados aceitavam quase 30 MB de verdade."
+   },
+   {
+    "file": "supabase/functions/_shared/validation.ts",
+    "text": "em UTF-8, cada unidade UTF-16 vira no maximo 3 bytes (par surrogado vira 4 bytes"
+   },
+   {
+    "file": "supabase/functions/_shared/validation.ts",
+    "text": "`MAX/3` unidades nao ha como passar do limite, e nao vale alocar. E `bytes >= length`"
+   },
+   {
+    "file": "supabase/functions/_shared/validation.ts",
     "text": "Returns raw body string for HMAC validation if needed."
    },
    {
@@ -77684,6 +77710,14 @@
    {
     "file": "supabase/functions/rag-embed-v2/embedder.ts",
     "text": "Estável, porém SEM significado semântico: nunca deve ser persistido."
+   },
+   {
+    "file": "supabase/functions/rag-embed-v2/index.ts",
+    "text": ".from('workspace_members').select('workspace_id').limit(1)"
+   },
+   {
+    "file": "supabase/functions/rag-embed-v2/index.ts",
+    "text": "`.limit(1)` sem `order()` devolve linha arbitraria para quem e membro de mais"
    },
    {
     "file": "supabase/functions/rag-embed-v2/index.ts",
@@ -112015,6 +112049,30 @@
     "name": "propaga o erro de leitura em vez de devolver lista vazia"
    },
    {
+    "file": "src/test/limite-corpo-em-bytes.test.ts",
+    "name": "limite de corpo — bytes, não unidades UTF-16"
+   },
+   {
+    "file": "src/test/limite-corpo-em-bytes.test.ts",
+    "name": "o defeito existe: corpo sob o limite em .length e acima em bytes"
+   },
+   {
+    "file": "src/test/limite-corpo-em-bytes.test.ts",
+    "name": "o atalho de performance é seguro: bytes <= 3x unidades"
+   },
+   {
+    "file": "src/test/limite-corpo-em-bytes.test.ts",
+    "name": "não barra corpo legítimo pequeno"
+   },
+   {
+    "file": "src/test/limite-corpo-em-bytes.test.ts",
+    "name": "content-length inválido não passa mais por NaN"
+   },
+   {
+    "file": "src/test/limite-corpo-em-bytes.test.ts",
+    "name": "o corpo lido é medido em bytes, não em .length"
+   },
+   {
     "file": "src/test/llm-gateway-providers.test.ts",
     "name": "normalizeOpenAIResponse"
    },
@@ -113811,6 +113869,34 @@
     "name": "preserva a interpolação de variáveis"
    },
    {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "QueryErrorState"
+   },
+   {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "anuncia como alerta, não como status neutro"
+   },
+   {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "mostra a mensagem real do erro"
+   },
+   {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "usa o título padrão e aceita um título próprio"
+   },
+   {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "não quebra com erro que não é Error"
+   },
+   {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "só mostra o botão quando há onRetry, e chama o onRetry"
+   },
+   {
+    "file": "src/test/query-error-state.test.tsx",
+    "name": "as duas variantes renderizam o alerta e a mensagem"
+   },
+   {
     "file": "src/test/queue-failure-summary.test.ts",
     "name": "toFailureCategory — normalização"
    },
@@ -114033,6 +114119,26 @@
    {
     "file": "src/test/quick-type-template-map.test.ts",
     "name": "mantém 4 invariantes em 500 cenários aleatórios determinísticos"
+   },
+   {
+    "file": "src/test/rag-embed-inquilino-contrato.test.ts",
+    "name": "rag-embed-v2 — inquilino do caminho interno"
+   },
+   {
+    "file": "src/test/rag-embed-inquilino-contrato.test.ts",
+    "name": "não busca workspace_members sem filtro de usuário"
+   },
+   {
+    "file": "src/test/rag-embed-inquilino-contrato.test.ts",
+    "name": "a consulta que sobrou é determinística (tem order estável)"
+   },
+   {
+    "file": "src/test/rag-embed-inquilino-contrato.test.ts",
+    "name": "aceita workspace_id no schema e só honra no caminho interno"
+   },
+   {
+    "file": "src/test/rag-embed-inquilino-contrato.test.ts",
+    "name": "o chamador interno com workspace em mãos passa o workspace"
    },
    {
     "file": "src/test/rag-pipeline-service.test.ts",
@@ -133604,6 +133710,10 @@
    },
    {
     "file": "supabase/functions/rag-rerank-v2/index.ts",
+    "limit": "1"
+   },
+   {
+    "file": "supabase/functions/skill-classify-llm/index.ts",
     "limit": "1"
    },
    {
@@ -161642,6 +161752,17 @@
     "function PaginationControls"
    ]
   },
+  "src/components/shared/QueryErrorState.tsx": {
+   "path": "src/components/shared/QueryErrorState.tsx",
+   "lines": 103,
+   "exports": [
+    "function QueryErrorState"
+   ],
+   "errors": [
+    "\n        className=",
+    "\n      className="
+   ]
+  },
   "src/components/shared/QuickActionsBar.tsx": {
    "path": "src/components/shared/QuickActionsBar.tsx",
    "lines": 49,
@@ -186818,6 +186939,35 @@
     "propaga o erro de leitura em vez de devolver lista vazia"
    ]
   },
+  "src/test/limite-corpo-em-bytes.test.ts": {
+   "path": "src/test/limite-corpo-em-bytes.test.ts",
+   "lines": 79,
+   "is_test": true,
+   "params": [
+    {
+     "name": "MAX",
+     "value": "10"
+    }
+   ],
+   "rule_comments": [
+    "* Mesma função que `_shared/validation.ts` aplica, reescrita aqui para ser exercida. */"
+   ],
+   "calc_fns": [
+    {
+     "name": "lerValidation",
+     "params": "",
+     "body": "const bruto = readFileSync( resolve(process.cwd(), 'supabase/functions/_shared/validation.ts'), 'utf-8', ); return bruto.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/\\/\\/[^\\n]*/g, '');"
+    }
+   ],
+   "tests": [
+    "limite de corpo — bytes, não unidades UTF-16",
+    "o defeito existe: corpo sob o limite em .length e acima em bytes",
+    "o atalho de performance é seguro: bytes <= 3x unidades",
+    "não barra corpo legítimo pequeno",
+    "content-length inválido não passa mais por NaN",
+    "o corpo lido é medido em bytes, não em .length"
+   ]
+  },
   "src/test/llm-gateway-providers.test.ts": {
    "path": "src/test/llm-gateway-providers.test.ts",
    "lines": 1012,
@@ -187581,6 +187731,23 @@
     "preserva a interpolação de variáveis"
    ]
   },
+  "src/test/query-error-state.test.tsx": {
+   "path": "src/test/query-error-state.test.tsx",
+   "lines": 79,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(alerta).toBeTruthy();\n    // A prova de que não é o papel de EmptyState:\n    expect(screen.queryByRole("
+   ],
+   "tests": [
+    "QueryErrorState",
+    "anuncia como alerta, não como status neutro",
+    "mostra a mensagem real do erro",
+    "usa o título padrão e aceita um título próprio",
+    "não quebra com erro que não é Error",
+    "só mostra o botão quando há onRetry, e chama o onRetry",
+    "as duas variantes renderizam o alerta e a mensagem"
+   ]
+  },
   "src/test/queue-failure-summary.test.ts": {
    "path": "src/test/queue-failure-summary.test.ts",
    "lines": 203,
@@ -187671,6 +187838,21 @@
     "respeita o limite e trata limites inválidos",
     "tolera grupos vazios, nulos e ids ausentes",
     "mantém 4 invariantes em 500 cenários aleatórios determinísticos"
+   ]
+  },
+  "src/test/rag-embed-inquilino-contrato.test.ts": {
+   "path": "src/test/rag-embed-inquilino-contrato.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "rule_comments": [
+    "antes do `.limit(`. O ramo interno não consulta a tabela mais."
+   ],
+   "tests": [
+    "rag-embed-v2 — inquilino do caminho interno",
+    "não busca workspace_members sem filtro de usuário",
+    "a consulta que sobrou é determinística (tem order estável)",
+    "aceita workspace_id no schema e só honra no caminho interno",
+    "o chamador interno com workspace em mãos passa o workspace"
    ]
   },
   "src/test/rag-pipeline-service.test.ts": {
@@ -191385,7 +191567,7 @@
   },
   "supabase/functions/_shared/validation.ts": {
    "path": "supabase/functions/_shared/validation.ts",
-   "lines": 217,
+   "lines": 264,
    "exports": [
     "interface ParseSuccess",
     "interface ParseFailure",
@@ -191417,6 +191599,10 @@
     }
    ],
    "rule_comments": [
+    "* Etapa 112 (SEC-07). O limite era comparado com `rawBody.length`, que conta unidades",
+    "limite ficava frouxo em ate 3x — 10 MB declarados aceitavam quase 30 MB de verdade.",
+    "em UTF-8, cada unidade UTF-16 vira no maximo 3 bytes (par surrogado vira 4 bytes",
+    "`MAX/3` unidades nao ha como passar do limite, e nao vale alocar. E `bytes >= length`",
     "Returns raw body string for HMAC validation if needed.",
     "* Parse raw body without JSON parsing (for webhook HMAC validation)."
    ]
@@ -196621,7 +196807,7 @@
   },
   "supabase/functions/rag-embed-backfill/index.ts": {
    "path": "supabase/functions/rag-embed-backfill/index.ts",
-   "lines": 327,
+   "lines": 337,
    "tables": [
     {
      "table": "chunks",
@@ -196769,7 +196955,7 @@
   },
   "supabase/functions/rag-embed-v2/index.ts": {
    "path": "supabase/functions/rag-embed-v2/index.ts",
-   "lines": 293,
+   "lines": 316,
    "tables": [
     {
      "table": "workspace_members",
@@ -196805,12 +196991,14 @@
     {
      "name": "EmbedInput",
      "kind": "object",
-     "body": "{ texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), }",
+     "body": "{ texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), // Etapa 098 do docs/qa/04-PLANO.md (SEC-10). So o caminho INTERNO le este campo: // quem chama com a chave de servico sabe para qual inquilino esta trabalhando, e // precisa dizer. No caminho autenticado ele e ignorado de proposito — lá o // workspace sai da filiacao do usuario, nunca do corpo do pedido. workspace_id: z.string().uuid().optional(), }",
      "refines": [],
      "chain": []
     }
    ],
    "rule_comments": [
+    ".from('workspace_members').select('workspace_id').limit(1)",
+    "`.limit(1)` sem `order()` devolve linha arbitraria para quem e membro de mais",
     "devolver resultados errados com aparência de confiança. Quem grava DEVE"
    ],
    "pagination": [
@@ -197229,7 +197417,22 @@
   },
   "supabase/functions/skill-classify-llm/index.ts": {
    "path": "supabase/functions/skill-classify-llm/index.ts",
-   "lines": 257,
+   "lines": 304,
+   "tables": [
+    {
+     "table": "workspace_members",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "workspace_members": [
+     "user_id",
+     "workspace_id"
+    ]
+   },
+   "rpc": [
+    "check_budget"
+   ],
    "zod": [
     {
      "name": "InputSchema",
@@ -197300,6 +197503,9 @@
     "verify_jwt = false é o padrão do deploy; a validação é feita aqui.",
     "Limite por usuário autenticado, não por IP: o identificador de IP",
     "Validação final contra a taxonomia. \"indefinido\" e qualquer alucinação"
+   ],
+   "pagination": [
+    "1"
    ]
   },
   "supabase/functions/skill-describe-llm/index.ts": {
@@ -202094,10 +202300,29 @@
   }
  },
  "git": {
-  "sha": "98bec29aebeb429c59e2a803529f0164e4b4da09",
+  "sha": "2cce90332f55f26ec644b37f6a8ffad9156d0a65",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2cce903",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix: resgata o conteudo de 6 branches orfas sem PR (#357)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "src/components/shared/QueryErrorState.tsx",
+     "src/test/limite-corpo-em-bytes.test.ts",
+     "src/test/query-error-state.test.tsx",
+     "src/test/rag-embed-inquilino-contrato.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/validation.ts",
+     "supabase/functions/agent-workflow-runner/index.ts",
+     "supabase/functions/rag-embed-backfill/index.ts",
+     "supabase/functions/rag-embed-v2/index.ts",
+     "supabase/functions/skill-classify-llm/index.ts"
+    ]
+   },
    {
     "sha": "98bec29",
     "date": "2026-12-03",
@@ -202408,16 +202633,6 @@
      "src/hooks/use2FA.ts",
      "src/test/use2fa.test.ts"
     ]
-   },
-   {
-    "sha": "d8400fc",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): openclaw-proxy resolve o workspace no servidor (etapa 010) (#314)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/openclaw-proxy/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -202430,12 +202645,48 @@
     4
    ],
    [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    3
+   ],
+   [
     "package.json",
     3
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    2
+    "src/components/shared/QueryErrorState.tsx",
+    1
+   ],
+   [
+    "src/test/limite-corpo-em-bytes.test.ts",
+    1
+   ],
+   [
+    "src/test/query-error-state.test.tsx",
+    1
+   ],
+   [
+    "src/test/rag-embed-inquilino-contrato.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/validation.ts",
+    1
+   ],
+   [
+    "supabase/functions/agent-workflow-runner/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/rag-embed-backfill/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/rag-embed-v2/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/skill-classify-llm/index.ts",
+    1
    ],
    [
     ".env.example",
@@ -202463,42 +202714,6 @@
    ],
    [
     "scripts/ci/audit-gate.mjs",
-    1
-   ],
-   [
-    "scripts/ci/audit-gate.unit.mjs",
-    1
-   ],
-   [
-    "src/components/knowledge/IngestionLogsPanel.tsx",
-    1
-   ],
-   [
-    "src/test/logs-ingestao-reais.test.tsx",
-    1
-   ],
-   [
-    "src/components/metrics/EmbeddingCoverageCard.tsx",
-    1
-   ],
-   [
-    "src/test/cobertura-embedding-sem-cron.test.ts",
-    1
-   ],
-   [
-    "src/test/eval-engine-gravacao-contrato.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/eval-engine-v2/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql",
-    1
-   ],
-   [
-    "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
     1
    ]
   ]

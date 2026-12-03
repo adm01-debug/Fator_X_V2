@@ -3160,13 +3160,13 @@
   },
   {
    "modulo": "components/shared",
-   "arquivos": 46,
+   "arquivos": 47,
    "testes": 0,
-   "linhas": 4392,
+   "linhas": 4495,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 39,
+   "componentes": 40,
    "hooks_locais": [
     "useAgentDrilldownStore",
     "useAuth",
@@ -7312,7 +7312,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 238,
+   "testes": 241,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
