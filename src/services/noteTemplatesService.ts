@@ -3,12 +3,12 @@
  * `notebook_note_templates`, além do utilitário para instanciar
  * uma nova nota a partir de um template.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { supabase } from "@/integrations/supabase/client";
-import { logger } from "@/lib/logger";
-import { applyTemplate, todayIso } from "@/lib/templateEngine";
-import { createNote, updateNote, type NotebookNote } from "@/services/notesService";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { supabase } from '@/integrations/supabase/client';
+import { logger } from '@/lib/logger';
+import { applyTemplate, todayIso } from '@/lib/templateEngine';
+import { createNote, updateNote, type NotebookNote } from '@/services/notesService';
 
 export interface NoteTemplate {
   id: string;
@@ -19,7 +19,7 @@ export interface NoteTemplate {
   title_pattern: string;
   body_md: string;
   tags: string[];
-  scope: "workspace" | "notebook";
+  scope: 'workspace' | 'notebook';
   is_builtin: boolean;
   created_by: string | null;
   created_at: string;
@@ -31,24 +31,24 @@ export async function listTemplates(
   collectionId?: string | null,
 ): Promise<NoteTemplate[]> {
   let q = supabaseExternal
-    .from("notebook_note_templates")
-    .select("*")
-    .eq("workspace_id", workspaceId);
+    .from('notebook_note_templates')
+    .select('*')
+    .eq('workspace_id', workspaceId);
   if (collectionId) {
     q = q.or(`collection_id.eq.${collectionId},collection_id.is.null`);
   }
-  const { data, error } = await q.order("is_builtin", { ascending: false }).order("name");
+  const { data, error } = await q.order('is_builtin', { ascending: false }).order('name');
   if (error) throw error;
   return (data ?? []) as NoteTemplate[];
 }
 
 export async function createTemplate(
-  input: Omit<NoteTemplate, "id" | "created_at" | "updated_at" | "is_builtin" | "created_by">,
+  input: Omit<NoteTemplate, 'id' | 'created_at' | 'updated_at' | 'is_builtin' | 'created_by'>,
 ): Promise<NoteTemplate> {
   const { data, error } = await supabaseExternal
-    .from("notebook_note_templates")
+    .from('notebook_note_templates')
     .insert({ ...input, is_builtin: false })
-    .select("*")
+    .select('*')
     .single();
   if (error) throw error;
   return data as NoteTemplate;
@@ -56,20 +56,25 @@ export async function createTemplate(
 
 export async function updateTemplate(
   id: string,
-  patch: Partial<Pick<NoteTemplate, "name" | "description" | "title_pattern" | "body_md" | "tags" | "scope" | "collection_id">>,
+  patch: Partial<
+    Pick<
+      NoteTemplate,
+      'name' | 'description' | 'title_pattern' | 'body_md' | 'tags' | 'scope' | 'collection_id'
+    >
+  >,
 ): Promise<NoteTemplate> {
   const { data, error } = await supabaseExternal
-    .from("notebook_note_templates")
+    .from('notebook_note_templates')
     .update(patch)
-    .eq("id", id)
-    .select("*")
+    .eq('id', id)
+    .select('*')
     .single();
   if (error) throw error;
   return data as NoteTemplate;
 }
 
 export async function deleteTemplate(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from("notebook_note_templates").delete().eq("id", id);
+  const { error } = await supabaseExternal.from('notebook_note_templates').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -83,7 +88,7 @@ export async function instantiateTemplate(params: {
 }): Promise<NotebookNote> {
   const ctx = {
     title: params.titleInput?.trim() || params.template.name,
-    user: params.userEmail ?? "",
+    user: params.userEmail ?? '',
   };
   const title = applyTemplate(params.template.title_pattern, ctx);
   const body = applyTemplate(params.template.body_md, ctx);
@@ -107,37 +112,38 @@ export async function openOrCreateDailyNote(params: {
 }): Promise<NotebookNote> {
   const today = todayIso();
   const { data: existing, error: findErr } = await supabaseExternal
-    .from("notebook_notes")
-    .select("*")
-    .eq("collection_id", params.collectionId)
-    .eq("is_daily", true)
-    .eq("note_date", today)
+    .from('notebook_notes')
+    .select('*')
+    .eq('collection_id', params.collectionId)
+    .eq('is_daily', true)
+    .eq('note_date', today)
     .maybeSingle();
   if (findErr) throw findErr;
   if (existing) return existing as NotebookNote;
 
   // Procurar template Daily Note built-in do workspace
-  const { data: tpl } = await supabaseExternal
-    .from("notebook_note_templates")
-    .select("*")
-    .eq("workspace_id", params.workspaceId)
-    .eq("name", "Daily Note")
+  const { data: tpl, error: erroTemplate } = await supabaseExternal
+    .from('notebook_note_templates')
+    .select('*')
+    .eq('workspace_id', params.workspaceId)
+    .eq('name', 'Daily Note')
     .maybeSingle();
+  if (erroTemplate) throw erroTemplate;
 
   const template = (tpl as NoteTemplate | null) ?? {
-    id: "",
+    id: '',
     workspace_id: params.workspaceId,
     collection_id: null,
-    name: "Daily Note",
+    name: 'Daily Note',
     description: null,
-    title_pattern: "{{date}}",
+    title_pattern: '{{date}}',
     body_md: `# {{date}}\n\n## 🎯 Foco do dia\n- \n\n## ✅ Tarefas\n- [ ] \n`,
-    tags: ["daily"],
-    scope: "workspace" as const,
+    tags: ['daily'],
+    scope: 'workspace' as const,
     is_builtin: true,
     created_by: null,
-    created_at: "",
-    updated_at: "",
+    created_at: '',
+    updated_at: '',
   };
 
   const note = await instantiateTemplate({
@@ -148,24 +154,30 @@ export async function openOrCreateDailyNote(params: {
   });
 
   const { data: updated, error: upErr } = await supabaseExternal
-    .from("notebook_notes")
+    .from('notebook_notes')
     .update({ is_daily: true, note_date: today })
-    .eq("id", note.id)
-    .select("*")
+    .eq('id', note.id)
+    .select('*')
     .single();
   if (upErr) {
-    logger.warn("daily.mark.failed", { error: upErr.message });
+    logger.warn('daily.mark.failed', { error: upErr.message });
     return note;
   }
   try {
-    await supabase.rpc("log_audit_entry", {
-      p_action: "note.daily.opened",
-      p_entity_type: "note",
+    // Best-effort de propósito, mas com log: handler vazio é proibido.
+    const { error: erroAuditoria } = await supabase.rpc('log_audit_entry', {
+      p_action: 'note.daily.opened',
+      p_entity_type: 'note',
       p_entity_id: note.id,
       p_metadata: { date: today },
     });
-  } catch {
-    /* audit best-effort */
+    if (erroAuditoria) {
+      logger.error('audit.note.daily.failed', { error: erroAuditoria.message });
+    }
+  } catch (e) {
+    logger.error('audit.note.daily.failed', {
+      error: e instanceof Error ? e.message : String(e),
+    });
   }
   return updated as NotebookNote;
 }
@@ -173,9 +185,8 @@ export async function openOrCreateDailyNote(params: {
 // ─── React Query hooks ────────────────────────────────────────────────
 export function useTemplates(workspaceId: string | null, collectionId: string | null) {
   return useQuery({
-    queryKey: ["note-templates", workspaceId, collectionId],
-    queryFn: () =>
-      workspaceId ? listTemplates(workspaceId, collectionId) : Promise.resolve([]),
+    queryKey: ['note-templates', workspaceId, collectionId],
+    queryFn: () => (workspaceId ? listTemplates(workspaceId, collectionId) : Promise.resolve([])),
     enabled: !!workspaceId,
     staleTime: 30_000,
   });
@@ -185,7 +196,7 @@ export function useCreateTemplate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createTemplate,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["note-templates"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['note-templates'] }),
   });
 }
 
@@ -194,7 +205,7 @@ export function useUpdateTemplate() {
   return useMutation({
     mutationFn: (v: { id: string; patch: Parameters<typeof updateTemplate>[1] }) =>
       updateTemplate(v.id, v.patch),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["note-templates"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['note-templates'] }),
   });
 }
 
@@ -202,6 +213,6 @@ export function useDeleteTemplate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deleteTemplate,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["note-templates"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['note-templates'] }),
   });
 }
