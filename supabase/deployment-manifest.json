@@ -250,8 +250,8 @@
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
-      "bytes": 10040,
-      "sha256": "81d0686286f7ea91a16bd6116fd699429db6a80e8646dea9c87042a4b4a748d8"
+      "bytes": 11481,
+      "sha256": "e98cc0008693a63affcb62ddc262ce16d4c677b09a3f885b3d3ac280c4a2e3e7"
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
@@ -1102,9 +1102,10 @@
       "name": "cron-executor",
       "entrypoint": "supabase/functions/cron-executor/index.ts",
       "verify_jwt": true,
-      "source_sha256": "7735a26d15022eb9e5c5d7f9932928a8b00e7d5503e9037f6ae7d4fda025cf78",
+      "source_sha256": "465c8d6c7175e006373975585b5fa14a8f0aba5583b1992ac805a21d937946bc",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/callerIdentity.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2668,5 +2669,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e15d450df25eceb1eca1173baa80233bd020dc0350b7a6d63bd90fc2c040946f"
+  "manifest_sha256": "9f9cb78b49f4a6e1dcaeb1b8f2a7d76815a7b35332db84912da96ac9f9cebba2"
 }

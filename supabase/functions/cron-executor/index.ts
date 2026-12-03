@@ -9,6 +9,7 @@ import {
   createRateLimitResponse,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { z } from 'https://esm.sh/zod@3.23.8';
 
 // Body vazio ou opcional — invocado por cron.
@@ -52,14 +53,37 @@ serve(async (req) => {
     }
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
+    // Etapa 008 do docs/qa/04-PLANO.md: o handler lia a service_role e executava
+    // agendamento de QUALQUER cliente sem estabelecer quem chamou — qualquer
+    // anonimo adiantava o lote de todos os workspaces. Dois chamadores legitimos:
+    // o job `cron-executor-tick` (x-cron-secret conferido no banco) e um usuario
+    // na tela, que so pode disparar os agendamentos do proprio workspace.
+    const caller = await identifyCaller(req, supabase, {
+      jobName: 'cron-executor-tick',
+      requireWorkspace: true,
+    });
+    if (caller.kind === 'denied') return caller.error;
+
     const now = new Date().toISOString();
 
     // Find all due schedules
-    const { data: dueSchedules, error: fetchError } = await supabase
+    let query = supabase
       .from('cron_schedules')
       .select('*')
       .eq('status', 'active')
-      .lte('next_run_at', now)
+      .lte('next_run_at', now);
+    // O job varre todos os workspaces por desenho; o usuario, somente o seu.
+    // `cron_schedules.workspace_id` so passou a ser preenchido agora
+    // (`src/services/cronSchedulerService.ts`), entao as linhas antigas tem nulo:
+    // filtrar so por workspace deixaria o botao "rodar agora" sem efeito nenhum
+    // para todo agendamento ja existente. A autoria cobre essas, sem abrir o
+    // agendamento de outro cliente.
+    if (caller.kind === 'user') {
+      query = query.or(
+        `workspace_id.eq.${caller.workspaceId},and(workspace_id.is.null,created_by.eq.${caller.userId})`,
+      );
+    }
+    const { data: dueSchedules, error: fetchError } = await query
       .order('next_run_at', { ascending: true })
       .limit(50);
 
@@ -88,6 +112,8 @@ serve(async (req) => {
             const targetConfig = schedule.target_config as Record<string, unknown>;
             const baseUrl =
               Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
+            // A validacao de `target_id` e a etapa 038, em PR propria: o plano
+            // proibe junta-la aqui porque impediria reverter uma sem a outra.
             const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
