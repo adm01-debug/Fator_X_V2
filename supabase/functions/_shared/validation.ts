@@ -1,5 +1,5 @@
-import { z, type ZodSchema, type ZodError } from "https://esm.sh/zod@3.23.8";
-import { errorResponse } from "./cors.ts";
+import { z, type ZodSchema, type ZodError } from 'https://esm.sh/zod@3.23.8';
+import { errorResponse } from './cors.ts';
 
 // Max request body size (10MB)
 const MAX_BODY_SIZE = 10 * 1024 * 1024;
@@ -22,13 +22,46 @@ export type ParseResult<T> = ParseSuccess<T> | ParseFailure;
 
 /**
  * P2-04: Check Content-Length before parsing body.
+ *
+ * Etapa 112 do `docs/qa/04-PLANO.md` (SEC-07). Esta checagem olha o que o cliente
+ * DECLARA, e por isso continua sendo a primeira de duas: ela e barata e rejeita antes
+ * de ler. Quem mede o que foi recebido e `parseBody`, abaixo.
+ *
+ * `parseInt` nao era validado: `content-length: abc` da `NaN`, e `NaN > MAX` e
+ * `false` — passava. `Number.isFinite` fecha isso.
  */
 function checkBodySize(req: Request): Response | null {
   const contentLength = req.headers.get('content-length');
-  if (contentLength && parseInt(contentLength, 10) > MAX_BODY_SIZE) {
-    return errorResponse(req, `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`, 413);
+  if (contentLength) {
+    const declarado = Number(contentLength);
+    if (Number.isFinite(declarado) && declarado > MAX_BODY_SIZE) {
+      return errorResponse(
+        req,
+        `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`,
+        413,
+      );
+    }
   }
   return null;
+}
+
+/**
+ * Tamanho real do corpo, em BYTES.
+ *
+ * Etapa 112 (SEC-07). O limite era comparado com `rawBody.length`, que conta unidades
+ * UTF-16, nao bytes: um corpo de acentuacao ou emoji tem mais bytes que unidades, e o
+ * limite ficava frouxo em ate 3x — 10 MB declarados aceitavam quase 30 MB de verdade.
+ *
+ * Medir em bytes custa uma copia do corpo, entao so medimos quando pode importar:
+ * em UTF-8, cada unidade UTF-16 vira no maximo 3 bytes (par surrogado vira 4 bytes
+ * para 2 unidades, ou seja 2 bytes por unidade). Logo `bytes <= 3 * length`: abaixo de
+ * `MAX/3` unidades nao ha como passar do limite, e nao vale alocar. E `bytes >= length`
+ * sempre, entao acima de `MAX` unidades ja esta grande demais, sem precisar medir.
+ */
+function excedeLimiteEmBytes(rawBody: string): boolean {
+  if (rawBody.length > MAX_BODY_SIZE) return true;
+  if (rawBody.length <= MAX_BODY_SIZE / 3) return false;
+  return new TextEncoder().encode(rawBody).byteLength > MAX_BODY_SIZE;
 }
 
 /**
@@ -38,10 +71,10 @@ function checkBodySize(req: Request): Response | null {
 export async function parseBody<T>(
   req: Request,
   schema: ZodSchema<T> | Record<string, ZodSchema<T>>,
-  options: { 
+  options: {
     returnRawBody?: boolean;
     defaultVersion?: string;
-  } = {}
+  } = {},
 ): Promise<ParseResult<T>> {
   const version = req.headers.get('x-api-version') || options.defaultVersion || 'v1';
 
@@ -53,10 +86,10 @@ export async function parseBody<T>(
   } else {
     activeSchema = (schema as Record<string, ZodSchema<T>>)[version];
     if (!activeSchema) {
-      return { 
-        data: null, 
+      return {
+        data: null,
         version,
-        error: errorResponse(req, `Unsupported API version: ${version}`, 400) 
+        error: errorResponse(req, `Unsupported API version: ${version}`, 400),
       };
     }
   }
@@ -71,11 +104,17 @@ export async function parseBody<T>(
 
   try {
     rawBody = await req.text();
-    if (rawBody.length > MAX_BODY_SIZE) {
+    // Mede o que foi RECEBIDO, em bytes. O header acima pode nao existir
+    // (`Transfer-Encoding: chunked`) ou ser mentira.
+    if (excedeLimiteEmBytes(rawBody)) {
       return {
         data: null,
         version,
-        error: errorResponse(req, `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`, 413),
+        error: errorResponse(
+          req,
+          `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`,
+          413,
+        ),
       };
     }
 
@@ -137,8 +176,10 @@ export async function getRawBody(req: Request): Promise<{ body: string; error: R
   }
 }
 
-function formatZodErrors(error: ZodError): Array<{ field: string; message: string; code?: string }> {
-  return error.issues.map(issue => ({
+function formatZodErrors(
+  error: ZodError,
+): Array<{ field: string; message: string; code?: string }> {
+  return error.issues.map((issue) => ({
     field: issue.path.join('.') || '(root)',
     message: issue.message,
     code: issue.code,
@@ -165,15 +206,19 @@ export const CommonSchemas = {
     limit: z.number().int().min(1).max(100).default(20),
   }),
 
-  sort: z.object({
-    field: z.string().min(1).max(100),
-    direction: z.enum(['asc', 'desc']).default('desc'),
-  }).optional(),
+  sort: z
+    .object({
+      field: z.string().min(1).max(100),
+      direction: z.enum(['asc', 'desc']).default('desc'),
+    })
+    .optional(),
 
-  dateRange: z.object({
-    from: z.string().datetime().optional(),
-    to: z.string().datetime().optional(),
-  }).optional(),
+  dateRange: z
+    .object({
+      from: z.string().datetime().optional(),
+      to: z.string().datetime().optional(),
+    })
+    .optional(),
 
   agentId: z.string().uuid().describe('Agent configuration ID'),
   workspaceId: z.string().uuid().describe('Workspace ID'),
@@ -185,12 +230,17 @@ export const CommonSchemas = {
   maxTokens: z.number().int().min(1).max(200000).default(4096),
 
   // P2-03: Message content has explicit max
-  messages: z.array(z.object({
-    role: z.enum(['system', 'user', 'assistant', 'tool']),
-    content: z.string().min(1).max(MAX_MESSAGE_CONTENT),
-    name: z.string().max(100).optional(),
-    tool_call_id: z.string().max(100).optional(),
-  })).min(1).max(100),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(['system', 'user', 'assistant', 'tool']),
+        content: z.string().min(1).max(MAX_MESSAGE_CONTENT),
+        name: z.string().max(100).optional(),
+        tool_call_id: z.string().max(100).optional(),
+      }),
+    )
+    .min(1)
+    .max(100),
 
   knowledgeQuery: z.object({
     query: z.string().min(1).max(2000),
@@ -199,10 +249,7 @@ export const CommonSchemas = {
     threshold: z.number().min(0).max(1).default(0.7),
   }),
 
-  memoryType: z.enum([
-    'short_term', 'episodic', 'semantic',
-    'user_profile', 'team', 'external',
-  ]),
+  memoryType: z.enum(['short_term', 'episodic', 'semantic', 'user_profile', 'team', 'external']),
 
   // Webhook event
   webhookEvent: z.object({
