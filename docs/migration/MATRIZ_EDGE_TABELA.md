@@ -47,7 +47,7 @@
 | `hf-autotrain` | `agent_traces`, `workspace_members` |
 | `image-analysis` | — |
 | `incident-orchestrator` | `agents`, `chaos_experiments`, `incident_playbooks` |
-| `kb-analyze-gaps` | `kb_query_gaps`, `oracle_history`, `workspace_members` |
+| `kb-analyze-gaps` | `kb_query_gaps`, `knowledge_bases`, `oracle_history`, `workspace_members` |
 | `kb-translate-article` | `kb_articles`, `kb_translations` |
 | `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members` |
 | `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members`, `workspace_secrets` |
@@ -152,7 +152,7 @@
 | `kb_articles` | `global-search`, `kb-translate-article` |
 | `kb_query_gaps` | `kb-analyze-gaps` |
 | `kb_translations` | `kb-translate-article` |
-| `knowledge_bases` | `cerebro-brain`, `cerebro-query`, `global-search` |
+| `knowledge_bases` | `cerebro-brain`, `cerebro-query`, `global-search`, `kb-analyze-gaps` |
 | `knowledge_entities` | `cerebro-brain` |
 | `knowledge_relations` | `cerebro-brain` |
 | `model_pricing` | `cost-calculator`, `llm-gateway` |

@@ -345,8 +345,8 @@
     },
     {
       "path": "supabase/functions/kb-analyze-gaps/index.ts",
-      "bytes": 5733,
-      "sha256": "cd4f1b747069d60230ff8a7a30bd78a73eac33ba8515c3cb1aa92aef524e89a6"
+      "bytes": 7767,
+      "sha256": "47c5add95ec39f64de625b13a31ad2aba45c4d35b34ea3687802fdbdc253a5ee"
     },
     {
       "path": "supabase/functions/kb-translate-article/index.ts",
@@ -1505,9 +1505,8 @@
       "name": "kb-analyze-gaps",
       "entrypoint": "supabase/functions/kb-analyze-gaps/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d0ada7a562d4d2d04dcd6b93ce5051861dc2713fcefac84246abbf29d96e6a02",
+      "source_sha256": "46ecc1ba85151d6c9e37b09c5a4c08754be4ea2089648ac40abeb8c8b6a1a190",
       "source_files": [
-        "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
         "supabase/functions/_shared/json.ts",
@@ -2670,5 +2669,5 @@
       ]
     }
   ],
-  "manifest_sha256": "02ee902f58d79277728b895c4a694e14146c137afc3eb264f41cff50731e1732"
+  "manifest_sha256": "7a3c1bfe74e6498c79cdd84c66c0183663f84b4dfc57c4a2fa716db7f45432c9"
 }
