@@ -49,8 +49,39 @@ function isOriginAllowed(o: string | null): boolean {
   if (ALLOWED_ORIGINS.includes(o)) return true;
   return ALLOWED_ORIGIN_PATTERNS.some((p) => p.test(o));
 }
+/**
+ * Etapa 114 do `docs/qa/04-PLANO.md` (SEC-09). O projeto oficial e
+ * `qdlnzopxrlsoljcrcmzv` (`supabase/config.toml:1`, `.env.example:10`) — nao e
+ * segredo, e o repo inteiro ja aponta so para ele.
+ */
+const PROJETO_DE_PRODUCAO = 'qdlnzopxrlsoljcrcmzv';
+
+function ehProjetoDeProducao(): boolean {
+  try {
+    return (Deno.env.get('SUPABASE_URL') ?? '').includes(PROJETO_DE_PRODUCAO);
+  } catch {
+    // Sem conseguir ler o ambiente, assume producao: a duvida tem de fechar a
+    // porta, nunca abrir.
+    return true;
+  }
+}
+
+/**
+ * Etapa 114 (SEC-09). Antes bastava `ENVIRONMENT=development` OU
+ * `DENO_ENV=development` para desligar a lista de origens permitidas das ~89
+ * functions e passar a ecoar QUALQUER origem. Nao havia nenhuma guarda ligando
+ * isso ao projeto: uma variavel trocada por engano no painel abria CORS em
+ * producao, de uma vez, para todas as edges.
+ *
+ * MEDIDO em 02/12/2026 (pg_net contra `slack-dlq-retry`, Origin de teste): a
+ * resposta do handler veio 405 com `vary: Origin` e SEM
+ * `access-control-allow-origin` — ou seja, o modo dev NAO esta ligado hoje em
+ * producao. O defeito era a distancia de uma variavel, e e essa distancia que
+ * esta guarda fecha.
+ */
 function isDevelopment(): boolean {
   try {
+    if (ehProjetoDeProducao()) return false;
     return (
       Deno.env.get('ENVIRONMENT') === 'development' || Deno.env.get('DENO_ENV') === 'development'
     );
@@ -60,9 +91,13 @@ function isDevelopment(): boolean {
 }
 export function getCorsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('Origin');
-  if (isDevelopment()) {
+  // Etapa 114 do `docs/qa/04-PLANO.md` pede a remocao do curinga, e ele sai:
+  // sem `Origin` nao existe pedido CORS, e o caminho final ja devolve os headers
+  // certos sem `Access-Control-Allow-Origin`. Assim nenhum caminho deste arquivo
+  // pode emitir `*` — nem se `isDevelopment()` for afrouxado um dia.
+  if (isDevelopment() && origin) {
     return {
-      'Access-Control-Allow-Origin': origin || '*',
+      'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Headers': ALLOWED_HEADERS,
       'Access-Control-Allow-Methods': ALLOWED_METHODS,
       'Access-Control-Max-Age': MAX_AGE,
