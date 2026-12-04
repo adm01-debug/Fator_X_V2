@@ -166,21 +166,24 @@ serve(async (req) => {
         return errorResponse(req, 'Invalid API key', 401);
       }
     } else {
-      // For 10/10 security, reject any webhook without auth_type if not public
-      if (!webhook.is_public) {
-        await logEvent(
-          supabase,
-          webhook.id,
-          req.method,
-          headers,
-          queryParams,
-          body,
-          sourceIp,
-          'rejected',
-          401,
-        );
-        return errorResponse(req, 'Authentication required', 401);
-      }
+      // Lista branca: só os três auth_type verificados acima passam. `'none'`,
+      // `'header'` e `'basic'` são permitidos pela CHECK da coluna, mas não têm
+      // verificação implementada — negar por padrão impede que um valor novo
+      // (ou um desses) entre sem credencial. `is_public` deixou de abrir
+      // exceção: o `path` já é gerado aleatoriamente e funciona como segredo
+      // fraco; webhook sem assinatura não tem caso de uso legítimo aqui.
+      await logEvent(
+        supabase,
+        webhook.id,
+        req.method,
+        headers,
+        queryParams,
+        body,
+        sourceIp,
+        'rejected',
+        401,
+      );
+      return errorResponse(req, `Unsupported auth_type: ${String(webhook.auth_type)}`, 401);
     }
 
     // Dedupe: se o provedor enviou um event id conhecido, ignora duplicatas.

@@ -475,8 +475,8 @@
     },
     {
       "path": "supabase/functions/rag-embed-backfill/index.ts",
-      "bytes": 19569,
-      "sha256": "bae52571d85fe3eaa906137d43f06db0e82d3122161fba7825616a9f3bb49bb6"
+      "bytes": 19678,
+      "sha256": "27e8094fe6a9a993b6f0e147a167e6653a12d19a3c15c7fa97d3587e6a68058a"
     },
     {
       "path": "supabase/functions/rag-embed-v2/embedder.ts",
@@ -640,8 +640,8 @@
     },
     {
       "path": "supabase/functions/webhook-receiver/index.ts",
-      "bytes": 7879,
-      "sha256": "9e42ebcd33ceab40ec34fc1518eb93e64a0da4ba4edaf8723d679064a9c4c00e"
+      "bytes": 8244,
+      "sha256": "8f9f2c352200f3bcdf0050966b94b9eb72117c0d2a6c1eee67bd0886f4b1725a"
     },
     {
       "path": "supabase/functions/whatsapp-outbound/index.ts",
@@ -1908,7 +1908,7 @@
       "name": "rag-embed-backfill",
       "entrypoint": "supabase/functions/rag-embed-backfill/index.ts",
       "verify_jwt": false,
-      "source_sha256": "7a878b478e10559dfae72f1ac0754d6487d8eb2b89fe98c1b0b187b640c2226c",
+      "source_sha256": "0841d83fe12e7ebc588d96e82594005d14245d63d819d3e02c7bc7d9c7c6b4f2",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2551,7 +2551,7 @@
       "name": "webhook-receiver",
       "entrypoint": "supabase/functions/webhook-receiver/index.ts",
       "verify_jwt": false,
-      "source_sha256": "1e37f4874a0ca3c7aad13343f58112d1280c04f7e8c117547adcedf566127605",
+      "source_sha256": "b929e0771823ebb80bf9b0c5c8487deefc824e4fa2b81b349f4507bafd50e410",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
@@ -2685,5 +2685,5 @@
       ]
     }
   ],
-  "manifest_sha256": "48c8fac92b3eb8d7d190921feebd3940a6fe38e8fa78888438bb8992eda8723e"
+  "manifest_sha256": "bdaa4afd651e769b25acc78e155da3b6dead2344a6896c099dad2c8ffab54751"
 }
