@@ -5,7 +5,8 @@
 // residuo. Nao falha o job: e sinal de limpeza, nao de isolamento entre clientes.
 const BASE = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const PER_PAGE = 1000;
+// Teto do GoTrue: per_page=1000 devolve HTTP 500; 200 e aceito.
+const PER_PAGE = 200;
 
 if (!BASE || !KEY) {
   console.log('::warning::SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY ausentes — contagem nao medida.');
