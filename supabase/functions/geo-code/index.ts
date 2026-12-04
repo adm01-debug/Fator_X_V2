@@ -12,17 +12,22 @@
  * Google Maps (GOOGLE_MAPS_API_KEY). Resposta normalizada:
  *   { ok, provider, data?: { latitude, longitude, formatted_address,
  *     place_name?, country?, state?, city?, postal_code? } }
- * verify_jwt=true (default). Origens: usuário autenticado ou X-API-Key ativa.
+ * Autenticacao feita AQUI, nao no gateway: o deploy passa --no-verify-jwt para
+ * as 89 functions (scripts/deploy-edge-functions.sh), entao verify_jwt=true no
+ * manifesto nao barra nada. Origens aceitas: X-API-Key ativa (cujo workspace
+ * vem da propria chave), ou JWT de usuario. Nao ha origem anonima.
  * ═══════════════════════════════════════════════════════════════
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { z } from '../_shared/mod.ts';
 import {
+  authenticateRequest,
+  createAdminClient,
   getCorsHeaders,
   handleCorsPreflight,
   validateApiKey,
-  getAuthUserId,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
 import { mapboxGeocode, mapboxReverse, googleGeocode, googleReverse } from './geo.ts';
 import type { GeoResult } from './geo.ts';
@@ -49,10 +54,24 @@ serve(async (req) => {
   }
 
   // Auth em cascata: X-API-Key → JWT de usuário → membro do workspace.
+  // Etapa 028 do `docs/qa/04-PLANO.md`: o terceiro nivel estava prometido no
+  // comentario e nao existia no codigo — o `workspace_id` era aceito no payload e
+  // nunca conferido. Agora todo chamador resolve um workspace antes de geocodificar.
   const claims = await validateApiKey(req);
   let userId: string | null = null;
-  if (!claims.valid) userId = await getAuthUserId(req);
-  if (!claims.valid && !userId) {
+  let callerWorkspaceId: string | null = claims.valid ? claims.workspaceId : null;
+
+  if (!claims.valid) {
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) {
+      // 401 do helper = sem token valido; 403 = logado mas sem workspace.
+      return auth.error;
+    }
+    userId = auth.user?.id ?? null;
+    callerWorkspaceId = auth.workspaceId;
+  }
+
+  if (!callerWorkspaceId) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
       headers: jsonHeaders,
@@ -67,7 +86,28 @@ serve(async (req) => {
         { status: 422, headers: jsonHeaders },
       );
     }
-    const { action } = parsed.data;
+    const { action, workspace_id: requestedWorkspaceId } = parsed.data;
+
+    // A API key ja e um recorte de workspace: aceitar `workspace_id` diferente no
+    // corpo seria deixar uma chave de um inquilino agir em nome de outro.
+    if (requestedWorkspaceId && requestedWorkspaceId !== callerWorkspaceId) {
+      if (claims.valid) {
+        return new Response(JSON.stringify({ error: 'workspace mismatch' }), {
+          status: 403,
+          headers: jsonHeaders,
+        });
+      }
+      const admin = createAdminClient();
+      const ehMembro = userId
+        ? await validateWorkspaceMembership(admin, userId, requestedWorkspaceId)
+        : false;
+      if (!ehMembro) {
+        return new Response(JSON.stringify({ error: 'not a workspace member' }), {
+          status: 403,
+          headers: jsonHeaders,
+        });
+      }
+    }
 
     if (action === 'health') {
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
