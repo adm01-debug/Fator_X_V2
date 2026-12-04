@@ -2,11 +2,11 @@
 // Popula embeddings vector(1536) em public.agent_memories_v2 e public.chunks para
 // linhas com embedding IS NULL. Executada via cron a cada 15 min (job
 // `rag-embed-backfill`, migration 20261204020000) e pós doc-parse, escopada por
-// document_id. Idempotente. Limite: 200 linhas/execução.
+// document_id ou por workspace_id. Idempotente. Limite: 200 linhas/execução.
 // Retry: chunks em 'pending' OU 'failed' com embed_attempts < 5 são reprocessados;
 // cada falha incrementa embed_attempts e grava o erro — sem reinício automático de
 // contagem (dead-letter em embed_attempts >= 5, evita loop infinito sem provedor).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -81,6 +81,180 @@ async function embedBatch(
   return { vectors, model: String(data.model ?? data.provider_used ?? 'unknown') };
 }
 
+// Registra falha de embedding num chunk, incrementando embed_attempts e
+// gravando o motivo. Falhas consecutivas elevam o contador até o limite (5):
+// quando o provedor volta, o chunk 'failed' com embed_attempts < 5 volta ao retry.
+async function markChunkFailure(admin: SupabaseClient, id: string, errMsg: string) {
+  const truncated = errMsg.slice(0, 500);
+  const { data: current } = await admin
+    .from('chunks')
+    .select('embed_attempts')
+    .eq('id', id)
+    .maybeSingle();
+  const attempts = ((current?.embed_attempts as number | undefined) ?? 0) + 1;
+  await admin
+    .from('chunks')
+    .update({
+      embedding_status: 'failed',
+      embed_attempts: attempts,
+      embed_last_error: truncated,
+      embed_last_attempt_at: new Date().toISOString(),
+    })
+    .eq('id', id);
+}
+
+/**
+ * Reprocessamento sob demanda de um workspace (card de cobertura de embeddings).
+ * Lê as pendências pelas RPCs `rag_embed_pending_*`, que checam o vínculo do
+ * usuário com o workspace — por isso as consultas aqui passam pela sessão do
+ * chamador, não pela service_role. A gravação do vetor continua pela service_role
+ * porque RLS de `agent_memories_v2`/`chunks` é de leitura para membros.
+ */
+async function runWorkspaceScoped(ctx: {
+  workspaceId: string;
+  req: Request;
+  admin: SupabaseClient;
+  userClient: SupabaseClient;
+  authHeader: string;
+  projectRef: string;
+}) {
+  // Cabeçalho do chamador: a RPC roda como ele, então `auth.uid()` e o vínculo
+  // com o workspace são os dele.
+  const userAdmin = ctx.userClient;
+  const cors = getCorsHeaders(ctx.req);
+  const memRes = await userAdmin.rpc('rag_embed_pending_memories', {
+    _workspace_id: ctx.workspaceId,
+  });
+  const chunkRes = await userAdmin.rpc('rag_embed_pending_chunks', {
+    _workspace_id: ctx.workspaceId,
+  });
+  if (memRes.error || chunkRes.error) {
+    const msg = memRes.error?.message ?? chunkRes.error?.message ?? 'unknown';
+    const unauthorized = /permission denied|violates row-level security/i.test(msg);
+    return new Response(JSON.stringify({ ok: false, error: msg }), {
+      status: unauthorized ? 403 : 500,
+      headers: { ...cors, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const memories = ((memRes.data ?? []) as MemoryRow[])
+    .filter((r: MemoryRow) => r.content && r.content.length >= 10)
+    .slice(0, MAX_ROWS);
+  const chunks = ((chunkRes.data ?? []) as MemoryRow[])
+    .filter((r: MemoryRow) => r.content && r.content.length >= 10)
+    .slice(0, MAX_ROWS);
+
+  let embedded = 0;
+  let failed = 0;
+
+  const markMemoryFailure = async (id: string, errMsg: string) => {
+    await ctx.admin
+      .from('agent_memories_v2')
+      .update({
+        embed_last_error: errMsg.slice(0, 500),
+        embed_last_attempt_at: new Date().toISOString(),
+      })
+      .eq('id', id);
+    // `increment_embed_attempt` não existe no schema: o contador sobe via update
+    // direto (a RLS bloqueia o membro de escrever, então é a service_role).
+    const { data: cur } = await ctx.admin
+      .from('agent_memories_v2')
+      .select('embed_attempts')
+      .eq('id', id)
+      .maybeSingle();
+    await ctx.admin
+      .from('agent_memories_v2')
+      .update({ embed_attempts: ((cur?.embed_attempts as number | undefined) ?? 0) + 1 })
+      .eq('id', id);
+  };
+
+  for (let i = 0; i < memories.length; i += BATCH_SIZE) {
+    const batch = memories.slice(i, i + BATCH_SIZE);
+    try {
+      const { vectors, model } = await embedBatch(
+        batch.map((r) => r.content.slice(0, 8000)),
+        ctx.authHeader,
+        ctx.projectRef,
+        ctx.workspaceId,
+      );
+      for (let j = 0; j < batch.length; j++) {
+        if (vectors[j].length !== EMBED_DIM) {
+          failed++;
+          await markMemoryFailure(batch[j].id, `invalid dim ${vectors[j].length}`);
+          continue;
+        }
+        const { error: upErr } = await ctx.admin
+          .from('agent_memories_v2')
+          .update({
+            embedding: vectors[j] as unknown as string,
+            embedding_model: model,
+            embed_last_error: null,
+          })
+          .eq('id', batch[j].id);
+        if (upErr) {
+          failed++;
+          await markMemoryFailure(batch[j].id, upErr.message);
+        } else embedded++;
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      failed += batch.length;
+      console.error('[rag-embed-backfill] workspace memory batch error:', msg);
+      for (const r of batch) await markMemoryFailure(r.id, msg);
+    }
+  }
+
+  for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
+    const batch = chunks.slice(i, i + BATCH_SIZE);
+    try {
+      const { vectors, model } = await embedBatch(
+        batch.map((r) => r.content.slice(0, 8000)),
+        ctx.authHeader,
+        ctx.projectRef,
+        ctx.workspaceId,
+      );
+      for (let j = 0; j < batch.length; j++) {
+        if (vectors[j].length !== EMBED_DIM) {
+          failed++;
+          await markChunkFailure(ctx.admin, batch[j].id, `invalid dim ${vectors[j].length}`);
+          continue;
+        }
+        const { error: upErr } = await ctx.admin
+          .from('chunks')
+          .update({
+            embedding: vectors[j] as unknown as string,
+            embedding_model: model,
+            embedded_at: new Date().toISOString(),
+            embedding_status: 'done',
+            embed_last_error: null,
+          })
+          .eq('id', batch[j].id);
+        if (upErr) {
+          failed++;
+          await markChunkFailure(ctx.admin, batch[j].id, upErr.message);
+        } else embedded++;
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      failed += batch.length;
+      console.error('[rag-embed-backfill] workspace chunk batch error:', msg);
+      for (const r of batch) await markChunkFailure(ctx.admin, r.id, msg);
+    }
+  }
+
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      workspace_id: ctx.workspaceId,
+      processed: embedded,
+      failed,
+      pending_memories: memories.length,
+      pending_chunks: chunks.length,
+    }),
+    { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } },
+  );
+}
+
 Deno.serve(async (req) => {
   const cors = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -100,7 +274,8 @@ Deno.serve(async (req) => {
   // internet disparava o backfill. Agora: service role (chamada interna) roda
   // global; o job agendado entra por `x-cron-secret` (identifyCaller, mesmo
   // portao de slack-rag-sync/queue-worker); usuario autenticado so pode escopar
-  // por um document_id do proprio workspace. Sem credencial valida, 401.
+  // por um document_id ou pelo workspace_id dele (membro verificado nas RPCs
+  // rag_embed_pending_*). Sem credencial valida, 401.
   const authHeaderRaw = req.headers.get('Authorization') ?? '';
   const bearer = authHeaderRaw.replace(/^Bearer\s+/i, '');
   const isInternal = bearer.length > 0 && bearer === serviceKey;
@@ -115,42 +290,49 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Registra falha de embedding num chunk, incrementando embed_attempts e
-  // gravando o motivo. Falhas consecutivas elevam o contador até o limite (5):
-  // quando o provedor volta, o chunk 'failed' com embed_attempts < 5 volta ao retry.
-  const markChunkFailure = async (id: string, errMsg: string) => {
-    const truncated = errMsg.slice(0, 500);
-    const { data: current } = await admin
-      .from('chunks')
-      .select('embed_attempts')
-      .eq('id', id)
-      .maybeSingle();
-    const attempts = ((current?.embed_attempts as number | undefined) ?? 0) + 1;
-    await admin
-      .from('chunks')
-      .update({
-        embedding_status: 'failed',
-        embed_attempts: attempts,
-        embed_last_error: truncated,
-        embed_last_attempt_at: new Date().toISOString(),
-      })
-      .eq('id', id);
-  };
-
   try {
-    // Body opcional: doc-rechunk invoca esta edge com { document_id } para
-    // escopar o embedding aos chunks daquele documento. Sem body (cron), o
-    // processamento é global.
-    const reqBody = (await req.json().catch(() => null)) as { document_id?: string } | null;
+    // Body opcional: doc-rechunk invoca com { document_id } para escopar o
+    // embedding aos chunks daquele documento; o card de cobertura invoca com
+    // { workspace_id } para reprocessar as pendencias do workspace. Sem body
+    // (cron), o processamento é global.
+    const reqBody = (await req.json().catch(() => null)) as {
+      document_id?: string;
+      workspace_id?: string;
+    } | null;
     const scopeDocumentId = reqBody?.document_id ?? null;
+    // workspace_id: reprocessamento sob demanda do card de cobertura. A
+    // service_role do processo continua global; o usuario autenticado e lido
+    // pelas RPCs rag_embed_pending_*, que checam o vinculo dele com o workspace.
+    const scopeWorkspaceId = reqBody?.workspace_id ?? null;
 
     // Usuario comum so processa documento do proprio workspace.
     if (!isInternal) {
-      if (!scopeDocumentId) {
+      if (!scopeDocumentId && !scopeWorkspaceId) {
         return new Response(
-          JSON.stringify({ ok: false, error: 'document_id obrigatorio para chamada de usuario' }),
+          JSON.stringify({
+            ok: false,
+            error: 'document_id ou workspace_id obrigatorio para chamada de usuario',
+          }),
           { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
         );
+      }
+      if (scopeWorkspaceId && scopeWorkspaceId !== callerWorkspaceId) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'workspace_id nao pertence ao usuario' }),
+          { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } },
+        );
+      }
+      if (!scopeDocumentId) {
+        return await runWorkspaceScoped({
+          workspaceId: scopeWorkspaceId as string,
+          req,
+          admin,
+          userClient: createClient(supabaseUrl, requireEnv('SUPABASE_ANON_KEY'), {
+            global: { headers: { Authorization: authHeaderRaw } },
+          }),
+          authHeader: `Bearer ${serviceKey}`,
+          projectRef,
+        });
       }
       const { data: doc } = await admin
         .from('documents')
@@ -291,7 +473,7 @@ Deno.serve(async (req) => {
           for (let j = 0; j < batch.length; j++) {
             if (vectors[j].length !== EMBED_DIM) {
               failed++;
-              await markChunkFailure(batch[j].id, `invalid dim ${vectors[j].length}`);
+              await markChunkFailure(admin, batch[j].id, `invalid dim ${vectors[j].length}`);
               continue;
             }
             const { error: upErr } = await admin
@@ -306,7 +488,7 @@ Deno.serve(async (req) => {
               .eq('id', batch[j].id);
             if (upErr) {
               failed++;
-              await markChunkFailure(batch[j].id, upErr.message);
+              await markChunkFailure(admin, batch[j].id, upErr.message);
             } else {
               processed++;
             }
@@ -315,7 +497,7 @@ Deno.serve(async (req) => {
           const msg = err instanceof Error ? err.message : String(err);
           failed += batch.length;
           console.error('[rag-embed-backfill] chunk batch error:', msg);
-          await Promise.all(batch.map((r) => markChunkFailure(r.id, msg)));
+          await Promise.all(batch.map((r) => markChunkFailure(admin, r.id, msg)));
           await new Promise((r) => setTimeout(r, 500));
         }
       }

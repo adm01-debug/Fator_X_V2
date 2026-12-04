@@ -17649,6 +17649,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      rag_embed_pending_chunks: {
+        Args: { _workspace_id: string }
+        Returns: {
+          content: string
+          id: string
+        }[]
+      }
+      rag_embed_pending_memories: {
+        Args: { _workspace_id: string }
+        Returns: {
+          content: string
+          id: string
+        }[]
+      }
       register_asset: {
         Args: {
           p_asset_type: Database["public"]["Enums"]["asset_type"]
