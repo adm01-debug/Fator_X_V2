@@ -74,7 +74,7 @@
 | `semantic-search` | `chunks`, `documents` |
 | `skill-classify-llm` | `workspace_members` |
 | `skill-describe-llm` | — |
-| `skill-harvester` | `skill_harvest_candidates`, `skill_harvest_runs` |
+| `skill-harvester` | `skill_harvest_candidates`, `skill_harvest_runs`, `user_roles` |
 | `slack-agent-notify` | `audit_events`, `slack_agent_notifications` |
 | `slack-alert-dispatcher` | `audit_events`, `slack_channel_routes`, `slack_dispatch_dlq`, `workspace_members` |
 | `slack-dlq-discard` | `slack_dispatch_dlq` |
@@ -188,6 +188,7 @@
 | `trace_events` | `bitrix24-webhook`, `llm-gateway`, `whatsapp-webhook` |
 | `traces` | `lgpd-manager` |
 | `usage_records` | `llm-gateway` |
+| `user_roles` | `skill-harvester` |
 | `voice_sessions` | `voice-session`, `voice-synthesize`, `voice-transcribe` |
 | `webhook_endpoints` | `webhook-receiver` |
 | `webhook_events` | `openclaw-webhook`, `webhook-receiver` |
