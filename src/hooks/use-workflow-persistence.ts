@@ -3,6 +3,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { CanvasNode, CanvasEdge } from '@/components/workflows/WorkflowCanvas';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -140,15 +141,9 @@ export function useWorkflowPersistence() {
         return workflowId;
       }
 
-      // Need workspace_id
-      const { data: memberData } = await supabaseExternal
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-
-      const workspaceId = memberData?.workspace_id;
+      // Etapa 102 do `docs/qa/04-PLANO.md`: o workflow nasce no workspace canonico
+      // do usuario. Sem `order()`, a criacao podia cair em outro workspace dele.
+      const workspaceId = await resolveWorkspaceId(user.id);
       if (!workspaceId) {
         toast.error('Workspace não encontrado');
         setSaving(false);

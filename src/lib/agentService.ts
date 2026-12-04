@@ -3,6 +3,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Tables, Database } from '@/integrations/supabase/types';
 import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 
 const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
@@ -43,6 +44,8 @@ export async function listUserWorkspaces(): Promise<WorkspaceOption[]> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  // workspace-members: uso legitimo — lista TODOS os workspaces do usuario, nao
+  // escolhe um. A escolha do ativo continua em `resolveWorkspaceId`.
   const { data, error } = await supabaseExternal
     .from('workspace_members')
     .select('workspace_id, workspaces(id, name)')
@@ -245,19 +248,24 @@ export async function getWorkspaceInfo() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
+  // Etapa 102 do `docs/qa/04-PLANO.md`: o workspace sai do resolvedor canonico
+  // (ordenado). So o `role` e lido aqui, e da linha desse mesmo workspace.
+  const workspaceId = await resolveWorkspaceId(user.id);
+  if (!workspaceId) return null;
+
+  // workspace-members: uso legitimo — le o `role` da linha do workspace ja
+  // resolvido por `resolveWorkspaceId`, nao escolhe workspace.
   const { data: member } = await supabaseExternal
     .from('workspace_members')
-    .select('workspace_id, role')
+    .select('role')
     .eq('user_id', user.id)
-    .limit(1)
+    .eq('workspace_id', workspaceId)
     .maybeSingle();
-
-  if (!member?.workspace_id) return null;
 
   const { data: workspace } = await supabaseExternal
     .from('workspaces')
     .select('name, plan, max_agents')
-    .eq('id', member.workspace_id)
+    .eq('id', workspaceId)
     .maybeSingle();
 
   const { count } = await supabaseExternal
@@ -269,7 +277,7 @@ export async function getWorkspaceInfo() {
     plan: (workspace?.plan ?? 'free') as string,
     maxAgents: workspace?.max_agents ?? 5,
     agentCount: count ?? 0,
-    role: member.role,
+    role: member?.role ?? null,
     email: user.email || '',
     userName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuário',
   };
