@@ -15,13 +15,14 @@ export interface CostEstimateResult {
   inputTokens: number;
   outputTokens: number;
   totalTokens: number;
-  costUsd: number;
-  costBrl: number;
+  /** `null` = modelo sem preço cadastrado em `model_pricing` (etapa 125). */
+  costUsd: number | null;
+  costBrl: number | null;
   estLatencyMs: number;
   pricing: {
     label: string;
     context_window: number;
-  };
+  } | null;
   loading: boolean;
 
   error?: string;
@@ -38,10 +39,7 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
     costUsd: 0,
     costBrl: 0,
     estLatencyMs: 500,
-    pricing: {
-      label: 'Gemini 2.5 Flash',
-      context_window: 1000000
-    },
+    pricing: null,
     loading: false
 
   });
@@ -89,24 +87,30 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
         logger.error('Error calculating cost on backend in useCostEstimate:', err);
         if (!isMounted) return;
         
-        // Fallback to local
+        // Backend fora: estimativa local só se o modelo tem preço; senão é
+        // desconhecido (null), nunca zero inventado.
         const pricing = getModelPrice(model);
         const localUsd = costFromTokens(pricing, inputTokens, outputTokens);
+        const conhecido = Number.isFinite(localUsd);
         
         setResult({
           inputTokens,
           outputTokens,
           totalTokens: inputTokens + outputTokens,
-          costUsd: localUsd,
-          costBrl: localUsd * USD_TO_BRL,
-          estLatencyMs: pricing.avg_latency_ms,
-          pricing: {
-            label: pricing.label,
-            context_window: pricing.context_window
-          },
+          costUsd: conhecido ? localUsd : null,
+          costBrl: conhecido ? localUsd * USD_TO_BRL : null,
+          estLatencyMs: pricing?.avg_latency_ms ?? 500,
+          pricing: pricing
+            ? {
+                label: pricing.label,
+                context_window: pricing.context_window
+              }
+            : null,
           loading: false,
 
-          error: 'Using local estimate fallback'
+          error: conhecido
+            ? 'Using local estimate fallback'
+            : 'Sem preço cadastrado para este modelo (model_pricing)'
         });
       }
     };

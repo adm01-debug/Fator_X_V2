@@ -77,13 +77,20 @@ export function AgentLivePreviewCard({ form }: Props) {
     toolsCount: 0,
   });
   const dailyExecs = 100;
-  const dailyUsd = cost.costUsd * dailyExecs;
-  const dailyBrl = cost.costBrl * dailyExecs;
+  // `null` = modelo sem preço em `model_pricing`: a UI mostra "sem preço" em vez
+  // de R$ 0,00 (que parecia custo medido).
+  const custoConhecido = cost.costUsd !== null && cost.costBrl !== null;
+  const dailyUsd = custoConhecido ? (cost.costUsd as number) * dailyExecs : null;
+  const dailyBrl = custoConhecido ? (cost.costBrl as number) * dailyExecs : null;
   const inputPct = cost.totalTokens > 0
     ? Math.round((cost.inputTokens / cost.totalTokens) * 100)
     : 50;
   const tier: 'low' | 'mid' | 'high' =
-    cost.costUsd < 0.01 ? 'low' : cost.costUsd < 0.05 ? 'mid' : 'high';
+    !custoConhecido || (cost.costUsd as number) < 0.01
+      ? 'low'
+      : (cost.costUsd as number) < 0.05
+        ? 'mid'
+        : 'high';
   const tierColor =
     tier === 'low' ? 'text-nexus-emerald'
     : tier === 'mid' ? 'text-nexus-amber'
@@ -168,8 +175,13 @@ export function AgentLivePreviewCard({ form }: Props) {
         </div>
 
         <div className={`font-mono text-meta ${tierColor}`}>
-          ~{cost.totalTokens.toLocaleString('pt-BR')} tokens · US$ {cost.costUsd.toFixed(4)} ·
-          {' '}R$ {cost.costBrl.toFixed(2).replace('.', ',')} · ~{(cost.estLatencyMs / 1000).toFixed(1)}s
+          ~{cost.totalTokens.toLocaleString('pt-BR')} tokens ·{' '}
+          {custoConhecido
+            ? `US$ ${(cost.costUsd as number).toFixed(4)} · R$ ${(cost.costBrl as number)
+                .toFixed(2)
+                .replace('.', ',')}`
+            : 'sem preço cadastrado'}{' '}
+          · ~{(cost.estLatencyMs / 1000).toFixed(1)}s
         </div>
 
         <div className="flex h-1.5 rounded-full overflow-hidden bg-secondary/40" aria-hidden>
@@ -183,9 +195,17 @@ export function AgentLivePreviewCard({ form }: Props) {
 
         <p className="text-meta text-muted-foreground pt-1.5 border-t border-border/30">
           Em {dailyExecs} execuções/dia:{' '}
-          <span className="font-mono text-foreground/80">US$ {dailyUsd.toFixed(2)}</span>
-          {' · '}
-          <span className="font-mono text-foreground/80">R$ {dailyBrl.toFixed(2).replace('.', ',')}/dia</span>
+          {dailyUsd === null || dailyBrl === null ? (
+            <span className="font-mono text-muted-foreground">sem preço cadastrado</span>
+          ) : (
+            <>
+              <span className="font-mono text-foreground/80">US$ {dailyUsd.toFixed(2)}</span>
+              {' · '}
+              <span className="font-mono text-foreground/80">
+                R$ {dailyBrl.toFixed(2).replace('.', ',')}/dia
+              </span>
+            </>
+          )}
         </p>
       </div>
 

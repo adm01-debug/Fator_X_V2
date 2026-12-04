@@ -42,19 +42,21 @@ interface TestResult {
   output_tokens: number;
   total_tokens: number;
   model_used: string;
-  cost_usd: number;
-  cost_brl: number;
+  cost_usd: number | null;
+  cost_brl: number | null;
   /** O gateway não tinha preço para o modelo: valor estimado pelo catálogo. */
   cost_estimated?: boolean;
   /** Quantas skills foram efetivamente enviadas para injeção no prompt. */
   skills_injected: number;
 }
 
-function formatBrl(brl: number): string {
+function formatBrl(brl: number | null): string {
+  if (brl === null || !Number.isFinite(brl)) return 'sem preço';
   if (brl < 0.01) return 'R$ <0,01';
   return `R$ ${brl.toFixed(brl < 1 ? 4 : 2).replace('.', ',')}`;
 }
-function formatUsd(usd: number): string {
+function formatUsd(usd: number | null): string {
+  if (usd === null || !Number.isFinite(usd)) return 'sem preço cadastrado';
   if (usd < 0.0001) return '$<0,0001';
   return `$${usd.toFixed(usd < 0.01 ? 5 : 4)}`;
 }
@@ -144,8 +146,11 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
       // Custo medido pelo gateway. Sem preço cadastrado vem undefined:
       // estimamos localmente e deixamos claro que é estimativa.
       const measuredCostUsd = typeof payload.cost_usd === 'number' ? payload.cost_usd : undefined;
-      const costUsd = measuredCostUsd ?? costFromTokens(getModelPrice(form.model), inputTokens, outputTokens);
-      const costIsEstimated = measuredCostUsd === undefined;
+      const localCostUsd = costFromTokens(getModelPrice(form.model), inputTokens, outputTokens);
+      // Sem `cost_usd` do gateway e sem preço no catálogo → desconhecido (null),
+      // nunca NaN/$0 nem número inventado.
+      const costUsd = measuredCostUsd ?? (Number.isFinite(localCostUsd) ? localCostUsd : null);
+      const costIsEstimated = measuredCostUsd === undefined && costUsd !== null;
 
       const r: TestResult = {
         response: String(payload.response ?? ''),
@@ -155,7 +160,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
         total_tokens: Number(payload.total_tokens ?? inputTokens + outputTokens),
         model_used: String(payload.model_used ?? form.model),
         cost_usd: costUsd,
-        cost_brl: costUsd * USD_TO_BRL,
+        cost_brl: costUsd === null ? null : costUsd * USD_TO_BRL,
         cost_estimated: costIsEstimated,
         // O servidor é a fonte da verdade (dedupe/sanitização/limite de 25).
         // Fallback para o total enviado apenas se o campo não vier na resposta.
@@ -296,11 +301,17 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
             />
             <MetricCard
               icon={<Wallet className="h-3.5 w-3.5" />}
-              label={result.cost_estimated ? 'Custo estimado' : 'Custo real'}
+              label={
+                result.cost_usd === null
+                  ? 'Custo'
+                  : result.cost_estimated
+                    ? 'Custo estimado'
+                    : 'Custo real'
+              }
               value={formatBrl(result.cost_brl)}
               hint={
                 result.cost_estimated
-                  ? `${formatUsd(result.cost_usd)} · sem preço cadastrado`
+                  ? `${formatUsd(result.cost_usd)} · estimado sem preço do gateway`
                   : formatUsd(result.cost_usd)
               }
               tone="emerald"

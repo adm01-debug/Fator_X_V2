@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SectionTitle, SliderField, InputField, ToggleField, ProgressBar } from '../ui';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { LightBarChart, LightLineChart, LightAreaChart } from '@/components/charts';
@@ -7,13 +7,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  listModelPrices,
+  listPricedModels,
   USD_TO_BRL,
   USD_TO_BRL_LABEL,
   estimateTokens,
   getModelPrice,
   costFromTokens,
   type ModelPrice,
+  type PricedModel,
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
 import { Calculator, TrendingDown, Zap, Check } from 'lucide-react';
@@ -43,13 +44,33 @@ export function BillingModule() {
   const projectedMonth = billing.projectedMonth;
   const budgetUsed = agent.monthly_budget ? (projectedMonth / agent.monthly_budget) * 100 : 0;
 
-  const currentModelPrice = getModelPrice(agent.model);
+  // Preço vem de `model_pricing` (etapa 125). Antes vinha de uma tabela fixa no
+  // front com modelos que o sistema não usa — custo projetado errado na tela.
+  const [pricedModels, setPricedModels] = useState<Array<ModelPrice | PricedModel> | null>(null);
+  useEffect(() => {
+    let ativo = true;
+    listPricedModels()
+      .then((rows) => {
+        if (ativo) setPricedModels(rows);
+      })
+      .catch(() => {
+        if (ativo) setPricedModels([]);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const currentModelPrice = useMemo(() => {
+    const doBanco = pricedModels?.find((p) => p.model === agent.model);
+    return doBanco ?? getModelPrice(agent.model);
+  }, [pricedModels, agent.model]);
 
   const simulation = useMemo(() => {
     const inputTokens = estimateTokens(simInput);
     const outputTokens = Math.max(100, Math.floor(simMaxTokens * 0.6));
-    return listModelPrices()
-      .map((p: ModelPrice) => {
+    return (pricedModels ?? [])
+      .map((p) => {
         const costUsd = costFromTokens(p, inputTokens, outputTokens);
         return {
           ...p,
@@ -57,15 +78,19 @@ export function BillingModule() {
           outputTokens,
           costUsd,
           costBrl: costUsd * USD_TO_BRL,
+          precificado: Number.isFinite(costUsd),
         };
       })
       .sort((a, b) => a.costUsd - b.costUsd);
-  }, [simInput, simMaxTokens]);
+  }, [pricedModels, simInput, simMaxTokens]);
 
+  // Sem preço em `model_pricing` a projeção inteira é desconhecida: melhor não
+  // mostrar número do que mostrar custo inventado.
   const trafficProjection = useMemo(() => {
     const inputTokens = estimateTokens(simInput);
     const outputTokens = Math.max(100, Math.floor(simMaxTokens * 0.6));
     const costPerInteraction = costFromTokens(currentModelPrice, inputTokens, outputTokens);
+    if (!Number.isFinite(costPerInteraction)) return [];
 
     const projection = [];
     let currentTraffic = dailyInteractions * 30;
@@ -83,14 +108,17 @@ export function BillingModule() {
   }, [dailyInteractions, monthlyGrowth, currentModelPrice, simInput, simMaxTokens]);
 
   const idealModel = useMemo(() => {
-    // Lógica para recomendar o modelo ideal baseada no custo projetado e latência
-    const candidates = simulation.filter((s) => s.avg_latency_ms < 2000); // Filtra por latência aceitável
+    // Só recomenda modelo com preço cadastrado; sem preço não há comparação.
+    const candidates = simulation.filter((s) => s.precificado && s.model !== agent.model);
     const bestValue = [...candidates].sort((a, b) => a.costUsd - b.costUsd)[0];
     return bestValue;
-  }, [simulation]);
+  }, [simulation, agent.model]);
 
-  const cheapest = simulation[0];
-  const fastest = [...simulation].sort((a, b) => a.avg_latency_ms - b.avg_latency_ms)[0];
+  const cheapest = simulation.find((s) => s.precificado);
+  const fastest = [...simulation].sort(
+    (a, b) => (a.avg_latency_ms ?? 0) - (b.avg_latency_ms ?? 0),
+  )[0];
+
 
   return (
     <div className="space-y-8">
@@ -296,7 +324,7 @@ export function BillingModule() {
                 <p className="text-body-sm font-semibold truncate">{cheapest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
-                ${cheapest.costUsd.toFixed(5)}
+                ${cheapest.costUsd.toFixed(5)} · {cheapest.label}
               </Badge>
             </div>
             <div className="rounded-lg border border-nexus-blue/30 bg-nexus-blue/5 p-3 flex items-center gap-3">
@@ -306,10 +334,17 @@ export function BillingModule() {
                 <p className="text-body-sm font-semibold truncate">{fastest.label}</p>
               </div>
               <Badge variant="outline" className="text-meta font-mono">
-                ~{(fastest.avg_latency_ms / 1000).toFixed(1)}s
+                {fastest.avg_latency_ms ? `~${(fastest.avg_latency_ms / 1000).toFixed(1)}s` : 'n/d'}
               </Badge>
             </div>
           </div>
+        )}
+
+        {simulation.length === 0 && (
+          <p className="text-body-sm text-muted-foreground">
+            Nenhum preço cadastrado em <code>model_pricing</code> — sem preço não há comparação
+            nem recomendação. Cadastre o custo por 1k tokens do modelo para liberar esta aba.
+          </p>
         )}
 
         <div className="overflow-x-auto -mx-6 px-6">
@@ -340,12 +375,14 @@ export function BillingModule() {
                   <td className="py-2 text-right text-muted-foreground capitalize">
                     {row.provider}
                   </td>
-                  <td className="py-2 text-right font-mono">${row.costUsd.toFixed(5)}</td>
-                  <td className="py-2 text-right font-mono text-muted-foreground">
-                    R$ {row.costBrl.toFixed(4).replace('.', ',')}
+                  <td className="py-2 text-right font-mono">
+                    {row.precificado ? `$${row.costUsd.toFixed(5)}` : '—'}
                   </td>
                   <td className="py-2 text-right font-mono text-muted-foreground">
-                    ~{(row.avg_latency_ms / 1000).toFixed(1)}s
+                    {row.precificado ? `R$ ${row.costBrl.toFixed(4).replace('.', ',')}` : 'sem preço cadastrado'}
+                  </td>
+                  <td className="py-2 text-right font-mono text-muted-foreground">
+                    {row.avg_latency_ms ? `~${(row.avg_latency_ms / 1000).toFixed(1)}s` : 'n/d'}
                   </td>
                 </tr>
               ))}
@@ -382,6 +419,16 @@ export function BillingModule() {
           />
         </div>
 
+        {trafficProjection.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground">
+            Seu modelo (<span className="font-mono text-foreground">{agent.model}</span>) não tem
+            preço cadastrado em <code>model_pricing</code> — a projeção de crescimento fica
+            desligada até o custo por 1k tokens ser cadastrado. Com o preço cadastrado, a
+            estimativa por interação é de {estimateTokens(simInput)} tokens de entrada +{' '}
+            {Math.max(100, Math.floor(simMaxTokens * 0.6))} de saída.
+          </p>
+        ) : (
+          <>
         {idealModel && (
           <div className="rounded-xl border-2 border-primary bg-primary/5 p-5 flex flex-col md:flex-row items-center gap-6">
             <div className="h-14 w-14 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
@@ -439,6 +486,8 @@ export function BillingModule() {
             tooltipFormatter={(v: number) => `$${v.toFixed(2)}`}
           />
         </div>
+          </>
+        )}
       </div>
 
       {/* Existing Projection */}

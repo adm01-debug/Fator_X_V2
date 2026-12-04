@@ -21,7 +21,7 @@ export interface SimulatedRun {
   status: 'success' | 'error';
   latency_ms: number;
   tokens_used: number;
-  cost_usd: number;
+  cost_usd: number | null;
   error_type?: SimulatedErrorType;
 }
 
@@ -33,7 +33,8 @@ export interface SimulationSummary {
   successRate: number;     // %
   avgLatency: number;      // ms
   p95Latency: number;      // ms
-  totalCost: number;       // USD
+  totalCost: number | null; // USD — null quando o modelo não tem preço cadastrado
+
   totalTokens: number;
   model: string;
   generatedAt: string;
@@ -69,6 +70,7 @@ export function simulateAgentRun(
   options: { customInput?: string } = {},
 ): SimulationSummary {
   const customInput = options.customInput?.trim();
+  // `null` = modelo sem preço em `model_pricing`: o custo simulado é desconhecido.
   const pricing = getModelPrice(agent.model ?? undefined);
 
   // Base estatística: usa traces reais se houver, senão defaults pelo modelo
@@ -82,7 +84,7 @@ export function simulateAgentRun(
 
   const avgLatencyBase = realLatencies.length > 0
     ? realLatencies.reduce((a, b) => a + b, 0) / realLatencies.length
-    : pricing.avg_latency_ms;
+    : (pricing?.avg_latency_ms ?? 1200);
   const avgTokensBase = realTokens.length > 0
     ? realTokens.reduce((a, b) => a + b, 0) / realTokens.length
     : 1100;
@@ -123,7 +125,8 @@ export function simulateAgentRun(
     // 60% input, 40% output (aprox)
     const inputTokens = Math.round(tokens * 0.6);
     const outputTokens = tokens - inputTokens;
-    const cost = isError ? 0 : costFromTokens(pricing, inputTokens, outputTokens);
+    const custoCalculado = costFromTokens(pricing, inputTokens, outputTokens);
+    const cost = isError ? 0 : Number.isFinite(custoCalculado) ? custoCalculado : null;
 
     runs.push({
       id: i + 1,
@@ -143,7 +146,9 @@ export function simulateAgentRun(
   const avgLatency = latencies.length > 0
     ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
     : 0;
-  const totalCost = runs.reduce((s, r) => s + r.cost_usd, 0);
+  const totalCost = runs.some((r) => r.cost_usd === null)
+    ? null
+    : runs.reduce((s, r) => s + (r.cost_usd ?? 0), 0);
   const totalTokens = runs.reduce((s, r) => s + r.tokens_used, 0);
 
   return {
@@ -156,7 +161,7 @@ export function simulateAgentRun(
     p95Latency: Math.round(p95(latencies)),
     totalCost,
     totalTokens,
-    model: agent.model ?? pricing.label,
+    model: agent.model ?? pricing?.label ?? 'desconhecido',
     generatedAt: new Date().toISOString(),
   };
 }

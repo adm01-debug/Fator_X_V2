@@ -40,15 +40,16 @@ interface SimResult {
   output_tokens: number;
   total_tokens: number;
   model_used: string;
-  cost_usd: number;
-  cost_brl: number;
+  cost_usd: number | null;
+  cost_brl: number | null;
   /** O gateway não tinha preço para o modelo: valor estimado pelo catálogo. */
   cost_estimated?: boolean;
 }
 
 const MAX_TOKENS = 800;
 
-function formatBrl(brl: number): string {
+function formatBrl(brl: number | null): string {
+  if (brl === null || !Number.isFinite(brl)) return 'sem preço';
   if (brl < 0.01) return 'R$ <0,01';
   return `R$ ${brl.toFixed(brl < 1 ? 4 : 2).replace('.', ',')}`;
 }
@@ -184,8 +185,10 @@ export function RealExamplePreview({
       // Custo medido pelo gateway. Sem preço cadastrado vem undefined:
       // estimamos localmente e deixamos claro que é estimativa.
       const measuredCostUsd = typeof p.cost_usd === 'number' ? p.cost_usd : undefined;
-      const costUsd = measuredCostUsd ?? costFromTokens(getModelPrice(form.model), inputTokens, outputTokens);
-      const costIsEstimated = measuredCostUsd === undefined;
+      const localCostUsd = costFromTokens(getModelPrice(form.model), inputTokens, outputTokens);
+      // Sem `cost_usd` do gateway e sem preço no catálogo → desconhecido (null).
+      const costUsd = measuredCostUsd ?? (Number.isFinite(localCostUsd) ? localCostUsd : null);
+      const costIsEstimated = measuredCostUsd === undefined && costUsd !== null;
 
       const r: SimResult = {
         response: String(p.response ?? ''),
@@ -195,7 +198,7 @@ export function RealExamplePreview({
         total_tokens: Number(p.total_tokens ?? inputTokens + outputTokens),
         model_used: String(p.model_used ?? form.model),
         cost_usd: costUsd,
-        cost_brl: costUsd * USD_TO_BRL,
+        cost_brl: costUsd === null ? null : costUsd * USD_TO_BRL,
         cost_estimated: costIsEstimated,
       };
       setResult(r);
