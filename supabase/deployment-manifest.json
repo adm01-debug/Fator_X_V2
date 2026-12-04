@@ -445,8 +445,8 @@
     },
     {
       "path": "supabase/functions/oracle-research/index.ts",
-      "bytes": 15291,
-      "sha256": "b73cadfb70f10ae576bdea82af5c3f80594b0077c61ae890c443c33145274ab8"
+      "bytes": 16419,
+      "sha256": "8c376850d5b3437c6c4387cc287ee0097e70407f60d2873afbf91199e560eeeb"
     },
     {
       "path": "supabase/functions/pg-net-smoke-test/index.ts",
@@ -1790,7 +1790,7 @@
       "name": "oracle-research",
       "entrypoint": "supabase/functions/oracle-research/index.ts",
       "verify_jwt": true,
-      "source_sha256": "4931a93ae3e398f597fa85f3e66bc012c415c2fe76987396c430f9af6c04122c",
+      "source_sha256": "dc7e55b09223ddd7bd6b84d1f438b9441fd4a6714456c4880b7cdbce560e42b0",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2679,5 +2679,5 @@
       ]
     }
   ],
-  "manifest_sha256": "bfd1746ce6598290875723ad49dc1068751bee2e1a36e8fcd7a3f02daae742a5"
+  "manifest_sha256": "8794ca9ed5842fee61aae6e4d799c4a0ffb9eb324abf4eb7168d029aa56ba6a0"
 }
