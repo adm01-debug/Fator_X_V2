@@ -15,7 +15,12 @@ export type TrainingMethod = 'lora' | 'qlora' | 'full';
 
 export interface DatasetConfig {
   source: DatasetSource;
-  min_quality_score: number;
+  /**
+   * Etapa 190/191 do docs/qa/04-PLANO.md: este campo foi REMOVIDO do contrato. A edge aceitava
+   * `min_quality_score` e nunca filtrava por ele — nem existe nota de qualidade em `agent_traces` para
+   * filtrar. Manter o campo no tipo era prometer um corte que ninguem aplica (e a tela mandava 0.7 numa
+   * escala que a edge declarava como 0-5). Quando existir nota por trace, o campo volta junto com o filtro.
+   */
   max_samples: number;
   task_type: TaskType;
 }
