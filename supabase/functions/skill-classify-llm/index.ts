@@ -29,7 +29,11 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { DEPARTMENT_HINT, isDepartment, SKILL_DEPARTMENTS } from './departments.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel, registrarConsumoLlm } from '../_shared/ai-provider.ts';
+
+const MODELO = aiModel('google/gemini-2.5-flash-lite');
+
+type SupabaseClientLike = Parameters<typeof registrarConsumoLlm>[0];
 
 /**
  * Teto próprio, mais alto que o preset `llm` (15/min).
@@ -263,6 +267,7 @@ async function chamarModelo(
   tool: unknown,
   toolName: string,
   corsHeaders: Record<string, string>,
+  consumo: { supabase: SupabaseClientLike; workspaceId: string; userId: string },
 ): Promise<Response | Record<string, unknown>> {
   const resposta = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
     method: 'POST',
@@ -271,7 +276,7 @@ async function chamarModelo(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: aiModel('google/gemini-2.5-flash-lite'),
+      model: MODELO,
       temperature: 0,
       messages: [
         { role: 'system', content: systemPrompt },
@@ -301,6 +306,13 @@ async function chamarModelo(
   }
 
   const payload = await resposta.json();
+  // Etapa 126: consumo da chamada paga vai para `usage_records`.
+  await registrarConsumoLlm(
+    consumo.supabase,
+    { caller: 'skill-classify-llm', workspaceId: consumo.workspaceId, userId: consumo.userId },
+    MODELO,
+    payload?.usage,
+  );
   const call = payload?.choices?.[0]?.message?.tool_calls?.[0];
   if (!call?.function?.arguments) {
     console.error(
@@ -335,6 +347,14 @@ Deno.serve(async (req) => {
     if (!userId || !workspaceId) {
       return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
     }
+    // Etapa 126: contexto de gravação de consumo repassado a `chamarModelo`.
+    const consumo = {
+      supabase: createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }),
+      workspaceId,
+      userId,
+    };
 
     // Limite por usuário autenticado, não por IP: o identificador de IP
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
@@ -372,6 +392,7 @@ Deno.serve(async (req) => {
         SUGGEST_TOOL,
         'sugerir_ferramentas',
         corsHeaders,
+        consumo,
       )) as unknown;
       if (sugestao instanceof Response) return sugestao;
       const tools = normalizarSugestoes(sugestao).filter(
@@ -422,6 +443,7 @@ Deno.serve(async (req) => {
       CLASSIFY_TOOL,
       'classificar_departamento',
       corsHeaders,
+      consumo,
     )) as { department?: unknown; confidence?: unknown; rationale?: unknown } | Response;
     if (veredito instanceof Response) return veredito;
 

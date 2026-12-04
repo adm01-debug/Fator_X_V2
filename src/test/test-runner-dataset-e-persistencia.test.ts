@@ -23,7 +23,7 @@ describe('etapas 178-181 — avaliação com dataset executa e é persistida', (
   });
 
   it('178: test_cases deixou de ser obrigatório, mas o refine exige um dos dois', () => {
-    expect(edge).toContain('})).max(50).optional(),');
+    expect(edge).toMatch(/\.max\(50\)\s*\n?\s*\.optional\(\),/);
     expect(edge).not.toContain('})).min(1).max(50),');
     expect(edge).toContain('.refine((d) => (d.test_cases?.length ?? 0) > 0 || !!d.dataset_id');
   });
