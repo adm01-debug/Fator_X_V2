@@ -120,8 +120,8 @@
     },
     {
       "path": "supabase/functions/_shared/scheduleTarget.ts",
-      "bytes": 3414,
-      "sha256": "178cf1a7e1bd41ad83230a8d3514ff124b2c3c42a3ac16e2828d6f6d9ead8daa"
+      "bytes": 3595,
+      "sha256": "b3e7ab2f9185e7e98415b4ef74e3af1f6c5c14dea6351a58183203ec51b30893"
     },
     {
       "path": "supabase/functions/_shared/security.ts",
@@ -545,8 +545,8 @@
     },
     {
       "path": "supabase/functions/skill-harvester/index.ts",
-      "bytes": 20770,
-      "sha256": "67790376ea5536c84903111ee176ef30f7e06aec8a168a02add942f3e6ad54a8"
+      "bytes": 21146,
+      "sha256": "c35ca452f900824971a513ee486805f79d261002dcacf33dabfae62136b317af"
     },
     {
       "path": "supabase/functions/skill-harvester/lib.ts",
@@ -1107,7 +1107,7 @@
       "name": "cron-executor",
       "entrypoint": "supabase/functions/cron-executor/index.ts",
       "verify_jwt": true,
-      "source_sha256": "82ea111a13a0389c226d85cc2d7f74f7bcfdca15aa31d53bd0adb3af148d4768",
+      "source_sha256": "ab6f70d9d06c65385c6c7d199319299bab787686af07fa7459e8e1aa615ff1fa",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/callerIdentity.ts",
@@ -2134,7 +2134,7 @@
       "name": "skill-harvester",
       "entrypoint": "supabase/functions/skill-harvester/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c678d5c17d50fd315f1c512b18f22cf092937813a9436469a0a9a6b2fed518eb",
+      "source_sha256": "2a427fba2afb39112c731ab0134284b5e8cec740d0139e442133bdc88b1174e5",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2685,5 +2685,5 @@
       ]
     }
   ],
-  "manifest_sha256": "57a89ba3c66c0685a84c1f159e81c67c47c1ee9fcdc6ee23df2b06adfc7e9d43"
+  "manifest_sha256": "11359037b507556c323cd6c11eb628cca63f148e218e035ddece4a9e7fe042ad"
 }
