@@ -30,7 +30,7 @@ import {
   checkRateLimit,
   createRateLimitResponse,
   fetchWithTimeout,
-  getAuthUserId,
+  authenticateRequest,
   getCorsHeaders,
   getRateLimitIdentifier,
   requireEnv,
@@ -236,8 +236,16 @@ Deno.serve(async (req) => {
 
   try {
     // verify_jwt = false é o padrão do deploy; a validação é feita aqui.
-    const userId = await getAuthUserId(req);
-    if (!userId) return json({ error: 'Não autenticado' }, 401, corsHeaders);
+    // Etapa 026 do `docs/qa/04-PLANO.md`: mesma correção da 025 — `getAuthUserId`
+    // não resolvia workspace, então qualquer conta logada gastava LLM. Paridade
+    // proposital com `skill-classify-llm`.
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const userId = auth.user?.id;
+    const workspaceId = auth.workspaceId;
+    if (!userId || !workspaceId) {
+      return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
+    }
 
     // Limite por usuário autenticado, não por IP: o identificador de IP
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
