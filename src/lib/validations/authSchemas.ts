@@ -2,7 +2,7 @@
  * Zod validation schemas for authentication routes.
  * Centralised validation = same rules in AuthPage and ResetPasswordPage.
  */
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 export const emailSchema = z
   .string()

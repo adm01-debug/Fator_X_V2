@@ -208,7 +208,7 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **056** — Criar o gate de dependências que separa runtime de dev e tem exceções versionadas — onda 1 — Alta (feito: `scripts/ci/audit-gate.mjs` + `audit-baseline.json` vazio + 7 testes. Sem ligar ao CI ainda — é a 055. Verificação do plano: sai 1 citando `zod`/GHSA-mrhx-c7xc-m3w5 e também `dompurify`/GHSA-hrxw-jjj6-2g2j, ambas altas de runtime que o `--audit-level=critical` deixava passar)
 - [?] **057** — Criar o caminho que atribui papel a um usuário — onda 1 — Alta · **aprovação do dono**
   PR #302 (aberta). Seletor de papel por membro em `src/pages/TeamPage.tsx`, sob `AccessControl permission="team.roles"`, e `removeMember` passando a apagar também a linha de `user_roles` (RBAC-08). **Achado durante a etapa:** `user_roles.role_key` tem FK para `roles(key)` e o catálogo vivo **não tem `agent_viewer`**, que o tipo `RoleKey` declara — por isso o seletor vem de `listRoles()` e não de lista fixa.
-- [ ] **058** — Ligar o gate novo no `Security Audit` do CI — onda 1 — Alta · **aprovação do dono**
+- [x] **058** — Ligar o gate novo no `Security Audit` do CI — onda 1 — Alta · **aprovação do dono**
 - [x] **059** — Fazer o build falhar quando o código lê variável de ambiente que ninguém define — onda 1 — Alta · **aprovação do dono**
 - [ ] **060** — Fechar a vulnerabilidade alta de runtime do `zod` no front-end — onda 1 — Alta · **aprovação do dono**
 - [?] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica

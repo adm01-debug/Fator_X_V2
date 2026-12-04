@@ -2,7 +2,7 @@
  * Zod schema para ResearchConfig — usado no ResearchSettingsDialog
  * para validação e coerção antes de persistir em localStorage.
  */
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 export const researchConfigSchema = z.object({
   defaultDepth: z.enum(['quick', 'standard', 'deep']),

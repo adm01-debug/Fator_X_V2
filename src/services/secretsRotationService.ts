@@ -1,6 +1,6 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 export type SecretCategory =
   | 'api_key'
