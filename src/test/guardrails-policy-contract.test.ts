@@ -125,3 +125,33 @@ describe('guardrails-engine — a policy salva chega ao motor', () => {
     expect(src, 'as regras passaram a vir do corpo').not.toMatch(/rules:\s*z\.array/);
   });
 });
+
+describe('etapa 175 — o front nao manda campo que o motor descarta', () => {
+  function ler(rel: string): string {
+    return readFileSync(resolve(process.cwd(), rel), 'utf-8');
+  }
+
+  it('o schema de entrada e .strict(), entao campo fora do contrato e 400', () => {
+    const src = semComentario(lerMotor());
+    const inicio = src.indexOf('const GuardrailInput = z');
+    expect(inicio, 'GuardrailInput nao encontrado').toBeGreaterThan(-1);
+    const fim = src.indexOf('type RailId', inicio);
+    const decl = src.slice(inicio, fim === -1 ? inicio + 400 : fim);
+    expect(decl, 'o schema voltou a descartar chave desconhecida em silencio').toContain('.strict()');
+    expect(decl, 'o schema perdeu o agent_id').toContain('agent_id');
+  });
+
+  it('o editor de policy nao manda rails e manda agent_id', () => {
+    const src = ler('src/components/agent-builder/GuardrailsPolicyEditor.tsx');
+    const chamada = src.slice(src.indexOf('invokeGuardrailsEngine('));
+    const corpo = chamada.slice(0, chamada.indexOf('})'));
+    expect(corpo, 'o editor voltou a mandar rails, que o motor ignora').not.toMatch(/\brails\s*:/);
+    expect(corpo, 'o editor nao manda agent_id — o teste rodaria com os defaults').toMatch(/agent_id/);
+  });
+
+  it('o console de teste so aceita a policy de um agente real', () => {
+    const src = ler('src/components/agent-builder/GuardrailsConfig.tsx');
+    expect(src, 'GuardrailsConfig perdeu a prop agentId').toMatch(/agentId\?:\s*string\s*\|\s*null/);
+    expect(src).toMatch(/agent_id:\s*agentId/);
+  });
+});

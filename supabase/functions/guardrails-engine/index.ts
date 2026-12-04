@@ -37,12 +37,18 @@ import {
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
-const GuardrailInput = z.object({
-  action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']),
-  text: z.string().max(50000).optional(),
-  agent_id: z.string().uuid().optional(),
-  context: z.record(z.unknown()).optional(),
-});
+// `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
+// zod descartava a chave em silêncio — o pedido voltava 200 com os quatro rails
+// avaliados e o botão de habilitar/desabilitar do editor não mudava o teste.
+// Agora campo fora do contrato é 400, em vez de preferência ignorada.
+const GuardrailInput = z
+  .object({
+    action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']),
+    text: z.string().max(50000).optional(),
+    agent_id: z.string().uuid().optional(),
+    context: z.record(z.unknown()).optional(),
+  })
+  .strict();
 
 type RailId = 'prompt_injection' | 'pii_detection' | 'toxicity' | 'secret_leakage';
 type RailAction = 'block' | 'warn' | 'log_only';
