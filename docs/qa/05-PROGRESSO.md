@@ -216,7 +216,11 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
   PR #303 **mergeada** (`4ab0a38f1`). `webhook-receiver` deixa de gravar os cabeçalhos da requisição em `webhook_events`: allowlist em `_shared/webhookHeaders.ts` (com teste), credencial e assinatura gravam só `<presente>`, `x-forwarded-for`/`x-real-ip` preservados porque a checagem de IP depende deles.
 - [x] **062** — Corrigir a mesma vulnerabilidade do `zod` nas 47 edge functions, que o `npm audit` não vê — onda 1 — Alta (feito: pin único `4.6.6` em `_shared/validation.ts`, 45 edges migradas para `{ z } from '../_shared/mod.ts'`, guard `scripts/ci/check-edge-zod-pin.mjs` no job `segredos`; `deno check` em 47 arquivos sem erro)
-- [ ] **063** — Limpar os cabeçalhos com credencial já gravados em `webhook_events` — onda 1 — Crítica · **aprovação do dono**
+- [?] **063** — Limpar os cabeçalhos com credencial já gravados em `webhook_events` — onda 1 — Crítica · **aprovação do dono**
+  MEDIDO em producao (Management API, 03/12): `SELECT count(*) FROM webhook_events WHERE headers ?|
+  array['authorization','x-api-key','x-signature','x-hub-signature-256','x-twilio-signature']` -> **0**.
+  Achado nao se confirma no dado: nenhum UPDATE de redacao e necessario, e nenhuma credencial de provedor
+  externo precisa de rotacao por este caminho. A prevencao ja esta em producao (etapa 061, PR #303).
 - [ ] **064** — `db-drift-check`: falhar quando não consegue verificar, em vez de sair 0 — onda 1 — Média · **aprovação do dono**
 - [?] **065** — Trocar a policy `webhook_events_all` por isolamento de workspace — onda 1 — Crítica · **aprovação do dono**
   MEDIDO em producao (Management API, 03/12): a `webhook_events_all` **ja nao existe**; as policies vigentes sao

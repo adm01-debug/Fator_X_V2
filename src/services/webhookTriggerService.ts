@@ -143,6 +143,10 @@ export function applyTransform(
 /*  CRUD Operations                                                    */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Etapa 067: `secret` e gerado pelo DEFAULT da coluna no servidor e nao tem grant de leitura para o
+ * cliente — por isso o insert nao pede RETURNING; devolve o id e o chamador recarrega pela view.
+ */
 export async function createWebhook(input: CreateWebhookInput): Promise<WebhookEndpoint> {
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData?.user?.id ?? null;
@@ -166,13 +170,20 @@ export async function createWebhook(input: CreateWebhookInput): Promise<WebhookE
     created_by: userId,
   };
 
-  const { data, error } = await fromTable('webhook_endpoints').insert(record).select().single();
+  const { data, error } = await fromTable('webhook_endpoints').insert(record).select('id').single();
   if (error) throw error;
-  return data as WebhookEndpoint;
+  return (await getWebhook((data as { id: string }).id)) as WebhookEndpoint;
 }
 
+/**
+ * Etapa 067: a coluna `secret` nao tem mais grant de SELECT para `authenticated`, entao ler a tabela
+ * com `select('*')` falha. Leitura pela view `webhook_endpoints_public`, que ja exclui o segredo;
+ * escrita continua na tabela.
+ */
 export async function listWebhooks(status?: WebhookStatus): Promise<WebhookEndpoint[]> {
-  let query = fromTable('webhook_endpoints').select('*').order('created_at', { ascending: false });
+  let query = fromTable('webhook_endpoints_public')
+    .select('*')
+    .order('created_at', { ascending: false });
 
   if (status) {
     query = query.eq('status', status);
@@ -184,7 +195,7 @@ export async function listWebhooks(status?: WebhookStatus): Promise<WebhookEndpo
 }
 
 export async function getWebhook(id: string): Promise<WebhookEndpoint | null> {
-  const { data, error } = await fromTable('webhook_endpoints')
+  const { data, error } = await fromTable('webhook_endpoints_public')
     .select('*')
     .eq('id', id)
     .maybeSingle();
@@ -199,10 +210,10 @@ export async function updateWebhook(
   const { data, error } = await fromTable('webhook_endpoints')
     .update({ ...updates, updated_at: new Date().toISOString() })
     .eq('id', id)
-    .select()
+    .select('id')
     .single();
   if (error) throw error;
-  return data as WebhookEndpoint;
+  return (await getWebhook((data as { id: string }).id)) as WebhookEndpoint;
 }
 
 export async function revokeWebhook(id: string): Promise<WebhookEndpoint> {

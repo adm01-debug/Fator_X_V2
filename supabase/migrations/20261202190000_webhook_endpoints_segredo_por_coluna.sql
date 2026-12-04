@@ -13,8 +13,29 @@
 --
 -- Nao afeta a ingestao: a edge webhook-receiver le com service_role, que ignora RLS e mantem o grant.
 
-REVOKE SELECT (secret) ON public.webhook_endpoints FROM anon, authenticated;
-REVOKE UPDATE (secret) ON public.webhook_endpoints FROM authenticated;
+-- Mecanica (validada em producao dentro de transacao com ROLLBACK): o GRANT de tabela e MAIOR que o de
+-- coluna. Enquanto anon/authenticated tiverem SELECT na TABELA, revogar a coluna secret nao tem efeito.
+-- O caminho que funciona: derrubar o grant de tabela e re-conceder coluna por coluna, menos secret.
+REVOKE ALL ON public.webhook_endpoints FROM anon;
+REVOKE ALL ON public.webhook_endpoints FROM authenticated;
+
+GRANT SELECT (id, name, description, path, methods, auth_type, auth_config, status, target_type,
+              target_id, target_config, transform_script, rate_limit_per_minute, request_count,
+              last_triggered_at, ip_whitelist, headers_filter, created_by, workspace_id, user_id,
+              created_at, updated_at, is_public)
+  ON public.webhook_endpoints TO authenticated;
+GRANT INSERT (name, description, path, secret, methods, auth_type, auth_config, status, target_type,
+              target_id, target_config, transform_script, rate_limit_per_minute, ip_whitelist,
+              headers_filter, created_by, workspace_id, user_id)
+  ON public.webhook_endpoints TO authenticated;
+GRANT UPDATE (name, description, path, methods, auth_type, auth_config, status, target_type,
+              target_id, target_config, transform_script, rate_limit_per_minute, ip_whitelist,
+              headers_filter, workspace_id, user_id, updated_at, is_public)
+  ON public.webhook_endpoints TO authenticated;
+GRANT DELETE ON public.webhook_endpoints TO authenticated;
+
+-- anon nao escreve em webhook_endpoints; so a view (abaixo) e publica.
+GRANT SELECT (id) ON public.webhook_endpoints TO anon;
 
 -- A tela (src/services/webhookTriggerService.ts) le desta view; o segredo nao esta exposto nela.
 CREATE OR REPLACE VIEW public.webhook_endpoints_public
@@ -26,12 +47,9 @@ FROM public.webhook_endpoints;
 
 GRANT SELECT ON public.webhook_endpoints_public TO authenticated;
 
--- O insert do cliente (createWebhook) manda `secret`; sem esta coluna o webhook nasceria sem segredo.
--- O DEFAULT gera no servidor e o valor nao volta no RETURNING (grant de SELECT da coluna continua revogado);
--- quem precisa do valor e a edge, com service_role.
-ALTER TABLE public.webhook_endpoints ALTER COLUMN secret DROP NOT NULL;
-GRANT INSERT (secret) ON public.webhook_endpoints TO authenticated;
-ALTER TABLE public.webhook_endpoints ALTER COLUMN secret SET DEFAULT encode(gen_random_bytes(32), 'hex');
+-- O webhook nasce com segredo gerado no servidor, e nao com um valor escolhido pelo cliente.
+ALTER TABLE public.webhook_endpoints
+  ALTER COLUMN secret SET DEFAULT encode(gen_random_bytes(32), 'hex');
 
 -- Rotacao do segredo no servidor: so admin do workspace do webhook, e o valor volta UMA vez para ele
 -- (SECURITY DEFINER contorna o grant revogado sem abri-lo para o resto do cliente).
