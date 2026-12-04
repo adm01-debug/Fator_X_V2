@@ -116,6 +116,8 @@ jobs:
         run: node scripts/ci/check-edge-zod-pin.mjs
       - name: Workspace ativo do front resolvido so no resolvedor canonico
         run: node scripts/ci/check-workspace-resolution.mjs
+      - name: Variavel VITE_* lida no codigo existe no .env.example (etapa 059)
+        run: node scripts/ci/check-env-vars.mjs
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)

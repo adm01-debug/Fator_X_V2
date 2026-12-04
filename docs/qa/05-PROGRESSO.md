@@ -209,7 +209,7 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [?] **057** — Criar o caminho que atribui papel a um usuário — onda 1 — Alta · **aprovação do dono**
   PR #302 (aberta). Seletor de papel por membro em `src/pages/TeamPage.tsx`, sob `AccessControl permission="team.roles"`, e `removeMember` passando a apagar também a linha de `user_roles` (RBAC-08). **Achado durante a etapa:** `user_roles.role_key` tem FK para `roles(key)` e o catálogo vivo **não tem `agent_viewer`**, que o tipo `RoleKey` declara — por isso o seletor vem de `listRoles()` e não de lista fixa.
 - [ ] **058** — Ligar o gate novo no `Security Audit` do CI — onda 1 — Alta · **aprovação do dono**
-- [ ] **059** — Fazer o build falhar quando o código lê variável de ambiente que ninguém define — onda 1 — Alta · **aprovação do dono**
+- [x] **059** — Fazer o build falhar quando o código lê variável de ambiente que ninguém define — onda 1 — Alta · **aprovação do dono**
 - [ ] **060** — Fechar a vulnerabilidade alta de runtime do `zod` no front-end — onda 1 — Alta · **aprovação do dono**
 - [?] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
   PR #303 (aberta). `webhook-receiver` deixa de gravar os cabeçalhos da requisição em `webhook_events`: allowlist em `_shared/webhookHeaders.ts` (com teste), credencial e assinatura gravam só `<presente>`, `x-forwarded-for`/`x-real-ip` preservados porque a checagem de IP depende deles.
