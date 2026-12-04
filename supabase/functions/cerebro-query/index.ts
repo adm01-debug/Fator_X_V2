@@ -8,6 +8,7 @@ import {
   jsonResponse,
   errorResponse,
   checkRateLimit,
+  checkRateLimitShared,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
@@ -79,6 +80,14 @@ serve(async (req) => {
 
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.oracle);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Etapa 116: o limite acima conta por isolate (não é teto de custo). O
+    // compartilhado conta no Postgres, para todos os isolates.
+    const sharedCheck = await checkRateLimitShared(
+      supabase,
+      getRateLimitIdentifier(req, user.id),
+      RATE_LIMITS.oracle,
+    );
+    if (!sharedCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     const rawBody = await req.json().catch(() => null);
     const parsedBody = CerebroBodySchema.safeParse(rawBody);

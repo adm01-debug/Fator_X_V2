@@ -7,22 +7,32 @@
  * stop_on_no_gaps, synthesis_model, language, include_internal.
  */
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { fetchWithTimeout } from "../_shared/retry.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  checkRateLimit,
+  checkRateLimitShared,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
 
-const LimitsSchema = z.object({
-  max_tokens: z.number().int().min(1000).max(500_000).default(60_000),
-  max_sources: z.number().int().min(5).max(50).default(20),
-  max_latency_ms: z.number().int().min(30_000).max(600_000).default(180_000),
-  max_cost_usd: z.number().min(0.1).max(20).default(2.0),
-}).partial().default({});
+const LimitsSchema = z
+  .object({
+    max_tokens: z.number().int().min(1000).max(500_000).default(60_000),
+    max_sources: z.number().int().min(5).max(50).default(20),
+    max_latency_ms: z.number().int().min(30_000).max(600_000).default(180_000),
+    max_cost_usd: z.number().min(0.1).max(20).default(2.0),
+  })
+  .partial()
+  .default({});
 
 const ResearchInput = z.object({
   query: z.string().min(10).max(5000),
@@ -48,10 +58,25 @@ interface ResearchStep {
 }
 
 // Strategy → temperature + gap-followup style
-const STRATEGY_TUNING: Record<'broad' | 'balanced' | 'focused', { temp: number; planTemp: number; description: string }> = {
-  broad:    { temp: 0.7, planTemp: 0.6, description: 'Explore widely across diverse angles and adjacent topics.' },
-  balanced: { temp: 0.4, planTemp: 0.3, description: 'Balance breadth of coverage with focused depth on key sub-questions.' },
-  focused:  { temp: 0.2, planTemp: 0.15, description: 'Drill deep into the core question. Avoid tangents.' },
+const STRATEGY_TUNING: Record<
+  'broad' | 'balanced' | 'focused',
+  { temp: number; planTemp: number; description: string }
+> = {
+  broad: {
+    temp: 0.7,
+    planTemp: 0.6,
+    description: 'Explore widely across diverse angles and adjacent topics.',
+  },
+  balanced: {
+    temp: 0.4,
+    planTemp: 0.3,
+    description: 'Balance breadth of coverage with focused depth on key sub-questions.',
+  },
+  focused: {
+    temp: 0.2,
+    planTemp: 0.15,
+    description: 'Drill deep into the core question. Avoid tangents.',
+  },
 };
 
 // O llm-gateway responde `tokens: { total }` e `cost_usd` — nao `usage.total_tokens`.
@@ -70,7 +95,11 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Captured in outer scope so the catch block can persist failure telemetry.
-  let supabaseForCatch: ReturnType<typeof authenticateRequest> extends Promise<infer T> ? (T extends { supabase: infer S } ? S : null) : null = null as never;
+  let supabaseForCatch: ReturnType<typeof authenticateRequest> extends Promise<infer T>
+    ? T extends { supabase: infer S }
+      ? S
+      : null
+    : null = null as never;
   let queryForCatch = '';
   let userIdForCatch = '';
   let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
@@ -90,12 +119,23 @@ serve(async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.oracle);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Etapa 116: teto de custo real, contado no Postgres para todos os isolates.
+    const sharedCheck = await checkRateLimitShared(supabase, identifier, RATE_LIMITS.oracle);
+    if (!sharedCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     const parsed = await parseBody(req, ResearchInput);
     if (parsed.error) return parsed.error;
     const {
-      query, max_iterations, queries_per_iteration, strategy, depth,
-      synthesis_model, include_internal, stop_on_no_gaps, language, limits,
+      query,
+      max_iterations,
+      queries_per_iteration,
+      strategy,
+      depth,
+      synthesis_model,
+      include_internal,
+      stop_on_no_gaps,
+      language,
+      limits,
     } = parsed.data;
     queryForCatch = query;
     depthForCatch = depth;
@@ -116,7 +156,9 @@ serve(async (req) => {
     const allSources: string[] = [];
     let totalTokens = 0;
     let totalCost = 0;
-    let stoppedReason: 'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' = 'completed';
+    let stoppedReason:
+      'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' =
+      'completed';
 
     // Optional internal RAG seeding (agent_memories) when include_internal=true.
     // Autograph v2: tenta busca híbrida vetorial (0.5*cosine + 0.3*text + 0.2*ebbinghaus)
@@ -128,7 +170,11 @@ serve(async (req) => {
         try {
           const embedResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': anonKey },
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: authHeader,
+              apikey: anonKey,
+            },
             body: JSON.stringify({
               texts: [query],
               dimension: 1536,
@@ -137,13 +183,19 @@ serve(async (req) => {
             timeoutMs: 5_000,
           });
           if (embedResp.ok) {
-            const embedData = await embedResp.json() as { embeddings?: number[][] };
+            const embedData = (await embedResp.json()) as { embeddings?: number[][] };
             const first = embedData.embeddings?.[0];
-            if (Array.isArray(first) && first.length === 1536 && first.every((n) => Number.isFinite(n))) {
+            if (
+              Array.isArray(first) &&
+              first.length === 1536 &&
+              first.every((n) => Number.isFinite(n))
+            ) {
               queryEmbedding = first;
             }
           }
-        } catch { /* embedding is best-effort */ }
+        } catch {
+          /* embedding is best-effort */
+        }
 
         // 2) Preferência: overload 5-arg com pgvector. Fallback: overload 4-arg textual.
         let memories: unknown = null;
@@ -168,13 +220,23 @@ serve(async (req) => {
         }
 
         if (Array.isArray(memories) && memories.length > 0) {
-          const rows = memories as Array<{ id: string; content: string; memory_tier: string; hybrid_score: number }>;
+          const rows = memories as Array<{
+            id: string;
+            content: string;
+            memory_tier: string;
+            hybrid_score: number;
+          }>;
           allFindings += `\n\n--- Internal Knowledge ---\n${rows.map((m) => m.content).join('\n')}`;
           for (const m of rows) {
-            supabase.rpc('touch_memory', { p_id: m.id }).then(() => undefined, () => undefined);
+            supabase.rpc('touch_memory', { p_id: m.id }).then(
+              () => undefined,
+              () => undefined,
+            );
           }
         }
-      } catch { /* internal search optional */ }
+      } catch {
+        /* internal search optional */
+      }
     }
 
     // ═══ Research Loop ═══
@@ -183,22 +245,41 @@ serve(async (req) => {
       const iterStart = Date.now();
 
       // Budget guards
-      if (Date.now() - startTime > maxLatencyMs) { stoppedReason = 'budget_time'; break; }
-      if (totalTokens > maxTokensBudget) { stoppedReason = 'budget_tokens'; break; }
-      if (allSources.length > maxSources) { stoppedReason = 'budget_sources'; break; }
-      if (totalCost > maxCostUsd) { stoppedReason = 'budget_cost'; break; }
+      if (Date.now() - startTime > maxLatencyMs) {
+        stoppedReason = 'budget_time';
+        break;
+      }
+      if (totalTokens > maxTokensBudget) {
+        stoppedReason = 'budget_tokens';
+        break;
+      }
+      if (allSources.length > maxSources) {
+        stoppedReason = 'budget_sources';
+        break;
+      }
+      if (totalCost > maxCostUsd) {
+        stoppedReason = 'budget_cost';
+        break;
+      }
 
       // Step 1: Plan search queries with strategy-aware prompt
       const planResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': anonKey },
+        headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251001',
           messages: [
-            { role: 'system', content: `You are a research planner using a "${strategy}" strategy: ${tuning.description} Generate exactly ${queries_per_iteration} specific search queries to fill knowledge gaps. Return ONLY a JSON array of strings. Language: ${language}` },
-            { role: 'user', content: `Main query: "${currentQuery}"\n\nPrevious findings:\n${allFindings.slice(-2000) || 'None yet'}\n\nGenerate ${queries_per_iteration} search queries:` },
+            {
+              role: 'system',
+              content: `You are a research planner using a "${strategy}" strategy: ${tuning.description} Generate exactly ${queries_per_iteration} specific search queries to fill knowledge gaps. Return ONLY a JSON array of strings. Language: ${language}`,
+            },
+            {
+              role: 'user',
+              content: `Main query: "${currentQuery}"\n\nPrevious findings:\n${allFindings.slice(-2000) || 'None yet'}\n\nGenerate ${queries_per_iteration} search queries:`,
+            },
           ],
-          temperature: tuning.planTemp, max_tokens: 500,
+          temperature: tuning.planTemp,
+          max_tokens: 500,
         }),
       });
       const planData = await planResp.json();
@@ -219,32 +300,45 @@ serve(async (req) => {
       for (const sq of searchQueries) {
         if (allSources.length >= maxSources) break;
         try {
-          const searchResp = await fetchWithTimeout(`https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`);
+          const searchResp = await fetchWithTimeout(
+            `https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`,
+          );
           const searchData = await searchResp.json();
           const abstract = String((searchData as Record<string, string>).Abstract || '');
-          const relatedTopics = ((searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || [])
+          const relatedTopics = (
+            (searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || []
+          )
             .slice(0, 3)
-            .map(t => t.Text || '')
+            .map((t) => t.Text || '')
             .filter(Boolean);
 
           if (abstract) searchResults.push(abstract);
           searchResults.push(...relatedTopics);
           const url = String((searchData as Record<string, string>).AbstractURL || sq);
           if (url && !allSources.includes(url)) allSources.push(url);
-        } catch { /* skip failed searches */ }
+        } catch {
+          /* skip failed searches */
+        }
       }
 
       // Step 3: Analyze + identify gaps
       const analyzeResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': anonKey },
+        headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
         body: JSON.stringify({
           model: depth === 'deep' ? synthesis_model : 'claude-haiku-4-5-20251001',
           messages: [
-            { role: 'system', content: `Analyze search results for the research query using a "${strategy}" strategy. Summarize key findings. Identify up to 3 remaining gaps (empty array if none). Language: ${language}. Return JSON: {"findings": "...", "gaps": ["..."]}` },
-            { role: 'user', content: `Query: "${query}"\nSearch results:\n${searchResults.join('\n\n').slice(0, 3000)}` },
+            {
+              role: 'system',
+              content: `Analyze search results for the research query using a "${strategy}" strategy. Summarize key findings. Identify up to 3 remaining gaps (empty array if none). Language: ${language}. Return JSON: {"findings": "...", "gaps": ["..."]}`,
+            },
+            {
+              role: 'user',
+              content: `Query: "${query}"\nSearch results:\n${searchResults.join('\n\n').slice(0, 3000)}`,
+            },
           ],
-          temperature: tuning.temp, max_tokens: 1500,
+          temperature: tuning.temp,
+          max_tokens: 1500,
         }),
       });
       const analyzeData = await analyzeResp.json();
@@ -275,28 +369,40 @@ serve(async (req) => {
       });
 
       if (depth === 'quick') break;
-      if (stop_on_no_gaps && gaps.length === 0) { stoppedReason = 'no_gaps'; break; }
+      if (stop_on_no_gaps && gaps.length === 0) {
+        stoppedReason = 'no_gaps';
+        break;
+      }
       currentQuery = gaps[0] ?? currentQuery;
     }
 
     // ═══ Final Synthesis ═══
     const synthesisResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': authHeader, 'apikey': anonKey },
+      headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
       body: JSON.stringify({
         model: synthesis_model,
         messages: [
-          { role: 'system', content: `You are an expert researcher. Synthesize all findings into a comprehensive, well-structured report in ${language === 'pt' ? 'Portuguese' : language === 'es' ? 'Spanish' : 'English'}. Use a "${strategy}" tone. Include sections with headers. Cite sources where possible. Be thorough and analytical.` },
-          { role: 'user', content: `Research query: "${query}"\n\nAll findings from ${steps.length} iterations:\n${allFindings}\n\nSources found: ${[...new Set(allSources)].join(', ')}\n\nWrite a comprehensive report:` },
+          {
+            role: 'system',
+            content: `You are an expert researcher. Synthesize all findings into a comprehensive, well-structured report in ${language === 'pt' ? 'Portuguese' : language === 'es' ? 'Spanish' : 'English'}. Use a "${strategy}" tone. Include sections with headers. Cite sources where possible. Be thorough and analytical.`,
+          },
+          {
+            role: 'user',
+            content: `Research query: "${query}"\n\nAll findings from ${steps.length} iterations:\n${allFindings}\n\nSources found: ${[...new Set(allSources)].join(', ')}\n\nWrite a comprehensive report:`,
+          },
         ],
-        temperature: Math.min(0.6, tuning.temp + 0.1), max_tokens: 8000,
+        temperature: Math.min(0.6, tuning.temp + 0.1),
+        max_tokens: 8000,
       }),
     });
     const synthesisData = await synthesisResp.json();
     totalTokens += tokensOf(synthesisData);
     totalCost += costOf(synthesisData);
 
-    const report = String((synthesisData as Record<string, string>).content || 'Report generation failed');
+    const report = String(
+      (synthesisData as Record<string, string>).content || 'Report generation failed',
+    );
     const totalLatency = Date.now() - startTime;
 
     // Persist (both success and stopped-by-budget)
@@ -336,13 +442,16 @@ serve(async (req) => {
       budgets: { maxTokensBudget, maxSources, maxLatencyMs, maxCostUsd },
       steps,
     });
-
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Research failed';
     // Persist failure so it appears in ResearchHistoryPanel with status "Falha".
     try {
       if (supabaseForCatch && queryForCatch && userIdForCatch) {
-        await (supabaseForCatch as unknown as { from: (t: string) => { insert: (r: Record<string, unknown>) => Promise<unknown> } })
+        await (
+          supabaseForCatch as unknown as {
+            from: (t: string) => { insert: (r: Record<string, unknown>) => Promise<unknown> };
+          }
+        )
           .from('oracle_history')
           .insert({
             user_id: userIdForCatch,
@@ -360,7 +469,9 @@ serve(async (req) => {
             total_latency_ms: Date.now() - failureStartTime,
           });
       }
-    } catch { /* best-effort; do not mask original error */ }
+    } catch {
+      /* best-effort; do not mask original error */
+    }
     return errorResponse(req, message, 500);
   }
 });

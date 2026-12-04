@@ -45,6 +45,14 @@ export {
   type RateLimitResult,
 } from './rate-limiter.ts';
 
+// Rate limit compartilhado entre isolates (etapa 116): só para endpoints cujo
+// limite é controle de custo, não defesa contra abuso acidental.
+export {
+  checkRateLimitShared,
+  SHARED_ORACLE_LIMIT,
+  type SharedRateLimitResult,
+} from './rate-limiter-db.ts';
+
 // Validation
 export {
   parseBody,

@@ -16814,6 +16814,15 @@ export type Database = {
         }
         Returns: Json
       }
+      check_rate_limit_shared: {
+        Args: {
+          p_identifier: string
+          p_bucket: string
+          p_window_ms: number
+          p_max: number
+        }
+        Returns: Json
+      }
       check_retention_job_health: {
         Args: Record<PropertyKey, never>
         Returns: undefined
