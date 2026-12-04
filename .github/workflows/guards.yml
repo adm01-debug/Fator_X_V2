@@ -46,6 +46,16 @@ defaults:
     shell: bash --noprofile --norc -euo pipefail {0}
 
 jobs:
+  # Check obrigatorio da main (Regra 8: a main exige o contexto "Guards"). Sem este job a
+  # PR que nao mexe nos caminhos filtrados abaixo -- docs, migrations, e2e -- nunca gera o
+  # contexto e fica travada em "Expected — Waiting for status to be reported".
+  guards:
+    name: Guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Os guards rodam nos jobs abaixo, que dependem dos caminhos filtrados no gatilho."
+
   testes-dos-guards:
     name: Testes dos próprios guards
     runs-on: ubuntu-latest
