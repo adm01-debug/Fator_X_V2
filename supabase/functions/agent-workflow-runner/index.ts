@@ -12,7 +12,12 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { appendSkillsToPrompt, loadAgentSkills } from '../_shared/skills.ts';
+import {
+  appendSkillsAndSkillbookToPrompt,
+  loadAgentSkillbook,
+  loadAgentSkills,
+  recordSkillUsageOutcome,
+} from '../_shared/skills.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
@@ -90,9 +95,15 @@ async function executeNode(
           .pop() ?? ctx.__input;
       // Skills instaladas entram no system prompt de runtime (mesma seção do preview).
       const agentSkills = await loadAgentSkills(supa, agentId);
+      // Etapa 187: o que o agente aprendeu em execuções reais entra no prompt, depois
+      // das skills instaladas pelo usuário (que têm precedência no teto de 25).
+      const skillbook = await loadAgentSkillbook(supa, agentId);
       const baseSystem = agent.config?.system_prompt || `Você é ${agent.name}.`;
       const messages = [
-        { role: 'system', content: appendSkillsToPrompt(baseSystem, agentSkills) },
+        {
+          role: 'system',
+          content: appendSkillsAndSkillbookToPrompt(baseSystem, agentSkills, skillbook),
+        },
         {
           role: 'user',
           content: typeof lastInput === 'string' ? lastInput : JSON.stringify(lastInput),
@@ -104,6 +115,8 @@ async function executeNode(
         body: JSON.stringify({ model: aiModel(agent.model), messages }),
       });
       const j = await r.json();
+      // Etapa 186: execução concluída com as skills no prompt → sucesso registrado.
+      await recordSkillUsageOutcome(supa, agentId, agentSkills, true);
       return j.choices?.[0]?.message?.content ?? '';
     }
     case 'tool':

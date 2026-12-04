@@ -49,48 +49,46 @@ export async function learnSkill(
   pattern: string,
   _traceId?: string,
 ): Promise<AgentSkill> {
-  const { data, error } = await supabaseExternal
-    .from('agent_skills')
-    .upsert(
-      {
-        agent_id: agentId,
-        skill_name: skillName,
-        description,
-        pattern,
-        success_count: 1,
-        failure_count: 0,
-        confidence: 0.6,
-        source_trace_id: _traceId ?? null,
-      },
-      { onConflict: 'agent_id,skill_name' },
-    )
-    .select()
-    .single();
+  // Etapa 186: escrita atômica na RPC (`learn_agent_skill`). O upsert anterior
+  // dependia de um índice único (agent_id, skill_name) que não existia na tabela.
+  const { data, error } = await supabaseExternal.rpc('learn_agent_skill', {
+    p_agent_id: agentId,
+    p_skill_name: skillName,
+    p_description: description,
+    p_pattern: pattern,
+    p_trace_id: _traceId ?? null,
+  });
   if (error) throw error;
-  return data as AgentSkill;
+  return data as unknown as AgentSkill;
 }
 
 // Update skill confidence after execution
-export async function updateSkillOutcome(skillId: string, success: boolean): Promise<void> {
-  const { data: skill } = await supabaseExternal
-    .from('agent_skills')
-    .select('*')
-    .eq('id', skillId)
-    .single();
-
-  if (skill) {
-    const newSuccess = (skill.success_count ?? 0) + (success ? 1 : 0);
-    const newFailure = (skill.failure_count ?? 0) + (success ? 0 : 1);
-    const confidence = newSuccess / (newSuccess + newFailure);
-    await supabaseExternal
+export async function updateSkillOutcome(
+  skillId: string,
+  success: boolean,
+  skillName?: string,
+  agentId?: string,
+): Promise<void> {
+  // Etapa 186: cálculo de confiança no banco (sem ler-e-escrever no cliente, que
+  // perdia contagem com duas execuções simultâneas). Sem nome/agente, resolve pela
+  // própria linha da habilidade.
+  let name = skillName;
+  let agent = agentId;
+  if (!name || !agent) {
+    const { data: skill } = await supabaseExternal
       .from('agent_skills')
-      .update({
-        success_count: newSuccess,
-        failure_count: newFailure,
-        confidence,
-      })
-      .eq('id', skillId);
+      .select('agent_id, skill_name')
+      .eq('id', skillId)
+      .single();
+    if (!skill) return;
+    name = name ?? (skill.skill_name as string);
+    agent = agent ?? (skill.agent_id as string);
   }
+  await supabaseExternal.rpc('record_agent_skill_outcome', {
+    p_agent_id: agent,
+    p_skill_name: name,
+    p_success: success,
+  });
 }
 
 // Self-reflection: analyze traces and generate evolution report
