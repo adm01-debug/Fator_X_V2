@@ -640,8 +640,8 @@
     },
     {
       "path": "supabase/functions/webhook-receiver/index.ts",
-      "bytes": 7879,
-      "sha256": "9e42ebcd33ceab40ec34fc1518eb93e64a0da4ba4edaf8723d679064a9c4c00e"
+      "bytes": 8244,
+      "sha256": "8f9f2c352200f3bcdf0050966b94b9eb72117c0d2a6c1eee67bd0886f4b1725a"
     },
     {
       "path": "supabase/functions/whatsapp-outbound/index.ts",
@@ -2552,7 +2552,7 @@
       "name": "webhook-receiver",
       "entrypoint": "supabase/functions/webhook-receiver/index.ts",
       "verify_jwt": false,
-      "source_sha256": "1e37f4874a0ca3c7aad13343f58112d1280c04f7e8c117547adcedf566127605",
+      "source_sha256": "b929e0771823ebb80bf9b0c5c8487deefc824e4fa2b81b349f4507bafd50e410",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/contracts.ts",
@@ -2686,5 +2686,5 @@
       ]
     }
   ],
-  "manifest_sha256": "9e1aeb8675fff6acc56415b687d9b8b7eb05dd2df05cdacbc320098a0f5bc073"
+  "manifest_sha256": "084bd8e0c3749579b9c07b9872ff619ad12b1134740e28b603e48635f97557ce"
 }
