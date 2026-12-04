@@ -309,9 +309,14 @@ onda 1 — Alta · **aprovação do dono** (migration `20261202230000_invite_res
   `workspace_members.user_id` numa tabela com dado — etapa nova, com aprovação do dono.
 
 - [x] **083** — Recusar a criação de agente quando não há workspace, nos três caminhos de insert — onda 1 — Alta · **os três caminhos já estavam fechados** quando esta etapa entrou na fila: `agentService.saveAgent` (`await getWorkspaceId()` sem catch), `agentBuilderStore` (guarda no ramo de criação, `:161-171`, e `delete row.workspace_id` no UPDATE para não mover o agente) e `QuickCreateWizard` (`:918`/`:931`). Faltava o item 6 do plano — o teste de regressão. Criado `src/test/agent-save-workspace.test.ts`: sem workspace rejeita e **não** chama o insert; com workspace, a linha leva o `workspace_id` do inquilino. 2/2.
-- [ ] **084** — Inventariar e recuperar os agentes que já estão no banco com `workspace_id` nulo — onda 1 — Alta · **aprovação do dono**
-
-## Onda 2 — Fluxos principais quebrados
+- [x] **084** — Inventariar e recuperar os agentes que já estão no banco com `workspace_id` nulo — onda 1 — Alta -
+03/12/2026
+  **Medido em produção (Management API, como `postgres`):** `SELECT count(*) FROM public.agents` → **1**, e
+  `WHERE workspace_id IS NULL` → **0**. Nada a recuperar; nenhum `UPDATE`, nenhuma tabela de backup. A coluna
+  continua **NULLABLE** em produção (o `NOT NULL` seria DDL separada, e só faz sentido com zero órfãos — agora
+  isso virou verdade). O buraco de novos órfãos é a 083.
+  **Próximo passo registrado:** `ALTER COLUMN workspace_id SET NOT NULL` em `agents` agora é seguro do ponto de
+  vista do dado; fica como proposta de DDL para o dono, não como parte de nenhuma etapa existente.
 
 - [?] **085** — `syncSteps`: parar de apagar as etapas sem verificar se o delete funcionou — onda 2 — Crítica · PR #319 aberta
 - [?] **086** — `syncSteps`: propagar a falha do insert em vez de só registrar no log — onda 2 — Crítica · PR #319 aberta
