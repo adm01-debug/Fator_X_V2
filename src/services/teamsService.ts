@@ -4,7 +4,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import type { RoleKey } from './rbacService';
+import type { InviteMemberInput } from '@/lib/validations/dialogSchemas';
 
 export interface WorkspaceMemberRow {
   id: string;
@@ -80,7 +80,7 @@ export async function listMembersForTeam(workspaceId: string): Promise<Workspace
 export async function inviteMember(
   workspaceId: string,
   email: string,
-  role: RoleKey = 'agent_viewer',
+  role: InviteMemberInput['role'] = 'viewer',
   name?: string,
 ) {
   const {
@@ -140,7 +140,11 @@ export async function acceptInvite(memberId: string) {
   if (error) throw error;
 }
 
-export async function updateMemberRole(workspaceId: string, userId: string, newRole: RoleKey) {
+export async function updateMemberRole(
+  workspaceId: string,
+  userId: string,
+  newRole: InviteMemberInput['role'],
+) {
   const { error } = await supabaseExternal
     .from('workspace_members')
     .update({ role: newRole })

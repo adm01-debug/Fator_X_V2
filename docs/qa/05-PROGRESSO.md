@@ -269,7 +269,21 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
   **CORREÇÃO 2:** a frase "1 pessoa é admin no dado e não é admin para nenhum dos dois guardas" descrevia a única linha `workspace_admin` de `workspace_members`. Medido linha por linha: as 6 linhas `admin` passam pelo guarda de 2 argumentos (e todas as 6 são, além disso, `owner` do próprio workspace); a 7ª (`workspace_admin`) não passa por nenhum caminho. Só que o `user_id` dela (`e8f4a2b1-c123-4567-89ab-cdef01234567`, hexadecimal sequencial) **não existe em `auth.users`** (6 usuários no total). Não é uma pessoa trancada fora: é **linha órfã de seed**. Ninguém está hoje sem acesso por causa disso — o que existe é dado sujo na tabela de papéis. Inventário em `docs/qa/07-INVENTARIO-PAPEIS.md`. Eleger a fonte (079) e normalizar (080) é DDL em produção: do dono.
 - [?] **079** — Escolher `workspace_members.role` como fonte única de verdade de papel e registrar em ADR-007 — onda 1 — Alta · **aprovação do dono**
   ADR escrito em `docs/adr/007-papel-fonte-unica.md` (Status: Proposed) e indexado em `docs/adr/README.md:15`. Decisão: `workspace_members.role` é a fonte única; vocabulário oficial `admin/editor/viewer/operator` (o que já está gravado, sem UPDATE em massa); `user_roles`/`roles`/`permissions` continuam como mapa papel→permissão. A etapa 306 não foi executada (sem acesso ao banco nesta sessão) e o ADR diz isso em Context, em vez de citar número inventado. **PR aberta — é arquitetura, merge é do dono.**
-- [ ] **080** — Fazer `is_workspace_admin` ler só a fonte escolhida e tipar o front com o mesmo vocabulário — onda 1 — Alta · **aprovação do dono**
+- [?] **080** — Fazer `is_workspace_admin` ler só a fonte escolhida e tipar o front com o mesmo vocabulário — onda 1
+— Alta · **aprovação do dono** (migration `20261202210000_is_workspace_admin_fonte_unica.sql`)
+  **Feito no front:** `teamsService.inviteMember` e `updateMemberRole` deixaram de usar `RoleKey` e passaram a usar
+  `InviteMemberInput['role']` (o zod de `dialogSchemas.ts:10`, reusado, sem tipo novo); o default virou `'viewer'`.
+  `grep RoleKey src/services/teamsService.ts` => só um comentário, nenhuma assinatura. `tsc --noEmit` sem erro novo
+  (só o herdado de `agent-save-workspace.test.ts`); `eslint` limpo.
+  **Feito no banco:** a sobrecarga de 2 argumentos ficou com 2 ramos — `workspaces.owner_id` e
+  `workspace_members.role IN ('owner','admin')`; o ramo de `user_roles` saiu (era ele que concedia admin a quem já
+  tinha sido removido do time, RBAC-08).
+  **Provado em produção, em transação com ROLLBACK, trocando só a definição da função:** um usuário que não é membro
+  mas tem `user_roles(workspace_admin)` no workspace recebe **`true` com a definição antiga** e **`false` com a nova**;
+  quem é membro `admin` continua `true`. Nenhum admin real dependia do ramo 3: a consulta (b) da 078 deu ramo2=7,
+  ramo3=0 para admin, e a única linha fora do vocabulário é orfa (`user_id` fora de `auth.users`).
+  Reverter: bloco de `20260905120000_rls_complete_reconciliation.sql:47-66`, copiado no corpo da migration.
+
 - [ ] **081** — `invite_workspace_member` recusa papel fora do vocabulário, e `'owner'` deixa de ser concedível — onda 1 — Alta · **aprovação do dono**
 - [ ] **082** — `invite_workspace_member` resolve o usuário pelo e-mail e deixa de aceitar `p_user_id` do chamador — onda 1 — Alta · **aprovação do dono**
 - [x] **083** — Recusar a criação de agente quando não há workspace, nos três caminhos de insert — onda 1 — Alta · **os três caminhos já estavam fechados** quando esta etapa entrou na fila: `agentService.saveAgent` (`await getWorkspaceId()` sem catch), `agentBuilderStore` (guarda no ramo de criação, `:161-171`, e `delete row.workspace_id` no UPDATE para não mover o agente) e `QuickCreateWizard` (`:918`/`:931`). Faltava o item 6 do plano — o teste de regressão. Criado `src/test/agent-save-workspace.test.ts`: sem workspace rejeita e **não** chama o insert; com workspace, a linha leva o `workspace_id` do inquilino. 2/2.
