@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "57fd02c3f9be1ec292fe11137322c70a9ef18b8f",
+  "commit": "3b5a3669a6059d76c001f14104cf8f4e9110ff86",
   "branch": "main",
-  "data_commit": "2026-12-04T10:12:08-03:00",
+  "data_commit": "2026-12-04T18:01:05-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3b5a366",
+    "data": "2026-12-04",
+    "assunto": "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)"
+   },
    {
     "sha": "57fd02c",
     "data": "2026-12-04",
@@ -126,18 +131,13 @@
     "sha": "325450e",
     "data": "2026-12-03",
     "assunto": "fix(ingestao): exclusão de documento deixa de apagar o registro e manter os chunks (etapa 214) (#354)"
-   },
-   {
-    "sha": "85a6c8d",
-    "data": "2026-12-03",
-    "assunto": "fix(rbac): um só resolvedor de workspace no front, e determinístico (#338)"
    }
   ],
-  "arquivos_mudados_7d": 512,
+  "arquivos_mudados_7d": 511,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "package-lock.json",
@@ -199,15 +199,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 29
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 25
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -219,11 +219,11 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/App.tsx",
@@ -234,19 +234,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 7
    },
    {
@@ -262,23 +250,19 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/quick-agent-test/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/visual-search/index.ts",
+    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 6
    },
    {
@@ -290,18 +274,34 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/services/knowledgeManagementService.ts",
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 5
    },
    {
-    "arquivo": "src/services/securityService.ts",
+    "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/cron-executor/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/quick-agent-test/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 237
+    "commits": 238
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2213,
-  "arquivos_codigo": 1572,
-  "linhas_codigo": 345036,
+  "arquivos_total": 2215,
+  "arquivos_codigo": 1573,
+  "linhas_codigo": 345107,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,9 +322,9 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 293,
-  "migrations": 399,
-  "cron_jobs": 41,
-  "testes": 329,
+  "migrations": 400,
+  "cron_jobs": 42,
+  "testes": 330,
   "workflows": 15,
   "scripts": 54,
   "docs_md": 149
@@ -527,8 +527,8 @@
    "linhas": 1836
   },
   "src/test": {
-   "arquivos": 273,
-   "linhas": 37271
+   "arquivos": 274,
+   "linhas": 37335
   },
   "src/tests": {
    "arquivos": 2,
@@ -540,7 +540,7 @@
   },
   "supabase/functions": {
    "arquivos": 141,
-   "linhas": 35966
+   "linhas": 35973
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 399,
+ "migrations": 400,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -1377,6 +1377,12 @@
    "nome": "purge-template-skill-links-daily",
    "agenda": "20 3 * * *",
    "migration": "20260727222828_0e04ba87-95df-4fb1-a15f-c0f1884b826b.sql"
+  },
+  {
+   "nome": "rag-embed-backfill",
+   "agenda": "*/15 * * * *",
+   "migration": "20261204020000_cron_rag_embed_backfill.sql",
+   "chama_edge": "rag-embed-backfill"
   },
   {
    "nome": "refresh-agent-daily-metrics",

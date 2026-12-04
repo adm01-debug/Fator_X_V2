@@ -1992,7 +1992,7 @@
    "nome": "rag-embed-backfill",
    "entrada": "supabase/functions/rag-embed-backfill/index.ts",
    "arquivos": 1,
-   "linhas": 337,
+   "linhas": 344,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2011,13 +2011,14 @@
    "hosts_externos": [],
    "usa_shared": [
     "auth.ts",
+    "callerIdentity.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "rag-embed-v2",

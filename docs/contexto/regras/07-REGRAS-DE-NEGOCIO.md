@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `57fd02c3f9` · branch `main` · 2026-12-04 13:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b5a3669a6` · branch `main` · 2026-12-04 21:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4119,7 +4119,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3547 testes em 296 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3553 testes em 297 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4318,6 +4318,7 @@ _nenhum item encontrado_
 | `src/test/cerebro-service.test.ts` | 6 | cerebroService exports · module exports the documented public surface · cerebroService types · exports at least 6 functions … |
 | `src/test/consent-service.test.ts` | 6 | consentService · lista consentimentos escopados no workspace · erro de leitura nao vira lista vazia · concede e revoga pelo mesmo RPC com o booleano explicito … |
 | `src/test/cost-baseline-panel.test.tsx` | 6 | CostBaselinePanel · mostra escopo, janela e custo médio da baseline · recalcula as baselines pelo admin · esconde o recálculo de quem não é admin … |
+| `src/test/cron-rag-embed-backfill.test.ts` | 6 | rag-embed-backfill — agendamento declarado em migration · existe exatamente uma migration que agenda o job · o job usa x-cron-secret lido de internal.cron_tokens, nao GUC inexistente · o token do job nasce no banco … |
 | `src/test/edge-runtime-contract.test.ts` | 6 | Edge Functions — contrato de runtime · encontra os entrypoints das Edge Functions · nunca lê  · nunca passa o Request cru como headers de CORS para createRateLimitResponse … |
 | `src/test/evaluations-service.test.ts` | 6 | evaluationsService exports · module exports the documented public surface · evaluationsService types · exports at least 10 functions … |
 | `src/test/genai-protocol-panel.test.tsx` | 6 | GenAIProtocolPanel · monta os atributos semanticos gen_ai a partir dos campos da tela · estima o custo pelo valor devolvido pela edge cost-calculator · cai na tabela local quando a edge cost-calculator esta indisponivel … |

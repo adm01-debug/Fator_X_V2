@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `57fd02c3f9be1ec292fe11137322c70a9ef18b8f` (2026-12-04T10:12:08-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3b5a3669a6059d76c001f14104cf8f4e9110ff86` (2026-12-04T18:01:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1499), SQL (402), Markdown (149), JavaScript (69), JSON (28), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1500), SQL (403), Markdown (149), JavaScript (69), JSON (28), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2213 |
-| arquivos_codigo | 1572 |
-| linhas_codigo | 345036 |
+| arquivos_total | 2215 |
+| arquivos_codigo | 1573 |
+| linhas_codigo | 345107 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 76 |
 | edge_functions | 88 |
 | tabelas | 293 |
-| migrations | 399 |
-| cron_jobs | 41 |
-| testes | 329 |
+| migrations | 400 |
+| cron_jobs | 42 |
+| testes | 330 |
 | workflows | 15 |
 | scripts | 54 |
 | docs_md | 149 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (524), src/pages (140), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (175), src/lib (91), src/stores (12)
-- testes: co-localizado (*.test) (280), outro (29), e2e/ (9)
+- testes: co-localizado (*.test) (281), outro (29), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (18), scripts/inventario (4), scripts/maintenance (4)
@@ -330,7 +330,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `product-mockup` — tabelas: -; chamada por 1 arquivo(s) do front
 - `queue-worker` — tabelas: queue_items, task_queues; chamada por 1 arquivo(s) do front
 - `quick-agent-test` — tabelas: -; chamada por 3 arquivo(s) do front
-- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 0 arquivo(s) do front
+- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 0 arquivo(s) do front, por SQL/cron
 - `rag-embed-v2` — tabelas: workspace_members, workspace_secrets; chamada por 2 arquivo(s) do front
 - `rag-ingest` — tabelas: chunks, documents, workspace_members, workspace_secrets; chamada por 1 arquivo(s) do front
 - `rag-rerank` — tabelas: workspace_secrets; chamada por 2 arquivo(s) do front
@@ -393,6 +393,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `purge-crm-cadence-runs-daily` 17 4 * * * (20260726204455_55304cd4-8c37-46ac-85cf-57b2bdd78169.sql)
 - `purge-stale-harvest-checkpoints` 17 * * * * (20260728173157_f38e019d-7b41-4e45-b713-45fdd1057cbc.sql)
 - `purge-template-skill-links-daily` 20 3 * * * (20260727222828_0e04ba87-95df-4fb1-a15f-c0f1884b826b.sql)
+- `rag-embed-backfill` */15 * * * * → edge rag-embed-backfill (20261204020000_cron_rag_embed_backfill.sql)
 - `refresh-agent-daily-metrics` */15 * * * * (20260711184857_ce70aa1d-6251-4af5-875c-aab67f442443.sql)
 - `refresh-knowledge-graph-health-daily` 20 3 * * * (20261129014000_agendar_refresh_grafo.sql)
 - `reset-pg-stat-statements-weekly` 0 4 * * 0 (20260722131714_a629dcc0-0085-420c-b3e8-cd4aa9ba2a44.sql)
@@ -438,27 +439,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16641 nós · 42363 arestas · 1478 comunidades · grafo do commit `57fd02c3`
-- comunidades maiores: lucide-react (343), react (254), button.tsx (245), App.tsx (242), ref_https (179), externalClient.ts (171), VendorsPage.tsx (142), mod.ts (130), authenticateRequest (127), KnowledgePage.tsx (119), getCorsHeaders (110), llm-gateway/index.ts (108)
+- 16646 nós · 42371 arestas · 1464 comunidades · grafo do commit `3b5a3669`
+- comunidades maiores: lucide-react (364), sonner (247), getCorsHeaders (196), react (188), cn (179), vitest (164), App.tsx (160), authenticateRequest (133), mod.ts (127), templateSkillLinkService.ts (121), AgentBuilder.tsx (120), PageHeader.tsx (104)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (63)
-- package-lock.json (31)
-- package.json (29)
+- supabase/deployment-manifest.json (64)
+- package-lock.json (29)
+- package.json (25)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - src/integrations/supabase/types.ts (14)
-- .github/workflows/ci.yml (12)
-- supabase/functions/llm-gateway/index.ts (11)
+- .github/workflows/ci.yml (10)
+- supabase/functions/llm-gateway/index.ts (10)
 - src/App.tsx (8)
 - scripts/automation.config.json (7)
-- src/components/layout/AppSidebar.tsx (7)
 - supabase/functions/agent-conversational-builder/index.ts (7)
-- supabase/functions/agent-workflow-runner/index.ts (7)
-- supabase/functions/workflow-engine-v2/index.ts (7)
 - .github/workflows/edge-deploy.yml (6)
 - AGENTS.md (6)
+- docs/qa/05-PROGRESSO.md (6)
+- src/components/layout/AppSidebar.tsx (6)
+- src/contexts/AuthContext.tsx (6)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -591,6 +592,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-04 `3b5a366` feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)
 - 2026-12-04 `57fd02c` feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)
 - 2026-12-04 `49077dc` feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)
 - 2026-12-03 `c5faa11` fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)
@@ -605,7 +607,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `664b996` fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)
 - 2026-12-03 `12ca09f` feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)
 - 2026-12-03 `be2843f` fix(agent-builder): o "% Prob. Hit" da memória era sorteado a cada render (#340)
-- 2026-12-03 `999f7ff` fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

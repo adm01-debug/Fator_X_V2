@@ -7351,6 +7351,7 @@
   ],
   "supabase/functions/rag-embed-backfill/index.ts": [
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/rag-embed-v2/index.ts": [

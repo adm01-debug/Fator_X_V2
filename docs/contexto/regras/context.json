@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "57fd02c3f9be1ec292fe11137322c70a9ef18b8f",
+  "sha": "3b5a3669a6059d76c001f14104cf8f4e9110ff86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-04 13:14 UTC",
-  "files_total": 2218,
-  "code_files": 1975,
-  "code_lines": 391231
+  "generated_at": "2026-12-04 21:07 UTC",
+  "files_total": 2220,
+  "code_files": 1977,
+  "code_lines": 391360
  },
  "version": "1.3.2",
- "facts_hash": "a44e237a38767bd0",
+ "facts_hash": "e71307613e7afa9a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,9 +278,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 770,
+   ".ts": 771,
    ".tsx": 729,
-   ".sql": 402,
+   ".sql": 403,
    ".mjs": 62,
    ".js": 5,
    ".py": 5,
@@ -51102,6 +51102,7 @@
    "supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql",
    "supabase/migrations/20261203000000_log_audit_entry_grava_na_trilha_particionada.sql",
    "supabase/migrations/20261203010000_consent_records_agent_id_e_version.sql",
+   "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -62286,7 +62287,7 @@
     "env": [],
     "external": [],
     "invokes": [],
-    "doc": "Edge Function: rag-embed-backfill Popula embeddings vector(1536) em public.agent_memories_v2 e public.chunks para linhas com embedding IS NULL. Executada via cron a cada 5 min (e pós doc-parse, escopada por document_id). Idempotente. Limite: 200 linhas/execução. Retry: chunks em 'pending' OU 'failed …",
+    "doc": "Edge Function: rag-embed-backfill Popula embeddings vector(1536) em public.agent_memories_v2 e public.chunks para linhas com embedding IS NULL. Executada via cron a cada 15 min (job `rag-embed-backfill`, migration 20261204020000) e pós doc-parse, escopada por document_id. Idempotente. Limite: 200 li …",
     "errors": [
      "embed batch failed: ${res.status}",
      "embedder em modo degradado (hash); nenhum provedor real disponível",
@@ -66789,8 +66790,8 @@
   },
   {
    "module": "src/test",
-   "files": 273,
-   "lines": 37271,
+   "files": 274,
+   "lines": 37335,
    "tables": [
     "chunks",
     "documents",
@@ -66906,6 +66907,7 @@
     "src/test/crm-scoring-service.test.ts",
     "src/test/crm-service.test.ts",
     "src/test/cron-executor-target-guard.test.ts",
+    "src/test/cron-rag-embed-backfill.test.ts",
     "src/test/cron-scheduler.test.ts",
     "src/test/curated-skills.test.ts",
     "src/test/curation-csv.test.ts",
@@ -66930,8 +66932,7 @@
     "src/test/edge-symbol-guard.test.ts",
     "src/test/embedding-dimension-contract.test.ts",
     "src/test/error-boundary.test.tsx",
-    "src/test/eval-engine-gravacao-contrato.test.ts",
-    "src/test/evaluations-scoring.test.ts"
+    "src/test/eval-engine-gravacao-contrato.test.ts"
    ]
   },
   {
@@ -66983,7 +66984,7 @@
   {
    "module": "supabase/functions",
    "files": 141,
-   "lines": 35966,
+   "lines": 35973,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67229,8 +67230,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 399,
-   "lines": 45884,
+   "files": 400,
+   "lines": 45942,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -81811,7 +81812,7 @@
    },
    {
     "file": "supabase/functions/rag-embed-backfill/index.ts",
-    "text": "escopada por document_id). Idempotente. Limite: 200 linhas/execução."
+    "text": "document_id. Idempotente. Limite: 200 linhas/execução."
    },
    {
     "file": "supabase/functions/rag-embed-backfill/index.ts",
@@ -113095,6 +113096,30 @@
    {
     "file": "src/test/cron-executor-target-guard.test.ts",
     "name": "valida a URL antes de disparar o webhook"
+   },
+   {
+    "file": "src/test/cron-rag-embed-backfill.test.ts",
+    "name": "rag-embed-backfill — agendamento declarado em migration"
+   },
+   {
+    "file": "src/test/cron-rag-embed-backfill.test.ts",
+    "name": "existe exatamente uma migration que agenda o job"
+   },
+   {
+    "file": "src/test/cron-rag-embed-backfill.test.ts",
+    "name": "o job usa x-cron-secret lido de internal.cron_tokens, nao GUC inexistente"
+   },
+   {
+    "file": "src/test/cron-rag-embed-backfill.test.ts",
+    "name": "o token do job nasce no banco"
+   },
+   {
+    "file": "src/test/cron-rag-embed-backfill.test.ts",
+    "name": "a edge aceita o chamador do job e nega quem nao apresenta credencial"
+   },
+   {
+    "file": "src/test/cron-rag-embed-backfill.test.ts",
+    "name": "o comentario do periodo diz o que a migration agenda"
    },
    {
     "file": "src/test/cron-scheduler.test.ts",
@@ -145853,6 +145878,7 @@
    "src/test/architecture-edge-callers.test.ts",
    "src/test/cobertura-embedding-sem-cron.test.ts",
    "src/test/cron-executor-target-guard.test.ts",
+   "src/test/cron-rag-embed-backfill.test.ts",
    "src/test/upload-sem-upsert.test.ts",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/breakerEvents.ts",
@@ -146050,6 +146076,7 @@
    "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql",
    "supabase/migrations/20261202210000_is_workspace_admin_fonte_unica.sql",
    "supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql",
+   "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -192167,6 +192194,20 @@
    ],
    "uses_service_role": true
   },
+  "src/test/cron-rag-embed-backfill.test.ts": {
+   "path": "src/test/cron-rag-embed-backfill.test.ts",
+   "lines": 64,
+   "is_test": true,
+   "tests": [
+    "rag-embed-backfill — agendamento declarado em migration",
+    "existe exatamente uma migration que agenda o job",
+    "o job usa x-cron-secret lido de internal.cron_tokens, nao GUC inexistente",
+    "o token do job nasce no banco",
+    "a edge aceita o chamador do job e nega quem nao apresenta credencial",
+    "o comentario do periodo diz o que a migration agenda"
+   ],
+   "uses_service_role": true
+  },
   "src/test/cron-scheduler.test.ts": {
    "path": "src/test/cron-scheduler.test.ts",
    "lines": 122,
@@ -203572,7 +203613,7 @@
   },
   "supabase/functions/rag-embed-backfill/index.ts": {
    "path": "supabase/functions/rag-embed-backfill/index.ts",
-   "lines": 337,
+   "lines": 344,
    "tables": [
     {
      "table": "chunks",
@@ -203667,12 +203708,12 @@
     }
    ],
    "rule_comments": [
-    "escopada por document_id). Idempotente. Limite: 200 linhas/execução.",
+    "document_id. Idempotente. Limite: 200 linhas/execução.",
     "elevam o contador até o limite (5) — quando o provedor volta a funcionar, o",
     "gravando o motivo. Falhas consecutivas elevam o contador até o limite (5):",
     "increment atomicamente via RPC não existe; usamos update+fetch mínimo"
    ],
-   "doc": "Edge Function: rag-embed-backfill Popula embeddings vector(1536) em public.agent_memories_v2 e public.chunks para linhas com embedding IS NULL. Executada via cron a cada 5 min (e pós doc-parse, escopada por document_id). Idempotente. Limite: 200 linhas/execução. Retry: chunks em 'pending' OU 'failed …",
+   "doc": "Edge Function: rag-embed-backfill Popula embeddings vector(1536) em public.agent_memories_v2 e public.chunks para linhas com embedding IS NULL. Executada via cron a cada 15 min (job `rag-embed-backfill`, migration 20261204020000) e pós doc-parse, escopada por document_id. Idempotente. Limite: 200 li …",
    "uses_service_role": true
   },
   "supabase/functions/rag-embed-v2/embedder.ts": {
@@ -209030,6 +209071,11 @@
    "path": "supabase/migrations/20261203010000_consent_records_agent_id_e_version.sql",
    "lines": 31
   },
+  "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql": {
+   "path": "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql",
+   "lines": 58,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -209197,10 +209243,22 @@
   }
  },
  "git": {
-  "sha": "57fd02c3f9be1ec292fe11137322c70a9ef18b8f",
+  "sha": "3b5a3669a6059d76c001f14104cf8f4e9110ff86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3b5a366",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)",
+    "files": [
+     "src/test/cron-rag-embed-backfill.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/rag-embed-backfill/index.ts",
+     "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql"
+    ]
+   },
    {
     "sha": "57fd02c",
     "date": "2026-12-04",
@@ -209844,27 +209902,20 @@
      "supabase/functions/rag-embed-v2/index.ts",
      "supabase/functions/skill-classify-llm/index.ts"
     ]
-   },
-   {
-    "sha": "98bec29",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "chore(pendencias): Int-003 já estava resolvida; fecha a metade que faltava da Int-005 (#332)",
-    "files": [
-     ".env.example",
-     "docs/pendencias/int-003-notification-sender-mente.md",
-     "docs/pendencias/int-005-env-example-segredo-fantasma.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     5
+   ],
+   [
+    "supabase/functions/rag-embed-backfill/index.ts",
+    2
    ],
    [
     ".github/workflows/ci.yml",
@@ -209872,10 +209923,6 @@
    ],
    [
     "scripts/ci/conta-usuarios-rls.mjs",
-    2
-   ],
-   [
-    ".env.example",
     2
    ],
    [
