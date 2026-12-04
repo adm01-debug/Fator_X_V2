@@ -50,3 +50,83 @@ export function aiCostUsd(
   if (!p) return null;
   return (promptTokens / 1_000_000) * p[0] + (completionTokens / 1_000_000) * p[1];
 }
+
+// ---------------------------------------------------------------------------------------------
+// Gravação de consumo (etapa 126 do docs/qa).
+//
+// Só o `llm-gateway` gravava: as 17 edges que falam com a OpenRouter direto (importando deste
+// arquivo) chamavam a API paga e não deixavam rastro em `usage_records` — o custo do produto era
+// invisível para o relatório de gasto. Em vez de espalhar um INSERT por 17 arquivos, o registro
+// fica aqui, no único módulo que todas elas já importam.
+//
+// Chamada: `registrarConsumoLlm({ model, usage, caller, ... })` logo depois do `fetch` da API.
+// Nunca lança: consumo não pode derrubar a resposta do usuário.
+// ---------------------------------------------------------------------------------------------
+
+/** Formato do campo `usage` da resposta da API (OpenAI-compatível). */
+export interface AiUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+}
+
+/** Contexto que só a edge conhece: quem chamou e de qual inquilino. */
+export interface ConsumoLlmContexto {
+  /** Nome da edge, gravado em `metadata.caller`. */
+  caller: string;
+  workspaceId?: string | null;
+  agentId?: string | null;
+  userId?: string | null;
+}
+
+interface QueryBuilder {
+  insert: (row: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
+}
+
+interface ClienteRegistro {
+  from: (table: string) => QueryBuilder;
+}
+
+/**
+ * Grava uma chamada de LLM em `usage_records`.
+ *
+ * `model` é o id efetivamente enviado à OpenRouter (passe por `aiModel()` antes). Quando o modelo
+ * não está na tabela de preços, o custo é `null` e `tokens` continua gravado — preferimos "gastou N
+ * tokens, custo desconhecido" a inventar número.
+ *
+ * Sem `workspaceId` não há linha: `workspace_id` é a chave da RLS e o relatório é por inquilino.
+ */
+export async function registrarConsumoLlm(
+  supabase: ClienteRegistro,
+  ctx: ConsumoLlmContexto,
+  model: string,
+  usage: AiUsage | null | undefined,
+  latencyMs?: number,
+): Promise<void> {
+  if (!ctx.workspaceId || !usage) return;
+  const promptTokens = usage.prompt_tokens ?? 0;
+  const completionTokens = usage.completion_tokens ?? 0;
+  const totalTokens = usage.total_tokens ?? promptTokens + completionTokens;
+  if (totalTokens <= 0) return;
+  try {
+    const { error } = await supabase.from('usage_records').insert({
+      workspace_id: ctx.workspaceId,
+      agent_id: ctx.agentId ?? null,
+      user_id: ctx.userId ?? null,
+      record_type: 'llm_call',
+      tokens: totalTokens,
+      cost_usd: aiCostUsd(model, promptTokens, completionTokens),
+      metadata: {
+        model,
+        provider: 'openrouter',
+        caller: ctx.caller,
+        prompt_tokens: promptTokens,
+        completion_tokens: completionTokens,
+        ...(latencyMs === undefined ? {} : { latency_ms: latencyMs }),
+      },
+    });
+    if (error) console.error('[ai-provider] falha ao gravar usage_records', error);
+  } catch (err) {
+    console.error('[ai-provider] falha ao gravar usage_records', err);
+  }
+}
