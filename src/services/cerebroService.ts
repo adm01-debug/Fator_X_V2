@@ -4,7 +4,6 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
 import { tieredSearch } from './contextTiersService';
 
 /** Hierarchical search via Context Tiers */
@@ -145,14 +144,14 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
 
     try {
       // Count knowledge bases tagged with this domain
-      const { count: kbCount } = await fromTable('knowledge_bases')
+      const { count: kbCount } = await supabaseExternal.from('knowledge_bases')
         .select('*', { count: 'exact', head: true })
-        .eq('domain', domain);
+        .eq('name', domain);
 
       // Count documents linked to KBs in this domain (best-effort)
-      const { data: kbsInDomain } = await fromTable('knowledge_bases')
+      const { data: kbsInDomain } = await supabaseExternal.from('knowledge_bases')
         .select('id')
-        .eq('domain', domain);
+        .eq('name', domain);
 
       const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);
 

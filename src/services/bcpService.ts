@@ -63,7 +63,7 @@ export async function listBusinessSystems(workspaceId: string): Promise<Business
     .order("criticality", { ascending: true })
     .order("name", { ascending: true });
   if (error) throw error;
-  return (data ?? []) as BusinessSystem[];
+  return (data ?? []) as unknown as BusinessSystem[];
 }
 
 export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {

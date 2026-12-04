@@ -37,7 +37,10 @@ export async function getModelPricing(
 
   const availablePricing = error || !pricingList ? [] : pricingList;
 
-  const sorted = [...availablePricing].sort(
+  const withPattern = availablePricing.filter(
+    (p): p is typeof p & { model_pattern: string } => !!p.model_pattern,
+  );
+  const sorted = [...withPattern].sort(
     (a, b) => b.model_pattern.length - a.model_pattern.length,
   );
   const match = sorted.find((p) => fullModel.toLowerCase().includes(p.model_pattern.toLowerCase()));
@@ -61,9 +64,9 @@ export async function getAllPricing(): Promise<ModelPricing[]> {
 
   if (error || !data) return [];
 
-  return (data || []).map((p) => ({
-    provider: p.model_pattern.split('/')[0] || 'auto',
-    model: p.model_pattern,
+  return (data || []).filter((p) => !!p.model_pattern).map((p) => ({
+    provider: (p.model_pattern ?? '').split('/')[0] || 'auto',
+    model: p.model_pattern ?? '',
     inputPricePerMToken: Number(p.input_cost_per_1k) * 1000,
     outputPricePerMToken: Number(p.output_cost_per_1k) * 1000,
     lastUpdated: new Date().toISOString(),

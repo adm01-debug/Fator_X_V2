@@ -79,8 +79,8 @@ export async function updateSkillOutcome(
     .single();
 
   if (skill) {
-    const newSuccess = skill.success_count + (success ? 1 : 0);
-    const newFailure = skill.failure_count + (success ? 0 : 1);
+    const newSuccess = (skill.success_count ?? 0) + (success ? 1 : 0);
+    const newFailure = (skill.failure_count ?? 0) + (success ? 0 : 1);
     const confidence = newSuccess / (newSuccess + newFailure);
     await supabaseExternal
       .from('agent_skills')

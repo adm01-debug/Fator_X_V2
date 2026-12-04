@@ -5,9 +5,10 @@
  * `external_ref`. Todo acesso passa por `fromTable()` (banco de dados externo),
  * respeitando a fronteira dual-client travada em architecture-dual-client.test.ts.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
+import { asJson } from '@/lib/supabaseExtended';
 import { supabase } from '@/integrations/supabase/client';
 
 // ═══ Tipos de domínio ═══
@@ -90,9 +91,9 @@ export interface CrmDeal {
   owner_id: string | null;
   status: DealStatus;
   lead_score: number | null;
-  score_breakdown: Record<string, unknown>;
+  score_breakdown: Record<string, unknown> | null;
   /** Decomposição explicável do lead score (Fase 2 — ICP). */
-  score_reason: Record<string, unknown>;
+  score_reason: Record<string, unknown> | null;
   icp_profile_id: string | null;
   scored_at: string | null;
 
@@ -173,7 +174,7 @@ function normalizeCompany(row: Record<string, unknown>): CrmCompany {
 
 export async function listDeals(filters: DealFilters = {}): Promise<CrmDeal[]> {
   const wsId = await getWorkspaceId();
-  let query = fromTable('crm_deals')
+  let query = supabaseExternal.from('crm_deals')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -193,7 +194,7 @@ export async function listDeals(filters: DealFilters = {}): Promise<CrmDeal[]> {
 }
 
 export async function getDeal(id: string): Promise<CrmDeal | null> {
-  const { data, error } = await fromTable('crm_deals').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal.from('crm_deals').select('*').eq('id', id).maybeSingle();
   if (error) {
     logger.error('getDeal failed', { error: error.message });
     throw error;
@@ -205,8 +206,8 @@ export async function createDeal(
   input: Pick<CrmDeal, 'title'> & Partial<Omit<CrmDeal, 'id' | 'workspace_id'>>,
 ): Promise<CrmDeal> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_deals')
-    .insert({ ...input, workspace_id: wsId })
+  const { data, error } = await supabaseExternal.from('crm_deals')
+    .insert(asJson({ ...input, workspace_id: wsId }))
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -217,7 +218,7 @@ export async function createDeal(
 }
 
 export async function updateDeal(id: string, patch: Partial<CrmDeal>): Promise<void> {
-  const { error } = await fromTable('crm_deals').update(patch).eq('id', id);
+  const { error } = await supabaseExternal.from('crm_deals').update(asJson(patch)).eq('id', id);
   if (error) {
     logger.error('updateDeal failed', { error: error.message });
     throw error;
@@ -237,7 +238,7 @@ export async function moveDealToStage(
   const wsId = await getWorkspaceId();
   const now = new Date().toISOString();
 
-  const { error } = await fromTable('crm_deals')
+  const { error } = await supabaseExternal.from('crm_deals')
     .update({ stage_id: stageId, last_activity_at: now })
     .eq('id', dealId)
     .eq('workspace_id', wsId);
@@ -255,7 +256,7 @@ export async function moveDealToStage(
 }
 
 export async function softDeleteDeal(id: string): Promise<void> {
-  const { error } = await fromTable('crm_deals')
+  const { error } = await supabaseExternal.from('crm_deals')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id);
   if (error) {
@@ -268,7 +269,7 @@ export async function softDeleteDeal(id: string): Promise<void> {
 
 export async function listPipelines(): Promise<CrmPipeline[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_pipelines')
+  const { data, error } = await supabaseExternal.from('crm_pipelines')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -282,7 +283,7 @@ export async function listPipelines(): Promise<CrmPipeline[]> {
 
 export async function listStages(pipelineId?: string): Promise<CrmStage[]> {
   const wsId = await getWorkspaceId();
-  let query = fromTable('crm_stages')
+  let query = supabaseExternal.from('crm_stages')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -304,7 +305,7 @@ export async function ensureDefaultPipeline(): Promise<CrmPipeline> {
   if (current) return current;
 
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_pipelines')
+  const { data, error } = await supabaseExternal.from('crm_pipelines')
     .insert({ workspace_id: wsId, name: 'Funil Padrão', is_default: true })
     .select('*')
     .maybeSingle();
@@ -323,7 +324,7 @@ export async function ensureDefaultPipeline(): Promise<CrmPipeline> {
     { name: 'Perdido', position: 5, win_probability: 0, is_lost: true },
   ];
 
-  const { error: stageError } = await fromTable('crm_stages').insert(
+  const { error: stageError } = await supabaseExternal.from('crm_stages').insert(
     defaults.map((s) => ({ ...s, workspace_id: wsId, pipeline_id: pipeline.id })),
   );
   if (stageError) {
@@ -337,7 +338,7 @@ export async function ensureDefaultPipeline(): Promise<CrmPipeline> {
 
 export async function listContacts(search?: string, limit = 200): Promise<CrmContact[]> {
   const wsId = await getWorkspaceId();
-  let query = fromTable('crm_contacts')
+  let query = supabaseExternal.from('crm_contacts')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -355,7 +356,7 @@ export async function listContacts(search?: string, limit = 200): Promise<CrmCon
 
 export async function listCompanies(search?: string, limit = 200): Promise<CrmCompany[]> {
   const wsId = await getWorkspaceId();
-  let query = fromTable('crm_companies')
+  let query = supabaseExternal.from('crm_companies')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -375,8 +376,8 @@ export async function createContact(
   input: Pick<CrmContact, 'full_name'> & Partial<Omit<CrmContact, 'id' | 'workspace_id'>>,
 ): Promise<CrmContact> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_contacts')
-    .insert({ ...input, workspace_id: wsId })
+  const { data, error } = await supabaseExternal.from('crm_contacts')
+    .insert(asJson({ ...input, workspace_id: wsId }))
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -390,8 +391,8 @@ export async function createCompany(
   input: Pick<CrmCompany, 'name'> & Partial<Omit<CrmCompany, 'id' | 'workspace_id'>>,
 ): Promise<CrmCompany> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_companies')
-    .insert({ ...input, workspace_id: wsId })
+  const { data, error } = await supabaseExternal.from('crm_companies')
+    .insert(asJson({ ...input, workspace_id: wsId }))
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -408,7 +409,7 @@ export async function listActivities(
   limit = 100,
 ): Promise<CrmActivity[]> {
   const wsId = await getWorkspaceId();
-  let query = fromTable('crm_activities')
+  let query = supabaseExternal.from('crm_activities')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -431,11 +432,11 @@ export async function logActivity(
   input: Pick<CrmActivity, 'activity_type'> & Partial<Omit<CrmActivity, 'id' | 'workspace_id'>>,
 ): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('crm_activities').insert({
+  const { error } = await supabaseExternal.from('crm_activities').insert(asJson({
     source: 'nexus',
     ...input,
     workspace_id: wsId,
-  });
+  }));
   if (error) {
     logger.error('logActivity failed', { error: error.message });
     throw error;

@@ -197,7 +197,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
 }
 
 export interface FilterableTrace {
-  created_at: string;
+  created_at: string | null;
   latency_ms?: number | null;
   cost_usd?: number | string | null;
   level?: string | null;

@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // exige user_id = auth.uid(), o que é impossível antes do login.
     const { data: gate, error: gateError } = await supabase.rpc('check_auth_security', {
       p_email: email,
-      p_ip_address: null,
+      p_ip_address: undefined,
       p_action: 'login',
     });
     const decision = (gate ?? {}) as {
@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.rpc('record_auth_attempt', {
         p_email: email,
         p_success: false,
-        p_ip_address: null,
+        p_ip_address: undefined,
         p_requires_captcha: false,
       });
       const message =
@@ -105,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error: recordError } = await supabase.rpc('record_auth_attempt', {
       p_email: email,
       p_success: !error,
-      p_ip_address: null,
+      p_ip_address: undefined,
       p_requires_captcha: Boolean(decision.requires_captcha),
     });
     if (recordError) {

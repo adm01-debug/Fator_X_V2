@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { asJson } from '@/lib/supabaseExtended';
 
 export interface FreezeWindow {
   id: string;
@@ -38,7 +39,7 @@ export async function createFreezeWindow(
   if (!userId) throw new Error("Sessão inválida");
   const { data, error } = await supabaseExternal
     .from("freeze_windows")
-    .insert({
+    .insert(asJson({
       workspace_id: workspaceId,
       name: input.name,
       reason: input.reason ?? null,
@@ -46,7 +47,7 @@ export async function createFreezeWindow(
       ends_at: input.ends_at,
       allow_emergency: input.allow_emergency ?? true,
       created_by: userId,
-    })
+    }))
     .select()
     .single();
   if (error) throw error;

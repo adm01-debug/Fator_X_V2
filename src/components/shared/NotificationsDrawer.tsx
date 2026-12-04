@@ -61,9 +61,9 @@ export function NotificationsDrawer() {
       const traceNotifs = (traces ?? []).map((a) => ({
         id: a.id,
         type: 'trace' as const,
-        title: a.event,
+        title: a.event ?? '',
         level: a.level || 'info',
-        created_at: a.created_at,
+        created_at: a.created_at ?? new Date().toISOString(),
         read: false,
       }));
       // Fetch unresolved alerts (budget, guardrails, etc)
@@ -76,7 +76,7 @@ export function NotificationsDrawer() {
       const alertNotifs: Notification[] = (alerts ?? []).map((a) => ({
         id: `alert-${a.id}`,
         type: 'trace' as const,
-        title: a.title,
+        title: a.title ?? '',
         description: a.message || undefined,
         level: a.severity || 'warning',
         created_at: a.created_at || new Date().toISOString(),
@@ -247,7 +247,7 @@ export function NotificationsDrawer() {
       if (!map.has(n.id)) map.set(n.id, { ...n, title: n.title ?? '' });
     }
     return Array.from(map.values())
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())
       .slice(0, 30);
   }, [realtimeNotifs, dbAlerts, storeNotifs]);
 

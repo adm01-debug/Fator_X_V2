@@ -3,7 +3,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
   ConnectorCategory, ConnectorStatus, ConnectorAuthType,
@@ -14,11 +14,12 @@ import type {
   ConnectorCategory, ConnectorStatus, ConnectorAuthType,
   ConnectorDefinition, ConnectorInstance, ConnectorHealth,
 } from './types/connectorRegistryTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ── Registry CRUD ── */
 
 export async function listConnectors(filters?: { category?: ConnectorCategory; status?: ConnectorStatus; auth_type?: ConnectorAuthType; search?: string; has_webhooks?: boolean }): Promise<ConnectorDefinition[]> {
-  let query = fromTable('connector_registry').select('*').order('name', { ascending: true });
+  let query = supabaseExternal.from('connector_registry').select('*').order('name', { ascending: true });
   if (filters?.category) query = query.eq('category', filters.category);
   if (filters?.status) query = query.eq('status', filters.status);
   if (filters?.auth_type) query = query.eq('auth_type', filters.auth_type);
@@ -26,51 +27,51 @@ export async function listConnectors(filters?: { category?: ConnectorCategory; s
   if (filters?.search) query = query.ilike('name', `%${filters.search}%`);
   const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []) as ConnectorDefinition[];
+  return (data ?? []) as unknown as ConnectorDefinition[];
 }
 
 export async function getConnector(id: string): Promise<ConnectorDefinition | null> {
-  const { data, error } = await fromTable('connector_registry').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal.from('connector_registry').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
-  return data as ConnectorDefinition | null;
+  return data as unknown as ConnectorDefinition | null;
 }
 
 export async function getConnectorBySlug(slug: string): Promise<ConnectorDefinition | null> {
-  const { data, error } = await fromTable('connector_registry').select('*').eq('slug', slug).maybeSingle();
+  const { data, error } = await supabaseExternal.from('connector_registry').select('*').eq('slug', slug).maybeSingle();
   if (error) throw error;
-  return data as ConnectorDefinition | null;
+  return data as unknown as ConnectorDefinition | null;
 }
 
 /* ── Instance Management ── */
 
 export async function connectService(connectorId: string, name: string, credentialId?: string, config?: Record<string, unknown>): Promise<ConnectorInstance> {
   const { data: userData } = await supabase.auth.getUser();
-  const { data, error } = await fromTable('connector_instances').insert({ connector_id: connectorId, name, credential_id: credentialId ?? null, config: config ?? {}, status: 'connected', created_by: userData?.user?.id ?? null }).select().single();
+  const { data, error } = await supabaseExternal.from('connector_instances').insert({ connector_id: connectorId, name, credential_id: credentialId ?? null, config: asJson(config ?? {}), status: 'connected', created_by: userData?.user?.id ?? null }).select().single();
   if (error) throw error;
-  return data as ConnectorInstance;
+  return data as unknown as ConnectorInstance;
 }
 
 export async function disconnectService(instanceId: string): Promise<void> {
-  const { error } = await fromTable('connector_instances').delete().eq('id', instanceId);
+  const { error } = await supabaseExternal.from('connector_instances').delete().eq('id', instanceId);
   if (error) throw error;
 }
 
 export async function listInstances(connectorId?: string): Promise<ConnectorInstance[]> {
-  let query = fromTable('connector_instances').select('*').order('created_at', { ascending: false });
+  let query = supabaseExternal.from('connector_instances').select('*').order('created_at', { ascending: false });
   if (connectorId) query = query.eq('connector_id', connectorId);
   const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []) as ConnectorInstance[];
+  return (data ?? []) as unknown as ConnectorInstance[];
 }
 
 export async function updateInstanceStatus(instanceId: string, status: ConnectorStatus, healthResult?: Record<string, unknown>): Promise<void> {
-  const { error } = await fromTable('connector_instances').update({ status, last_health_check: new Date().toISOString(), health_check_result: healthResult ?? null, updated_at: new Date().toISOString() }).eq('id', instanceId);
+  const { error } = await supabaseExternal.from('connector_instances').update(asJson({ status, last_health_check: new Date().toISOString(), health_check_result: healthResult ?? null, updated_at: new Date().toISOString() })).eq('id', instanceId);
   if (error) throw error;
 }
 
 export async function recordUsage(instanceId: string): Promise<void> {
-  const { data: existing } = await fromTable('connector_instances').select('usage_count').eq('id', instanceId).single();
-  await fromTable('connector_instances').update({ usage_count: (existing?.usage_count ?? 0) + 1, last_used_at: new Date().toISOString() }).eq('id', instanceId);
+  const { data: existing } = await supabaseExternal.from('connector_instances').select('usage_count').eq('id', instanceId).single();
+  await supabaseExternal.from('connector_instances').update({ usage_count: (existing?.usage_count ?? 0) + 1, last_used_at: new Date().toISOString() }).eq('id', instanceId);
 }
 
 /* ── Health Checks ── */

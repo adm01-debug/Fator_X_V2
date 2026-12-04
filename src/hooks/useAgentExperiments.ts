@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { asJson } from '@/lib/supabaseExtended';
 
 export type ExperimentStatus = 'draft' | 'running' | 'paused' | 'completed';
 export type ExperimentVariant = 'a' | 'b';
@@ -53,7 +54,7 @@ export function useExperiments(agentId: string | undefined) {
     queryKey: ['agent_experiments', agentId],
     queryFn: async (): Promise<AgentExperiment[]> => {
       if (!agentId) return [];
-      const { data, error } = await fromTable('agent_experiments')
+      const { data, error } = await supabaseExternal.from('agent_experiments')
         .select('*')
         .eq('agent_id', agentId)
         .order('created_at', { ascending: false });
@@ -69,7 +70,7 @@ export function useExperimentRuns(experimentId: string | undefined) {
     queryKey: ['agent_experiment_runs', experimentId],
     queryFn: async (): Promise<ExperimentRun[]> => {
       if (!experimentId) return [];
-      const { data, error } = await fromTable('agent_experiment_runs')
+      const { data, error } = await supabaseExternal.from('agent_experiment_runs')
         .select('*')
         .eq('experiment_id', experimentId)
         .order('created_at', { ascending: false })
@@ -107,7 +108,7 @@ export function useCreateExperiment() {
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData.user?.id;
       if (!userId) throw new Error('Não autenticado');
-      const { data, error } = await fromTable('agent_experiments')
+      const { data, error } = await supabaseExternal.from('agent_experiments')
         .insert({ ...input, created_by: userId, status: 'draft' })
         .select()
         .single();
@@ -129,7 +130,7 @@ export function useUpdateExperimentStatus() {
       const patch: Record<string, unknown> = { status };
       if (status === 'running') patch.started_at = new Date().toISOString();
       if (status === 'completed') patch.ended_at = new Date().toISOString();
-      const { error } = await fromTable('agent_experiments').update(patch).eq('id', id);
+      const { error } = await supabaseExternal.from('agent_experiments').update(asJson(patch)).eq('id', id);
       if (error) throw error;
       return { id, agent_id };
     },
@@ -145,7 +146,7 @@ export function useDeclareWinner() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, winner, agent_id }: { id: string; winner: ExperimentVariant; agent_id: string }) => {
-      const { error } = await fromTable('agent_experiments')
+      const { error } = await supabaseExternal.from('agent_experiments')
         .update({ winner, status: 'completed', ended_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
@@ -163,7 +164,7 @@ export function useDeleteExperiment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, agent_id }: { id: string; agent_id: string }) => {
-      const { error } = await fromTable('agent_experiments').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('agent_experiments').delete().eq('id', id);
       if (error) throw error;
       return { agent_id };
     },
@@ -180,7 +181,7 @@ export function useLogRun() {
   return useMutation({
     mutationFn: async (input: DbRow) => {
       const { data: userData } = await supabase.auth.getUser();
-      const { error } = await fromTable('agent_experiment_runs').insert({
+      const { error } = await supabaseExternal.from('agent_experiment_runs').insert({
         ...input,
         created_by: userData.user?.id ?? null,
       });

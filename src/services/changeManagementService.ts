@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { asJson } from '@/lib/supabaseExtended';
 
 export type ChangeType = "standard" | "normal" | "emergency";
 export type ChangeRiskLevel = "low" | "medium" | "high" | "critical";
@@ -167,7 +168,7 @@ export async function createFreezeWindow(input: {
   if (!user) throw new Error("Não autenticado");
   const { data, error } = await supabaseExternal
     .from("freeze_windows")
-    .insert({ ...input, created_by: user.id })
+    .insert(asJson({ ...input, created_by: user.id }))
     .select()
     .single();
   if (error) throw error;

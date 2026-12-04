@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { rpcCall } from '@/lib/supabaseExtended';
 
 export type VendorType = "saas" | "processor" | "api" | "infra" | "consulting" | "other";
 export type Criticality = "critical" | "high" | "medium" | "low";
@@ -172,7 +173,7 @@ export async function offboardVendor(vendorId: string, notes?: string): Promise<
 }
 
 export async function suspendVendor(vendorId: string, reason?: string): Promise<void> {
-  const { error } = await supabaseExternal.rpc("suspend_vendor", {
+  const { error } = await rpcCall('suspend_vendor', {
     p_vendor_id: vendorId,
     p_reason: reason ?? undefined,
   });
@@ -180,7 +181,7 @@ export async function suspendVendor(vendorId: string, reason?: string): Promise<
 }
 
 export async function reactivateVendor(vendorId: string, notes?: string): Promise<void> {
-  const { error } = await supabaseExternal.rpc("reactivate_vendor", {
+  const { error } = await rpcCall('reactivate_vendor', {
     p_vendor_id: vendorId,
     p_notes: notes ?? undefined,
   });

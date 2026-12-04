@@ -30,7 +30,7 @@ import {
   listAssetAudits, isWarrantyExpiring, isAuditOverdue,
 } from "@/services/assetInventoryService";
 
-const TYPE_LABELS: Record<AssetType, string> = {
+const TYPE_LABELS: Record<string, string> = {
   hardware: "Hardware",
   software: "Software",
   cloud_resource: "Cloud",
@@ -41,14 +41,14 @@ const TYPE_LABELS: Record<AssetType, string> = {
   other: "Outro",
 };
 
-const CLASSIFICATION_VARIANT: Record<AssetClassification, "outline" | "secondary" | "default" | "destructive"> = {
+const CLASSIFICATION_VARIANT: Record<string, "outline" | "secondary" | "default" | "destructive"> = {
   public: "outline",
   internal: "secondary",
   confidential: "default",
   restricted: "destructive",
 };
 
-const STATUS_VARIANT: Record<AssetStatus, "default" | "secondary" | "outline" | "destructive"> = {
+const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
   active: "default",
   maintenance: "secondary",
   decommissioned: "outline",
@@ -409,10 +409,10 @@ export default function AssetInventoryPage() {
                   return (
                     <TableRow key={a.id} onClick={() => openDrill(a)} className="cursor-pointer">
                       <TableCell className="font-medium">{a.name}</TableCell>
-                      <TableCell>{TYPE_LABELS[a.asset_type]}</TableCell>
-                      <TableCell><Badge variant={CLASSIFICATION_VARIANT[a.classification]}>{a.classification}</Badge></TableCell>
+                      <TableCell>{TYPE_LABELS[a.asset_type ?? '']}</TableCell>
+                      <TableCell><Badge variant={CLASSIFICATION_VARIANT[a.classification ?? ''] ?? 'outline'}>{a.classification}</Badge></TableCell>
                       <TableCell><Badge variant="outline">{a.environment}</Badge></TableCell>
-                      <TableCell><Badge variant={STATUS_VARIANT[a.status]}>{a.status}</Badge></TableCell>
+                      <TableCell><Badge variant={STATUS_VARIANT[a.status ?? ''] ?? 'outline'}>{a.status}</Badge></TableCell>
                       <TableCell className="text-meta text-muted-foreground">
                         {a.hostname ?? "—"}{a.ip_address ? ` / ${a.ip_address}` : ""}
                       </TableCell>
@@ -447,7 +447,7 @@ export default function AssetInventoryPage() {
               <SheetHeader>
                 <SheetTitle>{drillAsset.name}</SheetTitle>
                 <SheetDescription>
-                  {TYPE_LABELS[drillAsset.asset_type]} · {drillAsset.environment} · <Badge variant={CLASSIFICATION_VARIANT[drillAsset.classification]}>{drillAsset.classification}</Badge>
+                  {TYPE_LABELS[drillAsset.asset_type ?? ''] ?? ''} · {drillAsset.environment} · <Badge variant={CLASSIFICATION_VARIANT[drillAsset.classification ?? ''] ?? 'outline'}>{drillAsset.classification}</Badge>
                 </SheetDescription>
               </SheetHeader>
               <Tabs defaultValue="details" className="mt-6">
@@ -457,7 +457,7 @@ export default function AssetInventoryPage() {
                 </TabsList>
                 <TabsContent value="details" className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 text-body-sm">
-                    <Field label="Status" value={<Badge variant={STATUS_VARIANT[drillAsset.status]}>{drillAsset.status}</Badge>} />
+                    <Field label="Status" value={<Badge variant={STATUS_VARIANT[drillAsset.status ?? ''] ?? 'outline'}>{drillAsset.status}</Badge>} />
                     <Field label="Categoria" value={drillAsset.category ?? "—"} />
                     <Field label="Fornecedor" value={drillAsset.vendor ?? "—"} />
                     <Field label="Modelo" value={drillAsset.model ?? "—"} />
