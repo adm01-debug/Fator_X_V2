@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 88,
-    "source_file_count": 130,
+    "source_file_count": 131,
     "verify_jwt_true": 79,
     "verify_jwt_false": 9
   },
@@ -117,6 +117,11 @@
       "path": "supabase/functions/_shared/runtimeAlerts.ts",
       "bytes": 5862,
       "sha256": "62c69fa721efc3699e9b1a2979831c781c0b3a91061d648b4c1e718e8d6a609b"
+    },
+    {
+      "path": "supabase/functions/_shared/scheduleTarget.ts",
+      "bytes": 3414,
+      "sha256": "178cf1a7e1bd41ad83230a8d3514ff124b2c3c42a3ac16e2828d6f6d9ead8daa"
     },
     {
       "path": "supabase/functions/_shared/security.ts",
@@ -250,8 +255,8 @@
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
-      "bytes": 11439,
-      "sha256": "10f7dcc9174cba60e82c25b18aecf29690345b2b8d3d25857468183988be9a4c"
+      "bytes": 12359,
+      "sha256": "9202b55a6edd339d60d3a08a4800fd234eea535770a4d69cb4603d6cbd083c16"
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
@@ -1102,7 +1107,7 @@
       "name": "cron-executor",
       "entrypoint": "supabase/functions/cron-executor/index.ts",
       "verify_jwt": true,
-      "source_sha256": "246fb21f120516f4d141607838ed57e884f8027703d913044ae24ab3e91b4e0e",
+      "source_sha256": "82ea111a13a0389c226d85cc2d7f74f7bcfdca15aa31d53bd0adb3af148d4768",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/callerIdentity.ts",
@@ -1114,6 +1119,7 @@
         "supabase/functions/_shared/requireEnv.ts",
         "supabase/functions/_shared/retry.ts",
         "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/scheduleTarget.ts",
         "supabase/functions/_shared/security.ts",
         "supabase/functions/_shared/validation.ts",
         "supabase/functions/_shared/webhookSender.ts",
@@ -2679,5 +2685,5 @@
       ]
     }
   ],
-  "manifest_sha256": "8794ca9ed5842fee61aae6e4d799c4a0ffb9eb324abf4eb7168d029aa56ba6a0"
+  "manifest_sha256": "57a89ba3c66c0685a84c1f159e81c67c47c1ee9fcdc6ee23df2b06adfc7e9d43"
 }
