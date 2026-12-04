@@ -133,13 +133,20 @@ Deno.serve(async (req: Request) => {
 
     // Autorização (etapa 077): o catalogo de skills e global, entao o guard e de PLATAFORMA.
     // Antes usava is_workspace_admin(uuid), que aceitava admin de qualquer inquilino.
-    const { data: isAdmin, error: adminErr } = await admin.rpc('is_platform_admin', {
-      _user_id: auth.user.id,
-    });
+    // Consulta user_roles direto em vez da RPC is_platform_admin(uuid): a migration
+    // 20261202200000 que a cria (junto de platform_admins) não está aplicada em produção.
+    // É o segundo ramo da mesma regra: role_key = 'platform_admin'.
+    const { data: roleAdmin, error: adminErr } = await admin
+      .from('user_roles')
+      .select('user_id')
+      .eq('user_id', auth.user.id)
+      .eq('role_key', 'platform_admin')
+      .maybeSingle();
     if (adminErr) {
-      console.error('is_workspace_admin falhou:', adminErr.message);
+      console.error('guard de plataforma falhou:', adminErr.message);
       return errorResponse(req, 'Falha ao validar permissões', 500);
     }
+    const isAdmin = Boolean(roleAdmin);
     if (!isAdmin) return errorResponse(req, 'Acesso restrito a administradores da plataforma', 403);
 
     const parsed = await parseBody(req, RequestSchema);
