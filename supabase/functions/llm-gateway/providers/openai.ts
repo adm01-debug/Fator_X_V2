@@ -3,7 +3,13 @@
 import type { LLMCallParams, LLMResult } from '../types.ts';
 import { normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
-import { AI_CHAT_COMPLETIONS_URL } from '../../_shared/ai-provider.ts';
+import { AI_CHAT_COMPLETIONS_URL, HERMES_CHAT_COMPLETIONS_URL } from '../../_shared/ai-provider.ts';
+
+/** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do llm-gateway (etapa 105). */
+function hermesChatCompletionsUrl(): string {
+  const base = Deno.env.get('HERMES_BASE_URL');
+  return base ? `${base.replace(/\/+$/, '')}/chat/completions` : HERMES_CHAT_COMPLETIONS_URL;
+}
 
 export async function callOpenAICompatible(
   params: LLMCallParams,
@@ -16,7 +22,7 @@ export async function callOpenAICompatible(
       : provider === 'deepseek'
         ? AI_CHAT_COMPLETIONS_URL
         : provider === 'hermes'
-          ? `${Deno.env.get('HERMES_BASE_URL') || 'https://api.hermes.ai/v1'}/chat/completions`
+          ? hermesChatCompletionsUrl()
           : 'https://api.openai.com/v1/chat/completions';
   const response = await withRetry(
     () =>

@@ -50,6 +50,11 @@ jobs:
             if [ -n "$value" ]; then
               npx --yes supabase secrets set "${name}=${value}" --remote=qdlnzopxrlsoljcrcmzv --yes \
                 || echo "::warning::falha ao setar secret ${name}"
+            else
+              # Etapa 104: pular em silêncio escondia segredo ausente (openclaw devolvia 500 a tudo
+              # sem aparecer em log nenhum). Agora a ausência é nomeada no resumo do run.
+              echo "::warning::secret ${name} ausente no repositório — não aplicado ao runtime"
+              echo "- secret ${name}: ausente no repositório (não aplicado)" >> "$GITHUB_STEP_SUMMARY"
             fi
           }
           apply_secret OPENROUTER_API_KEY "${{ secrets.OPENROUTER_API_KEY }}"

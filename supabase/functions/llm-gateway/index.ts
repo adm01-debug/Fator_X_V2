@@ -677,8 +677,10 @@ async function resolveFallbackChain(
     });
   }
 
-  // Hermes API via env (HERMES_API_KEY [+ HERMES_BASE_URL opcional]) — provider OpenAI-compatível extra
-  const hermesApiKey = Deno.env.get('HERMES_API_KEY');
+  // Hermes API via env (HERMES_API_KEY [+ HERMES_BASE_URL opcional]) — provider OpenAI-compatível extra.
+  // Etapa 105: o provedor NÃO está provisionado. A ausência do segredo deixa de ser silenciosa —
+  // registra uma vez por execução que o elo declarado não existe, em vez de parecer que existe.
+  const hermesApiKey = Deno.env.get(HERMES_API_KEY_ENV);
   if (hermesApiKey) {
     chain.push({
       apiKey: hermesApiKey,
@@ -686,6 +688,16 @@ async function resolveFallbackChain(
       model: aiModel(requestedModel),
       priority: 6,
     });
+  } else if (!hermesMissingNoted) {
+    hermesMissingNoted = true;
+    console.warn(
+      JSON.stringify({
+        event: 'provider_not_configured',
+        provider: 'hermes',
+        missing: [HERMES_API_KEY_ENV, 'HERMES_BASE_URL'],
+        detail: 'elo do fallback declarado no código e não provisionado; cadeia segue sem ele',
+      }),
+    );
   }
 
   return chain.sort((a, b) => a.priority - b.priority);
@@ -695,9 +707,20 @@ async function resolveFallbackChain(
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  HERMES_API_KEY_ENV,
+  HERMES_CHAT_COMPLETIONS_URL,
   aiCostUsd,
   aiModel,
 } from '../_shared/ai-provider.ts';
+
+/** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */
+function hermesUrl(): string {
+  const base = Deno.env.get('HERMES_BASE_URL');
+  return base ? `${base.replace(/\/+$/, '')}/chat/completions` : HERMES_CHAT_COMPLETIONS_URL;
+}
+
+/** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
+let hermesMissingNoted = false;
 import { getBreaker } from '../_shared/circuitBreaker.ts';
 import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
 import { loadHfConfig, envDisabled, type HfConfig } from '../_shared/hf-config.ts';
@@ -1217,7 +1240,7 @@ serve(async (req) => {
                         : opt.provider === 'openrouter'
                           ? 'https://openrouter.ai/api/v1/chat/completions'
                           : opt.provider === 'hermes'
-                            ? `${Deno.env.get('HERMES_BASE_URL') || 'https://api.hermes.ai/v1'}/chat/completions`
+                            ? hermesUrl()
                             : 'https://api.openai.com/v1/chat/completions';
               const headers: Record<string, string> = { 'Content-Type': 'application/json' };
               if (isAnthropic) {

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-04",
+  "legado": [],
+  "public": {
+    "skill_harvest_runs.skill_harvest_runs_public_read": "tabela publica por desenho: metricas de coleta de skills sem dado de cliente (colunas conferidas na migration de origem)",
+    "forum_threads.forum_threads_public_read": "help center publicado: leitura aberta so de thread com is_published=true e help_center publicado",
+    "forum_posts.forum_posts_public_read": "help center publicado: leitura aberta so de post de thread publicada em help center publicado"
+  },
+  "deny": [
+    "rate_limit_entries.rate_limit_entries_no_direct_access",
+    "security_events.security events service write",
+    "slack_dispatch_dlq.service_role manages dlq",
+    "slack_event_dedupe.service_role only dedupe",
+    "trace_events.Block delete on trace_events",
+    "trace_events.Block update on trace_events"
+  ]
+}
