@@ -10,9 +10,11 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Mock supabaseExtended.fromTable for the dead letter functions
 const mockInsert = vi.fn().mockResolvedValue({ data: { id: 'dlq-1' }, error: null });
-const mockSelect = vi.fn().mockResolvedValue({ data: [], error: null }); void mockSelect;
+const mockSelect = vi.fn().mockResolvedValue({ data: [], error: null });
+void mockSelect;
 
 vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
   fromTable: vi.fn(() => ({
     insert: vi.fn(() => ({ select: vi.fn(() => ({ single: mockInsert })) })),
     select: vi.fn(() => ({
@@ -57,7 +59,9 @@ describe('retryEngineService — defaults and presets', () => {
   it('DEFAULT_RETRY_POLICY has sensible defaults', () => {
     expect(DEFAULT_RETRY_POLICY.max_attempts).toBeGreaterThan(0);
     expect(DEFAULT_RETRY_POLICY.initial_delay_ms).toBeGreaterThan(0);
-    expect(DEFAULT_RETRY_POLICY.max_delay_ms).toBeGreaterThanOrEqual(DEFAULT_RETRY_POLICY.initial_delay_ms);
+    expect(DEFAULT_RETRY_POLICY.max_delay_ms).toBeGreaterThanOrEqual(
+      DEFAULT_RETRY_POLICY.initial_delay_ms,
+    );
   });
 
   it('RETRY_PRESETS contains named configurations', () => {
@@ -105,7 +109,7 @@ describe('retryEngineService — calculateDelay strategies', () => {
     for (let i = 0; i < 20; i++) {
       const d = calculateDelay(2, p);
       expect(d).toBeGreaterThanOrEqual(200); // base
-      expect(d).toBeLessThanOrEqual(260);    // base + 30% jitter
+      expect(d).toBeLessThanOrEqual(260); // base + 30% jitter
     }
   });
 

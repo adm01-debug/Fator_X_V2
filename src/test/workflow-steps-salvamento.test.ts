@@ -5,10 +5,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * descartado e o do insert só ia para o log. Este teste trava os dois.
  */
 const fromTable = vi.fn();
+const rpcCall = vi.fn();
 const externalFrom = vi.fn();
 const getUser = vi.fn();
 
-vi.mock('@/lib/supabaseExtended', () => ({ fromTable: (...a: unknown[]) => fromTable(...a) }));
+vi.mock('@/lib/supabaseExtended', () => ({
+  fromTable: (...a: unknown[]) => fromTable(...a),
+  asJson: (v: unknown) => v,
+  rpcCall: (...a: unknown[]) => rpcCall(...a),
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: { getUser: () => getUser() } },
 }));
@@ -40,9 +45,14 @@ function stepsTable({
   delErr = null,
   insErr = null,
 }: { delErr?: ErroSimulado; insErr?: ErroSimulado } = {}) {
+  const selectChain: Record<string, unknown> = {
+    order: async () => ({ data: [], error: null }),
+  };
+  selectChain.eq = () => selectChain;
   return {
     delete: () => ({ eq: async () => ({ error: delErr }) }),
     insert: async () => ({ error: insErr }),
+    select: () => selectChain,
   };
 }
 
@@ -53,11 +63,18 @@ describe('saveWorkflow — falha nas etapas não pode virar sucesso', () => {
     externalFrom.mockReset();
     getUser.mockReset();
     getUser.mockResolvedValue({ data: { user: { id: 'u-1' } } });
-    externalFrom.mockImplementation(() => workflowsUpsertOk());
+    externalFrom.mockImplementation((t?: unknown) =>
+      t === 'workflow_steps' ? stepsTable() : workflowsUpsertOk(),
+    );
+    rpcCall.mockResolvedValue({ data: null, error: null });
   });
 
   it('erro no delete das etapas antigas é propagado', async () => {
-    fromTable.mockImplementation(() => stepsTable({ delErr: { message: 'RLS recusou o delete' } }));
+    externalFrom.mockImplementation((t?: unknown) =>
+      t === 'workflows'
+        ? workflowsUpsertOk()
+        : stepsTable({ delErr: { message: 'RLS recusou o delete' } }),
+    );
     const { saveWorkflow } = await import('@/services/workflowsService');
     await expect(
       saveWorkflow({
@@ -68,7 +85,11 @@ describe('saveWorkflow — falha nas etapas não pode virar sucesso', () => {
   });
 
   it('erro no insert das novas etapas é propagado', async () => {
-    fromTable.mockImplementation(() => stepsTable({ insErr: { message: 'RLS recusou o insert' } }));
+    externalFrom.mockImplementation((t?: unknown) =>
+      t === 'workflows'
+        ? workflowsUpsertOk()
+        : stepsTable({ insErr: { message: 'RLS recusou o insert' } }),
+    );
     const { saveWorkflow } = await import('@/services/workflowsService');
     await expect(
       saveWorkflow({

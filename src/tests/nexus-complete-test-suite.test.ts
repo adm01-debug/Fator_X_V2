@@ -86,8 +86,34 @@ vi.mock('@/integrations/supabase/client', () => {
 
 // Etapa 125: o preço vive em model_pricing, que agora é lido pelo client externo
 // (ADR-006) e SEM fallback local. Sem este mock a tela mostraria zero modelos.
+// Mesmo armazem fake do client: os servicos foram convertidos para o client
+// externo (ADR-006), entao o vault precisa responder pelos dois.
+const { vaultRpc } = vi.hoisted(() => {
+  const store = new Map<string, string>();
+  return {
+    vaultRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+      if (name === 'vault_create_credential') {
+        const id = crypto.randomUUID();
+        store.set(id, args._plaintext as string);
+        return { data: `vault:${id}`, error: null };
+      }
+      if (name === 'vault_update_credential') {
+        store.set((args._ref as string).slice(6), args._plaintext as string);
+        return { data: args._ref, error: null };
+      }
+      if (name === 'vault_read_credential') {
+        const ref = args._ref as string;
+        if (!ref.startsWith('vault:')) return { data: null, error: null };
+        return { data: store.get(ref.slice(6)) ?? null, error: null };
+      }
+      return { data: null, error: { message: 'rpc nao mockada: ' + name } };
+    }),
+  };
+});
+
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
+    rpc: vaultRpc,
     from: vi.fn(() => {
       const chain: Record<string, unknown> = {};
       const self = () => chain;

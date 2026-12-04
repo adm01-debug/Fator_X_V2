@@ -40,30 +40,37 @@ const buildJob = (status = 'running') => ({
   updated_at: new Date().toISOString(),
 });
 
-vi.mock('@/lib/supabaseExtended', () => ({
-  fromTable: vi.fn(() => {
-    // Return a chainable mock where every terminal call returns the
-    // current job state (which moves forward each report cycle).
-    const chain: Record<string, unknown> = {
-      select: vi.fn(() => chain),
-      insert: vi.fn(() => chain),
-      update: vi.fn((payload: Record<string, unknown>) => {
-        // When reportBatchResults updates processed_items, advance the
-        // counter so the next .single() call reflects new state.
-        if (typeof payload.processed_items === 'number') {
-          processedSoFar = payload.processed_items;
-        }
-        return chain;
-      }),
-      delete: vi.fn(() => chain),
-      eq: vi.fn(() => chain),
-      order: vi.fn(() => chain),
-      limit: vi.fn(() => chain),
-      single: vi.fn(() => Promise.resolve({ data: buildJob(), error: null })),
-    };
-    return chain;
-  }),
+const { fromTableMock } = vi.hoisted(() => ({ fromTableMock: vi.fn() }));
+
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { from: (...a: unknown[]) => fromTableMock(...a) },
 }));
+
+vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
+  fromTable: (...a: unknown[]) => fromTableMock(...a),
+}));
+
+fromTableMock.mockImplementation(() => {
+  // Cada chamada devolve um encadeamento novo; as terminais refletem o estado
+  // atual do job, que avança a cada ciclo de report.
+  const chain: Record<string, unknown> = {
+    select: vi.fn(() => chain),
+    insert: vi.fn(() => chain),
+    update: vi.fn((payload: Record<string, unknown>) => {
+      if (typeof payload.processed_items === 'number') {
+        processedSoFar = payload.processed_items;
+      }
+      return chain;
+    }),
+    delete: vi.fn(() => chain),
+    eq: vi.fn(() => chain),
+    order: vi.fn(() => chain),
+    limit: vi.fn(() => chain),
+    single: vi.fn(() => Promise.resolve({ data: buildJob(), error: null })),
+  };
+  return chain;
+});
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -86,11 +93,7 @@ describe('batchProcessorService — processBatch', () => {
   it('processes a small array with default settings', async () => {
     totalItemsForTest = 5;
     const items = [1, 2, 3, 4, 5];
-    const { results } = await processBatch(
-      items,
-      async (item) => item * 2,
-      { name: 'doubling' }
-    );
+    const { results } = await processBatch(items, async (item) => item * 2, { name: 'doubling' });
     expect(results.length).toBe(5);
     expect(results.every((r) => r.success)).toBe(true);
   });
@@ -105,7 +108,7 @@ describe('batchProcessorService — processBatch', () => {
         seenIndices.push(idx);
         return item;
       },
-      { name: 'index-test', batchSize: 2 }
+      { name: 'index-test', batchSize: 2 },
     );
     expect(seenIndices.sort()).toEqual([0, 1, 2, 3]);
   });
@@ -119,7 +122,7 @@ describe('batchProcessorService — processBatch', () => {
         if (item === 2) throw new Error('boom');
         return item;
       },
-      { name: 'error-test', errorPolicy: 'continue_all' }
+      { name: 'error-test', errorPolicy: 'continue_all' },
     );
     expect(results.length).toBe(3);
     expect(results[0].success).toBe(true);
@@ -132,15 +135,11 @@ describe('batchProcessorService — processBatch', () => {
     totalItemsForTest = 10;
     const items = Array.from({ length: 10 }, (_, i) => i);
     const batchCompletions: number[] = [];
-    await processBatch(
-      items,
-      async (item) => item,
-      {
-        name: 'batch-size-test',
-        batchSize: 3,
-        onBatchComplete: (n) => batchCompletions.push(n),
-      }
-    );
+    await processBatch(items, async (item) => item, {
+      name: 'batch-size-test',
+      batchSize: 3,
+      onBatchComplete: (n) => batchCompletions.push(n),
+    });
     // 10 items / 3 per batch = 4 batches (3, 3, 3, 1)
     expect(batchCompletions).toEqual([1, 2, 3, 4]);
   });
@@ -148,25 +147,17 @@ describe('batchProcessorService — processBatch', () => {
   it('calls onProgress callback for each batch', async () => {
     totalItemsForTest = 4;
     const progressUpdates: number[] = [];
-    await processBatch(
-      [1, 2, 3, 4],
-      async (x) => x,
-      {
-        name: 'progress-test',
-        batchSize: 2,
-        onProgress: (p) => progressUpdates.push(p.progress_pct),
-      }
-    );
+    await processBatch([1, 2, 3, 4], async (x) => x, {
+      name: 'progress-test',
+      batchSize: 2,
+      onProgress: (p) => progressUpdates.push(p.progress_pct),
+    });
     expect(progressUpdates.length).toBeGreaterThan(0);
   });
 
   it('returns BatchItemResult shape with all fields', async () => {
     totalItemsForTest = 1;
-    const { results } = await processBatch(
-      [1],
-      async (x) => x,
-      { name: 'shape-test' }
-    );
+    const { results } = await processBatch([1], async (x) => x, { name: 'shape-test' });
     const r = results[0];
     expect(r).toHaveProperty('index', 0);
     expect(r).toHaveProperty('success');
@@ -178,31 +169,21 @@ describe('batchProcessorService — processBatch', () => {
 
   it('handles empty input array gracefully', async () => {
     totalItemsForTest = 0;
-    const { results } = await processBatch(
-      [],
-      async (x) => x,
-      { name: 'empty-test' }
-    );
+    const { results } = await processBatch([], async (x) => x, { name: 'empty-test' });
     expect(results.length).toBe(0);
   });
 
   it('wraps non-object results in {result: ...} envelope', async () => {
     totalItemsForTest = 1;
-    const { results } = await processBatch(
-      [1],
-      async (x) => x * 100,
-      { name: 'envelope-test' }
-    );
+    const { results } = await processBatch([1], async (x) => x * 100, { name: 'envelope-test' });
     expect(results[0].data).toEqual({ result: 100 });
   });
 
   it('passes through object results untouched', async () => {
     totalItemsForTest = 1;
-    const { results } = await processBatch(
-      [1],
-      async () => ({ foo: 'bar', baz: 42 }),
-      { name: 'object-result-test' }
-    );
+    const { results } = await processBatch([1], async () => ({ foo: 'bar', baz: 42 }), {
+      name: 'object-result-test',
+    });
     expect(results[0].data).toEqual({ foo: 'bar', baz: 42 });
   });
 });
