@@ -7,10 +7,10 @@ import {
   checkRateLimit,
   RATE_LIMITS,
   createRateLimitResponse,
+  z,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
 
 // Body vazio ou opcional — invocado por cron.
 const BodySchema = z.object({}).passthrough().optional();

@@ -1,4 +1,4 @@
-import { z, type ZodSchema, type ZodError } from 'https://esm.sh/zod@3.23.8';
+import { z, type ZodSchema, type ZodError } from 'https://esm.sh/zod@4.6.6';
 import { errorResponse } from './cors.ts';
 
 // Max request body size (10MB)
@@ -254,7 +254,7 @@ export const CommonSchemas = {
   // Webhook event
   webhookEvent: z.object({
     event_type: z.string().min(1).max(100),
-    payload: z.record(z.unknown()).optional(),
+    payload: z.record(z.string(), z.unknown()).optional(),
     timestamp: z.string().datetime().optional(),
   }),
 } as const;
