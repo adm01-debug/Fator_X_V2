@@ -464,6 +464,15 @@ export function DeployModule() {
           title="Orçamento & Alertas"
           subtitle="Controle de custos e alertas de budget."
         />
+        {/* Etapa 196: `monthly_budget`, `budget_alert_threshold` e `budget_kill_switch`
+            não existem na tabela `agents` (medido em information_schema). O que se
+            aplica de verdade é o orçamento do workspace (`workspace_budgets`, lido por
+            `check_budget` no llm-gateway). Estes campos seguem no builder para não
+            perder o desenho, mas a tela declara que não bloqueiam nada. */}
+        <p className="text-meta text-muted-foreground">
+          Estes limites são <strong>rascunho do builder</strong>: o bloqueio real vem do
+          orçamento do workspace em <em>Budget &amp; Limits</em>.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label htmlFor="deploy-budget" className="text-meta text-muted-foreground mb-1 block">

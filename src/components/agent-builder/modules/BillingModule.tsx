@@ -222,6 +222,13 @@ export function BillingModule() {
       {/* Budget & Alerts */}
       <SectionTitle icon="🎯" title="Budget & Alertas" subtitle="Controle de gastos e limites" />
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+        {/* Etapa 196: nada aqui é gravado em `agents` (as colunas não existem) e nada
+            aqui bloqueia chamada. O teto que bloqueia é o do workspace, aplicado por
+            `check_budget` no llm-gateway. */}
+        <p className="text-meta text-muted-foreground">
+          Prévia do builder. O bloqueio de gasto é o orçamento do workspace
+          (<em>Budget &amp; Limits</em>).
+        </p>
         <InputField
           label="Budget mensal ($)"
           type="number"
@@ -239,7 +246,7 @@ export function BillingModule() {
         />
         <ToggleField
           label="Kill switch automático ao atingir 100%"
-          description="Desativa o agente automaticamente quando o budget é atingido"
+          description="Não aplicado: o bloqueio é do orçamento do workspace"
           checked={agent.budget_kill_switch}
           onCheckedChange={(v) => updateAgent({ budget_kill_switch: v })}
         />
