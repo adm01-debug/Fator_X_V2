@@ -747,7 +747,7 @@ const App = () => {
                       path="/security"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <SecurityPage />
                           </ProtectedRoute>
                         </SafePage>
