@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "49077dc3314ea6c03904b3be7921ad1b3cd46a1a",
+  "commit": "57fd02c3f9be1ec292fe11137322c70a9ef18b8f",
   "branch": "main",
-  "data_commit": "2026-12-04T07:47:13-03:00",
+  "data_commit": "2026-12-04T10:12:08-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "57fd02c",
+    "data": "2026-12-04",
+    "assunto": "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)"
+   },
    {
     "sha": "49077dc",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "85a6c8d",
     "data": "2026-12-03",
     "assunto": "fix(rbac): um só resolvedor de workspace no front, e determinístico (#338)"
-   },
-   {
-    "sha": "38b2cf5",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): modo desenvolvimento deixa de poder abrir CORS em produção (#324)"
    }
   ],
-  "arquivos_mudados_7d": 518,
+  "arquivos_mudados_7d": 512,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -172,12 +172,12 @@
     "mudancas": 11
    },
    {
-    "pasta": "src/components/security",
+    "pasta": ".github/workflows/ci.yml",
     "mudancas": 10
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 9
+    "pasta": "src/components/security",
+    "mudancas": 10
    },
    {
     "pasta": "src/components/shared",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 237
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2213,
   "arquivos_codigo": 1572,
-  "linhas_codigo": 345035,
+  "linhas_codigo": 345036,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -412,7 +412,7 @@
   },
   "scripts/ci": {
    "arquivos": 38,
-   "linhas": 7929
+   "linhas": 7930
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,

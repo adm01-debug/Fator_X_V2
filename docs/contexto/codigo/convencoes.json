@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)",
    "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)",
    "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)",
    "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)",
-   "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)",
-   "fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)"
+   "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

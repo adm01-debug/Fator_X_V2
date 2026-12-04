@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `49077dc3314ea6c03904b3be7921ad1b3cd46a1a` (2026-12-04T07:47:13-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `57fd02c3f9be1ec292fe11137322c70a9ef18b8f` (2026-12-04T10:12:08-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2213 |
 | arquivos_codigo | 1572 |
-| linhas_codigo | 345035 |
+| linhas_codigo | 345036 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -438,7 +438,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16641 nós · 42363 arestas · 1478 comunidades · grafo do commit `49077dc3`
+- 16641 nós · 42363 arestas · 1478 comunidades · grafo do commit `57fd02c3`
 - comunidades maiores: lucide-react (343), react (254), button.tsx (245), App.tsx (242), ref_https (179), externalClient.ts (171), VendorsPage.tsx (142), mod.ts (130), authenticateRequest (127), KnowledgePage.tsx (119), getCorsHeaders (110), llm-gateway/index.ts (108)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -449,7 +449,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (29)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - src/integrations/supabase/types.ts (14)
-- .github/workflows/ci.yml (11)
+- .github/workflows/ci.yml (12)
 - supabase/functions/llm-gateway/index.ts (11)
 - src/App.tsx (8)
 - scripts/automation.config.json (7)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-04 `57fd02c` feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)
 - 2026-12-04 `49077dc` feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)
 - 2026-12-03 `c5faa11` fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)
 - 2026-12-03 `adf3eb2` fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `12ca09f` feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)
 - 2026-12-03 `be2843f` fix(agent-builder): o "% Prob. Hit" da memória era sorteado a cada render (#340)
 - 2026-12-03 `999f7ff` fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)
-- 2026-12-03 `95f4ada` feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

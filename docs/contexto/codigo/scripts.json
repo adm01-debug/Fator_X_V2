@@ -239,13 +239,15 @@
   {
    "arquivo": "scripts/ci/conta-usuarios-rls.mjs",
    "descricao": "Etapa 094: tests/rls/setup.ts cria usuarios @rls-tests.invalid e apaga no fim com .catch(() => undefined) — se a limpeza falhar, eles acumulam em auth.users de producao.",
-   "linhas": 39,
+   "linhas": 40,
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "npm_scripts": [],
-   "workflows": [],
+   "workflows": [
+    "ci.yml"
+   ],
    "orfao": false
   },
   {

@@ -206,6 +206,7 @@
     "db-drift-check",
     "lint-and-typecheck",
     "unit-tests",
+    "rls-tests",
     "e2e-tests",
     "edge-contracts",
     "build",
@@ -219,6 +220,7 @@
     "scripts/check-agents-md-integrity.mjs",
     "scripts/check-openapi-coverage.mjs",
     "scripts/ci/audit-gate.mjs",
+    "scripts/ci/conta-usuarios-rls.mjs",
     "scripts/db-drift-check.mjs"
    ],
    "npm_scripts": [
@@ -226,6 +228,7 @@
     "check:bundle",
     "docs:pdf",
     "openapi:generate",
+    "test:rls",
     "typecheck"
    ],
    "secrets": [
@@ -235,7 +238,8 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
+    "VITE_SUPABASE_URL",
+    "mjs"
    ],
    "actions": [
     "8398a7/action-slack",
