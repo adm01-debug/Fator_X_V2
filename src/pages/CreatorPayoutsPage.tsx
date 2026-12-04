@@ -6,7 +6,9 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Wallet, CheckCircle2, Clock, XCircle, Loader2, Receipt } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Wallet, CheckCircle2, Clock, XCircle, Loader2, Receipt, AlertTriangle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -72,7 +74,14 @@ function statusBadge(s: Payout["status"]) {
 export default function CreatorPayoutsPage() {
   const { user } = useAuth();
 
-  const { data: payouts, isLoading } = useQuery({
+  const {
+    data: payouts,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ["creator_payouts", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -142,17 +151,46 @@ export default function CreatorPayoutsPage() {
         </CardHeader>
         <CardContent>
           {isLoading && <Skeleton className="h-40 w-full" />}
-          {!isLoading && (payouts?.length ?? 0) === 0 && (
-            <Alert>
-              <Receipt className="size-4" />
-              <AlertTitle>Nenhum payout ainda</AlertTitle>
-              <AlertDescription>
-                Quando você tiver vendas de skills consolidadas, os pagamentos aparecerão aqui.
-                Os ciclos são gerados automaticamente ao fim de cada período de apuração.
+          {!isLoading && isError && (
+            <Alert variant="destructive">
+              <AlertTriangle className="size-4" />
+              <AlertTitle>Não foi possível carregar os payouts</AlertTitle>
+              <AlertDescription className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <span>{error instanceof Error ? error.message : "Erro desconhecido ao consultar os ciclos."}</span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  className="gap-2"
+                >
+                  <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+                  Recarregar
+                </Button>
               </AlertDescription>
             </Alert>
           )}
-          {!isLoading && (payouts?.length ?? 0) > 0 && (
+          {!isLoading && !isError && (payouts?.length ?? 0) === 0 && (
+            <Alert>
+              <Receipt className="size-4" />
+              <AlertTitle>O cálculo de repasse ainda não está ativo</AlertTitle>
+              <AlertDescription className="space-y-3">
+                <p>
+                  Nenhum ciclo de payout é gerado hoje: o marketplace registra as vendas, mas a apuração do
+                  repasse do criador ainda não entrou no ar. Este relatório não está vazio por falta de venda —
+                  está vazio porque não há quem o preencha.
+                </p>
+                <p>
+                  Os valores já reconhecidos por venda aparecem em{" "}
+                  <Link to="/marketplace-pro" className="font-medium text-primary underline underline-offset-4">
+                    Marketplace Monetizado
+                  </Link>
+                  .
+                </p>
+              </AlertDescription>
+            </Alert>
+          )}
+          {!isLoading && !isError && (payouts?.length ?? 0) > 0 && (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
