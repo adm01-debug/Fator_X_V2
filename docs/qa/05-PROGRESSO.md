@@ -251,7 +251,19 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **074** — `graph-execute`: conferir o dono do grafo antes de lê-lo e de gravar execução — onda 1 — Alta (verificado: checagem em `workspace_members`, `index.ts:151-154`)
 - [x] **075** — `agent-eval-runner`: conferir dono do dataset e do agente, e proibir cruzar inquilinos — onda 1 — Alta (verificado: duas checagens, `index.ts:205-216`)
 - [x] **076** — `llm-gateway`: validar o `workspace_id` do corpo em vez de aceitá-lo por fallback — onda 1 — Alta (verificado: fallback removido, `index.ts:769-779`)
-- [ ] **077** — Trocar o guard global `is_workspace_admin(uuid)` por um guard de plataforma no catálogo compartilhado — onda 1 — Alta · **aprovação do dono**
+- [?] **077** — Trocar o guard global `is_workspace_admin(uuid)` por um guard de plataforma no catálogo compartilhado 
+— onda 1 — Alta · **aprovação do dono** (migration `20261202200000_guard_plataforma_catalogo_global.sql`)
+  **Feito:** tabela `platform_admins` (RLS + FORCE, sem policy: `authenticated` nao ve nada), funcao
+  `is_platform_admin(uuid)` com `EXECUTE` para `authenticated`/`service_role` e revogado de `PUBLIC`/`anon`, e as 3 policies
+  de escrita de `openclaw_agent_templates` recriadas com o predicado de plataforma (a de leitura nao foi tocada).
+  `skill-harvester/index.ts:135` passou a chamar `is_platform_admin`; manifest regerado; `deno check` => 31 erros, **os
+  mesmos 31 antes da mudanca** (medido com `git stash`, todos herdados: `body` possivelmente nulo etc.).
+  **Provado em producao dentro de `BEGIN ... ROLLBACK`:** antes, com o claim `service_role`, o guard de 1 argumento
+  devolvia `true` para um admin de OUTRO inquilino; depois da migration, `is_platform_admin` do mesmo usuario => `false`
+  enquanto ele nao estiver em `platform_admins`, e `true` depois do INSERT; um segundo usuario continua `false`. A
+  1-argumento foi mantida viva (chamadores em `get_partition_health_snapshot` e outras funcoes).
+  **PENDENTE DO DONO:** sem `INSERT INTO public.platform_admins (user_id)` ninguem roda a varredura (403 fail-closed).
+
 - [?] **078** — Medir e registrar qual dos dois modelos de papel realmente decide, antes de mexer em qualquer um — onda 1 — Alta · PR #321 aberta
   Medido no banco de produção (02/12): `user_roles` tem 4 linhas, todas `workspace_admin`; `workspace_members` tem 7 (6 `admin`, 1 `workspace_admin`); o catálogo `roles` tem 6 chaves e **não inclui `admin` nem `owner`** — ou seja, o valor de 6 das 7 linhas não está no catálogo. **CORREÇÃO (medida em `pg_get_functiondef`):** a frase anterior dizia que a sobrecarga de 2 argumentos "aceita só `owner`/`admin`". Ela lê **três** fontes, em `OR`: `workspaces.owner_id`, `workspace_members.role IN ('owner','admin')` e `user_roles.role_key IN ('owner','admin','workspace_admin')`. A de 1 argumento lê **uma**: `user_roles.role_key = 'workspace_admin'`, sem olhar workspace. São vocabulários incompatíveis entre as duas, e o diagnóstico de divergência continua valendo — mas são 3 fontes num guarda e 1 no outro, não "duas fontes".
   **CORREÇÃO 2:** a frase "1 pessoa é admin no dado e não é admin para nenhum dos dois guardas" descrevia a única linha `workspace_admin` de `workspace_members`. Medido linha por linha: as 6 linhas `admin` passam pelo guarda de 2 argumentos (e todas as 6 são, além disso, `owner` do próprio workspace); a 7ª (`workspace_admin`) não passa por nenhum caminho. Só que o `user_id` dela (`e8f4a2b1-c123-4567-89ab-cdef01234567`, hexadecimal sequencial) **não existe em `auth.users`** (6 usuários no total). Não é uma pessoa trancada fora: é **linha órfã de seed**. Ninguém está hoje sem acesso por causa disso — o que existe é dado sujo na tabela de papéis. Inventário em `docs/qa/07-INVENTARIO-PAPEIS.md`. Eleger a fonte (079) e normalizar (080) é DDL em produção: do dono.
