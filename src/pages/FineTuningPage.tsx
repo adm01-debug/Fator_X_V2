@@ -260,7 +260,6 @@ export default function FineTuningPage() {
     try {
       const result = await prepareDataset(id, {
         source: 'traces',
-        min_quality_score: 0.7,
         max_samples: 500,
         task_type: 'text-generation',
       });
