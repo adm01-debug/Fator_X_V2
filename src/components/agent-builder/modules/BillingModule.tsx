@@ -119,7 +119,6 @@ export function BillingModule() {
     (a, b) => (a.avg_latency_ms ?? 0) - (b.avg_latency_ms ?? 0),
   )[0];
 
-
   return (
     <div className="space-y-8">
       <SectionTitle
@@ -222,6 +221,13 @@ export function BillingModule() {
       {/* Budget & Alerts */}
       <SectionTitle icon="🎯" title="Budget & Alertas" subtitle="Controle de gastos e limites" />
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+        {/* Etapa 196: nada aqui é gravado em `agents` (as colunas não existem) e nada
+            aqui bloqueia chamada. O teto que bloqueia é o do workspace, aplicado por
+            `check_budget` no llm-gateway. */}
+        <p className="text-meta text-muted-foreground">
+          Prévia do builder. O bloqueio de gasto é o orçamento do workspace (
+          <em>Budget &amp; Limits</em>).
+        </p>
         <InputField
           label="Budget mensal ($)"
           type="number"
@@ -239,7 +245,7 @@ export function BillingModule() {
         />
         <ToggleField
           label="Kill switch automático ao atingir 100%"
-          description="Desativa o agente automaticamente quando o budget é atingido"
+          description="Não aplicado: o bloqueio é do orçamento do workspace"
           checked={agent.budget_kill_switch}
           onCheckedChange={(v) => updateAgent({ budget_kill_switch: v })}
         />
@@ -300,7 +306,9 @@ export function BillingModule() {
             <p className="text-meta text-muted-foreground">
               ~{estimateTokens(simInput)} tokens estimados
             </p>
-            <p className="text-meta text-muted-foreground">Valores em BRL usam {USD_TO_BRL_LABEL}.</p>
+            <p className="text-meta text-muted-foreground">
+              Valores em BRL usam {USD_TO_BRL_LABEL}.
+            </p>
           </div>
           <div>
             <SliderField
@@ -342,8 +350,8 @@ export function BillingModule() {
 
         {simulation.length === 0 && (
           <p className="text-body-sm text-muted-foreground">
-            Nenhum preço cadastrado em <code>model_pricing</code> — sem preço não há comparação
-            nem recomendação. Cadastre o custo por 1k tokens do modelo para liberar esta aba.
+            Nenhum preço cadastrado em <code>model_pricing</code> — sem preço não há comparação nem
+            recomendação. Cadastre o custo por 1k tokens do modelo para liberar esta aba.
           </p>
         )}
 
@@ -379,7 +387,9 @@ export function BillingModule() {
                     {row.precificado ? `$${row.costUsd.toFixed(5)}` : '—'}
                   </td>
                   <td className="py-2 text-right font-mono text-muted-foreground">
-                    {row.precificado ? `R$ ${row.costBrl.toFixed(4).replace('.', ',')}` : 'sem preço cadastrado'}
+                    {row.precificado
+                      ? `R$ ${row.costBrl.toFixed(4).replace('.', ',')}`
+                      : 'sem preço cadastrado'}
                   </td>
                   <td className="py-2 text-right font-mono text-muted-foreground">
                     {row.avg_latency_ms ? `~${(row.avg_latency_ms / 1000).toFixed(1)}s` : 'n/d'}
@@ -423,69 +433,74 @@ export function BillingModule() {
           <p className="text-body-sm text-muted-foreground">
             Seu modelo (<span className="font-mono text-foreground">{agent.model}</span>) não tem
             preço cadastrado em <code>model_pricing</code> — a projeção de crescimento fica
-            desligada até o custo por 1k tokens ser cadastrado. Com o preço cadastrado, a
-            estimativa por interação é de {estimateTokens(simInput)} tokens de entrada +{' '}
+            desligada até o custo por 1k tokens ser cadastrado. Com o preço cadastrado, a estimativa
+            por interação é de {estimateTokens(simInput)} tokens de entrada +{' '}
             {Math.max(100, Math.floor(simMaxTokens * 0.6))} de saída.
           </p>
         ) : (
           <>
-        {idealModel && (
-          <div className="rounded-xl border-2 border-primary bg-primary/5 p-5 flex flex-col md:flex-row items-center gap-6">
-            <div className="h-14 w-14 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-              <Zap className="h-7 w-7 text-primary" />
-            </div>
-            <div className="flex-1 space-y-1 text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-2">
-                <h4 className="font-bold text-title-sm">Recomendação: {idealModel.label}</h4>
-                <Badge className="bg-primary text-primary-foreground">Melhor Custo-Benefício</Badge>
-              </div>
-              <p className="text-body-sm text-muted-foreground">
-                Baseado no volume de {dailyInteractions.toLocaleString()} requisições diárias, este
-                modelo economizaria aprox.
-                <span className="font-bold text-foreground">
-                  {' '}
-                  ${(trafficProjection[0].cost * 1.5 - trafficProjection[0].cost).toFixed(0)}/mês
-                </span>
-                mantendo a latência abaixo de 2s.
-              </p>
-            </div>
-            <Button
-              onClick={() => updateAgent({ model: idealModel.model as AgentConfig['model'] })}
-              className="gap-2 shrink-0"
-            >
-              <Check className="h-4 w-4" /> Aplicar Modelo
-            </Button>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {trafficProjection.map((p) => (
-            <div key={p.month} className="rounded-lg border border-border bg-muted/20 p-4">
-              <p className="text-meta text-muted-foreground font-medium uppercase">{p.month}</p>
-              <div className="flex items-end justify-between mt-1">
-                <div>
-                  <p className="text-xl font-bold">${p.cost.toFixed(0)}</p>
-                  <p className="text-meta text-muted-foreground">Custo estimado</p>
+            {idealModel && (
+              <div className="rounded-xl border-2 border-primary bg-primary/5 p-5 flex flex-col md:flex-row items-center gap-6">
+                <div className="h-14 w-14 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                  <Zap className="h-7 w-7 text-primary" />
                 </div>
-                <div className="text-right">
-                  <p className="text-body-sm font-semibold">{p.traffic.toLocaleString()} req</p>
-                  <p className="text-meta text-muted-foreground">Volume mensal</p>
+                <div className="flex-1 space-y-1 text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-2">
+                    <h4 className="font-bold text-title-sm">Recomendação: {idealModel.label}</h4>
+                    <Badge className="bg-primary text-primary-foreground">
+                      Melhor Custo-Benefício
+                    </Badge>
+                  </div>
+                  <p className="text-body-sm text-muted-foreground">
+                    Baseado no volume de {dailyInteractions.toLocaleString()} requisições diárias,
+                    este modelo economizaria aprox.
+                    <span className="font-bold text-foreground">
+                      {' '}
+                      ${(trafficProjection[0].cost * 1.5 - trafficProjection[0].cost).toFixed(0)}
+                      /mês
+                    </span>
+                    mantendo a latência abaixo de 2s.
+                  </p>
                 </div>
+                <Button
+                  onClick={() => updateAgent({ model: idealModel.model as AgentConfig['model'] })}
+                  className="gap-2 shrink-0"
+                >
+                  <Check className="h-4 w-4" /> Aplicar Modelo
+                </Button>
               </div>
-            </div>
-          ))}
-        </div>
+            )}
 
-        <div className="h-[200px] mt-4">
-          <LightAreaChart
-            data={trafficProjection}
-            xKey="month"
-            series={[{ dataKey: 'cost', name: 'Custo Mensal', stroke: 'hsl(var(--nexus-yellow))' }]}
-            height={200}
-            yFormatter={(v: number) => `$${v}`}
-            tooltipFormatter={(v: number) => `$${v.toFixed(2)}`}
-          />
-        </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {trafficProjection.map((p) => (
+                <div key={p.month} className="rounded-lg border border-border bg-muted/20 p-4">
+                  <p className="text-meta text-muted-foreground font-medium uppercase">{p.month}</p>
+                  <div className="flex items-end justify-between mt-1">
+                    <div>
+                      <p className="text-xl font-bold">${p.cost.toFixed(0)}</p>
+                      <p className="text-meta text-muted-foreground">Custo estimado</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-body-sm font-semibold">{p.traffic.toLocaleString()} req</p>
+                      <p className="text-meta text-muted-foreground">Volume mensal</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="h-[200px] mt-4">
+              <LightAreaChart
+                data={trafficProjection}
+                xKey="month"
+                series={[
+                  { dataKey: 'cost', name: 'Custo Mensal', stroke: 'hsl(var(--nexus-yellow))' },
+                ]}
+                height={200}
+                yFormatter={(v: number) => `$${v}`}
+                tooltipFormatter={(v: number) => `$${v.toFixed(2)}`}
+              />
+            </div>
           </>
         )}
       </div>

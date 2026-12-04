@@ -35,7 +35,13 @@ import {
   getRateLimitIdentifier,
   requireEnv,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  aiModel,
+  registrarConsumoLlm,
+} from '../_shared/ai-provider.ts';
 
 /**
  * Mesmo teto do `skill-classify-llm` e pela mesma razão: este endpoint existe
@@ -246,6 +252,13 @@ Deno.serve(async (req) => {
     if (!userId || !workspaceId) {
       return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
     }
+    // Etapa 126: cliente de serviço só para gravar consumo (a RLS de `usage_records`
+    // não dá INSERT ao usuário).
+    const supabaseAdmin = createClient(
+      requireEnv('SUPABASE_URL'),
+      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
 
     // Limite por usuário autenticado, não por IP: o identificador de IP
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
@@ -274,7 +287,6 @@ Deno.serve(async (req) => {
           description: '',
           confidence: 0,
           model: aiModel(MODEL),
-          sufficient: false,
           rationale: motivo,
         },
         200,
@@ -299,6 +311,21 @@ Deno.serve(async (req) => {
       `material: ${readme || '(nenhum)'}`,
       '</skill>',
     ].join('\n');
+
+    // Etapa 044 do docs/qa/04-PLANO.md (COST-01). Única chamada paga do
+    // arquivo; as demais ocorrências de aiModel(MODEL) só nomeiam o modelo na
+    // resposta e não gastam nada. Mesma forma da etapa 043 (skill-classify-llm):
+    // orçamento local, sem rotear pelo gateway, que não repassa tools/tool_choice.
+    const { data: orcamento } = await auth.supabaseAdmin!.rpc('check_budget', {
+      p_workspace_id: workspaceId,
+    });
+    if (orcamento && orcamento.configured && !orcamento.allowed) {
+      return json(
+        { error: 'Orçamento do workspace esgotado', reason: orcamento.reason },
+        402,
+        corsHeaders,
+      );
+    }
 
     const resposta = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
       method: 'POST',
@@ -337,6 +364,13 @@ Deno.serve(async (req) => {
     }
 
     const payload = await resposta.json();
+    // Etapa 126: consumo da chamada paga vai para `usage_records`.
+    await registrarConsumoLlm(
+      supabaseAdmin,
+      { caller: 'skill-describe-llm', workspaceId, userId },
+      aiModel(MODEL),
+      payload?.usage,
+    );
     const call = payload?.choices?.[0]?.message?.tool_calls?.[0];
     if (!call?.function?.arguments) {
       console.error(

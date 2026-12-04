@@ -27,6 +27,21 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
       },
       update: () => ({ eq: () => Promise.resolve({ error: null }) }),
     }),
+    // Etapa 186: `learnSkill` grava pela RPC `learn_agent_skill` (escrita atômica).
+    rpc: (fn: string, args: Record<string, unknown>) => {
+      if (fn === 'learn_agent_skill') {
+        const row = {
+          agent_id: args.p_agent_id,
+          skill_name: args.p_skill_name,
+          description: args.p_description,
+          pattern: args.p_pattern,
+        };
+        upserts.push(row);
+        skillbook = [...skillbook, row];
+        return Promise.resolve({ data: row, error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    },
   },
 }));
 

@@ -29,7 +29,15 @@ import {
   validateWorkspaceMembership,
   z,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  aiModel,
+  registrarConsumoLlm,
+  type AiUsage,
+} from '../_shared/ai-provider.ts';
+
+const MODELO_LLM = aiModel('google/gemini-2.5-flash');
 
 const EnrichInput = z.object({
   workspace_id: z.string().uuid(),
@@ -233,6 +241,7 @@ const KNOWN_INDUSTRIES = INDUSTRY_KEYWORDS.map(([industry]) => industry);
  */
 async function classifyWithLlm(
   companies: Array<{ id: string; name: string; domain: string | null }>,
+  consumo: { supabase: ReturnType<typeof createAdminClient>; workspaceId: string; userId: string },
 ): Promise<Record<string, string>> {
   const apiKey = Deno.env.get(AI_API_KEY_ENV);
   if (!apiKey || companies.length === 0) return {};
@@ -250,7 +259,7 @@ async function classifyWithLlm(
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: aiModel('google/gemini-2.5-flash'),
+        model: MODELO_LLM,
         messages: [
           {
             role: 'system',
@@ -265,7 +274,17 @@ async function classifyWithLlm(
       console.error('crm-enrich llm status', resp.status);
       return {};
     }
-    const body = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const body = (await resp.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+      usage?: AiUsage;
+    };
+    // Etapa 126: consumo da chamada paga vai para `usage_records`.
+    await registrarConsumoLlm(
+      consumo.supabase,
+      { caller: 'crm-enrich', workspaceId: consumo.workspaceId, userId: consumo.userId },
+      MODELO_LLM,
+      body.usage,
+    );
     const content = body.choices?.[0]?.message?.content;
     if (!content) return {};
     const parsed = JSON.parse(content) as Record<string, unknown>;
@@ -398,7 +417,11 @@ Deno.serve(async (req) => {
     }
 
     if (needsLlm.length > 0) {
-      const classified = await classifyWithLlm(needsLlm);
+      const classified = await classifyWithLlm(needsLlm, {
+        supabase: admin,
+        workspaceId: workspace_id,
+        userId: user.id,
+      });
       for (const [id, industry] of Object.entries(classified)) {
         const existing = patches.get(id) ?? {};
         const previousSources =

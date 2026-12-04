@@ -50,6 +50,11 @@ jobs:
             if [ -n "$value" ]; then
               npx --yes supabase secrets set "${name}=${value}" --remote=qdlnzopxrlsoljcrcmzv --yes \
                 || echo "::warning::falha ao setar secret ${name}"
+            else
+              # Etapa 104: pular em silêncio escondia segredo ausente (openclaw devolvia 500 a tudo
+              # sem aparecer em log nenhum). Agora a ausência é nomeada no resumo do run.
+              echo "::warning::secret ${name} ausente no repositório — não aplicado ao runtime"
+              echo "- secret ${name}: ausente no repositório (não aplicado)" >> "$GITHUB_STEP_SUMMARY"
             fi
           }
           apply_secret OPENROUTER_API_KEY "${{ secrets.OPENROUTER_API_KEY }}"
@@ -60,3 +65,10 @@ jobs:
           apply_secret MAPBOX_ACCESS_TOKEN "${{ secrets.MAPBOX_ACCESS_TOKEN }}"
       - name: Deploy de todas as Edge Functions
         run: bash scripts/deploy-edge-functions.sh
+      # Etapa 032 do docs/qa/04-PLANO.md: o guard antigo comparava o manifesto com o
+      # config.toml — dois documentos — e nunca com o projeto. Este pergunta ao
+      # provedor qual é o `verify_jwt` publicado de cada edge. Roda depois do deploy
+      # porque é o deploy que ele audita.
+      - name: Deploy real confere com o manifesto
+        if: always()
+        run: node scripts/ci/check-remote-deploy.mjs

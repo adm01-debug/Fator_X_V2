@@ -161,7 +161,9 @@ export function DeployModule() {
       const pendentes = readiness.blockers.slice(0, 3).join('; ');
       toast.error(
         `Score de prontid\u00e3o ${readiness.total}/100 (m\u00ednimo ${PRODUCTION_READY_THRESHOLD}). ` +
-          (pendentes ? `Pend\u00eancias: ${pendentes}` : 'Resolva as pend\u00eancias na aba Prontid\u00e3o.'),
+          (pendentes
+            ? `Pend\u00eancias: ${pendentes}`
+            : 'Resolva as pend\u00eancias na aba Prontid\u00e3o.'),
       );
       return;
     }
@@ -267,8 +269,8 @@ export function DeployModule() {
               <BarChart3 className="h-3 w-3" /> Tráfego por Canal
             </p>
             <p className="text-meta text-muted-foreground leading-relaxed">
-              A contagem de invocações por canal de entrada não é medida hoje. O gráfico que existia aqui
-              mostrava números fixos — foi removido para não passar por medição.
+              A contagem de invocações por canal de entrada não é medida hoje. O gráfico que existia
+              aqui mostrava números fixos — foi removido para não passar por medição.
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-center">
@@ -464,6 +466,15 @@ export function DeployModule() {
           title="Orçamento & Alertas"
           subtitle="Controle de custos e alertas de budget."
         />
+        {/* Etapa 196: `monthly_budget`, `budget_alert_threshold` e `budget_kill_switch`
+            não existem na tabela `agents` (medido em information_schema). O que se
+            aplica de verdade é o orçamento do workspace (`workspace_budgets`, lido por
+            `check_budget` no llm-gateway). Estes campos seguem no builder para não
+            perder o desenho, mas a tela declara que não bloqueiam nada. */}
+        <p className="text-meta text-muted-foreground">
+          Estes limites são <strong>rascunho do builder</strong>: o bloqueio real vem do orçamento
+          do workspace em <em>Budget &amp; Limits</em>.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label htmlFor="deploy-budget" className="text-meta text-muted-foreground mb-1 block">

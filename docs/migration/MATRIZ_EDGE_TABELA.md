@@ -85,7 +85,7 @@
 | `smart-model-router` | — |
 | `smolagent-runtime` | `agent_traces`, `workspace_members` |
 | `synthetic-runner` | `synthetic_checks`, `synthetic_results` |
-| `test-runner` | `agents` |
+| `test-runner` | `agents`, `evaluation_runs`, `test_cases` |
 | `text-to-speech` | — |
 | `validate-access` | `access_blocked_log`, `geo_allowed_countries`, `ip_whitelist` |
 | `visual-search` | `knowledge_bases` |
@@ -144,7 +144,7 @@
 | `dr_snapshots` | `dr-orchestrator` |
 | `entity_resolution_logs` | `cerebro-brain` |
 | `eval_runs` | `eval-engine-v2` |
-| `evaluation_runs` | `eval-judge` |
+| `evaluation_runs` | `eval-judge`, `test-runner` |
 | `geo_allowed_countries` | `validate-access` |
 | `graph_executions` | `graph-execute` |
 | `guardrail_policies` | `guardrails-engine` |
@@ -183,7 +183,7 @@
 | `synthetic_checks` | `synthetic-runner` |
 | `synthetic_results` | `synthetic-runner` |
 | `task_queues` | `queue-worker` |
-| `test_cases` | `eval-judge` |
+| `test_cases` | `eval-judge`, `test-runner` |
 | `tool_integrations` | `cerebro-brain` |
 | `trace_events` | `bitrix24-webhook`, `llm-gateway`, `whatsapp-webhook` |
 | `traces` | `lgpd-manager` |

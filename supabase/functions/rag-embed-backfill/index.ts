@@ -274,8 +274,8 @@ Deno.serve(async (req) => {
   // internet disparava o backfill. Agora: service role (chamada interna) roda
   // global; o job agendado entra por `x-cron-secret` (identifyCaller, mesmo
   // portao de slack-rag-sync/queue-worker); usuario autenticado so pode escopar
-  // por um document_id ou pelo workspace_id dele (membro verificado nas RPCs
-  // rag_embed_pending_*). Sem credencial valida, 401.
+  // por um document_id do proprio workspace ou pelo workspace_id dele (membro
+  // verificado nas RPCs rag_embed_pending_*). Sem credencial valida, 401.
   const authHeaderRaw = req.headers.get('Authorization') ?? '';
   const bearer = authHeaderRaw.replace(/^Bearer\s+/i, '');
   const isInternal = bearer.length > 0 && bearer === serviceKey;

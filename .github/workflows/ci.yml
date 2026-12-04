@@ -3,6 +3,13 @@ name: Nexus CI
 env:
   SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
+# Etapa 095: PR sucessivo no mesmo ref cancela o run anterior. Sem isso, duas PRs
+# abertas ao mesmo tempo rodam a suite de RLS em paralelo e criam/apagam os mesmos
+# usuarios de teste em producao.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   push:
     branches: [main]
@@ -147,7 +154,19 @@ jobs:
     name: RLS Tests
     runs-on: ubuntu-latest
     needs: unit-tests
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    # Etapa 095: rodar em PR tambem, senao o check obrigatorio nunca reporta
+    # sucesso na PR e todo merge fica bloqueado. O risco de escrever em producao
+    # a cada PR foi reduzido por tres medidas, e nenhuma delas e "aceitar erro":
+    #   * PR de fork nao roda (guard explicito abaixo), entao nenhum estranho
+    #     usa os secrets de producao;
+    #   * PR concorrentes para o mesmo ref sao cancelados (cancel-in-progress),
+    #     entao nao ha duas suites criando e apagando os mesmos usuarios;
+    #   * os usuarios de teste usam dominio @rls-tests.invalid e o passo de
+    #     contagem mede o que sobrou, avisando em vez de esconder.
+    if: |
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -178,7 +197,8 @@ jobs:
     name: E2E Tests
     runs-on: ubuntu-latest
     needs: unit-tests
-    if: github.event_name == 'pull_request'
+    # Etapa 107: roda também em push na main — o check exigido precisa existir no push,
+    # senão a PR é validada com E2E e a main publica sem ele.
     timeout-minutes: 30
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -193,11 +213,18 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # `chromium` não traz o codec de vídeo: sem `ffmpeg`, todo teste que falha troca a
+      # mensagem da asserção por erro de gravação no teardown (etapa 106 do docs/qa).
+      - run: npx playwright install --with-deps chromium ffmpeg
       # Etapa 092 do docs/qa/04-PLANO.md: nao regravar as baselines antes de comparar.
       # A baseline e referencia; ela so muda por commit humano.
       - name: Run Playwright tests
         run: npx playwright test
+      # Etapa 109 do docs/qa/04-PLANO.md: prova de que o E2E ainda reprova. Injeta uma
+      # asserção impossível e exige falha; sem isso, ffmpeg ausente, retry ou suíte
+      # não coletada voltariam a transformar vermelho em verde sem ninguém notar.
+      - name: E2E consegue reprovar
+        run: node scripts/ci/check-e2e-can-fail.mjs
       - name: Auth E2E status
         if: always()
         run: |
@@ -224,7 +251,6 @@ jobs:
     name: Edge Function Contract Tests
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
-    if: github.event_name == 'pull_request'
     timeout-minutes: 10
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -273,7 +299,6 @@ jobs:
     name: Lighthouse CI (${{ matrix.profile }})
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name == 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -306,7 +331,6 @@ jobs:
     name: Load Test (k6 — llm-gateway)
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name == 'pull_request'
     timeout-minutes: 20
     env:
       SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -373,15 +397,17 @@ jobs:
         load-test,
         openapi-sync,
       ]
-    # Gate: sem SLACK_WEBHOOK_URL configurado o job era skip-implícito-falhando
-    # ("Specify secrets.SLACK_WEBHOOK_URL" → job vermelho em todo push com falha,
-    # poluindo o sinal de CI). Agora: sem secret → warning explícito, job verde.
+    # Etapa 103: falha de CI na main precisa avisar alguém. Antes, sem SLACK_WEBHOOK_URL o job
+    # saía verde com um ::warning:: em log que ninguém abre — ou seja, falha passava em silêncio.
+    # Agora a notificação é por issue: o GITHUB_TOKEN já existe, não há segredo a provisionar e
+    # não sai dado do sistema. Uma issue aberta POR BRANCH, reaberta em falha repetida, fechada
+    # quando a branch volta a ficar verde (job `resolve-ci-failure`), para a fila não crescer.
+    # Com SLACK_WEBHOOK_URL configurado, o Slack continua sendo enviado em paralelo.
     if: failure() && github.event_name == 'push'
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - name: Warn on missing Slack secret
-        if: env.SLACK_WEBHOOK_URL == ''
-        run: |
-          echo "::warning::SLACK_WEBHOOK_URL não configurado nos secrets do repositório — notificação de falha do CI não será enviada. Configure o secret para ativar o alerta."
       - name: Slack Notification
         if: env.SLACK_WEBHOOK_URL != ''
         uses: 8398a7/action-slack@v3
@@ -390,3 +416,72 @@ jobs:
           fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      - name: Open or reopen CI failure issue
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const ref = context.ref.replace('refs/heads/', '');
+            const title = `CI vermelha em \`${ref}\``;
+            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `A CI falhou na branch \`${ref}\`.`,
+              ``,
+              `- run: ${url}`,
+              `- commit: \`${context.sha.slice(0, 12)}\``,
+              `- workflow: ${context.workflow}`,
+              ``,
+              `Esta issue fecha sozinha quando a branch voltar a ficar verde.`,
+            ].join('\n');
+            const open = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: 'ci-failure', per_page: 100,
+            });
+            const existing = open.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, state: 'open' });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, body, labels: ['ci-failure'] });
+            }
+
+  resolve-ci-failure:
+    name: Close CI failure issue
+    runs-on: ubuntu-latest
+    # Espelha a lista de `needs` do notify-failure (inclusive ele, que é `always()`-like por ser
+    # condicional): só roda quando os demais terminaram e nenhum deles falhou/cancelou.
+    needs:
+      [
+        security-audit,
+        db-drift-check,
+        lint-and-typecheck,
+        unit-tests,
+        e2e-tests,
+        edge-contracts,
+        build,
+        lighthouse,
+        load-test,
+        openapi-sync,
+        notify-failure,
+      ]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name == 'push' }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Close open issue for this branch
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const ref = context.ref.replace('refs/heads/', '');
+            const title = `CI vermelha em \`${ref}\``;
+            const open = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: 'ci-failure', per_page: 100,
+            });
+            const existing = open.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: existing.number,
+                body: `CI voltou a ficar verde em \`${context.sha.slice(0, 12)}\` — fechando.`,
+              });
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, state: 'closed' });
+            }

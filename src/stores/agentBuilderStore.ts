@@ -271,11 +271,14 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
         audit.agentCreated(savedAgent.id as string, savedAgent.name);
       }
       // ═══ Política de ferramentas (tool_policies) ═══
-      // A chave lógica é (agent_id, config->>'name'): o índice único correspondente
-      // ainda é DDL pendente de aprovação, então sem onConflict o PostgREST resolve
-      // pela primary key e o upsert vira INSERT. Por isso a gravação procura a linha
-      // pela chave natural e decide entre update e insert — mesma forma de
-      // useSlackConfig. O que NÃO pode continuar é o erro ser descartado.
+      // A chave lógica é (agent_id, config->>'name') — índice único
+      // ux_tool_policies_agent_nome (etapa 142). tool_integrations está vazia em
+      // produção, então o id da integração não pode ser resolvido pelo nome; a
+      // normalização para (agent_id, tool_integration_id) fica registrada como
+      // pendente no progresso. A declaração de onConflict exige que o PostgREST
+      // infira o índice parcial — não verificado —, por isso a gravação procura a
+      // linha e decide entre update e insert, e o upsert fica como caminho que
+      // fecha a corrida entre dois clientes salvando o mesmo agente.
       if (agentId && savedAgent.tools?.length > 0) {
         const falhas: string[] = [];
         for (const tool of savedAgent.tools) {
@@ -302,9 +305,14 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
             continue;
           }
           const existenteId = existentes?.[0]?.id as string | undefined;
+          // Com a linha encontrada, update direto: é o caminho que já funciona sem
+          // depender da inferência de índice do PostgREST. Sem ela, upsert com a
+          // chave declarada — insert quando não existe, update quando existe.
           const { error: erroGrava } = existenteId
             ? await supabaseExternal.from('tool_policies').update(payload).eq('id', existenteId)
-            : await supabaseExternal.from('tool_policies').insert(payload);
+            : await supabaseExternal
+                .from('tool_policies')
+                .upsert(payload as never, { onConflict: "agent_id,(config->>'name')" });
           if (erroGrava) falhas.push(`${tool.name}: ${erroGrava.message}`);
         }
         if (falhas.length > 0) {

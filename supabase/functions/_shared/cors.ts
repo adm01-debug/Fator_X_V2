@@ -2,7 +2,13 @@
  * Nexus Agents Studio - Shared CORS (HARDENED)
  * FIX P0-08: whitelist .lovable.app + x-workspace-id header + Vary: Origin
  * FIX CORS-01: adiciona *.vercel.app ao ALLOWED_ORIGIN_PATTERNS
+ * Etapa 113 (SEC-08): os curingas de subdomínio saíram.
  */
+/**
+ * Etapa 114 do `docs/qa/04-PLANO.md` (SEC-09). O projeto oficial é
+ * `qdlnzopxrlsoljcrcmzv`, não é segredo, e o repo inteiro já aponta só para ele.
+ */
+const PROJETO_DE_PRODUCAO = 'qdlnzopxrlsoljcrcmzv';
 const ALLOWED_ORIGINS: string[] = [
   'https://nexus.promobrindes.com.br',
   'https://app.promobrindes.com.br',
@@ -10,16 +16,34 @@ const ALLOWED_ORIGINS: string[] = [
   'https://lovable.dev',
   'https://supabase.com',
   'https://fator-x-v2.vercel.app',
+  // Produção real do front (medida no inventário, `01-INVENTARIO.md:136`). Ela
+  // chegava aqui só pelo curinga `*.lovable.app`, que a etapa 113 removeu.
+  'https://superagent-lab.lovable.app',
 ];
 const ALLOWED_ORIGIN_PATTERNS: RegExp[] = [
   /^https?:\/\/localhost(:\d+)?$/,
   /^https?:\/\/127\.0\.0\.1(:\d+)?$/,
-  /^https:\/\/.*\.lovable\.dev$/,
-  /^https:\/\/.*\.lovable\.app$/,
-  /^https:\/\/.*\.supabase\.co$/,
   /^https:\/\/.*\.promobrindes\.com\.br$/,
-  /^https:\/\/.*\.vercel\.app$/,
 ];
+
+/**
+ * Etapa 113 do `docs/qa/04-PLANO.md` (SEC-08). `lovable.app`, `lovable.dev`,
+ * `supabase.co` e `vercel.app` são domínios em que **qualquer pessoa** publica
+ * um subdomínio — um curinga ali aceita a origem de qualquer um deles. Como o
+ * preview muda de host a cada build, as origens de desenvolvimento passam a vir
+ * de `ALLOWED_DEV_ORIGINS` (vírgula), vazia em produção; regex sobre domínio
+ * compartilhado não produz confiança.
+ */
+const ALLOWED_ORIGINS_DE_DESENVOLVIMENTO: string[] = (() => {
+  try {
+    return (Deno.env.get('ALLOWED_DEV_ORIGINS') ?? '')
+      .split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter((o) => o.length > 0);
+  } catch {
+    return [];
+  }
+})();
 const ALLOWED_HEADERS = [
   'authorization',
   'x-client-info',
@@ -46,15 +70,19 @@ const ALLOWED_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 const MAX_AGE = '86400';
 function isOriginAllowed(o: string | null): boolean {
   if (!o) return false;
+  // Etapa 113 (SEC-08): o próprio projeto em `supabase.co` (o único que o
+  // sistema precisa) e as origens de preview vêm por ambiente, não por curinga.
+  if (o === `https://${PROJETO_DE_PRODUCAO}.supabase.co`) return true;
   if (ALLOWED_ORIGINS.includes(o)) return true;
+  if (ALLOWED_ORIGINS_DE_DESENVOLVIMENTO.includes(o)) return true;
   return ALLOWED_ORIGIN_PATTERNS.some((p) => p.test(o));
 }
 /**
- * Etapa 114 do `docs/qa/04-PLANO.md` (SEC-09). O projeto oficial e
- * `qdlnzopxrlsoljcrcmzv` (`supabase/config.toml:1`, `.env.example:10`) — nao e
- * segredo, e o repo inteiro ja aponta so para ele.
+ * Etapa 114 do `docs/qa/04-PLANO.md` (SEC-09).
+ * O projeto oficial é `qdlnzopxrlsoljcrcmzv` (`supabase/config.toml:1`,
+ * `.env.example:10`) — não é segredo, e o repo inteiro já aponta só para ele.
+ * (declarado no topo, junto das origens que a etapa 113 separa)
  */
-const PROJETO_DE_PRODUCAO = 'qdlnzopxrlsoljcrcmzv';
 
 function ehProjetoDeProducao(): boolean {
   try {

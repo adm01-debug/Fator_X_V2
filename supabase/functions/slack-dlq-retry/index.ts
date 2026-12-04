@@ -100,10 +100,16 @@ Deno.serve(async (req) => {
     // O lote global e do job. Um usuario no botao "reprocessar" so pode mexer
     // na fila dos workspaces dele: antes, qualquer usuario autenticado
     // reprocessava alerta de Slack de qualquer cliente.
+    // Etapa 032 do docs/qa/04-PLANO.md: a edge passou a ser `verify_jwt = false`
+    // no config.toml, porque o pg_net chama sem bearer e o gateway recusava antes
+    // de chegar ao handler — a fila ficava sem quem a drenasse. Sem o JWT do
+    // gateway, a unica barreira para o botao e esta consulta, entao ela so aceita
+    // quem administra o workspace (o que o painel ja exigia na pratica).
     const { data: memberships } = await supabase
       .from('workspace_members')
       .select('workspace_id')
-      .eq('user_id', user.id);
+      .eq('user_id', user.id)
+      .like('role', '%admin%');
     callerWorkspaceIds = (memberships ?? [])
       .map((m: { workspace_id: string | null }) => m.workspace_id)
       .filter((id: string | null): id is string => !!id);

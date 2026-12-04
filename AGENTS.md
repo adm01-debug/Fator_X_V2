@@ -83,9 +83,11 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   arquitetura ou custo; conflito com PR de outro agente.
   **Zero aprovação é decisão deliberada, não descuido** (etapa 066 do `docs/qa/04-PLANO.md`): a conta tem um único
   humano não-dev, então exigir aprovação travaria o trabalho ou treinaria alguém a aprovar sem ler — registro falso
-  de revisão. A compensação é automática: checks obrigatórios, `required_conversation_resolution` ligado e
-  `.github/CODEOWNERS` pedindo o dono só nos caminhos sensíveis. Não "conserte" isso ligando revisão obrigatória
-  sem falar com o dono.
+  de revisão. A compensação é automática: checks obrigatórios e `.github/CODEOWNERS` pedindo o dono só nos
+  caminhos sensíveis. `required_conversation_resolution` está **desligado** hoje: não há token com escopo
+  `administration` para ligá-lo pela API (o `PATCH` devolve 404), e ligar pela UI sem checar antes travaria o
+  merge de toda PR, porque os bots (Vercel, CodeQL, Dependabot) comentam e o campo vale para comentário de bot.
+  Não "conserte" isso ligando revisão obrigatória sem falar com o dono.
 - Conflito: rebase em `main`; `--force-with-lease` só na sua branch.
 - Merge = produção (Vercel, ver `docs/agentes/deploy.md`): confirme o deploy e reporte. CI vermelha → leia o
   resumo da falha antes de qualquer patch; do seu merge → `fix:` em branch nova na mesma sessão.
