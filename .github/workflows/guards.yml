@@ -118,6 +118,8 @@ jobs:
         run: npm run build
       - name: Nenhum JWT service_role no bundle
         run: node scripts/ci/check-bundle-secrets.mjs
+      - name: Testes do check-e2e-can-fail
+        run: node --test scripts/ci/check-e2e-can-fail.unit.mjs
       - name: Workflow de E2E não publica report junto das credenciais
         run: node scripts/ci/check-e2e-artifact-secrets.mjs
       - name: Nenhuma edge function vaza detalhe interno em resposta 5xx
