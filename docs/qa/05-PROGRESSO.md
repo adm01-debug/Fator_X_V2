@@ -340,7 +340,7 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **159** — Runtime de agente, sete services pequenos de uma vez — onda 3 — Alta - **agentGraphService (7), restorePresetsService (6), browserAgentService (3), codeInterpreterService (3), replayForkService (3), voiceAgentService (3) e agentTracesService (3) por supabaseExternal**
 - [x] **160** — `documentIngestionService`: 13 chamadas, com Realtime no meio — onda 3 — Alta - **documentIngestionService: 13 from() pelo supabaseExternal E as duas subscriptions de Realtime (subscribeIngestions e subscribeIngestionEvents) movidas para supabaseExternal.channel/removeChannel - a correcao vai alem das 13 chamadas do inventario. Realtime NAO verificado em runtime (sem credencial da area logada); verificacao estatica**
 - [x] **161** — `knowledgeManagementService`: a maior concentração, 28 chamadas num arquivo inteiro no client errado — onda 3 — Alta - **knowledgeManagementService: 31 chamadas por supabaseExternal (plano conta 28)**
-- [x] **162** — Fechar o ratchet em zero e estendê-lo a hooks, stores, lib e pages — onda 3 — Alta · **aprovação do dono**. **baseline final 8 (de 241). Os 8 restantes estao em arquivos fora do escopo (components/lib/pages) e ficam para a extensao do ratchet**
+- [ ] **162** — Fechar o ratchet em zero e estendê-lo a hooks, stores, lib e pages — onda 3 — Alta · **aprovação do dono**. **PARCIAL: baseline em 8 (de 241); os 8 restantes estao em components/lib/pages, fora do escopo do ratchet, e ficam para a extensao. As etapas 163+ seguem em aberto**
 ## Onda 4 — Funcionalidades incompletas
 
 - [ ] **163** — Revogar o ADR-004 e travar por teste a regra que produziu a tabela fantasma — onda 4 — Alta
