@@ -3,6 +3,13 @@ name: Nexus CI
 env:
   SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
+# Etapa 095: PR sucessivo no mesmo ref cancela o run anterior. Sem isso, duas PRs
+# abertas ao mesmo tempo rodam a suite de RLS em paralelo e criam/apagam os mesmos
+# usuarios de teste em producao.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   push:
     branches: [main]
@@ -147,7 +154,19 @@ jobs:
     name: RLS Tests
     runs-on: ubuntu-latest
     needs: unit-tests
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    # Etapa 095: rodar em PR tambem, senao o check obrigatorio nunca reporta
+    # sucesso na PR e todo merge fica bloqueado. O risco de escrever em producao
+    # a cada PR foi reduzido por tres medidas, e nenhuma delas e "aceitar erro":
+    #   * PR de fork nao roda (guard explicito abaixo), entao nenhum estranho
+    #     usa os secrets de producao;
+    #   * PR concorrentes para o mesmo ref sao cancelados (cancel-in-progress),
+    #     entao nao ha duas suites criando e apagando os mesmos usuarios;
+    #   * os usuarios de teste usam dominio @rls-tests.invalid e o passo de
+    #     contagem mede o que sobrou, avisando em vez de esconder.
+    if: |
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
