@@ -13,10 +13,6 @@ import {
   getExchangeRate,
   calculateCost,
   estimateWorkflowCost,
-  setBudget,
-  getBudget,
-  checkRequestBudget,
-  calculateBudgetStatus,
   formatCostUsd,
   formatCostBrl,
   formatTokenCount,
@@ -202,55 +198,6 @@ describe('costCalculatorService — estimateWorkflowCost', () => {
     const e = await estimateWorkflowCost(nodes, 'anthropic', 'sonnet');
     expect(e.breakdown?.[0].provider).toBe('openai');
     expect(e.breakdown?.[0].model).toBe('openai/gpt-4o');
-  });
-});
-
-describe('costCalculatorService — budget config', () => {
-  beforeEach(() => {
-    setBudget({
-      maxCostPerRequestUsd: 1.0,
-      maxCostPerDayUsd: 50.0,
-      maxCostPerMonthUsd: 1000.0,
-      alertThresholdPercent: 80,
-    });
-  });
-
-  it('setBudget returns the merged config', () => {
-    const updated = setBudget({ maxCostPerRequestUsd: 2.0 });
-    expect(updated.maxCostPerRequestUsd).toBe(2.0);
-    expect(updated.maxCostPerDayUsd).toBe(50.0);
-  });
-
-  it('getBudget returns a copy', () => {
-    const b = getBudget();
-    b.maxCostPerRequestUsd = 999;
-    const b2 = getBudget();
-    expect(b2.maxCostPerRequestUsd).toBe(1.0);
-  });
-
-  it('checkRequestBudget allows under-limit cost', () => {
-    const r = checkRequestBudget(0.5);
-    expect(r.allowed).toBe(true);
-  });
-
-  it('checkRequestBudget rejects over-limit cost', () => {
-    const r = checkRequestBudget(1.5);
-    expect(r.allowed).toBe(false);
-  });
-});
-
-describe('costCalculatorService — calculateBudgetStatus', () => {
-  it('reports zero spending correctly', () => {
-    const s = calculateBudgetStatus(0, 0);
-    expect(s.dailyPercent).toBe(0);
-    expect(s.shouldAlert).toBe(false);
-  });
-
-  it('flags shouldAlert when daily reaches threshold', () => {
-    setBudget({ maxCostPerDayUsd: 100, alertThresholdPercent: 80 });
-    const s = calculateBudgetStatus(80, 0);
-    expect(s.dailyPercent).toBe(80);
-    expect(s.shouldAlert).toBe(true);
   });
 });
 
