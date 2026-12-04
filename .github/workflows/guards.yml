@@ -114,6 +114,8 @@ jobs:
         run: node scripts/ci/check-edge-error-exposure.mjs
       - name: Zod das edges pinado uma vez e acima da faixa vulneravel
         run: node scripts/ci/check-edge-zod-pin.mjs
+      - name: Workspace ativo do front resolvido so no resolvedor canonico
+        run: node scripts/ci/check-workspace-resolution.mjs
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)

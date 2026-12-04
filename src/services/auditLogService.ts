@@ -10,7 +10,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { fromTable } from '@/lib/supabaseExtended';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 
 export type AuditAction =
   | 'delete'
@@ -68,15 +68,15 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
 
+    // Etapa 102 do `docs/qa/04-PLANO.md`: resolvedor canonico. Best-effort como
+    // o resto da funcao: falha na resolucao nao impede o insert do log.
     let workspaceId: string | null = null;
     if (user?.id) {
-      const { data: member } = await supabaseExternal
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-      workspaceId = (member as { workspace_id?: string } | null)?.workspace_id ?? null;
+      try {
+        workspaceId = await resolveWorkspaceId(user.id);
+      } catch {
+        workspaceId = null;
+      }
     }
 
     const entry: AuditLogEntry = {

@@ -6,6 +6,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { fromTable } from '@/lib/supabaseExtended';
 import { logger } from '@/lib/logger';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 
@@ -59,16 +60,12 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  const { data: member } = await supabaseExternal
-    .from('workspace_members')
-    .select('workspace_id')
-    .eq('user_id', user.id)
-    .limit(1)
-    .maybeSingle();
+  // Etapa 102 do `docs/qa/04-PLANO.md`: a chave nasce no workspace canonico do usuario.
+  const workspaceId = await resolveWorkspaceId(user.id);
 
   const { error } = await supabaseExternal.from('api_keys').insert({
     user_id: user.id,
-    workspace_id: member?.workspace_id ?? null,
+    workspace_id: workspaceId,
     name,
     key_prefix: keyPrefix,
     key_hash: keyHash,
@@ -79,7 +76,7 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
 
   await logSecurityEvent('api_key_created', {
     severity: 'low',
-    workspaceId: member?.workspace_id ?? null,
+    workspaceId,
     details: { name, key_prefix: keyPrefix, scopes },
   });
 

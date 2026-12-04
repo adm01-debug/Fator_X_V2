@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Json } from '@/integrations/supabase/types';
 import type { DbRow } from '@/types/dbRow';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 
 interface ExportedAgent {
   _format: 'nexus-agent-v1';
@@ -71,19 +72,12 @@ export async function importAgentFromJSON(json: string): Promise<string> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Não autenticado');
 
-  // Get workspace
-  const { data: member } = await supabaseExternal
-    .from('workspace_members')
-    .select('workspace_id')
-    .eq('user_id', user.id)
-    .limit(1)
-    .maybeSingle();
-
   // Quarto caminho de criacao de agente (os outros tres estao em agentService,
   // agentBuilderStore e QuickCreateWizard): sem este guard, importar um JSON
   // gravava agente com workspace_id nulo — invisivel para todos e fora do
   // alcance da RLS de inquilino.
-  const workspaceId = member?.workspace_id;
+  // Etapa 102 do `docs/qa/04-PLANO.md`: o destino sai do resolvedor canonico.
+  const workspaceId = await resolveWorkspaceId(user.id);
   if (!workspaceId) {
     throw new Error(
       'Não foi possível identificar o workspace. O agente não foi importado; entre em um workspace e tente de novo.',
