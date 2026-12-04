@@ -60,7 +60,7 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
     expect(attempts()).toContainEqual({
       p_email: EMAIL,
       p_success: true,
-      p_ip_address: null,
+      p_ip_address: undefined,
       p_requires_captcha: false,
     });
     expect(mocks.role).toHaveBeenCalledOnce();

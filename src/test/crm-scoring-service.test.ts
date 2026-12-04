@@ -12,6 +12,10 @@ vi.mock('@/integrations/supabase/client', async () => {
   const { getSharedSupabaseMock: get } = await import('@/test/utils/supabaseMock');
   return { supabase: get('crm-scoring').client };
 });
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const { getSharedSupabaseMock: get } = await import('@/test/utils/supabaseMock');
+  return { supabaseExternal: get('crm-scoring').client };
+});
 vi.mock('@/lib/supabaseExtended', async () => {
   const { getSharedSupabaseMock: get } = await import('@/test/utils/supabaseMock');
   const client = get('crm-scoring').client as {
@@ -19,6 +23,8 @@ vi.mock('@/lib/supabaseExtended', async () => {
     rpc: (f: string, a?: unknown) => unknown;
   };
   return {
+    asJson: (v: unknown) => v,
+    from: (table: string) => client.from(table),
     fromTable: (table: string) => client.from(table),
     rpcCall: (fn: string, args?: unknown) => client.rpc(fn, args),
   };

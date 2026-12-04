@@ -17,6 +17,7 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
 vi.mock('@/lib/supabaseExtended', async () => {
   const m = await import('./utils/supabaseMock');
   return {
+    asJson: (v: unknown) => v,
     fromTable: (table: string) =>
       (
         m.getSharedSupabaseMock('lgpd-gov-external').client as {
