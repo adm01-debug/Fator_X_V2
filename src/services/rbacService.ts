@@ -1,13 +1,13 @@
 /**
- * ═══════════════════════════════════════════════════════════════
- * Nexus Agents Studio — RBAC Service
- * ═══════════════════════════════════════════════════════════════
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * Nexus Agents Studio â€” RBAC Service
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
  * Data access layer for roles, permissions, and user role management.
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
-// ═══ Types ═══
+// â•â•â• Types â•â•â•
 
 export interface Role {
   id: string;
@@ -81,11 +81,18 @@ export type PermissionKey =
   | 'tools.read'
   | 'tools.write'
   | 'integrations.read'
-  | 'integrations.write';
+  | 'integrations.write'
+  | 'security.read'
+  | 'security.write'
+  | 'compliance.read'
+  | 'compliance.manage'
+  | 'governance.write'
+  | 'code.execute'
+  | 'payouts.manage';
 
 export type RoleKey = 'workspace_admin' | 'agent_editor' | 'agent_viewer' | 'operator' | 'auditor';
 
-// ═══ Roles ═══
+// â•â•â• Roles â•â•â•
 
 export async function listRoles(): Promise<Role[]> {
   const { data, error } = await supabaseExternal
@@ -98,7 +105,7 @@ export async function listRoles(): Promise<Role[]> {
   return (data ?? []) as Role[];
 }
 
-// ═══ Permissions ═══
+// â•â•â• Permissions â•â•â•
 
 export async function listPermissions(): Promise<Permission[]> {
   const { data, error } = await supabaseExternal
@@ -131,7 +138,7 @@ export async function getPermissionsForRole(roleKey: string): Promise<Permission
   return (perms ?? []) as Permission[];
 }
 
-// ═══ User Roles ═══
+// â•â•â• User Roles â•â•â•
 
 export async function getUserRole(userId: string, workspaceId: string): Promise<UserRole | null> {
   const { data, error } = await supabaseExternal
@@ -228,7 +235,7 @@ export async function listWorkspaceMembers(workspaceId: string) {
   return data ?? [];
 }
 
-// ═══ Permission Check (client-side) ═══
+// â•â•â• Permission Check (client-side) â•â•â•
 
 export function hasPermission(
   userPermissions: Set<PermissionKey>,
