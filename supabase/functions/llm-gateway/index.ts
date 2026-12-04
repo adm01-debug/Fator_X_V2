@@ -265,6 +265,60 @@ async function checkGuardrails(
   }
 }
 
+/**
+ * Etapa 177 — guardrails salvos como POLÍTICA (`guardrail_policies`) também bloqueiam.
+ *
+ * Antes, o gateway só lia `agents.config.guardrails`: o editor do Agent Builder
+ * (`GuardrailsPolicyEditor`) e as presets de `GuardrailsLibrary` gravam em
+ * `guardrail_policies`, e **nenhuma edge lia essas linhas** — a tela mostrava "regra
+ * ativa" e a chamada passava. A avaliação em si não é duplicada aqui: quem decide é
+ * `guardrails-engine`, que já é workspace-scoped e mantém o padrão do rail ausente.
+ *
+ * Falha do engine = segue o que `agents.config` decidiu (falha suave, sem inventar
+ * bloqueio); a política é uma camada adicional, por isso `block` de qualquer lado bloqueia
+ * e o `warn` do engine só aparece quando nada bloqueou.
+ */
+async function checkWorkspaceGuardrailPolicies(
+  agentId: string | undefined,
+  userMessage: string,
+): Promise<{
+  blocked: boolean;
+  triggered: Array<{ name: string; severity: string; reason: string }>;
+}> {
+  if (!agentId) return { blocked: false, triggered: [] };
+  try {
+    const res = await fetch(`${requireEnv('SUPABASE_URL')}/functions/v1/guardrails-engine`, {
+      method: 'POST',
+      headers: {
+        apikey: requireEnv('SUPABASE_ANON_KEY'),
+        Authorization: `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
+        'Content-Type': 'application/json',
+        'x-caller-function': 'llm-gateway',
+      },
+      body: JSON.stringify({ action: 'check_input', text: userMessage, agent_id: agentId }),
+    });
+    if (!res.ok) return { blocked: false, triggered: [] };
+    const body = (await res.json()) as {
+      action?: string;
+      results?: Array<{ rail?: string; action?: string; score?: number }>;
+      used_defaults?: boolean;
+    };
+    // `used_defaults: true` = o agente não tem política salva; nada a acrescentar.
+    if (body.used_defaults || body.action !== 'block') return { blocked: false, triggered: [] };
+    const triggered = (body.results ?? [])
+      .filter((r) => r.action === 'block')
+      .map((r) => ({
+        name: `policy_${r.rail ?? 'unknown'}`,
+        severity: 'block',
+        reason: `Política do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
+      }));
+    return { blocked: true, triggered };
+  } catch (err) {
+    console.error('guardrails-engine indisponível:', err instanceof Error ? err.message : err);
+    return { blocked: false, triggered: [] };
+  }
+}
+
 // ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -1078,6 +1132,14 @@ serve(async (req) => {
 
     // ═══ GUARDRAILS ═══
     const gr = await checkGuardrails(supabase, agent_id, userMessage);
+    // Etapa 177: a política salva em `guardrail_policies` também bloqueia.
+    if (gr.passed) {
+      const policy = await checkWorkspaceGuardrailPolicies(agent_id, userMessage);
+      if (policy.blocked) {
+        gr.passed = false;
+        gr.triggered = [...gr.triggered, ...policy.triggered];
+      }
+    }
     if (!gr.passed) {
       recordTrace(supabase, {
         workspaceId,
