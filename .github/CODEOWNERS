@@ -1,37 +1,18 @@
-# CODEOWNERS — revisão obrigatória por domínio
-# Sintaxe: <path>  <owner> [<owner>…]
+﻿# CODEOWNERS - caminhos que exigem o dono do repositorio como revisor
+# Sintaxe: <path>  <owner> [<owner>...]
 # Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-security/customizing-your-repository/about-code-owners
+#
+# Etapa 066 do docs/qa/04-PLANO.md: o arquivo antigo listava 28 entradas @nexus/... para times
+# que nao existem, entao o GitHub nao reconhecia nenhum revisor e o "revisao obrigatoria por
+# dominio" do cabecalho nao produzia revisao nenhuma. Ficou o que e verdade e o que importa:
+# os caminhos que o AGENTS.md ja manda levar ao dono antes do merge.
 
-# Fallback global — qualquer arquivo não coberto abaixo
-*                                       @nexus/core
+# CI/CD, migrations e infraestrutura
+/.github/                              @adm01-debug
+/supabase/migrations/                  @adm01-debug
+/scripts/                              @adm01-debug
 
-# Backend / banco / edge functions — mudanças com impacto em produção
-/supabase/                              @nexus/backend @nexus/security
-/supabase/migrations/                   @nexus/backend @nexus/dba
-/supabase/functions/                    @nexus/backend
-/src/integrations/supabase/             @nexus/backend
-/src/lib/validations/                   @nexus/backend @nexus/security
-
-# Segurança, auth, RLS, LGPD
-/src/lib/sanitize.ts                    @nexus/security
-/src/lib/securityGuards.ts              @nexus/security
-/src/lib/sentry.ts                      @nexus/security
-/src/pages/LGPDCompliancePage.tsx       @nexus/security
-/src/pages/SecurityPage.tsx             @nexus/security
-/src/components/security/               @nexus/security
-/docs/adr/                              @nexus/architecture
-
-# CI/CD, orçamento de bundle, scripts de release
-/.github/workflows/                     @nexus/devops
-/scripts/                               @nexus/devops
-/bundle-budget.json                     @nexus/devops @nexus/frontend
-/vite.config.ts                         @nexus/frontend @nexus/devops
-
-# Design system e tipografia
-/tailwind.config.ts                     @nexus/design
-/src/index.css                          @nexus/design
-/src/components/ui/                     @nexus/design
-
-# Documentação executiva / auditoria
-/docs/AUDITORIA_NEXUS_10-10.md          @nexus/leadership
-/README.md                              @nexus/leadership
+# Segredos e configuracao de deploy
+/vercel.json                           @adm01-debug
+/bundle-budget.json                    @adm01-debug
+/vite.config.ts                        @adm01-debug
