@@ -300,6 +300,21 @@ Deno.serve(async (req) => {
       '</skill>',
     ].join('\n');
 
+    // Etapa 044 do docs/qa/04-PLANO.md (COST-01). Única chamada paga do
+    // arquivo; as demais ocorrências de aiModel(MODEL) só nomeiam o modelo na
+    // resposta e não gastam nada. Mesma forma da etapa 043 (skill-classify-llm):
+    // orçamento local, sem rotear pelo gateway, que não repassa tools/tool_choice.
+    const { data: orcamento } = await auth.supabaseAdmin!.rpc('check_budget', {
+      p_workspace_id: workspaceId,
+    });
+    if (orcamento && orcamento.configured && !orcamento.allowed) {
+      return json(
+        { error: 'Orçamento do workspace esgotado', reason: orcamento.reason },
+        402,
+        corsHeaders,
+      );
+    }
+
     const resposta = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
       method: 'POST',
       headers: {
