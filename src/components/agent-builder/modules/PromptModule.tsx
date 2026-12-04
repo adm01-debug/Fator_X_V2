@@ -540,6 +540,7 @@ export function PromptModule() {
           versionA={versionA}
           versionB={versionB}
           agentId={agent.id}
+          model={agent.model}
         />
       )}
     </div>

@@ -1,9 +1,24 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Plus, Loader2, Check, X } from 'lucide-react';
+import { Sparkles, Plus, Loader2, Check, X, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
 
+/**
+ * Etapa 136 do `docs/qa/04-PLANO.md` (achado UI-MOCK-01).
+ *
+ * Antes: `setTimeout` de 1500 ms e três ferramentas fixas, com `reason` que
+ * fingia ser derivado da missão ("Baseado na sua missão de análise de dados"),
+ * sob o botão "Sugerir ferramentas com IA". Nenhuma IA era chamada.
+ *
+ * Agora chama `skill-classify-llm` no modo `tool_suggestion` — mesma função que
+ * já classifica skills: mesmo orçamento de workspace, mesmo rate limit, mesmo
+ * LLM pelo provedor configurado. O servidor valida categoria e descarta
+ * ferramenta repetida ou fora da lista. Vazio é resposta legítima: missão sem
+ * necessidade clara não recebe sugestão inventada.
+ */
 interface ToolSuggestion {
   name: string;
   description: string;
@@ -13,58 +28,77 @@ interface ToolSuggestion {
 
 interface Props {
   mission: string;
+  /** Ferramentas que o agente já tem — não são sugeridas de novo. */
+  existingToolNames?: string[];
   onAdd: (tool: ToolSuggestion) => void;
 }
 
-export function ToolSuggestions({ mission, onAdd }: Props) {
+export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Props) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<ToolSuggestion[]>([]);
+  const [consultou, setConsultou] = useState(false);
 
   const fetchSuggestions = async () => {
     if (!mission) {
-      toast.error("Defina a missão do agente primeiro para receber sugestões.");
+      toast.error('Defina a missão do agente primeiro para receber sugestões.');
       return;
     }
     setLoading(true);
-    // Simulação de chamada de IA — em produção isso chamaria uma Edge Function
-    setTimeout(() => {
-      const mockSuggestions: ToolSuggestion[] = [
+    setError(null);
+    try {
+      const { data, error: invokeError } = await supabaseExternal.functions.invoke(
+        'skill-classify-llm',
         {
-          name: "Consulta SQL Avançada",
-          description: "Executa queries complexas no banco de dados para extrair insights.",
-          category: "data",
-          reason: "Baseado na sua missão de análise de dados."
+          body: {
+            mode: 'tool_suggestion',
+            mission,
+            existing_tools: existingToolNames,
+          },
         },
-        {
-          name: "Integração Slack",
-          description: "Envia notificações e alertas diretamente para canais do Slack.",
-          category: "action",
-          reason: "Útil para a persona de comunicador e supervisor."
-        },
-        {
-          name: "Processador de PDFs",
-          description: "Extrai texto e metadados de documentos PDF carregados.",
-          category: "compute",
-          reason: "Complementa o conhecimento do agente com documentos externos."
-        }
-      ];
-      setSuggestions(mockSuggestions);
+      );
+      if (invokeError) throw new Error(invokeError.message);
+      const payload = data as { tools?: ToolSuggestion[]; error?: string } | null;
+      if (payload?.error) throw new Error(payload.error);
+      setSuggestions(Array.isArray(payload?.tools) ? payload.tools : []);
+      setConsultou(true);
+    } catch (err) {
+      const mensagem = err instanceof Error ? err.message : 'Falha ao consultar a IA';
+      logger.error('[ToolSuggestions] sugestão falhou', { mensagem });
+      setError(mensagem);
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   if (suggestions.length === 0) {
     return (
-      <Button 
-        variant="outline" 
-        size="sm" 
-        onClick={fetchSuggestions} 
-        disabled={loading}
-        className="gap-2 border-nexus-blue/40 text-nexus-blue hover:bg-nexus-blue/10"
-      >
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-        Sugerir ferramentas com IA
-      </Button>
+      <div className="flex flex-col items-end gap-1">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchSuggestions}
+          disabled={loading}
+          className="gap-2 border-nexus-blue/40 text-nexus-blue hover:bg-nexus-blue/10"
+        >
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
+          {loading ? 'Consultando a IA…' : 'Sugerir ferramentas com IA'}
+        </Button>
+        {error ? (
+          <span className="text-meta text-destructive flex items-center gap-1">
+            <AlertTriangle className="h-2.5 w-2.5" /> Não foi possível sugerir: {error}
+          </span>
+        ) : null}
+        {!error && consultou ? (
+          <span className="text-meta text-muted-foreground font-mono">
+            A IA não encontrou ferramenta defensável para esta missão.
+          </span>
+        ) : null}
+      </div>
     );
   }
 
@@ -74,25 +108,36 @@ export function ToolSuggestions({ mission, onAdd }: Props) {
         <h4 className="text-meta font-semibold text-nexus-blue flex items-center gap-1.5 uppercase tracking-wider">
           <Sparkles className="h-3 w-3" /> Sugestões da IA
         </h4>
-        <Button variant="ghost" size="sm" onClick={() => setSuggestions([])} className="h-6 w-6 p-0">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setSuggestions([])}
+          className="h-6 w-6 p-0"
+          aria-label="Fechar sugestões"
+        >
           <X className="h-3 w-3" />
         </Button>
       </div>
       <div className="grid grid-cols-1 gap-2">
         {suggestions.map((s, i) => (
-          <div key={i} className="rounded-lg border border-nexus-blue/20 bg-nexus-blue/5 p-3 flex flex-col gap-2">
+          <div
+            key={i}
+            className="rounded-lg border border-nexus-blue/20 bg-nexus-blue/5 p-3 flex flex-col gap-2"
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-body-sm font-bold text-foreground">{s.name}</span>
-                <Badge variant="outline" className="text-[9px] h-4 uppercase">{s.category}</Badge>
+                <Badge variant="outline" className="text-[9px] h-4 uppercase">
+                  {s.category}
+                </Badge>
               </div>
-              <Button 
-                size="sm" 
-                variant="outline" 
+              <Button
+                size="sm"
+                variant="outline"
                 className="h-7 gap-1 text-meta border-nexus-blue/30 hover:bg-nexus-blue/10"
                 onClick={() => {
                   onAdd(s);
-                  setSuggestions(prev => prev.filter((_, idx) => idx !== i));
+                  setSuggestions((prev) => prev.filter((_, idx) => idx !== i));
                   toast.success(`Ferramenta "${s.name}" adicionada.`);
                 }}
               >

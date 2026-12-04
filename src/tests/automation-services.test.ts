@@ -56,6 +56,34 @@ import {
   type CredentialData,
 } from '@/services/credentialVaultService';
 
+const { vaultRpc } = vi.hoisted(() => {
+  const store = new Map<string, string>();
+  return {
+    vaultRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+      if (name === 'vault_create_credential') {
+        const id = crypto.randomUUID();
+        store.set(id, args._plaintext as string);
+        return { data: `vault:${id}`, error: null };
+      }
+      if (name === 'vault_update_credential') {
+        store.set((args._ref as string).slice(6), args._plaintext as string);
+        return { data: args._ref, error: null };
+      }
+      if (name === 'vault_read_credential') {
+        const ref = args._ref as string;
+        if (!ref.startsWith('vault:')) return { data: null, error: null };
+        return { data: store.get(ref.slice(6)) ?? null, error: null };
+      }
+      return { data: null, error: { message: 'rpc nao mockada: ' + name } };
+    }),
+  };
+});
+
+// Servicos convertidos para o client externo (ADR-006) precisam do mesmo vault.
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { rpc: vaultRpc },
+}));
+
 vi.mock('@/integrations/supabase/client', () => {
   const store = new Map<string, string>();
   return {

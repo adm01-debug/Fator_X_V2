@@ -4,7 +4,6 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
 import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 import { logger } from '@/lib/logger';
 
@@ -131,7 +130,8 @@ export async function listAlertRules() {
   // autenticado e ordena.
   const workspaceId = await resolveWorkspaceIdAtual();
   if (!workspaceId) return [];
-  const { data } = await fromTable('alert_rules')
+  const { data } = await supabaseExternal
+    .from('alert_rules')
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: false });
@@ -149,7 +149,7 @@ export async function createAlertRule(rule: {
   // como dono da regra de alerta.
   const workspaceId = await resolveWorkspaceIdAtual();
   if (!workspaceId) throw new Error('Workspace não identificado');
-  await fromTable('alert_rules').insert({
+  await supabaseExternal.from('alert_rules').insert({
     workspace_id: workspaceId,
     name: rule.name,
     metric: rule.metric,
@@ -160,11 +160,11 @@ export async function createAlertRule(rule: {
 }
 
 export async function deleteAlertRule(id: string) {
-  await fromTable('alert_rules').delete().eq('id', id);
+  await supabaseExternal.from('alert_rules').delete().eq('id', id);
 }
 
 export async function toggleAlertRule(id: string, enabled: boolean) {
-  await fromTable('alert_rules').update({ is_enabled: enabled }).eq('id', id);
+  await supabaseExternal.from('alert_rules').update({ is_enabled: enabled }).eq('id', id);
 }
 
 // ═══ Dashboard Metrics ═══
@@ -181,7 +181,10 @@ export async function getDashboardMetrics() {
       .from('alerts')
       .select('*', { count: 'exact', head: true })
       .eq('is_resolved', false),
-    fromTable('usage_records').select('cost_usd').gte('created_at', dayAgo.toISOString()),
+    supabaseExternal
+      .from('usage_records')
+      .select('cost_usd')
+      .gte('created_at', dayAgo.toISOString()),
   ]);
   const dailyCost = ((usageResult.data ?? []) as Array<Record<string, unknown>>).reduce(
     (s, r) => s + Number(r.cost_usd || 0),

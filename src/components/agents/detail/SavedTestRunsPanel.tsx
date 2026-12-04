@@ -13,7 +13,8 @@ interface Props {
   agentName: string;
 }
 
-function formatCost(v: number): string {
+function formatCost(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return 'sem preço';
   if (v >= 1) return `$${v.toFixed(2)}`;
   return `$${v.toFixed(4)}`;
 }
@@ -220,12 +221,14 @@ function CompareDialog({
   // Garante ordem cronológica: mais antigo (base) → mais recente (atual)
   const [base, current] = a.savedAt < b.savedAt ? [a, b] : [b, a];
 
-  const rows: Array<{ label: string; baseVal: number; currVal: number; format: (v: number) => string; higherIsBetter: boolean; suffix?: string; precision?: number }> = [
-    { label: 'Taxa de sucesso', baseVal: base.summary.successRate, currVal: current.summary.successRate, format: (v) => `${v.toFixed(1)}%`, higherIsBetter: true, suffix: 'pp', precision: 2 },
-    { label: 'Latência média', baseVal: base.summary.avgLatency, currVal: current.summary.avgLatency, format: (v) => `${Math.round(v)}ms`, higherIsBetter: false, suffix: 'ms' },
-    { label: 'p95 latência', baseVal: base.summary.p95Latency, currVal: current.summary.p95Latency, format: (v) => `${Math.round(v)}ms`, higherIsBetter: false, suffix: 'ms' },
+  // `number | null` porque custo pode ser desconhecido (modelo sem preço em
+  // `model_pricing`); o delta vira "—" em vez de NaN nesse caso.
+  const rows: Array<{ label: string; baseVal: number | null; currVal: number | null; format: (v: number | null) => string; higherIsBetter: boolean; suffix?: string; precision?: number }> = [
+    { label: 'Taxa de sucesso', baseVal: base.summary.successRate, currVal: current.summary.successRate, format: (v) => (v === null ? '—' : `${v.toFixed(1)}%`), higherIsBetter: true, suffix: 'pp', precision: 2 },
+    { label: 'Latência média', baseVal: base.summary.avgLatency, currVal: current.summary.avgLatency, format: (v) => (v === null ? '—' : `${Math.round(v)}ms`), higherIsBetter: false, suffix: 'ms' },
+    { label: 'p95 latência', baseVal: base.summary.p95Latency, currVal: current.summary.p95Latency, format: (v) => (v === null ? '—' : `${Math.round(v)}ms`), higherIsBetter: false, suffix: 'ms' },
     { label: 'Custo total', baseVal: base.summary.totalCost, currVal: current.summary.totalCost, format: formatCost, higherIsBetter: false, suffix: '$', precision: 4 },
-    { label: 'Tokens totais', baseVal: base.summary.totalTokens, currVal: current.summary.totalTokens, format: (v) => Math.round(v).toLocaleString('pt-BR'), higherIsBetter: false, suffix: '' },
+    { label: 'Tokens totais', baseVal: base.summary.totalTokens, currVal: current.summary.totalTokens, format: (v) => (v === null ? '—' : Math.round(v).toLocaleString('pt-BR')), higherIsBetter: false, suffix: '' },
   ];
 
   return (
@@ -259,15 +262,20 @@ function CompareDialog({
             <tbody>
               {rows.map((r) => {
                 const isSuccessRate = r.label === 'Taxa de sucesso';
-                const deltaAbs = r.currVal - r.baseVal;
+                const semCusto = r.baseVal === null || r.currVal === null;
+                const deltaAbs = semCusto ? 0 : (r.currVal as number) - (r.baseVal as number);
                 // Para taxa de sucesso usamos pp (diferença absoluta). Outros usam % relativo.
-                const deltaDisplay = isSuccessRate
+                const deltaDisplay = semCusto
+                  ? '—'
+                  : isSuccessRate
                   ? `${deltaAbs >= 0 ? '+' : ''}${deltaAbs.toFixed(2)}pp`
                   : r.baseVal === 0
                     ? deltaAbs === 0 ? '—' : (deltaAbs > 0 ? '+∞' : '-∞')
-                    : `${deltaAbs >= 0 ? '+' : ''}${((deltaAbs / r.baseVal) * 100).toFixed(1)}%`;
+                    : `${deltaAbs >= 0 ? '+' : ''}${((deltaAbs / (r.baseVal as number)) * 100).toFixed(1)}%`;
 
-                const threshold = isSuccessRate ? 0.1 : Math.max(0.01, Math.abs(r.baseVal) * 0.005);
+                const threshold = isSuccessRate
+                  ? 0.1
+                  : Math.max(0.01, Math.abs(r.baseVal ?? 0) * 0.005);
                 const isFlat = Math.abs(deltaAbs) < threshold;
                 const improved = !isFlat && (r.higherIsBetter ? deltaAbs > 0 : deltaAbs < 0);
                 const tone = isFlat ? 'text-muted-foreground' : improved ? 'text-nexus-emerald' : 'text-destructive';

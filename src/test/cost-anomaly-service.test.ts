@@ -14,6 +14,12 @@ vi.mock('@/integrations/supabase/client', async () => {
   return { supabase: m.getSharedSupabaseMock('cost-anomaly').client };
 });
 
+// O servico le cost_alerts/cost_baselines pelo dual client (ADR-006).
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('cost-anomaly').client };
+});
+
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));

@@ -1,9 +1,10 @@
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 // ============ Help Centers ============
 export async function listHelpCenters(workspaceId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('help_centers')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -13,7 +14,7 @@ export async function listHelpCenters(workspaceId: string) {
 }
 
 export async function getHelpCenterBySlug(slug: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('help_centers')
     .select('*')
     .eq('slug', slug)
@@ -33,13 +34,13 @@ export async function createHelpCenter(payload: {
   logo_url?: string | null;
   custom_domain?: string | null;
 }) {
-  const { data, error } = await supabase.from('help_centers').insert(payload).select().single();
+  const { data, error } = await supabaseExternal.from('help_centers').insert(payload).select().single();
   if (error) throw error;
   return data;
 }
 
 export async function updateHelpCenter(id: string, patch: Record<string, unknown>) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('help_centers')
     .update(patch as never)
     .eq('id', id)
@@ -50,7 +51,7 @@ export async function updateHelpCenter(id: string, patch: Record<string, unknown
 }
 
 export async function deleteHelpCenter(id: string) {
-  const { error } = await supabase.from('help_centers').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('help_centers').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -59,7 +60,7 @@ export async function listArticles(
   knowledgeBaseId: string,
   opts?: { status?: string; language?: string },
 ) {
-  let q = supabase
+  let q = supabaseExternal
     .from('kb_articles')
     .select('*')
     .eq('knowledge_base_id', knowledgeBaseId)
@@ -72,7 +73,7 @@ export async function listArticles(
 }
 
 export async function listPublicArticles(helpCenterId: string, language = 'pt-BR') {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_articles')
     .select('id,slug,title,excerpt,view_count,helpful_count,tags,updated_at')
     .eq('help_center_id', helpCenterId)
@@ -84,7 +85,7 @@ export async function listPublicArticles(helpCenterId: string, language = 'pt-BR
 }
 
 export async function getArticle(id: string) {
-  const { data, error } = await supabase.from('kb_articles').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal.from('kb_articles').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -94,7 +95,7 @@ export async function getPublicArticleBySlug(
   slug: string,
   language = 'pt-BR',
 ) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_articles')
     .select('*')
     .eq('help_center_id', helpCenterId)
@@ -107,7 +108,7 @@ export async function getPublicArticleBySlug(
     // Contador de visualização: best-effort de propósito. Falhar aqui não pode
     // impedir o leitor de abrir o artigo na rota pública do Help Center — mas
     // sem log a perda da métrica era invisível.
-    const { error: erroContador } = await supabase
+    const { error: erroContador } = await supabaseExternal
       .from('kb_articles')
       .update({ view_count: (data.view_count ?? 0) + 1 })
       .eq('id', data.id);
@@ -135,7 +136,7 @@ export async function createArticle(payload: {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_articles')
     .insert({ ...payload, author_id: user?.id, content_json: payload.content_json ?? {} } as never)
     .select()
@@ -145,7 +146,7 @@ export async function createArticle(payload: {
 }
 
 export async function updateArticle(id: string, patch: Record<string, unknown>) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_articles')
     .update(patch as never)
     .eq('id', id)
@@ -156,7 +157,7 @@ export async function updateArticle(id: string, patch: Record<string, unknown>) 
 }
 
 export async function deleteArticle(id: string) {
-  const { error } = await supabase.from('kb_articles').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('kb_articles').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -167,7 +168,7 @@ export async function rateArticle(id: string, helpful: boolean) {
   const current = (article as unknown as Record<string, number>)[field] ?? 0;
   // Aqui a gravação é o produto do clique "isto foi útil?": engolir o erro
   // deixava o usuário com a avaliação aparentemente registrada e nada no banco.
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('kb_articles')
     .update({ [field]: current + 1 } as never)
     .eq('id', id);
@@ -176,7 +177,7 @@ export async function rateArticle(id: string, helpful: boolean) {
 
 // ============ Versions ============
 export async function listArticleVersions(articleId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_article_versions')
     .select('*')
     .eq('article_id', articleId)
@@ -186,7 +187,7 @@ export async function listArticleVersions(articleId: string) {
 }
 
 export async function getArticleVersion(id: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_article_versions')
     .select('*')
     .eq('id', id)
@@ -197,7 +198,7 @@ export async function getArticleVersion(id: string) {
 
 // ============ Translations ============
 export async function listTranslations(articleId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('kb_translations')
     .select('*')
     .eq('article_id', articleId);
@@ -214,13 +215,13 @@ export async function translateArticle(articleId: string, targetLanguage: string
 }
 
 export async function markTranslationReviewed(id: string) {
-  const { error } = await supabase.from('kb_translations').update({ reviewed: true }).eq('id', id);
+  const { error } = await supabaseExternal.from('kb_translations').update({ reviewed: true }).eq('id', id);
   if (error) throw error;
 }
 
 // ============ Query Gaps ============
 export async function listQueryGaps(knowledgeBaseId: string, status?: string) {
-  let q = supabase
+  let q = supabaseExternal
     .from('kb_query_gaps')
     .select('*')
     .eq('knowledge_base_id', knowledgeBaseId)
@@ -240,7 +241,7 @@ export async function analyzeQueryGaps(knowledgeBaseId: string) {
 }
 
 export async function updateGapStatus(id: string, status: string, resolvedArticleId?: string) {
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('kb_query_gaps')
     .update({ status, resolved_article_id: resolvedArticleId ?? null })
     .eq('id', id);
@@ -284,7 +285,7 @@ export interface ForumPostRow {
 }
 
 export async function listThreads(helpCenterId: string): Promise<ForumThreadRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('forum_threads_safe')
     .select('*')
     .eq('help_center_id', helpCenterId)
@@ -295,7 +296,7 @@ export async function listThreads(helpCenterId: string): Promise<ForumThreadRow[
 }
 
 export async function getThread(id: string): Promise<ForumThreadRow | null> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('forum_threads_safe')
     .select('*')
     .eq('id', id)
@@ -303,7 +304,7 @@ export async function getThread(id: string): Promise<ForumThreadRow | null> {
   if (error) throw error;
   if (data) {
     // Contador de visualização: best-effort, como no artigo público.
-    const { error: erroContador } = await supabase
+    const { error: erroContador } = await supabaseExternal
       .from('forum_threads')
       .update({ view_count: (data.view_count ?? 0) + 1 })
       .eq('id', id);
@@ -315,7 +316,7 @@ export async function getThread(id: string): Promise<ForumThreadRow | null> {
 }
 
 export async function listPosts(threadId: string): Promise<ForumPostRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('forum_posts_safe')
     .select('*')
     .eq('thread_id', threadId)
@@ -335,7 +336,7 @@ export async function createThread(payload: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Login necessário');
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('forum_threads')
     .insert({
       ...payload,
@@ -358,7 +359,7 @@ export async function createPost(payload: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Login necessário');
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('forum_posts')
     .insert({
       ...payload,
@@ -382,13 +383,13 @@ export async function createPost(payload: {
  * depende do dono.
  */
 export async function markAsAnswer(postId: string, threadId: string) {
-  const { error: erroPost } = await supabase
+  const { error: erroPost } = await supabaseExternal
     .from('forum_posts')
     .update({ is_answer: true })
     .eq('id', postId);
   if (erroPost) throw erroPost;
 
-  const { error: erroThread } = await supabase
+  const { error: erroThread } = await supabaseExternal
     .from('forum_threads')
     .update({ is_resolved: true })
     .eq('id', threadId);
@@ -417,7 +418,7 @@ export interface EmbeddingHealth {
 // Sem isso o card contaria chunks de outras organiza??es (a RLS filtra o
 // resultado, mas o universo do admin precisa ser declarado explicitamente).
 async function workspaceDocumentIds(workspaceId: string): Promise<string[]> {
-  const { data: kbs, error: kbErr } = await supabase
+  const { data: kbs, error: kbErr } = await supabaseExternal
     .from('knowledge_bases')
     .select('id')
     .eq('workspace_id', workspaceId);
@@ -425,7 +426,7 @@ async function workspaceDocumentIds(workspaceId: string): Promise<string[]> {
   const kbIds = (kbs ?? []).map((k: { id: string }) => k.id);
   if (kbIds.length === 0) return [];
 
-  const { data: cols, error: colErr } = await supabase
+  const { data: cols, error: colErr } = await supabaseExternal
     .from('collections')
     .select('id')
     .in('knowledge_base_id', kbIds);
@@ -433,7 +434,7 @@ async function workspaceDocumentIds(workspaceId: string): Promise<string[]> {
   const colIds = (cols ?? []).map((c: { id: string }) => c.id);
   if (colIds.length === 0) return [];
 
-  const { data: docs, error: docErr } = await supabase
+  const { data: docs, error: docErr } = await supabaseExternal
     .from('documents')
     .select('id')
     .in('collection_id', colIds);
@@ -448,20 +449,20 @@ export async function getEmbeddingHealth(workspaceId: string): Promise<Embedding
   }
 
   const [pending, failedRetryable, deadLetter] = await Promise.all([
-    supabase
+    supabaseExternal
       .from('chunks')
       .select('id', { count: 'exact', head: true })
       .in('document_id', docIds)
       .is('embedding', null)
       .eq('embedding_status', 'pending'),
-    supabase
+    supabaseExternal
       .from('chunks')
       .select('id', { count: 'exact', head: true })
       .in('document_id', docIds)
       .is('embedding', null)
       .eq('embedding_status', 'failed')
       .lt('embed_attempts', 5),
-    supabase
+    supabaseExternal
       .from('chunks')
       .select('id', { count: 'exact', head: true })
       .in('document_id', docIds)
@@ -481,7 +482,7 @@ export async function getEmbeddingHealth(workspaceId: string): Promise<Embedding
 export async function listDeadLetterChunks(workspaceId: string, limit = 20) {
   const docIds = await workspaceDocumentIds(workspaceId);
   if (docIds.length === 0) return [];
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('chunks')
     .select(
       'id, document_id, chunk_index, embed_attempts, embed_last_error, embed_last_attempt_at, content',
@@ -497,7 +498,7 @@ export async function listDeadLetterChunks(workspaceId: string, limit = 20) {
 
 /** Devolve o chunk ao retry do backfill: zera o contador e volta o status. */
 export async function retryDeadLetterChunk(chunkId: string) {
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('chunks')
     .update({ embed_attempts: 0, embed_last_error: null, embedding_status: 'pending' } as never)
     .eq('id', chunkId);

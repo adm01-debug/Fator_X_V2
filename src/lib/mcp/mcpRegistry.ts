@@ -6,8 +6,9 @@
  * Persists to Supabase mcp_servers table.
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { NexusMCPClient, type MCPServer, type MCPTool } from './mcpClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 const clients = new Map<string, NexusMCPClient>();
 
@@ -15,7 +16,8 @@ const clients = new Map<string, NexusMCPClient>();
  * List all registered MCP servers for the workspace.
  */
 export async function listMCPServers(): Promise<MCPServer[]> {
-  const { data, error } = await fromTable('mcp_servers')
+  const { data, error } = await supabaseExternal
+    .from('mcp_servers')
     .select('*')
     .order('name', { ascending: true });
 
@@ -47,13 +49,14 @@ export async function registerMCPServer(server: {
     errorMsg = err instanceof Error ? err.message : 'Connection failed';
   }
 
-  const { data, error } = await fromTable('mcp_servers')
+  const { data, error } = await supabaseExternal
+    .from('mcp_servers')
     .insert({
       name: server.name,
       url: server.url,
       transport: server.transport || 'streamable-http',
       status,
-      tools_discovered: tools as unknown as Record<string, unknown>[],
+      tools_discovered: asJson(tools as unknown as Record<string, unknown>[]),
       error: errorMsg,
     })
     .select()
@@ -69,7 +72,7 @@ export async function registerMCPServer(server: {
 export async function callMCPTool(
   serverUrl: string,
   toolName: string,
-  args: Record<string, unknown>
+  args: Record<string, unknown>,
 ) {
   let client = clients.get(serverUrl);
 
@@ -86,7 +89,8 @@ export async function callMCPTool(
  * Remove an MCP server.
  */
 export async function removeMCPServer(serverId: string): Promise<void> {
-  const { data } = await fromTable('mcp_servers')
+  const { data } = await supabaseExternal
+    .from('mcp_servers')
     .select('url')
     .eq('id', serverId)
     .single();
@@ -94,13 +98,15 @@ export async function removeMCPServer(serverId: string): Promise<void> {
   const url = (data as Record<string, unknown> | null)?.url;
   if (url) clients.delete(String(url));
 
-  await fromTable('mcp_servers').delete().eq('id', serverId);
+  await supabaseExternal.from('mcp_servers').delete().eq('id', serverId);
 }
 
 /**
  * Get all tools from all connected MCP servers.
  */
-export async function getAllMCPTools(): Promise<Array<MCPTool & { serverName: string; serverUrl: string }>> {
+export async function getAllMCPTools(): Promise<
+  Array<MCPTool & { serverName: string; serverUrl: string }>
+> {
   const servers = await listMCPServers();
   const allTools: Array<MCPTool & { serverName: string; serverUrl: string }> = [];
 

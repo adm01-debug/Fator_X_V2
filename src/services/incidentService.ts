@@ -2,6 +2,7 @@
  * Sprint 33 — Incident Response Automation service
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type TriggerType = 'slo_breach' | 'synthetic_fail' | 'cost_anomaly' | 'budget_block' | 'manual';
 export type ActionType = 'notify' | 'disable_chaos' | 'pause_agent' | 'switch_provider' | 'page_oncall';
@@ -53,7 +54,7 @@ export interface OncallEntry {
 }
 
 export async function listPlaybooks(workspaceId: string): Promise<IncidentPlaybook[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('incident_playbooks')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -74,24 +75,24 @@ export async function createPlaybook(input: Omit<IncidentPlaybook, 'id' | 'creat
     cooldown_minutes: input.cooldown_minutes,
     created_by: input.created_by,
   };
-  const { data, error } = await (supabase.from('incident_playbooks') as never as { insert: (p: typeof payload) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
+  const { data, error } = await (supabaseExternal.from('incident_playbooks') as never as { insert: (p: typeof payload) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
     .insert(payload).select('id').single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function togglePlaybook(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabase.from('incident_playbooks').update({ enabled }).eq('id', id);
+  const { error } = await supabaseExternal.from('incident_playbooks').update({ enabled }).eq('id', id);
   if (error) throw error;
 }
 
 export async function deletePlaybook(id: string): Promise<void> {
-  const { error } = await supabase.from('incident_playbooks').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('incident_playbooks').delete().eq('id', id);
   if (error) throw error;
 }
 
 export async function listRuns(workspaceId: string, limit = 50): Promise<IncidentRun[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('incident_runs')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -111,7 +112,7 @@ export async function triggerPlaybookManually(playbookId: string): Promise<{ run
 
 export async function listOncall(workspaceId: string): Promise<OncallEntry[]> {
   // Uses the safe view: emails only resolved for self/admin.
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('oncall_schedule_safe')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -121,7 +122,7 @@ export async function listOncall(workspaceId: string): Promise<OncallEntry[]> {
 }
 
 export async function getCurrentOncall(workspaceId: string): Promise<Array<{ user_id: string; user_name?: string; user_email?: string; escalation_order: number; ends_at: string }>> {
-  const { data, error } = await supabase.rpc('get_current_oncall', { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('get_current_oncall', { p_workspace_id: workspaceId });
   if (error) throw error;
   return (data ?? []) as never;
 }
@@ -129,7 +130,7 @@ export async function getCurrentOncall(workspaceId: string): Promise<Array<{ use
 export async function addOncallEntry(input: Omit<OncallEntry, 'id'> & { created_by: string }): Promise<string> {
   // Split PII (email) into the isolated table.
   const { user_email, ...scheduleRow } = input;
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('oncall_schedule')
     .insert(scheduleRow)
     .select('id')
@@ -138,7 +139,7 @@ export async function addOncallEntry(input: Omit<OncallEntry, 'id'> & { created_
   const scheduleId = data!.id;
 
   if (user_email) {
-    const { error: emailError } = await supabase
+    const { error: emailError } = await supabaseExternal
       .from('oncall_schedule_emails')
       .insert({
         schedule_id: scheduleId,
@@ -152,7 +153,7 @@ export async function addOncallEntry(input: Omit<OncallEntry, 'id'> & { created_
 }
 
 export async function deleteOncallEntry(id: string): Promise<void> {
-  const { error } = await supabase.from('oncall_schedule').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('oncall_schedule').delete().eq('id', id);
   if (error) throw error;
 }
 

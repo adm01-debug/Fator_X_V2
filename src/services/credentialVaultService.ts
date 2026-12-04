@@ -3,7 +3,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export type {
@@ -25,6 +25,7 @@ import type {
   CredentialAuditLog,
   VaultStats,
 } from './types/credentialVaultTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* Encryption (Supabase Vault, server-side)
  *
@@ -35,7 +36,7 @@ import type {
  */
 
 export async function encryptData(data: CredentialData): Promise<string> {
-  const { data: ref, error } = await supabase.rpc('vault_create_credential', {
+  const { data: ref, error } = await supabaseExternal.rpc('vault_create_credential', {
     _name: `credential-vault-${crypto.randomUUID()}`,
     _plaintext: JSON.stringify(data),
   });
@@ -45,14 +46,16 @@ export async function encryptData(data: CredentialData): Promise<string> {
 }
 
 export async function decryptData(ref: string): Promise<CredentialData> {
-  const { data: plaintext, error } = await supabase.rpc('vault_read_credential', { _ref: ref });
+  const { data: plaintext, error } = await supabaseExternal.rpc('vault_read_credential', {
+    _ref: ref,
+  });
   if (error) throw error;
   if (typeof plaintext !== 'string') throw new Error('credencial indisponivel no Vault');
   return JSON.parse(plaintext) as CredentialData;
 }
 
 async function reencryptData(ref: string, data: CredentialData): Promise<string> {
-  const { data: next, error } = await supabase.rpc('vault_update_credential', {
+  const { data: next, error } = await supabaseExternal.rpc('vault_update_credential', {
     _ref: ref,
     _plaintext: JSON.stringify(data),
   });
@@ -70,12 +73,12 @@ async function logAudit(
   details: Record<string, unknown>,
 ): Promise<void> {
   try {
-    await fromTable('credential_audit_logs').insert({
+    await supabaseExternal.from('credential_audit_logs').insert({
       credential_id: credentialId,
       action,
       actor_id: actorId,
       actor_type: actorType,
-      details,
+      details: asJson(details),
     });
   } catch (e: unknown) {
     logger.error('[credentialVault] Audit log failed:', e instanceof Error ? e.message : String(e));
@@ -94,7 +97,8 @@ export async function createCredential(input: CreateCredentialInput): Promise<Cr
     d.setDate(d.getDate() + input.rotation_interval_days);
     nextRotation = d.toISOString();
   }
-  const { data, error } = await fromTable('credential_vault')
+  const { data, error } = await supabaseExternal
+    .from('credential_vault')
     .insert({
       name: input.name,
       description: input.description ?? '',
@@ -127,7 +131,11 @@ export async function getCredential(
   requesterId?: string,
   requesterType: CredentialAuditLog['actor_type'] = 'user',
 ): Promise<CredentialData> {
-  const { data, error } = await fromTable('credential_vault').select('*').eq('id', id).single();
+  const { data, error } = await supabaseExternal
+    .from('credential_vault')
+    .select('*')
+    .eq('id', id)
+    .single();
   if (error) throw error;
   const entry = data as CredentialEntry;
   if (
@@ -147,10 +155,11 @@ export async function getCredential(
   if (entry.status === 'revoked') throw new Error('Credential has been revoked');
   if (entry.status === 'expired') throw new Error('Credential has expired');
   if (entry.expires_at && new Date(entry.expires_at) < new Date()) {
-    await fromTable('credential_vault').update({ status: 'expired' }).eq('id', id);
+    await supabaseExternal.from('credential_vault').update({ status: 'expired' }).eq('id', id);
     throw new Error('Credential has expired');
   }
-  await fromTable('credential_vault')
+  await supabaseExternal
+    .from('credential_vault')
     .update({ access_count: entry.access_count + 1, last_accessed_at: new Date().toISOString() })
     .eq('id', id);
   await logAudit(id, 'accessed', requesterId ?? null, requesterType, {});
@@ -163,7 +172,8 @@ export async function listCredentials(filters?: {
   status?: CredentialStatus;
   tag?: string;
 }): Promise<Omit<CredentialEntry, 'encrypted_data'>[]> {
-  let query = fromTable('credential_vault')
+  let query = supabaseExternal
+    .from('credential_vault')
     .select(
       'id, name, description, credential_type, service_name, status, expires_at, rotation_interval_days, last_rotated_at, next_rotation_at, allowed_agents, allowed_workflows, access_count, last_accessed_at, tags, created_by, created_at, updated_at',
     )
@@ -206,7 +216,8 @@ export async function updateCredential(
   if (updates.allowed_workflows !== undefined) patch.allowed_workflows = updates.allowed_workflows;
   if (updates.tags !== undefined) patch.tags = updates.tags;
   if (updates.data) {
-    const current = await fromTable('credential_vault')
+    const current = await supabaseExternal
+      .from('credential_vault')
       .select('encrypted_data')
       .eq('id', id)
       .single();
@@ -216,8 +227,9 @@ export async function updateCredential(
       updates.data,
     );
   }
-  const { data, error } = await fromTable('credential_vault')
-    .update(patch)
+  const { data, error } = await supabaseExternal
+    .from('credential_vault')
+    .update(asJson(patch))
     .eq('id', id)
     .select()
     .single();
@@ -233,7 +245,8 @@ export async function rotateCredential(
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData?.user?.id ?? null;
   const now = new Date();
-  const existing = await fromTable('credential_vault')
+  const existing = await supabaseExternal
+    .from('credential_vault')
     .select('rotation_interval_days, encrypted_data')
     .eq('id', id)
     .single();
@@ -250,7 +263,8 @@ export async function rotateCredential(
     d.setDate(d.getDate() + interval);
     nextRotation = d.toISOString();
   }
-  const { data, error } = await fromTable('credential_vault')
+  const { data, error } = await supabaseExternal
+    .from('credential_vault')
     .update({
       encrypted_data: encrypted,
       status: 'active',
@@ -268,7 +282,8 @@ export async function rotateCredential(
 
 export async function revokeCredential(id: string): Promise<void> {
   const { data: userData } = await supabase.auth.getUser();
-  const { error } = await fromTable('credential_vault')
+  const { error } = await supabaseExternal
+    .from('credential_vault')
     .update({ status: 'revoked', updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
@@ -278,7 +293,7 @@ export async function revokeCredential(id: string): Promise<void> {
 export async function deleteCredential(id: string): Promise<void> {
   const { data: userData } = await supabase.auth.getUser();
   await logAudit(id, 'deleted', userData?.user?.id ?? null, 'user', {});
-  const { error } = await fromTable('credential_vault').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('credential_vault').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -286,7 +301,8 @@ export async function getAuditLogs(
   credentialId: string,
   limit: number = 50,
 ): Promise<CredentialAuditLog[]> {
-  const { data, error } = await fromTable('credential_audit_logs')
+  const { data, error } = await supabaseExternal
+    .from('credential_audit_logs')
     .select('*')
     .eq('credential_id', credentialId)
     .order('created_at', { ascending: false })

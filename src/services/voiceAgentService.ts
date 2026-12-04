@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface VoiceTurn {
   role: "user" | "assistant";
@@ -59,7 +60,7 @@ export async function synthesizeReply(userText: string, sessionId: string, agent
 }
 
 export async function listSessions(limit = 50): Promise<VoiceSession[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("voice_sessions")
     .select("*")
     .order("started_at", { ascending: false })
@@ -69,13 +70,13 @@ export async function listSessions(limit = 50): Promise<VoiceSession[]> {
 }
 
 export async function getSession(id: string): Promise<VoiceSession | null> {
-  const { data, error } = await supabase.from("voice_sessions").select("*").eq("id", id).maybeSingle();
+  const { data, error } = await supabaseExternal.from("voice_sessions").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
   return data as VoiceSession | null;
 }
 
 export async function deleteSession(id: string): Promise<void> {
-  const { error } = await supabase.from("voice_sessions").delete().eq("id", id);
+  const { error } = await supabaseExternal.from("voice_sessions").delete().eq("id", id);
   if (error) throw error;
 }
 

@@ -125,3 +125,78 @@ describe('guardrails-engine — a policy salva chega ao motor', () => {
     expect(src, 'as regras passaram a vir do corpo').not.toMatch(/rules:\s*z\.array/);
   });
 });
+
+describe('etapa 175 — o front nao manda campo que o motor descarta', () => {
+  function ler(rel: string): string {
+    return readFileSync(resolve(process.cwd(), rel), 'utf-8');
+  }
+
+  it('o schema de entrada e .strict(), entao campo fora do contrato e 400', () => {
+    const src = semComentario(lerMotor());
+    const inicio = src.indexOf('const GuardrailInput = z');
+    expect(inicio, 'GuardrailInput nao encontrado').toBeGreaterThan(-1);
+    const fim = src.indexOf('type RailId', inicio);
+    const decl = src.slice(inicio, fim === -1 ? inicio + 400 : fim);
+    expect(decl, 'o schema voltou a descartar chave desconhecida em silencio').toContain('.strict()');
+    expect(decl, 'o schema perdeu o agent_id').toContain('agent_id');
+  });
+
+  it('o editor de policy nao manda rails e manda agent_id', () => {
+    const src = ler('src/components/agent-builder/GuardrailsPolicyEditor.tsx');
+    const chamada = src.slice(src.indexOf('invokeGuardrailsEngine('));
+    const corpo = chamada.slice(0, chamada.indexOf('})'));
+    expect(corpo, 'o editor voltou a mandar rails, que o motor ignora').not.toMatch(/\brails\s*:/);
+    expect(corpo, 'o editor nao manda agent_id — o teste rodaria com os defaults').toMatch(/agent_id/);
+  });
+
+  it('o console de teste so aceita a policy de um agente real', () => {
+    const src = ler('src/components/agent-builder/GuardrailsConfig.tsx');
+    expect(src, 'GuardrailsConfig perdeu a prop agentId').toMatch(/agentId\?:\s*string\s*\|\s*null/);
+    expect(src).toMatch(/agent_id:\s*agentId/);
+  });
+});
+describe('etapa 176: get_config nao mente sobre o que o motor faz', () => {
+  const src = () => lerMotor();
+  const blocoGetConfig = () => {
+    const s = src();
+    const inicio = s.indexOf("action === 'get_config'");
+    return inicio === -1 ? '' : s.slice(inicio, inicio + 1400);
+  };
+
+  it('devolve a policy efetiva separada do catalogo', () => {
+    const b = blocoGetConfig();
+    expect(b, 'get_config sumiu do motor').not.toHaveLength(0);
+    expect(b, 'get_config nao devolve a policy efetiva').toContain('effective_rules');
+    expect(b, 'get_config nao separa o catalogo do que sera aplicado').toContain('catalog');
+    expect(b, 'get_config nao le a policy do agente').toContain('lerRegras');
+  });
+
+  it('nao anuncia camada nem nivel que o motor nao implementa', () => {
+    const b = blocoGetConfig();
+    // `dialog` e `runtime` foram previstos no cabecalho e nunca implementados;
+    // a lista de niveis nunca foi lida em lugar nenhum do arquivo.
+    expect(b, 'get_config voltou a anunciar camada nao implementada').not.toMatch(
+      /'(dialog|runtime)'/,
+    );
+    expect(b, 'get_config voltou a anunciar a lista de niveis, que nao e lida').not.toMatch(
+      /^\s*levels\s*:/m,
+    );
+  });
+
+  it('o cabecalho nao promete 4 camadas', () => {
+    expect(src(), 'cabecalho voltou a prometer 4-layer defense-in-depth').not.toContain(
+      '4-layer defense-in-depth',
+    );
+  });
+
+  it('o subtitulo do modulo nao afirma que a policy e aplicada', () => {
+    const modulo = readFileSync(
+      resolve(process.cwd(), 'src/components/agent-builder/modules/GuardrailsModule.tsx'),
+      'utf8',
+    );
+    // So passa a ser verdade na etapa 177; ate la o texto tem que dizer que nao.
+    expect(modulo, 'o subtitulo voltou a afirmar que a policy e aplicada').not.toMatch(
+      /aplicados? via guardrails-engine/,
+    );
+  });
+});

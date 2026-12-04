@@ -4,7 +4,7 @@
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -16,7 +16,7 @@ import {
 import { getCorsHeaders } from '../_shared/cors.ts';
 const BodySchema = z.object({
   rule_id: z.string().uuid(),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 Deno.serve(async (req) => {

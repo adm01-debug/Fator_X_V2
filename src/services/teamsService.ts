@@ -4,7 +4,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import type { RoleKey } from './rbacService';
+import type { InviteMemberInput } from '@/lib/validations/dialogSchemas';
 
 export interface WorkspaceMemberRow {
   id: string;
@@ -80,7 +80,7 @@ export async function listMembersForTeam(workspaceId: string): Promise<Workspace
 export async function inviteMember(
   workspaceId: string,
   email: string,
-  role: RoleKey = 'agent_viewer',
+  role: InviteMemberInput['role'] = 'viewer',
   name?: string,
 ) {
   const {
@@ -140,7 +140,11 @@ export async function acceptInvite(memberId: string) {
   if (error) throw error;
 }
 
-export async function updateMemberRole(workspaceId: string, userId: string, newRole: RoleKey) {
+export async function updateMemberRole(
+  workspaceId: string,
+  userId: string,
+  newRole: InviteMemberInput['role'],
+) {
   const { error } = await supabaseExternal
     .from('workspace_members')
     .update({ role: newRole })
@@ -212,15 +216,15 @@ export async function insertWorkspaceMember(member: {
   email: string;
   role: string;
   name?: string;
-  user_id?: string;
 }) {
   // Delegates to RPC so the email is written to the isolated PII table.
+  // Etapa 082: a RPC resolve o usuario pelo e-mail; a identidade nao vem mais do chamador.
   const { error } = await supabaseExternal.rpc('invite_workspace_member', {
     p_workspace_id: member.workspace_id,
     p_email: member.email,
     p_role: member.role,
     p_name: member.name ?? undefined,
-    p_user_id: member.user_id ?? undefined,
+    p_user_id: undefined,
   });
   if (error) throw error;
 }

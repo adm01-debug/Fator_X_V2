@@ -43,7 +43,7 @@ export default function ComputerUsePage() {
 
     try {
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
       const { data: { session } } = await (await import('@/integrations/supabase/client')).supabase.auth.getSession();
 
       const response = await fetch(`${supabaseUrl}/functions/v1/computer-use-execute`, {

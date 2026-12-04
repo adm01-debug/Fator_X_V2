@@ -11,7 +11,7 @@
  * webhook panels — they encapsulate the event-type catalog for that
  * source. This service is the cross-cutting view.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
 
@@ -43,7 +43,8 @@ export interface RoutingSummary {
  */
 export async function listAllRoutes(): Promise<AgentRoutingRow[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('agent_routing_config')
+  const { data, error } = await supabaseExternal
+    .from('agent_routing_config')
     .select('*')
     .eq('workspace_id', wsId)
     .order('source', { ascending: true })
@@ -60,7 +61,8 @@ export async function listAllRoutes(): Promise<AgentRoutingRow[]> {
  */
 export async function listRoutesBySource(source: RoutingSource): Promise<AgentRoutingRow[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('agent_routing_config')
+  const { data, error } = await supabaseExternal
+    .from('agent_routing_config')
     .select('*')
     .eq('workspace_id', wsId)
     .eq('source', source)
@@ -87,7 +89,8 @@ export function summarizeRoutes(rows: AgentRoutingRow[]): RoutingSummary[] {
   const summaries: RoutingSummary[] = [];
   for (const [source, list] of bySource.entries()) {
     const enabled = list.filter((r) => r.is_enabled).length;
-    const uniqueAgents = new Set(list.map((r) => r.agent_id).filter((id): id is string => !!id)).size;
+    const uniqueAgents = new Set(list.map((r) => r.agent_id).filter((id): id is string => !!id))
+      .size;
     summaries.push({
       source,
       total: list.length,
@@ -107,7 +110,8 @@ export function summarizeRoutes(rows: AgentRoutingRow[]): RoutingSummary[] {
  */
 export async function bulkToggleSource(source: RoutingSource, isEnabled: boolean): Promise<number> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('agent_routing_config')
+  const { data, error } = await supabaseExternal
+    .from('agent_routing_config')
     .update({ is_enabled: isEnabled })
     .eq('workspace_id', wsId)
     .eq('source', source)
@@ -123,7 +127,8 @@ export async function bulkToggleSource(source: RoutingSource, isEnabled: boolean
  * Generic toggle by id (works for any source).
  */
 export async function toggleRoute(id: string, isEnabled: boolean): Promise<void> {
-  const { error } = await fromTable('agent_routing_config')
+  const { error } = await supabaseExternal
+    .from('agent_routing_config')
     .update({ is_enabled: isEnabled })
     .eq('id', id);
   if (error) {
@@ -136,9 +141,7 @@ export async function toggleRoute(id: string, isEnabled: boolean): Promise<void>
  * Generic delete by id.
  */
 export async function deleteRoute(id: string): Promise<void> {
-  const { error } = await fromTable('agent_routing_config')
-    .delete()
-    .eq('id', id);
+  const { error } = await supabaseExternal.from('agent_routing_config').delete().eq('id', id);
   if (error) {
     logger.error('deleteRoute failed', { error: error.message });
     throw error;

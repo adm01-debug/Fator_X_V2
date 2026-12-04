@@ -113,10 +113,10 @@ export async function getOrCreateThread(agentId: string): Promise<ChatThread | n
     if (existing) {
       return {
         id: existing.id,
-        agentId: existing.agent_id,
-        title: existing.title,
-        lastMessageAt: new Date(existing.last_message_at).getTime(),
-        messageCount: existing.message_count,
+        agentId: existing.agent_id ?? agentId,
+        title: existing.title ?? '',
+        lastMessageAt: new Date(existing.last_message_at ?? Date.now()).getTime(),
+        messageCount: existing.message_count ?? 0,
       };
     }
 
@@ -130,10 +130,10 @@ export async function getOrCreateThread(agentId: string): Promise<ChatThread | n
 
     return {
       id: created.id,
-      agentId: created.agent_id,
-      title: created.title,
-      lastMessageAt: new Date(created.last_message_at).getTime(),
-      messageCount: created.message_count,
+      agentId: created.agent_id ?? agentId,
+      title: created.title ?? '',
+      lastMessageAt: new Date(created.last_message_at ?? Date.now()).getTime(),
+      messageCount: created.message_count ?? 0,
     };
   } catch (err) {
     logger.warn('Falha ao resolver thread de chat', err);
@@ -153,7 +153,7 @@ export async function fetchMessages(threadId: string): Promise<ChatMessage[]> {
 
     if (error) throw error;
     // Buscamos DESC para pegar as N mais recentes; a UI precisa ASC.
-    return (data ?? []).map(rowToMessage).reverse();
+    return (data ?? []).map((row) => rowToMessage(row as unknown as ChatMessageRow)).reverse();
   } catch (err) {
     logger.warn('Falha ao carregar mensagens do chat', err);
     return [];
@@ -287,8 +287,12 @@ export async function fetchThreadPreviews(): Promise<
 
     const latestByThread = new Map<string, { content: string; created_at: string }>();
     for (const m of messages ?? []) {
+      if (!m.thread_id) continue;
       if (!latestByThread.has(m.thread_id)) {
-        latestByThread.set(m.thread_id, { content: m.content, created_at: m.created_at });
+        latestByThread.set(m.thread_id, {
+          content: m.content ?? '',
+          created_at: m.created_at ?? new Date().toISOString(),
+        });
       }
     }
 
@@ -296,6 +300,7 @@ export async function fetchThreadPreviews(): Promise<
     for (const t of threads) {
       const last = latestByThread.get(t.id);
       if (!last) continue;
+      if (!t.agent_id) continue;
       result[t.agent_id] = {
         lastMessage: last.content.slice(0, 80),
         lastAt: new Date(last.created_at).getTime(),

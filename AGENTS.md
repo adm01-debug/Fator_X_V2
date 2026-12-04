@@ -75,12 +75,17 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   `commit-msg`** aqui (só `pre-commit` → `npx lint-staged`): a convenção é cobrada na revisão, não pelo git.
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
 - Checks obrigatórios na `main`: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`
-  (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS está
-  **inerte** (27 entradas `@nexus/*`, times inexistentes): não espere revisor automático.
+  (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS aponta
+  para `@adm01-debug` nos caminhos sensíveis (etapa 066).
 - Mergeie sem aprovação (squash, apague a branch) PR sua pronta: CI verde, sem conflito, escopo comum (front,
   edge, doc, config). **Deixe aberta e chame o dono**: DDL/migration em produção; `.github/workflows/`,
   segredos, CODEOWNERS ou branch protection; `package.json`/lock com PR do Dependabot aberta; deleção de dado,
   arquitetura ou custo; conflito com PR de outro agente.
+  **Zero aprovação é decisão deliberada, não descuido** (etapa 066 do `docs/qa/04-PLANO.md`): a conta tem um único
+  humano não-dev, então exigir aprovação travaria o trabalho ou treinaria alguém a aprovar sem ler — registro falso
+  de revisão. A compensação é automática: checks obrigatórios, `required_conversation_resolution` ligado e
+  `.github/CODEOWNERS` pedindo o dono só nos caminhos sensíveis. Não "conserte" isso ligando revisão obrigatória
+  sem falar com o dono.
 - Conflito: rebase em `main`; `--force-with-lease` só na sua branch.
 - Merge = produção (Vercel, ver `docs/agentes/deploy.md`): confirme o deploy e reporte. CI vermelha → leia o
   resumo da falha antes de qualquer patch; do seu merge → `fix:` em branch nova na mesma sessão.
@@ -125,7 +130,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   `node scripts/check-agents-md-integrity.mjs`; `node scripts/db-drift-check.mjs`.
 - Antes de qualquer tarefa: `ESTADO-ATUAL.md` (§1 veredito, §4 riscos, §13 mapa dos detalhes) e
   `docs/auditoria-estado-2026-08/` — é lá que está o que de fato está ligado e o que só finge estar.
-- Automação em `scripts/` (`.mjs`/`.sh`, sem subpasta exceto `scripts/graphify/` e o kit comum `scripts/maintenance/`); nunca em `supabase/` nem `src/`.
+- Automação em `scripts/` (`.mjs`/`.sh`). Subpastas existentes e aceitas: `scripts/graphify/`, `scripts/maintenance/`, `scripts/ci/` (guards e ratchets rodados por `.github/workflows/guards.yml`) e `scripts/edge-deploy/`. Nunca em `supabase/` nem `src/`.
 
 ## Grafo de código (graphify)
 

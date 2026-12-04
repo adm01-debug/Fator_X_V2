@@ -67,6 +67,28 @@ describe('use2FA lê o status pela RPC get_my_2fa_status', () => {
     });
   });
 
+  it('RPC com erro não vira "não tem 2FA": estado desconhecido bloqueia a ativação', async () => {
+    mocks.rpc.mockImplementation((fn: string) =>
+      fn === 'get_my_2fa_status'
+        ? Promise.resolve({ data: null, error: { code: '42501', message: 'permission denied' } })
+        : Promise.resolve({ data: true, error: null }),
+    );
+    const { result } = renderHook(() => use2FA());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.error).toBe('permission denied');
+
+    await act(async () => {
+      await expect(result.current.enable(SECRET, currentCode(SECRET))).rejects.toThrow(
+        'Não foi possível confirmar o estado atual do 2FA',
+      );
+    });
+    // Nenhuma RPC de gravação: ativar sobrescreveria o segredo de quem já tem 2FA.
+    expect(mocks.rpc).not.toHaveBeenCalledWith('enable_my_2fa', expect.anything());
+    expect(result.current.enabled).toBe(false);
+  });
+
   it('sem linha na RPC, o usuário aparece como desativado', async () => {
     mocks.rpc.mockResolvedValue({ data: [], error: null });
     const { result } = renderHook(() => use2FA());
@@ -78,6 +100,7 @@ describe('use2FA lê o status pela RPC get_my_2fa_status', () => {
       hasRecord: false,
       lastVerifiedAt: null,
       configuredAt: null,
+      error: null,
     });
   });
 });

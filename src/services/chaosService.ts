@@ -3,6 +3,7 @@
  * Uses local Supabase (where chaos_experiments table lives).
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type ChaosTarget = 'llm-gateway' | 'agent-workflow-runner';
 export type ChaosFaultType = 'latency' | 'error_500' | 'error_429' | 'timeout';
@@ -35,7 +36,7 @@ const MAX_PROBABILITY = 0.5;
 const MAX_DURATION_SEC = 3600;
 
 export async function listChaosExperiments(workspaceId: string): Promise<ChaosExperiment[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('chaos_experiments')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -47,7 +48,7 @@ export async function listChaosExperiments(workspaceId: string): Promise<ChaosEx
 
 export async function listActiveChaosExperiments(workspaceId: string): Promise<ChaosExperiment[]> {
   const nowIso = new Date().toISOString();
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('chaos_experiments')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -69,7 +70,7 @@ export async function createChaosExperiment(input: CreateChaosInput): Promise<Ch
   if (!userData.user) throw new Error('não autenticado');
 
   const expires_at = new Date(Date.now() + input.duration_seconds * 1000).toISOString();
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('chaos_experiments')
     .insert({
       workspace_id: input.workspace_id,
@@ -89,7 +90,7 @@ export async function createChaosExperiment(input: CreateChaosInput): Promise<Ch
 }
 
 export async function disableChaosExperiment(id: string): Promise<void> {
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('chaos_experiments')
     .update({ enabled: false })
     .eq('id', id);
@@ -97,7 +98,7 @@ export async function disableChaosExperiment(id: string): Promise<void> {
 }
 
 export async function disableAllChaos(workspaceId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('disable_all_chaos', { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('disable_all_chaos', { p_workspace_id: workspaceId });
   if (error) throw error;
   return Number(data ?? 0);
 }

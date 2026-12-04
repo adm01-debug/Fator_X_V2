@@ -38,7 +38,7 @@ import {
 } from '@/lib/skills/installGuard';
 import { buildInstallCapRecord, classifyInstallCap } from '@/lib/skills/installCapAudit';
 import { audit } from '@/lib/auditService';
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import { PreflightReviewSummary } from './quickSteps/PreflightReviewSummary';
 import { DraftRecoveryBanner, type DraftBannerEntry } from './DraftRecoveryBanner';
 import { RestoreFeedbackBanner } from './RestoreFeedbackBanner';

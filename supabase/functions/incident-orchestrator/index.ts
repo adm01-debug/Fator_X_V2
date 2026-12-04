@@ -1,6 +1,6 @@
 // Sprint 33: Incident Orchestrator — executes playbook actions sequentially
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -19,7 +19,7 @@ type Action = {
 
 const InputSchema = z.object({
   playbook_id: z.string().uuid(),
-  trigger_event: z.record(z.unknown()).optional(),
+  trigger_event: z.record(z.string(), z.unknown()).optional(),
   triggered_by: z.string().max(120).optional(),
 });
 
@@ -35,7 +35,10 @@ Deno.serve(async (req) => {
   // (`.from('agents').update({ status: 'paused' })`) e desliga os chaos_experiments.
   // Sem identidade, um POST anonimo com um uuid de playbook valido derrubava a
   // operacao de um cliente. Chamador unico: a UI (`src/services/incidentService.ts:105`).
-  const auth = await authenticateRequest(req);
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
   if (auth.error) return auth.error;
 
   try {

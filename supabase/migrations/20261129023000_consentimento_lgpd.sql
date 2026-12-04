@@ -24,6 +24,13 @@
 -- 1.1) Unicidade do consentimento vigente por (usuario, tipo)
 --      Impede duas linhas contraditorias para o mesmo consentimento.
 -- ---------------------------------------------------------------------------
+-- `agent_id` e `version` nasceram em produção fora de migration (drift). A
+-- migration própria (20261203010000) não basta para banco já existente: o
+-- preview aplica SÓ os arquivos novos, então esta migration — a primeira que
+-- usa a coluna — precisa garantir a coluna antes de referenciá-la.
+ALTER TABLE IF EXISTS public.consent_records ADD COLUMN IF NOT EXISTS agent_id UUID;
+ALTER TABLE IF EXISTS public.consent_records ADD COLUMN IF NOT EXISTS version INTEGER DEFAULT 1;
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_consent_records_user_type
   ON public.consent_records (user_id, consent_type);
 

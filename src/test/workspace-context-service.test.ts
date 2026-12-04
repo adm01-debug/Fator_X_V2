@@ -9,9 +9,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
 
+// workspaces é lida pelo client externo (etapa 150); uth.getUser continua no de auth.
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('workspace-context').client };
+});
+
 vi.mock('@/integrations/supabase/client', async () => {
   const m = await import('./utils/supabaseMock');
-  return { supabase: m.getSharedSupabaseMock('workspace-context').client };
+  return { supabase: { auth: m.getSharedSupabaseMock('workspace-context').client.auth } };
 });
 
 vi.mock('@/lib/logger', () => ({

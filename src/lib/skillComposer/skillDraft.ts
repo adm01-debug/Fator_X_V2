@@ -2,7 +2,7 @@
  * Modelo de dados do Skill Composer visual.
  * O usuário monta a skill via UI; este modelo é serializado para skill_config JSON.
  */
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 // --------- Inputs ---------
 export const inputTypeSchema = z.enum(['string', 'number', 'boolean', 'enum', 'json']);

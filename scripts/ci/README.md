@@ -11,6 +11,16 @@ lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (245 testes).
 | `typecheck-ratchet.mjs` | `typecheck-baseline.json` | 14 erros de tipo | idem |
 | `implicit-any-ratchet.mjs` | `implicit-any-baseline.json` | 0 | já está em zero: qualquer novo quebra |
 | `a11y-button-name-ratchet.mjs` | `a11y-button-name-baseline.json` | 280 violações | idem |
+| `math-random-ratchet.mjs` | `math-random-baseline.json` | 0 fora da lista de exceções | idem |
+| `adr006-ratchet.mjs` | `adr006-baseline.json` | 0 em `src/services`/`src/integrations` + 110 em `src/{components,hooks,lib,pages,stores}` (2026-12-04) | idem |
+
+`adr006-ratchet.mjs` (etapa 148 de `docs/qa/04-PLANO.md`) conta `from(` / `rpc(` chamados pelo client de auth (`src/integrations/supabase/client.ts`) em `src/services` e `src/integrations`. Pelo ADR-006 esse client serve para `auth.*` e `functions.invoke`; todo `from()`/`rpc()` vai pelo `supabaseExternal`. Respeita `import ... as`, ignora `import type`, comentarios e `*.test.*`/`*.spec.*`; os dois clients e `src/lib/supabaseExtended.ts` ficam de fora. Hoje as duas URLs apontam para o mesmo projeto, entao a violacao e latente: o ratchet e a unica coisa que impede o numero de subir. Desde a etapa 162 o mesmo script roda um segundo escopo (`src/components`, `src/hooks`, `src/lib`, `src/pages`, `src/stores`) gravado em `baselineExtended`, com baseline separado para nao esconder o progresso do escopo antigo. O escopo antigo chegou a 0 na mesma etapa (8 chamadas `supabase.rpc` migradas para `supabaseExternal`); as 110 do escopo ampliado sao a fila da Onda 4. Casts (`supabase as Tipo`) sao resolvidos antes da contagem: so conta chamada real `.from(`/`.rpc(`, nao a referencia ao alias.
+`math-random-ratchet.mjs` (etapa 140 de `docs/qa/04-PLANO.md`) conta `Math.random` em `src/` fora
+de `ALLOWED_FILES`, que lista arquivo por arquivo os usos legítimos (id descartável, jitter visual,
+backoff) com o motivo. Comentários e arquivos `*.test.*`/`*.spec.*` não contam. Uso novo em arquivo
+não listado **pode** ser legítimo: acrescente ao `ALLOWED_FILES` com o motivo no mesmo PR, ou use uma
+API melhor (`crypto.randomUUID`). O guard existe porque `Math.random` virou métrica de negócio na
+tela em três lugares (etapas 105, 134, 135) — nunca é para isso.
 
 O ratchet falha só quando aparece ocorrência **nova**. Baixar o número é bem-vindo: rode com
 `--update-baseline` no mesmo PR que corrige.

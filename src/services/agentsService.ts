@@ -432,3 +432,27 @@ export async function listAgentSummaries(
     total: count ?? 0,
   };
 }
+
+/**
+ * Soft delete: arquiva em vez de apagar. `'archived'` NAO esta em constraint
+ * nenhuma — medido em producao, `agents` nao tem CHECK em `status` (so a PK e as
+ * FKs); a lista `draft, testing, production, archived, deprecated` existe apenas
+ * no DDL do repositorio. Como o `UPDATE` nao confere linha afetada, um `id`
+ * inexistente "funciona" em silencio; aqui isso e detectado e virado erro.
+ *
+ * Espelha `deleteAgent` de `src/stores/agentBuilderStore.ts` (etapa 193).
+ */
+export async function archiveAgent(id: string): Promise<void> {
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .update({ status: 'archived' as const })
+    .eq('id', id)
+    .select('id');
+  if (error) {
+    logger.error('Failed to archive agent', { error: error.message, agentId: id });
+    throw error;
+  }
+  if (!data || data.length === 0) {
+    throw new Error('Agente não encontrado ou sem permissão para arquivar');
+  }
+}

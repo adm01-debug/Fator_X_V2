@@ -265,13 +265,13 @@ export default function KnowledgeManagementPage() {
               {articles.map(
                 (a: {
                   id: string;
-                  title: string;
-                  status: string;
-                  language: string;
-                  current_version: number;
-                  view_count: number;
-                  helpful_count: number;
-                  updated_at: string;
+                  title: string | null;
+                  status: string | null;
+                  language: string | null;
+                  current_version: number | null;
+                  view_count: number | null;
+                  helpful_count: number | null;
+                  updated_at: string | null;
                 }) => (
                   <div
                     key={a.id}
@@ -288,7 +288,7 @@ export default function KnowledgeManagementPage() {
                       <p className="font-medium text-foreground truncate">{a.title}</p>
                       <p className="text-meta text-muted-foreground">
                         v{a.current_version} • {a.language} • atualizado{' '}
-                        {new Date(a.updated_at).toLocaleDateString('pt-BR')}
+                        {new Date(a.updated_at ?? Date.now()).toLocaleDateString('pt-BR')}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 text-meta text-muted-foreground">
@@ -439,8 +439,8 @@ export default function KnowledgeManagementPage() {
             <div>
               <h3 className="text-title-sm font-semibold">Saúde dos embeddings</h3>
               <p className="text-body-sm text-muted-foreground">
-                Chunks sem vetor nunca são achados pela busca. O backfill tenta 5 vezes e
-                então para — aqui você devolve os travados à fila.
+                Chunks sem vetor nunca são achados pela busca. O backfill tenta 5 vezes e então para
+                — aqui você devolve os travados à fila.
               </p>
             </div>
             <Button
@@ -509,8 +509,8 @@ export default function KnowledgeManagementPage() {
                       {String(c.content ?? '').slice(0, 220) || '(sem conte?do)'}
                     </p>
                     <p className="text-caption text-muted-foreground">
-                      documento {String(c.document_id ?? '—')} · chunk #{String(c.chunk_index ?? '—')} ·{' '}
-                      {String(c.embed_attempts)} tentativas
+                      documento {String(c.document_id ?? '—')} · chunk #
+                      {String(c.chunk_index ?? '—')} · {String(c.embed_attempts)} tentativas
                       {c.embed_last_error ? ` · ${String(c.embed_last_error)}` : ''}
                     </p>
                   </div>

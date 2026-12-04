@@ -12,6 +12,7 @@ import { getSharedSupabaseMock } from './utils/supabaseMock';
 vi.mock('@/lib/supabaseExtended', async () => {
   const m = await import('./utils/supabaseMock');
   return {
+    asJson: (v: unknown) => v,
     fromTable: (table: string) =>
       (
         m.getSharedSupabaseMock('finetune-jobs').client as {
@@ -19,6 +20,11 @@ vi.mock('@/lib/supabaseExtended', async () => {
         }
       ).from(table),
   };
+});
+
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('finetune-jobs').client };
 });
 
 const getUser = vi.fn();

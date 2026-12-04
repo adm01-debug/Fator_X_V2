@@ -747,7 +747,7 @@ const App = () => {
                       path="/security"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.api_keys">
+                          <ProtectedRoute permission="monitoring.audit">
                             <SecurityPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1000,7 +1000,7 @@ const App = () => {
                       path="/browser-agent"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="workflows.execute">
+                          <ProtectedRoute permission="tools.write">
                             <BrowserAgentPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1054,7 +1054,7 @@ const App = () => {
                       path="/computer-use"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="workflows.execute">
+                          <ProtectedRoute permission="tools.write">
                             <ComputerUsePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1122,7 +1122,7 @@ const App = () => {
                       path="/code-interpreter"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="workflows.execute">
+                          <ProtectedRoute permission="tools.write">
                             <CodeInterpreterPage />
                           </ProtectedRoute>
                         </SafePage>

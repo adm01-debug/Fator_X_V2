@@ -10,8 +10,11 @@ interface CostEstimateCardProps {
 }
 
 export function CostEstimateCard({ estimate, compact = false, className }: CostEstimateCardProps) {
-  const formatUsd = (v: number) => (v < 0.0001 ? '<$0.0001' : `$${v.toFixed(4)}`);
-  const formatBrl = (v: number) => `R$ ${v.toFixed(4).replace('.', ',')}`;
+  // `null` = modelo sem preço em `model_pricing`: mostra "sem preço", não "$0".
+  const formatUsd = (v: number | null) =>
+    v === null || !Number.isFinite(v) ? 'sem preço' : v < 0.0001 ? '<$0.0001' : `$${v.toFixed(4)}`;
+  const formatBrl = (v: number | null) =>
+    v === null || !Number.isFinite(v) ? 'sem preço' : `R$ ${v.toFixed(4).replace('.', ',')}`;
 
   if (compact) {
     return (
@@ -48,7 +51,7 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
           <h4 className="text-body-sm font-semibold">Estimativa de Custo</h4>
         </div>
         <Badge variant="outline" className="text-meta">
-          {estimate.pricing.label}
+          {estimate.pricing?.label ?? 'preço não cadastrado'}
         </Badge>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -81,7 +84,9 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
         <Metric
           icon={<Zap className="h-3 w-3" />}
           label="Janela"
-          value={`${(estimate.pricing.context_window / 1000).toFixed(0)}K`}
+          value={
+            estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'
+          }
         />
       </div>
     </div>

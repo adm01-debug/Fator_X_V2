@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle } from 'lucide-react';
 
 export function TwoFactorSetup() {
-  const { enabled, loading, generateSecret, enable, disable } = use2FA();
+  const { enabled, loading, error, generateSecret, enable, disable } = use2FA();
   const [enforcement, setEnforcement] = useState<{
     isAdmin: boolean;
     deadline: string;
@@ -150,8 +150,15 @@ export function TwoFactorSetup() {
         </div>
       )}
 
+      {error && (
+        <p className="text-meta text-destructive flex items-center gap-1">
+          <AlertTriangle className="w-3 h-3" />
+          {error} Não é possível ativar ou desativar o 2FA sem confirmar o estado atual.
+        </p>
+      )}
+
       {!enabled && !setup && (
-        <Button onClick={startSetup} size="sm" className="gap-2">
+        <Button onClick={startSetup} size="sm" className="gap-2" disabled={!!error}>
           <ShieldCheck className="w-3 h-3" /> Ativar 2FA
         </Button>
       )}

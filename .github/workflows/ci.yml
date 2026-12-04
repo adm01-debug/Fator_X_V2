@@ -23,11 +23,14 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      # --audit-level=critical: react-router has overlapping HIGH advisories
-      # covering ALL currently available versions (XSS/RCE ≤7.17, CSRF ≥7.12).
-      # There is no release that clears both; the CSRF advisory only affects SSR
-      # features this SPA does not use. CRITICAL is the actionable threshold.
-      - run: npm audit --audit-level=critical --omit=dev
+      # Gate da etapa 058: separa runtime de dev. Qualquer HIGH/CRITICAL de runtime
+      # bloqueia; excecoes ficam nomeadas em scripts/ci/audit-baseline.json com
+      # `motivo` e `revisar_em` (excecao vencida tambem falha). O limiar antigo
+      # (--audit-level=critical) deixava passar HIGH de runtime, como o zod
+      # GHSA-mrhx-c7xc-m3w5. Histórico do antigo limiar: o react-router tinha
+      # advisories HIGH cobrindo TODAS as versoes (XSS/RCE ≤7.17, CSRF ≥7.12),
+      # sem release limpa; esse caso, se voltar, vira excecao versionada no baseline.
+      - run: node scripts/ci/audit-gate.mjs
         continue-on-error: false
 
   db-drift-check:
@@ -152,8 +155,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Refresh visual baselines for CI environment
-        run: npx playwright test e2e/visual.spec.ts --update-snapshots
+      # Etapa 092 do docs/qa/04-PLANO.md: nao regravar as baselines antes de comparar.
+      # A baseline e referencia; ela so muda por commit humano.
       - name: Run Playwright tests
         run: npx playwright test
       - name: Auth E2E status

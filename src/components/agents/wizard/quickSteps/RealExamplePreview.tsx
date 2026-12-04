@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { compilePrompt } from '@/lib/promptCompiler';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useCostEstimate } from '@/hooks/useCostEstimate';
-import { getModelPrice, USD_TO_BRL } from '@/lib/llmPricing';
+import { getModelPrice, USD_TO_BRL, costFromTokens } from '@/lib/llmPricing';
 import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { cn } from '@/lib/utils';
@@ -40,13 +40,16 @@ interface SimResult {
   output_tokens: number;
   total_tokens: number;
   model_used: string;
-  cost_usd: number;
-  cost_brl: number;
+  cost_usd: number | null;
+  cost_brl: number | null;
+  /** O gateway não tinha preço para o modelo: valor estimado pelo catálogo. */
+  cost_estimated?: boolean;
 }
 
 const MAX_TOKENS = 800;
 
-function formatBrl(brl: number): string {
+function formatBrl(brl: number | null): string {
+  if (brl === null || !Number.isFinite(brl)) return 'sem preço';
   if (brl < 0.01) return 'R$ <0,01';
   return `R$ ${brl.toFixed(brl < 1 ? 4 : 2).replace('.', ',')}`;
 }
@@ -179,9 +182,13 @@ export function RealExamplePreview({
 
       const inputTokens = Number(p.input_tokens ?? 0);
       const outputTokens = Number(p.output_tokens ?? 0);
-      const pricing = getModelPrice(form.model);
-      const costUsd =
-        (inputTokens / 1000) * pricing.input_per_1k + (outputTokens / 1000) * pricing.output_per_1k;
+      // Custo medido pelo gateway. Sem preço cadastrado vem undefined:
+      // estimamos localmente e deixamos claro que é estimativa.
+      const measuredCostUsd = typeof p.cost_usd === 'number' ? p.cost_usd : undefined;
+      const localCostUsd = costFromTokens(getModelPrice(form.model), inputTokens, outputTokens);
+      // Sem `cost_usd` do gateway e sem preço no catálogo → desconhecido (null).
+      const costUsd = measuredCostUsd ?? (Number.isFinite(localCostUsd) ? localCostUsd : null);
+      const costIsEstimated = measuredCostUsd === undefined && costUsd !== null;
 
       const r: SimResult = {
         response: String(p.response ?? ''),
@@ -191,7 +198,8 @@ export function RealExamplePreview({
         total_tokens: Number(p.total_tokens ?? inputTokens + outputTokens),
         model_used: String(p.model_used ?? form.model),
         cost_usd: costUsd,
-        cost_brl: costUsd * USD_TO_BRL,
+        cost_brl: costUsd === null ? null : costUsd * USD_TO_BRL,
+        cost_estimated: costIsEstimated,
       };
       setResult(r);
       setValidatedHash(promptHash);
@@ -484,7 +492,10 @@ export function RealExamplePreview({
                 {result.input_tokens}→{result.output_tokens} tk
               </span>
               <span className="opacity-50">·</span>
-              <span className="text-nexus-emerald">{formatBrl(result.cost_brl)}</span>
+              <span className="text-nexus-emerald">
+                {formatBrl(result.cost_brl)}
+                {result.cost_estimated ? ' (estimado)' : ''}
+              </span>
             </div>
           </div>
           <pre className="whitespace-pre-wrap break-words text-meta text-foreground font-sans leading-relaxed max-h-64 overflow-y-auto">

@@ -3,7 +3,9 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Tables, Database } from '@/integrations/supabase/types';
 import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
+import { archiveAgent } from '@/services/agentsService';
 
 const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
 
@@ -43,6 +45,8 @@ export async function listUserWorkspaces(): Promise<WorkspaceOption[]> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  // workspace-members: uso legitimo — lista TODOS os workspaces do usuario, nao
+  // escolhe um. A escolha do ativo continua em `resolveWorkspaceId`.
   const { data, error } = await supabaseExternal
     .from('workspace_members')
     .select('workspace_id, workspaces(id, name)')
@@ -163,8 +167,8 @@ export async function getAgent(id: string): Promise<AgentConfig> {
     status: (data.status || 'draft') as AgentConfig['status'],
     version: data.version || 1,
     tags: data.tags || [],
-    created_at: data.created_at,
-    updated_at: data.updated_at,
+    created_at: data.created_at ?? undefined,
+    updated_at: data.updated_at ?? undefined,
   };
 }
 
@@ -218,13 +222,22 @@ export async function saveAgent(agent: AgentConfig): Promise<AgentConfig> {
       .select('id, created_at, updated_at')
       .single();
     if (error) throw error;
-    return { ...agent, id: data!.id, created_at: data!.created_at, updated_at: data!.updated_at };
+    return {
+      ...agent,
+      id: data!.id,
+      created_at: data!.created_at ?? undefined,
+      updated_at: data!.updated_at ?? undefined,
+    };
   }
 }
 
+/**
+ * Exclusao de agente e SOFT delete (etapa 193 do docs/qa/04-PLANO.md): arquiva.
+ * Antes daqui saia um DELETE de verdade — hard delete de dado do cliente, que
+ * nem passa por aprovacao e nao casa com o que a store faz.
+ */
 export async function deleteAgent(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('agents').delete().eq('id', id);
-  if (error) throw error;
+  await archiveAgent(id);
 }
 
 export async function duplicateAgent(id: string): Promise<AgentConfig> {
@@ -245,19 +258,24 @@ export async function getWorkspaceInfo() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
+  // Etapa 102 do `docs/qa/04-PLANO.md`: o workspace sai do resolvedor canonico
+  // (ordenado). So o `role` e lido aqui, e da linha desse mesmo workspace.
+  const workspaceId = await resolveWorkspaceId(user.id);
+  if (!workspaceId) return null;
+
+  // workspace-members: uso legitimo — le o `role` da linha do workspace ja
+  // resolvido por `resolveWorkspaceId`, nao escolhe workspace.
   const { data: member } = await supabaseExternal
     .from('workspace_members')
-    .select('workspace_id, role')
+    .select('role')
     .eq('user_id', user.id)
-    .limit(1)
+    .eq('workspace_id', workspaceId)
     .maybeSingle();
-
-  if (!member?.workspace_id) return null;
 
   const { data: workspace } = await supabaseExternal
     .from('workspaces')
     .select('name, plan, max_agents')
-    .eq('id', member.workspace_id)
+    .eq('id', workspaceId)
     .maybeSingle();
 
   const { count } = await supabaseExternal
@@ -269,7 +287,7 @@ export async function getWorkspaceInfo() {
     plan: (workspace?.plan ?? 'free') as string,
     maxAgents: workspace?.max_agents ?? 5,
     agentCount: count ?? 0,
-    role: member.role,
+    role: member?.role ?? null,
     email: user.email || '',
     userName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuário',
   };

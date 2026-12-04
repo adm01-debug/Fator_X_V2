@@ -10,7 +10,7 @@ import {
 } from '../_shared/mod.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 
 const BodySchema = z.object({
   queue_id: z.string().uuid().optional(),

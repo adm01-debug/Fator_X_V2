@@ -16,7 +16,12 @@ const RAILS = [
   { id: 'secret_leakage', name: 'Vazamento de Secrets', icon: '🔑', description: 'Bloqueia API keys, tokens e senhas na saída', layer: 'output' },
 ];
 
-export function GuardrailsConfig() {
+interface Props {
+  /** Quando presente, o teste roda com a policy salva deste agente (etapa 175). */
+  agentId?: string | null;
+}
+
+export function GuardrailsConfig({ agentId }: Props = {}) {
   const [testText, setTestText] = useState('');
   const [testing, setTesting] = useState(false);
   const [results, setResults] = useState<Array<{ rail: string; action: string; confidence: number; reason: string }> | null>(null);
@@ -27,7 +32,13 @@ export function GuardrailsConfig() {
     setResults(null);
 
     try {
-      const data = await invokeGuardrailsEngine({ action: 'check_full', text: testText });
+      // Etapa 175: `rails` da tela nao vai mais no corpo (o schema da edge e
+      // `.strict()`). Sem `agentId`, o motor usa os defaults do repositorio.
+      const data = await invokeGuardrailsEngine({
+        action: 'check_full',
+        text: testText,
+        ...(agentId ? { agent_id: agentId } : {}),
+      });
       setResults((data as Record<string, unknown>).results as typeof results);
     } catch (err) {
       logger.error('Guardrails test failed:', err);

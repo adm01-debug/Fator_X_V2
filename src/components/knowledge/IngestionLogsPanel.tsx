@@ -63,9 +63,10 @@ function iconeDe(status: IngestionStatus) {
 interface Props {
   /** Ingestão a inspecionar. Sem isto, o painel usa a ingestão mais recente. */
   ingestionId?: string | null;
+  className?: string;
 }
 
-export function IngestionLogsPanel({ ingestionId = null }: Props) {
+export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
   const [eventoAberto, setEventoAberto] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
@@ -98,7 +99,7 @@ export function IngestionLogsPanel({ ingestionId = null }: Props) {
   const aoVivo = Boolean(idEmUso) && !erro;
 
   return (
-    <Card className="flex flex-col h-full bg-card/30 border-border/40 overflow-hidden">
+    <Card className={cn('flex flex-col h-full bg-card/30 border-border/40 overflow-hidden', className)}>
       <div className="p-4 border-b border-border/40 bg-muted/20 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Terminal className="h-4 w-4 text-primary shrink-0" />

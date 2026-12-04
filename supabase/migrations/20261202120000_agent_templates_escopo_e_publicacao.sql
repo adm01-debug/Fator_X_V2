@@ -25,6 +25,10 @@
 -- Nenhum caminho do produto grava nesta tabela hoje (grep em src/ e supabase/functions/:
 -- somente a leitura citada acima), portanto o aperto nao tira funcionalidade.
 
+-- `workspace_id` nao existe nas migrations: a coluna nasceu em producao fora de
+-- migration (drift). Sem ela as policies abaixo nem compilam em banco novo (preview).
+ALTER TABLE IF EXISTS public.agent_templates ADD COLUMN IF NOT EXISTS workspace_id UUID;
+
 DROP POLICY IF EXISTS "templates_insert" ON public.agent_templates;
 CREATE POLICY "templates_insert"
   ON public.agent_templates

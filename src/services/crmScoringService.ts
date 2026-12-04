@@ -14,9 +14,10 @@
  * O score persistido (`lead_score`) é só um cache do resultado; `score_reason`
  * guarda a decomposição para auditoria.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
+import { asJson } from '@/lib/supabaseExtended';
 
 // ═══════════════════════════════════════════════════════════════════
 // Tipos
@@ -293,7 +294,8 @@ export const DEFAULT_ICP_INPUT = {
 
 export async function listIcpProfiles(): Promise<IcpProfile[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_icp_profiles')
+  const { data, error } = await supabaseExternal
+    .from('crm_icp_profiles')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -335,7 +337,8 @@ export async function createIcpProfile(
   input: Partial<IcpProfile> & { name: string },
 ): Promise<IcpProfile> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_icp_profiles')
+  const { data, error } = await supabaseExternal
+    .from('crm_icp_profiles')
     .insert({ ...DEFAULT_ICP_INPUT, ...input, workspace_id: wsId })
     .select('*')
     .maybeSingle();
@@ -348,7 +351,8 @@ export async function createIcpProfile(
 
 export async function updateIcpProfile(id: string, patch: Partial<IcpProfile>): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('crm_icp_profiles')
+  const { error } = await supabaseExternal
+    .from('crm_icp_profiles')
     .update(patch)
     .eq('id', id)
     .eq('workspace_id', wsId);
@@ -376,17 +380,18 @@ export async function persistDealScore(
   result: ScoreResult,
 ): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('crm_deals')
+  const { error } = await supabaseExternal
+    .from('crm_deals')
     .update({
       lead_score: result.score,
       icp_profile_id: profile.id,
       scored_at: new Date().toISOString(),
-      score_reason: {
+      score_reason: asJson({
         tier: result.tier,
         criteria: result.criteria,
         missing_signals: result.missingSignals,
         profile_name: profile.name,
-      },
+      }),
     })
     .eq('id', dealId)
     .eq('workspace_id', wsId);
@@ -449,23 +454,27 @@ export async function rescoreOpenDeals(
   const since = new Date(now.getTime() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString();
 
   const [dealsRes, companiesRes, contactsRes, activitiesRes] = await Promise.all([
-    fromTable('crm_deals')
+    supabaseExternal
+      .from('crm_deals')
       .select('id, title, workspace_id, company_id, contact_id, score_reason, lead_score')
       .eq('workspace_id', wsId)
       .eq('status', 'open')
       .is('deleted_at', null)
       .limit(2000),
-    fromTable('crm_companies')
+    supabaseExternal
+      .from('crm_companies')
       .select('id, industry, size_band')
       .eq('workspace_id', wsId)
       .is('deleted_at', null)
       .limit(5000),
-    fromTable('crm_contacts')
+    supabaseExternal
+      .from('crm_contacts')
       .select('id, job_title')
       .eq('workspace_id', wsId)
       .is('deleted_at', null)
       .limit(5000),
-    fromTable('crm_activities')
+    supabaseExternal
+      .from('crm_activities')
       .select('deal_id, occurred_at')
       .eq('workspace_id', wsId)
       .is('deleted_at', null)
@@ -560,7 +569,7 @@ export async function rescoreOpenDeals(
   let updated = 0;
   for (let i = 0; i < payload.length; i += RESCORE_CHUNK) {
     const chunk = payload.slice(i, i + RESCORE_CHUNK);
-    const { error } = await fromTable('crm_deals').upsert(chunk, { onConflict: 'id' });
+    const { error } = await supabaseExternal.from('crm_deals').upsert(chunk, { onConflict: 'id' });
     if (error) {
       logger.error('rescoreOpenDeals write failed', { error: error.message, offset: i });
       throw error;

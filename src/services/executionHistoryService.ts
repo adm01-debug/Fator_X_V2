@@ -11,7 +11,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
   ExecutionType,
@@ -31,6 +31,7 @@ import type {
   ExecutionComparison,
   ExecutionTimeline,
 } from './types/executionHistoryTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ------------------------------------------------------------------ */
 /*  Recording                                                          */
@@ -47,14 +48,15 @@ export async function startExecution(
 ): Promise<ExecutionRecord> {
   const { data: userData } = await supabase.auth.getUser();
 
-  const { data, error } = await fromTable('execution_history')
+  const { data, error } = await supabaseExternal
+    .from('execution_history')
     .insert({
       execution_type: type,
       source_id: sourceId,
       source_name: sourceName,
       status: 'running',
       trigger,
-      input_data: inputData,
+      input_data: asJson(inputData as unknown),
       steps: [],
       tokens_used: 0,
       cost_brl: 0,
@@ -75,21 +77,23 @@ export async function completeExecution(
   costBrl?: number,
 ): Promise<void> {
   const now = new Date().toISOString();
-  const { data: existing } = await fromTable('execution_history')
+  const { data: existing } = await supabaseExternal
+    .from('execution_history')
     .select('started_at')
     .eq('id', id)
     .single();
 
   const durationMs = existing
-    ? new Date(now).getTime() - new Date(existing.started_at).getTime()
+    ? new Date(now).getTime() - new Date(existing.started_at ?? now).getTime()
     : null;
 
-  const { error } = await fromTable('execution_history')
+  const { error } = await supabaseExternal
+    .from('execution_history')
     .update({
       status: 'success',
-      output_data: outputData,
+      output_data: asJson(outputData as unknown),
       completed_at: now,
-      duration_ms: durationMs,
+      duration_ms: durationMs ?? 0,
       tokens_used: tokensUsed ?? 0,
       cost_brl: costBrl ?? 0,
     })
@@ -103,29 +107,32 @@ export async function failExecution(
   errorStack?: string,
 ): Promise<void> {
   const now = new Date().toISOString();
-  const { data: existing } = await fromTable('execution_history')
+  const { data: existing } = await supabaseExternal
+    .from('execution_history')
     .select('started_at')
     .eq('id', id)
     .single();
 
   const durationMs = existing
-    ? new Date(now).getTime() - new Date(existing.started_at).getTime()
+    ? new Date(now).getTime() - new Date(existing.started_at ?? now).getTime()
     : null;
 
-  const { error } = await fromTable('execution_history')
+  const { error } = await supabaseExternal
+    .from('execution_history')
     .update({
       status: 'failed',
       error: errorMsg,
       error_stack: errorStack ?? null,
       completed_at: now,
-      duration_ms: durationMs,
+      duration_ms: durationMs ?? 0,
     })
     .eq('id', id);
   if (error) throw error;
 }
 
 export async function recordStep(executionId: string, step: ExecutionStepRecord): Promise<void> {
-  const { data: existing, error: fetchError } = await fromTable('execution_history')
+  const { data: existing, error: fetchError } = await supabaseExternal
+    .from('execution_history')
     .select('steps')
     .eq('id', executionId)
     .single();
@@ -133,7 +140,10 @@ export async function recordStep(executionId: string, step: ExecutionStepRecord)
 
   const steps = [...((existing?.steps as unknown as ExecutionStepRecord[]) ?? []), step];
 
-  const { error } = await fromTable('execution_history').update({ steps }).eq('id', executionId);
+  const { error } = await supabaseExternal
+    .from('execution_history')
+    .update({ steps: asJson(steps) })
+    .eq('id', executionId);
   if (error) throw error;
 }
 
@@ -146,7 +156,8 @@ export async function listExecutions(
   limit: number = 50,
   offset: number = 0,
 ): Promise<{ data: ExecutionRecord[]; total: number }> {
-  let query = fromTable('execution_history')
+  let query = supabaseExternal
+    .from('execution_history')
     .select('*', { count: 'exact' })
     .order('started_at', { ascending: false })
     .range(offset, offset + limit - 1);
@@ -165,11 +176,12 @@ export async function listExecutions(
 
   const { data, error, count } = await query;
   if (error) throw error;
-  return { data: (data ?? []) as ExecutionRecord[], total: count ?? 0 };
+  return { data: (data ?? []) as unknown as ExecutionRecord[], total: count ?? 0 };
 }
 
 export async function getExecution(id: string): Promise<ExecutionRecord | null> {
-  const { data, error } = await fromTable('execution_history')
+  const { data, error } = await supabaseExternal
+    .from('execution_history')
     .select('*')
     .eq('id', id)
     .maybeSingle();
@@ -245,7 +257,8 @@ export async function getExecutionTimeline(hours: number = 24): Promise<Executio
   const since = new Date();
   since.setHours(since.getHours() - hours);
 
-  const { data, error } = await fromTable('execution_history')
+  const { data, error } = await supabaseExternal
+    .from('execution_history')
     .select('started_at, status, duration_ms')
     .gte('started_at', since.toISOString());
   if (error) throw error;
@@ -256,7 +269,7 @@ export async function getExecutionTimeline(hours: number = 24): Promise<Executio
   >();
 
   for (const item of data ?? []) {
-    const hour = new Date(item.started_at).toISOString().substring(0, 13) + ':00';
+    const hour = new Date(item.started_at ?? 0).toISOString().substring(0, 13) + ':00';
     const bucket = buckets.get(hour) ?? { total: 0, success: 0, failed: 0, durations: [] };
 
     bucket.total++;
@@ -293,7 +306,8 @@ export async function getExecutionStats(timeframeHours: number = 24): Promise<{
   const since = new Date();
   since.setHours(since.getHours() - timeframeHours);
 
-  const { data, error } = await fromTable('execution_history')
+  const { data, error } = await supabaseExternal
+    .from('execution_history')
     .select('status, execution_type, duration_ms, tokens_used, cost_brl')
     .gte('started_at', since.toISOString());
   if (error) throw error;
@@ -339,7 +353,8 @@ export async function purgeOldExecutions(olderThanDays: number = 30): Promise<nu
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - olderThanDays);
 
-  const { data, error } = await fromTable('execution_history')
+  const { data, error } = await supabaseExternal
+    .from('execution_history')
     .delete()
     .lt('started_at', cutoff.toISOString())
     .select('id');

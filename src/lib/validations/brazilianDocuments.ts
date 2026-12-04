@@ -5,7 +5,7 @@
  * Cobre validação de dígito verificador + formatação padronizada.
  */
 import { cpf, cnpj } from "cpf-cnpj-validator";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Valida CPF (com ou sem máscara). Retorna true para CPFs válidos.

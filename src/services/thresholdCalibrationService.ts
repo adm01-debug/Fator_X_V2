@@ -4,7 +4,7 @@
  * Lê `audit_log` (RLS restrita a administradores). Usuário sem permissão
  * recebe conjunto vazio do PostgREST — a UI trata "vazio" como legítimo.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import {
   parseThresholdCalibrations,
@@ -23,7 +23,8 @@ export async function fetchThresholdCalibrations(options?: {
     THRESHOLD_CALIBRATION_LIMIT,
   );
 
-  const { data, error } = await fromTable('audit_log')
+  const { data, error } = await supabaseExternal
+    .from('audit_log')
     .select('id, action, created_at, metadata')
     .eq('action', THRESHOLD_CALIBRATION_ACTION)
     .order('created_at', { ascending: false })

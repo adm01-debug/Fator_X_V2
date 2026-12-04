@@ -18,9 +18,6 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
   return { supabaseExternal: m.getSharedSupabaseMock('notes-service').client };
 });
 
-const rpc = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
-
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
 vi.mock('@/lib/logger', () => ({ logger }));
 
@@ -39,8 +36,6 @@ describe('notesService', () => {
   beforeEach(() => {
     db.reset();
     db.setResult({ data: [], error: null });
-    rpc.mockReset();
-    rpc.mockResolvedValue({ data: null, error: null });
     logger.error.mockReset();
     logger.warn.mockReset();
   });
@@ -84,11 +79,11 @@ describe('notesService', () => {
     it('não bloqueia o salvamento quando a trilha falha, mas registra o erro', async () => {
       db.setTableResult('knowledge_links', { data: null, error: null });
       db.setTableResult('notebook_notes', { data: null, error: null });
-      rpc.mockResolvedValue({ data: null, error: { message: 'function does not exist' } });
+      db.setRpcResult('log_audit_entry', { data: null, error: { message: 'function does not exist' } });
       const { syncNoteLinks } = await import('@/services/notesService');
 
       await expect(syncNoteLinks(NOTA)).resolves.toBeUndefined();
-      expect(rpc).toHaveBeenCalledWith(
+      expect(db.calls.rpc).toHaveBeenCalledWith(
         'log_audit_entry',
         expect.objectContaining({ p_action: 'note.linked' }),
       );

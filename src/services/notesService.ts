@@ -4,7 +4,6 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { extractLinks, type ParsedWikilink, type WikilinkTargetType } from '@/lib/wikilink';
 
@@ -297,7 +296,7 @@ async function logAudit(
     // Best-effort de propósito: falha de auditoria não impede o usuário de
     // salvar a nota. Mas o RPC devolve o erro em `{ error }` sem lançar, então
     // sem esta leitura a perda da trilha era invisível.
-    const { error } = await supabase.rpc('log_audit_entry', {
+    const { error } = await supabaseExternal.rpc('log_audit_entry', {
       p_action: action,
       p_entity_type: 'note',
       p_entity_id: resourceId,

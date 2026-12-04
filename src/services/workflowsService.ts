@@ -6,7 +6,6 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { fromTable } from '@/lib/supabaseExtended';
 import { withTrace } from '@/lib/tracing';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -84,8 +83,9 @@ export async function listWorkflows(): Promise<Workflow[]> {
 /* ── Get single ── */
 export async function getWorkflow(id: string): Promise<Workflow> {
   const [workflowRes, stepsRes] = await Promise.all([
-    fromTable('workflows').select('*').eq('id', id).single(),
-    fromTable('workflow_steps')
+    supabaseExternal.from('workflows').select('*').eq('id', id).single(),
+    supabaseExternal
+      .from('workflow_steps')
       .select('*')
       .eq('workflow_id', id)
       .order('step_order', { ascending: true }),
@@ -136,8 +136,8 @@ export async function saveWorkflow(
 
 /* ── Delete ── */
 export async function deleteWorkflow(id: string): Promise<void> {
-  await fromTable('workflow_steps').delete().eq('workflow_id', id);
-  const { error } = await fromTable('workflows').delete().eq('id', id);
+  await supabaseExternal.from('workflow_steps').delete().eq('workflow_id', id);
+  const { error } = await supabaseExternal.from('workflows').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -361,7 +361,8 @@ export async function getWorkflowSteps(workflowId: string): Promise<WorkflowStep
 async function syncWorkflowSteps(workflowId: string, nodes: WorkflowNode[]): Promise<void> {
   // Mesmo defeito do hook: o erro do delete era descartado e as etapas antigas
   // sobreviviam ao lado das novas.
-  const { error: delErr } = await fromTable('workflow_steps')
+  const { error: delErr } = await supabaseExternal
+    .from('workflow_steps')
     .delete()
     .eq('workflow_id', workflowId);
   if (delErr) throw delErr;
@@ -379,7 +380,7 @@ async function syncWorkflowSteps(workflowId: string, nodes: WorkflowNode[]): Pro
       ...((node.data?.config as Record<string, unknown>) || {}),
     } as unknown as Json,
   }));
-  const { error } = await fromTable('workflow_steps').insert(stepsToInsert);
+  const { error } = await supabaseExternal.from('workflow_steps').insert(stepsToInsert);
   // Propaga em vez de so registrar: quem salva precisa saber que as etapas
   // nao entraram.
   if (error) throw error;

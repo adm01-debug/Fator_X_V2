@@ -17,6 +17,7 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
 vi.mock('@/lib/supabaseExtended', async () => {
   const m = await import('./utils/supabaseMock');
   return {
+    asJson: (v: unknown) => v,
     fromTable: (table: string) =>
       (
         m.getSharedSupabaseMock('lgpd-gov-external').client as {
@@ -51,7 +52,8 @@ describe('lgpdGovernanceService', () => {
   });
 
   it('calcula o prazo do Art. 18 §1 em 15 dias', async () => {
-    const { subjectRequestDeadline, DSAR_DEADLINE_DAYS } = await import('@/services/lgpdGovernanceService');
+    const { subjectRequestDeadline, DSAR_DEADLINE_DAYS } =
+      await import('@/services/lgpdGovernanceService');
     const from = new Date('2026-03-01T00:00:00.000Z');
     expect(DSAR_DEADLINE_DAYS).toBe(15);
     expect(subjectRequestDeadline(from).toISOString().slice(0, 10)).toBe('2026-03-16');
@@ -95,9 +97,9 @@ describe('lgpdGovernanceService', () => {
   it('recusa abrir solicitação sem sessão', async () => {
     local.setUser(null);
     const { createSubjectRequest } = await import('@/services/lgpdGovernanceService');
-    await expect(createSubjectRequest({ workspaceId: 'ws-1', requestType: 'access' })).rejects.toThrow(
-      'Faça login',
-    );
+    await expect(
+      createSubjectRequest({ workspaceId: 'ws-1', requestType: 'access' }),
+    ).rejects.toThrow('Faça login');
     expect(ext.calls.insert).not.toHaveBeenCalled();
   });
 
@@ -122,7 +124,12 @@ describe('lgpdGovernanceService', () => {
   it('salva política de retenção com upsert idempotente por workspace e tipo', async () => {
     const { saveRetentionPolicy } = await import('@/services/lgpdGovernanceService');
 
-    await saveRetentionPolicy({ workspaceId: 'ws-1', dataType: ' agent_logs ', retentionDays: 90, autoAnonymize: true });
+    await saveRetentionPolicy({
+      workspaceId: 'ws-1',
+      dataType: ' agent_logs ',
+      retentionDays: 90,
+      autoAnonymize: true,
+    });
 
     const payload = ext.calls.upsert.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(payload.data_type).toBe('agent_logs');

@@ -16,6 +16,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
   fromTable: vi.fn(() => ({
     select: vi.fn().mockReturnThis(),
     insert: vi.fn().mockReturnThis(),
@@ -90,7 +91,13 @@ describe('queueManagerService — type contracts', () => {
   });
 
   it('QueueItemStatus has all 5 lifecycle states', () => {
-    const statuses: QueueItemStatus[] = ['pending', 'processing', 'completed', 'failed', 'dead_letter'];
+    const statuses: QueueItemStatus[] = [
+      'pending',
+      'processing',
+      'completed',
+      'failed',
+      'dead_letter',
+    ];
     expect(statuses.length).toBe(5);
   });
 });
@@ -101,25 +108,34 @@ describe('queueManagerService — runQueueWorker', () => {
   it('calls queue-worker Edge Function with default batch_size 5', async () => {
     mockInvoke.mockResolvedValue({ data: { ok: true, results: [] }, error: null });
     await runQueueWorker();
-    expect(mockInvoke).toHaveBeenCalledWith('queue-worker', expect.objectContaining({
-      body: expect.objectContaining({ batch_size: 5 }),
-    }));
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'queue-worker',
+      expect.objectContaining({
+        body: expect.objectContaining({ batch_size: 5 }),
+      }),
+    );
   });
 
   it('caps batch_size at 20', async () => {
     mockInvoke.mockResolvedValue({ data: { ok: true }, error: null });
     await runQueueWorker({ batch_size: 100 });
-    expect(mockInvoke).toHaveBeenCalledWith('queue-worker', expect.objectContaining({
-      body: expect.objectContaining({ batch_size: 20 }),
-    }));
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'queue-worker',
+      expect.objectContaining({
+        body: expect.objectContaining({ batch_size: 20 }),
+      }),
+    );
   });
 
   it('passes through queue_id when specified', async () => {
     mockInvoke.mockResolvedValue({ data: { ok: true }, error: null });
     await runQueueWorker({ queue_id: 'q-123' });
-    expect(mockInvoke).toHaveBeenCalledWith('queue-worker', expect.objectContaining({
-      body: expect.objectContaining({ queue_id: 'q-123' }),
-    }));
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'queue-worker',
+      expect.objectContaining({
+        body: expect.objectContaining({ queue_id: 'q-123' }),
+      }),
+    );
   });
 
   it('generates a worker_id when not provided', async () => {
@@ -132,14 +148,20 @@ describe('queueManagerService — runQueueWorker', () => {
   it('respects custom worker_id', async () => {
     mockInvoke.mockResolvedValue({ data: { ok: true }, error: null });
     await runQueueWorker({ worker_id: 'cron-tick-001' });
-    expect(mockInvoke).toHaveBeenCalledWith('queue-worker', expect.objectContaining({
-      body: expect.objectContaining({ worker_id: 'cron-tick-001' }),
-    }));
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'queue-worker',
+      expect.objectContaining({
+        body: expect.objectContaining({ worker_id: 'cron-tick-001' }),
+      }),
+    );
   });
 
   it('returns the data from successful invocation', async () => {
     mockInvoke.mockResolvedValue({
-      data: { ok: true, results: [{ queue: 'standard', items_processed: 5, successes: 5, failures: 0 }] },
+      data: {
+        ok: true,
+        results: [{ queue: 'standard', items_processed: 5, successes: 5, failures: 0 }],
+      },
       error: null,
     });
     const result = await runQueueWorker();

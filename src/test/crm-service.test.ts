@@ -14,6 +14,10 @@ import { getSharedSupabaseMock } from '@/test/utils/supabaseMock';
 
 // `vi.mock` é içado: as factories precisam resolver o mock em tempo de
 // execução, nunca capturar uma variável do escopo do módulo.
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('crm-service').client };
+});
 vi.mock('@/integrations/supabase/client', async () => {
   const { getSharedSupabaseMock: get } = await import('@/test/utils/supabaseMock');
   return { supabase: get('crm-service').client };
@@ -25,6 +29,7 @@ vi.mock('@/lib/supabaseExtended', async () => {
     rpc: (f: string, a?: unknown) => unknown;
   };
   return {
+    asJson: (v: unknown) => v,
     fromTable: (table: string) => client.from(table),
     rpcCall: (fn: string, args?: unknown) => client.rpc(fn, args),
   };

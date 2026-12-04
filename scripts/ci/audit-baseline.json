@@ -1,5 +1,6 @@
 {
-  "schema_version": 1,
-  "_leia": "Cada excecao e uma vulnerabilidade high/critical de RUNTIME que o dono decidiu aceitar por ora. `revisar_em` vencido faz o gate falhar, de proposito: excecao sem data vira permanente. Nao registre aqui o que pode ser corrigido com um bump.",
+  "schemaVersion": 1,
+  "descricao": "Exceções nomeadas ao gate de dependências (scripts/ci/audit-gate.mjs). Cada entrada aceita UMA vulnerabilidade de runtime; `revisar_em` no passado faz o gate falhar, para que a exceção não vire permanente.",
+  "medido_em": "2026-12-03",
   "excecoes": []
 }

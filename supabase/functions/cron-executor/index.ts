@@ -7,10 +7,11 @@ import {
   checkRateLimit,
   RATE_LIMITS,
   createRateLimitResponse,
+  z,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { isKnownEdgeFunction, loadKnownFunctions, webhookTargetError } from '../_shared/scheduleTarget.ts';
 
 // Body vazio ou opcional — invocado por cron.
 const BodySchema = z.object({}).passthrough().optional();
@@ -90,6 +91,11 @@ serve(async (req) => {
     if (fetchError) throw fetchError;
 
     const schedules = dueSchedules ?? [];
+    // Etapa 038 do docs/qa/04-PLANO.md: destino de requisicao vem de texto livre.
+    let knownFunctions: Set<string> = new Set();
+    if (schedules.some((sch) => sch.target_type === 'edge_function')) {
+      knownFunctions = await loadKnownFunctions().catch(() => new Set<string>());
+    }
     const baseUrlForCron = () =>
       Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
 
@@ -112,8 +118,13 @@ serve(async (req) => {
             const targetConfig = schedule.target_config as Record<string, unknown>;
             const baseUrl =
               Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
-            // A validacao de `target_id` e a etapa 038, em PR propria: o plano
-            // proibe junta-la aqui porque impediria reverter uma sem a outra.
+            // Etapa 038: `target_id` entra no caminho da URL ja com a service_role
+            // no header, entao `../` desviaria a chamada para a API REST, sem RLS.
+            if (!isKnownEdgeFunction(schedule.target_id, knownFunctions)) {
+              execStatus = 'failed';
+              execError = 'target_id invalido';
+              break;
+            }
             const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
             const resp = await fetchWithTimeout(fnUrl, {
               method: 'POST',
@@ -131,6 +142,13 @@ serve(async (req) => {
           }
 
           case 'webhook': {
+            // Etapa 038: o destino deste ramo e qualquer URL (SSRF sem credencial).
+            const webhookError = webhookTargetError(schedule.target_id, supabaseUrl);
+            if (webhookError) {
+              execStatus = 'failed';
+              execError = webhookError;
+              break;
+            }
             const webhookUrl = schedule.target_id;
             const resp = await fetchWithTimeout(webhookUrl, {
               method: 'POST',

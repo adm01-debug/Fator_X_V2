@@ -4,18 +4,12 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { asJson } from '@/lib/supabaseExtended';
 
 // 'web_chat' e o valor que deploy_connections_channel_check aceita para o widget;
 // 'widget' nao existe na constraint. Mantido para nao quebrar consumidores.
 export type DeployChannel =
-  | 'widget'
-  | 'web_chat'
-  | 'api'
-  | 'whatsapp'
-  | 'slack'
-  | 'bitrix24'
-  | 'telegram';
+  'widget' | 'web_chat' | 'api' | 'whatsapp' | 'slack' | 'bitrix24' | 'telegram';
 
 export interface DeployConnection {
   id: string;
@@ -54,8 +48,9 @@ export async function createDeployment(
     config,
     status: 'active',
   };
-  const { data, error } = await fromTable('deploy_connections')
-    .insert(insertData)
+  const { data, error } = await supabaseExternal
+    .from('deploy_connections')
+    .insert(asJson(insertData))
     .select()
     .single();
 
@@ -102,6 +97,7 @@ export async function listDeployedAgents() {
 
   const connMap = new Map<string, Array<Record<string, unknown>>>();
   for (const c of connections || []) {
+    if (!c.agent_id) continue;
     if (!connMap.has(c.agent_id)) connMap.set(c.agent_id, []);
     connMap.get(c.agent_id)!.push(c);
   }

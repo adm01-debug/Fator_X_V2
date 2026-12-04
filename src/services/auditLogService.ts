@@ -9,8 +9,9 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { fromTable } from '@/lib/supabaseExtended';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
+import { asJson } from '@/lib/supabaseExtended';
 
 export type AuditAction =
   | 'delete'
@@ -66,17 +67,19 @@ export interface LogAuditInput {
  */
 export async function logAudit(input: LogAuditInput): Promise<void> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
+    // Etapa 102 do `docs/qa/04-PLANO.md`: resolvedor canonico. Best-effort como
+    // o resto da funcao: falha na resolucao nao impede o insert do log.
     let workspaceId: string | null = null;
     if (user?.id) {
-      const { data: member } = await supabaseExternal
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-      workspaceId = (member as { workspace_id?: string } | null)?.workspace_id ?? null;
+      try {
+        workspaceId = await resolveWorkspaceId(user.id);
+      } catch {
+        workspaceId = null;
+      }
     }
 
     const entry: AuditLogEntry = {
@@ -89,10 +92,10 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
       reason: input.reason ?? null,
       status: input.status ?? 'success',
       metadata: input.metadata ?? {},
-      user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+      user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
     };
 
-    const { error } = await fromTable('audit_log').insert(entry);
+    const { error } = await supabaseExternal.from('audit_log').insert(asJson(entry));
 
     if (error) {
       logger.error('audit log insert failed', {
@@ -113,7 +116,8 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
  * AdminPage Audit Trail tab.
  */
 export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
-  const { data, error } = await fromTable('audit_log_safe')
+  const { data, error } = await supabaseExternal
+    .from('audit_log_safe')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -122,7 +126,7 @@ export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
     logger.error('list audit entries failed', { error: error.message });
     return [];
   }
-  return (data ?? []) as AuditLogEntry[];
+  return (data ?? []) as unknown as AuditLogEntry[];
 }
 
 /**
@@ -131,9 +135,10 @@ export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
  */
 export async function listAuditEntriesByAction(
   action: AuditAction,
-  limit = 100
+  limit = 100,
 ): Promise<AuditLogEntry[]> {
-  const { data, error } = await fromTable('audit_log_safe')
+  const { data, error } = await supabaseExternal
+    .from('audit_log_safe')
     .select('*')
     .eq('action', action)
     .order('created_at', { ascending: false })
@@ -143,5 +148,5 @@ export async function listAuditEntriesByAction(
     logger.error('list audit entries by action failed', { error: error.message });
     return [];
   }
-  return (data ?? []) as AuditLogEntry[];
+  return (data ?? []) as unknown as AuditLogEntry[];
 }

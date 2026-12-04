@@ -4,10 +4,11 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
 import { logger } from '@/lib/logger';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
+import { asJson } from '@/lib/supabaseExtended';
 
 export async function listApiKeys() {
   const { data, error } = await supabaseExternal
@@ -34,8 +35,8 @@ export async function logSecurityEvent(
     const { error } = await supabaseExternal.rpc('registrar_evento_seguranca', {
       p_event_type: eventType,
       p_severity: options?.severity ?? 'info',
-      p_workspace: options?.workspaceId ?? null,
-      p_details: options?.details ?? {},
+      p_workspace: options?.workspaceId ?? undefined,
+      p_details: asJson(options?.details ?? {}),
     });
     if (error) throw error;
   } catch (err) {
@@ -59,16 +60,12 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  const { data: member } = await supabaseExternal
-    .from('workspace_members')
-    .select('workspace_id')
-    .eq('user_id', user.id)
-    .limit(1)
-    .maybeSingle();
+  // Etapa 102 do `docs/qa/04-PLANO.md`: a chave nasce no workspace canonico do usuario.
+  const workspaceId = await resolveWorkspaceId(user.id);
 
   const { error } = await supabaseExternal.from('api_keys').insert({
     user_id: user.id,
-    workspace_id: member?.workspace_id ?? null,
+    workspace_id: workspaceId,
     name,
     key_prefix: keyPrefix,
     key_hash: keyHash,
@@ -79,7 +76,7 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
 
   await logSecurityEvent('api_key_created', {
     severity: 'low',
-    workspaceId: member?.workspace_id ?? null,
+    workspaceId,
     details: { name, key_prefix: keyPrefix, scopes },
   });
 
@@ -177,7 +174,8 @@ export async function resolveSecurityAlert(id: string) {
 
 export async function getAuditLog(options?: { userId?: string; limit?: number }) {
   try {
-    let query = fromTable('audit_log_safe')
+    let query = supabaseExternal
+      .from('audit_log_safe')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(options?.limit || 100);
@@ -325,10 +323,24 @@ export interface GuardrailsCheckResult {
   passed: number;
 }
 
-export interface GuardrailsEngineConfig {
+export interface GuardrailsEngineCatalog {
   rails: string[];
   layers: string[];
-  levels: string[];
+  actions: string[];
+}
+
+export interface GuardrailsEngineConfig {
+  /** Regras que o motor de fato aplica (as salvas, ou os defaults). */
+  effective_rules: {
+    rail: string;
+    layer: string;
+    enabled: boolean;
+    threshold: number;
+    action: string;
+  }[];
+  /** Vocabulário aceito. Desde a etapa 176 não inclui camadas não implementadas. */
+  catalog: GuardrailsEngineCatalog;
+  used_defaults: boolean;
 }
 
 export async function testGuardrails(
@@ -493,7 +505,8 @@ export async function getSecurityPosture() {
 
 export async function getRateLimitStats() {
   try {
-    const { data, error } = await fromTable('audit_log')
+    const { data, error } = await supabaseExternal
+      .from('audit_log')
       .select('action')
       .gte('created_at', new Date(Date.now() - 60000).toISOString())
       .limit(100);

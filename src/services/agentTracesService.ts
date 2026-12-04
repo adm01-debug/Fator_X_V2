@@ -2,7 +2,7 @@
  * agentTracesService — leitura e agrupamento de traces por execução.
  * Lê de `agent_traces` (mock data já populada) e organiza por session_id.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type TraceLevel = 'info' | 'warning' | 'error';
 
@@ -53,7 +53,7 @@ export interface ListTracesResult {
 
 export async function listAgentTraces(params: ListTracesParams = {}): Promise<ListTracesResult> {
   const { agentId, level, event, search, sinceHours = 24, from, to, limit = 500, offset = 0 } = params;
-  let q = supabase
+  let q = supabaseExternal
     .from('agent_traces')
     .select('id, agent_id, session_id, level, event, input, output, metadata, latency_ms, tokens_used, cost_usd, created_at', { count: 'exact' })
     .order('created_at', { ascending: false })
@@ -133,7 +133,7 @@ export function groupBySession(traces: AgentTraceRow[]): ExecutionGroup[] {
 }
 
 export async function listAvailableEvents(agentId?: string): Promise<string[]> {
-  let q = supabase.from('agent_traces').select('event').limit(1000);
+  let q = supabaseExternal.from('agent_traces').select('event').limit(1000);
   if (agentId) q = q.eq('agent_id', agentId);
   const { data, error } = await q;
   if (error) return [];

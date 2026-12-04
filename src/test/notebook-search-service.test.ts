@@ -8,8 +8,10 @@ const rpcMock = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
-    rpc: (...args: unknown[]) => rpcMock(...args),
   },
+}));
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { rpc: (...args: unknown[]) => rpcMock(...args) },
 }));
 
 import { searchNotebookChunks } from '@/services/notebookSearchService';
@@ -50,7 +52,8 @@ describe('searchNotebookChunks', () => {
 
     const [, params] = rpcMock.mock.calls[0];
     expect(params.p_query_embedding).toBeUndefined();
-    expect(params.p_notebook_id).toBeUndefined();
+    // a RPC declara p_notebook_id obrigatorio: a ausencia vira string vazia
+    expect(params.p_notebook_id).toBe('');
   });
 
   it('normaliza os escores numéricos e preenche conteúdo nulo', async () => {

@@ -2,11 +2,13 @@
  * User filter preferences — persists per-user, per-scope filter state in Cloud.
  * Falls back gracefully (caller manages localStorage fallback).
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { asJson } from '@/lib/supabaseExtended';
 
-export type FilterScope = 'agent_traces' | 'skills_marketplace' | 'skill_demand' | 'notification_matrix';
+export type FilterScope =
+  'agent_traces' | 'skills_marketplace' | 'skill_demand' | 'notification_matrix';
 
 export async function getUserFilters<T = Record<string, unknown>>(
   scope: FilterScope,
@@ -15,7 +17,8 @@ export async function getUserFilters<T = Record<string, unknown>>(
   const userId = userData.user?.id;
   if (!userId) return null;
   try {
-    const { data, error } = await fromTable('user_filter_preferences')
+    const { data, error } = await supabaseExternal
+      .from('user_filter_preferences')
       .select('filters')
       .eq('user_id', userId)
       .eq('scope', scope)
@@ -36,10 +39,11 @@ export async function saveUserFilters<T = Record<string, unknown>>(
   const userId = userData.user?.id;
   if (!userId) return false;
   try {
-    const { error } = await fromTable('user_filter_preferences').upsert(
-      { user_id: userId, scope, filters, updated_at: new Date().toISOString() },
-      { onConflict: 'user_id,scope' },
-    );
+    const { error } = await supabaseExternal
+      .from('user_filter_preferences')
+      .upsert(asJson({ user_id: userId, scope, filters, updated_at: new Date().toISOString() }), {
+        onConflict: 'user_id,scope',
+      });
     if (error) throw error;
     return true;
   } catch (e) {
@@ -53,7 +57,8 @@ export async function deleteUserFilters(scope: FilterScope): Promise<boolean> {
   const userId = userData.user?.id;
   if (!userId) return false;
   try {
-    const { error } = await fromTable('user_filter_preferences')
+    const { error } = await supabaseExternal
+      .from('user_filter_preferences')
       .delete()
       .eq('user_id', userId)
       .eq('scope', scope);

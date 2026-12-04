@@ -120,7 +120,10 @@ Deno.serve(async (req: Request) => {
   const started = Date.now();
 
   try {
-    const auth = await authenticateRequest(req);
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
     if (auth.error) return auth.error;
 
     const rate = await checkRateLimit(getRateLimitIdentifier(req, auth.user.id), RATE_LIMITS.heavy);
@@ -128,15 +131,23 @@ Deno.serve(async (req: Request) => {
 
     const admin = createAdminClient();
 
-    // Autorização: apenas admins de workspace
-    const { data: isAdmin, error: adminErr } = await admin.rpc('is_workspace_admin', {
-      _user_id: auth.user.id,
-    });
+    // Autorização (etapa 077): o catalogo de skills e global, entao o guard e de PLATAFORMA.
+    // Antes usava is_workspace_admin(uuid), que aceitava admin de qualquer inquilino.
+    // Consulta user_roles direto em vez da RPC is_platform_admin(uuid): a migration
+    // 20261202200000 que a cria (junto de platform_admins) não está aplicada em produção.
+    // É o segundo ramo da mesma regra: role_key = 'platform_admin'.
+    const { data: roleAdmin, error: adminErr } = await admin
+      .from('user_roles')
+      .select('user_id')
+      .eq('user_id', auth.user.id)
+      .eq('role_key', 'platform_admin')
+      .maybeSingle();
     if (adminErr) {
-      console.error('is_workspace_admin falhou:', adminErr.message);
+      console.error('guard de plataforma falhou:', adminErr.message);
       return errorResponse(req, 'Falha ao validar permissões', 500);
     }
-    if (!isAdmin) return errorResponse(req, 'Acesso restrito a administradores', 403);
+    const isAdmin = Boolean(roleAdmin);
+    if (!isAdmin) return errorResponse(req, 'Acesso restrito a administradores da plataforma', 403);
 
     const parsed = await parseBody(req, RequestSchema);
     if (!parsed.success)

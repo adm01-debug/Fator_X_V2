@@ -4,7 +4,7 @@
  * Usado tanto na promoção de candidatos para o `skill_registry` quanto
  * na validação de payloads vindos da Edge Function `skill-harvester`.
  */
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import { SKILL_DEPARTMENTS } from '@/config/skill-departments';
 
 export const SKILL_CATEGORY_VALUES = [

@@ -7,7 +7,7 @@
  *
  * Funcoes puras de avaliacao e simulacao sobre traces ficam em @/lib/alertMetrics.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { AgentTraceRow } from '@/services/agentTracesService';
 import {
   computeMetric, compare, formatMetricValue, METRIC_CATALOG,
@@ -133,7 +133,7 @@ export const alertRulesService = {
   },
 
   async list(workspaceId: string | null, agentId: string): Promise<AlertRule[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from(TABLE)
       .select('*')
       .eq('agent_id', agentId)
@@ -148,7 +148,7 @@ export const alertRulesService = {
   },
 
   async upsert(workspaceId: string | null, agentId: string, rule: AlertRule): Promise<AlertRule> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from(TABLE)
       .upsert(toRow(rule, workspaceId), { onConflict: 'id' })
       .select()
@@ -161,7 +161,7 @@ export const alertRulesService = {
   },
 
   async remove(workspaceId: string | null, agentId: string, id: string): Promise<void> {
-    const { error } = await supabase.from(TABLE).delete().eq('id', id);
+    const { error } = await supabaseExternal.from(TABLE).delete().eq('id', id);
     if (error) throw error;
     writeCache(workspaceId, agentId, readCache(workspaceId, agentId).filter((r) => r.id !== id));
   },
@@ -172,7 +172,7 @@ export const alertRulesService = {
     id: string,
     enabled: boolean,
   ): Promise<void> {
-    const { error } = await supabase
+    const { error } = await supabaseExternal
       .from(TABLE)
       .update({ is_enabled: enabled })
       .eq('id', id);

@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import type { Database } from "@/integrations/supabase/types";
 
 export type AssetType = Database["public"]["Enums"]["asset_type"];
@@ -21,7 +21,7 @@ export interface AssetSummary {
 }
 
 export async function listAssets(workspaceId: string): Promise<Asset[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("assets")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -31,7 +31,7 @@ export async function listAssets(workspaceId: string): Promise<Asset[]> {
 }
 
 export async function getAssetSummary(workspaceId: string): Promise<AssetSummary> {
-  const { data, error } = await supabase.rpc("get_asset_summary", { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc("get_asset_summary", { p_workspace_id: workspaceId });
   if (error) throw error;
   return data as unknown as AssetSummary;
 }
@@ -58,7 +58,7 @@ export interface RegisterAssetInput {
 }
 
 export async function registerAsset(input: RegisterAssetInput): Promise<string> {
-  const { data, error } = await supabase.rpc("register_asset", {
+  const { data, error } = await supabaseExternal.rpc("register_asset", {
     p_workspace_id: input.workspace_id,
     p_name: input.name,
     p_asset_type: input.asset_type,
@@ -88,7 +88,7 @@ export async function auditAsset(
   statusAfter: AssetStatus = "active",
   notes?: string,
 ): Promise<string> {
-  const { data, error } = await supabase.rpc("audit_asset", {
+  const { data, error } = await supabaseExternal.rpc("audit_asset", {
     p_asset_id: assetId,
     p_findings: findings,
     p_status_after: statusAfter,
@@ -99,7 +99,7 @@ export async function auditAsset(
 }
 
 export async function decommissionAsset(assetId: string, reason: string): Promise<void> {
-  const { error } = await supabase.rpc("decommission_asset", {
+  const { error } = await supabaseExternal.rpc("decommission_asset", {
     p_asset_id: assetId,
     p_reason: reason,
   });
@@ -107,7 +107,7 @@ export async function decommissionAsset(assetId: string, reason: string): Promis
 }
 
 export async function listAssetAudits(assetId: string): Promise<AssetAudit[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("asset_audits")
     .select("*")
     .eq("asset_id", assetId)

@@ -83,7 +83,7 @@
       "files": ["scripts/check-agents-md-integrity.mjs"],
       "manual": ["node", "scripts/check-agents-md-integrity.mjs"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-480db4ed32386e5a",
@@ -91,7 +91,7 @@
       "files": ["scripts/check-bundle-size.mjs"],
       "manual": ["node", "scripts/check-bundle-size.mjs"],
       "triggers": ["manual"],
-      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+      "reason": "Legado mantido no fluxo existente; referÃªncias literais: package.json:scripts. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-aa4007721aedcd66",
@@ -99,7 +99,7 @@
       "files": ["scripts/db-drift-check.mjs"],
       "manual": ["node", "scripts/db-drift-check.mjs"],
       "triggers": ["manual"],
-      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/ci.yml. O dispatcher não executa esta operação."
+      "reason": "Legado mantido no fluxo existente; referÃªncias literais: .github/workflows/ci.yml. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-f3564e65b263d59d",
@@ -107,7 +107,7 @@
       "files": ["scripts/deploy-edge-functions.sh"],
       "manual": ["sh", "scripts/deploy-edge-functions.sh"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-72cfcfdea245838e",
@@ -115,7 +115,7 @@
       "files": ["scripts/generate-audit-pdf.mjs"],
       "manual": ["node", "scripts/generate-audit-pdf.mjs"],
       "triggers": ["manual"],
-      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+      "reason": "Legado mantido no fluxo existente; referÃªncias literais: package.json:scripts. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-2665b8f79214c0e2",
@@ -123,7 +123,7 @@
       "files": ["scripts/generate-openapi.ts"],
       "manual": ["node", "scripts/automation.mjs", "doctor", "--static"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o. Arquivo TypeScript de apoio: a invocaÃ§Ã£o manual verifica somente o inventÃ¡rio; execuÃ§Ã£o operacional usa o chamador original e seu runtime."
     },
     {
       "id": "legacy-openapi-coverage",
@@ -139,7 +139,7 @@
       "files": ["scripts/generate-types.sh"],
       "manual": ["sh", "scripts/generate-types.sh"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-166d2b1258cd82b5",
@@ -147,7 +147,7 @@
       "files": ["scripts/graphify/setup.sh"],
       "manual": ["sh", "scripts/graphify/setup.sh"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-e19f4f48793743e9",
@@ -155,7 +155,7 @@
       "files": ["scripts/openclaw-remediation.sh"],
       "manual": ["sh", "scripts/openclaw-remediation.sh"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-63d6502f2cdc6d0d",
@@ -163,7 +163,7 @@
       "files": ["scripts/set-secrets.sh"],
       "manual": ["sh", "scripts/set-secrets.sh"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-5e6049bd86ec9080",
@@ -171,7 +171,7 @@
       "files": ["scripts/template-link-coverage.ts"],
       "manual": ["node", "scripts/automation.mjs", "doctor", "--static"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
+      "reason": "Legado sem chamador literal no inventÃ¡rio; execuÃ§Ã£o manual controlada apÃ³s revisar parÃ¢metros e ambiente. O dispatcher nÃ£o executa esta operaÃ§Ã£o. Arquivo TypeScript de apoio: a invocaÃ§Ã£o manual verifica somente o inventÃ¡rio; execuÃ§Ã£o operacional usa o chamador original e seu runtime."
     },
     {
       "id": "legacy-82840af5843d28fd",
@@ -179,7 +179,7 @@
       "files": ["scripts/ai-context/cenarios.mjs"],
       "manual": ["node", "scripts/ai-context/cenarios.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml. Sem gatilho automático no inventário; execução manual controlada sem alterar o fluxo existente."
+      "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml. Sem gatilho automÃ¡tico no inventÃ¡rio; execuÃ§Ã£o manual controlada sem alterar o fluxo existente."
     },
     {
       "id": "legacy-6fb9e57d4dc6413b",
@@ -187,7 +187,7 @@
       "files": ["scripts/ai-context/gerar.mjs"],
       "manual": ["node", "scripts/ai-context/gerar.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml (run node scripts/ai-context/gerar.mjs --out $CONTEXTO_DIR/codigo). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml (run node scripts/ai-context/gerar.mjs --out $CONTEXTO_DIR/codigo). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-b7f441815839b882",
@@ -195,7 +195,7 @@
       "files": ["scripts/ai-context/gerar.unit.mjs"],
       "manual": ["node", "--test", "scripts/ai-context/gerar.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml (run node --test scripts/ai-context/gerar.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Produtor codigo/' do .github/workflows/contexto.yml (run node --test scripts/ai-context/gerar.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-469b8afb27eea348",
@@ -203,7 +203,7 @@
       "files": ["scripts/ci/a11y-button-name-ratchet.mjs"],
       "manual": ["node", "scripts/ci/a11y-button-name-ratchet.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/a11y-button-name-ratchet.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/a11y-button-name-ratchet.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-9ebd828da54c91d7",
@@ -211,7 +211,7 @@
       "files": ["scripts/ci/a11y-button-name-ratchet.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/a11y-button-name-ratchet.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-audit-gate",
@@ -219,7 +219,7 @@
       "files": ["scripts/ci/audit-gate.mjs"],
       "manual": ["node", "scripts/ci/audit-gate.mjs"],
       "triggers": ["manual"],
-      "reason": "Gate de vulnerabilidades de dependências sobre npm audit, comparado ao scripts/ci/audit-baseline.json. Ainda NÃO está ligado a nenhum job de .github/workflows/: a inclusão no guards.yml é a etapa 058 e depende do dono (mexe em workflow). Até lá, execução manual controlada; o dispatcher não executa esta operação."
+      "reason": "Gate de vulnerabilidades de dependÃªncias sobre npm audit, comparado ao scripts/ci/audit-baseline.json. Ainda NÃƒO estÃ¡ ligado a nenhum job de .github/workflows/: a inclusÃ£o no guards.yml Ã© a etapa 058 e depende do dono (mexe em workflow). AtÃ© lÃ¡, execuÃ§Ã£o manual controlada; o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-audit-gate-unit",
@@ -227,7 +227,7 @@
       "files": ["scripts/ci/audit-gate.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/audit-gate.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-69a9adf6db7328d1",
@@ -235,7 +235,7 @@
       "files": ["scripts/ci/check-bundle-secrets.mjs"],
       "manual": ["node", "scripts/ci/check-bundle-secrets.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-bundle-secrets.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-bundle-secrets.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-a025db5e91581c18",
@@ -243,7 +243,7 @@
       "files": ["scripts/ci/check-bundle-secrets.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/check-bundle-secrets.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-db4bddc5670ee32d",
@@ -251,7 +251,7 @@
       "files": ["scripts/ci/check-e2e-artifact-secrets.mjs"],
       "manual": ["node", "scripts/ci/check-e2e-artifact-secrets.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-e2e-artifact-secrets.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-e2e-artifact-secrets.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-485c5e65d712cfed",
@@ -259,7 +259,7 @@
       "files": ["scripts/ci/check-e2e-artifact-secrets.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/check-e2e-artifact-secrets.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-84fc5ad17b1f93b7",
@@ -267,7 +267,7 @@
       "files": ["scripts/ci/check-edge-error-exposure.mjs"],
       "manual": ["node", "scripts/ci/check-edge-error-exposure.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-edge-error-exposure.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-edge-error-exposure.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-63eb6e58b8e8ffff",
@@ -275,7 +275,7 @@
       "files": ["scripts/ci/check-edge-error-exposure.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/check-edge-error-exposure.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-54bcb5e9e43b75be",
@@ -283,7 +283,7 @@
       "files": ["scripts/ci/check-pr-workflow-secrets.mjs"],
       "manual": ["node", "scripts/ci/check-pr-workflow-secrets.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-pr-workflow-secrets.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-pr-workflow-secrets.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-400ce890eb85a885",
@@ -291,7 +291,7 @@
       "files": ["scripts/ci/check-pr-workflow-secrets.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/check-pr-workflow-secrets.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-fd297074a423564a",
@@ -299,7 +299,7 @@
       "files": ["scripts/ci/check-supabase-url-import-meta.mjs"],
       "manual": ["node", "scripts/ci/check-supabase-url-import-meta.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-supabase-url-import-meta.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/check-supabase-url-import-meta.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-670198085ff57a20",
@@ -307,7 +307,7 @@
       "files": ["scripts/ci/check-supabase-url-import-meta.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/check-supabase-url-import-meta.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-7d2113278ebf913e",
@@ -315,7 +315,7 @@
       "files": ["scripts/ci/commit-msg-lint.mjs"],
       "manual": ["node", "scripts/ci/commit-msg-lint.mjs"],
       "triggers": ["manual"],
-      "reason": "Acionado pelo hook .husky/commit-msg (node scripts/ci/commit-msg-lint.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Acionado pelo hook .husky/commit-msg (node scripts/ci/commit-msg-lint.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-44a94cb26b2018be",
@@ -323,7 +323,7 @@
       "files": ["scripts/ci/commit-msg-lint.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/commit-msg-lint.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-ae38ca9f9b4184f5",
@@ -331,7 +331,7 @@
       "files": ["scripts/ci/gerar-matriz-edge-tabela.mjs"],
       "manual": ["node", "scripts/ci/gerar-matriz-edge-tabela.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/gerar-matriz-edge-tabela.mjs --check). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/gerar-matriz-edge-tabela.mjs --check). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-7a86ab4bc10fbc89",
@@ -339,7 +339,7 @@
       "files": ["scripts/ci/gerar-matriz-edge-tabela.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/gerar-matriz-edge-tabela.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-4ca8782da2ce1ee9",
@@ -347,7 +347,7 @@
       "files": ["scripts/ci/implicit-any-ratchet.mjs"],
       "manual": ["node", "scripts/ci/implicit-any-ratchet.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/implicit-any-ratchet.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/implicit-any-ratchet.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-7545aad1a6b05658",
@@ -355,7 +355,7 @@
       "files": ["scripts/ci/implicit-any-ratchet.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/implicit-any-ratchet.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-869eb9d4a8271980",
@@ -363,7 +363,7 @@
       "files": ["scripts/ci/inventario-banco.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/inventario-banco.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-a4a47e93cf4a3868",
@@ -371,7 +371,7 @@
       "files": ["scripts/ci/inventario-mudou.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/inventario-mudou.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-65b1e2dc7822f3e6",
@@ -379,7 +379,39 @@
       "files": ["scripts/ci/inventario-repo.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/inventario-repo.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
+    },
+    {
+      "id": "legacy-adr006-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/adr006-ratchet.mjs", "scripts/ci/adr006-ratchet.unit.mjs"],
+      "manual": ["node", "scripts/ci/adr006-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Rodado pelo job ratchets de .github/workflows/guards.yml e pelos testes de scripts/ci."
+    },
+    {
+      "id": "legacy-adr006-ratchet-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/adr006-ratchet.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/adr006-ratchet.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets."
+    },
+    {
+      "id": "legacy-math-random-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/math-random-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/math-random-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Rodado pelo job ratchets de .github/workflows/guards.yml e pelos testes de scripts/ci."
+    },
+    {
+      "id": "legacy-math-random-ratchet-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/math-random-ratchet.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/math-random-ratchet.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets."
     },
     {
       "id": "legacy-656f477405822bdd",
@@ -387,7 +419,7 @@
       "files": ["scripts/ci/lint-ratchet.mjs"],
       "manual": ["node", "scripts/ci/lint-ratchet.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/lint-ratchet.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/lint-ratchet.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-94781b7e8eb803be",
@@ -395,7 +427,7 @@
       "files": ["scripts/ci/lint-ratchet.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/lint-ratchet.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-b870486fd78304fd",
@@ -403,7 +435,7 @@
       "files": ["scripts/ci/typecheck-ratchet.mjs"],
       "manual": ["node", "scripts/ci/typecheck-ratchet.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/typecheck-ratchet.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Ratchets' do .github/workflows/guards.yml (run node scripts/ci/typecheck-ratchet.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-2946bff32ce1beeb",
@@ -411,7 +443,7 @@
       "files": ["scripts/ci/typecheck-ratchet.unit.mjs"],
       "manual": ["node", "--test", "scripts/ci/typecheck-ratchet.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-9c81a838d1013121",
@@ -419,7 +451,7 @@
       "files": ["scripts/edge-deploy/generate-manifest.mjs"],
       "manual": ["node", "scripts/edge-deploy/generate-manifest.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/edge-deploy/generate-manifest.mjs --check). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/edge-deploy/generate-manifest.mjs --check). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-e9a53a93a74d95e1",
@@ -427,7 +459,7 @@
       "files": ["scripts/edge-deploy/manifest-lib.mjs"],
       "manual": ["node", "scripts/edge-deploy/generate-manifest.mjs"],
       "triggers": ["manual"],
-      "reason": "Biblioteca importada por generate-manifest.mjs e manifest.unit.mjs (guards.yml). Sem invocação própria; execução manual via chamador real, o dispatcher não executa esta operação."
+      "reason": "Biblioteca importada por generate-manifest.mjs e manifest.unit.mjs (guards.yml). Sem invocaÃ§Ã£o prÃ³pria; execuÃ§Ã£o manual via chamador real, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-882f09bca317d142",
@@ -435,7 +467,7 @@
       "files": ["scripts/edge-deploy/manifest.unit.mjs"],
       "manual": ["node", "--test", "scripts/edge-deploy/manifest.unit.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs scripts/edge-deploy/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs scripts/edge-deploy/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-5756115b7ccd93cb",
@@ -443,7 +475,7 @@
       "files": ["scripts/inventario/gerar-banco.mjs"],
       "manual": ["node", "scripts/inventario/gerar-banco.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo .github/workflows/inventario-estado-semanal.yml (run node scripts/inventario/gerar-banco.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo .github/workflows/inventario-estado-semanal.yml (run node scripts/inventario/gerar-banco.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-91c294c2c3806593",
@@ -451,7 +483,7 @@
       "files": ["scripts/inventario/gerar-repo.mjs"],
       "manual": ["node", "scripts/inventario/gerar-repo.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo .github/workflows/inventario-estado-semanal.yml (run node scripts/inventario/gerar-repo.mjs < /dev/null). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo .github/workflows/inventario-estado-semanal.yml (run node scripts/inventario/gerar-repo.mjs < /dev/null). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-19c9cd7ede58e08d",
@@ -459,7 +491,7 @@
       "files": ["scripts/inventario/mudou-conteudo.mjs"],
       "manual": ["node", "scripts/inventario/mudou-conteudo.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo .github/workflows/inventario-estado-semanal.yml (run node scripts/inventario/mudou-conteudo.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo .github/workflows/inventario-estado-semanal.yml (run node scripts/inventario/mudou-conteudo.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-4a55377ca8575051",
@@ -467,7 +499,7 @@
       "files": ["scripts/lib/seguranca-processo.mjs"],
       "manual": ["node", "scripts/ci/lint-ratchet.mjs"],
       "triggers": ["manual"],
-      "reason": "Biblioteca importada por lint-ratchet.mjs e lint-ratchet.unit.mjs (guards.yml). Sem invocação própria; execução manual via chamador real, o dispatcher não executa esta operação."
+      "reason": "Biblioteca importada por lint-ratchet.mjs e lint-ratchet.unit.mjs (guards.yml). Sem invocaÃ§Ã£o prÃ³pria; execuÃ§Ã£o manual via chamador real, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-cf29f15ad530cd12",
@@ -475,7 +507,7 @@
       "files": ["scripts/regras_negocio/generate.py"],
       "manual": ["python3", "scripts/regras_negocio/generate.py"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Produtor regras/' do .github/workflows/contexto.yml (run python3 scripts/regras_negocio/generate.py --repo .). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Produtor regras/' do .github/workflows/contexto.yml (run python3 scripts/regras_negocio/generate.py --repo .). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-35c9448a1cd6fffb",
@@ -483,7 +515,7 @@
       "files": ["scripts/regras_negocio/indice.py"],
       "manual": ["python3", "scripts/regras_negocio/indice.py"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Produtor regras/' do .github/workflows/contexto.yml (run python3 scripts/regras_negocio/indice.py --repo .). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Produtor regras/' do .github/workflows/contexto.yml (run python3 scripts/regras_negocio/indice.py --repo .). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-82d4ddd084fb0743",
@@ -491,7 +523,7 @@
       "files": ["scripts/regras_negocio/publish.sh"],
       "manual": ["sh", "scripts/regras_negocio/publish.sh"],
       "triggers": ["manual"],
-      "reason": "Script legado de publicação sem chamador literal no inventário; o contexto.yml monta a branch contexto diretamente. Mantido para execução manual controlada; o dispatcher não executa esta operação."
+      "reason": "Script legado de publicaÃ§Ã£o sem chamador literal no inventÃ¡rio; o contexto.yml monta a branch contexto diretamente. Mantido para execuÃ§Ã£o manual controlada; o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-6c451105de1a3801",
@@ -499,7 +531,7 @@
       "files": ["scripts/regras_negocio/test_generate.py"],
       "manual": ["python3", "scripts/regras_negocio/test_generate.py"],
       "triggers": ["manual"],
-      "reason": "Teste manual sem chamador literal no inventário; mantido para execução manual controlada e verificação local do gerador de regras. O dispatcher não executa esta operação."
+      "reason": "Teste manual sem chamador literal no inventÃ¡rio; mantido para execuÃ§Ã£o manual controlada e verificaÃ§Ã£o local do gerador de regras. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-273b2b444423e6de",
@@ -507,7 +539,7 @@
       "files": ["scripts/supabase_snapshot/snapshot.py"],
       "manual": ["python3", "scripts/supabase_snapshot/snapshot.py"],
       "triggers": ["manual"],
-      "reason": "Executado pelo job 'Produtor supabase/' do .github/workflows/contexto.yml (run python3 scripts/supabase_snapshot/snapshot.py). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
+      "reason": "Executado pelo job 'Produtor supabase/' do .github/workflows/contexto.yml (run python3 scripts/supabase_snapshot/snapshot.py). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "legacy-e0f789971225ac50",
@@ -515,7 +547,7 @@
       "files": ["scripts/supabase_snapshot/test_snapshot.py"],
       "manual": ["python3", "scripts/supabase_snapshot/test_snapshot.py"],
       "triggers": ["manual"],
-      "reason": "Teste manual sem chamador literal no inventário; mantido para execução manual controlada e verificação local do snapshot. O dispatcher não executa esta operação."
+      "reason": "Teste manual sem chamador literal no inventÃ¡rio; mantido para execuÃ§Ã£o manual controlada e verificaÃ§Ã£o local do snapshot. O dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
       "id": "edge-validation",
@@ -527,6 +559,62 @@
       "manual": ["node", "scripts/edge-validation/validacao-exaustiva.cjs"],
       "triggers": ["manual"],
       "reason": "Preservacao do agente pr19-resolved: simulacao exaustiva S1-S30 (29/30) de supabase/functions. Auditoria manual - reporta FAIL sem exit code, nao gate CI."
+    },
+    {
+      "id": "legacy-check-edge-zod-pin",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-edge-zod-pin.mjs"],
+      "manual": ["node", "scripts/ci/check-edge-zod-pin.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo workflow .github/workflows/guards.yml (run node scripts/ci/check-edge-zod-pin.mjs). Sem gatilho próprio; execução manual controlada."
+    },
+    {
+      "id": "legacy-check-edge-zod-pin-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-edge-zod-pin.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-edge-zod-pin.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets do .github/workflows/guards.yml."
+    },
+    {
+      "id": "legacy-check-env-vars",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-env-vars.mjs"],
+      "manual": ["node", "scripts/ci/check-env-vars.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo workflow .github/workflows/guards.yml (run node scripts/ci/check-env-vars.mjs). Sem gatilho próprio; execução manual controlada."
+    },
+    {
+      "id": "legacy-check-env-vars-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-env-vars.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-env-vars.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets do .github/workflows/guards.yml."
+    },
+    {
+      "id": "legacy-check-workspace-resolution",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-workspace-resolution.mjs"],
+      "manual": ["node", "scripts/ci/check-workspace-resolution.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo workflow .github/workflows/guards.yml (run node scripts/ci/check-workspace-resolution.mjs). Sem gatilho próprio; execução manual controlada."
+    },
+    {
+      "id": "legacy-check-workspace-resolution-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-workspace-resolution.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-workspace-resolution.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets do .github/workflows/guards.yml."
+    },
+    {
+      "id": "legacy-conta-usuarios-rls",
+      "kind": "legacy",
+      "files": ["scripts/ci/conta-usuarios-rls.mjs"],
+      "manual": ["node", "scripts/ci/conta-usuarios-rls.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job rls-tests do .github/workflows/ci.yml (etapa 094) para medir residuos @rls-tests.invalid criados pela suite. Depende de SUPABASE_URL e service_role, que so existem no runner."
     }
   ],
   "ci": [

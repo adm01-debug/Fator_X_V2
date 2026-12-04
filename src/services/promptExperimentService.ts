@@ -1,5 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable, rpcCall } from '@/lib/supabaseExtended';
+import { rpcCall } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 export type ExperimentStatus = 'draft' | 'running' | 'paused' | 'completed';
 export type ExperimentVariant = 'a' | 'b';
@@ -18,7 +20,11 @@ export interface PromptExperiment {
   variant_b_label: string;
   traffic_split: number;
   success_metric: SuccessMetric;
-  guardrails: { max_cost_increase_pct: number; max_latency_increase_ms: number; min_quality: number };
+  guardrails: {
+    max_cost_increase_pct: number;
+    max_latency_increase_ms: number;
+    min_quality: number;
+  };
   winner: ExperimentVariant | null;
   started_at: string | null;
   ended_at: string | null;
@@ -64,18 +70,23 @@ export interface ExperimentStats {
 
 export const promptExperimentService = {
   async list(workspaceId: string): Promise<PromptExperiment[]> {
-    const { data, error } = await fromTable('prompt_experiments')
+    const { data, error } = await supabaseExternal
+      .from('prompt_experiments')
       .select('*')
       .eq('workspace_id', workspaceId)
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return (data ?? []) as PromptExperiment[];
+    return (data ?? []) as unknown as PromptExperiment[];
   },
 
   async get(id: string): Promise<PromptExperiment | null> {
-    const { data, error } = await fromTable('prompt_experiments').select('*').eq('id', id).maybeSingle();
+    const { data, error } = await supabaseExternal
+      .from('prompt_experiments')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
     if (error) throw error;
-    return (data as PromptExperiment) ?? null;
+    return (data as unknown as PromptExperiment) ?? null;
   },
 
   async create(input: {
@@ -93,35 +104,40 @@ export const promptExperimentService = {
   }): Promise<PromptExperiment> {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw new Error('Não autenticado');
-    const { data, error } = await fromTable('prompt_experiments')
+    const { data, error } = await supabaseExternal
+      .from('prompt_experiments')
       .insert({ ...input, created_by: u.user.id })
       .select()
       .single();
     if (error) throw error;
-    return data as PromptExperiment;
+    return data as unknown as PromptExperiment;
   },
 
   async setStatus(id: string, status: ExperimentStatus): Promise<void> {
     const patch: Record<string, unknown> = { status };
     if (status === 'running') patch.started_at = new Date().toISOString();
     if (status === 'completed') patch.ended_at = new Date().toISOString();
-    const { error } = await fromTable('prompt_experiments').update(patch).eq('id', id);
+    const { error } = await supabaseExternal
+      .from('prompt_experiments')
+      .update(asJson(patch))
+      .eq('id', id);
     if (error) throw error;
   },
 
   async remove(id: string): Promise<void> {
-    const { error } = await fromTable('prompt_experiments').delete().eq('id', id);
+    const { error } = await supabaseExternal.from('prompt_experiments').delete().eq('id', id);
     if (error) throw error;
   },
 
   async listRuns(experimentId: string, limit = 500): Promise<ExperimentRun[]> {
-    const { data, error } = await fromTable('prompt_experiment_runs')
+    const { data, error } = await supabaseExternal
+      .from('prompt_experiment_runs')
       .select('*')
       .eq('experiment_id', experimentId)
       .order('created_at', { ascending: false })
       .limit(limit);
     if (error) throw error;
-    return (data ?? []) as ExperimentRun[];
+    return (data ?? []) as unknown as ExperimentRun[];
   },
 
   async recordRun(input: {
@@ -137,14 +153,16 @@ export const promptExperimentService = {
     success?: boolean;
     trace_id?: string;
   }): Promise<void> {
-    const { error } = await fromTable('prompt_experiment_runs').insert(input);
+    const { error } = await supabaseExternal.from('prompt_experiment_runs').insert(input);
     if (error) throw error;
   },
 
   async getStats(experimentId: string): Promise<ExperimentStats> {
-    const { data, error } = await rpcCall('compute_experiment_stats', { p_experiment_id: experimentId });
+    const { data, error } = await rpcCall('compute_experiment_stats', {
+      p_experiment_id: experimentId,
+    });
     if (error) throw new Error(error.message);
-    return data as ExperimentStats;
+    return data as unknown as ExperimentStats;
   },
 
   async assignVariant(experimentId: string, sessionKey?: string): Promise<ExperimentVariant> {
@@ -153,7 +171,7 @@ export const promptExperimentService = {
       p_session_key: sessionKey ?? null,
     });
     if (error) throw new Error(error.message);
-    return data as ExperimentVariant;
+    return data as unknown as ExperimentVariant;
   },
 
   async promoteWinner(experimentId: string, winner: ExperimentVariant): Promise<void> {

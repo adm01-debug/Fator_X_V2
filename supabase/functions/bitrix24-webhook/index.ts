@@ -44,13 +44,13 @@ import {
   requireEnv,
   constantTimeEqual,
 } from '../_shared/mod.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import { upsertFromBitrix, logSyncActivity } from '../_shared/crmNormalize.ts';
 const Bitrix24PayloadSchema = z
   .object({
     event: z.string().max(120).optional(),
-    auth: z.record(z.unknown()).optional(),
-    data: z.record(z.unknown()).optional(),
+    auth: z.record(z.string(), z.unknown()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
     ts: z.union([z.string(), z.number()]).optional(),
   })
   .passthrough();

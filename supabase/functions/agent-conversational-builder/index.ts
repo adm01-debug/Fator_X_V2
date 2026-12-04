@@ -1,6 +1,6 @@
 // Agent Conversational Builder — chat-to-agent via Lovable AI
 import { getCorsHeaders, handleCorsPreflight, fetchWithTimeout } from '../_shared/mod.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -22,13 +22,13 @@ const BuilderBodySchema = z
         z
           .object({
             role: z.enum(['system', 'user', 'assistant', 'tool']),
-            content: z.union([z.string(), z.array(z.record(z.unknown())), z.null()]).optional(),
+            content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(),
           })
           .passthrough(),
       )
       .min(1)
       .max(100),
-    currentAgent: z.record(z.unknown()).nullable().optional(),
+    currentAgent: z.record(z.string(), z.unknown()).nullable().optional(),
   })
   .passthrough();
 

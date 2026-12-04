@@ -40,6 +40,14 @@ import {
   getAgentsForFilter,
 } from '@/services/monitoringService';
 import { TracingPanel } from '@/components/monitoring/TracingPanel';
+import type { Database } from '@/integrations/supabase/types';
+
+type AgentTrace = Database['public']['Tables']['agent_traces']['Row'] & {
+  session_id?: string | null;
+  input?: unknown;
+  output?: unknown;
+  metadata?: unknown;
+};
 import {
   AdvancedTraceFilters,
   applyTraceFilters,
@@ -73,7 +81,10 @@ export default function MonitoringPage() {
     queryKey: ['agent_traces', agentFilter],
     queryFn: () => getAgentTraces({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
   });
-  const filteredTraces = applyTraceFilters(traces, traceFilters);
+  const filteredTraces = applyTraceFilters<AgentTrace>(
+    traces as unknown as AgentTrace[],
+    traceFilters,
+  );
   const { data: sessions = [], isLoading: loadingSessions } = useQuery({
     queryKey: ['sessions_real', agentFilter],
     queryFn: () => getSessions({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
@@ -95,7 +106,13 @@ export default function MonitoringPage() {
     queryFn: () => getAlerts({}),
   });
 
-  const selected = filteredTraces.find((t) => t.id === selectedId) || filteredTraces[0];
+  const selected = (filteredTraces.find((t) => t.id === selectedId) ||
+    filteredTraces[0]) as AgentTrace & {
+    session_id?: string | null;
+    input?: unknown;
+    output?: unknown;
+    metadata?: unknown;
+  };
   const stats = {
     total: filteredTraces.length,
     errors: filteredTraces.filter((t) => t.level === 'error' || t.level === 'critical').length,
@@ -122,7 +139,7 @@ export default function MonitoringPage() {
     .slice(0, 20)
     .reverse()
     .map((t) => ({
-      time: new Date(t.created_at).toLocaleTimeString('pt-BR', {
+      time: new Date(t.created_at ?? Date.now()).toLocaleTimeString('pt-BR', {
         hour: '2-digit',
         minute: '2-digit',
       }),
@@ -404,7 +421,7 @@ export default function MonitoringPage() {
                         </h3>
                         <p className="text-meta text-muted-foreground mt-0.5">
                           {selected.session_id} •{' '}
-                          {new Date(selected.created_at).toLocaleString('pt-BR')}
+                          {new Date(selected.created_at ?? Date.now()).toLocaleString('pt-BR')}
                         </p>
                       </div>
                       <StatusBadge status={selected.level || 'info'} />
