@@ -13,6 +13,7 @@ const mockInsert = vi.fn().mockResolvedValue({ data: { id: 'dlq-1' }, error: nul
 const mockSelect = vi.fn().mockResolvedValue({ data: [], error: null }); void mockSelect;
 
 vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
   fromTable: vi.fn(() => ({
     insert: vi.fn(() => ({ select: vi.fn(() => ({ single: mockInsert })) })),
     select: vi.fn(() => ({

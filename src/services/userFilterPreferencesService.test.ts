@@ -4,10 +4,20 @@ const upsert = vi.fn();
 const select = vi.fn();
 
 vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
   fromTable: () => ({
     select: (...a: unknown[]) => { select(...a); return { eq: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }) }; },
     upsert: (...a: unknown[]) => { upsert(...a); return Promise.resolve({ error: null }); },
   }),
+}));
+
+// O servico usa o client externo (ADR-006); o mock de supabaseExtended nao o alcanca.
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: () => ({
+      upsert: (...a: unknown[]) => { upsert(...a); return Promise.resolve({ error: null }); },
+    }),
+  },
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({

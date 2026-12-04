@@ -31,6 +31,7 @@ vi.mock('@/lib/supabaseExtended', async () => {
   const m = await import('./utils/supabaseMock');
   const mock = m.getSharedSupabaseMock('workflow-tracer');
   return {
+    asJson: (v: unknown) => v,
     fromTable: (t: string) => (mock.client.from as (x: string) => unknown)(t),
     rpcCall: vi.fn().mockResolvedValue({ data: null, error: null }),
   };

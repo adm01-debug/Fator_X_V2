@@ -28,7 +28,15 @@ import { execFileSync } from 'node:child_process';
 
 const RAIZ = process.cwd();
 
-/** Todo literal de tabela passado a `fromTable` em `src/`, fora de teste. */
+/**
+ * Todo literal de tabela passado a `fromTable` ou a `supabaseExternal.from` em
+ * `src/`, fora de teste.
+ *
+ * A varredura olha os dois acessos de propósito: a etapa 169/170 migrou os
+ * services de `fromTable()` para o client externo tipado e, se o guard só
+ * enxergasse `fromTable`, a regra passaria a valer para 7 tabelas em vez das
+ * centenas que o código realmente toca — guard que não vê o código é decoração.
+ */
 function literaisDeFromTable(): string[] {
   // `git grep` é o que o repositório tem à mão e não depende de walk manual.
   // `:(exclude)` tira os arquivos de teste da varredura: um guard não deve se
@@ -39,7 +47,7 @@ function literaisDeFromTable(): string[] {
     [
       'grep',
       '-hoE',
-      "fromTable\\(\\s*'[a-z0-9_]+'",
+      "fromTable\\(\\s*'[a-z0-9_]+'|supabaseExternal\\s*\\.\\s*from\\(\\s*'[a-z0-9_]+'",
       '--',
       'src/',
       ':(exclude)src/test/',
@@ -75,7 +83,7 @@ function existeNoSchema(sql: string, tabela: string): boolean {
   return padrao.test(sql);
 }
 
-describe('fromTable() só aponta para tabela ou view que existe no schema', () => {
+describe('fromTable()/supabaseExternal só aponta para tabela ou view que existe no schema', () => {
   const literais = literaisDeFromTable();
   const sql = textoDasMigrations();
 
@@ -88,7 +96,7 @@ describe('fromTable() só aponta para tabela ou view que existe no schema', () =
     // Mensagem nomeia o culpado: foi assim que `agent_configs` passou meses invisível.
     expect(
       faltando,
-      `fromTable() aponta para objeto sem CREATE TABLE/VIEW em supabase/migrations/: ${faltando.join(', ')}`,
+      `código aponta para objeto sem CREATE TABLE/VIEW em supabase/migrations/: ${faltando.join(', ')}`,
     ).toEqual([]);
   });
 

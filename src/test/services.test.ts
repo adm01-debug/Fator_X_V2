@@ -158,7 +158,7 @@ describe('Service Layer', () => {
       expect(rpc).toHaveBeenCalledWith('registrar_evento_seguranca', {
         p_event_type: 'api_key_revoked',
         p_severity: 'medium',
-        p_workspace: null,
+        p_workspace: undefined,
         p_details: { api_key_id: 'k1' },
       });
     });
@@ -183,7 +183,7 @@ describe('Service Layer', () => {
       expect(rpc).toHaveBeenCalledWith('registrar_evento_seguranca', {
         p_event_type: 'login_ok',
         p_severity: 'info',
-        p_workspace: null,
+        p_workspace: undefined,
         p_details: {},
       });
     });

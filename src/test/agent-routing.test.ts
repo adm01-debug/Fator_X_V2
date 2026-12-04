@@ -15,9 +15,14 @@ vi.mock('@/lib/supabaseExtended', async () => {
   const m = await import('./utils/supabaseMock');
   const mock = m.getSharedSupabaseMock('agent-routing');
   return {
+    asJson: (v: unknown) => v,
     fromTable: (t: string) => (mock.client.from as (x: string) => unknown)(t),
     rpcCall: vi.fn().mockResolvedValue({ data: null, error: null }),
   };
+});
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('agent-routing').client };
 });
 vi.mock('@/integrations/supabase/client', async () => {
   const m = await import('./utils/supabaseMock');

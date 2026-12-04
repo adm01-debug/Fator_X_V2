@@ -40,30 +40,37 @@ const buildJob = (status = 'running') => ({
   updated_at: new Date().toISOString(),
 });
 
-vi.mock('@/lib/supabaseExtended', () => ({
-  fromTable: vi.fn(() => {
-    // Return a chainable mock where every terminal call returns the
-    // current job state (which moves forward each report cycle).
-    const chain: Record<string, unknown> = {
-      select: vi.fn(() => chain),
-      insert: vi.fn(() => chain),
-      update: vi.fn((payload: Record<string, unknown>) => {
-        // When reportBatchResults updates processed_items, advance the
-        // counter so the next .single() call reflects new state.
-        if (typeof payload.processed_items === 'number') {
-          processedSoFar = payload.processed_items;
-        }
-        return chain;
-      }),
-      delete: vi.fn(() => chain),
-      eq: vi.fn(() => chain),
-      order: vi.fn(() => chain),
-      limit: vi.fn(() => chain),
-      single: vi.fn(() => Promise.resolve({ data: buildJob(), error: null })),
-    };
-    return chain;
-  }),
+const { fromTableMock } = vi.hoisted(() => ({ fromTableMock: vi.fn() }));
+
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { from: (...a: unknown[]) => fromTableMock(...a) },
 }));
+
+vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
+  fromTable: (...a: unknown[]) => fromTableMock(...a),
+}));
+
+fromTableMock.mockImplementation(() => {
+  // Cada chamada devolve um encadeamento novo; as terminais refletem o estado
+  // atual do job, que avança a cada ciclo de report.
+  const chain: Record<string, unknown> = {
+    select: vi.fn(() => chain),
+    insert: vi.fn(() => chain),
+    update: vi.fn((payload: Record<string, unknown>) => {
+      if (typeof payload.processed_items === 'number') {
+        processedSoFar = payload.processed_items;
+      }
+      return chain;
+    }),
+    delete: vi.fn(() => chain),
+    eq: vi.fn(() => chain),
+    order: vi.fn(() => chain),
+    limit: vi.fn(() => chain),
+    single: vi.fn(() => Promise.resolve({ data: buildJob(), error: null })),
+  };
+  return chain;
+});
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {

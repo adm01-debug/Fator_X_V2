@@ -10,6 +10,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 vi.mock('@/lib/supabaseExtended', () => ({
+  asJson: (v: unknown) => v,
   fromTable: vi.fn(() => ({
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
