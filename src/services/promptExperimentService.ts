@@ -66,6 +66,8 @@ export interface ExperimentStats {
   significant: boolean;
   winner_candidate: ExperimentVariant;
   metric: SuccessMetric;
+  /** Linhas do experimento excluídas da estatística por não serem medição real (etapa 129). */
+  excluded_runs: number;
 }
 
 export const promptExperimentService = {
@@ -152,8 +154,13 @@ export const promptExperimentService = {
     quality_score?: number;
     success?: boolean;
     trace_id?: string;
+    // Obrigatório de propósito: só o caminho de medição real grava runs, e o
+    // compilador aponta qualquer atalho que tente gravar simulação.
+    origin: 'measured' | 'simulated';
   }): Promise<void> {
-    const { error } = await supabaseExternal.from('prompt_experiment_runs').insert(input);
+    // `origin` ainda não está em src/integrations/supabase/types.ts (gerado); o cast
+    // segue o padrão do resto dos services até a regeração dos tipos.
+    const { error } = await supabaseExternal.from('prompt_experiment_runs').insert(input as never);
     if (error) throw error;
   },
 
