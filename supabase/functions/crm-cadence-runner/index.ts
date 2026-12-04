@@ -102,7 +102,10 @@ Deno.serve(async (req) => {
     // Execução por cron chega sem usuário, então exige o segredo compartilhado:
     // sem isso, um POST anônimo dispararia mensagens reais para toda a base.
     if (workspace_id) {
-      const auth = await authenticateRequest(req);
+      // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+      // o helper agora verifica workspace por padrao; a excecao mantem o
+      // comportamento de antes ate a etapa 0XX definir o escopo correto.
+      const auth = await authenticateRequest(req, { allowNoWorkspace: true });
       if (auth.error) return auth.error;
       const isMember = await validateWorkspaceMembership(admin, auth.user.id, workspace_id);
       if (!isMember) return errorResponse(req, 'Sem acesso a este workspace', 403);

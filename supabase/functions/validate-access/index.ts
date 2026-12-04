@@ -83,7 +83,10 @@ serve(async (req) => {
   // nome de terceiro, (b) servia de oraculo sobre quais workspaces tem regra de IP ou
   // pais configurada, e (c) respondia `allowed: true` por omissao. Chamador unico:
   // `src/services/accessControlService.ts:129-134`.
-  const auth = await authenticateRequest(req);
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
   if (auth.error) return auth.error;
 
   try {

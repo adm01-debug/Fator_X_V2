@@ -182,7 +182,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
-    const auth = await authenticateRequest(req);
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
     if (auth.error) return auth.error;
     const { user, supabase } = auth;
 
@@ -252,9 +255,9 @@ serve(async (req) => {
     //    bastava alguem trocar este client pelo de servico para o buraco abrir. A
     //    checagem abaixo diz 403 na hora e nao depende da RLS para isso.
     //
-    // De proposito NAO troquei o `workspace_id` do corpo por `auth.workspaceId`:
-    // `authenticateRequest(req)` e chamado sem opcoes, e o helper devolve null nesse
-    // caso (`_shared/auth.ts`), o que trocaria "workspace errado" por "nunca grava".
+    // De proposito NAO troquei o `workspace_id` do corpo por `auth.workspaceId`: esta
+    // chamada usa `allowNoWorkspace: true` (etapa 096), entao `auth.workspaceId` pode
+    // vir null e a troca converteria "workspace errado" em "nunca grava".
     let persisted = false;
     if (workspace_id && agent_id) {
       // O portão usa a MESMA definição que a RLS desta tabela usa, de proposito.

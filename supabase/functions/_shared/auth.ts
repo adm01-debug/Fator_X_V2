@@ -68,10 +68,21 @@ export function createAdminClient(): SupabaseClient {
 /**
  * Authenticate request and return user + clients.
  * P2-01: Now accepts x-workspace-id header for explicit workspace selection.
+ *
+ * Etapa 096 do `docs/qa/04-PLANO.md` (SEC-10): a checagem de workspace passou a ser
+ * o PADRAO, nao um opt-in. Antes, `options: { requireWorkspace?: boolean }` com o
+ * default `{}` significava que quem esquecia a opcao recebia `workspaceId: null` sem
+ * erro — e a function seguia operando sobre o `workspace_id` que o cliente mandou no
+ * corpo, com a RLS como ultima defesa. Quem realmente nao tem workspace (job interno
+ * com service_role, health-check) pede a excecao explicitamente com
+ * `allowNoWorkspace: true` — e o pedido fica visivel no grep.
+ *
+ * `requireWorkspace` continua aceito como sinonimo: as chamadas que ja o usavam nao
+ * mudam de comportamento.
  */
 export async function authenticateRequest(
   req: Request,
-  options: { requireWorkspace?: boolean } = {},
+  options: { requireWorkspace?: boolean; allowNoWorkspace?: boolean } = {},
 ): Promise<AuthResponse> {
   const authHeader = req.headers.get('Authorization');
   if (!authHeader) {
@@ -103,7 +114,8 @@ export async function authenticateRequest(
   // P2-01: Support explicit workspace via header
   let workspaceId: string | null = req.headers.get('x-workspace-id');
 
-  if (options.requireWorkspace || workspaceId) {
+  // Etapa 096: verificar sempre, exceto quando o chamador abriu a excecao.
+  if (!options.allowNoWorkspace || options.requireWorkspace || workspaceId) {
     // Validate user is member of this workspace
     const query = supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id);
 

@@ -275,7 +275,10 @@ serve(async (req) => {
       // continua sem exigir login (e o endpoint de discovery do protocolo A2A), mas
       // EXECUTAR tarefa exige usuario de verdade — e o header propagado passa a ser o
       // dele, nao um inventado.
-      const auth = await authenticateRequest(req);
+      // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+      // o helper agora verifica workspace por padrao; a excecao mantem o
+      // comportamento de antes ate a etapa 0XX definir o escopo correto.
+      const auth = await authenticateRequest(req, { allowNoWorkspace: true });
       if (auth.error) return auth.error;
 
       const rawTask = await req.json().catch(() => null);
