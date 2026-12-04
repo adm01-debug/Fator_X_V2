@@ -355,12 +355,17 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   },
 
   deleteAgent: async (id: string) => {
+    // Etapa 193 do docs/qa/04-PLANO.md: o await nao lia `error`. Quando a policy
+    // de UPDATE (user_id = auth.uid()) recusava ou a rede caia, o agente saia da
+    // lista mesmo assim e a auditoria registrava uma exclusao que nao houve.
+    // Ordem correta: grava -> confere -> so entao mexe na memoria e na trilha.
     const agent = get().savedAgents.find((a) => a.id === id);
     // Soft delete — preserva dados para auditoria
-    await supabaseExternal
+    const { error } = await supabaseExternal
       .from('agents')
       .update({ status: 'archived' as const })
       .eq('id', id);
+    if (error) throw error;
     set((s) => ({ savedAgents: s.savedAgents.filter((a) => a.id !== id) }));
     audit.agentDeleted(id, agent?.name ?? 'unknown');
   },
