@@ -122,7 +122,10 @@ export default function MarketplaceMonetizedPage() {
                 <div key={p.id} className="flex items-center justify-between p-3 bg-muted/30 rounded text-body-sm">
                   <div>
                     <div className="font-mono text-meta">{p.skill_id.slice(0, 8)}…</div>
-                    <div className="text-meta text-muted-foreground">{new Date(p.created_at).toLocaleDateString('pt-BR')} · {p.payment_provider}</div>
+                    <div className="text-meta text-muted-foreground flex items-center gap-1.5">
+                      {new Date(p.created_at).toLocaleDateString('pt-BR')} · {p.payment_provider}
+                      {p.payment_provider === 'mock' && MOCK_BADGE}
+                    </div>
                   </div>
                   <div className="text-right">
                     <div className="font-medium">{formatPrice(p.amount_cents)}</div>
@@ -215,6 +218,16 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
   );
 }
 
+/**
+ * Etapa 182: a RPC `purchase_skill` grava `status='completed'` e
+ * `payment_provider='mock'` — não existe gateway de pagamento ligado. Sem este
+ * selo a tela afirma uma venda que não aconteceu; com ele, o estado do banco e o
+ * que o usuário lê coincidem. Mesma forma de AlertRuleEditor.tsx:38-41.
+ */
+const MOCK_BADGE = (
+  <Badge variant="outline" className="text-[9px] h-4 border-nexus-amber/40 text-nexus-amber">cobrança simulada</Badge>
+);
+
 function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [rating, setRating] = useState(5);
@@ -226,7 +239,11 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
   const buyMut = useMutation({
     mutationFn: () => purchaseSkill(skillId),
     onSuccess: (r) => {
-      toast.success(r.amount_cents === 0 ? 'Skill instalada!' : `Compra concluída — ${formatPrice(r.amount_cents)}`);
+      toast.success(
+        r.amount_cents === 0
+          ? 'Skill instalada!'
+          : `Compra registrada — ${formatPrice(r.amount_cents)}. Cobrança simulada: nenhum valor foi debitado.`,
+      );
       qc.invalidateQueries({ queryKey: ['mkt-purchases'] });
       qc.invalidateQueries({ queryKey: ['mkt-skills'] });
       qc.invalidateQueries({ queryKey: ['mkt-earnings'] });
@@ -281,6 +298,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                 <Button onClick={() => buyMut.mutate()} disabled={buyMut.isPending}>
                   {buyMut.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                   {skill.price_cents === 0 ? 'Instalar grátis' : `Comprar ${formatPrice(skill.price_cents)}`}
+                  {skill.price_cents > 0 && MOCK_BADGE}
                 </Button>
               </div>
 
