@@ -295,7 +295,19 @@ onda 1 — Alta · **aprovação do dono** (migration `20261202220000_invite_val
   barra escrita direta na tabela (`insert_direto_owner_barrado:23514`) e **não** barra `admin`, então `handle_new_user`
   continua funcionando (`signup_admin_ok`) — nenhum cadastro novo quebra.
 
-- [ ] **082** — `invite_workspace_member` resolve o usuário pelo e-mail e deixa de aceitar `p_user_id` do chamador — onda 1 — Alta · **aprovação do dono**
+- [?] **082** — `invite_workspace_member` resolve o usuário pelo e-mail e deixa de aceitar `p_user_id` do chamador —
+onda 1 — Alta · **aprovação do dono** (migration `20261202230000_invite_resolve_usuario_por_email.sql`)
+  **Medição prévia em produção:** `workspace_members.user_id` é **NULLABLE** e a FK para `auth.users` **não existe**
+  (o DDL do repo diz o contrário), então o ramo `gen_random_uuid()` **não** falhava: ele gravava fantasma — há 1 linha
+  orfa. O caminho que funcionava era justamente o `p_user_id`, agora fechado.
+  **Feito:** o id sai de `auth.users` por `lower(email)`, no formato de `get_pending_invites_for_email`;
+  `p_user_id` divergente do e-mail é recusado; e-mail sem conta é recusado (caminho (i) do plano). Front: o
+  `insertWorkspaceMember` deixou de enviar `p_user_id` e o campo `user_id` saiu da assinatura. `eslint` limpo.
+  **Provado em produção em `BEGIN … ROLLBACK`:** `email_real_entra, id_divergente_recusado, nao_admin_recusado,
+  sem_conta_recusado`.
+  **Próximo passo registrado:** permitir convidar quem ainda não tem conta exige relaxar `NOT NULL`/FK de
+  `workspace_members.user_id` numa tabela com dado — etapa nova, com aprovação do dono.
+
 - [x] **083** — Recusar a criação de agente quando não há workspace, nos três caminhos de insert — onda 1 — Alta · **os três caminhos já estavam fechados** quando esta etapa entrou na fila: `agentService.saveAgent` (`await getWorkspaceId()` sem catch), `agentBuilderStore` (guarda no ramo de criação, `:161-171`, e `delete row.workspace_id` no UPDATE para não mover o agente) e `QuickCreateWizard` (`:918`/`:931`). Faltava o item 6 do plano — o teste de regressão. Criado `src/test/agent-save-workspace.test.ts`: sem workspace rejeita e **não** chama o insert; com workspace, a linha leva o `workspace_id` do inquilino. 2/2.
 - [ ] **084** — Inventariar e recuperar os agentes que já estão no banco com `workspace_id` nulo — onda 1 — Alta · **aprovação do dono**
 

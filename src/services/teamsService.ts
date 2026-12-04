@@ -216,15 +216,15 @@ export async function insertWorkspaceMember(member: {
   email: string;
   role: string;
   name?: string;
-  user_id?: string;
 }) {
   // Delegates to RPC so the email is written to the isolated PII table.
+  // Etapa 082: a RPC resolve o usuario pelo e-mail; a identidade nao vem mais do chamador.
   const { error } = await supabaseExternal.rpc('invite_workspace_member', {
     p_workspace_id: member.workspace_id,
     p_email: member.email,
     p_role: member.role,
     p_name: member.name ?? undefined,
-    p_user_id: member.user_id ?? undefined,
+    p_user_id: undefined,
   });
   if (error) throw error;
 }
