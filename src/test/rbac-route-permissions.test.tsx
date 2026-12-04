@@ -305,4 +305,25 @@ describe('RBAC -- mapa rota -> permissao', () => {
     const usadas = new Set(Object.values(MAPA_ESPERADO));
     expect([...usadas].filter((p) => !seed.has(p))).toEqual([]);
   });
+
+  it('nenhuma tela que escreve fica atras de permissao de visualizacao', () => {
+    /*
+     * As permissoes de categoria `view` no banco de producao sao `monitoring.audit`,
+     * `monitoring.read`, `monitoring.traces`, `settings.billing` e `oracle.history`.
+     * O papel **Auditor** possui as tres de `monitoring`. Como a RLS dessas tabelas
+     * nao consulta papel, deixar uma tela com escrita atras de uma delas e entregar
+     * a escrita ao Auditor.
+     */
+    const SOMENTE_LEITURA_NO_BANCO = ['monitoring.audit', 'monitoring.read', 'monitoring.traces'];
+    // Medido em 02/12/2026: as unicas telas de /security sem nenhuma escrita.
+    const SEM_ESCRITA = ['/security', '/security/forensic-snapshots', '/security/bcp-tests'];
+    const suspeitas = guardadas
+      .filter((r) => SOMENTE_LEITURA_NO_BANCO.includes(r.permission as string))
+      .map((r) => r.path)
+      .filter((p) => p.startsWith('/security') && !SEM_ESCRITA.includes(p));
+    expect(
+      suspeitas,
+      'rota de /security atras de permissao de visualizacao: confirme que a tela nao escreve antes de aceitar',
+    ).toEqual([]);
+  });
 });
