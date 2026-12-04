@@ -37,7 +37,7 @@ BEGIN
 END;$fn$;
 
 -- assess_vendor(uuid,integer,integer,integer,text[],text)
-CREATE OR REPLACE FUNCTION public.assess_vendor(p_vendor_id uuid, p_security_score integer, p_compliance_score integer, p_operational_score integer, p_findings text[], p_recommendations text)
+CREATE OR REPLACE FUNCTION public.assess_vendor(p_vendor_id uuid, p_security_score integer, p_compliance_score integer, p_operational_score integer, p_findings text[] DEFAULT '{}'::text[], p_recommendations text DEFAULT NULL::text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -66,7 +66,7 @@ BEGIN
 END;$fn$;
 
 -- close_risk(uuid,text)
-CREATE OR REPLACE FUNCTION public.close_risk(p_risk_id uuid, p_notes text)
+CREATE OR REPLACE FUNCTION public.close_risk(p_risk_id uuid, p_notes text DEFAULT NULL::text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -87,7 +87,7 @@ BEGIN
 END$fn$;
 
 -- create_pentest_engagement(uuid,text,text,text,jsonb,timestamp with time zone,text,text)
-CREATE OR REPLACE FUNCTION public.create_pentest_engagement(p_workspace_id uuid, p_name text, p_vendor text, p_engagement_type text, p_scope jsonb, p_started_at timestamp with time zone, p_lead_contact text, p_notes text)
+CREATE OR REPLACE FUNCTION public.create_pentest_engagement(p_workspace_id uuid, p_name text, p_vendor text, p_engagement_type text, p_scope jsonb DEFAULT '{}'::jsonb, p_started_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_lead_contact text DEFAULT NULL::text, p_notes text DEFAULT NULL::text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -150,7 +150,7 @@ BEGIN
 END;$fn$;
 
 -- mark_secret_retired(uuid,text)
-CREATE OR REPLACE FUNCTION public.mark_secret_retired(p_secret_id uuid, p_notes text)
+CREATE OR REPLACE FUNCTION public.mark_secret_retired(p_secret_id uuid, p_notes text DEFAULT NULL::text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -200,7 +200,7 @@ BEGIN
 END;$fn$;
 
 -- offboard_vendor(uuid,text)
-CREATE OR REPLACE FUNCTION public.offboard_vendor(p_vendor_id uuid, p_notes text)
+CREATE OR REPLACE FUNCTION public.offboard_vendor(p_vendor_id uuid, p_notes text DEFAULT NULL::text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -267,7 +267,7 @@ BEGIN
 END;$fn$;
 
 -- record_pentest_finding(uuid,text,text,text,numeric,text,text,text,text,text[])
-CREATE OR REPLACE FUNCTION public.record_pentest_finding(p_engagement_id uuid, p_title text, p_severity text, p_category text, p_cvss_score numeric, p_description text, p_reproduction_steps text, p_impact text, p_recommendation text, p_affected_assets text[])
+CREATE OR REPLACE FUNCTION public.record_pentest_finding(p_engagement_id uuid, p_title text, p_severity text, p_category text, p_cvss_score numeric DEFAULT NULL::numeric, p_description text DEFAULT NULL::text, p_reproduction_steps text DEFAULT NULL::text, p_impact text DEFAULT NULL::text, p_recommendation text DEFAULT NULL::text, p_affected_assets text[] DEFAULT '{}'::text[])
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -291,7 +291,7 @@ BEGIN
 END$fn$;
 
 -- record_secret_rotation(uuid,text,text)
-CREATE OR REPLACE FUNCTION public.record_secret_rotation(p_secret_id uuid, p_reason text, p_notes text)
+CREATE OR REPLACE FUNCTION public.record_secret_rotation(p_secret_id uuid, p_reason text, p_notes text DEFAULT NULL::text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -324,7 +324,7 @@ BEGIN
 END;$fn$;
 
 -- register_managed_secret(uuid,text,text,text,text,integer,uuid,text,timestamp with time zone)
-CREATE OR REPLACE FUNCTION public.register_managed_secret(p_workspace_id uuid, p_name text, p_category text, p_provider text, p_environment text, p_rotation_interval_days integer, p_owner_id uuid, p_notes text, p_last_rotated_at timestamp with time zone)
+CREATE OR REPLACE FUNCTION public.register_managed_secret(p_workspace_id uuid, p_name text, p_category text, p_provider text DEFAULT NULL::text, p_environment text DEFAULT 'prod'::text, p_rotation_interval_days integer DEFAULT 90, p_owner_id uuid DEFAULT NULL::uuid, p_notes text DEFAULT NULL::text, p_last_rotated_at timestamp with time zone DEFAULT NULL::timestamp with time zone)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -362,7 +362,7 @@ BEGIN
 END;$fn$;
 
 -- register_risk(uuid,text,text,text,integer,integer,text,text,uuid,uuid)
-CREATE OR REPLACE FUNCTION public.register_risk(p_workspace_id uuid, p_title text, p_description text, p_category text, p_likelihood integer, p_impact integer, p_treatment text, p_mitigation_plan text, p_owner_id uuid, p_related_finding_id uuid)
+CREATE OR REPLACE FUNCTION public.register_risk(p_workspace_id uuid, p_title text, p_description text, p_category text, p_likelihood integer, p_impact integer, p_treatment text DEFAULT 'mitigate'::text, p_mitigation_plan text DEFAULT NULL::text, p_owner_id uuid DEFAULT NULL::uuid, p_related_finding_id uuid DEFAULT NULL::uuid)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -387,7 +387,7 @@ BEGIN
 END$fn$;
 
 -- register_vendor(uuid,text,text,text,text,text,text,boolean,timestamp with time zone,timestamp with time zone,timestamp with time zone,uuid,text)
-CREATE OR REPLACE FUNCTION public.register_vendor(p_workspace_id uuid, p_name text, p_vendor_type text, p_criticality text, p_data_classification text, p_website text, p_contact_email text, p_dpa_signed boolean, p_dpa_expires_at timestamp with time zone, p_soc2_valid_until timestamp with time zone, p_iso27001_valid_until timestamp with time zone, p_owner_id uuid, p_notes text)
+CREATE OR REPLACE FUNCTION public.register_vendor(p_workspace_id uuid, p_name text, p_vendor_type text, p_criticality text DEFAULT 'medium'::text, p_data_classification text DEFAULT 'confidential'::text, p_website text DEFAULT NULL::text, p_contact_email text DEFAULT NULL::text, p_dpa_signed boolean DEFAULT false, p_dpa_expires_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_soc2_valid_until timestamp with time zone DEFAULT NULL::timestamp with time zone, p_iso27001_valid_until timestamp with time zone DEFAULT NULL::timestamp with time zone, p_owner_id uuid DEFAULT NULL::uuid, p_notes text DEFAULT NULL::text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -426,7 +426,7 @@ BEGIN
 END;$fn$;
 
 -- review_risk(uuid,integer,text)
-CREATE OR REPLACE FUNCTION public.review_risk(p_risk_id uuid, p_new_residual_score integer, p_notes text)
+CREATE OR REPLACE FUNCTION public.review_risk(p_risk_id uuid, p_new_residual_score integer, p_notes text DEFAULT NULL::text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -454,7 +454,7 @@ BEGIN
 END$fn$;
 
 -- update_pentest_finding_status(uuid,text,text)
-CREATE OR REPLACE FUNCTION public.update_pentest_finding_status(p_finding_id uuid, p_status text, p_verification_notes text)
+CREATE OR REPLACE FUNCTION public.update_pentest_finding_status(p_finding_id uuid, p_status text, p_verification_notes text DEFAULT NULL::text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -546,9 +546,9 @@ $fn$;
 CREATE OR REPLACE FUNCTION public.insert_audit_log(
   p_action text,
   p_entity_type text,
-  p_entity_id text,
-  p_metadata jsonb,
-  p_ip_address text
+  p_entity_id text DEFAULT NULL::text,
+  p_metadata jsonb DEFAULT '{}'::jsonb,
+  p_ip_address text DEFAULT NULL::text
 )
 RETURNS uuid
 LANGUAGE plpgsql
