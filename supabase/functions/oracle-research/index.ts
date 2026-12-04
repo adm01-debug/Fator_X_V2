@@ -13,7 +13,7 @@ import {
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
+  checkRateLimit, checkRateLimitShared, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
 
@@ -90,6 +90,9 @@ serve(async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.oracle);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Etapa 116: teto de custo real, contado no Postgres para todos os isolates.
+    const sharedCheck = await checkRateLimitShared(supabase, identifier, RATE_LIMITS.oracle);
+    if (!sharedCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     const parsed = await parseBody(req, ResearchInput);
     if (parsed.error) return parsed.error;

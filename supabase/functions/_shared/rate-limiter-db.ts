@@ -1,0 +1,54 @@
+/**
+ * Rate limit compartilhado entre isolates (etapa 116, achado RATE-01).
+ *
+ * O `checkRateLimit` de `rate-limiter.ts` conta em memória do isolate: o limite
+ * efetivo é `maxRequests x número de isolates`, que cresce sob carga. Para os
+ * endpoints que gastam dinheiro por chamada isso não é teto de custo nenhum.
+ *
+ * Este helper consulta a RPC `check_rate_limit_shared`, que conta e registra na
+ * mesma instrução, no Postgres — um lugar só, para todos os isolates.
+ *
+ * Falha ABERTA, de propósito: se o banco não responder, o pedido segue e a
+ * falha vai para o log. Um limitador que derruba o produto quando o banco oscila
+ * é pior que um limitador frouxo; o que não se aceita é perder o limite em
+ * silêncio, e para isso cada falha é registrada.
+ */
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { RATE_LIMITS, type RateLimitConfig } from './rate-limiter.ts';
+
+export interface SharedRateLimitResult {
+  allowed: boolean;
+  /** true quando o banco não respondeu e o pedido passou sem limite real. */
+  degraded: boolean;
+}
+
+/**
+ * @param supabase cliente com o JWT do usuário (a RPC é liberada para `authenticated`).
+ * @param identifier chave do limite — use `getRateLimitIdentifier(req, user.id)`.
+ * @param config perfil de `RATE_LIMITS` (usa `windowMs`, `maxRequests` e `name`).
+ */
+export async function checkRateLimitShared(
+  supabase: SupabaseClient,
+  identifier: string,
+  config: RateLimitConfig,
+): Promise<SharedRateLimitResult> {
+  const { data, error } = await supabase.rpc('check_rate_limit_shared', {
+    p_identifier: identifier,
+    p_bucket: config.name ?? 'default',
+    p_window_ms: config.windowMs,
+    p_max: config.maxRequests,
+  });
+
+  if (error) {
+    console.error('[rate-limit-db] banco indisponível, permitindo sem limite compartilhado', {
+      bucket: config.name,
+      error: error.message,
+    });
+    return { allowed: true, degraded: true };
+  }
+
+  return { allowed: (data as { allowed?: boolean } | null)?.allowed === true, degraded: false };
+}
+
+/** Perfil usado pelos endpoints convertidos: 3 pedidos por minuto, global. */
+export const SHARED_ORACLE_LIMIT = RATE_LIMITS.oracle;
