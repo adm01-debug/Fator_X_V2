@@ -151,30 +151,34 @@ export async function deleteBudget(id: string) {
   if (error) throw error;
 }
 
-export async function setBudget(workspaceId: string, monthlyLimit: number) {
-  const { data, error } = await supabaseExternal
-    .from('budgets')
-    .upsert({ workspace_id: workspaceId, limit_usd: monthlyLimit, alert_threshold: 0.8 })
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
+// Etapa 198 do docs/qa/04-PLANO.md: o limiar de alerta e' configurado por workspace
+// (`budgets.alert_threshold`, gravado pela `/budgets` como FRACAO de 0 a 1) e aqui
+// era ignorado — o alerta disparava em 80% fixo, diferente do que a propria tela
+// mostrava. `percentage` nesta funcao e' 0..100, por isso a conversao unica abaixo.
+export const DEFAULT_ALERT_THRESHOLD = 0.8;
+
+export function budgetStatusFor(
+  used: number,
+  limit: number,
+  alertThreshold: number | null | undefined,
+): { status: 'ok' | 'warning' | 'exceeded'; percentage: number } {
+  // Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes).
+  if (!(limit > 0)) return { status: 'ok', percentage: 0 };
+  const percentage = (used / limit) * 100;
+  const threshold = (alertThreshold ?? DEFAULT_ALERT_THRESHOLD) * 100;
+  const status = percentage >= 100 ? 'exceeded' : percentage >= threshold ? 'warning' : 'ok';
+  return { status, percentage: Math.round(percentage) };
 }
 
 export async function checkBudgetStatus(workspaceId: string) {
   const budget = await getBudget(workspaceId);
-  if (!budget) return { status: 'no_budget', used: 0, limit: 0, percentage: 0 };
+  if (!budget) return { status: 'no_budget' as const, used: 0, limit: 0, percentage: 0 };
 
   const usage = await getUsageSummary('month');
   const limit = budget.limit_usd ?? 0;
-  const percentage = limit > 0 ? (usage.totalCost / limit) * 100 : 0;
+  const { status, percentage } = budgetStatusFor(usage.totalCost, limit, budget.alert_threshold);
 
-  return {
-    status: percentage >= 100 ? 'exceeded' : percentage >= 80 ? 'warning' : 'ok',
-    used: usage.totalCost,
-    limit,
-    percentage: Math.round(percentage),
-  };
+  return { status, used: usage.totalCost, limit, percentage };
 }
 
 // ═══ Pricing ═══

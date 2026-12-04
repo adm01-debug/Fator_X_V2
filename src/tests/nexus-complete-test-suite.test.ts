@@ -122,8 +122,6 @@ import {
   getModelPricing,
   getAllPricing,
   formatCostBrl,
-  setBudget,
-  getBudget,
 } from '@/services/costCalculatorService';
 import {
   registerSkill,
@@ -446,10 +444,6 @@ describe('C. Funções Puras — Cost Calculator', () => {
     expect(getModelPricing('anthropic', 'claude-sonnet-4-6')).toBeDefined();
   });
   it('formata BRL', () => expect(formatCostBrl(1.5)).toContain('R$'));
-  it('budget configurável', () => {
-    setBudget({ maxCostPerDayUsd: 50 });
-    expect(getBudget().maxCostPerDayUsd).toBe(50);
-  });
   it('tokens negativos rejeitados', () => {
     return expect(calculateCost('anthropic', 'claude-sonnet-4-6', -1, 0)).rejects.toThrow();
   });

@@ -101,8 +101,8 @@ describe('billingService — agregação de consumo', () => {
 });
 
 describe('billingService — status de orçamento', () => {
-  function withBudgetAndCost(limit: number | null, cost: number) {
-    db.setTableResult('budgets', { data: { id: 'b1', limit_usd: limit } });
+  function withBudgetAndCost(limit: number | null, cost: number, alertThreshold: number | null = null) {
+    db.setTableResult('budgets', { data: { id: 'b1', limit_usd: limit, alert_threshold: alertThreshold } });
     db.setTableResult('usage_records', {
       data: [{ cost_usd: cost, record_type: 'llm', tokens: 0, created_at: 'a' }],
     });
@@ -141,6 +141,25 @@ describe('billingService — status de orçamento', () => {
     expect(r.percentage).toBe(0);
     expect(r.status).toBe('ok');
     expect(Number.isFinite(r.percentage)).toBe(true);
+  });
+
+  // Etapa 198: o limiar gravado por workspace manda no alerta. Antes destes dois
+  // casos o código usava 80 fixo e a suíte passava igual.
+  it('respeita limiar salvo de 60% — 65% de consumo já é warning', async () => {
+    withBudgetAndCost(100, 65, 0.6);
+    expect((await checkBudgetStatus('ws-1')).status).toBe('warning');
+  });
+
+  it('respeita limiar salvo de 95% — 85% de consumo continua ok', async () => {
+    withBudgetAndCost(100, 85, 0.95);
+    expect((await checkBudgetStatus('ws-1')).status).toBe('ok');
+  });
+
+  it('limiar nulo cai no padrão de 80%, não em zero', async () => {
+    withBudgetAndCost(100, 50, null);
+    expect((await checkBudgetStatus('ws-1')).status).toBe('ok');
+    withBudgetAndCost(100, 85, null);
+    expect((await checkBudgetStatus('ws-1')).status).toBe('warning');
   });
 
   it('filtra o orçamento pelo workspace — nunca lê o de outro tenant', async () => {

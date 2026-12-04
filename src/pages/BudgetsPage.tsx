@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+// Etapa 198 do docs/qa/04-PLANO.md: o limiar de alerta e' decidido no service, nao
+// recalculado aqui — antes esta pagina e o service respondiam a mesma pergunta
+// com resultados diferentes.
+import { budgetStatusFor } from "@/services/billingService";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card } from "@/components/ui/card";
@@ -176,7 +180,7 @@ export default function BudgetsPage() {
   const totalLimit = budgets.reduce((s, b) => s + Number(b.limit_usd || 0), 0);
   const totalCurrent = budgets.reduce((s, b) => s + Number(b.current_usd || 0), 0);
   const overThreshold = budgets.filter(
-    (b) => b.limit_usd > 0 && b.current_usd / b.limit_usd >= b.alert_threshold,
+    (b) => budgetStatusFor(b.current_usd, b.limit_usd, b.alert_threshold).status !== "ok",
   );
 
   const ws = wsBudgetQ.data;
@@ -274,8 +278,10 @@ export default function BudgetsPage() {
               <Card className="p-8 text-center text-muted-foreground">Nenhum orçamento criado ainda.</Card>
             )}
             {budgets.map((b) => {
-              const pct = b.limit_usd > 0 ? (b.current_usd / b.limit_usd) * 100 : 0;
-              const isOver = pct >= b.alert_threshold * 100;
+              const { percentage: pct, status: budgetStatus } = budgetStatusFor(
+                b.current_usd, b.limit_usd, b.alert_threshold,
+              );
+              const isOver = budgetStatus !== "ok";
               return (
                 <Card key={b.id} className="p-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
