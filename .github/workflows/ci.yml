@@ -155,8 +155,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Refresh visual baselines for CI environment
-        run: npx playwright test e2e/visual.spec.ts --update-snapshots
+      # Etapa 092 do docs/qa/04-PLANO.md: nao regravar as baselines antes de comparar.
+      # A baseline e referencia; ela so muda por commit humano.
       - name: Run Playwright tests
         run: npx playwright test
       - name: Auth E2E status
