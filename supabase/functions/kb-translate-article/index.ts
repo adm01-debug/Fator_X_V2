@@ -12,7 +12,7 @@ import {
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { aiModel } from '../_shared/ai-provider.ts';
 const InputSchema = z.object({
   article_id: z.string().uuid(),
   target_language: z.string().min(2).max(10),
@@ -55,7 +55,6 @@ Deno.serve(async (req) => {
       requireEnv('SUPABASE_URL'),
       requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
     );
-    const lovableKey = requireEnv(AI_API_KEY_ENV);
 
     // `kb_articles` nao tem workspace_id: o escopo vem de `knowledge_bases`
     // (knowledge_base_id -> workspace_id). O join `!inner` garante que artigo sem base
@@ -112,26 +111,41 @@ Deno.serve(async (req) => {
       });
     }
 
-    const r = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: aiModel('google/gemini-2.5-flash'),
-        messages: [
-          {
-            role: 'system',
-            content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
-          },
-          {
-            role: 'user',
-            content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
-          },
-        ],
-      }),
-    });
+    // Etapa 041: a traducao ia direto ao provedor com a chave do dono — sem
+    // trace de consumo, sem cadeia de fallback e com o check_budget acima
+    // duplicado do que o gateway ja faz. Agora vai pelo llm-gateway, que exige
+    // JWT de usuario: repassamos o header do chamador (padrao de
+    // quick-agent-test/index.ts:126-141). O gateway devolve { content, tokens },
+    // nao o envelope da OpenAI.
+    const authHeader = req.headers.get('Authorization')!;
+    const r = await fetchWithTimeout(
+      `${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+          'Content-Type': 'application/json',
+          'x-caller-function': 'kb-translate-article',
+        },
+        body: JSON.stringify({
+          model: aiModel('google/gemini-2.5-flash'),
+          messages: [
+            {
+              role: 'system',
+              content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
+            },
+            {
+              role: 'user',
+              content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
+            },
+          ],
+        }),
+      },
+    );
     if (!r.ok) throw new Error(`AI gateway error: ${r.status}`);
     const j = await r.json();
-    const aiRaw = j.choices?.[0]?.message?.content ?? '{}';
+    const aiRaw = j.content ?? '{}';
     const cleaned = aiRaw
       .replace(/```json\n?/g, '')
       .replace(/```/g, '')
