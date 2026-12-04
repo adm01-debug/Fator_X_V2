@@ -1,7 +1,7 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   handleCorsPreflight,
   jsonResponse,
@@ -49,7 +49,7 @@ const compactParams = z.object({ memory_type: memoryTypeEnum.optional() });
 
 const bodySchema = z.object({
   tool: toolEnum,
-  params: z.record(z.unknown()),
+  params: z.record(z.string(), z.unknown()),
   agent_id: z.string().uuid().optional(),
 });
 

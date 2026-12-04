@@ -1,6 +1,6 @@
 // Knowledge Gap Analysis: detecta queries sem boas respostas e sugere artigos
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,

@@ -1,6 +1,6 @@
 // Sprint 33: Incident Orchestrator — executes playbook actions sequentially
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -19,7 +19,7 @@ type Action = {
 
 const InputSchema = z.object({
   playbook_id: z.string().uuid(),
-  trigger_event: z.record(z.unknown()).optional(),
+  trigger_event: z.record(z.string(), z.unknown()).optional(),
   triggered_by: z.string().max(120).optional(),
 });
 

@@ -17,7 +17,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 
 const A2ATaskSchema = z
   .object({
@@ -28,7 +28,7 @@ const A2ATaskSchema = z
           z.object({
             type: z.enum(['text', 'data']),
             text: z.string().max(50_000).optional(),
-            data: z.record(z.unknown()).optional(),
+            data: z.record(z.string(), z.unknown()).optional(),
           }),
         )
         .min(1)

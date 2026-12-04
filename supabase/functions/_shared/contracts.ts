@@ -1,4 +1,4 @@
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from './mod.ts';
 
 /**
  * Webhook Receiver Contracts
@@ -6,12 +6,12 @@ import { z } from 'https://esm.sh/zod@3.23.8';
 export const WebhookReceiverContracts = {
   v1: z.object({
     event_type: z.string().min(1),
-    payload: z.record(z.unknown()).optional(),
+    payload: z.record(z.string(), z.unknown()).optional(),
     timestamp: z.string().datetime().optional(),
   }),
   v2: z.object({
     event_type: z.string().min(1),
-    payload: z.record(z.unknown()),
+    payload: z.record(z.string(), z.unknown()),
     timestamp: z.string().datetime(),
     source: z.string().min(1), // Required in v2
     metadata: z
@@ -100,7 +100,7 @@ export const LLMGatewayContracts = {
         z.object({
           name: z.string(),
           description: z.string().optional(),
-          parameters: z.record(z.unknown()).optional(),
+          parameters: z.record(z.string(), z.unknown()).optional(),
         }),
       )
       .max(20)
@@ -139,8 +139,8 @@ export const Bitrix24WebhookContracts = {
   v1: z
     .object({
       event: z.string().max(120).optional(),
-      auth: z.record(z.unknown()).optional(),
-      data: z.record(z.unknown()).optional(),
+      auth: z.record(z.string(), z.unknown()).optional(),
+      data: z.record(z.string(), z.unknown()).optional(),
       ts: z.union([z.string(), z.number()]).optional(),
     })
     .passthrough(),
@@ -152,7 +152,7 @@ export const Bitrix24WebhookContracts = {
       application_token: z.string(),
     }),
     data: z.object({
-      FIELDS: z.record(z.unknown()).optional(),
+      FIELDS: z.record(z.string(), z.unknown()).optional(),
     }),
     ts: z.union([z.string(), z.number()]).optional(),
   }),
@@ -172,7 +172,7 @@ export const OpenclawWebhookContracts = {
     type: z.string(),
     workspace_id: z.string().optional(),
     instance_name: z.string().optional(),
-    data: z.record(z.unknown()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
   }),
   /** Strict – all identifiers required and type is an enum */
   v2: z.object({
@@ -180,7 +180,7 @@ export const OpenclawWebhookContracts = {
     type: z.enum(['message.inbound', 'instance.status', 'instance.disconnected']),
     workspace_id: z.string().uuid(),
     instance_name: z.string().min(1).max(100),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
   }),
 };
 
@@ -200,7 +200,7 @@ export const SlackEventsWebhookContracts = {
     challenge: z.string().optional(),
     team_id: z.string().optional(),
     event_id: z.string().optional(),
-    event: z.record(z.unknown()).optional(),
+    event: z.record(z.string(), z.unknown()).optional(),
     token: z.string().optional(), // Legacy verification token
   }),
   /** Strict – uses signing secret verification; event has typed fields */

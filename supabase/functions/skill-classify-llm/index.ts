@@ -17,7 +17,7 @@
  *  - 429 e 402 são propagados com o status original para que a fila saiba
  *    distinguir "espere" (re-tentável) de "acabaram os créditos" (fatal).
  */
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,

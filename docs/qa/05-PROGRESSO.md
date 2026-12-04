@@ -212,7 +212,7 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **060** — Fechar a vulnerabilidade alta de runtime do `zod` no front-end — onda 1 — Alta · **aprovação do dono**
 - [?] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
   PR #303 (aberta). `webhook-receiver` deixa de gravar os cabeçalhos da requisição em `webhook_events`: allowlist em `_shared/webhookHeaders.ts` (com teste), credencial e assinatura gravam só `<presente>`, `x-forwarded-for`/`x-real-ip` preservados porque a checagem de IP depende deles.
-- [ ] **062** — Corrigir a mesma vulnerabilidade do `zod` nas 47 edge functions, que o `npm audit` não vê — onda 1 — Alta
+- [x] **062** — Corrigir a mesma vulnerabilidade do `zod` nas 47 edge functions, que o `npm audit` não vê — onda 1 — Alta (feito: pin único `4.6.6` em `_shared/validation.ts`, 45 edges migradas para `{ z } from '../_shared/mod.ts'`, guard `scripts/ci/check-edge-zod-pin.mjs` no job `segredos`; `deno check` em 47 arquivos sem erro)
 - [ ] **063** — Limpar os cabeçalhos com credencial já gravados em `webhook_events` — onda 1 — Crítica · **aprovação do dono**
 - [ ] **064** — `db-drift-check`: falhar quando não consegue verificar, em vez de sair 0 — onda 1 — Média · **aprovação do dono**
 - [ ] **065** — Trocar a policy `webhook_events_all` por isolamento de workspace — onda 1 — Crítica · **aprovação do dono**
@@ -220,16 +220,16 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **067** — Trocar a policy `webhooks_all` e tirar o segredo do webhook de texto claro — onda 1 — Crítica · **aprovação do dono**
 - [?] **068** — `AGENTS.md`: corrigir "repositório privado" para o que foi medido (público) — onda 1 — Alta
   PR #306 (aberta). `AGENTS.md` dizia "privado"; a API devolve `"private": false`.
-- [ ] **069** — Gerar segredo e path de webhook com gerador criptográfico — onda 1 — Alta
+- [x] **069** — Gerar segredo e path de webhook com gerador criptográfico — onda 1 — Alta (verificado: `webhookTriggerService.ts` usa `crypto.getRandomValues` com rejeição de módulo)
 - [?] **070** — `docs/agentes/deploy.md`: corrigir o caminho de deploy do front para o que existe — onda 1 — Alta
   PR #306 (aberta). `docs/agentes/deploy.md` dizia que merge em `main` não publica produção. Medido hoje: **6 deploys `READY`** em sequência, um por merge, mais os cabeçalhos novos na resposta de produção.
 - [ ] **071** — Fazer o guard de drift também reprovar policy que não separa inquilino — onda 1 — Alta · **aprovação do dono**
 - [?] **072** — `ESTADO-ATUAL.md`: marcar como fechados os três riscos vermelhos de agosto que já foram corrigidos — onda 1 — Alta
   PR #306 (aberta). Os três riscos 🔴 de agosto medidos como fechados: `exec_sql` sem EXECUTE para `anon`/`authenticated`; **0** tabelas sem RLS (267/267 ligadas); **0** tabelas com escrita para `anon`.
 - [ ] **073** — Exigir autenticação no `slack-alert-dispatcher` e parar de aceitar `workspace_id` do corpo — onda 1 — Alta · **aprovação do dono**
-- [ ] **074** — `graph-execute`: conferir o dono do grafo antes de lê-lo e de gravar execução — onda 1 — Alta
-- [ ] **075** — `agent-eval-runner`: conferir dono do dataset e do agente, e proibir cruzar inquilinos — onda 1 — Alta
-- [ ] **076** — `llm-gateway`: validar o `workspace_id` do corpo em vez de aceitá-lo por fallback — onda 1 — Alta
+- [x] **074** — `graph-execute`: conferir o dono do grafo antes de lê-lo e de gravar execução — onda 1 — Alta (verificado: checagem em `workspace_members`, `index.ts:151-154`)
+- [x] **075** — `agent-eval-runner`: conferir dono do dataset e do agente, e proibir cruzar inquilinos — onda 1 — Alta (verificado: duas checagens, `index.ts:205-216`)
+- [x] **076** — `llm-gateway`: validar o `workspace_id` do corpo em vez de aceitá-lo por fallback — onda 1 — Alta (verificado: fallback removido, `index.ts:769-779`)
 - [ ] **077** — Trocar o guard global `is_workspace_admin(uuid)` por um guard de plataforma no catálogo compartilhado — onda 1 — Alta · **aprovação do dono**
 - [?] **078** — Medir e registrar qual dos dois modelos de papel realmente decide, antes de mexer em qualquer um — onda 1 — Alta · PR #321 aberta
   Medido no banco de produção (02/12): `user_roles` tem 4 linhas, todas `workspace_admin`; `workspace_members` tem 7 (6 `admin`, 1 `workspace_admin`); o catálogo `roles` tem 6 chaves e **não inclui `admin` nem `owner`** — ou seja, o valor de 6 das 7 linhas não está no catálogo. **CORREÇÃO (medida em `pg_get_functiondef`):** a frase anterior dizia que a sobrecarga de 2 argumentos "aceita só `owner`/`admin`". Ela lê **três** fontes, em `OR`: `workspaces.owner_id`, `workspace_members.role IN ('owner','admin')` e `user_roles.role_key IN ('owner','admin','workspace_admin')`. A de 1 argumento lê **uma**: `user_roles.role_key = 'workspace_admin'`, sem olhar workspace. São vocabulários incompatíveis entre as duas, e o diagnóstico de divergência continua valendo — mas são 3 fontes num guarda e 1 no outro, não "duas fontes".

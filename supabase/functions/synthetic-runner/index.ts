@@ -6,7 +6,7 @@
  * `consecutive_failures`. Pode também rodar 1 check on-demand via POST { check_id }.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
