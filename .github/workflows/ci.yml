@@ -194,7 +194,9 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # `chromium` não traz o codec de vídeo: sem `ffmpeg`, todo teste que falha troca a
+      # mensagem da asserção por erro de gravação no teardown (etapa 106 do docs/qa).
+      - run: npx playwright install --with-deps chromium ffmpeg
       # Etapa 092 do docs/qa/04-PLANO.md: nao regravar as baselines antes de comparar.
       # A baseline e referencia; ela so muda por commit humano.
       - name: Run Playwright tests

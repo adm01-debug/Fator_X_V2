@@ -53,10 +53,13 @@ describe('skill-describe-llm — orçamento antes da chamada paga', () => {
 
   it('as demais ocorrências de aiModel são só o nome do modelo na resposta', () => {
     // Cada `aiModel(MODEL)` fora da chamada paga precisa estar dentro de um
-    // objeto de resposta (`model:`), não de um corpo de requisição.
+    // objeto de resposta (`model:`) ou na gravação de consumo (etapa 126), não
+    // de um corpo de requisição.
     const ocorrencias = [...fonte.matchAll(/aiModel\(MODEL\)/g)];
-    expect(ocorrencias).toHaveLength(3);
-    const semCorpo = fonte.replace(/model:\s*aiModel\(MODEL\)\s*,/g, '');
+    expect(ocorrencias).toHaveLength(4);
+    const semCorpo = fonte
+      .replace(/model:\s*aiModel\(MODEL\)\s*,/g, '')
+      .replace(/registrarConsumoLlm\([^)]*\)*[\s\S]*?\);/g, '');
     expect(semCorpo.match(/aiModel\(MODEL\)/g), 'apareceu um aiModel fora de `model:`').toBeNull();
   });
 });
