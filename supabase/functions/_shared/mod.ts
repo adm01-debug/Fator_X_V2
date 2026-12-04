@@ -8,7 +8,7 @@
  *     getCorsHeaders, handleCorsPreflight, jsonResponse, errorResponse,
  *     // Auth
  *     authenticateRequest, validateApiKey, validateWorkspaceMembership, createAdminClient,
- *     // Rate Limiting (Postgres-backed)
+ *     // Rate Limiting (em memoria do isolate — NAO e global; ver rate-limiter.ts e etapa 116)
  *     checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
  *     // Validation
  *     parseBody, getRawBody, CommonSchemas, z,

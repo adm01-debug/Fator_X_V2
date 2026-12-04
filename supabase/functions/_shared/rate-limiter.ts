@@ -1,7 +1,13 @@
 /**
  * Nexus Agents Studio — Shared Rate Limiter
  * In-memory sliding window rate limiter for Edge Functions.
- * Each function instance has its own state — good enough for single-instance Deno Deploy.
+ *
+ * O estado e um `Map` em memoria do isolate: cada instancia ativa tem o seu, e o
+ * estado zera quando ela e reciclada. O limite efetivo e
+ * `maxRequests x numero de isolates ativos`, que varia com a carga e nao e
+ * observavel daqui. Por isso os perfis `llm` e `oracle` NAO sao teto de custo:
+ * quem precisar de controle de gasto tem de usar outro mecanismo antes de contar
+ * com este modulo. A correcao estrutural e a etapa 094.
  */
 
 export interface RateLimitConfig {
