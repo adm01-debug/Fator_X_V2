@@ -151,7 +151,6 @@ export async function createWebhook(input: CreateWebhookInput): Promise<WebhookE
     name: input.name,
     description: input.description ?? '',
     path: generateWebhookPath(),
-    secret: generateWebhookSecret(),
     methods: input.methods ?? ['POST'],
     auth_type: input.auth_type ?? 'hmac_sha256',
     auth_config: input.auth_config ?? {},
@@ -210,17 +209,15 @@ export async function revokeWebhook(id: string): Promise<WebhookEndpoint> {
   return updateWebhook(id, { status: 'revoked' });
 }
 
-export async function regenerateSecret(id: string): Promise<WebhookEndpoint> {
-  const { data, error } = await fromTable('webhook_endpoints')
-    .update({
-      secret: generateWebhookSecret(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', id)
-    .select()
-    .single();
+/**
+ * Etapa 067: o cliente gravava o valor do segredo e o recebia de volta. Agora quem gera e rotaciona e o
+ * servidor (o `webhook_rotate_secret` so devolve o valor para quem e admin do workspace), e o grant de
+ * SELECT/UPDATE da coluna `secret` fica revogado para `authenticated`.
+ */
+export async function regenerateSecret(id: string): Promise<{ rotated: true }> {
+  const { error } = await rpcCall('webhook_rotate_secret', { p_webhook_id: id });
   if (error) throw error;
-  return data as WebhookEndpoint;
+  return { rotated: true };
 }
 
 export async function deleteWebhook(id: string): Promise<void> {

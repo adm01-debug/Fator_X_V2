@@ -219,13 +219,20 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **063** — Limpar os cabeçalhos com credencial já gravados em `webhook_events` — onda 1 — Crítica · **aprovação do dono**
 - [ ] **064** — `db-drift-check`: falhar quando não consegue verificar, em vez de sair 0 — onda 1 — Média · **aprovação do dono**
 - [?] **065** — Trocar a policy `webhook_events_all` por isolamento de workspace — onda 1 — Crítica · **aprovação do dono**
-  PR #360. Migration `20261202180000_webhook_events_rls_por_workspace.sql`: o problema real e a `webhook_events_all`
-  (`FOR ALL USING (auth.uid() IS NOT NULL)`), que se soma em OR e anula o isolamento que as migrations
-  20260724000003 e 20261121120000 ja tinham criado; ela e removida e ganham policies de UPDATE/DELETE por
-  `workspace_id`. A edge grava com `service_role`, entao a ingestao nao e afetada. `WebhookEventsPage` passa a
-  filtrar por `workspace_id`. Falta: aplicar em producao e verificar com dois usuarios de workspaces diferentes.
+  MEDIDO em producao (Management API, 03/12): a `webhook_events_all` **ja nao existe**; as policies vigentes sao
+  `webhook_events_member_select` (SELECT, `workspace_id IN get_user_workspace_ids(auth.uid())`) e
+  `webhook_events_member_insert`. Nenhuma policy `FOR ALL` com `auth.uid() IS NOT NULL` sobrou em `public`.
+  A migration `20261202180000` da PR #360 remove a `webhook_events_all` (idempotente, sem efeito no estado atual)
+  e acrescenta UPDATE/DELETE por workspace. A tela `WebhookEventsPage` passou a filtrar por `workspace_id`.
+  Falta: verificar com dois usuarios de workspaces diferentes depois do deploy. Falta: aplicar em producao e verificar com dois usuarios de workspaces diferentes.
 - [ ] **066** — Decidir e registrar a política de revisão da `main`, e consertar o CODEOWNERS inerte — onda 1 — Média · **aprovação do dono**
-- [ ] **067** — Trocar a policy `webhooks_all` e tirar o segredo do webhook de texto claro — onda 1 — Crítica · **aprovação do dono**
+- [?] **067** — Trocar a policy `webhooks_all` e tirar o segredo do webhook de texto claro — onda 1 — Crítica · **aprovação do dono**
+  MEDIDO em producao: a `webhooks_all` **ja nao existe** (so as `webhook_endpoints_member_*` workspace-scoped).
+  O que sobra e exposicao por GRANT: `anon`/`authenticated` tem SELECT e UPDATE column-level em `secret`.
+  Migration `20261202190000`: revoga SELECT/UPDATE da coluna `secret`, cria `webhook_endpoints_public` (view sem o
+  segredo), DEFAULT de 32 bytes gerado no servidor e RPC `webhook_rotate_secret` (so admin do workspace, devolve o
+  valor uma vez). `webhookTriggerService` deixa de mandar/ler o segredo. A edge le com `service_role` (inalterada).
+  Falta: aplicar e rotacionar os segredos existentes (passivo tratado como vazado) — depende de deploy.
 - [?] **068** — `AGENTS.md`: corrigir "repositório privado" para o que foi medido (público) — onda 1 — Alta
   PR #306 (aberta). `AGENTS.md` dizia "privado"; a API devolve `"private": false`.
 - [x] **069** — Gerar segredo e path de webhook com gerador criptográfico — onda 1 — Alta (verificado: `webhookTriggerService.ts` usa `crypto.getRandomValues` com rejeição de módulo)
