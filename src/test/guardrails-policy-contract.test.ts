@@ -155,3 +155,48 @@ describe('etapa 175 — o front nao manda campo que o motor descarta', () => {
     expect(src).toMatch(/agent_id:\s*agentId/);
   });
 });
+describe('etapa 176: get_config nao mente sobre o que o motor faz', () => {
+  const src = () => lerMotor();
+  const blocoGetConfig = () => {
+    const s = src();
+    const inicio = s.indexOf("action === 'get_config'");
+    return inicio === -1 ? '' : s.slice(inicio, inicio + 1400);
+  };
+
+  it('devolve a policy efetiva separada do catalogo', () => {
+    const b = blocoGetConfig();
+    expect(b, 'get_config sumiu do motor').not.toHaveLength(0);
+    expect(b, 'get_config nao devolve a policy efetiva').toContain('effective_rules');
+    expect(b, 'get_config nao separa o catalogo do que sera aplicado').toContain('catalog');
+    expect(b, 'get_config nao le a policy do agente').toContain('lerRegras');
+  });
+
+  it('nao anuncia camada nem nivel que o motor nao implementa', () => {
+    const b = blocoGetConfig();
+    // `dialog` e `runtime` foram previstos no cabecalho e nunca implementados;
+    // a lista de niveis nunca foi lida em lugar nenhum do arquivo.
+    expect(b, 'get_config voltou a anunciar camada nao implementada').not.toMatch(
+      /'(dialog|runtime)'/,
+    );
+    expect(b, 'get_config voltou a anunciar a lista de niveis, que nao e lida').not.toMatch(
+      /^\s*levels\s*:/m,
+    );
+  });
+
+  it('o cabecalho nao promete 4 camadas', () => {
+    expect(src(), 'cabecalho voltou a prometer 4-layer defense-in-depth').not.toContain(
+      '4-layer defense-in-depth',
+    );
+  });
+
+  it('o subtitulo do modulo nao afirma que a policy e aplicada', () => {
+    const modulo = readFileSync(
+      resolve(process.cwd(), 'src/components/agent-builder/modules/GuardrailsModule.tsx'),
+      'utf8',
+    );
+    // So passa a ser verdade na etapa 177; ate la o texto tem que dizer que nao.
+    expect(modulo, 'o subtitulo voltou a afirmar que a policy e aplicada').not.toMatch(
+      /aplicados? via guardrails-engine/,
+    );
+  });
+});

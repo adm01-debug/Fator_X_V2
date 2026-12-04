@@ -325,10 +325,24 @@ export interface GuardrailsCheckResult {
   passed: number;
 }
 
-export interface GuardrailsEngineConfig {
+export interface GuardrailsEngineCatalog {
   rails: string[];
   layers: string[];
-  levels: string[];
+  actions: string[];
+}
+
+export interface GuardrailsEngineConfig {
+  /** Regras que o motor de fato aplica (as salvas, ou os defaults). */
+  effective_rules: {
+    rail: string;
+    layer: string;
+    enabled: boolean;
+    threshold: number;
+    action: string;
+  }[];
+  /** Vocabulário aceito. Desde a etapa 176 não inclui camadas não implementadas. */
+  catalog: GuardrailsEngineCatalog;
+  used_defaults: boolean;
 }
 
 export async function testGuardrails(

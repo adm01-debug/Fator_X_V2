@@ -2,7 +2,8 @@
  * ═══════════════════════════════════════════════════════════════
  * Nexus Agents Studio — Guardrails Engine
  * ═══════════════════════════════════════════════════════════════
- * 4-layer defense-in-depth: Input → Dialog → Output → Runtime
+ * 2 camadas reais: Input → Output (`dialog` e `runtime` foram previstos neste
+ * cabeçalho e nunca implementados — etapa 176 removeu a promessa).
  * Reference: NeMo Guardrails (NVIDIA), LlamaFirewall (Meta), LLM Guard
  *
  * Etapas 173 e 174 do `docs/qa/04-PLANO.md` (item D-06 do inventário de regras).
@@ -269,10 +270,21 @@ serve(async (req) => {
     const { action, text, agent_id } = parsed.data;
 
     if (action === 'get_config') {
+      // Etapa 176: `get_config` devolvia so catalogo estatico — e mentia em duas
+      // listas. Rails rodam em `input`/`output` (ver RAIL_LAYERS do front);
+      // `dialog` e `runtime` foram previstos no cabecalho do arquivo e nunca
+      // implementados. Ficaram so os dois razoes honestos, e a policy efetiva
+      // (a salva, ou os defaults) vai em `effective_rules` — separado do
+      // `catalog`, que e so o vocabulario.
+      const regrasEfetivas = await lerRegras(supabase, agent_id);
       return jsonResponse(req, {
-        rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
-        layers: ['input', 'dialog', 'output', 'runtime'],
-        levels: ['relaxed', 'standard', 'strict', 'paranoid'],
+        effective_rules: regrasEfetivas,
+        catalog: {
+          rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
+          layers: ['input', 'output'],
+          actions: ['block', 'warn', 'log_only'],
+        },
+        used_defaults: !agent_id || regrasEfetivas === DEFAULT_RULES,
       });
     }
 
