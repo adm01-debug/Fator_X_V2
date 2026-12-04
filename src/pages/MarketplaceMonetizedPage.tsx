@@ -45,18 +45,19 @@ export default function MarketplaceMonetizedPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Marketplace Monetizado"
-        description="Publique skills e receba 70% de revenue share. Free, one-time ou subscription."
+        description="Publique skills e receba revenue share. Free, one-time ou subscription."
       />
 
       <InfoHint title="Como funciona">
-        Criadores recebem <strong>70%</strong> de cada venda, plataforma fica com <strong>30%</strong>. Pagamento mock nesta versão — Stripe Connect na próxima iteração.
+        Criadores recebem <strong>70%</strong> de cada venda, plataforma fica com <strong>30%</strong> — padrão da plataforma, definido por skill em{' '}
+        <code>skill_marketplace_meta.creator_payout_pct</code>. Pagamento mock nesta versão — Stripe Connect na próxima iteração.
       </InfoHint>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard icon={DollarSign} label="Receita marketplace" value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)} />
         <StatCard icon={Wallet} label="Seus ganhos" value={formatPrice(earnings?.total_payout_cents ?? 0)} accent />
         <StatCard icon={Download} label="Total instalações" value={totalInstalls.toLocaleString('pt-BR')} />
-        <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30" />
+        <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -122,7 +123,10 @@ export default function MarketplaceMonetizedPage() {
                 <div key={p.id} className="flex items-center justify-between p-3 bg-muted/30 rounded text-body-sm">
                   <div>
                     <div className="font-mono text-meta">{p.skill_id.slice(0, 8)}…</div>
-                    <div className="text-meta text-muted-foreground">{new Date(p.created_at).toLocaleDateString('pt-BR')} · {p.payment_provider}</div>
+                    <div className="text-meta text-muted-foreground flex items-center gap-1.5">
+                      {new Date(p.created_at).toLocaleDateString('pt-BR')} · {p.payment_provider}
+                      {p.payment_provider === 'mock' && MOCK_BADGE}
+                    </div>
                   </div>
                   <div className="text-right">
                     <div className="font-medium">{formatPrice(p.amount_cents)}</div>
@@ -137,7 +141,7 @@ export default function MarketplaceMonetizedPage() {
         <TabsContent value="creator" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <StatCard icon={DollarSign} label="Receita total" value={formatPrice(earnings?.total_revenue_cents ?? 0)} />
-            <StatCard icon={Wallet} label="Seu repasse (70%)" value={formatPrice(earnings?.total_payout_cents ?? 0)} accent />
+            <StatCard icon={Wallet} label="Seu repasse" value={formatPrice(earnings?.total_payout_cents ?? 0)} accent />
             <StatCard icon={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
           </div>
           <Card>
@@ -215,6 +219,16 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
   );
 }
 
+/**
+ * Etapa 182: a RPC `purchase_skill` grava `status='completed'` e
+ * `payment_provider='mock'` — não existe gateway de pagamento ligado. Sem este
+ * selo a tela afirma uma venda que não aconteceu; com ele, o estado do banco e o
+ * que o usuário lê coincidem. Mesma forma de AlertRuleEditor.tsx:38-41.
+ */
+const MOCK_BADGE = (
+  <Badge variant="outline" className="text-[9px] h-4 border-nexus-amber/40 text-nexus-amber">cobrança simulada</Badge>
+);
+
 function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [rating, setRating] = useState(5);
@@ -226,7 +240,11 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
   const buyMut = useMutation({
     mutationFn: () => purchaseSkill(skillId),
     onSuccess: (r) => {
-      toast.success(r.amount_cents === 0 ? 'Skill instalada!' : `Compra concluída — ${formatPrice(r.amount_cents)}`);
+      toast.success(
+        r.amount_cents === 0
+          ? 'Skill instalada!'
+          : `Compra registrada — ${formatPrice(r.amount_cents)}. Cobrança simulada: nenhum valor foi debitado.`,
+      );
       qc.invalidateQueries({ queryKey: ['mkt-purchases'] });
       qc.invalidateQueries({ queryKey: ['mkt-skills'] });
       qc.invalidateQueries({ queryKey: ['mkt-earnings'] });
@@ -281,6 +299,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                 <Button onClick={() => buyMut.mutate()} disabled={buyMut.isPending}>
                   {buyMut.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                   {skill.price_cents === 0 ? 'Instalar grátis' : `Comprar ${formatPrice(skill.price_cents)}`}
+                  {skill.price_cents > 0 && MOCK_BADGE}
                 </Button>
               </div>
 
