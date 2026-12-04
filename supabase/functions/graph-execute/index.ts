@@ -3,7 +3,14 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout, withRetry } from '../_shared/retry.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
-import { appendSkillsToPrompt, loadAgentSkills, type RuntimeSkill } from '../_shared/skills.ts';
+import {
+  appendSkillsAndSkillbookToPrompt,
+  loadAgentSkills,
+  loadAgentSkillbook,
+  recordSkillUsageOutcome,
+  type RuntimeSkill,
+  type SkillbookEntry,
+} from '../_shared/skills.ts';
 
 import {
   checkRateLimit,
@@ -220,8 +227,12 @@ Deno.serve(async (req) => {
     // Agente recusado nao resolve e o no roda com o prompt genérico, exatamente como
     // ja acontece hoje com agente apagado (:215-219) — nenhum caminho novo de erro.
     const skillsByAgent = new Map<string, RuntimeSkill[]>();
+    // Etapa 187: skillbook (habilidades aprendidas) por agente, carregado junto para
+    // não abrir uma leitura por nó dentro do loop.
+    const skillbookByAgent = new Map<string, SkillbookEntry[]>();
     for (const id of agentMap.keys()) {
       skillsByAgent.set(id, await loadAgentSkills(supabase, id));
+      skillbookByAgent.set(id, await loadAgentSkillbook(supabase, id));
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -241,10 +252,17 @@ Deno.serve(async (req) => {
         ? `You are ${agent.name}. ${agent.persona || ''}\nMission: ${agent.mission || ''}\nRole in workflow: ${node.role || node.label || 'agent'}`
         : `You are an agent in a multi-agent workflow. Role: ${node.role || node.label || 'process input'}`;
       const nodeSkills = node.agent_id ? (skillsByAgent.get(node.agent_id) ?? []) : [];
-      const systemPrompt = appendSkillsToPrompt(baseSystemPrompt, nodeSkills);
+      const systemPrompt = appendSkillsAndSkillbookToPrompt(
+        baseSystemPrompt,
+        nodeSkills,
+        node.agent_id ? (skillbookByAgent.get(node.agent_id) ?? []) : [],
+      );
 
       const { text, latency, cost_cents } = await callLLM(systemPrompt, currentInput);
       totalCost += cost_cents;
+      // Etapa 186: o nó concluiu, então as skills que estavam no prompt foram usadas
+      // com sucesso. Em linha (sem edge call) e com falha suave por skill.
+      await recordSkillUsageOutcome(supabase, node.agent_id ?? '', nodeSkills, true);
       trace.push({
         node_id: node.id,
         agent_id: node.agent_id ?? null,
