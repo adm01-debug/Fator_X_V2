@@ -3,6 +3,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { fromTable } from '@/lib/supabaseExtended';
 import { logger } from '@/lib/logger';
 
@@ -35,7 +36,7 @@ import type {
  */
 
 export async function encryptData(data: CredentialData): Promise<string> {
-  const { data: ref, error } = await supabase.rpc('vault_create_credential', {
+  const { data: ref, error } = await supabaseExternal.rpc('vault_create_credential', {
     _name: `credential-vault-${crypto.randomUUID()}`,
     _plaintext: JSON.stringify(data),
   });
@@ -45,14 +46,14 @@ export async function encryptData(data: CredentialData): Promise<string> {
 }
 
 export async function decryptData(ref: string): Promise<CredentialData> {
-  const { data: plaintext, error } = await supabase.rpc('vault_read_credential', { _ref: ref });
+  const { data: plaintext, error } = await supabaseExternal.rpc('vault_read_credential', { _ref: ref });
   if (error) throw error;
   if (typeof plaintext !== 'string') throw new Error('credencial indisponivel no Vault');
   return JSON.parse(plaintext) as CredentialData;
 }
 
 async function reencryptData(ref: string, data: CredentialData): Promise<string> {
-  const { data: next, error } = await supabase.rpc('vault_update_credential', {
+  const { data: next, error } = await supabaseExternal.rpc('vault_update_credential', {
     _ref: ref,
     _plaintext: JSON.stringify(data),
   });

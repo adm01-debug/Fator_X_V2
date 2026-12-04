@@ -48,9 +48,19 @@ Isso **não** autoriza escolher o client: quando houver, essa chamada deve usar 
 não reescreve nem revoga o 004.
 
 ### Verificação
-A regra é contada por `scripts/ci/adr006-ratchet.mjs` (baseline decrescente, escopo `src/services/` e
-`src/integrations/`; extensão para `hooks/`, `stores/`, `lib/` e `pages/` na etapa 162) e pelos testes de
-`src/test/architecture-dual-client.test.ts`.
+A regra vale em **todo** `src/` e é contada por `scripts/ci/adr006-ratchet.mjs` em dois escopos, cada um com
+baseline decrescente próprio em `scripts/ci/adr006-baseline.json`:
+
+- `baseline` — `src/services/` e `src/integrations/`. Chegou a **0** na etapa 162 (as oito últimas chamadas
+  eram `supabase.rpc` em `accountLockoutService`, `consentService`, `credentialVaultService` e
+  `notebookSearchService`, migradas para `supabaseExternal`). Qualquer ocorrência nova quebra a CI.
+- `baselineExtended` — `src/components/`, `src/hooks/`, `src/lib/`, `src/pages/` e `src/stores/`.
+  Está em 110 (etapa 162); a redução é da Onda 4.
+
+Casts (`supabase as Tipo`, inclusive multilinha) são resolvidos antes da contagem: conta a chamada real
+`.from(`/`.rpc(`, não a referência ao alias tipado. Comentários, `import type` e arquivos
+`*.test.*`/`*.spec.*` ficam de fora. Os testes de `src/test/architecture-dual-client.test.ts` cobrem a
+exceção nominal `isUserLockedOut`.
 
 ### Synchronization
 To ensure RLS works on the external client, the `AuthContext` must call `syncExternalAuth(session.access_token)` whenever the session changes.

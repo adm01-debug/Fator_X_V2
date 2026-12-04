@@ -18,7 +18,7 @@ function fixture() {
   return mkdtempSync(path.join(tmpdir(), "adr006-ratchet-"));
 }
 
-function preparar({ files = {}, baseline = 0 } = {}) {
+function preparar({ files = {}, baseline = 0, baselineExtended = 0 } = {}) {
   const root = fixture();
   mkdirSync(path.join(root, "src", "services"), { recursive: true });
   mkdirSync(path.join(root, "scripts", "ci"), { recursive: true });
@@ -29,7 +29,11 @@ function preparar({ files = {}, baseline = 0 } = {}) {
   }
   writeFileSync(
     path.join(root, "scripts", "ci", "adr006-baseline.json"),
-    JSON.stringify({ baseline, generatedAt: "2026-12-03", schemaVersion: 1 }, null, 2) + "\n",
+    JSON.stringify(
+      { baseline, baselineExtended, generatedAt: "2026-12-03", schemaVersion: 2 },
+      null,
+      2,
+    ) + "\n",
     "utf8",
   );
   cpSync(SCRIPT, path.join(root, "scripts", "ci", "adr006-ratchet.mjs"));
@@ -131,7 +135,7 @@ test("acima do baseline falha; abaixo passa e pede ajuste", () => {
   try {
     const r = rodar(segundo.root);
     assert.equal(r.status, 0);
-    assert.match(r.stdout, /1 chamada\(s\) migrada\(s\)/u);
+    assert.match(r.stdout, /1 chamada\(s\) migrada\(s\)\. Aperte o baseline/u);
   } finally {
     rmSync(segundo.root, { recursive: true, force: true });
   }
@@ -150,3 +154,88 @@ test("--update-baseline reescreve o baseline", () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// ---- escopo ampliado (etapa 162) ----
+
+test("hook com from() pelo client de auth falha pelo escopo ampliado", () => {
+  const { root } = preparar({
+    files: { "services/a.ts": "export const a = 1;\n", "hooks/useAlgo.ts": IMPORTA_CLIENT + "const q = supabase.from(\"t\");\n" },
+    baselineExtended: 0,
+  });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /src\/hooks\/useAlgo\.ts: 1/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("cast (supabase as unknown as {...}).from() e contado", () => {
+  const { root } = preparar({
+    files: {
+      "hooks/useCast.ts":
+        IMPORTA_CLIENT +
+        "const q = (supabase as unknown as { from: (t: string) => unknown }).from(\"t\");\n",
+    },
+    baselineExtended: 0,
+  });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /src\/hooks\/useCast\.ts: 1/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("alias tipado de supabase sem from() direto nao conta", () => {
+  const { root } = preparar({
+    files: {
+      "hooks/useCastLinha.ts":
+        IMPORTA_CLIENT +
+        "const sb = supabase as unknown as { from: (t: string) => unknown };\nconst q = sb.from(\"t\");\n",
+    },
+    baselineExtended: 0,
+  });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("stores, lib e pages no escopo ampliado; components tambem", () => {
+  const { root } = preparar({
+    files: {
+      "stores/store.ts": IMPORTA_CLIENT + "await supabase.rpc(\"r\");\n",
+      "lib/helper.ts": IMPORTA_CLIENT + "const q = supabase.from(\"t\");\n",
+      "pages/Pagina.tsx": IMPORTA_CLIENT + "const q = supabase.from(\"t\");\n",
+      "components/Card.tsx": IMPORTA_CLIENT + "const q = supabase.from(\"t\");\n",
+    },
+    baselineExtended: 3,
+  });
+  try {
+    const r = rodar(root);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /1 chamada\(s\) nova\(s\)/u);
+    assert.match(r.stderr, /src\/components\/Card\.tsx: 1/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("baseline sem baselineExtended falha, em vez de passar em silencio", () => {
+  const { root } = preparar({ files: { "services/a.ts": "export const a = 1;\n" } });
+  try {
+    const arquivo = path.join(root, "scripts", "ci", "adr006-baseline.json");
+    writeFileSync(arquivo, JSON.stringify({ baseline: 0, schemaVersion: 1 }) + "\n", "utf8");
+    const r = rodar(root);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /baselineExtended/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+

@@ -5,14 +5,16 @@
  * CREDENTIAL_TEMPLATES constant.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { encryptData, decryptData, CREDENTIAL_TEMPLATES } from '@/services/credentialVaultService';
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    rpc: vi.fn(),
     auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'u1' } } })) },
   },
+}));
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { rpc: vi.fn() },
 }));
 
 // encryptData / decryptData (Supabase Vault, server-side)
@@ -24,7 +26,7 @@ describe('credentialVaultService - credenciais no Vault do servidor', () => {
   beforeEach(() => {
     store.clear();
     rpcCalls = [];
-    vi.mocked(supabase.rpc).mockImplementation((async (
+    vi.mocked(supabaseExternal.rpc).mockImplementation((async (
       name: string,
       args: Record<string, unknown>,
     ) => {
@@ -93,14 +95,14 @@ describe('credentialVaultService - credenciais no Vault do servidor', () => {
   });
 
   it('rejeita referencia inexistente no Vault', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: null, error: null } as never);
+    vi.mocked(supabaseExternal.rpc).mockResolvedValueOnce({ data: null, error: null } as never);
     await expect(decryptData('vault:00000000-0000-0000-0000-000000000000')).rejects.toThrow(
       /indisponivel/,
     );
   });
 
   it('propaga erro da RPC', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValueOnce({
+    vi.mocked(supabaseExternal.rpc).mockResolvedValueOnce({
       data: null,
       error: { message: 'sem permissao' },
     } as never);

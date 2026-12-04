@@ -8,8 +8,10 @@ const rpcMock = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
-    rpc: (...args: unknown[]) => rpcMock(...args),
   },
+}));
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { rpc: (...args: unknown[]) => rpcMock(...args) },
 }));
 
 import { searchNotebookChunks } from '@/services/notebookSearchService';

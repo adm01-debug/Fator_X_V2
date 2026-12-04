@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type ConsentType =
   | 'terms_of_service'
@@ -35,7 +35,7 @@ export const CONSENT_LABELS: Record<ConsentType, string> = {
 export const REQUIRED_CONSENTS: ConsentType[] = ['terms_of_service', 'privacy_policy'];
 
 export async function listMyConsents(workspaceId: string | null): Promise<ConsentRecord[]> {
-  const { data, error } = await supabase.rpc('list_my_consents', { p_workspace: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('list_my_consents', { p_workspace: workspaceId });
   if (error) throw error;
   return (data ?? []) as ConsentRecord[];
 }
@@ -45,7 +45,7 @@ export async function setMyConsent(input: {
   granted: boolean;
   workspaceId: string | null;
 }): Promise<ConsentRecord> {
-  const { data, error } = await supabase.rpc('set_my_consent', {
+  const { data, error } = await supabaseExternal.rpc('set_my_consent', {
     p_consent_type: input.consentType,
     p_granted: input.granted,
     p_workspace: input.workspaceId,
