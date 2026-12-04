@@ -397,15 +397,17 @@ jobs:
         load-test,
         openapi-sync,
       ]
-    # Gate: sem SLACK_WEBHOOK_URL configurado o job era skip-implícito-falhando
-    # ("Specify secrets.SLACK_WEBHOOK_URL" → job vermelho em todo push com falha,
-    # poluindo o sinal de CI). Agora: sem secret → warning explícito, job verde.
+    # Etapa 103: falha de CI na main precisa avisar alguém. Antes, sem SLACK_WEBHOOK_URL o job
+    # saía verde com um ::warning:: em log que ninguém abre — ou seja, falha passava em silêncio.
+    # Agora a notificação é por issue: o GITHUB_TOKEN já existe, não há segredo a provisionar e
+    # não sai dado do sistema. Uma issue aberta POR BRANCH, reaberta em falha repetida, fechada
+    # quando a branch volta a ficar verde (job `resolve-ci-failure`), para a fila não crescer.
+    # Com SLACK_WEBHOOK_URL configurado, o Slack continua sendo enviado em paralelo.
     if: failure() && github.event_name == 'push'
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - name: Warn on missing Slack secret
-        if: env.SLACK_WEBHOOK_URL == ''
-        run: |
-          echo "::warning::SLACK_WEBHOOK_URL não configurado nos secrets do repositório — notificação de falha do CI não será enviada. Configure o secret para ativar o alerta."
       - name: Slack Notification
         if: env.SLACK_WEBHOOK_URL != ''
         uses: 8398a7/action-slack@v3
@@ -414,3 +416,72 @@ jobs:
           fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      - name: Open or reopen CI failure issue
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const ref = context.ref.replace('refs/heads/', '');
+            const title = `CI vermelha em \`${ref}\``;
+            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `A CI falhou na branch \`${ref}\`.`,
+              ``,
+              `- run: ${url}`,
+              `- commit: \`${context.sha.slice(0, 12)}\``,
+              `- workflow: ${context.workflow}`,
+              ``,
+              `Esta issue fecha sozinha quando a branch voltar a ficar verde.`,
+            ].join('\n');
+            const open = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: 'ci-failure', per_page: 100,
+            });
+            const existing = open.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, state: 'open' });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, body, labels: ['ci-failure'] });
+            }
+
+  resolve-ci-failure:
+    name: Close CI failure issue
+    runs-on: ubuntu-latest
+    # Espelha a lista de `needs` do notify-failure (inclusive ele, que é `always()`-like por ser
+    # condicional): só roda quando os demais terminaram e nenhum deles falhou/cancelou.
+    needs:
+      [
+        security-audit,
+        db-drift-check,
+        lint-and-typecheck,
+        unit-tests,
+        e2e-tests,
+        edge-contracts,
+        build,
+        lighthouse,
+        load-test,
+        openapi-sync,
+        notify-failure,
+      ]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name == 'push' }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Close open issue for this branch
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const ref = context.ref.replace('refs/heads/', '');
+            const title = `CI vermelha em \`${ref}\``;
+            const open = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: 'ci-failure', per_page: 100,
+            });
+            const existing = open.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: existing.number,
+                body: `CI voltou a ficar verde em \`${context.sha.slice(0, 12)}\` — fechando.`,
+              });
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, state: 'closed' });
+            }

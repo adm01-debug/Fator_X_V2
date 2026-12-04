@@ -1,7 +1,13 @@
 /**
  * Provedor de IA (chat) das edge functions: OpenRouter (API compatível com OpenAI).
  * Substitui o DeepSeek direto (DEEPSEEK_API_KEY) e o Lovable AI Gateway (LOVABLE_API_KEY),
- * que não existem mais no projeto. Hermes API é suportada via HERMES_API_KEY (+ HERMES_BASE_URL).
+ * que não existem mais no projeto.
+ *
+ * Hermes: o código existe, mas o provedor NÃO está provisionado (nem HERMES_API_KEY nem
+ * HERMES_BASE_URL existem nos secrets de Actions nem no runtime — etapa 105). Enquanto o
+ * segredo não existir, o elo simplesmente não entra na cadeia e o llm-gateway registra
+ * `provider_not_configured` uma vez por execução. A URL default vive só em HERMES_CHAT_COMPLETIONS_URL,
+ * para os dois pontos de uso não divergirem.
  *
  * Secret obrigatório: OPENROUTER_API_KEY.
  * Opcionais: OPENROUTER_MODEL (padrão deepseek/deepseek-chat-v3-0324) e
@@ -9,6 +15,10 @@
  */
 
 export const AI_CHAT_COMPLETIONS_URL = 'https://openrouter.ai/api/v1/chat/completions';
+
+/** URL do Hermes (provedor OpenAI-compatível). Única fonte do literal — etapa 105. */
+export const HERMES_CHAT_COMPLETIONS_URL = 'https://api.hermes.ai/v1/chat/completions';
+export const HERMES_API_KEY_ENV = 'HERMES_API_KEY';
 export const AI_API_KEY_ENV = 'OPENROUTER_API_KEY';
 
 // Modelos "topo de linha" vão para o modelo pro; o resto para o flash.
