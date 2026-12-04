@@ -382,6 +382,38 @@
       "reason": "Executado pelo job 'Verificação unitária dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho próprio; execução manual controlada, o dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-adr006-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/adr006-ratchet.mjs", "scripts/ci/adr006-ratchet.unit.mjs"],
+      "manual": ["node", "scripts/ci/adr006-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Rodado pelo job ratchets de .github/workflows/guards.yml e pelos testes de scripts/ci."
+    },
+    {
+      "id": "legacy-adr006-ratchet-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/adr006-ratchet.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/adr006-ratchet.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets."
+    },
+    {
+      "id": "legacy-math-random-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/math-random-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/math-random-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Rodado pelo job ratchets de .github/workflows/guards.yml e pelos testes de scripts/ci."
+    },
+    {
+      "id": "legacy-math-random-ratchet-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/math-random-ratchet.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/math-random-ratchet.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets."
+    },
+    {
       "id": "legacy-656f477405822bdd",
       "kind": "legacy",
       "files": ["scripts/ci/lint-ratchet.mjs"],
