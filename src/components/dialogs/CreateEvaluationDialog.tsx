@@ -25,14 +25,14 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
   const [useJudge, setUseJudge] = useState(false);
   const [judgeMode, setJudgeMode] = useState<'pointwise' | 'faithfulness'>('pointwise');
   const [agents, setAgents] = useState<Array<{ id: string; name: string }>>([]);
-  const [datasets, setDatasets] = useState<Array<{ id: string; name: string; case_count: number | null }>>([]);
+  const [datasets, setDatasets] = useState<Array<{ id: string; name: string | null; case_count: number | null }>>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const loadAgents = async () => {
     const agents = await listAgentsForSelect();
     setAgents(agents);
     const ds = await listEvaluationDatasets();
-    setDatasets(ds);
+    setDatasets(ds ?? []);
   };
 
   const handleCreate = async () => {

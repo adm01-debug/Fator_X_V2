@@ -2,6 +2,7 @@ import type { OracleResult, OracleMode } from '@/stores/oracleStore';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 export interface OracleHistoryEntry {
   id: string;
@@ -50,7 +51,7 @@ export async function saveOracleHistory(
       preset_name: presetName,
       chairman_model: chairmanModel,
       enable_thinking: enableThinking,
-      results: results as unknown as import("@/integrations/supabase/types").Json,
+      results: asJson(results),
       confidence_score: results.confidence_score,
       consensus_degree: results.consensus_degree,
       total_cost_usd: results.metrics.total_cost_usd,

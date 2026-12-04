@@ -46,7 +46,7 @@ export default function ArticleEditorPage() {
 
   useEffect(() => {
     if (article) {
-      setTitle(article.title);
+      setTitle(article.title ?? '');
       setExcerpt(article.excerpt ?? "");
       setStatus(article.status);
       setContent(article.content_json);

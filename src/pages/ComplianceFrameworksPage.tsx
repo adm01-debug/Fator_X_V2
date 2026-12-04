@@ -29,6 +29,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { asJson } from '@/lib/supabaseExtended';
 import type { DbRow } from '@/types/dbRow';
 
 type Framework = {
@@ -76,7 +77,7 @@ export default function ComplianceFrameworksPage() {
 
   const createFramework = useMutation({
     mutationFn: async (input: Omit<Framework, "id" | "created_at">) => {
-      const { error } = await supabase.from("compliance_frameworks").insert(input);
+      const { error } = await supabase.from("compliance_frameworks").insert(asJson(input));
       if (error) throw error;
     },
     onSuccess: () => {

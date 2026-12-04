@@ -1,3 +1,8 @@
+// deno-lint-ignore-file
+/* eslint-disable */
+// Roda no runtime Deno (edge function) e e importado por teste Vitest.
+declare const Deno: { readTextFile(path: URL | string): Promise<string> };
+
 /**
  * Etapa 038 do docs/qa/04-PLANO.md: o cron-executor montava o destino da requisicao
  * a partir de `cron_schedules.target_id` (texto livre, sem CHECK) e mandava a

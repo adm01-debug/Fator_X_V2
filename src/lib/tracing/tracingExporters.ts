@@ -2,9 +2,10 @@
  * Tracing — Exporters (fire-and-forget)
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import type { TraceData } from './tracingTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 let langfuseConfig: { url: string; publicKey: string } | null = null;
 
@@ -27,7 +28,7 @@ export async function exportToSupabase(trace: TraceData): Promise<void> {
         spans: trace.spans,
       },
     };
-    await fromTable('trace_events').insert(insertData);
+    await supabaseExternal.from('trace_events').insert(asJson(insertData));
   } catch (err: unknown) {
     logger.error('Trace export to Supabase failed', {
       trace_id: trace.trace_id,
@@ -84,7 +85,7 @@ export async function exportUsageRecord(trace: TraceData): Promise<void> {
     0,
   );
   try {
-    await fromTable('usage_records').insert({
+    await supabaseExternal.from('usage_records').insert({
       agent_id: trace.agent_id,
       record_type: 'llm_call',
       cost_usd: totalCost,

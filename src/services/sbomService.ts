@@ -111,7 +111,7 @@ export async function getSnapshotComponents(snapshotId: string): Promise<SBOMCom
     .eq("snapshot_id", snapshotId)
     .order("name");
   if (error) throw error;
-  return (data || []) as SBOMComponent[];
+  return (data || []) as unknown as SBOMComponent[];
 }
 
 export async function getSnapshotVulnerabilities(snapshotId: string): Promise<VulnerabilityFinding[]> {

@@ -414,7 +414,7 @@ export function CommandPalette() {
                   key={tool.id}
                   onSelect={() => go('/tools')}
                   className="gap-2"
-                  keywords={[tool.name, tool.type, 'ferramenta', 'integração']}
+                  keywords={[tool.name ?? '', tool.type ?? '', 'ferramenta', 'integração']}
                 >
                   <Puzzle className="h-4 w-4 text-nexus-amber" />
                   <span>{tool.name}</span>

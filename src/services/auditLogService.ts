@@ -9,8 +9,9 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
+import { asJson } from '@/lib/supabaseExtended';
 
 export type AuditAction =
   | 'delete'
@@ -89,10 +90,10 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
       reason: input.reason ?? null,
       status: input.status ?? 'success',
       metadata: input.metadata ?? {},
-      user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+      user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
     };
 
-    const { error } = await fromTable('audit_log').insert(entry);
+    const { error } = await supabaseExternal.from('audit_log').insert(asJson(entry));
 
     if (error) {
       logger.error('audit log insert failed', {
@@ -113,7 +114,7 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
  * AdminPage Audit Trail tab.
  */
 export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
-  const { data, error } = await fromTable('audit_log_safe')
+  const { data, error } = await supabaseExternal.from('audit_log_safe')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -122,7 +123,7 @@ export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
     logger.error('list audit entries failed', { error: error.message });
     return [];
   }
-  return (data ?? []) as AuditLogEntry[];
+  return (data ?? []) as unknown as AuditLogEntry[];
 }
 
 /**
@@ -133,7 +134,7 @@ export async function listAuditEntriesByAction(
   action: AuditAction,
   limit = 100
 ): Promise<AuditLogEntry[]> {
-  const { data, error } = await fromTable('audit_log_safe')
+  const { data, error } = await supabaseExternal.from('audit_log_safe')
     .select('*')
     .eq('action', action)
     .order('created_at', { ascending: false })
@@ -143,5 +144,5 @@ export async function listAuditEntriesByAction(
     logger.error('list audit entries by action failed', { error: error.message });
     return [];
   }
-  return (data ?? []) as AuditLogEntry[];
+  return (data ?? []) as unknown as AuditLogEntry[];
 }

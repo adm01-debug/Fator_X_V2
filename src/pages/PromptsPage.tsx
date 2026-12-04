@@ -45,13 +45,15 @@ export default function PromptsPage() {
   const agentMap = new Map(agents.map((a) => [a.id, a]));
   const grouped = new Map<string, (typeof prompts)[0]>();
   for (const p of prompts) {
-    if (!grouped.has(p.agent_id) || p.version > grouped.get(p.agent_id)!.version) {
+    if (!p.agent_id) continue;
+    const current = grouped.get(p.agent_id);
+    if (!current || (p.version ?? 0) > (current.version ?? 0)) {
       grouped.set(p.agent_id, p);
     }
   }
 
   const filteredPrompts = Array.from(grouped.values()).filter((p) => {
-    const agent = agentMap.get(p.agent_id);
+    const agent = p.agent_id ? agentMap.get(p.agent_id) : undefined;
     const agentName = agent?.name?.toLowerCase() || '';
     const summary = (p.change_summary || '').toLowerCase();
     return (
@@ -180,7 +182,7 @@ export default function PromptsPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredPrompts.map((p) => {
-                const agent = agentMap.get(p.agent_id);
+                const agent = p.agent_id ? agentMap.get(p.agent_id) : undefined;
                 return (
                   <div
                     key={p.id}
@@ -210,7 +212,7 @@ export default function PromptsPage() {
                                 v{p.version}
                               </Badge>
                               <span className="text-meta text-muted-foreground font-black uppercase tracking-widest">
-                                {new Date(p.created_at).toLocaleDateString('pt-BR')}
+                                {new Date(p.created_at ?? Date.now()).toLocaleDateString('pt-BR')}
                               </span>
                             </div>
                           </div>

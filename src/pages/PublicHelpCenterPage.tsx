@@ -121,7 +121,7 @@ function ArticleView({ helpCenterId, articleSlug }: { helpCenterId: string; arti
     <article className="max-w-3xl mx-auto">
       <h1 className="text-3xl font-heading font-bold text-foreground mb-3">{article.title}</h1>
       <div className="flex items-center gap-4 text-meta text-muted-foreground mb-6">
-        <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(article.updated_at).toLocaleDateString("pt-BR")}</span>
+        <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(article.updated_at ?? Date.now()).toLocaleDateString("pt-BR")}</span>
         <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{article.view_count} visualizações</span>
       </div>
       <div className="prose prose-invert max-w-none" dangerouslySetInnerHTML={toSafeHtml(article.content_html ?? "", "rich")} />
