@@ -1,9 +1,9 @@
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
-export type BcpCategory = "core" | "supporting" | "analytical" | "external";
-export type BcpCriticality = "tier_1" | "tier_2" | "tier_3" | "tier_4";
-export type BcpSystemStatus = "operational" | "degraded" | "down" | "retired";
-export type BcpTestType = "tabletop" | "walkthrough" | "simulation" | "full_failover";
+export type BcpCategory = 'core' | 'supporting' | 'analytical' | 'external';
+export type BcpCriticality = 'tier_1' | 'tier_2' | 'tier_3' | 'tier_4';
+export type BcpSystemStatus = 'operational' | 'degraded' | 'down' | 'retired';
+export type BcpTestType = 'tabletop' | 'walkthrough' | 'simulation' | 'full_failover';
 
 export interface BusinessSystem {
   id: string;
@@ -57,27 +57,29 @@ export interface BcpSummary {
 
 export async function listBusinessSystems(workspaceId: string): Promise<BusinessSystem[]> {
   const { data, error } = await supabaseExternal
-    .from("business_systems")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("criticality", { ascending: true })
-    .order("name", { ascending: true });
+    .from('business_systems')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('criticality', { ascending: true })
+    .order('name', { ascending: true });
   if (error) throw error;
-  return (data ?? []) as BusinessSystem[];
+  return (data ?? []) as unknown as BusinessSystem[];
 }
 
 export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
   const { data, error } = await supabaseExternal
-    .from("bcp_test_runs")
-    .select("*")
-    .eq("system_id", systemId)
-    .order("executed_at", { ascending: false });
+    .from('bcp_test_runs')
+    .select('*')
+    .eq('system_id', systemId)
+    .order('executed_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as BcpTestRun[];
 }
 
 export async function getBcpSummary(workspaceId: string): Promise<BcpSummary> {
-  const { data, error } = await supabaseExternal.rpc("get_bcp_summary", { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('get_bcp_summary', {
+    p_workspace_id: workspaceId,
+  });
   if (error) throw error;
   return (data ?? {}) as unknown as BcpSummary;
 }
@@ -95,12 +97,12 @@ export async function registerBusinessSystem(input: {
   owner_id?: string | null;
   recovery_strategy?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabaseExternal.rpc("register_business_system", {
+  const { data, error } = await supabaseExternal.rpc('register_business_system', {
     p_workspace_id: input.workspace_id,
     p_name: input.name,
     p_description: input.description ?? undefined,
-    p_category: input.category ?? "core",
-    p_criticality: input.criticality ?? "tier_3",
+    p_category: input.category ?? 'core',
+    p_criticality: input.criticality ?? 'tier_3',
     p_rto_minutes: input.rto_minutes ?? 240,
     p_rpo_minutes: input.rpo_minutes ?? 60,
     p_mtpd_hours: input.mtpd_hours ?? 24,
@@ -123,7 +125,7 @@ export async function recordBcpTest(input: {
   action_items?: string | null;
   notes?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabaseExternal.rpc("record_bcp_test", {
+  const { data, error } = await supabaseExternal.rpc('record_bcp_test', {
     p_system_id: input.system_id,
     p_test_type: input.test_type,
     p_scenario: input.scenario,
@@ -140,30 +142,36 @@ export async function recordBcpTest(input: {
 
 export async function updateSystemStatus(systemId: string, status: BcpSystemStatus): Promise<void> {
   const { error } = await supabaseExternal
-    .from("business_systems")
+    .from('business_systems')
     .update({ status })
-    .eq("id", systemId);
+    .eq('id', systemId);
   if (error) throw error;
 }
 
 // ============ Helpers ============
-export function isTestOverdue(system: Pick<BusinessSystem, "next_test_due" | "status">): boolean {
-  if (system.status === "retired") return false;
+export function isTestOverdue(system: Pick<BusinessSystem, 'next_test_due' | 'status'>): boolean {
+  if (system.status === 'retired') return false;
   if (!system.next_test_due) return true;
   return new Date(system.next_test_due) < new Date();
 }
 
-export function daysUntilTest(system: Pick<BusinessSystem, "next_test_due">): number | null {
+export function daysUntilTest(system: Pick<BusinessSystem, 'next_test_due'>): number | null {
   if (!system.next_test_due) return null;
   const ms = new Date(system.next_test_due).getTime() - Date.now();
   return Math.round(ms / 86_400_000);
 }
 
-export function isRtoBreach(test: Pick<BcpTestRun, "actual_rto_minutes">, system: Pick<BusinessSystem, "rto_minutes">): boolean {
+export function isRtoBreach(
+  test: Pick<BcpTestRun, 'actual_rto_minutes'>,
+  system: Pick<BusinessSystem, 'rto_minutes'>,
+): boolean {
   return test.actual_rto_minutes != null && test.actual_rto_minutes > system.rto_minutes;
 }
 
-export function isRpoBreach(test: Pick<BcpTestRun, "actual_rpo_minutes">, system: Pick<BusinessSystem, "rpo_minutes">): boolean {
+export function isRpoBreach(
+  test: Pick<BcpTestRun, 'actual_rpo_minutes'>,
+  system: Pick<BusinessSystem, 'rpo_minutes'>,
+): boolean {
   return test.actual_rpo_minutes != null && test.actual_rpo_minutes > system.rpo_minutes;
 }
 
@@ -175,10 +183,10 @@ export function formatDuration(minutes: number): string {
 }
 
 export const TIER_LABEL: Record<BcpCriticality, string> = {
-  tier_1: "Tier 1 — Crítico",
-  tier_2: "Tier 2 — Alto",
-  tier_3: "Tier 3 — Médio",
-  tier_4: "Tier 4 — Baixo",
+  tier_1: 'Tier 1 — Crítico',
+  tier_2: 'Tier 2 — Alto',
+  tier_3: 'Tier 3 — Médio',
+  tier_4: 'Tier 4 — Baixo',
 };
 
 export const TIER_CADENCE_DAYS: Record<BcpCriticality, number> = {
@@ -189,22 +197,22 @@ export const TIER_CADENCE_DAYS: Record<BcpCriticality, number> = {
 };
 
 export const CATEGORY_LABEL: Record<BcpCategory, string> = {
-  core: "Core",
-  supporting: "Suporte",
-  analytical: "Analítico",
-  external: "Externo",
+  core: 'Core',
+  supporting: 'Suporte',
+  analytical: 'Analítico',
+  external: 'Externo',
 };
 
 export const STATUS_LABEL: Record<BcpSystemStatus, string> = {
-  operational: "Operacional",
-  degraded: "Degradado",
-  down: "Indisponível",
-  retired: "Aposentado",
+  operational: 'Operacional',
+  degraded: 'Degradado',
+  down: 'Indisponível',
+  retired: 'Aposentado',
 };
 
 export const TEST_TYPE_LABEL: Record<BcpTestType, string> = {
-  tabletop: "Tabletop",
-  walkthrough: "Walkthrough",
-  simulation: "Simulação",
-  full_failover: "Failover completo",
+  tabletop: 'Tabletop',
+  walkthrough: 'Walkthrough',
+  simulation: 'Simulação',
+  full_failover: 'Failover completo',
 };

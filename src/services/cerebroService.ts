@@ -4,11 +4,13 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
 import { tieredSearch } from './contextTiersService';
 
 /** Hierarchical search via Context Tiers */
-export async function queryTiered(query: string, options?: { collectionId?: string; l0Limit?: number; l1Limit?: number; l2Limit?: number }) {
+export async function queryTiered(
+  query: string,
+  options?: { collectionId?: string; l0Limit?: number; l1Limit?: number; l2Limit?: number },
+) {
   return tieredSearch(query, options?.collectionId, options);
 }
 export async function getHealthScore() {
@@ -81,13 +83,15 @@ export async function invokeCerebroBrain(body: Record<string, unknown>) {
 /** Invoke cerebro-query edge function */
 export async function invokeCerebroQuery(body: Record<string, unknown>) {
   if (body.stream) {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/cerebro-query`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session?.access_token}`,
-        'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${session?.access_token}`,
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       },
       body: JSON.stringify(body),
     });
@@ -145,14 +149,16 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
 
     try {
       // Count knowledge bases tagged with this domain
-      const { count: kbCount } = await fromTable('knowledge_bases')
+      const { count: kbCount } = await supabaseExternal
+        .from('knowledge_bases')
         .select('*', { count: 'exact', head: true })
-        .eq('domain', domain);
+        .eq('name', domain);
 
       // Count documents linked to KBs in this domain (best-effort)
-      const { data: kbsInDomain } = await fromTable('knowledge_bases')
+      const { data: kbsInDomain } = await supabaseExternal
+        .from('knowledge_bases')
         .select('id')
-        .eq('domain', domain);
+        .eq('name', domain);
 
       const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);
 

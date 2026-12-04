@@ -37,9 +37,10 @@ export async function getModelPricing(
 
   const availablePricing = error || !pricingList ? [] : pricingList;
 
-  const sorted = [...availablePricing].sort(
-    (a, b) => b.model_pattern.length - a.model_pattern.length,
+  const withPattern = availablePricing.filter(
+    (p): p is typeof p & { model_pattern: string } => !!p.model_pattern,
   );
+  const sorted = [...withPattern].sort((a, b) => b.model_pattern.length - a.model_pattern.length);
   const match = sorted.find((p) => fullModel.toLowerCase().includes(p.model_pattern.toLowerCase()));
 
   if (!match) return null;
@@ -57,17 +58,22 @@ export async function getModelPricing(
  * Get all available pricing entries from DB
  */
 export async function getAllPricing(): Promise<ModelPricing[]> {
-  const { data, error } = await supabaseExternal.from('model_pricing').select('*').order('model_pattern');
+  const { data, error } = await supabaseExternal
+    .from('model_pricing')
+    .select('*')
+    .order('model_pattern');
 
   if (error || !data) return [];
 
-  return (data || []).map((p) => ({
-    provider: p.model_pattern.split('/')[0] || 'auto',
-    model: p.model_pattern,
-    inputPricePerMToken: Number(p.input_cost_per_1k) * 1000,
-    outputPricePerMToken: Number(p.output_cost_per_1k) * 1000,
-    lastUpdated: new Date().toISOString(),
-  }));
+  return (data || [])
+    .filter((p) => !!p.model_pattern)
+    .map((p) => ({
+      provider: (p.model_pattern ?? '').split('/')[0] || 'auto',
+      model: p.model_pattern ?? '',
+      inputPricePerMToken: Number(p.input_cost_per_1k) * 1000,
+      outputPricePerMToken: Number(p.output_cost_per_1k) * 1000,
+      lastUpdated: new Date().toISOString(),
+    }));
 }
 
 // BRL exchange rate (fixo, sem fonte em tempo real — a UI marca como referência)

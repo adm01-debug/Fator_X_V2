@@ -35,7 +35,9 @@ export const CONSENT_LABELS: Record<ConsentType, string> = {
 export const REQUIRED_CONSENTS: ConsentType[] = ['terms_of_service', 'privacy_policy'];
 
 export async function listMyConsents(workspaceId: string | null): Promise<ConsentRecord[]> {
-  const { data, error } = await supabaseExternal.rpc('list_my_consents', { p_workspace: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('list_my_consents', {
+    p_workspace: workspaceId ?? undefined,
+  });
   if (error) throw error;
   return (data ?? []) as ConsentRecord[];
 }
@@ -48,8 +50,8 @@ export async function setMyConsent(input: {
   const { data, error } = await supabaseExternal.rpc('set_my_consent', {
     p_consent_type: input.consentType,
     p_granted: input.granted,
-    p_workspace: input.workspaceId,
+    p_workspace: input.workspaceId ?? undefined,
   });
   if (error) throw error;
-  return data as ConsentRecord;
+  return data as unknown as ConsentRecord;
 }

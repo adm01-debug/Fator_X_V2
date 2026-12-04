@@ -32,6 +32,8 @@ import type {
   CreateWebhookInput,
   WebhookTestResult,
 } from './types/webhookTriggerTypes';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -170,7 +172,11 @@ export async function createWebhook(input: CreateWebhookInput): Promise<WebhookE
     created_by: userId,
   };
 
-  const { data, error } = await fromTable('webhook_endpoints').insert(record).select('id').single();
+  const { data, error } = await supabaseExternal
+    .from('webhook_endpoints')
+    .insert(asJson(record))
+    .select('id')
+    .single();
   if (error) throw error;
   return (await getWebhook((data as { id: string }).id)) as WebhookEndpoint;
 }
@@ -207,8 +213,9 @@ export async function updateWebhook(
   id: string,
   updates: Partial<CreateWebhookInput> & { status?: WebhookStatus },
 ): Promise<WebhookEndpoint> {
-  const { data, error } = await fromTable('webhook_endpoints')
-    .update({ ...updates, updated_at: new Date().toISOString() })
+  const { data, error } = await supabaseExternal
+    .from('webhook_endpoints')
+    .update(asJson({ ...updates, updated_at: new Date().toISOString() }))
     .eq('id', id)
     .select('id')
     .single();
@@ -232,7 +239,7 @@ export async function regenerateSecret(id: string): Promise<{ rotated: true }> {
 }
 
 export async function deleteWebhook(id: string): Promise<void> {
-  const { error } = await fromTable('webhook_endpoints').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('webhook_endpoints').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -244,8 +251,9 @@ export async function logWebhookEvent(
   webhookId: string,
   event: Omit<WebhookEvent, 'id' | 'webhook_id' | 'created_at'>,
 ): Promise<WebhookEvent> {
-  const { data, error } = await fromTable('webhook_events')
-    .insert({ ...event, webhook_id: webhookId })
+  const { data, error } = await supabaseExternal
+    .from('webhook_events')
+    .insert(asJson({ ...event, webhook_id: webhookId }))
     .select()
     .single();
   if (error) throw error;
@@ -259,7 +267,8 @@ export async function getWebhookEvents(
   webhookId: string,
   limit: number = 100,
 ): Promise<WebhookEvent[]> {
-  const { data, error } = await fromTable('webhook_events')
+  const { data, error } = await supabaseExternal
+    .from('webhook_events')
     .select('*')
     .eq('webhook_id', webhookId)
     .order('created_at', { ascending: false })

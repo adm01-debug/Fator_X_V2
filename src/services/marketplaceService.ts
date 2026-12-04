@@ -4,7 +4,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { fromTable, rpcCall } from '@/lib/supabaseExtended';
+import { rpcCall } from '@/lib/supabaseExtended';
 
 export interface MarketplaceSkill {
   id: string;
@@ -110,7 +110,14 @@ function mergeMeta(skill: SkillRow, meta: SkillMetaRow | undefined): Marketplace
 }
 
 export async function listSkills(filters: ListSkillsFilters = {}): Promise<MarketplaceSkill[]> {
-  const { category, search, pricing = 'all', minRating = 0, sort = 'popular', limit = 60 } = filters;
+  const {
+    category,
+    search,
+    pricing = 'all',
+    minRating = 0,
+    sort = 'popular',
+    limit = 60,
+  } = filters;
 
   let q = supabaseExternal.from('skill_registry').select('*').eq('is_public', true).limit(limit);
   if (category && category !== 'all') q = q.eq('category', category);
@@ -123,9 +130,12 @@ export async function listSkills(filters: ListSkillsFilters = {}): Promise<Marke
   const ids = (skills ?? []).map((s) => s.id);
   if (ids.length === 0) return [];
 
-  const { data: metas } = await fromTable('skill_marketplace_meta').select('*').in('skill_id', ids);
+  const { data: metas } = await supabaseExternal
+    .from('skill_marketplace_meta')
+    .select('*')
+    .in('skill_id', ids);
   const byId = new Map<string, SkillMetaRow>(
-    ((metas ?? []) as unknown as SkillMetaRow[]).map((m) => [m.skill_id, m])
+    ((metas ?? []) as unknown as SkillMetaRow[]).map((m) => [m.skill_id, m]),
   );
 
   let merged = ((skills ?? []) as unknown as SkillRow[]).map((s) => mergeMeta(s, byId.get(s.id)));
@@ -144,65 +154,90 @@ export async function getSkill(skillId: string): Promise<MarketplaceSkill | null
     .maybeSingle();
   if (error) throw error;
   if (!skill) return null;
-  const { data: meta } = await fromTable('skill_marketplace_meta')
+  const { data: meta } = await supabaseExternal
+    .from('skill_marketplace_meta')
     .select('*')
     .eq('skill_id', skillId)
     .maybeSingle();
-  return mergeMeta(skill, meta);
+  return mergeMeta(skill as unknown as SkillRow, meta as unknown as SkillMetaRow);
 }
 
-export async function purchaseSkill(skillId: string): Promise<{ purchase_id: string; amount_cents: number }> {
+export async function purchaseSkill(
+  skillId: string,
+): Promise<{ purchase_id: string; amount_cents: number }> {
   const { data, error } = await rpcCall('purchase_skill', { p_skill_id: skillId });
   if (error) throw new Error(error.message);
   return data as { purchase_id: string; amount_cents: number };
 }
 
 export async function listReviews(skillId: string): Promise<SkillReview[]> {
-  const { data, error } = await fromTable('skill_reviews')
+  const { data, error } = await supabaseExternal
+    .from('skill_reviews')
     .select('*')
     .eq('skill_id', skillId)
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []) as SkillReview[];
+  return (data ?? []) as unknown as SkillReview[];
 }
 
-export async function submitReview(skillId: string, rating: number, comment: string): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+export async function submitReview(
+  skillId: string,
+  rating: number,
+  comment: string,
+): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Login necessário');
-  const { error } = await fromTable('skill_reviews').upsert(
-    { skill_id: skillId, reviewer_id: user.id, rating, comment: comment || null },
-    { onConflict: 'skill_id,reviewer_id' }
-  );
+  const { error } = await supabaseExternal
+    .from('skill_reviews')
+    .upsert(
+      { skill_id: skillId, reviewer_id: user.id, rating, comment: comment || null },
+      { onConflict: 'skill_id,reviewer_id' },
+    );
   if (error) throw new Error(error.message);
 }
 
 export async function getMyPurchases(): Promise<SkillPurchase[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return [];
-  const { data, error } = await fromTable('skill_purchases')
+  const { data, error } = await supabaseExternal
+    .from('skill_purchases')
     .select('*')
     .eq('buyer_id', user.id)
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []) as SkillPurchase[];
+  return (data ?? []) as unknown as SkillPurchase[];
 }
 
 export async function getCreatorEarnings(): Promise<CreatorEarnings> {
   const { data, error } = await rpcCall('get_creator_earnings', {});
   if (error) throw new Error(error.message);
-  return (data as CreatorEarnings) ?? { total_sales: 0, total_revenue_cents: 0, total_payout_cents: 0, total_fees_cents: 0 };
+  return (
+    (data as unknown as CreatorEarnings) ?? {
+      total_sales: 0,
+      total_revenue_cents: 0,
+      total_payout_cents: 0,
+      total_fees_cents: 0,
+    }
+  );
 }
 
 export async function getCreatorSales(): Promise<SkillPurchase[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return [];
-  const { data, error } = await fromTable('skill_purchases')
+  const { data, error } = await supabaseExternal
+    .from('skill_purchases')
     .select('*')
     .eq('creator_id', user.id)
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw new Error(error.message);
-  return (data ?? []) as SkillPurchase[];
+  return (data ?? []) as unknown as SkillPurchase[];
 }
 
 export async function upsertSkillMeta(input: {
@@ -210,12 +245,13 @@ export async function upsertSkillMeta(input: {
   price_cents: number;
   pricing_model: 'free' | 'one_time' | 'subscription';
 }): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Login necessário');
-  const { error } = await fromTable('skill_marketplace_meta').upsert(
-    { ...input, creator_id: user.id },
-    { onConflict: 'skill_id' }
-  );
+  const { error } = await supabaseExternal
+    .from('skill_marketplace_meta')
+    .upsert({ ...input, creator_id: user.id }, { onConflict: 'skill_id' });
   if (error) throw new Error(error.message);
 }
 

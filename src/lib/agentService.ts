@@ -167,8 +167,8 @@ export async function getAgent(id: string): Promise<AgentConfig> {
     status: (data.status || 'draft') as AgentConfig['status'],
     version: data.version || 1,
     tags: data.tags || [],
-    created_at: data.created_at,
-    updated_at: data.updated_at,
+    created_at: data.created_at ?? undefined,
+    updated_at: data.updated_at ?? undefined,
   };
 }
 
@@ -222,7 +222,12 @@ export async function saveAgent(agent: AgentConfig): Promise<AgentConfig> {
       .select('id, created_at, updated_at')
       .single();
     if (error) throw error;
-    return { ...agent, id: data!.id, created_at: data!.created_at, updated_at: data!.updated_at };
+    return {
+      ...agent,
+      id: data!.id,
+      created_at: data!.created_at ?? undefined,
+      updated_at: data!.updated_at ?? undefined,
+    };
   }
 }
 

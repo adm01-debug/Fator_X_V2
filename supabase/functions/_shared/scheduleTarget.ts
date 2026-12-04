@@ -1,3 +1,8 @@
+// deno-lint-ignore-file
+
+// Roda no runtime Deno (edge function) e e importado por teste Vitest.
+declare const Deno: { readTextFile(path: URL | string): Promise<string> };
+
 /**
  * Etapa 038 do docs/qa/04-PLANO.md: o cron-executor montava o destino da requisicao
  * a partir de `cron_schedules.target_id` (texto livre, sem CHECK) e mandava a
@@ -45,7 +50,10 @@ export function isPrivateHost(hostname: string): boolean {
  * conhece. O manifesto e a fonte da verdade versionada (etapa 032); nome fora
  * dele nao pode ser alvo, nem agora nem depois de um rename.
  */
-export function isKnownEdgeFunction(targetId: string, knownFunctions: ReadonlySet<string>): boolean {
+export function isKnownEdgeFunction(
+  targetId: string,
+  knownFunctions: ReadonlySet<string>,
+): boolean {
   return FUNCTION_NAME_RE.test(targetId) && knownFunctions.has(targetId);
 }
 

@@ -2,6 +2,7 @@ import type { OracleResult, OracleMode } from '@/stores/oracleStore';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 export interface OracleHistoryEntry {
   id: string;
@@ -37,7 +38,9 @@ export async function saveOracleHistory(
   enableThinking: boolean,
   results: OracleResult,
 ) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return null;
 
   const { data, error } = await supabaseExternal
@@ -50,7 +53,7 @@ export async function saveOracleHistory(
       preset_name: presetName,
       chairman_model: chairmanModel,
       enable_thinking: enableThinking,
-      results: results as unknown as import("@/integrations/supabase/types").Json,
+      results: asJson(results),
       confidence_score: results.confidence_score,
       consensus_degree: results.consensus_degree,
       total_cost_usd: results.metrics.total_cost_usd,
@@ -65,7 +68,9 @@ export async function saveOracleHistory(
   return data;
 }
 
-export async function fetchOracleHistory(filters: HistoryFilters = {}): Promise<OracleHistoryEntry[]> {
+export async function fetchOracleHistory(
+  filters: HistoryFilters = {},
+): Promise<OracleHistoryEntry[]> {
   let query = supabaseExternal
     .from('oracle_history')
     .select('*')
@@ -78,15 +83,15 @@ export async function fetchOracleHistory(filters: HistoryFilters = {}): Promise<
   if (filters.dateTo) query = query.lte('created_at', filters.dateTo);
 
   const { data, error } = await query;
-  if (error) { logger.error('Failed to fetch oracle history', { error: error.message }); return []; }
+  if (error) {
+    logger.error('Failed to fetch oracle history', { error: error.message });
+    return [];
+  }
   return (data || []) as unknown as OracleHistoryEntry[];
 }
 
 export async function deleteOracleHistory(id: string) {
-  const { error } = await supabaseExternal
-    .from('oracle_history')
-    .delete()
-    .eq('id', id);
+  const { error } = await supabaseExternal.from('oracle_history').delete().eq('id', id);
   if (error) logger.error('Failed to delete oracle history', { error: error.message });
   return !error;
 }

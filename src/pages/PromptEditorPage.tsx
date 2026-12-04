@@ -68,7 +68,7 @@ export default function PromptEditorPage() {
 
   useEffect(() => {
     if (activeVersion) {
-      setContent(activeVersion.content);
+      setContent(activeVersion.content ?? '');
       setSummary('');
       setDirty(false);
     }
@@ -424,7 +424,7 @@ export default function PromptEditorPage() {
                               )}
                             </div>
                             <p className="text-meta text-muted-foreground font-mono">
-                              {new Date(v.created_at).toLocaleString('pt-BR')}
+                              {new Date(v.created_at ?? Date.now()).toLocaleString('pt-BR')}
                             </p>
                           </div>
                         </div>
@@ -494,7 +494,10 @@ export default function PromptEditorPage() {
 
                   <div className="flex-1 p-6 rounded-3xl bg-secondary/20 border border-border/10 font-mono text-[13px] leading-relaxed overflow-auto max-h-[500px] scrollbar-thin">
                     {(() => {
-                      const diffs = diffLines(activeVersion?.content || '', diffVersion.content);
+                      const diffs = diffLines(
+                        activeVersion?.content || '',
+                        diffVersion.content ?? '',
+                      );
                       return diffs.map((d, idx: number) => (
                         <div
                           key={idx}

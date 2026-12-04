@@ -2,33 +2,48 @@
  * Compliance Frameworks & Controls — catálogo de frameworks (SOC2, ISO27001, LGPD…),
  * seus controles associados e evidências coletadas.
  */
-import { useMemo, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { Plus, ShieldCheck, ListChecks, Loader2, Trash2, FileText } from "lucide-react";
-import { toast } from "sonner";
+import { useMemo, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Plus, ShieldCheck, ListChecks, Loader2, Trash2, FileText } from 'lucide-react';
+import { toast } from 'sonner';
 
-import { supabase } from "@/integrations/supabase/client";
-import { complianceService } from "@/services/complianceService";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from '@/integrations/supabase/client';
+import { complianceService } from '@/services/complianceService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog";
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { asJson } from '@/lib/supabaseExtended';
 import type { DbRow } from '@/types/dbRow';
 
 type Framework = {
@@ -59,7 +74,7 @@ export default function ComplianceFrameworksPage() {
   const [ctrlOpen, setCtrlOpen] = useState(false);
 
   const { data: frameworks, isLoading } = useQuery({
-    queryKey: ["compliance_frameworks"],
+    queryKey: ['compliance_frameworks'],
     queryFn: async () => complianceService.listFrameworks(),
   });
 
@@ -69,32 +84,32 @@ export default function ComplianceFrameworksPage() {
   );
 
   const { data: controls } = useQuery({
-    queryKey: ["compliance_controls", selected?.id],
+    queryKey: ['compliance_controls', selected?.id],
     enabled: !!selected?.id,
     queryFn: async () => complianceService.listControls(selected!.id),
   });
 
   const createFramework = useMutation({
-    mutationFn: async (input: Omit<Framework, "id" | "created_at">) => {
-      const { error } = await supabase.from("compliance_frameworks").insert(input);
+    mutationFn: async (input: Omit<Framework, 'id' | 'created_at'>) => {
+      const { error } = await supabase.from('compliance_frameworks').insert(asJson(input));
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Framework criado");
-      qc.invalidateQueries({ queryKey: ["compliance_frameworks"] });
+      toast.success('Framework criado');
+      qc.invalidateQueries({ queryKey: ['compliance_frameworks'] });
       setFwOpen(false);
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const createControl = useMutation({
-    mutationFn: async (input: Omit<Control, "id" | "created_at">) => {
-      const { error } = await supabase.from("compliance_controls").insert([input]);
+    mutationFn: async (input: Omit<Control, 'id' | 'created_at'>) => {
+      const { error } = await supabase.from('compliance_controls').insert([input]);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Controle adicionado");
-      qc.invalidateQueries({ queryKey: ["compliance_controls", selected?.id] });
+      toast.success('Controle adicionado');
+      qc.invalidateQueries({ queryKey: ['compliance_controls', selected?.id] });
       setCtrlOpen(false);
     },
     onError: (e: Error) => toast.error(e.message),
@@ -102,12 +117,12 @@ export default function ComplianceFrameworksPage() {
 
   const deleteControl = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("compliance_controls").delete().eq("id", id);
+      const { error } = await supabase.from('compliance_controls').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Controle removido");
-      qc.invalidateQueries({ queryKey: ["compliance_controls", selected?.id] });
+      toast.success('Controle removido');
+      qc.invalidateQueries({ queryKey: ['compliance_controls', selected?.id] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -123,13 +138,19 @@ export default function ComplianceFrameworksPage() {
       <PageHeader
         title="Frameworks de Compliance"
         description="Catálogo de frameworks regulatórios, controles e evidências (SOC2, ISO27001, LGPD, HIPAA)."
-        
+
         actions={
           <Dialog open={fwOpen} onOpenChange={setFwOpen}>
             <DialogTrigger asChild>
-              <Button><Plus className="mr-2 h-4 w-4" />Novo Framework</Button>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                Novo Framework
+              </Button>
             </DialogTrigger>
-            <FrameworkDialog onSubmit={(v) => createFramework.mutate(v)} pending={createFramework.isPending} />
+            <FrameworkDialog
+              onSubmit={(v) => createFramework.mutate(v)}
+              pending={createFramework.isPending}
+            />
           </Dialog>
         }
       />
@@ -142,14 +163,17 @@ export default function ComplianceFrameworksPage() {
             <ShieldCheck className="mx-auto h-12 w-12 text-muted-foreground" />
             <p className="text-muted-foreground">Nenhum framework cadastrado ainda.</p>
             <Button onClick={() => setFwOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />Criar primeiro framework
+              <Plus className="mr-2 h-4 w-4" />
+              Criar primeiro framework
             </Button>
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
           <Card>
-            <CardHeader><CardTitle className="text-body">Frameworks</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-body">Frameworks</CardTitle>
+            </CardHeader>
             <CardContent className="space-y-2">
               {frameworks.map((fw) => (
                 <button
@@ -157,13 +181,17 @@ export default function ComplianceFrameworksPage() {
                   onClick={() => setSelectedId(fw.id)}
                   className={`w-full text-left p-3 rounded-lg border transition-colors ${
                     selected?.id === fw.id
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:bg-muted/50"
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border hover:bg-muted/50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-body-sm">{fw.code}</span>
-                    {fw.version && <Badge variant="outline" className="text-meta">v{fw.version}</Badge>}
+                    {fw.version && (
+                      <Badge variant="outline" className="text-meta">
+                        v{fw.version}
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-meta text-muted-foreground mt-1 line-clamp-2">{fw.name}</p>
                 </button>
@@ -178,12 +206,17 @@ export default function ComplianceFrameworksPage() {
                   <div>
                     <CardTitle>{selected.name}</CardTitle>
                     {selected.description && (
-                      <p className="text-body-sm text-muted-foreground mt-1">{selected.description}</p>
+                      <p className="text-body-sm text-muted-foreground mt-1">
+                        {selected.description}
+                      </p>
                     )}
                   </div>
                   <Dialog open={ctrlOpen} onOpenChange={setCtrlOpen}>
                     <DialogTrigger asChild>
-                      <Button size="sm"><Plus className="mr-2 h-4 w-4" />Controle</Button>
+                      <Button size="sm">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Controle
+                      </Button>
                     </DialogTrigger>
                     <ControlDialog
                       frameworkId={selected.id}
@@ -201,7 +234,10 @@ export default function ComplianceFrameworksPage() {
                       <ListChecks className="mr-2 h-4 w-4" />
                       Controles ({controls?.length ?? 0})
                     </TabsTrigger>
-                    <TabsTrigger value="meta"><FileText className="mr-2 h-4 w-4" />Detalhes</TabsTrigger>
+                    <TabsTrigger value="meta">
+                      <FileText className="mr-2 h-4 w-4" />
+                      Detalhes
+                    </TabsTrigger>
                   </TabsList>
                   <TabsContent value="controls" className="mt-4">
                     {!controls || controls.length === 0 ? (
@@ -224,7 +260,7 @@ export default function ComplianceFrameworksPage() {
                             <TableRow key={c.id}>
                               <TableCell className="font-mono text-meta">{c.code}</TableCell>
                               <TableCell>
-                                {c.category ? <Badge variant="secondary">{c.category}</Badge> : "—"}
+                                {c.category ? <Badge variant="secondary">{c.category}</Badge> : '—'}
                               </TableCell>
                               <TableCell className="max-w-md">
                                 <div className="font-medium text-body-sm">{c.title}</div>
@@ -236,8 +272,12 @@ export default function ComplianceFrameworksPage() {
                               </TableCell>
                               <TableCell>
                                 {c.evidence_type ? (
-                                  <Badge variant="outline" className="text-meta">{c.evidence_type}</Badge>
-                                ) : "—"}
+                                  <Badge variant="outline" className="text-meta">
+                                    {c.evidence_type}
+                                  </Badge>
+                                ) : (
+                                  '—'
+                                )}
                               </TableCell>
                               <TableCell>
                                 <Button
@@ -256,10 +296,22 @@ export default function ComplianceFrameworksPage() {
                     )}
                   </TabsContent>
                   <TabsContent value="meta" className="mt-4 space-y-2 text-body-sm">
-                    <div><span className="text-muted-foreground">Código:</span> <span className="font-mono">{selected.code}</span></div>
-                    <div><span className="text-muted-foreground">Versão:</span> {selected.version ?? "—"}</div>
-                    <div><span className="text-muted-foreground">Criado em:</span> {format(new Date(selected.created_at), "PPP", { locale: ptBR })}</div>
-                    <div><span className="text-muted-foreground">Categorias detectadas:</span> {categories.length ? categories.join(", ") : "—"}</div>
+                    <div>
+                      <span className="text-muted-foreground">Código:</span>{' '}
+                      <span className="font-mono">{selected.code}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Versão:</span>{' '}
+                      {selected.version ?? '—'}
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Criado em:</span>{' '}
+                      {format(new Date(selected.created_at), 'PPP', { locale: ptBR })}
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Categorias detectadas:</span>{' '}
+                      {categories.length ? categories.join(', ') : '—'}
+                    </div>
                   </TabsContent>
                 </Tabs>
               </CardContent>
@@ -272,26 +324,37 @@ export default function ComplianceFrameworksPage() {
 }
 
 function FrameworkDialog({
-  onSubmit, pending,
+  onSubmit,
+  pending,
 }: {
   onSubmit: (v: DbRow) => void;
   pending: boolean;
 }) {
-  const [code, setCode] = useState("");
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [version, setVersion] = useState("");
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [version, setVersion] = useState('');
   return (
     <DialogContent>
-      <DialogHeader><DialogTitle>Novo Framework</DialogTitle></DialogHeader>
+      <DialogHeader>
+        <DialogTitle>Novo Framework</DialogTitle>
+      </DialogHeader>
       <div className="space-y-3">
         <div>
           <Label>Código *</Label>
-          <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="SOC2, ISO27001, LGPD" />
+          <Input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="SOC2, ISO27001, LGPD"
+          />
         </div>
         <div>
           <Label>Nome *</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="SOC 2 Type II" />
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="SOC 2 Type II"
+          />
         </div>
         <div>
           <Label>Versão</Label>
@@ -305,11 +368,14 @@ function FrameworkDialog({
       <DialogFooter>
         <Button
           disabled={!code || !name || pending}
-          onClick={() => onSubmit({
-            code, name,
-            description: description || null,
-            version: version || null,
-          })}
+          onClick={() =>
+            onSubmit({
+              code,
+              name,
+              description: description || null,
+              version: version || null,
+            })
+          }
         >
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Criar
@@ -320,22 +386,27 @@ function FrameworkDialog({
 }
 
 function ControlDialog({
-  frameworkId, categories, onSubmit, pending,
+  frameworkId,
+  categories,
+  onSubmit,
+  pending,
 }: {
   frameworkId: string;
   categories: string[];
-  onSubmit: (v: Omit<Control, "id" | "created_at">) => void;
+  onSubmit: (v: Omit<Control, 'id' | 'created_at'>) => void;
   pending: boolean;
 }) {
-  const [code, setCode] = useState("");
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
-  const [evidenceType, setEvidenceType] = useState<string>("manual");
+  const [code, setCode] = useState('');
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('');
+  const [description, setDescription] = useState('');
+  const [evidenceType, setEvidenceType] = useState<string>('manual');
 
   return (
     <DialogContent>
-      <DialogHeader><DialogTitle>Novo Controle</DialogTitle></DialogHeader>
+      <DialogHeader>
+        <DialogTitle>Novo Controle</DialogTitle>
+      </DialogHeader>
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -345,7 +416,9 @@ function ControlDialog({
           <div>
             <Label>Tipo de Evidência</Label>
             <Select value={evidenceType} onValueChange={setEvidenceType}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="manual">Manual</SelectItem>
                 <SelectItem value="auto_query">Auto (SQL)</SelectItem>
@@ -358,7 +431,11 @@ function ControlDialog({
         </div>
         <div>
           <Label>Título *</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Controle de acesso lógico" />
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Controle de acesso lógico"
+          />
         </div>
         <div>
           <Label>Categoria</Label>
@@ -369,7 +446,9 @@ function ControlDialog({
             list="cat-suggestions"
           />
           <datalist id="cat-suggestions">
-            {categories.map((c) => <option key={c} value={c} />)}
+            {categories.map((c) => (
+              <option key={c} value={c} />
+            ))}
           </datalist>
         </div>
         <div>
@@ -380,14 +459,17 @@ function ControlDialog({
       <DialogFooter>
         <Button
           disabled={!code || !title || pending}
-          onClick={() => onSubmit({
-            framework_id: frameworkId,
-            code, title,
-            category: category || "",
-            description: description || null,
-            evidence_type: evidenceType,
-            auto_check_query: null,
-          })}
+          onClick={() =>
+            onSubmit({
+              framework_id: frameworkId,
+              code,
+              title,
+              category: category || '',
+              description: description || null,
+              evidence_type: evidenceType,
+              auto_check_query: null,
+            })
+          }
         >
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Adicionar

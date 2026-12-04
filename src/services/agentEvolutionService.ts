@@ -47,20 +47,23 @@ export async function learnSkill(
   skillName: string,
   description: string,
   pattern: string,
-  _traceId?: string
+  _traceId?: string,
 ): Promise<AgentSkill> {
   const { data, error } = await supabaseExternal
     .from('agent_skills')
-    .upsert({
-      agent_id: agentId,
-      skill_name: skillName,
-      description,
-      pattern,
-      success_count: 1,
-      failure_count: 0,
-      confidence: 0.6,
-      source_trace_id: _traceId ?? null,
-    }, { onConflict: 'agent_id,skill_name' })
+    .upsert(
+      {
+        agent_id: agentId,
+        skill_name: skillName,
+        description,
+        pattern,
+        success_count: 1,
+        failure_count: 0,
+        confidence: 0.6,
+        source_trace_id: _traceId ?? null,
+      },
+      { onConflict: 'agent_id,skill_name' },
+    )
     .select()
     .single();
   if (error) throw error;
@@ -68,10 +71,7 @@ export async function learnSkill(
 }
 
 // Update skill confidence after execution
-export async function updateSkillOutcome(
-  skillId: string,
-  success: boolean
-): Promise<void> {
+export async function updateSkillOutcome(skillId: string, success: boolean): Promise<void> {
   const { data: skill } = await supabaseExternal
     .from('agent_skills')
     .select('*')
@@ -79,8 +79,8 @@ export async function updateSkillOutcome(
     .single();
 
   if (skill) {
-    const newSuccess = skill.success_count + (success ? 1 : 0);
-    const newFailure = skill.failure_count + (success ? 0 : 1);
+    const newSuccess = (skill.success_count ?? 0) + (success ? 1 : 0);
+    const newFailure = (skill.failure_count ?? 0) + (success ? 0 : 1);
     const confidence = newSuccess / (newSuccess + newFailure);
     await supabaseExternal
       .from('agent_skills')
@@ -94,7 +94,10 @@ export async function updateSkillOutcome(
 }
 
 // Self-reflection: analyze traces and generate evolution report
-export async function reflectAndEvolve(agentId: string, windowHours = 24): Promise<EvolutionReport> {
+export async function reflectAndEvolve(
+  agentId: string,
+  windowHours = 24,
+): Promise<EvolutionReport> {
   const since = new Date(Date.now() - windowHours * 3600_000).toISOString();
 
   const { data: traces } = await supabaseExternal
@@ -154,7 +157,7 @@ export async function reflectAndEvolve(agentId: string, windowHours = 24): Promi
         : 'Sem traces na janela: habilite tracing detalhado para o agente evoluir',
     );
   }
-  const lowConf = skills.filter(s => s.confidence < 0.5);
+  const lowConf = skills.filter((s) => s.confidence < 0.5);
   if (lowConf.length > 0) {
     improvements.push(`${lowConf.length} skills with low confidence — review training data`);
   }
@@ -162,11 +165,11 @@ export async function reflectAndEvolve(agentId: string, windowHours = 24): Promi
   return {
     agent_id: agentId,
     total_skills: skills.length,
-    avg_confidence: skills.length ? skills.reduce((s, sk) => s + sk.confidence, 0) / skills.length : 0,
+    avg_confidence: skills.length
+      ? skills.reduce((s, sk) => s + sk.confidence, 0) / skills.length
+      : 0,
     skills_discovered:
-      learnedNow.length > 0
-        ? skills.filter((sk) => learnedNow.includes(sk.skill_name))
-        : skills,
+      learnedNow.length > 0 ? skills.filter((sk) => learnedNow.includes(sk.skill_name)) : skills,
     improvements_suggested: improvements,
     failure_patterns: failurePatterns,
   };
@@ -174,16 +177,18 @@ export async function reflectAndEvolve(agentId: string, windowHours = 24): Promi
 
 // Build a prompt section from the agent's skillbook
 export function buildSkillbookPrompt(skills: AgentSkill[]): string {
-  const highConf = skills.filter(s => s.confidence >= 0.5);
+  const highConf = skills.filter((s) => s.confidence >= 0.5);
   if (highConf.length === 0) return '';
-  const lines = highConf.map(s => `- ${s.skill_name}: ${s.pattern} (confidence: ${(s.confidence * 100).toFixed(0)}%)`);
+  const lines = highConf.map(
+    (s) => `- ${s.skill_name}: ${s.pattern} (confidence: ${(s.confidence * 100).toFixed(0)}%)`,
+  );
   return `<learned_skills>\n${lines.join('\n')}\n</learned_skills>`;
 }
 
 // Reflect on execution traces to find patterns
 export async function reflectOnTraces(
   _agentId: string,
-  traces: Array<{ input: string; output: string; success: boolean; tools_used: string[] }>
+  traces: Array<{ input: string; output: string; success: boolean; tools_used: string[] }>,
 ): Promise<{ lessons_learned: string[]; failure_patterns: string[] }> {
   const lessons: string[] = [];
   const failures: string[] = [];

@@ -4,10 +4,11 @@
  * training kickoff, and job status polling.
  */
 import { logger } from '@/lib/logger';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { supabase } from '@/integrations/supabase/client';
 import type { DbRow } from '@/types/dbRow';
+import { asJson } from '@/lib/supabaseExtended';
 
 export type DatasetSource = 'traces' | 'test_cases' | 'custom';
 export type TaskType = 'text-generation' | 'text-classification' | 'embedding';
@@ -177,12 +178,7 @@ export async function generateTrlConfig(config: TrainingConfig): Promise<TrlConf
 // quando o token mudava ou a API não respondia. Aqui o job passa a ter registro local.
 
 export type FineTuneJobStatus =
-  | 'preparing'
-  | 'uploading'
-  | 'training'
-  | 'completed'
-  | 'failed'
-  | 'cancelled';
+  'preparing' | 'uploading' | 'training' | 'completed' | 'failed' | 'cancelled';
 
 export interface FineTuneJobRecord {
   id: string;
@@ -237,9 +233,7 @@ export interface RecordFineTuneJobInput {
 }
 
 /** Cria o registro local do treino (RLS: membro do workspace pode inserir). */
-export async function recordFineTuneJob(
-  input: RecordFineTuneJobInput,
-): Promise<FineTuneJobRecord> {
+export async function recordFineTuneJob(input: RecordFineTuneJobInput): Promise<FineTuneJobRecord> {
   const [{ data: auth, error: authError }, workspaceId] = await Promise.all([
     supabase.auth.getUser(),
     getWorkspaceId(),
@@ -247,7 +241,8 @@ export async function recordFineTuneJob(
   if (authError || !auth?.user) {
     throw new Error('Sessão expirada — entre novamente para registrar o job');
   }
-  const { data, error } = await fromTable('finetune_jobs')
+  const { data, error } = await supabaseExternal
+    .from('finetune_jobs')
     .insert({
       workspace_id: workspaceId,
       agent_id: input.agentId ?? null,
@@ -256,7 +251,7 @@ export async function recordFineTuneJob(
       hf_model_url: input.hfModelUrl ?? `https://huggingface.co/${input.hfRepoId}`,
       base_model: input.baseModel,
       task: input.task,
-      config: input.config,
+      config: asJson(input.config),
       dataset_size: input.datasetSize ?? 0,
       status: 'preparing',
     })
@@ -269,7 +264,8 @@ export async function recordFineTuneJob(
 /** Histórico do workspace, mais recente primeiro. */
 export async function listFineTuneJobs(limit = 20): Promise<FineTuneJobRecord[]> {
   const workspaceId = await getWorkspaceId();
-  const { data, error } = await fromTable('finetune_jobs')
+  const { data, error } = await supabaseExternal
+    .from('finetune_jobs')
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: false })
@@ -289,7 +285,8 @@ export async function syncFineTuneJob(input: {
 }): Promise<FineTuneJobRecord | null> {
   const workspaceId = await getWorkspaceId();
   const status = mapHubStatus(input.statusRaw);
-  const { data, error } = await fromTable('finetune_jobs')
+  const { data, error } = await supabaseExternal
+    .from('finetune_jobs')
     .update({
       status,
       updated_at: new Date().toISOString(),

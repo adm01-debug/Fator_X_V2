@@ -193,7 +193,8 @@ export default function DeploymentsPage() {
                         <div className="flex items-center gap-2">
                           <Zap className="h-3.5 w-3.5 text-nexus-amber" />
                           <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                            Updated {new Date(dep.updated).toLocaleDateString('pt-BR')}
+                            Updated{' '}
+                            {new Date(dep.updated ?? Date.now()).toLocaleDateString('pt-BR')}
                           </span>
                         </div>
                         <div className="flex gap-2">

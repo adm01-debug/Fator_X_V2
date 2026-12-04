@@ -4,11 +4,11 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
 import { logger } from '@/lib/logger';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
+import { asJson } from '@/lib/supabaseExtended';
 
 export async function listApiKeys() {
   const { data, error } = await supabaseExternal
@@ -35,8 +35,8 @@ export async function logSecurityEvent(
     const { error } = await supabaseExternal.rpc('registrar_evento_seguranca', {
       p_event_type: eventType,
       p_severity: options?.severity ?? 'info',
-      p_workspace: options?.workspaceId ?? null,
-      p_details: options?.details ?? {},
+      p_workspace: options?.workspaceId ?? undefined,
+      p_details: asJson(options?.details ?? {}),
     });
     if (error) throw error;
   } catch (err) {
@@ -174,7 +174,8 @@ export async function resolveSecurityAlert(id: string) {
 
 export async function getAuditLog(options?: { userId?: string; limit?: number }) {
   try {
-    let query = fromTable('audit_log_safe')
+    let query = supabaseExternal
+      .from('audit_log_safe')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(options?.limit || 100);
@@ -504,7 +505,8 @@ export async function getSecurityPosture() {
 
 export async function getRateLimitStats() {
   try {
-    const { data, error } = await fromTable('audit_log')
+    const { data, error } = await supabaseExternal
+      .from('audit_log')
       .select('action')
       .gte('created_at', new Date(Date.now() - 60000).toISOString())
       .limit(100);

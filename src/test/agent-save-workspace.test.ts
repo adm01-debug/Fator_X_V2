@@ -8,7 +8,8 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-let memberRows: Array<{ workspace_id: string; workspaces: { id: string; name: string } | null }> = [];
+let memberRows: Array<{ workspace_id: string; workspaces: { id: string; name: string } | null }> =
+  [];
 const insertSpy = vi.fn();
 const updateSpy = vi.fn();
 
@@ -69,7 +70,7 @@ describe('saveAgent exige workspace (etapa 083)', () => {
 
   it('sem workspace, rejeita e não chama o insert', async () => {
     const { saveAgent } = await import('@/lib/agentService');
-    await expect(saveAgent(agenteNovo)).rejects.toThrow('Workspace not found');
+    await expect(saveAgent(agenteNovo as never)).rejects.toThrow('Workspace not found');
     expect(insertSpy).not.toHaveBeenCalled();
     expect(updateSpy).not.toHaveBeenCalled();
   });
@@ -77,7 +78,7 @@ describe('saveAgent exige workspace (etapa 083)', () => {
   it('com workspace, o insert leva o workspace_id do inquilino', async () => {
     memberRows = [{ workspace_id: 'ws-alfa', workspaces: { id: 'ws-alfa', name: 'Alfa' } }];
     const { saveAgent } = await import('@/lib/agentService');
-    const salvo = await saveAgent(agenteNovo);
+    const salvo = await saveAgent(agenteNovo as never);
     expect(salvo.id).toBe('novo-agente');
     expect(insertSpy).toHaveBeenCalledTimes(1);
     const linha = insertSpy.mock.calls[0][0] as Record<string, unknown>;

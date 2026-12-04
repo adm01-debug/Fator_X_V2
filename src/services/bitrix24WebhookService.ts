@@ -4,21 +4,37 @@
  * Manages agent_routing_config rows for source='bitrix24' and reads
  * bitrix24_webhook_events for the audit panel UI.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
 
 export const BITRIX24_EVENT_TYPES = [
-  { id: 'ONCRMDEALADD', label: 'Novo Deal', description: 'Disparado quando um deal é criado no CRM' },
-  { id: 'ONCRMDEALUPDATE', label: 'Deal atualizado', description: 'Qualquer atualização em um deal existente' },
+  {
+    id: 'ONCRMDEALADD',
+    label: 'Novo Deal',
+    description: 'Disparado quando um deal é criado no CRM',
+  },
+  {
+    id: 'ONCRMDEALUPDATE',
+    label: 'Deal atualizado',
+    description: 'Qualquer atualização em um deal existente',
+  },
   { id: 'ONCRMCONTACTADD', label: 'Novo Contato', description: 'Contato criado no CRM' },
-  { id: 'ONCRMCONTACTUPDATE', label: 'Contato atualizado', description: 'Atualização em contato existente' },
+  {
+    id: 'ONCRMCONTACTUPDATE',
+    label: 'Contato atualizado',
+    description: 'Atualização em contato existente',
+  },
   { id: 'ONCRMLEADADD', label: 'Novo Lead', description: 'Lead criado' },
-  { id: 'ONIMBOTMESSAGEADD', label: 'Mensagem do bot', description: 'Mensagem nova em um chat com bot' },
+  {
+    id: 'ONIMBOTMESSAGEADD',
+    label: 'Mensagem do bot',
+    description: 'Mensagem nova em um chat com bot',
+  },
   { id: 'ONTASKADD', label: 'Nova tarefa', description: 'Tarefa criada' },
 ] as const;
 
-export type Bitrix24EventType = typeof BITRIX24_EVENT_TYPES[number]['id'];
+export type Bitrix24EventType = (typeof BITRIX24_EVENT_TYPES)[number]['id'];
 
 export interface AgentRoutingRow {
   id: string;
@@ -51,7 +67,8 @@ export interface WebhookEventRow {
 
 export async function listBitrix24Routes(): Promise<AgentRoutingRow[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('agent_routing_config')
+  const { data, error } = await supabaseExternal
+    .from('agent_routing_config')
     .select('*')
     .eq('workspace_id', wsId)
     .eq('source', 'bitrix24')
@@ -66,19 +83,21 @@ export async function listBitrix24Routes(): Promise<AgentRoutingRow[]> {
 export async function upsertBitrix24Route(
   eventType: Bitrix24EventType,
   agentId: string,
-  isEnabled: boolean = true
+  isEnabled: boolean = true,
 ): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('agent_routing_config')
-    .upsert({
+  const { error } = await supabaseExternal.from('agent_routing_config').upsert(
+    {
       workspace_id: wsId,
       source: 'bitrix24',
       event_type: eventType,
       agent_id: agentId,
       is_enabled: isEnabled,
-    }, {
+    },
+    {
       onConflict: 'workspace_id,source,event_type',
-    });
+    },
+  );
   if (error) {
     logger.error('upsertBitrix24Route failed', { error: error.message, eventType });
     throw error;
@@ -86,9 +105,7 @@ export async function upsertBitrix24Route(
 }
 
 export async function deleteBitrix24Route(id: string): Promise<void> {
-  const { error } = await fromTable('agent_routing_config')
-    .delete()
-    .eq('id', id);
+  const { error } = await supabaseExternal.from('agent_routing_config').delete().eq('id', id);
   if (error) {
     logger.error('deleteBitrix24Route failed', { error: error.message });
     throw error;
@@ -96,7 +113,8 @@ export async function deleteBitrix24Route(id: string): Promise<void> {
 }
 
 export async function toggleBitrix24Route(id: string, isEnabled: boolean): Promise<void> {
-  const { error } = await fromTable('agent_routing_config')
+  const { error } = await supabaseExternal
+    .from('agent_routing_config')
     .update({ is_enabled: isEnabled })
     .eq('id', id);
   if (error) {
@@ -109,7 +127,8 @@ export async function toggleBitrix24Route(id: string, isEnabled: boolean): Promi
 
 export async function listRecentBitrix24Events(limit: number = 50): Promise<WebhookEventRow[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('bitrix24_webhook_events')
+  const { data, error } = await supabaseExternal
+    .from('bitrix24_webhook_events')
     .select('*')
     .eq('workspace_id', wsId)
     .order('received_at', { ascending: false })

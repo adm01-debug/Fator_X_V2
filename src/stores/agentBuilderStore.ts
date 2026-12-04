@@ -418,12 +418,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     if (!error && data) {
       const pv: PromptVersion = {
         id: data.id,
-        version: data.version,
-        content: data.content,
+        version: data.version ?? 1,
+        content: data.content ?? '',
         change_summary: data.change_summary || '',
         author: 'user',
         is_active: true,
-        created_at: data.created_at,
+        created_at: data.created_at ?? new Date().toISOString(),
       };
       set({
         promptVersions: [...promptVersions.map((v) => ({ ...v, is_active: false })), pv],
@@ -444,12 +444,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       set({
         promptVersions: data.map((d) => ({
           id: d.id,
-          version: d.version,
-          content: d.content,
+          version: d.version ?? 1,
+          content: d.content ?? '',
           change_summary: d.change_summary || '',
           author: 'user',
           is_active: d.is_active ?? false,
-          created_at: d.created_at,
+          created_at: d.created_at ?? new Date().toISOString(),
         })),
       });
     }
@@ -512,12 +512,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     if (!error && data) {
       const pv: PromptVersion = {
         id: data.id,
-        version: data.version,
-        content: data.content,
+        version: data.version ?? 1,
+        content: data.content ?? '',
         change_summary: data.change_summary || '',
         author: 'user',
         is_active: true,
-        created_at: data.created_at,
+        created_at: data.created_at ?? new Date().toISOString(),
       };
       set({
         promptVersions: [...promptVersions.map((v) => ({ ...v, is_active: false })), pv],
