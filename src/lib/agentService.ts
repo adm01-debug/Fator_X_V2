@@ -5,6 +5,7 @@ import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
+import { archiveAgent } from '@/services/agentsService';
 
 const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
 
@@ -225,9 +226,13 @@ export async function saveAgent(agent: AgentConfig): Promise<AgentConfig> {
   }
 }
 
+/**
+ * Exclusao de agente e SOFT delete (etapa 193 do docs/qa/04-PLANO.md): arquiva.
+ * Antes daqui saia um DELETE de verdade — hard delete de dado do cliente, que
+ * nem passa por aprovacao e nao casa com o que a store faz.
+ */
 export async function deleteAgent(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('agents').delete().eq('id', id);
-  if (error) throw error;
+  await archiveAgent(id);
 }
 
 export async function duplicateAgent(id: string): Promise<AgentConfig> {
