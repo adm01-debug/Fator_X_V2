@@ -82,12 +82,22 @@ serve(async (req) => {
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
     // Etapa 116: o limite acima conta por isolate (não é teto de custo). O
     // compartilhado conta no Postgres, para todos os isolates.
-    const sharedCheck = await checkRateLimitShared(
-      supabase,
-      getRateLimitIdentifier(req, user.id),
-      RATE_LIMITS.oracle,
-    );
-    if (!sharedCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    const rateKey = getRateLimitIdentifier(req, user.id);
+    const sharedCheck = await checkRateLimitShared(supabase, rateKey, RATE_LIMITS.oracle);
+    if (!sharedCheck.allowed) {
+      // `rateCheck` é local e acabou de passar; quem negou foi o contador no
+      // banco, então a resposta carrega o retry do próprio limite compartilhado.
+      return createRateLimitResponse(
+        {
+          allowed: false,
+          remaining: 0,
+          resetAt: Date.now() + RATE_LIMITS.oracle.windowMs,
+          limit: RATE_LIMITS.oracle.maxRequests,
+          retryAfterMs: RATE_LIMITS.oracle.windowMs,
+        },
+        getCorsHeaders(req),
+      );
+    }
 
     const rawBody = await req.json().catch(() => null);
     const parsedBody = CerebroBodySchema.safeParse(rawBody);

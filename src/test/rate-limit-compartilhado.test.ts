@@ -65,9 +65,17 @@ describe('adoção', () => {
     it(`${fn} usa o limitador compartilhado no caminho do pedido`, () => {
       const src = readFileSync(join(root, 'supabase', 'functions', fn, 'index.ts'), 'utf8');
       expect(src).toMatch(/RATE_LIMITS\.oracle/);
-      expect(src).toMatch(/checkRateLimitShared\(supabase, /);
-      // O portão tem de barrar o pedido, não só medir.
-      expect(src).toMatch(/if \(!sharedCheck\.allowed\) return createRateLimitResponse/);
+      // O helper recebe o cliente com o JWT do usuário: a RPC é liberada para
+      // `authenticated`, não para service_role.
+      expect(src).toMatch(/checkRateLimitShared\(supabase, [\s\S]{0,80}?RATE_LIMITS\.oracle\)/);
+      // O portão tem de barrar o pedido, não só medir. E a resposta de recusa não
+      // pode devolver o resultado do limitador LOCAL, que acabou de aprovar —
+      // era o defeito que fazia a recusa compartilhada depender do acaso.
+      const portao =
+        /if \(!sharedCheck\.allowed\) (\{[\s\S]*?\}|return [^;]+;)/.exec(src)?.[1] ?? '';
+      expect(portao, 'sem portao para o limite compartilhado').not.toBe('');
+      expect(portao).not.toMatch(/createRateLimitResponse\(rateCheck/);
+      expect(portao).toMatch(/retryAfterMs/);
     });
   }
 

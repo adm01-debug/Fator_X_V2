@@ -121,7 +121,20 @@ serve(async (req) => {
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
     // Etapa 116: teto de custo real, contado no Postgres para todos os isolates.
     const sharedCheck = await checkRateLimitShared(supabase, identifier, RATE_LIMITS.oracle);
-    if (!sharedCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    if (!sharedCheck.allowed) {
+      // `rateCheck` é local e acabou de passar; quem negou foi o contador no
+      // banco, então a resposta carrega o retry do próprio limite compartilhado.
+      return createRateLimitResponse(
+        {
+          allowed: false,
+          remaining: 0,
+          resetAt: Date.now() + RATE_LIMITS.oracle.windowMs,
+          limit: RATE_LIMITS.oracle.maxRequests,
+          retryAfterMs: RATE_LIMITS.oracle.windowMs,
+        },
+        getCorsHeaders(req),
+      );
+    }
 
     const parsed = await parseBody(req, ResearchInput);
     if (parsed.error) return parsed.error;
