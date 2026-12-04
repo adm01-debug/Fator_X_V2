@@ -72,21 +72,34 @@ export function isReviewOverdue(nextReviewDue: string): boolean {
   return new Date(nextReviewDue) < new Date();
 }
 
+// Etapa 192 do docs/qa/04-PLANO.md: a selecao e a ordenacao daqui sao as que a
+// RiskRegisterPage usava inline. Sao as do que esta no ar — a tela e a referencia,
+// o servico se ajusta a ela e nao o contrario.
+const RISK_LIST_COLUMNS =
+  'id, title, description, category, likelihood, impact, inherent_score, residual_score, treatment, ' +
+  'mitigation_plan, status, next_review_due, created_at';
+
 export async function listRisks(workspaceId: string): Promise<Risk[]> {
   const { data, error } = await supabaseExternal
     .from('risk_register')
-    .select('*')
+    .select(RISK_LIST_COLUMNS)
     .eq('workspace_id', workspaceId)
-    .order('residual_score', { ascending: false, nullsFirst: false })
     .order('inherent_score', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as Risk[];
+  return (data ?? []) as unknown as Risk[];
 }
 
-export async function getRisk(id: string): Promise<Risk | null> {
-  const { data, error } = await supabaseExternal.from('risk_register').select('*').eq('id', id).maybeSingle();
+/**
+ * Troca de status fora do encerramento. `closed` NAO passa por aqui: ele tem RPC
+ * propria (`closeRisk`) porque grava `closed_at` e audita. Espelha o UPDATE que a
+ * pagina fazia direto na tabela.
+ */
+export async function setRiskStatus(riskId: string, status: Exclude<RiskStatus, 'closed'>): Promise<void> {
+  const { error } = await supabaseExternal
+    .from('risk_register')
+    .update({ status })
+    .eq('id', riskId);
   if (error) throw error;
-  return data as Risk | null;
 }
 
 export async function listRiskReviews(riskId: string): Promise<RiskReviewEvent[]> {

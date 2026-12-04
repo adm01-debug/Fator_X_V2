@@ -14,14 +14,15 @@ import {
   ClipboardCheck,
   Clock,
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
   closeRisk,
   getRiskSummary,
   listRiskReviews,
+  listRisks,
   registerRisk,
   reviewRisk,
+  setRiskStatus,
 } from '@/services/riskService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -119,15 +120,7 @@ export default function RiskRegisterPage() {
   const { data: risks = [], isLoading } = useQuery({
     queryKey: ['risk_register', workspaceId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('risk_register')
-        .select(
-          'id, title, description, category, likelihood, impact, inherent_score, residual_score, treatment, mitigation_plan, status, next_review_due, created_at',
-        )
-        .eq('workspace_id', workspaceId!)
-        .order('inherent_score', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Risk[];
+      return listRisks(workspaceId!);
     },
     enabled: !!workspaceId,
   });
@@ -198,8 +191,7 @@ export default function RiskRegisterPage() {
         await closeRisk(id);
         return;
       }
-      const { error } = await supabase.from('risk_register').update({ status }).eq('id', id);
-      if (error) throw error;
+      await setRiskStatus(id, status);
     },
     onSuccess: () => {
       toast.success('Status atualizado');

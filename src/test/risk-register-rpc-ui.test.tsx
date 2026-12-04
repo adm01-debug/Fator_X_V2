@@ -21,7 +21,7 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
   return { supabaseExternal: m.getSharedSupabaseMock('risk-rpc').client };
 });
 
-// A pagina ainda le/grava risk_register direto (etapa 299 decide); o mock precisa dos dois.
+// Etapa 192: a pagina ja nao toca a tabela; o mock permanece para o caso de outro caminho reaparecer.
 vi.mock('@/integrations/supabase/client', async () => {
   const m = await import('./utils/supabaseMock');
   return { supabase: m.getSharedSupabaseMock('risk-rpc').client };
@@ -179,5 +179,23 @@ describe('RiskRegisterPage — RPCs do registro de riscos', () => {
         p_notes: undefined,
       }),
     );
+  });
+
+  /**
+   * Etapa 192: a listagem e a troca de status sairam da pagina e foram para o
+   * riskService. A troca de status fora do encerramento continua sendo UPDATE
+   * direto (nao ha RPC para ela), mas agora passa pelo service.
+   */
+  it('troca status pelo service, sem RPC de encerramento', async () => {
+    renderPage();
+    await screen.findByText('Chaves de API em log');
+
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(await screen.findByRole('option', { name: /treated/i }));
+
+    await waitFor(() =>
+      expect(db.calls.update).toHaveBeenCalledWith({ status: 'treated' }),
+    );
+    expect(db.calls.rpc).not.toHaveBeenCalledWith('close_risk', expect.anything());
   });
 });
