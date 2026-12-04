@@ -4,7 +4,7 @@
  * Sem rede, sem custo de LLM real.
  */
 import type { AgentDetail, AgentTrace } from '@/services/agentsService';
-import { getModelPrice } from '@/lib/llmPricing';
+import { getModelPrice, costFromTokens } from '@/lib/llmPricing';
 
 export type SimulatedErrorType =
   | 'timeout'
@@ -123,9 +123,7 @@ export function simulateAgentRun(
     // 60% input, 40% output (aprox)
     const inputTokens = Math.round(tokens * 0.6);
     const outputTokens = tokens - inputTokens;
-    const cost = isError
-      ? 0
-      : (inputTokens / 1000) * pricing.input_per_1k + (outputTokens / 1000) * pricing.output_per_1k;
+    const cost = isError ? 0 : costFromTokens(pricing, inputTokens, outputTokens);
 
     runs.push({
       id: i + 1,

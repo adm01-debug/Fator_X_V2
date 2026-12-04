@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { estimateTokens, USD_TO_BRL, LLM_PRICING } from '@/lib/llmPricing';
+import { estimateTokens, USD_TO_BRL, getModelPrice, costFromTokens } from '@/lib/llmPricing';
 import { logger } from '@/lib/logger';
 
 export interface CostEstimateInput {
@@ -90,10 +90,8 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
         if (!isMounted) return;
         
         // Fallback to local
-        const pricing = LLM_PRICING[model] || LLM_PRICING['google/gemini-2.5-flash'];
-        const localInputCost = (inputTokens / 1000) * pricing.input_per_1k;
-        const localOutputCost = (outputTokens / 1000) * pricing.output_per_1k;
-        const localUsd = localInputCost + localOutputCost;
+        const pricing = getModelPrice(model);
+        const localUsd = costFromTokens(pricing, inputTokens, outputTokens);
         
         setResult({
           inputTokens,

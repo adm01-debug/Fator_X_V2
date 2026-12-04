@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type GameDayScenario = 'provider_outage' | 'cost_spike' | 'db_slowdown' | 'auth_failure' | 'custom';
 export type GameDayStatus = 'scheduled' | 'running' | 'completed' | 'aborted';
@@ -54,7 +55,7 @@ export const SCENARIO_LABELS: Record<GameDayScenario, string> = {
 };
 
 export async function listGameDays(workspaceId: string): Promise<GameDay[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('game_days')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -64,7 +65,7 @@ export async function listGameDays(workspaceId: string): Promise<GameDay[]> {
 }
 
 export async function getGameDay(id: string): Promise<GameDay | null> {
-  const { data, error } = await supabase.from('game_days').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal.from('game_days').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data as GameDay | null;
 }
@@ -80,7 +81,7 @@ export async function createGameDay(input: {
 }): Promise<GameDay> {
   const { data: user } = await supabase.auth.getUser();
   if (!user.user) throw new Error('not authenticated');
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('game_days')
     .insert({
       workspace_id: input.workspace_id,
@@ -99,12 +100,12 @@ export async function createGameDay(input: {
 }
 
 export async function deleteGameDay(id: string): Promise<void> {
-  const { error } = await supabase.from('game_days').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('game_days').delete().eq('id', id);
   if (error) throw error;
 }
 
 export async function startGameDay(id: string, injectChaos: boolean): Promise<void> {
-  const { error } = await supabase.rpc('start_game_day', { p_game_day_id: id, p_inject_chaos: injectChaos });
+  const { error } = await supabaseExternal.rpc('start_game_day', { p_game_day_id: id, p_inject_chaos: injectChaos });
   if (error) throw error;
 }
 
@@ -114,7 +115,7 @@ export async function recordEvent(
   description: string,
   metadata: Record<string, unknown> = {},
 ): Promise<string> {
-  const { data, error } = await supabase.rpc('record_game_day_event', {
+  const { data, error } = await supabaseExternal.rpc('record_game_day_event', {
     p_game_day_id: gameDayId,
     p_event_type: type,
     p_description: description,
@@ -125,7 +126,7 @@ export async function recordEvent(
 }
 
 export async function listEvents(gameDayId: string): Promise<GameDayEvent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('game_day_events')
     .select('*')
     .eq('game_day_id', gameDayId)
@@ -141,7 +142,7 @@ export async function completeGameDay(input: {
   score: number;
   retrospective: string;
 }): Promise<{ scorecard_id: string; mttr_seconds: number | null; mttd_seconds: number | null }> {
-  const { data, error } = await supabase.rpc('complete_game_day', {
+  const { data, error } = await supabaseExternal.rpc('complete_game_day', {
     p_game_day_id: input.game_day_id,
     p_runbook_followed: input.runbook_followed,
     p_gaps_found: input.gaps_found,
@@ -153,7 +154,7 @@ export async function completeGameDay(input: {
 }
 
 export async function getScorecard(gameDayId: string): Promise<GameDayScorecard | null> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('game_day_scorecards')
     .select('*')
     .eq('game_day_id', gameDayId)

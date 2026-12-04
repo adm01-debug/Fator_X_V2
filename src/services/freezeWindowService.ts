@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface FreezeWindow {
   id: string;
@@ -13,7 +14,7 @@ export interface FreezeWindow {
 }
 
 export async function listFreezeWindows(workspaceId: string): Promise<FreezeWindow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("freeze_windows")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -35,7 +36,7 @@ export async function createFreezeWindow(
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData.user?.id;
   if (!userId) throw new Error("Sessão inválida");
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("freeze_windows")
     .insert({
       workspace_id: workspaceId,
@@ -56,7 +57,7 @@ export async function updateFreezeWindow(
   id: string,
   patch: Partial<Pick<FreezeWindow, "allow_emergency" | "name" | "reason" | "starts_at" | "ends_at">>,
 ): Promise<FreezeWindow> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("freeze_windows")
     .update(patch)
     .eq("id", id)
@@ -67,6 +68,6 @@ export async function updateFreezeWindow(
 }
 
 export async function deleteFreezeWindow(id: string): Promise<void> {
-  const { error } = await supabase.from("freeze_windows").delete().eq("id", id);
+  const { error } = await supabaseExternal.from("freeze_windows").delete().eq("id", id);
   if (error) throw error;
 }

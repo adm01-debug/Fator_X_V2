@@ -6,6 +6,7 @@
  * Persistência via tabela `restore_field_presets` (RLS por usuário).
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface RestorePreset {
   id: string;
@@ -29,7 +30,7 @@ export interface RestorePresetInput {
 
 /** Lista presets do usuário corrente — default primeiro, depois mais recentes. */
 export async function listRestorePresets(): Promise<RestorePreset[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('restore_field_presets')
     .select('*')
     .order('is_default', { ascending: false })
@@ -47,14 +48,14 @@ export async function createRestorePreset(input: RestorePresetInput): Promise<Re
   if (!user) throw new Error('Você precisa estar autenticado.');
 
   if (input.is_default) {
-    await supabase
+    await supabaseExternal
       .from('restore_field_presets')
       .update({ is_default: false })
       .eq('user_id', user.id)
       .eq('is_default', true);
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('restore_field_presets')
     .insert({
       user_id: user.id,
@@ -79,13 +80,13 @@ export async function setDefaultRestorePreset(presetId: string): Promise<void> {
   if (!user) throw new Error('Você precisa estar autenticado.');
 
   // Limpa default anterior — RLS garante que só toca em linhas próprias.
-  await supabase
+  await supabaseExternal
     .from('restore_field_presets')
     .update({ is_default: false })
     .eq('user_id', user.id)
     .eq('is_default', true);
 
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('restore_field_presets')
     .update({ is_default: true })
     .eq('id', presetId);
@@ -93,7 +94,7 @@ export async function setDefaultRestorePreset(presetId: string): Promise<void> {
 }
 
 export async function deleteRestorePreset(presetId: string): Promise<void> {
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('restore_field_presets')
     .delete()
     .eq('id', presetId);

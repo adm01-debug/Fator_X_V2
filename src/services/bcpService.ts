@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type BcpCategory = "core" | "supporting" | "analytical" | "external";
 export type BcpCriticality = "tier_1" | "tier_2" | "tier_3" | "tier_4";
@@ -56,7 +56,7 @@ export interface BcpSummary {
 }
 
 export async function listBusinessSystems(workspaceId: string): Promise<BusinessSystem[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("business_systems")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -67,7 +67,7 @@ export async function listBusinessSystems(workspaceId: string): Promise<Business
 }
 
 export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("bcp_test_runs")
     .select("*")
     .eq("system_id", systemId)
@@ -77,7 +77,7 @@ export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
 }
 
 export async function getBcpSummary(workspaceId: string): Promise<BcpSummary> {
-  const { data, error } = await supabase.rpc("get_bcp_summary", { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc("get_bcp_summary", { p_workspace_id: workspaceId });
   if (error) throw error;
   return (data ?? {}) as unknown as BcpSummary;
 }
@@ -95,7 +95,7 @@ export async function registerBusinessSystem(input: {
   owner_id?: string | null;
   recovery_strategy?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc("register_business_system", {
+  const { data, error } = await supabaseExternal.rpc("register_business_system", {
     p_workspace_id: input.workspace_id,
     p_name: input.name,
     p_description: input.description ?? undefined,
@@ -123,7 +123,7 @@ export async function recordBcpTest(input: {
   action_items?: string | null;
   notes?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc("record_bcp_test", {
+  const { data, error } = await supabaseExternal.rpc("record_bcp_test", {
     p_system_id: input.system_id,
     p_test_type: input.test_type,
     p_scenario: input.scenario,
@@ -139,7 +139,7 @@ export async function recordBcpTest(input: {
 }
 
 export async function updateSystemStatus(systemId: string, status: BcpSystemStatus): Promise<void> {
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from("business_systems")
     .update({ status })
     .eq("id", systemId);

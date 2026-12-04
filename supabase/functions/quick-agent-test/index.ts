@@ -180,6 +180,10 @@ Deno.serve(async (req) => {
     const data = await upstream.json();
     const content = data?.content ?? '';
     const usage = data?.tokens ?? {};
+    // Custo medido pelo gateway (preço do banco). `undefined` quando o gateway
+    // não sabe o preço do modelo — nesse caso não inventamos número (etapa 124).
+    const gatewayCost = data?.cost_usd;
+    const costUsd = typeof gatewayCost === 'number' ? gatewayCost : undefined;
 
     return json({
       response: typeof content === 'string' ? content : JSON.stringify(content),
@@ -187,6 +191,7 @@ Deno.serve(async (req) => {
       input_tokens: Number(usage.prompt ?? 0),
       output_tokens: Number(usage.completion ?? 0),
       total_tokens: Number(usage.total ?? 0),
+      cost_usd: costUsd,
       // O gateway pode trocar o modelo por cadeia de fallback; `data.model` e o
       // que de fato rodou. Antes a tela mostrava o pedido como se fosse o usado.
       model_used: data?.model ?? mapped,

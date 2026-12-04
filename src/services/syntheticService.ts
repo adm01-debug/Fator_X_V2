@@ -2,6 +2,7 @@
  * syntheticService — synthetic monitoring CRUD + summary.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type SyntheticTarget = "llm-gateway" | "agent-workflow-runner" | "health";
 
@@ -41,7 +42,7 @@ export interface SyntheticSummary {
 }
 
 export async function listSyntheticChecks(workspaceId: string): Promise<SyntheticCheck[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("synthetic_checks")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -68,7 +69,7 @@ export async function createSyntheticCheck(input: {
     throw new Error("threshold must be between 100ms and 30000ms");
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("synthetic_checks")
     .insert({ ...input, created_by: uid })
     .select()
@@ -78,17 +79,17 @@ export async function createSyntheticCheck(input: {
 }
 
 export async function toggleSyntheticCheck(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabase.from("synthetic_checks").update({ enabled }).eq("id", id);
+  const { error } = await supabaseExternal.from("synthetic_checks").update({ enabled }).eq("id", id);
   if (error) throw error;
 }
 
 export async function deleteSyntheticCheck(id: string): Promise<void> {
-  const { error } = await supabase.from("synthetic_checks").delete().eq("id", id);
+  const { error } = await supabaseExternal.from("synthetic_checks").delete().eq("id", id);
   if (error) throw error;
 }
 
 export async function getSyntheticSummary(checkId: string, windowHours = 24): Promise<SyntheticSummary> {
-  const { data, error } = await supabase.rpc("get_synthetic_summary", {
+  const { data, error } = await supabaseExternal.rpc("get_synthetic_summary", {
     p_check_id: checkId,
     p_window_hours: windowHours,
   });

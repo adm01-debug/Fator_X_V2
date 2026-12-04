@@ -23,6 +23,32 @@ import {
   compareCosts,
 } from '@/services/costCalculatorService';
 
+// Etapa 125 + ADR-006: model_pricing passou a ser lida pelo client externo; o client de
+// auth ficou apenas com functions.invoke.
+const pricingRows = [
+  {
+    model_pattern: 'anthropic/claude-sonnet',
+    input_cost_per_1k: 0.003,
+    output_cost_per_1k: 0.015,
+  },
+  { model_pattern: 'openai/gpt-4o', input_cost_per_1k: 0.0025, output_cost_per_1k: 0.01 },
+];
+
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({
+        is: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        // getModelPricing agora filtra por faixa de vigencia (effective_to null).
+        order: vi.fn(async () => ({ data: pricingRows, error: null })),
+        single: vi.fn(() => ({ data: pricingRows[0], error: null })),
+      })),
+    })),
+  },
+}));
+
 // Mock supabase functions invoke
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {

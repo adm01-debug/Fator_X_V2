@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface WorkspaceBudget {
   id: string;
@@ -42,7 +43,7 @@ export interface BudgetStatus {
 
 export const budgetService = {
   async getBudget(workspaceId: string): Promise<WorkspaceBudget | null> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("workspace_budgets")
       .select("*")
       .eq("workspace_id", workspaceId)
@@ -61,7 +62,7 @@ export const budgetService = {
 
     const existing = await this.getBudget(workspaceId);
     if (existing) {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from("workspace_budgets")
         .update(payload)
         .eq("workspace_id", workspaceId)
@@ -70,7 +71,7 @@ export const budgetService = {
       if (error) throw error;
       return data as WorkspaceBudget;
     }
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("workspace_budgets")
       .insert({ workspace_id: workspaceId, created_by: userId, ...payload })
       .select()
@@ -80,13 +81,13 @@ export const budgetService = {
   },
 
   async checkBudget(workspaceId: string): Promise<BudgetStatus> {
-    const { data, error } = await supabase.rpc("check_budget", { p_workspace_id: workspaceId });
+    const { data, error } = await supabaseExternal.rpc("check_budget", { p_workspace_id: workspaceId });
     if (error) throw error;
     return data as unknown as BudgetStatus;
   },
 
   async getCurrentSpend(workspaceId: string, period: "daily" | "monthly" = "monthly"): Promise<number> {
-    const { data, error } = await supabase.rpc("get_current_spend", {
+    const { data, error } = await supabaseExternal.rpc("get_current_spend", {
       p_workspace_id: workspaceId,
       p_period: period,
     });
@@ -95,7 +96,7 @@ export const budgetService = {
   },
 
   async listEvents(workspaceId: string, limit = 50): Promise<BudgetEvent[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("budget_events")
       .select("*")
       .eq("workspace_id", workspaceId)
@@ -106,12 +107,12 @@ export const budgetService = {
   },
 
   async resetBudget(workspaceId: string): Promise<void> {
-    const { error } = await supabase.rpc("reset_workspace_budget", { p_workspace_id: workspaceId });
+    const { error } = await supabaseExternal.rpc("reset_workspace_budget", { p_workspace_id: workspaceId });
     if (error) throw error;
   },
 
   async enforceBudget(): Promise<{ blocked: number; warned: number; agents_paused: number }> {
-    const { data, error } = await supabase.rpc("enforce_budget");
+    const { data, error } = await supabaseExternal.rpc("enforce_budget");
     if (error) throw error;
     return data as unknown as { blocked: number; warned: number; agents_paused: number };
   },

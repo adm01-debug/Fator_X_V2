@@ -2,7 +2,7 @@
  * Cost Anomaly Service — Sprint 30
  * Wraps cost_alerts + cost_baselines with RLS-aware queries.
  */
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface CostAlert {
   id: string;
@@ -24,7 +24,7 @@ export async function listAlerts(opts?: {
   severity?: "info" | "warning" | "critical";
   limit?: number;
 }): Promise<CostAlert[]> {
-  let q = supabase
+  let q = supabaseExternal
     .from("cost_alerts")
     .select("*")
     .order("triggered_at", { ascending: false })
@@ -59,7 +59,7 @@ export async function listBaselines(opts?: {
   scope?: CostBaselineRow["scope"];
   limit?: number;
 }): Promise<CostBaselineRow[]> {
-  let q = supabase
+  let q = supabaseExternal
     .from("cost_baselines")
     .select("*")
     .order("computed_at", { ascending: false })
@@ -71,7 +71,7 @@ export async function listBaselines(opts?: {
 }
 
 export async function countActiveAlerts(): Promise<number> {
-  const { count, error } = await supabase
+  const { count, error } = await supabaseExternal
     .from("cost_alerts")
     .select("*", { count: "exact", head: true })
     .is("acknowledged_at", null);
@@ -80,17 +80,17 @@ export async function countActiveAlerts(): Promise<number> {
 }
 
 export async function acknowledgeAlert(alertId: string): Promise<void> {
-  const { error } = await supabase.rpc("acknowledge_cost_alert", { p_alert_id: alertId });
+  const { error } = await supabaseExternal.rpc("acknowledge_cost_alert", { p_alert_id: alertId });
   if (error) throw error;
 }
 
 export async function runDetectionNow(): Promise<{ alerts_created: number; checked_at: string }> {
-  const { data, error } = await supabase.rpc("detect_cost_anomalies");
+  const { data, error } = await supabaseExternal.rpc("detect_cost_anomalies");
   if (error) throw error;
   return data as { alerts_created: number; checked_at: string };
 }
 
 export async function recomputeBaselines(): Promise<void> {
-  const { error } = await supabase.rpc("compute_cost_baselines");
+  const { error } = await supabaseExternal.rpc("compute_cost_baselines");
   if (error) throw error;
 }

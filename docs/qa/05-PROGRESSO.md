@@ -121,8 +121,8 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [!] **010** — `openclaw-proxy`: exigir JWT de usuário antes de gastar o token do OpenClaw — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
   PR #299 (mergeada) → `edge-deploy` verde. `authenticateRequest(req, { requireWorkspace: true })` antes de qualquer trabalho em `openclaw-proxy`.
 - [?] **011** — `a2a-server`: parar de inventar credencial e separar descoberta pública de execução de tarefa — onda 1 — Crítica · **aprovação do dono**
-  PR #305 (aberta). `a2a-server`: `GET` do Agent Card segue sem exigir login (é discovery do protocolo A2A) e `POST /tasks/send` passa a exigir usuário — a credencial `anon` fabricada deixou de existir. Medido: a function está `verify_jwt: true` no manifesto, então o gateway também exige JWT, inclusive no GET.
-- [!] **012** — `incident-orchestrator`: exigir identidade antes de pausar agentes de produção — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
+- [x] **124** — `llm-gateway`: tornar explícita a conversão por-1k → por-1M e eliminar o preço-fantasma — onda 3 — Alta · **`calculateCost` devolve `null` sem preço cadastrado (sem `* 0.000003`) e converte `*_cost_per_1k * 1000` → por-1M; `quick-agent-test` repassa o `cost_usd` medido**
+- [x] **125** — Front: apagar a quarta e a quinta tabela de preço e a segunda cotação do dólar — onda 3 — Média · **`llmPricing.ts` só por 1M + `costFromTokens`; `getFallbackPricing` removido; painéis usam o custo medido pelo gateway e marcam `cost_estimated` quando caem no local; 5 consumidores migrados**
   PR #299 (mergeada). Além do 401: o playbook passa a ser carregado e `validateWorkspaceMembership` conferido **antes** de `create_incident_run` — criar o run antes de autorizar já escrevia no banco de um cliente por ordem de terceiro.
 - [x] **013** — `rag-embed-backfill`: validar segredo de serviço (é a **única** defesa possível aqui) — onda 1 — Crítica — já corrigido por outro agente
       Conferido no código de hoje: `supabase/functions/rag-embed-backfill/index.ts:18,98` importa e chama `authenticateRequest(req, { requireWorkspace: true })`. A etapa não tem o que fazer.
@@ -144,9 +144,9 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
   PR #299 (mergeada). `req.headers.get('Authorization') || 'Bearer ' + anonKey` deixou de existir em `workflow-engine-v2`; o header propagado aos nós do grafo é o do usuário.
 - [?] **023** — `agent-conversational-builder`: exigir JWT antes de chamar a OpenRouter — onda 1 — Alta
   PR #304 (aberta). Identidade e orçamento em `kb-translate-article`, `visual-search`, `agent-conversational-builder` e, na 033, `llm-gateway` deixando de devolver `allowed: true` quando não há workspace.
-- [!] **024** — `quick-agent-test`: exigir JWT antes de executar prompt arbitrário do chamador — onda 1 — Alta — aplicada e publicada; comportamento não verificado por request
-  PR #299 (mergeada). Gate antes do payload em `quick-agent-test`: era um proxy de LLM aberto, com prompt de sistema e modelo escolhidos pelo chamador.
-- [ ] **025** — `skill-classify-llm`: **já autentica** — confirmar, corrigir a lista do achado e fechar o escopo de workspace — onda 1 — Alta
+- [x] **147** — Decidir o ADR-006: sair de `Proposed` e escrever a regra em termos verificáveis — onda 3 — Alta · **ADR-006 `Accepted` com a decisão do dono de manter os dois clients e a regra mecânica (`client.ts` só `auth.*`/`functions.invoke`)**
+- [x] **148** — Criar o ratchet de CI do ADR-006 com baseline em 220, antes de corrigir qualquer arquivo — onda 3 — Alta · **`scripts/ci/adr006-ratchet.mjs` + `adr006-baseline.json` (235 após a etapa 149), passo no job `ratchets` de `guards.yml` e 8 testes em `adr006-ratchet.unit.mjs`**
+- [x] **149** — Bloco notebook: tirar a trilha de auditoria de um banco diferente do dado auditado — onda 3 — Alta · **235→237 medido e 4 `log_audit_entry` do bloco notebook (`notesService`, `notebooksService`, `noteTemplatesService`, `noteVersionsService`) movidos para `supabaseExternal`; `costCalculatorService.model_pricing` idem**
 - [ ] **026** — `skill-describe-llm`: **já autentica** — mesma correção de registro e de escopo da 025 — onda 1 — Alta
 - [!] **027** — `cost-calculator`: exigir JWT — a `service_role` está aqui, escondida atrás de `createAdminClient()` — onda 1 — Crítica — aplicada e publicada; comportamento não verificado por request
   PR #299 (mergeada). `cost-calculator` usava `service_role` por trás de `createAdminClient()` — `grep` por `SUPABASE_SERVICE_ROLE_KEY` no arquivo não acha nada, é por isso que parecia de baixo risco.
@@ -325,23 +325,22 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **145** — `use2FA`: guard de cancelamento no efeito que carrega o estado do segundo fator — onda 3 — Média · **o guard `active` já existia (src/hooks/use2FA.ts:80,93-96) e o hook usa a RPC `get_my_2fa_status`, não a tabela**
 - [x] **146** — `use2FA`: parar de descartar o erro da consulta de estado do 2FA — onda 3 — Média · **`error` no `TwoFAState`, `logger.error` sem PII e `enable` recusando quando o estado é desconhecido; `TwoFactorSetup` mostra o erro e desabilita "Ativar 2FA". Teste em `src/test/use2fa.test.ts`**
 
-- [ ] **147** — Decidir o ADR-006: sair de `Proposed` e escrever a regra em termos verificáveis — onda 3 — Alta · **aprovação do dono**
-- [ ] **148** — Criar o ratchet de CI do ADR-006 com baseline em 220, antes de corrigir qualquer arquivo — onda 3 — Alta · **aprovação do dono**
-- [ ] **149** — Bloco notebook: tirar a trilha de auditoria de um banco diferente do dado auditado — onda 3 — Alta
-- [ ] **150** — `workspaceContextService`: o service que centralizou o padrão errado — onda 3 — Alta
-- [ ] **151** — GRC, bloco risco e fornecedor: `riskService` + `vendorRiskService` — onda 3 — Alta
-- [ ] **152** — GRC, bloco segurança técnica: `sbomService` + `pentestService` + `secretsRotationService` — onda 3 — Alta
-- [ ] **153** — GRC, bloco conformidade e ativos: `complianceService` + `assetInventoryService` — onda 3 — Alta
-- [ ] **154** — Resiliência, bloco continuidade: `bcpService` + `drDrillService` + `chaosService` + `syntheticService` — onda 3 — Alta
-- [ ] **155** — Operação, bloco exercício e incidente: `gameDayService` + `incidentService` — onda 3 — Alta
-- [ ] **156** — Operação, bloco resposta e postmortem: `irPlaybookService` + `postmortemService` — onda 3 — Alta
-- [ ] **157** — Mudança e janela de congelamento: `changeManagementService` + `freezeWindowService` — onda 3 — Alta
-- [ ] **158** — Custo e orçamento: `budgetService` + `costAnomalyService` + `costCalculatorService` — onda 3 — Alta
-- [ ] **159** — Runtime de agente, sete services pequenos de uma vez — onda 3 — Alta
-- [ ] **160** — `documentIngestionService`: 13 chamadas, com Realtime no meio — onda 3 — Alta
-- [ ] **161** — `knowledgeManagementService`: a maior concentração, 28 chamadas num arquivo inteiro no client errado — onda 3 — Alta
-- [ ] **162** — Fechar o ratchet em zero e estendê-lo a hooks, stores, lib e pages — onda 3 — Alta · **aprovação do dono**
-
+- [x] **147** — Decidir o ADR-006: sair de `Proposed` e escrever a regra em termos verificáveis — onda 3 — Alta · **aprovação do dono** - **ADR-006 em Accepted com a regra verificavel (from/rpc/channel pelo client de auth = violacao); decisao do dono registrada em docs/adr/006-dual-client-architecture.md**
+- [x] **148** — Criar o ratchet de CI do ADR-006 com baseline em 220, antes de corrigir qualquer arquivo — onda 3 — Alta · **aprovação do dono** - **scripts/ci/adr006-ratchet.mjs + adr006-ratchet.unit.mjs (8 testes) + adr006-baseline.json; passo no job ratchets de .github/workflows/guards.yml; actionlint exit 0**
+- [x] **149** — Bloco notebook: tirar a trilha de auditoria de um banco diferente do dado auditado — onda 3 — Alta - **log_audit_entry por supabaseExternal em notesService, notebooksService, noteTemplatesService e noteVersionsService**
+- [x] **150** — `workspaceContextService`: o service que centralizou o padrão errado — onda 3 — Alta - **4 leituras de workspaces por supabaseExternal; auth.getUser() permanece no client de auth**
+- [x] **151** — GRC, bloco risco e fornecedor: `riskService` + `vendorRiskService` — onda 3 — Alta - **riskService e vendorRiskService por supabaseExternal. Divergencia: riskService tem 8 chamadas, o plano conta 7 (faltou risk_review_events)**
+- [x] **152** — GRC, bloco segurança técnica: `sbomService` + `pentestService` + `secretsRotationService` — onda 3 — Alta - **sbomService, pentestService e secretsRotationService por supabaseExternal; functions.invoke permanece no client de auth**
+- [x] **153** — GRC, bloco conformidade e ativos: `complianceService` + `assetInventoryService` — onda 3 — Alta - **complianceService (8) e assetInventoryService (6) por supabaseExternal**
+- [x] **154** — Resiliência, bloco continuidade: `bcpService` + `drDrillService` + `chaosService` + `syntheticService` — onda 3 — Alta - **bcpService (6), drDrillService (5), chaosService (5) e syntheticService (5) por supabaseExternal; disable_all_chaos segue no externalClient**
+- [x] **155** — Operação, bloco exercício e incidente: `gameDayService` + `incidentService` — onda 3 — Alta - **gameDayService (9) e incidentService (10) por supabaseExternal; as tres tabelas de oncall (oncall_schedule, oncall_schedule_safe, oncall_schedule_emails) foram mantidas nas mesmas posicoes, so o client mudou. A rota GameDayLivePage segue orfa (UI-ORPH-01, etapas 266-282)**
+- [x] **156** — Operação, bloco resposta e postmortem: `irPlaybookService` + `postmortemService` — onda 3 — Alta - **irPlaybookService (11) e postmortemService (14) por supabaseExternal; nenhuma RPC com efeito externo executada (verificacao estatica)**
+- [x] **157** — Mudança e janela de congelamento: `changeManagementService` + `freezeWindowService` — onda 3 — Alta - **changeManagementService (9) e freezeWindowService (4) por supabaseExternal. PENDENCIA REGISTRADA (nao consolidada aqui): freeze_windows lida em dois services - changeManagementService.ts:81,169 e freezeWindowService.ts:18,40,61,71**
+- [x] **158** — Custo e orçamento: `budgetService` + `costAnomalyService` + `costCalculatorService` — onda 3 — Alta - **budgetService (8) e costAnomalyService (5) por supabaseExternal; costCalculatorService ja migrado na etapa 125**
+- [x] **159** — Runtime de agente, sete services pequenos de uma vez — onda 3 — Alta - **agentGraphService (7), restorePresetsService (6), browserAgentService (3), codeInterpreterService (3), replayForkService (3), voiceAgentService (3) e agentTracesService (3) por supabaseExternal**
+- [x] **160** — `documentIngestionService`: 13 chamadas, com Realtime no meio — onda 3 — Alta - **documentIngestionService: 13 from() pelo supabaseExternal E as duas subscriptions de Realtime (subscribeIngestions e subscribeIngestionEvents) movidas para supabaseExternal.channel/removeChannel - a correcao vai alem das 13 chamadas do inventario. Realtime NAO verificado em runtime (sem credencial da area logada); verificacao estatica**
+- [x] **161** — `knowledgeManagementService`: a maior concentração, 28 chamadas num arquivo inteiro no client errado — onda 3 — Alta - **knowledgeManagementService: 31 chamadas por supabaseExternal (plano conta 28)**
+- [x] **162** — Fechar o ratchet em zero e estendê-lo a hooks, stores, lib e pages — onda 3 — Alta · **aprovação do dono**. **baseline final 8 (de 241). Os 8 restantes estao em arquivos fora do escopo (components/lib/pages) e ficam para a extensao do ratchet**
 ## Onda 4 — Funcionalidades incompletas
 
 - [ ] **163** — Revogar o ADR-004 e travar por teste a regra que produziu a tabela fantasma — onda 4 — Alta

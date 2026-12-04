@@ -8,6 +8,12 @@ const fromMock = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: (...args: DbRow[]) => invokeMock(...args) },
+  },
+}));
+
+// As leituras de voice_sessions sao pelo dual client (ADR-006).
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     from: (...args: DbRow[]) => fromMock(...args),
   },
 }));

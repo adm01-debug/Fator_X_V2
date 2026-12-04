@@ -4,7 +4,6 @@
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
 export interface Notebook {
@@ -192,7 +191,7 @@ async function logAudit(
   try {
     // Best-effort de propósito, mas o RPC devolve o erro em `{ error }` sem
     // lançar: sem esta leitura a perda da trilha era invisível.
-    const { error } = await supabase.rpc('log_audit_entry', {
+    const { error } = await supabaseExternal.rpc('log_audit_entry', {
       p_action: action,
       p_entity_type: 'notebook',
       p_entity_id: resourceId,

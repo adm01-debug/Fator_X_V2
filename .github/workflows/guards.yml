@@ -63,7 +63,7 @@ jobs:
         run: node --test scripts/ci/*.unit.mjs scripts/edge-deploy/*.unit.mjs
 
   ratchets:
-    name: Ratchets (lint, typecheck, implicit-any, a11y, math-random)
+    name: Ratchets (lint, typecheck, implicit-any, a11y, math-random, adr-006)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -85,6 +85,8 @@ jobs:
         run: node scripts/ci/a11y-button-name-ratchet.mjs
       - name: Math.random ratchet
         run: node scripts/ci/math-random-ratchet.mjs
+      - name: ADR-006 dual-client ratchet
+        run: node scripts/ci/adr006-ratchet.mjs
 
   segredos:
     name: Segredos no bundle e nos artefatos de E2E

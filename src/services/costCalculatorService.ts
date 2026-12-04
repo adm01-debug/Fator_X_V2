@@ -15,18 +15,11 @@ import type {
   BudgetStatus,
 } from './types/costCalculatorTypes';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
-import { listModelPrices } from '@/lib/llmPricing';
 
-function getFallbackPricing(): ModelPricing[] {
-  return listModelPrices().map((price) => ({
-    provider: price.provider,
-    model: price.model,
-    inputPricePerMToken: price.input_per_1k * 1000,
-    outputPricePerMToken: price.output_per_1k * 1000,
-    lastUpdated: new Date().toISOString(),
-  }));
-}
+// Sem tabela de preço local: o preço vem de `model_pricing` (etapa 125).
+// Quando a consulta falha, a resposta é null/[] — nunca um preço inventado.
 
 // ──────── Pricing ────────
 
@@ -40,20 +33,13 @@ export async function getModelPricing(
   const fullModel = model.includes('/') ? model : `${provider}/${model}`;
   // Só faixas vigentes: sem esse filtro uma linha de preço já encerrada
   // continuaria a ser usada para calcular custo novo.
-  const { data: pricingList, error } = await supabase
+  const { data: pricingList, error } = await supabaseExternal
     .from('model_pricing')
     .select('*')
     .is('effective_to', null)
     .order('model_pattern');
 
-  const availablePricing =
-    error || !pricingList || pricingList.length === 0
-      ? getFallbackPricing().map((price) => ({
-          model_pattern: price.model,
-          input_cost_per_1k: price.inputPricePerMToken / 1000,
-          output_cost_per_1k: price.outputPricePerMToken / 1000,
-        }))
-      : pricingList;
+  const availablePricing = error || !pricingList ? [] : pricingList;
 
   const sorted = [...availablePricing].sort(
     (a, b) => b.model_pattern.length - a.model_pattern.length,
@@ -75,9 +61,9 @@ export async function getModelPricing(
  * Get all available pricing entries from DB
  */
 export async function getAllPricing(): Promise<ModelPricing[]> {
-  const { data, error } = await supabase.from('model_pricing').select('*').order('model_pattern');
+  const { data, error } = await supabaseExternal.from('model_pricing').select('*').order('model_pattern');
 
-  if (error || !data || data.length === 0) return getFallbackPricing();
+  if (error || !data) return [];
 
   return (data || []).map((p) => ({
     provider: p.model_pattern.split('/')[0] || 'auto',
@@ -88,7 +74,7 @@ export async function getAllPricing(): Promise<ModelPricing[]> {
   }));
 }
 
-// BRL exchange rate
+// BRL exchange rate (fixo, sem fonte em tempo real — a UI marca como referência)
 let USD_TO_BRL = 5.75;
 
 /**

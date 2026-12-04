@@ -12,7 +12,9 @@ lado; `node --test scripts/ci/*.unit.mjs` roda a suíte inteira (245 testes).
 | `implicit-any-ratchet.mjs` | `implicit-any-baseline.json` | 0 | já está em zero: qualquer novo quebra |
 | `a11y-button-name-ratchet.mjs` | `a11y-button-name-baseline.json` | 280 violações | idem |
 | `math-random-ratchet.mjs` | `math-random-baseline.json` | 0 fora da lista de exceções | idem |
+| `adr006-ratchet.mjs` | `adr006-baseline.json` | 237 chamadas em `src/services` + `src/integrations` (2026-12-03) | idem |
 
+`adr006-ratchet.mjs` (etapa 148 de `docs/qa/04-PLANO.md`) conta `from(` / `rpc(` chamados pelo client de auth (`src/integrations/supabase/client.ts`) em `src/services` e `src/integrations`. Pelo ADR-006 esse client serve para `auth.*` e `functions.invoke`; todo `from()`/`rpc()` vai pelo `supabaseExternal`. Respeita `import ... as`, ignora `import type`, comentarios e `*.test.*`/`*.spec.*`; os dois clients e `src/lib/supabaseExtended.ts` ficam de fora. Hoje as duas URLs apontam para o mesmo projeto, entao a violacao e latente: o ratchet e a unica coisa que impede o numero de subir. A extensao a `hooks/`, `stores/`, `lib/` e `pages/` e a etapa 162.
 `math-random-ratchet.mjs` (etapa 140 de `docs/qa/04-PLANO.md`) conta `Math.random` em `src/` fora
 de `ALLOWED_FILES`, que lista arquivo por arquivo os usos legítimos (id descartável, jitter visual,
 backoff) com o motivo. Comentários e arquivos `*.test.*`/`*.spec.*` não contam. Uso novo em arquivo

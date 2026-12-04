@@ -24,6 +24,12 @@ vi.mock('@/integrations/supabase/client', async () => {
   return { supabase: m.getSharedSupabaseMock('doc-ingestion').client };
 });
 
+// O servico usa o dual client (ADR-006); mesma instancia do mock compartilhado.
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('doc-ingestion').client };
+});
+
 const mocks = vi.hoisted(() => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));

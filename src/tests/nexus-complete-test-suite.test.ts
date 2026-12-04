@@ -83,6 +83,35 @@ vi.mock('@/integrations/supabase/client', () => {
     },
   };
 });
+
+// Etapa 125: o preço vive em model_pricing, que agora é lido pelo client externo
+// (ADR-006) e SEM fallback local. Sem este mock a tela mostraria zero modelos.
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: vi.fn(() => {
+      const chain: Record<string, unknown> = {};
+      const self = () => chain;
+      for (const m of ['select', 'is', 'eq', 'order', 'limit']) chain[m] = vi.fn(self);
+      chain.then = (res: (v: unknown) => unknown) =>
+        Promise.resolve({
+          data: [
+            {
+              model_pattern: 'anthropic/claude-sonnet-4.6',
+              input_cost_per_1k: 0.003,
+              output_cost_per_1k: 0.015,
+            },
+            {
+              model_pattern: 'openai/gpt-4o',
+              input_cost_per_1k: 0.0025,
+              output_cost_per_1k: 0.01,
+            },
+          ],
+          error: null,
+        }).then(res);
+      return chain;
+    }),
+  },
+}));
 import { renderTemplate, NOTIFICATION_PRESETS } from '@/services/notificationEngineService';
 import { BUILTIN_TEMPLATES } from '@/services/automationTemplateService';
 import { compareExecutions } from '@/services/executionHistoryService';

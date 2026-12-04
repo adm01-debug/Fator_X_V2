@@ -6,7 +6,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { updateNote, syncNoteLinks, getNote } from '@/services/notesService';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
 export interface NoteVersion {
@@ -59,7 +58,7 @@ export async function restoreVersion(versionId: string): Promise<void> {
 
   try {
     // Best-effort de propósito, mas com log: handler vazio é proibido.
-    const { error: erroAuditoria } = await supabase.rpc('log_audit_entry', {
+    const { error: erroAuditoria } = await supabaseExternal.rpc('log_audit_entry', {
       p_action: 'note.version.restored',
       p_entity_type: 'note',
       p_entity_id: version.note_id,

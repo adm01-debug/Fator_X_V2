@@ -3,6 +3,7 @@
  * Forks live in the local Lovable Cloud DB; source snapshots live in the external DB.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { logger } from "@/lib/logger";
 import type { DbRow } from '@/types/dbRow';
 
@@ -43,7 +44,7 @@ export interface CreateForkInput {
 
 export const replayForkService = {
   async list(): Promise<ReplayFork[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("replay_forks")
       .select("*")
       .order("created_at", { ascending: false })
@@ -60,7 +61,7 @@ export const replayForkService = {
     if (!user) return null;
 
     const seed = input.deterministic_seed ?? crypto.randomUUID();
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("replay_forks")
       .insert({
         user_id: user.id,
@@ -96,7 +97,7 @@ export const replayForkService = {
   },
 
   async remove(forkId: string): Promise<boolean> {
-    const { error } = await supabase.from("replay_forks").delete().eq("id", forkId);
+    const { error } = await supabaseExternal.from("replay_forks").delete().eq("id", forkId);
     if (error) {
       logger.error("[replayForkService.remove]", error);
       return false;

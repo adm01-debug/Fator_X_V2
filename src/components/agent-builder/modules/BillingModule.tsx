@@ -9,8 +9,10 @@ import { Button } from '@/components/ui/button';
 import {
   listModelPrices,
   USD_TO_BRL,
+  USD_TO_BRL_LABEL,
   estimateTokens,
   getModelPrice,
+  costFromTokens,
   type ModelPrice,
 } from '@/lib/llmPricing';
 import type { AgentConfig } from '@/types/agentTypes';
@@ -48,8 +50,7 @@ export function BillingModule() {
     const outputTokens = Math.max(100, Math.floor(simMaxTokens * 0.6));
     return listModelPrices()
       .map((p: ModelPrice) => {
-        const costUsd =
-          (inputTokens / 1000) * p.input_per_1k + (outputTokens / 1000) * p.output_per_1k;
+        const costUsd = costFromTokens(p, inputTokens, outputTokens);
         return {
           ...p,
           inputTokens,
@@ -64,9 +65,7 @@ export function BillingModule() {
   const trafficProjection = useMemo(() => {
     const inputTokens = estimateTokens(simInput);
     const outputTokens = Math.max(100, Math.floor(simMaxTokens * 0.6));
-    const costPerInteraction =
-      (inputTokens / 1000) * currentModelPrice.input_per_1k +
-      (outputTokens / 1000) * currentModelPrice.output_per_1k;
+    const costPerInteraction = costFromTokens(currentModelPrice, inputTokens, outputTokens);
 
     const projection = [];
     let currentTraffic = dailyInteractions * 30;
@@ -273,6 +272,7 @@ export function BillingModule() {
             <p className="text-meta text-muted-foreground">
               ~{estimateTokens(simInput)} tokens estimados
             </p>
+            <p className="text-meta text-muted-foreground">Valores em BRL usam {USD_TO_BRL_LABEL}.</p>
           </div>
           <div>
             <SliderField

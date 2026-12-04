@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type DRDrill = {
   id: string;
@@ -76,7 +77,7 @@ export const DR_TEMPLATES = [
 ];
 
 export async function listDrills(workspaceId: string): Promise<DRDrill[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("dr_drills")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -98,7 +99,7 @@ export async function createDrill(input: {
 }): Promise<DRDrill> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("auth required");
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("dr_drills")
     .insert({
       ...input,
@@ -113,12 +114,12 @@ export async function createDrill(input: {
 }
 
 export async function deleteDrill(drillId: string): Promise<void> {
-  const { error } = await supabase.from("dr_drills").delete().eq("id", drillId);
+  const { error } = await supabaseExternal.from("dr_drills").delete().eq("id", drillId);
   if (error) throw error;
 }
 
 export async function listSnapshots(drillId: string): Promise<DRSnapshot[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("dr_snapshots")
     .select("*")
     .eq("drill_id", drillId)
@@ -128,7 +129,7 @@ export async function listSnapshots(drillId: string): Promise<DRSnapshot[]> {
 }
 
 export async function listRestoreLogs(drillId: string): Promise<DRRestoreLog[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("dr_restore_logs")
     .select("*")
     .eq("drill_id", drillId)

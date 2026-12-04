@@ -3,6 +3,7 @@
  * Fluxo: Storage → doc-parse (Edge Function) → chunks + embeddings.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export type IngestionStatus =
@@ -43,7 +44,7 @@ export const ACCEPTED_MIMES = {
 } as const;
 
 export async function listIngestions(collectionId?: string): Promise<DocumentIngestion[]> {
-  let q = supabase
+  let q = supabaseExternal
     .from('document_ingestions')
     .select('*')
     .order('created_at', { ascending: false })
@@ -55,7 +56,7 @@ export async function listIngestions(collectionId?: string): Promise<DocumentIng
 }
 
 export function subscribeIngestions(userId: string, onChange: (row: DocumentIngestion) => void) {
-  const channel = supabase
+  const channel = supabaseExternal
     .channel(`ingestions:${userId}`)
     .on(
       'postgres_changes',
@@ -72,7 +73,7 @@ export function subscribeIngestions(userId: string, onChange: (row: DocumentInge
     )
     .subscribe();
   return () => {
-    supabase.removeChannel(channel);
+    supabaseExternal.removeChannel(channel);
   };
 }
 
@@ -148,7 +149,7 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 
   // 1. Cria row de rastreio
   opts.onStage?.('preparing');
-  const { data: ingestion, error: iErr } = await supabase
+  const { data: ingestion, error: iErr } = await supabaseExternal
     .from('document_ingestions')
     .insert({
       user_id: user.id,
@@ -190,7 +191,7 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
     // Marcar a ingestão como 'error' é best-effort aqui: o erro que interessa ao
     // usuário é o do upload, e lançar o erro desta gravação o esconderia. Mas
     // falhar sem registro deixava a ingestão parada em 'uploading' para sempre.
-    const { error: erroMarcarFalha } = await supabase
+    const { error: erroMarcarFalha } = await supabaseExternal
       .from('document_ingestions')
       .update({ status: 'error', error_message: `Upload: ${up.error.message}` })
       .eq('id', ingestion.id);
@@ -204,7 +205,7 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   }
   // Transição de estado da ingestão. Perder esta gravação em silêncio é o
   // defeito que aparece como "o documento ficou processando para sempre".
-  const { error: erroEstadoParsing } = await supabase
+  const { error: erroEstadoParsing } = await supabaseExternal
     .from('document_ingestions')
     .update({ storage_path: storagePath, status: 'parsing', progress_pct: 10 })
     .eq('id', ingestion.id);
@@ -256,7 +257,7 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   }
 
   // 5. Fetch estado final
-  const { data: final, error: erroEstadoFinal } = await supabase
+  const { data: final, error: erroEstadoFinal } = await supabaseExternal
     .from('document_ingestions')
     .select('*')
     .eq('id', ingestion.id)
@@ -286,14 +287,14 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 }
 
 export async function retryIngestion(id: string): Promise<void> {
-  const { data: ing, error } = await supabase
+  const { data: ing, error } = await supabaseExternal
     .from('document_ingestions')
     .select('*')
     .eq('id', id)
     .maybeSingle();
   if (error || !ing) throw error ?? new Error('Ingestion não encontrada');
   if (!ing.storage_path) throw new Error('Storage path ausente — reenvie o arquivo.');
-  const { error: erroReiniciarEstado } = await supabase
+  const { error: erroReiniciarEstado } = await supabaseExternal
     .from('document_ingestions')
     .update({ status: 'parsing', progress_pct: 10, error_message: null })
     .eq('id', id);
@@ -336,19 +337,19 @@ export async function deleteIngestion(ing: DocumentIngestion): Promise<void> {
     // ingestão era apagado — ou seja, sem nenhuma forma de tentar de novo.
     // Lançando antes de apagar `document_ingestions`, o registro sobrevive e o
     // usuário pode repetir a exclusão.
-    const { error: erroChunks } = await supabase
+    const { error: erroChunks } = await supabaseExternal
       .from('chunks')
       .delete()
       .eq('document_id', ing.document_id);
     if (erroChunks) throw erroChunks;
 
-    const { error: erroDocumento } = await supabase
+    const { error: erroDocumento } = await supabaseExternal
       .from('documents')
       .delete()
       .eq('id', ing.document_id);
     if (erroDocumento) throw erroDocumento;
   }
-  const { error } = await supabase.from('document_ingestions').delete().eq('id', ing.id);
+  const { error } = await supabaseExternal.from('document_ingestions').delete().eq('id', ing.id);
   if (error) throw error;
 }
 
@@ -395,7 +396,7 @@ export interface IngestionEvent {
 
 /** Solicita cancelamento cooperativo — a Edge Function encerra na próxima checagem. */
 export async function cancelIngestion(id: string): Promise<void> {
-  const { data: ing, error: fErr } = await supabase
+  const { data: ing, error: fErr } = await supabaseExternal
     .from('document_ingestions')
     .select('status')
     .eq('id', id)
@@ -405,7 +406,7 @@ export async function cancelIngestion(id: string): Promise<void> {
   if (ing.status === 'ready' || ing.status === 'cancelled' || ing.status === 'error') {
     throw new Error('Ingestion já finalizada — nada a cancelar.');
   }
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('document_ingestions')
     .update({
       cancel_requested: true,
@@ -417,7 +418,7 @@ export async function cancelIngestion(id: string): Promise<void> {
 }
 
 export async function listIngestionEvents(ingestionId: string): Promise<IngestionEvent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('document_ingestion_events')
     .select('*')
     .eq('ingestion_id', ingestionId)
@@ -431,7 +432,7 @@ export function subscribeIngestionEvents(
   ingestionId: string,
   onEvent: (ev: IngestionEvent) => void,
 ) {
-  const channel = supabase
+  const channel = supabaseExternal
     .channel(`ingestion-events:${ingestionId}`)
     .on(
       'postgres_changes',
@@ -448,6 +449,6 @@ export function subscribeIngestionEvents(
     )
     .subscribe();
   return () => {
-    supabase.removeChannel(channel);
+    supabaseExternal.removeChannel(channel);
   };
 }

@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export type CodeRuntime = 'python' | 'node' | 'deno';
@@ -93,7 +94,7 @@ export const codeInterpreterService = {
   },
 
   async list(limit = 20): Promise<CodeExecution[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('code_executions')
       .select('*')
       .order('created_at', { ascending: false })
@@ -103,7 +104,7 @@ export const codeInterpreterService = {
   },
 
   async remove(id: string): Promise<void> {
-    const { error } = await supabase.from('code_executions').delete().eq('id', id);
+    const { error } = await supabaseExternal.from('code_executions').delete().eq('id', id);
     if (error) throw error;
   },
 
@@ -112,7 +113,7 @@ export const codeInterpreterService = {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
-    const { error } = await supabase.from('code_executions').delete().eq('user_id', user.id);
+    const { error } = await supabaseExternal.from('code_executions').delete().eq('user_id', user.id);
     if (error) throw error;
   },
 };

@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type RiskCategory = 'strategic' | 'operational' | 'technical' | 'security' | 'compliance' | 'financial' | 'reputational';
 export type RiskTreatment = 'accept' | 'mitigate' | 'transfer' | 'avoid';
@@ -73,7 +73,7 @@ export function isReviewOverdue(nextReviewDue: string): boolean {
 }
 
 export async function listRisks(workspaceId: string): Promise<Risk[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('risk_register')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -84,13 +84,13 @@ export async function listRisks(workspaceId: string): Promise<Risk[]> {
 }
 
 export async function getRisk(id: string): Promise<Risk | null> {
-  const { data, error } = await supabase.from('risk_register').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal.from('risk_register').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data as Risk | null;
 }
 
 export async function listRiskReviews(riskId: string): Promise<RiskReviewEvent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('risk_review_events')
     .select('*')
     .eq('risk_id', riskId)
@@ -111,7 +111,7 @@ export async function registerRisk(params: {
   ownerId?: string;
   relatedFindingId?: string;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc('register_risk', {
+  const { data, error } = await supabaseExternal.rpc('register_risk', {
     p_workspace_id: params.workspaceId,
     p_title: params.title,
     p_description: params.description ?? '',
@@ -128,7 +128,7 @@ export async function registerRisk(params: {
 }
 
 export async function reviewRisk(riskId: string, newResidualScore: number, notes?: string): Promise<string> {
-  const { data, error } = await supabase.rpc('review_risk', {
+  const { data, error } = await supabaseExternal.rpc('review_risk', {
     p_risk_id: riskId,
     p_new_residual_score: newResidualScore,
     p_notes: notes ?? undefined,
@@ -138,12 +138,12 @@ export async function reviewRisk(riskId: string, newResidualScore: number, notes
 }
 
 export async function closeRisk(riskId: string, notes?: string): Promise<void> {
-  const { error } = await supabase.rpc('close_risk', { p_risk_id: riskId, p_notes: notes ?? undefined });
+  const { error } = await supabaseExternal.rpc('close_risk', { p_risk_id: riskId, p_notes: notes ?? undefined });
   if (error) throw error;
 }
 
 export async function getRiskSummary(workspaceId: string): Promise<RiskSummary> {
-  const { data, error } = await supabase.rpc('get_risk_summary', { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('get_risk_summary', { p_workspace_id: workspaceId });
   if (error) throw error;
   return data as unknown as RiskSummary;
 }

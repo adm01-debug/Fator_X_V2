@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type SBOMSnapshot = {
   id: string;
@@ -77,7 +78,7 @@ export function parsePackageJson(content: string): ParsedComponent[] {
 }
 
 export async function listSnapshots(workspaceId: string): Promise<SBOMSnapshot[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("sbom_snapshots")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -92,7 +93,7 @@ export async function createSnapshot(
   components: ParsedComponent[],
   source: "package.json" | "manual" | "upload" = "package.json",
 ): Promise<string> {
-  const { data, error } = await supabase.rpc("create_sbom_snapshot", {
+  const { data, error } = await supabaseExternal.rpc("create_sbom_snapshot", {
     p_workspace_id: workspaceId,
     p_name: name,
     p_format: "cyclonedx",
@@ -104,7 +105,7 @@ export async function createSnapshot(
 }
 
 export async function getSnapshotComponents(snapshotId: string): Promise<SBOMComponent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("sbom_components")
     .select("*")
     .eq("snapshot_id", snapshotId)
@@ -114,7 +115,7 @@ export async function getSnapshotComponents(snapshotId: string): Promise<SBOMCom
 }
 
 export async function getSnapshotVulnerabilities(snapshotId: string): Promise<VulnerabilityFinding[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("vulnerability_findings")
     .select("*")
     .eq("snapshot_id", snapshotId)
@@ -125,7 +126,7 @@ export async function getSnapshotVulnerabilities(snapshotId: string): Promise<Vu
 }
 
 export async function listWorkspaceVulnerabilities(workspaceId: string): Promise<VulnerabilityFinding[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("vulnerability_findings")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -143,17 +144,17 @@ export async function scanSnapshot(workspaceId: string, snapshotId: string) {
 }
 
 export async function acknowledgeVulnerability(id: string, notes: string) {
-  const { error } = await supabase.rpc("acknowledge_vulnerability", { p_finding_id: id, p_notes: notes });
+  const { error } = await supabaseExternal.rpc("acknowledge_vulnerability", { p_finding_id: id, p_notes: notes });
   if (error) throw error;
 }
 
 export async function markVulnerabilityFixed(id: string, notes: string) {
-  const { error } = await supabase.rpc("mark_vulnerability_fixed", { p_finding_id: id, p_notes: notes });
+  const { error } = await supabaseExternal.rpc("mark_vulnerability_fixed", { p_finding_id: id, p_notes: notes });
   if (error) throw error;
 }
 
 export async function deleteSnapshot(id: string) {
-  const { error } = await supabase.from("sbom_snapshots").delete().eq("id", id);
+  const { error } = await supabaseExternal.from("sbom_snapshots").delete().eq("id", id);
   if (error) throw error;
 }
 

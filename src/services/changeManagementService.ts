@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type ChangeType = "standard" | "normal" | "emergency";
 export type ChangeRiskLevel = "low" | "medium" | "high" | "critical";
@@ -66,7 +67,7 @@ export interface ChangeSummary {
 }
 
 export async function listChangeRequests(workspaceId: string): Promise<ChangeRequest[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("change_requests")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -76,7 +77,7 @@ export async function listChangeRequests(workspaceId: string): Promise<ChangeReq
 }
 
 export async function listFreezeWindows(workspaceId: string): Promise<FreezeWindow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("freeze_windows")
     .select("*")
     .eq("workspace_id", workspaceId)
@@ -86,7 +87,7 @@ export async function listFreezeWindows(workspaceId: string): Promise<FreezeWind
 }
 
 export async function listApprovals(changeId: string): Promise<ChangeApproval[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("change_approvals")
     .select("*")
     .eq("change_id", changeId)
@@ -106,7 +107,7 @@ export async function submitChangeRequest(input: {
   rollback_plan: string | null;
   validation_steps: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc("submit_change_request", {
+  const { data, error } = await supabaseExternal.rpc("submit_change_request", {
     p_workspace_id: input.workspace_id,
     p_title: input.title,
     p_description: input.description ?? "",
@@ -122,7 +123,7 @@ export async function submitChangeRequest(input: {
 }
 
 export async function decideChange(changeId: string, decision: ChangeDecision, comment: string | null) {
-  const { error } = await supabase.rpc("decide_change", {
+  const { error } = await supabaseExternal.rpc("decide_change", {
     p_change_id: changeId,
     p_decision: decision,
     p_comment: comment ?? "",
@@ -131,7 +132,7 @@ export async function decideChange(changeId: string, decision: ChangeDecision, c
 }
 
 export async function executeChange(changeId: string, success: boolean) {
-  const { error } = await supabase.rpc("execute_change", {
+  const { error } = await supabaseExternal.rpc("execute_change", {
     p_change_id: changeId,
     p_success: success,
   });
@@ -139,7 +140,7 @@ export async function executeChange(changeId: string, success: boolean) {
 }
 
 export async function rollbackChange(changeId: string, postMortemUrl: string) {
-  const { error } = await supabase.rpc("rollback_change", {
+  const { error } = await supabaseExternal.rpc("rollback_change", {
     p_change_id: changeId,
     p_post_mortem_url: postMortemUrl,
   });
@@ -147,7 +148,7 @@ export async function rollbackChange(changeId: string, postMortemUrl: string) {
 }
 
 export async function getChangeSummary(workspaceId: string): Promise<ChangeSummary> {
-  const { data, error } = await supabase.rpc("get_change_summary", {
+  const { data, error } = await supabaseExternal.rpc("get_change_summary", {
     p_workspace_id: workspaceId,
   });
   if (error) throw error;
@@ -164,7 +165,7 @@ export async function createFreezeWindow(input: {
 }): Promise<FreezeWindow> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Não autenticado");
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from("freeze_windows")
     .insert({ ...input, created_by: user.id })
     .select()

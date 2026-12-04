@@ -15,6 +15,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
 
+// Registro de risco usa RPC/tabela pelo client externo (etapa 151).
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('risk-rpc').client };
+});
+
+// A pagina ainda le/grava risk_register direto (etapa 299 decide); o mock precisa dos dois.
 vi.mock('@/integrations/supabase/client', async () => {
   const m = await import('./utils/supabaseMock');
   return { supabase: m.getSharedSupabaseMock('risk-rpc').client };

@@ -12,6 +12,7 @@
 
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 function wrapErr(op: string, error: unknown, ctx?: Record<string, unknown>): never {
   const message = error instanceof Error ? error.message : String(error);
@@ -22,7 +23,7 @@ function wrapErr(op: string, error: unknown, ctx?: Record<string, unknown>): nev
 /** Resolve the workspace id owned by the given user (or null). */
 export async function getWorkspaceIdForUser(userId: string): Promise<string | null> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('workspaces')
       .select('id')
       .eq('owner_id', userId)
@@ -37,7 +38,7 @@ export async function getWorkspaceIdForUser(userId: string): Promise<string | nu
 /** Resolve the first available workspace id (used by pages without per-user scoping). */
 export async function getFirstWorkspaceId(): Promise<string | null> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('workspaces')
       .select('id')
       .limit(1)
@@ -52,7 +53,7 @@ export async function getFirstWorkspaceId(): Promise<string | null> {
 /** Return whether the given user is the owner (admin) of the given workspace. */
 export async function isWorkspaceOwner(workspaceId: string, userId: string): Promise<boolean> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('workspaces')
       .select('owner_id')
       .eq('id', workspaceId)
@@ -70,7 +71,7 @@ export async function getCurrentUserWorkspace(): Promise<{ id: string; name: str
     const { data: { user }, error: userErr } = await supabase.auth.getUser();
     if (userErr) throw userErr;
     if (!user) return null;
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('workspaces')
       .select('id, name')
       .eq('owner_id', user.id)
