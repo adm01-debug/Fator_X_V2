@@ -171,6 +171,22 @@ export async function offboardVendor(vendorId: string, notes?: string): Promise<
   if (error) throw error;
 }
 
+export async function suspendVendor(vendorId: string, reason?: string): Promise<void> {
+  const { error } = await supabaseExternal.rpc("suspend_vendor", {
+    p_vendor_id: vendorId,
+    p_reason: reason ?? undefined,
+  });
+  if (error) throw error;
+}
+
+export async function reactivateVendor(vendorId: string, notes?: string): Promise<void> {
+  const { error } = await supabaseExternal.rpc("reactivate_vendor", {
+    p_vendor_id: vendorId,
+    p_notes: notes ?? undefined,
+  });
+  if (error) throw error;
+}
+
 export async function uploadVendorDocument(input: {
   vendorId: string;
   docType: DocType;

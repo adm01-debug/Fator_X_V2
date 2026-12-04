@@ -15143,6 +15143,14 @@ export type Database = {
         }[]
       }
       memory_relevance: { Args: { p_id: string }; Returns: number }
+      reactivate_vendor: {
+        Args: { p_notes?: string; p_vendor_id: string }
+        Returns: undefined
+      }
+      suspend_vendor: {
+        Args: { p_reason?: string; p_vendor_id: string }
+        Returns: undefined
+      }
       offboard_vendor: {
         Args: { p_notes?: string; p_vendor_id: string }
         Returns: undefined
