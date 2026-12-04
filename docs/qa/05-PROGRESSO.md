@@ -213,12 +213,17 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **059** — Fazer o build falhar quando o código lê variável de ambiente que ninguém define — onda 1 — Alta · **aprovação do dono**
 - [?] **060** — Fechar a vulnerabilidade alta de runtime do `zod` no front-end — onda 1 — Alta · **aprovação do dono**
   zod `^3.25.76` → `^4.6.7` e dompurify `^3.4.12` → `^3.5.0` (commit `8c3f4f381`). `exports` do pacote 4.6.7 conferido: inclui `./v3`, então o bump foi feito **sem reescrever validadores** — os 11 arquivos de `src/` passaram a importar `zod/v3`, o entry point de compatibilidade, e nenhum deles migrou de API. Antes: `audit-gate` acusava zod+dompurify, exit 1; depois: OK, exit 0. `tsc` limpo (só o herdado `agent-save-workspace.test.ts`), `vitest` 6612 passam / 12 herdadas. A migração para a API 4 é a 053-adiante (fora da Onda 1). **Merge é do dono** (manifest + lockfile).
-- [?] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
-  PR #303 (aberta). `webhook-receiver` deixa de gravar os cabeçalhos da requisição em `webhook_events`: allowlist em `_shared/webhookHeaders.ts` (com teste), credencial e assinatura gravam só `<presente>`, `x-forwarded-for`/`x-real-ip` preservados porque a checagem de IP depende deles.
+- [x] **061** — Parar de gravar cabeçalho de requisição em `webhook_events` — onda 1 — Crítica
+  PR #303 **mergeada** (`4ab0a38f1`). `webhook-receiver` deixa de gravar os cabeçalhos da requisição em `webhook_events`: allowlist em `_shared/webhookHeaders.ts` (com teste), credencial e assinatura gravam só `<presente>`, `x-forwarded-for`/`x-real-ip` preservados porque a checagem de IP depende deles.
 - [x] **062** — Corrigir a mesma vulnerabilidade do `zod` nas 47 edge functions, que o `npm audit` não vê — onda 1 — Alta (feito: pin único `4.6.6` em `_shared/validation.ts`, 45 edges migradas para `{ z } from '../_shared/mod.ts'`, guard `scripts/ci/check-edge-zod-pin.mjs` no job `segredos`; `deno check` em 47 arquivos sem erro)
 - [ ] **063** — Limpar os cabeçalhos com credencial já gravados em `webhook_events` — onda 1 — Crítica · **aprovação do dono**
 - [ ] **064** — `db-drift-check`: falhar quando não consegue verificar, em vez de sair 0 — onda 1 — Média · **aprovação do dono**
-- [ ] **065** — Trocar a policy `webhook_events_all` por isolamento de workspace — onda 1 — Crítica · **aprovação do dono**
+- [?] **065** — Trocar a policy `webhook_events_all` por isolamento de workspace — onda 1 — Crítica · **aprovação do dono**
+  PR #360. Migration `20261202180000_webhook_events_rls_por_workspace.sql`: o problema real e a `webhook_events_all`
+  (`FOR ALL USING (auth.uid() IS NOT NULL)`), que se soma em OR e anula o isolamento que as migrations
+  20260724000003 e 20261121120000 ja tinham criado; ela e removida e ganham policies de UPDATE/DELETE por
+  `workspace_id`. A edge grava com `service_role`, entao a ingestao nao e afetada. `WebhookEventsPage` passa a
+  filtrar por `workspace_id`. Falta: aplicar em producao e verificar com dois usuarios de workspaces diferentes.
 - [ ] **066** — Decidir e registrar a política de revisão da `main`, e consertar o CODEOWNERS inerte — onda 1 — Média · **aprovação do dono**
 - [ ] **067** — Trocar a policy `webhooks_all` e tirar o segredo do webhook de texto claro — onda 1 — Crítica · **aprovação do dono**
 - [?] **068** — `AGENTS.md`: corrigir "repositório privado" para o que foi medido (público) — onda 1 — Alta
