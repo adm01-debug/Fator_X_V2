@@ -1,6 +1,11 @@
 /**
- * MiddlewarePipelinePanel — Displays the middleware pipeline configuration.
- * Wires middlewarePipelineService into MonitoringPage.
+ * MiddlewarePipelinePanel — Catálogo de middlewares com interruptores locais.
+ *
+ * Etapa 188: o cabeçalho dizia que o painel ligava o
+ * middlewarePipelineService à MonitoringPage, e o arquivo não importava o service — nada era persistido nem
+ * aplicado. Corrigido o texto, não a ligação: decidir o destino do pipeline é a
+ * etapa 189. Enquanto isso a UI marca o painel como simulado, na mesma forma de
+ * AlertRuleEditor.tsx:38-41.
  */
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +21,8 @@ const AVAILABLE_MIDDLEWARES = [
 ];
 
 export function MiddlewarePipelinePanel() {
-  const [enabledIds, setEnabledIds] = useState<Set<string>>(new Set(['logging', 'token_counter', 'cost_tracker']));
+  // `cost_tracker` não existe em AVAILABLE_MIDDLEWARES: ficava no estado e inflava o badge.
+  const [enabledIds, setEnabledIds] = useState<Set<string>>(new Set(['logging', 'token_counter']));
 
   const toggleMiddleware = (id: string) => {
     setEnabledIds(prev => {
@@ -35,11 +41,14 @@ export function MiddlewarePipelinePanel() {
           <Layers className="h-4 w-4 text-primary" />
           <h3 className="text-body-sm font-heading font-semibold text-foreground">Middleware Pipeline</h3>
           <Badge variant="secondary" className="text-meta">{pipelineSize} ativo(s)</Badge>
+          <Badge variant="outline" className="text-meta border-nexus-amber/40 text-nexus-amber">
+            simulado
+          </Badge>
         </div>
       </div>
 
       <p className="text-meta text-muted-foreground">
-        Pipeline de interceptors que processam todas as requisições LLM — logging, cache, rate limit, cost tracking.
+        Configuração proposta do pipeline de interceptors — não aplicada ao tráfego. As requisições LLM não passam por este painel.
       </p>
 
       <div className="space-y-2">
