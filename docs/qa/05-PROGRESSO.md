@@ -239,7 +239,7 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [ ] **080** — Fazer `is_workspace_admin` ler só a fonte escolhida e tipar o front com o mesmo vocabulário — onda 1 — Alta · **aprovação do dono**
 - [ ] **081** — `invite_workspace_member` recusa papel fora do vocabulário, e `'owner'` deixa de ser concedível — onda 1 — Alta · **aprovação do dono**
 - [ ] **082** — `invite_workspace_member` resolve o usuário pelo e-mail e deixa de aceitar `p_user_id` do chamador — onda 1 — Alta · **aprovação do dono**
-- [ ] **083** — Recusar a criação de agente quando não há workspace, nos três caminhos de insert — onda 1 — Alta
+- [x] **083** — Recusar a criação de agente quando não há workspace, nos três caminhos de insert — onda 1 — Alta · **os três caminhos já estavam fechados** quando esta etapa entrou na fila: `agentService.saveAgent` (`await getWorkspaceId()` sem catch), `agentBuilderStore` (guarda no ramo de criação, `:161-171`, e `delete row.workspace_id` no UPDATE para não mover o agente) e `QuickCreateWizard` (`:918`/`:931`). Faltava o item 6 do plano — o teste de regressão. Criado `src/test/agent-save-workspace.test.ts`: sem workspace rejeita e **não** chama o insert; com workspace, a linha leva o `workspace_id` do inquilino. 2/2.
 - [ ] **084** — Inventariar e recuperar os agentes que já estão no banco com `workspace_id` nulo — onda 1 — Alta · **aprovação do dono**
 
 ## Onda 2 — Fluxos principais quebrados
