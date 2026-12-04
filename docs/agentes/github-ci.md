@@ -5,7 +5,7 @@ errado. Resumo no `AGENTS.md`.
 
 ## Escrita no GitHub
 
-- Repo: `adm01-debug/Fator_X_V2`, **privado**, default `main`, linguagem TypeScript.
+- Repo: `adm01-debug/Fator_X_V2`, **público**, default `main`, linguagem TypeScript.
 - Escrita (branch, commit, PR, merge): MCP **`GITHUB - MCP - FOREVER`**. `github_push_files` cria a branch
   (`create_branch_from`) e grava `files` + `delete` num único commit — use isso em vez de vários commits.
 - `git push`/`gh` só funcionam se o repo estiver autorizado na sessão; o MCP padrão do GitHub devolve 403 em
