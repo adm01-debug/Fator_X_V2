@@ -201,6 +201,11 @@ jobs:
       # A baseline e referencia; ela so muda por commit humano.
       - name: Run Playwright tests
         run: npx playwright test
+      # Etapa 109 do docs/qa/04-PLANO.md: prova de que o E2E ainda reprova. Injeta uma
+      # asserção impossível e exige falha; sem isso, ffmpeg ausente, retry ou suíte
+      # não coletada voltariam a transformar vermelho em verde sem ninguém notar.
+      - name: E2E consegue reprovar
+        run: node scripts/ci/check-e2e-can-fail.mjs
       - name: Auth E2E status
         if: always()
         run: |
