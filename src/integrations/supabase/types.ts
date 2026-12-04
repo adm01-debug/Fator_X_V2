@@ -16823,6 +16823,31 @@ export type Database = {
         }
         Returns: Json
       }
+      learn_agent_skill: {
+        Args: {
+          p_agent_id: string
+          p_skill_name: string
+          p_description: string
+          p_pattern: string
+          p_workspace_id?: string | null
+          p_user_id?: string | null
+          p_trace_id?: string | null
+        }
+        Returns: Database['public']['Tables']['agent_skills']['Row']
+      }
+      read_skillbook: {
+        Args: { p_agent_id: string; p_min_confidence?: number; p_limit?: number }
+        Returns: {
+          skill_name: string
+          pattern: string
+          description: string
+          confidence: number
+        }[]
+      }
+      record_agent_skill_outcome: {
+        Args: { p_agent_id: string; p_skill_name: string; p_success: boolean }
+        Returns: Database['public']['Tables']['agent_skills']['Row']
+      }
       check_retention_job_health: {
         Args: Record<PropertyKey, never>
         Returns: undefined
