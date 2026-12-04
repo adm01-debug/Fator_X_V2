@@ -236,7 +236,9 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
   Migration `20261202190000`: revoga SELECT/UPDATE da coluna `secret`, cria `webhook_endpoints_public` (view sem o
   segredo), DEFAULT de 32 bytes gerado no servidor e RPC `webhook_rotate_secret` (so admin do workspace, devolve o
   valor uma vez). `webhookTriggerService` deixa de mandar/ler o segredo. A edge le com `service_role` (inalterada).
-  Falta: aplicar e rotacionar os segredos existentes (passivo tratado como vazado) — depende de deploy.
+  PROVADO em producao dentro de transacao com ROLLBACK (funcao de teste temporaria, ja removida): antes das
+  migrations o usuario A de outro workspace `le_segredo = true`; depois, `le_segredo = false`, `eventos_de_B = 0`
+  e `tabela_direta = 0`. Falta: aplicar e rotacionar os segredos existentes (passivo tratado como vazado).
 - [?] **068** — `AGENTS.md`: corrigir "repositório privado" para o que foi medido (público) — onda 1 — Alta
   PR #306 (aberta). `AGENTS.md` dizia "privado"; a API devolve `"private": false`.
 - [x] **069** — Gerar segredo e path de webhook com gerador criptográfico — onda 1 — Alta (verificado: `webhookTriggerService.ts` usa `crypto.getRandomValues` com rejeição de módulo)
