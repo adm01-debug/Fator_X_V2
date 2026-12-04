@@ -338,6 +338,17 @@ function ExperimentDetail({ experimentId }: { experimentId: string }) {
                   <div className="text-meta text-muted-foreground">
                     n={stats.variant_a.runs + stats.variant_b.runs} · z={stats.z_score.toFixed(2)} ·
                     winner candidato: {stats.winner_candidate.toUpperCase()}
+                    {stats.excluded_runs > 0 && (
+                      <>
+                        {' · '}
+                        <span
+                          className="text-nexus-amber"
+                          title="Linhas gravadas por simulação ou antes da marcação de origem. Não entram na estatística nem no guardrail de promoção."
+                        >
+                          {stats.excluded_runs} run(s) não medido(s) ignorado(s)
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
