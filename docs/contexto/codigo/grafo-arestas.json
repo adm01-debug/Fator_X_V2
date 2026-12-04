@@ -8,9 +8,6 @@
   "scripts/ai-context/cenarios.mjs": [
    "src/hooks/index.ts"
   ],
-  "scripts/ci/audit-gate.mjs": [
-   "scripts/lib/seguranca-processo.mjs"
-  ],
   "scripts/ci/lint-ratchet.mjs": [
    "scripts/lib/seguranca-processo.mjs"
   ],
@@ -448,10 +445,10 @@
    "src/stores/agentBuilderStore.ts"
   ],
   "src/components/agent-builder/modules/PromptABTestDialog.tsx": [
-   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
-   "src/components/ui/progress.tsx"
+   "src/components/ui/progress.tsx",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/components/agent-builder/modules/PromptModule.tsx": [
    "src/components/agent-builder/modules/PromptABTestDialog.tsx",
@@ -473,6 +470,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
+   "src/services/searchService.ts",
    "src/stores/agentBuilderStore.ts",
    "src/types/agentTypes.ts"
   ],
@@ -524,7 +522,9 @@
   ],
   "src/components/agent-builder/modules/ToolSuggestions.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx"
+   "src/components/ui/button.tsx",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/logger.ts"
   ],
   "src/components/agent-builder/modules/ToolsModule.tsx": [
    "src/components/agent-builder/modules/ToolSuggestions.tsx",
@@ -2043,15 +2043,6 @@
    "src/components/ui/label.tsx",
    "src/components/ui/textarea.tsx",
    "src/services/ragPipelineService.ts"
-  ],
-  "src/components/knowledge/RagVersionControl.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/lib/utils.ts"
-  ],
-  "src/components/knowledge/RealtimeVectorCharts.tsx": [
-   "src/components/ui/card.tsx"
   ],
   "src/components/knowledge/RichEditor.tsx": [
    "src/components/ui/button.tsx"
@@ -3866,13 +3857,15 @@
   "src/hooks/use-workflow-persistence.ts": [
    "src/components/workflows/WorkflowCanvas.tsx",
    "src/contexts/AuthContext.tsx",
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
   ],
   "src/hooks/use2FA.ts": [
    "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/useAgentDailyMetrics.ts": [
    "src/services/agentDailyMetricsService.ts"
@@ -3882,6 +3875,7 @@
   ],
   "src/hooks/useAgentExperiments.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/types/dbRow.ts"
   ],
@@ -4011,6 +4005,7 @@
    "src/types/dbRow.ts"
   ],
   "src/lib/agentExportImport.ts": [
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
@@ -4024,9 +4019,11 @@
   ],
   "src/lib/agentService.ts": [
    "src/data/agentBuilderData.ts",
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
+   "src/services/agentsService.ts",
    "src/types/agentTypes.ts"
   ],
   "src/lib/alertMetrics.ts": [
@@ -4046,7 +4043,8 @@
    "src/types/dbRow.ts"
   ],
   "src/lib/llmPricing.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/services/costCalculatorService.ts"
   ],
   "src/lib/logger.ts": [
    "src/lib/sentry.ts",
@@ -4063,6 +4061,7 @@
    "src/lib/logger.ts"
   ],
   "src/lib/mcp/mcpRegistry.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/mcp/mcpClient.ts",
    "src/lib/supabaseExtended.ts"
   ],
@@ -4078,8 +4077,8 @@
   "src/lib/oracleHistory.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/logger.ts",
+   "src/lib/supabaseExtended.ts",
    "src/stores/oracleStore.ts"
   ],
   "src/lib/otel-genai.ts": [
@@ -4242,6 +4241,7 @@
    "src/types/dbRow.ts"
   ],
   "src/lib/tracing/tracingExporters.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/lib/tracing/tracingTypes.ts"
@@ -4753,7 +4753,8 @@
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/use-data.ts",
-   "src/integrations/supabase/externalClient.ts"
+   "src/integrations/supabase/externalClient.ts",
+   "src/services/billingService.ts"
   ],
   "src/pages/CanaryDeploymentsPage.tsx": [
    "src/components/shared/PageHeader.tsx",
@@ -4853,6 +4854,7 @@
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/supabaseExtended.ts",
    "src/services/complianceService.ts",
    "src/types/dbRow.ts"
   ],
@@ -5281,8 +5283,6 @@
    "src/components/knowledge/IngestionLogsPanel.tsx",
    "src/components/knowledge/KnowledgeBaseDetail.tsx",
    "src/components/knowledge/RagRerankTestDialog.tsx",
-   "src/components/knowledge/RagVersionControl.tsx",
-   "src/components/knowledge/RealtimeVectorCharts.tsx",
    "src/components/knowledge/VectorSearchResults.tsx",
    "src/components/rbac/index.ts",
    "src/components/shared/PageSkeleton.tsx",
@@ -5291,7 +5291,6 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
-   "src/components/ui/progress.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/tooltip.tsx",
    "src/lib/a11y.ts",
@@ -5393,6 +5392,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/tabs.tsx",
+   "src/integrations/supabase/types.ts",
    "src/lib/a11y.ts",
    "src/services/monitoringService.ts"
   ],
@@ -5671,7 +5671,6 @@
    "src/components/ui/table.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/use-data.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/utils.ts",
    "src/services/riskService.ts",
    "src/types/dbRow.ts"
@@ -6166,6 +6165,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
+   "src/hooks/use-data.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/WidgetBuilderPage.tsx": [
@@ -6201,7 +6201,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/services/accountLockoutService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/adminCrudService.ts": [
@@ -6214,6 +6214,7 @@
    "src/types/dbRow.ts"
   ],
   "src/services/agentCardService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/agentDailyMetricsService.ts": [
@@ -6233,9 +6234,11 @@
   ],
   "src/services/agentGraphService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts"
   ],
   "src/services/agentHandoffService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/types/agentHandoffTypes.ts",
    "src/types/dbRow.ts"
@@ -6246,9 +6249,9 @@
    "src/lib/promptCompiler.ts"
   ],
   "src/services/agentRoutingService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
-   "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/logger.ts"
   ],
   "src/services/agentSimulationRunService.ts": [
    "src/integrations/supabase/externalClient.ts",
@@ -6265,7 +6268,7 @@
    "src/services/agentsService.ts"
   ],
   "src/services/agentTracesService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/agentsService.ts": [
    "src/integrations/supabase/externalClient.ts",
@@ -6273,7 +6276,7 @@
    "src/lib/logger.ts"
   ],
   "src/services/alertRulesService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/alertMetrics.ts",
    "src/services/agentTracesService.ts"
   ],
@@ -6282,7 +6285,7 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/assetInventoryService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts"
   ],
   "src/services/audioService.ts": [
@@ -6290,6 +6293,7 @@
    "src/lib/logger.ts"
   ],
   "src/services/auditLogService.ts": [
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
@@ -6297,6 +6301,7 @@
   ],
   "src/services/automationTemplateService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/basesService.ts": [
@@ -6305,25 +6310,28 @@
   ],
   "src/services/batchProcessorService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/types/batchProcessorTypes.ts"
   ],
   "src/services/bcpService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/billingService.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/bitrix24WebhookService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
-   "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/logger.ts"
   ],
   "src/services/browserAgentService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/budgetService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/canvasesService.ts": [
    "src/integrations/supabase/client.ts",
@@ -6333,14 +6341,16 @@
   "src/services/cerebroService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
-   "src/lib/supabaseExtended.ts",
    "src/services/contextTiersService.ts"
   ],
   "src/services/changeManagementService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/supabaseExtended.ts"
   ],
   "src/services/chaosService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/chatThreadService.ts": [
    "src/components/chat/MessageBubble.tsx",
@@ -6355,34 +6365,37 @@
   ],
   "src/services/codeInterpreterService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/complianceService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/connectorRegistryService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/presets/connectorPresets.ts",
    "src/services/types/connectorRegistryTypes.ts"
   ],
   "src/services/consentService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/contextTiersService.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/costAnomalyService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/costCalculatorService.ts": [
    "src/integrations/supabase/client.ts",
-   "src/lib/llmPricing.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/services/types/costCalculatorTypes.ts"
   ],
   "src/services/credentialVaultService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/presets/credentialPresets.ts",
@@ -6390,24 +6403,27 @@
   ],
   "src/services/crmCadenceService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts",
    "src/services/crmScoringService.ts"
   ],
   "src/services/crmScoringService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/crmService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/cronSchedulerService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
@@ -6433,11 +6449,13 @@
   ],
   "src/services/documentIngestionService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/signedUrlCache.ts"
   ],
   "src/services/drDrillService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/e2eeAutoSync.ts": [
    "src/lib/logger.ts",
@@ -6468,21 +6486,26 @@
   ],
   "src/services/executionHistoryService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/types/executionHistoryTypes.ts"
   ],
   "src/services/fineTuningService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/types/dbRow.ts"
   ],
   "src/services/freezeWindowService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/supabaseExtended.ts"
   ],
   "src/services/gameDayService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/geoCodeService.ts": [
    "src/integrations/supabase/client.ts"
@@ -6502,10 +6525,11 @@
    "src/lib/logger.ts"
   ],
   "src/services/hfConfigService.ts": [
-   "src/lib/supabaseExtended.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/incidentService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/index.ts": [
    "src/services/accessControlService.ts",
@@ -6569,7 +6593,7 @@
    "src/lib/skills/installCapLedger.ts"
   ],
   "src/services/irPlaybookService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/kanbanService.ts": [
    "src/lib/frontmatter.ts",
@@ -6581,6 +6605,7 @@
   ],
   "src/services/knowledgeManagementService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/knowledgeService.ts": [
@@ -6593,6 +6618,7 @@
   ],
   "src/services/lgpdGovernanceService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
   ],
@@ -6628,22 +6654,19 @@
    "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
-   "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/logger.ts"
   ],
   "src/services/nlpPipelineService.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
   ],
   "src/services/noteTemplatesService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/templateEngine.ts",
    "src/services/notesService.ts"
   ],
   "src/services/noteVersionsService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/services/notesService.ts"
@@ -6655,21 +6678,21 @@
    "src/lib/signedUrlCache.ts"
   ],
   "src/services/notebookSearchService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/notebooksService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/notesService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/wikilink.ts"
   ],
   "src/services/notificationEngineService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/presets/notificationPresets.ts",
@@ -6684,13 +6707,14 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/pentestService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/pgNetSmokeService.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/services/postmortemService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/presets/connectorPresets.ts": [
    "src/services/types/connectorRegistryTypes.ts"
@@ -6709,8 +6733,8 @@
    "src/lib/logger.ts"
   ],
   "src/services/progressiveSkillLoader.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts",
    "src/services/types/progressiveSkillTypes.ts"
   ],
   "src/services/promptEvidenceLedgerService.ts": [
@@ -6720,6 +6744,7 @@
   ],
   "src/services/promptExperimentService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/promptVersionService.ts": [
@@ -6729,6 +6754,7 @@
   ],
   "src/services/queueManagerService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/presets/queuePresets.ts",
@@ -6744,7 +6770,7 @@
    "src/lib/logger.ts"
   ],
   "src/services/rbacService.ts": [
-   "src/lib/supabaseExtended.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/relatedNotesService.ts": [
    "src/lib/wikilink.ts",
@@ -6752,24 +6778,28 @@
   ],
   "src/services/replayForkService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/types/dbRow.ts"
   ],
   "src/services/restorePresetsService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/retryEngineService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/types/retryEngineTypes.ts"
   ],
   "src/services/riskService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/savedTestRunsStore.ts": [
    "src/services/agentTestSimulationService.ts"
   ],
   "src/services/sbomService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/schemaDictionaryService.ts": [
    "src/lib/supabaseExtended.ts"
@@ -6779,9 +6809,10 @@
    "src/lib/logger.ts"
   ],
   "src/services/secretsRotationService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/securityService.ts": [
+   "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
@@ -6794,9 +6825,9 @@
    "src/lib/logger.ts"
   ],
   "src/services/skillClassificationTimelineService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
-   "src/lib/skills/classificationEfficacy.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/skills/classificationEfficacy.ts"
   ],
   "src/services/skillDemandService.ts": [
    "src/integrations/supabase/externalClient.ts",
@@ -6826,10 +6857,10 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/skillObservabilityService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/skills/observability.ts",
    "src/lib/skills/thresholdCalibration.ts",
-   "src/lib/supabaseExtended.ts",
    "src/services/skillClassificationTimelineService.ts",
    "src/services/thresholdCalibrationService.ts"
   ],
@@ -6863,12 +6894,13 @@
    "src/services/skillsRegistryService.ts"
   ],
   "src/services/syntheticService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/teamsService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
-   "src/services/rbacService.ts"
+   "src/lib/validations/dialogSchemas.ts"
   ],
   "src/services/templateSkillLinkService.ts": [
    "src/data/agentTemplates.ts",
@@ -6889,9 +6921,9 @@
    "src/lib/logger.ts"
   ],
   "src/services/thresholdCalibrationService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
-   "src/lib/skills/thresholdCalibration.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/skills/thresholdCalibration.ts"
   ],
   "src/services/toolsService.ts": [
    "src/integrations/supabase/externalClient.ts",
@@ -6899,6 +6931,7 @@
   ],
   "src/services/userFilterPreferencesService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
   ],
@@ -6908,17 +6941,21 @@
    "src/services/notesService.ts"
   ],
   "src/services/vendorRiskService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/supabaseExtended.ts"
   ],
   "src/services/visionService.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
   ],
   "src/services/voiceAgentService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/webhookTriggerService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/types/webhookTriggerTypes.ts"
@@ -6929,15 +6966,16 @@
    "src/lib/tracing.ts"
   ],
   "src/services/whatsappWebhookService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
-   "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/logger.ts"
   ],
   "src/services/widgetService.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
   ],
   "src/services/workflowCheckpointService.ts": [
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/workflowsService.ts": [
@@ -6945,11 +6983,11 @@
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts",
    "src/lib/tracing.ts"
   ],
   "src/services/workspaceContextService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/stores/agentBuilderHelpers.ts": [
@@ -6963,6 +7001,7 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/auditService.ts",
+   "src/lib/logger.ts",
    "src/services/agentDraftVersionsService.ts",
    "src/stores/agentBuilderHelpers.ts",
    "src/types/agentTypes.ts",
@@ -7000,6 +7039,9 @@
   "supabase/functions/_shared/callerIdentity.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts"
+  ],
+  "supabase/functions/_shared/contracts.ts": [
+   "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/_shared/mod.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -7120,7 +7162,8 @@
   "supabase/functions/cron-executor/index.ts": [
    "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/scheduleTarget.ts"
   ],
   "supabase/functions/datahub-mcp-server/index.ts": [
    "supabase/functions/_shared/mod.ts"

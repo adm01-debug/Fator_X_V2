@@ -54,12 +54,28 @@
    "tabelas": [
     "agent_traces",
     "agent_usage",
+    "agent_versions",
     "agents",
     "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
+    "credential_audit_logs",
+    "credential_vault",
+    "cron_schedule_executions",
+    "cron_schedules",
+    "dead_letter_queue",
+    "execution_history",
     "guardrail_policies",
+    "notification_templates",
+    "notifications",
+    "permissions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "workspace_members",
     "workspace_secrets",
@@ -89,7 +105,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 72
+   "arquivos_puxados": 73
   },
   {
    "protegida": false,
@@ -148,7 +164,8 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
-    "agents"
+    "agents",
+    "workflow_handoffs"
    ],
    "rpcs": [
     "is_user_locked_out"
@@ -239,6 +256,11 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "audit_log",
+    "audit_log_safe",
+    "permissions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members"
    ],
@@ -355,17 +377,24 @@
     "agent_eval_datasets",
     "agent_eval_results",
     "agent_eval_runs",
+    "agent_experiment_runs",
+    "agent_experiments",
     "agent_installed_skills",
+    "agent_skills",
+    "agent_traces",
+    "agent_usage",
     "agent_versions",
     "agent_workflow_runs",
     "agent_workflows",
     "agents",
+    "alerts",
     "audit_events",
     "chunks",
     "collections",
     "documents",
     "guardrail_policies",
     "knowledge_bases",
+    "model_pricing",
     "prompt_versions",
     "skill_registry",
     "tool_policies",
@@ -373,6 +402,7 @@
     "usage_records",
     "user_roles",
     "vector_indexes",
+    "workflow_handoffs",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
@@ -395,9 +425,13 @@
     "guardrails-ml",
     "llm-gateway",
     "openclaw-proxy",
+    "quick-agent-test",
     "rag-rerank",
+    "semantic-search",
+    "skill-classify-llm",
     "smart-model-router",
-    "test-runner"
+    "test-runner",
+    "visual-search"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -411,7 +445,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 151
+   "arquivos_puxados": 155
   },
   {
    "protegida": false,
@@ -430,9 +464,11 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
     "useCreateEvalDataset",
+    "useCurrentWorkspace",
     "useDeleteEvalDataset",
     "useEffect",
     "useEvalDatasets",
@@ -455,7 +491,9 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCreateEvalDataset",
+    "useCurrentWorkspace",
     "useDeleteEvalDataset",
     "useEvalDatasets",
     "useEvalResults",
@@ -471,11 +509,20 @@
     "agent_eval_datasets",
     "agent_eval_results",
     "agent_eval_runs",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "agent-eval-runner"
    ],
@@ -484,7 +531,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -503,9 +550,11 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteExperiment",
     "useEffect",
@@ -529,7 +578,9 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCreateExperiment",
+    "useCurrentWorkspace",
     "useDeclareWinner",
     "useDeleteExperiment",
     "useExperimentRuns",
@@ -543,12 +594,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_experiment_runs",
+    "agent_experiments",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -557,7 +618,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -576,8 +637,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -593,6 +656,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -600,15 +665,24 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "browser_sessions",
     "openclaw_whatsapp_instances",
     "openclaw_whatsapp_messages",
+    "user_roles",
     "voice_sessions",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "openclaw-proxy"
    ],
@@ -619,7 +693,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -666,7 +740,16 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "audit_log",
+    "audit_log_safe",
+    "permissions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members",
     "workspaces"
@@ -686,7 +769,7 @@
     "status",
     "workspace_admin"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,
@@ -733,6 +816,7 @@
     "agent_versions",
     "agents",
     "alerts",
+    "model_pricing",
     "restore_field_presets"
    ],
    "rpcs": [
@@ -756,7 +840,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 82
+   "arquivos_puxados": 84
   },
   {
    "protegida": false,
@@ -827,8 +911,10 @@
     "useAgent",
     "useAgentDrilldownStore",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useDebounce",
     "useEffect",
     "useInvalidate",
@@ -850,6 +936,8 @@
     "useAgent",
     "useAgentDrilldownStore",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useDebounce",
     "useInvalidate",
     "useIsMobile",
@@ -863,11 +951,16 @@
     "agent_versions",
     "agents",
     "alerts",
+    "user_filter_preferences",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -885,7 +978,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 55
+   "arquivos_puxados": 57
   },
   {
    "protegida": false,
@@ -1063,6 +1156,7 @@
     "useChecklistAutoUnlock",
     "useContext",
     "useCostEstimate",
+    "useCurrentWorkspace",
     "useDebounce",
     "useDebouncedValue",
     "useEffect",
@@ -1080,6 +1174,7 @@
     "useAuth",
     "useChecklistAutoUnlock",
     "useCostEstimate",
+    "useCurrentWorkspace",
     "useDebounce",
     "useFieldHighlight",
     "usePrefersReducedMotion",
@@ -1088,7 +1183,14 @@
    "tabelas": [
     "agent_installed_skills",
     "agent_templates",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "audit_log",
+    "audit_log_safe",
+    "model_pricing",
     "skill_registry",
     "template_skill_links",
     "user_roles",
@@ -1121,7 +1223,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 108
   },
   {
    "protegida": false,
@@ -1144,6 +1246,9 @@
    ],
    "hooks_locais": [],
    "tabelas": [
+    "agents",
+    "trace_events",
+    "usage_records",
     "workspace_secrets"
    ],
    "rpcs": [
@@ -1173,6 +1278,7 @@
    "hooks": [
     "useAuth",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useMutation",
@@ -1182,11 +1288,16 @@
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
     "agent_installed_skills",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "skill_registry",
     "template_skill_links",
     "user_roles",
@@ -1205,7 +1316,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -1224,8 +1335,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -1242,6 +1355,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -1249,20 +1364,29 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agent_workflow_runs",
     "agent_workflows",
     "agents",
+    "alerts",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -1380,6 +1504,8 @@
     "agent_versions",
     "agents",
     "alerts",
+    "trace_events",
+    "usage_records",
     "workspace_secrets"
    ],
    "rpcs": [
@@ -1480,28 +1606,50 @@
     "agent_usage",
     "agent_versions",
     "agents",
+    "alert_rules",
     "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
+    "automation_templates",
+    "batch_jobs",
     "budgets",
     "chunks",
     "collections",
+    "connector_instances",
+    "connector_registry",
+    "credential_audit_logs",
+    "credential_vault",
+    "cron_schedule_executions",
+    "cron_schedules",
+    "dead_letter_queue",
     "deploy_connections",
     "documents",
     "environments",
     "evaluation_datasets",
     "evaluation_runs",
+    "execution_history",
+    "finetune_jobs",
     "geo_allowed_countries",
     "guardrail_policies",
+    "installed_templates",
     "ip_whitelist",
     "knowledge_bases",
     "model_pricing",
+    "notification_templates",
+    "notifications",
     "oracle_history",
+    "permissions",
     "prompt_versions",
+    "queue_items",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
     "session_traces",
     "sessions",
     "skill_registry",
+    "task_queues",
     "test_cases",
     "tool_integrations",
     "trace_events",
@@ -1509,6 +1657,11 @@
     "usage_records_cost_safe",
     "user_roles",
     "vector_indexes",
+    "webhook_endpoints",
+    "webhook_events",
+    "workflow_checkpoints",
+    "workflow_executions",
+    "workflow_handoffs",
     "workflow_runs",
     "workflow_steps",
     "workflows",
@@ -1592,9 +1745,11 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useAutomationRules",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -1611,7 +1766,9 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useAutomationRules",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useToast",
@@ -1620,13 +1777,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "automation_logs",
     "automation_rules",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "automation-pipeline"
    ],
@@ -1635,7 +1801,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 34
   },
   {
    "protegida": true,
@@ -1653,7 +1819,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useChartDimensions",
+    "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useId",
     "useMemo",
@@ -1664,19 +1833,29 @@
     "useState"
    ],
    "hooks_locais": [
-    "useChartDimensions"
+    "useAuth",
+    "useChartDimensions",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
     "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "budgets",
     "model_pricing",
     "usage_records",
     "usage_records_cost_safe",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "cost-calculator"
    ],
@@ -1687,7 +1866,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -1796,6 +1975,8 @@
    "tabelas": [
     "agent_memories",
     "audit_events",
+    "audit_log",
+    "audit_log_safe",
     "chunks",
     "citation_telemetry",
     "collections",
@@ -1810,7 +1991,12 @@
     "notebook_note_versions",
     "notebook_notes",
     "notebook_podcasts",
+    "permissions",
     "prompt_versions",
+    "role_permissions",
+    "roles",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "vector_indexes",
     "workspace_members",
@@ -1884,7 +2070,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 12
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,
@@ -1904,8 +2090,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -1922,6 +2110,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -1929,14 +2119,26 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "budget_events",
     "budgets",
+    "model_pricing",
+    "usage_records",
+    "usage_records_cost_safe",
+    "user_roles",
     "workspace_budgets",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -1944,7 +2146,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,
@@ -2045,17 +2247,24 @@
     "agent_eval_datasets",
     "agent_eval_results",
     "agent_eval_runs",
+    "agent_experiment_runs",
+    "agent_experiments",
     "agent_installed_skills",
+    "agent_skills",
+    "agent_traces",
+    "agent_usage",
     "agent_versions",
     "agent_workflow_runs",
     "agent_workflows",
     "agents",
+    "alerts",
     "audit_events",
     "chunks",
     "collections",
     "documents",
     "guardrail_policies",
     "knowledge_bases",
+    "model_pricing",
     "prompt_versions",
     "skill_registry",
     "tool_policies",
@@ -2063,6 +2272,7 @@
     "usage_records",
     "user_roles",
     "vector_indexes",
+    "workflow_handoffs",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
@@ -2085,9 +2295,13 @@
     "guardrails-ml",
     "llm-gateway",
     "openclaw-proxy",
+    "quick-agent-test",
     "rag-rerank",
+    "semantic-search",
+    "skill-classify-llm",
     "smart-model-router",
-    "test-runner"
+    "test-runner",
+    "visual-search"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -2101,7 +2315,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 151
+   "arquivos_puxados": 155
   },
   {
    "protegida": false,
@@ -2202,17 +2416,24 @@
     "agent_eval_datasets",
     "agent_eval_results",
     "agent_eval_runs",
+    "agent_experiment_runs",
+    "agent_experiments",
     "agent_installed_skills",
+    "agent_skills",
+    "agent_traces",
+    "agent_usage",
     "agent_versions",
     "agent_workflow_runs",
     "agent_workflows",
     "agents",
+    "alerts",
     "audit_events",
     "chunks",
     "collections",
     "documents",
     "guardrail_policies",
     "knowledge_bases",
+    "model_pricing",
     "prompt_versions",
     "skill_registry",
     "tool_policies",
@@ -2220,6 +2441,7 @@
     "usage_records",
     "user_roles",
     "vector_indexes",
+    "workflow_handoffs",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
@@ -2242,9 +2464,13 @@
     "guardrails-ml",
     "llm-gateway",
     "openclaw-proxy",
+    "quick-agent-test",
     "rag-rerank",
+    "semantic-search",
+    "skill-classify-llm",
     "smart-model-router",
-    "test-runner"
+    "test-runner",
+    "visual-search"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -2258,7 +2484,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 151
+   "arquivos_puxados": 155
   },
   {
    "protegida": true,
@@ -2314,8 +2540,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useDebounce",
     "useEffect",
     "useInvalidate",
@@ -2335,6 +2563,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useDebounce",
     "useInvalidate",
     "useIsMobile",
@@ -2344,13 +2574,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "chat_messages",
     "chat_threads",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -2365,7 +2604,7 @@
     "system",
     "user"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -2384,8 +2623,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useDebounce",
     "useEffect",
     "useInvalidate",
@@ -2405,6 +2646,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useDebounce",
     "useInvalidate",
     "useIsMobile",
@@ -2414,13 +2657,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "chat_messages",
     "chat_threads",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -2435,7 +2687,7 @@
     "system",
     "user"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 44
   },
   {
    "protegida": true,
@@ -2476,7 +2728,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 21
   },
   {
    "protegida": true,
@@ -2519,13 +2771,14 @@
    ],
    "rpcs": [
     "generate_compliance_report",
+    "is_user_locked_out",
     "publish_compliance_report"
    ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 27
   },
   {
    "protegida": true,
@@ -2545,8 +2798,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -2563,6 +2818,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -2570,17 +2827,25 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "compliance_controls",
     "compliance_evidence",
     "compliance_frameworks",
     "compliance_reports",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "generate_compliance_report",
-    "publish_compliance_report"
+    "get_my_2fa_status",
+    "publish_compliance_report",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -2588,7 +2853,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 31
   },
   {
    "protegida": true,
@@ -2644,29 +2909,45 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
+    "useContext",
+    "useCurrentWorkspace",
+    "useEffect",
     "useMemo",
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useState"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "tabelas": [
     "agent_daily_metrics",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "budget_events",
     "cost_alerts",
     "cost_baselines",
+    "user_roles",
     "workspace_budgets",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
     "acknowledge_cost_alert",
+    "check_auth_security",
     "check_budget",
     "compute_cost_baselines",
     "detect_cost_anomalies",
     "enforce_budget",
     "get_current_spend",
+    "get_my_2fa_status",
+    "record_auth_attempt",
     "reset_workspace_budget"
    ],
    "edges": [],
@@ -2675,7 +2956,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -2784,8 +3065,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useDebounce",
     "useEffect",
     "useIsMobile",
@@ -2800,18 +3083,39 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useDebounce",
     "useIsMobile",
     "useToast",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "crm_activities",
+    "crm_cadence_enrollments",
+    "crm_cadence_runs",
+    "crm_cadence_steps",
+    "crm_cadences",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_icp_profiles",
+    "crm_pipelines",
+    "crm_stages",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "crm-bitrix-sync",
@@ -2824,7 +3128,7 @@
     "admin",
     "status"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -2871,12 +3175,28 @@
    "tabelas": [
     "agent_traces",
     "agent_usage",
+    "agent_versions",
     "agents",
     "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
+    "credential_audit_logs",
+    "credential_vault",
+    "cron_schedule_executions",
+    "cron_schedules",
+    "dead_letter_queue",
+    "execution_history",
     "guardrail_policies",
+    "notification_templates",
+    "notifications",
+    "permissions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "workspace_members",
     "workspace_secrets",
@@ -2906,7 +3226,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 72
+   "arquivos_puxados": 73
   },
   {
    "protegida": false,
@@ -3124,8 +3444,11 @@
    "tabelas": [
     "agent_traces",
     "agents",
+    "alert_rules",
     "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
     "deploy_connections",
     "guardrail_policies",
     "security_alerts",
@@ -3133,6 +3456,7 @@
     "session_traces",
     "sessions",
     "trace_events",
+    "usage_records",
     "user_roles",
     "whatsapp_webhook_events",
     "workflow_runs",
@@ -3276,8 +3600,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -3293,6 +3619,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -3300,19 +3628,28 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "automation_rules",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -3367,8 +3704,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -3379,21 +3718,33 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "evaluation_datasets",
     "evaluation_runs",
     "test_cases",
+    "trace_events",
+    "usage_records",
+    "user_roles",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_masked_secrets",
-    "is_user_locked_out"
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "eval-engine-v2",
@@ -3408,7 +3759,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -3449,8 +3800,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -3459,16 +3812,27 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "finetune_jobs",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "hf-autotrain"
@@ -3479,7 +3843,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 29
   },
   {
    "protegida": true,
@@ -3499,8 +3863,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -3517,6 +3883,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -3525,14 +3893,24 @@
    ],
    "tabelas": [
     "access_blocked_log",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "freeze_windows",
     "geo_allowed_countries",
     "ip_whitelist",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
+   ],
    "edges": [
     "geo-code",
     "validate-access"
@@ -3543,7 +3921,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 36
   },
   {
    "protegida": true,
@@ -3563,8 +3941,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -3582,6 +3962,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -3589,12 +3971,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "freeze_windows",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -3602,7 +3994,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -3685,7 +4077,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 11
+   "arquivos_puxados": 12
   },
   {
    "protegida": false,
@@ -3730,7 +4122,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 11
+   "arquivos_puxados": 12
   },
   {
    "protegida": false,
@@ -3880,13 +4272,20 @@
     "useRBAC"
    ],
    "tabelas": [
+    "audit_log",
+    "audit_log_safe",
     "chunks",
     "collections",
     "document_ingestion_events",
     "document_ingestions",
     "documents",
     "knowledge_bases",
+    "permissions",
     "prompt_versions",
+    "role_permissions",
+    "roles",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "vector_indexes",
     "workspace_members",
@@ -3923,7 +4322,7 @@
     "toolbar",
     "workspace_admin"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 57
   },
   {
    "protegida": false,
@@ -3992,11 +4391,10 @@
     "agent_memories",
     "chunks",
     "collections",
-    "documents"
+    "documents",
+    "knowledge_bases"
    ],
-   "rpcs": [
-    "is_user_locked_out"
-   ],
+   "rpcs": [],
    "edges": [
     "cerebro-brain",
     "cerebro-query"
@@ -4004,7 +4402,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 14
   },
   {
    "protegida": false,
@@ -4055,6 +4453,8 @@
     "kb_translations",
     "knowledge_bases",
     "prompt_versions",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "vector_indexes",
     "workspace_members",
@@ -4128,7 +4528,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,
@@ -4211,7 +4611,20 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "data_breach_log",
+    "data_processing_register",
+    "data_retention_policies",
+    "data_subject_requests",
+    "lgpd_settings",
+    "permissions",
+    "personal_data_inventory",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members",
     "workspaces"
@@ -4233,7 +4646,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -4309,7 +4722,10 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
-    "skill_registry"
+    "skill_marketplace_meta",
+    "skill_purchases",
+    "skill_registry",
+    "skill_reviews"
    ],
    "rpcs": [
     "is_user_locked_out"
@@ -4353,7 +4769,9 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "mcp_servers"
+   ],
    "rpcs": [
     "is_user_locked_out"
    ],
@@ -4404,6 +4822,11 @@
    ],
    "tabelas": [
     "agent_memories",
+    "audit_log",
+    "audit_log_safe",
+    "permissions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members"
    ],
@@ -4441,8 +4864,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -4459,6 +4884,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -4466,18 +4893,27 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -4513,10 +4949,13 @@
    "tabelas": [
     "agent_traces",
     "agents",
+    "alert_rules",
     "alerts",
+    "dead_letter_queue",
     "session_traces",
     "sessions",
     "trace_events",
+    "usage_records",
     "user_roles",
     "workspace_members"
    ],
@@ -4691,17 +5130,18 @@
    "tabelas": [
     "agent_traces",
     "agents",
+    "alert_rules",
     "alerts",
     "session_traces",
     "sessions",
     "trace_events",
+    "usage_records",
     "user_roles",
     "workspace_members"
    ],
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
-    "is_user_locked_out",
     "record_auth_attempt"
    ],
    "edges": [
@@ -4710,7 +5150,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 14
   },
   {
    "protegida": true,
@@ -4728,19 +5168,33 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
+    "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useState"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "chaos_experiments",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "disable_all_chaos"
+    "check_auth_security",
+    "disable_all_chaos",
+    "get_my_2fa_status",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -4748,7 +5202,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -4785,6 +5239,9 @@
    "tabelas": [
     "cost_alerts",
     "cost_baselines",
+    "permissions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members"
    ],
@@ -4794,7 +5251,6 @@
     "compute_cost_baselines",
     "detect_cost_anomalies",
     "get_my_2fa_status",
-    "is_user_locked_out",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -4803,7 +5259,7 @@
    "papeis": [
     "workspace_admin"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 18
   },
   {
    "protegida": true,
@@ -4823,7 +5279,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
+    "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useQuery",
@@ -4835,19 +5294,30 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useWorkspace",
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "dr_drills",
     "dr_restore_logs",
     "dr_snapshots",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "dr-orchestrator"
    ],
@@ -4858,7 +5328,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -4877,8 +5347,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -4894,6 +5366,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -4901,15 +5375,23 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "game_day_events",
     "game_day_scorecards",
     "game_days",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "complete_game_day",
+    "get_my_2fa_status",
+    "record_auth_attempt",
     "record_game_day_event",
     "start_game_day"
    ],
@@ -4919,7 +5401,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -4958,7 +5440,7 @@
    ],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -4977,14 +5459,20 @@
    "hooks": [
     "useAuth",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "incident_playbooks",
     "incident_runs",
     "oncall_schedule",
@@ -5008,7 +5496,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -5027,14 +5515,20 @@
    "hooks": [
     "useAuth",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "incident_playbooks",
     "incident_runs",
     "oncall_schedule",
@@ -5058,7 +5552,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -5077,8 +5571,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -5094,6 +5590,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -5101,13 +5599,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "postmortem_action_items",
     "postmortems",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -5115,7 +5622,7 @@
     "admin",
     "button"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -5153,7 +5660,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -5216,8 +5723,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -5229,17 +5738,27 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "synthetic_checks",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "get_synthetic_summary"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "get_synthetic_summary",
+    "record_auth_attempt"
    ],
    "edges": [
     "synthetic-runner"
@@ -5250,7 +5769,7 @@
     "admin",
     "status"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -5383,7 +5902,14 @@
     "useResearchConfig"
    ],
    "tabelas": [
+    "audit_log",
+    "audit_log_safe",
     "oracle_history",
+    "permissions",
+    "role_permissions",
+    "roles",
+    "trace_events",
+    "usage_records",
     "user_research_configs",
     "user_roles",
     "workspace_members",
@@ -5421,14 +5947,20 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
+    "useContext",
+    "useCurrentWorkspace",
     "useEdgesState",
     "useEffect",
     "useMemo",
     "useNodesState",
     "useState"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
    "tabelas": [
     "agent_graphs",
     "agent_traces",
@@ -5437,10 +5969,15 @@
     "agents",
     "alerts",
     "graph_executions",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "graph-execute"
    ],
@@ -5450,7 +5987,7 @@
     "admin",
     "button"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -5482,6 +6019,8 @@
    "tabelas": [
     "agents",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
     "chunks",
     "collections",
     "documents",
@@ -5490,6 +6029,8 @@
     "prompt_versions",
     "security_alerts",
     "security_events",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "vector_indexes",
     "workspace_members",
@@ -5558,7 +6099,12 @@
    ],
    "tabelas": [
     "agents",
+    "audit_log",
+    "audit_log_safe",
+    "permissions",
     "prompt_versions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members"
    ],
@@ -5594,8 +6140,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -5613,6 +6161,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -5620,12 +6170,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "prompt_experiment_runs",
+    "prompt_experiments",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -5634,7 +6194,7 @@
     "admin",
     "button"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 37
   },
   {
    "protegida": true,
@@ -5666,15 +6226,18 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
-   "rpcs": [
-    "is_user_locked_out"
+   "tabelas": [
+    "permissions",
+    "role_permissions",
+    "roles",
+    "user_roles"
    ],
+   "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 20
   },
   {
    "protegida": true,
@@ -5705,7 +6268,12 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "permissions",
+    "role_permissions",
+    "roles",
+    "user_roles"
+   ],
    "rpcs": [
     "is_user_locked_out"
    ],
@@ -5744,7 +6312,12 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "permissions",
+    "role_permissions",
+    "roles",
+    "user_roles"
+   ],
    "rpcs": [
     "is_user_locked_out"
    ],
@@ -5892,8 +6465,11 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
+    "useEffect",
     "useI18n",
     "useI18nContext",
     "useMemo",
@@ -5902,16 +6478,28 @@
     "useState"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useI18n",
     "useI18nContext"
    ],
    "tabelas": [
+    "agent_routing_config",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "bitrix24_webhook_events",
+    "user_roles",
+    "whatsapp_webhook_events",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
    ],
    "edges": [
     "bitrix24-webhook",
@@ -5923,7 +6511,7 @@
     "admin",
     "button"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -6043,14 +6631,25 @@
    ],
    "tabelas": [
     "access_blocked_log",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
     "geo_allowed_countries",
     "guardrail_policies",
     "ip_whitelist",
     "openclaw_events",
+    "permissions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "workspace_members",
     "workspace_secrets",
@@ -6084,7 +6683,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 64
+   "arquivos_puxados": 65
   },
   {
    "protegida": true,
@@ -6105,6 +6704,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -6116,12 +6716,17 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useToast",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "asset_audits",
     "assets",
     "user_roles",
@@ -6143,7 +6748,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 35
   },
   {
    "protegida": true,
@@ -6163,15 +6768,21 @@
    "hooks": [
     "useAuth",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "bcp_test_runs",
     "business_systems",
     "user_roles",
@@ -6192,7 +6803,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 27
   },
   {
    "protegida": true,
@@ -6212,8 +6823,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6229,6 +6842,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6236,14 +6851,22 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "bcp_test_runs",
     "business_systems",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "get_bcp_summary",
+    "get_my_2fa_status",
+    "record_auth_attempt",
     "record_bcp_test",
     "register_business_system"
    ],
@@ -6253,7 +6876,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 31
   },
   {
    "protegida": true,
@@ -6273,15 +6896,21 @@
    "hooks": [
     "useAuth",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "change_approvals",
     "change_requests",
     "freeze_windows",
@@ -6295,6 +6924,7 @@
     "execute_change",
     "get_change_summary",
     "get_my_2fa_status",
+    "is_user_locked_out",
     "record_auth_attempt",
     "rollback_change",
     "submit_change_request"
@@ -6305,7 +6935,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -6324,8 +6954,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6342,6 +6974,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6349,13 +6983,21 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "chaos_experiments",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "disable_all_chaos"
+    "check_auth_security",
+    "disable_all_chaos",
+    "get_my_2fa_status",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -6363,7 +7005,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -6426,8 +7068,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6445,6 +7089,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6452,12 +7098,21 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "ip_whitelist",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -6465,7 +7120,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -6485,15 +7140,21 @@
    "hooks": [
     "useAuth",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useMemo",
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "ir_playbook_steps",
     "ir_playbooks",
     "ir_tabletop_exercises",
@@ -6515,7 +7176,7 @@
     "admin",
     "button"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": true,
@@ -6585,6 +7246,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6603,6 +7265,7 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6610,7 +7273,11 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "pentest_engagements",
     "pentest_findings",
     "user_roles",
@@ -6629,7 +7296,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 32
   },
   {
    "protegida": true,
@@ -6696,8 +7363,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6715,6 +7384,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6722,15 +7393,23 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "risk_register",
     "risk_review_events",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "close_risk",
+    "get_my_2fa_status",
     "get_risk_summary",
+    "record_auth_attempt",
     "register_risk",
     "review_risk"
    ],
@@ -6740,7 +7419,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 31
   },
   {
    "protegida": true,
@@ -6760,8 +7439,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6777,6 +7458,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6784,17 +7467,25 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "sbom_components",
     "sbom_snapshots",
+    "user_roles",
     "vulnerability_findings",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
     "acknowledge_vulnerability",
+    "check_auth_security",
     "create_sbom_snapshot",
-    "mark_vulnerability_fixed"
+    "get_my_2fa_status",
+    "mark_vulnerability_fixed",
+    "record_auth_attempt"
    ],
    "edges": [
     "sbom-scanner"
@@ -6804,7 +7495,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 32
   },
   {
    "protegida": true,
@@ -6825,14 +7516,20 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useState"
    ],
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useCurrentWorkspace"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "managed_secrets",
     "secret_rotation_events",
     "user_roles",
@@ -6854,7 +7551,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 24
   },
   {
    "protegida": true,
@@ -6875,6 +7572,7 @@
     "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useIsMobile",
     "useLocation",
@@ -6887,11 +7585,16 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useCurrentWorkspace",
     "useIsMobile",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "user_roles",
     "vendor_assessments",
     "vendor_documents",
@@ -6904,6 +7607,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "get_vendor_summary",
+    "is_user_locked_out",
     "offboard_vendor",
     "record_auth_attempt",
     "register_vendor"
@@ -6915,7 +7619,7 @@
     "admin",
     "status"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 36
   },
   {
    "protegida": true,
@@ -6935,8 +7639,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -6953,6 +7659,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -6960,17 +7668,25 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "sbom_components",
     "sbom_snapshots",
+    "user_roles",
     "vulnerability_findings",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
     "acknowledge_vulnerability",
+    "check_auth_security",
     "create_sbom_snapshot",
-    "mark_vulnerability_fixed"
+    "get_my_2fa_status",
+    "mark_vulnerability_fixed",
+    "record_auth_attempt"
    ],
    "edges": [
     "sbom-scanner"
@@ -6980,7 +7696,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -7033,12 +7749,28 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_routing_config",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
+    "bitrix24_webhook_events",
     "environments",
     "guardrail_policies",
+    "hf_config",
+    "mcp_servers",
+    "permissions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
+    "trace_events",
+    "usage_records",
+    "user_filter_preferences",
     "user_roles",
     "workspace_members",
     "workspace_secrets",
@@ -7061,7 +7793,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 54
   },
   {
    "protegida": true,
@@ -7081,6 +7813,9 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useMutation",
@@ -7093,21 +7828,31 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useWorkspace",
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "budget_events",
+    "user_roles",
     "workspace_budgets",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
     "check_budget",
     "enforce_budget",
     "get_current_spend",
+    "get_my_2fa_status",
+    "record_auth_attempt",
     "reset_workspace_budget"
    ],
    "edges": [],
@@ -7116,7 +7861,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 23
   },
   {
    "protegida": true,
@@ -7275,8 +8020,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -7294,6 +8041,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -7302,15 +8051,25 @@
    ],
    "tabelas": [
     "agent_installed_skills",
+    "agent_skills",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "skill_registry",
+    "user_filter_preferences",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
     "increment_skill_installs",
     "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -7320,7 +8079,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 50
+   "arquivos_puxados": 53
   },
   {
    "protegida": false,
@@ -7458,12 +8217,14 @@
    ],
    "tabelas": [
     "agent_installed_skills",
+    "audit_log",
     "skill_harvest_candidates",
     "skill_harvest_checkpoints",
     "skill_harvest_runs",
     "skill_reclassification_reviews",
     "skill_registry",
-    "template_skill_links"
+    "template_skill_links",
+    "user_filter_preferences"
    ],
    "rpcs": [
     "apply_skill_description",
@@ -7503,8 +8264,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -7522,6 +8285,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -7530,16 +8295,25 @@
    ],
    "tabelas": [
     "agent_installed_skills",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "audit_log",
+    "skill_harvest_runs",
+    "skill_reclassification_reviews",
     "skill_registry",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
     "increment_skill_installs",
-    "is_user_locked_out",
-    "log_audit_entry"
+    "log_audit_entry",
+    "record_auth_attempt"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -7550,7 +8324,7 @@
     "progressbar",
     "status"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 75
   },
   {
    "protegida": false,
@@ -7739,6 +8513,8 @@
    "tabelas": [
     "agent_memories",
     "audit_events",
+    "audit_log",
+    "audit_log_safe",
     "chunks",
     "citation_telemetry",
     "collections",
@@ -7753,7 +8529,12 @@
     "notebook_note_versions",
     "notebook_notes",
     "notebook_podcasts",
+    "permissions",
     "prompt_versions",
+    "role_permissions",
+    "roles",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "vector_indexes",
     "workspace_members",
@@ -7962,6 +8743,8 @@
    "tabelas": [
     "agent_memories",
     "audit_events",
+    "audit_log",
+    "audit_log_safe",
     "chunks",
     "citation_telemetry",
     "collections",
@@ -7976,7 +8759,12 @@
     "notebook_note_versions",
     "notebook_notes",
     "notebook_podcasts",
+    "permissions",
     "prompt_versions",
+    "role_permissions",
+    "roles",
+    "trace_events",
+    "usage_records",
     "user_roles",
     "vector_indexes",
     "workspace_members",
@@ -8159,7 +8947,16 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "audit_log",
+    "audit_log_safe",
+    "permissions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_member_emails",
     "workspace_members",
@@ -8183,7 +8980,7 @@
     "status",
     "workspace_admin"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -8226,14 +9023,28 @@
    ],
    "tabelas": [
     "agent_installed_skills",
+    "agent_routing_config",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
+    "bitrix24_webhook_events",
     "guardrail_policies",
+    "permissions",
+    "role_permissions",
+    "roles",
     "security_alerts",
     "security_events",
     "skill_registry",
     "tool_integrations",
+    "trace_events",
+    "usage_records",
     "user_roles",
+    "whatsapp_webhook_events",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
@@ -8259,7 +9070,7 @@
     "admin",
     "workspace_admin"
    ],
-   "arquivos_puxados": 61
+   "arquivos_puxados": 62
   },
   {
    "protegida": false,
@@ -8315,8 +9126,10 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useDebounce",
     "useEffect",
     "useIsMobile",
@@ -8331,18 +9144,39 @@
     "useUnsavedChanges"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace",
     "useDebounce",
     "useIsMobile",
     "useToast",
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "crm_activities",
+    "crm_cadence_enrollments",
+    "crm_cadence_runs",
+    "crm_cadence_steps",
+    "crm_cadences",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_icp_profiles",
+    "crm_pipelines",
+    "crm_stages",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_user_locked_out",
+    "record_auth_attempt"
    ],
    "edges": [
     "crm-bitrix-sync",
@@ -8355,7 +9189,7 @@
     "admin",
     "status"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -8440,7 +9274,7 @@
     "agent",
     "user"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -8524,33 +9358,61 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
     "useNavigate",
     "useQuery",
+    "useQueryClient",
     "useState",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
     "access_blocked_log",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
     "idempotency_keys",
-    "webhook_events"
+    "user_roles",
+    "webhook_events",
+    "workspace_members",
+    "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "admin",
     "alert"
    ],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -8569,8 +9431,10 @@
    "hooks": [
     "useAgent",
     "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
     "useIsMobile",
@@ -8587,6 +9451,8 @@
    "hooks_locais": [
     "useAgent",
     "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
     "useUnsavedChanges",
@@ -8594,11 +9460,20 @@
     "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "user_roles",
     "workspace_members",
     "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "record_auth_attempt"
+   ],
    "edges": [
     "widget-proxy"
    ],
@@ -8607,7 +9482,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -8652,8 +9527,20 @@
     "useWorkflowStore"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
+    "cron_schedule_executions",
+    "cron_schedules",
+    "permissions",
+    "role_permissions",
+    "roles",
+    "trace_events",
+    "usage_records",
     "user_roles",
+    "workflow_handoffs",
     "workflow_runs",
     "workflow_steps",
     "workflows",
@@ -8681,7 +9568,7 @@
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 53
   }
  ],
  "rotas_http_backend": [

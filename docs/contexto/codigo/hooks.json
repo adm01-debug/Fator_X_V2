@@ -342,7 +342,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 34,
+   "usado_por": 35,
    "usado_por_arquivos": [
     "src/components/agent-builder/modules/EvalsModule.tsx",
     "src/components/agent-builder/modules/OrchestratorModule.tsx",
@@ -582,12 +582,11 @@
    "hooks_exportados": [
     "useWorkflowPersistence"
    ],
-   "linhas": 277,
+   "linhas": 272,
    "dominio": "hooks",
    "tabelas": [
     "workflow_steps",
-    "workflows",
-    "workspace_members"
+    "workflows"
    ],
    "rpcs": [],
    "edges": [],
@@ -668,9 +667,12 @@
     "useLogRun",
     "useUpdateExperimentStatus"
    ],
-   "linhas": 194,
+   "linhas": 223,
    "dominio": "hooks",
-   "tabelas": [],
+   "tabelas": [
+    "agent_experiment_runs",
+    "agent_experiments"
+   ],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
@@ -882,7 +884,7 @@
    "hooks_exportados": [
     "useCostEstimate"
    ],
-   "linhas": 122,
+   "linhas": 124,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -945,7 +947,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 20,
+   "usado_por": 25,
    "usado_por_arquivos": [
     "src/components/slack/SlackAgentNotificationsPanel.tsx",
     "src/components/slack/SlackBotBindingPanel.tsx",
@@ -960,13 +962,18 @@
     "src/components/super-cerebro/notebook/NotebookWorkspace.tsx",
     "src/components/super-cerebro/notebook/StudioPanel.tsx",
     "src/components/super-cerebro/notebook/VaultSyncPanel.tsx",
+    "src/hooks/use-workflow-persistence.ts",
     "src/hooks/useRBAC.ts",
     "src/hooks/useSlackConfig.ts",
+    "src/lib/agentExportImport.ts",
+    "src/lib/agentService.ts",
     "src/pages/AgentMetricsPage.tsx",
     "src/pages/SuperCerebroPage.tsx",
     "src/pages/SyntheticDataPage.tsx",
+    "src/services/auditLogService.ts",
     "src/services/knowledgeService.ts",
-    "src/services/monitoringService.ts"
+    "src/services/monitoringService.ts",
+    "src/services/securityService.ts"
    ],
    "coberto_por_testes": 1
   },
@@ -1437,7 +1444,7 @@
    "hooks_exportados": [
     "useResearchConfig"
    ],
-   "linhas": 193,
+   "linhas": 215,
    "dominio": "lib",
    "tabelas": [
     "user_research_configs"
@@ -1455,7 +1462,7 @@
     "src/components/oracle/DeepResearchPanel.tsx",
     "src/components/oracle/ResearchSettingsDialog.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/lib/slo/useDrilldownAuditLog.ts",
@@ -1590,7 +1597,7 @@
     "useNotebooks",
     "useUpdateNotebook"
    ],
-   "linhas": 244,
+   "linhas": 243,
    "dominio": "services",
    "tabelas": [
     "collections",
@@ -1627,7 +1634,7 @@
     "useOutgoingLinks",
     "useUpdateNote"
    ],
-   "linhas": 373,
+   "linhas": 372,
    "dominio": "services",
    "tabelas": [
     "documents",
@@ -1685,7 +1692,7 @@
     "useTemplates",
     "useUpdateTemplate"
    ],
-   "linhas": 219,
+   "linhas": 218,
    "dominio": "services",
    "tabelas": [
     "notebook_note_templates",
@@ -1714,7 +1721,7 @@
     "useRestoreVersion",
     "useVersions"
    ],
-   "linhas": 153,
+   "linhas": 152,
    "dominio": "services",
    "tabelas": [
     "notebook_note_versions"
@@ -1760,7 +1767,7 @@
    "hooks_exportados": [
     "useAgentBuilderStore"
    ],
-   "linhas": 606,
+   "linhas": 633,
    "dominio": "stores",
    "tabelas": [
     "agent_versions",
@@ -1803,7 +1810,7 @@
     "src/pages/AgentBuilder.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/stores/agentDrilldownStore.ts",

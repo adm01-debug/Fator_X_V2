@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 670,
+ "total": 668,
  "orfaos": 37,
  "nomes_duplicados": {
   "AddressCard": [
@@ -211,7 +211,7 @@
     "CostEstimateCard"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 124,
    "dominio": "components/agent-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -242,7 +242,7 @@
     "GuardrailsConfig"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 106,
    "dominio": "components/agent-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -256,7 +256,7 @@
     "GuardrailsPolicyEditor"
    ],
    "export_default": null,
-   "linhas": 278,
+   "linhas": 287,
    "dominio": "components/agent-builder",
    "hooks_locais": [],
    "tabelas": [
@@ -288,7 +288,7 @@
     "BillingModule"
    ],
    "export_default": null,
-   "linhas": 482,
+   "linhas": 531,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore",
@@ -338,7 +338,7 @@
     "DeployModule"
    ],
    "export_default": null,
-   "linhas": 690,
+   "linhas": 657,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -499,11 +499,13 @@
     "PromptABTestDialog"
    ],
    "export_default": null,
-   "linhas": 218,
+   "linhas": 246,
    "dominio": "components/agent-builder",
    "hooks_locais": [],
    "tabelas": [],
-   "edges": [],
+   "edges": [
+    "quick-agent-test"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -513,7 +515,7 @@
     "PromptModule"
    ],
    "export_default": null,
-   "linhas": 548,
+   "linhas": 549,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -529,7 +531,7 @@
     "RAGModule"
    ],
    "export_default": null,
-   "linhas": 494,
+   "linhas": 510,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -627,7 +629,7 @@
     "ToolsModule"
    ],
    "export_default": null,
-   "linhas": 450,
+   "linhas": 451,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -643,11 +645,13 @@
     "ToolSuggestions"
    ],
    "export_default": null,
-   "linhas": 112,
+   "linhas": 157,
    "dominio": "components/agent-builder",
    "hooks_locais": [],
    "tabelas": [],
-   "edges": [],
+   "edges": [
+    "skill-classify-llm"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -1277,7 +1281,7 @@
     "SavedTestRunsPanel"
    ],
    "export_default": null,
-   "linhas": 318,
+   "linhas": 326,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1291,7 +1295,7 @@
     "SimulationResultDialog"
    ],
    "export_default": null,
-   "linhas": 347,
+   "linhas": 348,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1812,7 +1816,7 @@
     "AgentLivePreviewCard"
    ],
    "export_default": null,
-   "linhas": 256,
+   "linhas": 276,
    "dominio": "components/agents",
    "hooks_locais": [
     "useCostEstimate",
@@ -2076,7 +2080,7 @@
     "QuickAgentTestPanel"
    ],
    "export_default": null,
-   "linhas": 373,
+   "linhas": 393,
    "dominio": "components/agents",
    "hooks_locais": [
     "useCostEstimate"
@@ -2094,7 +2098,7 @@
     "RealExamplePreview"
    ],
    "export_default": null,
-   "linhas": 503,
+   "linhas": 514,
    "dominio": "components/agents",
    "hooks_locais": [
     "useCostEstimate"
@@ -3292,7 +3296,7 @@
     "HibernatedDatabasesPanel"
    ],
    "export_default": null,
-   "linhas": 224,
+   "linhas": 261,
    "dominio": "components/datahub",
    "hooks_locais": [],
    "tabelas": [],
@@ -3513,7 +3517,7 @@
     "CreateEvaluationDialog"
    ],
    "export_default": null,
-   "linhas": 160,
+   "linhas": 258,
    "dominio": "components/dialogs",
    "hooks_locais": [],
    "tabelas": [],
@@ -3788,7 +3792,7 @@
     "IngestionLogsPanel"
    ],
    "export_default": null,
-   "linhas": 232,
+   "linhas": 233,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -3821,34 +3825,6 @@
    ],
    "export_default": null,
    "linhas": 151,
-   "dominio": "components/knowledge",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/knowledge/RagVersionControl.tsx",
-   "exports": [
-    "RagVersionControl"
-   ],
-   "export_default": null,
-   "linhas": 141,
-   "dominio": "components/knowledge",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/knowledge/RealtimeVectorCharts.tsx",
-   "exports": [
-    "RealtimeVectorCharts"
-   ],
-   "export_default": null,
-   "linhas": 160,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -4106,7 +4082,7 @@
     "MiddlewarePipelinePanel"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 85,
    "dominio": "components/monitoring",
    "hooks_locais": [],
    "tabelas": [],
@@ -4707,7 +4683,7 @@
     "GuardrailPolicies"
    ],
    "export_default": null,
-   "linhas": 370,
+   "linhas": 372,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [],
@@ -4911,7 +4887,7 @@
     "TwoFactorSetup"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 216,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [],
@@ -7268,7 +7244,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 362,
+   "usado_por": 360,
    "orfao": false
   },
   {
@@ -7303,7 +7279,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 413,
+   "usado_por": 412,
    "orfao": false
   },
   {
@@ -7337,7 +7313,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 207,
+   "usado_por": 205,
    "orfao": false
   },
   {
@@ -7676,7 +7652,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 29,
+   "usado_por": 28,
    "orfao": false
   },
   {
@@ -8649,7 +8625,7 @@
     "ArticleEditorPage"
    ],
    "export_default": "ArticleEditorPage",
-   "linhas": 226,
+   "linhas": 350,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -8663,7 +8639,7 @@
     "AssetInventoryPage"
    ],
    "export_default": "AssetInventoryPage",
-   "linhas": 558,
+   "linhas": 805,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -8803,7 +8779,7 @@
     "BudgetsPage"
    ],
    "export_default": "BudgetsPage",
-   "linhas": 403,
+   "linhas": 409,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
@@ -8916,7 +8892,7 @@
     "ComplianceFrameworksPage"
    ],
    "export_default": "ComplianceFrameworksPage",
-   "linhas": 399,
+   "linhas": 481,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9115,7 +9091,7 @@
     "DeploymentsPage"
    ],
    "export_default": "DeploymentsPage",
-   "linhas": 465,
+   "linhas": 466,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9221,7 +9197,7 @@
     "FineTuningPage"
    ],
    "export_default": "FineTuningPage",
-   "linhas": 794,
+   "linhas": 793,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9442,7 +9418,7 @@
     "KnowledgePage"
    ],
    "export_default": "KnowledgePage",
-   "linhas": 669,
+   "linhas": 644,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9560,7 +9536,7 @@
     "MonitoringPage"
    ],
    "export_default": "MonitoringPage",
-   "linhas": 694,
+   "linhas": 711,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9805,7 +9781,7 @@
     "PromptEditorPage"
    ],
    "export_default": "PromptEditorPage",
-   "linhas": 575,
+   "linhas": 578,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9835,7 +9811,7 @@
     "PromptsPage"
    ],
    "export_default": "PromptsPage",
-   "linhas": 294,
+   "linhas": 296,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9865,7 +9841,7 @@
     "PublicHelpCenterPage"
    ],
    "export_default": "PublicHelpCenterPage",
-   "linhas": 142,
+   "linhas": 295,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9926,14 +9902,12 @@
     "RiskRegisterPage"
    ],
    "export_default": "RiskRegisterPage",
-   "linhas": 684,
+   "linhas": 676,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
    ],
-   "tabelas": [
-    "risk_register"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 2,
    "orfao": false
@@ -10337,7 +10311,7 @@
     "VendorsPage"
    ],
    "export_default": "VendorsPage",
-   "linhas": 645,
+   "linhas": 684,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -10425,9 +10399,11 @@
     "WebhookEventsPage"
    ],
    "export_default": "WebhookEventsPage",
-   "linhas": 392,
+   "linhas": 398,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useWorkspaceId"
+   ],
    "tabelas": [
     "access_blocked_log",
     "idempotency_keys",

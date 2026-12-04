@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5faa115d0` · branch `main` · 2026-12-03 19:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `49077dc331` · branch `main` · 2026-12-04 10:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -110,7 +110,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cron_schedules` | cron_schedules_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
 | `cron_schedule_executions` | cron_exec_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
 | `webhook_endpoints` | webhooks_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
-| `webhook_events` | webhook_events_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
 | `execution_history` | exec_hist_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
 | `connector_instances` | conn_inst_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
 | `batch_jobs` | batch_jobs_all | ALL | public | permissive | `auth.uid() IS NOT NULL` |  |
@@ -311,7 +310,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freeze_windows` | Members view freeze windows | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
 | `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
-| … +358 linhas — lista completa em `context.json` | | | | | | |
+| `ir_playbooks` | ir_playbooks_admin_write | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
+| … +359 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -322,15 +322,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `agents` | `created_at` | default NOW() |
 | `agents` | `updated_at` | default NOW() |
 | `agents` | `name` | default 'Novo |
-| `agents` | `config` | obrigatório |
 | `agents` | `(tabela)` | constraint chk_agents_status CHECK (status IN ('draft','testing','production','archived','deprecated')) NOT VALID |
 | `agent_usage` | `id` | PK; default gen_random_uuid() |
 | `agent_usage` | `requests` | default 0 |
-| `agent_usage` | `created_at` | obrigatório |
 | `prompt_versions` | `id` | PK; default gen_random_uuid() |
-| `prompt_versions` | `created_at` | obrigatório |
-| `prompt_versions` | `user_id` | obrigatório |
-| `prompt_versions` | `version` | obrigatório |
 | `notifications` | `id` | PK; default gen_random_uuid() |
 | `notifications` | `channel` | obrigatório; CHECK channel IN ('email','whatsapp','slack','webhook','sms') |
 | `notifications` | `priority` | default 'normal'; CHECK priority IN ('low','normal','high','urgent') |
@@ -354,6 +349,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `auth_attempts` | `email` | obrigatório |
 | `auth_attempts` | `success` | obrigatório |
 | `auth_attempts` | `created_at` | default now() |
+| `auth_attempts` | `requires_captcha` | obrigatório |
 | `auth_attempts` | `(tabela)` | constraint chk_auth_attempts_success CHECK (success IN (true, false)) NOT VALID |
 | `chunks` | `id` | PK; default gen_random_uuid() |
 | `chunks` | `document_id` | FK → documents.id ON DELETE CASCADE |
@@ -366,6 +362,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chunks` | `parent_chunk_id` | FK → chunks.id |
 | `chunks` | `chunk_version` | default 1 |
 | `chunks` | `embed_attempts` | default 0 |
+| `chunks` | `bm25_tsvector` | obrigatório |
 | `chunks` | `is_active` | obrigatório |
 | `chunks` | `(tabela)` | constraint chunks_embedding_provenance_ck CHECK ( (embedding IS NULL AND embedding_model IS NULL AND embedded_at IS NULL) OR (embedding IS NOT NULL AND embedding_model IS NOT NULL AND embedded_at IS NOT NULL) ) |
 | `vector_indexes` | `id` | PK; default gen_random_uuid() |
@@ -457,9 +454,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `documents` | `created_at` | default now() |
 | `documents` | `updated_at` | default now() |
 | `documents` | `chunk_size` | default 1000 |
-| `documents` | `chunk_overlap` | obrigatório |
-| `documents` | `chunk_strategy` | obrigatório |
-| `documents` | `chunk_version` | obrigatório |
 | `documents` | `(tabela)` | constraint documents_status_check CHECK (status IN ('pending','processing','indexed','failed')) |
 | `documents` | `(tabela)` | constraint documents_chunk_strategy_check CHECK (chunk_strategy IN ('fixed','paragraph','sentence')) |
 | `documents` | `(tabela)` | constraint documents_chunk_size_check CHECK (chunk_size BETWEEN 200 AND 4000 AND chunk_overlap >= 0 AND chunk_overlap < chunk_size) |
@@ -617,7 +611,13 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `id` | PK; default gen_random_uuid() |
 | `deploy_connections` | `agent_id` | obrigatório; FK → agents.id ON DELETE CASCADE |
 | `deploy_connections` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
-| … +2277 linhas — lista completa em `context.json` | | |
+| `deploy_connections` | `channel` | obrigatório |
+| `deploy_connections` | `status` | default 'inactive' |
+| `deploy_connections` | `config` | default '{}' |
+| `deploy_connections` | `message_count` | default 0 |
+| `deploy_connections` | `created_at` | default now() |
+| `deploy_connections` | `updated_at` | default now() |
+| … +2086 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -841,7 +841,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decommission_asset` | asset not found | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `decommission_asset` | forbidden: workspace admin required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `get_pending_invites_for_email` | forbidden: can only query own invites | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `invite_workspace_member` | forbidden: only admins can invite members | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `validate_oncall_workspace_consistency` | User % is not a member of workspace % | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `validate_oncall_workspace_consistency` | Creator % is not a member of workspace % | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `explain_query_plan` | forbidden: admin required | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
@@ -898,6 +897,19 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `verify_my_2fa_or_backup` | not authenticated | `supabase/migrations/20261129140000_verifica_2fa_com_backup.sql` |
 | `vault_create_credential` | credencial vazia | `supabase/migrations/20261129170000_credential_vault_servidor.sql` |
 | `vault_update_credential` | referencia de credencial invalida | `supabase/migrations/20261129170000_credential_vault_servidor.sql` |
+| `webhook_rotate_secret` | webhook % nao encontrado | `supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql` |
+| `webhook_rotate_secret` | sem permissao para rotacionar o segredo deste webhook | `supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql` |
+| `invite_workspace_member` | forbidden: only admins can invite members | `supabase/migrations/20261202230000_invite_resolve_usuario_por_email.sql` |
+| `invite_workspace_member` | forbidden: role % is not a member role | `supabase/migrations/20261202230000_invite_resolve_usuario_por_email.sql` |
+| `invite_workspace_member` | forbidden: invite requires an existing account for this e-mail | `supabase/migrations/20261202230000_invite_resolve_usuario_por_email.sql` |
+| `invite_workspace_member` | forbidden: user_id does not match the invited e-mail | `supabase/migrations/20261202230000_invite_resolve_usuario_por_email.sql` |
+| `suspend_vendor` | vendor not found | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
+| `suspend_vendor` | forbidden: workspace admin required | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
+| `suspend_vendor` | vendor offboarded: cant be suspended | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
+| `suspend_vendor` | reason must not be blank | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
+| `reactivate_vendor` | vendor not found | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
+| `reactivate_vendor` | forbidden: workspace admin required | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
+| `reactivate_vendor` | vendor not suspended (status=%) | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -905,7 +917,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
-| `agents` | `status` | `draft`, `configured`, `testing`, `staging`, `review`, `production`, `monitoring`, `deprecated`, `archived` |  |
+| `agents` | `status` | `archived`, `deprecated`, `draft`, `production`, `testing` |  |
 | `notifications` | `status` | `failed`, `pending`, `sent` | `pending` |
 | `chunks` | `embedding_status` | `done`, `failed`, `pending`, `processing` | `pending` |
 | `vector_indexes` | `status` | **livre (sem enum/CHECK)** | `active` |
@@ -930,6 +942,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `workflow_checkpoints` | `status` | `completed`, `failed`, `pending`, `running`, `skipped` | `completed` |
 | `workflow_handoffs` | `status` | `completed`, `failed`, `pending`, `rejected` | `completed` |
 | `cron_schedules` | `status` | `active`, `completed`, `failed`, `paused` | `active` |
+| `cron_schedules` | `last_status` | **livre (sem enum/CHECK)** |  |
 | `cron_schedule_executions` | `status` | `failed`, `skipped`, `success` |  |
 | `webhook_endpoints` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `webhook_events` | `status` | **livre (sem enum/CHECK)** |  |
@@ -942,7 +955,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `queue_items` | `status` | `completed`, `dead_letter`, `failed`, `pending`, `processing` | `pending` |
 | `batch_jobs` | `status` | `cancelled`, `completed`, `failed`, `partial`, `paused`, `pending`, `running` | `pending` |
 | `bitrix24_webhook_events` | `routing_status` | `failed`, `invalid_signature`, `no_route`, `pending`, `routed` | `pending` |
+| `bitrix24_webhook_events` | `status` | **livre (sem enum/CHECK)** |  |
 | `whatsapp_webhook_events` | `routing_status` | **livre (sem enum/CHECK)** | `pending` |
+| `whatsapp_webhook_events` | `status` | **livre (sem enum/CHECK)** |  |
 | `kb_articles` | `status` | `archived`, `draft`, `published` | `draft` |
 | `kb_query_gaps` | `status` | `dismissed`, `in_progress`, `open`, `resolved` | `open` |
 | `automation_logs` | `status` | `failed`, `running`, `skipped`, `success` |  |
@@ -978,9 +993,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `vendors` | `status` | `active`, `offboarded`, `suspended`, `under_review` | `active` |
 | `business_systems` | `status` | `operational`, `degraded`, `down`, `retired` | `operational` |
 | `change_requests` | `status` | `draft`, `pending_approval`, `approved`, `rejected`, `scheduled`, `in_progress`, `completed`, `rolled_back`, `failed` | `draft` |
+| `freeze_windows` | `status` | **livre (sem enum/CHECK)** |  |
 | `ir_playbooks` | `status` | `draft`, `active`, `archived` | `draft` |
 | `ir_playbook_steps` | `step_order` | **livre (sem enum/CHECK)** | `0` |
 | `ir_playbook_steps` | `phase` | `detect`, `contain`, `eradicate`, `recover`, `postmortem` |  |
+| `ir_tabletop_exercises` | `status` | **livre (sem enum/CHECK)** |  |
 | `assets` | `status` | `active`, `maintenance`, `decommissioned`, `lost` | `active` |
 | `asset_audits` | `status_after` | `active`, `maintenance`, `decommissioned`, `lost` | `active` |
 | `audit_log_v2` | `status` | **livre (sem enum/CHECK)** | `success` |
@@ -1007,10 +1024,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `forensic_snapshots` | `step_index` | **livre (sem enum/CHECK)** | `0` |
 | `forensic_snapshots` | `state_before` | **livre (sem enum/CHECK)** |  |
 | `forensic_snapshots` | `state_after` | **livre (sem enum/CHECK)** |  |
-| `audit_log_v2_2026_04` | `status` | **livre (sem enum/CHECK)** |  |
-| `audit_log_v2_2026_06` | `status` | **livre (sem enum/CHECK)** |  |
-| `audit_log_v2_2026_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `audit_log_v2_2026_08` | `status` | **livre (sem enum/CHECK)** |  |
+| `agent_configs` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2026_09` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2026_10` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2026_11` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1022,27 +1036,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `audit_log_v2_2027_05` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2027_06` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2027_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_04` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_05` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_06` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_08` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_09` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_10` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_11` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2026_12` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_01` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_02` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_03` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_04` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_05` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_06` | `status` | **livre (sem enum/CHECK)** |  |
-| `spans_2027_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `trace_events_v2_2026_04` | `status` | **livre (sem enum/CHECK)** |  |
-| `trace_events_v2_2026_05` | `status` | **livre (sem enum/CHECK)** |  |
-| `trace_events_v2_2026_06` | `status` | **livre (sem enum/CHECK)** |  |
-| `trace_events_v2_2026_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `trace_events_v2_2026_08` | `status` | **livre (sem enum/CHECK)** |  |
+| `audit_log_v2_2027_08` | `status` | **livre (sem enum/CHECK)** |  |
+| `audit_log_v2_2027_09` | `status` | **livre (sem enum/CHECK)** |  |
+| `audit_log_v2_2027_10` | `status` | **livre (sem enum/CHECK)** |  |
+| `audit_log_v2_2027_11` | `status` | **livre (sem enum/CHECK)** |  |
+| `audit_log_v2_2027_12` | `status` | **livre (sem enum/CHECK)** |  |
+| `skill_harvest_runs_old` | `status` | **livre (sem enum/CHECK)** |  |
+| `skill_reclassification_reviews_old` | `status` | **livre (sem enum/CHECK)** |  |
 | `trace_events_v2_2026_09` | `status` | **livre (sem enum/CHECK)** |  |
 | `trace_events_v2_2026_10` | `status` | **livre (sem enum/CHECK)** |  |
 | `trace_events_v2_2026_11` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1054,22 +1054,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `trace_events_v2_2027_05` | `status` | **livre (sem enum/CHECK)** |  |
 | `trace_events_v2_2027_06` | `status` | **livre (sem enum/CHECK)** |  |
 | `trace_events_v2_2027_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_04` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_05` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_06` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_07` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_08` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_09` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_10` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_11` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2026_12` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_01` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_02` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_03` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_04` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_05` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_06` | `status` | **livre (sem enum/CHECK)** |  |
-| `traces_2027_07` | `status` | **livre (sem enum/CHECK)** |  |
+| `trace_events_v2_2027_08` | `status` | **livre (sem enum/CHECK)** |  |
+| `trace_events_v2_2027_09` | `status` | **livre (sem enum/CHECK)** |  |
+| `trace_events_v2_2027_10` | `status` | **livre (sem enum/CHECK)** |  |
+| `trace_events_v2_2027_11` | `status` | **livre (sem enum/CHECK)** |  |
+| `trace_events_v2_2027_12` | `status` | **livre (sem enum/CHECK)** |  |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -1107,7 +1096,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `api_key` | escreve | `src/services/presets/credentialPresets.ts` |
 | `type` | `app_mention` | compara, escreve | `supabase/functions/slack-events-webhook/index.ts`<br>`supabase/functions/test-runner/contract_test.ts`<br>`supabase/functions/test-runner/versioning_contract_test.ts` |
 | `type` | `approve` | compara, escreve | `src/components/deployments/ApprovalQueuePanel.tsx` |
-| `type` | `array` | escreve | `supabase/functions/global-search/index.ts` |
+| `type` | `array` | escreve | `supabase/functions/global-search/index.ts`<br>`supabase/functions/skill-classify-llm/index.ts` |
 | `type` | `article` | escreve | `supabase/functions/global-search/index.ts` |
 | `type` | `automation` | escreve | `supabase/functions/global-search/index.ts` |
 | `type` | `batch_optimization` | escreve | `src/components/billing/CostOptimizationPanel.tsx` |
@@ -1284,14 +1273,14 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `accepted_risk` | compara | `src/services/pentestService.ts` |
 | `status` | `acknowledged` | compara | `src/pages/VulnerabilitiesPage.tsx` |
 | `status` | `acting` | escreve | `supabase/functions/smolagent-runtime/index.ts` |
-| `status` | `active` | compara, escreve, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/automation/CredentialVaultPanel.tsx`<br>`src/components/automation/WebhookManagerPanel.tsx`<br>`src/components/crm/CadencesPanel.tsx`<br>… +31 |
+| `status` | `active` | compara, escreve, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/automation/CredentialVaultPanel.tsx`<br>`src/components/automation/WebhookManagerPanel.tsx`<br>`src/components/crm/CadencesPanel.tsx`<br>… +30 |
 | `status` | `added` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`src/components/agents/versioning/VersionComparePanel.tsx` |
 | `status` | `aguardando_retry` | compara | `src/components/skills/SkillReclassifyDialog.tsx` |
 | `status` | `all` | compara | `src/services/crmService.ts`<br>`src/services/skillHarvestService.ts` |
 | `status` | `answered` | escreve | `supabase/functions/whatsapp-router/index.ts` |
 | `status` | `approved` | compara | `src/lib/skills/observability.ts`<br>`src/pages/ChangeManagementPage.tsx` |
 | `status` | `aprovado` | compara | `src/lib/skills/observability.ts` |
-| `status` | `archived` | compara, escreve | `src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/knowledge/RagVersionControl.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>… +3 |
+| `status` | `archived` | compara, escreve | `src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/pages/IRPlaybooksPage.tsx`<br>… +3 |
 | `status` | `atencao` | compara | `src/lib/skills/calibrationGovernance.ts` |
 | `status` | `auto_rejected` | compara | `src/pages/SkillHarvestPage.tsx` |
 | `status` | `available` | compara, escreve | `src/components/settings/HuggingFaceTab.tsx`<br>`src/services/connectorRegistryService.ts`<br>`src/services/presets/connectorPresets.ts` |
@@ -1356,7 +1345,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `noop` | compara, escreve | `src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`supabase/functions/doc-rechunk/index.ts` |
 | `status` | `number` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `offboarded` | compara | `src/pages/VendorsPage.tsx`<br>`src/services/vendorRiskService.ts`<br>`supabase/migrations/20260418140149_8c99b7b5-9e49-4a90-ac85-77c1f5136dbb.sql`<br>`supabase/migrations/20260905140000_security_hotfix_validation.sql` |
-| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +17 |
+| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +19 |
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +7 |
@@ -1379,7 +1368,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `promoted` | compara, escreve | `src/pages/SkillHarvestPage.tsx`<br>`src/services/skillHarvestService.ts` |
 | `status` | `published` | compara, escreve, filtra | `src/pages/ArticleEditorPage.tsx`<br>`src/pages/ComplianceReportsPage.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +2 |
 | `status` | `queued` | compara, escreve | `src/components/super-cerebro/notebook/PodcastPanel.tsx`<br>`src/components/workflows/sandbox/sandboxTypes.ts`<br>`src/hooks/useAgentEvals.ts`<br>`src/pages/FineTuningPage.tsx`<br>`src/services/notebookPodcastsService.ts`<br>… +1 |
-| … +108 linhas — lista completa em `context.json` | | | |
+| … +109 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1906,15 +1895,15 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **A2ATaskSchema** (`supabase/functions/a2a-server/index.ts`, z.object):
   ```ts
-  { message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z .array( z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.unknown()).optional(), }), ) .min(1) .max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }
+  { message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z .array( z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.string(), z.unknown()).optional(), }), ) .min(1) .max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }
   ```
 - **BuilderBodySchema** (`supabase/functions/agent-conversational-builder/index.ts`, z.object):
   ```ts
-  { messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z.union([z.string(), z.array(z.record(z.unknown())), z.null()]).optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.unknown()).nullable().optional(), }
+  { messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }
   ```
 - **EvalRunnerBodySchema** (`supabase/functions/agent-eval-runner/index.ts`, z.object):
   ```ts
-  { agent_id: z.string().uuid().optional(), workspace_id: z.string().uuid().optional(), eval_set_id: z.string().uuid().optional(), test_cases: z.array(z.record(z.unknown())).max(200).optional(), }
+  { agent_id: z.string().uuid().optional(), workspace_id: z.string().uuid().optional(), eval_set_id: z.string().uuid().optional(), test_cases: z.array(z.record(z.string(), z.unknown())).max(200).optional(), }
   ```
 - **WorkflowRunSchema** (`supabase/functions/agent-workflow-runner/index.ts`, z.object):
   ```ts
@@ -1927,7 +1916,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   - Regras cruzadas (refine): “Either audio_base64 or audio_url is required”
 - **BodySchema** (`supabase/functions/automation-pipeline/index.ts`, z.object):
   ```ts
-  { rule_id: z.string().uuid(), payload: z.record(z.unknown()).optional(), }
+  { rule_id: z.string().uuid(), payload: z.record(z.string(), z.unknown()).optional(), }
   ```
 - **BitrixAPIInput** (`supabase/functions/bitrix24-api/index.ts`, z.object):
   ```ts
@@ -1943,7 +1932,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **Bitrix24PayloadSchema** (`supabase/functions/bitrix24-webhook/index.ts`, z.object):
   ```ts
-  { event: z.string().max(120).optional(), auth: z.record(z.unknown()).optional(), data: z.record(z.unknown()).optional(), ts: z.union([z.string(), z.number()]).optional(), }
+  { event: z.string().max(120).optional(), auth: z.record(z.string(), z.unknown()).optional(), data: z.record(z.string(), z.unknown()).optional(), ts: z.union([z.string(), z.number()]).optional(), }
   ```
 - **BodySchema** (`supabase/functions/browser-agent-run/index.ts`, z.object):
   ```ts
@@ -2003,7 +1992,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **JSONRPCRequestSchema** (`supabase/functions/datahub-mcp-server/index.ts`, z.object):
   ```ts
-  { jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number(), z.null()]).optional(), method: z.string().min(1).max(200), params: z.record(z.unknown()).optional(), }
+  { jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number(), z.null()]).optional(), method: z.string().min(1).max(200), params: z.record(z.string(), z.unknown()).optional(), }
   ```
 - **DatahubBodySchema** (`supabase/functions/datahub-query/index.ts`, z.object):
   ```ts
@@ -2064,7 +2053,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **ActionSchema** (`supabase/functions/hf-autotrain/index.ts`, z.object):
   ```ts
-  { action: z.enum(['prepare_dataset', 'start_training', 'check_status', 'list_models', 'export_traces', 'prepare_dpo_dataset', 'generate_trl_config', 'list_jobs']), agent_id: z.string().uuid().optional(), dataset_config: z.object({ source: z.enum(['traces', 'test_cases', 'custom']).optional(), min_quality_score: z.number().min(0).max(5).optional(), max_samples: z.number().int().min(10).max(10000).optional(), task_type: z.enum(['text-classification', 'text-generation', 'embedding', 'reranking']).optional(), }).optional(), training_config: z.object({ base_model: z.string().max(200).optional(), task: z.enum(['text-classification', 'text-generation', 'embedding']).optional(), epochs: z.number().int().min(1).max(20).optional(), learning_rate: z.number().min(0.000001).max(0.01).optional(), repo_n …
+  { action: z.enum(['prepare_dataset', 'start_training', 'check_status', 'list_models', 'export_traces', 'prepare_dpo_dataset', 'generate_trl_config', 'list_jobs']), agent_id: z.string().uuid().optional(), dataset_config: z.object({ source: z.enum(['traces', 'test_cases', 'custom']).optional(), max_samples: z.number().int().min(10).max(10000).optional(), task_type: z.enum(['text-classification', 'text-generation', 'embedding', 'reranking']).optional(), }).optional(), training_config: z.object({ base_model: z.string().max(200).optional(), task: z.enum(['text-classification', 'text-generation', 'embedding']).optional(), epochs: z.number().int().min(1).max(20).optional(), learning_rate: z.number().min(0.000001).max(0.01).optional(), repo_name: z.string().max(100).optional(), method: z.enum(['lo …
   ```
 - **ImageInput** (`supabase/functions/image-analysis/index.ts`, z.object, encadeia refine):
   ```ts
@@ -2073,7 +2062,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   - Regras cruzadas (refine): “Either image_base64 or image_url is required”
 - **InputSchema** (`supabase/functions/incident-orchestrator/index.ts`, z.object):
   ```ts
-  { playbook_id: z.string().uuid(), trigger_event: z.record(z.unknown()).optional(), triggered_by: z.string().max(120).optional(), }
+  { playbook_id: z.string().uuid(), trigger_event: z.record(z.string(), z.unknown()).optional(), triggered_by: z.string().max(120).optional(), }
   ```
 - **InputSchema** (`supabase/functions/kb-analyze-gaps/index.ts`, z.object):
   ```ts
@@ -2121,7 +2110,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **bodySchema** (`supabase/functions/memory-tools/index.ts`, z.object):
   ```ts
-  { tool: toolEnum, params: z.record(z.unknown()), agent_id: z.string().uuid().optional(), }
+  { tool: toolEnum, params: z.record(z.string(), z.unknown()), agent_id: z.string().uuid().optional(), }
   ```
 - **NLPInput** (`supabase/functions/nlp-pipeline/index.ts`, z.object):
   ```ts
@@ -2133,7 +2122,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **InputSchema** (`supabase/functions/notification-sender/index.ts`, z.object, encadeia refine):
   ```ts
-  { channel: z.enum(['email', 'whatsapp', 'slack', 'in_app', 'webhook']), recipient: z.string().min(1).max(500), subject: z.string().max(500).optional(), message: z.string().max(20000).optional(), template_id: z.string().uuid().optional(), template_vars: z.record(z.unknown()).optional(), priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(), metadata: z.record(z.unknown()).optional(), }
+  { channel: z.enum(['email', 'whatsapp', 'slack', 'in_app', 'webhook']), recipient: z.string().min(1).max(500), subject: z.string().max(500).optional(), message: z.string().max(20000).optional(), template_id: z.string().uuid().optional(), template_vars: z.record(z.string(), z.unknown()).optional(), priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(), metadata: z.record(z.string(), z.unknown()).optional(), }
   ```
   - Regras cruzadas (refine): “message ou template_id é obrigatório”
 - **CouncilBodySchema** (`supabase/functions/oracle-council/index.ts`, z.object):
@@ -2191,6 +2180,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **InputSchema** (`supabase/functions/semantic-search/index.ts`, z.object):
   ```ts
   { query: z.string().min(2).max(2000), knowledge_base_id: z.string().uuid().nullish(), top_k: z.number().int().min(1).max(50).default(10), }
+  ```
+- **ToolSuggestionInputSchema** (`supabase/functions/skill-classify-llm/index.ts`, z.object):
+  ```ts
+  { mode: z.literal('tool_suggestion'), mission: z.string().min(1).max(2000), existing_tools: z.array(z.string().max(MAX_NAME)).max(50).optional().default([]), }
   ```
 - **InputSchema** (`supabase/functions/skill-classify-llm/index.ts`, z.object):
   ```ts
@@ -2400,6 +2393,7 @@ _nenhum item encontrado_
 | `slack_dlq_stats` | `SELECT workspace_id, COUNT(*) FILTER (WHERE resolved_at IS NULL AND attempts < 5) AS pending, COUNT(*) FILTER (WHERE resolved_at IS NULL AND attempts >= 5) AS dead, COUNT(*) FILTER (WHERE resolved_at IS NOT NULL) AS resolved, MAX(created_at) FILTER (WHERE resolved_at IS NULL) AS oldest_pending_at, M …` |
 | `_audit_security_definer` | `SELECT p.proname AS function_name, n.nspname AS schema, pg_get_functiondef(p.oid) LIKE '%SET search_path%' AS has_search_path, NOT (pg_get_functiondef(p.oid) LIKE '%SET search_path%') AND p.prokind = 'f' AS needs_review, obj_description(p.oid, 'pg_proc') AS comment, array_to_string( NULLIF(current_s …` |
 | `_audit_rls_automation` | `SELECT schemaname, tablename, policyname, cmd FROM pg_policies WHERE schemaname = 'public' AND tablename IN ( 'cron_schedules','cron_schedule_executions','webhook_endpoints','webhook_events', 'dead_letter_queue','notifications','notification_templates','automation_templates', 'installed_templates',' …` |
+| `webhook_endpoints_public` | `SELECT id, name, description, path, methods, auth_type, auth_config, status, target_type, target_id, target_config, transform_script, rate_limit_per_minute, request_count, last_triggered_at, ip_whitelist, headers_filter, created_by, workspace_id, user_id, created_at, updated_at, is_public FROM publi …` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -2547,7 +2541,7 @@ _nenhum item encontrado_
   ```
   const limite = Math.floor(256 / BACKUP_ALPHABET.length) * BACKUP_ALPHABET.length; const codigos: string[] = []; let buffer = new Uint8Array(0); let cursor = 0; const proximoByte = (): number => { if (cursor >= buffer.length) { // Lote folgado: com 8/256 de descarte (bytes 248..255), 64 bytes bastam // para 10 símbolos com margem larga, e o laço repõe se faltar. buffer = new Uint8Array(64); crypto.getRandomValues(buffer); cursor = 0; } return buffer[cursor++]; }; while (codigos.length < count) { …
   ```
-- **computeVariantStats(runs: ExperimentRun[], variant: ExperimentVariant)** — `src/hooks/useAgentExperiments.ts`
+- **computeVariantStats(runs: ExperimentRun[], variant: ExperimentVariant,)** — `src/hooks/useAgentExperiments.ts`
   ```
   const filtered = runs.filter((r) => r.variant === variant); if (filtered.length === 0) { return { runs: 0, avgLatency: 0, avgCost: 0, avgScore: 0, totalTokens: 0 }; } const latencies = filtered.filter((r) => r.latency_ms != null).map((r) => r.latency_ms ?? 0); const costs = filtered.map((r) => Number(r.cost_usd) || 0); const scores = filtered.filter((r) => r.score != null).map((r) => Number(r.score)); const tokens = filtered.reduce((s, r) => s + (r.tokens_input || 0) + (r.tokens_output || 0), 0) …
   ```
@@ -2594,6 +2588,10 @@ _nenhum item encontrado_
 - **computeLineDiff(a: string[], b: string[])** — `src/lib/lineDiff.ts`
   ```
   const n = a.length; const m = b.length; const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) { for (let j = m - 1; j >= 0; j--) { dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]); } } const out: DiffLine[] = []; let i = 0; let j = 0; while (i < n && j < m) { if (a[i] === b[j]) { out.push({ kind: "same", text: a[i], aLine: i + 1, bLine: j + 1 }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1 …
+  ```
+- **listPricedModels()** — `src/lib/llmPricing.ts`
+  ```
+  const { getAllPricing } = await import('@/services/costCalculatorService'); const rows = await getAllPricing(); return rows.map((r) => ({ model: r.model, label: r.model, provider: r.provider, input_per_million: r.inputPricePerMToken, output_per_million: r.outputPricePerMToken, }));
   ```
 - **calculateCostOnBackend(model: string, inputTokens: number, outputTokens: number)** — `src/lib/llmPricing.ts`
   ```
@@ -2697,7 +2695,7 @@ _nenhum item encontrado_
   ```
 - **generateAndSaveAgentCard(agentId: string, options?: Parameters<typeof generateAgentCard>[1],)** — `src/services/agentCardService.ts`
   ```
-  const { data, error } = await fromTable('agents') .select('id, name, mission, model, status, config, created_at, updated_at') .eq('id', agentId) .single(); if (error) throw new Error(`Agent not found: ${error.message}`); const agent = rowToConfig(data as AgentRow); const card = generateAgentCard(agent, options); await saveAgentCard(agentId, card); return card;
+  const { data, error } = await supabaseExternal .from('agents') .select('id, name, mission, model, status, config, created_at, updated_at') .eq('id', agentId) .single(); if (error) throw new Error(`Agent not found: ${error.message}`); const agent = rowToConfig(data as unknown as AgentRow); const card = generateAgentCard(agent, options); await saveAgentCard(agentId, card); return card;
   ```
 - **validateAgentCard(card: Partial<AgentCard>)** — `src/services/agentCardService.ts`
   ```
@@ -2721,7 +2719,7 @@ _nenhum item encontrado_
   ```
 - **generateReport(params: { workspaceId: string; frameworkCode: string; name: string; periodStart: string; periodEnd: string; })** — `src/services/complianceService.ts`
   ```
-  const { data, error } = await supabase.rpc('generate_compliance_report', { _workspace_id: params.workspaceId, _framework_code: params.frameworkCode, _name: params.name, _period_start: params.periodStart, _period_end: params.periodEnd, }); if (error) throw error; return data as string;
+  const { data, error } = await supabaseExternal.rpc('generate_compliance_report', { _workspace_id: params.workspaceId, _framework_code: params.frameworkCode, _name: params.name, _period_start: params.periodStart, _period_end: params.periodEnd, }); if (error) throw error; return data as string;
   ```
 - **generateTiers(content: string)** — `src/services/contextTiersService.ts`
   ```
@@ -2729,15 +2727,11 @@ _nenhum item encontrado_
   ```
 - **recomputeBaselines()** — `src/services/costAnomalyService.ts`
   ```
-  const { error } = await supabase.rpc("compute_cost_baselines"); if (error) throw error;
+  const { error } = await supabaseExternal.rpc("compute_cost_baselines"); if (error) throw error;
   ```
 - **calculateCost(provider: string, model: string, inputTokens: number, outputTokens: number,)** — `src/services/costCalculatorService.ts`
   ```
   if (inputTokens < 0 || outputTokens < 0) { throw new Error('Token counts must be non-negative'); } const fullModel = model.includes('/') ? model : `${provider}/${model}`; try { const { data, error } = await supabase.functions.invoke('cost-calculator', { body: { model: fullModel, inputTokens, outputTokens, }, }); if (error) throw error; return { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens, inputCostUsd: data.breakdown.inputCost, outputCostUsd: data.breakdown.outputCost, tot …
-  ```
-- **calculateBudgetStatus(dailySpentUsd: number, monthlySpentUsd: number,)** — `src/services/costCalculatorService.ts`
-  ```
-  const dailyPercent = (dailySpentUsd / currentBudget.maxCostPerDayUsd) * 100; const monthlyPercent = (monthlySpentUsd / currentBudget.maxCostPerMonthUsd) * 100; return { dailySpentUsd, monthlySpentUsd, dailyBudgetUsd: currentBudget.maxCostPerDayUsd, monthlyBudgetUsd: currentBudget.maxCostPerMonthUsd, dailyPercent, monthlyPercent, isOverDailyBudget: dailySpentUsd > currentBudget.maxCostPerDayUsd, isOverMonthlyBudget: monthlySpentUsd > currentBudget.maxCostPerMonthUsd, shouldAlert: dailyPercent >= …
   ```
 - **formatCurrency(value: number, currency = 'BRL')** — `src/services/crmService.ts`
   ```
@@ -2789,11 +2783,11 @@ _nenhum item encontrado_
   ```
 - **generateFromIncident(incidentRunId: string)** — `src/services/postmortemService.ts`
   ```
-  const { data, error } = await supabase.rpc("generate_postmortem_from_incident", { p_incident_run_id: incidentRunId, }); if (error) throw error; return data as string;
+  const { data, error } = await supabaseExternal.rpc("generate_postmortem_from_incident", { p_incident_run_id: incidentRunId, }); if (error) throw error; return data as string;
   ```
 - **generateFromGameday(gameDayId: string)** — `src/services/postmortemService.ts`
   ```
-  const { data, error } = await supabase.rpc("generate_postmortem_from_gameday", { p_game_day_id: gameDayId, }); if (error) throw error; return data as string;
+  const { data, error } = await supabaseExternal.rpc("generate_postmortem_from_gameday", { p_game_day_id: gameDayId, }); if (error) throw error; return data as string;
   ```
 - **generateMockup(opts: GenerateMockupOptions)** — `src/services/productMockupService.ts`
   ```
@@ -2817,7 +2811,7 @@ _nenhum item encontrado_
   ```
 - **scanSnapshot(workspaceId: string, snapshotId: string)** — `src/services/sbomService.ts`
   ```
-  const { data, error } = await supabase.functions.invoke("sbom-scanner", { body: { workspace_id: workspaceId, snapshot_id: snapshotId }, }); if (error) throw error; return data as { scanned: number; found_critical: number; found_high: number; found_medium: number; found_low: number };
+  const { data, error } = await supabase.functions.invoke('sbom-scanner', { body: { workspace_id: workspaceId, snapshot_id: snapshotId }, }); if (error) throw error; return data as { scanned: number; found_critical: number; found_high: number; found_medium: number; found_low: number; };
   ```
 - **rankin(g)** — `src/services/skillDepartmentClassifier.ts`
   ```
@@ -2869,7 +2863,7 @@ _nenhum item encontrado_
   ```
 - **regenerateSecret(id: string)** — `src/services/webhookTriggerService.ts`
   ```
-  const { data, error } = await fromTable('webhook_endpoints') .update({ secret: generateWebhookSecret(), updated_at: new Date().toISOString(), }) .eq('id', id) .select() .single(); if (error) throw error; return data as WebhookEndpoint;
+  rotated: true
   ```
 - **generateChangeSummary(oldAgent: AgentConfig, newAgent: AgentConfig)** — `src/stores/agentBuilderHelpers.ts`
   ```
@@ -2945,7 +2939,7 @@ _nenhum item encontrado_
   ```
 - **calculateCost(supabase: SupabaseClient, model: string, promptTokens: number, completionTokens: number,)** — `supabase/functions/llm-gateway/index.ts`
   ```
-  const deepseekCost = aiCostUsd(model, promptTokens, completionTokens); if (deepseekCost !== null) return deepseekCost; try { const { data: pricing } = await supabase .from('model_pricing') .select('model_pattern, input_cost_per_1k, output_cost_per_1k') .is('effective_to', null); if (pricing) { // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o" const sorted = [...pricing].sort( (a: Record<string, unknown>, b: Record<string, unknown>) => (b.model_pattern as string).length - (a …
+  const providerCost = aiCostUsd(model, promptTokens, completionTokens); if (providerCost !== null) return providerCost; try { const { data: pricing } = await supabase .from('model_pricing') .select('model_pattern, input_cost_per_1k, output_cost_per_1k') .is('effective_to', null); if (pricing) { // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o" const sorted = [...pricing].sort( (a: Record<string, unknown>, b: Record<string, unknown>) => (b.model_pattern as string).length - (a …
   ```
 - **rerankWithCohere(query: string, documents: Array<{ id: string; content: string }>, topK: number, cohereKey: string,)** — `supabase/functions/rag-rerank-v2/index.ts`
   ```
@@ -2986,11 +2980,10 @@ _nenhum item encontrado_
 |---|---|
 | `Tabelas com bloat (&gt; 20% dead tuples)` | `src/components/admin/DbHealthCard.tsx` |
 | `const outputTokens = Math.max(100, Math.floor(simMaxTokens * 0.6));` | `src/components/agent-builder/modules/BillingModule.tsx` |
-| `const scoreA = metricsA.quality * 0.5 + metricsA.adherence * 0.3 + (1000 - metricsA.speed) * 0.2;` | `src/components/agent-builder/modules/PromptABTestDialog.tsx` |
-| `const scoreB = metricsB.quality * 0.5 + metricsB.adherence * 0.3 + (1000 - metricsB.speed) * 0.2;` | `src/components/agent-builder/modules/PromptABTestDialog.tsx` |
+| `{Math.max(100, Math.floor(simMaxTokens * 0.6))} de saída.` | `src/components/agent-builder/modules/BillingModule.tsx` |
 | `if (value >= target * 0.99) return 'warning';` | `src/components/agents/detail/InteractiveSLOPanel.tsx` |
 | `// 3. Mudanças grandes no prompt (ratio ≥ 25% → impact ≥ 65)` | `src/components/agents/detail/RestoreDiffPreview.tsx` |
-| `const threshold = isSuccessRate ? 0.1 : Math.max(0.01, Math.abs(r.baseVal) * 0.005);` | `src/components/agents/detail/SavedTestRunsPanel.tsx` |
+| `: Math.max(0.01, Math.abs(r.baseVal ?? 0) * 0.005);` | `src/components/agents/detail/SavedTestRunsPanel.tsx` |
 | `if (t.value >= t.target * 0.95) return 'warning';` | `src/components/agents/detail/agentMetricsHelpers.ts` |
 | `+ (changes.reduce((s, c) => s + c.impact, 0) / changes.length) * 0.3,` | `src/components/agents/detail/restoreDiffHelpers.ts` |
 | `Math.max(...changes.map((c) => c.impact)) * 0.7` | `src/components/agents/detail/restoreDiffHelpers.ts` |
@@ -3039,6 +3032,7 @@ _nenhum item encontrado_
 | `const idx = Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1);` | `src/services/agentTestSimulationService.ts` |
 | `const inputTokens = Math.round(tokens * 0.6);` | `src/services/agentTestSimulationService.ts` |
 | `* A execução é 100% client-side sobre o array já retornado por listNotes,` | `src/services/basesService.ts` |
+| `// era ignorado — o alerta disparava em 80% fixo, diferente do que a propria tela` | `src/services/billingService.ts` |
 | `// Tiered search: L0 filter → L1 plan → L2 detail (saves ~80% tokens)` | `src/services/contextTiersService.ts` |
 | `const match = Number((volume * 0.6 + recency * 0.4).toFixed(4));` | `src/services/crmScoringService.ts` |
 | `* Usado como fallback quando o server detecta que o PDF é 100% escaneado.` | `src/services/documentIngestionService.ts` |
@@ -3156,6 +3150,7 @@ _nenhum item encontrado_
 | `CURATION_HIGHLIGHT_TTL_MS` | `8` | `src/lib/curationHighlight.ts` |
 | `CURATION_HIGHLIGHT_CAP` | `99` | `src/lib/curationHighlight.ts` |
 | `USD_TO_BRL` | `5.75` | `src/lib/llmPricing.ts` |
+| `USD_TO_BRL_LABEL` | `'cotação de referência: R$ 5,75'` | `src/lib/llmPricing.ts` |
 | `MAX_PROMPT_SKILLS` | `25` | `src/lib/promptCompiler.ts` |
 | `MAX_ENTRIES` | `50` | `src/lib/replayState.ts` |
 | `CHANGE_EVENT` | `'oracle-research-config-changed'` | `src/lib/researchConfig.ts` |
@@ -3225,6 +3220,7 @@ _nenhum item encontrado_
 | `INSTALLED_LIMIT` | `100` | `src/services/agentPromptSimulationService.ts` |
 | `ROW_LIMIT` | `5000` | `src/services/agentSkillLoadService.ts` |
 | `TABLE` | `'alert_rules'` | `src/services/alertRulesService.ts` |
+| `DEFAULT_ALERT_THRESHOLD` | `0.8` | `src/services/billingService.ts` |
 | `EVT` | `"cerebro:bookmarks-changed"` | `src/services/bookmarksService.ts` |
 | `MAX_PROBABILITY` | `0.5` | `src/services/chaosService.ts` |
 | `MAX_DURATION_SEC` | `3600` | `src/services/chaosService.ts` |
@@ -3383,7 +3379,6 @@ _nenhum item encontrado_
 | `}, 60 * 60 * 1000);` | `src/main.tsx` |
 | `toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {` | `src/components/agent-builder/modules/DeployModule.tsx` |
 | `await new Promise((resolve) => setTimeout(resolve, 2000));` | `src/components/agent-builder/modules/OrchestratorModule.tsx` |
-| `await new Promise((resolve) => setTimeout(resolve, 1500));` | `src/components/agent-builder/modules/RAGModule.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/agent-builder/ui/CodeBlock.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/agents/AgentCardViewer.tsx` |
 | `await new Promise((r) => setTimeout(r, 2000));` | `src/components/agents/CreateAgentWizard.tsx` |
@@ -3684,7 +3679,6 @@ _nenhum item encontrado_
 | 2000 | `src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx` |
 | 200 | `src/components/super-cerebro/notebook/SourcesPanel.tsx` |
 | 1 | `src/components/super-cerebro/notebook/WikilinkHoverCard.tsx` |
-| 1 | `src/hooks/use-workflow-persistence.ts` |
 | 50 | `src/hooks/useAgentEvals.ts` |
 | 500 | `src/hooks/useAgentExperiments.ts` |
 | 50 | `src/hooks/useAgentVersions.ts` |
@@ -3693,8 +3687,6 @@ _nenhum item encontrado_
 | 1 | `src/hooks/useCurrentWorkspace.ts` |
 | 1 | `src/hooks/useRBAC.ts` |
 | 1 | `src/hooks/useSlackConfig.ts` |
-| 1 | `src/lib/agentExportImport.ts` |
-| 1 | `src/lib/agentService.ts` |
 | 50 | `src/lib/oracleHistory.ts` |
 | 50 | `src/pages/A2APanelPage.tsx` |
 | 200 | `src/pages/AgentSessionsPage.tsx` |
@@ -3719,7 +3711,6 @@ _nenhum item encontrado_
 | 1000 | `src/services/agentTracesService.ts` |
 | 1 | `src/services/agentsService.ts` |
 | 20 | `src/services/approvalService.ts` |
-| 1 | `src/services/auditLogService.ts` |
 | 1 | `src/services/cerebroService.ts` |
 | 100 | `src/services/chaosService.ts` |
 | 1 | `src/services/chatThreadService.ts` |
@@ -3741,13 +3732,13 @@ _nenhum item encontrado_
 | 1 | `src/services/notesService.ts` |
 | 100 | `src/services/notificationEngineService.ts` |
 | 100 | `src/services/replayForkService.ts` |
-| 1 | `src/services/securityService.ts` |
 | 100 | `src/services/securityService.ts` |
 | 20 | `src/services/skillHarvestService.ts` |
 | 1000 | `src/services/skillLibraryService.ts` |
 | 5000 | `src/services/vaultSyncService.ts` |
 | 1 | `src/services/workflowCheckpointService.ts` |
 | 1 | `src/services/workspaceContextService.ts` |
+| 1 | `src/stores/agentBuilderStore.ts` |
 | 1 | `supabase/functions/_shared/auth.ts` |
 | 50 | `supabase/functions/_shared/memory-tiers.ts` |
 | 100 | `supabase/functions/_shared/skills.ts` |
@@ -3795,16 +3786,16 @@ _nenhum item encontrado_
 | Service client requested but Auth E2E tests are not enabled. | `e2e/helpers/auth-fixtures.ts` |
 | createE2EUser failed: ${error?.message ??  | `e2e/helpers/auth-fixtures.ts` |
 | falha fixture | `scripts/automation.unit.mjs` |
-| MCP HTTP ${res.status}: ${await res.text().catch(() =>  | `scripts/db-drift-check.mjs` |
-| MCP error: ${JSON.stringify(payload.error)} | `scripts/db-drift-check.mjs` |
 | Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)} | `scripts/db-drift-check.mjs` |
 | Management API ${res.status}: ${text.slice(0, 800)} | `scripts/sync-dependabot-findings.mjs` |
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
 | Argumento desconhecido: ${arg} | `scripts/ci/a11y-button-name-ratchet.mjs` |
 | Valor ausente para ${arg}. | `scripts/ci/a11y-button-name-ratchet.mjs` |
-| npm audit nao produziu relatorio: ${resultado.stderr ??  | `scripts/ci/audit-gate.mjs` |
+| Argumento desconhecido: ${arg} | `scripts/ci/adr006-ratchet.mjs` |
+| Valor ausente para ${arg}. | `scripts/ci/adr006-ratchet.mjs` |
 | Argumento desconhecido: ${argv[i]} | `scripts/ci/check-bundle-secrets.mjs` |
 | ), { recursive: true });   mkdirSync(path.join(raiz,  | `scripts/ci/check-edge-error-exposure.unit.mjs` |
+| HTTP ${res.status} em ${url} | `scripts/ci/conta-usuarios-rls.mjs` |
 | TypeScript local nao encontrado em ${tscEntry}.  | `scripts/ci/implicit-any-ratchet.mjs` |
 | tsc saiu com exit ${status} (falha de CLI, nao lista de diagnosticos): ${snippet(output)} | `scripts/ci/implicit-any-ratchet.mjs` |
 | tsc saiu com exit ${status} com diagnostico GLOBAL (config/CLI quebrada), que nao e uma  | `scripts/ci/implicit-any-ratchet.mjs` |
@@ -3823,6 +3814,8 @@ _nenhum item encontrado_
 | O ESLint ou eslint.config.js mudou desde a geracao do baseline. Revise a mudanca e regenere o baseline. | `scripts/ci/lint-ratchet.mjs` |
 | O relatorio do ESLint deve ser um array JSON. | `scripts/ci/lint-ratchet.mjs` |
 | Valor ausente para ${argument}. | `scripts/ci/lint-ratchet.mjs` |
+| Argumento desconhecido: ${arg} | `scripts/ci/math-random-ratchet.mjs` |
+| Valor ausente para ${arg}. | `scripts/ci/math-random-ratchet.mjs` |
 | Argumento desconhecido: ${argument} | `scripts/ci/typecheck-ratchet.mjs` |
 | Baseline de typecheck invalido ou com schema diferente de ${SCHEMA_VERSION}. | `scripts/ci/typecheck-ratchet.mjs` |
 | Nao foi possivel ler ${description} em ${filePath}: ${error.message} | `scripts/ci/typecheck-ratchet.mjs` |
@@ -3899,8 +3892,9 @@ _nenhum item encontrado_
 | Precisa de pelo menos 2 versões de prompt | `src/components/agent-builder/modules/ObservabilityModule.tsx` |
 | Erro ao gerar documentação | `src/components/agent-builder/modules/OrchestratorModule.tsx` |
 | Sem workspace ativo | `src/components/agent-builder/modules/OrchestratorModule.tsx` |
+| Resposta inválida do gateway | `src/components/agent-builder/modules/PromptABTestDialog.tsx` |
 | System prompt está vazio | `src/components/agent-builder/modules/PromptModule.tsx` |
-| Erro na simulação | `src/components/agent-builder/modules/RAGModule.tsx` |
+| A busca falhou | `src/components/agent-builder/modules/RAGModule.tsx` |
 | Não foi possível adicionar a skill | `src/components/agent-builder/modules/SkillsModule.tsx` |
 | Não foi possível atualizar as skills | `src/components/agent-builder/modules/SkillsModule.tsx` |
 | Não foi possível remover a skill | `src/components/agent-builder/modules/SkillsModule.tsx` |
@@ -4089,10 +4083,7 @@ _nenhum item encontrado_
 | Falha ao gerar descrições. | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | Lote bloqueado: ${formatFailureSummary(resumo)}. | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | Não foi possível carregar as skills sem descrição. | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
-| ; import { fetchInstallCapLedger } from  | `src/components/skills/SkillInstallCapLedgerCard.tsx` |
-| ; import { fetchAgentSkillLoads } from  | `src/components/skills/SkillOverflowAlertCard.tsx` |
-| ; import { fetchPromptEvidenceLedger } from  | `src/components/skills/SkillPromptEvidenceLedgerCard.tsx` |
-| … +584 linhas — lista completa em `context.json` | |
+| … +590 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4128,14 +4119,14 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3474 testes em 282 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3547 testes em 296 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `src/test/design-improvements.test.tsx` | 80 | Round 1: Foundational Design Polish · #2 WCAG Contrast · CSS defines muted-foreground with adequate contrast values · #4 Typography Hierarchy … |
 | `src/test/llm-gateway-providers.test.ts` | 80 | normalizeOpenAIResponse · normaliza resposta completa OpenAI · resposta vazia sem choices · extrai mensagem de erro … |
 | `src/tests/automation-services.test.ts` | 80 | CronSchedulerService · parseCronExpression · deve parsear expressão a cada minuto · deve parsear expressão a cada 5 minutos … |
-| `src/tests/nexus-complete-test-suite.test.ts` | 75 | A. Exports Validation · cronSchedulerService: 10 presets + core functions · webhookTriggerService: 6 templates + HMAC + transform · retryEngineService: 6 presets + retry + circuit breaker … |
+| `src/tests/nexus-complete-test-suite.test.ts` | 74 | A. Exports Validation · cronSchedulerService: 10 presets + core functions · webhookTriggerService: 6 templates + HMAC + transform · retryEngineService: 6 presets + retry + circuit breaker … |
 | `src/test/template-skill-links-restore-all.test.ts` | 56 | groupRemovalsByTemplate · ignora vínculos ativos e agrupa apenas remoções · deduplica a mesma skill repetida em dias diferentes · descarta ids vazios ou só com espaços … |
 | `src/test/validations.test.ts` | 49 | agentIdentitySchema · validates a correct identity · rejects short name · rejects short mission … |
 | `src/test/crm-scoring-service.test.ts` | 48 | normalizeTerm · remove acentos e caixa · apara espaços nas bordas · parseSizeBand … |
@@ -4145,7 +4136,6 @@ _nenhum item encontrado_
 | `src/test/skill-reclassification-review.test.ts` | 35 | mapReviewRow — fronteira com o banco · normaliza numéricos que o PostgREST devolve como string · descarta a linha quando o departamento proposto saiu da taxonomia · trata departamento de origem desconhecido como  … |
 | `src/test/curation-feed.test.ts` | 34 | buildCurationFeed — cenários determinísticos · rotula o dia atual como  · rotula o dia anterior como  · usa data absoluta para dias mais antigos … |
 | `src/test/middleware-pipeline.test.ts` | 34 | MiddlewarePipeline — basic operations · list() returns empty for new pipeline · use() adds middleware and sorts by priority · remove() deletes middleware by name … |
-| `src/test/cost-calculator.test.ts` | 32 | costCalculatorService — pricing lookup · getAllPricing returns a promise that resolves to an array · getModelPricing returns null for unknown provider · getModelPricing finds a model … |
 | `src/test/retry-engine.test.ts` | 32 | retryEngineService — defaults and presets · DEFAULT_RETRY_POLICY has sensible defaults · RETRY_PRESETS contains named configurations · DEFAULT_CIRCUIT_CONFIG has thresholds … |
 | `src/test/skill-description-enrichment.test.ts` | 32 | fold · remove acentos, pontuação e caixa · é idempotente para qualquer entrada gerada · isDescriptionEmpty … |
 | `src/test/security-service.test.ts` | 31 | securityService · listApiKeys · nunca seleciona a coluna key_hash (vazamento de credencial) · propaga erro em vez de mascarar como lista vazia … |
@@ -4163,17 +4153,18 @@ _nenhum item encontrado_
 | `src/test/observability-governance-alerts.test.ts` | 25 | silêncio em instalação nova · não emite nenhum alerta quando não há calibração alguma · expõe o digest mesmo sem histórico, com as duas réguas em sem-dados · calibração envelhecida … |
 | `src/test/regression-ui-invariants.test.tsx` | 25 | Design Tokens: nexus-* declaradas em src/index.css · deve declarar --nexus-${token} · Design Tokens: variáveis semânticas shadcn · deve declarar --${token} … |
 | `src/test/skill-llm-classification-queue.test.ts` | 25 | runBatchQueue — resultados e invariantes básicas · processa todos os itens e resolve com um snapshot completo · deduplica ids repetidos em vez de sobrescrever estado · ignora entradas malformadas sem derrubar o lote … |
+| `src/test/cost-calculator.test.ts` | 24 | costCalculatorService — pricing lookup · getAllPricing returns a promise that resolves to an array · getModelPricing returns null for unknown provider · getModelPricing finds a model … |
 | `src/test/dialog-validations.test.ts` | 24 | inviteMemberSchema · accepts valid input · rejects empty email · rejects invalid email … |
 | `src/test/security-guards.test.ts` | 24 | detectAndRedactPII · detects and redacts CPF with dots · detects CPF without formatting · detects email addresses … |
 | `src/test/skill-demand-source-filter.test.ts` | 24 | procedências reconhecidas · preserva todas as procedências gravadas pelo banco · inclui platform_heuristic e lexical na lista canônica · rotula toda procedência em pt-BR, sem chave órfã … |
 | `src/test/curation-csv.test.ts` | 23 | escapeCsvField — estrutura RFC 4180 · não cita valores simples · cita e dobra aspas internas · cita quando contém %j … |
 | `src/test/agent-routing.test.ts` | 22 | summarizeRoutes (pure function) · returns empty array for empty input · produces correct counts for a single source · groups by source and sorts alphabetically … |
+| `src/test/billing-service.test.ts` | 22 | billingService — agregação de consumo · soma custo e tokens ignorando nulos, e agrupa por tipo · trata numeric do Postgres devolvido como string sem concatenar · classifica registros sem record_type como llm … |
 | `src/test/queue-failure-summary.test.ts` | 22 | toFailureCategory — normalização · aceita todas as categorias conhecidas · é insensível a caixa e espaços · kind desconhecido nunca vira categoria fantasma … |
 | `src/test/tracing.test.ts` | 21 | tracing — TraceContext basics · startTrace returns a context with unique id · startSpan returns a Span with auto-generated id · Span.end auto-computes duration_ms … |
 | `src/test/evaluations-scoring.test.ts` | 20 | scoreDeterministic · returns 0 for empty inputs · returns high score for exact match (normalized) · rewards JSON key overlap … |
 | `src/test/skill-attribution.test.ts` | 20 | normalizeLicense — invariantes sobre todas as entradas · é idempotente e saneada para ${JSON.stringify(input)} · reconhece todos os SPDX do catálogo em qualquer caixa · trata sentinelas de ausência como nulo … |
 | `src/test/skill-efficacy-scales.test.ts` | 20 | escalas de confiança — mapeamento de procedência · apenas platform_heuristic cai na régua de plataforma · a régua concorda com o limiar de revisão aplicado na fila · o parser deriva a régua da procedência registrada na auditoria … |
-| `src/test/billing-service.test.ts` | 19 | billingService — agregação de consumo · soma custo e tokens ignorando nulos, e agrupa por tipo · trata numeric do Postgres devolvido como string sem concatenar · classifica registros sem record_type como llm … |
 | `src/test/curation-realtime-pending.test.ts` | 19 | applyCurationPendingEvent — identidade preservada · devolve o MESMO Set quando o evento é irrelevante (origin auto) · devolve o MESMO Set quando a linha não tem identidade · devolve o MESMO Set quando a dupla já está pendente (dedup) … |
 | `src/test/deployments-service.test.ts` | 19 | deploymentsService · listDeployments · filtra pelo agente e ordena do mais recente para o mais antigo · propaga erro em vez de devolver lista vazia … |
 | `src/test/skill-install-cap-ledger.test.ts` | 19 | parseInstallCapRows — robustez · descarta linhas sem id · não quebra com metadata nulo, array ou string · normaliza números negativos e NaN para zero … |
@@ -4184,6 +4175,7 @@ _nenhum item encontrado_
 | `src/test/calibration-csv-export.test.ts` | 18 | buildCalibrationCsv · emite BOM, cabeçalho e CRLF · exporta apenas cabeçalho quando a lista está vazia · escapa ponto e vírgula, aspas e quebras de linha na justificativa … |
 | `src/test/cron-scheduler.test.ts` | 18 | cronSchedulerService — parseCronExpression · throws on invalid expression (wrong field count) · parses  · parses single literal values … |
 | `src/test/curation-pending-by-filter.test.ts` | 18 | applyCurationPendingEventByFilter — identidade preservada · devolve o MESMO objeto quando o evento é irrelevante · devolve o MESMO objeto em evento repetido (dedup por dupla) · preserva o Set dos recortes que não mudaram … |
+| `src/test/guardrails-policy-contract.test.ts` | 18 | guardrails-engine — a policy salva chega ao motor · o motor lê guardrail_policies · agent_id é usado, não só declarado no schema · a decisão compara pontuação com o threshold da regra … |
 | `src/test/notification-engine.test.ts` | 18 | notificationEngineService — renderTemplate · replaces simple variables · replaces multiple variables · handles nested dot-notation paths … |
 | `src/test/queue-manager.test.ts` | 18 | queueManagerService — QUEUE_PRESETS · exposes 4 named presets · high_priority uses priority strategy with high concurrency · standard uses fifo with conservative defaults … |
 | `src/test/skill-install-cap-audit.test.ts` | 18 | installCapAudit — matriz combinatória · mantém invariantes em ~1.000 combinações · classifyInstallCap · dentro do teto quando há folga confortável … |
@@ -4210,6 +4202,7 @@ _nenhum item encontrado_
 | `src/test/skill-recommender.test.ts` | 14 | skillRecommenderService · tokeniza texto removendo acentos e stopwords · retorna vazio quando missão está vazia · retorna vazio quando registry está vazio … |
 | `src/test/template-skill-links-restore.test.ts` | 14 | sanitizeSkillIds · remove vazios, espaços e duplicatas preservando a ordem · tolera valores não-string sem quebrar · devolve lista vazia para entrada vazia … |
 | `src/test/threshold-calibration-override.test.ts` | 14 | normalizeOverrideReason · descarta valores não textuais e vazios · colapsa espaços e remove caracteres de controle · trunca no teto sem deixar espaço final … |
+| `src/test/use2fa.test.ts` | 14 | use2FA lê o status pela RPC get_my_2fa_status · usa a RPC como fonte e não consulta a tabela direto · RPC com erro não vira  · sem linha na RPC, o usuário aparece como desativado … |
 | `src/test/webhook-trigger.test.ts` | 14 | webhookTriggerService — applyTransform · maps simple top-level field · maps nested dotted path · handles multiple lines … |
 | `e2e/critical-flows.spec.ts` | 13 | Deployments Page · deployment page redirects unauthenticated users · deployment page has correct title structure · Workflows Page … |
 | `src/test/automation-template.test.ts` | 13 | automationTemplateService — BUILTIN_TEMPLATES · has 6 built-in templates · all templates have required fields · templates have unique slugs … |
@@ -4224,9 +4217,9 @@ _nenhum item encontrado_
 | `src/test/skills-registry-install-single.test.ts` | 13 | installSkill · retorna true quando a linha é inserida · retorna false quando a skill já estava instalada · propaga erro real do banco … |
 | `src/test/threshold-calibration-instability.test.ts` | 13 | detectCalibrationInstability · lista vazia é estável · duas calibrações na janela ainda são estáveis · três calibrações na janela disparam alerta por volume … |
 | `src/test/threshold-calibration.test.ts` | 13 | parseThresholdCalibrations · converte uma linha completa · ignora ações de outros domínios · descarta linha sem id estável … |
-| `src/test/use2fa.test.ts` | 13 | use2FA lê o status pela RPC get_my_2fa_status · usa a RPC como fonte e não consulta a tabela direto · sem linha na RPC, o usuário aparece como desativado · enable grava pela RPC enable_my_2fa … |
 | `src/components/agents/wizard/__tests__/RestoreFeedbackBanner.keyboard.test.tsx` | 12 | RestoreFeedbackBanner — navegação por teclado · Banner completo (3 ações + dispensar) · Tab percorre na ordem: Copiar link → Corrigir agora → Ir ao campo → Dispensar · Shift+Tab volta na ordem inversa do banner … |
 | `src/components/agents/wizard/__tests__/promptVariantState.test.ts` | 12 | wizard / prompt variant state · 1) Apply variant + reload · restores the explicitly picked variant — not the auto-detected fallback · still restores the user pick when text happens to match a different variant … |
+| `src/test/cron-executor-target-guard.test.ts` | 12 | edge_function — target_id precisa ser nome de function conhecida · aceita nome que o manifesto conhece · recusa travessia de caminho que desviaria a service_role para o REST · recusa nome que nao existe no manifesto … |
 | `src/test/execution-history.test.ts` | 12 | executionHistoryService — compareExecutions · calculates duration diff correctly · calculates duration diff percentage · handles zero duration_ms in percentage calc … |
 | `src/test/oracle-comparison-aggregate.test.ts` | 12 | Oracle Comparison — pickWinner · returns null when no runs are successful · picks the run with highest confidence_score · ignores failed runs even if they would have higher confidence … |
 | `src/test/quick-type-template-map.test.ts` | 12 | QUICK_TYPE_TEMPLATE_MAP — contrato · cobre todos os tipos do wizard rápido · referencia apenas templates existentes na galeria · não repete o mesmo template dentro de um tipo … |
@@ -4256,7 +4249,6 @@ _nenhum item encontrado_
 | `src/test/basesService.test.ts` | 9 | basesService · extrai frontmatter, tags e wikilinks · filtra por eq no frontmatter · filtra por contains no title (case-insensitive) … |
 | `src/test/document-title.test.ts` | 9 | useDocumentTitle · sets title for dashboard · sets title for agents page · sets title for oracle page … |
 | `src/test/fine-tuning-jobs.test.ts` | 9 | mapHubStatus · traduz o status do Hub para o enum de finetune_jobs · recordFineTuneJob · grava o job com o usuário autenticado e o workspace do contexto … |
-| `src/test/guardrails-policy-contract.test.ts` | 9 | guardrails-engine — a policy salva chega ao motor · o motor lê guardrail_policies · agent_id é usado, não só declarado no schema · a decisão compara pontuação com o threshold da regra … |
 | `src/test/harvest-checkpoint-list.test.ts` | 9 | listHarvestCheckpoints · calcula a idade em horas e mapeia os campos do banco · mantém como válido o checkpoint exatamente no limite do TTL (24h) · marca como stale o checkpoint que ultrapassou o TTL … |
 | `src/test/harvest-checkpoint-purge.test.ts` | 9 | purgeStaleLocalCheckpoints · mantém checkpoints dentro do TTL de 24h · remove checkpoints vencidos · trata a fronteira exata de 24h como ainda válida … |
 | `src/test/notes-service.test.ts` | 9 | notesService · syncNoteLinks · lança quando a gravação das etiquetas é recusada, em vez de perder as tags · lança quando o delete das arestas antigas falha, em vez de duplicar a rede … |
@@ -4268,16 +4260,16 @@ _nenhum item encontrado_
 | `src/test/template-skill-registry.test.ts` | 9 | templateSkillRegistry · converte todos os templates para o formato do registry · resolve o id original do template a partir do id virtual · mapeia cada template para um departamento conhecido … |
 | `e2e/navigation.spec.ts` | 8 | Navigation & Routing · auth page renders login form · protected routes redirect unauthenticated users · 404 page renders for unknown routes … |
 | `src/test/approval-service.test.ts` | 8 | approvalService · listPendingApprovals · propaga o erro do banco em vez de devolver lista vazia · devolve as execuções aguardando aprovação … |
-| `src/test/architecture-dynamic-tables.test.ts` | 8 | fromTable() só aponta para tabela ou view que existe no schema · a varredura encontrou os literais (se der zero, o guard virou decoração) · nenhum literal aponta para tabela inexistente · ADR-004 — a regra que produziu a tabela fantasma está revogada … |
+| `src/test/architecture-dynamic-tables.test.ts` | 8 | fromTable()/supabaseExternal só aponta para tabela ou view que existe no schema · a varredura encontrou os literais (se der zero, o guard virou decoração) · nenhum literal aponta para tabela inexistente · ADR-004 — a regra que produziu a tabela fantasma está revogada … |
 | `src/test/browser-sessions-service.test.ts` | 8 | browserAgentService · runAgent invokes browser-agent-run with full input · runAgent throws on edge function error · cancelSession passes session_id … |
 | `src/test/curated-skills.test.ts` | 8 | curatedSkills · não possui slugs duplicados · usa slugs kebab-case prefixados com nexus- · referencia apenas departamentos da taxonomia canônica … |
 | `src/test/deep-link-sources.test.ts` | 8 | sourceIdsSync · parse vazio/nulo · filtra IDs inválidos · deduplica … |
 | `src/test/hf-config.test.ts` | 8 | getHfConfig · sem linha no workspace devolve os defaults do backend · preenche o que faltou na linha com os defaults · propaga erro de leitura em vez de fingir configuração … |
 | `src/test/i18n.test.ts` | 8 | i18n translations · has pt-BR and en-US locales · default locale is pt-BR · both locales have same keys … |
 | `src/test/lgpd-governance.test.ts` | 8 | lgpdGovernanceService · calcula o prazo do Art. 18 §1 em 15 dias · abre a solicitação para o usuário autenticado, com prazo e sem dados do cliente forjados · recusa abrir solicitação sem sessão … |
+| `src/test/llm-pricing-sem-tabela-local.test.ts` | 8 | etapa 125 — preco da IA tem fonte unica · nao exporta mais a tabela de precos local · catálogo nao carrega preco nenhum (preco vem de model_pricing) · modelo desconhecido devolve null em vez de inventar outro modelo … |
 | `src/test/metric-card.test.tsx` | 8 | MetricCard · renders title and value · renders string value · renders subtitle when provided … |
 | `src/test/nexus-design-eslint.test.ts` | 8 | nexus-design/no-hardcoded-colors · mapeia cores diretas em className · cobre template literals usados em cn() · não confunde tokens nexus-* nem palavras contendo cores … |
-| `src/test/rbac-route-permissions.test.tsx` | 8 | mapa rota → permissão (congelado) · o App.tsx tem exatamente o mapa esperado · (a) toda permissão usada em rota existe em PermissionKey · (b) toda permissão usada em rota existe no seed E no banco de produção … |
 | `src/test/rbac-service.test.ts` | 8 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
 | `src/test/registro-a2a-status.test.tsx` | 8 | A2ARegistry — erro e vazio deixam de parecer  · mostra o erro da consulta, com botão de tentar de novo · lista vazia diz que é vazia, e explica qual status aparece · com agente, lista o agente … |
 | `src/test/searchDsl.test.ts` | 8 | searchDsl · faz match por termo livre insensível a acento · filtra por tag · nega filtros com prefixo - … |
@@ -4290,6 +4282,7 @@ _nenhum item encontrado_
 | `src/test/workspace-resolvedor-unico.test.ts` | 8 | resolveWorkspaceId — escolha determinística de workspace · ordena por invited_at e depois por id, antes do limit · consulta a tabela certa, filtrando pelo usuário · devolve null quando o usuário não tem filiação … |
 | `tests/rls/personas.test.ts` | 8 | agents — Bob cannot SELECT Alice agents · agents — Bob cannot UPDATE Alice agent · agents — Bob cannot DELETE Alice agent · workspace_secrets — direct SELECT is blocked for everyone … |
 | `src/test/architecture-edge-callers.test.ts` | 7 | toda edge function publicada tem quem a chame · a varredura achou as functions (se der zero, o guard virou decoração) · nenhuma function sem chamador e sem justificativa · a lista de receptores inbound não apodrece … |
+| `src/test/busca-rag-e-hibernacao.test.tsx` | 7 | RAGModule busca na base real · mostra os trechos retornados pelo semantic-search · mostra vazio e erro em vez de inventar trechos · não tem mais mockResults, setTimeout nem o rótulo de simulação … |
 | `src/test/busca-vetorial-real.test.tsx` | 7 | VectorSearchResults — busca de verdade, não maquete · não renderiza nada antes de alguém buscar · busca o termo digitado e mostra o resultado que o serviço devolveu · mostra estado vazio quando a busca não acha nada … |
 | `src/test/cobertura-embedding-sem-cron.test.ts` | 7 | EmbeddingCoverageCard — nenhuma promessa de agendamento · não afirma periodicidade do backfill · os rótulos descrevem estado, não processo em curso · o toast do botão não promete reprocessamento imediato … |
 | `src/test/draft-store-skills.test.ts` | 7 | draftStore — selectedSkillIds · persiste e recarrega os IDs selecionados · preserva a seleção existente quando o campo é omitido no upsert · sobrescreve com lista vazia quando explicitamente informado … |
@@ -4305,6 +4298,7 @@ _nenhum item encontrado_
 | `src/test/normalize-fold.test.ts` | 7 | stripDiacritics · remove acentos comuns PT-BR · preserva caracteres sem diacríticos · lida com null/undefined … |
 | `src/test/openclaw-compiler.test.ts` | 7 | compileAgentForOpenclaw · gera SOUL.md com system prompt e tom · lista guardrails ativos e ferramentas em AGENTS.md · cria um SKILL.md por ferramenta com filename normalizado … |
 | `src/test/query-error-state.test.tsx` | 7 | QueryErrorState · anuncia como alerta, não como status neutro · mostra a mensagem real do erro · usa o título padrão e aceita um título próprio … |
+| `src/test/rbac-route-permissions.test.tsx` | 7 | RBAC -- mapa rota -> permissao · o App.tsx continua tendo as 153 rotas de referencia · cada rota guardada exige exatamente a permissao do mapa (e vice-versa) · rota sem guarda so passa se estiver na lista consciente … |
 | `src/test/rls-exigencia.test.ts` | 7 | rlsTestsRequired · exige quando CI está definido e nada foi dito explicitamente · não exige fora de CI · RLS_TESTS_REQUIRED vence CI nos dois sentidos … |
 | `src/test/skill-department-classifier-invariants.test.ts` | 7 | classificador de departamento — invariantes · monotonicidade: somar um termo do léxico nunca reduz o score daquele departamento · não acumula termos transversais: boilerplate puro nunca vira departamento de negócio · transversal jamais compete com um departamento de negócio com sinal … |
 | `src/test/skill-description-parity.test.ts` | 7 | paridade de placeholders frontend ↔ Edge Function · a Edge Function declara exatamente os mesmos marcadores · todo marcador da Edge é reconhecido como vazio pelo módulo canônico · marcadores dobrados não colidem em uma forma vazia inesperada … |
@@ -4338,8 +4332,10 @@ _nenhum item encontrado_
 | `src/test/oracle-service.test.ts` | 6 | oracleService exports · module exports the documented public surface · oracleService types · exports exactly 3 functions … |
 | `src/test/real-time-cost-stream.test.tsx` | 6 | RealTimeCostStream · renders header, totals and waiting state on mount · starts with CONECTANDO badge before subscribe callback fires · pause button toggles label between Pausar and Retomar … |
 | `src/test/rerank-workspace-determinista.test.ts` | 6 | rerank — workspace resolvido num só lugar · ${fn}: não resolve workspace por conta própria · ${fn}: exige workspace no helper, em vez de degradar calado · ${fn}: mantém a ordem autenticar -> rate limit -> validar corpo … |
+| `src/test/ri[REDACTED].test.tsx` | 6 | RiskRegisterPage — RPCs do registro de riscos · alimenta os indicadores com get_risk_summary · registra risco por register_risk em vez de insert direto na tabela · mostra o histórico e grava a revisão por review_risk … |
 | `src/test/security-events-panel.test.tsx` | 6 | SecurityEventsPanel · mostra o evento com a severidade real, o IP e o autor · lê o evento sem filtro na abertura · filtra por severidade ao clicar em Críticos … |
 | `src/test/skill-classifier-parity.test.ts` | 6 | paridade classificador app ↔ harvester (Deno) · os léxicos das duas implementações são idênticos, departamento a departamento · as stopwords de plataforma são idênticas · a procedência gravada no staging reflete o tier que produziu o rótulo … |
+| `src/test/sugestao-ferramenta-real.test.tsx` | 6 | ToolSuggestions consulta a IA de verdade · mostra só o que a edge devolveu e informa as ferramentas existentes · lista vazia é resposta legítima, não vira ferramenta inventada · falha da edge aparece na tela em vez de sumir … |
 | `src/test/template-link-coverage.test.ts` | 6 | cobertura de vínculos template ↔ skill · gera ao menos um vínculo para todo template · nunca ultrapassa o teto de vínculos nem repete skills · é determinístico entre execuções … |
 | `src/test/template-skill-links.test.ts` | 6 | template ↔ skill links · vincula todos os templates a pelo menos uma skill · produz apenas vínculos fortes com o catálogo curado · nunca marca coletâneas como vínculo forte … |
 | `src/test/templateEngine.test.ts` | 6 | templateEngine · substitui placeholders conhecidos · preserva placeholders desconhecidos sem quebrar · é insensível a caixa e espaços em placeholders … |
@@ -4360,12 +4356,13 @@ _nenhum item encontrado_
 | `src/test/health-alerts-service.test.ts` | 5 | healthAlertsService · checkOnce runs without error · getCurrentState returns state shape · start and stop manage polling … |
 | `src/test/memory-tiers.test.ts` | 5 | computeTier (Autograph) · pinned sempre retorna core · mapeia relevância aos 5 tiers · valores inválidos caem em archive … |
 | `src/test/notifications-drawer.test.tsx` | 5 | NotificationsDrawer · renders bell button · opens drawer and shows empty state · does not show mark-all-read when empty … |
+| `src/test/oracle-research-orcamento-e-historico.test.ts` | 5 | oracle-research — orcamento real e historico persistido · acumula o custo devolvido pelo gateway (nao  · para o laco quando estoura o teto de custo · le  … |
 | `src/test/privacy-rights.test.ts` | 5 | lgpdService - direitos do titular · requestDeletion apenas registra o pedido, sem apagar dados · deleteMyData executa a exclusao de verdade · anonymizeMyData usa a acao anonymize com escopo all … |
 | `src/test/prompt-resumo-sem-falsa-ia.test.tsx` | 5 | PromptModule — o resumo não se apresenta como IA · não há prefixo  · não há elogio constante colado no resumo · não há espera artificial para parecer chamada de rede … |
 | `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
 | `src/test/relatedNotes.test.ts` | 5 | findRelatedNotes · excludes the active note itself · skips archived notes · boosts shared tags and wikilinks … |
-| `src/test/ri[REDACTED].test.tsx` | 5 | RiskRegisterPage — RPCs do registro de riscos · alimenta os indicadores com get_risk_summary · registra risco por register_risk em vez de insert direto na tabela · mostra o histórico e grava a revisão por review_risk … |
 | `src/test/schema-contract.test.ts` | 5 | contrato de schema entre código e banco · encontra arquivos para analisar · todo .rpc() referencia uma função existente no schema · todo .from() referencia uma tabela ou view existente no schema … |
+| `src/test/sem-maquete-conhecimento.test.tsx` | 5 | KnowledgePage não exibe telemetria nem versionamento inventados · não renderiza RealtimeVectorCharts nem mantém o componente · não renderiza RagVersionControl nem mantém o componente · não afirma latência nem precisão de busca sem medição … |
 | `src/test/teams-members-full.test.ts` | 5 | listMembersForTeam · mescla o e-mail da tabela isolada no membro correspondente · lê os e-mails escopados no workspace · não derruba a lista de membros quando a leitura de e-mail falha … |
 | `src/test/template-skill-link.test.ts` | 5 | linkSkillsToTemplate · gera sinais normalizados do template · marca match forte quando há tag em comum · ignora skills virtuais de template … |
 | `src/test/templates.test.ts` | 5 | Agent Templates · has at least 37 templates · all templates have required fields · all template IDs are unique … |
@@ -4380,6 +4377,7 @@ _nenhum item encontrado_
 | `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
+| `src/test/arena-ab-real.test.tsx` | 4 | PromptABTestDialog chama o modelo · envia cada pergunta para as duas versões e mostra a resposta real · mostra o erro da edge em vez de uma resposta de mentira · não tem Math.random nem setTimeout no código-fonte |
 | `src/test/auth-sessao-externa.test.ts` | 4 | syncExternalAuth · com sessão, repassa o access_token para o client externo · sem sessão (logout), limpa a sessão do client externo · falha ao ler a sessão não propaga erro para quem chama |
 | `src/test/cost-anomaly-service.test.ts` | 4 | costAnomalyService.listBaselines · ordena pelas mais recentes e aplica o teto informado · filtra por escopo apenas quando informado · lança em erro — o painel precisa distinguir falha de baseline ausente |
 | `src/test/error-boundary.test.tsx` | 4 | ErrorBoundary · renders children when there is no error · renders error UI when a child throws · renders custom fallback when provided |
@@ -4387,6 +4385,7 @@ _nenhum item encontrado_
 | `src/test/knowledge-embedding-health-service.test.ts` | 4 | getEmbeddingHealth · resolve documento do workspace antes de contar chunks · devolve zero sem tocar em chunks quando o workspace nao tem base · para antes de collections quando nao ha knowledge_base |
 | `src/test/memoria-prob-hit.test.tsx` | 4 | MemoryModule — nenhum número sorteado na tela · o arquivo não tem mais Math.random nem  · mostra Ativa/Desativada conforme a configuração salva, e nada de percentual · a mesma configuração renderiza o mesmo texto duas vezes (não sorteia) |
 | `src/test/metrics-embedding-coverage.test.tsx` | 4 | EmbeddingCoverageCard · mostra a cobertura dos chunks de documentos junto da cobertura de memórias · não derruba o card quando a cobertura de chunks falha · não mostra a seção de chunks quando o workspace não tem chunks |
+| `src/test/middleware-pipeline-panel.test.tsx` | 4 | MiddlewarePipelinePanel (etapa 188) · todo id ligado no estado inicial existe no catalogo · a UI nao afirma que o trafego LLM passa pelo painel · o cabecalho nao afirma ligacao com o service |
 | `src/test/nlp-pipeline-service.test.ts` | 4 | nlpPipelineService · analyzeText returns NLP result · analyzeText throws on error · analyzeWhatsAppMessage returns structured result |
 | `src/test/openclaw-whatsapp-setup.test.tsx` | 4 | OpenclawWhatsappSetup · renderiza o formulário inicial com badge de estado idle · exibe o QR Code retornado pelo serviço após pareamento · exibe erro quando o pareamento falha |
 | `src/test/partitioning-docs-route.test.tsx` | 4 | Partitioning docs route · registra a rota /docs/partitioning no App.tsx · expõe o playbook de particionamento no sidebar · página de docs existe e tem conteúdo esperado |
@@ -4396,22 +4395,28 @@ _nenhum item encontrado_
 | `src/test/silent-error-guard.test.ts` | 4 | edge functions não engolem erros em silêncio · encontra arquivos para inspecionar · não usa handler de rejeição vazio em .then() · não usa bloco catch vazio |
 | `src/test/streaming.test.ts` | 4 | AG-UI Protocol · exports event types · createSSEEmitter produces readable stream · getSSEHeaders returns correct content-type |
 | `src/test/template-department-coverage.test.ts` | 4 | Cobertura departamental dos templates · toda categoria usada por um template existe no filtro da galeria · toda categoria do filtro possui ao menos um template · cobre os departamentos antes ausentes |
+| `src/test/vendor-suspender-reativar.test.ts` | 4 | etapa 194 — suspender/reativar fornecedor · suspende chamando a RPC com o motivo · reativa chamando a RPC de reativação · propaga o erro quando o banco recusa (ex.: não admin) |
 | `src/test/vision-contract.test.ts` | 4 | visionService - contrato com a edge image-analysis · envia action=analyze e a imagem para a edge image-analysis · falha quando a edge retorna erro em vez de devolver dado inventado · recusa chamada sem imagem |
 | `src/test/workspace-switcher-ui.test.tsx` | 4 | WorkspaceSwitcher · mostra o workspace ativo mesmo com um unico vinculo · anuncia que o workspace pode ser trocado quando ha mais de um · nao renderiza nada sem workspace |
 | `src/security.test.ts` | 3 | Security Service · fetches security alerts correctly · resolves security alerts correctly |
 | `src/test/agent-installed-skills-page.test.tsx` | 3 | AgentInstalledSkillsPage — skills aprendidas · mostra o skillbook do agente escolhido, com confiança e taxa de acerto · mostra o erro do skillbook em vez de tela vazia |
+| `src/test/agent-save-workspace.test.ts` | 3 | saveAgent exige workspace (etapa 083) · sem workspace, rejeita e não chama o insert · com workspace, o insert leva o workspace_id do inquilino |
 | `src/test/agente-exige-workspace.test.ts` | 3 | saveAgent — workspace obrigatório · não grava nada quando o usuário não tem workspace · grava o workspace resolvido, nunca nulo |
 | `src/test/catalogo-templates-banco.test.ts` | 3 | enrichTemplate com linha de agent_templates · deriva emoji, model, prompt, tools e memory do config aninhado · preserva os campos de identidade que a galeria filtra |
+| `src/test/colunas-tipadas.test.ts` | 3 | colunas usadas nos services tipados existem no banco · $arquivo usa só colunas reais das tabelas que toca · detecta coluna inventada (prova negativa do guard) |
+| `src/test/delete-agent-confere-erro.test.ts` | 3 | agentBuilderStore.deleteAgent — confere o resultado antes de agir · com erro do banco, lança e mantém o agente na lista e a auditoria limpa · sem erro, arquiva, retira da lista e audita |
 | `src/test/edge-symbol-guard.test.ts` | 3 | Edge Functions — símbolos compartilhados · varre um conjunto representativo de arquivos · não usa helper compartilhado sem import nem definição local |
 | `src/test/knowledge-embeddings-health.test.tsx` | 3 | Embedding health tab · mostra os tres contadores de chunks sem vetor · lista o chunk travado escopado ao workspace e devolve para a fila |
 | `src/test/mcp-client.test.ts` | 3 | MCP Client · can import NexusMCPClient · creates client instance |
 | `src/test/otel-genai.test.ts` | 3 | OTel GenAI Semantic Conventions · creates attributes with correct keys · estimates cost for known models |
+| `src/test/research-config-leitura-coage.test.ts` | 3 | useResearchConfig — valor salvo fora da faixa · traz o teto de custo de 50 para 20 ao carregar do localStorage · mantém valor válido intacto |
 | `src/test/rich-editor.test.tsx` | 3 | contrato do editor com as extensões TipTap instaladas · renderiza JSON existente e acompanha atualização controlada · preserva comandos de formatação, listas e histórico no mesmo núcleo |
 | `src/test/use-mobile.test.ts` | 3 | useIsMobile · returns false for desktop width (default matchMedia mock) · returns true for mobile width |
 | `src/services/userFilterPreferencesService.test.ts` | 2 | saveUserFilters · grava a matriz de notificacoes no escopo proprio |
 | `src/test/context-tiers.test.ts` | 2 | Context Tiers Service · generates L0/L1 from content |
 | `src/test/example.test.ts` | 2 | example · should pass |
 | `src/test/page-loading.test.tsx` | 2 | PageLoading · renders loading indicator with accessible role |
+| `src/test/research-config-limits-parity.test.ts` | 2 | limites da pesquisa profunda — front × edge · $campo tem o mesmo mínimo e máximo nos dois lados |
 | `src/test/skills-registry.test.ts` | 2 | Skills Registry · exports skill categories |
 | `src/test/workflows-service.test.ts` | 2 | workflowsService · can import the service |
 
@@ -4439,7 +4444,9 @@ _nenhum item encontrado_
 
 | Chamada | Arquivo |
 |---|---|
+| `invoke(` | `src/components/agent-builder/modules/PromptABTestDialog.tsx` |
 | `invoke(` | `src/components/agent-builder/modules/TestExecutionPanel.tsx` |
+| `invoke(` | `src/components/agent-builder/modules/ToolSuggestions.tsx` |
 | `.add('failure'` | `src/components/agents/versioning/timelineFilters.ts` |
 | `.add('guardrails'` | `src/components/agents/versioning/timelineFilters.ts` |
 | `.add('model'` | `src/components/agents/versioning/timelineFilters.ts` |
@@ -4481,6 +4488,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/useGlobalSearch.ts` |
 | `invoke(` | `src/hooks/useSlackConfig.ts` |
 | `notify_on` | `src/hooks/useSlackConfig.ts` |
+| `notify_anpd_on_breach` | `src/integrations/supabase/types.ts` |
 | `notify_emails` | `src/integrations/supabase/types.ts` |
 | `notify_on` | `src/integrations/supabase/types.ts` |
 | `invoke(` | `src/lib/llmPricing.ts` |
@@ -4614,6 +4622,7 @@ _nenhum item encontrado_
 | Use useGuardrails hook for validation | `src/components/agent-builder/modules/GuardrailsModule.tsx` |
 | Seção D — Escopo & Validação */} | `src/components/agent-builder/modules/IdentityModule.tsx` |
 | Seção B — Sub-Agentes (visível apenas se multi-agent) */} | `src/components/agent-builder/modules/OrchestrationModule.tsx` |
+| já classifica skills: mesmo orçamento de workspace, mesmo rate limit, mesmo | `src/components/agent-builder/modules/ToolSuggestions.tsx` |
 | Seção D — Validação de Tools */} | `src/components/agent-builder/modules/ToolsModule.tsx` |
 | expira sozinho para não passar a mentir sobre o que ainda é "novo". | `src/components/agents/RecentCurationsPanel.tsx` |
 | porque `pruneHighlights` preserva identidade enquanto nada expira. | `src/components/agents/RecentCurationsPanel.tsx` |
@@ -4868,10 +4877,12 @@ _nenhum item encontrado_
 | falha ao gravar uma skill nao pode derrubar o relatorio inteiro | `src/services/agentEvolutionService.ts` |
 | join mínimo (`skill_registry.name`), agregada no cliente. O motivo de não | `src/services/agentSkillLoadService.ts` |
 | * NÃO altera a lógica de qual grupo é copiado — apenas patcheia o resultado | `src/services/agentsService.ts` |
+| FKs); a lista `draft, testing, production, archived, deprecated` existe apenas | `src/services/agentsService.ts` |
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Pre-built automation recipes covering common business scenarios. | `src/services/automationTemplateService.ts` |
 | achata 1 nível apenas | `src/services/basesService.ts` |
+| Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes). | `src/services/billingService.ts` |
 | Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
 | * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
 | Hoje escrevemos apenas o caminho linear (cada mensagem aponta | `src/services/chatThreadService.ts` |
@@ -4900,7 +4911,4 @@ _nenhum item encontrado_
 | ').eq('is_public', true).limit(limit); | `src/services/marketplaceService.ts` |
 | como dono da regra de alerta. | `src/services/monitoringService.ts` |
 | * A aba "pg_net" de System Jobs exibia apenas histórico e afirmava que o teste | `src/services/pgNetSmokeService.ts` |
-| Limit hot-loaded skills | `src/services/progressiveSkillLoader.ts` |
-| Elevated 10/10 with diffing, analytics and real-time validation | `src/services/promptVersionService.ts` |
-| * Por quê? O wizard rápido recomendava skills apenas por similaridade textual | `src/services/quickTypeTemplateMap.ts` |
-| … +238 linhas — lista completa em `context.json` | |
+| … +246 linhas — lista completa em `context.json` | |

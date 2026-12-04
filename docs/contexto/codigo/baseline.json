@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c5faa115d0ba4bddc7baa25a9113098c20123a4d",
+  "commit": "49077dc3314ea6c03904b3be7921ad1b3cd46a1a",
   "branch": "main",
-  "data_commit": "2026-12-03T16:48:25-03:00",
+  "data_commit": "2026-12-04T07:47:13-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "49077dc",
+    "data": "2026-12-04",
+    "assunto": "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)"
+   },
    {
     "sha": "c5faa11",
     "data": "2026-12-03",
@@ -126,107 +131,106 @@
     "sha": "38b2cf5",
     "data": "2026-12-03",
     "assunto": "fix(seguranca): modo desenvolvimento deixa de poder abrir CORS em produção (#324)"
-   },
-   {
-    "sha": "519670c",
-    "data": "2026-12-03",
-    "assunto": "docs(qa): varredura de segredos no histórico completo do Git (etapa 005) (#337)"
    }
   ],
-  "arquivos_mudados_7d": 374,
+  "arquivos_mudados_7d": 518,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "pasta": "package.json",
-    "mudancas": 21
+    "mudancas": 22
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 20
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 18
+   },
+   {
+    "pasta": "src/components/agent-builder",
     "mudancas": 17
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 15
-   },
-   {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 14
+    "mudancas": 16
    },
    {
     "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 12
+   },
+   {
+    "pasta": "src/components/agents",
     "mudancas": 11
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 8
-   },
-   {
     "pasta": "src/components/security",
-    "mudancas": 8
+    "mudancas": 10
    },
    {
-    "pasta": "src/App.tsx",
-    "mudancas": 7
-   },
-   {
-    "pasta": "src/components/layout",
-    "mudancas": 7
+    "pasta": ".github/workflows/ci.yml",
+    "mudancas": 9
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 7
+    "mudancas": 9
    },
    {
-    "pasta": ".github/workflows/edge-deploy.yml",
-    "mudancas": 6
+    "pasta": "src/lib/validations",
+    "mudancas": 9
+   },
+   {
+    "pasta": "src/App.tsx",
+    "mudancas": 8
    },
    {
     "pasta": "scripts/automation.config.json",
-    "mudancas": 6
-   },
-   {
-    "pasta": "src/components/agent-builder",
-    "mudancas": 6
+    "mudancas": 7
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "src/App.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 7
    },
    {
@@ -234,7 +238,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 7
    },
    {
@@ -242,66 +254,54 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "AGENTS.md",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "src/contexts/AuthContext.tsx",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "supabase/functions/code-interpreter-execute/index.ts",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "supabase/functions/kb-analyze-gaps/index.ts",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "supabase/functions/quick-agent-test/index.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/rag-rerank/index.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/slack-dlq-retry/index.ts",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "supabase/functions/visual-search/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/guards.yml",
     "mudancas": 5
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 4
+    "arquivo": "src/pages/FineTuningPage.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/services/knowledgeManagementService.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/services/securityService.ts",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 236
    },
    {
     "autor": "dependabot[bot]",
@@ -310,24 +310,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2177,
-  "arquivos_codigo": 1548,
-  "linhas_codigo": 338002,
+  "arquivos_total": 2213,
+  "arquivos_codigo": 1572,
+  "linhas_codigo": 345035,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 118,
   "modulos": 73,
-  "componentes": 670,
+  "componentes": 668,
   "hooks": 76,
   "edge_functions": 88,
-  "tabelas": 328,
-  "migrations": 390,
+  "tabelas": 293,
+  "migrations": 399,
   "cron_jobs": 41,
-  "testes": 310,
+  "testes": 329,
   "workflows": 15,
-  "scripts": 48,
-  "docs_md": 148
+  "scripts": 54,
+  "docs_md": 149
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -411,12 +411,12 @@
    "linhas": 42
   },
   "scripts/ci": {
-   "arquivos": 27,
-   "linhas": 6614
+   "arquivos": 38,
+   "linhas": 7929
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
-   "linhas": 155
+   "linhas": 196
   },
   "scripts/edge-deploy": {
    "arquivos": 3,
@@ -475,8 +475,8 @@
    "linhas": 1553
   },
   "src/components": {
-   "arquivos": 567,
-   "linhas": 106517
+   "arquivos": 565,
+   "linhas": 106562
   },
   "src/config": {
    "arquivos": 10,
@@ -492,7 +492,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4701
+   "linhas": 4753
   },
   "src/i18n": {
    "arquivos": 2,
@@ -500,11 +500,11 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 15957
+   "linhas": 18428
   },
   "src/lib": {
    "arquivos": 94,
-   "linhas": 15932
+   "linhas": 16034
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -512,7 +512,7 @@
   },
   "src/pages": {
    "arquivos": 140,
-   "linhas": 52685
+   "linhas": 53331
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -520,27 +520,27 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35235
+   "linhas": 35829
   },
   "src/stores": {
    "arquivos": 12,
-   "linhas": 1809
+   "linhas": 1836
   },
   "src/test": {
-   "arquivos": 259,
-   "linhas": 36112
+   "arquivos": 273,
+   "linhas": 37271
   },
   "src/tests": {
    "arquivos": 2,
-   "linhas": 1645
+   "linhas": 1722
   },
   "src/types": {
    "arquivos": 4,
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 140,
-   "linhas": 35462
+   "arquivos": 141,
+   "linhas": 35966
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -574,7 +574,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 15678
+   "linhas": 18149
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
@@ -590,7 +590,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1680
+   "linhas": 1691
   },
   {
    "arquivo": "src/App.tsx",
@@ -674,12 +674,12 @@
   }
  ],
  "qualidade": {
-  "any": 115,
-  "console_log": 119,
+  "any": 116,
+  "console_log": 137,
   "ts_ignore": 0,
   "eslint_disable": 5,
-  "todos": 19,
-  "arquivos_acima_500_linhas": 100
+  "todos": 40,
+  "arquivos_acima_500_linhas": 102
  },
  "todos": [
   {
@@ -737,18 +737,6 @@
    "texto": "o registry para cada template. Persistir o resultado permite"
   },
   {
-   "arquivo": "src/test/rbac-route-permissions.test.tsx",
-   "linha": 346,
-   "tipo": "TODO",
-   "texto": "etapa 122` em cada grupo."
-  },
-  {
-   "arquivo": "src/test/rbac-route-permissions.test.tsx",
-   "linha": 347,
-   "tipo": "TODO",
-   "texto": "em código, então o registro fica aqui,"
-  },
-  {
    "arquivo": "src/test/security-service.test.ts",
    "linha": 12,
    "tipo": "TODO",
@@ -783,6 +771,144 @@
    "linha": 4,
    "tipo": "TODO",
    "texto": "template departamental encontre skills instaláveis no"
+  },
+  {
+   "arquivo": "supabase/functions/a2a-server/index.ts",
+   "linha": 278,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/audio-transcribe/index.ts",
+   "linha": 28,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/bitrix24-api/index.ts",
+   "linha": 36,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/crm-bitrix-sync/index.ts",
+   "linha": 115,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/crm-cadence-runner/index.ts",
+   "linha": 105,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/crm-enrich/index.ts",
+   "linha": 289,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/doc-ocr/index.ts",
+   "linha": 27,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/doc-parse/index.ts",
+   "linha": 204,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/doc-rechunk/index.ts",
+   "linha": 52,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/eval-engine-v2/index.ts",
+   "linha": 185,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/guardrails-engine/index.ts",
+   "linha": 260,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/guardrails-ml/index.ts",
+   "linha": 156,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/health-check/index.ts",
+   "linha": 25,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/image-analysis/index.ts",
+   "linha": 25,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/incident-orchestrator/index.ts",
+   "linha": 38,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/nlp-pipeline/index.ts",
+   "linha": 169,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/oracle-research/index.ts",
+   "linha": 81,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/rag-embed-v2/index.ts",
+   "linha": 179,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/skill-harvester/index.ts",
+   "linha": 123,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/smart-model-router/index.ts",
+   "linha": 151,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/text-to-speech/index.ts",
+   "linha": 32,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/validate-access/index.ts",
+   "linha": 86,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
+  },
+  {
+   "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
+   "linha": 90,
+   "tipo": "TODO",
+   "texto": "etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —"
   },
   {
    "arquivo": "vitest.rls.config.ts",
@@ -822,52 +948,203 @@
   ],
   "tabelas_usadas_sem_definicao": [],
   "tabelas_com_drift_migration_vs_types": [
+   "access_blocked_log",
+   "account_lockouts",
+   "agent_eval_datasets",
+   "agent_eval_results",
+   "agent_eval_runs",
+   "agent_experiment_runs",
+   "agent_experiments",
+   "agent_graphs",
    "agent_installed_skills",
    "agent_memories",
    "agent_memories_v2",
+   "agent_permissions",
    "agent_routing_config",
    "agent_skills",
+   "agent_templates",
+   "agent_traces",
    "agent_usage",
    "agent_versions",
+   "agent_workflow_runs",
+   "agent_workflows",
+   "agents",
+   "alert_rules",
+   "alerts",
    "api_keys",
+   "asset_audits",
+   "assets",
    "audit_log",
-   "audit_log_v2",
    "auth_attempts",
+   "automation_logs",
+   "automation_rules",
+   "automation_templates",
+   "batch_jobs",
+   "bcp_test_runs",
+   "bitrix24_webhook_events",
+   "browser_sessions",
+   "budgets",
+   "business_systems",
+   "change_approvals",
+   "change_requests",
+   "chaos_experiments",
+   "chat_messages",
+   "chat_threads",
    "chunks",
-   "consent_records",
+   "citation_telemetry",
+   "code_executions",
+   "collections",
+   "compliance_controls",
+   "compliance_evidence",
+   "compliance_frameworks",
+   "compliance_reports",
+   "connector_instances",
+   "connector_registry",
+   "cost_alerts",
+   "cost_baselines",
+   "creator_payouts",
+   "credential_audit_logs",
+   "credential_vault",
+   "crm_activities",
+   "crm_cadence_enrollments",
+   "crm_cadence_runs",
+   "crm_cadence_steps",
+   "crm_cadences",
+   "crm_companies",
+   "crm_contacts",
+   "crm_deals",
+   "crm_icp_profiles",
+   "crm_pipelines",
+   "crm_stages",
    "cron_schedule_executions",
    "cron_schedules",
+   "data_breach_log",
    "data_deletion_requests",
+   "data_processing_register",
+   "data_retention_policies",
+   "data_subject_requests",
+   "dead_letter_queue",
    "deploy_connections",
+   "document_ingestions",
+   "documents",
    "dr_drills",
+   "dr_restore_logs",
+   "dr_snapshots",
    "entity_resolution_logs",
+   "environments",
+   "eval_runs",
+   "evaluation_datasets",
    "evaluation_runs",
-   "forensic_snapshots",
+   "execution_history",
+   "finetune_jobs",
    "forum_posts",
    "forum_threads",
-   "game_day_scorecards",
-   "game_days",
+   "freeze_windows",
+   "geo_allowed_countries",
+   "graph_executions",
+   "guardrail_policies",
+   "help_centers",
+   "hf_config",
    "idempotency_keys",
+   "incident_playbooks",
+   "incident_runs",
+   "installed_templates",
+   "ip_rate_limits",
+   "ip_whitelist",
+   "ir_playbook_steps",
+   "ir_playbooks",
+   "ir_tabletop_exercises",
+   "kb_article_versions",
+   "kb_articles",
+   "kb_query_gaps",
+   "kb_translations",
    "knowledge_bases",
+   "knowledge_entities",
+   "knowledge_links",
    "knowledge_relations",
+   "lgpd_settings",
+   "managed_secrets",
    "mcp_servers",
    "model_pricing",
+   "notebook_canvases",
+   "notebook_note_templates",
+   "notebook_note_versions",
+   "notebook_notes",
+   "notebook_podcasts",
    "notification_templates",
    "notifications",
    "oncall_schedule",
+   "oncall_schedule_emails",
+   "openclaw_agent_templates",
+   "openclaw_deployments",
+   "openclaw_whatsapp_instances",
+   "openclaw_whatsapp_messages",
+   "oracle_history",
+   "pentest_engagements",
+   "pentest_findings",
    "permissions",
+   "personal_data_inventory",
+   "postmortem_action_items",
+   "postmortems",
+   "prompt_ab_tests",
+   "prompt_experiment_runs",
+   "prompt_experiments",
    "prompt_versions",
    "queue_items",
+   "rate_limit_logs",
+   "replay_forks",
+   "retention_job_runs",
+   "risk_register",
+   "role_permissions",
    "roles",
-   "security_events",
-   "skill_registry",
+   "sbom_components",
+   "sbom_snapshots",
+   "security_alerts",
+   "session_traces",
+   "sessions",
+   "skill_harvest_candidates",
+   "skill_harvest_checkpoints",
+   "skill_marketplace_meta",
+   "skill_purchases",
+   "skill_reviews",
+   "slack_agent_notifications",
+   "slack_bot_bindings",
+   "slack_channel_routes",
+   "slack_dispatch_dlq",
+   "slack_rag_sources",
+   "slack_user_cache",
+   "slack_workspace_config",
+   "spans",
+   "synthetic_checks",
+   "synthetic_results",
    "task_queues",
+   "template_skill_links",
+   "test_cases",
+   "tool_integrations",
+   "tool_policies",
+   "traces",
    "usage_records",
-   "webhook_endpoints",
-   "webhook_events",
+   "user_filter_preferences",
+   "user_research_configs",
+   "user_roles",
+   "vector_indexes",
+   "vendor_assessments",
+   "vendor_documents",
+   "vendors",
+   "voice_sessions",
+   "vulnerability_findings",
+   "webhook_delivery_logs",
+   "whatsapp_webhook_events",
+   "workflow_checkpoints",
+   "workflow_executions",
+   "workflow_handoffs",
    "workflow_runs",
+   "workflow_step_runs",
+   "workflow_steps",
    "workflows",
+   "workspace_budgets",
    "workspace_members",
+   "workspace_secrets",
    "workspaces"
   ],
   "rpcs_sem_definicao": [
@@ -939,8 +1216,7 @@
    "MODE",
    "PROD",
    "RLS_TESTS_REQUIRED",
-   "VITEST",
-   "VITE_SUPABASE_ANON_KEY"
+   "VITEST"
   ],
   "ciclos_de_import": 1,
   "possiveis_segredos_no_codigo": [

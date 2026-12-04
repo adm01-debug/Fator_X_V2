@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1486)",
-   "SQL (393)",
-   "Markdown (148)",
-   "JavaScript (58)",
-   "JSON (26)",
+   "TypeScript (1499)",
+   "SQL (402)",
+   "Markdown (149)",
+   "JavaScript (69)",
+   "JSON (28)",
    "YAML (21)",
    "Shell (10)",
    "Python (5)"
@@ -105,7 +105,7 @@
    "reactflow": "^11.11.4",
    "recharts": "^3.10.1",
    "tailwindcss-animate": "^1.0.7",
-   "zod": "^3.25.76",
+   "zod": "^4.6.7",
    "zustand": "^5.0.14"
   },
   "engines": null,
@@ -218,6 +218,7 @@
    "scripts_usados": [
     "scripts/check-agents-md-integrity.mjs",
     "scripts/check-openapi-coverage.mjs",
+    "scripts/ci/audit-gate.mjs",
     "scripts/db-drift-check.mjs"
    ],
    "npm_scripts": [
@@ -438,6 +439,7 @@
     "main"
    ],
    "jobs": [
+    "guards",
     "testes-dos-guards",
     "ratchets",
     "segredos",
@@ -449,14 +451,19 @@
    ],
    "scripts_usados": [
     "scripts/ci/a11y-button-name-ratchet.mjs",
+    "scripts/ci/adr006-ratchet.mjs",
     "scripts/ci/check-bundle-secrets.mjs",
     "scripts/ci/check-e2e-artifact-secrets.mjs",
     "scripts/ci/check-edge-error-exposure.mjs",
+    "scripts/ci/check-edge-zod-pin.mjs",
+    "scripts/ci/check-env-vars.mjs",
     "scripts/ci/check-pr-workflow-secrets.mjs",
     "scripts/ci/check-supabase-url-import-meta.mjs",
+    "scripts/ci/check-workspace-resolution.mjs",
     "scripts/ci/gerar-matriz-edge-tabela.mjs",
     "scripts/ci/implicit-any-ratchet.mjs",
     "scripts/ci/lint-ratchet.mjs",
+    "scripts/ci/math-random-ratchet.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
     "scripts/edge-deploy/generate-manifest.mjs"
    ],
@@ -639,7 +646,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Fator X V2 (Nexus Agents Studio)",
-   "linhas": 137
+   "linhas": 142
   },
   {
    "arquivo": "BACKLOG-10-10.md",
@@ -981,7 +988,7 @@
   },
   {
    "pasta": "docs/adr",
-   "arquivos_md": 7
+   "arquivos_md": 8
   },
   {
    "pasta": "docs/agentes",
@@ -1028,6 +1035,7 @@
    "TWILIO_AUTH_TOKEN",
    "VITE_APP_ENV",
    "VITE_APP_URL",
+   "VITE_DATAHUB_MONITORED_REFS",
    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
    "VITE_EXTERNAL_SUPABASE_URL",
    "VITE_LANGFUSE_HOST",
@@ -1049,10 +1057,10 @@
    "PROD",
    "RLS_TESTS_REQUIRED",
    "VITEST",
+   "VITE_DATAHUB_MONITORED_REFS",
    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
    "VITE_EXTERNAL_SUPABASE_URL",
    "VITE_SENTRY_DSN",
-   "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PROJECT_ID",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL"
@@ -1134,8 +1142,7 @@
    "MODE",
    "PROD",
    "RLS_TESTS_REQUIRED",
-   "VITEST",
-   "VITE_SUPABASE_ANON_KEY"
+   "VITEST"
   ],
   "secrets_em_workflows": [
    "DB_MCP_URL",
@@ -1195,7 +1202,7 @@
    {
     "pacote": "zod",
     "servico": "zod",
-    "versao": "^3.25.76"
+    "versao": "^4.6.7"
    }
   ],
   "hosts_externos": [
@@ -1220,6 +1227,10 @@
     "arquivos": 4
    },
    {
+    "host": "qdlnzopxrlsoljcrcmzv.supabase.co",
+    "arquivos": 4
+   },
+   {
     "host": "api-inference.huggingface.co",
     "arquivos": 3
    },
@@ -1233,10 +1244,6 @@
    },
    {
     "host": "nexus.promobrindes.com.br",
-    "arquivos": 3
-   },
-   {
-    "host": "qdlnzopxrlsoljcrcmzv.supabase.co",
     "arquivos": 3
    },
    {
@@ -1401,6 +1408,10 @@
    },
    {
     "host": "graph.facebook.com",
+    "arquivos": 1
+   },
+   {
+    "host": "hooks.cliente.com",
     "arquivos": 1
    },
    {

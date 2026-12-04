@@ -5,21 +5,21 @@
   "vitest",
   "playwright"
  ],
- "total": 310,
+ "total": 329,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 293
+  "unit": 312
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 266
+   "arquivos": 280
   },
   {
    "padrao": "outro",
-   "arquivos": 24
+   "arquivos": 29
   },
   {
    "padrao": "e2e/",
@@ -140,13 +140,20 @@
    "casos": 16
   },
   {
+   "arquivo": "scripts/ci/adr006-ratchet.unit.mjs",
+   "tipo": "unit",
+   "linhas": 242,
+   "testa": [],
+   "casos": 12
+  },
+  {
    "arquivo": "scripts/ci/audit-gate.unit.mjs",
    "tipo": "unit",
-   "linhas": 177,
+   "linhas": 64,
    "testa": [
     "scripts/ci/audit-gate.mjs"
    ],
-   "casos": 15
+   "casos": 7
   },
   {
    "arquivo": "scripts/ci/check-bundle-secrets.unit.mjs",
@@ -176,6 +183,24 @@
    "casos": 25
   },
   {
+   "arquivo": "scripts/ci/check-edge-zod-pin.unit.mjs",
+   "tipo": "unit",
+   "linhas": 36,
+   "testa": [
+    "scripts/ci/check-edge-zod-pin.mjs"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "scripts/ci/check-env-vars.unit.mjs",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "scripts/ci/check-env-vars.mjs"
+   ],
+   "casos": 0
+  },
+  {
    "arquivo": "scripts/ci/check-pr-workflow-secrets.unit.mjs",
    "tipo": "unit",
    "linhas": 298,
@@ -192,6 +217,15 @@
     "scripts/ci/check-supabase-url-import-meta.mjs"
    ],
    "casos": 15
+  },
+  {
+   "arquivo": "scripts/ci/check-workspace-resolution.unit.mjs",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [
+    "scripts/ci/check-workspace-resolution.mjs"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "scripts/ci/commit-msg-lint.unit.mjs",
@@ -252,6 +286,13 @@
     "scripts/lib/seguranca-processo.mjs"
    ],
    "casos": 36
+  },
+  {
+   "arquivo": "scripts/ci/math-random-ratchet.unit.mjs",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "scripts/ci/typecheck-ratchet.unit.mjs",
@@ -397,7 +438,7 @@
   {
    "arquivo": "src/services/userFilterPreferencesService.test.ts",
    "tipo": "unit",
-   "linhas": 33,
+   "linhas": 66,
    "testa": [
     "src/services/userFilterPreferencesService.ts"
    ],
@@ -480,11 +521,20 @@
   {
    "arquivo": "src/test/agent-routing.test.ts",
    "tipo": "unit",
-   "linhas": 233,
+   "linhas": 238,
    "testa": [
     "src/services/agentRoutingService.ts"
    ],
    "casos": 18
+  },
+  {
+   "arquivo": "src/test/agent-save-workspace.test.ts",
+   "tipo": "unit",
+   "linhas": 89,
+   "testa": [
+    "src/lib/agentService.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/agent-templates-merge.test.ts",
@@ -563,7 +613,7 @@
   {
    "arquivo": "src/test/architecture-dynamic-tables.test.ts",
    "tipo": "unit",
-   "linhas": 140,
+   "linhas": 148,
    "testa": [],
    "casos": 8
   },
@@ -573,6 +623,15 @@
    "linhas": 142,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/arena-ab-real.test.tsx",
+   "tipo": "unit",
+   "linhas": 85,
+   "testa": [
+    "src/components/agent-builder/modules/PromptABTestDialog.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/test/auditService-cobertura.test.ts",
@@ -586,7 +645,7 @@
   {
    "arquivo": "src/test/auth-context-signin.test.tsx",
    "tipo": "unit",
-   "linhas": 124,
+   "linhas": 141,
    "testa": [
     "src/contexts/AuthContext.tsx"
    ],
@@ -623,7 +682,7 @@
   {
    "arquivo": "src/test/batch-processor.test.ts",
    "tipo": "unit",
-   "linhas": 209,
+   "linhas": 190,
    "testa": [
     "src/services/batchProcessorService.ts"
    ],
@@ -632,11 +691,11 @@
   {
    "arquivo": "src/test/billing-service.test.ts",
    "tipo": "unit",
-   "linhas": 206,
+   "linhas": 225,
    "testa": [
     "src/services/billingService.ts"
    ],
-   "casos": 16
+   "casos": 19
   },
   {
    "arquivo": "src/test/bitrix-ordem-assinatura.test.ts",
@@ -648,7 +707,7 @@
   {
    "arquivo": "src/test/bitrix24-webhook.test.ts",
    "tipo": "unit",
-   "linhas": 263,
+   "linhas": 268,
    "testa": [
     "src/services/bitrix24WebhookService.ts"
    ],
@@ -657,12 +716,21 @@
   {
    "arquivo": "src/test/browser-sessions-service.test.ts",
    "tipo": "unit",
-   "linhas": 95,
+   "linhas": 101,
    "testa": [
     "src/services/browserAgentService.ts",
     "src/types/dbRow.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/test/busca-rag-e-hibernacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 133,
+   "testa": [
+    "src/components/agent-builder/modules/RAGModule.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/test/busca-vetorial-real.test.tsx",
@@ -747,6 +815,13 @@
    "casos": 6
   },
   {
+   "arquivo": "src/test/colunas-tipadas.test.ts",
+   "tipo": "unit",
+   "linhas": 75,
+   "testa": [],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/connector-registry.test.ts",
    "tipo": "unit",
    "linhas": 79,
@@ -783,7 +858,7 @@
   {
    "arquivo": "src/test/cost-anomaly-service.test.ts",
    "tipo": "unit",
-   "linhas": 51,
+   "linhas": 57,
    "testa": [
     "src/services/costAnomalyService.ts"
    ],
@@ -810,18 +885,18 @@
   {
    "arquivo": "src/test/cost-calculator.test.ts",
    "tipo": "unit",
-   "linhas": 266,
+   "linhas": 239,
    "testa": [
     "src/services/costCalculatorService.ts"
    ],
-   "casos": 24
+   "casos": 18
   },
   {
    "arquivo": "src/test/credential-vault.test.ts",
    "tipo": "unit",
-   "linhas": 138,
+   "linhas": 140,
    "testa": [
-    "src/integrations/supabase/client.ts",
+    "src/integrations/supabase/externalClient.ts",
     "src/services/credentialVaultService.ts"
    ],
    "casos": 11
@@ -829,7 +904,7 @@
   {
    "arquivo": "src/test/crm-scoring-service.test.ts",
    "tipo": "unit",
-   "linhas": 448,
+   "linhas": 454,
    "testa": [
     "src/services/crmScoringService.ts"
    ],
@@ -838,11 +913,20 @@
   {
    "arquivo": "src/test/crm-service.test.ts",
    "tipo": "unit",
-   "linhas": 243,
+   "linhas": 248,
    "testa": [
     "src/services/crmService.ts"
    ],
    "casos": 19
+  },
+  {
+   "arquivo": "src/test/cron-executor-target-guard.test.ts",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "supabase/functions/_shared/scheduleTarget.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/test/cron-scheduler.test.ts",
@@ -948,6 +1032,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/delete-agent-confere-erro.test.ts",
+   "tipo": "unit",
+   "linhas": 69,
+   "testa": [
+    "src/stores/agentBuilderStore.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/deployments-service.test.ts",
    "tipo": "unit",
    "linhas": 213,
@@ -988,7 +1081,7 @@
   {
    "arquivo": "src/test/document-ingestion-service.test.ts",
    "tipo": "unit",
-   "linhas": 136,
+   "linhas": 142,
    "testa": [
     "src/services/documentIngestionService.ts"
    ],
@@ -1125,7 +1218,7 @@
   {
    "arquivo": "src/test/fine-tuning-jobs.test.ts",
    "tipo": "unit",
-   "linhas": 141,
+   "linhas": 147,
    "testa": [
     "src/services/fineTuningService.ts"
    ],
@@ -1144,7 +1237,7 @@
   {
    "arquivo": "src/test/forum-safe-views.test.ts",
    "tipo": "unit",
-   "linhas": 159,
+   "linhas": 165,
    "testa": [
     "src/services/knowledgeManagementService.ts"
    ],
@@ -1153,7 +1246,7 @@
   {
    "arquivo": "src/test/freeze-window-service.test.ts",
    "tipo": "unit",
-   "linhas": 144,
+   "linhas": 150,
    "testa": [
     "src/services/freezeWindowService.ts"
    ],
@@ -1208,11 +1301,11 @@
   {
    "arquivo": "src/test/guardrails-policy-contract.test.ts",
    "tipo": "contrato",
-   "linhas": 128,
+   "linhas": 203,
    "testa": [
     "src/lib/validations/guardrailPolicy.ts"
    ],
-   "casos": 8
+   "casos": 15
   },
   {
    "arquivo": "src/test/harvest-checkpoint-bulk-purge.test.ts",
@@ -1253,7 +1346,7 @@
   {
    "arquivo": "src/test/hf-config.test.ts",
    "tipo": "unit",
-   "linhas": 92,
+   "linhas": 98,
    "testa": [
     "src/services/hfConfigService.ts"
    ],
@@ -1318,7 +1411,7 @@
   {
    "arquivo": "src/test/knowledge-management-service.test.ts",
    "tipo": "unit",
-   "linhas": 99,
+   "linhas": 105,
    "testa": [
     "src/services/knowledgeManagementService.ts"
    ],
@@ -1336,7 +1429,7 @@
   {
    "arquivo": "src/test/lgpd-governance.test.ts",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 158,
    "testa": [
     "src/services/lgpdGovernanceService.ts"
    ],
@@ -1364,6 +1457,15 @@
     "src/services/llmGatewayService.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/llm-pricing-sem-tabela-local.test.ts",
+   "tipo": "unit",
+   "linhas": 86,
+   "testa": [
+    "src/lib/llmPricing.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/test/local-graph-view.test.tsx",
@@ -1439,6 +1541,13 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/middleware-pipeline-panel.test.tsx",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/middleware-pipeline.test.ts",
    "tipo": "unit",
    "linhas": 493,
@@ -1459,7 +1568,7 @@
   {
    "arquivo": "src/test/monitoring-service.test.ts",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 65,
    "testa": [
     "src/services/monitoringService.ts"
    ],
@@ -1522,7 +1631,7 @@
   {
    "arquivo": "src/test/notebook-search-service.test.ts",
    "tipo": "unit",
-   "linhas": 92,
+   "linhas": 96,
    "testa": [
     "src/services/notebookSearchService.ts"
    ],
@@ -1531,7 +1640,7 @@
   {
    "arquivo": "src/test/notebooks-service.test.ts",
    "tipo": "unit",
-   "linhas": 123,
+   "linhas": 119,
    "testa": [
     "src/services/noteVersionsService.ts",
     "src/services/notebooksService.ts"
@@ -1541,7 +1650,7 @@
   {
    "arquivo": "src/test/notes-service.test.ts",
    "tipo": "unit",
-   "linhas": 128,
+   "linhas": 123,
    "testa": [
     "src/services/notesService.ts"
    ],
@@ -1550,7 +1659,7 @@
   {
    "arquivo": "src/test/notification-and-middleware.test.ts",
    "tipo": "unit",
-   "linhas": 419,
+   "linhas": 424,
    "testa": [
     "src/services/middlewarePipelineService.ts",
     "src/services/notificationEngineService.ts"
@@ -1621,6 +1730,13 @@
    "linhas": 173,
    "testa": [],
    "casos": 9
+  },
+  {
+   "arquivo": "src/test/oracle-research-orcamento-e-historico.test.ts",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/oracle-service.test.ts",
@@ -1712,7 +1828,7 @@
   {
    "arquivo": "src/test/queue-manager.test.ts",
    "tipo": "unit",
-   "linhas": 161,
+   "linhas": 183,
    "testa": [
     "src/services/queueManagerService.ts",
     "src/types/dbRow.ts"
@@ -1764,9 +1880,9 @@
   {
    "arquivo": "src/test/rbac-route-permissions.test.tsx",
    "tipo": "unit",
-   "linhas": 397,
+   "linhas": 296,
    "testa": [],
-   "casos": 7
+   "casos": 6
   },
   {
    "arquivo": "src/test/rbac-service.test.ts",
@@ -1827,6 +1943,22 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/research-config-leitura-coage.test.ts",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/lib/researchConfig.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/research-config-limits-parity.test.ts",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [],
+   "casos": 1
+  },
+  {
    "arquivo": "src/test/research-config-schema.test.ts",
    "tipo": "unit",
    "linhas": 108,
@@ -1838,7 +1970,7 @@
   {
    "arquivo": "src/test/retry-engine.test.ts",
    "tipo": "unit",
-   "linhas": 314,
+   "linhas": 318,
    "testa": [
     "src/services/retryEngineService.ts"
    ],
@@ -1856,11 +1988,11 @@
   {
    "arquivo": "src/test/risk-register-rpc-ui.test.tsx",
    "tipo": "unit",
-   "linhas": 177,
+   "linhas": 202,
    "testa": [
     "src/pages/RiskRegisterPage.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/test/rls-exigencia.test.ts",
@@ -1872,7 +2004,7 @@
   {
    "arquivo": "src/test/schema-contract.test.ts",
    "tipo": "contrato",
-   "linhas": 145,
+   "linhas": 144,
    "testa": [],
    "casos": 5
   },
@@ -1911,6 +2043,13 @@
     "src/services/securityService.ts"
    ],
    "casos": 21
+  },
+  {
+   "arquivo": "src/test/sem-maquete-conhecimento.test.tsx",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/services.test.ts",
@@ -2360,6 +2499,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/sugestao-ferramenta-real.test.tsx",
+   "tipo": "unit",
+   "linhas": 89,
+   "testa": [
+    "src/components/agent-builder/modules/ToolSuggestions.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/supabase-mock-simulation.test.ts",
    "tipo": "unit",
    "linhas": 187,
@@ -2575,11 +2723,11 @@
   {
    "arquivo": "src/test/use2fa.test.ts",
    "tipo": "unit",
-   "linhas": 175,
+   "linhas": 198,
    "testa": [
     "src/hooks/use2FA.ts"
    ],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "src/test/utils/supabaseMock.ts",
@@ -2607,6 +2755,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/vendor-suspender-reativar.test.ts",
+   "tipo": "unit",
+   "linhas": 33,
+   "testa": [
+    "src/services/vendorRiskService.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/vision-contract.test.ts",
    "tipo": "contrato",
    "linhas": 41,
@@ -2618,7 +2775,7 @@
   {
    "arquivo": "src/test/voice-agents-service.test.ts",
    "tipo": "unit",
-   "linhas": 80,
+   "linhas": 86,
    "testa": [
     "src/services/voiceAgentService.ts",
     "src/types/dbRow.ts"
@@ -2673,7 +2830,7 @@
   {
    "arquivo": "src/test/whatsapp-webhook.test.ts",
    "tipo": "unit",
-   "linhas": 278,
+   "linhas": 283,
    "testa": [
     "src/services/whatsappWebhookService.ts",
     "src/types/dbRow.ts"
@@ -2710,7 +2867,7 @@
   {
    "arquivo": "src/test/workflow-steps-salvamento.test.ts",
    "tipo": "unit",
-   "linhas": 101,
+   "linhas": 122,
    "testa": [
     "src/services/workflowsService.ts"
    ],
@@ -2719,7 +2876,7 @@
   {
    "arquivo": "src/test/workflow-tracer.test.ts",
    "tipo": "unit",
-   "linhas": 202,
+   "linhas": 203,
    "testa": [
     "src/lib/tracing.ts",
     "src/services/workflowsService.ts",
@@ -2739,7 +2896,7 @@
   {
    "arquivo": "src/test/workspace-context-service.test.ts",
    "tipo": "unit",
-   "linhas": 101,
+   "linhas": 107,
    "testa": [
     "src/services/workspaceContextService.ts"
    ],
@@ -2782,7 +2939,7 @@
   {
    "arquivo": "src/tests/automation-services.test.ts",
    "tipo": "unit",
-   "linhas": 1103,
+   "linhas": 1131,
    "testa": [
     "src/services/automationTemplateService.ts",
     "src/services/batchProcessorService.ts",
@@ -2800,7 +2957,7 @@
   {
    "arquivo": "src/tests/nexus-complete-test-suite.test.ts",
    "tipo": "unit",
-   "linhas": 542,
+   "linhas": 591,
    "testa": [
     "src/services/agentCardService.ts",
     "src/services/automationTemplateService.ts",
@@ -2817,7 +2974,7 @@
     "src/services/retryEngineService.ts",
     "src/services/webhookTriggerService.ts"
    ],
-   "casos": 64
+   "casos": 63
   },
   {
    "arquivo": "supabase/functions/_shared/alternation.test.ts",
@@ -2893,8 +3050,11 @@
   "scripts/ci/check-bundle-secrets.mjs": 1,
   "scripts/ci/check-e2e-artifact-secrets.mjs": 1,
   "scripts/ci/check-edge-error-exposure.mjs": 1,
+  "scripts/ci/check-edge-zod-pin.mjs": 1,
+  "scripts/ci/check-env-vars.mjs": 1,
   "scripts/ci/check-pr-workflow-secrets.mjs": 1,
   "scripts/ci/check-supabase-url-import-meta.mjs": 1,
+  "scripts/ci/check-workspace-resolution.mjs": 1,
   "scripts/ci/commit-msg-lint.mjs": 1,
   "scripts/ci/gerar-matriz-edge-tabela.mjs": 1,
   "scripts/ci/lint-ratchet.mjs": 1,
@@ -2907,6 +3067,9 @@
   "scripts/maintenance/lib.mjs": 1,
   "scripts/maintenance/run.mjs": 1,
   "src/components/agent-builder/modules/MemoryModule.tsx": 1,
+  "src/components/agent-builder/modules/PromptABTestDialog.tsx": 1,
+  "src/components/agent-builder/modules/RAGModule.tsx": 1,
+  "src/components/agent-builder/modules/ToolSuggestions.tsx": 1,
   "src/components/agents/A2ARegistry.tsx": 1,
   "src/components/agents/AgentCardViewer.tsx": 1,
   "src/components/agents/wizard/RestoreFeedbackBanner.tsx": 1,
@@ -2968,21 +3131,22 @@
   "src/hooks/useCurrentWorkspace.ts": 1,
   "src/i18n/I18nProvider.tsx": 1,
   "src/i18n/translations.ts": 1,
-  "src/integrations/supabase/client.ts": 1,
-  "src/integrations/supabase/externalClient.ts": 4,
+  "src/integrations/supabase/externalClient.ts": 5,
   "src/lib/ag-ui/protocol.ts": 1,
   "src/lib/agentReadinessScore.ts": 1,
-  "src/lib/agentService.ts": 2,
+  "src/lib/agentService.ts": 3,
   "src/lib/auditService.ts": 1,
   "src/lib/citationValidation.ts": 1,
   "src/lib/curationHighlight.ts": 1,
   "src/lib/frontmatter.ts": 1,
+  "src/lib/llmPricing.ts": 1,
   "src/lib/mcp/mcpClient.ts": 1,
   "src/lib/memory/tiers.ts": 1,
   "src/lib/normalize.ts": 2,
   "src/lib/openclawCompiler.ts": 1,
   "src/lib/otel-genai.ts": 2,
   "src/lib/promptCompiler.ts": 5,
+  "src/lib/researchConfig.ts": 1,
   "src/lib/searchDsl.ts": 1,
   "src/lib/securityGuards.ts": 1,
   "src/lib/signedUrlCache.ts": 1,
@@ -3100,6 +3264,7 @@
   "src/services/templateSkillRegistry.ts": 4,
   "src/services/userFilterPreferencesService.ts": 1,
   "src/services/vaultSyncService.ts": 1,
+  "src/services/vendorRiskService.ts": 1,
   "src/services/visionService.ts": 1,
   "src/services/voiceAgentService.ts": 2,
   "src/services/webhookTriggerService.ts": 4,
@@ -3108,13 +3273,14 @@
   "src/services/workflowCheckpointService.ts": 1,
   "src/services/workflowsService.ts": 4,
   "src/services/workspaceContextService.ts": 1,
-  "src/stores/agentBuilderStore.ts": 1,
+  "src/stores/agentBuilderStore.ts": 2,
   "src/stores/uiStore.ts": 1,
   "src/types/agentTypes.ts": 3,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
   "supabase/functions/_shared/alternation.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
+  "supabase/functions/_shared/scheduleTarget.ts": 1,
   "supabase/functions/_shared/skills.ts": 1,
   "supabase/functions/_shared/webhookHeaders.ts": 1,
   "supabase/functions/geo-code/geo.ts": 1,
@@ -3305,7 +3471,6 @@
    "src/hooks/useTracesData.ts",
    "src/hooks/useWorkflowAutosave.ts",
    "src/hooks/useWorkflowKeyboard.ts",
-   "src/lib/researchConfig.ts",
    "src/lib/slo/useDrilldownAuditLog.ts",
    "src/services/canvasesService.ts",
    "src/services/notebookPodcastsService.ts",
@@ -3493,7 +3658,6 @@
    "src/services/types/queueManagerTypes.ts",
    "src/services/types/retryEngineTypes.ts",
    "src/services/types/webhookTriggerTypes.ts",
-   "src/services/vendorRiskService.ts",
    "src/services/widgetService.ts"
   ]
  }

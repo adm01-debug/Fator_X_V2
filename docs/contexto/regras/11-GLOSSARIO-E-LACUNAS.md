@@ -1,161 +1,153 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5faa115d0` · branch `main` · 2026-12-03 19:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `49077dc331` · branch `main` · 2026-12-04 10:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
 
 | Termo | Significado / valores | Tamanho | Origem |
 |---|---|---|---|
-| `access_blocked_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `account_lockouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `_audit_rls_automation` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | types.ts |
+| `_audit_security_definer` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | types.ts |
+| `access_blocked_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `account_lockouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `agent_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | types.ts |
 | `agent_daily_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
-| `agent_eval_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `agent_eval_results` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `agent_eval_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `agent_experiment_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `agent_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `agent_graphs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `agent_installed_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `agent_memories` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `agent_memories_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
-| `agent_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `agent_routing_config` | Maps external event sources (bitrix24, slack, gmail, ...) and event types to agents that should handle them. | 9 colunas | migration |
-| `agent_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `agent_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `agent_eval_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `agent_eval_results` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `agent_eval_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `agent_experiment_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `agent_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `agent_graphs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `agent_installed_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `agent_memories` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `agent_memories_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
+| `agent_memories_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
+| `agent_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `agent_routing_config` | Maps external event sources (bitrix24, slack, gmail, ...) and event types to agents that should handle them. | 16 colunas | migration |
+| `agent_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `agent_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `agent_traces_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
 | `agent_traces_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `agent_traces_v2_2026_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2026_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_01` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_02` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_03` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_traces_v2_2027_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `agent_usage` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `agent_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `agent_workflow_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `agent_workflows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `agents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `alert_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `api_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `asset_audits` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `assets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 28 colunas | migration |
+| `agent_usage` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `agent_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `agent_workflow_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `agent_workflows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `agents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `alert_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `api_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `asset_audits` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `assets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 37 colunas | migration |
 | `audit_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `audit_log_old` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
 | `audit_log_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
+| `audit_log_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
 | `audit_log_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `audit_log_v2_2026_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
-| `audit_log_v2_2026_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2026_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_01` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_02` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_03` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `audit_log_v2_2027_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `auth_attempts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| `automation_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `automation_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `automation_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
-| `batch_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 27 colunas | migration |
-| `bcp_test_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `bitrix24_webhook_events` | Append-only audit log of every Bitrix24 webhook received, with HMAC validation result and routing outcome. | 13 colunas | migration |
-| `browser_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `audit_log_v2_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2026_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_01` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_02` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_03` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `audit_log_v2_2027_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
+| `auth_attempts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `automation_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `automation_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `automation_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
+| `batch_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 31 colunas | migration |
+| `bcp_test_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `bitrix` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | types.ts |
+| `bitrix24_webhook_events` | Append-only audit log of every Bitrix24 webhook received, with HMAC validation result and routing outcome. | 17 colunas | migration |
+| `browser_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
 | `budget_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `budgets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `business_systems` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `change_approvals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `change_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `chaos_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `chat_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `chat_threads` | Conversas do AgentTalk. Um agente pode ter N threads por usuário. | 10 colunas | migration |
-| `chunks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
-| `citation_telemetry` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `code_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `collections` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `compliance_controls` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `compliance_evidence` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `compliance_frameworks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `compliance_reports` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `connector_instances` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `connector_registry` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
-| `consent_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `cost_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `cost_baselines` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `creator_payouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `credential_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `credential_vault` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `crm_activities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `crm_cadence_enrollments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `crm_cadence_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `crm_cadence_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `crm_cadences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `crm_companies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `crm_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `crm_deals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
-| `crm_icp_profiles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `crm_pipelines` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `crm_stages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `cron_schedule_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `cron_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
-| `data_breach_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
-| `data_deletion_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `data_processing_register` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `data_retention_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `data_subject_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `dead_letter_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `deploy_connections` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `budgets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `business_systems` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
+| `change_approvals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `change_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
+| `chaos_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `chat_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `chat_threads` | Conversas do AgentTalk. Um agente pode ter N threads por usuário. | 11 colunas | migration |
+| `chunks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 29 colunas | migration |
+| `citation_telemetry` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `code_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `collections` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `compliance_controls` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `compliance_evidence` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `compliance_frameworks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `compliance_reports` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `connector_instances` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `connector_registry` | _(sem COMMENT ON TABLE — significado não documentado)_ | 25 colunas | migration |
+| `consent_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `cost_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `cost_baselines` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `creator_payouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `credential_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `credential_vault` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
+| `crm_activities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `crm_cadence_enrollments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `crm_cadence_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `crm_cadence_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `crm_cadences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `crm_companies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `crm_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `crm_deals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
+| `crm_icp_profiles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `crm_pipelines` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `crm_stages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `cron_schedule_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `cron_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 30 colunas | migration |
+| `data_breach_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 24 colunas | migration |
+| `data_deletion_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `data_processing_register` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
+| `data_retention_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `data_subject_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `dead_letter_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `deploy_connections` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `document_ingestion_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `document_ingestions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `dr_drills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
-| `dr_restore_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `dr_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `entity_resolution_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `environments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| `eval_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `evaluation_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `evaluation_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `execution_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
-| `finetune_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `document_ingestions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `dr_drills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
+| `dr_restore_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `dr_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `entity_resolution_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `environments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `eval_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `evaluation_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `evaluation_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `execution_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
+| `finetune_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `forensic_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `forum_posts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `forum_posts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `forum_posts_public` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
 | `forum_posts_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | types.ts |
-| `forum_threads` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `forum_threads` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
 | `forum_threads_public` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
 | `forum_threads_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | types.ts |
-| `freeze_windows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `freeze_windows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `game_day_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `game_day_scorecards` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `game_days` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `geo_allowed_countries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `graph_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `guardrail_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `help_centers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `hf_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `idempotency_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `incident_playbooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `incident_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `installed_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
+| `geo_allowed_countries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `graph_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `guardrail_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `help_centers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `hf_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `idempotency_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `incident_playbooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `incident_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `installed_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `internal.cron_tokens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `internal.db_health_samples` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `internal.detector_slo_state` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
@@ -167,120 +159,108 @@
 | `internal.rollback_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `internal.table_activity_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `internal.wal_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `ip_rate_limits` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `ip_whitelist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `ir_playbook_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `ir_playbooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `ir_tabletop_exercises` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `kb_article_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `kb_articles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `kb_query_gaps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `kb_translations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `knowledge_bases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `knowledge_entities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `ip_rate_limits` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `ip_whitelist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `ir_playbook_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `ir_playbooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `ir_tabletop_exercises` | _(sem COMMENT ON TABLE — significado não documentado)_ | 25 colunas | migration |
+| `kb_article_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `kb_articles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
+| `kb_query_gaps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `kb_translations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `knowledge_bases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `knowledge_entities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `knowledge_graph_health` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
-| `knowledge_links` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `knowledge_relations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `lgpd_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
+| `knowledge_graph_health_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
+| `knowledge_links` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `knowledge_relations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `lgpd_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 25 colunas | migration |
 | `llm_cost_by_caller` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
-| `managed_secrets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `mcp_servers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 29 colunas | migration |
+| `managed_secrets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `mcp_servers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 32 colunas | migration |
 | `mcp_tools` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `model_pricing` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `notebook_canvases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `notebook_note_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `notebook_note_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `notebook_notes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `notebook_podcasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `notification_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `notifications` | _(sem COMMENT ON TABLE — significado não documentado)_ | 24 colunas | migration |
-| `oncall_schedule` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `oncall_schedule_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
+| `model_pricing` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `notebook_canvases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `notebook_note_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `notebook_note_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `notebook_notes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `notebook_podcasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `notification_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `notifications` | _(sem COMMENT ON TABLE — significado não documentado)_ | 28 colunas | migration |
+| `oncall_schedule` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `oncall_schedule_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `oncall_schedule_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | types.ts |
-| `openclaw_agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `openclaw_deployments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `openclaw_agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `openclaw_deployments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `openclaw_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `openclaw_whatsapp_instances` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `openclaw_whatsapp_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `oracle_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `pentest_engagements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `pentest_findings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
-| `permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `personal_data_inventory` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `openclaw_whatsapp_instances` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `openclaw_whatsapp_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `oracle_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `pentest_engagements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `pentest_findings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 28 colunas | migration |
+| `permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `personal_data_inventory` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
 | `pg_net_smoke_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `postmortem_action_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `postmortems` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `prompt_ab_tests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `prompt_experiment_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `prompt_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `prompt_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `queue_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `platform_admins` | Quem administra o catalogo global (todos os inquilinos). Escrita so por service_role;  | 3 colunas | migration |
+| `postmortem_action_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `postmortems` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
+| `prompt_ab_tests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `prompt_experiment_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `prompt_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `prompt_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `queue_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
 | `rate_limit_entries` | Armazena timestamps de requests para rate limiting distribuído | 4 colunas | migration |
-| `rate_limit_logs` | Rate limit events for abuse detection. Auto-cleanup recommended after 30 days. | 11 colunas | migration |
-| `replay_forks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `rate_limit_logs` | Rate limit events for abuse detection. Auto-cleanup recommended after 30 days. | 16 colunas | migration |
+| `replay_forks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
 | `restore_field_presets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `retention_job_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `risk_register` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
+| `retention_job_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `risk_register` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
 | `risk_review_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| `roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `sbom_components` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `sbom_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `sbom_components` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `sbom_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `secret_rotation_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `security_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `security_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `security_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | types.ts |
 | `security_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `session_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `skill_harvest_candidates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 31 colunas | migration |
-| `skill_harvest_checkpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `semantic_dictionary` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | types.ts |
+| `session_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `skill_harvest_candidates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 34 colunas | migration |
+| `skill_harvest_checkpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `skill_harvest_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `skill_marketplace_meta` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `skill_purchases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `skill_harvest_runs_old` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | types.ts |
+| `skill_marketplace_meta` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `skill_purchases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `skill_reclassification_reviews` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
-| `skill_registry` | _(sem COMMENT ON TABLE — significado não documentado)_ | 32 colunas | migration |
+| `skill_reclassification_reviews_old` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | types.ts |
+| `skill_registry` | _(sem COMMENT ON TABLE — significado não documentado)_ | 33 colunas | migration |
+| `skill_registry_old` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | types.ts |
 | `skill_registry_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | types.ts |
-| `skill_reviews` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `slack_agent_notifications` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `slack_bot_bindings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `slack_channel_routes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `slack_dispatch_dlq` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `skill_reviews` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `slack_agent_notifications` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `slack_bot_bindings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `slack_channel_routes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `slack_dispatch_dlq` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `slack_dispatch_health` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | types.ts |
 | `slack_dlq_stats` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | types.ts |
 | `slack_event_dedupe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| `slack_rag_sources` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `slack_user_cache` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `slack_workspace_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `spans` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `spans_2026_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2026_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_01` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_02` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_03` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `spans_2027_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | types.ts |
-| `synthetic_checks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `synthetic_results` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `task_queues` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `template_skill_links` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `test_cases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `tool_integrations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `tool_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `slack_rag_sources` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `slack_user_cache` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `slack_workspace_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `slo_metrics_hourly` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | types.ts |
+| `spans` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `synthetic_checks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `synthetic_results` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `task_queues` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `template_skill_links` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `test_cases` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `tool_integrations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `tool_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `trace_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
+| `trace_events_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
 | `trace_events_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `trace_events_v2_2026_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
-| `trace_events_v2_2026_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
-| `trace_events_v2_2026_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
-| `trace_events_v2_2026_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
-| `trace_events_v2_2026_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
 | `trace_events_v2_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
 | `trace_events_v2_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
 | `trace_events_v2_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
@@ -292,22 +272,42 @@
 | `trace_events_v2_2027_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
 | `trace_events_v2_2027_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
 | `trace_events_v2_2027_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
-| `traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `traces_2026_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_06` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_07` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2026_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2027_01` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2027_02` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2027_03` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2027_04` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| `traces_2027_05` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | types.ts |
-| … +313 linhas — lista completa em `context.json` | | | |
+| `trace_events_v2_2027_08` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
+| `trace_events_v2_2027_09` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
+| `trace_events_v2_2027_10` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
+| `trace_events_v2_2027_11` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
+| `trace_events_v2_2027_12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | types.ts |
+| `traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `usage_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `usage_records_cost_safe` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
+| `user_2fa` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `user_filter_preferences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `user_filter_preferences_old` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | types.ts |
+| `user_research_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `user_roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `vector_indexes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `vendor_assessments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `vendor_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `vendors` | _(sem COMMENT ON TABLE — significado não documentado)_ | 38 colunas | migration |
+| `voice_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `vulnerability_findings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 27 colunas | migration |
+| `webhook_delivery_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `webhook_endpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 24 colunas | migration |
+| `webhook_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `whatsapp_webhook_events` | Append-only audit log of every WhatsApp webhook received, with provider, message id, signature validation result, and routing outcome. Reuses agent_routing_config with source=whatsapp. | 21 colunas | migration |
+| `workflow_checkpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `workflow_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `workflow_handoffs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `workflow_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `workflow_step_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `workflow_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `workflows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
+| `workspace_budgets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `workspace_member_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
+| `workspace_members` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `workspace_members_directory` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | types.ts |
+| `workspace_members_public` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | types.ts |
+| … +283 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -388,15 +388,11 @@ _nenhum item encontrado_
 | status | valor `complete` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/rag-ingest/index.ts` |
 | coluna | coluna `event_type` usada no código não existe no schema de `agent_traces` |  |
 | coluna | coluna `knowledge_base_id` usada no código não existe no schema de `documents` |  |
-| coluna | coluna `workspace_id` usada no código não existe no schema de `documents` |  |
 | coluna | coluna `summary` usada no código não existe no schema de `document_ingestions` |  |
 | coluna | coluna `title` usada no código não existe no schema de `document_ingestions` |  |
 | coluna | coluna `avg_latency_ms` usada no código não existe no schema de `model_pricing` |  |
 | coluna | coluna `context_window` usada no código não existe no schema de `model_pricing` |  |
-| coluna | coluna `effective_to` usada no código não existe no schema de `model_pricing` |  |
 | coluna | coluna `label` usada no código não existe no schema de `model_pricing` |  |
-| coluna | coluna `knowledge_base_id` usada no código não existe no schema de `chunks` |  |
-| coluna | coluna `user_id` usada no código não existe no schema de `agent_eval_runs` |  |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`scripts/ci/gerar-matriz-edge-tabela.unit.mjs` |
 | tabela | tabela `contatos` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-banco.unit.mjs` |
@@ -418,7 +414,8 @@ _nenhum item encontrado_
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | rls | `agent_daily_metrics`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/agentDailyMetricsService.ts` |
-| rls | `agents`: acessada do front (26 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
+| rls | `agents`: acessada do front (27 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
+| rls | `audit_log_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/auditLogService.ts` |
 | rls | `compliance_controls`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | rls | `compliance_controls`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | rls | `compliance_frameworks`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
@@ -429,6 +426,44 @@ _nenhum item encontrado_
 | rls | `prompt_versions`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/services/promptVersionService.ts` |
 | rls | `usage_records_cost_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/billingService.ts` |
 | rls | `workspace_members_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/teamsService.ts` |
+| tenant | `trace_events` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `rate_limit_entries` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `user_2fa` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `game_day_events` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `game_day_scorecards` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `secret_rotation_events` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `risk_review_events` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `user_filter_preferences` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `restore_field_presets` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `pg_net_smoke_runs` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.index_usage_snapshots` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.query_stats_snapshots` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.table_activity_snapshots` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.query_perf_baseline` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.query_perf_snapshots` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.rollback_snapshots` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.wal_snapshots` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `slack_event_dedupe` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.db_health_samples` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.detector_slo_state` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `document_ingestion_events` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.cron_tokens` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `internal.partitioned_families` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `skill_harvest_runs` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `skill_reclassification_reviews` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `agent_traces_v2` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `platform_admins` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `semantic_dictionary` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `agent_daily_metrics` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `agent_memories_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `agent_traces_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `forum_posts_public` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `forum_posts_safe` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `forum_threads_public` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `forum_threads_safe` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `skill_registry_safe` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `slo_metrics_hourly` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `trace_events_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | edge | edge function `dashboard-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `fixture-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `ghost-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
@@ -441,7 +476,6 @@ _nenhum item encontrado_
 | edge | edge function `tools-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `dashboard_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `demo` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/test_snapshot.py` |
-| rpc | RPC `exec_sql` chamada mas não definida nas migrations/types | `supabase/functions/datahub-query/index.ts` |
 | rpc | RPC `fixture_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `fn` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
 | rpc | RPC `ghost_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
@@ -458,7 +492,7 @@ _nenhum item encontrado_
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/supabaseExtended.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/adminCrudService.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/alertRulesService.ts` |
-| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-scoring-service.test.ts` |
+| dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-scoring-service.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-service.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/fine-tuning-jobs.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/hf-config.test.ts` |
@@ -479,7 +513,7 @@ _nenhum item encontrado_
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
 - Nenhuma regra manual em `manual/`: prazos, limites, exceções comerciais, quem aprova o quê — só o negócio sabe.
-- `agents.status` tem valores ['draft', 'configured', 'testing', 'staging', 'review', 'production', 'monitoring', 'deprecated', 'archived'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
+- `agents.status` tem valores ['archived', 'deprecated', 'draft', 'production', 'testing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `notifications.status` tem valores ['failed', 'pending', 'sent'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `chunks.embedding_status` tem valores ['done', 'failed', 'pending', 'processing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `vector_indexes.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -504,6 +538,7 @@ _nenhum item encontrado_
 - `workflow_checkpoints.status` tem valores ['completed', 'failed', 'pending', 'running', 'skipped'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `workflow_handoffs.status` tem valores ['completed', 'failed', 'pending', 'rejected'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `cron_schedules.status` tem valores ['active', 'completed', 'failed', 'paused'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
+- `cron_schedules.last_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `cron_schedule_executions.status` tem valores ['failed', 'skipped', 'success'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `webhook_endpoints.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_events.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -516,7 +551,9 @@ _nenhum item encontrado_
 - `queue_items.status` tem valores ['completed', 'dead_letter', 'failed', 'pending', 'processing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `batch_jobs.status` tem valores ['cancelled', 'completed', 'failed', 'partial', 'paused', 'pending', 'running'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `bitrix24_webhook_events.routing_status` tem valores ['failed', 'invalid_signature', 'no_route', 'pending', 'routed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
+- `bitrix24_webhook_events.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `whatsapp_webhook_events.routing_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `whatsapp_webhook_events.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kb_articles.status` tem valores ['archived', 'draft', 'published'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `kb_query_gaps.status` tem valores ['dismissed', 'in_progress', 'open', 'resolved'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `automation_logs.status` tem valores ['failed', 'running', 'skipped', 'success'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
@@ -552,9 +589,11 @@ _nenhum item encontrado_
 - `vendors.status` tem valores ['active', 'offboarded', 'suspended', 'under_review'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `business_systems.status` tem valores ['operational', 'degraded', 'down', 'retired'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `change_requests.status` tem valores ['draft', 'pending_approval', 'approved', 'rejected', 'scheduled', 'in_progress', 'completed', 'rolled_back', 'failed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
+- `freeze_windows.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `ir_playbooks.status` tem valores ['draft', 'active', 'archived'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `ir_playbook_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `ir_playbook_steps.phase` tem valores ['detect', 'contain', 'eradicate', 'recover', 'postmortem'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
+- `ir_tabletop_exercises.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `assets.status` tem valores ['active', 'maintenance', 'decommissioned', 'lost'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `asset_audits.status_after` tem valores ['active', 'maintenance', 'decommissioned', 'lost'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `audit_log_v2.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -581,10 +620,7 @@ _nenhum item encontrado_
 - `forensic_snapshots.step_index` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `forensic_snapshots.state_before` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `forensic_snapshots.state_after` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `audit_log_v2_2026_04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `audit_log_v2_2026_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `audit_log_v2_2026_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `audit_log_v2_2026_08.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `agent_configs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -596,27 +632,13 @@ _nenhum item encontrado_
 - `audit_log_v2_2027_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2027_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2027_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_08.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2026_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_01.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_02.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_03.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `spans_2027_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `trace_events_v2_2026_04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `trace_events_v2_2026_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `trace_events_v2_2026_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `trace_events_v2_2026_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `trace_events_v2_2026_08.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `audit_log_v2_2027_08.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `audit_log_v2_2027_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `audit_log_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `audit_log_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `audit_log_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `skill_harvest_runs_old.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `skill_reclassification_reviews_old.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2026_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -628,23 +650,12 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_08.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2026_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_01.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_02.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_03.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `traces_2027_07.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 327/333 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
+- `trace_events_v2_2027_08.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `trace_events_v2_2027_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- 296/303 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

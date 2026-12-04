@@ -726,7 +726,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 171,
+   "usado_por": 154,
    "usado_por_modulos": [
     "components/admin",
     "components/agent-builder",
@@ -753,7 +753,7 @@
     "services",
     "stores"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -781,7 +781,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 118,
+   "usado_por": 186,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -798,11 +798,13 @@
     "contexts",
     "hooks",
     "lib",
+    "lib/mcp",
+    "lib/tracing",
     "pages",
     "services",
     "stores"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {
@@ -850,7 +852,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 15678,
+   "linhas": 18149,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1036,10 +1038,9 @@
     "validateImportedAgent"
    ],
    "export_default": null,
-   "linhas": 124,
+   "linhas": 118,
    "tabelas": [
-    "agents",
-    "workspace_members"
+    "agents"
    ],
    "rpcs": [],
    "edges": [],
@@ -1127,7 +1128,7 @@
     "setActiveWorkspace"
    ],
    "export_default": null,
-   "linhas": 277,
+   "linhas": 295,
    "tabelas": [
     "agents",
     "workspace_members",
@@ -1156,7 +1157,7 @@
     "services",
     "stores"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -1435,16 +1436,20 @@
    "arquivo": "src/lib/llmPricing.ts",
    "camada": "lib",
    "exports": [
-    "LLM_PRICING",
+    "LLM_MODELS",
     "ModelPrice",
+    "PricedModel",
     "USD_TO_BRL",
+    "USD_TO_BRL_LABEL",
     "calculateCostOnBackend",
+    "costFromTokens",
     "estimateTokens",
     "getModelPrice",
-    "listModelPrices"
+    "listModelPrices",
+    "listPricedModels"
    ],
    "export_default": null,
-   "linhas": 93,
+   "linhas": 129,
    "tabelas": [],
    "rpcs": [],
    "edges": [
@@ -1455,14 +1460,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
     "hooks",
     "services"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1484,7 +1489,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 176,
+   "usado_por": 179,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -1611,8 +1616,10 @@
     "removeMCPServer"
    ],
    "export_default": null,
-   "linhas": 121,
-   "tabelas": [],
+   "linhas": 127,
+   "tabelas": [
+    "mcp_servers"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -1782,7 +1789,7 @@
     "saveOracleHistory"
    ],
    "export_default": null,
-   "linhas": 93,
+   "linhas": 98,
    "tabelas": [
     "oracle_history"
    ],
@@ -1982,7 +1989,7 @@
     "useResearchConfig"
    ],
    "export_default": null,
-   "linhas": 193,
+   "linhas": 215,
    "tabelas": [
     "user_research_configs"
    ],
@@ -1999,7 +2006,7 @@
    "usado_por_modulos": [
     "components/oracle"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -3091,12 +3098,14 @@
    "arquivo": "src/lib/supabaseExtended.ts",
    "camada": "lib",
    "exports": [
+    "asColumn",
+    "asJson",
     "fromTable",
     "isUserLockedOut",
     "rpcCall"
    ],
    "export_default": null,
-   "linhas": 50,
+   "linhas": 66,
    "tabelas": [],
    "rpcs": [
     "is_user_locked_out"
@@ -3109,12 +3118,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 47,
+   "usado_por": 39,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/integrations",
     "components/prompts",
     "hooks",
+    "lib",
     "lib/mcp",
     "lib/tracing",
     "pages",
@@ -3217,8 +3227,11 @@
     "exportUsageRecord"
    ],
    "export_default": null,
-   "linhas": 101,
-   "tabelas": [],
+   "linhas": 102,
+   "tabelas": [
+    "trace_events",
+    "usage_records"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -3282,7 +3295,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 152,
+   "usado_por": 151,
    "usado_por_modulos": [
     "components",
     "components/agent-builder",
@@ -3509,9 +3522,10 @@
    "zod_schemas": 5,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_modulos": [
-    "components/dialogs"
+    "components/dialogs",
+    "services"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -3669,7 +3683,7 @@
     "validateResearchConfig"
    ],
    "export_default": null,
-   "linhas": 51,
+   "linhas": 55,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3953,8 +3967,10 @@
     "validateAgentCard"
    ],
    "export_default": null,
-   "linhas": 417,
-   "tabelas": [],
+   "linhas": 424,
+   "tabelas": [
+    "agents"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -4076,7 +4092,7 @@
     "updateSkillOutcome"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 227,
    "tabelas": [
     "agent_skills",
     "agent_traces"
@@ -4107,7 +4123,7 @@
     "agentGraphService"
    ],
    "export_default": null,
-   "linhas": 132,
+   "linhas": 133,
    "tabelas": [
     "agent_graphs",
     "graph_executions"
@@ -4148,8 +4164,10 @@
     "triageHandoff"
    ],
    "export_default": null,
-   "linhas": 387,
-   "tabelas": [],
+   "linhas": 383,
+   "tabelas": [
+    "workflow_handoffs"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -4216,8 +4234,10 @@
     "toggleRoute"
    ],
    "export_default": null,
-   "linhas": 162,
-   "tabelas": [],
+   "linhas": 165,
+   "tabelas": [
+    "agent_routing_config"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -4303,6 +4323,7 @@
     "CreateAgentVersionInput",
     "FailureRecord",
     "RestoreOptions",
+    "archiveAgent",
     "createAgentVersion",
     "getAgentById",
     "getAgentDetailTraces",
@@ -4314,7 +4335,7 @@
     "restoreAgentVersion"
    ],
    "export_default": null,
-   "linhas": 435,
+   "linhas": 459,
    "tabelas": [
     "agent_traces",
     "agent_usage",
@@ -4329,10 +4350,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 32,
+   "usado_por": 33,
    "usado_por_modulos": [
     "components/agents",
     "components/openclaw",
+    "lib",
     "pages",
     "services"
    ],
@@ -4349,7 +4371,7 @@
     "simulateAgentRun"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 168,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4569,9 +4591,10 @@
     "logAudit"
    ],
    "export_default": null,
-   "linhas": 148,
+   "linhas": 153,
    "tabelas": [
-    "workspace_members"
+    "audit_log",
+    "audit_log_safe"
    ],
    "rpcs": [],
    "edges": [],
@@ -4609,8 +4632,11 @@
     "uninstallTemplate"
    ],
    "export_default": null,
-   "linhas": 636,
-   "tabelas": [],
+   "linhas": 643,
+   "tabelas": [
+    "automation_templates",
+    "installed_templates"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -4685,8 +4711,10 @@
     "startBatchJob"
    ],
    "export_default": null,
-   "linhas": 378,
-   "tabelas": [],
+   "linhas": 399,
+   "tabelas": [
+    "batch_jobs"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -4731,7 +4759,7 @@
     "updateSystemStatus"
    ],
    "export_default": null,
-   "linhas": 211,
+   "linhas": 219,
    "tabelas": [
     "bcp_test_runs",
     "business_systems"
@@ -4760,9 +4788,11 @@
    "exports": [
     "AgentUsageRow",
     "BudgetRow",
+    "DEFAULT_ALERT_THRESHOLD",
     "ModelPricingRow",
     "UsageRecordRow",
     "UsageSummary",
+    "budgetStatusFor",
     "checkBudgetStatus",
     "createBudget",
     "deleteBudget",
@@ -4771,11 +4801,10 @@
     "getModelPricing",
     "getUsageRecords",
     "getUsageSummary",
-    "listBudgets",
-    "setBudget"
+    "listBudgets"
    ],
    "export_default": null,
-   "linhas": 192,
+   "linhas": 196,
    "tabelas": [
     "agent_usage",
     "budgets",
@@ -4790,7 +4819,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
     "components/billing",
     "pages",
@@ -4815,8 +4844,11 @@
     "upsertBitrix24Route"
    ],
    "export_default": null,
-   "linhas": 135,
-   "tabelas": [],
+   "linhas": 154,
+   "tabelas": [
+    "agent_routing_config",
+    "bitrix24_webhook_events"
+   ],
    "rpcs": [],
    "edges": [
     "bitrix24-webhook"
@@ -4874,7 +4906,7 @@
     "browserAgentService"
    ],
    "export_default": null,
-   "linhas": 74,
+   "linhas": 75,
    "tabelas": [
     "browser_sessions"
    ],
@@ -4905,7 +4937,7 @@
     "budgetService"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 120,
    "tabelas": [
     "budget_events",
     "workspace_budgets"
@@ -4979,12 +5011,13 @@
     "queryTiered"
    ],
    "export_default": null,
-   "linhas": 200,
+   "linhas": 206,
    "tabelas": [
     "agent_memories",
     "chunks",
     "collections",
-    "documents"
+    "documents",
+    "knowledge_bases"
    ],
    "rpcs": [],
    "edges": [
@@ -5035,7 +5068,7 @@
     "typeLabel"
    ],
    "export_default": null,
-   "linhas": 216,
+   "linhas": 249,
    "tabelas": [
     "change_approvals",
     "change_requests",
@@ -5076,7 +5109,7 @@
     "listChaosExperiments"
    ],
    "export_default": null,
-   "linhas": 104,
+   "linhas": 105,
    "tabelas": [
     "chaos_experiments"
    ],
@@ -5114,7 +5147,7 @@
     "migrateLegacyLocalHistory"
    ],
    "export_default": null,
-   "linhas": 365,
+   "linhas": 370,
    "tabelas": [
     "chat_messages",
     "chat_threads"
@@ -5174,7 +5207,7 @@
     "codeInterpreterService"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 120,
    "tabelas": [
     "code_executions"
    ],
@@ -5183,7 +5216,7 @@
     "code-interpreter-execute"
    ],
    "env": [
-    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
    "externos": [],
@@ -5249,8 +5282,11 @@
     "updateInstanceStatus"
    ],
    "export_default": null,
-   "linhas": 111,
-   "tabelas": [],
+   "linhas": 213,
+   "tabelas": [
+    "connector_instances",
+    "connector_registry"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -5278,7 +5314,7 @@
     "setMyConsent"
    ],
    "export_default": null,
-   "linhas": 56,
+   "linhas": 58,
    "tabelas": [],
    "rpcs": [
     "list_my_consents",
@@ -5371,23 +5407,19 @@
    "arquivo": "src/services/costCalculatorService.ts",
    "camada": "services",
    "exports": [
-    "calculateBudgetStatus",
     "calculateCost",
-    "checkRequestBudget",
     "compareCosts",
     "estimateWorkflowCost",
     "formatCostBrl",
     "formatCostUsd",
     "formatTokenCount",
     "getAllPricing",
-    "getBudget",
     "getExchangeRate",
     "getModelPricing",
-    "setBudget",
     "setExchangeRate"
    ],
    "export_default": null,
-   "linhas": 378,
+   "linhas": 320,
    "tabelas": [
     "model_pricing"
    ],
@@ -5400,9 +5432,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
     "components/billing",
+    "lib",
     "pages",
     "services"
    ],
@@ -5427,8 +5460,11 @@
     "updateCredential"
    ],
    "export_default": null,
-   "linhas": 326,
-   "tabelas": [],
+   "linhas": 342,
+   "tabelas": [
+    "credential_audit_logs",
+    "credential_vault"
+   ],
    "rpcs": [
     "vault_create_credential",
     "vault_read_credential",
@@ -5474,8 +5510,15 @@
     "upsertCadenceStep"
    ],
    "export_default": null,
-   "linhas": 386,
-   "tabelas": [],
+   "linhas": 397,
+   "tabelas": [
+    "crm_cadence_enrollments",
+    "crm_cadence_runs",
+    "crm_cadence_steps",
+    "crm_cadences",
+    "crm_contacts",
+    "crm_deals"
+   ],
    "rpcs": [],
    "edges": [
     "crm-cadence-runner"
@@ -5515,8 +5558,14 @@
     "updateIcpProfile"
    ],
    "export_default": null,
-   "linhas": 578,
-   "tabelas": [],
+   "linhas": 587,
+   "tabelas": [
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_icp_profiles"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -5570,8 +5619,15 @@
     "updateDeal"
    ],
    "export_default": null,
-   "linhas": 558,
-   "tabelas": [],
+   "linhas": 577,
+   "tabelas": [
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_pipelines",
+    "crm_stages"
+   ],
    "rpcs": [],
    "edges": [
     "crm-bitrix-sync",
@@ -5612,8 +5668,11 @@
     "updateSchedule"
    ],
    "export_default": null,
-   "linhas": 422,
-   "tabelas": [],
+   "linhas": 438,
+   "tabelas": [
+    "cron_schedule_executions",
+    "cron_schedules"
+   ],
    "rpcs": [],
    "edges": [
     "cron-executor"
@@ -5755,7 +5814,7 @@
     "toggleDeployment"
    ],
    "export_default": null,
-   "linhas": 140,
+   "linhas": 136,
    "tabelas": [
     "agents",
     "deploy_connections"
@@ -5803,7 +5862,7 @@
     "uploadDocument"
    ],
    "export_default": null,
-   "linhas": 454,
+   "linhas": 455,
    "tabelas": [
     "chunks",
     "document_ingestion_events",
@@ -5845,7 +5904,7 @@
     "listSnapshots"
    ],
    "export_default": null,
-   "linhas": 147,
+   "linhas": 148,
    "tabelas": [
     "dr_drills",
     "dr_restore_logs",
@@ -6100,8 +6159,10 @@
     "startExecution"
    ],
    "export_default": null,
-   "linhas": 349,
-   "tabelas": [],
+   "linhas": 364,
+   "tabelas": [
+    "execution_history"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -6148,8 +6209,10 @@
     "syncFineTuneJob"
    ],
    "export_default": null,
-   "linhas": 301,
-   "tabelas": [],
+   "linhas": 303,
+   "tabelas": [
+    "finetune_jobs"
+   ],
    "rpcs": [],
    "edges": [
     "hf-autotrain"
@@ -6178,7 +6241,7 @@
     "updateFreezeWindow"
    ],
    "export_default": null,
-   "linhas": 73,
+   "linhas": 79,
    "tabelas": [
     "freeze_windows"
    ],
@@ -6218,7 +6281,7 @@
     "startGameDay"
    ],
    "export_default": null,
-   "linhas": 164,
+   "linhas": 165,
    "tabelas": [
     "game_day_events",
     "game_day_scorecards",
@@ -6377,8 +6440,10 @@
     "saveHfConfig"
    ],
    "export_default": null,
-   "linhas": 173,
-   "tabelas": [],
+   "linhas": 175,
+   "tabelas": [
+    "hf_config"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -6417,7 +6482,7 @@
     "triggerPlaybookManually"
    ],
    "export_default": null,
-   "linhas": 197,
+   "linhas": 198,
    "tabelas": [
     "incident_playbooks",
     "incident_runs",
@@ -6452,7 +6517,6 @@
     "BUILTIN_TEMPLATES",
     "CostModelPricing",
     "calculateCost",
-    "checkBudget",
     "compareCosts",
     "compareExecutions",
     "completeHistoryExecution",
@@ -6471,7 +6535,6 @@
     "getAllCostPricing",
     "getAutomationTemplate",
     "getAutomationTemplateStats",
-    "getCostBudget",
     "getCostModelPricing",
     "getExecutionStats",
     "getHistoryExecution",
@@ -6490,14 +6553,13 @@
     "replayExecution",
     "saveAgentCard",
     "searchAgentCards",
-    "setCostBudget",
     "startHistoryExecution",
     "uninstallSkill",
     "uninstallTemplate",
     "validateAgentCard"
    ],
    "export_default": null,
-   "linhas": 122,
+   "linhas": 118,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6698,7 +6760,7 @@
     "updateHelpCenter"
    ],
    "export_default": null,
-   "linhas": 506,
+   "linhas": 507,
    "tabelas": [
     "chunks",
     "collections",
@@ -6828,8 +6890,15 @@
     "subjectRequestDeadline"
    ],
    "export_default": null,
-   "linhas": 290,
-   "tabelas": [],
+   "linhas": 311,
+   "tabelas": [
+    "data_breach_log",
+    "data_processing_register",
+    "data_retention_policies",
+    "data_subject_requests",
+    "lgpd_settings",
+    "personal_data_inventory"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -6944,9 +7013,12 @@
     "upsertSkillMeta"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 262,
    "tabelas": [
-    "skill_registry"
+    "skill_marketplace_meta",
+    "skill_purchases",
+    "skill_registry",
+    "skill_reviews"
    ],
    "rpcs": [],
    "edges": [],
@@ -7079,14 +7151,16 @@
     "toggleAlertRule"
    ],
    "export_default": null,
-   "linhas": 218,
+   "linhas": 221,
    "tabelas": [
     "agent_traces",
     "agents",
+    "alert_rules",
     "alerts",
     "session_traces",
     "sessions",
-    "trace_events"
+    "trace_events",
+    "usage_records"
    ],
    "rpcs": [],
    "edges": [],
@@ -7175,7 +7249,7 @@
     "searchNotebookChunks"
    ],
    "export_default": null,
-   "linhas": 81,
+   "linhas": 83,
    "tabelas": [],
    "rpcs": [
     "hybrid_search_notebook"
@@ -7213,7 +7287,7 @@
     "useUpdateNotebook"
    ],
    "export_default": null,
-   "linhas": 244,
+   "linhas": 243,
    "tabelas": [
     "collections",
     "documents",
@@ -7261,7 +7335,7 @@
     "useUpdateNote"
    ],
    "export_default": null,
-   "linhas": 373,
+   "linhas": 372,
    "tabelas": [
     "documents",
     "knowledge_entities",
@@ -7305,7 +7379,7 @@
     "useUpdateTemplate"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 218,
    "tabelas": [
     "notebook_note_templates",
     "notebook_notes"
@@ -7342,7 +7416,7 @@
     "useVersions"
    ],
    "export_default": null,
-   "linhas": 153,
+   "linhas": 152,
    "tabelas": [
     "notebook_note_versions"
    ],
@@ -7386,8 +7460,11 @@
     "sendNotificationViaEF"
    ],
    "export_default": null,
-   "linhas": 327,
-   "tabelas": [],
+   "linhas": 347,
+   "tabelas": [
+    "notification_templates",
+    "notifications"
+   ],
    "rpcs": [],
    "edges": [
     "notification-sender"
@@ -7584,7 +7661,7 @@
     "updatePostmortem"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 183,
    "tabelas": [
     "game_days",
     "incident_runs",
@@ -7785,8 +7862,10 @@
     "syncSkillToDB"
    ],
    "export_default": null,
-   "linhas": 410,
-   "tabelas": [],
+   "linhas": 418,
+   "tabelas": [
+    "agent_skills"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -7842,8 +7921,11 @@
     "promptExperimentService"
    ],
    "export_default": null,
-   "linhas": 167,
-   "tabelas": [],
+   "linhas": 185,
+   "tabelas": [
+    "prompt_experiment_runs",
+    "prompt_experiments"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -7913,8 +7995,11 @@
     "runQueueWorker"
    ],
    "export_default": null,
-   "linhas": 321,
-   "tabelas": [],
+   "linhas": 341,
+   "tabelas": [
+    "queue_items",
+    "task_queues"
+   ],
    "rpcs": [],
    "edges": [
     "queue-worker"
@@ -8010,8 +8095,13 @@
     "removeRole"
    ],
    "export_default": null,
-   "linhas": 226,
-   "tabelas": [],
+   "linhas": 245,
+   "tabelas": [
+    "permissions",
+    "role_permissions",
+    "roles",
+    "user_roles"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -8019,7 +8109,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/rbac",
     "hooks",
@@ -8065,7 +8155,7 @@
     "replayForkService"
    ],
    "export_default": null,
-   "linhas": 125,
+   "linhas": 126,
    "tabelas": [
     "replay_forks"
    ],
@@ -8098,7 +8188,7 @@
     "setDefaultRestorePreset"
    ],
    "export_default": null,
-   "linhas": 102,
+   "linhas": 103,
    "tabelas": [
     "restore_field_presets"
    ],
@@ -8138,8 +8228,10 @@
     "resolveDeadLetter"
    ],
    "export_default": null,
-   "linhas": 388,
-   "tabelas": [],
+   "linhas": 392,
+   "tabelas": [
+    "dead_letter_queue"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -8167,7 +8259,6 @@
     "RiskSummary",
     "RiskTreatment",
     "closeRisk",
-    "getRisk",
     "getRiskLevel",
     "getRiskLevelColor",
     "getRiskSummary",
@@ -8175,10 +8266,11 @@
     "listRiskReviews",
     "listRisks",
     "registerRisk",
-    "reviewRisk"
+    "reviewRisk",
+    "setRiskStatus"
    ],
    "export_default": null,
-   "linhas": 150,
+   "linhas": 163,
    "tabelas": [
     "risk_register",
     "risk_review_events"
@@ -8251,7 +8343,7 @@
     "severityCounts"
    ],
    "export_default": null,
-   "linhas": 168,
+   "linhas": 189,
    "tabelas": [
     "sbom_components",
     "sbom_snapshots",
@@ -8330,8 +8422,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
+    "components/agent-builder",
     "components/knowledge",
     "components/search",
     "pages",
@@ -8366,7 +8459,7 @@
     "registerManagedSecret"
    ],
    "export_default": null,
-   "linhas": 235,
+   "linhas": 236,
    "tabelas": [
     "managed_secrets",
     "secret_rotation_events"
@@ -8399,6 +8492,7 @@
     "GuardrailMode",
     "GuardrailRailResult",
     "GuardrailsCheckResult",
+    "GuardrailsEngineCatalog",
     "GuardrailsEngineConfig",
     "SecurityEventRow",
     "createApiKey",
@@ -8425,13 +8519,14 @@
     "toggleGuardrailPolicy"
    ],
    "export_default": null,
-   "linhas": 534,
+   "linhas": 547,
    "tabelas": [
     "api_keys",
+    "audit_log",
+    "audit_log_safe",
     "guardrail_policies",
     "security_alerts",
-    "security_events",
-    "workspace_members"
+    "security_events"
    ],
    "rpcs": [
     "registrar_evento_seguranca"
@@ -8602,8 +8697,10 @@
     "fetchClassificationTimeline"
    ],
    "export_default": null,
-   "linhas": 52,
-   "tabelas": [],
+   "linhas": 53,
+   "tabelas": [
+    "audit_log"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -8817,8 +8914,11 @@
     "fetchSkillObservability"
    ],
    "export_default": null,
-   "linhas": 126,
-   "tabelas": [],
+   "linhas": 128,
+   "tabelas": [
+    "skill_harvest_runs",
+    "skill_reclassification_reviews"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -9037,7 +9137,7 @@
     "toggleSyntheticCheck"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 106,
    "tabelas": [
     "synthetic_checks"
    ],
@@ -9076,7 +9176,7 @@
     "updateMemberRole"
    ],
    "export_default": null,
-   "linhas": 227,
+   "linhas": 231,
    "tabelas": [
     "user_roles",
     "workspace_member_emails",
@@ -9274,8 +9374,10 @@
     "fetchThresholdCalibrations"
    ],
    "export_default": null,
-   "linhas": 39,
-   "tabelas": [],
+   "linhas": 40,
+   "tabelas": [
+    "audit_log"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -9772,8 +9874,10 @@
     "saveUserFilters"
    ],
    "export_default": null,
-   "linhas": 67,
-   "tabelas": [],
+   "linhas": 72,
+   "tabelas": [
+    "user_filter_preferences"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -9846,12 +9950,14 @@
     "listDocuments",
     "listVendors",
     "offboardVendor",
+    "reactivateVendor",
     "registerVendor",
     "statusColor",
+    "suspendVendor",
     "uploadVendorDocument"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 281,
    "tabelas": [
     "vendor_assessments",
     "vendor_documents",
@@ -9873,7 +9979,7 @@
    "usado_por_modulos": [
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -9928,7 +10034,7 @@
     "transcribeAudio"
    ],
    "export_default": null,
-   "linhas": 100,
+   "linhas": 101,
    "tabelas": [
     "voice_sessions"
    ],
@@ -9975,8 +10081,11 @@
     "verifyHmacSignature"
    ],
    "export_default": null,
-   "linhas": 415,
-   "tabelas": [],
+   "linhas": 432,
+   "tabelas": [
+    "webhook_endpoints",
+    "webhook_events"
+   ],
    "rpcs": [],
    "edges": [
     "webhook-receiver"
@@ -10043,8 +10152,11 @@
     "upsertWhatsAppRoute"
    ],
    "export_default": null,
-   "linhas": 152,
-   "tabelas": [],
+   "linhas": 155,
+   "tabelas": [
+    "agent_routing_config",
+    "whatsapp_webhook_events"
+   ],
    "rpcs": [],
    "edges": [
     "whatsapp-webhook"
@@ -10121,8 +10233,11 @@
     "updateExecution"
    ],
    "export_default": null,
-   "linhas": 392,
-   "tabelas": [],
+   "linhas": 393,
+   "tabelas": [
+    "workflow_checkpoints",
+    "workflow_executions"
+   ],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -10161,7 +10276,7 @@
     "toggleWorkflowStatus"
    ],
    "export_default": null,
-   "linhas": 428,
+   "linhas": 429,
    "tabelas": [
     "workflow_runs",
     "workflow_steps",
@@ -10202,7 +10317,7 @@
     "isWorkspaceOwner"
    ],
    "export_default": null,
-   "linhas": 84,
+   "linhas": 85,
    "tabelas": [
     "workspaces"
    ],
@@ -10256,7 +10371,7 @@
     "useAgentBuilderStore"
    ],
    "export_default": null,
-   "linhas": 606,
+   "linhas": 633,
    "tabelas": [
     "agent_versions",
     "agents",
@@ -10280,7 +10395,7 @@
     "pages",
     "stores"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -10433,7 +10548,7 @@
     "oracle-council"
    ],
    "env": [
-    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
    "externos": [

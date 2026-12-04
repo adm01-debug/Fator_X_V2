@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 48,
+ "total": 54,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -110,12 +110,27 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/ci/audit-gate.mjs",
-   "descricao": "* Gate de dependencias: separa vulnerabilidade de runtime de vulnerabilidade de",
-   "linhas": 220,
+   "arquivo": "scripts/ci/adr006-ratchet.mjs",
+   "descricao": "Ratchet: fails CI if the number of direct `supabase.from(` / `supabase.rpc(` calls through the AUTH client grows above baseline. Etapa 148 do `docs/qa/04-PLANO.md`.",
+   "linhas": 390,
    "env": [],
    "npm_scripts": [],
-   "workflows": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/audit-gate.mjs",
+   "descricao": "Etapa 056 do docs/qa/04-PLANO.md (achado CI-01). O check `Security Audit` do ci.yml era `npm audit --audit-level=critical --omit=dev`:",
+   "linhas": 167,
+   "env": [
+    "AUDIT_BASELINE"
+   ],
+   "npm_scripts": [],
+   "workflows": [
+    "ci.yml"
+   ],
    "orfao": false
   },
   {
@@ -152,6 +167,31 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/check-edge-zod-pin.mjs",
+   "descricao": "Etapa 062 do docs/qa/04-PLANO.md (achado CI-01). As edges não usam o `node_modules`: importam por URL do esm.sh. O `npm audit`",
+   "linhas": 108,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-env-vars.mjs",
+   "descricao": "* Etapa 059 (ENV-01): o build nao pode ler variavel de ambiente que ninguem define.",
+   "linhas": 111,
+   "env": [
+    "VITE_",
+    "X"
+   ],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/check-pr-workflow-secrets.mjs",
    "descricao": null,
    "linhas": 190,
@@ -177,10 +217,33 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/check-workspace-resolution.mjs",
+   "descricao": "Etapa 102 do `docs/qa/04-PLANO.md` (RBAC-04): guarda contra a 11a copia do bloco que resolve \"qual e o workspace ativo deste usuario\".",
+   "linhas": 105,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/commit-msg-lint.mjs",
    "descricao": "Gate de mensagem de commit: a funcao do commitlint sem dependencia nova (os pacotes lint-staged/commitlint sao proibidos pelas regras da 2a leva). O hook .husky/commit-msg",
    "linhas": 108,
    "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/conta-usuarios-rls.mjs",
+   "descricao": "Etapa 094: tests/rls/setup.ts cria usuarios @rls-tests.invalid e apaga no fim com .catch(() => undefined) — se a limpeza falhar, eles acumulam em auth.users de producao.",
+   "linhas": 39,
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
    "npm_scripts": [],
    "workflows": [],
    "orfao": false
@@ -219,6 +282,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/math-random-ratchet.mjs",
+   "descricao": "Ratchet: fails CI if the number of `Math.random` call sites in `src/` grows above baseline, outside the files that listed their uses and why.",
+   "linhas": 228,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/typecheck-ratchet.mjs",
    "descricao": "tsc --noEmit (sem -p/-b) e um no-op nesta config: tsconfig.json tem \"files\": [] e so \"references\" para tsconfig.app.json/tsconfig.node.json. Sem \"--build\", o",
    "linhas": 379,
@@ -232,9 +306,11 @@
   {
    "arquivo": "scripts/db-drift-check.mjs",
    "descricao": "* ═══════════════════════════════════════════════════════════════════",
-   "linhas": 155,
+   "linhas": 196,
    "env": [
+    "DB_DRIFT_ALLOW_SKIP",
     "DB_MCP_URL",
+    "GITHUB_ACTIONS",
     "GITHUB_BASE_REF"
    ],
    "npm_scripts": [],
