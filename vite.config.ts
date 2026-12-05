@@ -91,6 +91,14 @@ export default defineConfig(({ mode }) => ({
         //   • Todo o restante dos @radix-ui agrupa em `vendor-radix` para maximizar
         //     hit-rate de cache entre releases (evita chunks minúsculos).
         manualChunks(id) {
+          // Módulos virtuais do próprio Vite (`\0vite/preload-helper.js`,
+          // `commonjsHelpers.js`): não são pacotes e não têm árvore de
+          // dependência, então sem nome o Rollup os junta no chunk
+          // compartilhado de maior consumo — foi assim que o helper de
+          // preload acabou dentro de `vendor-pdf` e a entrada passou a
+          // baixar 618 KB de jspdf só para fazer um import dinâmico.
+          if (id.includes('vite/preload-helper') || id.includes('vite/modulepreload-polyfill'))
+            return 'vendor-boot';
           if (!id.includes('node_modules')) return undefined;
 
           if (id.includes('react-router')) return 'vendor-router';
@@ -99,23 +107,57 @@ export default defineConfig(({ mode }) => ({
             id.includes('use-sync-external-store')
           )
             return 'vendor-react';
-          if (id.includes('@tanstack/react-query')) return 'vendor-query';
+          if (id.includes('@tanstack/')) return 'vendor-query';
           if (id.includes('@supabase/') || id.includes('@lovable.dev/cloud-auth-js'))
             return 'vendor-supabase';
 
-          if (id.includes('reactflow') || id.includes('@reactflow') || id.includes('/dagre/'))
+          // `/graphlib/` (não `graphlib` solto): o nome também aparece em
+          // outros pacotes; com barra só casa o diretório do pacote.
+          if (
+            id.includes('reactflow') ||
+            id.includes('@reactflow') ||
+            id.includes('/dagre/') ||
+            id.includes('/graphlib/')
+          )
             return 'vendor-flow';
-          if (id.includes('@tiptap') || id.includes('/lowlight/') || id.includes('/highlight.js/'))
+          // `prosemirror-*` é o motor do tiptap e `linkifyjs` o plugin de link:
+          // nenhum dos dois tem "@tiptap" no caminho, então ficavam no vendor.
+          if (
+            id.includes('@tiptap') ||
+            id.includes('/lowlight/') ||
+            id.includes('/highlight.js/') ||
+            id.includes('/prosemirror-') ||
+            id.includes('/linkifyjs/')
+          )
             return 'vendor-editor';
-          if (id.includes('/recharts/') || id.includes('/d3-')) return 'vendor-charts';
-          if (id.includes('jspdf')) return 'vendor-pdf';
+          if (id.includes('/recharts/') || id.includes('/d3-') || id.includes('/decimal.js-light/'))
+            return 'vendor-charts';
+          // Com barra: `includes('jspdf')` casava o caminho virtual
+          // `\0vite/preload-helper.js`, que carrega o `__vitePreload` — daí o
+          // helper ir parar no chunk de PDF e a entrada importá-lo.
+          if (id.includes('/jspdf/') || id.includes('/html2canvas/') || id.includes('/canvg/'))
+            return 'vendor-pdf';
           if (id.includes('react-day-picker') || id.includes('date-fns')) return 'vendor-date';
           if (id.includes('framer-motion')) return 'vendor-motion';
           if (id.includes('lucide-react')) return 'vendor-icons';
-          if (id.includes('@radix-ui')) return 'vendor-radix';
+          // `vaul` e `cmdk` são wrappers de Radix: pondo os dois aqui, a aresta
+          // `vendor → vendor-radix` (que gerava "Circular chunk") desaparece.
+          if (
+            id.includes('@radix-ui') ||
+            id.includes('/@floating-ui/') ||
+            id.includes('/aria-hidden/') ||
+            id.includes('/react-remove-scroll') ||
+            id.includes('/vaul/') ||
+            id.includes('/cmdk/')
+          )
+            return 'vendor-radix';
           if (id.includes('@sentry')) return 'vendor-sentry';
 
-          return 'vendor';
+          // `undefined` = "decida você, Rollup". Um nome fixo aqui poria no
+          // primeiro paint toda dependência não classificada — inclusive as
+          // alcançadas só por `import()` dinâmico (pdfjs, mammoth) — anulando
+          // o code-splitting.
+          return undefined;
         },
       },
     },
