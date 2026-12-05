@@ -2,6 +2,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { rpcCall } from '@/lib/supabaseExtended';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type VendorType = 'saas' | 'processor' | 'api' | 'infra' | 'consulting' | 'other';
 export type Criticality = 'critical' | 'high' | 'medium' | 'low';
 export type DataClassification = 'pii' | 'phi' | 'financial' | 'confidential' | 'public';
@@ -78,7 +85,7 @@ export async function listVendors(workspaceId: string): Promise<Vendor[]> {
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('criticality', { ascending: true })
-    .order('name', { ascending: true });
+    .order('name', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as Vendor[];
 }
@@ -98,7 +105,7 @@ export async function listAssessments(vendorId: string): Promise<VendorAssessmen
     .from('vendor_assessments')
     .select('*')
     .eq('vendor_id', vendorId)
-    .order('assessed_at', { ascending: false });
+    .order('assessed_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as VendorAssessment[];
 }
@@ -108,7 +115,7 @@ export async function listDocuments(vendorId: string): Promise<VendorDocument[]>
     .from('vendor_documents')
     .select('*')
     .eq('vendor_id', vendorId)
-    .order('uploaded_at', { ascending: false });
+    .order('uploaded_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as VendorDocument[];
 }

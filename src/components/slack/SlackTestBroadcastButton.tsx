@@ -3,7 +3,7 @@
  * Dispara um alerta de teste em todas as rotas ativas para popular o health card.
  */
 import { useMutation } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ export function SlackTestBroadcastButton() {
   const broadcast = useMutation({
     mutationFn: async () => {
       if (!workspaceId) throw new Error("Workspace não identificado");
-      const { data, error } = await supabase.functions.invoke("slack-alert-dispatcher", {
+      const { data, error } = await supabaseExternal.functions.invoke("slack-alert-dispatcher", {
         body: {
           test: true,
           alert: {

@@ -48,7 +48,7 @@ const SEVERITY_OPTIONS = [
 export function GuardrailsModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
-  const { validateInput: guardrailValidateInput, validateOutput: guardrailValidateOutput, lastCheck: guardrailLastCheck } = useGuardrails();
+  const { validateInput: guardrailValidateInput, validateOutput: guardrailValidateOutput } = useGuardrails();
 
   const guardrails = agent.guardrails.length > 0 ? agent.guardrails : DEFAULT_GUARDRAILS;
 
@@ -98,12 +98,25 @@ export function GuardrailsModule() {
     setMlResult(null);
     try {
       // Use useGuardrails hook for validation
-      const allowed = direction === 'input'
+      const verdict = direction === 'input'
         ? await guardrailValidateInput(mlTestText)
         : await guardrailValidateOutput(mlTestText);
-      const result = guardrailLastCheck;
-      setMlResult(result);
-      toast[allowed ? 'success' : 'error'](allowed ? 'Aprovado pelo ML' : `Bloqueado: ${result?.blocked_count ?? 0} violação(ões)`);
+
+      // Três estados: sem o ramo 'unavailable', uma queda do serviço aparecia
+      // como "Aprovado pelo ML" — o veredito anterior, lido sem relação com
+      // esta chamada, exibido como se fosse o resultado dela.
+      if (verdict.status === 'unavailable') {
+        setMlResult(null);
+        toast.error('Guardrails ML indisponível — não foi possível avaliar');
+        return;
+      }
+
+      setMlResult(verdict.result);
+      toast[verdict.status === 'allowed' ? 'success' : 'error'](
+        verdict.status === 'allowed'
+          ? 'Aprovado pelo ML'
+          : `Bloqueado: ${verdict.result.blocked_count ?? 0} violação(ões)`,
+      );
     } catch {
       toast.error('Guardrails ML indisponível');
     } finally {

@@ -38,10 +38,18 @@ import {
   LayoutGrid,
   List,
   Filter,
-  ArrowUpRight,
 } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   listToolIntegrations,
@@ -57,6 +65,7 @@ import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
 import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
 import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
+import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
@@ -129,6 +138,9 @@ const iconMap: Record<string, React.ElementType> = {
 export default function ToolsPage() {
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [sortByLatency, setSortByLatency] = useState(false);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [newToolOpen, setNewToolOpen] = useState(false);
   const [toolName, setToolName] = useState('');
@@ -204,11 +216,22 @@ export default function ToolsPage() {
     })),
   ];
 
-  const filtered = allItems.filter(
-    (t) =>
-      t.name.toLowerCase().includes(search.toLowerCase()) ||
-      t.category.toLowerCase().includes(search.toLowerCase()),
-  );
+  const allCategories = Array.from(new Set(allItems.map((t) => t.category))).sort();
+
+  const latencyOf = (label?: string) => {
+    if (!label) return Number.POSITIVE_INFINITY;
+    const n = Number.parseFloat(label);
+    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+  };
+
+  const filtered = allItems
+    .filter(
+      (t) =>
+        t.name.toLowerCase().includes(search.toLowerCase()) ||
+        t.category.toLowerCase().includes(search.toLowerCase()),
+    )
+    .filter((t) => (categoryFilter ? t.category === categoryFilter : true))
+    .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
@@ -235,7 +258,9 @@ export default function ToolsPage() {
                   </DialogHeader>
                   <div className="space-y-4 mt-4">
                     <div className="space-y-2">
-                      <Label className="text-meta uppercase tracking-wider text-muted-foreground font-bold">Identificador da Ferramenta</Label>
+                      <Label className="text-meta uppercase tracking-wider text-muted-foreground font-bold">
+                        Identificador da Ferramenta
+                      </Label>
                       <Input
                         value={toolName}
                         onChange={(e) => setToolName(e.target.value)}
@@ -244,7 +269,9 @@ export default function ToolsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-meta uppercase tracking-wider text-muted-foreground font-bold">Resumo Operacional</Label>
+                      <Label className="text-meta uppercase tracking-wider text-muted-foreground font-bold">
+                        Resumo Operacional
+                      </Label>
                       <Input
                         value={toolDesc}
                         onChange={(e) => setToolDesc(e.target.value)}
@@ -253,7 +280,9 @@ export default function ToolsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-meta uppercase tracking-wider text-muted-foreground font-bold">Protocolo de Conexão</Label>
+                      <Label className="text-meta uppercase tracking-wider text-muted-foreground font-bold">
+                        Protocolo de Conexão
+                      </Label>
                       <Select value={toolType} onValueChange={setToolType}>
                         <SelectTrigger className="bg-background/50 border-border/40">
                           <SelectValue />
@@ -271,7 +300,11 @@ export default function ToolsPage() {
                       disabled={saving}
                       className="w-full nexus-gradient-bg text-primary-foreground h-11"
                     >
-                      {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} 
+                      {saving ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : (
+                        <Zap className="h-4 w-4 mr-2" />
+                      )}
                       Integrar ao Ecossistema
                     </Button>
                   </div>
@@ -281,10 +314,16 @@ export default function ToolsPage() {
           }
         />
         <div className="flex gap-2 mb-2">
-          <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 gap-1.5 py-1 px-3">
+          <Badge
+            variant="outline"
+            className="bg-primary/5 text-primary border-primary/20 gap-1.5 py-1 px-3"
+          >
             <Cpu className="h-3 w-3" /> Runtime: Active
           </Badge>
-          <Badge variant="outline" className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-1 px-3">
+          <Badge
+            variant="outline"
+            className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-1 px-3"
+          >
             <Activity className="h-3 w-3" /> 1.2k req/min
           </Badge>
         </div>
@@ -304,16 +343,18 @@ export default function ToolsPage() {
                 />
               </div>
               <div className="flex border border-border/40 rounded-lg p-1 bg-card/50">
-                <Button 
-                  variant={viewMode === 'grid' ? 'secondary' : 'ghost'} 
-                  size="icon" className="h-8 w-8" 
+                <Button
+                  variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+                  size="icon"
+                  className="h-8 w-8"
                   onClick={() => setViewMode('grid')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </Button>
-                <Button 
-                  variant={viewMode === 'list' ? 'secondary' : 'ghost'} 
-                  size="icon" className="h-8 w-8" 
+                <Button
+                  variant={viewMode === 'list' ? 'secondary' : 'ghost'}
+                  size="icon"
+                  className="h-8 w-8"
                   onClick={() => setViewMode('list')}
                 >
                   <List className="h-4 w-4" />
@@ -321,10 +362,38 @@ export default function ToolsPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" className="text-meta gap-1.5 border-border/40">
-                <Filter className="h-3.5 w-3.5" /> Categorias
-              </Button>
-              <Button variant="outline" size="sm" className="text-meta gap-1.5 border-border/40">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant={categoryFilter ? 'default' : 'outline'}
+                    size="sm"
+                    className="text-meta gap-1.5 border-border/40"
+                  >
+                    <Filter className="h-3.5 w-3.5" /> {categoryFilter ?? 'Categorias'}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel className="text-meta">Filtrar por categoria</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setCategoryFilter(null)}>Todas</DropdownMenuItem>
+                  {allCategories.map((c) => (
+                    <DropdownMenuItem
+                      key={c}
+                      onClick={() => setCategoryFilter(c)}
+                      className={categoryFilter === c ? 'font-bold' : undefined}
+                    >
+                      {c}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button
+                variant={sortByLatency ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSortByLatency((v) => !v)}
+                className="text-meta gap-1.5 border-border/40"
+                aria-pressed={sortByLatency}
+              >
                 <Activity className="h-3.5 w-3.5" /> Performance
               </Button>
             </div>
@@ -338,20 +407,29 @@ export default function ToolsPage() {
                   <Wrench className="h-4 w-4 text-primary/50" />
                 </div>
               </div>
-              <p className="text-body-sm text-muted-foreground animate-pulse font-mono uppercase tracking-widest">Sincronizando mesh de ferramentas...</p>
+              <p className="text-body-sm text-muted-foreground animate-pulse font-mono uppercase tracking-widest">
+                Sincronizando mesh de ferramentas...
+              </p>
             </div>
           ) : viewMode === 'grid' ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((tool) => (
-                <div key={tool.id} className="nexus-card group hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden flex flex-col">
+                <div
+                  key={tool.id}
+                  className="nexus-card group hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
+                >
                   <div className="p-5 flex-1">
                     <div className="flex items-center justify-between mb-4">
-                      <div className={`h-11 w-11 rounded-2xl ${tool.bg} flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform`}>
+                      <div
+                        className={`h-11 w-11 rounded-2xl ${tool.bg} flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform`}
+                      >
                         <tool.icon className={`h-5 w-5 ${tool.color}`} />
                       </div>
                       <div className="flex items-center gap-2">
                         {tool.built_in && (
-                          <Badge className="bg-primary/10 text-primary border-none text-[8px] uppercase tracking-widest h-5">Core</Badge>
+                          <Badge className="bg-primary/10 text-primary border-none text-[8px] uppercase tracking-widest h-5">
+                            Core
+                          </Badge>
                         )}
                         {!tool.built_in && (
                           <Switch
@@ -362,31 +440,38 @@ export default function ToolsPage() {
                         )}
                       </div>
                     </div>
-                    
+
                     <div className="space-y-1 mb-3">
-                      <h3 className="text-body-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">{tool.name}</h3>
-                      <p className="text-meta text-muted-foreground uppercase tracking-tight">{tool.category}</p>
+                      <h3 className="text-body-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                        {tool.name}
+                      </h3>
+                      <p className="text-meta text-muted-foreground uppercase tracking-tight">
+                        {tool.category}
+                      </p>
                     </div>
-                    
-                    <p className="text-meta text-muted-foreground line-clamp-2 h-8 leading-relaxed mb-4">{tool.desc}</p>
-                    
+
+                    <p className="text-meta text-muted-foreground line-clamp-2 h-8 leading-relaxed mb-4">
+                      {tool.desc}
+                    </p>
+
                     <div className="flex items-center justify-between pt-4 border-t border-border/20">
                       <div className="flex items-center gap-1.5">
                         <Activity className="h-3 w-3 text-muted-foreground" />
-                        <span className="text-meta font-mono text-muted-foreground">{tool.latency}</span>
+                        <span className="text-meta font-mono text-muted-foreground">
+                          {tool.latency}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="h-1 w-1 rounded-full bg-nexus-emerald" />
-                        <span className="text-meta text-nexus-emerald uppercase font-bold">Stable</span>
+                        <span className="text-meta text-nexus-emerald uppercase font-bold">
+                          Stable
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   {!tool.built_in && (
                     <div className="bg-secondary/10 px-5 py-3 border-t border-border/30 flex items-center justify-between">
-                      <Button variant="ghost" size="sm" className="h-7 text-meta font-bold uppercase tracking-wider p-0 hover:bg-transparent hover:text-primary">
-                        Configurar <ArrowUpRight className="h-3 w-3 ml-1" />
-                      </Button>
                       <AccessControl permission="agents.delete">
                         <DangerousActionDialog
                           trigger={
@@ -419,11 +504,21 @@ export default function ToolsPage() {
               <table className="w-full text-left">
                 <thead className="bg-secondary/30 border-b border-border/40">
                   <tr>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">Capacidade</th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">Protocolo / Tipo</th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">Latência</th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">Status</th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">Controle</th>
+                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                      Capacidade
+                    </th>
+                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                      Protocolo / Tipo
+                    </th>
+                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                      Latência
+                    </th>
+                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
+                      Controle
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/20">
@@ -431,20 +526,28 @@ export default function ToolsPage() {
                     <tr key={tool.id} className="hover:bg-primary/5 transition-colors group">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className={`h-8 w-8 rounded-lg ${tool.bg} flex items-center justify-center shrink-0`}>
+                          <div
+                            className={`h-8 w-8 rounded-lg ${tool.bg} flex items-center justify-center shrink-0`}
+                          >
                             <tool.icon className={`h-4 w-4 ${tool.color}`} />
                           </div>
                           <div className="flex flex-col">
                             <span className="text-body-sm font-semibold">{tool.name}</span>
-                            <span className="text-meta text-muted-foreground line-clamp-1">{tool.desc}</span>
+                            <span className="text-meta text-muted-foreground line-clamp-1">
+                              {tool.desc}
+                            </span>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <Badge variant="outline" className="text-meta font-mono border-border/40">{tool.category}</Badge>
+                        <Badge variant="outline" className="text-meta font-mono border-border/40">
+                          {tool.category}
+                        </Badge>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="text-meta font-mono text-muted-foreground">{tool.latency}</span>
+                        <span className="text-meta font-mono text-muted-foreground">
+                          {tool.latency}
+                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
@@ -460,12 +563,11 @@ export default function ToolsPage() {
                               onCheckedChange={(v) => handleToggleTool(tool.id, v)}
                               className="scale-75"
                             />
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
-                              <ArrowUpRight className="h-4 w-4" />
-                            </Button>
                           </div>
                         ) : (
-                          <span className="text-meta text-muted-foreground uppercase font-bold tracking-tighter">System Core</span>
+                          <span className="text-meta text-muted-foreground uppercase font-bold tracking-tighter">
+                            System Core
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -482,7 +584,9 @@ export default function ToolsPage() {
               <h4 className="text-meta font-bold uppercase tracking-widest text-primary flex items-center gap-2">
                 <Network className="h-4 w-4" /> Mesh Health
               </h4>
-              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-[9px]">Optimal</Badge>
+              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-[9px]">
+                Optimal
+              </Badge>
             </div>
             <div className="space-y-4">
               <div className="space-y-1.5">
@@ -518,18 +622,28 @@ export default function ToolsPage() {
                   key={cat.id}
                   className="bg-secondary/20 rounded-xl p-3 text-center cursor-pointer hover:border-primary/40 border border-border/10 transition-all hover:bg-secondary/40 group"
                 >
-                  <div className="text-xl mb-1 group-hover:scale-110 transition-transform">{cat.icon}</div>
-                  <div className="text-[9px] font-bold text-foreground uppercase tracking-tighter truncate">{cat.name}</div>
+                  <div className="text-xl mb-1 group-hover:scale-110 transition-transform">
+                    {cat.icon}
+                  </div>
+                  <div className="text-[9px] font-bold text-foreground uppercase tracking-tighter truncate">
+                    {cat.name}
+                  </div>
                 </div>
               ))}
             </div>
-            <Button variant="outline" className="w-full text-meta h-8 border-border/40 hover:bg-primary/5 mt-2 font-bold uppercase tracking-widest">
+            <Button
+              variant="outline"
+              onClick={() => navigate('/skills')}
+              className="w-full text-meta h-8 border-border/40 hover:bg-primary/5 mt-2 font-bold uppercase tracking-widest"
+            >
               Explorar Store
             </Button>
           </div>
 
           <div className="nexus-card p-5 space-y-4 bg-gradient-to-br from-secondary/50 to-background border-border/40">
-            <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">Últimos Eventos</h4>
+            <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+              Últimos Eventos
+            </h4>
             <div className="space-y-3">
               {[
                 { label: 'Bitrix24_Sync', event: 'Webhook Received', time: '2m ago' },
@@ -538,7 +652,9 @@ export default function ToolsPage() {
               ].map((ev, i) => (
                 <div key={i} className="flex flex-col border-l-2 border-primary/20 pl-3 py-0.5">
                   <div className="flex justify-between items-center">
-                    <span className="text-meta font-bold text-foreground truncate max-w-[100px]">{ev.label}</span>
+                    <span className="text-meta font-bold text-foreground truncate max-w-[100px]">
+                      {ev.label}
+                    </span>
                     <span className="text-[9px] text-muted-foreground">{ev.time}</span>
                   </div>
                   <span className="text-meta text-muted-foreground">{ev.event}</span>
@@ -554,9 +670,13 @@ export default function ToolsPage() {
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div>
               <h3 className="text-title-sm font-bold text-foreground">Conectores Enterprise</h3>
-              <p className="text-meta text-muted-foreground">Pontes de dados de alto volume e CRM Sync</p>
+              <p className="text-meta text-muted-foreground">
+                Pontes de dados de alto volume e CRM Sync
+              </p>
             </div>
-            <Badge variant="outline" className="border-primary/30 text-primary">Priority</Badge>
+            <Badge variant="outline" className="border-primary/30 text-primary">
+              Priority
+            </Badge>
           </div>
           <div className="space-y-6">
             <AccessControl permission="integrations.write">
@@ -572,11 +692,15 @@ export default function ToolsPage() {
           </div>
         </div>
 
+        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 lg:col-span-2">
+          <WhatsAppLiveConsole />
+        </div>
+
         <div className="space-y-6">
           <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6">
             <MCPServerManager />
           </div>
-          
+
           <AccessControl permission="tools.write">
             <ProductMockupPanel />
           </AccessControl>
@@ -585,4 +709,3 @@ export default function ToolsPage() {
     </div>
   );
 }
-

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, ConfigCard, NexusBadge, SliderField, ToggleField, SelectField } from '../ui';
 import { SelectionGrid } from '../ui/SelectionGrid';
@@ -320,7 +319,12 @@ export function RAGModule() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     {}
-                    <label className="text-meta font-medium text-foreground">Nome</label>
+                    <label
+                      htmlFor={`rag-source-name-${source.id}`}
+                      className="text-meta font-medium text-foreground"
+                    >
+                      Nome
+                    </label>
                     <input
                       id={`rag-source-name-${source.id}`}
                       className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
@@ -338,7 +342,12 @@ export function RAGModule() {
                 </div>
                 <div className="space-y-1.5">
                   {}
-                  <label className="text-meta font-medium text-foreground">Localização / URL</label>
+                  <label
+                    htmlFor={`rag-source-location-${source.id}`}
+                    className="text-meta font-medium text-foreground"
+                  >
+                    Localização / URL
+                  </label>
                   <input
                     id={`rag-source-location-${source.id}`}
                     className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
@@ -413,9 +422,7 @@ export function RAGModule() {
           </div>
 
           {erroBusca && (
-            <p className="text-meta text-destructive font-medium">
-              A busca falhou: {erroBusca}
-            </p>
+            <p className="text-meta text-destructive font-medium">A busca falhou: {erroBusca}</p>
           )}
 
           {simResults && simResults.length === 0 && (

@@ -3,7 +3,7 @@
  * CRUD + execution for automation_rules / automation_logs (módulo #16)
  */
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useToast } from '@/hooks/use-toast';
 
 export type TriggerType = 'interaction_created' | 'interaction_length' | 'manual' | 'scheduled' | 'webhook';
@@ -50,8 +50,8 @@ export function useAutomationRules(workspaceId: string | null) {
     setLoading(true);
     try {
       const [rulesRes, logsRes] = await Promise.all([
-        supabase.from('automation_rules').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }),
-        supabase.from('automation_logs').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(50),
+        supabaseExternal.from('automation_rules').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }),
+        supabaseExternal.from('automation_logs').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(50),
       ]);
       if (rulesRes.error) throw rulesRes.error;
       if (logsRes.error) throw logsRes.error;
@@ -67,30 +67,30 @@ export function useAutomationRules(workspaceId: string | null) {
   useEffect(() => { refresh(); }, [refresh]);
 
   const createRule = useCallback(async (input: Omit<AutomationRule, 'id' | 'run_count' | 'last_run_at' | 'created_at' | 'updated_at' | 'created_by'>) => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await supabaseExternal.auth.getUser();
     if (!u.user) throw new Error('Não autenticado');
     const row = { ...input, created_by: u.user.id } as never;
-    const { error } = await supabase.from('automation_rules').insert(row);
+    const { error } = await supabaseExternal.from('automation_rules').insert(row);
     if (error) throw error;
     toast({ title: 'Regra criada' });
     await refresh();
   }, [refresh, toast]);
 
   const toggleRule = useCallback(async (id: string, is_active: boolean) => {
-    const { error } = await supabase.from('automation_rules').update({ is_active }).eq('id', id);
+    const { error } = await supabaseExternal.from('automation_rules').update({ is_active }).eq('id', id);
     if (error) throw error;
     await refresh();
   }, [refresh]);
 
   const deleteRule = useCallback(async (id: string) => {
-    const { error } = await supabase.from('automation_rules').delete().eq('id', id);
+    const { error } = await supabaseExternal.from('automation_rules').delete().eq('id', id);
     if (error) throw error;
     toast({ title: 'Regra removida' });
     await refresh();
   }, [refresh, toast]);
 
   const runRule = useCallback(async (id: string, payload: Record<string, unknown> = {}) => {
-    const { data, error } = await supabase.functions.invoke('automation-pipeline', { body: { rule_id: id, payload } });
+    const { data, error } = await supabaseExternal.functions.invoke('automation-pipeline', { body: { rule_id: id, payload } });
     if (error) throw error;
     toast({ title: 'Execução disparada', description: data?.status ?? 'OK' });
     await refresh();

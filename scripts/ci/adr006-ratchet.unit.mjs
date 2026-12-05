@@ -18,7 +18,7 @@ function fixture() {
   return mkdtempSync(path.join(tmpdir(), "adr006-ratchet-"));
 }
 
-function preparar({ files = {}, baseline = 0, baselineExtended = 0 } = {}) {
+function preparar({ files = {}, baseline = 0, baselineExtended = 0, baselineInvoke = 0 } = {}) {
   const root = fixture();
   mkdirSync(path.join(root, "src", "services"), { recursive: true });
   mkdirSync(path.join(root, "scripts", "ci"), { recursive: true });
@@ -30,7 +30,7 @@ function preparar({ files = {}, baseline = 0, baselineExtended = 0 } = {}) {
   writeFileSync(
     path.join(root, "scripts", "ci", "adr006-baseline.json"),
     JSON.stringify(
-      { baseline, baselineExtended, generatedAt: "2026-12-03", schemaVersion: 2 },
+      { baseline, baselineExtended, baselineInvoke, generatedAt: "2026-12-03", schemaVersion: 2 },
       null,
       2,
     ) + "\n",
@@ -239,3 +239,33 @@ test("baseline sem baselineExtended falha, em vez de passar em silencio", () => 
   }
 });
 
+
+test("baseline sem baselineInvoke falha, em vez de passar em silencio", () => {
+  // Etapa 204: a segunda contagem (functions.invoke) tem baseline proprio. Um
+  // baseline antigo nao pode deixar 93 invocacoes passarem sem numero.
+  const { root } = preparar({ files: { "services/a.ts": "export const a = 1;\n" } });
+  try {
+    const arquivo = path.join(root, "scripts", "ci", "adr006-baseline.json");
+    writeFileSync(
+      arquivo,
+      JSON.stringify({ baseline: 0, baselineExtended: 0, schemaVersion: 2 }) + "\n",
+      "utf8",
+    );
+    const r = rodar(root);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /baselineInvoke/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("functions.invoke pelo client de auth conta na contagem de invoke", async () => {
+  const { countByKind } = await import("./adr006-ratchet.mjs");
+  const src = [
+    "import { supabase } from '@/integrations/supabase/client';",
+    "await supabase.functions.invoke('llm-gateway', { body: {} });",
+    "await supabase.functions.invoke('edge-b', { body: {} });",
+    "const { data } = await supabase.from('agents').select('*');",
+  ].join("\n");
+  assert.deepEqual(countByKind(src, "src/services/x.ts"), { data: 1, invoke: 2, total: 3 });
+});

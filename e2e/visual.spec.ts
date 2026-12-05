@@ -51,7 +51,7 @@ test.describe("Visual regression — public screens", () => {
   test("protected route redirects to /auth", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/agents");
-    // Should redirect to /auth (AuthGuard) — capture final state
+    // Should redirect to /auth (AuthGuardLayout layout route)
     await page.waitForURL(/\/auth/, { timeout: 5000 });
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(300);

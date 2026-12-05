@@ -2,8 +2,7 @@
  * TwoFactorSetup — UI for enabling/disabling TOTP 2FA.
  * Shows QR code, accepts verification token, displays backup codes once.
  */
-import { useEffect, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +12,10 @@ import { ShieldCheck, ShieldOff, Loader2, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle } from 'lucide-react';
+
+const QRCodeSVG = lazy(() =>
+  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
+);
 
 export function TwoFactorSetup() {
   const { enabled, loading, error, generateSecret, enable, disable } = use2FA();
@@ -46,10 +49,17 @@ export function TwoFactorSetup() {
   const [busy, setBusy] = useState(false);
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
 
-  function startSetup() {
-    setSetup(generateSecret());
-    setToken('');
-    setBackupCodes(null);
+  async function startSetup() {
+    setBusy(true);
+    try {
+      setSetup(await generateSecret());
+      setToken('');
+      setBackupCodes(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Falha ao preparar o 2FA');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function confirmSetup() {
@@ -167,7 +177,13 @@ export function TwoFactorSetup() {
         <div className="space-y-4 bg-secondary/30 p-4 rounded-lg">
           <div className="flex flex-col items-center gap-3">
             <div className="bg-white p-3 rounded-lg">
-              <QRCodeSVG value={setup.uri} size={180} />
+              <Suspense
+                fallback={
+                  <div style={{ width: 180, height: 180 }} aria-label="Gerando QR code…" />
+                }
+              >
+                <QRCodeSVG value={setup.uri} size={180} />
+              </Suspense>
             </div>
             <p className="text-meta text-muted-foreground text-center">
               Escaneie com seu app autenticador, depois insira o código de 6 dígitos abaixo.

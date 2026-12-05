@@ -4,7 +4,6 @@
  * O status vem da RPC get_my_2fa_status: a linha de user_2fa não é lida direto pelo cliente.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { TOTP, Secret } from 'otpauth';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
@@ -117,15 +116,23 @@ export function use2FA() {
     };
   }, [user?.id]);
 
-  const generateSecret = useCallback(() => {
+  // O chunk do otpauth chega enquanto o usuário digita o código, não no clique
+  // de "verificar": baixar 87 KB nesse instante é o pior momento do fluxo de 2FA.
+  useEffect(() => {
+    void import('otpauth');
+  }, []);
+
+  const generateSecret = useCallback(async () => {
+    const { TOTP, Secret } = await import('otpauth');
     const secret = new Secret({ size: 20 });
     const totp = new TOTP({ issuer: ISSUER, label: user?.email ?? 'user', secret });
     return { secret: secret.base32, uri: totp.toString() };
   }, [user?.email]);
 
   const verifyToken = useCallback(
-    (secret: string, token: string): boolean => {
+    async (secret: string, token: string): Promise<boolean> => {
       try {
+        const { TOTP, Secret } = await import('otpauth');
         const totp = new TOTP({
           issuer: ISSUER,
           label: user?.email ?? 'user',

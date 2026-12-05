@@ -6,24 +6,40 @@
  * interativo via SpanTreeView, filtros avançados (cost/latency/status/kind),
  * heatmap por tipo de span, e export OTLP-compatible JSON.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
-  Clock, DollarSign, Filter, GitBranch, Search, Zap, AlertTriangle,
-  Download, RefreshCw, Activity, TrendingUp,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Slider } from "@/components/ui/slider";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { SpanTreeView, type SpanLike } from "@/components/monitoring/SpanTreeView";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { logger } from "@/lib/logger";
-import { toast } from "sonner";
+  Clock,
+  DollarSign,
+  Filter,
+  GitBranch,
+  Search,
+  Zap,
+  AlertTriangle,
+  Download,
+  RefreshCw,
+  Activity,
+  TrendingUp,
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Slider } from '@/components/ui/slider';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeView';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
+import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 
 interface TraceRecord {
@@ -43,28 +59,30 @@ interface TraceRecord {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  ok: "bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30",
-  error: "bg-destructive/15 text-destructive border-destructive/30",
-  running: "bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30",
+  ok: 'bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30',
+  error: 'bg-destructive/15 text-destructive border-destructive/30',
+  running: 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30',
 };
 
 const KIND_HEAT_COLOR: Record<string, string> = {
-  llm: "bg-nexus-blue/70",
-  tool: "bg-nexus-amber/70",
-  rag: "bg-nexus-violet/70",
-  guardrail: "bg-destructive/70",
-  workflow: "bg-primary/70",
-  http: "bg-nexus-emerald/70",
-  db: "bg-nexus-yellow/70",
-  custom: "bg-muted-foreground/50",
+  llm: 'bg-nexus-blue/70',
+  tool: 'bg-nexus-amber/70',
+  rag: 'bg-nexus-violet/70',
+  guardrail: 'bg-destructive/70',
+  workflow: 'bg-primary/70',
+  http: 'bg-nexus-emerald/70',
+  db: 'bg-nexus-yellow/70',
+  custom: 'bg-muted-foreground/50',
 };
 
 export default function TracesTimelinePage() {
   const [traces, setTraces] = useState<TraceRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [kindFilter, setKindFilter] = useState<string>("all");
+  const [searchParams] = useSearchParams();
+  // Deep link de `?q=<trace_id>` (ex.: "Ver Trace" do WhatsAppLiveConsole).
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [kindFilter, setKindFilter] = useState<string>('all');
   const [minLatency, setMinLatency] = useState(0);
   const [minCost, setMinCost] = useState(0);
   const [selected, setSelected] = useState<TraceRecord | null>(null);
@@ -76,10 +94,10 @@ export default function TracesTimelinePage() {
       setLoading(true);
       try {
         const { data, error } = await supabaseExternal
-          .from("trace_events")
-          .select("id,event_type,data,created_at")
-          .eq("event_type", "trace_complete")
-          .order("created_at", { ascending: false })
+          .from('trace_events')
+          .select('id,event_type,data,created_at')
+          .eq('event_type', 'trace_complete')
+          .order('created_at', { ascending: false })
           .limit(200);
         if (error) throw error;
 
@@ -92,7 +110,9 @@ export default function TracesTimelinePage() {
           for (const s of spans) {
             const a = s.attributes ?? {};
             cost += Number(a['cost.usd'] ?? 0);
-            tokens += Number(a['gen_ai.usage.input_tokens'] ?? 0) + Number(a['gen_ai.usage.output_tokens'] ?? 0);
+            tokens +=
+              Number(a['gen_ai.usage.input_tokens'] ?? 0) +
+              Number(a['gen_ai.usage.output_tokens'] ?? 0);
             if (s.status === 'error' && !errMsg) errMsg = s.status_message;
           }
           const status = String(d.status ?? 'ok') as 'ok' | 'error' | 'running';
@@ -108,20 +128,22 @@ export default function TracesTimelinePage() {
             start_time: spans[0]?.start_time ?? new Date(row.created_at ?? Date.now()).getTime(),
             cost_usd: cost,
             tokens,
-            has_error: status === 'error' || spans.some(s => s.status === 'error'),
+            has_error: status === 'error' || spans.some((s) => s.status === 'error'),
             error_message: errMsg,
           };
         });
 
         if (active) setTraces(records);
       } catch (e) {
-        logger.error("Failed to load traces", e);
-        if (active) toast.error("Falha ao carregar traces");
+        logger.error('Failed to load traces', e);
+        if (active) toast.error('Falha ao carregar traces');
       } finally {
         if (active) setLoading(false);
       }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [refreshKey]);
 
   // Aggregate kind frequency for heatmap
@@ -140,58 +162,75 @@ export default function TracesTimelinePage() {
       .sort((a, b) => b.count - a.count);
   }, [traces]);
 
-  const maxKindCount = Math.max(...kindStats.map(k => k.count), 1);
+  const maxKindCount = Math.max(...kindStats.map((k) => k.count), 1);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return traces.filter(t => {
+    return traces.filter((t) => {
       if (statusFilter === 'errors' && !t.has_error) return false;
       if (statusFilter === 'success' && t.has_error) return false;
-      if (kindFilter !== 'all' && !t.spans.some(s => s.kind === kindFilter)) return false;
+      if (kindFilter !== 'all' && !t.spans.some((s) => s.kind === kindFilter)) return false;
       if (t.duration_ms < minLatency) return false;
       if (t.cost_usd < minCost) return false;
       if (q) {
-        const hay = `${t.trace_id} ${t.agent_id ?? ''} ${t.workflow_id ?? ''} ${t.spans.map(s => s.name).join(' ')}`.toLowerCase();
+        const hay =
+          `${t.trace_id} ${t.agent_id ?? ''} ${t.workflow_id ?? ''} ${t.spans.map((s) => s.name).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }, [traces, search, statusFilter, kindFilter, minLatency, minCost]);
 
-  const totals = useMemo(() => ({
-    traces: filtered.length,
-    spans: filtered.reduce((s, t) => s + t.span_count, 0),
-    cost: filtered.reduce((s, t) => s + t.cost_usd, 0),
-    tokens: filtered.reduce((s, t) => s + t.tokens, 0),
-    errors: filtered.filter(t => t.has_error).length,
-    p95: percentile(filtered.map(t => t.duration_ms), 0.95),
-  }), [filtered]);
+  const totals = useMemo(
+    () => ({
+      traces: filtered.length,
+      spans: filtered.reduce((s, t) => s + t.span_count, 0),
+      cost: filtered.reduce((s, t) => s + t.cost_usd, 0),
+      tokens: filtered.reduce((s, t) => s + t.tokens, 0),
+      errors: filtered.filter((t) => t.has_error).length,
+      p95: percentile(
+        filtered.map((t) => t.duration_ms),
+        0.95,
+      ),
+    }),
+    [filtered],
+  );
 
   const handleExportOTLP = () => {
     if (!selected) return;
     const otlp = {
-      resourceSpans: [{
-        resource: { attributes: [
-          { key: 'service.name', value: { stringValue: 'nexus-agents-studio' } },
-          { key: 'agent.id', value: { stringValue: selected.agent_id ?? 'unknown' } },
-        ]},
-        scopeSpans: [{
-          scope: { name: 'nexus-tracing', version: '1.0' },
-          spans: selected.spans.map(s => ({
-            traceId: selected.trace_id,
-            spanId: s.span_id,
-            parentSpanId: s.parent_span_id,
-            name: s.name,
-            kind: s.kind,
-            startTimeUnixNano: String(s.start_time * 1_000_000),
-            endTimeUnixNano: s.end_time ? String(s.end_time * 1_000_000) : null,
-            status: { code: s.status === 'ok' ? 1 : s.status === 'error' ? 2 : 0, message: s.status_message },
-            attributes: Object.entries(s.attributes ?? {}).map(([key, value]) => ({
-              key, value: { stringValue: String(value) },
-            })),
-          })),
-        }],
-      }],
+      resourceSpans: [
+        {
+          resource: {
+            attributes: [
+              { key: 'service.name', value: { stringValue: 'nexus-agents-studio' } },
+              { key: 'agent.id', value: { stringValue: selected.agent_id ?? 'unknown' } },
+            ],
+          },
+          scopeSpans: [
+            {
+              scope: { name: 'nexus-tracing', version: '1.0' },
+              spans: selected.spans.map((s) => ({
+                traceId: selected.trace_id,
+                spanId: s.span_id,
+                parentSpanId: s.parent_span_id,
+                name: s.name,
+                kind: s.kind,
+                startTimeUnixNano: String(s.start_time * 1_000_000),
+                endTimeUnixNano: s.end_time ? String(s.end_time * 1_000_000) : null,
+                status: {
+                  code: s.status === 'ok' ? 1 : s.status === 'error' ? 2 : 0,
+                  message: s.status_message,
+                },
+                attributes: Object.entries(s.attributes ?? {}).map(([key, value]) => ({
+                  key,
+                  value: { stringValue: String(value) },
+                })),
+              })),
+            },
+          ],
+        },
+      ],
     };
     const blob = new Blob([JSON.stringify(otlp, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -200,7 +239,7 @@ export default function TracesTimelinePage() {
     a.download = `trace-${selected.trace_id.slice(0, 8)}-otlp.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Trace exportado em formato OTLP");
+    toast.success('Trace exportado em formato OTLP');
   };
 
   return (
@@ -209,7 +248,7 @@ export default function TracesTimelinePage() {
         title="Traces & Observabilidade"
         description="Timeline interativa LangSmith-grade — waterfall hierárquico de spans, heatmap por tipo, filtros avançados e export OTLP."
         actions={
-          <Button variant="outline" size="sm" onClick={() => setRefreshKey(k => k + 1)}>
+          <Button variant="outline" size="sm" onClick={() => setRefreshKey((k) => k + 1)}>
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Atualizar
           </Button>
         }
@@ -222,7 +261,12 @@ export default function TracesTimelinePage() {
         <KpiCard label="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
         <KpiCard label="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
         <KpiCard label="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
-        <KpiCard label="Erros" value={totals.errors.toString()} icon={AlertTriangle} accent={totals.errors > 0 ? 'destructive' : undefined} />
+        <KpiCard
+          label="Erros"
+          value={totals.errors.toString()}
+          icon={AlertTriangle}
+          accent={totals.errors > 0 ? 'destructive' : undefined}
+        />
       </div>
 
       {/* Heatmap por kind */}
@@ -235,12 +279,14 @@ export default function TracesTimelinePage() {
           </CardHeader>
           <CardContent className="pt-2">
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
-              {kindStats.map(k => (
+              {kindStats.map((k) => (
                 <button
                   key={k.kind}
                   onClick={() => setKindFilter(kindFilter === k.kind ? 'all' : k.kind)}
                   className={`group p-2 rounded-md border text-left transition-all ${
-                    kindFilter === k.kind ? 'border-primary bg-primary/5' : 'border-border/40 hover:border-primary/40'
+                    kindFilter === k.kind
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border/40 hover:border-primary/40'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
@@ -253,7 +299,9 @@ export default function TracesTimelinePage() {
                       style={{ width: `${(k.count / maxKindCount) * 100}%` }}
                     />
                   </div>
-                  <div className="text-meta text-muted-foreground">{k.avgMs.toFixed(0)}ms média</div>
+                  <div className="text-meta text-muted-foreground">
+                    {k.avgMs.toFixed(0)}ms média
+                  </div>
                 </button>
               ))}
             </div>
@@ -280,7 +328,9 @@ export default function TracesTimelinePage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-8 text-meta"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 text-meta">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos status</SelectItem>
                     <SelectItem value="success">✅ Sucesso</SelectItem>
@@ -288,32 +338,50 @@ export default function TracesTimelinePage() {
                   </SelectContent>
                 </Select>
                 <Select value={kindFilter} onValueChange={setKindFilter}>
-                  <SelectTrigger className="h-8 text-meta"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 text-meta">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos kinds</SelectItem>
-                    {kindStats.map(k => (
-                      <SelectItem key={k.kind} value={k.kind}>{k.kind} ({k.count})</SelectItem>
+                    {kindStats.map((k) => (
+                      <SelectItem key={k.kind} value={k.kind}>
+                        {k.kind} ({k.count})
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
                 <div className="flex items-center justify-between text-meta text-muted-foreground mb-1">
-                  <span>Latência min</span><span className="font-mono">{minLatency}ms</span>
+                  <span>Latência min</span>
+                  <span className="font-mono">{minLatency}ms</span>
                 </div>
-                <Slider value={[minLatency]} onValueChange={(v) => setMinLatency(v[0])} max={10000} step={100} />
+                <Slider
+                  value={[minLatency]}
+                  onValueChange={(v) => setMinLatency(v[0])}
+                  max={10000}
+                  step={100}
+                />
               </div>
               <div>
                 <div className="flex items-center justify-between text-meta text-muted-foreground mb-1">
-                  <span>Custo min</span><span className="font-mono">${minCost.toFixed(4)}</span>
+                  <span>Custo min</span>
+                  <span className="font-mono">${minCost.toFixed(4)}</span>
                 </div>
-                <Slider value={[minCost * 10000]} onValueChange={(v) => setMinCost(v[0] / 10000)} max={1000} step={1} />
+                <Slider
+                  value={[minCost * 10000]}
+                  onValueChange={(v) => setMinCost(v[0] / 10000)}
+                  max={1000}
+                  step={1}
+                />
               </div>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             <ScrollArea className="h-[560px]">
-              {loading && <div className="p-4 text-body-sm text-muted-foreground">Carregando traces...</div>}
+              {loading && (
+                <div className="p-4 text-body-sm text-muted-foreground">Carregando traces...</div>
+              )}
               {!loading && filtered.length === 0 && (
                 <div className="p-6 text-center text-body-sm text-muted-foreground">
                   <Filter className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -321,12 +389,14 @@ export default function TracesTimelinePage() {
                 </div>
               )}
               <div className="divide-y divide-border/40">
-                {filtered.map(t => (
+                {filtered.map((t) => (
                   <button
                     key={t.trace_id}
                     onClick={() => setSelected(t)}
                     className={`w-full text-left p-3 hover:bg-muted/40 transition-colors ${
-                      selected?.trace_id === t.trace_id ? "bg-primary/8 border-l-2 border-l-primary" : ""
+                      selected?.trace_id === t.trace_id
+                        ? 'bg-primary/8 border-l-2 border-l-primary'
+                        : ''
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
@@ -338,16 +408,26 @@ export default function TracesTimelinePage() {
                       </Badge>
                     </div>
                     <div className="flex items-center gap-2.5 text-meta text-muted-foreground flex-wrap">
-                      <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" />{t.duration_ms}ms</span>
-                      <span className="flex items-center gap-1"><DollarSign className="h-2.5 w-2.5" />${t.cost_usd.toFixed(5)}</span>
-                      <span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5" />{t.span_count}</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-2.5 w-2.5" />
+                        {t.duration_ms}ms
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <DollarSign className="h-2.5 w-2.5" />${t.cost_usd.toFixed(5)}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Zap className="h-2.5 w-2.5" />
+                        {t.span_count}
+                      </span>
                       {t.tokens > 0 && <span>{t.tokens.toLocaleString('pt-BR')} tk</span>}
                     </div>
                     <div className="text-meta text-muted-foreground/70 mt-1">
-                      {new Date(t.start_time).toLocaleString("pt-BR")}
+                      {new Date(t.start_time).toLocaleString('pt-BR')}
                     </div>
                     {t.has_error && t.error_message && (
-                      <div className="text-meta text-destructive italic mt-1 truncate">⚠ {t.error_message}</div>
+                      <div className="text-meta text-destructive italic mt-1 truncate">
+                        ⚠ {t.error_message}
+                      </div>
                     )}
                   </button>
                 ))}
@@ -369,11 +449,18 @@ export default function TracesTimelinePage() {
             </div>
             {selected && (
               <div className="flex gap-1.5">
-                <Button size="sm" variant="outline" className="h-7 text-meta" onClick={handleExportOTLP}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-meta"
+                  onClick={handleExportOTLP}
+                >
                   <Download className="h-3 w-3 mr-1" /> OTLP
                 </Button>
                 <Button
-                  size="sm" variant="outline" className="h-7 text-meta"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-meta"
                   onClick={() => {
                     window.location.href = `/replay-fork?trace_id=${selected.trace_id}`;
                   }}
@@ -422,7 +509,10 @@ export default function TracesTimelinePage() {
                     <Metric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
                     <Metric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
                     <Metric label="Status" value={selected.status} />
-                    <Metric label="Errors" value={selected.spans.filter(s => s.status === 'error').length.toString()} />
+                    <Metric
+                      label="Errors"
+                      value={selected.spans.filter((s) => s.status === 'error').length.toString()}
+                    />
                     <Metric label="Agent ID" value={selected.agent_id ?? '—'} mono />
                     <Metric label="Workflow" value={selected.workflow_id ?? '—'} mono />
                   </div>
@@ -436,14 +526,28 @@ export default function TracesTimelinePage() {
   );
 }
 
-function KpiCard({ label, value, icon: Icon, accent }: { label: string; value: string; icon: React.ComponentType<{ className?: string }>; accent?: 'destructive' }) {
+function KpiCard({
+  label,
+  value,
+  icon: Icon,
+  accent,
+}: {
+  label: string;
+  value: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accent?: 'destructive';
+}) {
   return (
     <Card>
       <CardContent className="p-3">
         <div className="flex items-center gap-2 text-meta text-muted-foreground mb-1 uppercase tracking-wide">
           <Icon className="h-3 w-3" /> {label}
         </div>
-        <div className={`text-title font-bold ${accent === 'destructive' ? 'text-destructive' : ''}`}>{value}</div>
+        <div
+          className={`text-title font-bold ${accent === 'destructive' ? 'text-destructive' : ''}`}
+        >
+          {value}
+        </div>
       </CardContent>
     </Card>
   );
@@ -453,7 +557,11 @@ function Metric({ label, value, mono }: { label: string; value: string; mono?: b
   return (
     <div className="bg-muted/20 p-2.5 rounded">
       <div className="text-meta text-muted-foreground uppercase mb-0.5">{label}</div>
-      <div className={`text-foreground ${mono ? 'font-mono text-meta' : 'text-body-sm font-semibold'}`}>{value}</div>
+      <div
+        className={`text-foreground ${mono ? 'font-mono text-meta' : 'text-body-sm font-semibold'}`}
+      >
+        {value}
+      </div>
     </div>
   );
 }

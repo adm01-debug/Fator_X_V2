@@ -7,6 +7,7 @@ import { invokeCerebroBrain } from "@/services/cerebroService";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Expert {
   id: string;
@@ -25,13 +26,16 @@ export function ExpertDiscoveryTab() {
   const [search, setSearch] = useState('');
   const [domainFilter, setDomainFilter] = useState<string>('all');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['cerebro_experts'],
     queryFn: async () => {
       const data = await invokeCerebroBrain({ action: 'expert_discovery' });
       return (data?.experts || []) as Expert[];
     },
   });
+
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Collect unique domains from all experts for filter dropdown
   const allDomains = useMemo(() => {
@@ -95,7 +99,11 @@ export function ExpertDiscoveryTab() {
         )}
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <div className="grid md:grid-cols-2 gap-4">

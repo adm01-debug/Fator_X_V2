@@ -28,6 +28,7 @@ import {
   getWhatsAppWebhookUrl,
 } from "@/services/whatsappWebhookService";
 import { listAgents } from "@/lib/agentService";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function WhatsAppWebhookPanel() {
   const queryClient = useQueryClient();
@@ -35,10 +36,12 @@ export function WhatsAppWebhookPanel() {
   const [selectedAgent, setSelectedAgent] = useState<string>("");
   const [adding, setAdding] = useState(false);
 
-  const { data: routes = [], isLoading: loadingRoutes } = useQuery({
+  const { data: routes = [], isLoading: loadingRoutes, error, refetch} = useQuery({
     queryKey: ["whatsapp_routes"],
     queryFn: listWhatsAppRoutes,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: agents = [] } = useQuery({
     queryKey: ["agents_for_routing_wa"],
@@ -110,6 +113,9 @@ export function WhatsAppWebhookPanel() {
 
   return (
     <div className="space-y-4">
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       {/* Header */}
       <div className="flex items-center gap-2">
         <MessageCircle className="h-4 w-4 text-primary" />

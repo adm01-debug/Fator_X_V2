@@ -4,6 +4,7 @@
  * Mounted once in App.tsx for authenticated users.
  */
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchSLOSummary } from '@/lib/slo/sloService';
@@ -19,10 +20,16 @@ const NOTIFIED_KEY = 'nexus-slo-last-alert';
 
 export function useSLOAlerts() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const timerRef = useRef<number | null>(null);
+  // Etapa 272: dentro do Router, o toast troca de rota em vez de recarregar o
+  // bundle inteiro (o Mounter saiu de App.tsx para o AuthGuardLayout).
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     let cancelled = false;
 
@@ -52,7 +59,7 @@ export function useSLOAlerts() {
           duration: 10_000,
           action: {
             label: 'Ver dashboard',
-            onClick: () => { window.location.href = '/observability/slo'; },
+            onClick: () => { navigate('/observability/slo'); },
           },
         });
       } catch (err) {
@@ -67,5 +74,5 @@ export function useSLOAlerts() {
       cancelled = true;
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [user]);
+  }, [userId, navigate]);
 }

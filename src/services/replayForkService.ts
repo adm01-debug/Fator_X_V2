@@ -86,7 +86,7 @@ export const replayForkService = {
   },
 
   async execute(forkId: string): Promise<{ success: boolean; error?: string }> {
-    const { data, error } = await supabase.functions.invoke("replay-fork-execute", {
+    const { data, error } = await supabaseExternal.functions.invoke("replay-fork-execute", {
       body: { fork_id: forkId },
     });
     if (error) {

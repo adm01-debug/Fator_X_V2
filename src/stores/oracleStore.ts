@@ -13,6 +13,12 @@ export type {
   OracleResult,
 } from './types/oracleTypes';
 import type { OracleMode, OracleResult } from './types/oracleTypes';
+
+/**
+ * Etapa 243: teto de re-tentativas automaticas. O plano pede uma tentativa extra
+ * (o comentario original dizia "once"); o teto fica nomeado para quem quiser mudar.
+ */
+const MAX_TENTATIVAS_AUTOMATICAS = 1;
 export { ORACLE_MODES, ORACLE_PRESETS } from './presets/oraclePresets';
 import { ORACLE_MODES, ORACLE_PRESETS } from './presets/oraclePresets';
 
@@ -46,7 +52,11 @@ interface OracleStore {
   setChairmanModel: (m: string) => void;
   setChairmanSelection: (s: 'auto' | 'manual') => void;
   setCustomGuardrails: (g: string) => void;
-  submitQuery: () => Promise<void>;
+  /**
+   * `attempt` conta as re-tentativas automaticas ja feitas nesta cadeia. Nasce
+   * com 0 a cada acao do usuario e morre com a cadeia (etapa 243).
+   */
+  submitQuery: (attempt?: number) => Promise<void>;
   cancelQuery: () => void;
   clearResults: () => void;
   replayEntry: (entry: OracleResult) => Promise<void>;
@@ -144,7 +154,7 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
     });
   },
 
-  submitQuery: async () => {
+  submitQuery: async (attempt = 0) => {
     const { query, selectedPreset, mode, enableThinking, chairmanModel, customGuardrails } = get();
     if (!query.trim()) return;
 
@@ -203,66 +213,89 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
         metrics: { total_latency_ms: 0, total_cost_usd: 0, total_tokens: 0, models_used: 0 },
       };
 
+      // Etapa 244 do docs/qa/04-PLANO.md (ORA-SSE-01): o mesmo leitor de SSE existe
+      // em `useStreamingResponse.ts:165-167` e so la aprendia que o fluxo nao respeita
+      // fronteira de linha. Sem `{ stream: true }` um caractere multibyte partido
+      // entre pacotes saia corrompido; sem buffer entre iteracoes uma linha
+      // `data: {...}` partida era processada pela metade e o `JSON.parse` lancava,
+      // derrubando a resposta ja construida e refazendo a consulta inteira (custo de
+      // LLM) -- e quanto mais longa a resposta, mais frequente.
+      let buffer = '';
+
+      const processarLinha = (raw: string) => {
+        if (!raw.startsWith('data: ')) return;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let evento: { type?: string; data?: any };
+        try {
+          evento = JSON.parse(raw.slice(6));
+        } catch {
+          // Linha ilegivel nao tem como virar conteudo: ignora e segue o fluxo.
+          logger.warn('[oracle] evento SSE ilegivel, ignorado', { linha: raw.slice(0, 200) });
+          return;
+        }
+        const { type, data } = evento as { type: string; data: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+        if (type === 'stage') {
+          set({ currentStage: data.stage, stageLabel: data.label });
+        } else if (type === 'member_response') {
+          tempResults.stage1_results.push(data);
+          set({ results: { ...tempResults } as unknown as OracleResult });
+        } else if (type === 'review_complete') {
+          tempResults.stage2_results = [data];
+          tempResults.consensus_points = data.consensus_points || [];
+          set({ results: { ...tempResults } as unknown as OracleResult });
+        } else if (type === 'final') {
+          const finalResults = { ...tempResults, ...data };
+          set({
+            results: finalResults,
+            currentStage: modeConfig.stages.length,
+            stageLabel: modeConfig.stages[modeConfig.stages.length - 1],
+            isRunning: false,
+            abortController: null,
+            history: [
+              ...get().history,
+              {
+                query,
+                results: finalResults,
+                timestamp: new Date().toISOString(),
+                preset: preset.id,
+                mode,
+              },
+            ],
+          });
+
+          saveOracleHistory(
+            query,
+            mode,
+            preset.id,
+            preset.name,
+            chairmanModel,
+            enableThinking,
+            finalResults,
+          ).catch((err) => {
+            logger.error('Erro ao salvar histórico do Oráculo:', err);
+            toast.error(
+              'Não foi possível salvar no histórico, mas o resultado está disponível abaixo.',
+            );
+          });
+        } else if (type === 'error') {
+          throw new Error(data);
+        }
+      };
+
       while (true) {
         const { done, value } = await reader!.read();
         if (done) break;
 
-        const chunk = decoder.decode(value);
-        const lines = chunk.split('\n');
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const { type, data } = JSON.parse(line.slice(6));
-
-            if (type === 'stage') {
-              set({ currentStage: data.stage, stageLabel: data.label });
-            } else if (type === 'member_response') {
-              tempResults.stage1_results.push(data);
-              set({ results: { ...tempResults } as unknown as OracleResult });
-            } else if (type === 'review_complete') {
-              tempResults.stage2_results = [data];
-              tempResults.consensus_points = data.consensus_points || [];
-              set({ results: { ...tempResults } as unknown as OracleResult });
-            } else if (type === 'final') {
-              const finalResults = { ...tempResults, ...data };
-              set({
-                results: finalResults,
-                currentStage: modeConfig.stages.length,
-                stageLabel: modeConfig.stages[modeConfig.stages.length - 1],
-                isRunning: false,
-                abortController: null,
-                history: [
-                  ...get().history,
-                  {
-                    query,
-                    results: finalResults,
-                    timestamp: new Date().toISOString(),
-                    preset: preset.id,
-                    mode,
-                  },
-                ],
-              });
-
-              saveOracleHistory(
-                query,
-                mode,
-                preset.id,
-                preset.name,
-                chairmanModel,
-                enableThinking,
-                finalResults,
-              ).catch((err) => {
-                logger.error('Erro ao salvar histórico do Oráculo:', err);
-                toast.error(
-                  'Não foi possível salvar no histórico, mas o resultado está disponível abaixo.',
-                );
-              });
-            } else if (type === 'error') {
-              throw new Error(data);
-            }
-          }
-        }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) processarLinha(line.trim());
       }
+
+      // `done` pode chegar com o ultimo evento ainda no buffer — e o evento
+      // `final` e justamente o ultimo.
+      if (buffer.trim()) processarLinha(buffer.trim());
     } catch (e: unknown) {
       if (e instanceof Error && e.name === 'AbortError') return;
       const msg = e instanceof Error ? e.message : 'Erro ao consultar o Oráculo';
@@ -274,15 +307,34 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
         abortController: null,
       });
 
-      // Auto-retry once for network errors or transient 500s
-      if (
+      // Etapa 243 do docs/qa/04-PLANO.md (ORA-RETRY-01): o comentario dizia "once"
+      // e o codigo nao fazia isso — cada falha reagendava a si mesma, 20 req/min
+      // para sempre enquanto o servico estivesse fora, gastando token a cada volta.
+      // O teto vem por parametro: morre com a cadeia de chamadas e nao precisa de
+      // reset no store.
+      const transitório =
         msg.includes('fetch') ||
         msg.includes('network') ||
         msg.includes('502') ||
-        msg.includes('503')
-      ) {
-        toast.info('Erro de conexão ou timeout. Tentando novamente em 3 segundos...');
-        setTimeout(() => get().submitQuery(), 3000);
+        msg.includes('503');
+
+      if (transitório && attempt < MAX_TENTATIVAS_AUTOMATICAS) {
+        const espera = 2000 * 2 ** attempt;
+        toast.info(
+          `Erro de conexão ou timeout. Tentando novamente em ${Math.round(espera / 1000)} segundos...`,
+        );
+        setTimeout(() => {
+          // O usuario pode ter cancelado, iniciado outra consulta ou desmontado a
+          // tela nesses segundos: nao re-tenta por cima de nenhum dos tres.
+          const agora = get();
+          if (agora.isRunning || agora.abortController) return;
+          void get().submitQuery(attempt + 1);
+        }, espera);
+      } else if (transitório) {
+        // Teto atingido: a mensagem nao pode continuar prometendo nova tentativa.
+        toast.error('Não foi possível concluir: o serviço do Oráculo está indisponível.', {
+          description: 'Tente novamente em alguns instantes.',
+        });
       }
     }
   },

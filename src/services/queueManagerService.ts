@@ -3,7 +3,6 @@
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
 export type {
@@ -90,7 +89,11 @@ export async function resumeQueue(id: string): Promise<void> {
 }
 
 export async function deleteQueue(id: string): Promise<void> {
-  await supabaseExternal.from('queue_items').delete().eq('queue_id', id);
+  const { error: itemsError } = await supabaseExternal
+    .from('queue_items')
+    .delete()
+    .eq('queue_id', id);
+  if (itemsError) throw itemsError;
   const { error } = await supabaseExternal.from('task_queues').delete().eq('id', id);
   if (error) throw error;
 }
@@ -119,10 +122,11 @@ export async function enqueue(input: EnqueueInput): Promise<QueueItem> {
     .select()
     .single();
   if (error) throw error;
-  await supabaseExternal
+  const { error: sizeError } = await supabaseExternal
     .from('task_queues')
     .update({ current_size: queue.current_size + 1, updated_at: new Date().toISOString() })
     .eq('id', input.queue_id);
+  if (sizeError) throw sizeError;
   return data as QueueItem;
 }
 
@@ -216,7 +220,7 @@ export async function completeItem(itemId: string, result: Record<string, unknow
         queue.avg_processing_ms > 0
           ? (queue.avg_processing_ms * queue.processed_count + (durationMs ?? 0)) / newCount
           : (durationMs ?? 0);
-      await supabaseExternal
+      const { error: queueError } = await supabaseExternal
         .from('task_queues')
         .update({
           current_size: Math.max(0, queue.current_size - 1),
@@ -225,6 +229,7 @@ export async function completeItem(itemId: string, result: Record<string, unknow
           updated_at: now.toISOString(),
         })
         .eq('id', item.queue_id);
+      if (queueError) throw queueError;
     }
   }
 }
@@ -251,8 +256,8 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
   if (error) throw error;
   if (newStatus === 'dead_letter' && item?.queue_id) {
     const queue = await getQueue(item.queue_id);
-    if (queue)
-      await supabaseExternal
+    if (queue) {
+      const { error: queueError } = await supabaseExternal
         .from('task_queues')
         .update({
           current_size: Math.max(0, queue.current_size - 1),
@@ -260,6 +265,8 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
           updated_at: new Date().toISOString(),
         })
         .eq('id', item.queue_id);
+      if (queueError) throw queueError;
+    }
   }
 }
 
@@ -325,7 +332,7 @@ export async function runQueueWorker(
   input: QueueWorkerRunInput = {},
 ): Promise<QueueWorkerRunResult> {
   const workerId = input.worker_id ?? `manual-${crypto.randomUUID().slice(0, 8)}`;
-  const { data, error } = await supabase.functions.invoke('queue-worker', {
+  const { data, error } = await supabaseExternal.functions.invoke('queue-worker', {
     body: {
       queue_id: input.queue_id,
       worker_id: workerId,

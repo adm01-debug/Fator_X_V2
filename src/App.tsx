@@ -12,10 +12,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { PageLoading } from '@/components/shared/PageLoading';
 import { HealthAlertsMounter } from '@/components/shared/HealthAlertsMounter';
 import { SLOAlertsMounter } from '@/components/shared/SLOAlertsMounter';
-import { SyntheticAlertsMounter } from '@/components/shared/SyntheticAlertsMounter';
-import { CostAnomalyAlertsMounter } from '@/components/shared/CostAnomalyAlertsMounter';
-import { BudgetEventsMounter } from '@/components/shared/BudgetEventsMounter';
-import { IncidentRunsMounter } from '@/components/shared/IncidentRunsMounter';
+import { RealtimeAlertsMounter } from '@/components/shared/RealtimeAlertsMounter';
 import { ChaosBanner } from '@/components/shared/ChaosBanner';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SignedUrlCacheDebugPanel } from '@/components/debug/SignedUrlCacheDebugPanel';
@@ -87,7 +84,6 @@ const SkillbookAuditPage = lazy(() => import('./pages/SkillbookAuditPage'));
 const SkillHarvestPage = lazy(() => import('./pages/SkillHarvestPage'));
 const SkillLibraryPage = lazy(() => import('./pages/SkillLibraryPage'));
 const AutomationCenterPage = lazy(() => import('./pages/AutomationCenterPage'));
-const AutomationsPage = lazy(() => import('./pages/AutomationsPage'));
 const RolesPage = lazy(() => import('./pages/RolesPage'));
 const PermissionsPage = lazy(() => import('./pages/PermissionsPage'));
 const RolePermissionsPage = lazy(() => import('./pages/RolePermissionsPage'));
@@ -204,6 +200,13 @@ function AuthGuardLayout() {
   return (
     <>
       <ChaosBanner />
+      {/* Etapa 272: dentro do Router e da guarda. Fora daqui eles montavam no
+          login (a guarda interna de cada um só barrava o efeito) e não tinham
+          `useNavigate` — os dois toasts com link recarregavam a aplicação. */}
+      <HealthAlertsMounter />
+      <SLOAlertsMounter />
+      {/* Etapa 271: os quatro alertas de realtime num canal unico. */}
+      <RealtimeAlertsMounter />
       <AppLayout>
         <Outlet />
       </AppLayout>
@@ -223,16 +226,12 @@ const App = () => {
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
         <I18nProvider>
           <AuthProvider>
-            <HealthAlertsMounter />
-            <SLOAlertsMounter />
-            <SyntheticAlertsMounter />
-            <CostAnomalyAlertsMounter />
-            <BudgetEventsMounter />
-            <IncidentRunsMounter />
             <TooltipProvider>
               <Toaster />
               <Sonner />
-              <SignedUrlCacheDebugPanel />
+              {/* Só em dev: em build de produção o Vite elimina este ramo e o import,
+                  então o painel (e o "limpar cache" por query string) não vai no bundle. */}
+              {import.meta.env.DEV && <SignedUrlCacheDebugPanel />}
               <BrowserRouter>
                 <TwoFactorChallengeGate />
                 <Routes>
@@ -244,6 +243,8 @@ const App = () => {
                       </SafePage>
                     }
                   />
+                  {/* Entrada externa: redirectTo do e-mail de recuperacao do Supabase
+                      (src/contexts/AuthContext.tsx). Nao tem porta interna de proposito. */}
                   <Route
                     path="/reset-password"
                     element={
@@ -252,6 +253,8 @@ const App = () => {
                       </SafePage>
                     }
                   />
+                  {/* Entrada externa: link gerado em src/services/shareService.ts e lido do
+                      hash por src/pages/PublicNoteView.tsx. Nao tem porta interna de proposito. */}
                   <Route
                     path="/share/n"
                     element={
@@ -301,14 +304,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/dashboard"
-                      element={
-                        <SafePage>
-                          <DashboardPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/dashboard" element={<Navigate to="/" replace />} />
                     <Route
                       path="/agents"
                       element={
@@ -392,23 +388,7 @@ const App = () => {
                       }
                     />
                     <Route
-                      path="/builder"
-                      element={
-                        <SafePage>
-                          <AgentBuilder />
-                        </SafePage>
-                      }
-                    />
-                    <Route
                       path="/builder/:id"
-                      element={
-                        <SafePage>
-                          <AgentBuilder />
-                        </SafePage>
-                      }
-                    />
-                    <Route
-                      path="/agent-builder"
                       element={
                         <SafePage>
                           <AgentBuilder />
@@ -423,22 +403,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/super-cerebro"
-                      element={
-                        <SafePage>
-                          <SuperCerebroPage />
-                        </SafePage>
-                      }
-                    />
-                    <Route
-                      path="/super-cerebro/n/:notebookId/note/:noteId"
-                      element={
-                        <SafePage>
-                          <SuperCerebroPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/super-cerebro" element={<Navigate to="/brain" replace />} />
                     <Route
                       path="/super-cerebro/e2ee-simulacao"
                       element={
@@ -575,14 +540,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/automations"
-                      element={
-                        <SafePage>
-                          <AutomationsPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/automations" element={<Navigate to="/automation" replace />} />
                     <Route
                       path="/evaluations"
                       element={
@@ -635,7 +593,7 @@ const App = () => {
                       path="/governance"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="team.roles">
+                          <ProtectedRoute permission="governance.write">
                             <GovernancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -661,14 +619,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/deploy/openclaw"
-                      element={
-                        <SafePage>
-                          <OpenclawDeployPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/deploy/openclaw" element={<Navigate to="/openclaw" replace />} />
                     <Route
                       path="/openclaw"
                       element={
@@ -693,14 +644,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/vendas"
-                      element={
-                        <SafePage>
-                          <CrmPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/vendas" element={<Navigate to="/crm" replace />} />
                     <Route
                       path="/monitoring"
                       element={
@@ -737,7 +681,7 @@ const App = () => {
                       path="/admin"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="team.roles">
+                          <ProtectedRoute permission="governance.write">
                             <AdminPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -747,7 +691,7 @@ const App = () => {
                       path="/security"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="monitoring.audit">
+                          <ProtectedRoute permission="security.read">
                             <SecurityPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -757,7 +701,7 @@ const App = () => {
                       path="/security/performance"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <PerformancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -817,7 +761,7 @@ const App = () => {
                       path="/lgpd"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="monitoring.audit">
+                          <ProtectedRoute permission="compliance.read">
                             <LGPDCompliancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -827,7 +771,7 @@ const App = () => {
                       path="/lgpd-governanca"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="compliance.manage">
                             <LGPDGovernancePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -903,7 +847,7 @@ const App = () => {
                       path="/skills/harvest"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="team.roles">
+                          <ProtectedRoute permission="governance.write">
                             <SkillHarvestPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1034,7 +978,7 @@ const App = () => {
                       path="/sso"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="governance.write">
                             <EnterpriseSSOPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1044,7 +988,7 @@ const App = () => {
                       path="/residency"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="governance.write">
                             <DataResidencyPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1054,7 +998,7 @@ const App = () => {
                       path="/computer-use"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="tools.write">
+                          <ProtectedRoute permission="code.execute">
                             <ComputerUsePage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1122,7 +1066,7 @@ const App = () => {
                       path="/code-interpreter"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="tools.write">
+                          <ProtectedRoute permission="code.execute">
                             <CodeInterpreterPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1148,7 +1092,7 @@ const App = () => {
                       path="/compliance-reports"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="compliance.read">
                             <ComplianceReportsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1158,7 +1102,7 @@ const App = () => {
                       path="/compliance-frameworks"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="compliance.read">
                             <ComplianceFrameworksPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1178,7 +1122,7 @@ const App = () => {
                       path="/security/forensic-snapshots"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="monitoring.audit">
+                          <ProtectedRoute permission="security.write">
                             <ForensicSnapshotsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1241,7 +1185,7 @@ const App = () => {
                       path="/observability/chaos"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <ChaosLabPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1299,7 +1243,7 @@ const App = () => {
                       path="/observability/dr-drills"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <DRDrillsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1325,7 +1269,7 @@ const App = () => {
                       path="/security/sbom"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.read">
                             <SBOMPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1335,7 +1279,7 @@ const App = () => {
                       path="/security/vulnerabilities"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.read">
                             <VulnerabilitiesPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1345,7 +1289,7 @@ const App = () => {
                       path="/security/pentests"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.read">
                             <PentestPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1355,7 +1299,7 @@ const App = () => {
                       path="/security/pentest-findings"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.read">
                             <PentestFindingsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1365,7 +1309,7 @@ const App = () => {
                       path="/security/risks"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <RiskRegisterPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1375,7 +1319,7 @@ const App = () => {
                       path="/security/vendors"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <VendorsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1385,7 +1329,7 @@ const App = () => {
                       path="/security/bcp"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <BCPPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1395,7 +1339,7 @@ const App = () => {
                       path="/security/changes"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <ChangeManagementPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1405,7 +1349,7 @@ const App = () => {
                       path="/security/ir"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <IRPlaybooksPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1415,7 +1359,7 @@ const App = () => {
                       path="/security/assets"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <AssetInventoryPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1425,7 +1369,7 @@ const App = () => {
                       path="/security/ip-whitelist"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="security.write">
                             <IPWhitelistPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1435,7 +1379,7 @@ const App = () => {
                       path="/governance/freeze-windows"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.write">
+                          <ProtectedRoute permission="governance.write">
                             <FreezeWindowsPage />
                           </ProtectedRoute>
                         </SafePage>
@@ -1469,7 +1413,7 @@ const App = () => {
                       path="/security/bcp-tests"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="monitoring.audit">
+                          <ProtectedRoute permission="security.write">
                             <BCPTestRunsPage />
                           </ProtectedRoute>
                         </SafePage>

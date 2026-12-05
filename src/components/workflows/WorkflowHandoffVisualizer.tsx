@@ -4,12 +4,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Loader2, ArrowRightLeft, User, Bot, CheckCircle2, Clock } from 'lucide-react';
 import { getHandoffHistory } from '@/services/agentHandoffService';
 import type { HandoffRecord } from '@/services/types/agentHandoffTypes';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function WorkflowHandoffVisualizer() {
-  const { data: handoffs = [], isLoading } = useQuery({
+  const { data: handoffs = [], isLoading, error, refetch} = useQuery({
     queryKey: ['handoff_history'],
     queryFn: () => getHandoffHistory('all', 30), // Fetching all for now
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   if (handoffs.length === 0) return <div className="text-center py-12 text-body-sm text-muted-foreground">Nenhuma transferência entre agentes registrada.</div>;
@@ -42,6 +45,10 @@ export function WorkflowHandoffVisualizer() {
           const h = handoff;
           return (
             <Card key={h.id} className="nexus-card border-border/40 hover:border-primary/30 transition-all overflow-hidden">
+
+            {erroConsulta && (
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+            )}
               <CardContent className="p-0">
                 <div className="flex flex-col md:flex-row items-stretch">
                   {/* Source */}

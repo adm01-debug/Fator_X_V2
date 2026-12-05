@@ -1,5 +1,12 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type ComplianceFramework = {
   id: string;
   code: string;
@@ -51,7 +58,7 @@ export type ComplianceEvidence = {
 
 export const complianceService = {
   async listFrameworks(): Promise<ComplianceFramework[]> {
-    const { data, error } = await supabaseExternal.from('compliance_frameworks').select('*').order('code');
+    const { data, error } = await supabaseExternal.from('compliance_frameworks').select('*').order('code').limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceFramework[];
   },
@@ -61,7 +68,7 @@ export const complianceService = {
       .from('compliance_controls')
       .select('*')
       .eq('framework_id', frameworkId)
-      .order('code');
+      .order('code').limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceControl[];
   },
@@ -71,7 +78,7 @@ export const complianceService = {
       .from('compliance_reports')
       .select('*')
       .eq('workspace_id', workspaceId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceReport[];
   },
@@ -91,7 +98,7 @@ export const complianceService = {
       .from('compliance_evidence')
       .select('*')
       .eq('report_id', reportId)
-      .order('collected_at');
+      .order('collected_at').limit(GRC_PAGE_SIZE);
     if (error) throw error;
     return (data ?? []) as ComplianceEvidence[];
   },

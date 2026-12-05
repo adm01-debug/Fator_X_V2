@@ -18,6 +18,7 @@ import {
 import { getAgentUsage, getModelPricing } from '@/services/billingService';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Recommendation {
   id: string;
@@ -33,14 +34,19 @@ interface Recommendation {
 
 export function CostOptimizationPanel() {
   const navigate = useNavigate();
-  const { data: usage = [] } = useQuery({
+  const { data: usageResult, error, refetch} = useQuery({
     queryKey: ['agent_usage_opt'],
     queryFn: () => getAgentUsage(30),
   });
-  const { data: pricing = [] } = useQuery({
+  const usage = usageResult?.data ?? [];
+  const usoTruncado = (usageResult?.total ?? 0) > usage.length;
+  const erroConsulta = error;
+  const recarregar = refetch;
+  const { data: pricingResult } = useQuery({
     queryKey: ['model_pricing_opt'],
-    queryFn: getModelPricing,
+    queryFn: () => getModelPricing(),
   });
+  const pricing = pricingResult?.data ?? [];
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_opt'],
     queryFn: async () => {
@@ -160,6 +166,18 @@ export function CostOptimizationPanel() {
 
   return (
     <div className="nexus-card space-y-4">
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
+    {usoTruncado && (
+      <p className="text-meta text-muted-foreground">
+        Uso acima de {usage.length} registros no período — as recomendações consideram só os primeiros.
+      </p>
+    )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">

@@ -5,8 +5,8 @@ const mockInvoke = vi.fn().mockResolvedValue({
   error: null,
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { functions: { invoke: mockInvoke } },
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { functions: { invoke: mockInvoke } },
 }));
 
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }));

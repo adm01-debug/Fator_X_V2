@@ -35,10 +35,7 @@ Deno.serve(async (req) => {
   // (`.from('agents').update({ status: 'paused' })`) e desliga os chaos_experiments.
   // Sem identidade, um POST anonimo com um uuid de playbook valido derrubava a
   // operacao de um cliente. Chamador unico: a UI (`src/services/incidentService.ts:105`).
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
-  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+  const auth = await authenticateRequest(req);
   if (auth.error) return auth.error;
 
   try {
@@ -98,7 +95,9 @@ Deno.serve(async (req) => {
     for (const [idx, action] of actions.entries()) {
       const startedAt = new Date().toISOString();
       try {
-        let outcome: Record<string, unknown> = { ok: true };
+        // Sem valor inicial de proposito: todos os ramos do `switch` atribuem, e a
+        // CodeQL acusava o `{ ok: true }` como escrita sempre sobrescrita.
+        let outcome: Record<string, unknown>;
         switch (action.type) {
           case 'notify':
             outcome = { ok: true, message: action.config?.message ?? 'Incident notification' };

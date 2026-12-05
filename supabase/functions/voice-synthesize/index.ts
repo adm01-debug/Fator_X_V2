@@ -10,7 +10,14 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  aiModel,
+  registrarConsumoLlm,
+} from '../_shared/ai-provider.ts';
+
+const MODELO_SINTESE = aiModel('google/gemini-2.5-flash');
 const InputSchema = z.object({
   user_text: z.string().min(1).max(2048),
   session_id: z.string().uuid().optional(),
@@ -65,13 +72,15 @@ Deno.serve(async (req) => {
       if (agent)
         agentPersona = `${agent.persona || ''}\n\nMissão: ${agent.mission || ''}\n\nResponda de forma curta e conversacional para áudio (≤2 frases, ~30s falados).`;
     }
+    let workspaceDaSessao: string | null = null;
     if (session_id) {
       const { data: session } = await supabase
         .from('voice_sessions')
-        .select('transcript')
+        .select('transcript, workspace_id')
         .eq('id', session_id)
         .maybeSingle();
       if (session) {
+        workspaceDaSessao = session.workspace_id ?? null;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         history = ((session.transcript as any[]) || [])
           .slice(-10)
@@ -86,7 +95,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: aiModel('google/gemini-2.5-flash'),
+        model: MODELO_SINTESE,
         messages: [
           { role: 'system', content: agentPersona },
           ...history,
@@ -115,6 +124,15 @@ Deno.serve(async (req) => {
     }
 
     const json = await aiResp.json();
+    // Etapa 126: consumo da síntese vai para `usage_records`.
+    await registrarConsumoLlm(
+      createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }),
+      { caller: 'voice-synthesize', workspaceId: workspaceDaSessao, userId: user.id },
+      MODELO_SINTESE,
+      json?.usage,
+    );
     const reply = (json?.choices?.[0]?.message?.content || '').trim();
     const tokens = json?.usage?.total_tokens || 0;
     const costCents = Math.ceil(tokens * 0.0003); // ~$0.30/1M tokens flash

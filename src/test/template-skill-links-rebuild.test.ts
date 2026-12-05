@@ -46,9 +46,20 @@ vi.mock('@/integrations/supabase/externalClient', () => {
     supabaseExternal: {
       from: (table: string) => {
         if (table === 'skill_registry') {
+          // O rebuild pagina até o fim: o mock recorta pelo `range()` recebido,
+          // senão devolveria sempre o catálogo inteiro e a paginação passaria
+          // no teste sem nunca ter sido exercitada.
           return {
             select: () => ({
-              eq: () => Promise.resolve({ data: registryRows, error: null }),
+              eq: () => ({
+                order: () => ({
+                  range: (from: number, to: number) =>
+                    Promise.resolve({
+                      data: registryRows.slice(from, to + 1),
+                      error: null,
+                    }),
+                }),
+              }),
             }),
           };
         }

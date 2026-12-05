@@ -24,15 +24,19 @@ export default function BillingPage() {
   const [budgetLimit, setBudgetLimit] = useState('100');
   const [saving, setSaving] = useState(false);
 
-  const { data: usage = [], isLoading } = useQuery({
+  const { data: usageResult, isLoading } = useQuery({
     queryKey: ['agent_usage'],
     queryFn: () => getAgentUsage(30),
   });
+  const usage = usageResult?.data ?? [];
+  const usageTruncada = (usageResult?.total ?? 0) > usage.length;
 
-  const { data: budgets = [], isLoading: loadingBudgets } = useQuery({
+  const { data: budgetsResult, isLoading: loadingBudgets } = useQuery({
     queryKey: ['budgets'],
-    queryFn: listBudgets,
+    queryFn: () => listBudgets(),
   });
+  const budgets = budgetsResult?.data ?? [];
+  const budgetsTruncados = (budgetsResult?.total ?? 0) > budgets.length;
 
   const { data: usageRecords = [] } = useQuery({
     queryKey: ['usage_records'],
@@ -134,6 +138,11 @@ export default function BillingPage() {
             </div>
           ) : (
             <>
+              {usageTruncada && (
+                <p className="text-meta text-muted-foreground mb-3">
+                  Uso acima de {usage.length} registros no período — os totais abaixo são parciais.
+                </p>
+              )}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <MetricCard title="Custo total (30d)" value={`$${totals.cost.toFixed(2)}`} icon={DollarSign} />
                 <MetricCard title="Requests" value={totals.requests.toLocaleString()} icon={Hash} />
@@ -195,6 +204,12 @@ export default function BillingPage() {
               <p className="text-meta text-muted-foreground">Nenhum orçamento configurado</p>
             </div>
           ) : (
+            <>
+            {budgetsTruncados && (
+              <p className="text-meta text-muted-foreground mb-3">
+                Mostrando {budgets.length} de {budgetsResult?.total} orçamentos.
+              </p>
+            )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {budgets.map((b) => {
                 const pct = b.limit_usd > 0 ? ((b.current_usd ?? 0) / b.limit_usd) * 100 : 0;
@@ -235,6 +250,7 @@ export default function BillingPage() {
                 );
               })}
             </div>
+            </>
           )}
         </TabsContent>
 
@@ -284,10 +300,11 @@ export default function BillingPage() {
 }
 
 function PricingTable() {
-  const { data: pricing = [], isLoading } = useQuery({
+  const { data: pricingResult, isLoading } = useQuery({
     queryKey: ['model_pricing'],
-    queryFn: getModelPricing,
+    queryFn: () => getModelPricing(),
   });
+  const pricing = pricingResult?.data ?? [];
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
 

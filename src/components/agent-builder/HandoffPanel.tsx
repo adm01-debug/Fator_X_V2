@@ -12,6 +12,7 @@ import { ArrowRightLeft, Loader2, Plus, CheckCircle2, XCircle, Clock, AlertTrian
 import { getHandoffHistory, initiateHandoff, acceptHandoff, rejectHandoff, type HandoffRecord, type HandoffReason } from '@/services/agentHandoffService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const STATUS_META: Record<string, { icon: React.ReactNode; color: string }> = {
   pending: { icon: <Clock className="h-3 w-3" />, color: 'text-nexus-amber' },
@@ -30,11 +31,13 @@ export function HandoffPanel({ agentId }: Props) {
   const [targetAgentId, setTargetAgentId] = useState('');
   const [reason, setReason] = useState<HandoffReason>('specialization');
 
-  const { data: history = [], isLoading, refetch } = useQuery({
+  const { data: history = [], isLoading, refetch, error} = useQuery({
     queryKey: ['handoff_history', agentId],
     queryFn: () => getHandoffHistory(agentId, 20),
     enabled: !!agentId,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_handoff'],
@@ -122,7 +125,9 @@ export function HandoffPanel({ agentId }: Props) {
       {/* History */}
       <div className="space-y-1.5">
         <p className="text-meta font-semibold text-muted-foreground uppercase tracking-wider">Histórico ({history.length})</p>
-        {isLoading ? (
+        {erroConsulta ? (
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        ) : isLoading ? (
           <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : history.length === 0 ? (
           <p className="text-meta text-muted-foreground text-center py-4">Nenhum handoff registrado</p>

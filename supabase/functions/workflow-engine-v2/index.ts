@@ -87,10 +87,7 @@ serve(async (req) => {
   // SEC-05 em a2a-server:235), e esse header fabricado era repassado a cada no do
   // grafo que chama outra function — propagando identidade inventada pelo motor
   // inteiro. Agora o motor exige um usuario de verdade e propaga o header dele.
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
-  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+  const auth = await authenticateRequest(req);
   if (auth.error) return auth.error;
   const authHeader = req.headers.get('Authorization')!;
 

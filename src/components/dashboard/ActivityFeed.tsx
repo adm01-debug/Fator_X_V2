@@ -1,6 +1,7 @@
 import { getAuditLog } from '@/services/securityService';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Loader2, ShieldAlert } from 'lucide-react';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const ACTION_LABELS: Record<string, { label: string; color: string }> = {
   'agent.create': { label: 'Agente criado', color: 'text-nexus-emerald' },
@@ -35,12 +36,21 @@ function getRelativeTime(date: string): string {
 }
 
 export function ActivityFeed() {
-  const { data: logs = [], isLoading } = useQuery({
+  const { data: logs = [], isLoading, error, refetch} = useQuery({
     queryKey: ['activity_feed'],
     queryFn: () => getAuditLog({ limit: 15 }),
     refetchInterval: 30000,
     retry: 1,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
+
+  if (erroConsulta) {
+
+    return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
+
+  }
+
 
   if (isLoading) {
     return (

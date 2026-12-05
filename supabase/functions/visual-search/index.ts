@@ -18,7 +18,13 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  registrarConsumoLlm,
+} from '../_shared/ai-provider.ts';
+
+const MODELO_VISAO = 'google/gemini-2.5-flash';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -130,7 +136,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: MODELO_VISAO,
         messages: [
           {
             role: 'user',
@@ -172,6 +178,13 @@ serve(async (req) => {
     }
 
     const visionData = await visionResp.json();
+    // Etapa 126: consumo da chamada de visão vai para `usage_records`.
+    await registrarConsumoLlm(
+      admin,
+      { caller: 'visual-search', workspaceId: auth.workspaceId, userId: auth.user?.id ?? null },
+      MODELO_VISAO,
+      visionData?.usage,
+    );
     const description = String(visionData?.choices?.[0]?.message?.content ?? '').trim();
 
     if (!description) {

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 interface Coverage {
@@ -126,13 +127,24 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
         },
       );
       if (rpcErr) throw rpcErr;
-      // A RPC zera `embed_attempts`; ela não reprocessa nada. Quem gera o vetor é
-      // a edge `rag-embed-backfill`, invocada só por `doc-parse` e `doc-rechunk`
-      // (medido: são os dois únicos chamadores no repositório). Dizer
-      // "reenfileiradas para reprocessamento" prometia um processo que não parte
-      // deste clique.
+      // Zero memórias em dead-letter não impede reprocessar as pendências comuns
+      // do workspace — a edge devolve o que conseguiu vetorizar agora.
+      const { data: runData, error: invokeErr } = await supabaseExternal.functions.invoke(
+        'rag-embed-backfill',
+        { body: { workspace_id: workspaceId } },
+      );
+      if (invokeErr) throw invokeErr;
+      const run = runData as { processed?: number; failed?: number } | null;
+      const done = Number(run?.processed ?? 0);
+      const failed = Number(run?.failed ?? 0);
+      const freed = Number(count ?? 0);
+      // A RPC zera `embed_attempts` e a edge gera o vetor agora. O que ainda
+      // falhar fica pendente e volta na varredura de 15 min do cron; nada aqui
+      // promete processo que não parte deste clique.
       toast.success(
-        `${count ?? 0} memória(s) liberada(s) para nova tentativa · o reprocessamento roda no próximo envio ou refatiamento de documento`,
+        failed > 0
+          ? `${freed} memória(s) liberada(s) · ${done} vetorizada(s) agora · ${failed} falharam e voltam na próxima varredura de 15 min`
+          : `${freed} memória(s) liberada(s) · ${done} vetorizada(s) agora · o restante entra na varredura de 15 min`,
       );
       await load();
     } catch (err) {

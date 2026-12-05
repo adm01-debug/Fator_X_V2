@@ -6,15 +6,26 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
+import { logger } from '@/lib/logger';
 
-export async function listCollections() {
-  const { data, error } = await supabaseExternal
+/** Tamanho de página das listagens do Super Cérebro (etapa 249). */
+const PAGE_DEFAULT = 50;
+
+/**
+ * Teto de documentos varridos para montar o `in(document_id, ...)` do rerank.
+ * Acima disso a URL do PostgREST estoura (414).
+ */
+const DOC_SCAN_CAP = 200;
+
+export async function listCollections(limit = PAGE_DEFAULT, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('collections')
-    .select('*, documents:documents(count)')
-    .order('updated_at', { ascending: false });
+    .select('*, documents:documents(count)', { count: 'exact' })
+    .order('updated_at', { ascending: false })
+    .range(offset, offset + limit - 1);
 
   if (error) throw error;
-  return data ?? [];
+  return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
 export async function createCollection(name: string, description?: string) {
@@ -38,15 +49,16 @@ export async function deleteCollection(id: string) {
   if (error) throw error;
 }
 
-export async function listDocuments(collectionId: string) {
-  const { data, error } = await supabaseExternal
+export async function listDocuments(collectionId: string, limit = PAGE_DEFAULT, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('documents')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('collection_id', collectionId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
 
   if (error) throw error;
-  return data ?? [];
+  return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
 export async function searchKnowledge(
@@ -106,13 +118,14 @@ export async function getCollectionStats(collectionId: string) {
   };
 }
 
-export async function listKnowledgeBases() {
-  const { data, error } = await supabaseExternal
+export async function listKnowledgeBases(limit = PAGE_DEFAULT, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('knowledge_bases')
-    .select('*')
-    .order('created_at', { ascending: false });
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return data ?? [];
+  return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
 export async function deleteKnowledgeBase(id: string) {
@@ -120,12 +133,14 @@ export async function deleteKnowledgeBase(id: string) {
   if (error) throw error;
 }
 
-export async function listVectorIndexes() {
-  const { data } = await supabaseExternal
+export async function listVectorIndexes(limit = PAGE_DEFAULT, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('vector_indexes')
-    .select('*, knowledge_bases(name)')
-    .order('created_at', { ascending: false });
-  return data ?? [];
+    .select('*, knowledge_bases(name)', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+  return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
 export async function getChunkEmbeddingStats() {
@@ -202,12 +217,26 @@ export async function fetchChunksForRerank(kbId?: string, limit = 50) {
     .order('created_at', { ascending: false });
 
   if (kbId) {
-    const { data: docs } = await supabaseExternal
+    // `.in('document_id', docIds)` vai na URL: com muitos documentos a
+    // requisição estoura o limite do servidor (414), não "vem pouca coisa".
+    // O teto mantém a requisição válida e é sinalizado, porque o rerank com
+    // parte dos documentos é pior que saber que houve corte.
+    const { data: docs, error: docsErr, count: docsCount } = await supabaseExternal
       .from('documents')
-      .select('id, collection_id, collections!inner(knowledge_base_id)')
-      .eq('collections.knowledge_base_id', kbId);
+      .select('id, collection_id, collections!inner(knowledge_base_id)', { count: 'exact' })
+      .eq('collections.knowledge_base_id', kbId)
+      .order('id', { ascending: true })
+      .range(0, DOC_SCAN_CAP - 1);
+    if (docsErr) throw docsErr;
     const docIds = (docs || []).map((d: DbRow) => d.id);
     if (docIds.length === 0) return [];
+    if ((docsCount ?? docIds.length) > docIds.length) {
+      logger.warn('rerank: base maior que o teto de documentos varridos', {
+        kbId,
+        documentos: docsCount,
+        varridos: docIds.length,
+      });
+    }
     query = query.in('document_id', docIds);
   }
 
@@ -307,23 +336,26 @@ export async function createPromptVersion(pv: {
   if (error) throw error;
 }
 
-export async function listPromptVersions(agentId: string) {
-  const { data } = await supabaseExternal
+export async function listPromptVersions(agentId: string, limit = PAGE_DEFAULT, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('prompt_versions')
-    .select('id, version, change_summary, is_active')
+    .select('id, version, change_summary, is_active', { count: 'exact' })
     .eq('agent_id', agentId)
-    .order('version', { ascending: false });
-  return data ?? [];
+    .order('version', { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+  return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
-export async function listCollectionsForKB(kbId: string) {
-  const { data, error } = await supabaseExternal
+export async function listCollectionsForKB(kbId: string, limit = PAGE_DEFAULT, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('collections')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('knowledge_base_id', kbId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return data ?? [];
+  return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
 export async function listChunksForDocuments(docIds: string[], limit = 100) {
@@ -346,7 +378,11 @@ export async function createCollectionForKB(kbId: string, name: string, descript
 }
 
 export async function deleteDocument(docId: string) {
-  await supabaseExternal.from('chunks').delete().eq('document_id', docId);
+  const { error: chunksError } = await supabaseExternal
+    .from('chunks')
+    .delete()
+    .eq('document_id', docId);
+  if (chunksError) throw chunksError;
   const { error } = await supabaseExternal.from('documents').delete().eq('id', docId);
   if (error) throw error;
 }
@@ -380,10 +416,11 @@ export async function createDocumentWithIngest(
 }
 
 export async function updateKBCounts(kbId: string, docCount: number, chunkCount: number) {
-  await supabaseExternal
+  const { error } = await supabaseExternal
     .from('knowledge_bases')
     .update({ document_count: docCount, chunk_count: chunkCount })
     .eq('id', kbId);
+  if (error) throw error;
 }
 
 // ─────────────────────────────────────────────

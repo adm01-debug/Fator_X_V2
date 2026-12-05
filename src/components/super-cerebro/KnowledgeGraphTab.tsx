@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { invokeCerebroBrain } from "@/services/cerebroService";
 import { useQuery } from "@tanstack/react-query";
 import { KnowledgeGraphSvg } from "./KnowledgeGraphSvg";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface GraphNode {
   id: string;
@@ -23,13 +24,16 @@ interface GraphEdge {
 }
 
 export function KnowledgeGraphTab() {
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch , error} = useQuery({
     queryKey: ['cerebro_graph'],
     queryFn: async () => {
       const data = await invokeCerebroBrain({ action: 'knowledge_graph' });
       return data as { nodes: GraphNode[]; edges: GraphEdge[] };
     },
   });
+
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const nodesByType = (type: string) => data?.nodes?.filter(n => n.type === type) || [];
   const typeConfig: Record<string, { emoji: string; label: string; color: string }> = {
@@ -56,7 +60,11 @@ export function KnowledgeGraphTab() {
         </Button>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <>

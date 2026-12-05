@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 /**
  * NLPPipelinePage — Tela standalone para análise NLP em larga escala
  * Consome useNLPAnalysis + nlpPipelineService (NER + Sentiment + Pedido Estruturado)
@@ -91,9 +90,12 @@ export default function NLPPipelinePage() {
                 NER (entidades)
               </label>
               {}
-              <label className="flex items-center gap-2 text-meta cursor-pointer">
+              <label
+                htmlFor="nlp-sentiment"
+                className="flex items-center gap-2 text-meta cursor-pointer"
+              >
                 <Checkbox
-                  id="nlppipelinepage-field-adbbf6"
+                  id="nlp-sentiment"
                   checked={usesSentiment}
                   onCheckedChange={(v) => setUsesSentiment(v === true)}
                 />

@@ -63,17 +63,21 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
   const [docSourceUrl, setDocSourceUrl] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const { data: collections = [], isLoading: loadingColls } = useQuery({
+  const { data: collectionsResult, isLoading: loadingColls } = useQuery({
     queryKey: ['collections', kbId],
     queryFn: () => listCollectionsForKB(kbId),
   });
+  const collections = collectionsResult?.data ?? [];
 
-  const { data: documents = [], isLoading: loadingDocs } = useQuery({
+  const { data: documentsResult, isLoading: loadingDocs } = useQuery({
     queryKey: ['documents', selectedCollectionId],
     queryFn: () =>
-      selectedCollectionId ? listDocuments(selectedCollectionId) : Promise.resolve([]),
+      selectedCollectionId
+        ? listDocuments(selectedCollectionId)
+        : Promise.resolve({ data: [], total: 0 }),
     enabled: !!selectedCollectionId,
   });
+  const documents = documentsResult?.data ?? [];
 
   const selectedDocIds = documents.map((d) => d.id);
   const { data: chunks = [], isLoading: loadingChunks } = useQuery({

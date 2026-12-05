@@ -14,10 +14,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
 
-vi.mock('@/integrations/supabase/client', async () => {
-  const m = await import('./utils/supabaseMock');
-  return { supabase: m.getSharedSupabaseMock('rag-local').client };
-});
 vi.mock('@/integrations/supabase/externalClient', async () => {
   const m = await import('./utils/supabaseMock');
   return { supabaseExternal: m.getSharedSupabaseMock('rag-external').client };
@@ -31,8 +27,8 @@ import {
   invokeRagRerank,
 } from '@/services/ragPipelineService';
 
-const fns = getSharedSupabaseMock('rag-local');
-const db = getSharedSupabaseMock('rag-external');
+const fns = getSharedSupabaseMock('rag-external');
+const db = fns;
 
 beforeEach(() => {
   fns.reset();

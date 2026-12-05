@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface BrowserStep {
@@ -40,13 +40,13 @@ export interface RunAgentInput {
 
 export const browserAgentService = {
   async runAgent(input: RunAgentInput) {
-    const { data, error } = await supabase.functions.invoke("browser-agent-run", { body: input });
+    const { data, error } = await supabaseExternal.functions.invoke("browser-agent-run", { body: input });
     if (error) throw error;
     return data as { session_id: string; status: string; steps_count: number; final_result: string | null; cost_cents: number; error?: string };
   },
 
   async cancelSession(session_id: string) {
-    const { data, error } = await supabase.functions.invoke("browser-session-cancel", { body: { session_id } });
+    const { data, error } = await supabaseExternal.functions.invoke("browser-session-cancel", { body: { session_id } });
     if (error) throw error;
     return data;
   },

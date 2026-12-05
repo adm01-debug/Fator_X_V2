@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 /**
  * Cliente da edge `geo-code` (Mapbox com fallback Google).
@@ -41,7 +41,7 @@ function describeError(raw: string | undefined): string {
 }
 
 async function invokeGeoCode(body: Record<string, unknown>): Promise<GeoLookupResult> {
-  const { data, error } = await supabase.functions.invoke('geo-code', { body });
+  const { data, error } = await supabaseExternal.functions.invoke('geo-code', { body });
   if (error) {
     const context = (error as { context?: Response }).context;
     if (context && typeof context.json === 'function') {
@@ -65,7 +65,7 @@ export function reverseGeocode(latitude: number, longitude: number): Promise<Geo
 
 /** `health` responde só `{ ok: true }` — serve para saber se há provedor configurado. */
 export async function isGeoCodeAvailable(): Promise<boolean> {
-  const { data, error } = await supabase.functions.invoke('geo-code', { body: { action: 'health' } });
+  const { data, error } = await supabaseExternal.functions.invoke('geo-code', { body: { action: 'health' } });
   if (error) return false;
   return (data as { ok?: boolean } | null)?.ok === true;
 }

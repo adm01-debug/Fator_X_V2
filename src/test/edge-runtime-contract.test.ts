@@ -24,6 +24,7 @@ const REQUIRED_IMPORT_SYMBOLS = [
   'getCorsHeaders',
   'handleCorsPreflight',
   'checkRateLimit',
+  'checkRateLimitShared',
   'createRateLimitResponse',
   'getRateLimitIdentifier',
   'RATE_LIMITS',

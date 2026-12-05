@@ -1,8 +1,8 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: row/card click mirrors a primary action available elsewhere ; visual caption for composite/custom control ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Shield, Terminal, HardDrive, Wifi, WifiOff, AlertTriangle } from 'lucide-react';
 import type { SandboxConfig, SandboxRuntime } from '@/components/workflows/SandboxExecutionPanel';
+import { useId } from 'react';
 import { handleKeyboardClick } from '@/lib/a11y';
 
 const RUNTIME_OPTIONS: Array<{ id: SandboxRuntime; name: string; securityLevel: string }> = [
@@ -64,6 +64,7 @@ interface SandboxSecurityTabProps {
 }
 
 export function SandboxSecurityTab({ config, onUpdate }: SandboxSecurityTabProps) {
+  const dominiosId = useId();
   const selectedRuntime = RUNTIME_OPTIONS.find((r) => r.id === config.runtime);
 
   return (
@@ -94,8 +95,11 @@ export function SandboxSecurityTab({ config, onUpdate }: SandboxSecurityTabProps
         {config.networkEnabled && (
           <div className="space-y-1">
             {}
-            <label className="text-meta text-muted-foreground">Domínios Permitidos</label>
+            <label htmlFor={dominiosId} className="text-meta text-muted-foreground">
+              Domínios Permitidos
+            </label>
             <textarea
+              id={dominiosId}
               value={config.allowedDomains.join('\n')}
               onChange={(e) =>
                 onUpdate({ allowedDomains: e.target.value.split('\n').filter(Boolean) })

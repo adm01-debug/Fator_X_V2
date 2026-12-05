@@ -8,7 +8,6 @@
  *  - Sets OTel GenAI semantic conventions on the span
  *  - Fire-and-forget exports trace to Supabase + Langfuse + usage_records
  */
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { startTrace, type SpanKind } from '@/lib/tracing';
@@ -56,7 +55,7 @@ async function tracedInvoke<T = unknown>(
         ? span.id
         : crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     const traceparent = `00-${traceId.padEnd(32, '0').slice(0, 32)}-${spanId.padEnd(16, '0').slice(0, 16)}-01`;
-    const { data, error } = await supabase.functions.invoke(functionName, {
+    const { data, error } = await supabaseExternal.functions.invoke(functionName, {
       body: body as Record<string, unknown>,
       headers: { traceparent },
     });

@@ -75,7 +75,7 @@ export async function getMemories(options?: { type?: string; limit?: number }) {
 
 /** Invoke cerebro-brain edge function */
 export async function invokeCerebroBrain(body: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke('cerebro-brain', { body });
+  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', { body });
   if (error) throw error;
   return data;
 }
@@ -98,7 +98,7 @@ export async function invokeCerebroQuery(body: Record<string, unknown>) {
     if (!resp.ok) throw new Error('Cerebro Query failed');
     return resp.body;
   }
-  const { data, error } = await supabase.functions.invoke('cerebro-query', { body });
+  const { data, error } = await supabaseExternal.functions.invoke('cerebro-query', { body });
   if (error) throw error;
   return data;
 }

@@ -80,7 +80,7 @@ export function resolveDepartmentId(template: AgentTemplate): string | undefined
 }
 
 /** Retorna as palavras-chave associadas a um departamento. */
-export function getDepartmentKeywords(departmentId?: string): string[] {
+function getDepartmentKeywords(departmentId?: string): string[] {
   if (!departmentId) return [];
   return DEPARTMENT_KEYWORDS[departmentId] ?? [];
 }
@@ -99,7 +99,7 @@ export function templateIdFromSkillId(id: string): string {
  * Converte um template de agente em uma definição compatível com o registry,
  * enriquecendo as tags com o departamento e suas palavras-chave.
  */
-export function templateToSkillDefinition(template: AgentTemplate): AgentSkillDefinition {
+function templateToSkillDefinition(template: AgentTemplate): AgentSkillDefinition {
   const departmentId = resolveDepartmentId(template);
   const tags = Array.from(
     new Set([
@@ -143,7 +143,7 @@ export function buildTemplateSkillCatalog(): AgentSkillDefinition[] {
 }
 
 /** Índice id-virtual → template original, para resolver a seleção na UI. */
-export function buildTemplateIndex(): Map<string, AgentTemplate> {
+function buildTemplateIndex(): Map<string, AgentTemplate> {
   return new Map(AGENT_TEMPLATES.map((t) => [`${TEMPLATE_SKILL_PREFIX}${t.id}`, t]));
 }
 

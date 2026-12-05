@@ -32,7 +32,7 @@ export interface CodeStreamEvent {
 
 export const codeInterpreterService = {
   async execute(runtime: CodeRuntime, code: string, workspace_id?: string): Promise<CodeExecution> {
-    const { data, error } = await supabase.functions.invoke('code-interpreter-execute', {
+    const { data, error } = await supabaseExternal.functions.invoke('code-interpreter-execute', {
       body: { runtime, code, workspace_id },
     });
     if (error) throw error;

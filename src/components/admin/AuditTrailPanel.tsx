@@ -21,6 +21,7 @@ import {
   Ban,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listAuditEntries,
   listAuditEntriesByAction,
@@ -68,12 +69,15 @@ export function AuditTrailPanel() {
     data: entries = [],
     isLoading,
     refetch,
+    error,
   } = useQuery({
     queryKey: ['audit-trail', actionFilter],
     queryFn: () =>
       actionFilter === 'all' ? listAuditEntries(200) : listAuditEntriesByAction(actionFilter, 200),
     refetchInterval: 60_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const exportCsv = () => {
     if (entries.length === 0) {
@@ -151,7 +155,9 @@ export function AuditTrailPanel() {
               className="h-8 border-border"
               disabled={isLoading}
             >
-              {isLoading ? (
+              {erroConsulta ? (
+                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+              ) : isLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />

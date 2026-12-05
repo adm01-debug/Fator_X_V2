@@ -5,13 +5,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const invokeMock = vi.fn();
 const rpcMock = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
-  },
-}));
 vi.mock('@/integrations/supabase/externalClient', () => ({
-  supabaseExternal: { rpc: (...args: unknown[]) => rpcMock(...args) },
+  supabaseExternal: {
+    functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
+    rpc: (...args: unknown[]) => rpcMock(...args),
+  },
 }));
 
 import { searchNotebookChunks } from '@/services/notebookSearchService';

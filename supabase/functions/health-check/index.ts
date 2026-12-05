@@ -22,9 +22,10 @@ serve(async (req) => {
   // RLS) so para provar que o banco responde, devolvendo `error.message` do Postgres
   // a um anonimo. O consumidor real e a tela de monitoramento da area logada, nao um
   // balanceador externo. Agora: exige usuario autenticado e usa o cliente dele.
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+  //
+  // Etapa 096: excecao legitima. Esta edge mede a infraestrutura, nao dados de um
+  // inquilino — nao ha workspace a conferir, e negar a quem ainda nao tem workspace
+  // derrubaria o monitoramento justamente de quem acabou de entrar.
   const auth = await authenticateRequest(req, { allowNoWorkspace: true });
   if (auth.error) return auth.error;
 

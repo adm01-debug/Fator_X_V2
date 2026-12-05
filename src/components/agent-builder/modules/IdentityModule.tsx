@@ -1,5 +1,4 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { SectionTitle, InputField, TextAreaField, SelectionGrid, SliderField } from '../ui';
 import { cn } from '@/lib/utils';
@@ -73,6 +72,7 @@ const PERSONA_ITEMS = [
 
 export function IdentityModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
+  const avatarLabelId = useId();
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
 
   const radarData = useMemo(
@@ -143,12 +143,17 @@ export function IdentityModule() {
           />
           <div className="space-y-1.5">
             {}
-            <label className="text-meta font-medium text-foreground">Avatar</label>
-            <div className="flex flex-wrap gap-2">
+            <span id={avatarLabelId} className="text-meta font-medium text-foreground">
+              Avatar
+            </span>
+            <div role="radiogroup" aria-labelledby={avatarLabelId} className="flex flex-wrap gap-2">
               {AVATAR_EMOJIS.map((emoji) => (
                 <button
                   key={emoji}
                   type="button"
+                  role="radio"
+                  aria-checked={agent.avatar_emoji === emoji}
+                  aria-label={emoji}
                   onClick={() => updateAgent({ avatar_emoji: emoji })}
                   className={cn(
                     'w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all duration-200 border',

@@ -47,7 +47,7 @@ export default function WorkflowsPage() {
     queryKey: ['workflows_list'],
     queryFn: async () => {
       try {
-        const wfs = await listWorkflowsService();
+        const { data: wfs } = await listWorkflowsService();
         if (wfs.length === 0) return defaultTemplates;
         return wfs.map((w) => ({
           id: w.id, name: w.name,

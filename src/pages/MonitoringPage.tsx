@@ -68,15 +68,30 @@ const PIE_COLORS = [
   'hsl(var(--destructive))',
 ];
 
+/** Exporta as linhas visíveis como CSV (separador `,`, aspas escapadas). */
+function exportTracesCsv(rows: Record<string, unknown>[]) {
+  if (rows.length === 0) return;
+  const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `monitoramento-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function MonitoringPage() {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [agentFilter, setAgentFilter] = useState<string>('all');
   const [traceFilters, setTraceFilters] = useState<TraceFilters>(EMPTY_FILTERS);
-  const { data: agentsList = [] } = useQuery({
+  const { data: agentsResult = { data: [], total: 0 } } = useQuery({
     queryKey: ['agents_list_monitoring'],
-    queryFn: getAgentsForFilter,
+    queryFn: () => getAgentsForFilter(),
   });
+  const agentsList = agentsResult.data;
   const { data: traces = [], isLoading } = useQuery({
     queryKey: ['agent_traces', agentFilter],
     queryFn: () => getAgentTraces({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
@@ -90,17 +105,23 @@ export default function MonitoringPage() {
     queryFn: () => getSessions({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
   });
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
-  const { data: sessionTraces = [] } = useQuery({
+  const { data: sessionTracesResult = { data: [], total: 0 } } = useQuery({
     queryKey: ['session_traces', expandedSessionId],
     enabled: !!expandedSessionId,
-    queryFn: () => (expandedSessionId ? getSessionTraces(expandedSessionId) : Promise.resolve([])),
+    queryFn: () =>
+      expandedSessionId
+        ? getSessionTraces(expandedSessionId)
+        : Promise.resolve({ data: [], total: 0 }),
   });
+  const sessionTraces = sessionTracesResult.data;
   const [expandedTraceId, setExpandedTraceId] = useState<string | null>(null);
-  const { data: traceEvents = [] } = useQuery({
+  const { data: traceEventsResult = { data: [], total: 0 } } = useQuery({
     queryKey: ['trace_events', expandedTraceId],
     enabled: !!expandedTraceId,
-    queryFn: () => (expandedTraceId ? getTraceEvents(expandedTraceId) : Promise.resolve([])),
+    queryFn: () =>
+      expandedTraceId ? getTraceEvents(expandedTraceId) : Promise.resolve({ data: [], total: 0 }),
   });
+  const traceEvents = traceEventsResult.data;
   const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
     queryKey: ['alerts'],
     queryFn: () => getAlerts({}),
@@ -201,11 +222,21 @@ export default function MonitoringPage() {
                     {String(a.name)}
                   </SelectItem>
                 ))}
+                {agentsResult.total > agentsList.length && (
+                  <p className="px-2 py-1.5 text-meta text-muted-foreground">
+                    Mostrando {agentsList.length} de {agentsResult.total} agentes
+                  </p>
+                )}
               </SelectContent>
             </Select>
             <Button
               variant="outline"
               size="lg"
+              disabled={filteredTraces.length === 0}
+              onClick={() => {
+                exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
+                toast.success(`${filteredTraces.length} traces exportados`);
+              }}
               className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
             >
               <BarChart3 className="h-5 w-5" /> Exportar Dados
@@ -578,6 +609,12 @@ export default function MonitoringPage() {
                                     )}
                                   </div>
                                 ))}
+                                {traceEventsResult.total > traceEvents.length && (
+                                  <p className="text-meta text-muted-foreground">
+                                    Mostrando {traceEvents.length} de {traceEventsResult.total}{' '}
+                                    eventos
+                                  </p>
+                                )}
                               </div>
                             )}
                             {expandedTraceId === st.id && (

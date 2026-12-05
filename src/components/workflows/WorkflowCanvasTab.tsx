@@ -1,14 +1,31 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { InfoHint } from '@/components/shared/InfoHint';
-import { WorkflowCanvas, type CanvasNode, type CanvasEdge } from '@/components/workflows/WorkflowCanvas';
+import {
+  WorkflowCanvas,
+  type CanvasNode,
+  type CanvasEdge,
+} from '@/components/workflows/WorkflowCanvas';
 import { WorkflowTemplatesGallery } from '@/components/workflows/WorkflowTemplatesGallery';
 import { useWorkflowPersistence } from '@/hooks/use-workflow-persistence';
 import { useWorkflowKeyboard } from '@/hooks/useWorkflowKeyboard';
@@ -38,19 +55,39 @@ export function WorkflowCanvasTab() {
   const [canvasName, setCanvasName] = useState('Meu Pipeline');
   const persistence = useWorkflowPersistence();
 
-  const handleSave = async () => {
-    if (!canvasName.trim()) { toast.error('Nome é obrigatório'); return; }
-    const id = await persistence.saveCanvas(canvasName, canvasNodes, canvasEdges, persistence.selectedId);
-    if (id) persistence.setSelectedId(id);
-  };
+  const { saveCanvas, setSelectedId, selectedId } = persistence;
+
+  const handleSave = useCallback(
+    async (opcoes?: { silencioso?: boolean }) => {
+      if (!canvasName.trim()) {
+        toast.error('Nome é obrigatório');
+        return;
+      }
+      const id = await saveCanvas(canvasName, canvasNodes, canvasEdges, selectedId, opcoes);
+      if (id) setSelectedId(id);
+    },
+    [canvasName, canvasNodes, canvasEdges, selectedId, saveCanvas, setSelectedId],
+  );
 
   useWorkflowKeyboard({ onSave: handleSave });
 
+  // Etapa 242 do docs/qa/04-PLANO.md (HK-LOOP-01): `watchValue` era um literal de
+  // objeto — identidade nova a cada render — e o efeito do hook tem deps nele. Como
+  // `fetchWorkflows` do proprio save derruba um render novo, o timer de 3s rearmava
+  // sem parar: gravacao continua em `workflows` e `workflow_steps` a cada 3s, com
+  // toast a cada ciclo. `nodes`/`edges` sao recriados pelo ReactFlow a cada arraste,
+  // entao `useMemo` com eles nas deps nao estabilizaria nada — a string compara por
+  // valor e corta o laco na raiz.
+  const watchValue = useMemo(
+    () => JSON.stringify({ nodes: canvasNodes, edges: canvasEdges, name: canvasName }),
+    [canvasNodes, canvasEdges, canvasName],
+  );
+
   const { lastSavedAt: autosavedAt, isSaving: autoSaving } = useWorkflowAutosave({
-    watchValue: { nodes: canvasNodes, edges: canvasEdges, name: canvasName },
+    watchValue,
     enabled: !!persistence.selectedId,
     delay: 3000,
-    onSave: handleSave,
+    onSave: useCallback(() => handleSave({ silencioso: true }), [handleSave]),
   });
 
   const handleLoad = async (workflowId: string) => {
@@ -78,23 +115,45 @@ export function WorkflowCanvasTab() {
   return (
     <div className="space-y-4">
       <InfoHint title="Canvas de Orquestração">
-        Arraste nodes para posicionar, conecte-os pelo ponto azul à direita. Clique numa linha
-        para removê-la. Salve seu pipeline no banco de dados para reutilizá-lo.
+        Arraste nodes para posicionar, conecte-os pelo ponto azul à direita. Clique numa linha para
+        removê-la. Salve seu pipeline no banco de dados para reutilizá-lo.
       </InfoHint>
 
       <div className="flex items-center gap-3 flex-wrap">
-        <Input value={canvasName} onChange={(e) => setCanvasName(e.target.value)} placeholder="Nome do pipeline" className="max-w-[220px] bg-secondary/50 text-body-sm" />
+        <Input
+          value={canvasName}
+          onChange={(e) => setCanvasName(e.target.value)}
+          placeholder="Nome do pipeline"
+          className="max-w-[220px] bg-secondary/50 text-body-sm"
+        />
         <WorkflowTemplatesGallery />
-        <Button size="sm" className="gap-1.5" onClick={handleSave} disabled={persistence.saving}>
-          {persistence.saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+        <Button
+          size="sm"
+          className="gap-1.5"
+          onClick={() => handleSave()}
+          disabled={persistence.saving}
+        >
+          {persistence.saving ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Save className="h-3.5 w-3.5" />
+          )}
           {persistence.selectedId ? 'Atualizar' : 'Salvar'}
         </Button>
         {persistence.selectedId && (
           <span className="text-meta text-muted-foreground flex items-center gap-1">
             {autoSaving ? (
-              <><Loader2 className="h-3 w-3 animate-spin" /> Salvando...</>
+              <>
+                <Loader2 className="h-3 w-3 animate-spin" /> Salvando...
+              </>
             ) : autosavedAt ? (
-              <><CheckCircle className="h-3 w-3 text-nexus-emerald" /> Auto-salvo {new Date(autosavedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</>
+              <>
+                <CheckCircle className="h-3 w-3 text-nexus-emerald" /> Auto-salvo{' '}
+                {new Date(autosavedAt).toLocaleTimeString('pt-BR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </>
             ) : (
               <span className="opacity-50">⌘S salva · auto-save 3s</span>
             )}
@@ -109,7 +168,9 @@ export function WorkflowCanvasTab() {
             </SelectTrigger>
             <SelectContent>
               {persistence.workflows.map((wf) => (
-                <SelectItem key={wf.id} value={wf.id}>{wf.name}</SelectItem>
+                <SelectItem key={wf.id} value={wf.id}>
+                  {wf.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -117,21 +178,35 @@ export function WorkflowCanvasTab() {
 
         {persistence.selectedId && (
           <>
-            <Badge variant="outline" className="text-meta border-primary/30 text-primary">Salvo no banco</Badge>
+            <Badge variant="outline" className="text-meta border-primary/30 text-primary">
+              Salvo no banco
+            </Badge>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="ghost" className="gap-1.5 text-destructive hover:text-destructive">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1.5 text-destructive hover:text-destructive"
+                >
                   <Trash2 className="h-3.5 w-3.5" /> Deletar
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Deletar workflow?</AlertDialogTitle>
-                  <AlertDialogDescription>Esta ação é irreversível. O workflow será removido permanentemente do banco de dados.</AlertDialogDescription>
+                  <AlertDialogDescription>
+                    Esta ação é irreversível. O workflow será removido permanentemente do banco de
+                    dados.
+                  </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDeleteWorkflow} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Deletar</AlertDialogAction>
+                  <AlertDialogAction
+                    onClick={handleDeleteWorkflow}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Deletar
+                  </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

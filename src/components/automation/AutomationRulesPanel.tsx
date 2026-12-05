@@ -1,5 +1,13 @@
+/**
+ * Regras de automacao (gatilho -> acao) com historico de execucao.
+ *
+ * Era a pagina de `/automations`, que nenhuma porta de entrada alcancava. Virou aba
+ * do Centro de Automacao porque os 9 paineis de la NAO cobrem regras: nenhum deles
+ * importa `useAutomationRules` nem toca em `automation_rules`/`automation_logs`.
+ *
+ * Sem `PageHeader`: o titulo e o botao "Nova Regra" sao da secao da aba, nao da pagina.
+ */
 import { useState } from 'react';
-import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +40,7 @@ const ACTIONS: { value: ActionType; label: string }[] = [
   { value: 'webhook', label: 'Webhook' },
 ];
 
-export default function AutomationsPage() {
+export function AutomationRulesPanel() {
   const { data: workspaceId } = useWorkspaceId();
   const wsId = workspaceId ?? null;
   const { rules, logs, loading, createRule, toggleRule, deleteRule, runRule } = useAutomationRules(wsId);
@@ -62,63 +70,65 @@ export default function AutomationsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
-        title="🤖 Automações"
-        description="Crie regras que disparam análises DISC, EQ e Viés automaticamente"
-        actions={
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button><Plus className="h-4 w-4 mr-2" />Nova Regra</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader><DialogTitle>Nova Regra de Automação</DialogTitle></DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label>Nome</Label>
-                  <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex.: Analisar interações longas" />
-                </div>
-                <div>
-                  <Label>Descrição</Label>
-                  <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Gatilho</Label>
-                    <Select value={form.trigger_type} onValueChange={(v) => setForm({ ...form, trigger_type: v as TriggerType })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{TRIGGERS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Ação</Label>
-                    <Select value={form.action_type} onValueChange={(v) => setForm({ ...form, action_type: v as ActionType })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{ACTIONS.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                {form.trigger_type === 'interaction_length' && (
-                  <div>
-                    <Label>Tamanho mínimo (caracteres)</Label>
-                    <Input type="number" value={form.min_length} onChange={(e) => setForm({ ...form, min_length: Number(e.target.value) })} />
-                  </div>
-                )}
-                {form.action_type === 'webhook' && (
-                  <div>
-                    <Label>URL do Webhook</Label>
-                    <Input value={form.webhook_url} onChange={(e) => setForm({ ...form, webhook_url: e.target.value })} placeholder="https://..." />
-                  </div>
-                )}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-title-sm font-semibold">Regras de automação</h2>
+          <p className="text-meta text-muted-foreground">
+            Disparam análises DISC, EQ e Viés a partir de gatilhos
+          </p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button><Plus className="h-4 w-4 mr-2" />Nova Regra</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader><DialogTitle>Nova Regra de Automação</DialogTitle></DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label>Nome</Label>
+                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex.: Analisar interações longas" />
               </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-                <Button onClick={submit} disabled={!form.name.trim()}>Criar</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        }
-      />
+              <div>
+                <Label>Descrição</Label>
+                <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Gatilho</Label>
+                  <Select value={form.trigger_type} onValueChange={(v) => setForm({ ...form, trigger_type: v as TriggerType })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{TRIGGERS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Ação</Label>
+                  <Select value={form.action_type} onValueChange={(v) => setForm({ ...form, action_type: v as ActionType })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{ACTIONS.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+              {form.trigger_type === 'interaction_length' && (
+                <div>
+                  <Label>Tamanho mínimo (caracteres)</Label>
+                  <Input type="number" value={form.min_length} onChange={(e) => setForm({ ...form, min_length: Number(e.target.value) })} />
+                </div>
+              )}
+              {form.action_type === 'webhook' && (
+                <div>
+                  <Label>URL do Webhook</Label>
+                  <Input value={form.webhook_url} onChange={(e) => setForm({ ...form, webhook_url: e.target.value })} placeholder="https://..." />
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button onClick={submit} disabled={!form.name.trim()}>Criar</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
 
       <Tabs defaultValue="rules">
         <TabsList>

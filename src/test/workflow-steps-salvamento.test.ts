@@ -45,8 +45,11 @@ function stepsTable({
   delErr = null,
   insErr = null,
 }: { delErr?: ErroSimulado; insErr?: ErroSimulado } = {}) {
+  // `.range()` encerra a cadeia (etapa 256): o teto de passos vem depois do
+  // `.order()`, então o mock precisa devolver o resultado no range também.
   const selectChain: Record<string, unknown> = {
-    order: async () => ({ data: [], error: null }),
+    order: () => selectChain,
+    range: async () => ({ data: [], error: null }),
   };
   selectChain.eq = () => selectChain;
   return {

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 
 export interface EvalItem {
@@ -60,7 +60,7 @@ export function useEvalDatasets(agentId?: string) {
   return useQuery({
     queryKey: ['eval-datasets', agentId],
     queryFn: async () => {
-      let q = supabase.from('agent_eval_datasets').select('*').order('created_at', { ascending: false });
+      let q = supabaseExternal.from('agent_eval_datasets').select('*').order('created_at', { ascending: false });
       if (agentId) q = q.or(`agent_id.eq.${agentId},agent_id.is.null`);
       const { data, error } = await q;
       if (error) throw error;
@@ -73,7 +73,7 @@ export function useEvalRuns(agentId?: string) {
   return useQuery({
     queryKey: ['eval-runs', agentId],
     queryFn: async () => {
-      let q = supabase.from('agent_eval_runs').select('*').order('created_at', { ascending: false });
+      let q = supabaseExternal.from('agent_eval_runs').select('*').order('created_at', { ascending: false });
       if (agentId) q = q.eq('agent_id', agentId);
       const { data, error } = await q.limit(50);
       if (error) throw error;
@@ -87,7 +87,7 @@ export function useEvalResults(runId: string | null) {
     queryKey: ['eval-results', runId],
     queryFn: async () => {
       if (!runId) return [];
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agent_eval_results')
         .select('*')
         .eq('run_id', runId)
@@ -103,9 +103,9 @@ export function useCreateEvalDataset() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { workspace_id: string; agent_id?: string; name: string; description?: string; items: EvalItem[] }) => {
-      const user = (await supabase.auth.getUser()).data.user;
+      const user = (await supabaseExternal.auth.getUser()).data.user;
       if (!user) throw new Error('Não autenticado');
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agent_eval_datasets')
         .insert({
           workspace_id: input.workspace_id,
@@ -132,7 +132,7 @@ export function useDeleteEvalDataset() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('agent_eval_datasets').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('agent_eval_datasets').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -146,7 +146,7 @@ export function useRunEval() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { dataset_id: string; agent_id: string }) => {
-      const { data, error } = await supabase.functions.invoke('agent-eval-runner', {
+      const { data, error } = await supabaseExternal.functions.invoke('agent-eval-runner', {
         body: input,
       });
       if (error) throw error;

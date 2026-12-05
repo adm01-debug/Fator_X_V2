@@ -6,7 +6,13 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 import { useAgents } from '@/hooks/use-data';
@@ -31,7 +37,9 @@ export default function WidgetBuilderPage() {
   const [agentId, setAgentId] = useState<string>('');
   const [title, setTitle] = useState('Assistente Nexus');
   const [subtitle, setSubtitle] = useState('Como posso te ajudar hoje?');
-  const [greeting, setGreeting] = useState('Olá! 👋 Sou o assistente virtual. Pergunte-me qualquer coisa.');
+  const [greeting, setGreeting] = useState(
+    'Olá! 👋 Sou o assistente virtual. Pergunte-me qualquer coisa.',
+  );
   const [fromColor, setFromColor] = useState('#4D96FF');
   const [toColor, setToColor] = useState('#6BCB77');
   const [position, setPosition] = useState('bottom-right');
@@ -63,7 +71,7 @@ export default function WidgetBuilderPage() {
     toast.success('Código embed copiado para a área de transferência');
   };
 
-  const applyPreset = (p: typeof PRESETS[number]) => {
+  const applyPreset = (p: (typeof PRESETS)[number]) => {
     setFromColor(p.from);
     setToColor(p.to);
     toast.success(`Tema "${p.label}" aplicado`);
@@ -83,7 +91,6 @@ export default function WidgetBuilderPage() {
         description="Construa um widget de chat embarcável para seu site com preview em tempo real"
       />
 
-
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         {/* Config */}
         <div className="xl:col-span-2 space-y-6">
@@ -97,10 +104,14 @@ export default function WidgetBuilderPage() {
               <div className="space-y-2">
                 <Label>Agente</Label>
                 <Select value={agentId} onValueChange={setAgentId} disabled={isLoading}>
-                  <SelectTrigger><SelectValue placeholder="Selecione um agente" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione um agente" />
+                  </SelectTrigger>
                   <SelectContent>
                     {agents.map((a) => (
-                      <SelectItem key={a.id} value={a.id}>{a.avatar_emoji ?? '🤖'} {a.name}</SelectItem>
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.avatar_emoji ?? '🤖'} {a.name}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -113,29 +124,46 @@ export default function WidgetBuilderPage() {
 
               <div className="space-y-2">
                 <Label>Subtítulo</Label>
-                <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} maxLength={80} />
+                <Input
+                  value={subtitle}
+                  onChange={(e) => setSubtitle(e.target.value)}
+                  maxLength={80}
+                />
               </div>
 
               <div className="space-y-2">
                 <Label>Mensagem de boas-vindas</Label>
-                <Textarea value={greeting} onChange={(e) => setGreeting(e.target.value)} rows={3} maxLength={280} />
+                <Textarea
+                  value={greeting}
+                  onChange={(e) => setGreeting(e.target.value)}
+                  rows={3}
+                  maxLength={280}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Posição</Label>
                   <Select value={position} onValueChange={setPosition}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       {POSITIONS.map((p) => (
-                        <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                        <SelectItem key={p.value} value={p.value}>
+                          {p.label}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
                   <Label>Emoji do botão</Label>
-                  <Input value={buttonEmoji} onChange={(e) => setButtonEmoji(e.target.value.slice(0, 2))} className="text-center text-xl" />
+                  <Input
+                    value={buttonEmoji}
+                    onChange={(e) => setButtonEmoji(e.target.value.slice(0, 2))}
+                    className="text-center text-xl"
+                  />
                 </div>
               </div>
             </CardContent>
@@ -165,15 +193,33 @@ export default function WidgetBuilderPage() {
                 <div className="space-y-2">
                   <Label>Cor inicial</Label>
                   <div className="flex gap-2">
-                    <Input type="color" value={fromColor} onChange={(e) => setFromColor(e.target.value)} className="w-14 h-10 p-1" />
-                    <Input value={fromColor} onChange={(e) => setFromColor(e.target.value)} className="font-mono text-meta" />
+                    <Input
+                      type="color"
+                      value={fromColor}
+                      onChange={(e) => setFromColor(e.target.value)}
+                      className="w-14 h-10 p-1"
+                    />
+                    <Input
+                      value={fromColor}
+                      onChange={(e) => setFromColor(e.target.value)}
+                      className="font-mono text-meta"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label>Cor final</Label>
                   <div className="flex gap-2">
-                    <Input type="color" value={toColor} onChange={(e) => setToColor(e.target.value)} className="w-14 h-10 p-1" />
-                    <Input value={toColor} onChange={(e) => setToColor(e.target.value)} className="font-mono text-meta" />
+                    <Input
+                      type="color"
+                      value={toColor}
+                      onChange={(e) => setToColor(e.target.value)}
+                      className="w-14 h-10 p-1"
+                    />
+                    <Input
+                      value={toColor}
+                      onChange={(e) => setToColor(e.target.value)}
+                      className="font-mono text-meta"
+                    />
                   </div>
                 </div>
               </div>
@@ -185,10 +231,16 @@ export default function WidgetBuilderPage() {
         <div className="xl:col-span-3 space-y-6">
           <Tabs defaultValue="preview">
             <TabsList className="bg-muted/50 p-1 rounded-xl h-11">
-              <TabsTrigger value="preview" className="rounded-lg gap-2 font-bold data-[state=active]:bg-card">
+              <TabsTrigger
+                value="preview"
+                className="rounded-lg gap-2 font-bold data-[state=active]:bg-card"
+              >
                 <Eye className="h-4 w-4" /> Preview
               </TabsTrigger>
-              <TabsTrigger value="embed" className="rounded-lg gap-2 font-bold data-[state=active]:bg-card">
+              <TabsTrigger
+                value="embed"
+                className="rounded-lg gap-2 font-bold data-[state=active]:bg-card"
+              >
                 <Code2 className="h-4 w-4" /> Código embed
               </TabsTrigger>
             </TabsList>
@@ -204,7 +256,9 @@ export default function WidgetBuilderPage() {
                   </div>
 
                   {/* Widget preview */}
-                  <div className={`absolute ${positionStyles[position]} flex flex-col items-end gap-3`}>
+                  <div
+                    className={`absolute ${positionStyles[position]} flex flex-col items-end gap-3`}
+                  >
                     <div
                       className="w-[340px] rounded-2xl shadow-nexus-2xl overflow-hidden border border-border/60 bg-card animate-in fade-in slide-in-from-bottom-4"
                       style={{ display: agentId ? 'block' : 'none' }}
@@ -234,10 +288,23 @@ export default function WidgetBuilderPage() {
                         </div>
                       </div>
                       <div className="p-3 border-t border-border/50 bg-background flex gap-2">
-                        <Input placeholder="Digite sua mensagem..." className="h-9" disabled />
-                        <Button size="sm" style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }} className="text-white h-9">
+                        {/* Mockup visual do widget: o chat de verdade roda no site hospedeiro
+                            via /widget-proxy, entao estes controles nao sao interativos aqui. */}
+                        <Input
+                          placeholder="Digite sua mensagem..."
+                          className="h-9"
+                          disabled
+                          aria-label="Campo de mensagem (preview)"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex items-center justify-center rounded-md px-3 h-9 text-meta font-semibold text-white opacity-70"
+                          style={{
+                            background: `linear-gradient(135deg, ${fromColor}, ${toColor})`,
+                          }}
+                        >
                           Enviar
-                        </Button>
+                        </span>
                       </div>
                     </div>
 
@@ -269,11 +336,12 @@ export default function WidgetBuilderPage() {
                 </CardHeader>
                 <CardContent>
                   <pre className="bg-muted/60 rounded-xl p-4 text-meta font-mono overflow-x-auto whitespace-pre-wrap break-all border border-border/60">
-{embedCode}
+                    {embedCode}
                   </pre>
                   {!agentId && (
                     <p className="text-meta text-nexus-amber mt-3">
-                      ⚠ Selecione um agente antes de copiar — o código atual contém apenas o placeholder <code>AGENT_ID</code>.
+                      ⚠ Selecione um agente antes de copiar — o código atual contém apenas o
+                      placeholder <code>AGENT_ID</code>.
                     </p>
                   )}
                 </CardContent>
@@ -284,7 +352,9 @@ export default function WidgetBuilderPage() {
                   <CardTitle className="text-title-sm">URL do widget</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <code className="text-meta font-mono text-muted-foreground break-all">{widgetUrl}</code>
+                  <code className="text-meta font-mono text-muted-foreground break-all">
+                    {widgetUrl}
+                  </code>
                 </CardContent>
               </Card>
             </TabsContent>

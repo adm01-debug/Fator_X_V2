@@ -20,6 +20,9 @@ import { ptBR } from 'date-fns/locale';
 
 export default function OncallPage() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [entries, setEntries] = useState<OncallEntry[]>([]);
   const [current, setCurrent] = useState<Array<{ user_id: string; user_name?: string; user_email?: string; escalation_order: number; ends_at: string }>>([]);
@@ -28,7 +31,7 @@ export default function OncallPage() {
   const [form, setForm] = useState({ user_name: '', user_email: '', starts_at: '', ends_at: '', escalation_order: 1, notes: '' });
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     (async () => {
       try {
         const wid = await getWorkspaceId();
@@ -40,7 +43,7 @@ export default function OncallPage() {
       } catch (e) { logger.error('load oncall failed', e); }
       finally { setLoading(false); }
     })();
-  }, [user]);
+  }, [userId]);
 
   const refresh = async () => {
     if (!workspaceId) return;

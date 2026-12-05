@@ -51,8 +51,8 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
   const loadAgents = async () => {
     const agents = await listAgentsForSelect();
     setAgents(agents);
-    const ds = await listEvaluationDatasets();
-    setDatasets(ds ?? []);
+    const { data: ds } = await listEvaluationDatasets();
+    setDatasets((ds ?? []) as typeof datasets);
   };
 
   const handleCreate = async () => {
@@ -83,10 +83,15 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
         agent_id: result.data.agentId,
         dataset_id: result.data.datasetId ?? '',
         workspace_id: wsId,
-        status: 'running',
+        // Etapa 180: `queued` é o default da coluna no banco e descreve a verdade — o run
+        // foi criado e só sai da fila se houver dataset para executar.
+        status: 'queued',
       });
 
       if (result.data.datasetId) {
+        // Só com dataset há execução de verdade; `running` passa a significar exatamente
+        // isso e é marcado aqui, não na criação (etapa 180 do `docs/qa/04-PLANO.md`).
+        await updateEvaluationRun(evalRun.id, { status: 'running' });
         if (result.data.useJudge) {
           toast.info('Avaliando via LLM-as-Judge...');
           try {
@@ -125,7 +130,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
           }
         }
       } else {
-        toast.success('Avaliação criada (sem dataset — execute manualmente)');
+        toast.success('Avaliação criada em fila — escolha um dataset para executar');
       }
       setOpen(false);
       setName('');

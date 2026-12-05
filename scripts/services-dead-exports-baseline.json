@@ -1,0 +1,6 @@
+{
+  "categoriaI": 90,
+  "atualizadoEm": "2026-12-05",
+  "etapa": 206,
+  "nota": "Export de valor em src/services/ (fora de types/ e presets/) sem nenhuma referencia fora do proprio arquivo. O guard da etapa 207 reprova quando este numero SOBE. Baixe o numero a cada limpeza; nunca suba para destravar uma PR."
+}

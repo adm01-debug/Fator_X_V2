@@ -17,6 +17,7 @@ import { listSkills } from '@/services/skillsRegistryService';
 import { recommendSkills } from '@/services/skillRecommenderService';
 import { resolveQuickTypeTemplateIds } from '@/services/quickTypeTemplateMap';
 import { fetchAggregatedTemplateSkillLinks } from '@/services/templateSkillLinkService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface StepQuickSkillsProps {
   mission: string;
@@ -34,11 +35,17 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
     return () => clearTimeout(t);
   }, [mission]);
 
-  const { data: allSkills } = useQuery({
+  const {
+    data: allSkills,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['skills_all_for_recs'],
     queryFn: () => listSkills({ limit: 100 }),
     staleTime: 60_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Templates da galeria equivalentes ao tipo escolhido no wizard rápido.
   const templateIds = useMemo(() => resolveQuickTypeTemplateIds(role ?? ''), [role]);
@@ -100,115 +107,118 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-start gap-3">
-        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-          <Wrench className="h-5 w-5 text-primary" />
-        </div>
-        <div>
-          <h2 className="text-title-sm font-heading font-semibold text-foreground">Skills</h2>
-          <p className="text-body-sm text-muted-foreground">
-            Instale habilidades do marketplace — separadas das Ferramentas nativas e MCP.
-            Recomendações são calculadas a partir da missão do agente.
-          </p>
-        </div>
-      </div>
-
-      {capGuard && capGuard.effectiveAdds > 0 && capGuard.headroomAfter <= 5 && (
-        <div
-          className={cn(
-            'rounded-xl border p-3 text-body-sm flex items-start gap-2',
-            capGuard.additionalDropped > 0
-              ? 'border-destructive/40 bg-destructive/10 text-destructive'
-              : 'border-warning/40 bg-warning/10 text-foreground',
-          )}
-          role="status"
-        >
-          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-          <div className="space-y-1">
-            <p className="font-medium">
-              {capGuard.projectedSlots}/{MAX_PROMPT_SKILLS} slots do prompt
+    <>
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
+      <div className="space-y-5">
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+            <Wrench className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h2 className="text-title-sm font-heading font-semibold text-foreground">Skills</h2>
+            <p className="text-body-sm text-muted-foreground">
+              Instale habilidades do marketplace — separadas das Ferramentas nativas e MCP.
+              Recomendações são calculadas a partir da missão do agente.
             </p>
-            <p className="text-muted-foreground">{capGuard.message}</p>
-            {capGuard.additionalDropped > 0 && (
-              <Button type="button" size="sm" variant="outline" onClick={handleTrimToCap}>
-                Manter só o que cabe
-              </Button>
-            )}
           </div>
         </div>
-      )}
 
-      {inherited.length > 0 && (
-        <section className="rounded-xl border border-nexus-purple/30 bg-nexus-purple/5 p-4 space-y-3">
-          <header className="flex items-start justify-between gap-3">
+        {capGuard && capGuard.effectiveAdds > 0 && capGuard.headroomAfter <= 5 && (
+          <div
+            className={cn(
+              'rounded-xl border p-3 text-body-sm flex items-start gap-2',
+              capGuard.additionalDropped > 0
+                ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                : 'border-warning/40 bg-warning/10 text-foreground',
+            )}
+            role="status"
+          >
+            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
             <div className="space-y-1">
-              <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-nexus-purple" />
-                Herdadas de blueprints equivalentes
-              </h3>
-              <p className="text-meta text-muted-foreground">
-                Vínculos já curados para os templates da galeria com o mesmo perfil.
+              <p className="font-medium">
+                {capGuard.projectedSlots}/{MAX_PROMPT_SKILLS} slots do prompt
               </p>
+              <p className="text-muted-foreground">{capGuard.message}</p>
+              {capGuard.additionalDropped > 0 && (
+                <Button type="button" size="sm" variant="outline" onClick={handleTrimToCap}>
+                  Manter só o que cabe
+                </Button>
+              )}
             </div>
-            <Button type="button" size="sm" variant="outline" onClick={handleInstallInherited}>
-              Selecionar todas
-            </Button>
-          </header>
+          </div>
+        )}
 
-          <ul className="space-y-2">
-            {inherited.map((l) => (
-              <li key={l.skillId} className="flex items-start gap-3">
-                <Checkbox
-                  id={`inherited-${l.skillId}`}
-                  checked={selectedIds.includes(l.skillId)}
-                  onCheckedChange={() => handleSelect(l.skillId)}
-                  aria-label={`Instalar skill ${l.skillName}`}
-                  className="mt-0.5"
-                />
-                <label
-                  htmlFor={`inherited-${l.skillId}`}
-                  className="flex-1 cursor-pointer space-y-0.5"
-                >
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-body-sm font-semibold text-foreground">
-                      {l.skillName}
+        {inherited.length > 0 && (
+          <section className="rounded-xl border border-nexus-purple/30 bg-nexus-purple/5 p-4 space-y-3">
+            <header className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-nexus-purple" />
+                  Herdadas de blueprints equivalentes
+                </h3>
+                <p className="text-meta text-muted-foreground">
+                  Vínculos já curados para os templates da galeria com o mesmo perfil.
+                </p>
+              </div>
+              <Button type="button" size="sm" variant="outline" onClick={handleInstallInherited}>
+                Selecionar todas
+              </Button>
+            </header>
+
+            <ul className="space-y-2">
+              {inherited.map((l) => (
+                <li key={l.skillId} className="flex items-start gap-3">
+                  <Checkbox
+                    id={`inherited-${l.skillId}`}
+                    checked={selectedIds.includes(l.skillId)}
+                    onCheckedChange={() => handleSelect(l.skillId)}
+                    aria-label={`Instalar skill ${l.skillName}`}
+                    className="mt-0.5"
+                  />
+                  <label
+                    htmlFor={`inherited-${l.skillId}`}
+                    className="flex-1 cursor-pointer space-y-0.5"
+                  >
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-body-sm font-semibold text-foreground">
+                        {l.skillName}
+                      </span>
+                      {l.origin === 'manual' && (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 text-[9px] uppercase font-bold border-nexus-purple/40 text-nexus-purple"
+                        >
+                          <Pin className="h-2.5 w-2.5" /> Curadoria
+                        </Badge>
+                      )}
+                      {l.templateCount > 1 && (
+                        <Badge variant="secondary" className="text-[9px] font-bold">
+                          {l.templateCount} blueprints
+                        </Badge>
+                      )}
                     </span>
-                    {l.origin === 'manual' && (
-                      <Badge
-                        variant="outline"
-                        className="gap-1 text-[9px] uppercase font-bold border-nexus-purple/40 text-nexus-purple"
-                      >
-                        <Pin className="h-2.5 w-2.5" /> Curadoria
-                      </Badge>
-                    )}
-                    {l.templateCount > 1 && (
-                      <Badge variant="secondary" className="text-[9px] font-bold">
-                        {l.templateCount} blueprints
-                      </Badge>
-                    )}
-                  </span>
-                  <span className="block text-meta text-muted-foreground">{l.reason}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                    <span className="block text-meta text-muted-foreground">{l.reason}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      <SkillRecommendationsCard
-        recommendations={recommendations}
-        selectedIds={selectedIds}
-        onSelect={handleSelect}
-        onInstallAll={handleInstallAll}
-      />
+        <SkillRecommendationsCard
+          recommendations={recommendations}
+          selectedIds={selectedIds}
+          onSelect={handleSelect}
+          onInstallAll={handleInstallAll}
+        />
 
-      <SkillsPickerPanel
-        selectedIds={selectedIds}
-        onChange={onChange}
-        recommendedIds={Array.from(new Set([...recommendedIds, ...inheritedIds]))}
-        emptyDescription="Nenhuma skill disponível — publique uma no /skills/composer."
-      />
-    </div>
+        <SkillsPickerPanel
+          selectedIds={selectedIds}
+          onChange={onChange}
+          recommendedIds={Array.from(new Set([...recommendedIds, ...inheritedIds]))}
+          emptyDescription="Nenhuma skill disponível — publique uma no /skills/composer."
+        />
+      </div>
+    </>
   );
 }

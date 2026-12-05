@@ -28,15 +28,30 @@ export interface EvolutionReport {
   skills_discovered: AgentSkill[];
   improvements_suggested: string[];
   failure_patterns: string[];
+  /** Quantos traces entraram na análise (o que foi lido, não o que existe). */
+  traces_analisados: number;
+  /** true quando a janela tem mais traces que o teto: o relatório é parcial. */
+  parcial: boolean;
 }
 
+/**
+ * Teto de traces lidos por janela de evolução. É **agregação** — paginar daria
+ * contagem de erro errada com cara de certa —, então o teto vem com o sinal
+ * `parcial` para a tela poder dizer que o relatório é de uma amostra.
+ */
+export const TRACES_WINDOW_CAP = 5000;
+
 // Get agent's learned skills (Skillbook)
-export async function getSkillbook(agentId: string): Promise<AgentSkill[]> {
+export async function getSkillbook(
+  agentId: string,
+  limit = 500,
+): Promise<AgentSkill[]> {
   const { data, error } = await supabaseExternal
     .from('agent_skills')
     .select('*')
     .eq('agent_id', agentId)
-    .order('confidence', { ascending: false });
+    .order('confidence', { ascending: false })
+    .range(0, limit - 1);
   if (error) throw error;
   return (data ?? []) as AgentSkill[];
 }
@@ -49,48 +64,47 @@ export async function learnSkill(
   pattern: string,
   _traceId?: string,
 ): Promise<AgentSkill> {
-  const { data, error } = await supabaseExternal
-    .from('agent_skills')
-    .upsert(
-      {
-        agent_id: agentId,
-        skill_name: skillName,
-        description,
-        pattern,
-        success_count: 1,
-        failure_count: 0,
-        confidence: 0.6,
-        source_trace_id: _traceId ?? null,
-      },
-      { onConflict: 'agent_id,skill_name' },
-    )
-    .select()
-    .single();
+  // Etapa 186: escrita atômica na RPC (`learn_agent_skill`). O upsert anterior
+  // dependia de um índice único (agent_id, skill_name) que não existia na tabela.
+  const { data, error } = await supabaseExternal.rpc('learn_agent_skill', {
+    p_agent_id: agentId,
+    p_skill_name: skillName,
+    p_description: description,
+    p_pattern: pattern,
+    p_trace_id: _traceId ?? null,
+  });
   if (error) throw error;
-  return data as AgentSkill;
+  return data as unknown as AgentSkill;
 }
 
 // Update skill confidence after execution
-export async function updateSkillOutcome(skillId: string, success: boolean): Promise<void> {
-  const { data: skill } = await supabaseExternal
-    .from('agent_skills')
-    .select('*')
-    .eq('id', skillId)
-    .single();
-
-  if (skill) {
-    const newSuccess = (skill.success_count ?? 0) + (success ? 1 : 0);
-    const newFailure = (skill.failure_count ?? 0) + (success ? 0 : 1);
-    const confidence = newSuccess / (newSuccess + newFailure);
-    await supabaseExternal
+export async function updateSkillOutcome(
+  skillId: string,
+  success: boolean,
+  skillName?: string,
+  agentId?: string,
+): Promise<void> {
+  // Etapa 186: cálculo de confiança no banco (sem ler-e-escrever no cliente, que
+  // perdia contagem com duas execuções simultâneas). Sem nome/agente, resolve pela
+  // própria linha da habilidade.
+  let name = skillName;
+  let agent = agentId;
+  if (!name || !agent) {
+    const { data: skill } = await supabaseExternal
       .from('agent_skills')
-      .update({
-        success_count: newSuccess,
-        failure_count: newFailure,
-        confidence,
-      })
-      .eq('id', skillId);
+      .select('agent_id, skill_name')
+      .eq('id', skillId)
+      .single();
+    if (!skill) return;
+    name = name ?? (skill.skill_name as string);
+    agent = agent ?? (skill.agent_id as string);
   }
+  const { error: outcomeError } = await supabaseExternal.rpc('record_agent_skill_outcome', {
+    p_agent_id: agent,
+    p_skill_name: name,
+    p_success: success,
+  });
+  if (outcomeError) throw outcomeError;
 }
 
 // Self-reflection: analyze traces and generate evolution report
@@ -100,12 +114,17 @@ export async function reflectAndEvolve(
 ): Promise<EvolutionReport> {
   const since = new Date(Date.now() - windowHours * 3600_000).toISOString();
 
-  const { data: traces } = await supabaseExternal
+  // A análise só olha `level` e `event`: `select('*')` baixava o prompt e a
+  // resposta inteiros de cada trace (as colunas de maior payload) para nada.
+  const { data: traces, error: erroTraces, count: totalTraces } = await supabaseExternal
     .from('agent_traces')
-    .select('*')
+    .select('id, level, event, created_at', { count: 'exact' })
     .eq('agent_id', agentId)
     .gte('created_at', since)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .range(0, TRACES_WINDOW_CAP - 1);
+  if (erroTraces) throw erroTraces;
+  const tracos = (traces ?? []) as Array<{ level: string | null; event: string | null }>;
 
   const skillsBefore = await getSkillbook(agentId);
   const knownNames = new Set(skillsBefore.map((sk) => sk.skill_name));
@@ -114,7 +133,7 @@ export async function reflectAndEvolve(
   const improvements: string[] = [];
   const learnedNow: string[] = [];
 
-  for (const t of traces ?? []) {
+  for (const t of tracos) {
     if (t.level === 'error') {
       const event = typeof t.event === 'string' ? t.event : '';
       failurePatterns.push(`Error in ${event}: check logs`);
@@ -124,7 +143,7 @@ export async function reflectAndEvolve(
   // Consolida padroes recorrentes de erro em skills concretas. Sem isso o relatorio
   // anunciava "N skill(s) nova(s) aprendida(s)" sem gravar nada em agent_skills.
   const failureCounts = new Map<string, number>();
-  for (const t of traces ?? []) {
+  for (const t of tracos) {
     if (t.level !== 'error') continue;
     const event = typeof t.event === 'string' && t.event ? t.event : 'unknown';
     failureCounts.set(event, (failureCounts.get(event) ?? 0) + 1);
@@ -172,6 +191,8 @@ export async function reflectAndEvolve(
       learnedNow.length > 0 ? skills.filter((sk) => learnedNow.includes(sk.skill_name)) : skills,
     improvements_suggested: improvements,
     failure_patterns: failurePatterns,
+    traces_analisados: tracos.length,
+    parcial: (totalTraces ?? tracos.length) > tracos.length,
   };
 }
 

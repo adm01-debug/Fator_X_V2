@@ -16,7 +16,6 @@
  *    limiar existe nos dois lados: aqui para não gastar a ida ao servidor, lá
  *    porque o servidor é a autoridade.
  */
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import {
@@ -129,7 +128,7 @@ export function toEnrichQueueError(error: unknown, fallback: string): QueueWorke
 export async function describeSkillWithLlm(
   candidate: EnrichCandidate,
 ): Promise<DescriptionVerdict> {
-  const { data, error } = await supabase.functions.invoke('skill-describe-llm', {
+  const { data, error } = await supabaseExternal.functions.invoke('skill-describe-llm', {
     body: {
       skill_id: candidate.skillId,
       name: candidate.name,
@@ -297,6 +296,7 @@ export async function applyDescriptions(
         _min_confidence: minConfidence,
       });
 
+      // GUARD: best-effort por item — a falha vai para failures[] e o lote continua.
       if (error) {
         failures.push({
           skillId: proposal.skillId,

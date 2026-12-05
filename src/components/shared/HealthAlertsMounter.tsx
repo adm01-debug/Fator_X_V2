@@ -12,17 +12,20 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export function HealthAlertsMounter() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
 
   useEffect(() => {
     // Only run when there's an authenticated user — no point in polling
     // health from anonymous sessions
-    if (!user) {
+    if (!userId) {
       stop();
       return;
     }
     start(300_000); // every 5 minutes (avoids excessive polling)
     return () => stop();
-  }, [user]);
+  }, [userId]);
 
   return null;
 }

@@ -9,8 +9,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { DbRow } from '@/types/dbRow';
 
 const mockInvoke = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     functions: { invoke: (...args: DbRow[]) => mockInvoke(...args) },
   },
 }));

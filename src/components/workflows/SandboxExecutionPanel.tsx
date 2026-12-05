@@ -1,10 +1,9 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: row/card click mirrors a primary action available elsewhere ; visual caption for composite/custom control ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 /**
  * Nexus Agents Studio — Sandboxed Execution Panel
  * Refactored: types/constants in sandbox/sandboxTypes.ts, helpers in sandbox/SandboxFields.tsx
  */
 
-import { useState, useCallback } from 'react';
+import { useId, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +48,10 @@ export function SandboxExecutionPanel({
   onConfigChange,
   onExecute,
 }: SandboxExecutionPanelProps) {
+  const runtimeLabelId = useId();
+  const limitesLabelId = useId();
+  const linguagemLabelId = useId();
+  const dominiosId = useId();
   const [config, setConfig] = useState<SandboxConfig>({ ...DEFAULT_CONFIG });
   const [executions, setExecutions] = useState<SandboxExecution[]>([]);
   const [codeInput, setCodeInput] = useState('print("Hello from Nexus Sandbox!")');
@@ -157,11 +160,18 @@ export function SandboxExecutionPanel({
             <CardContent className="pt-4 space-y-4">
               <div className="space-y-2">
                 {}
-                <label className="text-meta text-muted-foreground font-medium">Runtime</label>
-                <div className="grid grid-cols-2 gap-2">
+                <span id={runtimeLabelId} className="text-meta text-muted-foreground font-medium">
+                  Runtime
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-labelledby={runtimeLabelId}
+                  className="grid grid-cols-2 gap-2"
+                >
                   {RUNTIME_OPTIONS.map((rt) => (
                     <div
-                      role="button"
+                      role="radio"
+                      aria-checked={config.runtime === rt.id}
                       tabIndex={0}
                       onKeyDown={handleKeyboardClick}
                       key={rt.id}
@@ -181,11 +191,11 @@ export function SandboxExecutionPanel({
                 </div>
               </div>
               {config.runtime !== 'none' && (
-                <div className="space-y-3">
+                <div role="group" aria-labelledby={limitesLabelId} className="space-y-3">
                   {}
-                  <label className="text-meta text-muted-foreground font-medium">
+                  <span id={limitesLabelId} className="text-meta text-muted-foreground font-medium">
                     Limites de Recursos
-                  </label>
+                  </span>
                   <SliderField
                     label="CPU"
                     value={config.cpuLimit}
@@ -234,11 +244,15 @@ export function SandboxExecutionPanel({
             <CardContent className="pt-4 space-y-3">
               <div className="flex items-center gap-2">
                 {}
-                <label className="text-meta text-muted-foreground">Linguagem:</label>
-                <div className="flex gap-1">
+                <span id={linguagemLabelId} className="text-meta text-muted-foreground">
+                  Linguagem:
+                </span>
+                <div role="radiogroup" aria-labelledby={linguagemLabelId} className="flex gap-1">
                   {config.allowedLanguages.map((lang) => (
                     <Badge
                       key={lang}
+                      role="radio"
+                      aria-checked={language === lang}
                       className={`cursor-pointer text-meta ${language === lang ? 'bg-primary text-foreground' : 'bg-muted text-muted-foreground hover:bg-muted'}`}
                       onClick={() => setLanguage(lang)}
                     >
@@ -418,8 +432,11 @@ export function SandboxExecutionPanel({
               {config.networkEnabled && (
                 <div className="space-y-1">
                   {}
-                  <label className="text-meta text-muted-foreground">Domínios Permitidos</label>
+                  <label htmlFor={dominiosId} className="text-meta text-muted-foreground">
+                    Domínios Permitidos
+                  </label>
                   <textarea
+                    id={dominiosId}
                     value={config.allowedDomains.join('\n')}
                     onChange={(e) =>
                       updateConfig({ allowedDomains: e.target.value.split('\n').filter(Boolean) })

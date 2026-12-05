@@ -102,7 +102,7 @@ export const agentGraphService = {
     steps: number;
     total_cost_cents: number;
   }> {
-    const { data, error } = await supabase.functions.invoke('graph-execute', {
+    const { data, error } = await supabaseExternal.functions.invoke('graph-execute', {
       body: { graph_id: graphId, input },
     });
     if (error) throw error;

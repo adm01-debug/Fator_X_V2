@@ -8,6 +8,7 @@ import { InfoHint } from '@/components/shared/InfoHint';
 import { Plus, Trash2, Clock, Calendar } from 'lucide-react';
 import { createSchedule, listSchedules, deleteSchedule, updateSchedule, type ScheduleFrequency } from '@/services/cronSchedulerService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const cronLabels: Record<string, { label: string; cron: string; next: () => string }> = {
   'every-5m': { label: 'A cada 5 min', cron: '*/5 * * * *', next: () => { const d = new Date(); d.setMinutes(d.getMinutes() + 5); return d.toLocaleString('pt-BR'); } },
@@ -18,7 +19,9 @@ const cronLabels: Record<string, { label: string; cron: string; next: () => stri
 
 export function WorkflowScheduler({ workflows }: { workflows: Array<Record<string, unknown>> }) {
   const queryClient = useQueryClient();
-  const { data: schedules = [] } = useQuery({ queryKey: ['workflow-schedules'], queryFn: () => listSchedules() });
+  const { data: schedules = [], error, refetch} = useQuery({ queryKey: ['workflow-schedules'], queryFn: () => listSchedules() });
+  const erroConsulta = error;
+  const recarregar = refetch;
   const [selWf, setSelWf] = useState('');
   const [selCron, setSelCron] = useState('daily');
 
@@ -70,6 +73,10 @@ export function WorkflowScheduler({ workflows }: { workflows: Array<Record<strin
             const nextRun = s.next_run_at ? new Date(String(s.next_run_at)).toLocaleString('pt-BR') : '—';
             return (
               <div key={String(s.id)} className="nexus-card flex items-center gap-3">
+
+              {erroConsulta && (
+                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+              )}
                 <Calendar className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium text-foreground">{String(s.name || wf?.name || 'Workflow')}</p>

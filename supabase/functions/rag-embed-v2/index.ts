@@ -160,7 +160,8 @@ serve(async (req) => {
     let user: { id: string; email?: string; role?: string } | null = null;
     let supabase;
     let wsId: string | null = null;
-    let identifier = 'unknown';
+    // `let` recem-declarado e sempre sobrescrito nos dois ramos de `isInternal`.
+    let identifier: string;
 
     if (isInternal) {
       supabase = createAdminClient();
@@ -176,26 +177,18 @@ serve(async (req) => {
       // ambiente, do proprio produto — nunca a de um cliente.
       wsId = null;
     } else {
-      // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-      // o helper agora verifica workspace por padrao; a excecao mantem o
-      // comportamento de antes ate a etapa 0XX definir o escopo correto.
-      const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+      // Etapa 096 (SEC-10): a resolucao do workspace do usuario saiu daqui e passou
+      // a ser a do helper, que e a mesma usada pelas outras edges. Esta function
+      // mantinha uma copia propria (`.limit(1)` + `order()`), e copia de regra de
+      // autorizacao e o que faz duas telas discordarem sobre "o workspace do usuario".
+      // O helper ja valida o header `x-workspace-id` quando presente e responde 403
+      // quando o usuario nao e membro do workspace pedido no corpo.
+      const auth = await authenticateRequest(req);
       if (auth.error) return auth.error;
       user = auth.user;
       supabase = auth.supabase;
       identifier = user.id;
-      // `.limit(1)` sem `order()` devolve linha arbitraria para quem e membro de mais
-      // de um workspace — mesmo defeito, em grau menor (arbitrario entre os workspaces
-      // do proprio usuario). `id` e o unico desempate garantido: `invited_at` e
-      // `created_at` sao nulaveis nesta tabela (medido no schema em 02/12/2026).
-      const { data: members } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .order('invited_at', { ascending: true, nullsFirst: true })
-        .order('id', { ascending: true })
-        .limit(1);
-      wsId = members?.[0]?.workspace_id;
+      wsId = auth.workspaceId;
     }
 
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
