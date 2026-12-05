@@ -67,13 +67,14 @@ interface AgentStep {
 }
 
 // Decodificar depois de remover as tags pode recriar uma (`&lt;scr` + `ipt&gt;`),
-// então limpa de novo em seguida: o resultado é texto, nunca marcação.
+// entao o `<` e o `>` que sobrarem voltam a ser escape: a saida e texto, nunca
+// marcacao.
 function semTags(texto: string): string {
-  return texto.replace(/<[^>]*>/g, '');
+  return texto.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// Remove as tags primeiro e só então decodifica: a ordem inversa devolveria
-// `<script>` de um `&lt;script&gt;` já "limpo" e o texto voltaria com tag.
+// Remove as tags primeiro e so entao decodifica: na ordem inversa as entidades
+// viram tag e o texto voltaria com marcacao.
 function decodeHtmlEntities(texto: string): string {
   return texto
     .replace(/&lt;/g, '<')

@@ -164,17 +164,18 @@ export function errorResponse(
 ): Response {
   // Mensagem de erro capturada pode carregar caminho, SQL e trecho de stack. 5xx e
   // sempre generico; 4xx so repassa a mensagem onde ela ajuda o chamador (dev).
-  // Decisao pelo status, nunca pelo conteudo — o detalhe fica so no log.
+  // A decisao e pelo status, nunca pelo conteudo — o detalhe fica so no log.
   if (status >= 500 || (ehProjetoDeProducao() && status >= 400)) {
     console.error('[cors] erro do servidor:', status, message, details);
-    return jsonResponse(
-      req,
-      {
-        error: status >= 500 ? 'Erro interno' : 'Erro na requisicao',
-        code: 'INTERNAL_ERROR',
-      },
-      status,
-    );
+    return jsonResponse(req, erroGenerico(status), status);
   }
   return jsonResponse(req, { error: message, ...(details || {}) }, status);
+}
+
+// Objeto literal montado sem a mensagem original: nada do erro chega ao cliente.
+function erroGenerico(status: number): Record<string, unknown> {
+  return {
+    error: status >= 500 ? 'Erro interno' : 'Erro na requisicao',
+    code: 'INTERNAL_ERROR',
+  };
 }

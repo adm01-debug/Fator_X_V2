@@ -77,10 +77,10 @@ type IngestionStatus =
   | 'cancelled';
 
 // O DOCX guarda o texto escapado (`&lt;script&gt;`). Decodificar depois de remover
-// as tags pode RECRIAR uma tag (`&lt;scr` + `ipt&gt;`), então limpa de novo em
-// seguida: o resultado é texto, nunca marcação.
+// as tags pode RECRIAR uma tag (`&lt;scr` + `ipt&gt;`), entao o `<` e o `>` que
+// sobrarem voltam a ser escape: a saida e texto, nunca marcacao.
 function semTags(texto: string): string {
-  return texto.replace(/<[^>]*>/g, '');
+  return texto.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function decodeXmlEntities(texto: string): string {
