@@ -37,6 +37,37 @@ export default function EnterpriseSSOPage() {
   const [entityId, setEntityId] = useState('');
   const [acsUrl] = useState('https://nexus.fatorx.app/auth/saml/callback');
   const [scimEndpoint] = useState('https://nexus.fatorx.app/scim/v2');
+  const [domains, setDomains] = useState<Array<{ domain: string; verified: boolean }>>([
+    { domain: 'fatorx.app', verified: true },
+    { domain: 'cliente-exemplo.com.br', verified: false },
+  ]);
+  const [newDomain, setNewDomain] = useState('');
+
+  const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+
+  const handleAddDomain = () => {
+    const domain = newDomain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
+    if (!DOMAIN_RE.test(domain)) {
+      toast.error('Informe um domínio válido, por exemplo: empresa.com.br');
+      return;
+    }
+    if (domains.some((d) => d.domain === domain)) {
+      toast.error('Este domínio já foi adicionado.');
+      return;
+    }
+    setDomains((prev) => [...prev, { domain, verified: false }]);
+    setNewDomain('');
+    toast.success(`${domain} adicionado. Configure o registro DNS para verificar.`);
+  };
+
+  const handleRemoveDomain = (domain: string) => {
+    setDomains((prev) => prev.filter((d) => d.domain !== domain));
+    toast.success(`${domain} removido.`);
+  };
 
   const copy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -293,35 +324,67 @@ export default function EnterpriseSSOPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex gap-2">
-                <Input placeholder="empresa.com.br" />
-                <Button>Adicionar</Button>
+                <Input
+                  placeholder="empresa.com.br"
+                  value={newDomain}
+                  onChange={(e) => setNewDomain(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleAddDomain();
+                  }}
+                  aria-label="Novo domínio SSO"
+                />
+                <Button onClick={handleAddDomain} disabled={!newDomain.trim()}>
+                  Adicionar
+                </Button>
               </div>
-              <div className="flex items-center justify-between p-3 border border-border/50 rounded-md">
-                <div className="flex items-center gap-2">
-                  <Link2 className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-body-sm font-mono">fatorx.app</span>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="text-nexus-green border-nexus-green/30 bg-nexus-green/10"
-                >
-                  <CheckCircle2 className="h-3 w-3 mr-1" />
-                  Verificado
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between p-3 border border-border/50 rounded-md">
-                <div className="flex items-center gap-2">
-                  <Link2 className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-body-sm font-mono">cliente-exemplo.com.br</span>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="text-nexus-amber border-nexus-amber/30 bg-nexus-amber/10"
-                >
-                  <AlertCircle className="h-3 w-3 mr-1" />
-                  Pendente DNS
-                </Badge>
-              </div>
+              {domains.length === 0 ? (
+                <p className="text-body-sm text-muted-foreground py-4 text-center">
+                  Nenhum domínio configurado.
+                </p>
+              ) : (
+                domains.map((d) => (
+                  <div
+                    key={d.domain}
+                    className="flex items-center justify-between p-3 border border-border/50 rounded-md"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Link2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <span className="text-body-sm font-mono truncate">{d.domain}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {d.verified ? (
+                        <Badge
+                          variant="outline"
+                          className="text-nexus-green border-nexus-green/30 bg-nexus-green/10"
+                        >
+                          <CheckCircle2 className="h-3 w-3 mr-1" />
+                          Verificado
+                        </Badge>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className="text-nexus-amber border-nexus-amber/30 bg-nexus-amber/10"
+                        >
+                          <AlertCircle className="h-3 w-3 mr-1" />
+                          Pendente DNS
+                        </Badge>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 w-7 p-0"
+                        onClick={() => handleRemoveDomain(d.domain)}
+                        aria-label={`Remover ${d.domain}`}
+                        title={`Remover ${d.domain}`}
+                      >
+                        <span aria-hidden="true" className="text-meta">
+                          ×
+                        </span>
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
             </CardContent>
           </Card>
         </TabsContent>

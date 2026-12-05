@@ -68,6 +68,20 @@ const PIE_COLORS = [
   'hsl(var(--destructive))',
 ];
 
+/** Exporta as linhas visíveis como CSV (separador `,`, aspas escapadas). */
+function exportTracesCsv(rows: Record<string, unknown>[]) {
+  if (rows.length === 0) return;
+  const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `monitoramento-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function MonitoringPage() {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -206,6 +220,11 @@ export default function MonitoringPage() {
             <Button
               variant="outline"
               size="lg"
+              disabled={filteredTraces.length === 0}
+              onClick={() => {
+                exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
+                toast.success(`${filteredTraces.length} traces exportados`);
+              }}
               className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
             >
               <BarChart3 className="h-5 w-5" /> Exportar Dados

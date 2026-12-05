@@ -1,10 +1,22 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Plus, Loader2 } from 'lucide-react';
 import { createPromptVersion, listPromptVersions } from '@/services/knowledgeService';
 import { getAuthUser } from '@/services/securityService';
@@ -14,10 +26,24 @@ import { toast } from 'sonner';
 interface CreatePromptDialogProps {
   agents: Array<{ id: string; name: string }>;
   onCreated?: () => void;
+  /** Quando informado, o dialogo nao renderiza o gatilho e passa a ser controlado de fora. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProps) {
-  const [open, setOpen] = useState(false);
+export function CreatePromptDialog({
+  agents,
+  onCreated,
+  open: controlledOpen,
+  onOpenChange: onControlledOpenChange,
+}: CreatePromptDialogProps) {
+  const controlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlled ? controlledOpen : internalOpen;
+  const setOpen = (next: boolean) => {
+    if (!controlled) setInternalOpen(next);
+    onControlledOpenChange?.(next);
+  };
   const [loading, setLoading] = useState(false);
   const [agentId, setAgentId] = useState('');
   const [content, setContent] = useState('');
@@ -25,10 +51,16 @@ export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProp
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleCreate = async () => {
-    const result = createPromptSchema.safeParse({ agentId, content, summary: summary || undefined });
+    const result = createPromptSchema.safeParse({
+      agentId,
+      content,
+      summary: summary || undefined,
+    });
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach(i => { fieldErrors[String(i.path[0])] = i.message; });
+      result.error.issues.forEach((i) => {
+        fieldErrors[String(i.path[0])] = i.message;
+      });
       setErrors(fieldErrors);
       toast.error(Object.values(fieldErrors)[0]);
       return;
@@ -51,7 +83,9 @@ export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProp
 
       toast.success('Prompt criado!');
       setOpen(false);
-      setContent(''); setSummary(''); setAgentId('');
+      setContent('');
+      setSummary('');
+      setAgentId('');
       onCreated?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro ao criar prompt');
@@ -62,11 +96,13 @@ export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProp
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
-          <Plus className="h-4 w-4" /> Novo prompt
-        </Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+            <Plus className="h-4 w-4" /> Novo prompt
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
           <DialogTitle>Novo Prompt</DialogTitle>
@@ -75,23 +111,46 @@ export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProp
           <div className="space-y-1.5">
             <Label className="text-meta">Agente *</Label>
             <Select value={agentId} onValueChange={setAgentId}>
-              <SelectTrigger className={`bg-secondary/50 ${errors.agentId ? 'border-destructive' : ''}`}><SelectValue placeholder="Selecione um agente" /></SelectTrigger>
+              <SelectTrigger
+                className={`bg-secondary/50 ${errors.agentId ? 'border-destructive' : ''}`}
+              >
+                <SelectValue placeholder="Selecione um agente" />
+              </SelectTrigger>
               <SelectContent>
-                {agents.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
+                {agents.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {a.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             {errors.agentId && <p className="text-meta text-destructive">{errors.agentId}</p>}
           </div>
           <div className="space-y-1.5">
             <Label className="text-meta">Descrição da versão</Label>
-            <Input value={summary} onChange={e => setSummary(e.target.value)} placeholder="Ex: Ajuste de tom e persona" className="bg-secondary/50" />
+            <Input
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Ex: Ajuste de tom e persona"
+              className="bg-secondary/50"
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-meta">Conteúdo do prompt *</Label>
-            <Textarea value={content} onChange={e => setContent(e.target.value)} placeholder="Você é um assistente..." className={`bg-secondary/50 font-mono text-meta ${errors.content ? 'border-destructive' : ''}`} rows={8} />
+            <Textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Você é um assistente..."
+              className={`bg-secondary/50 font-mono text-meta ${errors.content ? 'border-destructive' : ''}`}
+              rows={8}
+            />
             {errors.content && <p className="text-meta text-destructive">{errors.content}</p>}
           </div>
-          <Button onClick={handleCreate} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
+          <Button
+            onClick={handleCreate}
+            disabled={loading}
+            className="w-full nexus-gradient-bg text-primary-foreground"
+          >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Criar Prompt
           </Button>

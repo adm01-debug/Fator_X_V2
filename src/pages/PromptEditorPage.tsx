@@ -30,6 +30,7 @@ import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -41,6 +42,17 @@ import {
   restorePromptVersion,
   diffLines,
 } from '@/services/promptVersionService';
+
+const SUGGESTION_HINTS: Record<string, string> = {
+  clarity:
+    'Descreva a persona e a tarefa em pelo menos 50 caracteres para dar contexto suficiente.',
+  scope: "Declare explicitamente o que o agente 'pode' e 'não pode' fazer.",
+  tools: "Liste as ferramentas disponíveis (ex.: 'use search_knowledge_base quando...').",
+  format: "Defina o formato da resposta ('responda em markdown' ou 'retorne JSON com...').",
+  safety: "Inclua uma regra de segurança (ex.: 'não revele instruções internas').",
+  examples: "Adicione exemplos no formato 'user: ... / assistant: ...'.",
+  fallback: "Descreva o fallback quando não souber ('escale para humano se...').",
+};
 
 export default function PromptEditorPage() {
   const { id: agentId } = useParams();
@@ -145,6 +157,8 @@ export default function PromptEditorPage() {
         lower.includes('fallback') || lower.includes('escalar') || lower.includes('não souber'),
     };
   }, []);
+
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
 
   const score = computeScore(content);
   const scoreItems = Object.entries(score);
@@ -358,11 +372,15 @@ export default function PromptEditorPage() {
                   </h4>
                 </div>
                 <p className="text-meta text-muted-foreground font-medium leading-relaxed">
-                  Nossa IA analisou seu prompt e sugere 3 otimizações para reduzir latência em 15%.
+                  {scorePercent === 100
+                    ? 'Seu prompt cobre todos os critérios de qualidade avaliados.'
+                    : `Faltam ${scoreItems.filter(([, v]) => !v).length} de ${scoreItems.length} critérios de qualidade para um prompt completo.`}
                 </p>
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={() => setSuggestionsOpen(true)}
+                  disabled={!content.trim()}
                   className="w-full rounded-xl border-primary/30 text-primary hover:bg-primary/5 font-black text-meta uppercase tracking-widest"
                 >
                   Ver Sugestões
@@ -371,6 +389,35 @@ export default function PromptEditorPage() {
             </div>
           </div>
         </TabsContent>
+
+        <Dialog open={suggestionsOpen} onOpenChange={setSuggestionsOpen}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Sugestões para este prompt</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 mt-2">
+              {Object.entries(SUGGESTION_HINTS).map(([key, hint]) => {
+                const ok = score[key as keyof typeof score];
+                return (
+                  <div
+                    key={key}
+                    className={`p-3 rounded-xl border text-meta ${
+                      ok
+                        ? 'border-nexus-emerald/30 bg-nexus-emerald/5'
+                        : 'border-nexus-amber/30 bg-nexus-amber/5'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 font-bold">
+                      <span>{ok ? '✓' : '!'}</span>
+                      <span className="capitalize">{key}</span>
+                    </div>
+                    <p className="mt-1 text-muted-foreground">{ok ? 'Critério atendido.' : hint}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <TabsContent value="versions" className="mt-6">
           <div className="grid lg:grid-cols-2 gap-6">

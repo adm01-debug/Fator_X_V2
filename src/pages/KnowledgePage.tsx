@@ -67,6 +67,8 @@ const pipeline = [
 export default function KnowledgePage() {
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filterStatus, setFilterStatus] = useState<string>('all');
   const [editKb, setEditKb] = useState<KnowledgeBase | null>(null);
   const [selectedKb, setSelectedKb] = useState<{ id: string; name: string } | null>(null);
   const queryClient = useQueryClient();
@@ -80,9 +82,14 @@ export default function KnowledgePage() {
     queryFn: listKnowledgeBases,
   });
 
-  const filtered = knowledgeBases.filter((kb) =>
-    kb.name.toLowerCase().includes(search.toLowerCase()),
+  // O painel de filtros só aparece quando pedido; sem filtro ativo a lista
+  // continua sendo a mesma de antes (nome + busca).
+  const statuses = Array.from(
+    new Set(knowledgeBases.map((kb) => kb.status).filter(Boolean) as string[]),
   );
+  const filtered = knowledgeBases
+    .filter((kb) => kb.name.toLowerCase().includes(search.toLowerCase()))
+    .filter((kb) => (showFilters && filterStatus !== 'all' ? kb.status === filterStatus : true));
 
   const handleDelete = async (id: string) => {
     try {
@@ -280,14 +287,43 @@ export default function KnowledgePage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Button
-                    variant="outline"
+                    variant={showFilters ? 'secondary' : 'outline'}
                     size="lg"
+                    onClick={() => setShowFilters((v) => !v)}
+                    aria-expanded={showFilters}
+                    aria-label="Mostrar ou ocultar filtros"
                     className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
                   >
                     <Filter className="h-5 w-5" /> Filtros
                   </Button>
                 </div>
               </div>
+
+              {showFilters && statuses.length > 1 && (
+                <div
+                  className="flex flex-wrap items-center gap-2"
+                  role="group"
+                  aria-label="Filtrar por status"
+                >
+                  <Button
+                    size="sm"
+                    variant={filterStatus === 'all' ? 'secondary' : 'ghost'}
+                    onClick={() => setFilterStatus('all')}
+                  >
+                    Todos
+                  </Button>
+                  {statuses.map((st) => (
+                    <Button
+                      key={st}
+                      size="sm"
+                      variant={filterStatus === st ? 'secondary' : 'ghost'}
+                      onClick={() => setFilterStatus(st)}
+                    >
+                      {st}
+                    </Button>
+                  ))}
+                </div>
+              )}
 
               {isLoading ? (
                 <CardGridSkeleton count={6} cols={3} />
@@ -466,6 +502,8 @@ export default function KnowledgePage() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 group-hover:text-primary"
+                              aria-label={`Abrir base de conhecimento ${kb.name}`}
+                              onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
                             >
                               <ArrowRight className="h-4 w-4" />
                             </Button>
@@ -489,8 +527,8 @@ export default function KnowledgePage() {
                   </h4>
                 </div>
                 <p className="text-meta text-muted-foreground">
-                  Latência e precisão de busca ainda não são medidas. Quando a telemetria de consulta existir,
-                  os números aparecem aqui.
+                  Latência e precisão de busca ainda não são medidas. Quando a telemetria de
+                  consulta existir, os números aparecem aqui.
                 </p>
               </div>
 

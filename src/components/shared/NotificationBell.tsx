@@ -99,7 +99,14 @@ export function NotificationBell() {
                         </p>
                       </div>
                       {isUnread && (
-                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => markOneRead(n.id)}
+                          aria-label="Marcar como lida"
+                          title="Marcar como lida"
+                          className="h-6 w-6 p-0 shrink-0"
+                        >
                           <Check className="h-3 w-3" />
                         </Button>
                       )}

@@ -251,9 +251,123 @@ const noAdhocShadows = {
   },
 };
 
+/**
+ * Ações que provam que um `<Button>` faz alguma coisa. `type="submit"` cobre o
+ * botão que delega ao `<form>`; `disabled` sozinho NÃO prova nada (botão
+ * desabilitado por estado ainda precisa do handler para quando habilitar).
+ */
+const ACTION_PROPS = new Set([
+  'onClick',
+  'onMouseDown',
+  'onPointerDown',
+  'onSubmit',
+  'asChild',
+  'formAction',
+]);
+
+/** Wrappers do Radix que injetam o handler no filho via `asChild`. */
+const TRIGGER_WRAPPERS = new Set([
+  'AlertDialogAction',
+  'AlertDialogCancel',
+  'DialogClose',
+  'SheetClose',
+]);
+
+/** Componentes que apenas repassam o filho sem capturar o clique. */
+const PASSTHROUGH_WRAPPERS = new Set(['Link', 'NavLink', 'AccessControl']);
+
+/**
+ * Wrappers que aplicam `asChild` no próprio filho: `<Link asChild><Button/></Link>`,
+ * `<DangerousActionDialog trigger={<Button/>}>` etc. O clique vem do pai.
+ */
+const PASSES_CHILD_CLICK = new Set(['Link', 'NavLink', 'AccessControl']);
+
+const isActionProp = (attr) => {
+  if (attr.type === 'JSXSpreadAttribute') return true;
+  if (attr.type !== 'JSXAttribute') return false;
+  if (attr.name.type === 'JSXNamespacedName') return false;
+  const name = attr.name.name;
+  if (ACTION_PROPS.has(name)) return true;
+  if (name === 'type') {
+    return attr.value?.type === 'Literal' && attr.value.value === 'submit';
+  }
+  return false;
+};
+
+const elementName = (node) =>
+  node?.type === 'JSXOpeningElement' && node.name.type === 'JSXIdentifier'
+    ? node.name.name
+    : null;
+
+/** @type {import('eslint').Rule.RuleModule} */
+const noDeadButton = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Proíbe <Button> sem ação (onClick/asChild/type="submit"). Botão desabilitado também precisa do ' +
+        'handler, porque só o handler funciona quando o estado o habilitar. São considerados válidos o filho de ' +
+        '*Trigger asChild e o <Button> passado como prop para um wrapper (ex.: `trigger={<Button/>}`).',
+    },
+    schema: [],
+    messages: {
+      dead: '<Button> sem ação: adicione `onClick`, `asChild` ou `type="submit"` — ou remova o botão.',
+    },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (elementName(node) !== 'Button') return;
+        if (node.attributes.some(isActionProp)) return;
+
+        // `node.parent` é o `JSXElement` do próprio `<Button>`; o pai
+        // sintático está em `element.parent`.
+        const element = node.parent;
+        const parent = element?.parent;
+
+        // `trigger={<Button/>}` — o wrapper aplica `asChild` no filho.
+        if (parent?.type === 'JSXExpressionContainer' && parent.parent?.type === 'JSXAttribute') {
+          return;
+        }
+
+        // Resolve o elemento que contém o `<Button>`: pode ser o pai direto
+        // (`*Trigger asChild`, `<Link>`) ou um ancestral depois de expressões
+        // (`{cond && …}`) e de wrappers que só repassam o filho.
+        const enclosing = (n) => {
+          let cur = n?.parent ?? null;
+          while (cur && cur.type !== 'JSXElement') cur = cur.parent ?? null;
+          return cur;
+        };
+        const hasAsChild = (el) =>
+          el.openingElement.attributes.some(
+            (a) =>
+              a.type === 'JSXAttribute' &&
+              a.name.type !== 'JSXNamespacedName' &&
+              a.name.name === 'asChild',
+          );
+        const passesClick = (el) => {
+          const name = elementName(el.openingElement) ?? '';
+          if (PASSES_CHILD_CLICK.has(name)) return true;
+          return hasAsChild(el) && (TRIGGER_WRAPPERS.has(name) || /Trigger$/.test(name));
+        };
+
+        let owner = enclosing(element);
+        for (let hops = 0; owner && hops < 4; hops += 1) {
+          if (passesClick(owner)) return;
+          if (!PASSTHROUGH_WRAPPERS.has(elementName(owner.openingElement) ?? '')) break;
+          owner = enclosing(owner);
+        }
+
+        context.report({ node, messageId: 'dead' });
+      },
+    };
+  },
+};
+
 export default {
   rules: {
     'no-hardcoded-colors': noHardcodedColors,
+    'no-dead-button': noDeadButton,
     'no-adhoc-typography': noAdhocTypography,
     'no-adhoc-shadows': noAdhocShadows,
   },
