@@ -18,7 +18,8 @@ import {
   FileClock,
   Bot,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   VersionDiffDialog,
   type Version as VersionType,
@@ -66,6 +67,27 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [draftsCount, setDraftsCount] = useState(0);
   const { data: versions = [] } = useAgentVersions(agent.id as string | undefined);
+  const queryClient = useQueryClient();
+  const savedSignal = useAgentBuilderStore((s) => s.savedSignal);
+
+  // Etapa 247 do docs/qa/04-PLANO.md (HK-CACHE-01): o store grava em `agents` e
+  // `agent_versions` e nao avisa o cache do React Query -- salvar e voltar para a
+  // lista mostrava o nome antigo por ate 5 min (`staleTime` do App.tsx) e o
+  // historico nao tinha a versao recem-criada. A invalidacao fica AQUI, na borda,
+  // porque o store nao pode depender da instancia global (quebra o isolamento
+  // dos testes). Chaves conferidas em `use-data.ts:7` e `useAgentVersions.ts:19`.
+  useEffect(() => {
+    if (!savedSignal) return;
+    queryClient.invalidateQueries({ queryKey: ['agents'] });
+    if (agent.id) {
+      queryClient.invalidateQueries({ queryKey: ['agent', agent.id] });
+      queryClient.invalidateQueries({ queryKey: ['agent-versions', agent.id] });
+    }
+  }, [savedSignal, agent.id, queryClient]);
+
+  const handleSave = useCallback(async () => {
+    await saveAgent();
+  }, [saveAgent]);
 
   useEffect(() => {
     setDraftsCount(listDraftVersions(agent.id as string | undefined).length);
@@ -148,7 +170,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => saveAgent()}
+              onClick={() => void handleSave()}
               disabled={!isDirty || isSaving}
               className={cn(
                 'h-9 px-4 rounded-xl font-bold text-meta gap-2 transition-all duration-300',

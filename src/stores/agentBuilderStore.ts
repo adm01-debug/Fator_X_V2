@@ -26,6 +26,10 @@ interface AgentBuilderStore {
   promptVersions: PromptVersion[];
   playgroundSeed: PlaygroundSeed | null;
   playgroundOpenSignal: number;
+  /** Etapa 247: incrementa a cada gravacao bem-sucedida (save, autosave ou
+   *  exclusao). O store nao conhece o React Query -- quem le este sinal e o
+   *  layout, que invalida as chaves na borda. */
+  savedSignal: number;
 
   setPlaygroundSeed: (seed: PlaygroundSeed | null) => void;
   clearPlaygroundSeed: () => void;
@@ -73,6 +77,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   promptVersions: [],
   playgroundSeed: null,
   playgroundOpenSignal: 0,
+  savedSignal: 0,
 
   setPlaygroundSeed: (seed) => set({ playgroundSeed: seed }),
   clearPlaygroundSeed: () => set({ playgroundSeed: null }),
@@ -284,7 +289,13 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     }
 
     const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    set({ isSaving: false, isDirty: !error, lastSaved: error ? undefined : now });
+    set({
+      isSaving: false,
+      isDirty: !error,
+      lastSaved: error ? undefined : now,
+      // Avisa o layout (que tem o React Query) que as chaves ficaram velhas.
+      ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
+    });
 
     if (!error) {
       const savedAgent = get().agent;
@@ -370,8 +381,18 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
           } as never)
           .then(
             () => {},
-            () => {},
-          ); // Ignore duplicate version errors
+            (e: { message?: string } | null) => {
+              // Nao bloqueia o save: a versao e um snapshot, nao a gravacao.
+              // Mas some em silencio e ninguem fica sabendo que o historico tem
+              // buraco -- a etapa 247 pediu o log justamente para provar que a
+              // duplicacao que o comentario antigo dava como esperada sumiu
+              // (a etapa 240 corrigiu o numero da versao).
+              logger.error('Falha ao gravar agent_versions', {
+                agentId,
+                error: e?.message ?? String(e),
+              });
+            },
+          );
       }
     }
   },
@@ -398,7 +419,11 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       .update({ status: 'archived' as const })
       .eq('id', id);
     if (error) throw error;
-    set((s) => ({ savedAgents: s.savedAgents.filter((a) => a.id !== id) }));
+    set((s) => ({
+      savedAgents: s.savedAgents.filter((a) => a.id !== id),
+      // Sem isto, a lista de agentes de outra tela mantem o agente excluido.
+      savedSignal: s.savedSignal + 1,
+    }));
     audit.agentDeleted(id, agent?.name ?? 'unknown');
   },
 
