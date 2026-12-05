@@ -1,5 +1,12 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type BcpCategory = 'core' | 'supporting' | 'analytical' | 'external';
 export type BcpCriticality = 'tier_1' | 'tier_2' | 'tier_3' | 'tier_4';
 export type BcpSystemStatus = 'operational' | 'degraded' | 'down' | 'retired';
@@ -61,7 +68,7 @@ export async function listBusinessSystems(workspaceId: string): Promise<Business
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('criticality', { ascending: true })
-    .order('name', { ascending: true });
+    .order('name', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as BusinessSystem[];
 }
@@ -71,7 +78,7 @@ export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
     .from('bcp_test_runs')
     .select('*')
     .eq('system_id', systemId)
-    .order('executed_at', { ascending: false });
+    .order('executed_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as BcpTestRun[];
 }

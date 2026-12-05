@@ -3,6 +3,13 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type TriggerType = 'slo_breach' | 'synthetic_fail' | 'cost_anomaly' | 'budget_block' | 'manual';
 export type ActionType = 'notify' | 'disable_chaos' | 'pause_agent' | 'switch_provider' | 'page_oncall';
 
@@ -57,7 +64,7 @@ export async function listPlaybooks(workspaceId: string): Promise<IncidentPlaybo
     .from('incident_playbooks')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IncidentPlaybook[];
 }
@@ -115,7 +122,7 @@ export async function listOncall(workspaceId: string): Promise<OncallEntry[]> {
     .from('oncall_schedule_safe')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('starts_at', { ascending: true });
+    .order('starts_at', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as OncallEntry[];
 }

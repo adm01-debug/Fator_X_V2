@@ -4,6 +4,14 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
+
 export type SyntheticTarget = "llm-gateway" | "agent-workflow-runner" | "health";
 
 export interface SyntheticCheck {
@@ -46,7 +54,8 @@ export async function listSyntheticChecks(workspaceId: string): Promise<Syntheti
     .from("synthetic_checks")
     .select("*")
     .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as SyntheticCheck[];
 }

@@ -5,6 +5,13 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type ChaosTarget = 'llm-gateway' | 'agent-workflow-runner';
 export type ChaosFaultType = 'latency' | 'error_500' | 'error_429' | 'timeout';
 
@@ -54,7 +61,8 @@ export async function listActiveChaosExperiments(workspaceId: string): Promise<C
     .eq('workspace_id', workspaceId)
     .eq('enabled', true)
     .gt('expires_at', nowIso)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as ChaosExperiment[];
 }

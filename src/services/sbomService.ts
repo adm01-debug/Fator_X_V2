@@ -1,5 +1,12 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type SBOMSnapshot = {
   id: string;
   workspace_id: string;
@@ -85,7 +92,7 @@ export async function listSnapshots(workspaceId: string): Promise<SBOMSnapshot[]
     .from('sbom_snapshots')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as SBOMSnapshot[];
 }
@@ -112,7 +119,7 @@ export async function getSnapshotComponents(snapshotId: string): Promise<SBOMCom
     .from('sbom_components')
     .select('*')
     .eq('snapshot_id', snapshotId)
-    .order('name');
+    .order('name').limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as unknown as SBOMComponent[];
 }
@@ -125,21 +132,35 @@ export async function getSnapshotVulnerabilities(
     .select('*')
     .eq('snapshot_id', snapshotId)
     .order('severity', { ascending: true })
-    .order('discovered_at', { ascending: false });
+    .order('discovered_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as VulnerabilityFinding[];
 }
 
+/**
+ * Vulnerabilidades do workspace. A tela calcula os indicadores ("Total em
+ * aberto", MTTR) contando esta lista, então a leitura vai até o fim em páginas de
+ * `GRC_PAGE_SIZE` — um teto simples faria o número exibido ser o do tamanho da
+ * página, com cara de total.
+ */
 export async function listWorkspaceVulnerabilities(
   workspaceId: string,
 ): Promise<VulnerabilityFinding[]> {
-  const { data, error } = await supabaseExternal
-    .from('vulnerability_findings')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .order('discovered_at', { ascending: false });
-  if (error) throw error;
-  return (data || []) as VulnerabilityFinding[];
+  const out: VulnerabilityFinding[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('vulnerability_findings')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .order('discovered_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data || []) as VulnerabilityFinding[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out;
 }
 
 export async function scanSnapshot(workspaceId: string, snapshotId: string) {

@@ -2,6 +2,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export interface FreezeWindow {
   id: string;
   workspace_id: string;
@@ -14,14 +21,27 @@ export interface FreezeWindow {
   created_at: string;
 }
 
+/**
+ * Janelas de congelamento do workspace. Os contadores da tela (ativas, agendadas,
+ * expiradas) contam esta lista, então a leitura vai até o fim em páginas de
+ * `GRC_PAGE_SIZE` em vez de um teto.
+ */
 export async function listFreezeWindows(workspaceId: string): Promise<FreezeWindow[]> {
-  const { data, error } = await supabaseExternal
-    .from('freeze_windows')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .order('starts_at', { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as FreezeWindow[];
+  const out: FreezeWindow[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('freeze_windows')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .order('starts_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as FreezeWindow[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out;
 }
 
 export async function createFreezeWindow(

@@ -3,6 +3,13 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type IRIncidentType = 'data_breach' | 'ddos' | 'ransomware' | 'account_takeover' | 'insider_threat' | 'service_outage' | 'supply_chain' | 'other';
 export type IRSeverity = 'low' | 'medium' | 'high' | 'critical';
 export type IRPlaybookStatus = 'draft' | 'active' | 'archived';
@@ -117,7 +124,7 @@ export function outcomeVariant(o: IRTabletopOutcome): 'default' | 'secondary' | 
 }
 
 export async function listPlaybooks(workspaceId: string): Promise<IRPlaybook[]> {
-  const { data, error } = await supabaseExternal.from('ir_playbooks').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false });
+  const { data, error } = await supabaseExternal.from('ir_playbooks').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IRPlaybook[];
 }
@@ -153,7 +160,7 @@ export async function deletePlaybook(playbookId: string): Promise<void> {
 }
 
 export async function listSteps(playbookId: string): Promise<IRPlaybookStep[]> {
-  const { data, error } = await supabaseExternal.from('ir_playbook_steps').select('*').eq('playbook_id', playbookId).order('step_order');
+  const { data, error } = await supabaseExternal.from('ir_playbook_steps').select('*').eq('playbook_id', playbookId).order('step_order').limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IRPlaybookStep[];
 }
@@ -171,7 +178,7 @@ export async function deleteStep(stepId: string): Promise<void> {
 }
 
 export async function listTabletops(workspaceId: string): Promise<IRTabletopExercise[]> {
-  const { data, error } = await supabaseExternal.from('ir_tabletop_exercises').select('*').eq('workspace_id', workspaceId).order('scheduled_for', { ascending: false });
+  const { data, error } = await supabaseExternal.from('ir_tabletop_exercises').select('*').eq('workspace_id', workspaceId).order('scheduled_for', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as IRTabletopExercise[];
 }

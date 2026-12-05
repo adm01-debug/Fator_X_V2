@@ -1,5 +1,12 @@
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type RiskCategory = 'strategic' | 'operational' | 'technical' | 'security' | 'compliance' | 'financial' | 'reputational';
 export type RiskTreatment = 'accept' | 'mitigate' | 'transfer' | 'avoid';
 export type RiskStatus = 'identified' | 'assessed' | 'treated' | 'monitored' | 'closed';
@@ -79,14 +86,27 @@ const RISK_LIST_COLUMNS =
   'id, title, description, category, likelihood, impact, inherent_score, residual_score, treatment, ' +
   'mitigation_plan, status, next_review_due, created_at';
 
+/**
+ * Registro de riscos do workspace. Alimenta a matriz 5x5 e os indicadores da tela,
+ * que contam a lista inteira; por isso a leitura vai até o fim em páginas de
+ * `GRC_PAGE_SIZE` em vez de um teto.
+ */
 export async function listRisks(workspaceId: string): Promise<Risk[]> {
-  const { data, error } = await supabaseExternal
-    .from('risk_register')
-    .select(RISK_LIST_COLUMNS)
-    .eq('workspace_id', workspaceId)
-    .order('inherent_score', { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as unknown as Risk[];
+  const out: Risk[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('risk_register')
+      .select(RISK_LIST_COLUMNS)
+      .eq('workspace_id', workspaceId)
+      .order('inherent_score', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as unknown as Risk[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out;
 }
 
 /**
@@ -107,7 +127,7 @@ export async function listRiskReviews(riskId: string): Promise<RiskReviewEvent[]
     .from('risk_review_events')
     .select('*')
     .eq('risk_id', riskId)
-    .order('reviewed_at', { ascending: false });
+    .order('reviewed_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as RiskReviewEvent[];
 }
