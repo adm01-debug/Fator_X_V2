@@ -59,6 +59,10 @@ export function useSLOAlerts() {
           duration: 10_000,
           action: {
             label: 'Ver dashboard',
+            // A ação do toast herda o `bg-primary` do sonner. Contra o branco do texto
+            // isso dá 2.84:1 — abaixo do 4.5:1 do WCAG AA, e o axe do E2E reprova a
+            // tela de login. O fundo escuro do texto restaura o contraste.
+            classNames: { actionButton: 'bg-primary-foreground text-primary' },
             onClick: () => { navigate('/observability/slo'); },
           },
         });
