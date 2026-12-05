@@ -51,6 +51,15 @@ describe("AppSidebar", () => {
     expect(screen.getByText("Configurações")).toBeInTheDocument();
   });
 
+  it("expõe o módulo de RBAC no menu (etapa 284)", () => {
+    renderSidebar();
+    expect(screen.getByRole("link", { name: "Papéis" })).toHaveAttribute("href", "/rbac/roles");
+    expect(screen.getByRole("link", { name: "Permissões" })).toHaveAttribute(
+      "href",
+      "/rbac/permissions",
+    );
+  });
+
   it("renders the brand name", () => {
     renderSidebar();
     // Brand renders as "Fator" + a highlighted "X" inside a span labelled "Fator X".
