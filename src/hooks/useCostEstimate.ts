@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { estimateTokens, USD_TO_BRL, getModelPrice, costFromTokens } from '@/lib/llmPricing';
 import { logger } from '@/lib/logger';
+import { useDebounce } from '@/hooks/use-debounce';
 
 export interface CostEstimateInput {
   model?: string | null;
@@ -44,12 +45,22 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
 
   });
 
+  // Etapa 248 do docs/qa/04-PLANO.md (PERF-04): `input.systemPrompt` e
+  // `input.userInput` sao texto cru de campo de digitação. Sem esta camada,
+  // cada tecla reexecutava o efeito e invocava `cost-calculator` -- escrever um
+  // prompt de 500 caracteres disparava ~500 invocacoes de edge function.
+  // `model`, `maxTokens` e `toolsCount` mudam por clique/seletor e continuam
+  // imediatos: atrasá-los pareceria bug. O `isMounted` abaixo permanece --
+  // debounce reduz volume, nao elimina a corrida entre respostas.
+  const debouncedSystemPrompt = useDebounce(input.systemPrompt ?? '', 400);
+  const debouncedUserInput = useDebounce(input.userInput ?? '', 400);
+
   useEffect(() => {
     let isMounted = true;
     
     const calculate = async () => {
-      const sysTokens = estimateTokens(input.systemPrompt ?? '');
-      const userTokens = estimateTokens(input.userInput ?? '');
+      const sysTokens = estimateTokens(debouncedSystemPrompt);
+      const userTokens = estimateTokens(debouncedUserInput);
       const toolsOverhead = (input.toolsCount ?? 0) * 50;
       const inputTokens = sysTokens + userTokens + toolsOverhead;
       const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6));
@@ -117,7 +128,7 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
 
     calculate();
     return () => { isMounted = false; };
-  }, [input.model, input.systemPrompt, input.userInput, input.maxTokens, input.toolsCount]);
+  }, [input.model, debouncedSystemPrompt, debouncedUserInput, input.maxTokens, input.toolsCount]);
 
   return result;
 }
