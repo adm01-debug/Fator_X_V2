@@ -64,11 +64,12 @@ describe('bulkInstallSkills', () => {
     const res = await bulkInstallSkills('a1', ['s1', 's2', 's2']);
     expect(res.installed).toEqual(['s2']);
     expect(res.skipped).toEqual(['s1']);
+    expect(res.rejected).toEqual([]);
   });
 
   it('lista vazia é no-op sem tocar no banco', async () => {
     const res = await bulkInstallSkills('a1', []);
-    expect(res).toEqual({ installed: [], skipped: [] });
+    expect(res).toEqual({ installed: [], skipped: [], rejected: [] });
     expect(upsertSelect).not.toHaveBeenCalled();
   });
 });

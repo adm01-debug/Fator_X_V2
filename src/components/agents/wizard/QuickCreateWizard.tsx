@@ -30,7 +30,11 @@ import { StepQuickType } from './quickSteps/StepQuickType';
 import { StepQuickModel } from './quickSteps/StepQuickModel';
 import { StepQuickPrompt } from './quickSteps/StepQuickPrompt';
 import { StepQuickSkills } from './quickSteps/StepQuickSkills';
-import { bulkInstallSkills, getSkillsByIds } from '@/services/skillsRegistryService';
+import {
+  bulkInstallSkills,
+  MAX_BULK_INSTALL,
+  getSkillsByIds,
+} from '@/services/skillsRegistryService';
 import {
   evaluateInstallImpact,
   trimSelectionToCap,
@@ -999,6 +1003,12 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           if (result.skipped.length > 0) {
             toast.info(`${result.installed.length} skill(s) instalada(s)`, {
               description: `${result.skipped.length} já estavam instaladas e foram ignoradas.`,
+            });
+          }
+          // Etapa 202: o teto por lote cortava em silêncio.
+          if (result.rejected.length > 0) {
+            toast.warning(`${result.rejected.length} skill(s) não entraram`, {
+              description: `O limite é de ${MAX_BULK_INSTALL} por lote. Instale as restantes depois.`,
             });
           }
         }

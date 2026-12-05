@@ -99,8 +99,9 @@ export async function sendNotification(input: SendNotificationInput): Promise<No
       metadata: asJson(input.metadata ?? {}),
       scheduled_at: input.scheduled_at ?? null,
       sent_at: input.scheduled_at ? null : new Date().toISOString(),
-      retry_count: 0,
-      max_retries: 3,
+      // Etapa 201: a politica de retentativa e do enviador (notification-sender),
+      // que grava o numero efetivamente aplicado. Gravar 0/3 aqui produziria
+      // "Tentativas: 0/3" em toda notificacao, inclusive nas ja reenviadas.
       source_type: input.source_type ?? 'system',
       source_id: input.source_id ?? null,
     })
