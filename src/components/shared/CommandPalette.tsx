@@ -31,6 +31,7 @@ import {
   Clock,
   ArrowRight,
   ServerCog,
+  Search,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
@@ -60,6 +61,7 @@ const TYPE_META: Record<string, { label: string; icon: LucideIcon; color: string
 
 const pages = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard, keywords: 'home início' },
+  { name: 'Busca avançada', href: '/search', icon: Search, keywords: 'busca search visual imagem' },
   { name: 'Agentes', href: '/agents', icon: Bot, keywords: 'agents bots' },
   { name: 'Super Cérebro', href: '/brain', icon: Brain, keywords: 'knowledge brain' },
   { name: 'Oráculo', href: '/oracle', icon: Sparkles, keywords: 'oracle conselho' },

@@ -520,6 +520,18 @@ export default function SettingsPage() {
                 </div>
                 <Bitrix24ApiTester />
               </div>
+
+              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
+                <div className="border-b border-border/40 pb-4">
+                  <h3 className="text-title-sm font-semibold text-foreground">Slack</h3>
+                  <p className="text-meta text-muted-foreground">
+                    Roteamento de alertas para canais do Slack
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => navigate('/settings/slack')}>
+                  Abrir configuração do Slack
+                </Button>
+              </div>
             </TabsContent>
           </div>
 
