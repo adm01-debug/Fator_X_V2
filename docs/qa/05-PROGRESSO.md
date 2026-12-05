@@ -97,6 +97,20 @@ antes de rotear. O padrão que a etapa 008 adota está provado no mesmo lugar: `
 - [x] **003** — Apagar `migrate-helper` do repositório e do `config.toml` — onda 1 — Crítica · **já estava feito** — nada a aplicar
       Medido em 02/12: o diretório `supabase/functions/migrate-helper` não existe e `supabase/config.toml` não menciona a function. Sobra referência em dois lugares inertes: `.github/workflows/edge-prune.yml:18` (valor padrão do campo de entrada da própria ferramenta de poda) e `inventario/estado/edges.json` (retrato de 2026-11-09).
 - [ ] **004** — Decidir a visibilidade do repositório e ligar as proteções de segredo — onda 1 — Crítica · **aprovação do dono** · **medido em 02/12: o repositório está PÚBLICO** — decisão do dono
+## Laudo da auditoria de branches — 05/12/2026
+
+Todas as branches remotas e tags foram comparadas com a `main` e com a branch da PR #363, arquivo por arquivo (md5 do conteudo, nao so o nome do commit).
+
+| Ref | Veredito | Prova |
+|---|---|---|
+| `main` | linha de base | — |
+| `claude/feat-reproc-embedding-workspace-041204-1500` (PR #363) | **contem tudo** | 42 arquivos e 12 migrations que a `main` nao tem estao presentes; 11 das 12 migrations byte-identicas a `resgate/orfao-1a72ee2`, e a 12a (auditoria particionada) e a versao **mais nova** — tem 13 funcoes de compliance/seguranca que a orfa nao tem e **zero** funcoes que a orfa tenha e ela nao tenha |
+| `resgate/orfao-1a72ee2` / tag `arquivo/20261205/embeddings-orfao` | **integralmente contida na #363** | `git diff --diff-filter=A --name-only origin/main resgate/orfao-1a72ee2` = 42 arquivos; todos os 42 existem na branch da #363 (`0 faltando`). O unico arquivo com conteudo diferente evoluiu para mais, nunca para menos |
+| `dependabot/npm_and_yarn/react-ea8bbc1231` (PR #277) | **incorporada** | `react-router-dom` 7.18.6 -> 7.18.7 aplicado na #363 no commit `58d087c65`; diff era so `package.json` + `package-lock.json` |
+| `computador_local`, `contexto` | **ancestrais da `main`** | nao tem commit exclusivo |
+
+Nenhuma branch nem tag foi apagada. A tag `arquivo/20261205/embeddings-orfao` fica como esta (regra de zero perda): e o ponto de retorno barato enquanto a #363 nao estiver na `main`.
+
 - [!] **301** — *(achado novo, 05/12)* **31 variáveis de ambiente que o código das edges exige não estão provisionadas em produção** — onda 1 — Crítica · **aprovação do dono** para as chaves de terceiro
       Medido na API de secrets do projeto `qdlnzopxrlsoljcrcmzv`: existem **13** segredos (`API_KEY_HMAC_SECRET`, `GOOGLE_MAPS_API_KEY`, `MAPBOX_ACCESS_TOKEN`, `OPENROUTER_API_KEY`, `RESEND_API_KEY`, `SLACK_SIGNING_SECRET`, `SUPABASE_ANON_KEY`, `SUPABASE_DB_URL`, `SUPABASE_JWKS`, `SUPABASE_PUBLISHABLE_KEYS`, `SUPABASE_SECRET_KEYS`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`). O código lê **56** nomes diferentes. Faltam **31**. Impacto separado por gravidade, medido no código:
       - **Silencioso (o pior):** `notify_slack_on_agent_run` (trigger `trg_notify_slack_on_agent_trace` → edge `slack-agent-notify`) lê `current_setting('app.settings.supabase_url')` e `app.settings.slack_notify_secret`; **ambos estão vazios** em produção (`SELECT current_setting(...)`), e a função sai por `RETURN NEW` sem erro. O mesmo padrão vale para `trg_notify_slack_on_trace_end` e `dispatch_security_alert_to_slack` (`app.settings.service_role_key` vazio, migrations `20261202130000`, `20261202160000` e `20261204020000` já documentavam o defeito). **Resultado: nenhuma notificação automática de execução de agente nem de alerta de segurança chega ao Slack, e nada no sistema indica isso.** Nenhuma migration consegue corrigir: o valor é um `ALTER DATABASE ... SET app.settings.x = 'segredo'`, que só o dono executa no painel.
