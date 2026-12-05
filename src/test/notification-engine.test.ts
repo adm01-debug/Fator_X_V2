@@ -128,10 +128,13 @@ describe('notificationEngineService — NOTIFICATION_PRESETS', () => {
       task_name: 'process_lead',
       error_message: 'Timeout',
       retry_count: '2',
-      max_retries: '3',
+      tentativas_do_envio: '2 de 3',
     });
     expect(rendered).toContain('SalesBot');
     expect(rendered).toContain('Timeout');
-    expect(rendered).toContain('2/3');
+    expect(rendered).toContain('2 de 3');
+    // Etapa 201: o template nao pode prometer um contador que o enviador nao
+    // mantem — antes exibia "0/3" em toda notificacao, inclusive nas reenviadas.
+    expect(rendered).not.toContain('{{');
   });
 });

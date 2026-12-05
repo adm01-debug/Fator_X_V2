@@ -26,6 +26,7 @@ import {
   getInstalledSkills,
   installSkill,
   bulkInstallSkills,
+  MAX_BULK_INSTALL,
   uninstallSkill,
   type AgentSkillDefinition,
   computeSkillSelectionDiff,
@@ -127,10 +128,12 @@ export function SkillsModule() {
     try {
       let installedCount = 0;
       let skippedCount = 0;
+      let rejectedCount = 0;
       if (idsToAdd.length > 0) {
         const res = await bulkInstallSkills(agentId, idsToAdd);
         installedCount = res.installed.length;
         skippedCount = res.skipped.length;
+        rejectedCount = res.rejected.length;
       }
       if (idsToRemove.length > 0) await bulkUninstallSkills(agentId, idsToRemove);
       await refresh();
@@ -140,6 +143,12 @@ export function SkillsModule() {
       if (skippedCount > 0) parts.push(`${skippedCount} já instalada(s)`);
       if (idsToRemove.length > 0) parts.push(`${idsToRemove.length} removida(s)`);
       if (parts.length > 0) toast.success('Skills atualizadas', { description: parts.join(' · ') });
+      // Etapa 202: o excedente do teto por lote precisa ser dito.
+      if (rejectedCount > 0) {
+        toast.warning(`${rejectedCount} skill(s) ficaram de fora`, {
+          description: `O limite é de ${MAX_BULK_INSTALL} por lote.`,
+        });
+      }
     } catch (error) {
       logger.error('Falha ao aplicar lote de skills', { error, agentId });
       toast.error('Não foi possível atualizar as skills');
