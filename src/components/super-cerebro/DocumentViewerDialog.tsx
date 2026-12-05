@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ZoomIn, ZoomOut, RotateCcw, Moon, Sun, ExternalLink, Loader2, FileWarning } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import mammoth from 'mammoth';
 import DOMPurify from 'dompurify';
 import { logger } from '@/lib/logger';
 import { extractKeyPhrase } from '@/lib/citationHighlight';
@@ -64,6 +63,10 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
         const res = await fetch(source.url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buffer = await res.arrayBuffer();
+        // ~1,2 MB com a árvore de dependências: só carrega ao abrir um .docx.
+        // Dentro do try para que uma falha de rede na hora de baixar o chunk
+        // caia no mesmo loadError, em vez de virar promise rejeitada solta.
+        const mammoth = (await import('mammoth')).default;
         const { value } = await mammoth.convertToHtml({ arrayBuffer: buffer });
         if (cancelled) return;
         const clean = DOMPurify.sanitize(value, { USE_PROFILES: { html: true } });
