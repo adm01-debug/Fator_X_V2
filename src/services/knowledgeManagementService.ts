@@ -2,13 +2,42 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
+/**
+ * Página padrão das listagens da ajuda/fórum. Esta é a única tela da onda cujo
+ * conteúdo cresce por volume de gente (posts de um tópico popular, versões de um
+ * artigo muito editado) e não por ação de operador interno.
+ */
+export const KB_PAGE_SIZE = 50;
+
+/**
+ * Leitura completa em páginas — para onde paginar em tela seria **errado**:
+ * busca do visitante (filtrar só a primeira página esconde resultado) e contagem
+ * exibida na tela (`N respostas` viraria o tamanho da página).
+ */
+async function lerTudo<T>(
+  pagina: (from: number, to: number) => PromiseLike<unknown>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let offset = 0; ; offset += KB_PAGE_SIZE) {
+    const { data, error } = (await pagina(offset, offset + KB_PAGE_SIZE - 1)) as {
+      data: T[] | null;
+      error: unknown;
+    };
+    if (error) throw error;
+    const lote = data ?? [];
+    out.push(...lote);
+    if (lote.length < KB_PAGE_SIZE) return out;
+  }
+}
+
 // ============ Help Centers ============
 export async function listHelpCenters(workspaceId: string) {
   const { data, error } = await supabaseExternal
     .from('help_centers')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .limit(KB_PAGE_SIZE);
   if (error) throw error;
   return data ?? [];
 }
@@ -67,21 +96,27 @@ export async function listArticles(
     .order('updated_at', { ascending: false });
   if (opts?.status) q = q.eq('status', opts.status);
   if (opts?.language) q = q.eq('language', opts.language);
+  q = q.limit(KB_PAGE_SIZE);
   const { data, error } = await q;
   if (error) throw error;
   return data ?? [];
 }
 
 export async function listPublicArticles(helpCenterId: string, language = 'pt-BR') {
-  const { data, error } = await supabaseExternal
-    .from('kb_articles')
-    .select('id,slug,title,excerpt,view_count,helpful_count,tags,updated_at')
-    .eq('help_center_id', helpCenterId)
-    .eq('status', 'published')
-    .eq('language', language)
-    .order('updated_at', { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  // Leitura completa e não página: a busca do visitante filtra no cliente em
+  // cima deste resultado — devolver só 50 faria o termo digitado "não existir"
+  // por estar na página 2. Cada linha é leve (sem corpo do artigo).
+  return lerTudo((from, to) =>
+    supabaseExternal
+      .from('kb_articles')
+      .select('id,slug,title,excerpt,view_count,helpful_count,tags,updated_at')
+      .eq('help_center_id', helpCenterId)
+      .eq('status', 'published')
+      .eq('language', language)
+      .order('updated_at', { ascending: false })
+      .order('id')
+      .range(from, to),
+  );
 }
 
 export async function getArticle(id: string) {
@@ -181,7 +216,8 @@ export async function listArticleVersions(articleId: string) {
     .from('kb_article_versions')
     .select('*')
     .eq('article_id', articleId)
-    .order('version', { ascending: false });
+    .order('version', { ascending: false })
+    .limit(KB_PAGE_SIZE);
   if (error) throw error;
   return data ?? [];
 }
@@ -201,7 +237,9 @@ export async function listTranslations(articleId: string) {
   const { data, error } = await supabaseExternal
     .from('kb_translations')
     .select('*')
-    .eq('article_id', articleId);
+    .eq('article_id', articleId)
+    .order('language')
+    .limit(KB_PAGE_SIZE);
   if (error) throw error;
   return data ?? [];
 }
@@ -225,7 +263,8 @@ export async function listQueryGaps(knowledgeBaseId: string, status?: string) {
     .from('kb_query_gaps')
     .select('*')
     .eq('knowledge_base_id', knowledgeBaseId)
-    .order('occurrences', { ascending: false });
+    .order('occurrences', { ascending: false })
+    .limit(KB_PAGE_SIZE);
   if (status) q = q.eq('status', status);
   const { data, error } = await q;
   if (error) throw error;
@@ -290,7 +329,9 @@ export async function listThreads(helpCenterId: string): Promise<ForumThreadRow[
     .select('*')
     .eq('help_center_id', helpCenterId)
     .order('is_pinned', { ascending: false })
-    .order('last_activity_at', { ascending: false });
+    .order('last_activity_at', { ascending: false })
+    .order('id')
+    .limit(KB_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as unknown as ForumThreadRow[];
 }
@@ -316,13 +357,18 @@ export async function getThread(id: string): Promise<ForumThreadRow | null> {
 }
 
 export async function listPosts(threadId: string): Promise<ForumPostRow[]> {
-  const { data, error } = await supabaseExternal
-    .from('forum_posts_safe')
-    .select('*')
-    .eq('thread_id', threadId)
-    .order('created_at', { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as unknown as ForumPostRow[];
+  // Ordem cronológica preservada (a conversa começa no post mais antigo) e leitura
+  // completa porque o cabeçalho do tópico exibe o número de respostas: devolver a
+  // primeira página diria "50 respostas" num tópico de 200.
+  return lerTudo<ForumPostRow>((from, to) =>
+    supabaseExternal
+      .from('forum_posts_safe')
+      .select('*')
+      .eq('thread_id', threadId)
+      .order('created_at', { ascending: true })
+      .order('id')
+      .range(from, to),
+  );
 }
 
 export async function createThread(payload: {
