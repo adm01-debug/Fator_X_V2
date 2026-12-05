@@ -34,16 +34,19 @@ interface Recommendation {
 
 export function CostOptimizationPanel() {
   const navigate = useNavigate();
-  const { data: usage = [], error, refetch} = useQuery({
+  const { data: usageResult, error, refetch} = useQuery({
     queryKey: ['agent_usage_opt'],
     queryFn: () => getAgentUsage(30),
   });
+  const usage = usageResult?.data ?? [];
+  const usoTruncado = (usageResult?.total ?? 0) > usage.length;
   const erroConsulta = error;
   const recarregar = refetch;
-  const { data: pricing = [] } = useQuery({
+  const { data: pricingResult } = useQuery({
     queryKey: ['model_pricing_opt'],
-    queryFn: getModelPricing,
+    queryFn: () => getModelPricing(),
   });
+  const pricing = pricingResult?.data ?? [];
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_opt'],
     queryFn: async () => {
@@ -169,6 +172,11 @@ export function CostOptimizationPanel() {
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
+    )}
+    {usoTruncado && (
+      <p className="text-meta text-muted-foreground">
+        Uso acima de {usage.length} registros no período — as recomendações consideram só os primeiros.
+      </p>
     )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">

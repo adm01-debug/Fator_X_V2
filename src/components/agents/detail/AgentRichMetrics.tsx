@@ -29,19 +29,22 @@ interface Props {
 }
 
 export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
-  const { data: usage = [], isLoading: usageLoading, error, refetch} = useQuery({
+  const { data: usageResult, isLoading: usageLoading, error, refetch} = useQuery({
     queryKey: ['agent_usage_rich', agentId, days],
     queryFn: () => getAgentUsage(agentId, days),
   });
+  const usage = useMemo(() => usageResult?.data ?? [], [usageResult]);
+  const usoTruncado = (usageResult?.total ?? 0) > usage.length;
   const erroConsulta = error;
   const recarregar = refetch;
 
   // Extra-long history just for the deep insights panel so the user can
   // compare windows up to 30d vs 30d (needs at least 60 days of daily history).
-  const { data: usageExtended = [] } = useQuery({
+  const { data: usageExtendedResult } = useQuery({
     queryKey: ['agent_usage_rich_extended', agentId],
     queryFn: () => getAgentUsage(agentId, 60),
   });
+  const usageExtended = useMemo(() => usageExtendedResult?.data ?? [], [usageExtendedResult]);
 
   const { data: traces = [], isLoading: tracesLoading } = useQuery({
     queryKey: ['agent_traces_rich', agentId],
@@ -86,6 +89,11 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
 
       {erroConsulta && (
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
+      {usoTruncado && (
+        <p className="text-meta text-muted-foreground">
+          Uso acima de {usage.length} registros no período — as métricas consideram só os primeiros.
+        </p>
       )}
       <TrendInsightsBanner
         insights={[
