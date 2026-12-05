@@ -34,15 +34,42 @@ export interface KnowledgeLink {
 }
 
 // ─── CRUD ──────────────────────────────────────────────────────────────
-export async function listNotes(collectionId: string): Promise<NotebookNote[]> {
-  const { data, error } = await supabaseExternal
+/**
+ * Teto de notas lidas por coleção. `listNotes` alimenta as visões que precisam
+ * do conjunto inteiro — Bases (tabela e colunas dinâmicas), Kanban (todas as
+ * colunas) e o grafo local — então **paginar aqui deixaria essas telas
+ * erradas**: uma página de 50 mostraria 50 notas como se fossem todas. O teto
+ * protege o payload e o `total` diz à tela quando há mais.
+ */
+export const NOTES_SCAN_CAP = 2000;
+
+export interface ListNotesResult {
+  data: NotebookNote[];
+  total: number;
+  /** true quando a coleção tem mais notas que `NOTES_SCAN_CAP`. */
+  truncated: boolean;
+}
+
+export async function listNotes(
+  collectionId: string,
+  options: { incluirArquivadas?: boolean; limit?: number; offset?: number } = {},
+): Promise<ListNotesResult> {
+  const { incluirArquivadas = true, limit = NOTES_SCAN_CAP, offset = 0 } = options;
+  let q = supabaseExternal
     .from('notebook_notes')
-    .select('*')
-    .eq('collection_id', collectionId)
+    .select('*', { count: 'exact' })
+    .eq('collection_id', collectionId);
+  // Ordenar por `is_archived` e depois paginar mostrava a primeira página cheia
+  // de notas arquivadas. Quem quer só as ativas filtra no servidor.
+  if (!incluirArquivadas) q = q.eq('is_archived', false);
+  const { data, error, count } = await q
     .order('is_archived', { ascending: true })
-    .order('updated_at', { ascending: false });
+    .order('updated_at', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return (data ?? []) as NotebookNote[];
+  const rows = (data ?? []) as NotebookNote[];
+  const total = count ?? rows.length;
+  return { data: rows, total, truncated: total > offset + rows.length };
 }
 
 export async function getNote(id: string): Promise<NotebookNote | null> {
@@ -219,44 +246,66 @@ export interface Backlink {
   created_at: string;
 }
 
+/** Lote de ids por `.in()`. Acima disso o PostgREST responde 414 (URI longa). */
+const ID_BATCH = 200;
+
+/** Teto de backlinks lidos. A tabela exibe por páginas; o teto é o último recurso. */
+export const BACKLINKS_PAGE_DEFAULT = 50;
+/** Teto de links de saída lidos para desenhar o grafo local. */
+export const OUTGOING_LINKS_CAP = 500;
+
+async function fetchTitles(
+  table: 'notebook_notes' | 'documents',
+  ids: string[],
+): Promise<Map<string, string>> {
+  const unique = Array.from(new Set(ids));
+  const titles = new Map<string, string>();
+  for (let i = 0; i < unique.length; i += ID_BATCH) {
+    const batch = unique.slice(i, i + ID_BATCH);
+    const { data, error } = await supabaseExternal
+      .from(table)
+      .select('id,title')
+      .in('id', batch);
+    if (error) throw error;
+    for (const r of (data ?? []) as Array<{ id: string; title: string }>)
+      titles.set(r.id, r.title);
+  }
+  return titles;
+}
+
 export async function listBacklinks(
   targetType: 'note' | 'document',
   targetId: string,
-): Promise<Backlink[]> {
-  const { data, error } = await supabaseExternal
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: Backlink[]; total: number }> {
+  const { limit = BACKLINKS_PAGE_DEFAULT, offset = 0 } = options;
+  const { data, error, count } = await supabaseExternal
     .from('knowledge_links')
-    .select('id, source_type, source_id, link_kind, context, created_at')
+    .select('id, source_type, source_id, link_kind, context, created_at', { count: 'exact' })
     .eq('target_type', targetType)
     .eq('target_id', targetId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
   const rows = (data ?? []) as Array<Omit<Backlink, 'source_title'>>;
-  if (rows.length === 0) return [];
+  const total = count ?? rows.length;
+  if (rows.length === 0) return { data: [], total };
 
   // Hidratar títulos das notas de origem (documento raramente é source)
+  // Hidratar títulos das notas de origem (documento raramente é source). Os ids
+  // vão em lotes: um `.in()` único com centenas de ids estourava a URI.
   const noteIds = rows.filter((r) => r.source_type === 'note').map((r) => r.source_id);
   const docIds = rows.filter((r) => r.source_type === 'document').map((r) => r.source_id);
-  const titles = new Map<string, string>();
+  const [notas, docs] = await Promise.all([
+    noteIds.length > 0 ? fetchTitles('notebook_notes', noteIds) : Promise.resolve(new Map()),
+    docIds.length > 0 ? fetchTitles('documents', docIds) : Promise.resolve(new Map()),
+  ]);
+  const titles = new Map<string, string>([...notas, ...docs]);
 
-  if (noteIds.length > 0) {
-    const { data: notes, error: erroNotas } = await supabaseExternal
-      .from('notebook_notes')
-      .select('id,title')
-      .in('id', noteIds);
-    if (erroNotas) throw erroNotas;
-    for (const n of (notes ?? []) as Array<{ id: string; title: string }>)
-      titles.set(n.id, n.title);
-  }
-  if (docIds.length > 0) {
-    const { data: docs, error: erroDocs } = await supabaseExternal
-      .from('documents')
-      .select('id,title')
-      .in('id', docIds);
-    if (erroDocs) throw erroDocs;
-    for (const d of (docs ?? []) as Array<{ id: string; title: string }>) titles.set(d.id, d.title);
-  }
-
-  return rows.map((r) => ({ ...r, source_title: titles.get(r.source_id) ?? '(sem título)' }));
+  return {
+    data: rows.map((r) => ({ ...r, source_title: titles.get(r.source_id) ?? '(sem título)' })),
+    total,
+  };
 }
 
 // ─── Outgoing links (para grafo local) ─────────────────────────────────
@@ -268,12 +317,17 @@ export interface OutgoingLink {
   link_kind: KnowledgeLink['link_kind'];
 }
 
-export async function listOutgoingLinks(sourceId: string): Promise<OutgoingLink[]> {
+export async function listOutgoingLinks(
+  sourceId: string,
+  limit = OUTGOING_LINKS_CAP,
+): Promise<OutgoingLink[]> {
   const { data, error } = await supabaseExternal
     .from('knowledge_links')
     .select('id, target_type, target_id, target_label, link_kind')
     .eq('source_type', 'note')
-    .eq('source_id', sourceId);
+    .eq('source_id', sourceId)
+    .order('id')
+    .range(0, limit - 1);
   if (error) throw error;
   return (data ?? []) as OutgoingLink[];
 }
@@ -314,7 +368,8 @@ async function logAudit(
 export function useNotes(collectionId: string | null) {
   return useQuery({
     queryKey: ['notes', collectionId],
-    queryFn: () => (collectionId ? listNotes(collectionId) : Promise.resolve([])),
+    queryFn: () =>
+      collectionId ? listNotes(collectionId).then((r) => r.data) : Promise.resolve([]),
     enabled: !!collectionId,
     staleTime: 15_000,
   });
@@ -331,7 +386,10 @@ export function useNote(id: string | null) {
 export function useBacklinks(targetType: 'note' | 'document', targetId: string | null) {
   return useQuery({
     queryKey: ['backlinks', targetType, targetId],
-    queryFn: () => (targetId ? listBacklinks(targetType, targetId) : Promise.resolve([])),
+    queryFn: () =>
+      targetId
+        ? listBacklinks(targetType, targetId).then((r) => r.data)
+        : Promise.resolve([] as Backlink[]),
     enabled: !!targetId,
     staleTime: 15_000,
   });
