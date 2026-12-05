@@ -235,7 +235,8 @@ serve(async (req) => {
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error('[doc-rechunk] falhou:', msg);
+    return new Response(JSON.stringify({ error: 'Falha ao rechunkar o documento' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

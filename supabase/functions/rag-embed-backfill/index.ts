@@ -517,7 +517,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('[rag-embed-backfill] fatal:', msg);
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
+    return new Response(JSON.stringify({ ok: false, error: 'Falha no backfill de embeddings' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

@@ -66,6 +66,17 @@ interface AgentStep {
   timestamp: number;
 }
 
+// Remove as tags primeiro e só então decodifica: a ordem inversa devolveria
+// `<script>` de um `&lt;script&gt;` já "limpo" e o texto voltaria com tag.
+function decodeHtmlEntities(texto: string): string {
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 const MAX_STEPS = 10;
 const STEP_TIMEOUT = 30000;
 
@@ -387,7 +398,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         const snippets = html
           .match(/<a class="result__snippet"[^>]*>(.*?)<\/a>/g)
           ?.slice(0, 3)
-          .map((s) => s.replace(/<[^>]+>/g, '').trim()) || ['No results found'];
+          .map((s) => decodeHtmlEntities(s.replace(/<[^>]+>/g, '')).trim()) || ['No results found'];
         return JSON.stringify({ results: snippets });
       },
     },

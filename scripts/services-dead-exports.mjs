@@ -44,6 +44,10 @@ const EXPORT_RE = [
   /^export\s+class\s+([A-Za-z_$][\w$]*)/gm,
 ];
 
+function escaparRegex(texto) {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function listar(dir, extensoes) {
   const saida = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -99,7 +103,7 @@ export function medirExportsMortos(ROOT = ROOT_PADRAO) {
     if (arquivo === BARREL) continue;
     const src = readFileSync(arquivo, 'utf8');
     for (const nome of exportsDe(src)) {
-      const usa = (conteudo) => new RegExp(`\\b${nome.replace(/\$/g, '\\$')}\\b`).test(conteudo);
+      const usa = (conteudo) => new RegExp(`\\b${escaparRegex(nome)}\\b`).test(conteudo);
 
       // Consumidor fora do proprio arquivo e fora do barril.
       const foraDoBarril = outrosFontes

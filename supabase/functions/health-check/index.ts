@@ -48,7 +48,8 @@ serve(async (req) => {
       if (error) console.error('health-check database query failed', error.message);
     }
   } catch (e) {
-    checks.database = { status: 'down', error: e instanceof Error ? e.message : String(e) };
+    console.error('health-check database check threw', e instanceof Error ? e.message : String(e));
+    checks.database = { status: 'down', error: 'database check failed' };
   }
 
   checks.runtime = { status: 'healthy', latency_ms: 0 };

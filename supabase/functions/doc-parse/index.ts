@@ -76,6 +76,17 @@ type IngestionStatus =
   | 'error'
   | 'cancelled';
 
+// O DOCX guarda o texto escapado (`&lt;script&gt;`). Remover as tags ANTES de
+// decodificar é o certo; decodificar antes devolveria `<script>` "cru" à saída.
+function decodeXmlEntities(texto: string): string {
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 async function extractDocxText(bytes: Uint8Array): Promise<string> {
   const { unzip } = await import('https://esm.sh/unzipit@1.4.3');
   const { entries } = await unzip(bytes);
@@ -87,7 +98,7 @@ async function extractDocxText(bytes: Uint8Array): Promise<string> {
     .split(/<w:p[\s>]/i)
     .map((p) =>
       (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? [])
-        .map((t) => t.replace(/<[^>]+>/g, ''))
+        .map((t) => decodeXmlEntities(t.replace(/<[^>]+>/g, '')))
         .join(''),
     )
     .filter(Boolean);
@@ -658,7 +669,8 @@ serve(async (req) => {
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error('[doc-parse] falhou:', msg);
+    return new Response(JSON.stringify({ error: 'Falha ao extrair o documento' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

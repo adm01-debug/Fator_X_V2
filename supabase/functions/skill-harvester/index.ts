@@ -529,9 +529,8 @@ Deno.serve(async (req: Request) => {
       repo_file_totals: repoFileTotals,
     });
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    console.error('skill-harvester falhou:', message);
-    return new Response(JSON.stringify({ error: 'Falha interna no harvester', details: message }), {
+    console.error('skill-harvester falhou:', e instanceof Error ? e.message : String(e));
+    return new Response(JSON.stringify({ error: 'Falha interna no harvester' }), {
       status: 500,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });

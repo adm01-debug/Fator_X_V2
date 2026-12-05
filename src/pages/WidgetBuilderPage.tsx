@@ -32,6 +32,17 @@ const POSITIONS = [
   { value: 'top-left', label: 'Superior esquerdo' },
 ];
 
+// O código gerado vai dentro de uma string JS em HTML: `"` fecha a string, `\` vira
+// escape e `</script` encerra o bloco. Escape os três ou o embed quebra / injeta.
+export function escapeJsString(valor: string): string {
+  return valor
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/<\//g, '<\\/');
+}
+
 export default function WidgetBuilderPage() {
   const { data: agents = [], isLoading } = useAgents();
   const [agentId, setAgentId] = useState<string>('');
@@ -54,9 +65,9 @@ export default function WidgetBuilderPage() {
 <script>
   window.NEXUS_WIDGET_CONFIG = {
     agent_id: "${agentId || 'AGENT_ID'}",
-    title: "${title.replace(/"/g, '\\"')}",
-    subtitle: "${subtitle.replace(/"/g, '\\"')}",
-    greeting: "${greeting.replace(/"/g, '\\"')}",
+    title: "${escapeJsString(title)}",
+    subtitle: "${escapeJsString(subtitle)}",
+    greeting: "${escapeJsString(greeting)}",
     theme: { from: "${fromColor}", to: "${toColor}" },
     position: "${position}",
     emoji: "${buttonEmoji}"

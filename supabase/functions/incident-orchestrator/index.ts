@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error('orchestrator error', e);
-    return new Response(JSON.stringify({ error: String(e) }), {
+    return new Response(JSON.stringify({ error: 'Falha ao orquestrar o incidente' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
