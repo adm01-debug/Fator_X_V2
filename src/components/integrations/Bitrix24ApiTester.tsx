@@ -15,15 +15,18 @@ import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+// Todas as URLs abaixo foram conferidas por HTTP 200 em 04/12/2026.
+const DOCS_BASE = 'https://apidocs.bitrix24.com/api-reference/';
+
 const API_METHODS = [
-  { value: 'crm.deal.list', label: 'Deal: Listar Negócios', cat: 'CRM' },
-  { value: 'crm.deal.get', label: 'Deal: Obter Detalhes', cat: 'CRM' },
-  { value: 'crm.contact.list', label: 'Contact: Listar Contatos', cat: 'CRM' },
-  { value: 'crm.company.list', label: 'Company: Listar Empresas', cat: 'CRM' },
-  { value: 'crm.lead.list', label: 'Lead: Listar Leads', cat: 'CRM' },
-  { value: 'tasks.task.list', label: 'Tasks: Listar Tarefas', cat: 'Tarefas' },
-  { value: 'user.current', label: 'User: Usuário Atual', cat: 'Sistema' },
-  { value: 'entity.item.get', label: 'Entity: Obter Item', cat: 'Storage' },
+  { value: 'crm.deal.list', label: 'Deal: Listar Negócios', cat: 'CRM', doc: DOCS_BASE + 'crm/deals/crm-deal-list.html' },
+  { value: 'crm.deal.get', label: 'Deal: Obter Detalhes', cat: 'CRM', doc: DOCS_BASE + 'crm/deals/crm-deal-get.html' },
+  { value: 'crm.contact.list', label: 'Contact: Listar Contatos', cat: 'CRM', doc: DOCS_BASE + 'crm/contacts/crm-contact-list.html' },
+  { value: 'crm.company.list', label: 'Company: Listar Empresas', cat: 'CRM', doc: DOCS_BASE + 'crm/companies/crm-company-list.html' },
+  { value: 'crm.lead.list', label: 'Lead: Listar Leads', cat: 'CRM', doc: DOCS_BASE + 'crm/leads/crm-lead-list.html' },
+  { value: 'tasks.task.list', label: 'Tasks: Listar Tarefas', cat: 'Tarefas', doc: DOCS_BASE + 'tasks/tasks-task-list.html' },
+  { value: 'user.current', label: 'User: Usuário Atual', cat: 'Sistema', doc: DOCS_BASE + 'user/user-current.html' },
+  { value: 'entity.item.get', label: 'Entity: Obter Item', cat: 'Storage', doc: DOCS_BASE + 'entity/items/entity-item-get.html' },
 ];
 
 export function Bitrix24ApiTester() {
@@ -223,8 +226,14 @@ export function Bitrix24ApiTester() {
                      Este endpoint permite a interação com a entidade {method.split('.')[1]} do Bitrix24. 
                      Certifique-se de que sua conexão possui os escopos necessários habilitados.
                    </p>
-                   <Button variant="link" className="h-auto p-0 text-primary text-meta gap-1 font-bold">
-                     Ver documentação oficial <ArrowUpRight className="h-3 w-3" />
+                   <Button variant="link" className="h-auto p-0 text-primary text-meta gap-1 font-bold" asChild>
+                     <a
+                       href={API_METHODS.find((m) => m.value === method)?.doc ?? DOCS_BASE}
+                       target="_blank"
+                       rel="noopener noreferrer"
+                     >
+                       Ver documentação oficial <ArrowUpRight className="h-3 w-3" />
+                     </a>
                    </Button>
                  </div>
                  

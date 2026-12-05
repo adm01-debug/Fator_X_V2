@@ -33,6 +33,9 @@ export default tseslint.config(
       "nexus-design/no-hardcoded-colors": "error",
       "nexus-design/no-adhoc-typography": "error",
       "nexus-design/no-adhoc-shadows": "error",
+      // Botões sem ação: exige onClick, submit, href/asChild, ou um gatilho/wrapper
+      // que injete o clique (Link, DialogTrigger, DropdownMenuTrigger...).
+      "nexus-design/no-dead-button": "warn",
       // ── jsx-a11y: rebaixadas a warn ──
       // O projeto usa Radix UI primitives (via shadcn) que já entregam
       // keyboard-navigation, ARIA states e focus trap corretamente. Regras que
@@ -60,6 +63,8 @@ export default tseslint.config(
     files: ["supabase/functions/**/*.ts", "src/lib/logger.ts", "src/test/**/*.test.tsx", "scripts/**/*.ts"],
     rules: {
       "no-console": "off",
+      // Testes montam `<Button>` só para renderizar a variante — não é UI de produto.
+      "nexus-design/no-dead-button": "off",
     },
   },
   {

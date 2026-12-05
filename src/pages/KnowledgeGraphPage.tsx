@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Network, Search, Loader2, RefreshCw, AlertCircle } from "lucide-react";
+import { Network, Loader2, RefreshCw, AlertCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { invokeCerebroBrain } from "@/services/cerebroService";
 import { KnowledgeGraphSvg } from "@/components/super-cerebro/KnowledgeGraphSvg";
@@ -147,7 +147,6 @@ export default function KnowledgeGraphPage() {
           <CardContent className="space-y-3">
             <div className="flex gap-2">
               <Input placeholder="Filtrar por nome..." value={filter} onChange={e => setFilter(e.target.value)} />
-              <Button variant="outline" disabled><Search className="h-4 w-4" /></Button>
             </div>
             <div className="space-y-2 max-h-[320px] overflow-y-auto">
               {visibleNodes.length === 0 ? (

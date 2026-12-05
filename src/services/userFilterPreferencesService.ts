@@ -8,7 +8,11 @@ import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
 
 export type FilterScope =
-  'agent_traces' | 'skills_marketplace' | 'skill_demand' | 'notification_matrix';
+  | 'agent_traces'
+  | 'skills_marketplace'
+  | 'skill_demand'
+  | 'notification_matrix'
+  | 'workspace_general';
 
 export async function getUserFilters<T = Record<string, unknown>>(
   scope: FilterScope,

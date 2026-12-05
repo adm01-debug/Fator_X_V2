@@ -5,6 +5,7 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { fromTable } from '@/lib/supabaseExtended';
+import { reconnectMCPServer } from '@/lib/mcp/mcpRegistry';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +26,7 @@ export function MCPServerManager() {
   const [newName, setNewName] = useState('');
   const [newUrl, setNewUrl] = useState('');
   const [adding, setAdding] = useState(false);
+  const [reconnectingId, setReconnectingId] = useState<string | null>(null);
 
   useEffect(() => { loadServers(); }, []);
 
@@ -53,6 +55,18 @@ export function MCPServerManager() {
   async function removeServer(id: string) {
     await fromTable('mcp_servers').delete().eq('id', id);
     await loadServers();
+  }
+
+  async function reconnect(id: string) {
+    setReconnectingId(id);
+    try {
+      await reconnectMCPServer(id);
+      await loadServers();
+    } catch (err) {
+      logger.error('Failed to reconnect MCP server:', err);
+      await loadServers();
+    }
+    setReconnectingId(null);
   }
 
   return (
@@ -106,8 +120,19 @@ export function MCPServerManager() {
                 <span className="text-meta text-muted-foreground font-mono">{s.url}</span>
               </div>
               <div className="flex gap-1">
-                <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label="Ação">
-                  <RefreshCw className="w-3 h-3" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0"
+                  aria-label={'Reconectar ' + s.name}
+                  disabled={reconnectingId === s.id}
+                  onClick={() => reconnect(s.id)}
+                >
+                  {reconnectingId === s.id ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3 h-3" />
+                  )}
                 </Button>
                 <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-destructive" onClick={() => removeServer(s.id)}>
                   <Trash2 className="w-3 h-3" />

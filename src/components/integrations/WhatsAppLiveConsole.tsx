@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { 
   MessageSquare, User, Clock, 
@@ -22,6 +23,7 @@ const STATUS_MAP: Record<string, { label: string; color: string; bg: string }> =
 export function WhatsAppLiveConsole() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const navigate = useNavigate();
   
   const { data: events = [], isLoading, refetch } = useQuery({
     queryKey: ["whatsapp_live_events"],
@@ -166,10 +168,24 @@ export function WhatsAppLiveConsole() {
                       </div>
                       
                       <div className="flex items-center gap-2">
-                         <Button variant="ghost" size="sm" className="h-7 text-meta font-bold uppercase tracking-wider gap-1.5 hover:bg-primary/5 hover:text-primary">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={!event.trace_id}
+                          aria-label={`Ver trace do evento ${event.id.slice(0, 8)}`}
+                          onClick={() => event.trace_id && navigate('/traces?q=' + encodeURIComponent(event.trace_id!))}
+                          className="h-7 text-meta font-bold uppercase tracking-wider gap-1.5 hover:bg-primary/5 hover:text-primary"
+                        >
                           Ver Trace <ExternalLink className="h-3 w-3" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 text-meta font-bold uppercase tracking-wider gap-1.5 hover:bg-nexus-emerald/5 hover:text-nexus-emerald">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={!event.routed_agent_id}
+                          aria-label={`Abrir agente do evento ${event.id.slice(0, 8)}`}
+                          onClick={() => event.routed_agent_id && navigate('/agents/' + event.routed_agent_id)}
+                          className="h-7 text-meta font-bold uppercase tracking-wider gap-1.5 hover:bg-nexus-emerald/5 hover:text-nexus-emerald"
+                        >
                           Agente <ArrowRight className="h-3 w-3" />
                         </Button>
                       </div>

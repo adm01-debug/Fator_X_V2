@@ -234,10 +234,21 @@ export default function WidgetBuilderPage() {
                         </div>
                       </div>
                       <div className="p-3 border-t border-border/50 bg-background flex gap-2">
-                        <Input placeholder="Digite sua mensagem..." className="h-9" disabled />
-                        <Button size="sm" style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }} className="text-white h-9">
+                        {/* Mockup visual do widget: o chat de verdade roda no site hospedeiro
+                            via /widget-proxy, entao estes controles nao sao interativos aqui. */}
+                        <Input
+                          placeholder="Digite sua mensagem..."
+                          className="h-9"
+                          disabled
+                          aria-label="Campo de mensagem (preview)"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex items-center justify-center rounded-md px-3 h-9 text-meta font-semibold text-white opacity-70"
+                          style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }}
+                        >
                           Enviar
-                        </Button>
+                        </span>
                       </div>
                     </div>
 

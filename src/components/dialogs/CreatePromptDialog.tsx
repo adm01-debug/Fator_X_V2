@@ -14,10 +14,24 @@ import { toast } from 'sonner';
 interface CreatePromptDialogProps {
   agents: Array<{ id: string; name: string }>;
   onCreated?: () => void;
+  /** Quando informado, o dialogo nao renderiza o gatilho e passa a ser controlado de fora. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProps) {
-  const [open, setOpen] = useState(false);
+export function CreatePromptDialog({
+  agents,
+  onCreated,
+  open: controlledOpen,
+  onOpenChange: onControlledOpenChange,
+}: CreatePromptDialogProps) {
+  const controlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlled ? controlledOpen : internalOpen;
+  const setOpen = (next: boolean) => {
+    if (!controlled) setInternalOpen(next);
+    onControlledOpenChange?.(next);
+  };
   const [loading, setLoading] = useState(false);
   const [agentId, setAgentId] = useState('');
   const [content, setContent] = useState('');
@@ -62,11 +76,13 @@ export function CreatePromptDialog({ agents, onCreated }: CreatePromptDialogProp
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
-          <Plus className="h-4 w-4" /> Novo prompt
-        </Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+            <Plus className="h-4 w-4" /> Novo prompt
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
           <DialogTitle>Novo Prompt</DialogTitle>

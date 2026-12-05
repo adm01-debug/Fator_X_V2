@@ -22,6 +22,34 @@ const STEPS: Step[] = [
 export default function AgentDebuggerPage() {
   const [paused, setPaused] = useState(true);
   const [breakpoints, setBreakpoints] = useState<Set<number>>(new Set([4]));
+  const [currentIdx, setCurrentIdx] = useState(4);
+
+  const lastIdx = STEPS.length;
+  const atEnd = currentIdx >= lastIdx;
+
+  // Step over: avanca uma instrucao. Step into: entra na chamada de tool do passo atual.
+  // Step out: pula o restante da chamada de tool em andamento. Sem arvore real de chamadas
+  // no debugger, step into/out diferem de over apenas no agrupamento de tools consecutivas.
+  const advance = (mode: "over" | "into" | "out") => {
+    setPaused(true);
+    setCurrentIdx((idx) => {
+      if (idx >= lastIdx) return idx;
+      if (mode === "over") return idx + 1;
+      if (mode === "into") return Math.min(idx + 1, lastIdx);
+      let next = idx + 1;
+      while (next <= lastIdx && STEPS[next - 1]?.type !== "tool") next++;
+      return Math.min(next, lastIdx);
+    });
+  };
+
+  const resume = () => {
+    setPaused(false);
+    setCurrentIdx((idx) => {
+      let next = idx + 1;
+      while (next <= lastIdx && !breakpoints.has(next)) next++;
+      return Math.min(next, lastIdx);
+    });
+  };
 
   const toggleBreakpoint = (idx: number) => {
     setBreakpoints((bp) => {
@@ -40,14 +68,45 @@ export default function AgentDebuggerPage() {
 
       <Card>
         <CardContent className="p-3 flex items-center gap-2">
-          <Button size="sm" variant={paused ? "default" : "outline"} onClick={() => setPaused(!paused)}>
+          <Button
+            size="sm"
+            variant={paused ? "default" : "outline"}
+            onClick={() => (paused ? resume() : setPaused(false))}
+            disabled={atEnd && paused}
+          >
             {paused ? <><Play className="h-3.5 w-3.5 mr-1" />Continuar</> : <><Pause className="h-3.5 w-3.5 mr-1" />Pausar</>}
           </Button>
-          <Button size="sm" variant="outline"><SkipForward className="h-3.5 w-3.5 mr-1" />Step over</Button>
-          <Button size="sm" variant="outline">Step into</Button>
-          <Button size="sm" variant="outline">Step out</Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => advance("over")}
+            disabled={atEnd}
+            aria-label="Avançar uma instrução"
+          >
+            <SkipForward className="h-3.5 w-3.5 mr-1" />Step over
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => advance("into")}
+            disabled={atEnd}
+            aria-label="Entrar na chamada atual"
+          >
+            Step into
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => advance("out")}
+            disabled={atEnd}
+            aria-label="Sair da chamada atual"
+          >
+            Step out
+          </Button>
           <div className="flex-1" />
-          <Badge variant="outline" className="text-meta">Sessão: sess_a4f2e1 · Pausado em #4</Badge>
+          <Badge variant="outline" className="text-meta">
+            Sessão: sess_a4f2e1 · {atEnd ? "Execução concluída" : `Pausado em #${currentIdx}`}
+          </Badge>
         </CardContent>
       </Card>
 
@@ -62,7 +121,7 @@ export default function AgentDebuggerPage() {
                   return (
                     <div key={s.idx}
                       className={`flex items-center gap-3 p-2.5 rounded-md text-meta border ${
-                        s.status === "current" ? "border-nexus-amber/50 bg-nexus-amber/8 ring-1 ring-nexus-amber/30" :
+                        s.idx === currentIdx ? "border-nexus-amber/50 bg-nexus-amber/8 ring-1 ring-nexus-amber/30" :
                         s.status === "breakpoint" ? "border-nexus-red/40 bg-nexus-red/5" :
                         s.status === "done" ? "border-border/30 bg-muted/20" :
                         "border-border/20 opacity-50"
@@ -74,7 +133,9 @@ export default function AgentDebuggerPage() {
                       <Badge variant="outline" className="text-meta capitalize w-16 justify-center">{s.type}</Badge>
                       <span className="flex-1 font-mono">{s.name}</span>
                       {s.duration !== undefined && s.duration > 0 && <span className="text-muted-foreground font-mono">{s.duration}ms</span>}
-                      {s.status === "current" && <Badge className="text-meta bg-nexus-amber/20 text-nexus-amber">⏸ aqui</Badge>}
+                      {s.idx === currentIdx && s.idx <= lastIdx && (
+                        <Badge className="text-meta bg-nexus-amber/20 text-nexus-amber">⏸ aqui</Badge>
+                      )}
                     </div>
                   );
                 })}
