@@ -52,14 +52,17 @@ export function EvaluationDatasetsPanel() {
 
   const { data: datasets = [], isLoading, error, refetch} = useQuery({
     queryKey: ['evaluation_datasets'],
-    queryFn: listEvaluationDatasets,
+    queryFn: () => listEvaluationDatasets().then((r) => r.data),
   });
   const erroConsulta = error;
   const recarregar = refetch;
 
   const { data: testCases = [], isLoading: loadingCases } = useQuery({
     queryKey: ['test_cases', selectedDatasetId],
-    queryFn: () => (selectedDatasetId ? listTestCases(selectedDatasetId) : Promise.resolve([])),
+    queryFn: () =>
+      selectedDatasetId
+        ? listTestCases(selectedDatasetId).then((r) => r.data)
+        : Promise.resolve([]),
     enabled: !!selectedDatasetId,
   });
 

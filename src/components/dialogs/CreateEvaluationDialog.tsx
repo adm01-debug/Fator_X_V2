@@ -51,8 +51,8 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
   const loadAgents = async () => {
     const agents = await listAgentsForSelect();
     setAgents(agents);
-    const ds = await listEvaluationDatasets();
-    setDatasets(ds ?? []);
+    const { data: ds } = await listEvaluationDatasets();
+    setDatasets((ds ?? []) as typeof datasets);
   };
 
   const handleCreate = async () => {

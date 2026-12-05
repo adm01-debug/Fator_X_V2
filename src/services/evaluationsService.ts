@@ -20,41 +20,64 @@ function wrapErr(op: string, error: unknown, ctx?: Record<string, unknown>): nev
   throw error instanceof Error ? error : new Error(message);
 }
 
-export async function listEvaluationRuns() {
+export const PAGE_DEFAULT = 50;
+
+export async function listEvaluationRuns(
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: EvaluationRun[]; total: number }> {
+  const { limit = PAGE_DEFAULT, offset = 0 } = options;
   try {
-    const { data, error } = await supabaseExternal
+    const { data, error, count } = await supabaseExternal
       .from('evaluation_runs')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
     if (error) throw error;
-    return data ?? [];
+    const rows = (data ?? []) as unknown as EvaluationRun[];
+    return { data: rows, total: count ?? rows.length };
   } catch (e) {
     wrapErr('listEvaluationRuns', e);
   }
 }
 
-export async function listEvaluationDatasets() {
+export async function listEvaluationDatasets(
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: EvaluationDataset[]; total: number }> {
+  const { limit = PAGE_DEFAULT, offset = 0 } = options;
   try {
-    const { data, error } = await supabaseExternal
+    const { data, error, count } = await supabaseExternal
       .from('evaluation_datasets')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
     if (error) throw error;
-    return data ?? [];
+    const rows = (data ?? []) as unknown as EvaluationDataset[];
+    return { data: rows, total: count ?? rows.length };
   } catch (e) {
     wrapErr('listEvaluationDatasets', e);
   }
 }
 
-export async function listTestCases(datasetId: string) {
+/**
+ * Casos de teste de um dataset. O único consumidor é a **listagem** da tela de
+ * datasets — `runEvaluation` recebe os casos por parâmetro e não lê do banco.
+ * Por isso é seguro paginar: nada que executa avaliação depende desta leitura.
+ */
+export async function listTestCases(
+  datasetId: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: TestCaseRow[]; total: number }> {
+  const { limit = PAGE_DEFAULT, offset = 0 } = options;
   try {
-    const { data, error } = await supabaseExternal
+    const { data, error, count } = await supabaseExternal
       .from('test_cases')
-      .select('*')
+      .select('*', { count: 'exact' })
       .eq('dataset_id', datasetId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
     if (error) throw error;
-    return data ?? [];
+    const rows = (data ?? []) as unknown as TestCaseRow[];
+    return { data: rows, total: count ?? rows.length };
   } catch (e) {
     wrapErr('listTestCases', e, { datasetId });
   }
@@ -165,7 +188,11 @@ export async function invokeEvalJudge(body: Record<string, unknown>) {
 }
 
 export async function listAgentsForSelect() {
-  const { data, error } = await supabaseExternal.from('agents').select('id, name').order('name');
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('id, name')
+    .order('name')
+    .range(0, 499);
   if (error) {
     logger.error('Failed to list agents for select', { error: error.message });
     throw error;
@@ -173,8 +200,22 @@ export async function listAgentsForSelect() {
   return data ?? [];
 }
 
-export type { TestCase, EvalResult, CLEARScore } from './types/evaluationsTypes';
-import type { TestCase, EvalResult, CLEARScore } from './types/evaluationsTypes';
+export type {
+  TestCase,
+  EvalResult,
+  CLEARScore,
+  EvaluationDataset,
+  EvaluationRun,
+  TestCaseRow,
+} from './types/evaluationsTypes';
+import type {
+  TestCase,
+  EvalResult,
+  CLEARScore,
+  EvaluationDataset,
+  EvaluationRun,
+  TestCaseRow,
+} from './types/evaluationsTypes';
 
 /**
  * Deterministic scoring — checks structural/content correctness.

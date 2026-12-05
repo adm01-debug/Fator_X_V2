@@ -8,12 +8,19 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
     from: () => ({
       select: () => ({
         eq: (col: string, val: unknown) => ({
-          gte: () => ({ order: () => Promise.resolve({ data: traces, error: null }) }),
-          order: () =>
-            Promise.resolve({
-              data: col === 'agent_id' ? skillbook : [],
-              error: null,
+          gte: () => ({
+            order: () => ({
+              range: () => Promise.resolve({ data: traces, error: null, count: traces.length }),
             }),
+          }),
+          order: () => ({
+            range: () =>
+              Promise.resolve({
+                data: col === 'agent_id' ? skillbook : [],
+                error: null,
+                count: skillbook.length,
+              }),
+          }),
           single: () => Promise.resolve({ data: null, error: null }),
           _val: val,
         }),

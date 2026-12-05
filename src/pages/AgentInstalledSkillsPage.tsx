@@ -159,10 +159,14 @@ export default function AgentInstalledSkillsPage() {
       return report;
     },
     onSuccess: (report) => {
-      toast.success(
+      const resumo =
         report.skills_discovered.length > 0
           ? `${report.skills_discovered.length} skill(s) nova(s) aprendida(s)`
-          : "Nenhum padrão novo encontrado na janela",
+          : "Nenhum padrão novo encontrado na janela";
+      toast.success(
+        report.parcial
+          ? `${resumo} — análise parcial: ${report.traces_analisados} traces mais recentes (há mais na janela)`
+          : resumo,
       );
       qc.invalidateQueries({ queryKey: ["agent_skillbook"] });
     },

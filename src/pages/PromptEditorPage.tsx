@@ -66,7 +66,7 @@ export default function PromptEditorPage() {
 
   const { data: versions = [], isLoading } = useQuery({
     queryKey: ['prompt_versions', agentId],
-    queryFn: () => listPromptVersions(agentId!),
+    queryFn: () => listPromptVersions(agentId!).then((r) => r.data),
     enabled: !!agentId,
   });
 

@@ -42,7 +42,7 @@ export default function PromptsPage() {
     refetch,
   } = useQuery({
     queryKey: ['prompt_versions'],
-    queryFn: listAllPromptVersions,
+    queryFn: () => listAllPromptVersions().then((r) => r.data),
   });
 
   const agentMap = new Map(agents.map((a) => [a.id, a]));
