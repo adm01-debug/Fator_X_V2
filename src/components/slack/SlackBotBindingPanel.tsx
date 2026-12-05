@@ -20,10 +20,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, Trash2 } from "lucide-react";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 function useAgents() {
   const { workspaceId } = useCurrentWorkspace();
-  const { data } = useQuery({
+  const { data, error, refetch} = useQuery({
     queryKey: ["agents-min", workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
@@ -36,12 +37,15 @@ function useAgents() {
       return (data ?? []) as Array<{ id: string; name: string }>;
     },
   });
-  return data ?? [];
+  return { data: data ?? [], erro: error, recarregar: () => void refetch() };
 }
 
 export function SlackBotBindingPanel() {
   const { binding, loading, upsert } = useSlackBotBinding();
-  const agents = useAgents();
+  const agentesQuery = useAgents();
+  const agents = agentesQuery.data;
+  const erroConsulta = agentesQuery.erro;
+  const recarregar = agentesQuery.recarregar;
   const [defaultAgent, setDefaultAgent] = useState<string>("");
   const [enabled, setEnabled] = useState(true);
   const [overrides, setOverrides] = useState<Array<{ channel: string; agent: string }>>([]);
@@ -73,6 +77,13 @@ export function SlackBotBindingPanel() {
 
   return (
     <Card>
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <CardHeader>
         <CardTitle>Bot @Nexus</CardTitle>
         <CardDescription>

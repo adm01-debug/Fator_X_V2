@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { fetchOracleHistory, type OracleHistoryEntry } from "@/lib/oracleHistory";
 import { getOracleStats } from "@/services/oracleService";
 import { ORACLE_MODES, type OracleMode } from "@/stores/oracleStore";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface ModeMetrics {
   mode: string;
@@ -62,10 +63,12 @@ function aggregateByMode(history: OracleHistoryEntry[]): ModeMetrics[] {
 }
 
 export function OracleAnalyticsPanel() {
-  const { data: history = [], isLoading } = useQuery({
+  const { data: history = [], isLoading, error, refetch} = useQuery({
     queryKey: ['oracle-history-analytics'],
     queryFn: () => fetchOracleHistory({}),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Enrich with oracleService stats (cross-database aggregation)
   const { data: serviceStats } = useQuery({
@@ -114,7 +117,11 @@ export function OracleAnalyticsPanel() {
         </div>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
         </div>

@@ -12,6 +12,7 @@ import {
   toggleAlertRule,
 } from '@/services/monitoringService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -22,10 +23,12 @@ export function AlertRulesPanel() {
   const [ruleThreshold, setRuleThreshold] = useState('10');
   const [ruleSeverity, setRuleSeverity] = useState('warning');
 
-  const { data: rules = [] } = useQuery({
+  const { data: rules = [], error, refetch} = useQuery({
     queryKey: ['alert_rules'],
     queryFn: listAlertRules,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const handleCreateRule = async () => {
     const result = alertRuleSchema.safeParse({
@@ -71,6 +74,13 @@ export function AlertRulesPanel() {
 
   return (
     <div className="nexus-card mt-6">
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
       </h3>

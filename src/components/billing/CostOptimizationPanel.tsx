@@ -18,6 +18,7 @@ import {
 import { getAgentUsage, getModelPricing } from '@/services/billingService';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Recommendation {
   id: string;
@@ -33,10 +34,12 @@ interface Recommendation {
 
 export function CostOptimizationPanel() {
   const navigate = useNavigate();
-  const { data: usage = [] } = useQuery({
+  const { data: usage = [], error, refetch} = useQuery({
     queryKey: ['agent_usage_opt'],
     queryFn: () => getAgentUsage(30),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
   const { data: pricing = [] } = useQuery({
     queryKey: ['model_pricing_opt'],
     queryFn: getModelPricing,
@@ -160,6 +163,13 @@ export function CostOptimizationPanel() {
 
   return (
     <div className="nexus-card space-y-4">
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">

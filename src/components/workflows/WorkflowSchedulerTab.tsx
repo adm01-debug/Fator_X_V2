@@ -7,6 +7,7 @@ import { InfoHint } from '@/components/shared/InfoHint';
 import { Plus, Clock, Calendar, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   createSchedule, listSchedules, deleteSchedule, updateSchedule, type ScheduleFrequency, type CronSchedule,
 } from '@/services/cronSchedulerService';
@@ -36,10 +37,12 @@ const cronLabels: Record<string, { label: string; cron: string; next: () => stri
 
 export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
   const queryClient = useQueryClient();
-  const { data: schedules = [] } = useQuery({
+  const { data: schedules = [], error, refetch} = useQuery({
     queryKey: ['workflow-schedules'],
     queryFn: () => listSchedules(),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
   const [selWf, setSelWf] = useState('');
   const [selCron, setSelCron] = useState('daily');
 
@@ -132,6 +135,10 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             const nextRun = s.next_run_at ? new Date(String(s.next_run_at)).toLocaleString('pt-BR') : '—';
             return (
               <div key={String(s.id)} className="nexus-card flex items-center gap-3">
+
+              {erroConsulta && (
+                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+              )}
                 <Calendar className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium text-foreground">{String(s.name || wf?.name || 'Workflow')}</p>

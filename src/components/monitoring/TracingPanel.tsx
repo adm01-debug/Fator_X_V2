@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Zap, ChevronDown, ChevronRight } from 'lucide-react';
 import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeView';
 import { LangfuseExporterDialog } from '@/components/monitoring/LangfuseExporterDialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 function TraceCard({ trace }: { trace: { id: string; event_type: string; created_at: string; data: Record<string, unknown> } }) {
   const [open, setOpen] = useState(false);
@@ -44,13 +45,15 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
 }
 
 export function TracingPanel() {
-  const { data: traceData = [], isLoading } = useQuery({
+  const { data: traceData = [], isLoading, error, refetch} = useQuery({
     queryKey: ['trace_events_tracing'],
     queryFn: async () => {
       const { getRecentTraceEvents } = await import('@/services/monitoringService');
       return await getRecentTraceEvents(50);
     },
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   if (traceData.length === 0) return (
@@ -64,6 +67,13 @@ export function TracingPanel() {
 
   return (
     <div className="space-y-3">
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <div className="flex items-center justify-between">
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Trace Events ({traceData.length})</h3>
         <div className="flex items-center gap-2">

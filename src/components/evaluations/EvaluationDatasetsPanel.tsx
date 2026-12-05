@@ -36,6 +36,7 @@ import {
 
 import { Database, Plus, Loader2, Trash2, FileText, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function EvaluationDatasetsPanel() {
   const queryClient = useQueryClient();
@@ -49,10 +50,12 @@ export function EvaluationDatasetsPanel() {
   const [caseTags, setCaseTags] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const { data: datasets = [], isLoading } = useQuery({
+  const { data: datasets = [], isLoading, error, refetch} = useQuery({
     queryKey: ['evaluation_datasets'],
     queryFn: listEvaluationDatasets,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: testCases = [], isLoading: loadingCases } = useQuery({
     queryKey: ['test_cases', selectedDatasetId],
@@ -185,7 +188,11 @@ export function EvaluationDatasetsPanel() {
         </Dialog>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
