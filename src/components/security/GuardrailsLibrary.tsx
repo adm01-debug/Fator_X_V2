@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { GUARDRAIL_PRESETS, PRESET_CATEGORIES, type GuardrailPreset, type GuardrailPresetCategory } from "@/data/guardrailPresets";
 import { listGuardrailPolicies, installGuardrailPreset } from "@/services/securityService";
 import { getWorkspaceId } from "@/lib/agentService";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function GuardrailsLibrary() {
   const qc = useQueryClient();
@@ -18,10 +19,12 @@ export function GuardrailsLibrary() {
   const [activeCat, setActiveCat] = useState<GuardrailPresetCategory | "all">("all");
   const [installing, setInstalling] = useState<string | null>(null);
 
-  const { data: installed = [] } = useQuery({
+  const { data: installed = [], error, refetch} = useQuery({
     queryKey: ["guardrail_policies"],
     queryFn: listGuardrailPolicies,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Map: presetId -> installed?
   const installedPresetIds = useMemo(() => {
@@ -81,6 +84,9 @@ export function GuardrailsLibrary() {
 
   return (
     <div className="nexus-card p-6 space-y-5">
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Library className="h-5 w-5 text-primary" />
