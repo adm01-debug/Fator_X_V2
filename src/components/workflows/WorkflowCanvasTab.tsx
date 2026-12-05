@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -38,19 +38,36 @@ export function WorkflowCanvasTab() {
   const [canvasName, setCanvasName] = useState('Meu Pipeline');
   const persistence = useWorkflowPersistence();
 
-  const handleSave = async () => {
-    if (!canvasName.trim()) { toast.error('Nome é obrigatório'); return; }
-    const id = await persistence.saveCanvas(canvasName, canvasNodes, canvasEdges, persistence.selectedId);
-    if (id) persistence.setSelectedId(id);
-  };
+  const { saveCanvas, setSelectedId, selectedId } = persistence;
+
+  const handleSave = useCallback(
+    async (opcoes?: { silencioso?: boolean }) => {
+      if (!canvasName.trim()) { toast.error('Nome é obrigatório'); return; }
+      const id = await saveCanvas(canvasName, canvasNodes, canvasEdges, selectedId, opcoes);
+      if (id) setSelectedId(id);
+    },
+    [canvasName, canvasNodes, canvasEdges, selectedId, saveCanvas, setSelectedId],
+  );
 
   useWorkflowKeyboard({ onSave: handleSave });
 
+  // Etapa 242 do docs/qa/04-PLANO.md (HK-LOOP-01): `watchValue` era um literal de
+  // objeto — identidade nova a cada render — e o efeito do hook tem deps nele. Como
+  // `fetchWorkflows` do proprio save derruba um render novo, o timer de 3s rearmava
+  // sem parar: gravacao continua em `workflows` e `workflow_steps` a cada 3s, com
+  // toast a cada ciclo. `nodes`/`edges` sao recriados pelo ReactFlow a cada arraste,
+  // entao `useMemo` com eles nas deps nao estabilizaria nada — a string compara por
+  // valor e corta o laco na raiz.
+  const watchValue = useMemo(
+    () => JSON.stringify({ nodes: canvasNodes, edges: canvasEdges, name: canvasName }),
+    [canvasNodes, canvasEdges, canvasName],
+  );
+
   const { lastSavedAt: autosavedAt, isSaving: autoSaving } = useWorkflowAutosave({
-    watchValue: { nodes: canvasNodes, edges: canvasEdges, name: canvasName },
+    watchValue,
     enabled: !!persistence.selectedId,
     delay: 3000,
-    onSave: handleSave,
+    onSave: useCallback(() => handleSave({ silencioso: true }), [handleSave]),
   });
 
   const handleLoad = async (workflowId: string) => {
@@ -85,7 +102,7 @@ export function WorkflowCanvasTab() {
       <div className="flex items-center gap-3 flex-wrap">
         <Input value={canvasName} onChange={(e) => setCanvasName(e.target.value)} placeholder="Nome do pipeline" className="max-w-[220px] bg-secondary/50 text-body-sm" />
         <WorkflowTemplatesGallery />
-        <Button size="sm" className="gap-1.5" onClick={handleSave} disabled={persistence.saving}>
+        <Button size="sm" className="gap-1.5" onClick={() => handleSave()} disabled={persistence.saving}>
           {persistence.saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
           {persistence.selectedId ? 'Atualizar' : 'Salvar'}
         </Button>
