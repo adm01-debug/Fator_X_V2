@@ -95,7 +95,9 @@ Deno.serve(async (req) => {
     for (const [idx, action] of actions.entries()) {
       const startedAt = new Date().toISOString();
       try {
-        let outcome: Record<string, unknown> = { ok: true };
+        // Sem valor inicial de proposito: todos os ramos do `switch` atribuem, e a
+        // CodeQL acusava o `{ ok: true }` como escrita sempre sobrescrita.
+        let outcome: Record<string, unknown>;
         switch (action.type) {
           case 'notify':
             outcome = { ok: true, message: action.config?.message ?? 'Incident notification' };

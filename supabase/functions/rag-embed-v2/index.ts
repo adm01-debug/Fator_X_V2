@@ -160,7 +160,8 @@ serve(async (req) => {
     let user: { id: string; email?: string; role?: string } | null = null;
     let supabase;
     let wsId: string | null = null;
-    let identifier = 'unknown';
+    // `let` recem-declarado e sempre sobrescrito nos dois ramos de `isInternal`.
+    let identifier: string;
 
     if (isInternal) {
       supabase = createAdminClient();
