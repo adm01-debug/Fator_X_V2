@@ -17,7 +17,7 @@ import path from 'node:path';
 const ROOT = path.resolve(__dirname, '../..');
 const PAINEL = fs.readFileSync(
   path.join(ROOT, 'src/components/auth/AuthBrandingPanel.tsx'),
-  'utf8'
+  'utf8',
 );
 
 describe('página de login sem alegação de SOC 2 (etapa 291)', () => {
@@ -29,8 +29,11 @@ describe('página de login sem alegação de SOC 2 (etapa 291)', () => {
     expect(PAINEL).not.toMatch(/SOC[ -]?2[^.\n]{0,20}(ready|em curso|andamento|alinhad)/i);
   });
 
-  it('as outras alegações da linha e o depoimento seguem lá (etapas 292 e 293)', () => {
+  // Quando este caso foi escrito (etapa 291) as etapas 292 e 293 ainda estavam abertas e
+  // guardavam o resto da linha intocado. Depois elas decidiram o destino de cada frase; o que
+  // sobra aqui e so a garantia de que a remocao do SOC 2 nao levou a linha inteira junto.
+  it('a linha de confiança não sumiu com a remoção do selo (etapas 292 e 293 já decidiram o resto)', () => {
     expect(PAINEL).toContain('Criptografia ponta-a-ponta');
-    expect(PAINEL).toContain('LGPD Compliant');
+    expect(PAINEL).toContain('LGPD');
   });
 });
