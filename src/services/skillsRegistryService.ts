@@ -170,12 +170,21 @@ export async function bulkInstallSkills(
   return { installed, skipped, rejected };
 }
 
+/**
+ * Teto de skills instaladas lidas por agente. Vem da tela (o painel do agente
+ * lista o que ele tem, não uma amostra), então o teto é alto e serve só para
+ * impedir que um agente com instalação anômala trave a abertura da página.
+ */
+export const INSTALLED_SKILLS_CAP = 500;
+
 // Get installed skills for an agent
 export async function getInstalledSkills(agentId: string): Promise<AgentSkillDefinition[]> {
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
     .select('skill_id, skill_registry(*)')
-    .eq('agent_id', agentId);
+    .eq('agent_id', agentId)
+    .order('installed_at', { ascending: false })
+    .limit(INSTALLED_SKILLS_CAP);
   if (error) throw error;
   return (data ?? []).map((d) => d.skill_registry as unknown as AgentSkillDefinition);
 }

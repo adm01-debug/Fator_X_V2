@@ -99,6 +99,8 @@ export default function SkillHarvestPage() {
   const [candidates, setCandidates] = useState<HarvestCandidate[]>([]);
   const [runs, setRuns] = useState<HarvestRun[]>([]);
   const [coverage, setCoverage] = useState<Record<string, number>>({});
+  // Cobertura é contagem: acima do teto lido ela é um piso, não o total.
+  const [coberturaParcial, setCoberturaParcial] = useState(false);
   const [loading, setLoading] = useState(true);
   const [harvesting, setHarvesting] = useState(false);
   const [harvestProgress, setHarvestProgress] = useState<HarvestProgress | null>(null);
@@ -151,7 +153,8 @@ export default function SkillHarvestPage() {
       ]);
       setCandidates(c);
       setRuns(r);
-      setCoverage(cov);
+      setCoverage(cov.counts);
+      setCoberturaParcial(cov.parcial);
     } catch (e) {
       toast.error('Falha ao carregar a fila de curadoria', {
         description: e instanceof Error ? e.message : undefined,
@@ -694,6 +697,12 @@ export default function SkillHarvestPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-body">Skills por departamento</CardTitle>
+              {coberturaParcial && (
+                <p className="text-meta text-destructive">
+                  Contagem parcial: o catálogo é maior que a janela lida, então os números abaixo
+                  são o mínimo por departamento.
+                </p>
+              )}
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {SKILL_DEPARTMENTS.map((d) => {

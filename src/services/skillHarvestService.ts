@@ -634,23 +634,41 @@ export async function listRuns(limit = 20): Promise<HarvestRun[]> {
   });
 }
 
+/**
+ * Teto da contagem por departamento. É agregação feita no cliente (a contagem
+ * certa é `group by` no banco, que é DDL — pendência de RPC de agregação já
+ * aberta pelas etapas 251/253/255/258): com o catálogo acima disto a cobertura
+ * fica **subestimada**, e o chamador precisa poder dizer isso.
+ */
+export const DEPARTMENT_COVERAGE_CAP = 5000;
+
+export interface DepartmentCoverage {
+  counts: Record<string, number>;
+  /** true quando o catálogo passou do teto: a cobertura lida é um piso. */
+  parcial: boolean;
+  lidas: number;
+}
+
 /** Contagem de skills promovidas por departamento — alimenta o painel de cobertura. */
-export async function getDepartmentCoverage(): Promise<Record<string, number>> {
-  const { data, error } = await supabaseExternal
+export async function getDepartmentCoverage(): Promise<DepartmentCoverage> {
+  const { data, error, count } = await supabaseExternal
     .from('skill_registry')
-    .select('department')
-    .not('department', 'is', null);
+    .select('department', { count: 'exact' })
+    .not('department', 'is', null)
+    .order('id')
+    .limit(DEPARTMENT_COVERAGE_CAP);
   if (error) {
     logger.error('Falha ao calcular cobertura por departamento', { error: error.message });
-    return {};
+    return { counts: {}, parcial: false, lidas: 0 };
   }
   const counts: Record<string, number> = {};
-  for (const row of data ?? []) {
+  const rows = data ?? [];
+  for (const row of rows) {
     const dep = (row as { department: string | null }).department;
     if (!dep) continue;
     counts[dep] = (counts[dep] ?? 0) + 1;
   }
-  return counts;
+  return { counts, parcial: (count ?? rows.length) > rows.length, lidas: rows.length };
 }
 
 /**

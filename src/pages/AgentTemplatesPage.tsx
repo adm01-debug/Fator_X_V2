@@ -275,12 +275,12 @@ export default function AgentTemplatesPage() {
                     </div>
                   </div>
                 </div>
-                {(linkCounts?.[t.id] ?? 0) > 0 && (
+                {(linkCounts?.counts[t.id] ?? 0) > 0 && (
                   <div
                     className="text-meta font-mono text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded flex items-center gap-1 shrink-0"
                     title="Skills do Registry vinculadas a este template"
                   >
-                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.[t.id]} skills
+                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
                   </div>
                 )}
               </div>
