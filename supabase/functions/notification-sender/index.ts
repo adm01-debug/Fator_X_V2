@@ -116,7 +116,8 @@ serve(async (req) => {
     }
 
     // Send via channel
-    let sendResult: { success: boolean; error?: string } = { success: false };
+    // Todos os ramos do `switch` atribuem; o inicial era escrita sempre sobrescrita.
+    let sendResult: { success: boolean; error?: string };
 
     switch (channel) {
       case 'email':

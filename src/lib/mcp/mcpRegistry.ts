@@ -107,7 +107,8 @@ export async function reconnectMCPServer(serverId: string): Promise<void> {
 
   const client = new NexusMCPClient(url);
   let tools: MCPTool[] = [];
-  let status: MCPServer['status'] = 'disconnected';
+  // Todos os ramos de `try/catch` atribuem; o inicial era escrita sempre sobrescrita.
+  let status: MCPServer['status'];
   let errorMsg: string | null = null;
 
   try {

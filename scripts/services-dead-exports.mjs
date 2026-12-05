@@ -28,7 +28,7 @@
  * Uso: node scripts/services-dead-exports.mjs [--json]
  * Saida: codigo 0 sempre. Nao e gate — o gate e a etapa 207.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

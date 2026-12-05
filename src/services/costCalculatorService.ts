@@ -64,7 +64,7 @@ export async function getAllPricing(): Promise<ModelPricing[]> {
 
   if (error || !data) return [];
 
-  return (data || [])
+  return data
     .filter((p) => !!p.model_pattern)
     .map((p) => ({
       provider: (p.model_pattern ?? '').split('/')[0] || 'auto',
