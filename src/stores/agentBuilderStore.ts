@@ -98,21 +98,34 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
   updateAgent: (partial) => {
     set((s) => ({ agent: { ...s.agent, ...partial }, isDirty: true }));
-    // Auto-save debounced (5s)
+    // Etapa 241 do docs/qa/04-PLANO.md (HK-SAVE-01): o timer guardava quando salvar
+    // e nao o que salvar. Como `get()` rodava 5s depois, trocar de agente nesse meio
+    // gravava o agente NOVO por causa de uma edicao no ANTIGO. Captura a identidade
+    // no agendamento e descarta o disparo se o agente aberto ja for outro.
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    const agendadoPara = get().agent.id;
     autoSaveTimer = window.setTimeout(() => {
       const state = get();
+      if (state.agent.id !== agendadoPara) return;
       if (state.isDirty && state.agent.id) {
         state.saveAgent();
       }
     }, 5000);
   },
 
-  resetAgent: () => set({ agent: { ...DEFAULT_AGENT }, isDirty: false, activeTab: TABS[0].id }),
+  resetAgent: () => {
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    set({ agent: { ...DEFAULT_AGENT }, isDirty: false, activeTab: TABS[0].id });
+  },
 
-  loadAgent: (agent) => set({ agent, isDirty: false, activeTab: TABS[0].id }),
+  loadAgent: (agent) => {
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    set({ agent, isDirty: false, activeTab: TABS[0].id });
+  },
 
   loadAgentFromDB: async (id: string) => {
+    // Etapa 241: sair do builder nao pode deixar um autosave armado contra o agente que acabou de sair.
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
     set({ isLoading: true });
     const { data, error } = await supabaseExternal
       .from('agents')
@@ -176,11 +189,18 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     let error;
     if (agent.id) {
       // ═══ Optimistic locking & Change Detection ═══
-      const { data: current } = await supabaseExternal
+      // Etapa 240 do docs/qa/04-PLANO.md (HK-VER-01): sem `error` aqui, uma falha
+      // de leitura virava `current === undefined` e o bloco de conflito abaixo era
+      // pulado inteiro, em silencio — o save seguia como se ninguem mais editava.
+      const { data: current, error: readErr } = await supabaseExternal
         .from('agents')
         .select('*')
         .eq('id', agent.id as string)
         .maybeSingle();
+      if (readErr) {
+        set({ isSaving: false });
+        throw readErr;
+      }
 
       if (current) {
         if (current.version !== agent.version) {
@@ -199,7 +219,11 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       }
 
       // Bump version on update
-      row.version = (agent.version || 1) + 1;
+      // Etapa 240: a versao parte da linha do BANCO, nao da memoria. Incrementar
+      // `agent.version` (local, possivelmente velho) fazia o numero andar para tras
+      // quando o usuario confirmava sobrescrever — e o controle de concorrencia
+      // passava a mentir para todos os saves seguintes, inclusive o snapshot.
+      row.version = ((current?.version ?? agent.version) || 1) + 1;
       // NAO reescrever o inquilino num UPDATE: `workspaceId` e o workspace do
       // chamador, e o agente pode pertencer a outro. Mandar esta coluna aqui
       // MOVERIA o agente de workspace — pior que o defeito que esta correcao
