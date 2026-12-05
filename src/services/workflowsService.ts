@@ -136,7 +136,11 @@ export async function saveWorkflow(
 
 /* ── Delete ── */
 export async function deleteWorkflow(id: string): Promise<void> {
-  await supabaseExternal.from('workflow_steps').delete().eq('workflow_id', id);
+  const { error: stepsError } = await supabaseExternal
+    .from('workflow_steps')
+    .delete()
+    .eq('workflow_id', id);
+  if (stepsError) throw stepsError;
   const { error } = await supabaseExternal.from('workflows').delete().eq('id', id);
   if (error) throw error;
 }

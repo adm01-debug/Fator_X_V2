@@ -90,7 +90,11 @@ export async function resumeQueue(id: string): Promise<void> {
 }
 
 export async function deleteQueue(id: string): Promise<void> {
-  await supabaseExternal.from('queue_items').delete().eq('queue_id', id);
+  const { error: itemsError } = await supabaseExternal
+    .from('queue_items')
+    .delete()
+    .eq('queue_id', id);
+  if (itemsError) throw itemsError;
   const { error } = await supabaseExternal.from('task_queues').delete().eq('id', id);
   if (error) throw error;
 }
@@ -119,10 +123,11 @@ export async function enqueue(input: EnqueueInput): Promise<QueueItem> {
     .select()
     .single();
   if (error) throw error;
-  await supabaseExternal
+  const { error: sizeError } = await supabaseExternal
     .from('task_queues')
     .update({ current_size: queue.current_size + 1, updated_at: new Date().toISOString() })
     .eq('id', input.queue_id);
+  if (sizeError) throw sizeError;
   return data as QueueItem;
 }
 

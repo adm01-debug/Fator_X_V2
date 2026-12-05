@@ -21,9 +21,7 @@ export async function getAgentBasic(agentId: string) {
 }
 
 export async function listAgentsBasic() {
-  const { data, error } = await supabaseExternal
-    .from('agents')
-    .select('id, name, avatar_emoji');
+  const { data, error } = await supabaseExternal.from('agents').select('id, name, avatar_emoji');
   if (error) {
     logger.error('Failed to list agents', { error: error.message });
     throw error;
@@ -62,7 +60,9 @@ export async function createPromptVersion(params: {
   changeSummary: string;
   nextVersion: number;
 }) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Não autenticado');
 
   // Transaction-like approach for versioning
@@ -74,7 +74,7 @@ export async function createPromptVersion(params: {
     version: params.nextVersion,
     is_active: true,
   });
-  
+
   if (error) {
     logger.error('Failed to create prompt version', { error: error.message });
     throw error;
@@ -100,10 +100,7 @@ export async function updatePromptVersion(versionId: string, content: string) {
 }
 
 export async function deletePromptVersion(versionId: string) {
-  const { error } = await supabaseExternal
-    .from('prompt_versions')
-    .delete()
-    .eq('id', versionId);
+  const { error } = await supabaseExternal.from('prompt_versions').delete().eq('id', versionId);
   if (error) {
     logger.error('Failed to delete prompt version', { versionId, error: error.message });
     throw error;
@@ -111,8 +108,21 @@ export async function deletePromptVersion(versionId: string) {
 }
 
 export async function restorePromptVersion(agentId: string, versionId: string) {
-  await supabaseExternal.from('prompt_versions').update({ is_active: false }).eq('agent_id', agentId);
-  const { error } = await supabaseExternal.from('prompt_versions').update({ is_active: true }).eq('id', versionId);
+  const { error: deactivateError } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: false })
+    .eq('agent_id', agentId);
+  if (deactivateError) {
+    logger.error('Failed to deactivate prompt versions', {
+      agentId,
+      error: deactivateError.message,
+    });
+    throw deactivateError;
+  }
+  const { error } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: true })
+    .eq('id', versionId);
   if (error) {
     logger.error('Failed to restore prompt version', { versionId, error: error.message });
     throw error;
@@ -126,13 +136,18 @@ export function diffLines(oldStr: string, newStr: string) {
   const oldLines = oldStr.split('\n');
   const newLines = newStr.split('\n');
   const diff: Array<{ value: string; added?: boolean; removed?: boolean }> = [];
-  
-  let i = 0, j = 0;
+
+  let i = 0,
+    j = 0;
   while (i < oldLines.length || j < newLines.length) {
     if (i < oldLines.length && j < newLines.length && oldLines[i] === newLines[j]) {
       diff.push({ value: oldLines[i] });
-      i++; j++;
-    } else if (j < newLines.length && (i >= oldLines.length || !oldLines.slice(i).includes(newLines[j]))) {
+      i++;
+      j++;
+    } else if (
+      j < newLines.length &&
+      (i >= oldLines.length || !oldLines.slice(i).includes(newLines[j]))
+    ) {
       diff.push({ value: newLines[j], added: true });
       j++;
     } else {
@@ -142,4 +157,3 @@ export function diffLines(oldStr: string, newStr: string) {
   }
   return diff;
 }
-

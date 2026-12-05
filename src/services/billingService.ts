@@ -128,11 +128,12 @@ export async function listBudgets(): Promise<BudgetRow[]> {
 }
 
 export async function getBudget(workspaceId: string) {
-  const { data } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('budgets')
     .select('*')
     .eq('workspace_id', workspaceId)
     .maybeSingle();
+  if (error) throw error;
   return data;
 }
 
