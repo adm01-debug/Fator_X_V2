@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 // ═══ Enum Schemas ═══
 export const agentLifecycleStageSchema = z.enum([

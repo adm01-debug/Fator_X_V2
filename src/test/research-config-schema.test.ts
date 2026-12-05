@@ -58,7 +58,7 @@ describe('researchConfigSchema — ranges e mensagens PT-BR', () => {
     ['maxLatencySec', 29, 'Mínimo 30s'],
     ['maxLatencySec', 601, 'Máximo 600s (10min)'],
     ['maxCostUsd', 0.05, 'Mínimo USD 0.10'],
-    ['maxCostUsd', 50.01, 'Máximo USD 50.00'],
+    ['maxCostUsd', 20.01, 'Máximo USD 20.00'],
   ] as const)('%s = %s → "%s"', (field, value, expectedMsg) => {
     const result = validateResearchConfig({ ...validDraft, [field]: value });
     expect(result.success).toBe(false);

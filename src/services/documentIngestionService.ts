@@ -3,12 +3,19 @@
  * Fluxo: Storage → doc-parse (Edge Function) → chunks + embeddings.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export type IngestionStatus =
-  | 'pending' | 'uploading' | 'parsing' | 'ocr'
-  | 'chunking' | 'embedding' | 'ready' | 'error' | 'cancelled';
-
+  | 'pending'
+  | 'uploading'
+  | 'parsing'
+  | 'ocr'
+  | 'chunking'
+  | 'embedding'
+  | 'ready'
+  | 'error'
+  | 'cancelled';
 
 export type ExtractionMethod = 'text' | 'ocr' | 'hybrid' | 'docx';
 
@@ -37,7 +44,7 @@ export const ACCEPTED_MIMES = {
 } as const;
 
 export async function listIngestions(collectionId?: string): Promise<DocumentIngestion[]> {
-  let q = supabase
+  let q = supabaseExternal
     .from('document_ingestions')
     .select('*')
     .order('created_at', { ascending: false })
@@ -48,22 +55,26 @@ export async function listIngestions(collectionId?: string): Promise<DocumentIng
   return (data ?? []) as DocumentIngestion[];
 }
 
-export function subscribeIngestions(
-  userId: string,
-  onChange: (row: DocumentIngestion) => void,
-) {
-  const channel = supabase
+export function subscribeIngestions(userId: string, onChange: (row: DocumentIngestion) => void) {
+  const channel = supabaseExternal
     .channel(`ingestions:${userId}`)
     .on(
       'postgres_changes',
-      { event: '*', schema: 'public', table: 'document_ingestions', filter: `user_id=eq.${userId}` },
+      {
+        event: '*',
+        schema: 'public',
+        table: 'document_ingestions',
+        filter: `user_id=eq.${userId}`,
+      },
       (payload) => {
         const row = (payload.new ?? payload.old) as DocumentIngestion | undefined;
         if (row) onChange(row);
       },
     )
     .subscribe();
-  return () => { supabase.removeChannel(channel); };
+  return () => {
+    supabaseExternal.removeChannel(channel);
+  };
 }
 
 /**
@@ -91,7 +102,8 @@ async function rasterizePdfPages(file: File): Promise<Array<{ page: number; png_
     await page.render({ canvasContext: ctx, viewport, canvas }).promise;
     const dataUrl = canvas.toDataURL('image/png');
     out.push({ page: p, png_base64: dataUrl.split(',')[1] });
-    canvas.width = 0; canvas.height = 0;
+    canvas.width = 0;
+    canvas.height = 0;
   }
   return out;
 }
@@ -137,7 +149,7 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 
   // 1. Cria row de rastreio
   opts.onStage?.('preparing');
-  const { data: ingestion, error: iErr } = await supabase
+  const { data: ingestion, error: iErr } = await supabaseExternal
     .from('document_ingestions')
     .insert({
       user_id: user.id,
@@ -156,21 +168,48 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   // 2. Upload no bucket (path: {user_id}/{ingestion_id}/{filename})
   const storagePath = `${user.id}/${ingestion.id}/${file.name}`;
   opts.onStage?.('uploading');
+  // Etapa 118 do `docs/qa/04-PLANO.md` (STOR-01). Era `upsert: true`, e isso era código
+  // morto que piorava o diagnóstico. `upsert` só tem efeito quando o objeto já existe, e
+  // nesse caso a operação é um UPDATE — para o qual o bucket NÃO tem policy.
+  // Medido em produção em 02/12/2026 (`storage.objects`): existem exatamente 3 policies
+  // para `knowledge-uploads` — SELECT, INSERT e DELETE. Nenhuma de UPDATE.
+  // E colisão não acontece: `storagePath` inclui `ingestion.id`, que é um UUID novo a
+  // cada chamada, e `retryIngestion` não reenvia o arquivo (reaproveita `storage_path`).
+  // NÃO é o único escritor do bucket: `notebook-podcast-generate/index.ts:298` também
+  // faz upload, com `upsert: true`. A diferença é que lá o client é `admin`
+  // (service_role), que IGNORA a RLS do storage — então o upsert funciona sem policy de
+  // UPDATE, e é necessário, porque o podcast é regravado no mesmo caminho
+  // (`podcasts/{workspace_id}/{id}.mp3`) a cada geração. Aqui o client é o do usuário,
+  // sob RLS: é por isso que o upsert é inútil neste ponto e necessário no outro.
+  // Com `upsert: false`, uma colisão hipotética devolve "objeto já existe", tratável no
+  // `if (up.error)` abaixo, em vez de um erro de RLS opaco.
   const up = await supabase.storage.from('knowledge-uploads').upload(storagePath, file, {
     contentType: mime,
-    upsert: true,
+    upsert: false,
   });
   if (up.error) {
-    await supabase
+    // Marcar a ingestão como 'error' é best-effort aqui: o erro que interessa ao
+    // usuário é o do upload, e lançar o erro desta gravação o esconderia. Mas
+    // falhar sem registro deixava a ingestão parada em 'uploading' para sempre.
+    const { error: erroMarcarFalha } = await supabaseExternal
       .from('document_ingestions')
       .update({ status: 'error', error_message: `Upload: ${up.error.message}` })
       .eq('id', ingestion.id);
+    if (erroMarcarFalha) {
+      logger.error('ingestao.marcarErroUpload.falhou', {
+        ingestion_id: ingestion.id,
+        error: erroMarcarFalha.message,
+      });
+    }
     throw up.error;
   }
-  await supabase
+  // Transição de estado da ingestão. Perder esta gravação em silêncio é o
+  // defeito que aparece como "o documento ficou processando para sempre".
+  const { error: erroEstadoParsing } = await supabaseExternal
     .from('document_ingestions')
     .update({ storage_path: storagePath, status: 'parsing', progress_pct: 10 })
     .eq('id', ingestion.id);
+  if (erroEstadoParsing) throw erroEstadoParsing;
 
   // 3. Dispara doc-parse (com Idempotency-Key para dedup por conteúdo)
   opts.onStage?.('parsing');
@@ -188,7 +227,6 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
       },
     });
 
-
   let res = await callParse();
 
   // 4. Retry com OCR se PDF escaneado
@@ -200,7 +238,9 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
         const raw = await ctx.text();
         errBody = raw ? JSON.parse(raw) : null;
       }
-    } catch { /* ignore parse */ }
+    } catch {
+      /* ignore parse */
+    }
 
     if (errBody?.error === 'ocr_pages_required' && mime === 'application/pdf') {
       opts.onStage?.('rasterizing');
@@ -217,11 +257,28 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   }
 
   // 5. Fetch estado final
-  const { data: final } = await supabase
-    .from('document_ingestions').select('*').eq('id', ingestion.id).maybeSingle();
+  const { data: final, error: erroEstadoFinal } = await supabaseExternal
+    .from('document_ingestions')
+    .select('*')
+    .eq('id', ingestion.id)
+    .maybeSingle();
+  if (erroEstadoFinal) {
+    // Fallback deliberado: o arquivo já subiu e o doc-parse já rodou, então
+    // falhar aqui não pode transformar um upload bem-sucedido em erro na tela.
+    // O que faltava era o registro.
+    logger.error('ingestao.lerEstadoFinal.falhou', {
+      ingestion_id: ingestion.id,
+      error: erroEstadoFinal.message,
+    });
+  }
   const finalRow = (final ?? ingestion) as DocumentIngestion;
-  // Reupload/upsert pode ter substituído o binário no mesmo storage_path — invalida cache
-  // para que futuras citações gerem uma signed URL fresca contra a nova versão do arquivo.
+  // Etapa 118 (STOR-01). O comentário anterior aqui dizia que "reupload/upsert pode ter
+  // substituído o binário no mesmo storage_path" — descrevia um comportamento que as
+  // policies do bucket tornam impossível (não há policy de UPDATE) e que nenhum caminho
+  // do código exercita. Era documentação afirmando o contrário do que o sistema faz.
+  // O motivo real de invalidar o cache é outro e continua valendo: o `document_id` só
+  // passa a existir depois do parse, então qualquer signed URL guardada antes disso foi
+  // gerada para um estado anterior da ingestão.
   if (finalRow.document_id) {
     const { invalidateSignedUrlForDocument } = await import('@/lib/signedUrlCache');
     await invalidateSignedUrlForDocument(finalRow.document_id);
@@ -230,14 +287,18 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
 }
 
 export async function retryIngestion(id: string): Promise<void> {
-  const { data: ing, error } = await supabase
-    .from('document_ingestions').select('*').eq('id', id).maybeSingle();
+  const { data: ing, error } = await supabaseExternal
+    .from('document_ingestions')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (error || !ing) throw error ?? new Error('Ingestion não encontrada');
   if (!ing.storage_path) throw new Error('Storage path ausente — reenvie o arquivo.');
-  await supabase
+  const { error: erroReiniciarEstado } = await supabaseExternal
     .from('document_ingestions')
     .update({ status: 'parsing', progress_pct: 10, error_message: null })
     .eq('id', id);
+  if (erroReiniciarEstado) throw erroReiniciarEstado;
   const { error: fErr } = await supabase.functions.invoke('doc-parse', {
     body: {
       ingestion_id: ing.id,
@@ -256,13 +317,39 @@ export async function retryIngestion(id: string): Promise<void> {
 
 export async function deleteIngestion(ing: DocumentIngestion): Promise<void> {
   if (ing.storage_path) {
-    await supabase.storage.from('knowledge-uploads').remove([ing.storage_path]).catch(() => {});
+    // Best-effort: o objeto pode já não existir no bucket, e isso não pode
+    // impedir o usuário de remover o registro. Mas o handler vazio escondia
+    // qualquer outra causa.
+    const { error: erroStorage } = await supabase.storage
+      .from('knowledge-uploads')
+      .remove([ing.storage_path]);
+    if (erroStorage) {
+      logger.error('ingestao.removerArquivo.falhou', {
+        ingestion_id: ing.id,
+        storage_path: ing.storage_path,
+        error: erroStorage.message,
+      });
+    }
   }
   if (ing.document_id) {
-    await supabase.from('chunks').delete().eq('document_id', ing.document_id).then(() => {}, () => {});
-    await supabase.from('documents').delete().eq('id', ing.document_id).then(() => {}, () => {});
+    // Estes dois NÃO são best-effort: falhar em silêncio deixava chunks órfãos
+    // visíveis na busca e um documento fantasma, enquanto o registro da
+    // ingestão era apagado — ou seja, sem nenhuma forma de tentar de novo.
+    // Lançando antes de apagar `document_ingestions`, o registro sobrevive e o
+    // usuário pode repetir a exclusão.
+    const { error: erroChunks } = await supabaseExternal
+      .from('chunks')
+      .delete()
+      .eq('document_id', ing.document_id);
+    if (erroChunks) throw erroChunks;
+
+    const { error: erroDocumento } = await supabaseExternal
+      .from('documents')
+      .delete()
+      .eq('id', ing.document_id);
+    if (erroDocumento) throw erroDocumento;
   }
-  const { error } = await supabase.from('document_ingestions').delete().eq('id', ing.id);
+  const { error } = await supabaseExternal.from('document_ingestions').delete().eq('id', ing.id);
   if (error) throw error;
 }
 
@@ -277,7 +364,6 @@ export function statusLabel(s: IngestionStatus): string {
     ready: 'Pronto',
     error: 'Erro',
     cancelled: 'Cancelado',
-
   };
   return map[s];
 }
@@ -310,7 +396,7 @@ export interface IngestionEvent {
 
 /** Solicita cancelamento cooperativo — a Edge Function encerra na próxima checagem. */
 export async function cancelIngestion(id: string): Promise<void> {
-  const { data: ing, error: fErr } = await supabase
+  const { data: ing, error: fErr } = await supabaseExternal
     .from('document_ingestions')
     .select('status')
     .eq('id', id)
@@ -320,7 +406,7 @@ export async function cancelIngestion(id: string): Promise<void> {
   if (ing.status === 'ready' || ing.status === 'cancelled' || ing.status === 'error') {
     throw new Error('Ingestion já finalizada — nada a cancelar.');
   }
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('document_ingestions')
     .update({
       cancel_requested: true,
@@ -332,7 +418,7 @@ export async function cancelIngestion(id: string): Promise<void> {
 }
 
 export async function listIngestionEvents(ingestionId: string): Promise<IngestionEvent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('document_ingestion_events')
     .select('*')
     .eq('ingestion_id', ingestionId)
@@ -346,7 +432,7 @@ export function subscribeIngestionEvents(
   ingestionId: string,
   onEvent: (ev: IngestionEvent) => void,
 ) {
-  const channel = supabase
+  const channel = supabaseExternal
     .channel(`ingestion-events:${ingestionId}`)
     .on(
       'postgres_changes',
@@ -362,5 +448,7 @@ export function subscribeIngestionEvents(
       },
     )
     .subscribe();
-  return () => { supabase.removeChannel(channel); };
+  return () => {
+    supabaseExternal.removeChannel(channel);
+  };
 }

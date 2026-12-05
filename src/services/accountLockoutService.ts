@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export interface AccountLockout {
@@ -19,7 +19,7 @@ export interface AccountLockout {
  * então a policy de SELECT não os expõe pela tabela direta.
  */
 export async function listAccountLockouts(workspaceId: string): Promise<AccountLockout[]> {
-  const { data, error } = await supabase.rpc('admin_list_account_lockouts', {
+  const { data, error } = await supabaseExternal.rpc('admin_list_account_lockouts', {
     p_workspace: workspaceId,
   });
   if (error) {
@@ -34,7 +34,7 @@ export async function listAccountLockouts(workspaceId: string): Promise<AccountL
  * recentes do e-mail e grava o evento na trilha de auditoria.
  */
 export async function releaseAccountLockout(lockoutId: string): Promise<void> {
-  const { error } = await supabase.rpc('admin_release_account_lockout', {
+  const { error } = await supabaseExternal.rpc('admin_release_account_lockout', {
     p_lockout: lockoutId,
   });
   if (error) throw error;

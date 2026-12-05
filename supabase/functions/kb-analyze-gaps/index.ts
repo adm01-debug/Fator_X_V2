@@ -1,6 +1,6 @@
 // Knowledge Gap Analysis: detecta queries sem boas respostas e sugere artigos
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -8,8 +8,7 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
-import { authenticateRequest } from '../_shared/auth.ts';
+import { authenticateRequest, validateWorkspaceMembership } from '../_shared/auth.ts';
 const InputSchema = z.object({
   knowledge_base_id: z.string().uuid(),
 });
@@ -27,7 +26,7 @@ Deno.serve(async (req) => {
     // usava service_role para ler oracle_history de TODOS os tenants.
     const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
-    const { supabaseAdmin, workspaceId } = auth;
+    const { supabaseAdmin } = auth;
 
     const raw = await req.json().catch(() => null);
     const parsed = InputSchema.safeParse(raw);
@@ -39,14 +38,37 @@ Deno.serve(async (req) => {
     const { knowledge_base_id } = parsed.data;
 
     const supabase = supabaseAdmin;
-    const lovableKey = Deno.env.get(AI_API_KEY_ENV);
+
+    // knowledge_base_id vem do payload: sem esta checagem um membro do workspace A
+    // gravava e lia lacunas da base de qualquer outro workspace.
+    //
+    // Confere a FILIACAO do chamador ao workspace DA BASE, nao a igualdade com o
+    // workspace que o authenticateRequest resolveu: esse helper faz
+    // `workspace_members ... .limit(1).maybeSingle()` sem ORDER BY, entao para quem
+    // e membro de mais de um workspace ele devolve um deles de forma arbitraria —
+    // e comparar por igualdade recusaria base legitima.
+    const { data: kb } = await supabase
+      .from('knowledge_bases')
+      .select('id, workspace_id')
+      .eq('id', knowledge_base_id)
+      .maybeSingle();
+    const baseWorkspaceId = kb?.workspace_id as string | null | undefined;
+    const autorizado =
+      !!baseWorkspaceId &&
+      (await validateWorkspaceMembership(supabase, auth.user!.id, baseWorkspaceId));
+    if (!autorizado) {
+      return new Response(
+        JSON.stringify({ error: 'Base de conhecimento não pertence ao workspace' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
 
     // oracle_history nao tem workspace_id (so user_id): escopo pelo conjunto de
     // membros do workspace autenticado. Antes lia o historico de todos os tenants.
     const { data: members } = await supabase
       .from('workspace_members')
       .select('user_id')
-      .eq('workspace_id', workspaceId!);
+      .eq('workspace_id', baseWorkspaceId);
     const memberIds = (members ?? []).map((m: { user_id: string }) => m.user_id);
     if (memberIds.length === 0) {
       return new Response(JSON.stringify({ inserted: 0, open_gaps: 0 }), {
@@ -91,14 +113,26 @@ Deno.serve(async (req) => {
       .is('suggested_topic', null)
       .limit(10);
 
-    if (lovableKey && openGaps && openGaps.length > 0) {
+    // Antes chamava a OpenRouter direto com a chave do dono, ate 10 vezes por
+    // requisicao, sem orcamento e sem rastro. O gateway aplica check_budget e
+    // grava o consumo; ele exige JWT de usuario, por isso repassamos o header.
+    const authHeader = req.headers.get('Authorization');
+    const gatewayUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/llm-gateway`;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+    let suggestionsGenerated = 0;
+    if (authHeader && openGaps && openGaps.length > 0) {
       for (const gap of openGaps) {
         try {
-          const r = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+          const r = await fetchWithTimeout(gatewayUrl, {
             method: 'POST',
-            headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
+            headers: {
+              Authorization: authHeader,
+              apikey: anonKey,
+              'Content-Type': 'application/json',
+              'x-caller-function': 'kb-analyze-gaps',
+            },
             body: JSON.stringify({
-              model: aiModel('google/gemini-2.5-flash-lite'),
+              model: 'google/gemini-2.5-flash-lite',
               messages: [
                 {
                   role: 'system',
@@ -112,9 +146,15 @@ Deno.serve(async (req) => {
               ],
             }),
           });
+          // Orcamento estourado: nao insiste nas lacunas restantes.
+          if (r.status === 402) {
+            console.warn('kb-analyze-gaps: orçamento do workspace esgotado, laço interrompido');
+            break;
+          }
           if (r.ok) {
             const j = await r.json();
-            const txt = j.choices?.[0]?.message?.content ?? '{}';
+            // O gateway devolve { content }, nao o formato da OpenAI.
+            const txt = j.content ?? '{}';
             const cleaned = txt
               .replace(/```json\n?/g, '')
               .replace(/```/g, '')
@@ -127,8 +167,11 @@ Deno.serve(async (req) => {
                 suggested_outline: parsed.outline ?? null,
               })
               .eq('id', gap.id);
+            suggestionsGenerated++;
           }
         } catch (e) {
+          // Guardrail do gateway (injeção de prompt) ou JSON invalido: esta lacuna
+          // fica sem sugestao, o lote segue.
           console.error('Suggestion failed for gap', gap.id, e);
         }
       }
@@ -138,7 +181,7 @@ Deno.serve(async (req) => {
       JSON.stringify({
         analyzed: lowConfidence.length,
         gaps_recorded: inserted,
-        suggestions_generated: openGaps?.length ?? 0,
+        suggestions_generated: suggestionsGenerated,
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

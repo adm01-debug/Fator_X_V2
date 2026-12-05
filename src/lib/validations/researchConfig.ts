@@ -2,7 +2,7 @@
  * Zod schema para ResearchConfig — usado no ResearchSettingsDialog
  * para validação e coerção antes de persistir em localStorage.
  */
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 export const researchConfigSchema = z.object({
   defaultDepth: z.enum(['quick', 'standard', 'deep']),
@@ -26,9 +26,13 @@ export const researchConfigSchema = z.object({
   maxLatencySec: z.coerce.number().int()
     .min(30, { message: 'Mínimo 30s' })
     .max(600, { message: 'Máximo 600s (10min)' }),
+  // Etapa 200 do docs/qa/04-PLANO.md: este teto tem de ser igual ao de
+  // `oracle-research` (`max_cost_usd`, USD 20). A tela aceitava 50 e a edge
+  // recusava tudo acima de 20 — a pesquisa parava de funcionar sem explicar por quê.
+  // Quem mantém os dois lados alinhados é `research-config-limits-parity.test.ts`.
   maxCostUsd: z.coerce.number()
     .min(0.1, { message: 'Mínimo USD 0.10' })
-    .max(50, { message: 'Máximo USD 50.00' }),
+    .max(20, { message: 'Máximo USD 20.00' }),
 });
 
 export type ResearchConfigInput = z.input<typeof researchConfigSchema>;

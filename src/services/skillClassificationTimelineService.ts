@@ -11,7 +11,7 @@
  * permissão recebe conjunto vazio (não erro) do PostgREST, então a UI trata
  * "vazio" como estado legítimo.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import {
   parseClassificationDecisions,
@@ -33,7 +33,8 @@ export async function fetchClassificationTimeline(options?: {
     CLASSIFICATION_TIMELINE_LIMIT,
   );
 
-  let query = fromTable('audit_log')
+  let query = supabaseExternal
+    .from('audit_log')
     .select('id, action, entity_id, created_at, metadata')
     .in('action', [...RECLASSIFICATION_AUDIT_ACTIONS])
     .order('created_at', { ascending: false })

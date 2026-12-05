@@ -32,30 +32,56 @@ import type {
   CreateWebhookInput,
   WebhookTestResult,
 } from './types/webhookTriggerTypes';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Etapa 069 do `docs/qa/04-PLANO.md`.
+ *
+ * As duas funções abaixo usavam `Math.random()`. O gerador do V8 (xorshift128+) tem
+ * estado recuperável a partir de algumas saídas, e os caracteres saem em sequência do
+ * mesmo estado — quem observar um valor deriva os seguintes. Isso vale para **os dois**:
+ *
+ * - o **segredo** (`whsec_…`) é o que autentica o webhook por HMAC: adivinhá-lo é
+ *   assinar requisição em nome de quem chama;
+ * - o **path** é o endereço público do webhook, e quem o descobre consegue entregar
+ *   payload no endpoint do cliente.
+ *
+ * Trocado por `crypto.getRandomValues` (CSPRNG, disponível em todo navegador que a
+ * aplicação suporta), com rejeição de módulo para não enviesar a distribuição: o resto
+ * de 256 dividido pelo tamanho do alfabeto não é zero, então usar `byte % len` daria
+ * peso maior aos primeiros caracteres.
+ */
+function randomFromAlphabet(length: number, alphabet: string): string {
+  const max = Math.floor(256 / alphabet.length) * alphabet.length;
+  const out: string[] = [];
+  const buffer = new Uint8Array(length * 2);
+  while (out.length < length) {
+    crypto.getRandomValues(buffer);
+    for (const byte of buffer) {
+      if (out.length === length) break;
+      if (byte < max) out.push(alphabet[byte % alphabet.length]);
+    }
+  }
+  return out.join('');
+}
+
 function generateWebhookPath(): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const segments = [8, 4, 4].map((len) =>
-    Array.from({ length: len }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join(
-      '',
-    ),
-  );
+  const segments = [8, 4, 4].map((len) => randomFromAlphabet(len, chars));
   return `/webhooks/${segments.join('-')}`;
 }
 
 function generateWebhookSecret(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  return (
-    'whsec_' +
-    Array.from({ length: 32 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join(
-      '',
-    )
-  );
+  return 'whsec_' + randomFromAlphabet(32, chars);
 }
+
+export const __testing = { randomFromAlphabet, generateWebhookPath, generateWebhookSecret };
 
 export async function verifyHmacSignature(
   payload: string,
@@ -119,6 +145,10 @@ export function applyTransform(
 /*  CRUD Operations                                                    */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Etapa 067: `secret` e gerado pelo DEFAULT da coluna no servidor e nao tem grant de leitura para o
+ * cliente — por isso o insert nao pede RETURNING; devolve o id e o chamador recarrega pela view.
+ */
 export async function createWebhook(input: CreateWebhookInput): Promise<WebhookEndpoint> {
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData?.user?.id ?? null;
@@ -127,7 +157,6 @@ export async function createWebhook(input: CreateWebhookInput): Promise<WebhookE
     name: input.name,
     description: input.description ?? '',
     path: generateWebhookPath(),
-    secret: generateWebhookSecret(),
     methods: input.methods ?? ['POST'],
     auth_type: input.auth_type ?? 'hmac_sha256',
     auth_config: input.auth_config ?? {},
@@ -143,13 +172,24 @@ export async function createWebhook(input: CreateWebhookInput): Promise<WebhookE
     created_by: userId,
   };
 
-  const { data, error } = await fromTable('webhook_endpoints').insert(record).select().single();
+  const { data, error } = await supabaseExternal
+    .from('webhook_endpoints')
+    .insert(asJson(record))
+    .select('id')
+    .single();
   if (error) throw error;
-  return data as WebhookEndpoint;
+  return (await getWebhook((data as { id: string }).id)) as WebhookEndpoint;
 }
 
+/**
+ * Etapa 067: a coluna `secret` nao tem mais grant de SELECT para `authenticated`, entao ler a tabela
+ * com `select('*')` falha. Leitura pela view `webhook_endpoints_public`, que ja exclui o segredo;
+ * escrita continua na tabela.
+ */
 export async function listWebhooks(status?: WebhookStatus): Promise<WebhookEndpoint[]> {
-  let query = fromTable('webhook_endpoints').select('*').order('created_at', { ascending: false });
+  let query = fromTable('webhook_endpoints_public')
+    .select('*')
+    .order('created_at', { ascending: false });
 
   if (status) {
     query = query.eq('status', status);
@@ -161,7 +201,7 @@ export async function listWebhooks(status?: WebhookStatus): Promise<WebhookEndpo
 }
 
 export async function getWebhook(id: string): Promise<WebhookEndpoint | null> {
-  const { data, error } = await fromTable('webhook_endpoints')
+  const { data, error } = await fromTable('webhook_endpoints_public')
     .select('*')
     .eq('id', id)
     .maybeSingle();
@@ -173,34 +213,33 @@ export async function updateWebhook(
   id: string,
   updates: Partial<CreateWebhookInput> & { status?: WebhookStatus },
 ): Promise<WebhookEndpoint> {
-  const { data, error } = await fromTable('webhook_endpoints')
-    .update({ ...updates, updated_at: new Date().toISOString() })
+  const { data, error } = await supabaseExternal
+    .from('webhook_endpoints')
+    .update(asJson({ ...updates, updated_at: new Date().toISOString() }))
     .eq('id', id)
-    .select()
+    .select('id')
     .single();
   if (error) throw error;
-  return data as WebhookEndpoint;
+  return (await getWebhook((data as { id: string }).id)) as WebhookEndpoint;
 }
 
 export async function revokeWebhook(id: string): Promise<WebhookEndpoint> {
   return updateWebhook(id, { status: 'revoked' });
 }
 
-export async function regenerateSecret(id: string): Promise<WebhookEndpoint> {
-  const { data, error } = await fromTable('webhook_endpoints')
-    .update({
-      secret: generateWebhookSecret(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', id)
-    .select()
-    .single();
+/**
+ * Etapa 067: o cliente gravava o valor do segredo e o recebia de volta. Agora quem gera e rotaciona e o
+ * servidor (o `webhook_rotate_secret` so devolve o valor para quem e admin do workspace), e o grant de
+ * SELECT/UPDATE da coluna `secret` fica revogado para `authenticated`.
+ */
+export async function regenerateSecret(id: string): Promise<{ rotated: true }> {
+  const { error } = await rpcCall('webhook_rotate_secret', { p_webhook_id: id });
   if (error) throw error;
-  return data as WebhookEndpoint;
+  return { rotated: true };
 }
 
 export async function deleteWebhook(id: string): Promise<void> {
-  const { error } = await fromTable('webhook_endpoints').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('webhook_endpoints').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -212,8 +251,9 @@ export async function logWebhookEvent(
   webhookId: string,
   event: Omit<WebhookEvent, 'id' | 'webhook_id' | 'created_at'>,
 ): Promise<WebhookEvent> {
-  const { data, error } = await fromTable('webhook_events')
-    .insert({ ...event, webhook_id: webhookId })
+  const { data, error } = await supabaseExternal
+    .from('webhook_events')
+    .insert(asJson({ ...event, webhook_id: webhookId }))
     .select()
     .single();
   if (error) throw error;
@@ -227,7 +267,8 @@ export async function getWebhookEvents(
   webhookId: string,
   limit: number = 100,
 ): Promise<WebhookEvent[]> {
-  const { data, error } = await fromTable('webhook_events')
+  const { data, error } = await supabaseExternal
+    .from('webhook_events')
     .select('*')
     .eq('webhook_id', webhookId)
     .order('created_at', { ascending: false })

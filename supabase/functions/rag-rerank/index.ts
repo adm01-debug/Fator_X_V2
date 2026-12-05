@@ -1,13 +1,19 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
-import { loadHfConfig, envDisabled } from "../_shared/hf-config.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
+import { loadHfConfig, envDisabled } from '../_shared/hf-config.ts';
 
 // ═══ Input Schema (Zod) ═══
 const RerankInput = z.object({
@@ -22,9 +28,9 @@ serve(async (req) => {
 
   try {
     // ═══ Auth ═══
-    const auth = await authenticateRequest(req);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    const { user, supabase, workspaceId } = auth;
 
     // ═══ Rate Limiting ═══
     const identifier = getRateLimitIdentifier(req, user.id);
@@ -36,13 +42,20 @@ serve(async (req) => {
     if (parsed.error) return parsed.error;
     const { query, chunks, top_k: topK } = parsed.data;
 
-    // ═══ Workspace lookup ═══
-    const { data: members } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1);
-    const wsId = members?.[0]?.workspace_id;
+    // ═══ Workspace ═══
+    // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10). Aqui havia
+    //   .from('workspace_members').select('workspace_id').eq('user_id', user.id).limit(1)
+    // SEM `order()`. Para quem participa de mais de um workspace, a chave lida logo
+    // abaixo — e portanto a conta cobrada pelo rerank — era a do workspace que o
+    // Postgres devolvesse primeiro, e isso pode mudar entre dois pedidos identicos.
+    // E quando saia `undefined`, as camadas de rerank eram puladas e a resposta vinha
+    // `original_order`: degradava em silencio, sem dizer que nao reordenou nada.
+    //
+    // A resolucao passa a ser UMA, no helper, com `requireWorkspace` ligado: workspace
+    // ausente vira 403 com motivo, em vez de resultado pior calado. Medido em producao
+    // em 02/12/2026: 0 usuarios sem linha em `workspace_members`, entao o 403 nao
+    // tira funcionalidade de ninguem hoje.
+    const wsId = workspaceId ?? undefined;
     const hfConfig = await loadHfConfig(supabase, wsId);
 
     // ═══ Reranking Pipeline (3 layers) ═══
@@ -61,17 +74,26 @@ serve(async (req) => {
         const cohereKeyValue = secrets?.[0]?.key_value;
 
         if (cohereKeyValue) {
-          const resp = await withRetry(() => fetch('https://api.cohere.ai/v1/rerank', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cohereKeyValue}` },
-            body: JSON.stringify({
-              model: 'rerank-v3.5',
-              query,
-              documents: chunks.map((c: Record<string, unknown>) => c.content || c.text || c),
-              top_n: topK,
-              return_documents: false,
-            }),
-          }), { attempts: 3, baseMs: 250, capMs: 3000 });
+          // Tempo-limite por tentativa; esgotou → cai para a camada HF/lexical abaixo.
+          const resp = await withRetry(
+            () =>
+              fetchWithTimeout('https://api.cohere.ai/v1/rerank', {
+                timeoutMs: 5_000, // igual à camada HF abaixo; withRetry tenta até 3x
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${cohereKeyValue}`,
+                },
+                body: JSON.stringify({
+                  model: 'rerank-v3.5',
+                  query,
+                  documents: chunks.map((c: Record<string, unknown>) => c.content || c.text || c),
+                  top_n: topK,
+                  return_documents: false,
+                }),
+              }),
+            { attempts: 3, baseMs: 250, capMs: 3000 },
+          );
           if (resp.ok) {
             const data = await resp.json();
             reranked = (data.results || []).map((r: Record<string, unknown>) => ({
@@ -96,22 +118,30 @@ serve(async (req) => {
         }));
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
-        const resp = await withRetry(() => fetch(`https://router.huggingface.co/hf-inference/models/${hfConfig.preferred_reranker_model}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${hfToken}` },
-          body: JSON.stringify({ inputs: pairs }),
-          signal: controller.signal,
-        }), { attempts: 2, baseMs: 300, capMs: 2000, signal: controller.signal });
+        const resp = await withRetry(
+          () =>
+            fetch(
+              `https://router.huggingface.co/hf-inference/models/${hfConfig.preferred_reranker_model}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
+                body: JSON.stringify({ inputs: pairs }),
+                signal: controller.signal,
+              },
+            ),
+          { attempts: 2, baseMs: 300, capMs: 2000, signal: controller.signal },
+        );
         clearTimeout(timeout);
         if (resp.ok) {
           const scores: unknown = await resp.json();
           if (Array.isArray(scores) && scores.length > 0) {
             const indexed = scores.map((item: unknown, i: number) => {
-              const score = typeof item === 'number'
-                ? item
-                : ((item as Record<string, unknown>)?.[0] as Record<string, number>)?.score
-                  ?? (item as Record<string, number>)?.score
-                  ?? 0;
+              const score =
+                typeof item === 'number'
+                  ? item
+                  : (((item as Record<string, unknown>)?.[0] as Record<string, number>)?.score ??
+                    (item as Record<string, number>)?.score ??
+                    0);
               return { chunk: chunks[i], relevance_score: score };
             });
             indexed.sort((a, b) => b.relevance_score - a.relevance_score);
@@ -131,7 +161,7 @@ serve(async (req) => {
     if (!reranked) {
       reranked = chunks.slice(0, topK).map((c: Record<string, unknown>, i: number) => ({
         chunk: c,
-        relevance_score: 1 - (i * 0.05),
+        relevance_score: 1 - i * 0.05,
       }));
     }
 
@@ -142,7 +172,6 @@ serve(async (req) => {
       total_input: chunks.length,
       top_k: topK,
     });
-
   } catch (error: unknown) {
     console.error('rag-rerank error:', error);
     return errorResponse(req, 'Internal server error', 500);

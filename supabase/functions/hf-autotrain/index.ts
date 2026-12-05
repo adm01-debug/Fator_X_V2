@@ -15,7 +15,6 @@ const ActionSchema = z.object({
   agent_id: z.string().uuid().optional(),
   dataset_config: z.object({
     source: z.enum(['traces', 'test_cases', 'custom']).optional(),
-    min_quality_score: z.number().min(0).max(5).optional(),
     max_samples: z.number().int().min(10).max(10000).optional(),
     task_type: z.enum(['text-classification', 'text-generation', 'embedding', 'reranking']).optional(),
   }).optional(),
@@ -77,7 +76,11 @@ serve(async (req) => {
 
     if (action === 'export_traces') {
       if (!agent_id) return hfJsonResponse(req, { error: 'agent_id required' }, 400);
-      const _minScore = dataset_config?.min_quality_score || 3;
+      // Etapa 190 do docs/qa/04-PLANO.md: aqui existia `const _minScore = min_quality_score || 3` —
+      // um limiar de qualidade aceito pelo contrato e NUNCA aplicado. Medido em producao: agent_traces tem
+      // metadata sem nenhuma nota de qualidade (0 traces), e a consulta abaixo nem seleciona score. Um corte
+      // de qualidade exige primeiro uma NOTA por trace; ate existir, o parametro foi removido do contrato em
+      // vez de fingir um filtro. O unico filtro real e o de presenca de campo, logo abaixo.
       const maxSamples = dataset_config?.max_samples || 1000;
       const { data: traces, error } = await supabase
         .from('agent_traces').select('input, output, metadata, cost_usd')

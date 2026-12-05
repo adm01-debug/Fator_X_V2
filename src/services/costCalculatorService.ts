@@ -3,30 +3,19 @@ export type {
   CostEstimate,
   CostBreakdownItem,
   ActualCost,
-  BudgetConfig,
-  BudgetStatus,
 } from './types/costCalculatorTypes';
 import type {
   ModelPricing,
   CostEstimate,
   CostBreakdownItem,
   ActualCost,
-  BudgetConfig,
-  BudgetStatus,
 } from './types/costCalculatorTypes';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
-import { listModelPrices } from '@/lib/llmPricing';
 
-function getFallbackPricing(): ModelPricing[] {
-  return listModelPrices().map((price) => ({
-    provider: price.provider,
-    model: price.model,
-    inputPricePerMToken: price.input_per_1k * 1000,
-    outputPricePerMToken: price.output_per_1k * 1000,
-    lastUpdated: new Date().toISOString(),
-  }));
-}
+// Sem tabela de preço local: o preço vem de `model_pricing` (etapa 125).
+// Quando a consulta falha, a resposta é null/[] — nunca um preço inventado.
 
 // ──────── Pricing ────────
 
@@ -40,24 +29,18 @@ export async function getModelPricing(
   const fullModel = model.includes('/') ? model : `${provider}/${model}`;
   // Só faixas vigentes: sem esse filtro uma linha de preço já encerrada
   // continuaria a ser usada para calcular custo novo.
-  const { data: pricingList, error } = await supabase
+  const { data: pricingList, error } = await supabaseExternal
     .from('model_pricing')
     .select('*')
     .is('effective_to', null)
     .order('model_pattern');
 
-  const availablePricing =
-    error || !pricingList || pricingList.length === 0
-      ? getFallbackPricing().map((price) => ({
-          model_pattern: price.model,
-          input_cost_per_1k: price.inputPricePerMToken / 1000,
-          output_cost_per_1k: price.outputPricePerMToken / 1000,
-        }))
-      : pricingList;
+  const availablePricing = error || !pricingList ? [] : pricingList;
 
-  const sorted = [...availablePricing].sort(
-    (a, b) => b.model_pattern.length - a.model_pattern.length,
+  const withPattern = availablePricing.filter(
+    (p): p is typeof p & { model_pattern: string } => !!p.model_pattern,
   );
+  const sorted = [...withPattern].sort((a, b) => b.model_pattern.length - a.model_pattern.length);
   const match = sorted.find((p) => fullModel.toLowerCase().includes(p.model_pattern.toLowerCase()));
 
   if (!match) return null;
@@ -75,20 +58,25 @@ export async function getModelPricing(
  * Get all available pricing entries from DB
  */
 export async function getAllPricing(): Promise<ModelPricing[]> {
-  const { data, error } = await supabase.from('model_pricing').select('*').order('model_pattern');
+  const { data, error } = await supabaseExternal
+    .from('model_pricing')
+    .select('*')
+    .order('model_pattern');
 
-  if (error || !data || data.length === 0) return getFallbackPricing();
+  if (error || !data) return [];
 
-  return (data || []).map((p) => ({
-    provider: p.model_pattern.split('/')[0] || 'auto',
-    model: p.model_pattern,
-    inputPricePerMToken: Number(p.input_cost_per_1k) * 1000,
-    outputPricePerMToken: Number(p.output_cost_per_1k) * 1000,
-    lastUpdated: new Date().toISOString(),
-  }));
+  return (data || [])
+    .filter((p) => !!p.model_pattern)
+    .map((p) => ({
+      provider: (p.model_pattern ?? '').split('/')[0] || 'auto',
+      model: p.model_pattern ?? '',
+      inputPricePerMToken: Number(p.input_cost_per_1k) * 1000,
+      outputPricePerMToken: Number(p.output_cost_per_1k) * 1000,
+      lastUpdated: new Date().toISOString(),
+    }));
 }
 
-// BRL exchange rate
+// BRL exchange rate (fixo, sem fonte em tempo real — a UI marca como referência)
 let USD_TO_BRL = 5.75;
 
 /**
@@ -271,60 +259,14 @@ function estimateNodeTokens(
 
 // ──────── Budget Management ────────
 
-const DEFAULT_BUDGET: BudgetConfig = {
-  maxCostPerRequestUsd: 1.0,
-  maxCostPerDayUsd: 50.0,
-  maxCostPerMonthUsd: 500.0,
-  alertThresholdPercent: 80,
-};
-
-let currentBudget: BudgetConfig = { ...DEFAULT_BUDGET };
-
-export function setBudget(budget: Partial<BudgetConfig>): BudgetConfig {
-  currentBudget = { ...currentBudget, ...budget };
-  return currentBudget;
-}
-
-export function getBudget(): BudgetConfig {
-  return { ...currentBudget };
-}
-
-export function checkRequestBudget(estimatedCostUsd: number): {
-  allowed: boolean;
-  maxAllowed: number;
-  estimated: number;
-  overage: number;
-} {
-  const allowed = estimatedCostUsd <= currentBudget.maxCostPerRequestUsd;
-  return {
-    allowed,
-    maxAllowed: currentBudget.maxCostPerRequestUsd,
-    estimated: estimatedCostUsd,
-    overage: allowed ? 0 : estimatedCostUsd - currentBudget.maxCostPerRequestUsd,
-  };
-}
-
-export function calculateBudgetStatus(
-  dailySpentUsd: number,
-  monthlySpentUsd: number,
-): BudgetStatus {
-  const dailyPercent = (dailySpentUsd / currentBudget.maxCostPerDayUsd) * 100;
-  const monthlyPercent = (monthlySpentUsd / currentBudget.maxCostPerMonthUsd) * 100;
-
-  return {
-    dailySpentUsd,
-    monthlySpentUsd,
-    dailyBudgetUsd: currentBudget.maxCostPerDayUsd,
-    monthlyBudgetUsd: currentBudget.maxCostPerMonthUsd,
-    dailyPercent,
-    monthlyPercent,
-    isOverDailyBudget: dailySpentUsd > currentBudget.maxCostPerDayUsd,
-    isOverMonthlyBudget: monthlySpentUsd > currentBudget.maxCostPerMonthUsd,
-    shouldAlert:
-      dailyPercent >= currentBudget.alertThresholdPercent ||
-      monthlyPercent >= currentBudget.alertThresholdPercent,
-  };
-}
+// ──────── Budget: NAO existe aqui ────────
+// Etapa 195 do docs/qa/04-PLANO.md. Havia aqui um teto de custo por requisicao/dia/mes
+// (`maxCostPerRequestUsd: 1.0`, `maxCostPerDayUsd: 50`, `maxCostPerMonthUsd: 500`,
+// `alertThresholdPercent: 80`) guardado em uma variavel de modulo. Isso e' o bundle do
+// navegador: some a cada recarga, o proprio usuario reescreve e nenhuma das 89 edges
+// enxerga. Nenhuma tela chamava essas funcoes. Controle de gasto mora no servidor —
+// `llm-gateway` (etapa 033) — e estes numeros foram registrados naquela etapa como
+// insumo. Nao reintroduza um teto no cliente.
 
 // ──────── Formatting Helpers ────────
 

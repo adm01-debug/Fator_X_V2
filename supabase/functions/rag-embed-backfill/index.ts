@@ -1,7 +1,8 @@
 // Edge Function: rag-embed-backfill
 // Popula embeddings vector(1536) em public.agent_memories_v2 e public.chunks para
-// linhas com embedding IS NULL. Executada via cron a cada 5 min (e pós doc-parse,
-// escopada por document_id). Idempotente. Limite: 200 linhas/execução.
+// linhas com embedding IS NULL. Executada via cron a cada 15 min (job
+// `rag-embed-backfill`, migration 20261204020000) e pós doc-parse, escopada por
+// document_id. Idempotente. Limite: 200 linhas/execução.
 // Retry: chunks em 'pending' OU 'failed' com embed_attempts < 5 são reprocessados;
 // cada falha incrementa embed_attempts e grava o erro — sem reinício automático de
 // contagem (dead-letter em embed_attempts >= 5, evita loop infinito sem provedor).
@@ -16,6 +17,7 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
+import { identifyCaller } from '../_shared/callerIdentity.ts';
 
 const BATCH_SIZE = 20;
 const MAX_ROWS = 200;
@@ -39,6 +41,10 @@ async function embedBatch(
   texts: string[],
   authHeader: string,
   projectRef: string,
+  // Etapa 098 (SEC-10): esta function chama o embedder com a chave de SERVICO, ou
+  // seja pelo caminho interno. O embedder nao escolhe mais inquilino sozinho — quem
+  // chama precisa dizer de quem e o trabalho, senao a chave usada e a do ambiente.
+  workspaceId: string | null,
 ): Promise<EmbedBatchResult> {
   const url = `https://${projectRef}.supabase.co/functions/v1/rag-embed-v2`;
   const res = await fetch(url, {
@@ -50,7 +56,11 @@ async function embedBatch(
     // O campo é `dimension` (singular). Antes enviávamos `dimensions`, que o
     // schema Zod do embedder simplesmente ignorava: caía no default de 1024 e
     // toda linha era rejeitada por dimensão inválida, indo para o dead-letter.
-    body: JSON.stringify({ texts, dimension: EMBED_DIM }),
+    body: JSON.stringify({
+      texts,
+      dimension: EMBED_DIM,
+      ...(workspaceId ? { workspace_id: workspaceId } : {}),
+    }),
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`embed batch failed: ${res.status}`);
@@ -87,17 +97,22 @@ Deno.serve(async (req) => {
 
   // Esta edge grava com service_role em agent_memories_v2 e chunks de TODOS os
   // workspaces e estava publicada com verify_jwt:false, ou seja, qualquer um na
-  // internet disparava o backfill. Agora: service role (cron / chamada interna)
-  // roda global; usuario autenticado so pode escopar por um document_id do
-  // proprio workspace. Sem credencial valida, 401.
+  // internet disparava o backfill. Agora: service role (chamada interna) roda
+  // global; o job agendado entra por `x-cron-secret` (identifyCaller, mesmo
+  // portao de slack-rag-sync/queue-worker); usuario autenticado so pode escopar
+  // por um document_id do proprio workspace. Sem credencial valida, 401.
   const authHeaderRaw = req.headers.get('Authorization') ?? '';
   const bearer = authHeaderRaw.replace(/^Bearer\s+/i, '');
   const isInternal = bearer.length > 0 && bearer === serviceKey;
   let callerWorkspaceId: string | null = null;
   if (!isInternal) {
-    const auth = await authenticateRequest(req, { requireWorkspace: true });
-    if (auth.error) return auth.error;
-    callerWorkspaceId = auth.workspaceId;
+    const caller = await identifyCaller(req, admin, { jobName: 'rag-embed-backfill' });
+    if (caller.kind === 'denied') return caller.error;
+    if (caller.kind === 'user') {
+      const auth = await authenticateRequest(req, { requireWorkspace: true });
+      if (auth.error) return auth.error;
+      callerWorkspaceId = auth.workspaceId;
+    }
   }
 
   // Registra falha de embedding num chunk, incrementando embed_attempts e
@@ -202,6 +217,7 @@ Deno.serve(async (req) => {
           batch.map((r) => r.content.slice(0, 8000)),
           authHeader,
           projectRef,
+          callerWorkspaceId,
         );
 
         for (let j = 0; j < batch.length; j++) {
@@ -270,6 +286,7 @@ Deno.serve(async (req) => {
             batch.map((r) => r.content.slice(0, 8000)),
             authHeader,
             projectRef,
+            callerWorkspaceId,
           );
           for (let j = 0; j < batch.length; j++) {
             if (vectors[j].length !== EMBED_DIM) {

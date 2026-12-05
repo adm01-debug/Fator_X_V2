@@ -12,17 +12,22 @@
  * Google Maps (GOOGLE_MAPS_API_KEY). Resposta normalizada:
  *   { ok, provider, data?: { latitude, longitude, formatted_address,
  *     place_name?, country?, state?, city?, postal_code? } }
- * verify_jwt=true (default). Origens: usuário autenticado ou X-API-Key ativa.
+ * Autenticacao feita AQUI, nao no gateway: o deploy passa --no-verify-jwt para
+ * as 89 functions (scripts/deploy-edge-functions.sh), entao verify_jwt=true no
+ * manifesto nao barra nada. Origens aceitas: X-API-Key ativa (cujo workspace
+ * vem da propria chave), ou JWT de usuario. Nao ha origem anonima.
  * ═══════════════════════════════════════════════════════════════
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
+  authenticateRequest,
+  createAdminClient,
   getCorsHeaders,
   handleCorsPreflight,
   validateApiKey,
-  getAuthUserId,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
 import { mapboxGeocode, mapboxReverse, googleGeocode, googleReverse } from './geo.ts';
 import type { GeoResult } from './geo.ts';
@@ -38,23 +43,38 @@ const SCHEMA = z
   .strict();
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
+  const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'method not allowed' }), {
       status: 405,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 
   // Auth em cascata: X-API-Key → JWT de usuário → membro do workspace.
+  // Etapa 028 do `docs/qa/04-PLANO.md`: o terceiro nivel estava prometido no
+  // comentario e nao existia no codigo — o `workspace_id` era aceito no payload e
+  // nunca conferido. Agora todo chamador resolve um workspace antes de geocodificar.
   const claims = await validateApiKey(req);
   let userId: string | null = null;
-  if (!claims.valid) userId = await getAuthUserId(req);
-  if (!claims.valid && !userId) {
+  let callerWorkspaceId: string | null = claims.valid ? claims.workspaceId : null;
+
+  if (!claims.valid) {
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) {
+      // 401 do helper = sem token valido; 403 = logado mas sem workspace.
+      return auth.error;
+    }
+    userId = auth.user?.id ?? null;
+    callerWorkspaceId = auth.workspaceId;
+  }
+
+  if (!callerWorkspaceId) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
   try {
@@ -63,13 +83,34 @@ serve(async (req) => {
     if (!parsed.success) {
       return new Response(
         JSON.stringify({ error: 'validation error', details: parsed.error.flatten() }),
-        { status: 422, headers: corsHeaders },
+        { status: 422, headers: jsonHeaders },
       );
     }
-    const { action } = parsed.data;
+    const { action, workspace_id: requestedWorkspaceId } = parsed.data;
+
+    // A API key ja e um recorte de workspace: aceitar `workspace_id` diferente no
+    // corpo seria deixar uma chave de um inquilino agir em nome de outro.
+    if (requestedWorkspaceId && requestedWorkspaceId !== callerWorkspaceId) {
+      if (claims.valid) {
+        return new Response(JSON.stringify({ error: 'workspace mismatch' }), {
+          status: 403,
+          headers: jsonHeaders,
+        });
+      }
+      const admin = createAdminClient();
+      const ehMembro = userId
+        ? await validateWorkspaceMembership(admin, userId, requestedWorkspaceId)
+        : false;
+      if (!ehMembro) {
+        return new Response(JSON.stringify({ error: 'not a workspace member' }), {
+          status: 403,
+          headers: jsonHeaders,
+        });
+      }
+    }
 
     if (action === 'health') {
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: corsHeaders });
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
     }
 
     const mapboxToken = Deno.env.get('MAPBOX_ACCESS_TOKEN') ?? '';
@@ -77,7 +118,7 @@ serve(async (req) => {
     if (!mapboxToken && !googleKey) {
       return new Response(JSON.stringify({ error: 'no maps provider configured' }), {
         status: 500,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
     const forward = action === 'geocode';
@@ -87,13 +128,13 @@ serve(async (req) => {
     if (forward && (!addr || addr.length < 3)) {
       return new Response(JSON.stringify({ error: 'address required' }), {
         status: 422,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
     if (!forward && (lat === undefined || lng === undefined)) {
       return new Response(JSON.stringify({ error: 'latitude/longitude required' }), {
         status: 422,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
 
@@ -120,26 +161,26 @@ serve(async (req) => {
         console.warn('google falhou', e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ error: 'geocoding failed' }), {
           status: 502,
-          headers: corsHeaders,
+          headers: jsonHeaders,
         });
       }
     }
     if (!result) {
       return new Response(JSON.stringify({ error: 'geocoding failed' }), {
         status: 502,
-        headers: corsHeaders,
+        headers: jsonHeaders,
       });
     }
 
     return new Response(JSON.stringify({ ok: true, provider, data: result }), {
       status: 200,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   } catch (err) {
     console.error('geo-code erro', err);
     return new Response(JSON.stringify({ error: 'internal error' }), {
       status: 500,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 });

@@ -7,6 +7,7 @@
  * usuário por RLS + get_user_workspace_ids.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface NotebookChunkHit {
   chunk_id: string;
@@ -60,9 +61,9 @@ export async function searchNotebookChunks(
   if (!trimmed) return [];
 
   const embedding = await embedQuery(trimmed);
-  const { data, error } = await supabase.rpc('hybrid_search_notebook', {
+  const { data, error } = await supabaseExternal.rpc('hybrid_search_notebook', {
     p_query: trimmed,
-    p_notebook_id: notebookId ?? undefined,
+    p_notebook_id: notebookId ?? '',
     p_query_embedding: embedding ? toVectorLiteral(embedding) : undefined,
     p_limit: limit,
   });

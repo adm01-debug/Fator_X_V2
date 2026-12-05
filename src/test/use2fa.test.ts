@@ -21,7 +21,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 import { generateBackupCodes, use2FA } from '@/hooks/use2FA';
 
 const SECRET = new Secret({ size: 20 }).base32;
-const BACKUP_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/;
+const BACKUP_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$/;
 
 function currentCode(secret: string) {
   return new TOTP({ secret: Secret.fromBase32(secret) }).generate();
@@ -67,6 +67,28 @@ describe('use2FA lê o status pela RPC get_my_2fa_status', () => {
     });
   });
 
+  it('RPC com erro não vira "não tem 2FA": estado desconhecido bloqueia a ativação', async () => {
+    mocks.rpc.mockImplementation((fn: string) =>
+      fn === 'get_my_2fa_status'
+        ? Promise.resolve({ data: null, error: { code: '42501', message: 'permission denied' } })
+        : Promise.resolve({ data: true, error: null }),
+    );
+    const { result } = renderHook(() => use2FA());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.error).toBe('permission denied');
+
+    await act(async () => {
+      await expect(result.current.enable(SECRET, currentCode(SECRET))).rejects.toThrow(
+        'Não foi possível confirmar o estado atual do 2FA',
+      );
+    });
+    // Nenhuma RPC de gravação: ativar sobrescreveria o segredo de quem já tem 2FA.
+    expect(mocks.rpc).not.toHaveBeenCalledWith('enable_my_2fa', expect.anything());
+    expect(result.current.enabled).toBe(false);
+  });
+
   it('sem linha na RPC, o usuário aparece como desativado', async () => {
     mocks.rpc.mockResolvedValue({ data: [], error: null });
     const { result } = renderHook(() => use2FA());
@@ -78,6 +100,7 @@ describe('use2FA lê o status pela RPC get_my_2fa_status', () => {
       hasRecord: false,
       lastVerifiedAt: null,
       configuredAt: null,
+      error: null,
     });
   });
 });
@@ -93,9 +116,9 @@ describe('enable grava pela RPC enable_my_2fa', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
-      await expect(
-        result.current.enable(SECRET, wrongCodeFor(SECRET)),
-      ).rejects.toThrow('código inválido');
+      await expect(result.current.enable(SECRET, wrongCodeFor(SECRET))).rejects.toThrow(
+        'código inválido',
+      );
     });
 
     // Colunas secret/backup_codes são REVOKE para authenticated: gravar direto
@@ -146,5 +169,29 @@ describe('generateBackupCodes', () => {
     expect(first).toHaveLength(8);
     first.forEach((code) => expect(code).toMatch(BACKUP_PATTERN));
     expect(generateBackupCodes()).not.toEqual(first);
+  });
+});
+
+describe('generateBackupCodes — distribuição', () => {
+  it('1.000 códigos: comprimento 10, alfabeto fechado e zero duplicata', () => {
+    const codigos = generateBackupCodes(1000);
+    expect(codigos).toHaveLength(1000);
+    for (const codigo of codigos) expect(codigo).toMatch(BACKUP_PATTERN);
+    expect(new Set(codigos).size).toBe(1000);
+  });
+
+  it('sem viés de módulo: nenhum símbolo domina a amostra', () => {
+    const simbolos = generateBackupCodes(1000).join('').split('');
+    const contagem = new Map<string, number>();
+    for (const s of simbolos) contagem.set(s, (contagem.get(s) ?? 0) + 1);
+    const esperado = simbolos.length / 31;
+    // Com 10.000 símbolos, 322 esperados por símbolo; ±35% cobre a variação
+    // aleatória e ainda reprova o viés antigo (9/256 contra 8/256 nos 8
+    // primeiros símbolos acumulava desvio sistemático).
+    expect(contagem.size).toBe(31);
+    for (const [, n] of contagem) {
+      expect(n).toBeGreaterThan(esperado * 0.65);
+      expect(n).toBeLessThan(esperado * 1.35);
+    }
   });
 });

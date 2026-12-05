@@ -1,6 +1,13 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { handleCorsPreflight, getCorsHeaders, getRateLimitIdentifier, checkRateLimit, RATE_LIMITS, createRateLimitResponse } from "../_shared/mod.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import {
+  handleCorsPreflight,
+  getCorsHeaders,
+  getRateLimitIdentifier,
+  checkRateLimit,
+  RATE_LIMITS,
+  createRateLimitResponse,
+  authenticateRequest,
+} from '../_shared/mod.ts';
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -10,24 +17,34 @@ serve(async (req) => {
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
+  // Etapa 021 do docs/qa/04-PLANO.md: esta function expunha, sem login, o estado e a
+  // latencia da infraestrutura — e usava a `service_role` (a chave que ignora toda a
+  // RLS) so para provar que o banco responde, devolvendo `error.message` do Postgres
+  // a um anonimo. O consumidor real e a tela de monitoramento da area logada, nao um
+  // balanceador externo. Agora: exige usuario autenticado e usa o cliente dele.
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+  if (auth.error) return auth.error;
+
   const start = Date.now();
   const checks: Record<string, { status: string; latency_ms?: number; error?: string }> = {};
 
   // Check database connectivity
   try {
     const dbStart = Date.now();
-    const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!supabaseUrl || !serviceKey) {
-      checks.database = { status: 'down', error: 'Missing env vars' };
-    } else {
-      const supabase = createClient(supabaseUrl, serviceKey);
-      const { error } = await supabase.from('workspaces').select('id').limit(1);
+    {
+      // Consulta sob a RLS do proprio usuario: provar que o banco responde nao
+      // exige privilegio total.
+      const { error } = await auth.supabase.from('workspaces').select('id').limit(1);
       checks.database = {
         status: error ? 'degraded' : 'healthy',
         latency_ms: Date.now() - dbStart,
-        ...(error && { error: error.message }),
+        // Mensagem do Postgres nao volta para o cliente (fica no log do servidor).
+        ...(error && { error: 'database query failed' }),
       };
+      if (error) console.error('health-check database query failed', error.message);
     }
   } catch (e) {
     checks.database = { status: 'down', error: e instanceof Error ? e.message : String(e) };
@@ -50,6 +67,6 @@ serve(async (req) => {
     {
       status: overallStatus === 'down' ? 503 : 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    }
+    },
   );
 });

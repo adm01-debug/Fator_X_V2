@@ -5,6 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { audit } from '@/lib/auditService';
 import { agentToDbRow, dbRowToAgent, generateChangeSummary } from './agentBuilderHelpers';
+import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
+import { getWorkspaceId } from '@/lib/agentService';
 import type { DbRow } from '@/types/dbRow';
 
 export interface PlaygroundSeed {
@@ -149,7 +152,25 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     }
 
     const agent = get().agent;
-    const row = agentToDbRow(agent, user.id);
+
+    // Etapa 083 do docs/qa/04-PLANO.md (DATA-02). O botao "Salvar" do builder nao passa
+    // por `saveAgent` do service: monta a linha com `agentToDbRow`, que fazia
+    // `workspace_id: workspace_id || undefined`. E `dbRowToAgent` nao le `workspace_id`
+    // do banco, entao o campo chegava sempre vazio aqui e o agente nascia orfao de
+    // workspace. Resolver o inquilino antes de montar a linha, e falhar alto, e o que
+    // os outros ~20 chamadores de `getWorkspaceId()` ja fazem.
+    let workspaceId: string;
+    try {
+      workspaceId = await getWorkspaceId();
+    } catch {
+      set({ isSaving: false });
+      toast.error('Não foi possível identificar o workspace', {
+        description: 'O agente não foi salvo. Entre em um workspace antes de salvar.',
+      });
+      return;
+    }
+
+    const row = agentToDbRow({ ...agent, workspace_id: workspaceId }, user.id);
     let autoSummary = '';
 
     let error;
@@ -179,6 +200,11 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
 
       // Bump version on update
       row.version = (agent.version || 1) + 1;
+      // NAO reescrever o inquilino num UPDATE: `workspaceId` e o workspace do
+      // chamador, e o agente pode pertencer a outro. Mandar esta coluna aqui
+      // MOVERIA o agente de workspace — pior que o defeito que esta correcao
+      // fecha. O gate acima vale para a criacao, onde a coluna e preenchida.
+      delete (row as Record<string, unknown>).workspace_id;
 
       const { error: e } = await supabaseExternal
         .from('agents')
@@ -190,7 +216,9 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
         supabaseExternal
           .from('audit_events')
           .insert({
-            workspace_id: row.workspace_id,
+            // O workspace do AGENTE, nao o do chamador: `row.workspace_id` foi
+            // removido acima de proposito para o UPDATE nao mover o agente.
+            workspace_id: (current?.workspace_id as string | null) ?? workspaceId,
             user_id: user.id,
             event_type: 'agent_updated',
             resource_type: 'agent',
@@ -242,30 +270,51 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       } else if (savedAgent.id) {
         audit.agentCreated(savedAgent.id as string, savedAgent.name);
       }
-      // Sync tool_policies to DB (non-blocking)
+      // ═══ Política de ferramentas (tool_policies) ═══
+      // A chave lógica é (agent_id, config->>'name'): o índice único correspondente
+      // ainda é DDL pendente de aprovação, então sem onConflict o PostgREST resolve
+      // pela primary key e o upsert vira INSERT. Por isso a gravação procura a linha
+      // pela chave natural e decide entre update e insert — mesma forma de
+      // useSlackConfig. O que NÃO pode continuar é o erro ser descartado.
       if (agentId && savedAgent.tools?.length > 0) {
+        const falhas: string[] = [];
         for (const tool of savedAgent.tools) {
-          supabaseExternal
+          const payload = {
+            agent_id: agentId,
+            is_allowed: tool.enabled,
+            max_calls_per_run: tool.max_calls_per_session,
+            requires_approval: tool.requires_approval,
+            config: {
+              name: tool.name,
+              category: tool.category,
+              permission_level: tool.permission_level,
+            },
+          };
+          const { data: existentes, error: erroBusca } = await supabaseExternal
             .from('tool_policies')
-            .upsert(
-              {
-                agent_id: agentId,
-                tool_integration_id: null,
-                is_allowed: tool.enabled,
-                max_calls_per_run: tool.max_calls_per_session,
-                requires_approval: tool.requires_approval,
-                config: {
-                  name: tool.name,
-                  category: tool.category,
-                  permission_level: tool.permission_level,
-                },
-              },
-              { onConflict: 'agent_id,tool_integration_id' },
-            )
-            .then(
-              () => {},
-              () => {},
-            );
+            .select('id')
+            .eq('agent_id', agentId)
+            .eq('config->>name', tool.name)
+            .order('id', { ascending: true })
+            .limit(1);
+          if (erroBusca) {
+            falhas.push(`${tool.name}: ${erroBusca.message}`);
+            continue;
+          }
+          const existenteId = existentes?.[0]?.id as string | undefined;
+          const { error: erroGrava } = existenteId
+            ? await supabaseExternal.from('tool_policies').update(payload).eq('id', existenteId)
+            : await supabaseExternal.from('tool_policies').insert(payload);
+          if (erroGrava) falhas.push(`${tool.name}: ${erroGrava.message}`);
+        }
+        if (falhas.length > 0) {
+          logger.error('[agentBuilder] políticas de ferramenta não gravadas', {
+            agentId,
+            falhas,
+          });
+          toast.warning(
+            `Agente salvo, mas ${falhas.length} política(s) de ferramenta não foi(ram) gravada(s).`,
+          );
         }
       }
       // ═══ Auto-versioning: snapshot agent config on every save ═══
@@ -306,12 +355,17 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   },
 
   deleteAgent: async (id: string) => {
+    // Etapa 193 do docs/qa/04-PLANO.md: o await nao lia `error`. Quando a policy
+    // de UPDATE (user_id = auth.uid()) recusava ou a rede caia, o agente saia da
+    // lista mesmo assim e a auditoria registrava uma exclusao que nao houve.
+    // Ordem correta: grava -> confere -> so entao mexe na memoria e na trilha.
     const agent = get().savedAgents.find((a) => a.id === id);
     // Soft delete — preserva dados para auditoria
-    await supabaseExternal
+    const { error } = await supabaseExternal
       .from('agents')
       .update({ status: 'archived' as const })
       .eq('id', id);
+    if (error) throw error;
     set((s) => ({ savedAgents: s.savedAgents.filter((a) => a.id !== id) }));
     audit.agentDeleted(id, agent?.name ?? 'unknown');
   },
@@ -364,12 +418,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     if (!error && data) {
       const pv: PromptVersion = {
         id: data.id,
-        version: data.version,
-        content: data.content,
+        version: data.version ?? 1,
+        content: data.content ?? '',
         change_summary: data.change_summary || '',
         author: 'user',
         is_active: true,
-        created_at: data.created_at,
+        created_at: data.created_at ?? new Date().toISOString(),
       };
       set({
         promptVersions: [...promptVersions.map((v) => ({ ...v, is_active: false })), pv],
@@ -390,12 +444,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       set({
         promptVersions: data.map((d) => ({
           id: d.id,
-          version: d.version,
-          content: d.content,
+          version: d.version ?? 1,
+          content: d.content ?? '',
           change_summary: d.change_summary || '',
           author: 'user',
           is_active: d.is_active ?? false,
-          created_at: d.created_at,
+          created_at: d.created_at ?? new Date().toISOString(),
         })),
       });
     }
@@ -458,12 +512,12 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     if (!error && data) {
       const pv: PromptVersion = {
         id: data.id,
-        version: data.version,
-        content: data.content,
+        version: data.version ?? 1,
+        content: data.content ?? '',
         change_summary: data.change_summary || '',
         author: 'user',
         is_active: true,
-        created_at: data.created_at,
+        created_at: data.created_at ?? new Date().toISOString(),
       };
       set({
         promptVersions: [...promptVersions.map((v) => ({ ...v, is_active: false })), pv],

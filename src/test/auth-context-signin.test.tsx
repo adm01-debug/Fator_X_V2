@@ -17,9 +17,10 @@ vi.mock('@/integrations/supabase/client', () => ({
       signInWithPassword: mocks.signInWithPassword,
     },
     rpc: mocks.rpc,
-    from: (table: string) => table === 'auth_attempts'
-      ? { insert: vi.fn() }
-      : { select: () => ({ eq: () => ({ maybeSingle: mocks.role }) }) },
+    from: (table: string) =>
+      table === 'auth_attempts'
+        ? { insert: vi.fn() }
+        : { select: () => ({ eq: () => ({ maybeSingle: mocks.role }) }) },
   },
 }));
 vi.mock('@/integrations/supabase/externalClient', () => ({ syncExternalAuth: vi.fn() }));
@@ -34,7 +35,9 @@ function gate(allowed: boolean, extra: Record<string, unknown> = {}) {
 }
 
 function attempts() {
-  return mocks.rpc.mock.calls.filter(([fn]) => fn === 'record_auth_attempt').map(([, args]) => args);
+  return mocks.rpc.mock.calls
+    .filter(([fn]) => fn === 'record_auth_attempt')
+    .map(([, args]) => args);
 }
 
 async function signInFixture() {
@@ -46,7 +49,10 @@ async function signInFixture() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.rpc.mockResolvedValue(gate(true));
-  mocks.signInWithPassword.mockResolvedValue({ error: null, data: { user: { id: 'user-fixture' } } });
+  mocks.signInWithPassword.mockResolvedValue({
+    error: null,
+    data: { user: { id: 'user-fixture' } },
+  });
   mocks.role.mockResolvedValue({ data: { role_key: 'member' } });
 });
 
@@ -54,13 +60,18 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
   it('consulta o guard e registra sucesso sem bloquear o login', async () => {
     const result = await signInFixture();
     await act(async () => {
-      await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({ error: null });
+      await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({
+        error: null,
+      });
     });
-    expect(mocks.rpc).toHaveBeenCalledWith('check_auth_security', expect.objectContaining({ p_email: EMAIL }));
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      'check_auth_security',
+      expect.objectContaining({ p_email: EMAIL }),
+    );
     expect(attempts()).toContainEqual({
       p_email: EMAIL,
       p_success: true,
-      p_ip_address: null,
+      p_ip_address: undefined,
       p_requires_captcha: false,
     });
     expect(mocks.role).toHaveBeenCalledOnce();
@@ -74,7 +85,9 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
     );
     const result = await signInFixture();
     await act(async () => {
-      await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({ error: null });
+      await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({
+        error: null,
+      });
     });
     expect(mocks.role).toHaveBeenCalledOnce();
   });
@@ -86,7 +99,9 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
     await act(async () => {
       await expect(result.current.signIn(EMAIL, 'fixture-password')).resolves.toEqual({ error });
     });
-    expect(attempts()).toContainEqual(expect.objectContaining({ p_email: EMAIL, p_success: false }));
+    expect(attempts()).toContainEqual(
+      expect.objectContaining({ p_email: EMAIL, p_success: false }),
+    );
     expect(mocks.role).not.toHaveBeenCalled();
   });
 
@@ -104,7 +119,9 @@ describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attemp
     expect(mocks.signInWithPassword).not.toHaveBeenCalled();
     // Sem este registro o contador de falhas estagnaria e o bloqueio expiraria
     // mesmo com o atacante insistindo.
-    expect(attempts()).toContainEqual(expect.objectContaining({ p_email: EMAIL, p_success: false }));
+    expect(attempts()).toContainEqual(
+      expect.objectContaining({ p_email: EMAIL, p_success: false }),
+    );
   });
 
   it('lockout permanente informa bloqueio administrativo', async () => {

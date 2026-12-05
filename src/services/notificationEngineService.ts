@@ -4,7 +4,7 @@
  * preference management, and batching support.
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
@@ -33,6 +33,7 @@ import type {
   NotificationSenderInvokeInput,
   NotificationSenderInvokeResult,
 } from './types/notificationTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ------------------------------------------------------------------ */
 /*  Template Engine                                                    */
@@ -58,7 +59,8 @@ export function renderTemplate(template: string, variables: Record<string, unkno
 /* ------------------------------------------------------------------ */
 
 async function getTemplate(id: string): Promise<NotificationTemplate | null> {
-  const { data, error } = await fromTable('notification_templates')
+  const { data, error } = await supabaseExternal
+    .from('notification_templates')
     .select('*')
     .eq('id', id)
     .maybeSingle();
@@ -81,7 +83,8 @@ export async function sendNotification(input: SendNotificationInput): Promise<No
     }
   }
 
-  const { data, error } = await fromTable('notifications')
+  const { data, error } = await supabaseExternal
+    .from('notifications')
     .insert({
       channel: input.channel,
       priority: input.priority ?? 'normal',
@@ -92,8 +95,8 @@ export async function sendNotification(input: SendNotificationInput): Promise<No
       body,
       body_html: bodyHtml,
       template_id: input.template_id ?? null,
-      template_vars: input.template_vars ?? {},
-      metadata: input.metadata ?? {},
+      template_vars: asJson(input.template_vars ?? {}),
+      metadata: asJson(input.metadata ?? {}),
       scheduled_at: input.scheduled_at ?? null,
       sent_at: input.scheduled_at ? null : new Date().toISOString(),
       retry_count: 0,
@@ -129,28 +132,34 @@ export async function sendMultiChannel(
 /* ------------------------------------------------------------------ */
 
 export async function markDelivered(id: string): Promise<void> {
-  const { error } = await fromTable('notifications')
+  const { error } = await supabaseExternal
+    .from('notifications')
     .update({ status: 'delivered', delivered_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
 }
 
 export async function markRead(id: string): Promise<void> {
-  const { error } = await fromTable('notifications')
+  const { error } = await supabaseExternal
+    .from('notifications')
     .update({ status: 'read', read_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
 }
 
 export async function markFailed(id: string, errorMsg: string): Promise<void> {
-  const { error } = await fromTable('notifications')
+  const { error } = await supabaseExternal
+    .from('notifications')
     .update({ status: 'failed', failed_at: new Date().toISOString(), error: errorMsg })
     .eq('id', id);
   if (error) throw error;
 }
 
 export async function cancelNotification(id: string): Promise<void> {
-  const { error } = await fromTable('notifications').update({ status: 'cancelled' }).eq('id', id);
+  const { error } = await supabaseExternal
+    .from('notifications')
+    .update({ status: 'cancelled' })
+    .eq('id', id);
   if (error) throw error;
 }
 
@@ -168,7 +177,8 @@ export async function listNotifications(
   },
   limit: number = 50,
 ): Promise<NotificationPayload[]> {
-  let query = fromTable('notifications')
+  let query = supabaseExternal
+    .from('notifications')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -186,7 +196,8 @@ export async function getInAppNotifications(
   userId: string,
   unreadOnly: boolean = false,
 ): Promise<NotificationPayload[]> {
-  let query = fromTable('notifications')
+  let query = supabaseExternal
+    .from('notifications')
     .select('*')
     .eq('channel', 'in_app')
     .eq('recipient_id', userId)
@@ -199,7 +210,8 @@ export async function getInAppNotifications(
 }
 
 export async function markAllRead(userId: string): Promise<number> {
-  const { data, error } = await fromTable('notifications')
+  const { data, error } = await supabaseExternal
+    .from('notifications')
     .update({ status: 'read', read_at: new Date().toISOString() })
     .eq('channel', 'in_app')
     .eq('recipient_id', userId)
@@ -216,7 +228,11 @@ export async function markAllRead(userId: string): Promise<number> {
 export async function listTemplates(
   channel?: NotificationChannel,
 ): Promise<NotificationTemplate[]> {
-  let query = fromTable('notification_templates').select('*').eq('is_active', true).order('name');
+  let query = supabaseExternal
+    .from('notification_templates')
+    .select('*')
+    .eq('is_active', true)
+    .order('name');
   if (channel) query = query.eq('channel', channel);
   const { data, error } = await query;
   if (error) throw error;
@@ -226,7 +242,11 @@ export async function listTemplates(
 export async function createTemplate(
   input: Omit<NotificationTemplate, 'id' | 'created_at'>,
 ): Promise<NotificationTemplate> {
-  const { data, error } = await fromTable('notification_templates').insert(input).select().single();
+  const { data, error } = await supabaseExternal
+    .from('notification_templates')
+    .insert(input)
+    .select()
+    .single();
   if (error) throw error;
   return data as unknown as NotificationTemplate;
 }
@@ -236,9 +256,9 @@ export async function createTemplate(
 /* ------------------------------------------------------------------ */
 
 export async function getNotificationStats(): Promise<NotificationStats> {
-  const { data, error } = await fromTable('notifications').select(
-    'channel, priority, status, sent_at, delivered_at',
-  );
+  const { data, error } = await supabaseExternal
+    .from('notifications')
+    .select('channel, priority, status, sent_at, delivered_at');
   if (error) throw error;
 
   const items = (data ?? []) as Array<{

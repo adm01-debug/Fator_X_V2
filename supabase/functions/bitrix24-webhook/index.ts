@@ -44,13 +44,13 @@ import {
   requireEnv,
   constantTimeEqual,
 } from '../_shared/mod.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import { upsertFromBitrix, logSyncActivity } from '../_shared/crmNormalize.ts';
 const Bitrix24PayloadSchema = z
   .object({
     event: z.string().max(120).optional(),
-    auth: z.record(z.unknown()).optional(),
-    data: z.record(z.unknown()).optional(),
+    auth: z.record(z.string(), z.unknown()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
     ts: z.union([z.string(), z.number()]).optional(),
   })
   .passthrough();
@@ -236,11 +236,13 @@ serve(async (req) => {
 
   const rawBodyText = contentType.includes('application/json') ? JSON.stringify(parsed) : ''; // Placeholder as we already parsed
   const signatureValid = await validateSignature(parsed, rawBodyText);
-  const workspaceId = await resolveWorkspace(client, domain);
 
-  // Audit base — populated incrementally
+  // Audit base — populated incrementally.
+  // `workspace_id` fica nulo até a assinatura ser validada: resolver o workspace
+  // é uma consulta a `workspace_secrets` e não pode rodar antes da autenticação.
+  // O domínio alegado não se perde — vai inteiro em `raw_payload`.
   const audit: AuditRow = {
-    workspace_id: workspaceId,
+    workspace_id: null,
     event_type: eventType,
     bitrix_event_id: bitrixEventId,
     raw_payload: parsed,
@@ -251,23 +253,6 @@ serve(async (req) => {
     trace_id: traceId,
     processed_at: new Date().toISOString(),
   };
-
-  // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
-  if (bitrixEventId && workspaceId) {
-    const { data: existing } = await client
-      .from('bitrix24_webhook_events')
-      .select('id')
-      .eq('workspace_id', workspaceId)
-      .eq('event_type', eventType)
-      .eq('bitrix_event_id', bitrixEventId)
-      .maybeSingle();
-    if (existing) {
-      return new Response(JSON.stringify({ ok: true, deduped: true, trace_id: traceId }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-  }
 
   // ─── 1. Reject if signature invalid ───
   if (!signatureValid) {
@@ -285,6 +270,34 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       },
     );
+  }
+
+  // Só agora, com a assinatura conferida, o handler toca o banco.
+  const workspaceId = await resolveWorkspace(client, domain);
+  audit.workspace_id = workspaceId;
+
+  // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
+  // Etapa 110 do `docs/qa/04-PLANO.md` (WH-ORDER-01). Este bloco rodava ANTES da
+  // rejeicao por assinatura, e a diferenca entre as duas respostas era um oraculo:
+  // quem acertasse um dominio Bitrix registrado recebia 200 `deduped:true` para um
+  // `data[FIELDS][ID]` ja processado e 401 para um id novo — isto e, dava para
+  // enumerar quais eventos ja foram processados sem conhecer o token. Alem disso a
+  // consulta ao banco acontecia antes de autenticar, o que e vetor de carga.
+  // A ordem agora e: assinatura -> rejeita -> workspace -> dedupe -> processa.
+  if (bitrixEventId && workspaceId) {
+    const { data: existing } = await client
+      .from('bitrix24_webhook_events')
+      .select('id')
+      .eq('workspace_id', workspaceId)
+      .eq('event_type', eventType)
+      .eq('bitrix_event_id', bitrixEventId)
+      .maybeSingle();
+    if (existing) {
+      return new Response(JSON.stringify({ ok: true, deduped: true, trace_id: traceId }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
   }
 
   // ─── 2. No workspace = no-op (still log) ───

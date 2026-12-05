@@ -64,12 +64,60 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
-  const { data: pending, error } = await supabase
+  // Etapa 017: esta function reprocessa a fila de Slack com a service_role e nao
+  // checava nada — qualquer requisicao da internet disparava o lote. Sao dois
+  // chamadores legitimos:
+  //   1. o job do pg_cron, que manda `x-cron-secret` (etapa 006). A edge nunca
+  //      recebe o valor do token: pergunta ao banco se o que chegou confere, por
+  //      `public.verify_cron_token` — o mesmo mecanismo que
+  //      `crm-cadence-runner/index.ts:118-129` ja usa (internal.cron_tokens).
+  //   2. o botao "reprocessar" de src/components/slack/SlackDlqPanel.tsx:45, que
+  //      chama via supabase.functions.invoke e manda o JWT do usuario.
+  // `verify_jwt` do gateway nao e tratado como defesa aqui: medido em 01/12, ele
+  // nao barra requisicao sem cabecalho (docs/qa/06-REVALIDACAO.md §1.2).
+  const cronSecret = req.headers.get('x-cron-secret');
+  let authorized = false;
+  // null = chamador e o job, que varre todos os workspaces por desenho.
+  let callerWorkspaceIds: string[] | null = null;
+  if (cronSecret) {
+    const { data: secretOk } = await supabase.rpc('verify_cron_token', {
+      _name: 'slack-dlq-retry',
+      _token: cronSecret,
+    });
+    authorized = secretOk === true;
+  }
+  if (!authorized) {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) return errorResponse(req, 'Unauthorized', 401);
+    const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const {
+      data: { user },
+    } = await userClient.auth.getUser();
+    if (!user) return errorResponse(req, 'Unauthorized', 401);
+    // O lote global e do job. Um usuario no botao "reprocessar" so pode mexer
+    // na fila dos workspaces dele: antes, qualquer usuario autenticado
+    // reprocessava alerta de Slack de qualquer cliente.
+    const { data: memberships } = await supabase
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', user.id);
+    callerWorkspaceIds = (memberships ?? [])
+      .map((m: { workspace_id: string | null }) => m.workspace_id)
+      .filter((id: string | null): id is string => !!id);
+    if (callerWorkspaceIds.length === 0) return jsonResponse(req, { processed: 0 });
+  }
+
+  let query = supabase
     .from('slack_dispatch_dlq')
     .select('id, workspace_id, alert_id, payload, attempts')
     .is('resolved_at', null)
     .lte('next_retry_at', new Date().toISOString())
-    .lt('attempts', MAX_ATTEMPTS)
+    .lt('attempts', MAX_ATTEMPTS);
+  if (callerWorkspaceIds) query = query.in('workspace_id', callerWorkspaceIds);
+  const { data: pending, error } = await query
     .order('next_retry_at', { ascending: true })
     .limit(BATCH_SIZE);
 

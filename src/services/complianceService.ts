@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type ComplianceFramework = {
   id: string;
@@ -51,13 +51,13 @@ export type ComplianceEvidence = {
 
 export const complianceService = {
   async listFrameworks(): Promise<ComplianceFramework[]> {
-    const { data, error } = await supabase.from('compliance_frameworks').select('*').order('code');
+    const { data, error } = await supabaseExternal.from('compliance_frameworks').select('*').order('code');
     if (error) throw error;
     return (data ?? []) as ComplianceFramework[];
   },
 
   async listControls(frameworkId: string): Promise<ComplianceControl[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('compliance_controls')
       .select('*')
       .eq('framework_id', frameworkId)
@@ -67,7 +67,7 @@ export const complianceService = {
   },
 
   async listReports(workspaceId: string): Promise<ComplianceReport[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('compliance_reports')
       .select('*')
       .eq('workspace_id', workspaceId)
@@ -77,7 +77,7 @@ export const complianceService = {
   },
 
   async getReport(id: string): Promise<ComplianceReport | null> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('compliance_reports')
       .select('*')
       .eq('id', id)
@@ -87,7 +87,7 @@ export const complianceService = {
   },
 
   async listEvidence(reportId: string): Promise<ComplianceEvidence[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('compliance_evidence')
       .select('*')
       .eq('report_id', reportId)
@@ -103,7 +103,7 @@ export const complianceService = {
     periodStart: string;
     periodEnd: string;
   }): Promise<string> {
-    const { data, error } = await supabase.rpc('generate_compliance_report', {
+    const { data, error } = await supabaseExternal.rpc('generate_compliance_report', {
       _workspace_id: params.workspaceId,
       _framework_code: params.frameworkCode,
       _name: params.name,
@@ -115,14 +115,14 @@ export const complianceService = {
   },
 
   async publishReport(id: string): Promise<void> {
-    const { error } = await supabase.rpc('publish_compliance_report', {
+    const { error } = await supabaseExternal.rpc('publish_compliance_report', {
       _report_id: id,
     });
     if (error) throw error;
   },
 
   async deleteReport(id: string): Promise<void> {
-    const { error } = await supabase.from('compliance_reports').delete().eq('id', id);
+    const { error } = await supabaseExternal.from('compliance_reports').delete().eq('id', id);
     if (error) throw error;
   },
 };

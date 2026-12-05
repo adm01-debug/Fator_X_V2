@@ -2,7 +2,7 @@
  * Nexus Agents Studio — Queue Manager Service
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
@@ -28,11 +28,13 @@ import type {
   QueueWorkerRunInput,
   QueueWorkerRunResult,
 } from './types/queueManagerTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ── Queue CRUD ── */
 
 export async function createQueue(input: CreateQueueInput): Promise<QueueDefinition> {
-  const { data, error } = await fromTable('task_queues')
+  const { data, error } = await supabaseExternal
+    .from('task_queues')
     .insert({
       name: input.name,
       description: input.description ?? '',
@@ -56,34 +58,40 @@ export async function createQueue(input: CreateQueueInput): Promise<QueueDefinit
 }
 
 export async function listQueues(): Promise<QueueDefinition[]> {
-  const { data, error } = await fromTable('task_queues').select('*').order('name');
+  const { data, error } = await supabaseExternal.from('task_queues').select('*').order('name');
   if (error) throw error;
   return (data ?? []) as QueueDefinition[];
 }
 
 export async function getQueue(id: string): Promise<QueueDefinition | null> {
-  const { data, error } = await fromTable('task_queues').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal
+    .from('task_queues')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
   return data as QueueDefinition | null;
 }
 
 export async function pauseQueue(id: string): Promise<void> {
-  const { error } = await fromTable('task_queues')
+  const { error } = await supabaseExternal
+    .from('task_queues')
     .update({ is_paused: true, updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
 }
 
 export async function resumeQueue(id: string): Promise<void> {
-  const { error } = await fromTable('task_queues')
+  const { error } = await supabaseExternal
+    .from('task_queues')
     .update({ is_paused: false, updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
 }
 
 export async function deleteQueue(id: string): Promise<void> {
-  await fromTable('queue_items').delete().eq('queue_id', id);
-  const { error } = await fromTable('task_queues').delete().eq('id', id);
+  await supabaseExternal.from('queue_items').delete().eq('queue_id', id);
+  const { error } = await supabaseExternal.from('task_queues').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -95,12 +103,13 @@ export async function enqueue(input: EnqueueInput): Promise<QueueItem> {
   if (queue.is_paused) throw new Error(`Queue ${queue.name} is paused`);
   if (queue.current_size >= queue.max_size) throw new Error(`Queue ${queue.name} is full`);
 
-  const { data, error } = await fromTable('queue_items')
+  const { data, error } = await supabaseExternal
+    .from('queue_items')
     .insert({
       queue_id: input.queue_id,
       priority: input.priority ?? 0,
       status: 'pending',
-      payload: input.payload,
+      payload: asJson(input.payload),
       attempt: 0,
       max_retries: input.max_retries ?? queue.default_max_retries,
       timeout_ms: input.timeout_ms ?? queue.default_timeout_ms,
@@ -110,7 +119,8 @@ export async function enqueue(input: EnqueueInput): Promise<QueueItem> {
     .select()
     .single();
   if (error) throw error;
-  await fromTable('task_queues')
+  await supabaseExternal
+    .from('task_queues')
     .update({ current_size: queue.current_size + 1, updated_at: new Date().toISOString() })
     .eq('id', input.queue_id);
   return data as QueueItem;
@@ -129,7 +139,8 @@ export async function dequeue(
 ): Promise<QueueItem[]> {
   const queue = await getQueue(queueId);
   if (!queue || queue.is_paused) return [];
-  const { data: processing } = await fromTable('queue_items')
+  const { data: processing } = await supabaseExternal
+    .from('queue_items')
     .select('id')
     .eq('queue_id', queueId)
     .eq('status', 'processing');
@@ -144,7 +155,8 @@ export async function dequeue(
   }
 
   const now = new Date();
-  const { data: pendingItems, error } = await fromTable('queue_items')
+  const { data: pendingItems, error } = await supabaseExternal
+    .from('queue_items')
     .select('*')
     .eq('queue_id', queueId)
     .eq('status', 'pending')
@@ -156,7 +168,8 @@ export async function dequeue(
   const locked: QueueItem[] = [];
   for (const item of pendingItems ?? []) {
     const lockUntil = new Date(now.getTime() + (item.timeout_ms ?? 30000));
-    const { data: updated, error: lockError } = await fromTable('queue_items')
+    const { data: updated, error: lockError } = await supabaseExternal
+      .from('queue_items')
       .update({
         status: 'processing',
         started_at: now.toISOString(),
@@ -176,17 +189,19 @@ export async function dequeue(
 /* ── Completion / Failure ── */
 
 export async function completeItem(itemId: string, result: Record<string, unknown>): Promise<void> {
-  const { data: item, error: fetchError } = await fromTable('queue_items')
+  const { data: item, error: fetchError } = await supabaseExternal
+    .from('queue_items')
     .select('queue_id, started_at')
     .eq('id', itemId)
     .single();
   if (fetchError) throw fetchError;
   const now = new Date();
   const durationMs = item?.started_at ? now.getTime() - new Date(item.started_at).getTime() : null;
-  const { error } = await fromTable('queue_items')
+  const { error } = await supabaseExternal
+    .from('queue_items')
     .update({
       status: 'completed',
-      result,
+      result: asJson(result),
       completed_at: now.toISOString(),
       locked_by: null,
       locked_until: null,
@@ -201,7 +216,8 @@ export async function completeItem(itemId: string, result: Record<string, unknow
         queue.avg_processing_ms > 0
           ? (queue.avg_processing_ms * queue.processed_count + (durationMs ?? 0)) / newCount
           : (durationMs ?? 0);
-      await fromTable('task_queues')
+      await supabaseExternal
+        .from('task_queues')
         .update({
           current_size: Math.max(0, queue.current_size - 1),
           processed_count: newCount,
@@ -214,14 +230,16 @@ export async function completeItem(itemId: string, result: Record<string, unknow
 }
 
 export async function failItem(itemId: string, errorMsg: string): Promise<void> {
-  const { data: item, error: fetchError } = await fromTable('queue_items')
+  const { data: item, error: fetchError } = await supabaseExternal
+    .from('queue_items')
     .select('queue_id, attempt, max_retries')
     .eq('id', itemId)
     .single();
   if (fetchError) throw fetchError;
   const shouldRetry = (item?.attempt ?? 0) < (item?.max_retries ?? 3);
   const newStatus: QueueItemStatus = shouldRetry ? 'pending' : 'dead_letter';
-  const { error } = await fromTable('queue_items')
+  const { error } = await supabaseExternal
+    .from('queue_items')
     .update({
       status: newStatus,
       error: errorMsg,
@@ -234,7 +252,8 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
   if (newStatus === 'dead_letter' && item?.queue_id) {
     const queue = await getQueue(item.queue_id);
     if (queue)
-      await fromTable('task_queues')
+      await supabaseExternal
+        .from('task_queues')
         .update({
           current_size: Math.max(0, queue.current_size - 1),
           failed_count: queue.failed_count + 1,
@@ -249,7 +268,8 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
 export async function getQueueMetrics(queueId: string): Promise<QueueMetrics> {
   const queue = await getQueue(queueId);
   if (!queue) throw new Error(`Queue ${queueId} not found`);
-  const { data: items, error } = await fromTable('queue_items')
+  const { data: items, error } = await supabaseExternal
+    .from('queue_items')
     .select('status, created_at, started_at, completed_at')
     .eq('queue_id', queueId);
   if (error) throw error;

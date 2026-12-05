@@ -27,7 +27,6 @@ import {
   ShieldCheck,
   Globe,
   Settings2,
-  History,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -49,12 +48,9 @@ import { RagRerankTestDialog } from '@/components/knowledge/RagRerankTestDialog'
 import { IngestionLogsPanel } from '@/components/knowledge/IngestionLogsPanel';
 import { IngestionConfigPanel } from '@/components/knowledge/IngestionConfigPanel';
 import { VectorSearchResults } from '@/components/knowledge/VectorSearchResults';
-import { RagVersionControl } from '@/components/knowledge/RagVersionControl';
-import { RealtimeVectorCharts } from '@/components/knowledge/RealtimeVectorCharts';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -179,22 +175,12 @@ export default function KnowledgePage() {
               <Search className="h-4 w-4" /> Neural Search
             </TabsTrigger>
             <TabsTrigger
-              value="versions"
+              value="analytics"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
-              <History className="h-4 w-4" /> Versionamento
+              <BarChart3 className="h-4 w-4" /> Ingestion Analytics
             </TabsTrigger>
           </TabsList>
-
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
-            >
-              <BarChart3 className="h-5 w-5" /> Ingestion Analytics
-            </Button>
-          </div>
         </div>
 
         <TabsContent value="bases" className="m-0 space-y-10 focus-visible:ring-0">
@@ -493,8 +479,6 @@ export default function KnowledgePage() {
             </div>
 
             <div className="space-y-6 h-fit">
-              <IngestionLogsPanel />
-              <RealtimeVectorCharts />
               <VectorIndexesStatus />
 
               <div className="nexus-card bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-5 space-y-4">
@@ -504,22 +488,10 @@ export default function KnowledgePage() {
                     Performance RAG
                   </h4>
                 </div>
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
-                      <span>Latência de Busca</span>
-                      <span className="text-primary">12ms avg</span>
-                    </div>
-                    <Progress value={85} className="h-1 bg-primary/10" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
-                      <span>Precisão Semântica</span>
-                      <span className="text-nexus-emerald">94.2%</span>
-                    </div>
-                    <Progress value={94} className="h-1 bg-nexus-emerald/10" />
-                  </div>
-                </div>
+                <p className="text-meta text-muted-foreground">
+                  Latência e precisão de busca ainda não são medidas. Quando a telemetria de consulta existir,
+                  os números aparecem aqui.
+                </p>
               </div>
 
               <div className="nexus-card p-5 space-y-4">
@@ -556,8 +528,11 @@ export default function KnowledgePage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="versions" className="m-0 focus-visible:ring-0">
-          <RagVersionControl />
+        <TabsContent value="analytics" className="m-0 focus-visible:ring-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <IngestionLogsPanel className="xl:col-span-2" />
+            <VectorIndexesStatus />
+          </div>
         </TabsContent>
       </Tabs>
 

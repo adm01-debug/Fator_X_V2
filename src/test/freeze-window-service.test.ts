@@ -17,6 +17,12 @@ vi.mock('@/integrations/supabase/client', async () => {
   return { supabase: m.getSharedSupabaseMock('freeze-window', { id: 'user-1' }).client };
 });
 
+// O servico le freeze_windows pelo dual client (ADR-006); mesma instancia do mock.
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('freeze-window', { id: 'user-1' }).client };
+});
+
 const db = getSharedSupabaseMock('freeze-window', { id: 'user-1' });
 
 import {

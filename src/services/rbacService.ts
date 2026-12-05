@@ -5,7 +5,7 @@
  * Data access layer for roles, permissions, and user role management.
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 // ═══ Types ═══
 
@@ -88,7 +88,8 @@ export type RoleKey = 'workspace_admin' | 'agent_editor' | 'agent_viewer' | 'ope
 // ═══ Roles ═══
 
 export async function listRoles(): Promise<Role[]> {
-  const { data, error } = await fromTable('roles')
+  const { data, error } = await supabaseExternal
+    .from('roles')
     .select('*')
     .eq('is_active', true)
     .order('level', { ascending: false });
@@ -100,7 +101,8 @@ export async function listRoles(): Promise<Role[]> {
 // ═══ Permissions ═══
 
 export async function listPermissions(): Promise<Permission[]> {
-  const { data, error } = await fromTable('permissions')
+  const { data, error } = await supabaseExternal
+    .from('permissions')
     .select('*')
     .order('module', { ascending: true });
 
@@ -109,27 +111,31 @@ export async function listPermissions(): Promise<Permission[]> {
 }
 
 export async function getPermissionsForRole(roleKey: string): Promise<Permission[]> {
-  const roleResult = await fromTable('roles').select('id').eq('key', roleKey).single();
+  const roleResult = await supabaseExternal.from('roles').select('id').eq('key', roleKey).single();
   const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
 
-  const { data, error } = await fromTable('role_permissions')
+  const { data, error } = await supabaseExternal
+    .from('role_permissions')
     .select('permission_id')
     .eq('role_id', roleId);
 
   if (error) throw error;
 
   // Fetch permissions by IDs
-  const permIds = (data ?? []).map((rp: { permission_id: string }) => String(rp.permission_id));
+  const permIds = (data ?? []).map((rp: { permission_id: string | null }) =>
+    String(rp.permission_id),
+  );
   if (permIds.length === 0) return [];
 
-  const { data: perms } = await fromTable('permissions').select('*').in('id', permIds);
+  const { data: perms } = await supabaseExternal.from('permissions').select('*').in('id', permIds);
   return (perms ?? []) as Permission[];
 }
 
 // ═══ User Roles ═══
 
 export async function getUserRole(userId: string, workspaceId: string): Promise<UserRole | null> {
-  const { data, error } = await fromTable('user_roles')
+  const { data, error } = await supabaseExternal
+    .from('user_roles')
     .select('*')
     .eq('user_id', userId)
     .eq('workspace_id', workspaceId)
@@ -146,19 +152,29 @@ export async function getUserPermissions(
   const userRole = await getUserRole(userId, workspaceId);
   if (!userRole) return new Set();
 
-  const roleResult = await fromTable('roles').select('id').eq('key', userRole.role_key).single();
+  const roleResult = await supabaseExternal
+    .from('roles')
+    .select('id')
+    .eq('key', userRole.role_key)
+    .single();
   const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
 
-  const { data, error } = await fromTable('role_permissions')
+  const { data, error } = await supabaseExternal
+    .from('role_permissions')
     .select('permission_id')
     .eq('role_id', roleId);
 
   if (error) throw error;
 
-  const permIds = (data ?? []).map((rp: { permission_id: string }) => String(rp.permission_id));
+  const permIds = (data ?? []).map((rp: { permission_id: string | null }) =>
+    String(rp.permission_id),
+  );
   if (permIds.length === 0) return new Set();
 
-  const { data: perms } = await fromTable('permissions').select('key').in('id', permIds);
+  const { data: perms } = await supabaseExternal
+    .from('permissions')
+    .select('key')
+    .in('id', permIds);
   const permissions = new Set<PermissionKey>();
   ((perms ?? []) as Array<{ key: string | null }>).forEach((p) => {
     if (p.key) permissions.add(String(p.key) as PermissionKey);
@@ -173,7 +189,8 @@ export async function assignRole(
   workspaceId: string,
   assignedBy: string,
 ): Promise<UserRole> {
-  const { data, error } = await fromTable('user_roles')
+  const { data, error } = await supabaseExternal
+    .from('user_roles')
     .upsert(
       {
         user_id: userId,
@@ -191,7 +208,8 @@ export async function assignRole(
 }
 
 export async function removeRole(userId: string, workspaceId: string): Promise<void> {
-  const { error } = await fromTable('user_roles')
+  const { error } = await supabaseExternal
+    .from('user_roles')
     .delete()
     .eq('user_id', userId)
     .eq('workspace_id', workspaceId);
@@ -200,7 +218,8 @@ export async function removeRole(userId: string, workspaceId: string): Promise<v
 }
 
 export async function listWorkspaceMembers(workspaceId: string) {
-  const { data, error } = await fromTable('user_roles')
+  const { data, error } = await supabaseExternal
+    .from('user_roles')
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: true });

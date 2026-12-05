@@ -27,8 +27,8 @@ function makeBuilder(table: string) {
   return b;
 }
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { from: (t: string) => makeBuilder(t) },
+vi.mock("@/integrations/supabase/externalClient", () => ({
+  supabaseExternal: { from: (t: string) => makeBuilder(t) },
 }));
 
 describe("getEmbeddingHealth", () => {

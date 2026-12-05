@@ -44,14 +44,16 @@ function checkRateLimit(userId: string): boolean {
 // Validation logic removed — now using parseBody with LLMGatewayContracts
 
 // ═══ Cost Calculation from DB pricing ═══
+// Every path converts to price per 1M tokens *before* multiplying, so the
+// whole price layer speaks one unit. Returns null when the model has no price.
 async function calculateCost(
   supabase: SupabaseClient,
   model: string,
   promptTokens: number,
   completionTokens: number,
-): Promise<number> {
-  const deepseekCost = aiCostUsd(model, promptTokens, completionTokens);
-  if (deepseekCost !== null) return deepseekCost;
+): Promise<number | null> {
+  const providerCost = aiCostUsd(model, promptTokens, completionTokens);
+  if (providerCost !== null) return providerCost;
   try {
     const { data: pricing } = await supabase
       .from('model_pricing')
@@ -65,17 +67,25 @@ async function calculateCost(
       );
       for (const p of sorted) {
         if (model.includes(p.model_pattern)) {
+          const inputPricePerMToken = Number(p.input_cost_per_1k) * 1000;
+          const outputPricePerMToken = Number(p.output_cost_per_1k) * 1000;
+          if (!Number.isFinite(inputPricePerMToken) || !Number.isFinite(outputPricePerMToken)) {
+            console.warn(`model_pricing: preço inválido para o padrão ${p.model_pattern}`);
+            continue;
+          }
           return (
-            (promptTokens / 1000) * Number(p.input_cost_per_1k) +
-            (completionTokens / 1000) * Number(p.output_cost_per_1k)
+            (promptTokens / 1_000_000) * inputPricePerMToken +
+            (completionTokens / 1_000_000) * outputPricePerMToken
           );
         }
       }
     }
-  } catch {
-    /* fallback */
+  } catch (e) {
+    console.error('model_pricing lookup falhou', e);
   }
-  return (promptTokens + completionTokens) * 0.000003;
+  // No price registered: report the gap instead of inventing a number.
+  console.warn(`calculateCost: modelo sem preço cadastrado — ${model}`);
+  return null;
 }
 
 // ═══ PII Detection (Brazilian + International) ═══
@@ -262,7 +272,13 @@ async function checkBudget(
   workspaceId: string | undefined,
   agentId: string | undefined,
 ): Promise<{ allowed: boolean; reason?: string; warning?: boolean; pct?: number }> {
-  if (!workspaceId) return { allowed: true };
+  // Etapa 033 do docs/qa/04-PLANO.md (COST-02): aqui era `return { allowed: true }`.
+  // Sem workspace, nao se chamava `check_budget`, nao se varria `budgets` e nao se
+  // aplicava o kill switch por agente — o orcamento inteiro do sistema era opcional
+  // para quem chamasse. "Nao sei de quem e esta chamada" nao e "nao ha regra a
+  // aplicar". O workspace ja e resolvido server-side a partir do usuario autenticado
+  // (`workspace_members`, no handler); se depois disso ainda nao houver, nega.
+  if (!workspaceId) return { allowed: false, reason: 'workspace_required' };
   // 1) New workspace_budgets enforcement (Sprint 31)
   try {
     const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
@@ -337,7 +353,7 @@ async function recordTrace(
     promptTokens: number;
     completionTokens: number;
     totalTokens: number;
-    costUsd: number;
+    costUsd: number | null;
     latencyMs: number;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     guardrailsTriggered: any[];
@@ -418,7 +434,7 @@ async function recordTrace(
       }
 
       // FIX P2-05: Record audit for high-risk cost/usage
-      if (p.costUsd > 0.5 || p.level === 'critical') {
+      if ((p.costUsd ?? 0) > 0.5 || p.level === 'critical') {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         await (supabase as any)
           .from('audit_events')
@@ -462,7 +478,7 @@ async function recordTrace(
               requests: (existing.requests || 0) + 1,
               tokens_input: (existing.tokens_input || 0) + p.promptTokens,
               tokens_output: (existing.tokens_output || 0) + p.completionTokens,
-              total_cost_usd: (existing.total_cost_usd || 0) + p.costUsd,
+              total_cost_usd: (existing.total_cost_usd || 0) + (p.costUsd ?? 0),
             })
             .eq('id', existing.id);
         } else {
@@ -475,7 +491,7 @@ async function recordTrace(
               requests: 1,
               tokens_input: p.promptTokens,
               tokens_output: p.completionTokens,
-              total_cost_usd: p.costUsd,
+              total_cost_usd: p.costUsd ?? 0,
             })
             .then(() => {})
             .catch(() => {});
@@ -749,13 +765,39 @@ serve(async (req) => {
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
-    const { data: member } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1)
-      .single();
-    const workspaceId = member?.workspace_id || workspace_id;
+    // Etapa 076 do docs/qa/04-PLANO.md (TEN-03, parte 3 de 3). Antes era
+    //   const workspaceId = member?.workspace_id || workspace_id;
+    // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
+    // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
+    // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
+    //
+    // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
+    // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
+    // function continua sem nenhum privilegio elevado (e por isso que os segredos de
+    // `workspace_secrets` seguem protegidos dela).
+    let workspaceId: string | undefined;
+    if (workspace_id) {
+      const { data: claimed } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .eq('workspace_id', workspace_id)
+        .maybeSingle();
+      if (!claimed?.workspace_id) {
+        return errorResponse(req, 'Unauthorized', 403);
+      }
+      workspaceId = claimed.workspace_id;
+    } else {
+      // `.maybeSingle()` e nao `.single()`: com `.single()` o zero-linhas vira erro que
+      // o codigo descartava em silencio.
+      const { data: member } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      workspaceId = member?.workspace_id ?? undefined;
+    }
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
     const chaosFault = await maybeInjectFault('llm-gateway', supabase);
@@ -1352,7 +1394,8 @@ serve(async (req) => {
       result.usage.prompt_tokens,
       result.usage.completion_tokens,
     );
-    rootSpan.setAttribute('cost.usd', costUsd);
+    // OTel attributes cannot hold null; 0 keeps the span valid (etapa 124).
+    rootSpan.setAttribute('cost.usd', costUsd ?? 0);
     rootSpan.setAttribute('gen_ai.usage.input_tokens', result.usage.prompt_tokens);
     rootSpan.setAttribute('gen_ai.usage.output_tokens', result.usage.completion_tokens);
     rootSpan.setAttribute('http.status_code', 200);
@@ -1590,7 +1633,7 @@ serve(async (req) => {
           completion: result.usage.completion_tokens,
           total: result.usage.total_tokens,
         },
-        cost_usd: Math.round(costUsd * 1000000) / 1000000,
+        cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
         latency_ms: totalMs,
         latency_breakdown: latencyBreakdown,
         finish_reason: result.finish_reason,

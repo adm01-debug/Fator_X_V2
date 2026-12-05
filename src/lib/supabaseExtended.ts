@@ -29,6 +29,22 @@ const looseClient = supabaseExternal as unknown as SupabaseClient;
 export const fromTable = (table: string) => looseClient.from(table);
 
 /**
+ * O `types.ts` gerado do banco real marca como `| null` toda coluna anulável —
+ * e 1.149 colunas de `public` são anuláveis embora a migration as declare
+ * `NOT NULL`, porque o baseline rodou com o comportamento antigo. Isso não é
+ * defeito só de tipo: a coluna aceita `null` hoje. Onde o código filtra ou
+ * grava valor concreto, o cast mora aqui, com nome, em vez de virar `as never`
+ * espalhado nas chamadas (`eq('id' as never, …)` são 294 no repositório).
+ */
+export const asColumn = (name: string) => name as never;
+
+/**
+ * Payload jsonb: o tipo gerado é `Json`, o código carrega `Record<string, unknown>`.
+ * A conversão é legítima (mesma árvore), por isso tem nome e ficou de fora do cast anônimo.
+ */
+export const asJson = (value: unknown) => value as never;
+
+/**
  * Checks if a user is locked out due to multiple failed login attempts.
  * Auth-related, so it intentionally uses the LOCAL auth client.
  */

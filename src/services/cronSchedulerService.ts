@@ -3,7 +3,8 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 
 export type {
@@ -24,6 +25,7 @@ import type {
   ScheduleStats,
   CronExecutorRunResult,
 } from './types/cronSchedulerTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ── Cron Expression Parser ── */
 
@@ -240,8 +242,14 @@ export async function createSchedule(input: CreateScheduleInput): Promise<CronSc
   else if (input.frequency === 'weekly') next_run_at = getNextCronRun('0 0 * * 1').toISOString();
   else if (input.frequency === 'monthly') next_run_at = getNextCronRun('0 0 1 * *').toISOString();
   const { data: userData } = await supabase.auth.getUser();
-  const { data, error } = await fromTable('cron_schedules')
+  // Sem `workspace_id` toda linha nascia com nulo, e nenhum escopo por inquilino
+  // era possivel: o agendamento ficava fora de contagem, de cobranca e de
+  // qualquer filtro de workspace.
+  const workspaceId = await getWorkspaceId();
+  const { data, error } = await supabaseExternal
+    .from('cron_schedules')
     .insert({
+      workspace_id: workspaceId,
       name: input.name,
       description: input.description ?? '',
       frequency: input.frequency,
@@ -252,7 +260,7 @@ export async function createSchedule(input: CreateScheduleInput): Promise<CronSc
       status: 'active' as ScheduleStatus,
       target_type: input.target_type,
       target_id: input.target_id,
-      target_config: input.target_config ?? {},
+      target_config: asJson(input.target_config ?? {}),
       retry_on_failure: input.retry_on_failure ?? true,
       max_retries: input.max_retries ?? 3,
       max_runs: input.max_runs ?? null,
@@ -266,7 +274,10 @@ export async function createSchedule(input: CreateScheduleInput): Promise<CronSc
 }
 
 export async function listSchedules(status?: ScheduleStatus): Promise<CronSchedule[]> {
-  let query = fromTable('cron_schedules').select('*').order('next_run_at', { ascending: true });
+  let query = supabaseExternal
+    .from('cron_schedules')
+    .select('*')
+    .order('next_run_at', { ascending: true });
   if (status) query = query.eq('status', status);
   const { data, error } = await query;
   if (error) throw error;
@@ -274,7 +285,11 @@ export async function listSchedules(status?: ScheduleStatus): Promise<CronSchedu
 }
 
 export async function getSchedule(id: string): Promise<CronSchedule | null> {
-  const { data, error } = await fromTable('cron_schedules').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal
+    .from('cron_schedules')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
   return data as CronSchedule | null;
 }
@@ -286,8 +301,9 @@ export async function updateSchedule(
   const patch: Record<string, unknown> = { ...updates, updated_at: new Date().toISOString() };
   if (updates.cron_expression)
     patch.next_run_at = getNextCronRun(updates.cron_expression).toISOString();
-  const { data, error } = await fromTable('cron_schedules')
-    .update(patch)
+  const { data, error } = await supabaseExternal
+    .from('cron_schedules')
+    .update(asJson(patch))
     .eq('id', id)
     .select()
     .single();
@@ -302,7 +318,7 @@ export async function resumeSchedule(id: string): Promise<CronSchedule> {
   return updateSchedule(id, { status: 'active' });
 }
 export async function deleteSchedule(id: string): Promise<void> {
-  const { error } = await fromTable('cron_schedules').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('cron_schedules').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -316,11 +332,12 @@ export async function recordExecution(
   durationMs?: number,
   attempt?: number,
 ): Promise<ScheduleExecution> {
-  const { data, error } = await fromTable('cron_schedule_executions')
+  const { data, error } = await supabaseExternal
+    .from('cron_schedule_executions')
     .insert({
       schedule_id: scheduleId,
       status,
-      result: result ?? null,
+      result: asJson(result ?? null),
       error: errorMsg ?? null,
       duration_ms: durationMs ?? null,
       attempt: attempt ?? 1,
@@ -349,7 +366,10 @@ export async function recordExecution(
         n.setSeconds(n.getSeconds() + schedule.interval_seconds);
         updatePayload.next_run_at = n.toISOString();
       }
-      await fromTable('cron_schedules').update(updatePayload).eq('id', scheduleId);
+      await supabaseExternal
+        .from('cron_schedules')
+        .update(asJson(updatePayload))
+        .eq('id', scheduleId);
     }
   }
   return data as ScheduleExecution;
@@ -359,7 +379,8 @@ export async function getScheduleExecutions(
   scheduleId: string,
   limit: number = 50,
 ): Promise<ScheduleExecution[]> {
-  const { data, error } = await fromTable('cron_schedule_executions')
+  const { data, error } = await supabaseExternal
+    .from('cron_schedule_executions')
     .select('*')
     .eq('schedule_id', scheduleId)
     .order('started_at', { ascending: false })
@@ -374,7 +395,8 @@ export async function getScheduleStats(): Promise<ScheduleStats> {
   const allSchedules = await listSchedules();
   const active = allSchedules.filter((s) => s.status === 'active');
   const paused = allSchedules.filter((s) => s.status === 'paused');
-  const { data: executions, error } = await fromTable('cron_schedule_executions')
+  const { data: executions, error } = await supabaseExternal
+    .from('cron_schedule_executions')
     .select('status, duration_ms')
     .order('started_at', { ascending: false })
     .limit(1000);

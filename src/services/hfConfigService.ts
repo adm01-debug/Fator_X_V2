@@ -12,7 +12,7 @@
  * Os defaults abaixo são idênticos aos do banco e aos do helper dos edges: quando não
  * existe linha, a tela mostra exatamente o que o backend está aplicando.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface HfConfig {
   enable_ml_injection: boolean;
@@ -147,7 +147,8 @@ export function normalizeHfConfig(row: Record<string, unknown> | null | undefine
 
 /** Lê a configuração do workspace. Sem linha, devolve os defaults do banco. */
 export async function getHfConfig(workspaceId: string): Promise<HfConfig> {
-  const { data, error } = await fromTable('hf_config')
+  const { data, error } = await supabaseExternal
+    .from('hf_config')
     .select('*')
     .eq('workspace_id', workspaceId)
     .maybeSingle();
@@ -160,7 +161,8 @@ export async function saveHfConfig(
   workspaceId: string,
   patch: Partial<HfConfig>,
 ): Promise<HfConfig> {
-  const { data, error } = await fromTable('hf_config')
+  const { data, error } = await supabaseExternal
+    .from('hf_config')
     .upsert(
       { workspace_id: workspaceId, ...patch, updated_at: new Date().toISOString() },
       { onConflict: 'workspace_id' },

@@ -1,12 +1,14 @@
 // Sprint 33: Incident Orchestrator — executes playbook actions sequentially
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  authenticateRequest,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
@@ -17,7 +19,7 @@ type Action = {
 
 const InputSchema = z.object({
   playbook_id: z.string().uuid(),
-  trigger_event: z.record(z.unknown()).optional(),
+  trigger_event: z.record(z.string(), z.unknown()).optional(),
   triggered_by: z.string().max(120).optional(),
 });
 
@@ -28,6 +30,16 @@ Deno.serve(async (req) => {
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+
+  // Etapa 012: a function pausa TODOS os agentes do workspace do playbook
+  // (`.from('agents').update({ status: 'paused' })`) e desliga os chaos_experiments.
+  // Sem identidade, um POST anonimo com um uuid de playbook valido derrubava a
+  // operacao de um cliente. Chamador unico: a UI (`src/services/incidentService.ts:105`).
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+  if (auth.error) return auth.error;
 
   try {
     const raw = await req.json().catch(() => null);
@@ -45,6 +57,27 @@ Deno.serve(async (req) => {
       requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
     );
 
+    // Etapa 012 do docs/qa/04-PLANO.md, item 2: o `workspace_id` nao vem do chamador,
+    // vem do playbook — entao conhecer o uuid do playbook era a credencial de fato.
+    // A ordem correta e: carregar o playbook, conferir que o usuario pertence ao
+    // workspace DELE e so entao agir. O `create_incident_run` saiu de cima deste
+    // bloco de proposito: criar o run antes da autorizacao ja escrevia no banco de
+    // um cliente por ordem de terceiro.
+    const { data: pb } = await supabase
+      .from('incident_playbooks')
+      .select('*')
+      .eq('id', playbook_id)
+      .single();
+    if (!pb) throw new Error('playbook not found');
+
+    const isMember = await validateWorkspaceMembership(supabase, auth.user.id, pb.workspace_id);
+    if (!isMember) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     // Create run (returns null if cooldown)
     const { data: runId, error: runErr } = await supabase.rpc('create_incident_run', {
       p_playbook_id: playbook_id,
@@ -57,14 +90,6 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    // Load playbook
-    const { data: pb } = await supabase
-      .from('incident_playbooks')
-      .select('*')
-      .eq('id', playbook_id)
-      .single();
-    if (!pb) throw new Error('playbook not found');
 
     const actions: Action[] = pb.actions || [];
     const results: Array<Record<string, unknown>> = [];

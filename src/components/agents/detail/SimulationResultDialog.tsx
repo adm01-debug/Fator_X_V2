@@ -38,7 +38,8 @@ type CountValue = (typeof COUNT_PRESETS)[number];
 const PLACEHOLDER =
   'Digite um prompt customizado para usar em todas as execuções. Deixe vazio para usar a amostra padrão (8 perguntas variadas de clientes).';
 
-function formatCost(v: number): string {
+function formatCost(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return 'sem preço';
   if (v >= 1) return `$${v.toFixed(2)}`;
   return `$${v.toFixed(4)}`;
 }

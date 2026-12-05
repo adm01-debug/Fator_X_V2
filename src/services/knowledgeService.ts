@@ -5,6 +5,7 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
+import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 
 export async function listCollections() {
   const { data, error } = await supabaseExternal
@@ -145,7 +146,13 @@ export async function getChunkEmbeddingStats() {
   return { done: done.count ?? 0, pending: pending.count ?? 0, failed: failed.count ?? 0 };
 }
 
-export type { RerankResult, RerankResponse, DocOcrAction, DocOcrOptions, DocOcrResult } from './types/knowledgeTypes';
+export type {
+  RerankResult,
+  RerankResponse,
+  DocOcrAction,
+  DocOcrOptions,
+  DocOcrResult,
+} from './types/knowledgeTypes';
 import type { RerankResponse, DocOcrOptions, DocOcrResult } from './types/knowledgeTypes';
 import type { DbRow } from '@/types/dbRow';
 
@@ -214,16 +221,16 @@ export async function createKnowledgeBaseWithWorkspace(kb: {
   description?: string;
   embedding_model?: string;
 }) {
-  const { data: member } = await supabaseExternal
-    .from('workspace_members')
-    .select('workspace_id')
-    .limit(1)
-    .maybeSingle();
+  // Etapa 101 do `docs/qa/04-PLANO.md` (RBAC-04): esta consulta não tinha
+  // `.eq('user_id', ...)`, e o workspace arbitrário era GRAVADO como dono da base
+  // de conhecimento. Agora vem do resolvedor canônico.
+  const workspaceId = await resolveWorkspaceIdAtual();
+  if (!workspaceId) throw new Error('Workspace não identificado');
   const { data, error } = await supabaseExternal
     .from('knowledge_bases')
     .insert({
       ...kb,
-      workspace_id: member?.workspace_id,
+      workspace_id: workspaceId,
     })
     .select()
     .single();
@@ -240,7 +247,9 @@ export async function updateKnowledgeBase(
 }
 
 export async function createCollectionInKB(kb_id: string, name: string) {
-  const { error } = await supabaseExternal.from('collections').insert({ name, knowledge_base_id: kb_id });
+  const { error } = await supabaseExternal
+    .from('collections')
+    .insert({ name, knowledge_base_id: kb_id });
   if (error) throw error;
 }
 
@@ -380,7 +389,6 @@ export async function updateKBCounts(kbId: string, docCount: number, chunkCount:
 // ─────────────────────────────────────────────
 // Document OCR (doc-ocr Edge Function)
 // ─────────────────────────────────────────────
-
 
 /**
  * Invokes the doc-ocr Edge Function (IBM Granite Vision 3.3-2b).

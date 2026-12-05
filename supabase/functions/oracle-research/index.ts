@@ -54,21 +54,38 @@ const STRATEGY_TUNING: Record<'broad' | 'balanced' | 'focused', { temp: number; 
   focused:  { temp: 0.2, planTemp: 0.15, description: 'Drill deep into the core question. Avoid tangents.' },
 };
 
+// O llm-gateway responde `tokens: { total }` e `cost_usd` — nao `usage.total_tokens`.
+// Ler o campo errado deixava os tetos de token e de custo sempre em zero (etapa 199).
+function tokensOf(data: unknown): number {
+  const t = (data as { tokens?: { total?: unknown } } | null)?.tokens?.total;
+  return typeof t === 'number' && Number.isFinite(t) ? t : 0;
+}
+
+function costOf(data: unknown): number {
+  const c = (data as { cost_usd?: unknown } | null)?.cost_usd;
+  return typeof c === 'number' && Number.isFinite(c) ? c : 0;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Captured in outer scope so the catch block can persist failure telemetry.
   let supabaseForCatch: ReturnType<typeof authenticateRequest> extends Promise<infer T> ? (T extends { supabase: infer S } ? S : null) : null = null as never;
   let queryForCatch = '';
+  let userIdForCatch = '';
   let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
   let strategyForCatch: 'broad' | 'balanced' | 'focused' = 'balanced';
   const failureStartTime = Date.now();
 
   try {
-    const auth = await authenticateRequest(req);
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
     if (auth.error) return auth.error;
     const { user, supabase } = auth;
     supabaseForCatch = supabase;
+    userIdForCatch = user.id;
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.oracle);
@@ -98,8 +115,8 @@ serve(async (req) => {
     let allFindings = '';
     const allSources: string[] = [];
     let totalTokens = 0;
-    const totalCost = 0;
-    let stoppedReason: 'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' = 'completed';
+    let totalCost = 0;
+    let stoppedReason: 'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' = 'completed';
 
     // Optional internal RAG seeding (agent_memories) when include_internal=true.
     // Autograph v2: tenta busca híbrida vetorial (0.5*cosine + 0.3*text + 0.2*ebbinghaus)
@@ -169,6 +186,7 @@ serve(async (req) => {
       if (Date.now() - startTime > maxLatencyMs) { stoppedReason = 'budget_time'; break; }
       if (totalTokens > maxTokensBudget) { stoppedReason = 'budget_tokens'; break; }
       if (allSources.length > maxSources) { stoppedReason = 'budget_sources'; break; }
+      if (totalCost > maxCostUsd) { stoppedReason = 'budget_cost'; break; }
 
       // Step 1: Plan search queries with strategy-aware prompt
       const planResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -184,7 +202,8 @@ serve(async (req) => {
         }),
       });
       const planData = await planResp.json();
-      totalTokens += (planData as Record<string, Record<string, number>>).usage?.total_tokens || 0;
+      totalTokens += tokensOf(planData);
+      totalCost += costOf(planData);
 
       let searchQueries: string[];
       try {
@@ -229,7 +248,8 @@ serve(async (req) => {
         }),
       });
       const analyzeData = await analyzeResp.json();
-      totalTokens += (analyzeData as Record<string, Record<string, number>>).usage?.total_tokens || 0;
+      totalTokens += tokensOf(analyzeData);
+      totalCost += costOf(analyzeData);
 
       let findings = '';
       let gaps: string[] = [];
@@ -273,19 +293,35 @@ serve(async (req) => {
       }),
     });
     const synthesisData = await synthesisResp.json();
-    totalTokens += (synthesisData as Record<string, Record<string, number>>).usage?.total_tokens || 0;
+    totalTokens += tokensOf(synthesisData);
+    totalCost += costOf(synthesisData);
 
     const report = String((synthesisData as Record<string, string>).content || 'Report generation failed');
     const totalLatency = Date.now() - startTime;
 
     // Persist (both success and stopped-by-budget)
     await supabase.from('oracle_history').insert({
+      user_id: user.id,
       query,
       mode: 'deep_research',
-      result: { report, steps, sources: [...new Set(allSources)], stopped_reason: stoppedReason, strategy, depth },
+      preset_id: 'deep_research',
+      results: {
+        report,
+        steps,
+        sources: [...new Set(allSources)],
+        stopped_reason: stoppedReason,
+        strategy,
+        depth,
+        budgets: {
+          max_tokens: maxTokensBudget,
+          max_sources: maxSources,
+          max_latency_sec: Math.round(maxLatencyMs / 1000),
+          max_cost_usd: maxCostUsd,
+        },
+      },
       total_tokens: totalTokens,
-      total_cost: totalCost,
-      latency_ms: totalLatency,
+      total_cost_usd: totalCost,
+      total_latency_ms: totalLatency,
     });
 
     return jsonResponse(req, {
@@ -305,16 +341,23 @@ serve(async (req) => {
     const message = error instanceof Error ? error.message : 'Research failed';
     // Persist failure so it appears in ResearchHistoryPanel with status "Falha".
     try {
-      if (supabaseForCatch && queryForCatch) {
-        await (supabaseForCatch as { from: (t: string) => { insert: (r: Record<string, unknown>) => Promise<unknown> } })
+      if (supabaseForCatch && queryForCatch && userIdForCatch) {
+        await (supabaseForCatch as unknown as { from: (t: string) => { insert: (r: Record<string, unknown>) => Promise<unknown> } })
           .from('oracle_history')
           .insert({
+            user_id: userIdForCatch,
             query: queryForCatch,
             mode: 'deep_research',
-            result: { error: message, strategy: strategyForCatch, depth: depthForCatch, failed_at: new Date().toISOString() },
+            preset_id: 'deep_research',
+            results: {
+              error: message,
+              strategy: strategyForCatch,
+              depth: depthForCatch,
+              failed_at: new Date().toISOString(),
+            },
             total_tokens: 0,
-            total_cost: 0,
-            latency_ms: Date.now() - failureStartTime,
+            total_cost_usd: 0,
+            total_latency_ms: Date.now() - failureStartTime,
           });
       }
     } catch { /* best-effort; do not mask original error */ }

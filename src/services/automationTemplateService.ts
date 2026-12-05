@@ -11,8 +11,10 @@
  * Gap 6/10 — automation topic analysis
  */
 
-import { fromTable, rpcCall } from '@/lib/supabaseExtended';
+import { rpcCall } from '@/lib/supabaseExtended';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -89,7 +91,8 @@ export async function listTemplates(filters?: {
   featured?: boolean;
   search?: string;
 }): Promise<AutomationTemplate[]> {
-  let query = fromTable('automation_templates')
+  let query = supabaseExternal
+    .from('automation_templates')
     .select('*')
     .eq('is_active', true)
     .order('installs', { ascending: false });
@@ -102,25 +105,27 @@ export async function listTemplates(filters?: {
 
   const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []) as AutomationTemplate[];
+  return (data ?? []) as unknown as AutomationTemplate[];
 }
 
 export async function getTemplate(id: string): Promise<AutomationTemplate | null> {
-  const { data, error } = await fromTable('automation_templates')
+  const { data, error } = await supabaseExternal
+    .from('automation_templates')
     .select('*')
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  return data as AutomationTemplate | null;
+  return data as unknown as AutomationTemplate | null;
 }
 
 export async function getTemplateBySlug(slug: string): Promise<AutomationTemplate | null> {
-  const { data, error } = await fromTable('automation_templates')
+  const { data, error } = await supabaseExternal
+    .from('automation_templates')
     .select('*')
     .eq('slug', slug)
     .maybeSingle();
   if (error) throw error;
-  return data as AutomationTemplate | null;
+  return data as unknown as AutomationTemplate | null;
 }
 
 export async function installTemplate(
@@ -130,10 +135,11 @@ export async function installTemplate(
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData?.user?.id ?? null;
 
-  const { data, error } = await fromTable('installed_templates')
+  const { data, error } = await supabaseExternal
+    .from('installed_templates')
     .insert({
       template_id: templateId,
-      config_overrides: configOverrides ?? {},
+      config_overrides: asJson(configOverrides ?? {}),
       status: 'installed',
       installed_by: userId,
     })
@@ -143,19 +149,20 @@ export async function installTemplate(
 
   await rpcCall('increment_template_installs', { template_uuid: templateId });
 
-  return data as InstalledTemplate;
+  return data as unknown as InstalledTemplate;
 }
 
 export async function listInstalledTemplates(): Promise<InstalledTemplate[]> {
-  const { data, error } = await fromTable('installed_templates')
+  const { data, error } = await supabaseExternal
+    .from('installed_templates')
     .select('*')
     .order('installed_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as InstalledTemplate[];
+  return (data ?? []) as unknown as InstalledTemplate[];
 }
 
 export async function uninstallTemplate(installId: string): Promise<void> {
-  const { error } = await fromTable('installed_templates').delete().eq('id', installId);
+  const { error } = await supabaseExternal.from('installed_templates').delete().eq('id', installId);
   if (error) throw error;
 }
 

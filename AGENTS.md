@@ -3,6 +3,18 @@
 Regras do dono para qualquer agente de IA; vencem `docs/` (histórico). Detalhe em `docs/agentes/<tema>.md`;
 divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Fator_X_V2`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Fator_X_V2/<nome-curto>`**:
+  `git -C ~/projetos/Fator_X_V2 worktree add ~/projetos/_worktrees/Fator_X_V2/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Postura
 
 - O dono não é dev: decide negócio; o agente executa a engenharia inteira via MCP. Nunca passo manual do
@@ -51,7 +63,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Fluxo Git — detalhe em `docs/agentes/github-ci.md`
 
-- Repo `adm01-debug/Fator_X_V2`, `main`, **privado**. Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
+- Repo `adm01-debug/Fator_X_V2`, `main`, **público** (medido em 02/12/2026: a API devolve `"private": false`, `"visibility": "public"`; a decisão de fechar é do dono — etapa 004 do `docs/qa/04-PLANO.md`). Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
   (`github_push_files`: `files` + `delete` num commit); `git push`/`gh` só em repo autorizado na sessão.
 - Nunca commite em `main` (protegida: histórico linear, sem force-push, `enforce_admins` ligado). Só escreva
   em branch que **você** criou nesta sessão; branch alheia ou já existente é somente leitura. Antes do push,
@@ -63,12 +75,17 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   `commit-msg`** aqui (só `pre-commit` → `npx lint-staged`): a convenção é cobrada na revisão, não pelo git.
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
 - Checks obrigatórios na `main`: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`
-  (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS está
-  **inerte** (27 entradas `@nexus/*`, times inexistentes): não espere revisor automático.
+  (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS aponta
+  para `@adm01-debug` nos caminhos sensíveis (etapa 066).
 - Mergeie sem aprovação (squash, apague a branch) PR sua pronta: CI verde, sem conflito, escopo comum (front,
   edge, doc, config). **Deixe aberta e chame o dono**: DDL/migration em produção; `.github/workflows/`,
   segredos, CODEOWNERS ou branch protection; `package.json`/lock com PR do Dependabot aberta; deleção de dado,
   arquitetura ou custo; conflito com PR de outro agente.
+  **Zero aprovação é decisão deliberada, não descuido** (etapa 066 do `docs/qa/04-PLANO.md`): a conta tem um único
+  humano não-dev, então exigir aprovação travaria o trabalho ou treinaria alguém a aprovar sem ler — registro falso
+  de revisão. A compensação é automática: checks obrigatórios, `required_conversation_resolution` ligado e
+  `.github/CODEOWNERS` pedindo o dono só nos caminhos sensíveis. Não "conserte" isso ligando revisão obrigatória
+  sem falar com o dono.
 - Conflito: rebase em `main`; `--force-with-lease` só na sua branch.
 - Merge = produção (Vercel, ver `docs/agentes/deploy.md`): confirme o deploy e reporte. CI vermelha → leia o
   resumo da falha antes de qualquer patch; do seu merge → `fix:` em branch nova na mesma sessão.
@@ -91,9 +108,11 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Serviços
 
-- **Deploy** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Dois caminhos vivos:
-  Vercel (projeto `fator-x-v2`, time `juca1`, SSO ligado) e Lovable (`docs/RUNBOOK.md`). Edge functions **não**
-  sobem no merge: `bash scripts/deploy-edge-functions.sh` (confira o PROJECT_ID) ou o painel.
+- **Deploy** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Medido em 02/12/2026:
+  **merge em `main` publica produção na Vercel** (projeto `fator-x-v2`, time `juca1`) — 6 deploys `READY` seguidos
+  nesta data, um por merge. Lovable segue como caminho alternativo (`docs/RUNBOOK.md`). Edge functions **sobem
+  no merge** pelo workflow `.github/workflows/edge-deploy.yml` (88 publicadas no run 46870723669), que respeita
+  o `verify_jwt` por função do manifesto; `bash scripts/deploy-edge-functions.sh` é o caminho manual.
 - **Integrações** — ler `docs/agentes/integracoes.md` ao mexer em Slack, Bitrix24, WhatsApp/OpenClaw,
   HuggingFace, LLM gateway, MCP ou A2A. Quase tudo é PARCIAL: confirme o fio antes de prometer.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em settings, branch protection ou workflows.
@@ -111,7 +130,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   `node scripts/check-agents-md-integrity.mjs`; `node scripts/db-drift-check.mjs`.
 - Antes de qualquer tarefa: `ESTADO-ATUAL.md` (§1 veredito, §4 riscos, §13 mapa dos detalhes) e
   `docs/auditoria-estado-2026-08/` — é lá que está o que de fato está ligado e o que só finge estar.
-- Automação em `scripts/` (`.mjs`/`.sh`, sem subpasta exceto `scripts/graphify/` e o kit comum `scripts/maintenance/`); nunca em `supabase/` nem `src/`.
+- Automação em `scripts/` (`.mjs`/`.sh`). Subpastas existentes e aceitas: `scripts/graphify/`, `scripts/maintenance/`, `scripts/ci/` (guards e ratchets rodados por `.github/workflows/guards.yml`) e `scripts/edge-deploy/`. Nunca em `supabase/` nem `src/`.
 
 ## Grafo de código (graphify)
 

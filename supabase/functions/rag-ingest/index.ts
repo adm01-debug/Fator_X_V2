@@ -11,7 +11,7 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import { CANONICAL_DIM } from '../rag-embed-v2/embedder.ts';
 
 const IngestBodySchema = z.object({

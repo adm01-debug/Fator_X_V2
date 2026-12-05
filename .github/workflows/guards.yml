@@ -46,6 +46,16 @@ defaults:
     shell: bash --noprofile --norc -euo pipefail {0}
 
 jobs:
+  # Check obrigatorio da main (Regra 8: a main exige o contexto "Guards"). Sem este job a
+  # PR que nao mexe nos caminhos filtrados abaixo -- docs, migrations, e2e -- nunca gera o
+  # contexto e fica travada em "Expected — Waiting for status to be reported".
+  guards:
+    name: Guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Os guards rodam nos jobs abaixo, que dependem dos caminhos filtrados no gatilho."
+
   testes-dos-guards:
     name: Testes dos próprios guards
     runs-on: ubuntu-latest
@@ -63,7 +73,7 @@ jobs:
         run: node --test scripts/ci/*.unit.mjs scripts/edge-deploy/*.unit.mjs
 
   ratchets:
-    name: Ratchets (lint, typecheck, implicit-any, a11y)
+    name: Ratchets (lint, typecheck, implicit-any, a11y, math-random, adr-006)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -83,6 +93,10 @@ jobs:
         run: node scripts/ci/implicit-any-ratchet.mjs
       - name: A11y button-name ratchet
         run: node scripts/ci/a11y-button-name-ratchet.mjs
+      - name: Math.random ratchet
+        run: node scripts/ci/math-random-ratchet.mjs
+      - name: ADR-006 dual-client ratchet
+        run: node scripts/ci/adr006-ratchet.mjs
 
   segredos:
     name: Segredos no bundle e nos artefatos de E2E
@@ -108,6 +122,12 @@ jobs:
         run: node scripts/ci/check-e2e-artifact-secrets.mjs
       - name: Nenhuma edge function vaza detalhe interno em resposta 5xx
         run: node scripts/ci/check-edge-error-exposure.mjs
+      - name: Zod das edges pinado uma vez e acima da faixa vulneravel
+        run: node scripts/ci/check-edge-zod-pin.mjs
+      - name: Workspace ativo do front resolvido so no resolvedor canonico
+        run: node scripts/ci/check-workspace-resolution.mjs
+      - name: Variavel VITE_* lida no codigo existe no .env.example (etapa 059)
+        run: node scripts/ci/check-env-vars.mjs
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)

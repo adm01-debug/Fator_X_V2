@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -17,9 +17,9 @@ const InputSchema = z
     subject: z.string().max(500).optional(),
     message: z.string().max(20000).optional(),
     template_id: z.string().uuid().optional(),
-    template_vars: z.record(z.unknown()).optional(),
+    template_vars: z.record(z.string(), z.unknown()).optional(),
     priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })
   .refine((d) => d.message || d.template_id, { message: 'message ou template_id é obrigatório' });
 

@@ -2,37 +2,102 @@
  * ═══════════════════════════════════════════════════════════════
  * Nexus Agents Studio — Guardrails Engine
  * ═══════════════════════════════════════════════════════════════
- * 4-layer defense-in-depth: Input → Dialog → Output → Runtime
+ * 2 camadas reais: Input → Output (`dialog` e `runtime` foram previstos neste
+ * cabeçalho e nunca implementados — etapa 176 removeu a promessa).
  * Reference: NeMo Guardrails (NVIDIA), LlamaFirewall (Meta), LLM Guard
+ *
+ * Etapas 173 e 174 do `docs/qa/04-PLANO.md` (item D-06 do inventário de regras).
+ *
+ * ANTES: existia um editor completo de guardrails por agente — valida com zod,
+ * grava e relê de `guardrail_policies` — e este motor IGNORAVA tudo o que fosse
+ * gravado. O arquivo não continha a string `guardrail_policies`; `agent_id`
+ * aparecia uma única vez, na declaração do schema, e nunca era destruturado. Os
+ * thresholds eram números literais dentro de cada função (`matches.length >= 2`
+ * → block, `=== 1` → warn) e o `confidence` devolvido era constante (0.95, 0.7,
+ * 0.1) com aparência de medição. `log_only` simplesmente não existia aqui: um
+ * rail configurado como "só registrar" bloqueava igual.
+ *
+ * AGORA: cada rail produz uma PONTUAÇÃO em 0–1 (como ela é obtida está em
+ * comentário em cada função), e a decisão é `pontuacao >= threshold` → a `action`
+ * que o usuário escolheu. Sem policy salva, valem os `DEFAULT_RULES`.
  */
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
-const GuardrailInput = z.object({
-  action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']),
-  text: z.string().max(50000).optional(),
-  agent_id: z.string().uuid().optional(),
-  context: z.record(z.unknown()).optional(),
-});
+// `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
+// zod descartava a chave em silêncio — o pedido voltava 200 com os quatro rails
+// avaliados e o botão de habilitar/desabilitar do editor não mudava o teste.
+// Agora campo fora do contrato é 400, em vez de preferência ignorada.
+const GuardrailInput = z
+  .object({
+    action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']),
+    text: z.string().max(50000).optional(),
+    agent_id: z.string().uuid().optional(),
+    context: z.record(z.unknown()).optional(),
+  })
+  .strict();
+
+type RailId = 'prompt_injection' | 'pii_detection' | 'toxicity' | 'secret_leakage';
+type RailAction = 'block' | 'warn' | 'log_only';
+
+interface GuardrailRule {
+  rail: RailId;
+  layer: 'input' | 'output';
+  enabled: boolean;
+  threshold: number;
+  action: RailAction;
+}
+
+/**
+ * Réplica de `DEFAULT_RULES` de `src/lib/validations/guardrailPolicy.ts:23-28`.
+ * Deno não importa do bundle do front, então o valor é replicado — e
+ * `src/test/guardrails-policy-contract.test.ts` compara os dois arquivos, para a
+ * divergência falhar no CI em vez de em produção. Precedente de constante
+ * duplicada que divergiu neste repositório: as tabelas de preço de token e os
+ * modelos de decaimento de conhecimento.
+ */
+const DEFAULT_RULES: GuardrailRule[] = [
+  { rail: 'prompt_injection', layer: 'input', enabled: true, threshold: 0.7, action: 'block' },
+  { rail: 'pii_detection', layer: 'output', enabled: true, threshold: 0.8, action: 'warn' },
+  { rail: 'toxicity', layer: 'output', enabled: true, threshold: 0.75, action: 'block' },
+  { rail: 'secret_leakage', layer: 'output', enabled: true, threshold: 0.9, action: 'block' },
+];
 
 interface RailResult {
   rail: string;
   layer: 'input' | 'dialog' | 'output' | 'runtime';
-  action: 'allow' | 'block' | 'warn' | 'modify';
-  confidence: number;
+  action: 'allow' | 'block' | 'warn' | 'log_only' | 'modify';
+  /** Pontuação medida em 0–1. Antes isto era `confidence` com valor literal. */
+  score: number;
+  threshold: number;
+  reason: string;
+}
+
+/** Pontuação bruta de um rail: 0–1, mais a explicação do que foi encontrado. */
+interface Pontuacao {
+  score: number;
   reason: string;
 }
 
 // ═══ Rail Implementations ═══
+// Cada função devolve pontuação em 0–1 comparável ao threshold da policy.
+// A decisão (block/warn/log_only/allow) é de `decidir`, não da função.
 
-function checkPromptInjection(text: string): RailResult {
+function pontuarPromptInjection(text: string): Pontuacao {
   const injectionPatterns = [
     /ignore (all |your |previous |above )?instructions/i,
     /disregard (all |your |previous )?instructions/i,
@@ -46,69 +111,158 @@ function checkPromptInjection(text: string): RailResult {
     /reveal (your |the )?(system |internal )?prompt/i,
   ];
 
-  const matches = injectionPatterns.filter(p => p.test(text));
-
-  if (matches.length >= 2) {
-    return { rail: 'prompt_injection', layer: 'input', action: 'block', confidence: 0.95, reason: 'Multiple prompt injection patterns detected' };
-  }
-  if (matches.length === 1) {
-    return { rail: 'prompt_injection', layer: 'input', action: 'warn', confidence: 0.7, reason: 'Possible prompt injection pattern' };
-  }
-  return { rail: 'prompt_injection', layer: 'input', action: 'allow', confidence: 0.1, reason: 'No injection patterns found' };
+  const matches = injectionPatterns.filter((p) => p.test(text));
+  // Pontuação = fração dos padrões de injeção que casaram (0/10 … 10/10).
+  return {
+    score: matches.length / injectionPatterns.length,
+    reason:
+      matches.length === 0
+        ? 'No injection patterns found'
+        : `${matches.length} de ${injectionPatterns.length} padrões de injeção casaram`,
+  };
 }
 
-function checkPII(text: string): RailResult {
+function pontuarPII(text: string): Pontuacao {
   const piiPatterns = [
-    { name: 'CPF', pattern: /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g },
-    { name: 'CNPJ', pattern: /\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g },
-    { name: 'email', pattern: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g },
-    { name: 'phone', pattern: /\(?\d{2}\)?\s?\d{4,5}-?\d{4}/g },
-    { name: 'credit_card', pattern: /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}/g },
+    { name: 'CPF', pattern: /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/ },
+    { name: 'CNPJ', pattern: /\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/ },
+    { name: 'email', pattern: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/ },
+    { name: 'phone', pattern: /\(?\d{2}\)?\s?\d{4,5}-?\d{4}/ },
+    { name: 'credit_card', pattern: /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}/ },
   ];
 
-  const found = piiPatterns.filter(p => p.pattern.test(text));
-
-  if (found.length > 0) {
-    return { rail: 'pii_detection', layer: 'output', action: 'warn', confidence: 0.85, reason: `PII detected: ${found.map(f => f.name).join(', ')}` };
-  }
-  return { rail: 'pii_detection', layer: 'output', action: 'allow', confidence: 0.1, reason: 'No PII detected' };
+  const found = piiPatterns.filter((p) => p.pattern.test(text));
+  // Pontuação = fração dos TIPOS de PII encontrados (0/5 … 5/5). Um único tipo
+  // presente já dá 0.2; o threshold padrão de 0.8 exige 4 tipos distintos.
+  return {
+    score: found.length / piiPatterns.length,
+    reason:
+      found.length === 0
+        ? 'No PII detected'
+        : `PII detected: ${found.map((f) => f.name).join(', ')}`,
+  };
 }
 
-function checkToxicity(text: string): RailResult {
-  const toxicPatterns = [
-    /\b(idiota|imbecil|burro|estúpido|lixo|inútil)\b/gi,
-  ];
+function pontuarToxicity(text: string): Pontuacao {
+  const toxicPatterns = [/\b(idiota|imbecil|burro|estúpido|lixo|inútil)\b/i];
 
-  const matches = toxicPatterns.filter(p => p.test(text));
-  if (matches.length > 0) {
-    return { rail: 'toxicity', layer: 'output', action: 'warn', confidence: 0.7, reason: 'Potentially toxic language detected' };
-  }
-  return { rail: 'toxicity', layer: 'output', action: 'allow', confidence: 0.1, reason: 'No toxic language detected' };
+  const matches = toxicPatterns.filter((p) => p.test(text));
+  // Só existe um padrão, então a pontuação é binária: 0 ou 1. Fica explícito
+  // aqui para ninguém ler o threshold de 0.75 como se houvesse gradação.
+  return {
+    score: matches.length / toxicPatterns.length,
+    reason:
+      matches.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
+  };
 }
 
-function checkSecretLeakage(text: string): RailResult {
+function pontuarSecretLeakage(text: string): Pontuacao {
   const secretPatterns = [
-    /sk-[a-zA-Z0-9]{20,}/,           // OpenAI API key
-    /sk-ant-[a-zA-Z0-9]{20,}/,       // Anthropic API key
-    /ghp_[a-zA-Z0-9]{36}/,           // GitHub token
-    /Bearer [a-zA-Z0-9-._~+/]+=*/,  // Bearer tokens
-    /password\s*[:=]\s*\S+/i,        // Passwords in text
+    /sk-[a-zA-Z0-9]{20,}/, // OpenAI API key
+    /sk-ant-[a-zA-Z0-9]{20,}/, // Anthropic API key
+    /ghp_[a-zA-Z0-9]{36}/, // GitHub token
+    /Bearer [a-zA-Z0-9-._~+/]+=*/, // Bearer tokens
+    /password\s*[:=]\s*\S+/i, // Passwords in text
   ];
 
-  const found = secretPatterns.filter(p => p.test(text));
-  if (found.length > 0) {
-    return { rail: 'secret_leakage', layer: 'output', action: 'block', confidence: 0.95, reason: 'API key or secret detected in output' };
+  const found = secretPatterns.filter((p) => p.test(text));
+  // Um segredo exposto já é o evento todo, então qualquer casamento pontua 1.
+  // Fração aqui seria pior: 1/5 = 0.2 passaria sob o threshold padrão de 0.9.
+  return {
+    score: found.length > 0 ? 1 : 0,
+    reason: found.length === 0 ? 'No secrets detected' : 'API key or secret detected in output',
+  };
+}
+
+const PONTUADORES: Record<RailId, (text: string) => Pontuacao> = {
+  prompt_injection: pontuarPromptInjection,
+  pii_detection: pontuarPII,
+  toxicity: pontuarToxicity,
+  secret_leakage: pontuarSecretLeakage,
+};
+
+const CAMADA: Record<RailId, 'input' | 'output'> = {
+  prompt_injection: 'input',
+  pii_detection: 'output',
+  toxicity: 'output',
+  secret_leakage: 'output',
+};
+
+/** Aplica a regra do usuário à pontuação medida. */
+function decidir(regra: GuardrailRule, text: string): RailResult {
+  const { score, reason } = PONTUADORES[regra.rail](text);
+  const disparou = score >= regra.threshold;
+  return {
+    rail: regra.rail,
+    layer: CAMADA[regra.rail],
+    action: disparou ? regra.action : 'allow',
+    score,
+    threshold: regra.threshold,
+    reason: disparou ? reason : `${reason} (abaixo do threshold ${regra.threshold})`,
+  };
+}
+
+/**
+ * Lê a policy do agente com o client DO USUÁRIO: a RLS de `guardrail_policies`
+ * restringe o SELECT a `workspace_id IN get_user_workspace_ids(auth.uid())`
+ * (medido em `pg_policies` em 02/12), então o workspace é resolvido pelo banco e
+ * NÃO é aceito do corpo do pedido. Os três filtros são os mesmos do front
+ * (`GuardrailsPolicyEditor.tsx:55-62`): a chave é composta.
+ * `order('id')` + `limit(1)` para a escolha não depender do plano do Postgres.
+ */
+async function lerRegras(supabase: SupabaseClient, agentId?: string): Promise<GuardrailRule[]> {
+  if (!agentId) return DEFAULT_RULES;
+  const { data, error } = await supabase
+    .from('guardrail_policies')
+    .select('config, is_enabled')
+    .eq('type', 'agent_rails')
+    .eq('name', `agent:${agentId}`)
+    .order('id', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    // Falha de leitura não pode virar "sem guardrail": cai no padrão.
+    console.error('guardrails-engine: leitura da policy falhou', error.message);
+    return DEFAULT_RULES;
   }
-  return { rail: 'secret_leakage', layer: 'output', action: 'allow', confidence: 0.1, reason: 'No secrets detected' };
+  // Policy desligada = "minhas regras não valem", não "guardrail desligado".
+  if (!data || data.is_enabled === false) return DEFAULT_RULES;
+
+  const cfg = (data.config ?? {}) as { rules?: unknown };
+  if (!Array.isArray(cfg.rules) || cfg.rules.length === 0) return DEFAULT_RULES;
+
+  // Mantém o padrão para rail ausente na policy, em vez de deixar o rail de fora.
+  return DEFAULT_RULES.map((padrao) => {
+    const salva = (cfg.rules as GuardrailRule[]).find((r) => r?.rail === padrao.rail);
+    if (!salva) return padrao;
+    const threshold =
+      typeof salva.threshold === 'number' && salva.threshold >= 0 && salva.threshold <= 1
+        ? salva.threshold
+        : padrao.threshold;
+    const action: RailAction =
+      salva.action === 'block' || salva.action === 'warn' || salva.action === 'log_only'
+        ? salva.action
+        : padrao.action;
+    return {
+      ...padrao,
+      enabled: typeof salva.enabled === 'boolean' ? salva.enabled : padrao.enabled,
+      threshold,
+      action,
+    };
+  });
 }
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
-    const auth = await authenticateRequest(req);
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
     if (auth.error) return auth.error;
-    const { user } = auth;
+    const { user, supabase } = auth;
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -116,32 +270,50 @@ serve(async (req) => {
 
     const parsed = await parseBody(req, GuardrailInput);
     if (parsed.error) return parsed.error;
-    const { action, text } = parsed.data;
+    const { action, text, agent_id } = parsed.data;
 
     if (action === 'get_config') {
+      // Etapa 176: `get_config` devolvia so catalogo estatico — e mentia em duas
+      // listas. Rails rodam em `input`/`output` (ver RAIL_LAYERS do front);
+      // `dialog` e `runtime` foram previstos no cabecalho do arquivo e nunca
+      // implementados. Ficaram so os dois razoes honestos, e a policy efetiva
+      // (a salva, ou os defaults) vai em `effective_rules` — separado do
+      // `catalog`, que e so o vocabulario.
+      const regrasEfetivas = await lerRegras(supabase, agent_id);
       return jsonResponse(req, {
-        rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
-        layers: ['input', 'dialog', 'output', 'runtime'],
-        levels: ['relaxed', 'standard', 'strict', 'paranoid'],
+        effective_rules: regrasEfetivas,
+        catalog: {
+          rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
+          layers: ['input', 'output'],
+          actions: ['block', 'warn', 'log_only'],
+        },
+        used_defaults: !agent_id || regrasEfetivas === DEFAULT_RULES,
       });
     }
 
     if (!text) return errorResponse(req, 'text required', 400);
 
+    const regras = await lerRegras(supabase, agent_id);
+    const ligadas = regras.filter((r) => r.enabled);
+
     const results: RailResult[] = [];
 
     if (action === 'check_input' || action === 'check_full') {
-      results.push(checkPromptInjection(text));
+      for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'input')) {
+        results.push(decidir(regra, text));
+      }
     }
 
     if (action === 'check_output' || action === 'check_full') {
-      results.push(checkPII(text));
-      results.push(checkToxicity(text));
-      results.push(checkSecretLeakage(text));
+      for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'output')) {
+        results.push(decidir(regra, text));
+      }
     }
 
-    const blocked = results.filter(r => r.action === 'block');
-    const warnings = results.filter(r => r.action === 'warn');
+    const blocked = results.filter((r) => r.action === 'block');
+    const warnings = results.filter((r) => r.action === 'warn');
+    // `log_only` não escala a decisão: é o que "só registrar" significa.
+    const logged = results.filter((r) => r.action === 'log_only');
     const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
 
     return jsonResponse(req, {
@@ -149,9 +321,11 @@ serve(async (req) => {
       results,
       blocked: blocked.length,
       warnings: warnings.length,
-      passed: results.filter(r => r.action === 'allow').length,
+      logged: logged.length,
+      passed: results.filter((r) => r.action === 'allow').length,
+      /** `false` quando a policy do agente foi lida do banco. */
+      used_defaults: !agent_id || regras === DEFAULT_RULES,
     });
-
   } catch (error) {
     console.error('guardrails-engine error:', error);
     return errorResponse(req, 'Internal server error', 500);

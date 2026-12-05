@@ -16,10 +16,22 @@
  * - Supabase persistence (hydrate on load, sync on changes)
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
-export type { Skill, SkillCategory, SkillLoadResult, SkillMatchScore, SkillLoadOptions } from './types/progressiveSkillTypes';
-import type { Skill, SkillCategory, SkillLoadResult, SkillMatchScore, SkillLoadOptions } from './types/progressiveSkillTypes';
+export type {
+  Skill,
+  SkillCategory,
+  SkillLoadResult,
+  SkillMatchScore,
+  SkillLoadOptions,
+} from './types/progressiveSkillTypes';
+import type {
+  Skill,
+  SkillCategory,
+  SkillLoadResult,
+  SkillMatchScore,
+  SkillLoadOptions,
+} from './types/progressiveSkillTypes';
 
 // ──────── Skill Registry (In-Memory) ────────
 
@@ -348,7 +360,10 @@ export function getSkillAnalytics(): Array<{
  */
 export async function hydrateSkillsFromDB(): Promise<number> {
   try {
-    const { data, error } = await fromTable('agent_skills').select('*').eq('is_active', true);
+    // agent_skills não tem name/content/category/is_active: medido em produção, a tabela
+    // guarda skill_name, pattern, description, confidence e contadores. O resto do modelo
+    // local (conteúdo, categoria, prioridade) não tem coluna e vem dos defaults.
+    const { data, error } = await supabaseExternal.from('agent_skills').select('*');
 
     if (error) {
       logger.warn('Failed to hydrate skills from DB — running in-memory only', {
@@ -357,21 +372,21 @@ export async function hydrateSkillsFromDB(): Promise<number> {
       return 0;
     }
 
-    const rows = (data ?? []) as Array<Record<string, unknown>>;
+    const rows = data ?? [];
     for (const row of rows) {
       const skill: Skill = {
         id: String(row.id),
-        name: String(row.name ?? ''),
+        name: String(row.skill_name ?? ''),
         description: String(row.description ?? ''),
-        content: String(row.content ?? ''),
-        tokenCount: Number(row.token_count ?? 0) || estimateTokens(String(row.content ?? '')),
-        keywords: Array.isArray(row.keywords) ? (row.keywords as string[]) : [],
-        category: String(row.category ?? 'custom') as SkillCategory,
-        priority: Number(row.priority ?? 5),
-        dependencies: Array.isArray(row.dependencies) ? (row.dependencies as string[]) : [],
-        alwaysLoad: Boolean(row.always_load),
-        lastUsed: row.last_used_at ? String(row.last_used_at) : undefined,
-        useCount: Number(row.use_count ?? 0),
+        content: String(row.pattern ?? ''),
+        tokenCount: estimateTokens(String(row.pattern ?? '')),
+        keywords: [],
+        category: 'custom' as SkillCategory,
+        priority: 5,
+        dependencies: [],
+        alwaysLoad: false,
+        lastUsed: row.updated_at ? String(row.updated_at) : undefined,
+        useCount: Number(row.success_count ?? 0) + Number(row.failure_count ?? 0),
       };
       registerSkill(skill);
     }
@@ -388,20 +403,13 @@ export async function hydrateSkillsFromDB(): Promise<number> {
  */
 export async function syncSkillToDB(skill: Skill): Promise<void> {
   try {
-    await fromTable('agent_skills').upsert({
+    await supabaseExternal.from('agent_skills').upsert({
       id: skill.id,
-      name: skill.name,
+      skill_name: skill.name,
       description: skill.description,
-      content: skill.content,
-      token_count: skill.tokenCount,
-      keywords: skill.keywords,
-      category: skill.category,
-      priority: skill.priority,
-      dependencies: skill.dependencies,
-      always_load: skill.alwaysLoad,
-      last_used_at: skill.lastUsed ?? null,
-      use_count: skill.useCount,
-      is_active: true,
+      pattern: skill.content,
+      source_trace_id: null,
+      updated_at: new Date().toISOString(),
     });
   } catch {
     // Best-effort persistence — in-memory registry is the source of truth

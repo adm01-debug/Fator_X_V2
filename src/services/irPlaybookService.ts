@@ -1,7 +1,7 @@
 /**
  * Sprint 44 — Incident Response Playbooks service
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type IRIncidentType = 'data_breach' | 'ddos' | 'ransomware' | 'account_takeover' | 'insider_threat' | 'service_outage' | 'supply_chain' | 'other';
 export type IRSeverity = 'low' | 'medium' | 'high' | 'critical';
@@ -117,7 +117,7 @@ export function outcomeVariant(o: IRTabletopOutcome): 'default' | 'secondary' | 
 }
 
 export async function listPlaybooks(workspaceId: string): Promise<IRPlaybook[]> {
-  const { data, error } = await supabase.from('ir_playbooks').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false });
+  const { data, error } = await supabaseExternal.from('ir_playbooks').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as unknown as IRPlaybook[];
 }
@@ -131,47 +131,47 @@ export async function createPlaybook(input: {
   owner_id?: string;
   created_by: string;
 }): Promise<string> {
-  const { data, error } = await (supabase.from('ir_playbooks') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
+  const { data, error } = await (supabaseExternal.from('ir_playbooks') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
     .insert(input).select('id').single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function activatePlaybook(playbookId: string): Promise<void> {
-  const { error } = await supabase.rpc('activate_ir_playbook', { p_playbook_id: playbookId });
+  const { error } = await supabaseExternal.rpc('activate_ir_playbook', { p_playbook_id: playbookId });
   if (error) throw error;
 }
 
 export async function archivePlaybook(playbookId: string): Promise<void> {
-  const { error } = await supabase.from('ir_playbooks').update({ status: 'archived' }).eq('id', playbookId);
+  const { error } = await supabaseExternal.from('ir_playbooks').update({ status: 'archived' }).eq('id', playbookId);
   if (error) throw error;
 }
 
 export async function deletePlaybook(playbookId: string): Promise<void> {
-  const { error } = await supabase.from('ir_playbooks').delete().eq('id', playbookId);
+  const { error } = await supabaseExternal.from('ir_playbooks').delete().eq('id', playbookId);
   if (error) throw error;
 }
 
 export async function listSteps(playbookId: string): Promise<IRPlaybookStep[]> {
-  const { data, error } = await supabase.from('ir_playbook_steps').select('*').eq('playbook_id', playbookId).order('step_order');
+  const { data, error } = await supabaseExternal.from('ir_playbook_steps').select('*').eq('playbook_id', playbookId).order('step_order');
   if (error) throw error;
   return (data ?? []) as unknown as IRPlaybookStep[];
 }
 
 export async function addStep(input: Omit<IRPlaybookStep, 'id' | 'created_at'>): Promise<string> {
-  const { data, error } = await (supabase.from('ir_playbook_steps') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
+  const { data, error } = await (supabaseExternal.from('ir_playbook_steps') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
     .insert(input).select('id').single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function deleteStep(stepId: string): Promise<void> {
-  const { error } = await supabase.from('ir_playbook_steps').delete().eq('id', stepId);
+  const { error } = await supabaseExternal.from('ir_playbook_steps').delete().eq('id', stepId);
   if (error) throw error;
 }
 
 export async function listTabletops(workspaceId: string): Promise<IRTabletopExercise[]> {
-  const { data, error } = await supabase.from('ir_tabletop_exercises').select('*').eq('workspace_id', workspaceId).order('scheduled_for', { ascending: false });
+  const { data, error } = await supabaseExternal.from('ir_tabletop_exercises').select('*').eq('workspace_id', workspaceId).order('scheduled_for', { ascending: false });
   if (error) throw error;
   return (data ?? []) as unknown as IRTabletopExercise[];
 }
@@ -191,14 +191,14 @@ export async function recordTabletop(input: {
   notes?: string;
   created_by: string;
 }): Promise<string> {
-  const { data, error } = await (supabase.from('ir_tabletop_exercises') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
+  const { data, error } = await (supabaseExternal.from('ir_tabletop_exercises') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
     .insert(input).select('id').single();
   if (error) throw error;
   return data!.id;
 }
 
 export async function getSummary(workspaceId: string): Promise<IRSummary> {
-  const { data, error } = await supabase.rpc('get_ir_summary', { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('get_ir_summary', { p_workspace_id: workspaceId });
   if (error) throw error;
   return data as unknown as IRSummary;
 }

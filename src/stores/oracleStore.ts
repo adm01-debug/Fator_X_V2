@@ -164,7 +164,7 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
 
     try {
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
       const {
         data: { session },
       } = await supabase.auth.getSession();

@@ -3,7 +3,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
   BatchStatus,
@@ -24,13 +24,15 @@ import type {
   BatchProgress,
   BatchErrorPolicy,
 } from './types/batchProcessorTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 export async function createBatchJob(input: CreateBatchInput): Promise<BatchJob> {
   const { data: userData } = await supabase.auth.getUser();
   const batchSize = input.batch_size ?? 100;
   const totalBatches = Math.ceil(input.total_items / batchSize);
 
-  const { data, error } = await fromTable('batch_jobs')
+  const { data, error } = await supabaseExternal
+    .from('batch_jobs')
     .insert({
       name: input.name,
       description: input.description ?? '',
@@ -49,17 +51,18 @@ export async function createBatchJob(input: CreateBatchInput): Promise<BatchJob>
       progress_pct: 0,
       avg_item_ms: 0,
       errors: [],
-      metadata: input.metadata ?? {},
+      metadata: asJson(input.metadata ?? {}),
       created_by: userData?.user?.id ?? null,
     })
     .select()
     .single();
   if (error) throw error;
-  return data as BatchJob;
+  return data as unknown as BatchJob;
 }
 
 export async function startBatchJob(jobId: string): Promise<void> {
-  const { error } = await fromTable('batch_jobs')
+  const { error } = await supabaseExternal
+    .from('batch_jobs')
     .update({
       status: 'running',
       started_at: new Date().toISOString(),
@@ -70,7 +73,8 @@ export async function startBatchJob(jobId: string): Promise<void> {
 }
 
 export async function pauseBatchJob(jobId: string): Promise<void> {
-  const { error } = await fromTable('batch_jobs')
+  const { error } = await supabaseExternal
+    .from('batch_jobs')
     .update({
       status: 'paused',
       paused_at: new Date().toISOString(),
@@ -81,7 +85,8 @@ export async function pauseBatchJob(jobId: string): Promise<void> {
 }
 
 export async function resumeBatchJob(jobId: string): Promise<void> {
-  const { error } = await fromTable('batch_jobs')
+  const { error } = await supabaseExternal
+    .from('batch_jobs')
     .update({ status: 'running', paused_at: null, updated_at: new Date().toISOString() })
     .eq('id', jobId);
   if (error) throw error;
@@ -89,9 +94,14 @@ export async function resumeBatchJob(jobId: string): Promise<void> {
 
 export async function cancelBatchJob(jobId: string): Promise<void> {
   const now = new Date();
-  const { data: job } = await fromTable('batch_jobs').select('started_at').eq('id', jobId).single();
+  const { data: job } = await supabaseExternal
+    .from('batch_jobs')
+    .select('started_at')
+    .eq('id', jobId)
+    .single();
   const durationMs = job?.started_at ? now.getTime() - new Date(job.started_at).getTime() : null;
-  const { error } = await fromTable('batch_jobs')
+  const { error } = await supabaseExternal
+    .from('batch_jobs')
     .update({
       status: 'cancelled',
       completed_at: now.toISOString(),
@@ -107,12 +117,13 @@ export async function reportBatchResults(
   batchNumber: number,
   results: BatchItemResult[],
 ): Promise<{ should_continue: boolean; job: BatchJob }> {
-  const { data: currentJob, error: fetchError } = await fromTable('batch_jobs')
+  const { data: currentJob, error: fetchError } = await supabaseExternal
+    .from('batch_jobs')
     .select('*')
     .eq('id', jobId)
     .single();
   if (fetchError) throw fetchError;
-  const job = currentJob as BatchJob;
+  const job = currentJob as unknown as BatchJob;
   if (job.status === 'cancelled' || job.status === 'paused') return { should_continue: false, job };
 
   const successful = results.filter((r) => r.success).length;
@@ -131,7 +142,7 @@ export async function reportBatchResults(
       timestamp: new Date().toISOString(),
       item_data: r.data ?? {},
     }));
-  const allErrors = [...(job.errors as BatchError[]), ...newErrors];
+  const allErrors = [...(job.errors as unknown as BatchError[]), ...newErrors];
 
   const totalDuration = results.reduce((s, r) => s + r.duration_ms, 0);
   const newAvgMs =
@@ -179,13 +190,14 @@ export async function reportBatchResults(
     updatePayload.duration_ms = durationMs;
   }
 
-  const { data: updatedJob, error: updateError } = await fromTable('batch_jobs')
-    .update(updatePayload)
+  const { data: updatedJob, error: updateError } = await supabaseExternal
+    .from('batch_jobs')
+    .update(asJson(updatePayload))
     .eq('id', jobId)
     .select()
     .single();
   if (updateError) throw updateError;
-  return { should_continue: shouldContinue, job: updatedJob as BatchJob };
+  return { should_continue: shouldContinue, job: updatedJob as unknown as BatchJob };
 }
 
 function chunkArray<T>(array: T[], size: number): T[][] {
@@ -289,25 +301,34 @@ export async function processBatch<T, R>(
     if (!should_continue) break;
   }
 
-  const { data: finalJob } = await fromTable('batch_jobs').select('*').eq('id', job.id).single();
-  return { job: (finalJob ?? job) as BatchJob, results: allResults };
+  const { data: finalJob } = await supabaseExternal
+    .from('batch_jobs')
+    .select('*')
+    .eq('id', job.id)
+    .single();
+  return { job: (finalJob ?? job) as unknown as BatchJob, results: allResults };
 }
 
 export async function listBatchJobs(status?: BatchStatus, limit: number = 50): Promise<BatchJob[]> {
-  let query = fromTable('batch_jobs')
+  let query = supabaseExternal
+    .from('batch_jobs')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
   if (status) query = query.eq('status', status);
   const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []) as BatchJob[];
+  return (data ?? []) as unknown as BatchJob[];
 }
 
 export async function getBatchJob(id: string): Promise<BatchJob | null> {
-  const { data, error } = await fromTable('batch_jobs').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabaseExternal
+    .from('batch_jobs')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
-  return data as BatchJob | null;
+  return data as unknown as BatchJob | null;
 }
 
 export async function getBatchProgress(id: string): Promise<BatchProgress | null> {
@@ -342,9 +363,9 @@ export async function getBatchStats(): Promise<{
   avg_duration_ms: number;
   avg_items_per_second: number;
 }> {
-  const { data, error } = await fromTable('batch_jobs').select(
-    'status, processed_items, successful_items, failed_items, duration_ms, avg_item_ms',
-  );
+  const { data, error } = await supabaseExternal
+    .from('batch_jobs')
+    .select('status, processed_items, successful_items, failed_items, duration_ms, avg_item_ms');
   if (error) throw error;
   type StatRow = {
     status: string;
@@ -354,7 +375,7 @@ export async function getBatchStats(): Promise<{
     duration_ms: number | null;
     avg_item_ms: number | null;
   };
-  const jobs = (data ?? []) as StatRow[];
+  const jobs = (data ?? []) as unknown as StatRow[];
   const completed = jobs.filter((j) => j.status === 'completed' || j.status === 'partial');
   const failed = jobs.filter((j) => j.status === 'failed');
   const running = jobs.filter((j) => j.status === 'running');

@@ -5,10 +5,17 @@
  * Consumes newly created rows in `security_alerts` and forwards them to Slack
  * according to configured `slack_channel_routes`.
  *
- * Invocation modes:
+ * Invocation modes (as duas exigem credencial; antes nao exigiam nenhuma):
  *  A) Trigger via pg_net.http_post from an AFTER INSERT trigger on security_alerts.
  *     Payload: { record: { id, workspace_id, category, severity, title, description, ... } }
+ *     Autenticacao: cabecalho `x-slack-dispatch-secret` igual ao segredo SLACK_DISPATCH_SECRET.
+ *     Mesmo padrao de `slack-agent-notify` (SLACK_NOTIFY_SECRET / x-slack-notify-secret).
  *  B) Manual test from UI: { alert: { workspace_id, category, severity, title, description, action_url? } }
+ *     Autenticacao: JWT de usuario + filiacao no workspace do proprio alerta.
+ *
+ * Por que isso importa: sem credencial, qualquer pessoa postava no Slack do cliente com
+ * `title`, `description` e `action_url` escolhidos por ela, com a aparencia de alerta do
+ * produto -- canal de phishing para dentro do Slack do inquilino (achado TEN-04).
  *
  * Requires SLACK_BOT_TOKEN (secret).
  */
@@ -23,6 +30,7 @@ import {
 } from '../_shared/cors.ts';
 import {
   checkRateLimit,
+  constantTimeEqual,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
@@ -69,6 +77,49 @@ Deno.serve(async (req) => {
   }
 
   const alert = (parsed.record ?? parsed.alert)!;
+
+  // Porta A -- chamada de maquina (gatilho do banco via pg_net), com segredo compartilhado.
+  // Sem o segredo configurado a porta fica fechada: ausencia de env nao vira passe livre.
+  const triggerSecret = Deno.env.get('SLACK_DISPATCH_SECRET');
+  const sentSecret = req.headers.get('x-slack-dispatch-secret');
+  const isTriggerCall =
+    !!triggerSecret && !!sentSecret && constantTimeEqual(sentSecret, triggerSecret);
+
+  // Porta B -- chamada de usuario: exige JWT valido E filiacao no workspace DO ALERTA.
+  // Nao use `is_workspace_admin(_user_id)` aqui: a variante de 1 argumento nao recebe
+  // workspace, entao admin de um inquilino passaria o guard e o `workspace_id` do corpo
+  // mandaria a mensagem para o Slack de outro (achado TEN-05). A consulta abaixo roda com
+  // o JWT do usuario, sob a RLS de `workspace_members` (policy `members_select`): se ele
+  // nao enxerga a filiacao, nao e membro.
+  if (!isTriggerCall) {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) return errorResponse(req, 'Unauthorized', 401);
+
+    const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const {
+      data: { user },
+    } = await userClient.auth.getUser();
+    if (!user) return errorResponse(req, 'Unauthorized', 401);
+
+    const { data: membership, error: membershipErr } = await userClient
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', user.id)
+      .eq('workspace_id', alert.workspace_id)
+      .maybeSingle();
+
+    if (membershipErr) {
+      console.error('[slack-alert-dispatcher] membership check failed', membershipErr);
+      return errorResponse(req, 'Failed to verify workspace membership', 500);
+    }
+    if (!membership) {
+      return errorResponse(req, 'Forbidden: not a member of this workspace', 403);
+    }
+  }
+
   const supabaseUrl = requireEnv('SUPABASE_URL');
   const serviceKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
   const supabase = createClient(supabaseUrl, serviceKey, {

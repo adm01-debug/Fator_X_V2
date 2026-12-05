@@ -4,6 +4,19 @@
 > achado com dez locais. Cada achado tem ID, camada, evidência com `arquivo:linha`, causa raiz, impacto em
 > uma frase que um não-dev entende, severidade e confiança.
 
+> ## ⚠️ Este arquivo está defasado — leia o `06-REVALIDACAO.md` primeiro
+>
+> Os achados abaixo foram medidos entre 20 e 24 de novembro de 2026. Depois disso **115 pull requests
+> entraram na `main`**. Em 01/12/2026 todos foram reconferidos contra o código de hoje: **55 continuam
+> iguais, 8 foram corrigidos pela metade, 4 foram corrigidos, 1 mudou de forma e 1 era engano**.
+>
+> **`docs/qa/06-REVALIDACAO.md` tem precedência sobre este arquivo.** Antes de agir sobre qualquer achado
+> daqui, procure o ID dele lá. Dois pontos já fecham a leitura de vários achados:
+>
+> - `SEC-01` está **fechado** (a function foi apagada), mas a chave segue no histórico público do Git.
+> - `SEC-02` está **pior**: medido por request real, o gateway **não** aplica `verify_jwt` nas edges já
+>   publicadas, inclusive nas 79 que o manifesto marca como protegidas.
+
 **Severidade** — Crítica: perda ou vazamento de dado, falha de segurança, fluxo principal quebrado ·
 Alta: função importante falha ou dá resultado errado · Média: funciona com defeito ou fragilidade ·
 Baixa: acabamento e higiene.

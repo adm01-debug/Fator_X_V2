@@ -13,15 +13,37 @@ import {
   getExchangeRate,
   calculateCost,
   estimateWorkflowCost,
-  setBudget,
-  getBudget,
-  checkRequestBudget,
-  calculateBudgetStatus,
   formatCostUsd,
   formatCostBrl,
   formatTokenCount,
   compareCosts,
 } from '@/services/costCalculatorService';
+
+// Etapa 125 + ADR-006: model_pricing passou a ser lida pelo client externo; o client de
+// auth ficou apenas com functions.invoke.
+const pricingRows = [
+  {
+    model_pattern: 'anthropic/claude-sonnet',
+    input_cost_per_1k: 0.003,
+    output_cost_per_1k: 0.015,
+  },
+  { model_pattern: 'openai/gpt-4o', input_cost_per_1k: 0.0025, output_cost_per_1k: 0.01 },
+];
+
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({
+        is: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        // getModelPricing agora filtra por faixa de vigencia (effective_to null).
+        order: vi.fn(async () => ({ data: pricingRows, error: null })),
+        single: vi.fn(() => ({ data: pricingRows[0], error: null })),
+      })),
+    })),
+  },
+}));
 
 // Mock supabase functions invoke
 vi.mock('@/integrations/supabase/client', () => ({
@@ -176,55 +198,6 @@ describe('costCalculatorService — estimateWorkflowCost', () => {
     const e = await estimateWorkflowCost(nodes, 'anthropic', 'sonnet');
     expect(e.breakdown?.[0].provider).toBe('openai');
     expect(e.breakdown?.[0].model).toBe('openai/gpt-4o');
-  });
-});
-
-describe('costCalculatorService — budget config', () => {
-  beforeEach(() => {
-    setBudget({
-      maxCostPerRequestUsd: 1.0,
-      maxCostPerDayUsd: 50.0,
-      maxCostPerMonthUsd: 1000.0,
-      alertThresholdPercent: 80,
-    });
-  });
-
-  it('setBudget returns the merged config', () => {
-    const updated = setBudget({ maxCostPerRequestUsd: 2.0 });
-    expect(updated.maxCostPerRequestUsd).toBe(2.0);
-    expect(updated.maxCostPerDayUsd).toBe(50.0);
-  });
-
-  it('getBudget returns a copy', () => {
-    const b = getBudget();
-    b.maxCostPerRequestUsd = 999;
-    const b2 = getBudget();
-    expect(b2.maxCostPerRequestUsd).toBe(1.0);
-  });
-
-  it('checkRequestBudget allows under-limit cost', () => {
-    const r = checkRequestBudget(0.5);
-    expect(r.allowed).toBe(true);
-  });
-
-  it('checkRequestBudget rejects over-limit cost', () => {
-    const r = checkRequestBudget(1.5);
-    expect(r.allowed).toBe(false);
-  });
-});
-
-describe('costCalculatorService — calculateBudgetStatus', () => {
-  it('reports zero spending correctly', () => {
-    const s = calculateBudgetStatus(0, 0);
-    expect(s.dailyPercent).toBe(0);
-    expect(s.shouldAlert).toBe(false);
-  });
-
-  it('flags shouldAlert when daily reaches threshold', () => {
-    setBudget({ maxCostPerDayUsd: 100, alertThresholdPercent: 80 });
-    const s = calculateBudgetStatus(80, 0);
-    expect(s.dailyPercent).toBe(80);
-    expect(s.shouldAlert).toBe(true);
   });
 });
 

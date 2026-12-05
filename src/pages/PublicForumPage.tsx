@@ -270,10 +270,19 @@ function ThreadView({
               variant="outline"
               className="mt-3"
               onClick={async () => {
-                await markAsAnswer(p.id, threadId);
-                qc.invalidateQueries({ queryKey: ['thread', threadId] });
-                qc.invalidateQueries({ queryKey: ['posts', threadId] });
-                toast.success('Marcada');
+                try {
+                  await markAsAnswer(p.id, threadId);
+                  toast.success('Marcada');
+                } catch (e) {
+                  toast.error(
+                    e instanceof Error ? e.message : 'Não foi possível marcar a resposta',
+                  );
+                } finally {
+                  // Recarrega nos dois casos: na falha parcial o post pode já
+                  // estar marcado e a thread não.
+                  qc.invalidateQueries({ queryKey: ['thread', threadId] });
+                  qc.invalidateQueries({ queryKey: ['posts', threadId] });
+                }
               }}
             >
               Marcar como resposta

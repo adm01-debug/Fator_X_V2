@@ -229,14 +229,39 @@ lido; o achado correspondente traz o `arquivo:linha` completo.
 
 ---
 
+## 2.9 Cenários executados na revalidação de 01/12/2026
+
+Medidos contra produção, depois que 115 pull requests entraram na `main`. **Todos EXECUTADOS.**
+
+| ID   | Ator            | Entrada                                                    | Esperado                                         | Encontrado                                                             | Marca     |
+| ---- | --------------- | ---------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------- | --------- |
+| R-60 | anônimo         | `GET /functions/v1/migrate-helper` sem chave               | 401 ou 404 (function removida)                   | **`404 NOT_FOUND` do gateway** — não está publicada                    | EXECUTADO |
+| R-61 | anônimo         | `GET /functions/v1/geo-code` sem `Authorization`           | `401` do gateway (manifesto: `verify_jwt: true`) | **`{"error":"method not allowed"}`** — resposta do código da função    | EXECUTADO |
+| R-62 | anônimo         | `GET /functions/v1/skill-classify-llm` sem `Authorization` | `401` do gateway (manifesto: `verify_jwt: true`) | **`{"error":"Método não permitido"}`** — resposta do código da função  | EXECUTADO |
+| R-63 | anônimo         | `GET /functions/v1/cron-executor` sem `Authorization`      | `401` do gateway (manifesto: `verify_jwt: true`) | **`HTTP 200` e a varredura de agendamentos EXECUTOU** (`executed:0`)   | EXECUTADO |
+| R-64 | visitante       | `GET https://fator-x-v2.vercel.app/auth`                   | `404 NOT_FOUND` (achado `DEPLOY-01`)             | **`200`, tela de login renderizada** (`h1` "Bem-vindo de volta")       | EXECUTADO |
+| R-65 | visitante       | `GET https://fator-x-v2.vercel.app/rota-inexistente-xyz`   | `404` da Vercel                                  | **`200`** com o 404 da própria aplicação — o `vercel.json` está certo  | EXECUTADO |
+| R-66 | agente de build | `npx vitest run --config vitest.rls.config.ts`             | testes de isolamento entre clientes rodam        | **exit 0 com 8 de 8 `skipped`** — nada executou (achado `RLS-TEST-01`) | EXECUTADO |
+
+**R-61 e R-62 são a medição decisiva da revalidação.** As duas funções estão marcadas `verify_jwt: true` no
+`supabase/deployment-manifest.json`; as duas responderam **de dentro do próprio código**, sem nenhum
+cabeçalho de autorização. Se o gateway estivesse exigindo JWT, nenhuma das duas requisições teria chegado
+lá. Conclusão: **as 79 edge functions declaradas como protegidas estão alcançáveis sem login agora.**
+
+Foram escolhidas justamente por não terem efeito nenhum (as duas recusam `GET`). **R-63 não foi repetido por
+mim**: `cron-executor` dispara trabalho agendado, e repeti-lo seria escrever em produção numa auditoria de
+leitura. Ele entra como evidência da reconferência, consistente com R-61 e R-62.
+
+---
+
 ## 3. Resumo da matriz
 
 |                                                             | Quantidade |
 | ----------------------------------------------------------- | ---------- |
-| Cenários **EXECUTADOS**                                     | **53**     |
+| Cenários **EXECUTADOS**                                     | **60**     |
 | Cenários **RASTREADOS**                                     | **46**     |
-| Total                                                       | **99**     |
-| Divergência esperado × encontrado (viraram achado)          | **41**     |
+| Total                                                       | **106**    |
+| Divergência esperado × encontrado (viraram achado)          | **46**     |
 | Conforme o esperado (registrados para ninguém gastar etapa) | **54**     |
 | NÃO VERIFICADO dentro do rastreio                           | **4**      |
 
@@ -247,3 +272,8 @@ lido; o achado correspondente traz o `arquivo:linha` completo.
 - **Nenhum cenário de concorrência real** (duas abas, dois usuários simultâneos): exigiria sessão autenticada.
 - **Nenhum exploit executado** contra produção, por decisão: `R-25` é o caso mais grave da auditoria e está
   provado por log de deploy + leitura de código, não por chamada.
+
+> **Atualização de 01/12/2026.** A ressalva acima continua valendo para exploit, mas a exposição em si
+> deixou de ser inferência: `R-61` e `R-62` (seção 2.9) medem, com requisição real e sem efeito colateral,
+> que o gateway não exige JWT nas edges já publicadas. Os 7 cenários novos estão contados no resumo acima
+> (53 → 60 executados).

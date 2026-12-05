@@ -2,7 +2,7 @@ import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/mod.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 
 const ComputerUseBodySchema = z
   .object({
@@ -15,13 +15,14 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const corsHeaders = getCorsHeaders(req);
+  const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
 
   // Require Authorization — service_role key or valid user JWT
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
   const token = authHeader.slice(7);
@@ -44,7 +45,7 @@ serve(async (req) => {
   if (!authorized) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 
@@ -52,7 +53,7 @@ serve(async (req) => {
   if (!isStream) {
     return new Response(JSON.stringify({ error: 'SSE required' }), {
       status: 400,
-      headers: corsHeaders,
+      headers: jsonHeaders,
     });
   }
 
@@ -70,7 +71,7 @@ serve(async (req) => {
         message: 'Payload inválido',
         fields,
       }),
-      { status: 422, headers: corsHeaders },
+      { status: 422, headers: jsonHeaders },
     );
   }
 

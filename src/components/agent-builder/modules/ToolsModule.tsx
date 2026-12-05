@@ -105,6 +105,7 @@ export function ToolsModule() {
           />
           <ToolSuggestions
             mission={agent.mission || ''}
+            existingToolNames={agent.tools.map((t) => t.name)}
             onAdd={(s) => {
               updateAgent({
                 tools: [...agent.tools, { ...DEFAULT_TOOL, ...s, id: crypto.randomUUID() }],

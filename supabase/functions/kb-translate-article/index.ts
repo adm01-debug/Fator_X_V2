@@ -1,7 +1,7 @@
 // Tradução com cache (translation memory) via Lovable AI
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -9,8 +9,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  authenticateRequest,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { aiModel } from '../_shared/ai-provider.ts';
 const InputSchema = z.object({
   article_id: z.string().uuid(),
   target_language: z.string().min(2).max(10),
@@ -31,14 +33,15 @@ Deno.serve(async (req) => {
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-  try {
-    const auth = req.headers.get('Authorization');
-    if (!auth)
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+  // Etapas 035 e 030 do docs/qa/04-PLANO.md: a versao anterior checava apenas a
+  // PRESENCA do cabecalho Authorization -- `Bearer qualquer-coisa` passava, e a
+  // traducao (chamada de IA paga) rodava com a chave do dono. E o `article_id` vinha
+  // do payload sem nenhum filtro de workspace, lido com service_role: conhecer o uuid
+  // era a credencial.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
 
+  try {
     const raw = await req.json().catch(() => null);
     const parsed = InputSchema.safeParse(raw);
     if (!parsed.success)
@@ -52,11 +55,13 @@ Deno.serve(async (req) => {
       requireEnv('SUPABASE_URL'),
       requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
     );
-    const lovableKey = requireEnv(AI_API_KEY_ENV);
 
+    // `kb_articles` nao tem workspace_id: o escopo vem de `knowledge_bases`
+    // (knowledge_base_id -> workspace_id). O join `!inner` garante que artigo sem base
+    // nao passa, e o pertencimento e conferido abaixo.
     const { data: article } = await supabase
       .from('kb_articles')
-      .select('*')
+      .select('*, knowledge_bases!inner(workspace_id)')
       .eq('id', article_id)
       .maybeSingle();
     if (!article)
@@ -64,6 +69,30 @@ Deno.serve(async (req) => {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+
+    const articleWorkspaceId = (article as { knowledge_bases?: { workspace_id?: string } })
+      .knowledge_bases?.workspace_id;
+    const isMember =
+      !!articleWorkspaceId &&
+      (await validateWorkspaceMembership(supabase, auth.user.id, articleWorkspaceId));
+    if (!isMember)
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+
+    // Etapa 044: a traducao e chamada de IA paga — o orcamento do workspace e
+    // consultado antes de gastar, no mesmo padrao do llm-gateway.
+    // Mesma forma do llm-gateway (`index.ts:268`): `check_budget` devolve objeto com
+    // `configured` e `allowed`; orcamento nao configurado nao bloqueia nada.
+    const { data: budget } = await supabase.rpc('check_budget', {
+      p_workspace_id: articleWorkspaceId,
+    });
+    if (budget && budget.configured && !budget.allowed)
+      return new Response(
+        JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
 
     const sourceText = JSON.stringify({ title: article.title, content: article.content_json });
     const hash = await sha256(sourceText);
@@ -82,26 +111,41 @@ Deno.serve(async (req) => {
       });
     }
 
-    const r = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: aiModel('google/gemini-2.5-flash'),
-        messages: [
-          {
-            role: 'system',
-            content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
-          },
-          {
-            role: 'user',
-            content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
-          },
-        ],
-      }),
-    });
+    // Etapa 041: a traducao ia direto ao provedor com a chave do dono — sem
+    // trace de consumo, sem cadeia de fallback e com o check_budget acima
+    // duplicado do que o gateway ja faz. Agora vai pelo llm-gateway, que exige
+    // JWT de usuario: repassamos o header do chamador (padrao de
+    // quick-agent-test/index.ts:126-141). O gateway devolve { content, tokens },
+    // nao o envelope da OpenAI.
+    const authHeader = req.headers.get('Authorization')!;
+    const r = await fetchWithTimeout(
+      `${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+          'Content-Type': 'application/json',
+          'x-caller-function': 'kb-translate-article',
+        },
+        body: JSON.stringify({
+          model: aiModel('google/gemini-2.5-flash'),
+          messages: [
+            {
+              role: 'system',
+              content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
+            },
+            {
+              role: 'user',
+              content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
+            },
+          ],
+        }),
+      },
+    );
     if (!r.ok) throw new Error(`AI gateway error: ${r.status}`);
     const j = await r.json();
-    const aiRaw = j.choices?.[0]?.message?.content ?? '{}';
+    const aiRaw = j.content ?? '{}';
     const cleaned = aiRaw
       .replace(/```json\n?/g, '')
       .replace(/```/g, '')

@@ -30,9 +30,46 @@ interface HibernationReport {
   databases: HibernatedDb[];
 }
 
-const KNOWN_HIBERNATED = [
-  { project_ref: 'xyykivpcdbfukaongpbw', name: 'financeiro_promo', expected_tables: 25 },
-];
+interface MonitoredDb {
+  project_ref: string;
+  name: string;
+}
+
+/**
+ * Etapa 139 do `docs/qa/04-PLANO.md`.
+ *
+ * A lista de bancos a monitorar estava escrita aqui, no fonte do front: para
+ * monitorar outro banco era preciso editar TypeScript, abrir PR e republicar —
+ * e a lista tinha um `expected_tables: 25` sem data nem origem. Agora vem de
+ * `VITE_DATAHUB_MONITORED_REFS` (JSON), com fallback para lista vazia.
+ *
+ * Nota: se a variável não estiver configurada no host de produção, o painel
+ * mostra o estado vazio e o monitoramento deixa de acontecer.
+ */
+function lerBancosMonitorados(): MonitoredDb[] {
+  try {
+    const bruto = import.meta.env.VITE_DATAHUB_MONITORED_REFS;
+    if (!bruto) return [];
+    const parsed: unknown = JSON.parse(bruto);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is MonitoredDb =>
+          !!item &&
+          typeof item === 'object' &&
+          typeof (item as MonitoredDb).project_ref === 'string' &&
+          (item as MonitoredDb).project_ref.length > 0,
+      )
+      .map((item) => ({
+        project_ref: item.project_ref,
+        name: typeof item.name === 'string' && item.name ? item.name : item.project_ref,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+const MONITORED_DATABASES = lerBancosMonitorados();
 
 export function HibernatedDatabasesPanel() {
   const queryClient = useQueryClient();
@@ -43,7 +80,7 @@ export function HibernatedDatabasesPanel() {
     queryFn: async (): Promise<HibernationReport> => {
       const databases: HibernatedDb[] = [];
 
-      for (const known of KNOWN_HIBERNATED) {
+      for (const known of MONITORED_DATABASES) {
         try {
           const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
             body: { action: 'health_check', project_ref: known.project_ref },
@@ -151,7 +188,7 @@ export function HibernatedDatabasesPanel() {
         </div>
       ) : (report?.databases ?? []).length === 0 ? (
         <p className="text-center text-meta text-muted-foreground italic py-4">
-          Nenhum banco hibernado conhecido
+          Nenhum banco externo configurado para monitoramento (VITE_DATAHUB_MONITORED_REFS)
         </p>
       ) : (
         <div className="space-y-2">

@@ -9,7 +9,7 @@
  * precisa refletir na UI imediatamente; execução vive lá porque exige
  * `service_role`, atomicidade de fila e um relógio que não é o do navegador.
  */
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
@@ -69,7 +69,8 @@ function toInt(value: unknown, fallback = 0): number {
 
 export async function listCadences(): Promise<CrmCadence[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_cadences')
+  const { data, error } = await supabaseExternal
+    .from('crm_cadences')
     .select('*')
     .eq('workspace_id', wsId)
     .is('deleted_at', null)
@@ -86,7 +87,8 @@ export async function listCadences(): Promise<CrmCadence[]> {
 
 export async function listCadenceSteps(cadenceId: string): Promise<CrmCadenceStep[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_cadence_steps')
+  const { data, error } = await supabaseExternal
+    .from('crm_cadence_steps')
     .select('*')
     .eq('workspace_id', wsId)
     .eq('cadence_id', cadenceId)
@@ -108,7 +110,8 @@ export async function createCadence(input: {
   trigger_tier?: LeadTier | null;
 }): Promise<CrmCadence> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_cadences')
+  const { data, error } = await supabaseExternal
+    .from('crm_cadences')
     .insert({
       workspace_id: wsId,
       name: input.name,
@@ -126,7 +129,8 @@ export async function createCadence(input: {
 
 export async function updateCadence(id: string, patch: Partial<CrmCadence>): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('crm_cadences')
+  const { error } = await supabaseExternal
+    .from('crm_cadences')
     .update(patch)
     .eq('id', id)
     .eq('workspace_id', wsId);
@@ -162,8 +166,8 @@ export async function upsertCadenceStep(
   // UNIQUE(cadence_id, position) e o erro 23505 é propagado de propósito — a UI
   // precisa dizer "já existe um passo nessa posição", não sobrescrever em silêncio.
   const { error } = step.id
-    ? await fromTable('crm_cadence_steps').upsert(payload, { onConflict: 'id' })
-    : await fromTable('crm_cadence_steps').insert(payload);
+    ? await supabaseExternal.from('crm_cadence_steps').upsert(payload, { onConflict: 'id' })
+    : await supabaseExternal.from('crm_cadence_steps').insert(payload);
   if (error) {
     logger.error('upsertCadenceStep failed', { error: error.message });
     throw error;
@@ -172,7 +176,8 @@ export async function upsertCadenceStep(
 
 export async function deleteCadenceStep(id: string): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('crm_cadence_steps')
+  const { error } = await supabaseExternal
+    .from('crm_cadence_steps')
     .delete()
     .eq('id', id)
     .eq('workspace_id', wsId);
@@ -202,13 +207,15 @@ export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Prom
   const wsId = await getWorkspaceId();
 
   const [dealsRes, activeRes] = await Promise.all([
-    fromTable('crm_deals')
+    supabaseExternal
+      .from('crm_deals')
       .select('id, contact_id, score_reason')
       .eq('workspace_id', wsId)
       .eq('status', 'open')
       .is('deleted_at', null)
       .limit(2000),
-    fromTable('crm_cadence_enrollments')
+    supabaseExternal
+      .from('crm_cadence_enrollments')
       .select('deal_id')
       .eq('workspace_id', wsId)
       .eq('cadence_id', cadenceId)
@@ -238,7 +245,8 @@ export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Prom
   );
   const optedOut = new Set<string>();
   if (contactIds.length > 0) {
-    const { data: contacts, error } = await fromTable('crm_contacts')
+    const { data: contacts, error } = await supabaseExternal
+      .from('crm_contacts')
       .select('id, opted_out')
       .in('id', contactIds);
     if (error) throw error;
@@ -272,7 +280,7 @@ export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Prom
     }));
 
   if (rows.length > 0) {
-    const { error } = await fromTable('crm_cadence_enrollments').insert(rows);
+    const { error } = await supabaseExternal.from('crm_cadence_enrollments').insert(rows);
     if (error) {
       logger.error('enrollDealsByTier failed', { error: error.message });
       throw error;
@@ -290,7 +298,8 @@ export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Prom
 
 export async function listEnrollments(cadenceId?: string): Promise<CrmCadenceEnrollment[]> {
   const wsId = await getWorkspaceId();
-  let query = fromTable('crm_cadence_enrollments')
+  let query = supabaseExternal
+    .from('crm_cadence_enrollments')
     .select('*')
     .eq('workspace_id', wsId)
     .order('next_run_at', { ascending: true })
@@ -311,7 +320,8 @@ export async function listEnrollments(cadenceId?: string): Promise<CrmCadenceEnr
 /** Interrompe uma inscrição. Ação do operador sempre vence a automação. */
 export async function stopEnrollment(id: string, reason = 'manual'): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await fromTable('crm_cadence_enrollments')
+  const { error } = await supabaseExternal
+    .from('crm_cadence_enrollments')
     .update({ status: 'stopped', stop_reason: reason })
     .eq('id', id)
     .eq('workspace_id', wsId);
@@ -372,7 +382,8 @@ export interface CrmCadenceRun extends RunnerSummary {
  */
 export async function listCadenceRuns(limit = 50): Promise<CrmCadenceRun[]> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await fromTable('crm_cadence_runs')
+  const { data, error } = await supabaseExternal
+    .from('crm_cadence_runs')
     .select('*')
     .eq('workspace_id', wsId)
     .order('created_at', { ascending: false })

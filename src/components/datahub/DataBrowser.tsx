@@ -69,6 +69,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState<number>(25);
+  const totalPages = Math.ceil(total / pageSize);
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 350);
   const [loading, setLoading] = useState(false);
@@ -162,8 +163,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, [page, selectedRecord, onClose]);
+  }, [page, totalPages, selectedRecord, onClose]);
 
   const fetchRecord = async (recordId: string) => {
     try {
@@ -268,7 +268,6 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
 
   const selectedRecords = data.filter((r) => selectedIds.has(r.id as string));
 
-  const totalPages = Math.ceil(total / pageSize);
   const Icon = ENTITY_ICONS[entityId] ?? Database;
   const displayCol = mapping?.primary.display_column ?? 'id';
 

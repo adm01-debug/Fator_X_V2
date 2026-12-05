@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 export const RAIL_IDS = ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'] as const;
 export const RAIL_LAYERS = ['input', 'output'] as const;

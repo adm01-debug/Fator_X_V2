@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { semanticSearch } from '@/services/searchService';
 
 const RAG_ARCHITECTURES: {
   id: RAGArchitecture;
@@ -116,31 +117,34 @@ export function RAGModule() {
   const [simResults, setSimResults] = useState<
     { source: string; chunk: string; score: number }[] | null
   >(null);
+  const [erroBusca, setErroBusca] = useState<string | null>(null);
 
   const handleSimulate = async () => {
-    if (!testQuery.trim()) return;
+    const consulta = testQuery.trim();
+    if (!consulta) return;
     setIsSimulating(true);
     setSimResults(null);
+    setErroBusca(null);
     try {
-      // Simulação de busca vetorial
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      const mockResults = [
-        {
-          source: agent.rag_sources[0]?.name || 'Documentação.pdf',
-          chunk: '...o processo de ativação requer uma chave de 16 dígitos enviada por email...',
-          score: 0.89,
-        },
-        {
-          source: 'Knowledge Base',
-          chunk:
-            '...limites de uso são aplicados por organização e não por usuário individualmente...',
-          score: 0.76,
-        },
-      ];
-      setSimResults(mockResults);
-      toast.success('Simulação de busca concluída');
-    } catch {
-      toast.error('Erro na simulação');
+      // Etapa 138: busca semântica real, na mesma base ligada ao agente.
+      const resposta = await semanticSearch(consulta, {
+        knowledgeBaseId: agent.rag_sources[0]?.id ?? null,
+        topK: 3,
+      });
+      setSimResults(
+        resposta.results.map((r) => ({
+          source: r.document_title ?? r.source_url ?? 'Documento',
+          chunk: r.content,
+          score: r.similarity,
+        })),
+      );
+      if (resposta.results.length === 0) {
+        toast.info('Nenhum trecho encontrado para essa pergunta.');
+      }
+    } catch (err) {
+      const mensagem = err instanceof Error ? err.message : 'Falha ao buscar';
+      setErroBusca(mensagem);
+      toast.error('A busca falhou');
     } finally {
       setIsSimulating(false);
     }
@@ -379,12 +383,12 @@ export function RAGModule() {
         </div>
       </section>
 
-      {/* Seção F — Simulação de Busca */}
+      {/* Seção F — Busca real na base do agente */}
       <section>
         <SectionTitle
           icon="🔍"
-          title="Simulador de Retrieval"
-          subtitle="Teste como o agente buscará informações com a configuração atual."
+          title="Teste de Retrieval"
+          subtitle="Busca de verdade na base de conhecimento ligada ao agente."
         />
         <Card className="p-4 bg-card border-border space-y-4">
           <div className="flex gap-2">
@@ -404,15 +408,27 @@ export function RAGModule() {
               ) : (
                 <Search className="h-4 w-4" />
               )}
-              Simular
+              Buscar
             </Button>
           </div>
 
-          {simResults && (
+          {erroBusca && (
+            <p className="text-meta text-destructive font-medium">
+              A busca falhou: {erroBusca}
+            </p>
+          )}
+
+          {simResults && simResults.length === 0 && (
+            <p className="text-meta text-muted-foreground">
+              Nenhum trecho da base do agente corresponde a essa pergunta.
+            </p>
+          )}
+
+          {simResults && simResults.length > 0 && (
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
               <p className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
                 <CheckCircle2 className="h-3 w-3 text-nexus-green" /> {simResults.length} Chunks
-                Recuperados (Simulação)
+                Recuperados
               </p>
               <div className="grid grid-cols-1 gap-2">
                 {simResults.map((res, i) => (

@@ -21,7 +21,6 @@ import {
   Zap,
   Cloud,
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -253,13 +252,6 @@ export function DeployModule() {
   const activeChannels = channels.filter((c) => c.enabled).length;
   const activeKPIs = kpis.filter((k) => k.enabled).length;
 
-  const channelTraffic = [
-    { name: 'WhatsApp', value: 450, color: 'hsl(var(--nexus-emerald))' },
-    { name: 'Web Chat', value: 320, color: 'hsl(var(--nexus-blue))' },
-    { name: 'Slack', value: 120, color: 'hsl(var(--nexus-purple))' },
-    { name: 'REST API', value: 890, color: 'hsl(var(--primary))' },
-  ];
-
   return (
     <div className="space-y-10">
       {/* Ambiente */}
@@ -270,39 +262,14 @@ export function DeployModule() {
           subtitle="Configure o ambiente de deploy, canais de comunicação e KPIs de monitoramento."
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3 flex flex-col justify-center">
             <p className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <BarChart3 className="h-3 w-3" /> Tráfego por Canal (Simulado)
+              <BarChart3 className="h-3 w-3" /> Tráfego por Canal
             </p>
-            <div className="h-[180px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={channelTraffic} layout="vertical" margin={{ left: -20 }}>
-                  <XAxis type="number" hide />
-                  <YAxis
-                    dataKey="name"
-                    type="category"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
-                    width={70}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'transparent' }}
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--card))',
-                      borderColor: 'hsl(var(--border))',
-                      borderRadius: '8px',
-                      fontSize: '10px',
-                    }}
-                  />
-                  <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={12}>
-                    {channelTraffic.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <p className="text-meta text-muted-foreground leading-relaxed">
+              A contagem de invocações por canal de entrada não é medida hoje. O gráfico que existia aqui
+              mostrava números fixos — foi removido para não passar por medição.
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-center">
             <p className="text-meta font-bold text-muted-foreground uppercase mb-4 flex items-center gap-1.5">

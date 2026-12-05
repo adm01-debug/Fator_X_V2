@@ -323,8 +323,10 @@ function GuardrailTester() {
         </div>
         {engineConfig && (
           <p className="text-meta text-muted-foreground">
-            {engineConfig.rails.length} rails · {engineConfig.layers.length} camadas ({engineConfig.layers.join(' → ')}) ·
-            níveis: {engineConfig.levels.join(', ')}
+            {engineConfig.catalog.rails.length} rails · {engineConfig.catalog.layers.length} camadas (
+            {engineConfig.catalog.layers.join(' → ')}) · regras em vigor:{' '}
+            {engineConfig.effective_rules.filter((r) => r.enabled).length}
+            {engineConfig.used_defaults ? ' (padrão do sistema)' : ' (policy salva)'}
           </p>
         )}
       </div>

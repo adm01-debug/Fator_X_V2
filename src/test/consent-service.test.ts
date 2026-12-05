@@ -2,8 +2,8 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { rpc: mocks.rpc },
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { rpc: mocks.rpc },
 }));
 
 import { listMyConsents, setMyConsent, REQUIRED_CONSENTS } from '@/services/consentService';

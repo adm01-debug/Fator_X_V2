@@ -4,15 +4,12 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
-import { fromTable } from '@/lib/supabaseExtended';
+import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 import { logger } from '@/lib/logger';
 
 // ═══ Agent Traces ═══
 
-export async function getAgentTraces(options: {
-  agentId?: string;
-  limit?: number;
-}) {
+export async function getAgentTraces(options: { agentId?: string; limit?: number }) {
   const { agentId, limit = 50 } = options;
   let query = supabaseExternal
     .from('agent_traces')
@@ -29,7 +26,9 @@ export async function getAgentTraces(options: {
 
 export async function getSessions(options: { agentId?: string; limit?: number }) {
   const { agentId, limit = 50 } = options;
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return [];
 
   let query = supabaseExternal
@@ -42,8 +41,12 @@ export async function getSessions(options: { agentId?: string; limit?: number })
   const { data, error } = await query;
   if (error) throw error;
   return (data ?? []) as Array<{
-    id: string; agent_id: string | null; status: string;
-    started_at: string; ended_at: string | null; metadata: Record<string, unknown>;
+    id: string;
+    agent_id: string | null;
+    status: string;
+    started_at: string;
+    ended_at: string | null;
+    metadata: Record<string, unknown>;
   }>;
 }
 
@@ -55,9 +58,15 @@ export async function getSessionTraces(sessionId: string) {
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data ?? []) as Array<{
-    id: string; trace_type: string; input: unknown; output: unknown;
-    latency_ms: number | null; tokens_used: number | null;
-    cost_usd: number | null; created_at: string; metadata: Record<string, unknown>;
+    id: string;
+    trace_type: string;
+    input: unknown;
+    output: unknown;
+    latency_ms: number | null;
+    tokens_used: number | null;
+    cost_usd: number | null;
+    created_at: string;
+    metadata: Record<string, unknown>;
   }>;
 }
 
@@ -69,7 +78,10 @@ export async function getTraceEvents(traceId: string) {
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data ?? []) as Array<{
-    id: string; event_type: string; data: Record<string, unknown>; created_at: string;
+    id: string;
+    event_type: string;
+    data: Record<string, unknown>;
+    created_at: string;
   }>;
 }
 
@@ -111,18 +123,34 @@ export async function getAgentsForFilter() {
 // ═══ Alert Rules ═══
 
 export async function listAlertRules() {
-  const { data: member } = await supabaseExternal.from('workspace_members').select('workspace_id').limit(1).maybeSingle();
-  if (!member?.workspace_id) return [];
-  const { data } = await fromTable('alert_rules').select('*').eq('workspace_id', member.workspace_id).order('created_at', { ascending: false });
+  // Etapa 101 do `docs/qa/04-PLANO.md` (RBAC-04): esta consulta não tinha
+  // `.eq('user_id', ...)` — o workspace saía arbitrário entre TODAS as linhas de
+  // `workspace_members` que a consulta enxergasse, e virava filtro de leitura na
+  // linha seguinte. Agora vem do resolvedor canônico, que filtra pelo usuário
+  // autenticado e ordena.
+  const workspaceId = await resolveWorkspaceIdAtual();
+  if (!workspaceId) return [];
+  const { data } = await supabaseExternal
+    .from('alert_rules')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .order('created_at', { ascending: false });
   return data ?? [];
 }
 
 export async function createAlertRule(rule: {
-  name: string; metric: string; operator: string; threshold: number; severity: string;
+  name: string;
+  metric: string;
+  operator: string;
+  threshold: number;
+  severity: string;
 }) {
-  const { data: member } = await supabaseExternal.from('workspace_members').select('workspace_id').limit(1).maybeSingle();
-  await fromTable('alert_rules').insert({
-    workspace_id: member?.workspace_id,
+  // Etapa 101: aqui era pior que leitura — o workspace arbitrário era GRAVADO
+  // como dono da regra de alerta.
+  const workspaceId = await resolveWorkspaceIdAtual();
+  if (!workspaceId) throw new Error('Workspace não identificado');
+  await supabaseExternal.from('alert_rules').insert({
+    workspace_id: workspaceId,
     name: rule.name,
     metric: rule.metric,
     operator: rule.operator,
@@ -132,11 +160,11 @@ export async function createAlertRule(rule: {
 }
 
 export async function deleteAlertRule(id: string) {
-  await fromTable('alert_rules').delete().eq('id', id);
+  await supabaseExternal.from('alert_rules').delete().eq('id', id);
 }
 
 export async function toggleAlertRule(id: string, enabled: boolean) {
-  await fromTable('alert_rules').update({ is_enabled: enabled }).eq('id', id);
+  await supabaseExternal.from('alert_rules').update({ is_enabled: enabled }).eq('id', id);
 }
 
 // ═══ Dashboard Metrics ═══
@@ -145,11 +173,23 @@ export async function getDashboardMetrics() {
   const now = new Date();
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const [tracesResult, alertsResult, usageResult] = await Promise.all([
-    supabaseExternal.from('trace_events').select('*', { count: 'exact', head: true }).gte('created_at', dayAgo.toISOString()),
-    supabaseExternal.from('alerts').select('*', { count: 'exact', head: true }).eq('is_resolved', false),
-    fromTable('usage_records').select('cost_usd').gte('created_at', dayAgo.toISOString()),
+    supabaseExternal
+      .from('trace_events')
+      .select('*', { count: 'exact', head: true })
+      .gte('created_at', dayAgo.toISOString()),
+    supabaseExternal
+      .from('alerts')
+      .select('*', { count: 'exact', head: true })
+      .eq('is_resolved', false),
+    supabaseExternal
+      .from('usage_records')
+      .select('cost_usd')
+      .gte('created_at', dayAgo.toISOString()),
   ]);
-  const dailyCost = ((usageResult.data ?? []) as Array<Record<string, unknown>>).reduce((s, r) => s + Number(r.cost_usd || 0), 0);
+  const dailyCost = ((usageResult.data ?? []) as Array<Record<string, unknown>>).reduce(
+    (s, r) => s + Number(r.cost_usd || 0),
+    0,
+  );
   return {
     executions24h: tracesResult.count || 0,
     activeAlerts: alertsResult.count || 0,

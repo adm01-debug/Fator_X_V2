@@ -23,11 +23,14 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      # --audit-level=critical: react-router has overlapping HIGH advisories
-      # covering ALL currently available versions (XSS/RCE ≤7.17, CSRF ≥7.12).
-      # There is no release that clears both; the CSRF advisory only affects SSR
-      # features this SPA does not use. CRITICAL is the actionable threshold.
-      - run: npm audit --audit-level=critical --omit=dev
+      # Gate da etapa 058: separa runtime de dev. Qualquer HIGH/CRITICAL de runtime
+      # bloqueia; excecoes ficam nomeadas em scripts/ci/audit-baseline.json com
+      # `motivo` e `revisar_em` (excecao vencida tambem falha). O limiar antigo
+      # (--audit-level=critical) deixava passar HIGH de runtime, como o zod
+      # GHSA-mrhx-c7xc-m3w5. Histórico do antigo limiar: o react-router tinha
+      # advisories HIGH cobrindo TODAS as versoes (XSS/RCE ≤7.17, CSRF ≥7.12),
+      # sem release limpa; esse caso, se voltar, vira excecao versionada no baseline.
+      - run: node scripts/ci/audit-gate.mjs
         continue-on-error: false
 
   db-drift-check:
@@ -132,6 +135,45 @@ jobs:
           name: test-results
           path: coverage/
 
+  # Etapa 094 do docs/qa/04-PLANO.md: tests/rls/ existia, tinha credencial e nao rodava
+  # em lugar nenhum. Gatilho deliberadamente restrito a push em main e a execucao manual:
+  # tests/rls/setup.ts cria e apaga usuarios reais com auth.admin.createUser, entao rodar
+  # em toda PR seria escrita em producao a cada push. Quando existir um Postgres
+  # descartavel, o job pode passar a rodar em pull_request.
+  # Nao usa secret privilegiado e nao roda em PR (o guard
+  # scripts/ci/check-pr-workflow-secrets.mjs proibe exatamente isso).
+  # RLS_TESTS_REQUIRED=1 (etapa 093): sem credencial o job falha em vez de sair verde.
+  rls-tests:
+    name: RLS Tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      RLS_TESTS_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run RLS isolation suite
+        # Fica fora do unit-tests: aquela suite tem orcamento de 300s e este teste faz
+        # rede de verdade; e unit-tests e check obrigatorio da main, nao pode oscilar.
+        run: npm run test:rls
+      - name: Contagem de usuarios de teste residuais
+        # deleteTestUser engole erro (.catch(() => undefined)); se falhar, os usuarios
+        # @rls-tests.invalid acumulam em auth.users de producao. Mede e avisa.
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/ci/conta-usuarios-rls.mjs
+
   e2e-tests:
     name: E2E Tests
     runs-on: ubuntu-latest
@@ -152,8 +194,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Refresh visual baselines for CI environment
-        run: npx playwright test e2e/visual.spec.ts --update-snapshots
+      # Etapa 092 do docs/qa/04-PLANO.md: nao regravar as baselines antes de comparar.
+      # A baseline e referencia; ela so muda por commit humano.
       - name: Run Playwright tests
         run: npx playwright test
       - name: Auth E2E status

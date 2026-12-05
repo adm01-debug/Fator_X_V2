@@ -1,6 +1,6 @@
 // Eval Suite runner — executa dataset contra agente + LLM-as-judge
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 
 import {
@@ -11,19 +11,21 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  fetchWithTimeout,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiCostUsd, aiModel } from '../_shared/ai-provider.ts';
-validateRequiredEnv([
-  'SUPABASE_URL',
-  'SUPABASE_SERVICE_ROLE_KEY',
-  'SUPABASE_ANON_KEY',
-]);
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  aiCostUsd,
+  aiModel,
+} from '../_shared/ai-provider.ts';
+validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
 const EvalRunnerBodySchema = z
   .object({
     agent_id: z.string().uuid().optional(),
     workspace_id: z.string().uuid().optional(),
     eval_set_id: z.string().uuid().optional(),
-    test_cases: z.array(z.record(z.unknown())).max(200).optional(),
+    test_cases: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
   })
   .passthrough();
 
@@ -34,10 +36,26 @@ interface EvalItem {
 }
 
 const LOVABLE_AI_URL = AI_CHAT_COMPLETIONS_URL;
+// Tempo-limite por chamada à IA (cada item roda agente + juiz). Estourou → o item é gravado
+// como erro com mensagem clara e o run segue para o próximo item.
+const AGENT_TIMEOUT_MS = 60_000;
+const JUDGE_TIMEOUT_MS = 30_000;
+
+function timeoutMessage(e: unknown, what: string, ms: number): unknown {
+  if (e instanceof DOMException && e.name === 'TimeoutError') {
+    console.error(`agent-eval-runner: ${what} não respondeu em ${ms / 1000}s`);
+    return new Error(`${what} não respondeu em ${ms / 1000}s (tempo-limite)`);
+  }
+  return e;
+}
 
 async function callAgent(systemPrompt: string, userInput: string, model: string, apiKey: string) {
   const t0 = Date.now();
-  const resp = await fetch(LOVABLE_AI_URL, {
+  const onError = (e: unknown) => {
+    throw timeoutMessage(e, 'Agente', AGENT_TIMEOUT_MS);
+  };
+  const resp = await fetchWithTimeout(LOVABLE_AI_URL, {
+    timeoutMs: AGENT_TIMEOUT_MS,
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -47,8 +65,8 @@ async function callAgent(systemPrompt: string, userInput: string, model: string,
         { role: 'user', content: userInput },
       ],
     }),
-  });
-  const data = await resp.json();
+  }).catch(onError);
+  const data = await resp.json().catch(onError);
   if (!resp.ok) throw new Error(data?.error?.message || `Agent call failed (${resp.status})`);
   const text = data?.choices?.[0]?.message?.content ?? '';
   const usage = data?.usage ?? {};
@@ -76,15 +94,19 @@ Responda APENAS um JSON válido (sem markdown, sem \`\`\`):
 
 Use score >= 0.7 para passed=true.`;
 
-  const resp = await fetch(LOVABLE_AI_URL, {
+  const onError = (e: unknown) => {
+    throw timeoutMessage(e, 'Juiz (LLM-as-judge)', JUDGE_TIMEOUT_MS);
+  };
+  const resp = await fetchWithTimeout(LOVABLE_AI_URL, {
+    timeoutMs: JUDGE_TIMEOUT_MS,
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: aiModel('google/gemini-2.5-flash-lite'),
       messages: [{ role: 'user', content: judgePrompt }],
     }),
-  });
-  const data = await resp.json();
+  }).catch(onError);
+  const data = await resp.json().catch(onError);
   if (!resp.ok) throw new Error(data?.error?.message || 'Judge failed');
   let raw = String(data?.choices?.[0]?.message?.content ?? '{}').trim();
   raw = raw
@@ -176,10 +198,39 @@ Deno.serve(async (req) => {
 
     const { data: agent, error: agErr } = await admin
       .from('agents')
-      .select('id, model, config, workspace_id')
+      .select('id, model, config, workspace_id, user_id')
       .eq('id', agent_id)
       .single();
+    // Mensagem unica para "nao existe" e "nao e seu": distinguir as duas confirmava
+    // ao chamador que um id existe no workspace de outro cliente.
     if (agErr || !agent) throw new Error('Agente não encontrado');
+
+    // Etapa 075 do docs/qa/04-PLANO.md (TEN-03, parte 2 de 3). Dataset e agente eram
+    // lidos por id com a chave de servico, sem condicao de inquilino e de forma
+    // INDEPENDENTE. Duas consequencias: (1) usuario de qualquer inquilino disparava uma
+    // run paga no workspace de outro cliente, porque a run nasce em
+    // `dataset.workspace_id`; (2) dava para CRUZAR um dataset de um cliente com o
+    // agente de outro, e o `system_prompt` do agente alheio ia para a chamada de LLM.
+    //
+    // Entao sao duas checagens, nao uma: o usuario tem de pertencer ao workspace do
+    // dataset, e o agente tem de ser do MESMO workspace do dataset.
+    const { data: membership } = await userClient
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .eq('workspace_id', dataset.workspace_id)
+      .maybeSingle();
+    if (!membership) throw new Error('Dataset não encontrado');
+
+    // `agents.workspace_id` e NULLABLE (schema_baseline) e existem linhas com nulo
+    // em producao — e o que as etapas 083/084 tratam. Recusar por `!==` quebraria a
+    // avaliacao desses agentes legitimos, entao o nulo cai na regra de autoria, que
+    // e a mesma que a RLS de `agents` usa (`user_id = auth.uid()`).
+    const mesmoWorkspace = agent.workspace_id === dataset.workspace_id;
+    const semWorkspaceMasDoChamador = agent.workspace_id === null && agent.user_id === userId;
+    if (!mesmoWorkspace && !semWorkspaceMasDoChamador) {
+      throw new Error('Agente não encontrado');
+    }
 
     const items = (dataset.items as EvalItem[]) ?? [];
     const model = agent.model || 'google/gemini-2.5-flash';

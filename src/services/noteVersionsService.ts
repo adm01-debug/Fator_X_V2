@@ -3,11 +3,10 @@
  * Snapshots são criados automaticamente pelo trigger `trg_note_snapshot`,
  * mas o service oferece restauração e leitura.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { updateNote, syncNoteLinks, getNote } from "@/services/notesService";
-import { supabase } from "@/integrations/supabase/client";
-import { logger } from "@/lib/logger";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { updateNote, syncNoteLinks, getNote } from '@/services/notesService';
+import { logger } from '@/lib/logger';
 
 export interface NoteVersion {
   id: string;
@@ -24,10 +23,10 @@ export interface NoteVersion {
 
 export async function listVersions(noteId: string): Promise<NoteVersion[]> {
   const { data, error } = await supabaseExternal
-    .from("notebook_note_versions")
-    .select("*")
-    .eq("note_id", noteId)
-    .order("version_number", { ascending: false })
+    .from('notebook_note_versions')
+    .select('*')
+    .eq('note_id', noteId)
+    .order('version_number', { ascending: false })
     .limit(50);
   if (error) throw error;
   return (data ?? []) as NoteVersion[];
@@ -40,12 +39,12 @@ export async function listVersions(noteId: string): Promise<NoteVersion[]> {
  */
 export async function restoreVersion(versionId: string): Promise<void> {
   const { data: v, error } = await supabaseExternal
-    .from("notebook_note_versions")
-    .select("*")
-    .eq("id", versionId)
+    .from('notebook_note_versions')
+    .select('*')
+    .eq('id', versionId)
     .maybeSingle();
   if (error) throw error;
-  if (!v) throw new Error("Versão não encontrada");
+  if (!v) throw new Error('Versão não encontrada');
   const version = v as NoteVersion;
 
   const updated = await updateNote(version.note_id, {
@@ -54,18 +53,24 @@ export async function restoreVersion(versionId: string): Promise<void> {
     tags: version.tags,
   });
   await syncNoteLinks(updated).catch((e) =>
-    logger.warn("restore.syncLinks.failed", { error: e instanceof Error ? e.message : String(e) }),
+    logger.warn('restore.syncLinks.failed', { error: e instanceof Error ? e.message : String(e) }),
   );
 
   try {
-    await supabase.rpc("log_audit_entry", {
-      p_action: "note.version.restored",
-      p_entity_type: "note",
+    // Best-effort de propósito, mas com log: handler vazio é proibido.
+    const { error: erroAuditoria } = await supabaseExternal.rpc('log_audit_entry', {
+      p_action: 'note.version.restored',
+      p_entity_type: 'note',
       p_entity_id: version.note_id,
       p_metadata: { version_number: version.version_number },
     });
-  } catch {
-    /* audit best-effort */
+    if (erroAuditoria) {
+      logger.error('audit.note.version.failed', { error: erroAuditoria.message });
+    }
+  } catch (e) {
+    logger.error('audit.note.version.failed', {
+      error: e instanceof Error ? e.message : String(e),
+    });
   }
 }
 
@@ -74,20 +79,23 @@ export async function restoreVersion(versionId: string): Promise<void> {
  * Retorna array de linhas categorizadas para renderização.
  */
 export interface DiffLine {
-  kind: "added" | "removed" | "same";
+  kind: 'added' | 'removed' | 'same';
   text: string;
 }
 
 export async function diffAgainstCurrent(versionId: string): Promise<DiffLine[]> {
-  const { data: v } = await supabaseExternal
-    .from("notebook_note_versions")
-    .select("note_id, body_md")
-    .eq("id", versionId)
+  // Sem checagem, uma consulta recusada devolvia [] — a tela mostrava a versão
+  // histórica como idêntica à atual.
+  const { data: v, error } = await supabaseExternal
+    .from('notebook_note_versions')
+    .select('note_id, body_md')
+    .eq('id', versionId)
     .maybeSingle();
+  if (error) throw error;
   if (!v) return [];
   const current = await getNote((v as { note_id: string }).note_id);
-  const oldLines = ((v as { body_md: string }).body_md || "").split("\n");
-  const newLines = (current?.body_md || "").split("\n");
+  const oldLines = ((v as { body_md: string }).body_md || '').split('\n');
+  const newLines = (current?.body_md || '').split('\n');
   return computeLineDiff(oldLines, newLines);
 }
 
@@ -106,24 +114,24 @@ function computeLineDiff(a: string[], b: string[]): DiffLine[] {
   let j = 0;
   while (i < n && j < m) {
     if (a[i] === b[j]) {
-      out.push({ kind: "same", text: a[i] });
+      out.push({ kind: 'same', text: a[i] });
       i++;
       j++;
     } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      out.push({ kind: "removed", text: a[i++] });
+      out.push({ kind: 'removed', text: a[i++] });
     } else {
-      out.push({ kind: "added", text: b[j++] });
+      out.push({ kind: 'added', text: b[j++] });
     }
   }
-  while (i < n) out.push({ kind: "removed", text: a[i++] });
-  while (j < m) out.push({ kind: "added", text: b[j++] });
+  while (i < n) out.push({ kind: 'removed', text: a[i++] });
+  while (j < m) out.push({ kind: 'added', text: b[j++] });
   return out;
 }
 
 // ─── React Query hooks ────────────────────────────────────────────────
 export function useVersions(noteId: string | null) {
   return useQuery({
-    queryKey: ["note-versions", noteId],
+    queryKey: ['note-versions', noteId],
     queryFn: () => (noteId ? listVersions(noteId) : Promise.resolve([])),
     enabled: !!noteId,
     staleTime: 10_000,
@@ -135,9 +143,9 @@ export function useRestoreVersion() {
   return useMutation({
     mutationFn: restoreVersion,
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["note"] });
-      qc.invalidateQueries({ queryKey: ["notes"] });
-      qc.invalidateQueries({ queryKey: ["note-versions"] });
+      qc.invalidateQueries({ queryKey: ['note'] });
+      qc.invalidateQueries({ queryKey: ['notes'] });
+      qc.invalidateQueries({ queryKey: ['note-versions'] });
     },
   });
 }

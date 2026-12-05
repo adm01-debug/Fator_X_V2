@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Database } from '@/integrations/supabase/types';
 
 export interface GraphNode {
@@ -42,7 +43,7 @@ export interface GraphExecution extends Omit<GraphExecutionRow, 'trace'> {
 
 export const agentGraphService = {
   async listGraphs(workspaceId: string): Promise<AgentGraph[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('agent_graphs')
       .select('*')
       .eq('workspace_id', workspaceId)
@@ -52,7 +53,7 @@ export const agentGraphService = {
   },
 
   async getGraph(id: string): Promise<AgentGraph> {
-    const { data, error } = await supabase.from('agent_graphs').select('*').eq('id', id).single();
+    const { data, error } = await supabaseExternal.from('agent_graphs').select('*').eq('id', id).single();
     if (error) throw error;
     return data as unknown as AgentGraph;
   },
@@ -60,7 +61,7 @@ export const agentGraphService = {
   async createGraph(workspaceId: string, name: string, description = ''): Promise<AgentGraph> {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw new Error('Não autenticado');
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('agent_graphs')
       .insert({
         workspace_id: workspaceId,
@@ -80,7 +81,7 @@ export const agentGraphService = {
     id: string,
     patch: Partial<Pick<AgentGraph, 'name' | 'description' | 'nodes' | 'edges' | 'entry_node_id'>>,
   ): Promise<void> {
-    const { error } = await supabase
+    const { error } = await supabaseExternal
       .from('agent_graphs')
       .update(patch as never)
       .eq('id', id);
@@ -88,7 +89,7 @@ export const agentGraphService = {
   },
 
   async deleteGraph(id: string): Promise<void> {
-    const { error } = await supabase.from('agent_graphs').delete().eq('id', id);
+    const { error } = await supabaseExternal.from('agent_graphs').delete().eq('id', id);
     if (error) throw error;
   },
 
@@ -109,7 +110,7 @@ export const agentGraphService = {
   },
 
   async listExecutions(graphId: string): Promise<GraphExecution[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('graph_executions')
       .select('*')
       .eq('graph_id', graphId)
@@ -120,7 +121,7 @@ export const agentGraphService = {
   },
 
   async getExecution(id: string): Promise<GraphExecution> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from('graph_executions')
       .select('*')
       .eq('id', id)

@@ -2,7 +2,7 @@
  * Nexus Agents Studio — Retry & Circuit Breaker Engine
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
   BackoffStrategy,
@@ -24,6 +24,7 @@ import type {
   RetryResult,
   DeadLetterEntry,
 } from './types/retryEngineTypes';
+import { asJson } from '@/lib/supabaseExtended';
 
 /* ── Default Policies ── */
 
@@ -327,14 +328,15 @@ export async function addToDeadLetterQueue(
   attempts: number,
   policy: RetryPolicy,
 ): Promise<DeadLetterEntry> {
-  const { data, error: dbError } = await fromTable('dead_letter_queue')
+  const { data, error: dbError } = await supabaseExternal
+    .from('dead_letter_queue')
     .insert({
       source: 'retry_engine',
       operation,
       payload: {},
       error,
       attempts,
-      retry_policy: policy as unknown as Record<string, unknown>,
+      retry_policy: asJson(policy as unknown as Record<string, unknown>),
       status: 'pending',
     })
     .select()
@@ -347,7 +349,8 @@ export async function listDeadLetters(
   status?: DeadLetterEntry['status'],
   limit: number = 50,
 ): Promise<DeadLetterEntry[]> {
-  let query = fromTable('dead_letter_queue')
+  let query = supabaseExternal
+    .from('dead_letter_queue')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -361,7 +364,8 @@ export async function resolveDeadLetter(
   id: string,
   status: 'retried' | 'resolved' | 'discarded' = 'resolved',
 ): Promise<void> {
-  const { error } = await fromTable('dead_letter_queue')
+  const { error } = await supabaseExternal
+    .from('dead_letter_queue')
     .update({ status, resolved_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
@@ -374,7 +378,7 @@ export async function getDeadLetterStats(): Promise<{
   retried: number;
   discarded: number;
 }> {
-  const { data, error } = await fromTable('dead_letter_queue').select('status');
+  const { data, error } = await supabaseExternal.from('dead_letter_queue').select('status');
   if (error) throw error;
   const items = (data ?? []) as Array<{ status: string }>;
   return {

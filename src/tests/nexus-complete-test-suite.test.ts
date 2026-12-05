@@ -83,6 +83,61 @@ vi.mock('@/integrations/supabase/client', () => {
     },
   };
 });
+
+// Etapa 125: o preço vive em model_pricing, que agora é lido pelo client externo
+// (ADR-006) e SEM fallback local. Sem este mock a tela mostraria zero modelos.
+// Mesmo armazem fake do client: os servicos foram convertidos para o client
+// externo (ADR-006), entao o vault precisa responder pelos dois.
+const { vaultRpc } = vi.hoisted(() => {
+  const store = new Map<string, string>();
+  return {
+    vaultRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+      if (name === 'vault_create_credential') {
+        const id = crypto.randomUUID();
+        store.set(id, args._plaintext as string);
+        return { data: `vault:${id}`, error: null };
+      }
+      if (name === 'vault_update_credential') {
+        store.set((args._ref as string).slice(6), args._plaintext as string);
+        return { data: args._ref, error: null };
+      }
+      if (name === 'vault_read_credential') {
+        const ref = args._ref as string;
+        if (!ref.startsWith('vault:')) return { data: null, error: null };
+        return { data: store.get(ref.slice(6)) ?? null, error: null };
+      }
+      return { data: null, error: { message: 'rpc nao mockada: ' + name } };
+    }),
+  };
+});
+
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
+    rpc: vaultRpc,
+    from: vi.fn(() => {
+      const chain: Record<string, unknown> = {};
+      const self = () => chain;
+      for (const m of ['select', 'is', 'eq', 'order', 'limit']) chain[m] = vi.fn(self);
+      chain.then = (res: (v: unknown) => unknown) =>
+        Promise.resolve({
+          data: [
+            {
+              model_pattern: 'anthropic/claude-sonnet-4.6',
+              input_cost_per_1k: 0.003,
+              output_cost_per_1k: 0.015,
+            },
+            {
+              model_pattern: 'openai/gpt-4o',
+              input_cost_per_1k: 0.0025,
+              output_cost_per_1k: 0.01,
+            },
+          ],
+          error: null,
+        }).then(res);
+      return chain;
+    }),
+  },
+}));
 import { renderTemplate, NOTIFICATION_PRESETS } from '@/services/notificationEngineService';
 import { BUILTIN_TEMPLATES } from '@/services/automationTemplateService';
 import { compareExecutions } from '@/services/executionHistoryService';
@@ -93,8 +148,6 @@ import {
   getModelPricing,
   getAllPricing,
   formatCostBrl,
-  setBudget,
-  getBudget,
 } from '@/services/costCalculatorService';
 import {
   registerSkill,
@@ -417,10 +470,6 @@ describe('C. Funções Puras — Cost Calculator', () => {
     expect(getModelPricing('anthropic', 'claude-sonnet-4-6')).toBeDefined();
   });
   it('formata BRL', () => expect(formatCostBrl(1.5)).toContain('R$'));
-  it('budget configurável', () => {
-    setBudget({ maxCostPerDayUsd: 50 });
-    expect(getBudget().maxCostPerDayUsd).toBe(50);
-  });
   it('tokens negativos rejeitados', () => {
     return expect(calculateCost('anthropic', 'claude-sonnet-4-6', -1, 0)).rejects.toThrow();
   });

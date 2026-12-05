@@ -22,6 +22,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getWorkspaceId } from "@/lib/agentService";
 import {
   listVendors, getVendorSummary, registerVendor, assessVendor, offboardVendor,
+  suspendVendor, reactivateVendor,
   listAssessments, listDocuments, uploadVendorDocument,
   isDpaExpired, isDpaExpiringSoon, isCertExpired, isReviewOverdue,
   criticalityColor, statusColor,
@@ -402,6 +403,35 @@ function DetailsTab({ vendor, onChanged, onClose }: { vendor: Vendor; onChanged:
       toast.error("Falha ao encerrar", { description: e instanceof Error ? e.message : "" });
     } finally { setOffboarding(false); }
   };
+  // Etapa 194 do docs/qa/04-PLANO.md: o filtro "Suspensos" existia sem nenhuma
+  // acao que gravasse o status. Suspender e reversivel (offboarding nao e), entao
+  // as duas direcoes ficam aqui, com o motivo pedido na suspensao.
+  const [suspending, setSuspending] = useState(false);
+  const [reactivating, setReactivating] = useState(false);
+  const suspend = async () => {
+    const reason = window.prompt(`Motivo da suspensão de "${vendor.name}"?`);
+    if (reason === null) return;
+    setSuspending(true);
+    try {
+      await suspendVendor(vendor.id, reason.trim() || undefined);
+      toast.success("Fornecedor suspenso");
+      onChanged(); onClose();
+    } catch (e) {
+      toast.error("Falha ao suspender", { description: e instanceof Error ? e.message : "" });
+    } finally { setSuspending(false); }
+  };
+  const reactivate = async () => {
+    if (!confirm(`Reativar fornecedor "${vendor.name}"? Ele volta para o status ativo.`)) return;
+    setReactivating(true);
+    try {
+      await reactivateVendor(vendor.id);
+      toast.success("Fornecedor reativado");
+      onChanged(); onClose();
+    } catch (e) {
+      toast.error("Falha ao reativar", { description: e instanceof Error ? e.message : "" });
+    } finally { setReactivating(false); }
+  };
+
   return (
     <div className="space-y-3 mt-4 text-body-sm">
       <Field label="Website">
@@ -417,8 +447,17 @@ function DetailsTab({ vendor, onChanged, onClose }: { vendor: Vendor; onChanged:
       <Field label="ISO 27001">{fmtDate(vendor.iso27001_valid_until)}</Field>
       <Field label="Próxima review">{fmtDate(vendor.next_review_due)}</Field>
       {vendor.notes && <Field label="Notas">{vendor.notes}</Field>}
-      {vendor.status !== "offboarded" && (
+      {vendor.status === "suspended" ? (
         <div className="pt-4 border-t border-border/40">
+          <Button variant="outline" size="sm" onClick={reactivate} disabled={reactivating}>
+            <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
+          </Button>
+        </div>
+      ) : vendor.status !== "offboarded" && (
+        <div className="pt-4 border-t border-border/40 flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={suspend} disabled={suspending}>
+            <AlertTriangle className="h-4 w-4 mr-2" /> Suspender fornecedor
+          </Button>
           <Button variant="destructive" size="sm" onClick={offboard} disabled={offboarding}>
             <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
           </Button>

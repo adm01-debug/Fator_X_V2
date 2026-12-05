@@ -2,7 +2,7 @@
  * Zod validation schemas for all dialog forms.
  * Centralised validation = single source of truth.
  */
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 export const inviteMemberSchema = z.object({
   email: z.string().trim().min(1, 'Email é obrigatório').email('Email inválido').max(255, 'Email muito longo'),

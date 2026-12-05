@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export type RiskCategory = 'strategic' | 'operational' | 'technical' | 'security' | 'compliance' | 'financial' | 'reputational';
 export type RiskTreatment = 'accept' | 'mitigate' | 'transfer' | 'avoid';
@@ -72,25 +72,38 @@ export function isReviewOverdue(nextReviewDue: string): boolean {
   return new Date(nextReviewDue) < new Date();
 }
 
+// Etapa 192 do docs/qa/04-PLANO.md: a selecao e a ordenacao daqui sao as que a
+// RiskRegisterPage usava inline. Sao as do que esta no ar — a tela e a referencia,
+// o servico se ajusta a ela e nao o contrario.
+const RISK_LIST_COLUMNS =
+  'id, title, description, category, likelihood, impact, inherent_score, residual_score, treatment, ' +
+  'mitigation_plan, status, next_review_due, created_at';
+
 export async function listRisks(workspaceId: string): Promise<Risk[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('risk_register')
-    .select('*')
+    .select(RISK_LIST_COLUMNS)
     .eq('workspace_id', workspaceId)
-    .order('residual_score', { ascending: false, nullsFirst: false })
     .order('inherent_score', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as Risk[];
+  return (data ?? []) as unknown as Risk[];
 }
 
-export async function getRisk(id: string): Promise<Risk | null> {
-  const { data, error } = await supabase.from('risk_register').select('*').eq('id', id).maybeSingle();
+/**
+ * Troca de status fora do encerramento. `closed` NAO passa por aqui: ele tem RPC
+ * propria (`closeRisk`) porque grava `closed_at` e audita. Espelha o UPDATE que a
+ * pagina fazia direto na tabela.
+ */
+export async function setRiskStatus(riskId: string, status: Exclude<RiskStatus, 'closed'>): Promise<void> {
+  const { error } = await supabaseExternal
+    .from('risk_register')
+    .update({ status })
+    .eq('id', riskId);
   if (error) throw error;
-  return data as Risk | null;
 }
 
 export async function listRiskReviews(riskId: string): Promise<RiskReviewEvent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('risk_review_events')
     .select('*')
     .eq('risk_id', riskId)
@@ -111,7 +124,7 @@ export async function registerRisk(params: {
   ownerId?: string;
   relatedFindingId?: string;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc('register_risk', {
+  const { data, error } = await supabaseExternal.rpc('register_risk', {
     p_workspace_id: params.workspaceId,
     p_title: params.title,
     p_description: params.description ?? '',
@@ -128,7 +141,7 @@ export async function registerRisk(params: {
 }
 
 export async function reviewRisk(riskId: string, newResidualScore: number, notes?: string): Promise<string> {
-  const { data, error } = await supabase.rpc('review_risk', {
+  const { data, error } = await supabaseExternal.rpc('review_risk', {
     p_risk_id: riskId,
     p_new_residual_score: newResidualScore,
     p_notes: notes ?? undefined,
@@ -138,12 +151,12 @@ export async function reviewRisk(riskId: string, newResidualScore: number, notes
 }
 
 export async function closeRisk(riskId: string, notes?: string): Promise<void> {
-  const { error } = await supabase.rpc('close_risk', { p_risk_id: riskId, p_notes: notes ?? undefined });
+  const { error } = await supabaseExternal.rpc('close_risk', { p_risk_id: riskId, p_notes: notes ?? undefined });
   if (error) throw error;
 }
 
 export async function getRiskSummary(workspaceId: string): Promise<RiskSummary> {
-  const { data, error } = await supabase.rpc('get_risk_summary', { p_workspace_id: workspaceId });
+  const { data, error } = await supabaseExternal.rpc('get_risk_summary', { p_workspace_id: workspaceId });
   if (error) throw error;
   return data as unknown as RiskSummary;
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -63,13 +64,18 @@ const statusColor = (code: number | null) => {
 
 export default function WebhookEventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<WebhookEvent | null>(null);
+  const { data: workspaceId } = useWorkspaceId();
 
   const events = useQuery({
-    queryKey: ["webhook-events", "recent"],
+    queryKey: ["webhook-events", "recent", workspaceId],
+    enabled: !!workspaceId,
     queryFn: async () => {
+      // Etapa 065: a policy isola por workspace; o filtro abaixo e a conveniencia que impede
+      // trazer 100 linhas para depois nao enxergar nenhuma.
       const { data, error } = await supabase
         .from("webhook_events" as never)
         .select("*")
+        .eq("workspace_id" as never, workspaceId as never)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;

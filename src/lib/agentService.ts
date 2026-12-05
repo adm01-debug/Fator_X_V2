@@ -1,10 +1,11 @@
-import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Tables, Database } from '@/integrations/supabase/types';
 import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
+import { archiveAgent } from '@/services/agentsService';
 
 const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
 
@@ -39,9 +40,13 @@ function storeWorkspaceId(workspaceId: string) {
  * `workspace_members` sem ORDER BY, o que variava a cada consulta.
  */
 export async function listUserWorkspaces(): Promise<WorkspaceOption[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  // workspace-members: uso legitimo — lista TODOS os workspaces do usuario, nao
+  // escolhe um. A escolha do ativo continua em `resolveWorkspaceId`.
   const { data, error } = await supabaseExternal
     .from('workspace_members')
     .select('workspace_id, workspaces(id, name)')
@@ -83,31 +88,39 @@ export function clearWorkspaceCache() {
 }
 
 export async function listAgents(statusFilter?: string) {
-  let query = supabaseExternal
-    .from('agents')
-    .select('*')
-    .order('updated_at', { ascending: false });
+  let query = supabaseExternal.from('agents').select('*').order('updated_at', { ascending: false });
   if (statusFilter && statusFilter !== 'all') {
-    query = query.eq('status', statusFilter as Database["public"]["Enums"]["agent_status"]);
+    query = query.eq('status', statusFilter as Database['public']['Enums']['agent_status']);
   }
   const { data, error } = await query;
   if (error) throw error;
   return data ?? [];
 }
 
-export async function cloneAgent(agentRow: Tables<"agents">) {
+export async function cloneAgent(agentRow: Tables<'agents'>) {
   const { id: _id, created_at: _ca, updated_at: _ua, ...rest } = agentRow;
-  const { data, error } = await supabaseExternal.from('agents').insert({
-    ...rest,
-    name: `${agentRow.name} (cópia)`,
-    status: 'draft' as const,
-    version: 1,
-  }).select('id').single();
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .insert({
+      ...rest,
+      name: `${agentRow.name} (cópia)`,
+      status: 'draft' as const,
+      version: 1,
+    })
+    .select('id')
+    .single();
   if (error) throw error;
   return data;
 }
 
-export async function autoTagAgent(agent: { id: string; model: string | null; config: unknown; status: string | null; persona: string | null; tags: string[] | null }) {
+export async function autoTagAgent(agent: {
+  id: string;
+  model: string | null;
+  config: unknown;
+  status: string | null;
+  persona: string | null;
+  tags: string[] | null;
+}) {
   const config = agent.config as Record<string, unknown> | null;
   const tags: string[] = [];
   if (agent.model?.includes('gpt')) tags.push('OpenAI');
@@ -122,7 +135,10 @@ export async function autoTagAgent(agent: { id: string; model: string | null; co
   if (merged.length === (agent.tags ?? []).length) {
     return { added: 0 };
   }
-  const { error } = await supabaseExternal.from('agents').update({ tags: merged }).eq('id', agent.id);
+  const { error } = await supabaseExternal
+    .from('agents')
+    .update({ tags: merged })
+    .eq('id', agent.id);
   if (error) throw error;
   return { added: merged.length - (agent.tags ?? []).length };
 }
@@ -151,17 +167,29 @@ export async function getAgent(id: string): Promise<AgentConfig> {
     status: (data.status || 'draft') as AgentConfig['status'],
     version: data.version || 1,
     tags: data.tags || [],
-    created_at: data.created_at,
-    updated_at: data.updated_at,
+    created_at: data.created_at ?? undefined,
+    updated_at: data.updated_at ?? undefined,
   };
 }
 
 export async function saveAgent(agent: AgentConfig): Promise<AgentConfig> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  let workspaceId: string | null = null;
-  try { workspaceId = await getWorkspaceId(); } catch (err) { logger.error("Operation failed:", err);}
+  // Etapa 083 do docs/qa/04-PLANO.md (DATA-02). Aqui havia um `try/catch` que engolia a
+  // falha de `getWorkspaceId()` e seguia gravando `workspace_id: null`. O usuario via o
+  // toast de sucesso e o agente "existia" sem dono de workspace: colega do mesmo
+  // workspace e admin nao o enxergam, ele nao entra em contagem nem cobranca por
+  // workspace, e as policies de `agent_traces` resolvem
+  // `is_workspace_admin(auth.uid(), a.workspace_id)` como nulo — nem o admin ve o
+  // historico. Em multi-inquilino `workspace_id` nao e enriquecimento opcional: e a
+  // chave do isolamento. Sem ele a linha nao pertence a ninguem.
+  //
+  // `getWorkspaceId()` ja lanca quando nao ha workspace, e os outros ~20 chamadores
+  // deixam o erro subir. Este era o unico lugar que transformava a falha em nulo.
+  const workspaceId = await getWorkspaceId();
 
   const { id, created_at: _ca, updated_at: _ua, ...configData } = agent;
   const row = {
@@ -181,44 +209,73 @@ export async function saveAgent(agent: AgentConfig): Promise<AgentConfig> {
   };
 
   if (id) {
-    const { error } = await supabaseExternal.from('agents').update(row).eq('id', id as string);
+    const { error } = await supabaseExternal
+      .from('agents')
+      .update(row)
+      .eq('id', id as string);
     if (error) throw error;
     return { ...agent, id };
   } else {
-    const { data, error } = await supabaseExternal.from('agents').insert(row).select('id, created_at, updated_at').single();
+    const { data, error } = await supabaseExternal
+      .from('agents')
+      .insert(row)
+      .select('id, created_at, updated_at')
+      .single();
     if (error) throw error;
-    return { ...agent, id: data!.id, created_at: data!.created_at, updated_at: data!.updated_at };
+    return {
+      ...agent,
+      id: data!.id,
+      created_at: data!.created_at ?? undefined,
+      updated_at: data!.updated_at ?? undefined,
+    };
   }
 }
 
+/**
+ * Exclusao de agente e SOFT delete (etapa 193 do docs/qa/04-PLANO.md): arquiva.
+ * Antes daqui saia um DELETE de verdade — hard delete de dado do cliente, que
+ * nem passa por aprovacao e nao casa com o que a store faz.
+ */
 export async function deleteAgent(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('agents').delete().eq('id', id);
-  if (error) throw error;
+  await archiveAgent(id);
 }
 
 export async function duplicateAgent(id: string): Promise<AgentConfig> {
   const original = await getAgent(id);
-  const copy = { ...original, id: undefined, name: `${original.name} (cópia)`, status: 'draft' as const, version: 1 };
+  const copy = {
+    ...original,
+    id: undefined,
+    name: `${original.name} (cópia)`,
+    status: 'draft' as const,
+    version: 1,
+  };
   return saveAgent(copy);
 }
 
 export async function getWorkspaceInfo() {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return null;
 
+  // Etapa 102 do `docs/qa/04-PLANO.md`: o workspace sai do resolvedor canonico
+  // (ordenado). So o `role` e lido aqui, e da linha desse mesmo workspace.
+  const workspaceId = await resolveWorkspaceId(user.id);
+  if (!workspaceId) return null;
+
+  // workspace-members: uso legitimo — le o `role` da linha do workspace ja
+  // resolvido por `resolveWorkspaceId`, nao escolhe workspace.
   const { data: member } = await supabaseExternal
     .from('workspace_members')
-    .select('workspace_id, role')
+    .select('role')
     .eq('user_id', user.id)
-    .limit(1)
+    .eq('workspace_id', workspaceId)
     .maybeSingle();
-
-  if (!member?.workspace_id) return null;
 
   const { data: workspace } = await supabaseExternal
     .from('workspaces')
     .select('name, plan, max_agents')
-    .eq('id', member.workspace_id)
+    .eq('id', workspaceId)
     .maybeSingle();
 
   const { count } = await supabaseExternal
@@ -230,7 +287,7 @@ export async function getWorkspaceInfo() {
     plan: (workspace?.plan ?? 'free') as string,
     maxAgents: workspace?.max_agents ?? 5,
     agentCount: count ?? 0,
-    role: member.role,
+    role: member?.role ?? null,
     email: user.email || '',
     userName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuário',
   };

@@ -18,7 +18,7 @@
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -27,11 +27,18 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  authenticateRequest,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
+// Etapa 014 do docs/qa/04-PLANO.md, item 2: `user_id` SAIU do schema de proposito.
+// A function gravava em `access_blocked_log` com service_role o `user_id` que o
+// chamador mandasse — qualquer anonimo escrevia linha de bloqueio atribuida a
+// qualquer usuario de qualquer workspace, e o relatorio da tela
+// (`src/services/accessControlService.ts:118-125`) virava falsificavel. Agora a
+// identidade vem do JWT, nao do corpo.
 const ValidateAccessBodySchema = z
   .object({
     workspace_id: z.string().uuid().nullable().optional(),
-    user_id: z.string().uuid().nullable().optional(),
   })
   .passthrough();
 
@@ -72,6 +79,16 @@ serve(async (req) => {
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
+  // Etapa 014: sem identidade, esta function (a) deixava escrever log de bloqueio em
+  // nome de terceiro, (b) servia de oraculo sobre quais workspaces tem regra de IP ou
+  // pais configurada, e (c) respondia `allowed: true` por omissao. Chamador unico:
+  // `src/services/accessControlService.ts:129-134`.
+    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+    // o helper agora verifica workspace por padrao; a excecao mantem o
+    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+  const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+  if (auth.error) return auth.error;
+
   try {
     const rawBody = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
     const parsedBody = ValidateAccessBodySchema.safeParse(rawBody);
@@ -85,7 +102,7 @@ serve(async (req) => {
       );
     }
     const workspaceId: string | null = parsedBody.data.workspace_id ?? null;
-    const userId: string | null = parsedBody.data.user_id ?? null;
+    const userId: string = auth.user.id;
 
     const ip = extractIp(req);
     const country = extractCountry(req);
@@ -95,7 +112,24 @@ serve(async (req) => {
       requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
     );
 
-    // If no workspace context, only signal what we detected.
+    // Etapa 014, item 2: `workspace_id` continua vindo do corpo (o chamador tem varios),
+    // mas agora so passa se o usuario for membro dele. Sem isso, o uuid do workspace
+    // seguiria funcionando como credencial para o oraculo de configuracao.
+    if (workspaceId) {
+      const isMember = await validateWorkspaceMembership(supabase, userId, workspaceId);
+      if (!isMember) {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // Sem contexto de workspace, apenas sinaliza o que foi detectado.
+    // Etapa 014, item 3: o default `allowed: true` fica como esta, de proposito. O
+    // frontend chama esta function em fluxos onde o workspace ainda nao foi resolvido,
+    // e trocar o default trancaria usuario legitimo. Negar por omissao e uma decisao de
+    // produto — anotada como etapa propria no relatorio de progresso, nao mudada aqui.
     if (!workspaceId) {
       return new Response(
         JSON.stringify({ allowed: true, ip, country, reason: 'no workspace context' }),
@@ -163,9 +197,9 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error('validate-access error', e);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

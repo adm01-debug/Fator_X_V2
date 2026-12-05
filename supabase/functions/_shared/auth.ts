@@ -4,9 +4,9 @@
  * FIX P2-02: HMAC-based API key validation (constant-time)
  */
 
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { errorResponse } from "./cors.ts";
-import { constantTimeEqual } from "./security.ts";
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { errorResponse } from './cors.ts';
+import { constantTimeEqual } from './security.ts';
 
 export interface AuthResult {
   user: { id: string; email?: string; role?: string };
@@ -38,7 +38,9 @@ export function createSupabaseClients(authHeader: string): {
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
   if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceKey) {
-    throw new Error('Missing required env vars: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(
+      'Missing required env vars: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY',
+    );
   }
 
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -66,25 +68,45 @@ export function createAdminClient(): SupabaseClient {
 /**
  * Authenticate request and return user + clients.
  * P2-01: Now accepts x-workspace-id header for explicit workspace selection.
+ *
+ * Etapa 096 do `docs/qa/04-PLANO.md` (SEC-10): a checagem de workspace passou a ser
+ * o PADRAO, nao um opt-in. Antes, `options: { requireWorkspace?: boolean }` com o
+ * default `{}` significava que quem esquecia a opcao recebia `workspaceId: null` sem
+ * erro — e a function seguia operando sobre o `workspace_id` que o cliente mandou no
+ * corpo, com a RLS como ultima defesa. Quem realmente nao tem workspace (job interno
+ * com service_role, health-check) pede a excecao explicitamente com
+ * `allowNoWorkspace: true` — e o pedido fica visivel no grep.
+ *
+ * `requireWorkspace` continua aceito como sinonimo: as chamadas que ja o usavam nao
+ * mudam de comportamento.
  */
 export async function authenticateRequest(
   req: Request,
-  options: { requireWorkspace?: boolean } = {}
+  options: { requireWorkspace?: boolean; allowNoWorkspace?: boolean } = {},
 ): Promise<AuthResponse> {
   const authHeader = req.headers.get('Authorization');
   if (!authHeader) {
     return {
-      user: null, supabase: null, supabaseAdmin: null, workspaceId: null,
+      user: null,
+      supabase: null,
+      supabaseAdmin: null,
+      workspaceId: null,
       error: errorResponse(req, 'Missing Authorization header', 401),
     };
   }
 
   const { supabase, supabaseAdmin } = createSupabaseClients(authHeader);
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
   if (authError || !user) {
     return {
-      user: null, supabase: null, supabaseAdmin: null, workspaceId: null,
+      user: null,
+      supabase: null,
+      supabaseAdmin: null,
+      workspaceId: null,
       error: errorResponse(req, 'Invalid or expired token', 401),
     };
   }
@@ -92,25 +114,48 @@ export async function authenticateRequest(
   // P2-01: Support explicit workspace via header
   let workspaceId: string | null = req.headers.get('x-workspace-id');
 
-  if (options.requireWorkspace || workspaceId) {
+  // Etapa 096: verificar sempre, exceto quando o chamador abriu a excecao.
+  if (!options.allowNoWorkspace || options.requireWorkspace || workspaceId) {
     // Validate user is member of this workspace
-    const query = supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id);
+    const query = supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id);
 
     if (workspaceId) {
       query.eq('workspace_id', workspaceId);
     }
 
-    const { data: membership } = await query.limit(1).maybeSingle();
+    // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10), causa raiz. Aqui havia
+    // `.limit(1).maybeSingle()` SEM `order()`: para quem participa de mais de um
+    // workspace, o Postgres devolvia um qualquer, e podia devolver outro no pedido
+    // seguinte. Centralizar a resolucao neste helper (o que as edges de rerank
+    // passaram a fazer) nao resolvia nada enquanto a escolha aqui continuasse
+    // arbitraria — so movia o sorteio para um lugar so.
+    //
+    // `id` e o unico desempate garantido: `invited_at` e `created_at` sao NULAVEIS
+    // nesta tabela (medido no schema de producao em 02/12/2026). `invited_at` primeiro
+    // para a escolha ser a filiacao mais antiga, que e o que um humano espera de
+    // "o meu workspace".
+    //
+    // Nao muda comportamento para quem tem um workspace so, que e 100% dos usuarios
+    // hoje (medido: 0 usuarios em 2+ workspaces). Torna estavel o caso que existir.
+    const { data: membership } = await query
+      .order('invited_at', { ascending: true, nullsFirst: true })
+      .order('id', { ascending: true })
+      .limit(1)
+      .maybeSingle();
 
     if (!membership?.workspace_id) {
       return {
-        user: null, supabase: null, supabaseAdmin: null, workspaceId: null,
-        error: errorResponse(req, workspaceId 
-          ? 'User is not a member of the specified workspace' 
-          : 'No workspace found for user', 403),
+        user: null,
+        supabase: null,
+        supabaseAdmin: null,
+        workspaceId: null,
+        error: errorResponse(
+          req,
+          workspaceId
+            ? 'User is not a member of the specified workspace'
+            : 'No workspace found for user',
+          403,
+        ),
       };
     }
     workspaceId = membership.workspace_id;
@@ -118,7 +163,10 @@ export async function authenticateRequest(
 
   return {
     user: { id: user.id, email: user.email, role: user.role },
-    supabase, supabaseAdmin, workspaceId, error: null,
+    supabase,
+    supabaseAdmin,
+    workspaceId,
+    error: null,
   };
 }
 
@@ -133,9 +181,13 @@ export async function getAuthUserId(req: Request): Promise<string | null> {
   const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
   if (!supabaseUrl || !supabaseAnonKey) return null;
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, { global: { headers: { Authorization: authHeader } } });
+  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: authHeader } },
+  });
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   return user?.id ?? null;
 }
 
@@ -144,7 +196,7 @@ export async function getAuthUserId(req: Request): Promise<string | null> {
  * The hash format must match src/services/securityService.ts (createApiKey): SHA-256 hex.
  */
 export async function validateApiKey(
-  req: Request
+  req: Request,
 ): Promise<{ valid: boolean; workspaceId: string | null; agentId: string | null }> {
   const apiKey = req.headers.get('x-api-key');
   if (!apiKey) return { valid: false, workspaceId: null, agentId: null };
@@ -171,7 +223,7 @@ export async function validateApiKey(
 export async function validateWorkspaceMembership(
   supabaseAdmin: SupabaseClient,
   userId: string,
-  workspaceId: string
+  workspaceId: string,
 ): Promise<boolean> {
   const { data } = await supabaseAdmin
     .from('workspace_members')
@@ -187,5 +239,7 @@ export async function validateWorkspaceMembership(
 // criada no navegador, que não tem acesso a segredo do servidor.
 async function hashApiKey(key: string): Promise<string> {
   const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
-  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }

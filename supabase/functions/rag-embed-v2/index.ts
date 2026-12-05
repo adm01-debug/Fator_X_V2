@@ -44,6 +44,11 @@ const EmbedInput = z.object({
   task: z
     .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering'])
     .default('retrieval.passage'),
+  // Etapa 098 do docs/qa/04-PLANO.md (SEC-10). So o caminho INTERNO le este campo:
+  // quem chama com a chave de servico sabe para qual inquilino esta trabalhando, e
+  // precisa dizer. No caminho autenticado ele e ignorado de proposito — lá o
+  // workspace sai da filiacao do usuario, nunca do corpo do pedido.
+  workspace_id: z.string().uuid().optional(),
 });
 
 // ═══ HF Embedding ═══
@@ -160,21 +165,35 @@ serve(async (req) => {
     if (isInternal) {
       supabase = createAdminClient();
       identifier = 'service-role';
-      const { data: members } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .limit(1);
-      wsId = members?.[0]?.workspace_id ?? null;
+      // Etapa 098 (SEC-10). Aqui havia
+      //   .from('workspace_members').select('workspace_id').limit(1)
+      // com a chave de SERVICO, sem filtro e sem ordem: pegava a primeira linha que
+      // o Postgres devolvesse, de QUALQUER inquilino, e esse workspace era usado logo
+      // abaixo para ler `workspace_secrets` — isto e, gerar embedding com a chave
+      // PAGA de um cliente sorteado para trabalho que podia ser de outro.
+      // O workspace agora vem de quem chama (ver `workspace_id` no schema). Sem ele,
+      // fica nulo: a leitura de `workspace_secrets` e pulada e a chave usada e a do
+      // ambiente, do proprio produto — nunca a de um cliente.
+      wsId = null;
     } else {
-      const auth = await authenticateRequest(req);
+      // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
+      // o helper agora verifica workspace por padrao; a excecao mantem o
+      // comportamento de antes ate a etapa 0XX definir o escopo correto.
+      const auth = await authenticateRequest(req, { allowNoWorkspace: true });
       if (auth.error) return auth.error;
       user = auth.user;
       supabase = auth.supabase;
       identifier = user.id;
+      // `.limit(1)` sem `order()` devolve linha arbitraria para quem e membro de mais
+      // de um workspace — mesmo defeito, em grau menor (arbitrario entre os workspaces
+      // do proprio usuario). `id` e o unico desempate garantido: `invited_at` e
+      // `created_at` sao nulaveis nesta tabela (medido no schema em 02/12/2026).
       const { data: members } = await supabase
         .from('workspace_members')
         .select('workspace_id')
         .eq('user_id', user.id)
+        .order('invited_at', { ascending: true, nullsFirst: true })
+        .order('id', { ascending: true })
         .limit(1);
       wsId = members?.[0]?.workspace_id;
     }
@@ -192,6 +211,13 @@ serve(async (req) => {
     // sob strict TS.
     const dimension: number = parsed.data.dimension ?? CANONICAL_DIM;
     const provider: string = parsed.data.provider ?? 'qwen3-embedding-8b';
+
+    // So o caminho interno aceita o inquilino pelo corpo; no autenticado o valor de
+    // `wsId` resolvido acima manda, para o corpo do pedido nao poder escolher de qual
+    // cliente sai a chave paga.
+    if (isInternal && parsed.data.workspace_id) {
+      wsId = parsed.data.workspace_id;
+    }
 
     let hfKey: string | undefined;
     let openaiKey: string | undefined;

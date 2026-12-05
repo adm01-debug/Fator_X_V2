@@ -1,5 +1,6 @@
-import { supabase } from '@/integrations/supabase/client';
-import { z } from 'zod';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+
+import { z } from 'zod/v3';
 
 export type SecretCategory =
   | 'api_key'
@@ -90,7 +91,7 @@ const registerSecretInputSchema = z.object({
 });
 
 export async function listManagedSecrets(workspaceId: string): Promise<ManagedSecret[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('managed_secrets')
     .select('*')
     .eq('workspace_id', workspaceId)
@@ -100,7 +101,7 @@ export async function listManagedSecrets(workspaceId: string): Promise<ManagedSe
 }
 
 export async function getSecretsSummary(workspaceId: string): Promise<SecretsSummary> {
-  const { data, error } = await supabase.rpc('get_secrets_status_summary', {
+  const { data, error } = await supabaseExternal.rpc('get_secrets_status_summary', {
     p_workspace_id: workspaceId,
   });
   if (error) throw error;
@@ -109,7 +110,7 @@ export async function getSecretsSummary(workspaceId: string): Promise<SecretsSum
 
 export async function registerManagedSecret(input: RegisterSecretInput): Promise<string> {
   registerSecretInputSchema.parse(input);
-  const { data, error } = await supabase.rpc('register_managed_secret', {
+  const { data, error } = await supabaseExternal.rpc('register_managed_secret', {
     p_workspace_id: input.workspace_id,
     p_name: input.name,
     p_category: input.category,
@@ -129,7 +130,7 @@ export async function recordSecretRotation(
   reason: RotationReason,
   notes?: string,
 ): Promise<string> {
-  const { data, error } = await supabase.rpc('record_secret_rotation', {
+  const { data, error } = await supabaseExternal.rpc('record_secret_rotation', {
     p_secret_id: secretId,
     p_reason: reason,
     p_notes: notes ?? undefined,
@@ -139,7 +140,7 @@ export async function recordSecretRotation(
 }
 
 export async function markSecretRetired(secretId: string, notes?: string): Promise<void> {
-  const { error } = await supabase.rpc('mark_secret_retired', {
+  const { error } = await supabaseExternal.rpc('mark_secret_retired', {
     p_secret_id: secretId,
     p_notes: notes ?? undefined,
   });
@@ -147,7 +148,7 @@ export async function markSecretRetired(secretId: string, notes?: string): Promi
 }
 
 export async function listRotationEvents(secretId: string): Promise<SecretRotationEvent[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('secret_rotation_events')
     .select('*')
     .eq('secret_id', secretId)
@@ -167,7 +168,7 @@ export async function refreshSecretsStatus(workspaceId: string): Promise<{
   marked_overdue: number;
   marked_pending: number;
 }> {
-  const { data, error } = await supabase.rpc('get_secrets_status_summary', {
+  const { data, error } = await supabaseExternal.rpc('get_secrets_status_summary', {
     p_workspace_id: workspaceId,
   });
   if (error) throw error;

@@ -51,9 +51,31 @@ export const DEFAULT_RESEARCH_CONFIG: ResearchConfig = {
 const STORAGE_KEY = 'oracle-research-config-v1';
 const CHANGE_EVENT = 'oracle-research-config-changed';
 
+// Etapa 200 do docs/qa/04-PLANO.md: valor salvo fora da faixa (o teto de custo ja
+// aceitou USD 50 no passado) tem de ser corrigido na LEITURA, senao o envio continua
+// sendo recusado pela edge e o usuario nao tem como descobrir por que.
+const LIMITS: { campo: keyof ResearchConfig; min: number; max: number }[] = [
+  { campo: 'maxIterations', min: 1, max: 10 },
+  { campo: 'queriesPerIteration', min: 1, max: 5 },
+  { campo: 'maxTokens', min: 1_000, max: 500_000 },
+  { campo: 'maxSources', min: 5, max: 50 },
+  { campo: 'maxLatencySec', min: 30, max: 600 },
+  { campo: 'maxCostUsd', min: 0.1, max: 20 },
+];
+
 function mergeWithDefaults(raw: DbRow): ResearchConfig {
   if (!raw || typeof raw !== 'object') return DEFAULT_RESEARCH_CONFIG;
-  return { ...DEFAULT_RESEARCH_CONFIG, ...(raw as Partial<ResearchConfig>) };
+  const merged = { ...DEFAULT_RESEARCH_CONFIG, ...(raw as Partial<ResearchConfig>) };
+  for (const { campo, min, max } of LIMITS) {
+    const v = merged[campo];
+    if (typeof v !== 'number' || !Number.isFinite(v)) {
+      (merged as unknown as Record<string, unknown>)[campo] =
+        (DEFAULT_RESEARCH_CONFIG as unknown as Record<string, unknown>)[campo];
+    } else if (v < min || v > max) {
+      (merged as unknown as Record<string, unknown>)[campo] = Math.min(Math.max(v, min), max);
+    }
+  }
+  return merged;
 }
 
 function loadFromLocalStorage(): ResearchConfig {

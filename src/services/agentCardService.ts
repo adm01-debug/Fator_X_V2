@@ -1,3 +1,5 @@
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { asJson } from '@/lib/supabaseExtended';
 /**
  * Nexus Agents Studio — Agent Card Service (A2A Discovery)
  *
@@ -8,10 +10,6 @@
  * that describe an agent's identity, capabilities, skills, and auth requirements.
  * This enables automatic discovery and interoperability between agents.
  */
-
-// supabaseExternal import removed — this service uses fromTable for untyped tables
-
-import { fromTable } from '@/lib/supabaseExtended';
 
 // ──────── A2A Agent Card Types (following official spec) ────────
 
@@ -110,7 +108,8 @@ interface AgentRow {
  */
 function rowToConfig(row: AgentRow): AgentConfig {
   const cfg = (row.config ?? {}) as Record<string, unknown>;
-  const asArray = <T,>(v: unknown): T[] | undefined => (Array.isArray(v) ? (v as T[]) : undefined);
+  const asArray = <T>(v: unknown): T[] | undefined =>
+    Array.isArray(v) ? (v as unknown as T[]) : undefined;
   return {
     id: row.id,
     name: row.name,
@@ -261,7 +260,8 @@ export function generateAgentCardJSON(
  * Save an agent card to the database for caching/serving
  */
 export async function saveAgentCard(agentId: string, card: AgentCard): Promise<void> {
-  const { data: current, error: readError } = await fromTable('agents')
+  const { data: current, error: readError } = await supabaseExternal
+    .from('agents')
     .select('config')
     .eq('id', agentId)
     .single();
@@ -271,14 +271,15 @@ export async function saveAgentCard(agentId: string, card: AgentCard): Promise<v
   // Merge preserva o resto da configuração do agente; a tabela que este
   // serviço tentava usar nunca existiu, então o card passa a viver em
   // `agents.config`.
-  const config = ((current?.config as Record<string, unknown>) ?? {});
-  const { error } = await fromTable('agents')
+  const config = (current?.config as Record<string, unknown>) ?? {};
+  const { error } = await supabaseExternal
+    .from('agents')
     .update({
-      config: {
+      config: asJson({
         ...config,
         agent_card: card,
         agent_card_updated_at: new Date().toISOString(),
-      },
+      }),
     })
     .eq('id', agentId);
 
@@ -289,7 +290,8 @@ export async function saveAgentCard(agentId: string, card: AgentCard): Promise<v
  * Get a cached agent card from the database
  */
 export async function getAgentCard(agentId: string): Promise<AgentCard | null> {
-  const { data, error } = await fromTable('agents')
+  const { data, error } = await supabaseExternal
+    .from('agents')
     .select('config')
     .eq('id', agentId)
     .single();
@@ -301,7 +303,7 @@ export async function getAgentCard(agentId: string): Promise<AgentCard | null> {
     throw new Error(`Failed to fetch agent card: ${error.message}`);
   }
   const config = data?.config as Record<string, unknown> | null;
-  return (config?.agent_card as AgentCard) ?? null;
+  return (config?.agent_card as unknown as AgentCard) ?? null;
 }
 
 /**
@@ -312,14 +314,15 @@ export async function generateAndSaveAgentCard(
   agentId: string,
   options?: Parameters<typeof generateAgentCard>[1],
 ): Promise<AgentCard> {
-  const { data, error } = await fromTable('agents')
+  const { data, error } = await supabaseExternal
+    .from('agents')
     .select('id, name, mission, model, status, config, created_at, updated_at')
     .eq('id', agentId)
     .single();
 
   if (error) throw new Error(`Agent not found: ${error.message}`);
 
-  const agent = rowToConfig(data as AgentRow);
+  const agent = rowToConfig(data as unknown as AgentRow);
   const card = generateAgentCard(agent, options);
   await saveAgentCard(agentId, card);
   return card;
@@ -330,21 +333,42 @@ export async function generateAndSaveAgentCard(
 /**
  * List all agent cards in the workspace (for registry/marketplace)
  */
+/**
+ * Etapa 164 do `docs/qa/04-PLANO.md` (achado SRV-DEAD-01, parte 2).
+ *
+ * A consulta filtrava por `.eq('status', 'active')`. `'active'` NÃO EXISTE no
+ * vocabulário de status de agente deste repositório: `AgentLifecycleStage`
+ * (`src/types/agentTypes.ts:2-4`) é `draft | configured | testing | staging |
+ * review | production | monitoring | deprecated | archived`, e a constraint
+ * `chk_agents_status` da migration `20260724000012` admite 5 desses. Resultado:
+ * a consulta devolvia SEMPRE lista vazia, e como `A2ARegistry` só tratava
+ * `isLoading`, a tela "Registro Global A2A" exibia `0 Agentes Ativos` como se
+ * não houvesse agente — em duas páginas vivas (`A2APanelPage`,
+ * `SwarmOrchestrationPage`).
+ *
+ * DECISÃO DE VOCABULÁRIO, registrada porque o status divergia em 6 lugares
+ * neste repositório: "disponível para descoberta A2A" = `testing` ou
+ * `production`. Rascunho, arquivado e descontinuado ficam fora de propósito —
+ * publicar um agente em `draft` num registro de descoberta é pior que mostrar
+ * zero.
+ */
+export const STATUS_DESCOBRIVEIS = ['testing', 'production'] as const;
+
 export async function listAgentCards(): Promise<AgentCard[]> {
-  const { data, error } = await fromTable('agents')
+  const { data, error } = await supabaseExternal
+    .from('agents')
     .select('id, name, mission, model, status, config, created_at, updated_at')
-    .eq('status', 'active');
+    .in('status', STATUS_DESCOBRIVEIS as unknown as string[]);
 
   if (error) throw new Error(`Failed to list agents: ${error.message}`);
 
-  return (data ?? []).map((row: AgentRow) => {
+  return (data ?? []).map((row) => {
     const cached = (row.config as Record<string, unknown> | null)?.agent_card as
-      | AgentCard
-      | undefined;
+      AgentCard | undefined;
     if (cached) return cached;
 
     // Generate on-the-fly if not cached
-    return generateAgentCard(rowToConfig(row));
+    return generateAgentCard(rowToConfig(row as unknown as AgentRow));
   });
 }
 

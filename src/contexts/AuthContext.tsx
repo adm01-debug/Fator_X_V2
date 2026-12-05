@@ -37,18 +37,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
-      setLoading(false);
-      // Sync access token to external DB client so RLS works
-      syncExternalAuth();
+      // O callback do Supabase precisa seguir sincrono. `loading` so cai depois
+      // que o client externo tem (ou perde) o token: antes, a tela liberava e as
+      // primeiras consultas saiam sem JWT, voltando vazias ou 401.
+      void syncExternalAuth().finally(() => setLoading(false));
     });
 
     supabase.auth
       .getSession()
-      .then(({ data: { session } }) => {
+      .then(async ({ data: { session } }) => {
         setSession(session);
         setUser(session?.user ?? null);
         // Sync access token to external DB client on initial load
-        syncExternalAuth();
+        await syncExternalAuth();
         setLoading(false);
       })
       .catch(() => {
@@ -73,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // exige user_id = auth.uid(), o que é impossível antes do login.
     const { data: gate, error: gateError } = await supabase.rpc('check_auth_security', {
       p_email: email,
-      p_ip_address: null,
+      p_ip_address: undefined,
       p_action: 'login',
     });
     const decision = (gate ?? {}) as {
@@ -88,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.rpc('record_auth_attempt', {
         p_email: email,
         p_success: false,
-        p_ip_address: null,
+        p_ip_address: undefined,
         p_requires_captcha: false,
       });
       const message =
@@ -104,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error: recordError } = await supabase.rpc('record_auth_attempt', {
       p_email: email,
       p_success: !error,
-      p_ip_address: null,
+      p_ip_address: undefined,
       p_requires_captcha: Boolean(decision.requires_captcha),
     });
     if (recordError) {

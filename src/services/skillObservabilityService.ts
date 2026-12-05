@@ -10,7 +10,7 @@
  * VAZIO do PostgREST (não erro), então a UI trata "vazio" como estado legítimo.
  */
 
-import { fromTable } from '@/lib/supabaseExtended';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { fetchClassificationTimeline } from '@/services/skillClassificationTimelineService';
 import { fetchThresholdCalibrations } from '@/services/thresholdCalibrationService';
@@ -50,7 +50,8 @@ export interface SkillObservabilitySnapshot {
 
 async function fetchHarvestRuns(windowDays: number): Promise<HarvestRunInput[]> {
   const desde = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await fromTable('skill_harvest_runs')
+  const { data, error } = await supabaseExternal
+    .from('skill_harvest_runs')
     .select(
       'id, status, repos_scanned, candidates_found, candidates_accepted, duration_ms, created_at',
     )
@@ -68,7 +69,8 @@ async function fetchHarvestRuns(windowDays: number): Promise<HarvestRunInput[]> 
 async function fetchReviewQueue(): Promise<ReviewQueueRowInput[]> {
   // Sem filtro de data: pendentes antigos são exatamente o que o painel precisa
   // enxergar — recortar por janela esconderia o backlog esquecido.
-  const { data, error } = await fromTable('skill_reclassification_reviews')
+  const { data, error } = await supabaseExternal
+    .from('skill_reclassification_reviews')
     .select('id, status, source, confidence, created_at, reviewed_at')
     .order('created_at', { ascending: false })
     .limit(ROW_LIMIT);

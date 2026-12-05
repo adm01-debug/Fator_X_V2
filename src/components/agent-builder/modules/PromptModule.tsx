@@ -13,7 +13,6 @@ import {
   ArrowLeftRight,
   Play,
   Wand2,
-  Loader2,
   Undo2,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -117,7 +116,6 @@ export function PromptModule() {
     rollbackToVersion,
   } = useAgentBuilderStore();
   const [versionSummary, setVersionSummary] = useState('');
-  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [diffMode, setDiffMode] = useState(false);
   const [abTestOpen, setAbTestOpen] = useState(false);
   const [diffVersionA, setDiffVersionA] = useState<string | null>(null);
@@ -155,35 +153,40 @@ export function PromptModule() {
     });
   };
 
-  const handleAutoGenerateSummary = async () => {
+  /**
+   * Etapa 137 do `docs/qa/04-PLANO.md` (achado UI-MOCK-01).
+   *
+   * Isto se chamava "gerar resumo com IA": esperava 1500 ms para simular latência
+   * de rede, montava o texto com três `if` sobre o prompt, prefixava com `IA: ` e
+   * avisava "Resumo gerado com IA!". Nenhuma IA era chamada. Pior: fechava com "e
+   * melhorou a clareza da persona", afirmação que nenhum dos `if` verificou —
+   * elogio constante, colado em qualquer resumo.
+   *
+   * A heurística FICA, e de propósito: o resultado é um rascunho de texto que a
+   * pessoa vê e edita antes de salvar, não um número que alimenta decisão.
+   * Comparar o tamanho do prompt e detectar `JSON`/`##` são fatos verificáveis
+   * sobre o texto. O defeito era chamar isso de IA — e a espera de 1500 ms, que
+   * só existia para parecer uma chamada de rede.
+   */
+  const handleAutoGenerateSummary = () => {
     if (!agent.system_prompt) return;
-    setIsGeneratingSummary(true);
-    try {
-      // Simulação de chamada de IA para gerar resumo semântico
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      const activeVersion = promptVersions.find((v) => v.is_active);
+    const activeVersion = promptVersions.find((v) => v.is_active);
 
-      if (!activeVersion) {
-        setVersionSummary('Versão inicial do prompt do agente.');
-      } else {
-        // Mock de análise semântica
-        const changes = [];
-        if (agent.system_prompt.length > activeVersion.content.length)
-          changes.push('expandiu as instruções');
-        else changes.push('refinou as instruções');
+    if (!activeVersion) {
+      setVersionSummary('Versão inicial do prompt do agente.');
+    } else {
+      const changes: string[] = [];
+      if (agent.system_prompt.length > activeVersion.content.length)
+        changes.push('expandiu as instruções');
+      else changes.push('refinou as instruções');
 
-        if (agent.system_prompt.includes('JSON')) changes.push('reforçou o formato de saída JSON');
-        if (agent.system_prompt.includes('##'))
-          changes.push('estruturou o prompt com seções Markdown');
+      if (agent.system_prompt.includes('JSON')) changes.push('reforçou o formato de saída JSON');
+      if (agent.system_prompt.includes('##'))
+        changes.push('estruturou o prompt com seções Markdown');
 
-        setVersionSummary(`IA: ${changes.join(', ')} e melhorou a clareza da persona.`);
-      }
-      toast.success('Resumo gerado com IA!');
-    } catch {
-      toast.error('Erro ao gerar resumo');
-    } finally {
-      setIsGeneratingSummary(false);
+      setVersionSummary(`${changes.join(', ')}.`);
     }
+    toast.success('Resumo sugerido');
   };
 
   const handleSaveVersion = async () => {
@@ -255,15 +258,11 @@ export function PromptModule() {
               />
               <button
                 onClick={handleAutoGenerateSummary}
-                disabled={isGeneratingSummary || !agent.system_prompt}
+                disabled={!agent.system_prompt}
                 className="absolute right-3 top-[10px] text-primary hover:text-primary/80 disabled:opacity-50 transition-colors"
-                title="Gerar resumo com IA"
+                title="Sugerir resumo a partir do que mudou no texto do prompt"
               >
-                {isGeneratingSummary ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Wand2 className="h-4 w-4" />
-                )}
+                <Wand2 className="h-4 w-4" />
               </button>
             </div>
             <Button size="sm" onClick={handleSaveVersion} className="w-full sm:w-auto self-end">
@@ -541,6 +540,7 @@ export function PromptModule() {
           versionA={versionA}
           versionB={versionB}
           agentId={agent.id}
+          model={agent.model}
         />
       )}
     </div>

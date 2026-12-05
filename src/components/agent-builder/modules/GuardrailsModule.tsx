@@ -118,7 +118,7 @@ export function GuardrailsModule() {
         <SectionTitle
           icon="🔐"
           title="Policy Persistente (Backend)"
-          subtitle="Rails ativos, thresholds e ações salvos em guardrail_policies e aplicados via guardrails-engine."
+          subtitle="Rails, thresholds e ações salvos por agente em guardrail_policies, e lidos pelo motor quando ele é chamado. A execução de agente ainda não passa pelo motor — ver etapa 177."
         />
         <GuardrailsPolicyEditor agentId={agent.id} />
       </section>

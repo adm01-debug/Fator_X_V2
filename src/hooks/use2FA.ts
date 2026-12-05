@@ -7,11 +7,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { TOTP, Secret } from 'otpauth';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { logger } from '@/lib/logger';
 
 const ISSUER = 'Fator X';
 const BACKUP_CODE_COUNT = 8;
 // Sem 0/O e 1/I/L: código de recuperação é digitado à mão.
 const BACKUP_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+// 10 caracteres sobre 31 símbolos ≈ 49,5 bits por código, contra 39,6 com 8.
+const BACKUP_CODE_LENGTH = 10;
 
 interface TwoFAState {
   enabled: boolean;
@@ -19,6 +22,12 @@ interface TwoFAState {
   hasRecord: boolean;
   lastVerifiedAt: string | null;
   configuredAt: string | null;
+  /**
+   * Não nulo quando a leitura do estado falhou. `hasRecord: false` por falha é
+   * diferente de `hasRecord: false` por ausência de registro: só o segundo
+   * autoriza oferecer a ativação (que sobrescreveria o segredo existente).
+   */
+  error: string | null;
 }
 
 const INACTIVE_STATE: TwoFAState = {
@@ -27,17 +36,47 @@ const INACTIVE_STATE: TwoFAState = {
   hasRecord: false,
   lastVerifiedAt: null,
   configuredAt: null,
+  error: null,
 };
 
-/** Códigos de recuperação via CSPRNG — Math.random não serve para segredos. */
+export const UNKNOWN_2FA_STATE_MESSAGE =
+  'Não foi possível confirmar o estado atual do 2FA. Tente novamente.';
+
+/**
+ * Códigos de recuperação via CSPRNG — Math.random não serve para segredos.
+ *
+ * O `byte % 31` anterior era enviesado: 256 não é múltiplo de 31, então os 8
+ * primeiros símbolos do alfabeto saíam com probabilidade 9/256 e os outros 23
+ * com 8/256. Aqui os bytes >= 248 (o maior múltiplo de 31 abaixo de 256) são
+ * descartados, o que deixa a distribuição uniforme.
+ */
 export function generateBackupCodes(count = BACKUP_CODE_COUNT): string[] {
-  const bytes = new Uint8Array(count * 8);
-  crypto.getRandomValues(bytes);
-  return Array.from({ length: count }, (_, index) =>
-    Array.from(bytes.subarray(index * 8, index * 8 + 8))
-      .map((byte) => BACKUP_ALPHABET[byte % BACKUP_ALPHABET.length])
-      .join(''),
-  );
+  const limite = Math.floor(256 / BACKUP_ALPHABET.length) * BACKUP_ALPHABET.length;
+  const codigos: string[] = [];
+  let buffer = new Uint8Array(0);
+  let cursor = 0;
+
+  const proximoByte = (): number => {
+    if (cursor >= buffer.length) {
+      // Lote folgado: com 8/256 de descarte (bytes 248..255), 64 bytes bastam
+      // para 10 símbolos com margem larga, e o laço repõe se faltar.
+      buffer = new Uint8Array(64);
+      crypto.getRandomValues(buffer);
+      cursor = 0;
+    }
+    return buffer[cursor++];
+  };
+
+  while (codigos.length < count) {
+    let codigo = '';
+    while (codigo.length < BACKUP_CODE_LENGTH) {
+      const byte = proximoByte();
+      if (byte >= limite) continue; // descarta para não enviesar
+      codigo += BACKUP_ALPHABET[byte % BACKUP_ALPHABET.length];
+    }
+    codigos.push(codigo);
+  }
+  return codigos;
 }
 
 export function use2FA() {
@@ -51,8 +90,18 @@ export function use2FA() {
     }
     let active = true;
     (async () => {
-      const { data } = await supabase.rpc('get_my_2fa_status');
+      const { data, error } = await supabase.rpc('get_my_2fa_status');
       if (!active) return;
+      if (error) {
+        // Sem ler o erro, "falhou" e "não tem registro" viravam o mesmo estado —
+        // e a tela oferecia ativar o 2FA de quem já tinha, apagando o segredo.
+        logger.error('[use2FA] falha ao ler o estado do 2FA', { code: error.code });
+        setState({
+          ...INACTIVE_STATE,
+          error: error.message || UNKNOWN_2FA_STATE_MESSAGE,
+        });
+        return;
+      }
       const status = data?.[0] ?? null;
       setState({
         enabled: Boolean(status?.enabled),
@@ -60,6 +109,7 @@ export function use2FA() {
         hasRecord: status !== null,
         lastVerifiedAt: status?.last_verified_at ?? null,
         configuredAt: status?.configured_at ?? null,
+        error: null,
       });
     })();
     return () => {
@@ -95,6 +145,9 @@ export function use2FA() {
   const enable = useCallback(
     async (secret: string, token: string) => {
       if (!user?.id) throw new Error('Not authenticated');
+      // Com o estado desconhecido, ativar sobrescreveria o segredo de quem já
+      // tem 2FA configurado e geraria códigos de recuperação novos.
+      if (state.error) throw new Error(UNKNOWN_2FA_STATE_MESSAGE);
       const backupCodes = generateBackupCodes();
       const { data, error } = await supabase.rpc('enable_my_2fa', {
         _secret: secret,
@@ -111,10 +164,11 @@ export function use2FA() {
         loading: false,
         lastVerifiedAt: verifiedAt,
         configuredAt: previous.configuredAt ?? verifiedAt,
+        error: null,
       }));
       return backupCodes;
     },
-    [user?.id],
+    [user?.id, state.error],
   );
 
   const disable = useCallback(async () => {

@@ -1,13 +1,19 @@
 // Agent Conversational Builder — chat-to-agent via Lovable AI
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/mod.ts';
-import { z } from 'https://esm.sh/zod@3.23.8';
+import { getCorsHeaders, handleCorsPreflight, fetchWithTimeout } from '../_shared/mod.ts';
+import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  authenticateRequest,
+  createAdminClient,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+
+// Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
+// 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.
+const LLM_STREAM_TIMEOUT_MS = 120_000;
 
 const BuilderBodySchema = z
   .object({
@@ -16,13 +22,13 @@ const BuilderBodySchema = z
         z
           .object({
             role: z.enum(['system', 'user', 'assistant', 'tool']),
-            content: z.union([z.string(), z.array(z.record(z.unknown())), z.null()]).optional(),
+            content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(),
           })
           .passthrough(),
       )
       .min(1)
       .max(100),
-    currentAgent: z.record(z.unknown()).nullable().optional(),
+    currentAgent: z.record(z.string(), z.unknown()).nullable().optional(),
   })
   .passthrough();
 
@@ -55,6 +61,25 @@ Deno.serve(async (req) => {
   const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rateResult.allowed) return createRateLimitResponse(rateResult, corsHeaders);
 
+  // Etapas 023 e 039 do docs/qa/04-PLANO.md: a function nao estabelecia quem chamou e
+  // chamava a OpenRouter com a chave do dono. O gate vem antes de ler o payload:
+  // prompt e modelo de uma chamada paga nao sao definidos por desconhecido.
+  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  if (auth.error) return auth.error;
+
+  // Etapa 039: orcamento do workspace antes de gastar, no padrao do llm-gateway
+  // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.
+  const admin = createAdminClient();
+  const { data: budget } = await admin.rpc('check_budget', {
+    p_workspace_id: auth.workspaceId,
+  });
+  if (budget && budget.configured && !budget.allowed) {
+    return new Response(
+      JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+      { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
+  }
+
   try {
     const OPENROUTER_API_KEY = Deno.env.get(AI_API_KEY_ENV);
     if (!OPENROUTER_API_KEY) throw new Error('OPENROUTER_API_KEY not configured');
@@ -76,7 +101,8 @@ Deno.serve(async (req) => {
       ? `\n\nESTADO ATUAL DO AGENTE:\n${JSON.stringify(currentAgent, null, 2)}`
       : '';
 
-    const response = await fetch(AI_CHAT_COMPLETIONS_URL, {
+    const response = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+      timeoutMs: LLM_STREAM_TIMEOUT_MS,
       method: 'POST',
       headers: {
         Authorization: `Bearer ${OPENROUTER_API_KEY}`,
@@ -136,6 +162,13 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
     });
   } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      console.error(`conversational-builder: IA não respondeu em ${LLM_STREAM_TIMEOUT_MS / 1000}s`);
+      return new Response(
+        JSON.stringify({ error: 'A IA demorou demais para responder. Tente novamente.' }),
+        { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
     console.error('conversational-builder error:', e);
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,

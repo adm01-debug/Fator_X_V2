@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "descricao": "Exceções nomeadas ao gate de dependências (scripts/ci/audit-gate.mjs). Cada entrada aceita UMA vulnerabilidade de runtime; `revisar_em` no passado faz o gate falhar, para que a exceção não vire permanente.",
+  "medido_em": "2026-12-03",
+  "excecoes": []
+}

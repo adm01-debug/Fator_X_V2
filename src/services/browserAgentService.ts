@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface BrowserStep {
   step_index: number;
@@ -51,7 +52,7 @@ export const browserAgentService = {
   },
 
   async listSessions(limit = 50): Promise<BrowserSession[]> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseExternal
       .from("browser_sessions")
       .select("*")
       .order("created_at", { ascending: false })
@@ -61,13 +62,13 @@ export const browserAgentService = {
   },
 
   async getSession(id: string): Promise<BrowserSession | null> {
-    const { data, error } = await supabase.from("browser_sessions").select("*").eq("id", id).maybeSingle();
+    const { data, error } = await supabaseExternal.from("browser_sessions").select("*").eq("id", id).maybeSingle();
     if (error) throw error;
     return data as unknown as BrowserSession | null;
   },
 
   async deleteSession(id: string) {
-    const { error } = await supabase.from("browser_sessions").delete().eq("id", id);
+    const { error } = await supabaseExternal.from("browser_sessions").delete().eq("id", id);
     if (error) throw error;
   },
 };

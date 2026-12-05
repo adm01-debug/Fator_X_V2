@@ -3,6 +3,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { CanvasNode, CanvasEdge } from '@/components/workflows/WorkflowCanvas';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -78,8 +79,14 @@ export function useWorkflowPersistence() {
       const config = { nodes, edges };
 
       const syncSteps = async (wfId: string) => {
-        // Delete old steps
-        await supabaseExternal.from('workflow_steps').delete().eq('workflow_id', wfId);
+        // O retorno do delete era descartado: com a RLS recusando, as etapas antigas
+        // ficavam no banco, as novas entravam em cima e o desenho salvo passava a
+        // divergir das etapas que o motor executa.
+        const { error: delErr } = await supabaseExternal
+          .from('workflow_steps')
+          .delete()
+          .eq('workflow_id', wfId);
+        if (delErr) throw delErr;
 
         if (nodes.length === 0) return;
 
@@ -99,9 +106,9 @@ export function useWorkflowPersistence() {
         const { error: stepErr } = await supabaseExternal
           .from('workflow_steps')
           .insert(stepsToInsert);
-        if (stepErr) {
-          logger.error('Failed to sync workflow_steps', { error: stepErr.message });
-        }
+        // Antes so registrava no log: a tela dizia "Canvas salvo!" com as etapas
+        // perdidas. Quem chama decide o que mostrar.
+        if (stepErr) throw stepErr;
       };
 
       if (workflowId) {
@@ -117,22 +124,26 @@ export function useWorkflowPersistence() {
           return null;
         }
 
-        await syncSteps(workflowId);
+        try {
+          await syncSteps(workflowId);
+        } catch (stepErr) {
+          logger.error('Failed to sync workflow_steps', {
+            error: stepErr instanceof Error ? stepErr.message : String(stepErr),
+          });
+          toast.error('Desenho salvo, mas as etapas não foram atualizadas. Tente salvar de novo.');
+          setSaving(false);
+          await fetchWorkflows();
+          return null;
+        }
         toast.success('Canvas salvo!');
         setSaving(false);
         await fetchWorkflows();
         return workflowId;
       }
 
-      // Need workspace_id
-      const { data: memberData } = await supabaseExternal
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-
-      const workspaceId = memberData?.workspace_id;
+      // Etapa 102 do `docs/qa/04-PLANO.md`: o workflow nasce no workspace canonico
+      // do usuario. Sem `order()`, a criacao podia cair em outro workspace dele.
+      const workspaceId = await resolveWorkspaceId(user.id);
       if (!workspaceId) {
         toast.error('Workspace não encontrado');
         setSaving(false);
@@ -154,7 +165,18 @@ export function useWorkflowPersistence() {
 
       const newId = data?.id ?? null;
       if (newId) {
-        await syncSteps(newId);
+        try {
+          await syncSteps(newId);
+        } catch (stepErr) {
+          logger.error('Failed to sync workflow_steps', {
+            error: stepErr instanceof Error ? stepErr.message : String(stepErr),
+          });
+          setSelectedId(newId);
+          toast.error('Workflow criado, mas as etapas não foram gravadas. Salve de novo.');
+          setSaving(false);
+          await fetchWorkflows();
+          return newId;
+        }
         setSelectedId(newId);
       }
 
@@ -210,8 +232,17 @@ export function useWorkflowPersistence() {
 
   const deleteCanvas = useCallback(
     async (workflowId: string) => {
-      // Delete steps first, then workflow
-      await supabaseExternal.from('workflow_steps').delete().eq('workflow_id', workflowId);
+      // Delete steps first, then workflow. Sem checar o erro aqui, a remocao do
+      // workflow seguia e deixava etapas orfas apontando para um id inexistente.
+      const { error: stepsErr } = await supabaseExternal
+        .from('workflow_steps')
+        .delete()
+        .eq('workflow_id', workflowId);
+      if (stepsErr) {
+        toast.error('Erro ao remover as etapas do workflow');
+        logger.error('Failed to delete workflow_steps', { error: stepsErr.message });
+        return false;
+      }
       const { error } = await supabaseExternal.from('workflows').delete().eq('id', workflowId);
       if (error) {
         toast.error('Erro ao deletar workflow');
