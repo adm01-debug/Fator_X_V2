@@ -39,6 +39,16 @@ código, vale o código.
 | `openclaw/`                                  | gateway self-hosted: config template, workspace, scripts, docs                                                        |
 | `.lovable/`                                  | memória/plano do Lovable (gerado pela plataforma, não editar à mão)                                                   |
 
+## Rotas internas (acesso só por URL)
+
+Ferramentas de engenharia que **não** têm entrada na sidebar nem no `CommandPalette`, de propósito:
+expor documentação de design ou simulador de teste ao cliente final é ruído e risco de suporte.
+
+| Rota                                | O que é                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `/docs/typography`                  | Escala tipográfica canônica. Fonte da verdade dos tokens que o gate `nexus-design/no-adhoc-typography` cobra; classes cruas conferidas em `src/index.css` |
+| `/super-cerebro/e2ee-simulacao`     | Roda em massa cenários sintéticos de sync conflitante do `planReconciliation` e diz quais falharam. Tudo no navegador, nada é gravado |
+
 ## Automações (`scripts/`)
 
 | Script                                                            | Para quê                                                                                |
