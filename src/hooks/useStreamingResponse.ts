@@ -61,6 +61,13 @@ const INITIAL_STATE: StreamingState = {
 
 const MAX_RETRIES = 2;
 const RETRY_DELAYS = [1000, 3000]; // exponential backoff
+// Etapa 245: acima disso o stream esta corrompido -- encerrar com erro e melhor
+// que seguir montando uma resposta com pedacos.
+const MAX_LINHAS_ANOMALAS = 5;
+
+/** Erro que nasce no meio da leitura do stream e deve sair dela, nao ser
+ *  reconvertido em token de texto pelo catch do JSON.parse. */
+class ErroDeStream extends Error {}
 
 export function useStreamingResponse() {
   const [state, setState] = useState<StreamingState>(INITIAL_STATE);
@@ -150,6 +157,7 @@ export function useStreamingResponse() {
           let buffer = '';
           let fullText = '';
           let tokenCount = 0;
+          let linhasAnomalas = 0;
 
           const emitEvent = (event: AGUIEvent) => {
             setState(prev => ({ ...prev, events: [...prev.events, event] }));
@@ -246,17 +254,54 @@ export function useStreamingResponse() {
                   }
                 }
               } catch (parseErr) {
-                if (parseErr instanceof Error && parseErr.message !== raw) {
-                  // Re-throw gateway errors
-                  if (parseErr.message.startsWith('All streaming providers failed') || parseErr.message.includes('Stream error')) {
-                    throw parseErr;
-                  }
+                // Etapa 245 do docs/qa/04-PLANO.md (STR-ERR-01): este catch juntava
+                // dois significados -- "esta linha e texto puro, por desenho" e "esta
+                // linha e lixo/erro". A heuristica era a mais permissiva (quando nao
+                // entendo, exibo), entao texto de erro do gateway (HTML de 502, texto
+                // de rate limit, JSON malformado) aparecia como se o agente tivesse
+                // dito aquilo. Como o buffer acima agora funciona, uma linha legitima
+                // nunca chega partida: fora dos formatos conhecidos, e anomalia.
+                // Erro do proprio protocolo/gateway lancado DENTRO do try acima:
+                // repassa. (O try envolve o bloco todo, nao so o JSON.parse --
+                // sem este teste, o que lancamos aqui voltaria para ca.)
+                if (parseErr instanceof ErroDeStream) throw parseErr;
+
+                // O `try` cobre mais que o `JSON.parse`: o evento de erro do gateway
+                // chega como `throw new Error(parsed.error)` la dentro. So esses
+                // erros devem sair daqui; `SyntaxError` e linha ilegivel e segue
+                // para a classificacao abaixo.
+                if (
+                  parseErr instanceof Error &&
+                  !(parseErr instanceof SyntaxError) &&
+                  parseErr.message !== raw
+                ) {
+                  throw parseErr;
                 }
-                // Non-JSON SSE line, treat as raw text token
-                fullText += raw;
-                tokenCount++;
-                setState(prev => ({ ...prev, text: fullText, tokens: tokenCount }));
-                options?.onToken?.(raw);
+
+                const linha = raw.trim();
+                if (!linha) return;
+
+                // Formas reconheciveis de erro do gateway: lancam em vez de exibir.
+                const pareceErroDeGateway =
+                  linha.startsWith('<') ||
+                  linha.startsWith('{"error') ||
+                  /\b(?:4\d{2}|5\d{2})\b.*\b(?:error|Error|ERRO)\b/.test(linha) ||
+                  /\b(?:error|Error)\b.*\b(?:4\d{2}|5\d{2})\b/.test(linha);
+                if (pareceErroDeGateway) {
+                  throw new ErroDeStream(`Erro do gateway ao transmitir a resposta: ${linha.slice(0, 200)}`);
+                }
+
+                // Anomalia: registra e segue. Nao concatena no texto do agente.
+                linhasAnomalas += 1;
+                logger.warn('[streaming] linha SSE nao reconhecida, ignorada', {
+                  linha: linha.slice(0, 200),
+                  ocorrencias: linhasAnomalas,
+                });
+                if (linhasAnomalas >= MAX_LINHAS_ANOMALAS) {
+                  throw new ErroDeStream(
+                    'A resposta do agente chegou corrompida. Tente novamente.',
+                  );
+                }
               }
             }
           }
