@@ -1,5 +1,5 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: row/card click mirrors a primary action available elsewhere ; visual caption for composite/custom control ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 import type { SandboxConfig, SandboxRuntime } from '@/components/workflows/SandboxExecutionPanel';
+import { useId } from 'react';
 import { handleKeyboardClick } from '@/lib/a11y';
 
 const RUNTIME_OPTIONS: Array<{
@@ -86,15 +86,20 @@ interface SandboxConfigTabProps {
 }
 
 export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
+  const runtimeLabelId = useId();
+  const limitesLabelId = useId();
   return (
     <div className="pt-4 space-y-4">
       <div className="space-y-2">
         {}
-        <label className="text-meta text-muted-foreground font-medium">Runtime</label>
-        <div className="grid grid-cols-2 gap-2">
+        <span id={runtimeLabelId} className="text-meta text-muted-foreground font-medium">
+          Runtime
+        </span>
+        <div role="radiogroup" aria-labelledby={runtimeLabelId} className="grid grid-cols-2 gap-2">
           {RUNTIME_OPTIONS.map((rt) => (
             <div
-              role="button"
+              role="radio"
+              aria-checked={config.runtime === rt.id}
               tabIndex={0}
               onKeyDown={handleKeyboardClick}
               key={rt.id}
@@ -115,9 +120,11 @@ export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
       </div>
 
       {config.runtime !== 'none' && (
-        <div className="space-y-3">
+        <div role="group" aria-labelledby={limitesLabelId} className="space-y-3">
           {}
-          <label className="text-meta text-muted-foreground font-medium">Limites de Recursos</label>
+          <span id={limitesLabelId} className="text-meta text-muted-foreground font-medium">
+            Limites de Recursos
+          </span>
           <SliderField
             label="CPU"
             value={config.cpuLimit}
