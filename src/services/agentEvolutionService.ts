@@ -84,11 +84,12 @@ export async function updateSkillOutcome(
     name = name ?? (skill.skill_name as string);
     agent = agent ?? (skill.agent_id as string);
   }
-  await supabaseExternal.rpc('record_agent_skill_outcome', {
+  const { error: outcomeError } = await supabaseExternal.rpc('record_agent_skill_outcome', {
     p_agent_id: agent,
     p_skill_name: name,
     p_success: success,
   });
+  if (outcomeError) throw outcomeError;
 }
 
 // Self-reflection: analyze traces and generate evolution report

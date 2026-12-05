@@ -137,13 +137,14 @@ export async function recordUsage(instanceId: string): Promise<void> {
     .select('usage_count')
     .eq('id', instanceId)
     .single();
-  await supabaseExternal
+  const { error: usageError } = await supabaseExternal
     .from('connector_instances')
     .update({
       usage_count: (existing?.usage_count ?? 0) + 1,
       last_used_at: new Date().toISOString(),
     })
     .eq('id', instanceId);
+  if (usageError) throw usageError;
 }
 
 /* ── Health Checks ── */

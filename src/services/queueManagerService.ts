@@ -221,7 +221,7 @@ export async function completeItem(itemId: string, result: Record<string, unknow
         queue.avg_processing_ms > 0
           ? (queue.avg_processing_ms * queue.processed_count + (durationMs ?? 0)) / newCount
           : (durationMs ?? 0);
-      await supabaseExternal
+      const { error: queueError } = await supabaseExternal
         .from('task_queues')
         .update({
           current_size: Math.max(0, queue.current_size - 1),
@@ -230,6 +230,7 @@ export async function completeItem(itemId: string, result: Record<string, unknow
           updated_at: now.toISOString(),
         })
         .eq('id', item.queue_id);
+      if (queueError) throw queueError;
     }
   }
 }
@@ -256,8 +257,8 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
   if (error) throw error;
   if (newStatus === 'dead_letter' && item?.queue_id) {
     const queue = await getQueue(item.queue_id);
-    if (queue)
-      await supabaseExternal
+    if (queue) {
+      const { error: queueError } = await supabaseExternal
         .from('task_queues')
         .update({
           current_size: Math.max(0, queue.current_size - 1),
@@ -265,6 +266,8 @@ export async function failItem(itemId: string, errorMsg: string): Promise<void> 
           updated_at: new Date().toISOString(),
         })
         .eq('id', item.queue_id);
+      if (queueError) throw queueError;
+    }
   }
 }
 

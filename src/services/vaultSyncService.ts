@@ -156,6 +156,7 @@ export async function importVaultZip(
   for (let i = 0; i < rows.length; i += 100) {
     const batch = rows.slice(i, i + 100);
     const { error } = await supabaseExternal.from("notebook_notes").insert(batch);
+    // GUARD: best-effort — o erro vai para result.errors, que a UI exibe.
     if (error) {
       result.errors.push(`Lote ${i}: ${error.message}`);
       result.skipped += batch.length;
