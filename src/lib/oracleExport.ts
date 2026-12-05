@@ -1,11 +1,18 @@
 import type { OracleResult } from '@/stores/oracleStore';
-import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
+import type { jsPDF as JsPDFType } from 'jspdf';
 
-type AutoTableDoc = jsPDF & {
+export { downloadText } from './downloadText';
+
+type AutoTableDoc = JsPDFType & {
   autoTable: (options: Record<string, unknown>) => void;
   lastAutoTable: { finalY: number };
 };
+
+// jspdf (~370 KB) carrega só quando o usuário pede o PDF, nunca no boot.
+async function novoDoc(): Promise<AutoTableDoc> {
+  const [{ jsPDF }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  return new jsPDF() as AutoTableDoc;
+}
 
 // ═══ MARKDOWN EXPORT ═══
 
@@ -129,14 +136,14 @@ export function exportToJson(
 
 // ═══ PDF EXPORT ═══
 
-export function exportToPdf(
+export async function exportToPdf(
   query: string,
   results: OracleResult,
   presetName: string,
   mode: string,
   chairmanModel: string,
 ) {
-  const doc = new jsPDF() as AutoTableDoc;
+  const doc = await novoDoc();
   const date = new Date().toLocaleString('pt-BR');
 
   // Header
@@ -235,16 +242,4 @@ export function exportToPdf(
   }
 
   doc.save(`oraculo_auditoria_${Date.now()}.pdf`);
-}
-
-// ═══ DOWNLOAD HELPERS ═══
-
-export function downloadText(content: string, filename: string, mime = 'text/markdown') {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }

@@ -20,7 +20,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
-import { downloadText } from '@/lib/oracleExport';
+import { downloadText } from '@/lib/downloadText';
 
 const SDK_VERSIONS = [
   {
