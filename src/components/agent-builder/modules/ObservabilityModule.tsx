@@ -392,14 +392,15 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const recarregar = refetch;
 
   // Load prompt versions for selection
-  const { data: versions = [] } = useQuery({
+  const { data: versionsResult } = useQuery({
     queryKey: ['prompt_versions_for_ab', agentId],
     queryFn: async () => {
-      if (!agentId) return [];
-      return listPromptVersions(agentId);
+      if (!agentId) return { data: [], total: 0 };
+      return listPromptVersions(agentId, 100);
     },
     enabled: !!agentId,
   });
+  const versions = versionsResult?.data ?? [];
 
   const handleCreate = async () => {
     if (!testName.trim()) {

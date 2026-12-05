@@ -74,13 +74,14 @@ export default function KnowledgePage() {
   const queryClient = useQueryClient();
 
   const {
-    data: knowledgeBases = [],
+    data: kbsResult,
     isLoading,
     refetch,
   } = useQuery({
     queryKey: ['knowledge_bases'],
-    queryFn: listKnowledgeBases,
+    queryFn: () => listKnowledgeBases(),
   });
+  const knowledgeBases = kbsResult?.data ?? [];
 
   // O painel de filtros só aparece quando pedido; sem filtro ativo a lista
   // continua sendo a mesma de antes (nome + busca).
@@ -587,10 +588,11 @@ export default function KnowledgePage() {
 }
 
 function VectorIndexesStatus() {
-  const { data: indexes = [] } = useQuery({
+  const { data: indexesResult } = useQuery({
     queryKey: ['vector_indexes'],
-    queryFn: listVectorIndexes,
+    queryFn: () => listVectorIndexes(),
   });
+  const indexes = indexesResult?.data ?? [];
 
   const { data: chunkStats } = useQuery({
     queryKey: ['chunk_embedding_stats'],

@@ -36,40 +36,63 @@ export async function searchL0(query: string, collectionId?: string, limit = 20)
   return (data ?? []) as unknown as ContextTier[];
 }
 
+/**
+ * Lote de ids por requisição. O PostgREST monta o `.in()` na URL; com algumas
+ * centenas de ids a URL estoura o limite do servidor e volta 414 — a busca
+ * semântica falha inteira. Fatiar mantém o resultado completo (a união dos
+ * lotes é o conjunto pedido) e torna o 414 impossível.
+ */
+const ID_BATCH = 200;
+
+async function fetchChunksByIds(
+  chunkIds: string[],
+  columns: string,
+): Promise<Array<Record<string, unknown>>> {
+  const unique = Array.from(new Set(chunkIds.filter((id) => typeof id === 'string' && id.length > 0)));
+  if (unique.length === 0) return [];
+
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length; i += ID_BATCH) {
+    batches.push(unique.slice(i, i + ID_BATCH));
+  }
+  const results = await Promise.all(
+    batches.map(async (batch) => {
+      const { data, error } = await supabaseExternal.from('chunks').select(columns).in('id', batch);
+      if (error) throw error;
+      return (data ?? []) as unknown as Array<Record<string, unknown>>;
+    }),
+  );
+  // `flat()` preserva todos os itens; a ordem entre lotes não importa para um
+  // contexto de RAG, mas a união dos conjuntos tem de ser exatamente a pedida.
+  return results.flat();
+}
+
+function toTier(
+  c: Record<string, unknown>,
+  incluirConteudo: boolean,
+): ContextTier {
+  const content = (c.content as string) ?? '';
+  return {
+    chunk_id: String(c.id ?? ''),
+    document_id: (c.document_id as string) ?? '',
+    collection_id: ((c.metadata as Record<string, unknown>)?.collection_id as string) ?? '',
+    l0_abstract: content.substring(0, 200),
+    l1_overview: content.substring(0, 2000),
+    l2_content: incluirConteudo ? content : '',
+    token_count: (c.token_count as number) ?? 0,
+  };
+}
+
 // Phase 2: Load L1 overviews for top-K results (planning phase)
 export async function loadL1(chunkIds: string[]): Promise<ContextTier[]> {
-  const { data, error } = await supabaseExternal
-    .from('chunks')
-    .select('id, document_id, token_count, content, metadata')
-    .in('id', chunkIds);
-  if (error) throw error;
-  return (data ?? []).map(c => ({
-    chunk_id: c.id,
-    document_id: c.document_id ?? '',
-    collection_id: ((c.metadata as Record<string, unknown>)?.collection_id as string) ?? '',
-    l0_abstract: (c.content ?? '').substring(0, 200),
-    l1_overview: (c.content ?? '').substring(0, 2000),
-    l2_content: '',
-    token_count: c.token_count ?? 0,
-  }));
+  const rows = await fetchChunksByIds(chunkIds, 'id, document_id, token_count, content, metadata');
+  return rows.map((c) => toTier(c, false));
 }
 
 // Phase 3: Load L2 full content for final context (only what's needed)
 export async function loadL2(chunkIds: string[]): Promise<ContextTier[]> {
-  const { data, error } = await supabaseExternal
-    .from('chunks')
-    .select('id, document_id, content, token_count, metadata')
-    .in('id', chunkIds);
-  if (error) throw error;
-  return (data ?? []).map(c => ({
-    chunk_id: c.id,
-    document_id: c.document_id ?? '',
-    collection_id: ((c.metadata as Record<string, unknown>)?.collection_id as string) ?? '',
-    l0_abstract: (c.content ?? '').substring(0, 200),
-    l1_overview: (c.content ?? '').substring(0, 2000),
-    l2_content: c.content ?? '',
-    token_count: c.token_count ?? 0,
-  }));
+  const rows = await fetchChunksByIds(chunkIds, 'id, document_id, content, token_count, metadata');
+  return rows.map((c) => toTier(c, true));
 }
 
 // Tiered search: L0 filter → L1 plan → L2 detail (saves ~80% tokens)

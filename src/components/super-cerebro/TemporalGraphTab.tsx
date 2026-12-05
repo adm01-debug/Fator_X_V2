@@ -172,13 +172,17 @@ export function TemporalGraphTab() {
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">
             {snapshot?.total_memories ?? 0}
+            {(snapshot?.parcial ?? false) && (
+              <span className="ml-1 text-nexus-amber" title="O período tem mais registros do que o teto de varredura; os totais são parciais.">
+                ~
+              </span>
+            )}
           </p>
         </div>
         <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Chunks</p>
           <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
-        </div>
-        <div className="nexus-card text-center py-3">
+        </div>        <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" />

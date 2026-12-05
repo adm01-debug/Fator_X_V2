@@ -28,7 +28,18 @@ export interface TemporalSnapshot {
   oldest_at: string | null;
   newest_at: string | null;
   velocity_per_day: number;
+  /** true quando o período tinha mais registros do que o teto de varredura:
+   *  os totais e a série temporal são parciais (a tela precisa avisar). */
+  parcial: boolean;
 }
+
+/**
+ * Teto de linhas lidas por consulta de janela. Os gráficos agregam por
+ * intervalo de tempo, então a consulta não pode paginar (a série sairia
+ * cortada em pedaços). O teto limita o custo e o `count: 'exact'` sinaliza
+ * quando ele foi atingido. A correção definitiva é uma RPC de agregação.
+ */
+const WINDOW_SCAN_CAP = 5000;
 
 const WINDOW_TO_DAYS: Record<TemporalWindow, number> = {
   '1h': 1 / 24,
@@ -75,15 +86,20 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     oldest_at: null,
     newest_at: null,
     velocity_per_day: 0,
+    parcial: false,
   };
 
   try {
-    // Fetch memories within the window
-    const { data: memData, error: memErr } = await supabaseExternal
+    // Fetch memories within the window. Os gráficos agregam por janela de tempo,
+    // então a consulta precisa de todo o período. O teto evita puxar a base
+    // inteira para a memória do navegador; `count: 'exact'` revela quando ele
+    // foi atingido, e a tela avisa que os números são parciais.
+    const { data: memData, error: memErr, count: memCount } = await supabaseExternal
       .from('agent_memories')
-      .select('id, created_at, relevance_score')
+      .select('id, created_at, relevance_score', { count: 'exact' })
       .gte('created_at', sinceIso)
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: true })
+      .range(0, WINDOW_SCAN_CAP - 1);
 
     if (memErr) {
       logger.error('temporal memories query failed', { error: memErr.message });
@@ -91,19 +107,22 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     }
 
     const memories = (memData ?? []) as Array<{ id: string; created_at: string; relevance_score: number | null }>;
+    const memoriesTruncated = (memCount ?? memories.length) > memories.length;
 
     // Fetch chunks within the window
-    const { data: chunkData, error: chunkErr } = await supabaseExternal
+    const { data: chunkData, error: chunkErr, count: chunkCount } = await supabaseExternal
       .from('chunks')
-      .select('id, created_at')
+      .select('id, created_at', { count: 'exact' })
       .gte('created_at', sinceIso)
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: true })
+      .range(0, WINDOW_SCAN_CAP - 1);
 
     if (chunkErr) {
       logger.error('temporal chunks query failed', { error: chunkErr.message });
     }
 
     const chunks = (chunkData ?? []) as Array<{ id: string; created_at: string }>;
+    const chunksTruncated = (chunkCount ?? chunks.length) > chunks.length;
 
     // Bucketize
     const { sizeMs } = bucketSizeForWindow(window);
@@ -170,6 +189,7 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
       oldest_at: oldestAt,
       newest_at: newestAt,
       velocity_per_day: Number(velocity.toFixed(2)),
+      parcial: memoriesTruncated || chunksTruncated,
     };
   } catch (e) {
     logger.error('temporal snapshot threw', { error: e instanceof Error ? e.message : String(e) });

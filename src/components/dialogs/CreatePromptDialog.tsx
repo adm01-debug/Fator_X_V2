@@ -71,7 +71,7 @@ export function CreatePromptDialog({
       const user = await getAuthUser();
       if (!user) throw new Error('Não autenticado');
 
-      const versions = await listPromptVersions(result.data.agentId);
+      const { data: versions } = await listPromptVersions(result.data.agentId);
       const nextVersion = (versions[0]?.version || 0) + 1;
 
       await createPromptVersion({
