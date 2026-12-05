@@ -258,23 +258,6 @@ export function OracleInputArea() {
         </div>
       )}
 
-      {store.error && !store.isRunning && (
-        <div className="mt-4 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="h-4 w-4 text-destructive" />
-            <p className="text-meta text-destructive font-medium">{store.error}</p>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 text-meta font-bold uppercase gap-1.5 text-destructive hover:bg-destructive/10"
-            onClick={() => store.submitQuery()}
-          >
-            <RotateCcw className="h-3 w-3" /> Tentar Novamente
-          </Button>
-        </div>
-      )}
-
       {/* Submit */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
         <div className="flex items-center gap-2">
@@ -289,7 +272,7 @@ export function OracleInputArea() {
         </div>
         <div className="flex items-center gap-3">
           <Button
-            onClick={store.submitQuery}
+            onClick={() => store.submitQuery()}
             disabled={store.isRunning || !store.query.trim()}
             className="nexus-gradient-bg text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           >

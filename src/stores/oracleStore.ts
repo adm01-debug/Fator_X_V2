@@ -13,6 +13,12 @@ export type {
   OracleResult,
 } from './types/oracleTypes';
 import type { OracleMode, OracleResult } from './types/oracleTypes';
+
+/**
+ * Etapa 243: teto de re-tentativas automaticas. O plano pede uma tentativa extra
+ * (o comentario original dizia "once"); o teto fica nomeado para quem quiser mudar.
+ */
+const MAX_TENTATIVAS_AUTOMATICAS = 1;
 export { ORACLE_MODES, ORACLE_PRESETS } from './presets/oraclePresets';
 import { ORACLE_MODES, ORACLE_PRESETS } from './presets/oraclePresets';
 
@@ -46,7 +52,11 @@ interface OracleStore {
   setChairmanModel: (m: string) => void;
   setChairmanSelection: (s: 'auto' | 'manual') => void;
   setCustomGuardrails: (g: string) => void;
-  submitQuery: () => Promise<void>;
+  /**
+   * `attempt` conta as re-tentativas automaticas ja feitas nesta cadeia. Nasce
+   * com 0 a cada acao do usuario e morre com a cadeia (etapa 243).
+   */
+  submitQuery: (attempt?: number) => Promise<void>;
   cancelQuery: () => void;
   clearResults: () => void;
   replayEntry: (entry: OracleResult) => Promise<void>;
@@ -144,7 +154,7 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
     });
   },
 
-  submitQuery: async () => {
+  submitQuery: async (attempt = 0) => {
     const { query, selectedPreset, mode, enableThinking, chairmanModel, customGuardrails } = get();
     if (!query.trim()) return;
 
@@ -274,15 +284,34 @@ export const useOracleStore = create<OracleStore>((set, get) => ({
         abortController: null,
       });
 
-      // Auto-retry once for network errors or transient 500s
-      if (
+      // Etapa 243 do docs/qa/04-PLANO.md (ORA-RETRY-01): o comentario dizia "once"
+      // e o codigo nao fazia isso — cada falha reagendava a si mesma, 20 req/min
+      // para sempre enquanto o servico estivesse fora, gastando token a cada volta.
+      // O teto vem por parametro: morre com a cadeia de chamadas e nao precisa de
+      // reset no store.
+      const transitório =
         msg.includes('fetch') ||
         msg.includes('network') ||
         msg.includes('502') ||
-        msg.includes('503')
-      ) {
-        toast.info('Erro de conexão ou timeout. Tentando novamente em 3 segundos...');
-        setTimeout(() => get().submitQuery(), 3000);
+        msg.includes('503');
+
+      if (transitório && attempt < MAX_TENTATIVAS_AUTOMATICAS) {
+        const espera = 2000 * 2 ** attempt;
+        toast.info(
+          `Erro de conexão ou timeout. Tentando novamente em ${Math.round(espera / 1000)} segundos...`,
+        );
+        setTimeout(() => {
+          // O usuario pode ter cancelado, iniciado outra consulta ou desmontado a
+          // tela nesses segundos: nao re-tenta por cima de nenhum dos tres.
+          const agora = get();
+          if (agora.isRunning || agora.abortController) return;
+          void get().submitQuery(attempt + 1);
+        }, espera);
+      } else if (transitório) {
+        // Teto atingido: a mensagem nao pode continuar prometendo nova tentativa.
+        toast.error('Não foi possível concluir: o serviço do Oráculo está indisponível.', {
+          description: 'Tente novamente em alguns instantes.',
+        });
       }
     }
   },

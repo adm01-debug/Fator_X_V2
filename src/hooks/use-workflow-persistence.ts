@@ -69,7 +69,14 @@ export function useWorkflowPersistence() {
   }, [fetchWorkflows]);
 
   const saveCanvas = useCallback(
-    async (name: string, nodes: CanvasNode[], edges: CanvasEdge[], workflowId?: string | null) => {
+    async (
+      name: string,
+      nodes: CanvasNode[],
+      edges: CanvasEdge[],
+      workflowId?: string | null,
+      // Etapa 242: o autosave nao pode notificar como save manual.
+      opcoes: { silencioso?: boolean } = {},
+    ) => {
       if (!user) {
         toast.error('Faça login para salvar');
         return null;
@@ -135,7 +142,7 @@ export function useWorkflowPersistence() {
           await fetchWorkflows();
           return null;
         }
-        toast.success('Canvas salvo!');
+        if (!opcoes.silencioso) toast.success('Canvas salvo!');
         setSaving(false);
         await fetchWorkflows();
         return workflowId;
