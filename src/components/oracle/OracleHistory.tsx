@@ -67,8 +67,8 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
     toast.success('Markdown exportado!');
   };
 
-  const handleExportPdf = (entry: OracleHistoryEntry) => {
-    exportToPdf(
+  const handleExportPdf = async (entry: OracleHistoryEntry) => {
+    await exportToPdf(
       entry.query,
       entry.results,
       entry.preset_name || entry.preset_id,

@@ -45,8 +45,8 @@ export function OracleResultsPanel() {
     toast.success('JSON exportado!');
   };
 
-  const handleExportPdf = () => {
-    exportToPdf(
+  const handleExportPdf = async () => {
+    await exportToPdf(
       store.query,
       results,
       currentPreset?.name || store.selectedPreset,
