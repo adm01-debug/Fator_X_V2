@@ -12,7 +12,6 @@
  *  - Import ignora arquivos fora de `.md` e maiores que 2MB
  */
 
-import JSZip from 'jszip';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { NotebookNote } from '@/services/notesService';
 import { parseFrontmatter } from '@/lib/frontmatter';
@@ -59,6 +58,7 @@ export async function exportNotebookToVault(
   if (error) throw error;
 
   const notes = (data ?? []) as NotebookNote[];
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const folder = zip.folder(sanitizeFilename(notebookName, collectionId)) ?? zip;
   const usedNames = new Map<string, number>();
@@ -105,6 +105,7 @@ export async function importVaultZip(
   collectionId: string,
   createdBy: string | null,
 ): Promise<ImportResult> {
+  const { default: JSZip } = await import('jszip');
   const zip = await JSZip.loadAsync(file);
   const result: ImportResult = { imported: 0, skipped: 0, errors: [] };
   const rows: Array<{

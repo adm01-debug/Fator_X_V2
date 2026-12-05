@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import {
   Smartphone,
   Apple,
@@ -17,7 +17,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { QRCodeSVG } from 'qrcode.react';
+const QRCodeSVG = lazy(() =>
+  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
+);
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { downloadText } from '@/lib/downloadText';
@@ -294,7 +296,13 @@ dependencies:
               </div>
               <div className="flex flex-col items-center gap-2 pt-2">
                 <div className="p-3 bg-white rounded-md">
-                  <QRCodeSVG value={deepLink} size={160} level="M" />
+                  <Suspense
+                    fallback={
+                      <div style={{ width: 160, height: 160 }} aria-label="Gerando QR code…" />
+                    }
+                  >
+                    <QRCodeSVG value={deepLink} size={160} level="M" />
+                  </Suspense>
                 </div>
                 <code className="text-meta text-muted-foreground break-all text-center max-w-full">
                   {deepLink}
