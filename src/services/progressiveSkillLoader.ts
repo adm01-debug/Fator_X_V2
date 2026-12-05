@@ -403,7 +403,7 @@ export async function hydrateSkillsFromDB(): Promise<number> {
  */
 export async function syncSkillToDB(skill: Skill): Promise<void> {
   try {
-    await supabaseExternal.from('agent_skills').upsert({
+    const { error } = await supabaseExternal.from('agent_skills').upsert({
       id: skill.id,
       skill_name: skill.name,
       description: skill.description,
@@ -411,7 +411,13 @@ export async function syncSkillToDB(skill: Skill): Promise<void> {
       source_trace_id: null,
       updated_at: new Date().toISOString(),
     });
-  } catch {
-    // Best-effort persistence — in-memory registry is the source of truth
+    if (error) throw new Error(error.message);
+  } catch (e: unknown) {
+    // Best-effort persistence — in-memory registry is the source of truth,
+    // mas a falha precisa aparecer no log em vez de sumir.
+    logger.error('[skillLoader] Falha ao sincronizar skill no banco', {
+      skillId: skill.id,
+      error: e instanceof Error ? e.message : String(e),
+    });
   }
 }

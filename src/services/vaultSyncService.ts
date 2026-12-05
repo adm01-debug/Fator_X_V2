@@ -12,26 +12,26 @@
  *  - Import ignora arquivos fora de `.md` e maiores que 2MB
  */
 
-import JSZip from "jszip";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import type { NotebookNote } from "@/services/notesService";
-import { parseFrontmatter } from "@/lib/frontmatter";
+import JSZip from 'jszip';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import type { NotebookNote } from '@/services/notesService';
+import { parseFrontmatter } from '@/lib/frontmatter';
 
 // eslint-disable-next-line no-control-regex
 const INVALID_FS_CHARS = /[\\/:*?"<>|\x00-\x1f]/g;
 const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB por nota
 
 export function sanitizeFilename(title: string, fallbackId: string): string {
-  const cleaned = (title ?? "").trim().replace(INVALID_FS_CHARS, "_").slice(0, 120);
+  const cleaned = (title ?? '').trim().replace(INVALID_FS_CHARS, '_').slice(0, 120);
   if (!cleaned) return `sem-titulo-${fallbackId.slice(0, 8)}`;
   return cleaned;
 }
 
 function ensureFrontmatter(note: NotebookNote): string {
-  const { data, body, present } = parseFrontmatter(note.body_md ?? "");
+  const { data, body, present } = parseFrontmatter(note.body_md ?? '');
   const merged = {
     ...data,
-    tags: Array.isArray(data.tags) ? data.tags : note.tags ?? [],
+    tags: Array.isArray(data.tags) ? data.tags : (note.tags ?? []),
     created: note.created_at,
     updated: note.updated_at,
     archived: note.is_archived || undefined,
@@ -39,12 +39,12 @@ function ensureFrontmatter(note: NotebookNote): string {
   const yaml = Object.entries(merged)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {
-      if (Array.isArray(v)) return `${k}: [${v.map((x) => JSON.stringify(x)).join(", ")}]`;
-      if (typeof v === "string") return `${k}: ${JSON.stringify(v)}`;
+      if (Array.isArray(v)) return `${k}: [${v.map((x) => JSON.stringify(x)).join(', ')}]`;
+      if (typeof v === 'string') return `${k}: ${JSON.stringify(v)}`;
       return `${k}: ${String(v)}`;
     })
-    .join("\n");
-  return `---\n${yaml}\n---\n${present ? body : (note.body_md ?? "")}`;
+    .join('\n');
+  return `---\n${yaml}\n---\n${present ? body : (note.body_md ?? '')}`;
 }
 
 export async function exportNotebookToVault(
@@ -52,9 +52,9 @@ export async function exportNotebookToVault(
   notebookName: string,
 ): Promise<Blob> {
   const { data, error } = await supabaseExternal
-    .from("notebook_notes")
-    .select("*")
-    .eq("collection_id", collectionId)
+    .from('notebook_notes')
+    .select('*')
+    .eq('collection_id', collectionId)
     .limit(5000);
   if (error) throw error;
 
@@ -72,10 +72,10 @@ export async function exportNotebookToVault(
   }
 
   folder.file(
-    "_vault.json",
+    '_vault.json',
     JSON.stringify(
       {
-        source: "Nexus Super Cérebro",
+        source: 'Nexus Super Cérebro',
         exported_at: new Date().toISOString(),
         notebook_id: collectionId,
         notebook_name: notebookName,
@@ -87,8 +87,8 @@ export async function exportNotebookToVault(
   );
 
   return zip.generateAsync({
-    type: "blob",
-    compression: "DEFLATE",
+    type: 'blob',
+    compression: 'DEFLATE',
     compressionOptions: { level: 6 },
   });
 }
@@ -118,12 +118,12 @@ export async function importVaultZip(
   }> = [];
 
   const entries = Object.values(zip.files).filter(
-    (e) => !e.dir && e.name.toLowerCase().endsWith(".md"),
+    (e) => !e.dir && e.name.toLowerCase().endsWith('.md'),
   );
 
   for (const entry of entries) {
     try {
-      const raw = await entry.async("string");
+      const raw = await entry.async('string');
       if (raw.length > MAX_FILE_BYTES) {
         result.skipped++;
         result.errors.push(`${entry.name}: arquivo excede 2MB`);
@@ -131,11 +131,11 @@ export async function importVaultZip(
       }
       const { data, body } = parseFrontmatter(raw);
       const title =
-        (typeof data.title === "string" && data.title.trim()) ||
-        entry.name.split("/").pop()!.replace(/\.md$/i, "") ||
-        "Sem título";
+        (typeof data.title === 'string' && data.title.trim()) ||
+        entry.name.split('/').pop()!.replace(/\.md$/i, '') ||
+        'Sem título';
       const tags = Array.isArray(data.tags)
-        ? data.tags.filter((t): t is string => typeof t === "string")
+        ? data.tags.filter((t): t is string => typeof t === 'string')
         : [];
       rows.push({
         workspace_id: workspaceId,
@@ -155,7 +155,8 @@ export async function importVaultZip(
   // Inserção em batches de 100 para respeitar limites do PostgREST
   for (let i = 0; i < rows.length; i += 100) {
     const batch = rows.slice(i, i + 100);
-    const { error } = await supabaseExternal.from("notebook_notes").insert(batch);
+    const { error } = await supabaseExternal.from('notebook_notes').insert(batch);
+    // GUARD: best-effort — o erro vai para result.errors, que a UI exibe.
     if (error) {
       result.errors.push(`Lote ${i}: ${error.message}`);
       result.skipped += batch.length;
@@ -168,7 +169,7 @@ export async function importVaultZip(
 
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
+  const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);

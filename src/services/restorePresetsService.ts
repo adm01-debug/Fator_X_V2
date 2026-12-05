@@ -44,15 +44,18 @@ export async function listRestorePresets(): Promise<RestorePreset[]> {
  * (a UNIQUE INDEX parcial bloquearia a inserção caso contrário).
  */
 export async function createRestorePreset(input: RestorePresetInput): Promise<RestorePreset> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Você precisa estar autenticado.');
 
   if (input.is_default) {
-    await supabaseExternal
+    const { error: clearError } = await supabaseExternal
       .from('restore_field_presets')
       .update({ is_default: false })
       .eq('user_id', user.id)
       .eq('is_default', true);
+    if (clearError) throw clearError;
   }
 
   const { data, error } = await supabaseExternal
@@ -76,15 +79,18 @@ export async function createRestorePreset(input: RestorePresetInput): Promise<Re
 
 /** Marca um preset como default (zera o anterior numa única transação lógica). */
 export async function setDefaultRestorePreset(presetId: string): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Você precisa estar autenticado.');
 
   // Limpa default anterior — RLS garante que só toca em linhas próprias.
-  await supabaseExternal
+  const { error: clearError } = await supabaseExternal
     .from('restore_field_presets')
     .update({ is_default: false })
     .eq('user_id', user.id)
     .eq('is_default', true);
+  if (clearError) throw clearError;
 
   const { error } = await supabaseExternal
     .from('restore_field_presets')

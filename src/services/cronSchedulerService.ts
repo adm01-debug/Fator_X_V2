@@ -366,10 +366,11 @@ export async function recordExecution(
         n.setSeconds(n.getSeconds() + schedule.interval_seconds);
         updatePayload.next_run_at = n.toISOString();
       }
-      await supabaseExternal
+      const { error: scheduleError } = await supabaseExternal
         .from('cron_schedules')
         .update(asJson(updatePayload))
         .eq('id', scheduleId);
+      if (scheduleError) throw scheduleError;
     }
   }
   return data as ScheduleExecution;

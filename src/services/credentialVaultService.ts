@@ -73,13 +73,14 @@ async function logAudit(
   details: Record<string, unknown>,
 ): Promise<void> {
   try {
-    await supabaseExternal.from('credential_audit_logs').insert({
+    const { error } = await supabaseExternal.from('credential_audit_logs').insert({
       credential_id: credentialId,
       action,
       actor_id: actorId,
       actor_type: actorType,
       details: asJson(details),
     });
+    if (error) throw new Error(error.message);
   } catch (e: unknown) {
     logger.error('[credentialVault] Audit log failed:', e instanceof Error ? e.message : String(e));
   }
@@ -158,10 +159,18 @@ export async function getCredential(
     await supabaseExternal.from('credential_vault').update({ status: 'expired' }).eq('id', id);
     throw new Error('Credential has expired');
   }
-  await supabaseExternal
+  const { error: accessCountError } = await supabaseExternal
     .from('credential_vault')
     .update({ access_count: entry.access_count + 1, last_accessed_at: new Date().toISOString() })
     .eq('id', id);
+  if (accessCountError) {
+    // GUARD: best-effort deliberado (telemetria) — não bloqueia o uso da credencial,
+    // mas não pode sumir sem log.
+    logger.error('[credentialVault] Falha ao registrar acesso', {
+      credentialId: id,
+      error: accessCountError.message,
+    });
+  }
   await logAudit(id, 'accessed', requesterId ?? null, requesterType, {});
   return decryptData(entry.encrypted_data);
 }

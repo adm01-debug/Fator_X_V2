@@ -77,6 +77,7 @@ export async function applyReclassification(
 
       const { data, error } = await query.select('id');
 
+      // GUARD: best-effort por item — a falha vai para failures[] e o lote continua.
       if (error) {
         failures.push({
           skillId: proposal.skillId,

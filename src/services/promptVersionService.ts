@@ -81,11 +81,18 @@ export async function createPromptVersion(params: {
   }
 
   // Deactivate previous versions
-  await supabaseExternal
+  const { error: deactivateError } = await supabaseExternal
     .from('prompt_versions')
     .update({ is_active: false })
     .eq('agent_id', params.agentId)
     .neq('version', params.nextVersion);
+  if (deactivateError) {
+    logger.error('Failed to deactivate previous prompt versions', {
+      agentId: params.agentId,
+      error: deactivateError.message,
+    });
+    throw deactivateError;
+  }
 }
 
 export async function updatePromptVersion(versionId: string, content: string) {
