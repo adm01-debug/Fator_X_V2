@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeJsString } from '@/pages/WidgetBuilderPage';
+import { escapeJsString } from '@/lib/widget/escapeEmbed';
 
 // O código embed vira uma string JS dentro de <script>. Qualquer um destes
 // caracteres sem escape quebra o embed ou injeta código na página de quem cola.

@@ -66,6 +66,12 @@ interface AgentStep {
   timestamp: number;
 }
 
+// Decodificar depois de remover as tags pode recriar uma (`&lt;scr` + `ipt&gt;`),
+// então limpa de novo em seguida: o resultado é texto, nunca marcação.
+function semTags(texto: string): string {
+  return texto.replace(/<[^>]*>/g, '');
+}
+
 // Remove as tags primeiro e só então decodifica: a ordem inversa devolveria
 // `<script>` de um `&lt;script&gt;` já "limpo" e o texto voltaria com tag.
 function decodeHtmlEntities(texto: string): string {
@@ -398,7 +404,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         const snippets = html
           .match(/<a class="result__snippet"[^>]*>(.*?)<\/a>/g)
           ?.slice(0, 3)
-          .map((s) => decodeHtmlEntities(s.replace(/<[^>]+>/g, '')).trim()) || ['No results found'];
+          .map((s) => semTags(decodeHtmlEntities(s.replace(/<[^>]+>/g, ''))).trim()) || ['No results found'];
         return JSON.stringify({ results: snippets });
       },
     },

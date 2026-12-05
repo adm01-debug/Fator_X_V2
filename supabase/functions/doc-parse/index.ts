@@ -76,8 +76,13 @@ type IngestionStatus =
   | 'error'
   | 'cancelled';
 
-// O DOCX guarda o texto escapado (`&lt;script&gt;`). Remover as tags ANTES de
-// decodificar é o certo; decodificar antes devolveria `<script>` "cru" à saída.
+// O DOCX guarda o texto escapado (`&lt;script&gt;`). Decodificar depois de remover
+// as tags pode RECRIAR uma tag (`&lt;scr` + `ipt&gt;`), então limpa de novo em
+// seguida: o resultado é texto, nunca marcação.
+function semTags(texto: string): string {
+  return texto.replace(/<[^>]*>/g, '');
+}
+
 function decodeXmlEntities(texto: string): string {
   return texto
     .replace(/&lt;/g, '<')
@@ -98,7 +103,7 @@ async function extractDocxText(bytes: Uint8Array): Promise<string> {
     .split(/<w:p[\s>]/i)
     .map((p) =>
       (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? [])
-        .map((t) => decodeXmlEntities(t.replace(/<[^>]+>/g, '')))
+        .map((t) => semTags(decodeXmlEntities(t.replace(/<[^>]+>/g, ''))))
         .join(''),
     )
     .filter(Boolean);

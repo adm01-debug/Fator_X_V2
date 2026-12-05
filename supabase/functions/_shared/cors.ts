@@ -162,23 +162,19 @@ export function errorResponse(
   status = 400,
   details?: Record<string, unknown>,
 ): Response {
-  return jsonResponse(req, mensagemSegura(message, status, details), status);
-}
-
-// Mensagem de erro capturada pode carregar caminho, SQL e trecho de stack. Fora do
-// 4xx (erro do proprio chamador, util para ele) o cliente recebe um texto generico;
-// o detalhe fica so no log do servidor.
-function mensagemSegura(
-  message: string,
-  status: number,
-  details?: Record<string, unknown>,
-): Record<string, unknown> {
-  const vazaParaCliente = status >= 500 || (ehProjetoDeProducao() && status >= 400);
-  if (!vazaParaCliente) return { error: message, ...(details || {}) };
-
-  console.error('[cors] erro do servidor:', message, details);
-  return {
-    error: status >= 500 ? 'Erro interno' : 'Erro na requisicao',
-    code: 'INTERNAL_ERROR',
-  };
+  // Mensagem de erro capturada pode carregar caminho, SQL e trecho de stack. 5xx e
+  // sempre generico; 4xx so repassa a mensagem onde ela ajuda o chamador (dev).
+  // Decisao pelo status, nunca pelo conteudo — o detalhe fica so no log.
+  if (status >= 500 || (ehProjetoDeProducao() && status >= 400)) {
+    console.error('[cors] erro do servidor:', status, message, details);
+    return jsonResponse(
+      req,
+      {
+        error: status >= 500 ? 'Erro interno' : 'Erro na requisicao',
+        code: 'INTERNAL_ERROR',
+      },
+      status,
+    );
+  }
+  return jsonResponse(req, { error: message, ...(details || {}) }, status);
 }

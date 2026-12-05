@@ -105,6 +105,7 @@ serve(async (req) => {
       },
     });
   } catch (err) {
-    return errorResponse(req, err instanceof Error ? err.message : 'Unknown error');
+    console.error('[cost-calculator] falhou:', err instanceof Error ? err.message : String(err));
+    return errorResponse(req, 'Calculo de custo indisponivel', 500);
   }
 });

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { escapeJsString } from '@/lib/widget/escapeEmbed';
 import { Code2, Copy, Eye, MessageSquare, Palette, Settings2 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,17 +32,6 @@ const POSITIONS = [
   { value: 'top-right', label: 'Superior direito' },
   { value: 'top-left', label: 'Superior esquerdo' },
 ];
-
-// O código gerado vai dentro de uma string JS em HTML: `"` fecha a string, `\` vira
-// escape e `</script` encerra o bloco. Escape os três ou o embed quebra / injeta.
-export function escapeJsString(valor: string): string {
-  return valor
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '\\n')
-    .replace(/\r/g, '\\r')
-    .replace(/<\//g, '<\\/');
-}
 
 export default function WidgetBuilderPage() {
   const { data: agents = [], isLoading } = useAgents();
