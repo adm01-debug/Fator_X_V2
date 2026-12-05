@@ -121,10 +121,11 @@ export async function deleteKnowledgeBase(id: string) {
 }
 
 export async function listVectorIndexes() {
-  const { data } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('vector_indexes')
     .select('*, knowledge_bases(name)')
     .order('created_at', { ascending: false });
+  if (error) throw error;
   return data ?? [];
 }
 
@@ -308,11 +309,12 @@ export async function createPromptVersion(pv: {
 }
 
 export async function listPromptVersions(agentId: string) {
-  const { data } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('prompt_versions')
     .select('id, version, change_summary, is_active')
     .eq('agent_id', agentId)
     .order('version', { ascending: false });
+  if (error) throw error;
   return data ?? [];
 }
 
@@ -346,7 +348,11 @@ export async function createCollectionForKB(kbId: string, name: string, descript
 }
 
 export async function deleteDocument(docId: string) {
-  await supabaseExternal.from('chunks').delete().eq('document_id', docId);
+  const { error: chunksError } = await supabaseExternal
+    .from('chunks')
+    .delete()
+    .eq('document_id', docId);
+  if (chunksError) throw chunksError;
   const { error } = await supabaseExternal.from('documents').delete().eq('id', docId);
   if (error) throw error;
 }
@@ -380,10 +386,11 @@ export async function createDocumentWithIngest(
 }
 
 export async function updateKBCounts(kbId: string, docCount: number, chunkCount: number) {
-  await supabaseExternal
+  const { error } = await supabaseExternal
     .from('knowledge_bases')
     .update({ document_count: docCount, chunk_count: chunkCount })
     .eq('id', kbId);
+  if (error) throw error;
 }
 
 // ─────────────────────────────────────────────

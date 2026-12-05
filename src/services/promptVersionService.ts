@@ -111,8 +111,21 @@ export async function deletePromptVersion(versionId: string) {
 }
 
 export async function restorePromptVersion(agentId: string, versionId: string) {
-  await supabaseExternal.from('prompt_versions').update({ is_active: false }).eq('agent_id', agentId);
-  const { error } = await supabaseExternal.from('prompt_versions').update({ is_active: true }).eq('id', versionId);
+  const { error: deactivateError } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: false })
+    .eq('agent_id', agentId);
+  if (deactivateError) {
+    logger.error('Failed to deactivate prompt versions', {
+      agentId,
+      error: deactivateError.message,
+    });
+    throw deactivateError;
+  }
+  const { error } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: true })
+    .eq('id', versionId);
   if (error) {
     logger.error('Failed to restore prompt version', { versionId, error: error.message });
     throw error;

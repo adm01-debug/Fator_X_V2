@@ -116,7 +116,8 @@ export async function resolveAlert(alertId: string): Promise<void> {
 // ═══ Agents list (for filter dropdown) ═══
 
 export async function getAgentsForFilter() {
-  const { data } = await supabaseExternal.from('agents').select('id, name').order('name');
+  const { data, error } = await supabaseExternal.from('agents').select('id, name').order('name');
+  if (error) throw error;
   return data ?? [];
 }
 
@@ -130,11 +131,12 @@ export async function listAlertRules() {
   // autenticado e ordena.
   const workspaceId = await resolveWorkspaceIdAtual();
   if (!workspaceId) return [];
-  const { data } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('alert_rules')
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: false });
+  if (error) throw error;
   return data ?? [];
 }
 
@@ -149,7 +151,7 @@ export async function createAlertRule(rule: {
   // como dono da regra de alerta.
   const workspaceId = await resolveWorkspaceIdAtual();
   if (!workspaceId) throw new Error('Workspace não identificado');
-  await supabaseExternal.from('alert_rules').insert({
+  const { error } = await supabaseExternal.from('alert_rules').insert({
     workspace_id: workspaceId,
     name: rule.name,
     metric: rule.metric,
@@ -157,14 +159,20 @@ export async function createAlertRule(rule: {
     threshold: rule.threshold,
     severity: rule.severity,
   });
+  if (error) throw error;
 }
 
 export async function deleteAlertRule(id: string) {
-  await supabaseExternal.from('alert_rules').delete().eq('id', id);
+  const { error } = await supabaseExternal.from('alert_rules').delete().eq('id', id);
+  if (error) throw error;
 }
 
 export async function toggleAlertRule(id: string, enabled: boolean) {
-  await supabaseExternal.from('alert_rules').update({ is_enabled: enabled }).eq('id', id);
+  const { error } = await supabaseExternal
+    .from('alert_rules')
+    .update({ is_enabled: enabled })
+    .eq('id', id);
+  if (error) throw error;
 }
 
 // ═══ Dashboard Metrics ═══
