@@ -72,6 +72,39 @@ function textoDasMigrations(): string {
     .join('\n');
 }
 
+/**
+ * Literais de tabela em `.from(...)` de QUALQUER client — etapa 207.
+ *
+ * O guard original cobria `fromTable()` e `supabaseExternal.from(`. Essa forma
+ * cobre a maioria, mas não toda: `.from(` aparece em `looseClient`, em cadeia
+ * com cast e em código que a etapa 204 ainda não tinha migrado. Aqui a
+ * varredura é pelo padrão genérico, então a regra vale para o código todo e
+ * não só para as duas formas que já foram auditadas.
+ */
+function literaisDeFromGenerico(): string[] {
+  const rastreaveis = new Set(
+    execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src/'], {
+      cwd: RAIZ,
+      encoding: 'utf-8',
+    })
+      .split('\n')
+      .filter((f) => /\.(ts|tsx)$/.test(f))
+      .filter((f) => !f.startsWith('src/test/') && !f.startsWith('src/tests/')),
+  );
+
+  const nomes = new Set<string>();
+  for (const rel of rastreaveis) {
+    let conteudo: string;
+    try {
+      conteudo = readFileSync(resolve(RAIZ, rel), 'utf-8');
+    } catch {
+      continue;
+    }
+    for (const m of conteudo.matchAll(/\.from\(\s*'([a-z0-9_]+)'/g)) nomes.add(m[1]);
+  }
+  return [...nomes].sort();
+}
+
 function existeNoSchema(sql: string, tabela: string): boolean {
   // Aceita TABLE e VIEW: `audit_log_safe`, por exemplo, é view criada em
   // `20260522143348_…sql`. Aceita `IF NOT EXISTS`, `OR REPLACE`, `public.` e
@@ -102,6 +135,25 @@ describe('fromTable()/supabaseExternal só aponta para tabela ou view que existe
 
   it('`agent_configs` não voltou ao código', () => {
     expect(literais, 'a tabela fantasma do SRV-DEAD-01 voltou').not.toContain('agent_configs');
+  });
+});
+
+describe('todo `.from()` literal aponta para tabela ou view que existe no schema', () => {
+  const literais = literaisDeFromGenerico();
+  const sql = textoDasMigrations();
+
+  it('a varredura encontrou os literais', () => {
+    expect(literais.length).toBeGreaterThan(150);
+  });
+
+  it('nenhum literal aponta para tabela inexistente', () => {
+    const faltando = literais.filter((t) => !existeNoSchema(sql, t));
+    expect(
+      faltando,
+      `código aponta para objeto sem CREATE TABLE/VIEW em supabase/migrations/: ${faltando.join(', ')}. ` +
+        `Se a tabela existe em produção e não em migration, isso é drift (ESTADO-ATUAL.md §3) e a saída é ` +
+        `criar a migration — não afrouxar o guard.`,
+    ).toEqual([]);
   });
 });
 

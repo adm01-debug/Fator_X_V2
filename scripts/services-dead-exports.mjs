@@ -55,15 +55,20 @@ function listar(dir, extensoes) {
     }
     if (extensoes.some((x) => e.name.endsWith(x))) saida.push(p);
   }
-  return saida;
+  // readdirSync nao garante ordem entre sistemas de arquivos; sem sort a
+  // medicao muda de uma maquina para outra e o baseline vira moeda de troca.
+  return saida.sort();
 }
 
 function exportsDe(src) {
   const nomes = new Set();
   for (const re of EXPORT_RE) {
-    re.lastIndex = 0;
+    // `new RegExp(re)` clona com lastIndex zerado: EXPORT_RE é constante de
+    // módulo com flag /g, então reaproveitar o mesmo objeto entre arquivos
+    // arrasta o lastIndex da chamada anterior e a varredura perde exports.
+    const local = new RegExp(re.source, 'gm');
     let m;
-    while ((m = re.exec(src)) !== null) nomes.add(m[1]);
+    while ((m = local.exec(src)) !== null) nomes.add(m[1]);
   }
   return [...nomes];
 }
