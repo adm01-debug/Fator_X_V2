@@ -97,6 +97,8 @@ jobs:
         run: node scripts/ci/math-random-ratchet.mjs
       - name: ADR-006 dual-client ratchet
         run: node scripts/ci/adr006-ratchet.mjs
+      - name: Consulta sem limite ratchet
+        run: node scripts/ci/unbounded-select-ratchet.mjs
 
   segredos:
     name: Segredos no bundle e nos artefatos de E2E
