@@ -18,7 +18,7 @@ const GD = {
 
 let statusAtual: "scheduled" | "running" = "scheduled";
 
-const startGameDay = vi.fn(async () => {
+const startGameDay = vi.fn(async (_id: string, _injectChaos: boolean) => {
   statusAtual = "running";
 });
 const listGameDays = vi.fn(async () => [{ ...GD, status: statusAtual }]);
