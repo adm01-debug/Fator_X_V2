@@ -204,6 +204,15 @@ function AuthGuardLayout() {
   return (
     <>
       <ChaosBanner />
+      {/* Etapa 272: dentro do Router e da guarda. Fora daqui eles montavam no
+          login (a guarda interna de cada um só barrava o efeito) e não tinham
+          `useNavigate` — os dois toasts com link recarregavam a aplicação. */}
+      <HealthAlertsMounter />
+      <SLOAlertsMounter />
+      <SyntheticAlertsMounter />
+      <CostAnomalyAlertsMounter />
+      <BudgetEventsMounter />
+      <IncidentRunsMounter />
       <AppLayout>
         <Outlet />
       </AppLayout>
@@ -223,12 +232,6 @@ const App = () => {
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
         <I18nProvider>
           <AuthProvider>
-            <HealthAlertsMounter />
-            <SLOAlertsMounter />
-            <SyntheticAlertsMounter />
-            <CostAnomalyAlertsMounter />
-            <BudgetEventsMounter />
-            <IncidentRunsMounter />
             <TooltipProvider>
               <Toaster />
               <Sonner />

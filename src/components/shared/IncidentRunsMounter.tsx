@@ -2,6 +2,7 @@
  * Sprint 33 — Realtime mount: toast on new incident runs.
  */
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,6 +13,8 @@ export function IncidentRunsMounter() {
   // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
   // mesmo id, e o efeito remontaria (etapa 270).
   const userId = user?.id;
+  // Etapa 272: navegacao client-side dentro do Router, sem recarregar o bundle.
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!userId) return;
@@ -26,7 +29,7 @@ export function IncidentRunsMounter() {
             description: `Origem: ${run.triggered_by ?? 'sistema'}`,
             action: {
               label: 'Ver',
-              onClick: () => { window.location.href = '/observability/playbooks'; },
+              onClick: () => { navigate('/observability/playbooks'); },
             },
           });
         },
@@ -36,7 +39,7 @@ export function IncidentRunsMounter() {
       });
 
     return () => { supabase.removeChannel(channel); };
-  }, [userId]);
+  }, [userId, navigate]);
 
   return null;
 }

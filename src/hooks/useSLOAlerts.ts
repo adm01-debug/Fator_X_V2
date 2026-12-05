@@ -4,6 +4,7 @@
  * Mounted once in App.tsx for authenticated users.
  */
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchSLOSummary } from '@/lib/slo/sloService';
@@ -23,6 +24,9 @@ export function useSLOAlerts() {
   // mesmo id, e o efeito remontaria (etapa 270).
   const userId = user?.id;
   const timerRef = useRef<number | null>(null);
+  // Etapa 272: dentro do Router, o toast troca de rota em vez de recarregar o
+  // bundle inteiro (o Mounter saiu de App.tsx para o AuthGuardLayout).
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!userId) return;
@@ -55,7 +59,7 @@ export function useSLOAlerts() {
           duration: 10_000,
           action: {
             label: 'Ver dashboard',
-            onClick: () => { window.location.href = '/observability/slo'; },
+            onClick: () => { navigate('/observability/slo'); },
           },
         });
       } catch (err) {
@@ -70,5 +74,5 @@ export function useSLOAlerts() {
       cancelled = true;
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [userId]);
+  }, [userId, navigate]);
 }
