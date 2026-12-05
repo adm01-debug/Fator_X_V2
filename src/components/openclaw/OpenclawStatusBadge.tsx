@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { getOpenclawHealth } from "@/services/openclawDeployService";
 import { cn } from "@/lib/utils";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface OpenclawStatusBadgeProps {
   className?: string;
@@ -14,13 +15,15 @@ interface OpenclawStatusBadgeProps {
  * Polls /health every 30s through the openclaw-proxy Edge Function.
  */
 export function OpenclawStatusBadge({ className, showLabel = true }: OpenclawStatusBadgeProps) {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch} = useQuery({
     queryKey: ["openclaw-health"],
     queryFn: getOpenclawHealth,
     retry: false,
     refetchInterval: 30_000,
     staleTime: 15_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const misconfigured = !!data?.configError;
   const ok = !!data && !error && !misconfigured && (data.status === "ok" || data.status === "healthy");
@@ -48,7 +51,9 @@ export function OpenclawStatusBadge({ className, showLabel = true }: OpenclawSta
         className,
       )}
     >
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <Loader2 className="h-3 w-3 animate-spin" />
       ) : misconfigured ? (
         <AlertTriangle className="h-3 w-3" />
