@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -76,6 +77,7 @@ const SOURCE_LABEL: Record<Source, string> = {
 };
 
 export default function PostmortemsPage() {
+  const navigate = useNavigate();
   const { data: workspaceId } = useWorkspaceId();
   const [items, setItems] = useState<Postmortem[]>([]);
   const [actions, setActions] = useState<ActionItem[]>([]);
@@ -264,6 +266,16 @@ export default function PostmortemsPage() {
                         )}
                       </div>
                     </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/observability/postmortems/${pm.id}`);
+                        }}
+                      >
+                        Editar
+                      </Button>
                     {pm.status !== "published" && (
                       <Button
                         size="sm"
