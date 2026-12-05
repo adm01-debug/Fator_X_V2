@@ -26,7 +26,7 @@ export function ExpertDiscoveryTab() {
   const [search, setSearch] = useState('');
   const [domainFilter, setDomainFilter] = useState<string>('all');
 
-    const { data, isLoading , error, refetch} = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['cerebro_experts'],
     queryFn: async () => {
       const data = await invokeCerebroBrain({ action: 'expert_discovery' });

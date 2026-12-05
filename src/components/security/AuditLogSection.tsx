@@ -8,7 +8,7 @@ import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function AuditLogSection() {
-  const { data: logsRaw = [], isLoading, error, refetch} = useQuery({
+  const { data: logsRaw = [], isLoading, error, refetch } = useQuery({
     queryKey: ['audit_log'],
     queryFn: () => getAuditLog({ limit: 50 }),
   });

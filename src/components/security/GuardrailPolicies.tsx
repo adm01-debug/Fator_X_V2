@@ -69,7 +69,7 @@ export function GuardrailPolicies() {
   const [grType, setGrType] = useState('content_filter');
   const [saving, setSaving] = useState(false);
 
-  const { data: guardrails = [], isLoading, error, refetch} = useQuery({
+  const { data: guardrails = [], isLoading, error, refetch } = useQuery({
     queryKey: ['guardrail_policies'],
     queryFn: listGuardrailPolicies,
   });
