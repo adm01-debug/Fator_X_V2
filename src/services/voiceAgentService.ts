@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
 export interface VoiceTurn {
@@ -31,20 +31,20 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export async function startSession(agentId: string | null): Promise<VoiceSession> {
-  const { data, error } = await supabase.functions.invoke("voice-session", { body: { action: "start", agent_id: agentId } });
+  const { data, error } = await supabaseExternal.functions.invoke("voice-session", { body: { action: "start", agent_id: agentId } });
   if (error) throw error;
   return data as VoiceSession;
 }
 
 export async function endSession(sessionId: string): Promise<VoiceSession> {
-  const { data, error } = await supabase.functions.invoke("voice-session", { body: { action: "end", session_id: sessionId } });
+  const { data, error } = await supabaseExternal.functions.invoke("voice-session", { body: { action: "end", session_id: sessionId } });
   if (error) throw error;
   return data as VoiceSession;
 }
 
 export async function transcribeAudio(blob: Blob, sessionId: string): Promise<{ text: string; duration_seconds: number }> {
   const audio_base64 = await blobToBase64(blob);
-  const { data, error } = await supabase.functions.invoke("voice-transcribe", {
+  const { data, error } = await supabaseExternal.functions.invoke("voice-transcribe", {
     body: { audio_base64, mime_type: blob.type || "audio/webm", session_id: sessionId },
   });
   if (error) throw error;
@@ -52,7 +52,7 @@ export async function transcribeAudio(blob: Blob, sessionId: string): Promise<{ 
 }
 
 export async function synthesizeReply(userText: string, sessionId: string, agentId: string | null): Promise<{ reply: string; cost_cents: number }> {
-  const { data, error } = await supabase.functions.invoke("voice-synthesize", {
+  const { data, error } = await supabaseExternal.functions.invoke("voice-synthesize", {
     body: { user_text: userText, session_id: sessionId, agent_id: agentId },
   });
   if (error) throw error;

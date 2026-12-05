@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useDebounce } from "@/hooks/use-debounce";
 
 export interface GlobalSearchHit {
@@ -26,7 +26,7 @@ export function useGlobalSearch(query: string, enabled: boolean = true) {
     queryKey: ["global-search", debounced],
     queryFn: async (): Promise<GlobalSearchResponse> => {
       if (debounced.trim().length < 2) return { hits: [], mode: "empty" };
-      const { data, error } = await supabase.functions.invoke("global-search", {
+      const { data, error } = await supabaseExternal.functions.invoke("global-search", {
         body: { query: debounced, limit: 8, semantic: true },
       });
       if (error) throw error;

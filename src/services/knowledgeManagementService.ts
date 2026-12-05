@@ -207,7 +207,7 @@ export async function listTranslations(articleId: string) {
 }
 
 export async function translateArticle(articleId: string, targetLanguage: string) {
-  const { data, error } = await supabase.functions.invoke('kb-translate-article', {
+  const { data, error } = await supabaseExternal.functions.invoke('kb-translate-article', {
     body: { article_id: articleId, target_language: targetLanguage },
   });
   if (error) throw error;
@@ -233,7 +233,7 @@ export async function listQueryGaps(knowledgeBaseId: string, status?: string) {
 }
 
 export async function analyzeQueryGaps(knowledgeBaseId: string) {
-  const { data, error } = await supabase.functions.invoke('kb-analyze-gaps', {
+  const { data, error } = await supabaseExternal.functions.invoke('kb-analyze-gaps', {
     body: { knowledge_base_id: knowledgeBaseId },
   });
   if (error) throw error;

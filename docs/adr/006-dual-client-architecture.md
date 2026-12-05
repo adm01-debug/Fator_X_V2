@@ -24,10 +24,21 @@ compilação — por isso a regra é verificada por CI desde já.
 We will formalize the usage of two distinct Supabase clients, in mechanical terms:
 
 - **`src/integrations/supabase/client.ts`** (importado como `supabase`): usado **somente** para
-  `supabase.auth.*` e `supabase.functions.invoke(...)`. **Nenhum** `supabase.from(` e **nenhum**
-  `supabase.rpc(` direto.
+  `supabase.auth.*`. **Nenhum** `supabase.from(`, **nenhum** `supabase.rpc(` e **nenhum**
+  `supabase.functions.invoke(`.
 - **`src/integrations/supabase/externalClient.ts`** (importado como `supabaseExternal`): usado para **todo**
-  `from()` e **toda** `rpc()` — diretos ou via `fromTable()` / `rpcCall()`.
+  `from()`, **toda** `rpc()` e **toda** invocação de edge — diretos ou via `fromTable()` / `rpcCall()`.
+
+### Correção da versão anterior: `functions.invoke` também escolhe o projeto
+A primeira versão deste ADR liberava `functions.invoke` no client de auth. Estava errado, e o erro foi
+executado: 93 invocações ficaram no client errado (etapa 204). `invoke` resolve a URL a partir do próprio
+client (`client.ts` usa `VITE_SUPABASE_URL`; `externalClient.ts` usa `VITE_EXTERNAL_SUPABASE_URL` com
+fallback), então invocar pelo client de auth manda a requisição para o **projeto errado** no dia em que as
+duas variáveis apontarem para projetos distintos — 404 do gateway, sem erro de compilação.
+
+O token **não** é problema: `syncExternalAuth()` (`externalClient.ts:53`) é chamado no boot e no login
+(`AuthContext.tsx:43,52`) e mantém a sessão do client externo espelhada, então `supabaseExternal` envia o
+mesmo JWT. Hoje `functions.invoke` no client de auth = **0**, com baseline em 0 no ratchet.
 
 ### Exceção nominal
 - `isUserLockedOut` (`src/lib/supabaseExtended.ts:35-42`): é operação de auth e usa o client local
@@ -38,7 +49,7 @@ Não existe outra exceção, e não existe exceção por diretório.
 ### O que a regra **não** proíbe
 `fromTable()` e `rpcCall()` (`src/lib/supabaseExtended.ts:23,29,47-49`) são ancorados no client **externo**
 (`looseClient = supabaseExternal`). Um arquivo que importa `client.ts` **e** usa `fromTable` **não** viola a
-regra por esse caminho: ele toca o client de auth apenas para `auth.*` / `functions.invoke`. As violações
+regra por esse caminho: ele toca o client de auth apenas para `auth.*`. As violações
 contadas pelo guard são as chamadas `supabase.from(` / `supabase.rpc(` **diretas** no identificador que o
 import de `client.ts` vincula.
 
@@ -55,10 +66,12 @@ baseline decrescente próprio em `scripts/ci/adr006-baseline.json`:
   eram `supabase.rpc` em `accountLockoutService`, `consentService`, `credentialVaultService` e
   `notebookSearchService`, migradas para `supabaseExternal`). Qualquer ocorrência nova quebra a CI.
 - `baselineExtended` — `src/components/`, `src/hooks/`, `src/lib/`, `src/pages/` e `src/stores/`.
-  Está em 110 (etapa 162); a redução é da Onda 4.
+  Está em **74** (etapa 204); a redução é da Onda 4.
+- `baselineInvoke` — `functions.invoke` no client de auth, em todo o front. **93 → 0** na etapa 204. Terceira
+  contagem separada de propósito: somada às outras, migrar uma esconde a entrada da outra.
 
 Casts (`supabase as Tipo`, inclusive multilinha) são resolvidos antes da contagem: conta a chamada real
-`.from(`/`.rpc(`, não a referência ao alias tipado. Comentários, `import type` e arquivos
+`.from(`/`.rpc(`/`.functions.invoke(`, não a referência ao alias tipado. Comentários, `import type` e arquivos
 `*.test.*`/`*.spec.*` ficam de fora. Os testes de `src/test/architecture-dual-client.test.ts` cobrem a
 exceção nominal `isUserLockedOut`.
 

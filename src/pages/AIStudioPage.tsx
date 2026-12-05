@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Mic, Volume2, FileText, ImageIcon, PackageOpen, Loader2, Download, Play, Copy, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -22,7 +22,7 @@ function useEdgeFunction() {
   const invoke = async (fnName: string, body: AnyData) => {
     setResult({ data: null, loading: true, error: null });
     try {
-      const { data, error } = await supabase.functions.invoke(fnName, { body });
+      const { data, error } = await supabaseExternal.functions.invoke(fnName, { body });
       if (error) throw error;
       setResult({ data, loading: false, error: null });
       return data;

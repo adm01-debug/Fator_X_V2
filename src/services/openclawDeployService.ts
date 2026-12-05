@@ -8,7 +8,7 @@
  * so the API token stays server-side.
  */
 import { logger } from '@/lib/logger';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export type OpenclawAction =
   | 'health'
@@ -87,7 +87,7 @@ export async function invokeOpenclaw<T = unknown>(
 ): Promise<OpenclawInvokeResult<T>> {
   if (!input.action) throw new Error('OpenClaw action is required');
 
-  const { data, error } = await supabase.functions.invoke('openclaw-proxy', {
+  const { data, error } = await supabaseExternal.functions.invoke('openclaw-proxy', {
     body: {
       action: input.action,
       payload: input.payload ?? {},

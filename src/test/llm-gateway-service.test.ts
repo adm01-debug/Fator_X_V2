@@ -2,12 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockInvoke = vi.fn().mockResolvedValue({ data: { content: 'response', usage: { input_tokens: 10, output_tokens: 20 } }, error: null });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { functions: { invoke: mockInvoke } },
-}));
-
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
+    functions: { invoke: mockInvoke },
     from: vi.fn(() => {
       const chain: Record<string, ReturnType<typeof vi.fn>> = {
         insert: vi.fn().mockReturnThis(),

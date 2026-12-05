@@ -4,7 +4,6 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
-import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Dimensão canônica do sistema. As colunas `public.chunks.embedding` e
@@ -19,7 +18,7 @@ export async function embedTexts(
   provider = 'qwen3-embedding-8b',
   dimension = EMBEDDING_DIM,
 ) {
-  const { data, error } = await supabase.functions.invoke('rag-embed-v2', {
+  const { data, error } = await supabaseExternal.functions.invoke('rag-embed-v2', {
     body: { texts, provider, dimension, task: 'retrieval.passage' },
   });
   if (error) {
@@ -34,7 +33,7 @@ export async function rerankDocuments(
   documents: Array<{ id: string; content: string; score?: number }>,
   topK = 5,
 ) {
-  const { data, error } = await supabase.functions.invoke('rag-rerank-v2', {
+  const { data, error } = await supabaseExternal.functions.invoke('rag-rerank-v2', {
     body: { query, documents, top_k: topK, model: 'qwen3-reranker-8b' },
   });
   if (error) {
@@ -107,7 +106,7 @@ export interface RagRerankV1Result {
  * full embed → vector-search pipeline.
  */
 export async function invokeRagRerank(input: RagRerankV1Input): Promise<RagRerankV1Result> {
-  const { data, error } = await supabase.functions.invoke('rag-rerank', {
+  const { data, error } = await supabaseExternal.functions.invoke('rag-rerank', {
     body: {
       query: input.query,
       chunks: input.chunks,

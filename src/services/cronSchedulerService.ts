@@ -427,7 +427,7 @@ export async function getScheduleStats(): Promise<ScheduleStats> {
 export { CRON_PRESETS } from './presets/cronPresets';
 
 export async function runCronExecutor(): Promise<CronExecutorRunResult> {
-  const { data, error } = await supabase.functions.invoke('cron-executor', {
+  const { data, error } = await supabaseExternal.functions.invoke('cron-executor', {
     body: { manual: true, source: 'frontend-panel' },
   });
   if (error) {

@@ -11,9 +11,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
 
+// Duas fronteiras, dois mocks: o `fetch` manual usa `supabase.auth.getSession()`
+// do cliente local, e as chamadas de edge usam `supabaseExternal`. Um mock único
+// deixaria o guard de sessão sem controle e a suíte passaria sem provar nada.
 vi.mock('@/integrations/supabase/client', async () => {
   const m = await import('./utils/supabaseMock');
   return { supabase: m.getSharedSupabaseMock('datahub').client };
+});
+vi.mock('@/integrations/supabase/externalClient', async () => {
+  const m = await import('./utils/supabaseMock');
+  return { supabaseExternal: m.getSharedSupabaseMock('datahub').client };
 });
 vi.mock('@/lib/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

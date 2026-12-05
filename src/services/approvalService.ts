@@ -12,7 +12,6 @@ export interface PendingApproval {
   workflows: { name: string } | null;
 }
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { supabase } from '@/integrations/supabase/client';
 
 export async function listPendingApprovals(): Promise<PendingApproval[]> {
   const { data, error } = await supabaseExternal
@@ -28,7 +27,7 @@ export async function listPendingApprovals(): Promise<PendingApproval[]> {
 }
 
 export async function approveWorkflowRun(runId: string, workflowId: string, feedback: string) {
-  const { data, error } = await supabase.functions.invoke('workflow-engine-v2', {
+  const { data, error } = await supabaseExternal.functions.invoke('workflow-engine-v2', {
     body: { workflow_id: workflowId, resume_run_id: runId, input: feedback || 'Approved' },
   });
   if (error) throw error;

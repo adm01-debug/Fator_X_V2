@@ -9,7 +9,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useCurrentWorkspace } from './useCurrentWorkspace';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
@@ -86,7 +86,7 @@ async function acharIdPorChaveNatural(
     | 'slack_channel_routes',
   chave: Record<string, string>,
 ): Promise<string | null> {
-  let busca = supabase.from(tabela).select('id');
+  let busca = supabaseExternal.from(tabela).select('id');
   for (const [coluna, valor] of Object.entries(chave)) {
     busca = busca.eq(coluna, valor);
   }
@@ -119,7 +119,7 @@ export function useSlackConfig() {
     queryKey: CONFIG_KEY(workspaceId),
     enabled: !!workspaceId,
     queryFn: async (): Promise<SlackWorkspaceConfig | null> => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('slack_workspace_config')
         .select('*')
         .eq('workspace_id', workspaceId!)
@@ -133,7 +133,7 @@ export function useSlackConfig() {
     queryKey: ROUTES_KEY(workspaceId),
     enabled: !!workspaceId,
     queryFn: async (): Promise<SlackChannelRoute[]> => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('slack_channel_routes')
         .select('*')
         .eq('workspace_id', workspaceId!)
@@ -164,8 +164,8 @@ export function useSlackConfig() {
           channel_id: input.channel_id,
         }));
       const consulta = existenteId
-        ? supabase.from('slack_channel_routes').update(payload).eq('id', existenteId)
-        : supabase.from('slack_channel_routes').insert(payload);
+        ? supabaseExternal.from('slack_channel_routes').update(payload).eq('id', existenteId)
+        : supabaseExternal.from('slack_channel_routes').insert(payload);
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data as SlackChannelRoute;
@@ -183,7 +183,7 @@ export function useSlackConfig() {
 
   const deleteRoute = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('slack_channel_routes').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('slack_channel_routes').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -199,7 +199,7 @@ export function useSlackConfig() {
   const testRoute = useMutation({
     mutationFn: async (route: SlackChannelRoute) => {
       if (!workspaceId) throw new Error('Workspace não identificado');
-      const { data, error } = await supabase.functions.invoke('slack-alert-dispatcher', {
+      const { data, error } = await supabaseExternal.functions.invoke('slack-alert-dispatcher', {
         body: {
           test: true,
           alert: {
@@ -226,7 +226,7 @@ export function useSlackConfig() {
   const verifyConnection = useMutation({
     mutationFn: async () => {
       if (!workspaceId) throw new Error('Workspace não identificado');
-      const { data, error } = await supabase.functions.invoke('slack-verify-connection', {
+      const { data, error } = await supabaseExternal.functions.invoke('slack-verify-connection', {
         body: { workspace_id: workspaceId },
       });
       if (error) throw error;
@@ -280,7 +280,7 @@ export function useSlackAgentNotifications() {
     queryKey: AGENT_NOTIF_KEY(workspaceId),
     enabled: !!workspaceId,
     queryFn: async (): Promise<SlackAgentNotification[]> => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('slack_agent_notifications')
         .select('*')
         .eq('workspace_id', workspaceId!)
@@ -311,8 +311,8 @@ export function useSlackAgentNotifications() {
           channel_id: input.channel_id,
         }));
       const consulta = existenteId
-        ? supabase.from('slack_agent_notifications').update(payload).eq('id', existenteId)
-        : supabase.from('slack_agent_notifications').insert(payload);
+        ? supabaseExternal.from('slack_agent_notifications').update(payload).eq('id', existenteId)
+        : supabaseExternal.from('slack_agent_notifications').insert(payload);
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data;
@@ -326,7 +326,7 @@ export function useSlackAgentNotifications() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('slack_agent_notifications').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('slack_agent_notifications').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -365,7 +365,7 @@ export function useSlackRagSources() {
     queryKey: RAG_KEY(workspaceId),
     enabled: !!workspaceId,
     queryFn: async (): Promise<SlackRagSource[]> => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('slack_rag_sources')
         .select('*')
         .eq('workspace_id', workspaceId!)
@@ -392,8 +392,8 @@ export function useSlackRagSources() {
           channel_id: input.channel_id,
         }));
       const consulta = existenteId
-        ? supabase.from('slack_rag_sources').update(payload).eq('id', existenteId)
-        : supabase.from('slack_rag_sources').insert(payload);
+        ? supabaseExternal.from('slack_rag_sources').update(payload).eq('id', existenteId)
+        : supabaseExternal.from('slack_rag_sources').insert(payload);
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data;
@@ -407,7 +407,7 @@ export function useSlackRagSources() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('slack_rag_sources').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('slack_rag_sources').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -419,7 +419,7 @@ export function useSlackRagSources() {
   const sync = useMutation({
     mutationFn: async (source_id?: string) => {
       if (!workspaceId) throw new Error('Workspace não identificado');
-      const { data, error } = await supabase.functions.invoke('slack-rag-sync', {
+      const { data, error } = await supabaseExternal.functions.invoke('slack-rag-sync', {
         body: source_id ? { source_id } : { workspace_id: workspaceId },
       });
       if (error) throw error;
@@ -457,7 +457,7 @@ export function useSlackBotBinding() {
     queryKey: BOT_KEY(workspaceId),
     enabled: !!workspaceId,
     queryFn: async (): Promise<SlackBotBinding | null> => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('slack_bot_bindings')
         .select('*')
         .eq('workspace_id', workspaceId!)
@@ -481,8 +481,8 @@ export function useSlackBotBinding() {
         workspace_id: workspaceId,
       });
       const consulta = existenteId
-        ? supabase.from('slack_bot_bindings').update(payload).eq('id', existenteId)
-        : supabase.from('slack_bot_bindings').insert(payload);
+        ? supabaseExternal.from('slack_bot_bindings').update(payload).eq('id', existenteId)
+        : supabaseExternal.from('slack_bot_bindings').insert(payload);
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data;

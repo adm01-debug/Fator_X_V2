@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { estimateTokens, USD_TO_BRL, getModelPrice, costFromTokens } from '@/lib/llmPricing';
 import { logger } from '@/lib/logger';
 
@@ -58,7 +58,7 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
       setResult(prev => ({ ...prev, loading: true }));
 
       try {
-        const { data, error } = await supabase.functions.invoke('cost-calculator', {
+        const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', {
           body: { 
             model, 
             inputTokens, 

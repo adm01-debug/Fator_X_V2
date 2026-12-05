@@ -1,3 +1,4 @@
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useState, useEffect, useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -372,8 +373,7 @@ export function GroupMembers({
     }
     (async () => {
       try {
-        const { supabase } = await import('@/integrations/supabase/client');
-        const { data } = await supabase.functions.invoke('datahub-query', {
+        const { data } = await supabaseExternal.functions.invoke('datahub-query', {
           body: {
             action: 'query_entity',
             entity: entityId,

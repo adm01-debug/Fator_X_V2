@@ -1,4 +1,3 @@
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type SBOMSnapshot = {
@@ -144,7 +143,7 @@ export async function listWorkspaceVulnerabilities(
 }
 
 export async function scanSnapshot(workspaceId: string, snapshotId: string) {
-  const { data, error } = await supabase.functions.invoke('sbom-scanner', {
+  const { data, error } = await supabaseExternal.functions.invoke('sbom-scanner', {
     body: { workspace_id: workspaceId, snapshot_id: snapshotId },
   });
   if (error) throw error;

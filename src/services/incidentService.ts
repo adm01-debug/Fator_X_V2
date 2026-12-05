@@ -1,7 +1,6 @@
 /**
  * Sprint 33 — Incident Response Automation service
  */
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type TriggerType = 'slo_breach' | 'synthetic_fail' | 'cost_anomaly' | 'budget_block' | 'manual';
@@ -103,7 +102,7 @@ export async function listRuns(workspaceId: string, limit = 50): Promise<Inciden
 }
 
 export async function triggerPlaybookManually(playbookId: string): Promise<{ run_id?: string; status?: string; skipped?: boolean }> {
-  const { data, error } = await supabase.functions.invoke('incident-orchestrator', {
+  const { data, error } = await supabaseExternal.functions.invoke('incident-orchestrator', {
     body: { playbook_id: playbookId, triggered_by: 'manual', trigger_event: { source: 'ui' } },
   });
   if (error) throw error;

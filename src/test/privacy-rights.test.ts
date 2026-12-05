@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const invoke = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { functions: { invoke: (...args: unknown[]) => invoke(...args) } },
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { functions: { invoke: (...args: unknown[]) => invoke(...args) } },
 }));
 
 import { deleteMyData, requestDeletion, anonymizeMyData } from '@/services/lgpdService';

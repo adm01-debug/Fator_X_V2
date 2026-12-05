@@ -139,7 +139,7 @@ export async function listRestoreLogs(drillId: string): Promise<DRRestoreLog[]> 
 }
 
 export async function executeDrill(drillId: string): Promise<{ status: string; rto_actual?: number; rpo_actual?: number; error?: string }> {
-  const { data, error } = await supabase.functions.invoke("dr-orchestrator", {
+  const { data, error } = await supabaseExternal.functions.invoke("dr-orchestrator", {
     body: { drill_id: drillId },
   });
   if (error) throw error;

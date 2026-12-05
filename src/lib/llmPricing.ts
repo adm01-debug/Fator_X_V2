@@ -10,7 +10,7 @@
  *
  * `label` e `context_window` continuam aqui: sao catalogo para a UI, nao preco.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface ModelPrice {
   model: string;
@@ -111,7 +111,7 @@ export async function listPricedModels(): Promise<Array<ModelPrice | PricedModel
  * Server-side cost calculation via Edge Function.
  */
 export async function calculateCostOnBackend(model: string, inputTokens: number, outputTokens: number) {
-  const { data, error } = await supabase.functions.invoke('cost-calculator', {
+  const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', {
     body: { model, inputTokens, outputTokens }
   });
   if (error) throw error;

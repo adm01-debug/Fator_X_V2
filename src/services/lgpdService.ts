@@ -3,7 +3,7 @@
  * All read/write operations MUST go through lgpd-manager Edge Function
  * to ensure consistent RLS enforcement across workspaces.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export interface ConsentRecord {
   id: string;
@@ -22,7 +22,7 @@ export interface DeletionRequest {
 }
 
 export async function listConsentRecords(): Promise<ConsentRecord[]> {
-  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+  const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'list_consents' },
   });
   if (error) throw new Error(`Failed to list consent records: ${error.message}`);
@@ -30,7 +30,7 @@ export async function listConsentRecords(): Promise<ConsentRecord[]> {
 }
 
 export async function listDeletionRequests(): Promise<DeletionRequest[]> {
-  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+  const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'list_deletion_requests' },
   });
   if (error) throw new Error(`Failed to list deletion requests: ${error.message}`);
@@ -57,7 +57,7 @@ export interface AnonymizeResult {
 }
 
 export async function exportMyData(): Promise<ExportPayload> {
-  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+  const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'export_data' },
   });
   if (error) throw error;
@@ -69,7 +69,7 @@ export async function requestDeletion(
   scope: string,
   reason?: string,
 ): Promise<DeletionResult> {
-  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+  const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'request_deletion', scope, reason },
   });
   if (error) throw error;
@@ -85,7 +85,7 @@ export async function deleteMyData(
   scope: string,
   reason?: string,
 ): Promise<DeletionResult> {
-  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+  const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'delete_data', scope, reason },
   });
   if (error) throw error;
@@ -98,7 +98,7 @@ export async function deleteMyData(
 }
 
 export async function anonymizeMyData(reason?: string): Promise<AnonymizeResult> {
-  const { data, error } = await supabase.functions.invoke('lgpd-manager', {
+  const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'anonymize', scope: 'all', reason },
   });
   if (error) throw error;
@@ -106,7 +106,7 @@ export async function anonymizeMyData(reason?: string): Promise<AnonymizeResult>
 }
 
 export async function manageConsent(purpose: string, grant: boolean) {
-  const { error } = await supabase.functions.invoke('lgpd-manager', {
+  const { error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: grant ? 'consent_grant' : 'consent_revoke', purpose, legal_basis: 'consent' },
   });
   if (error) throw new Error(`Failed to ${grant ? 'grant' : 'revoke'} consent: ${error.message}`);

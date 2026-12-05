@@ -144,7 +144,7 @@ export interface HarvestParams {
 /** Dispara UM lote da varredura no GitHub (Edge Function server-side). */
 export async function runHarvest(params: HarvestParams): Promise<HarvestBatchResult> {
   const fileOffset = params.fileOffset ?? 0;
-  const { data, error } = await supabase.functions.invoke('skill-harvester', {
+  const { data, error } = await supabaseExternal.functions.invoke('skill-harvester', {
     body: {
       departments: params.departments ?? [],
       topics: params.topics ?? [],

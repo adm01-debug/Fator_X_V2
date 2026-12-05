@@ -2,7 +2,7 @@
  * notebookPodcastsService — CRUD + geração/cancelamento de podcasts do Super Cérebro.
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { logger } from "@/lib/logger";
 import { getCachedSignedUrl } from "@/lib/signedUrlCache";
@@ -54,7 +54,7 @@ export function useGeneratePodcast(notebookId: string | null) {
   return useMutation({
     mutationFn: async (opts: { voice?: string; force?: boolean } = {}) => {
       if (!notebookId) throw new Error("Notebook não selecionado");
-      const { data, error } = await supabase.functions.invoke("notebook-podcast-generate", {
+      const { data, error } = await supabaseExternal.functions.invoke("notebook-podcast-generate", {
         body: {
           notebook_id: notebookId,
           voice: opts.voice ?? "alloy",

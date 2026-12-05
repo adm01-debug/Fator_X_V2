@@ -17,7 +17,7 @@
  */
 import { logger } from '@/lib/logger';
 import { withTrace } from '@/lib/tracing';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export type WhatsAppProvider = 'twilio' | 'meta' | 'zapi' | 'evolution';
 
@@ -42,7 +42,7 @@ export interface WhatsAppSendResult {
 }
 
 async function invokeOutbound(input: WhatsAppMessageInput): Promise<WhatsAppSendResult> {
-  const { data, error } = await supabase.functions.invoke('whatsapp-outbound', {
+  const { data, error } = await supabaseExternal.functions.invoke('whatsapp-outbound', {
     body: input,
   });
   if (error) throw error;

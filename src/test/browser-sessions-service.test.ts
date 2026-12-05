@@ -5,18 +5,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const invokeMock = vi.fn();
 const fromMock = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    functions: { invoke: (...args: DbRow[]) => invokeMock(...args) },
-  },
-}));
-
-// As leituras de browser_sessions sao pelo dual client (ADR-006).
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
+    functions: { invoke: (...args: DbRow[]) => invokeMock(...args) },
     from: (...args: DbRow[]) => fromMock(...args),
   },
 }));
+
 
 import { browserAgentService } from '@/services/browserAgentService';
 import type { DbRow } from '@/types/dbRow';

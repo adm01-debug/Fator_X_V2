@@ -3,11 +3,11 @@
  * Manages allowed IPs/CIDRs and country whitelists per workspace,
  * plus reads the access_blocked_log audit trail.
  */
-import { supabase } from "@/integrations/supabase/client";
+
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 // All tables are properly typed in Database schema now.
-const db = supabase;
-
+const db = supabaseExternal;
 
 export interface IpWhitelistEntry {
   id: string;
@@ -127,7 +127,7 @@ export async function listAccessBlockedLog(
 
 // ─── Validation (server-side check) ─────────────────────────────
 export async function validateAccess(workspaceId: string) {
-  const { data, error } = await supabase.functions.invoke("validate-access", {
+  const { data, error } = await supabaseExternal.functions.invoke("validate-access", {
     body: { workspace_id: workspaceId },
   });
   if (error) throw error;

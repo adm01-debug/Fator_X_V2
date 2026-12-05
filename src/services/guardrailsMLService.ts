@@ -3,7 +3,7 @@
  * Connects to guardrails-ml edge function v2.2
  */
 import { logger } from '@/lib/logger';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export interface GuardrailResult {
   passed: boolean;
@@ -24,7 +24,7 @@ export interface GuardrailResponse {
 }
 
 export async function checkInput(text: string, agent_id?: string, mode: string = 'Council'): Promise<GuardrailResponse> {
-  const { data, error } = await supabase.functions.invoke('guardrails-ml', {
+  const { data, error } = await supabaseExternal.functions.invoke('guardrails-ml', {
     body: { text, direction: 'input', agent_id, mode },
   });
   if (error) {
@@ -35,7 +35,7 @@ export async function checkInput(text: string, agent_id?: string, mode: string =
 }
 
 export async function checkOutput(text: string, agent_id?: string, mode: string = 'Council'): Promise<GuardrailResponse> {
-  const { data, error } = await supabase.functions.invoke('guardrails-ml', {
+  const { data, error } = await supabaseExternal.functions.invoke('guardrails-ml', {
     body: { text, direction: 'output', agent_id, mode },
   });
   if (error) {

@@ -98,7 +98,7 @@ export async function getSyntheticSummary(checkId: string, windowHours = 24): Pr
 }
 
 export async function runSyntheticCheckNow(checkId: string): Promise<void> {
-  const { error } = await supabase.functions.invoke("synthetic-runner", {
+  const { error } = await supabaseExternal.functions.invoke("synthetic-runner", {
     body: { check_id: checkId },
   });
   if (error) throw error;

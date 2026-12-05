@@ -214,7 +214,7 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   // 3. Dispara doc-parse (com Idempotency-Key para dedup por conteúdo)
   opts.onStage?.('parsing');
   const callParse = (extra: Record<string, unknown> = {}) =>
-    supabase.functions.invoke('doc-parse', {
+    supabaseExternal.functions.invoke('doc-parse', {
       headers: { 'Idempotency-Key': contentHash },
       body: {
         ingestion_id: ingestion.id,
@@ -299,7 +299,7 @@ export async function retryIngestion(id: string): Promise<void> {
     .update({ status: 'parsing', progress_pct: 10, error_message: null })
     .eq('id', id);
   if (erroReiniciarEstado) throw erroReiniciarEstado;
-  const { error: fErr } = await supabase.functions.invoke('doc-parse', {
+  const { error: fErr } = await supabaseExternal.functions.invoke('doc-parse', {
     body: {
       ingestion_id: ing.id,
       collection_id: ing.collection_id,

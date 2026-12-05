@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 interface Coverage {
@@ -128,7 +129,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
       if (rpcErr) throw rpcErr;
       // Zero memórias em dead-letter não impede reprocessar as pendências comuns
       // do workspace — a edge devolve o que conseguiu vetorizar agora.
-      const { data: runData, error: invokeErr } = await supabase.functions.invoke(
+      const { data: runData, error: invokeErr } = await supabaseExternal.functions.invoke(
         'rag-embed-backfill',
         { body: { workspace_id: workspaceId } },
       );

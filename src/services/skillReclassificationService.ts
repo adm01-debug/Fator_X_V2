@@ -14,7 +14,6 @@
  *  - `curated_by` / `curated_at` são preenchidos por trigger no banco, não
  *    pelo cliente — cliente não é fonte confiável de identidade.
  */
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import {
@@ -189,7 +188,7 @@ function toQueueError(error: unknown, fallbackMessage: string): QueueWorkerError
 export async function classifySkillWithLlm(
   candidate: LlmFallbackCandidate,
 ): Promise<LlmClassificationVerdict> {
-  const { data, error } = await supabase.functions.invoke('skill-classify-llm', {
+  const { data, error } = await supabaseExternal.functions.invoke('skill-classify-llm', {
     body: {
       skill_id: candidate.skillId,
       name: candidate.name,
