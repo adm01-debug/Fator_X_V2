@@ -23,10 +23,11 @@ export function AlertRulesPanel() {
   const [ruleThreshold, setRuleThreshold] = useState('10');
   const [ruleSeverity, setRuleSeverity] = useState('warning');
 
-  const { data: rules = [], error, refetch} = useQuery({
+  const { data: rulesResult = { data: [], total: 0 }, error, refetch} = useQuery({
     queryKey: ['alert_rules'],
-    queryFn: listAlertRules,
+    queryFn: () => listAlertRules(),
   });
+  const rules = rulesResult.data;
   const erroConsulta = error;
   const recarregar = refetch;
 
@@ -167,6 +168,11 @@ export function AlertRulesPanel() {
         </p>
       ) : (
         <div className="space-y-2">
+          {rulesResult.total > rules.length && (
+            <p className="text-meta text-muted-foreground text-center pb-1">
+              Mostrando {rules.length} de {rulesResult.total} regras
+            </p>
+          )}
           {rules.map((rule: Record<string, unknown>) => (
             <div
               key={String(rule.id)}

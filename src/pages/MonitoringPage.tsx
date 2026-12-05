@@ -87,10 +87,11 @@ export default function MonitoringPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [agentFilter, setAgentFilter] = useState<string>('all');
   const [traceFilters, setTraceFilters] = useState<TraceFilters>(EMPTY_FILTERS);
-  const { data: agentsList = [] } = useQuery({
+  const { data: agentsResult = { data: [], total: 0 } } = useQuery({
     queryKey: ['agents_list_monitoring'],
-    queryFn: getAgentsForFilter,
+    queryFn: () => getAgentsForFilter(),
   });
+  const agentsList = agentsResult.data;
   const { data: traces = [], isLoading } = useQuery({
     queryKey: ['agent_traces', agentFilter],
     queryFn: () => getAgentTraces({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
@@ -104,17 +105,23 @@ export default function MonitoringPage() {
     queryFn: () => getSessions({ agentId: agentFilter !== 'all' ? agentFilter : undefined }),
   });
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
-  const { data: sessionTraces = [] } = useQuery({
+  const { data: sessionTracesResult = { data: [], total: 0 } } = useQuery({
     queryKey: ['session_traces', expandedSessionId],
     enabled: !!expandedSessionId,
-    queryFn: () => (expandedSessionId ? getSessionTraces(expandedSessionId) : Promise.resolve([])),
+    queryFn: () =>
+      expandedSessionId
+        ? getSessionTraces(expandedSessionId)
+        : Promise.resolve({ data: [], total: 0 }),
   });
+  const sessionTraces = sessionTracesResult.data;
   const [expandedTraceId, setExpandedTraceId] = useState<string | null>(null);
-  const { data: traceEvents = [] } = useQuery({
+  const { data: traceEventsResult = { data: [], total: 0 } } = useQuery({
     queryKey: ['trace_events', expandedTraceId],
     enabled: !!expandedTraceId,
-    queryFn: () => (expandedTraceId ? getTraceEvents(expandedTraceId) : Promise.resolve([])),
+    queryFn: () =>
+      expandedTraceId ? getTraceEvents(expandedTraceId) : Promise.resolve({ data: [], total: 0 }),
   });
+  const traceEvents = traceEventsResult.data;
   const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
     queryKey: ['alerts'],
     queryFn: () => getAlerts({}),
@@ -215,6 +222,11 @@ export default function MonitoringPage() {
                     {String(a.name)}
                   </SelectItem>
                 ))}
+                {agentsResult.total > agentsList.length && (
+                  <p className="px-2 py-1.5 text-meta text-muted-foreground">
+                    Mostrando {agentsList.length} de {agentsResult.total} agentes
+                  </p>
+                )}
               </SelectContent>
             </Select>
             <Button
@@ -597,6 +609,12 @@ export default function MonitoringPage() {
                                     )}
                                   </div>
                                 ))}
+                                {traceEventsResult.total > traceEvents.length && (
+                                  <p className="text-meta text-muted-foreground">
+                                    Mostrando {traceEvents.length} de {traceEventsResult.total}{' '}
+                                    eventos
+                                  </p>
+                                )}
                               </div>
                             )}
                             {expandedTraceId === st.id && (

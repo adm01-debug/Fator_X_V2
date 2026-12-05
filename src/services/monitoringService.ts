@@ -50,14 +50,15 @@ export async function getSessions(options: { agentId?: string; limit?: number })
   }>;
 }
 
-export async function getSessionTraces(sessionId: string) {
-  const { data, error } = await supabaseExternal
+export async function getSessionTraces(sessionId: string, limit = 500, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('session_traces')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('session_id', sessionId)
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return (data ?? []) as Array<{
+  const rows = (data ?? []) as Array<{
     id: string;
     trace_type: string;
     input: unknown;
@@ -68,21 +69,24 @@ export async function getSessionTraces(sessionId: string) {
     created_at: string;
     metadata: Record<string, unknown>;
   }>;
+  return { data: rows, total: count ?? rows.length };
 }
 
-export async function getTraceEvents(traceId: string) {
-  const { data, error } = await supabaseExternal
+export async function getTraceEvents(traceId: string, limit = 500, offset = 0) {
+  const { data, error, count } = await supabaseExternal
     .from('trace_events')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('session_trace_id', traceId)
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return (data ?? []) as Array<{
+  const rows = (data ?? []) as Array<{
     id: string;
     event_type: string;
     data: Record<string, unknown>;
     created_at: string;
   }>;
+  return { data: rows, total: count ?? rows.length };
 }
 
 // ═══ Alerts ═══
@@ -115,29 +119,37 @@ export async function resolveAlert(alertId: string): Promise<void> {
 
 // ═══ Agents list (for filter dropdown) ═══
 
-export async function getAgentsForFilter() {
-  const { data, error } = await supabaseExternal.from('agents').select('id, name').order('name');
+export async function getAgentsForFilter(search?: string, limit = 50, offset = 0) {
+  let query = supabaseExternal
+    .from('agents')
+    .select('id, name', { count: 'exact' })
+    .order('name');
+  if (search) query = query.ilike('name', `%${search}%`);
+  const { data, error, count } = await query.range(offset, offset + limit - 1);
   if (error) throw error;
-  return data ?? [];
+  const rows = (data ?? []) as Array<{ id: string; name: string | null }>;
+  return { data: rows, total: count ?? rows.length };
 }
 
 // ═══ Alert Rules ═══
 
-export async function listAlertRules() {
+export async function listAlertRules(limit = 50, offset = 0) {
   // Etapa 101 do `docs/qa/04-PLANO.md` (RBAC-04): esta consulta não tinha
   // `.eq('user_id', ...)` — o workspace saía arbitrário entre TODAS as linhas de
   // `workspace_members` que a consulta enxergasse, e virava filtro de leitura na
   // linha seguinte. Agora vem do resolvedor canônico, que filtra pelo usuário
   // autenticado e ordena.
   const workspaceId = await resolveWorkspaceIdAtual();
-  if (!workspaceId) return [];
-  const { data, error } = await supabaseExternal
+  if (!workspaceId) return { data: [] as Array<Record<string, unknown>>, total: 0 };
+  const { data, error, count } = await supabaseExternal
     .from('alert_rules')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return data ?? [];
+  const rows = (data ?? []) as Array<Record<string, unknown>>;
+  return { data: rows, total: count ?? rows.length };
 }
 
 export async function createAlertRule(rule: {

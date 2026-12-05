@@ -68,7 +68,7 @@ describe('serviços — ninguém mais resolve workspace por conta própria', () 
   it('a leitura sem workspace devolve lista vazia, não lista de outro workspace', () => {
     const mon = lerFonte('src/services/monitoringService.ts');
     expect(mon).toMatch(
-      /const workspaceId = await resolveWorkspaceIdAtual\(\); if \(!workspaceId\) return \[\]/,
+      /const workspaceId = await resolveWorkspaceIdAtual\(\); if \(!workspaceId\) return \{ data: \[\] as Array<Record<string, unknown>>, total: 0 \}/,
     );
   });
 

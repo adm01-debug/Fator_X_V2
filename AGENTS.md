@@ -120,6 +120,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em settings, branch protection ou workflows.
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em RBAC/permissões, guardrails,
   rate limit, i18n ou telas que mostram métrica.
+- **Performance de consulta** — ler `docs/agentes/performance-consultas.md` ao escrever ou alterar listagem
+  em `src/services/`.
 
 ## Stack e comandos — detalhe em `docs/agentes/mapa-repo.md`
 
