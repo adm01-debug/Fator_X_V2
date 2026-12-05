@@ -5,14 +5,15 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Palette, Globe, Bell, Key, Save, Server, Share2, Database, Activity, Radio, Cpu, ShieldCheck, Shield } from "lucide-react";
+import { Palette, Globe, Bell, Key, Save, Server, Share2, Database, Activity, Radio, Cpu, ShieldCheck, Shield, Loader2 } from "lucide-react";
 import { MCPServerManager } from "@/components/integrations/MCPServerManager";
 import { MCPServersPanel } from "@/components/settings/MCPServersPanel";
 import { Bitrix24Connect } from "@/components/integrations/Bitrix24Connect";
 import { Bitrix24WebhookPanel } from "@/components/integrations/Bitrix24WebhookPanel";
 import { Bitrix24ApiTester } from "@/components/integrations/Bitrix24ApiTester";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { getWorkspace } from "@/services/settingsService";
 import { getWorkspaceId } from "@/lib/agentService";
 import { useTheme } from "next-themes";
@@ -23,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { getUserFilters, saveUserFilters } from "@/services/userFilterPreferencesService";
 
 export default function SettingsPage() {
+  const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
   const DEFAULT_NOTIFICATIONS = {
     email: true,
@@ -36,6 +38,11 @@ export default function SettingsPage() {
 
   const [notifications, setNotifications] = useState<Record<NotificationKey, boolean>>({ ...DEFAULT_NOTIFICATIONS });
   const [savingNotifications, setSavingNotifications] = useState(false);
+  const [orgName, setOrgName] = useState('');
+  const [locale, setLocale] = useState('pt-BR');
+  const [timezone, setTimezone] = useState('America/Sao_Paulo');
+  const [savingGeneral, setSavingGeneral] = useState(false);
+  const navigate = useNavigate();
 
   // A matriz vivia so no useState: o botao exibia "atualizada" e nada era
   // gravado. Agora le e grava em user_filter_preferences (escopo proprio).
@@ -59,6 +66,38 @@ export default function SettingsPage() {
     } finally {
       setSavingNotifications(false);
     }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    getUserFilters<{ orgName?: string; locale?: string; timezone?: string }>('workspace_general')
+      .then(saved => {
+        if (cancelled || !saved) return;
+        if (saved.orgName) setOrgName(saved.orgName);
+        if (saved.locale) setLocale(saved.locale);
+        if (saved.timezone) setTimezone(saved.timezone);
+      })
+      .catch(() => { /* leitura falhou: mantem os padroes */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleSaveGeneral = async () => {
+    setSavingGeneral(true);
+    try {
+      const ok = await saveUserFilters('workspace_general', { orgName, locale, timezone });
+      if (ok) toast.success('Configuracoes aplicadas');
+      else toast.error('Nao foi possivel salvar as configuracoes');
+    } finally {
+      setSavingGeneral(false);
+      void queryClient.invalidateQueries({ queryKey: ['workspace_settings'] });
+    }
+  };
+
+  const handleResetGeneral = () => {
+    setOrgName(workspace?.name || '');
+    setLocale('pt-BR');
+    setTimezone('America/Sao_Paulo');
+    toast.success('Alteracoes descartadas');
   };
 
   const { data: workspace } = useQuery({
@@ -130,7 +169,12 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">Nome da Organização</Label>
-                    <Input defaultValue={workspace?.name || 'Nexus Intelligence'} className="bg-background/50 border-border/40 focus:border-primary/40 transition-colors" />
+                    <Input
+                      value={orgName || workspace?.name || ''}
+                      onChange={(e) => setOrgName(e.target.value)}
+                      placeholder="Nexus Intelligence"
+                      className="bg-background/50 border-border/40 focus:border-primary/40 transition-colors"
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">Status do Plano</Label>
@@ -141,7 +185,7 @@ export default function SettingsPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">Idioma Regional</Label>
-                    <Select defaultValue="pt-BR">
+                    <Select value={locale} onValueChange={setLocale}>
                       <SelectTrigger className="bg-background/50 border-border/40">
                         <SelectValue />
                       </SelectTrigger>
@@ -154,7 +198,7 @@ export default function SettingsPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">Fuso Horário Operacional</Label>
-                    <Select defaultValue="America/Sao_Paulo">
+                    <Select value={timezone} onValueChange={setTimezone}>
                       <SelectTrigger className="bg-background/50 border-border/40">
                         <SelectValue />
                       </SelectTrigger>
@@ -168,9 +212,26 @@ export default function SettingsPage() {
                 </div>
                 
                 <div className="pt-4 flex justify-end gap-3">
-                  <Button variant="ghost" size="sm" className="text-meta text-muted-foreground hover:text-foreground">Resetar Alterações</Button>
-                  <Button size="sm" className="nexus-gradient-bg text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]">
-                    <Save className="h-3.5 w-3.5" /> Aplicar Configurações
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleResetGeneral}
+                    className="text-meta text-muted-foreground hover:text-foreground"
+                  >
+                    Resetar Alterações
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleSaveGeneral}
+                    disabled={savingGeneral}
+                    className="nexus-gradient-bg text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]"
+                  >
+                    {savingGeneral ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Save className="h-3.5 w-3.5" />
+                    )}
+                    Aplicar Configurações
                   </Button>
                 </div>
               </div>
@@ -311,7 +372,14 @@ export default function SettingsPage() {
               <p className="text-meta text-muted-foreground leading-relaxed">
                 Seu workspace utiliza criptografia AES-256 em repouso e políticas de RLS granulares.
               </p>
-              <Button variant="outline" size="sm" className="w-full text-meta h-8 border-primary/20 hover:bg-primary/5">Ver Auditoria</Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/compliance-reports')}
+                className="w-full text-meta h-8 border-primary/20 hover:bg-primary/5"
+              >
+                Ver Auditoria
+              </Button>
             </div>
 
             <div className="nexus-card p-5 space-y-4">

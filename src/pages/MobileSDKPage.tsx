@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { QRCodeSVG } from "qrcode.react";
 import { useAgents } from "@/hooks/use-data";
 import { toast } from "sonner";
+import { downloadText } from "@/lib/oracleExport";
 
 const SDK_VERSIONS = [
   { platform: "iOS", version: "1.4.2", lang: "Swift 5.9", min: "iOS 15+", icon: Apple, downloads: "12.4k" },
@@ -17,6 +18,23 @@ const SDK_VERSIONS = [
   { platform: "React Native", version: "1.4.0", lang: "TS", min: "RN 0.72+", icon: Code2, downloads: "8.2k" },
   { platform: "Flutter", version: "1.3.8", lang: "Dart 3.2", min: "Flutter 3.16+", icon: Code2, downloads: "5.1k" },
 ];
+
+const STREAMING_SNIPPET = `for await chunk in agent.streamChat("Olá!") {
+  print(chunk.delta)
+}`;
+
+const INSTALL_SNIPPETS: Record<string, string> = {
+  iOS: `# Package.swift
+.package(url: "https://github.com/fatorx/nexus-ios", from: "1.4.2")`,
+  Android: `// build.gradle
+implementation("app.fatorx:nexus-agents:1.4.2")`,
+  'React Native': `npm install @fatorx/nexus-rn
+# ou
+yarn add @fatorx/nexus-rn`,
+  Flutter: `# pubspec.yaml
+dependencies:
+  nexus_agents: ^1.3.8`,
+};
 
 const SNIPPETS: Record<string, string> = {
   iOS: `import NexusAgents
@@ -206,7 +224,49 @@ dependencies:
             </CardContent>
           </Card>
 
-          <Button className="w-full" variant="outline"><Download className="h-4 w-4 mr-2" />Baixar exemplo completo</Button>
+          <Button
+            className="w-full"
+            variant="outline"
+            onClick={() => {
+              const targetAgent = agents.find((a) => a.id === agentId);
+              const content = [
+                `# Exemplo de integracao ${selected} — Nexus Agents`,
+                '',
+                `Gerado em ${new Date().toISOString()}`,
+                '',
+                '## Instalacao',
+                '```',
+                INSTALL_SNIPPETS[selected],
+                '```',
+                '',
+                '## Init',
+                '```',
+                snippet,
+                '```',
+                '',
+                '## Streaming',
+                '```',
+                STREAMING_SNIPPET,
+                '```',
+                '',
+                '## Deep link',
+                '```',
+                deepLink,
+                '```',
+                '',
+                '## Agente selecionado',
+                targetAgent ? `- Nome: ${targetAgent.name}` : '- Nenhum agente selecionado',
+                targetAgent ? `- ID: ${targetAgent.id}` : '',
+                '',
+              ]
+                .filter((l) => l !== '')
+                .join('\n');
+              downloadText(content, `exemplo-${selected.toLowerCase().replace(/\s+/g, '-')}.md`);
+              toast.success('Exemplo baixado');
+            }}
+          >
+            <Download className="h-4 w-4 mr-2" />Baixar exemplo completo
+          </Button>
         </div>
       </div>
     </div>

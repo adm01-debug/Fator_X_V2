@@ -7,6 +7,7 @@
  * heatmap por tipo de span, e export OTLP-compatible JSON.
  */
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Clock, DollarSign, Filter, GitBranch, Search, Zap, AlertTriangle,
   Download, RefreshCw, Activity, TrendingUp,
@@ -62,7 +63,9 @@ const KIND_HEAT_COLOR: Record<string, string> = {
 export default function TracesTimelinePage() {
   const [traces, setTraces] = useState<TraceRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [searchParams] = useSearchParams();
+  // Deep link de `?q=<trace_id>` (ex.: "Ver Trace" do WhatsAppLiveConsole).
+  const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [kindFilter, setKindFilter] = useState<string>("all");
   const [minLatency, setMinLatency] = useState(0);

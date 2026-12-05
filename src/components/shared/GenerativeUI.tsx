@@ -36,7 +36,13 @@ function TableWidget({ widget }: { widget: UIWidget }) {
   );
 }
 
-function CardWidget({ widget }: { widget: UIWidget }) {
+function CardWidget({
+  widget,
+  onAction,
+}: {
+  widget: UIWidget;
+  onAction?: (action: string, data: Record<string, unknown>) => void;
+}) {
   const { title: cardTitle, description, metrics, actions } = widget.data as {
     title?: string; description?: string; metrics?: Array<{ label: string; value: string; color?: string }>;
     actions?: Array<{ label: string; action: string }>;
@@ -57,7 +63,17 @@ function CardWidget({ widget }: { widget: UIWidget }) {
       )}
       {actions && (
         <div className="flex gap-2">{actions.map((a, i) => (
-          <Button key={i} size="sm" variant="outline" className="text-meta">{a.label}</Button>
+          <Button
+            key={i}
+            size="sm"
+            variant="outline"
+            className="text-meta"
+            disabled={!onAction}
+            aria-label={a.label}
+            onClick={() => onAction?.(a.action, widget.data)}
+          >
+            {a.label}
+          </Button>
         ))}</div>
       )}
     </div>
@@ -105,13 +121,13 @@ function CodeWidget({ widget }: { widget: UIWidget }) {
   );
 }
 
-export function GenerativeUI({ widgets, onAction: _onAction }: GenerativeUIProps) {
+export function GenerativeUI({ widgets, onAction }: GenerativeUIProps) {
   return (
     <div className="space-y-3">
       {widgets.map((w, i) => {
         switch (w.type) {
           case 'table': return <TableWidget key={i} widget={w} />;
-          case 'card': return <CardWidget key={i} widget={w} />;
+          case 'card': return <CardWidget key={i} widget={w} onAction={onAction} />;
           case 'progress': return <ProgressWidget key={i} widget={w} />;
           case 'alert': return <AlertWidget key={i} widget={w} />;
           case 'code': return <CodeWidget key={i} widget={w} />;

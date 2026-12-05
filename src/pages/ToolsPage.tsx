@@ -38,10 +38,18 @@ import {
   LayoutGrid,
   List,
   Filter,
-  ArrowUpRight,
 } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   listToolIntegrations,
@@ -57,6 +65,7 @@ import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
 import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
 import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
+import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
@@ -129,6 +138,9 @@ const iconMap: Record<string, React.ElementType> = {
 export default function ToolsPage() {
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [sortByLatency, setSortByLatency] = useState(false);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [newToolOpen, setNewToolOpen] = useState(false);
   const [toolName, setToolName] = useState('');
@@ -204,11 +216,22 @@ export default function ToolsPage() {
     })),
   ];
 
-  const filtered = allItems.filter(
-    (t) =>
-      t.name.toLowerCase().includes(search.toLowerCase()) ||
-      t.category.toLowerCase().includes(search.toLowerCase()),
-  );
+  const allCategories = Array.from(new Set(allItems.map((t) => t.category))).sort();
+
+  const latencyOf = (label?: string) => {
+    if (!label) return Number.POSITIVE_INFINITY;
+    const n = Number.parseFloat(label);
+    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+  };
+
+  const filtered = allItems
+    .filter(
+      (t) =>
+        t.name.toLowerCase().includes(search.toLowerCase()) ||
+        t.category.toLowerCase().includes(search.toLowerCase()),
+    )
+    .filter((t) => (categoryFilter ? t.category === categoryFilter : true))
+    .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
@@ -321,10 +344,40 @@ export default function ToolsPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" className="text-meta gap-1.5 border-border/40">
-                <Filter className="h-3.5 w-3.5" /> Categorias
-              </Button>
-              <Button variant="outline" size="sm" className="text-meta gap-1.5 border-border/40">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant={categoryFilter ? 'default' : 'outline'}
+                    size="sm"
+                    className="text-meta gap-1.5 border-border/40"
+                  >
+                    <Filter className="h-3.5 w-3.5" /> {categoryFilter ?? 'Categorias'}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel className="text-meta">Filtrar por categoria</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setCategoryFilter(null)}>
+                    Todas
+                  </DropdownMenuItem>
+                  {allCategories.map((c) => (
+                    <DropdownMenuItem
+                      key={c}
+                      onClick={() => setCategoryFilter(c)}
+                      className={categoryFilter === c ? 'font-bold' : undefined}
+                    >
+                      {c}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button
+                variant={sortByLatency ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSortByLatency((v) => !v)}
+                className="text-meta gap-1.5 border-border/40"
+                aria-pressed={sortByLatency}
+              >
                 <Activity className="h-3.5 w-3.5" /> Performance
               </Button>
             </div>
@@ -384,9 +437,6 @@ export default function ToolsPage() {
 
                   {!tool.built_in && (
                     <div className="bg-secondary/10 px-5 py-3 border-t border-border/30 flex items-center justify-between">
-                      <Button variant="ghost" size="sm" className="h-7 text-meta font-bold uppercase tracking-wider p-0 hover:bg-transparent hover:text-primary">
-                        Configurar <ArrowUpRight className="h-3 w-3 ml-1" />
-                      </Button>
                       <AccessControl permission="agents.delete">
                         <DangerousActionDialog
                           trigger={
@@ -460,9 +510,6 @@ export default function ToolsPage() {
                               onCheckedChange={(v) => handleToggleTool(tool.id, v)}
                               className="scale-75"
                             />
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
-                              <ArrowUpRight className="h-4 w-4" />
-                            </Button>
                           </div>
                         ) : (
                           <span className="text-meta text-muted-foreground uppercase font-bold tracking-tighter">System Core</span>
@@ -523,7 +570,11 @@ export default function ToolsPage() {
                 </div>
               ))}
             </div>
-            <Button variant="outline" className="w-full text-meta h-8 border-border/40 hover:bg-primary/5 mt-2 font-bold uppercase tracking-widest">
+            <Button
+              variant="outline"
+              onClick={() => navigate('/skills')}
+              className="w-full text-meta h-8 border-border/40 hover:bg-primary/5 mt-2 font-bold uppercase tracking-widest"
+            >
               Explorar Store
             </Button>
           </div>
@@ -570,6 +621,10 @@ export default function ToolsPage() {
               <Bitrix24ApiTester />
             </AccessControl>
           </div>
+        </div>
+
+        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 lg:col-span-2">
+          <WhatsAppLiveConsole />
         </div>
 
         <div className="space-y-6">

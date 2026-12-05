@@ -12,6 +12,7 @@ import { Loader2, Search, FileText, ChevronDown, ChevronUp, AlertTriangle, Downl
 import { ResearchProgress } from './ResearchProgress';
 import { ResearchSettingsDialog } from './ResearchSettingsDialog';
 import { useResearchConfig } from '@/lib/researchConfig';
+import { downloadText } from '@/lib/oracleExport';
 
 interface ResearchResult {
   report: string;
@@ -24,15 +25,31 @@ interface ResearchResult {
 
 const MAX_ITER: Record<'quick' | 'standard' | 'deep', number> = { quick: 2, standard: 5, deep: 10 };
 
-export function DeepResearchPanel() {
+export function DeepResearchPanel({
+  onReportChange,
+}: {
+  /** Notifica o pai sempre que houver um relatorio disponivel (ou null ao limpar). */
+  onReportChange?: (report: string | null) => void;
+} = {}) {
   const [config] = useResearchConfig();
   const [query, setQuery] = useState('');
   const [depth, setDepth] = useState<'quick' | 'standard' | 'deep'>(config.defaultDepth);
   const [isResearching, setIsResearching] = useState(false);
   const [startedAt, setStartedAt] = useState<number>(0);
   const [result, setResult] = useState<ResearchResult | null>(null);
+
+  const handleSaveReport = useCallback(() => {
+    if (!result?.report?.trim()) return;
+    const q = query.trim().slice(0, 60).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '');
+    downloadText(result.report, `pesquisa-profunda-${q || 'relatorio'}-${stamp}.md`);
+  }, [result, query]);
   const [error, setError] = useState<string | null>(null);
   const [showSteps, setShowSteps] = useState(false);
+
+  useEffect(() => {
+    onReportChange?.(result?.report?.trim() ? result.report : null);
+  }, [result, onReportChange]);
 
   // Sincroniza profundidade quando o padrão da configuração muda
   useEffect(() => { setDepth(config.defaultDepth); }, [config.defaultDepth]);
@@ -174,7 +191,14 @@ export function DeepResearchPanel() {
                 </div>
                 <h4 className="text-body-sm font-bold text-foreground">Relatório Executivo Gerado</h4>
               </div>
-              <Button variant="ghost" size="sm" className="h-8 rounded-lg gap-2 text-meta font-bold uppercase tracking-widest text-muted-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSaveReport}
+                disabled={!result.report?.trim()}
+                aria-label="Salvar relatorio em markdown"
+                className="h-8 rounded-lg gap-2 text-meta font-bold uppercase tracking-widest text-muted-foreground"
+              >
                 <Download className="h-3.5 w-3.5" /> Salvar Relatório
               </Button>
             </div>

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Mic, MicOff, Phone, PhoneOff, Volume2, Settings2, Activity, ShieldCheck, Database, Zap, Brain } from "lucide-react";
 import { logger } from "@/lib/logger";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +25,7 @@ import {
 type Turn = { role: "user" | "agent"; text: string; ms: number; ts: string };
 
 export default function VoiceAgentStudioPage() {
+  const navigate = useNavigate();
   const [connected, setConnected] = useState(false);
   const [recording, setRecording] = useState(false);
   const [vadEnabled, setVadEnabled] = useState(true);
@@ -406,7 +408,14 @@ export default function VoiceAgentStudioPage() {
               <p className="text-meta text-muted-foreground leading-relaxed">
                 Todas as sessões são gravadas e processadas para análise de sentimento e extração de intenção no modulo Oráculo.
               </p>
-              <Button variant="link" size="sm" className="h-auto p-0 text-primary text-meta font-bold uppercase">Ver logs de áudio →</Button>
+              <Button
+                variant="link"
+                size="sm"
+                onClick={() => navigate('/traces?q=' + encodeURIComponent('audio'))}
+                className="h-auto p-0 text-primary text-meta font-bold uppercase"
+              >
+                Ver logs de áudio →
+              </Button>
             </CardContent>
           </Card>
         </div>

@@ -6,6 +6,7 @@ import { OracleResultsPanel } from '@/components/oracle/OracleResultsPanel';
 import { StageProgress } from '@/components/oracle/StageProgress';
 import { OracleHistory } from '@/components/oracle/OracleHistory';
 import { DeepResearchPanel } from '@/components/oracle/DeepResearchPanel';
+import { toast } from 'sonner';
 import { ResearchHistoryPanel } from '@/components/oracle/ResearchHistoryPanel';
 import { OracleComparisonPanel } from '@/components/oracle/OracleComparisonPanel';
 import { OracleAnalyticsPanel } from '@/components/oracle/OracleAnalyticsPanel';
@@ -19,6 +20,14 @@ export default function OraclePage() {
   const store = useOracleStore();
   const [showHistory, setShowHistory] = useState(false);
   const [activeTab, setActiveTab] = useState('consult');
+  const [report, setReport] = useState<string | null>(null);
+  const handleShare = () => {
+    if (!report) return;
+    navigator.clipboard.writeText(report).then(
+      () => toast.success('Relatório copiado para a área de transferência'),
+      () => toast.error('Não foi possível copiar o relatório'),
+    );
+  };
 
   return (
     <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
@@ -44,7 +53,14 @@ export default function OraclePage() {
              <Button variant="outline" size="sm" className="gap-1.5 h-10 rounded-xl" onClick={() => setShowHistory(!showHistory)}>
               <History className="h-4 w-4" /> Histórico
             </Button>
-            <Button variant="outline" size="sm" className="gap-1.5 h-10 rounded-xl">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 h-10 rounded-xl"
+              onClick={handleShare}
+              disabled={!report}
+              title={report ? 'Copiar relatório' : 'Execute uma pesquisa para compartilhar'}
+            >
               <Share2 className="h-4 w-4" /> Compartilhar
             </Button>
           </div>
@@ -79,7 +95,7 @@ export default function OraclePage() {
 
             <TabsContent value="research" className="mt-0 space-y-6">
               <AccessControl permission="oracle.write">
-                <DeepResearchPanel />
+                <DeepResearchPanel onReportChange={setReport} />
               </AccessControl>
               <ResearchHistoryPanel />
             </TabsContent>
