@@ -143,7 +143,7 @@ export function AuthBrandingPanel() {
       </div>
       <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>
         <p className="text-meta text-muted-foreground/60">
-          🔒 Criptografia ponta-a-ponta · SOC 2 · LGPD Compliant
+          🔒 Criptografia ponta-a-ponta · LGPD Compliant
         </p>
       </div>
     </div>
