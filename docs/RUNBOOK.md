@@ -195,17 +195,24 @@ Abrir `dist/bundle-report.html` no browser para visualizar o treemap (gzip + bro
 | `vendor-react` | react, react-dom, react-router-dom | Core runtime, cache longo |
 | `vendor-supabase` | @supabase/supabase-js | API client, isolado para invalidação seletiva |
 | `vendor-query` | @tanstack/react-query | State async, raramente muda |
-| `vendor-ui` | sonner | UI primitives compartilhadas |
+| `vendor-radix` | @radix-ui, floating-ui, vaul, cmdk | Primitivos de UI compartilhadas |
+| `vendor-boot` | preload-helper e polyfill do Vite | Sem isto, o Rollup joga módulo virtual no maior chunk |
 | `index` | App code | Tudo que não é vendor |
 
+Chunk que não é vendor (página, serviço, dependência dinâmica) recebe o nome do módulo pelo próprio Rollup. **Não** adicione regra em `manualChunks` para forçar dependência de uso pontual em chunk nomeado: nome no `manualChunks` puxa o módulo para o grafo estático e ele continua no primeiro paint. Para tirar peso do caminho crítico, a correção é `await import()` no ponto de uso — nunca mais uma regra.
+
 ### Orçamentos atuais (gzip KB)
-Ver `bundle-budget.json` na raiz. Total: 1200 KB. Limites por chunk derivados do baseline pós-Sentry (Sprint 16) com folga de ~15%.
+Ver `bundle-budget.json` na raiz. Total: 2600 KB. Cada chunk medido com 15% de folga sobre o valor real do build.
+
+**Todo chunk com 20 KB gzip ou mais precisa de entrada em `chunks`.** Se não tiver, `check-bundle-size.mjs` falha com `has no budget` — inclusive o total. O piso de 20 KB evita uma lista de trezentas entradas para chunks de tela que nunca crescem.
 
 ### Política
-- **Estourar o budget falha o build** — sem exceção silenciosa.
-- Para subir um limite: PR dedicado editando `bundle-budget.json` com justificativa no commit body (nova feature, dep nova, etc.).
+- **Estourar o budget falha o build** — sem exceção silenciosa, inclusive chunk sem orçamento declarado.
+- Para subir um limite: PR dedicado editando `bundle-budget.json` com justificativa no commit body (nova feature, dep nova, etc.). **Remover** uma entrada também exige PR dedicado — remover é como um chunk grande volta a passar sem teto.
+- Quando a melhoria baixa o real, baixe o teto junto: orçamento que não acompanha devolve a folga para a próxima dependência entrar sem discussão.
 - Antes de subir, sempre tentar primeiro: code-splitting com `lazy()`, remoção de deps redundantes, tree-shaking review via `bundle-report.html`.
 - Warnings (>85% do limite) são amarelos no output — sinal pra agir antes de virar erro vermelho.
+- O guard tem teste próprio em `scripts/ci/check-bundle-size.unit.mjs` (11 casos, incluindo os três modos de falha reais) e roda no job `Testes dos próprios guards`.
 
 ## Dependency Freshness
 
