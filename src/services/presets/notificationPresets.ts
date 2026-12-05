@@ -36,7 +36,7 @@ export const NOTIFICATION_PRESETS: Record<
   },
   agent_error: {
     subject: '🔴 Erro no agente {{agent_name}}',
-    body: 'O agente {{agent_name}} falhou ao executar a tarefa "{{task_name}}". Erro: {{error_message}}. Tentativas: {{retry_count}}/{{max_retries}}.',
+    body: 'O agente {{agent_name}} falhou ao executar a tarefa "{{task_name}}". Erro: {{error_message}}. Tentativas: {{tentativas_do_envio}}.',
     channel: 'slack', category: 'sistema',
   },
   workflow_completed: {
