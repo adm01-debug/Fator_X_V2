@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { syncExternalAuth } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
@@ -59,16 +67,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: { emailRedirectTo: window.location.origin },
     });
     return { error: error as Error | null };
-  };
+  }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string) => {
     // Pré-JWT: roda como `anon`. A escrita em auth_attempts é feita pela RPC
     // SECURITY DEFINER `record_auth_attempt` — a policy de INSERT da tabela
     // exige user_id = auth.uid(), o que é impossível antes do login.
@@ -138,46 +146,63 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return { error: null };
-  };
+  }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     setPending2fa(false);
     await supabase.auth.signOut();
-  };
+  }, []);
 
   // Chamado quando o usuario desiste do desafio: encerra a sessao parcial.
-  const clearPending2fa = async () => {
+  const clearPending2fa = useCallback(async () => {
     setPending2fa(false);
     await supabase.auth.signOut();
-  };
+  }, []);
 
-  const resetPassword = async (email: string) => {
+  const resetPassword = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     return { error: error as Error | null };
-  };
+  }, []);
 
-  const updatePassword = async (password: string) => {
+  const updatePassword = useCallback(async (password: string) => {
     const { error } = await supabase.auth.updateUser({ password });
     return { error: error as Error | null };
-  };
+  }, []);
+
+  // Objeto literal aqui muda de identidade a cada render e propaga re-render
+  // pelos 41 consumidores de useAuth. UseCallback nas acoes e o que torna o
+  // useMemo abaixo util: com elas instaveis, ele recalcularia sempre.
+  const value = useMemo(
+    () => ({
+      user,
+      session,
+      loading,
+      signUp,
+      signIn,
+      signOut,
+      resetPassword,
+      updatePassword,
+      pending2fa,
+      clearPending2fa,
+    }),
+    [
+      user,
+      session,
+      loading,
+      signUp,
+      signIn,
+      signOut,
+      resetPassword,
+      updatePassword,
+      pending2fa,
+      clearPending2fa,
+    ],
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        session,
-        loading,
-        signUp,
-        signIn,
-        signOut,
-        resetPassword,
-        updatePassword,
-        pending2fa,
-        clearPending2fa,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
