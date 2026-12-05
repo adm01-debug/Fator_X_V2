@@ -227,6 +227,8 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   // Return a safe fallback instead of throwing — prevents blank screens
   // during HMR re-evaluation or when a consumer renders briefly before
-  // AuthProvider mounts. Real auth-gated routes use AuthGuard.
+  // AuthProvider mounts. Real auth-gated routes use the layout route
+  // `AuthGuardLayout` (src/App.tsx, mounted as <Route element=...>), never a
+  // per-route wrapper.
   return ctx ?? FALLBACK_AUTH;
 }

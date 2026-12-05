@@ -229,7 +229,9 @@ const App = () => {
             <TooltipProvider>
               <Toaster />
               <Sonner />
-              <SignedUrlCacheDebugPanel />
+              {/* Só em dev: em build de produção o Vite elimina este ramo e o import,
+                  então o painel (e o "limpar cache" por query string) não vai no bundle. */}
+              {import.meta.env.DEV && <SignedUrlCacheDebugPanel />}
               <BrowserRouter>
                 <TwoFactorChallengeGate />
                 <Routes>
