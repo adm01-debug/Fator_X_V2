@@ -12,10 +12,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { PageLoading } from '@/components/shared/PageLoading';
 import { HealthAlertsMounter } from '@/components/shared/HealthAlertsMounter';
 import { SLOAlertsMounter } from '@/components/shared/SLOAlertsMounter';
-import { SyntheticAlertsMounter } from '@/components/shared/SyntheticAlertsMounter';
-import { CostAnomalyAlertsMounter } from '@/components/shared/CostAnomalyAlertsMounter';
-import { BudgetEventsMounter } from '@/components/shared/BudgetEventsMounter';
-import { IncidentRunsMounter } from '@/components/shared/IncidentRunsMounter';
+import { RealtimeAlertsMounter } from '@/components/shared/RealtimeAlertsMounter';
 import { ChaosBanner } from '@/components/shared/ChaosBanner';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SignedUrlCacheDebugPanel } from '@/components/debug/SignedUrlCacheDebugPanel';
@@ -209,10 +206,8 @@ function AuthGuardLayout() {
           `useNavigate` — os dois toasts com link recarregavam a aplicação. */}
       <HealthAlertsMounter />
       <SLOAlertsMounter />
-      <SyntheticAlertsMounter />
-      <CostAnomalyAlertsMounter />
-      <BudgetEventsMounter />
-      <IncidentRunsMounter />
+      {/* Etapa 271: os quatro alertas de realtime num canal unico. */}
+      <RealtimeAlertsMounter />
       <AppLayout>
         <Outlet />
       </AppLayout>
