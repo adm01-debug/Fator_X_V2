@@ -17,6 +17,7 @@ import { listSkills } from '@/services/skillsRegistryService';
 import { recommendSkills } from '@/services/skillRecommenderService';
 import { resolveQuickTypeTemplateIds } from '@/services/quickTypeTemplateMap';
 import { fetchAggregatedTemplateSkillLinks } from '@/services/templateSkillLinkService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface StepQuickSkillsProps {
   mission: string;
@@ -34,11 +35,13 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
     return () => clearTimeout(t);
   }, [mission]);
 
-  const { data: allSkills } = useQuery({
+  const { data: allSkills, error, refetch} = useQuery({
     queryKey: ['skills_all_for_recs'],
     queryFn: () => listSkills({ limit: 100 }),
     staleTime: 60_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Templates da galeria equivalentes ao tipo escolhido no wizard rápido.
   const templateIds = useMemo(() => resolveQuickTypeTemplateIds(role ?? ''), [role]);
@@ -100,6 +103,10 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
   };
 
   return (
+    <>
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
     <div className="space-y-5">
       <div className="flex items-start gap-3">
         <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -210,5 +217,6 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
         emptyDescription="Nenhuma skill disponível — publique uma no /skills/composer."
       />
     </div>
+    </>
   );
 }

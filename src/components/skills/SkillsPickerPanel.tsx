@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
 import { listSkills, type AgentSkillDefinition } from '@/services/skillsRegistryService';
 import { cn } from '@/lib/utils';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const CATEGORIES = [
   { value: 'all', label: 'Todas' },
@@ -43,7 +44,7 @@ export function SkillsPickerPanel({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch} = useQuery({
     queryKey: ['skills_picker', search, category],
     queryFn: () =>
       listSkills({
@@ -53,6 +54,8 @@ export function SkillsPickerPanel({
       }),
     staleTime: 30_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const skills = useMemo(() => data?.skills ?? [], [data]);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -95,7 +98,11 @@ export function SkillsPickerPanel({
         </Badge>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <CardGridSkeleton count={6} cols={2} />
       ) : skills.length === 0 ? (
         <EmptyState

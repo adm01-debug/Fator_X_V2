@@ -15,6 +15,7 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useCerebroStore } from "@/stores/cerebroStore";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Props {
   workspaceId: string;
@@ -26,7 +27,7 @@ interface DocRow { id: string; title: string; }
 export function SourcesPanel({ workspaceId, collectionId }: Props) {
   const [q, setQ] = useState("");
   const { data: notes = [] } = useNotes(collectionId);
-  const { data: docs = [] } = useQuery({
+  const { data: docs = [], error, refetch} = useQuery({
     queryKey: ["notebook-docs", collectionId],
     queryFn: async (): Promise<DocRow[]> => {
       const { data } = await supabaseExternal
@@ -40,6 +41,8 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
     enabled: !!collectionId,
     staleTime: 30_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const activeNoteId = useCerebroStore((s) => s.activeNoteId);
   const setActiveNote = useCerebroStore((s) => s.setActiveNote);
@@ -70,6 +73,11 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
 
   return (
     <div className="flex h-full flex-col border-r border-border/50 bg-secondary/20">
+      {erroConsulta && (
+        <div className="p-2">
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+        </div>
+      )}
       <div className="p-3 space-y-2 border-b border-border/50">
         <div className="flex items-center justify-between gap-2">
           <span className="text-meta font-semibold">Fontes</span>
