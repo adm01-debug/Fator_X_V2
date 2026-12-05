@@ -66,6 +66,9 @@ const ACTION_LABELS: Record<ActionType, string> = {
 
 export default function IncidentPlaybooksPage() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [playbooks, setPlaybooks] = useState<IncidentPlaybook[]>([]);
   const [runs, setRuns] = useState<IncidentRun[]>([]);
@@ -97,7 +100,7 @@ export default function IncidentPlaybooksPage() {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [userId]);
 
   const refresh = async () => {
     if (!workspaceId) return;

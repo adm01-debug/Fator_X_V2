@@ -9,6 +9,9 @@ import { logger } from '@/lib/logger';
 
 export function IncidentRunsMounter() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
 
   useEffect(() => {
     if (!user) return;
@@ -33,7 +36,7 @@ export function IncidentRunsMounter() {
       });
 
     return () => { supabase.removeChannel(channel); };
-  }, [user]);
+  }, [userId]);
 
   return null;
 }

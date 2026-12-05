@@ -19,6 +19,9 @@ interface WorkflowRecord {
 
 export function useWorkflowPersistence() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workflows, setWorkflows] = useState<WorkflowRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -43,7 +46,7 @@ export function useWorkflowPersistence() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetchWorkflows();
@@ -173,7 +176,7 @@ export function useWorkflowPersistence() {
       await fetchWorkflows();
       return newId;
     },
-    [user, fetchWorkflows],
+    [userId, fetchWorkflows],
   );
 
   const loadCanvas = useCallback(
