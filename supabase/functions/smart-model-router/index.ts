@@ -148,10 +148,7 @@ serve(async (req) => {
 
   try {
     // Auth
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
-    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+    const auth = await authenticateRequest(req);
     if (auth.error) return auth.error;
     const { user } = auth;
 
