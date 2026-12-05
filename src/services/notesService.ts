@@ -192,6 +192,7 @@ export async function syncNoteLinks(note: NotebookNote): Promise<void> {
 
   if (rows.length > 0) {
     const { error } = await supabaseExternal.from('knowledge_links').insert(rows);
+    // GUARD: best-effort — o vinculo e derivado do conteudo da nota.
     if (error) logger.warn('syncNoteLinks.insert.failed', { error: error.message });
   }
 
@@ -302,6 +303,7 @@ async function logAudit(
       p_entity_id: resourceId,
       p_metadata: JSON.parse(JSON.stringify(meta)),
     });
+    // GUARD: best-effort deliberado — auditoria nao bloqueia a acao.
     if (error) logger.error('audit.note.failed', { action, error: error.message });
   } catch (e) {
     logger.warn('audit.note.failed', { action, error: e instanceof Error ? e.message : String(e) });

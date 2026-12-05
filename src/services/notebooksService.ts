@@ -197,6 +197,7 @@ async function logAudit(
       p_entity_id: resourceId,
       p_metadata: JSON.parse(JSON.stringify(meta)),
     });
+    // GUARD: best-effort deliberado — auditoria nao bloqueia a acao.
     if (error) logger.error('audit.notebook.failed', { action, error: error.message });
   } catch (e) {
     logger.warn('audit.notebook.failed', {

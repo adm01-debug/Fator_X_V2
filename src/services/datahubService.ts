@@ -249,6 +249,7 @@ export async function getDatahubHealth(): Promise<DatahubHealthReport> {
       });
       const latency = Date.now() - start;
 
+      // GUARD: best-effort — o erro vira dado da linha (reachable: false + error).
       if (error) {
         projects.push({
           project: proj.name,

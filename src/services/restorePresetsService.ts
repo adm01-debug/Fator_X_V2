@@ -48,11 +48,12 @@ export async function createRestorePreset(input: RestorePresetInput): Promise<Re
   if (!user) throw new Error('Você precisa estar autenticado.');
 
   if (input.is_default) {
-    await supabaseExternal
+    const { error: clearError } = await supabaseExternal
       .from('restore_field_presets')
       .update({ is_default: false })
       .eq('user_id', user.id)
       .eq('is_default', true);
+    if (clearError) throw clearError;
   }
 
   const { data, error } = await supabaseExternal
@@ -80,11 +81,12 @@ export async function setDefaultRestorePreset(presetId: string): Promise<void> {
   if (!user) throw new Error('Você precisa estar autenticado.');
 
   // Limpa default anterior — RLS garante que só toca em linhas próprias.
-  await supabaseExternal
+  const { error: clearError } = await supabaseExternal
     .from('restore_field_presets')
     .update({ is_default: false })
     .eq('user_id', user.id)
     .eq('is_default', true);
+  if (clearError) throw clearError;
 
   const { error } = await supabaseExternal
     .from('restore_field_presets')
