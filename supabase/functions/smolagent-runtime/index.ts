@@ -66,11 +66,13 @@ interface AgentStep {
   timestamp: number;
 }
 
-// Decodificar depois de remover as tags pode recriar uma (`&lt;scr` + `ipt&gt;`),
-// entao o `<` e o `>` que sobrarem voltam a ser escape: a saida e texto, nunca
-// marcacao.
-function semTags(texto: string): string {
-  return texto.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// O HTML de busca vem escapado. Decodificar depois de remover as tags pode recriar
+// uma (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano desescapado, sem `<` e
+// sem `>`: o agente le conteudo, nunca marcacao.
+function textoPlano(texto: string): string {
+  return decodeHtmlEntities(texto)
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 // Remove as tags primeiro e so entao decodifica: na ordem inversa as entidades
@@ -405,7 +407,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         const snippets = html
           .match(/<a class="result__snippet"[^>]*>(.*?)<\/a>/g)
           ?.slice(0, 3)
-          .map((s) => semTags(decodeHtmlEntities(s.replace(/<[^>]+>/g, ''))).trim()) || ['No results found'];
+          .map((s) => textoPlano(s.replace(/<[^>]+>/g, '')).trim()) || ['No results found'];
         return JSON.stringify({ results: snippets });
       },
     },

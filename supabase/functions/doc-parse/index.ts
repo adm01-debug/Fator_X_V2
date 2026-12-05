@@ -77,10 +77,12 @@ type IngestionStatus =
   | 'cancelled';
 
 // O DOCX guarda o texto escapado (`&lt;script&gt;`). Decodificar depois de remover
-// as tags pode RECRIAR uma tag (`&lt;scr` + `ipt&gt;`), entao o `<` e o `>` que
-// sobrarem voltam a ser escape: a saida e texto, nunca marcacao.
-function semTags(texto: string): string {
-  return texto.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// as tags pode RECRIAR uma tag (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano
+// desescapado, sem `<` e sem `>`: o que chega ao documento e conteudo, nunca marcacao.
+function textoPlano(texto: string): string {
+  return decodeXmlEntities(texto)
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 function decodeXmlEntities(texto: string): string {
@@ -103,7 +105,7 @@ async function extractDocxText(bytes: Uint8Array): Promise<string> {
     .split(/<w:p[\s>]/i)
     .map((p) =>
       (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? [])
-        .map((t) => semTags(decodeXmlEntities(t.replace(/<[^>]+>/g, ''))))
+        .map((t) => textoPlano(t.replace(/<[^>]+>/g, '')))
         .join(''),
     )
     .filter(Boolean);

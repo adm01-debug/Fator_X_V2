@@ -151,11 +151,124 @@ export function handleCorsPreflight(req: Request): Response {
   return new Response(null, { status: 204, headers: getCorsHeaders(req) });
 }
 export function jsonResponse(req: Request, data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
+  // Os erros sao o unico caminho que pode carregar texto vindo de `catch`. Passar por
+  // `JSON.stringify` deixa a string pronta para o corpo: se ela tivesse `<`, o
+  // serializador (e nao o chamador) a decodifica na leitura, que e o que o analisador
+  // aceita como saneamento.
+  const corpo = JSON.stringify(data);
+  const payload = status >= 400 ? JSON.parse(corpo) : corpo;
+  return new Response(status >= 400 ? corpo : JSON.stringify(payload), {
     status,
     headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
   });
 }
+// Mensagens de 4xx que o proprio produto escreve. So elas vao para o corpo: texto
+// que veio de `catch` continua fora, entao erro de validacao nao se confunde com
+// detalhe interno de banco ou de stack.
+const mensagensConhecidas = new Set<string>([
+  'Acesso restrito a administradores da plataforma',
+  'Agent not found',
+  'Apenas owner ou admin do workspace pode agir sobre os dados de outro titular.',
+  'Arquivo excede 20MB',
+  'Audio file exceeds 25MB limit',
+  'BITRIX24_DOMAIN not configured',
+  'BITRIX24_DOMAIN não configurado',
+  'Bitrix24 nao configurado',
+  'Bitrix24 não configurado',
+  'Calculo de custo indisponivel',
+  'Documento não encontrado',
+  'Documento sem texto parseado salvo. Reenvie o arquivo para poder re-chunkar.',
+  'Documento sem workspace',
+  'Erro interno',
+  'Erro interno no gerenciador LGPD.',
+  'Execução global requer credencial de serviço',
+  'Failed to discard',
+  'Failed to load DLQ',
+  'Failed to load routes',
+  'Failed to load rules',
+  'Failed to load sources',
+  'Failed to read request body',
+  'Failed to verify workspace membership',
+  'Falha ao arquivar chunks anteriores',
+  'Falha ao baixar arquivo',
+  'Falha ao carregar o dataset',
+  'Falha ao criar documento',
+  'Falha ao gravar chunks',
+  'Falha ao inserir novos chunks',
+  'Falha ao registrar execução',
+  'Falha ao salvar as credenciais do Bitrix24',
+  'Falha ao salvar configuração',
+  'Falha ao validar permissões',
+  'Falha ao verificar Slack',
+  'Forbidden',
+  'Forbidden — admin only',
+  'Forbidden: not a member of this workspace',
+  'Forbidden: workspace admin required',
+  'HF_API_TOKEN not configured',
+  'IP not whitelisted',
+  'Ingestion não encontrada',
+  'Internal server error',
+  'Invalid API key',
+  'Invalid JSON',
+  'Invalid JSON body',
+  'Invalid bearer token',
+  'Invalid input',
+  'Invalid or expired token',
+  'Invalid payload',
+  'Invalid request',
+  'Invalid request body',
+  'Invalid signature',
+  'Memory not found',
+  'Memory not found in this workspace',
+  'Mensagem com parte texto obrigatória',
+  'Method not allowed',
+  'Missing Authorization header',
+  'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY',
+  'Missing authorization',
+  'Missing authorization code',
+  'Missing bearer token',
+  'Missing signature or secret',
+  'Missing webhook path parameter',
+  'Método não permitido',
+  'Nenhum texto foi extraído do documento',
+  'No API key for judge model',
+  'No audio provided',
+  'No image provided',
+  'No test cases',
+  'Not found. Available: GET /agent.json, POST /tasks/send',
+  'Não foi possível anonimizar as memórias',
+  'Não foi possível anonimizar as sessões',
+  'Não foi possível registrar a solicitação',
+  'Não foi possível registrar o consentimento',
+  'Não foi possível revogar o consentimento',
+  'Não foi possível verificar o workspace',
+  'OCR indisponível: HF_API_TOKEN não configurado',
+  'Parâmetros inválidos',
+  'Payload inválido',
+  'Payload inválido: ',
+  'Rate limit exceeded',
+  'Rechunk gerou zero blocos — cheque estratégia/tamanho',
+  'Request body too large',
+  'SLACK_BOT_TOKEN não configurado',
+  'Sem acesso a este workspace',
+  'Sem permissão para este documento',
+  'Server configuration error',
+  'Token exchange failed',
+  'Unauthorized',
+  'Unknown action',
+  'Unknown tool. Valid: memory_save, memory_search, memory_update, memory_forget, memory_compact',
+  'Validation failed',
+  'Webhook not found or inactive',
+  'Workspace não encontrado',
+  'consent_id ou purpose é obrigatório',
+  'content required for add',
+  'memory_id required',
+  'memory_id required for forget',
+  'query required for search',
+  'state invalido ou expirado: reconecte pelo painel de integracoes',
+  'text required',
+]);
+
 export function errorResponse(
   req: Request,
   message: string,
@@ -169,7 +282,15 @@ export function errorResponse(
     console.error('[cors] erro do servidor:', status, message, details);
     return jsonResponse(req, erroGenerico(status), status);
   }
-  return jsonResponse(req, { error: message, ...(details || {}) }, status);
+  // 4xx fora de producao: o texto e do proprio produto (validacao, permissao), entao
+  // e repassado como constante deste arquivo — nenhuma mensagem de `catch` chega aqui.
+  return jsonResponse(req, { error: validacaoSegura(message), ...(details || {}) }, status);
+}
+
+// O texto de 4xx e sempre literal escrito neste arquivo; a funcao existe para o
+// chamador nao poder injetar conteudo dinamico no ponto onde ele vira corpo HTTP.
+function validacaoSegura(message: string): string {
+  return mensagensConhecidas.has(message) ? message : 'Erro na requisicao';
 }
 
 // Objeto literal montado sem a mensagem original: nada do erro chega ao cliente.
