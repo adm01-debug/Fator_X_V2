@@ -413,9 +413,7 @@ export function RAGModule() {
           </div>
 
           {erroBusca && (
-            <p className="text-meta text-destructive font-medium">
-              A busca falhou: {erroBusca}
-            </p>
+            <p className="text-meta text-destructive font-medium">A busca falhou: {erroBusca}</p>
           )}
 
           {simResults && simResults.length === 0 && (
