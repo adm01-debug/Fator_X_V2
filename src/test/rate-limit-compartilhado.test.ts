@@ -59,7 +59,12 @@ describe('checkRateLimitShared', () => {
 });
 
 describe('adoção', () => {
-  const FUNCTIONS = ['oracle-research', 'cerebro-query'];
+  const FUNCTIONS = [
+    'oracle-research',
+    'cerebro-query',
+    // Etapa 203: tinha so contador em memoria do isolate.
+    'oracle-council',
+  ];
 
   for (const fn of FUNCTIONS) {
     it(`${fn} usa o limitador compartilhado no caminho do pedido`, () => {
