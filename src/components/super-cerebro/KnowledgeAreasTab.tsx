@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, Database, FileText, Layers, Clock } from "lucide-react";
 import { getKnowledgeAreaStats } from "@/services/cerebroService";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AreaMeta {
   icon: string;
@@ -36,11 +37,14 @@ function formatRelative(iso: string | null): string {
 }
 
 export function KnowledgeAreasTab() {
-  const { data: stats, isLoading, refetch, isFetching } = useQuery({
+  const { data: stats, isLoading, refetch, isFetching , error} = useQuery({
     queryKey: ['knowledge-area-stats'],
     queryFn: getKnowledgeAreaStats,
     staleTime: 5 * 60 * 1000,
   });
+
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const totals = stats
     ? Object.values(stats).reduce(
@@ -87,7 +91,9 @@ export function KnowledgeAreasTab() {
       </div>
 
       {/* Area cards */}
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>

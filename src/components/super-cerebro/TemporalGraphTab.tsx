@@ -4,6 +4,7 @@ import { invokeCerebroBrain } from '@/services/cerebroService';
 import { Loader2, Clock, TrendingUp, Calendar, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   Select,
   SelectContent,
@@ -82,6 +83,7 @@ export function TemporalGraphTab() {
     data: snapshot,
     isLoading: snapLoading,
     refetch: refetchSnap,
+    error: snapshotError,
   } = useQuery({
     queryKey: ['temporal-snapshot', window],
     queryFn: async () => {
@@ -95,6 +97,8 @@ export function TemporalGraphTab() {
       }
     },
   });
+  const erroConsulta = snapshotError;
+  const recarregar = refetchSnap;
 
   const { data: timeline = [], isLoading: timelineLoading } = useQuery({
     queryKey: ['temporal-timeline'],
@@ -151,7 +155,9 @@ export function TemporalGraphTab() {
             className="h-8"
             disabled={snapLoading}
           >
-            {snapLoading ? (
+            {erroConsulta ? (
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+            ) : snapLoading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Activity className="h-3.5 w-3.5" />

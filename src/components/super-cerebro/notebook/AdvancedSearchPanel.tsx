@@ -17,6 +17,7 @@ import { useCerebroStore } from "@/stores/cerebroStore";
 import { parseQuery, matchNote, extractTerms, type EvaluatableNote } from "@/lib/searchDsl";
 import { foldForSearch } from "@/lib/normalize";
 import { cn } from "@/lib/utils";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const STORAGE_KEY = "nexus.savedQueries.v1";
 
@@ -45,7 +46,7 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
 
   useEffect(() => persistSaved(saved), [saved]);
 
-  const { data: notes = [], isLoading } = useQuery({
+  const { data: notes = [], isLoading, error, refetch } = useQuery({
     queryKey: ["adv-search", "notes", workspaceId],
     enabled: !!workspaceId,
     staleTime: 30_000,
@@ -59,6 +60,8 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
       return (data ?? []) as EvaluatableNote[];
     },
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const parsed = useMemo(() => parseQuery(query), [query]);
   const results = useMemo(() => {
@@ -142,7 +145,9 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
 
           <div className="flex items-center justify-between text-meta text-muted-foreground pt-1">
             <span>
-              {isLoading ? "Indexando…" : `${results.length} resultado(s) em ${notes.length} nota(s)`}
+              {erroConsulta ? (
+                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+              ) : isLoading ? "Indexando…" : `${results.length} resultado(s) em ${notes.length} nota(s)`}
             </span>
             {parsed.filters.length > 0 && (
               <span>{parsed.filters.length} filtro(s) · {parsed.text.length + parsed.phrases.length} termo(s)</span>
