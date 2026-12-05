@@ -26,7 +26,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   '/prompts/experiments': () => import('@/pages/PromptExperimentsPage'),
   '/workflows': () => import('@/pages/WorkflowsPage'),
   '/automation': () => import('@/pages/AutomationCenterPage'),
-  '/automations': () => import('@/pages/AutomationsPage'),
+
   '/evaluations': () => import('@/pages/EvaluationsPage'),
   '/deployments': () => import('@/pages/DeploymentsPage'),
   '/monitoring': () => import('@/pages/MonitoringPage'),

@@ -84,7 +84,6 @@ const SkillbookAuditPage = lazy(() => import('./pages/SkillbookAuditPage'));
 const SkillHarvestPage = lazy(() => import('./pages/SkillHarvestPage'));
 const SkillLibraryPage = lazy(() => import('./pages/SkillLibraryPage'));
 const AutomationCenterPage = lazy(() => import('./pages/AutomationCenterPage'));
-const AutomationsPage = lazy(() => import('./pages/AutomationsPage'));
 const RolesPage = lazy(() => import('./pages/RolesPage'));
 const PermissionsPage = lazy(() => import('./pages/PermissionsPage'));
 const RolePermissionsPage = lazy(() => import('./pages/RolePermissionsPage'));
@@ -242,6 +241,8 @@ const App = () => {
                       </SafePage>
                     }
                   />
+                  {/* Entrada externa: redirectTo do e-mail de recuperacao do Supabase
+                      (src/contexts/AuthContext.tsx). Nao tem porta interna de proposito. */}
                   <Route
                     path="/reset-password"
                     element={
@@ -250,6 +251,8 @@ const App = () => {
                       </SafePage>
                     }
                   />
+                  {/* Entrada externa: link gerado em src/services/shareService.ts e lido do
+                      hash por src/pages/PublicNoteView.tsx. Nao tem porta interna de proposito. */}
                   <Route
                     path="/share/n"
                     element={
@@ -535,14 +538,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/automations"
-                      element={
-                        <SafePage>
-                          <AutomationsPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/automations" element={<Navigate to="/automation" replace />} />
                     <Route
                       path="/evaluations"
                       element={

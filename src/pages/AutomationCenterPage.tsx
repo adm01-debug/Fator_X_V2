@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { Clock, Webhook, Bell, LayoutTemplate, History, Plug, ListOrdered, Lock, Layers } from 'lucide-react';
+import { Clock, Webhook, Bell, LayoutTemplate, History, Plug, ListOrdered, Lock, Layers, Zap } from 'lucide-react';
 import { CronSchedulerPanel } from '@/components/automation/CronSchedulerPanel';
 import { WebhookManagerPanel } from '@/components/automation/WebhookManagerPanel';
 import { NotificationCenterPanel } from '@/components/automation/NotificationCenterPanel';
@@ -12,6 +12,7 @@ import { ConnectorRegistryPanel } from '@/components/automation/ConnectorRegistr
 import { QueueMonitorPanel } from '@/components/automation/QueueMonitorPanel';
 import { CredentialVaultPanel } from '@/components/automation/CredentialVaultPanel';
 import { BatchProcessorPanel } from '@/components/automation/BatchProcessorPanel';
+import { AutomationRulesPanel } from '@/components/automation/AutomationRulesPanel';
 
 const TABS = [
   { id: 'schedules', label: 'Agendamentos', icon: Clock },
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'queues', label: 'Filas', icon: ListOrdered },
   { id: 'credentials', label: 'Credenciais', icon: Lock },
   { id: 'batch', label: 'Batch', icon: Layers },
+  { id: 'rules', label: 'Regras', icon: Zap },
 ] as const;
 
 export default function AutomationCenterPage() {
@@ -58,6 +60,7 @@ export default function AutomationCenterPage() {
         <TabsContent value="queues"><QueueMonitorPanel /></TabsContent>
         <TabsContent value="credentials"><CredentialVaultPanel /></TabsContent>
         <TabsContent value="batch"><BatchProcessorPanel /></TabsContent>
+        <TabsContent value="rules"><AutomationRulesPanel /></TabsContent>
       </Tabs>
     </div>
   );
