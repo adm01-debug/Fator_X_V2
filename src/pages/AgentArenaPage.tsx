@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState, useEffect } from 'react';
 import { Swords, Play, Trophy, BarChart3, Timer, Coins, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -328,9 +327,9 @@ function CompetidorResult({
 
             <div className="space-y-2">
               {}
-              <label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+              <span className="block text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Resposta
-              </label>
+              </span>
               <div className="bg-muted/30 rounded-2xl p-4 border border-border/20 max-h-[250px] overflow-y-auto text-meta font-medium leading-relaxed scrollbar-hide">
                 {result.response}
               </div>
