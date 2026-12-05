@@ -299,14 +299,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/dashboard"
-                      element={
-                        <SafePage>
-                          <DashboardPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/dashboard" element={<Navigate to="/" replace />} />
                     <Route
                       path="/agents"
                       element={
@@ -390,23 +383,7 @@ const App = () => {
                       }
                     />
                     <Route
-                      path="/builder"
-                      element={
-                        <SafePage>
-                          <AgentBuilder />
-                        </SafePage>
-                      }
-                    />
-                    <Route
                       path="/builder/:id"
-                      element={
-                        <SafePage>
-                          <AgentBuilder />
-                        </SafePage>
-                      }
-                    />
-                    <Route
-                      path="/agent-builder"
                       element={
                         <SafePage>
                           <AgentBuilder />
@@ -421,22 +398,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/super-cerebro"
-                      element={
-                        <SafePage>
-                          <SuperCerebroPage />
-                        </SafePage>
-                      }
-                    />
-                    <Route
-                      path="/super-cerebro/n/:notebookId/note/:noteId"
-                      element={
-                        <SafePage>
-                          <SuperCerebroPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/super-cerebro" element={<Navigate to="/brain" replace />} />
                     <Route
                       path="/super-cerebro/e2ee-simulacao"
                       element={
@@ -659,14 +621,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/deploy/openclaw"
-                      element={
-                        <SafePage>
-                          <OpenclawDeployPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/deploy/openclaw" element={<Navigate to="/openclaw" replace />} />
                     <Route
                       path="/openclaw"
                       element={
@@ -691,14 +646,7 @@ const App = () => {
                         </SafePage>
                       }
                     />
-                    <Route
-                      path="/vendas"
-                      element={
-                        <SafePage>
-                          <CrmPage />
-                        </SafePage>
-                      }
-                    />
+                    <Route path="/vendas" element={<Navigate to="/crm" replace />} />
                     <Route
                       path="/monitoring"
                       element={
