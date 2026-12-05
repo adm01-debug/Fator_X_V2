@@ -156,13 +156,11 @@ export default function AgentInstalledSkillsPage() {
     mutationFn: async () => {
       if (!agentId) throw new Error("Selecione um agente");
       const report = await reflectAndEvolve(agentId);
-      if (agentId) {
-        qc.setQueryData<SkillbookState>(["agent_skillbook", agentId], (prev) => ({
-          skills: prev?.skills ?? [],
-          report,
-          error: null,
-        }));
-      }
+      qc.setQueryData<SkillbookState>(["agent_skillbook", agentId], (prev) => ({
+        skills: prev?.skills ?? [],
+        report,
+        error: null,
+      }));
       return report;
     },
     onSuccess: (report) => {
