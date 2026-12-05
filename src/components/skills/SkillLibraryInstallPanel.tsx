@@ -41,6 +41,7 @@ import {
 import { buildInstallCapRecord, shouldAuditInstall } from '@/lib/skills/installCapAudit';
 import { audit } from '@/lib/auditService';
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function SkillLibraryInstallPanel() {
   const queryClient = useQueryClient();
@@ -49,10 +50,17 @@ export function SkillLibraryInstallPanel() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
-  const { data: catalog, isLoading: loadingCatalog } = useQuery({
+  const {
+    data: catalog,
+    isLoading: loadingCatalog,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['skill_library_catalog', search],
     queryFn: () => listSkills({ search: search || undefined, limit: 40 }),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: installed } = useQuery({
     queryKey: ['skill_library_installed', agentId],
@@ -154,6 +162,7 @@ export function SkillLibraryInstallPanel() {
 
   return (
     <Card>
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="pb-3">
         <CardTitle className="text-body">Instalar em um agente</CardTitle>
       </CardHeader>
