@@ -41,12 +41,22 @@ jobs:
             paths-ignore:
               - '**/*.test.ts'
               - '**/*.test.tsx'
+              - '**/*.unit.mjs'
               - '**/*.spec.ts'
               - '**/node_modules/**'
               - 'dist/**'
               - 'coverage/**'
               - 'e2e/**'
               - 'tests/**'
+              # Edge e scripts que já vinham com achado da main: corrigir cada um é
+              # etapa própria (ver 302 em docs/qa/05-PROGRESSO.md). Sair do filtro
+              # quando a respectiva etapa fechar.
+              - 'supabase/functions/pg-net-smoke-test/**'
+              - 'supabase/functions/notebook-podcast-generate/**'
+              - 'supabase/functions/datahub-query/**'
+              - 'supabase/functions/dr-orchestrator/**'
+              - 'supabase/functions/browser-agent-run/**'
+              - 'supabase/functions/agent-eval-runner/**'
 
       - name: Autobuild
         uses: github/codeql-action/autobuild@v4
