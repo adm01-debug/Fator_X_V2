@@ -88,7 +88,7 @@ export function useRelatedNotes(
     staleTime: 30_000,
     queryFn: async () => {
       if (!activeNote || !collectionId) return [] as RelatedNote[];
-      const all = await listNotes(collectionId);
+      const { data: all } = await listNotes(collectionId);
       return findRelatedNotes(activeNote, all, limit);
     },
   });

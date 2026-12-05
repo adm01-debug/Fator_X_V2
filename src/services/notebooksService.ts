@@ -105,28 +105,38 @@ async function ensureWorkspaceKb(workspaceId: string): Promise<string> {
   return created!.id as string;
 }
 
-export async function listNotebooks(workspaceId: string | null): Promise<Notebook[]> {
-  if (!workspaceId) return [];
-  const { data, error } = await supabaseExternal
+export async function listNotebooks(
+  workspaceId: string | null,
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: Notebook[]; total: number }> {
+  if (!workspaceId) return { data: [], total: 0 };
+  const { limit = 50, offset = 0 } = options;
+  const { data, error, count } = await supabaseExternal
     .from('collections')
     .select(
       'id,name,description,icon,color,is_archived,workspace_id,knowledge_base_id,created_at,updated_at',
+      { count: 'exact' },
     )
     .eq('workspace_id', workspaceId)
     .order('is_archived', { ascending: true })
-    .order('name');
+    .order('name')
+    .range(offset, offset + limit - 1);
   if (error) throw error;
   const notebooks = (data ?? []) as Notebook[];
+  const total = count ?? notebooks.length;
 
   // Contagem de documentos por notebook (um único round-trip). Não é
   // best-effort: o número aparece na lista, e falhar em silêncio mostrava
   // "0 documentos" em todo notebook como se as bases estivessem vazias.
   const ids = notebooks.map((n) => n.id);
   if (ids.length > 0) {
+    // Só as colunas de contagem: não é materialização de conteúdo, e o teto
+    // evita trazer o workspace inteiro quando há muitas bases.
     const { data: docs, error: erroContagem } = await supabaseExternal
       .from('documents')
       .select('collection_id')
-      .in('collection_id', ids);
+      .in('collection_id', ids)
+      .limit(10000);
     if (erroContagem) throw erroContagem;
     const counts = new Map<string, number>();
     for (const row of (docs ?? []) as Array<{ collection_id: string | null }>) {
@@ -135,7 +145,7 @@ export async function listNotebooks(workspaceId: string | null): Promise<Noteboo
     }
     for (const n of notebooks) n.document_count = counts.get(n.id) ?? 0;
   }
-  return notebooks;
+  return { data: notebooks, total };
 }
 
 export async function createNotebook(workspaceId: string, input: NotebookInput): Promise<Notebook> {
@@ -211,7 +221,7 @@ async function logAudit(
 export function useNotebooks(workspaceId: string | null) {
   return useQuery({
     queryKey: ['notebooks', workspaceId],
-    queryFn: () => listNotebooks(workspaceId),
+    queryFn: () => listNotebooks(workspaceId).then((r) => r.data),
     enabled: !!workspaceId,
     staleTime: 30_000,
   });

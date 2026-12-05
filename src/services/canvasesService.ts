@@ -52,20 +52,30 @@ export interface NotebookCanvas {
 
 const KEY = (notebookId: string | null) => ['canvases', notebookId];
 
+export const CANVASES_PAGE_DEFAULT = 50;
+
+export async function listCanvases(
+  notebookId: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: NotebookCanvas[]; total: number }> {
+  const { limit = CANVASES_PAGE_DEFAULT, offset = 0 } = options;
+  const { data, error, count } = await supabaseExternal
+    .from('notebook_canvases')
+    .select('*', { count: 'exact' })
+    .eq('notebook_id', notebookId)
+    .eq('is_archived', false)
+    .order('updated_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+  const rows = (data ?? []) as unknown as NotebookCanvas[];
+  return { data: rows, total: count ?? rows.length };
+}
+
 export function useCanvases(notebookId: string | null) {
   return useQuery({
     queryKey: KEY(notebookId),
     enabled: !!notebookId,
-    queryFn: async (): Promise<NotebookCanvas[]> => {
-      const { data, error } = await supabaseExternal
-        .from('notebook_canvases')
-        .select('*')
-        .eq('notebook_id', notebookId!)
-        .eq('is_archived', false)
-        .order('updated_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as unknown as NotebookCanvas[];
-    },
+    queryFn: (): Promise<NotebookCanvas[]> => listCanvases(notebookId!).then((r) => r.data),
   });
 }
 

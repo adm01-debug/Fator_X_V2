@@ -28,19 +28,30 @@ export interface NotebookPodcast {
 
 const KEY = (nb: string | null) => ["notebook-podcasts", nb] as const;
 
+export const PODCASTS_PAGE_DEFAULT = 50;
+
+export async function listNotebookPodcasts(
+  notebookId: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: NotebookPodcast[]; total: number }> {
+  const { limit = PODCASTS_PAGE_DEFAULT, offset = 0 } = options;
+  const { data, error, count } = await supabaseExternal
+    .from("notebook_podcasts")
+    .select("*", { count: "exact" })
+    .eq("notebook_id", notebookId)
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+  const rows = (data ?? []) as NotebookPodcast[];
+  return { data: rows, total: count ?? rows.length };
+}
+
 export function useNotebookPodcasts(notebookId: string | null) {
   return useQuery({
     queryKey: KEY(notebookId),
     enabled: !!notebookId,
-    queryFn: async () => {
-      const { data, error } = await supabaseExternal
-        .from("notebook_podcasts")
-        .select("*")
-        .eq("notebook_id", notebookId!)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as NotebookPodcast[];
-    },
+    queryFn: (): Promise<NotebookPodcast[]> =>
+      listNotebookPodcasts(notebookId!).then((r) => r.data),
     refetchInterval: (query) => {
       const items = query.state.data as NotebookPodcast[] | undefined;
       const hasInFlight = items?.some((p) => p.status === "queued" || p.status === "generating");

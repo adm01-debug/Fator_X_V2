@@ -28,17 +28,23 @@ export interface NoteTemplate {
 export async function listTemplates(
   workspaceId: string,
   collectionId?: string | null,
-): Promise<NoteTemplate[]> {
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: NoteTemplate[]; total: number }> {
+  const { limit = 200, offset = 0 } = options;
   let q = supabaseExternal
     .from('notebook_note_templates')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('workspace_id', workspaceId);
   if (collectionId) {
     q = q.or(`collection_id.eq.${collectionId},collection_id.is.null`);
   }
-  const { data, error } = await q.order('is_builtin', { ascending: false }).order('name');
+  const { data, error, count } = await q
+    .order('is_builtin', { ascending: false })
+    .order('name')
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return (data ?? []) as NoteTemplate[];
+  const rows = (data ?? []) as NoteTemplate[];
+  return { data: rows, total: count ?? rows.length };
 }
 
 export async function createTemplate(
@@ -185,7 +191,10 @@ export async function openOrCreateDailyNote(params: {
 export function useTemplates(workspaceId: string | null, collectionId: string | null) {
   return useQuery({
     queryKey: ['note-templates', workspaceId, collectionId],
-    queryFn: () => (workspaceId ? listTemplates(workspaceId, collectionId) : Promise.resolve([])),
+    queryFn: () =>
+      workspaceId
+        ? listTemplates(workspaceId, collectionId).then((r) => r.data)
+        : Promise.resolve([] as NoteTemplate[]),
     enabled: !!workspaceId,
     staleTime: 30_000,
   });
