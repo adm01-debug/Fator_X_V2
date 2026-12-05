@@ -13,7 +13,7 @@ import {
   type ThresholdCalibrationRowInput,
 } from '@/lib/skills/thresholdCalibration';
 
-export const THRESHOLD_CALIBRATION_LIMIT = 20;
+const THRESHOLD_CALIBRATION_LIMIT = 20;
 
 export async function fetchThresholdCalibrations(options?: {
   limit?: number;

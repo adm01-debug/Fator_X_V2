@@ -75,7 +75,7 @@ export async function fetchTemplateSkillLinks(
  * listagem: truncar aqui não devolve lista parcial, devolve badge com número
  * menor. Por isso o retorno traz `parcial` e a galeria pode avisar.
  */
-export const TEMPLATE_LINK_COUNTS_CAP = 20000;
+const TEMPLATE_LINK_COUNTS_CAP = 20000;
 
 export interface TemplateLinkCounts {
   counts: Record<string, number>;
@@ -505,8 +505,8 @@ export function filterRemovalPlan(
  * tentativas e `unknown` pode ter efeito colateral desconhecido no servidor.
  * O UPSERT de restauração é idempotente, então reenviar é seguro.
  */
-export const RESTORE_MAX_ATTEMPTS = 3;
-export const RESTORE_BACKOFF_BASE_MS = 200;
+const RESTORE_MAX_ATTEMPTS = 3;
+const RESTORE_BACKOFF_BASE_MS = 200;
 
 /** Função pura: atraso exponencial (200ms, 400ms, 800ms...) da tentativa n. */
 export function restoreBackoffDelay(
@@ -640,7 +640,7 @@ export function buildRestoreFailuresFilename(date: Date = new Date()): string {
 }
 
 /** Chave de sessão onde as falhas parciais sobrevivem a um F5. */
-export const RESTORE_FAILURES_STORAGE_KEY = 'nexus:curation:restore-failures';
+const RESTORE_FAILURES_STORAGE_KEY = 'nexus:curation:restore-failures';
 
 const FAILURE_KINDS: readonly RestoreFailureKind[] = ['permission', 'network', 'unknown'];
 
@@ -657,7 +657,7 @@ const FAILURE_KINDS: readonly RestoreFailureKind[] = ['permission', 'network', '
  * Uma falha de ontem não descreve mais o estado do banco: o curador pode ter
  * restaurado por outro caminho. Expirar evita agir sobre informação morta.
  */
-export const RESTORE_FAILURES_TTL_MS = 24 * 60 * 60 * 1000;
+const RESTORE_FAILURES_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Normaliza `failedAt` vindo de storage; datas inválidas viram "agora". */
 function normalizeFailedAt(valor: unknown): string {
@@ -1025,7 +1025,7 @@ export function aggregateTemplateSkillLinks(
  * varrer a tabela inteira; ordenado por força do vínculo, o corte tira o
  * vínculo fraco antes do forte.
  */
-export const AGGREGATED_LINKS_CAP = 5000;
+const AGGREGATED_LINKS_CAP = 5000;
 
 export async function fetchAggregatedTemplateSkillLinks(
   templateIds: string[],

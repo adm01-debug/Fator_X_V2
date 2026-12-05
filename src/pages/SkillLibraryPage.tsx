@@ -16,6 +16,7 @@ import { SkillLibraryInstallPanel } from '@/components/skills/SkillLibraryInstal
 import { SkillObservabilityPanel } from '@/components/skills/SkillObservabilityPanel';
 import { SkillPromptSimulator } from '@/components/skills/SkillPromptSimulator';
 import { SkillOverflowAlertCard } from '@/components/skills/SkillOverflowAlertCard';
+import { SkillSimulationPanel } from '@/components/skills/SkillSimulationPanel';
 import { SkillPromptEvidenceLedgerCard } from '@/components/skills/SkillPromptEvidenceLedgerCard';
 import { SkillInstallCapLedgerCard } from '@/components/skills/SkillInstallCapLedgerCard';
 import { fetchSkillLibraryOverview } from '@/services/skillLibraryService';
@@ -109,6 +110,7 @@ export default function SkillLibraryPage() {
       <SkillPromptEvidenceLedgerCard />
 
       <SkillInstallCapLedgerCard />
+      <SkillSimulationPanel />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

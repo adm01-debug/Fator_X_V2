@@ -84,13 +84,6 @@ export async function sendWhatsAppMessage(
 }
 
 /**
- * Convenience wrapper for plain text messages.
- */
-export async function sendWhatsAppText(to: string, text: string): Promise<WhatsAppSendResult> {
-  return sendWhatsAppMessage({ to, text });
-}
-
-/**
  * Convenience wrapper for image messages with optional caption.
  */
 export async function sendWhatsAppImage(
