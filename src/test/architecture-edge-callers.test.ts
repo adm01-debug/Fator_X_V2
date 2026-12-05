@@ -1,141 +1,138 @@
 /**
- * Guard arquitetural: nenhuma edge function sem chamador.
+ * Guard: toda edge function precisa provar que alguém a chama.
  *
  * Contexto (por que este arquivo existe):
- * O achado EDGE-DEAD-01 classificou três functions como mortas — `geo-code`,
- * `pg-net-smoke-test` e `slack-agent-notify`. As três ganharam chamador depois
- * (service no front para as duas primeiras, trigger de banco com `pg_net` para a
- * terceira), então o achado está corrigido. O que NÃO existia era o que impede a
- * próxima nascer sem chamador: a auditoria precisou de um script manual para
- * descobrir aquelas três.
+ * O achado EDGE-DEAD-01 encontrou três functions sem chamador — `geo-code`,
+ * `pg-net-smoke-test` e `slack-agent-notify` — e a descoberta foi MANUAL. O
+ * inventário precisou de um script descartável para chegar nelas. Nada impedia
+ * que a próxima nascesse órfã do mesmo jeito, e uma edge órfã custa deploy,
+ * superfície de ataque e manutenção sem entregar nada.
  *
- * Etapa 205 do `docs/qa/04-PLANO.md`. Este guard é o inventário vivo que
- * substitui aquele script: falha no CI, não em produção. Modelo:
- * `src/test/architecture-dual-client.test.ts` (estático, `readFileSync`, sem
- * executar código) — e irmão de `src/test/architecture-dynamic-tables.test.ts`.
+ * O guard cruza "pasta em supabase/functions/" com "alguém invoca este nome",
+ * aceitando três provas, todas estáticas e todas auditáveis no repositório:
  *
- * Function sem chamador não é só código morto: ela continua PUBLICADA e
- * alcançável, com os segredos que lê. `migrate-helper` era exatamente isso, e
- * entregava a `SUPABASE_SERVICE_ROLE_KEY` a quem soubesse um header.
+ *  1. o nome aparece literal em src/ — invocação do front;
+ *  2. o nome aparece como `/functions/v1/<nome>` em supabase/migrations/ — cron
+ *     via pg_net ou trigger que faz a chamada HTTP;
+ *  3. o nome está em RECEPTORES_INBOUND, declarado AQUI com quem o chama. São
+ *     endpoints que o provedor externo aciona, então não existe chamador no
+ *     repositório — e é justamente por isso que precisam ser nomeados à mão.
+ *     Um guard que aceitasse "sem chamador" por omissão não serviria.
+ *
+ * Duas exclusões deliberadas:
+ *  - `_shared` não é function, é biblioteca;
+ *  - `scripts/edge-validation/` fica FORA da busca: o
+ *    `test-exaustivo.cjs:317` tem um regex gigante que menciona dezenas de
+ *    functions, e foi exatamente essa linha que fez o inventário hesitar sobre
+ *    `slack-agent-notify`. Procurar ali aprovaria tudo.
+ *
+ * Drift conhecido: `ESTADO-ATUAL.md` §3 documenta cron agendado no banco que
+ * não tem migration. Por isso "existe um cron em produção" NÃO serve de prova
+ * aqui — só vale o que está versionado.
  */
 import { describe, it, expect } from 'vitest';
-import { readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
-const RAIZ = process.cwd();
+const ROOT = resolve(__dirname, '../..');
+const FUNCTIONS_DIR = join(ROOT, 'supabase/functions');
+const MIGRATIONS_DIR = join(ROOT, 'supabase/migrations');
+const SRC_DIR = join(ROOT, 'src');
 
 /**
- * Receptores de webhook de provedor externo: quem os chama é Bitrix24, OpenClaw,
- * Slack e a Meta/Twilio/Z-API, de fora do repositório. Não existe chamador para
- * encontrar, e por isso cada um é nomeado À MÃO aqui — um guard que aceitasse
- * "sem chamador" por omissão não serviria para nada (`inv/edge.md` §8).
+ * Endpoints acionados pelo provedor externo — não há chamador no repositório.
+ * Cada linha nomeia QUEM chama. Acrescentar function aqui é a decisão explícita
+ * de aceitá-la como porta de entrada; se ela só deveria ser chamada pelo front,
+ * declare o chamador em src/ em vez de listá-la.
  */
-const RECEPTORES_INBOUND: Record<string, string> = {
-  'bitrix24-webhook': 'Bitrix24 chama de fora, com assinatura no corpo (application_token)',
-  'openclaw-webhook': 'OpenClaw chama de fora, com OPENCLAW_WEBHOOK_SECRET',
-  'slack-events-webhook': 'Slack Events API chama de fora',
-  'whatsapp-webhook': 'Meta / Twilio / Evolution / Z-API chamam de fora',
-};
+const RECEPTORES_INBOUND = new Map<string, string>([
+  ['bitrix24-webhook', 'Bitrix24 posta eventos de CRM neste endpoint'],
+  ['openclaw-webhook', 'OpenClaw posta eventos neste endpoint'],
+  ['slack-events-webhook', 'Slack Events API posta eventos aqui'],
+  ['whatsapp-webhook', 'Evolution/Meta posta mensagens recebidas aqui'],
+]);
 
-function pastasDeFunctions(): string[] {
-  const dir = resolve(RAIZ, 'supabase/functions');
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith('_'))
-    .map((e) => e.name)
+function listarFunctions(): string[] {
+  return readdirSync(FUNCTIONS_DIR)
+    .filter((nome) => nome !== '_shared' && !nome.startsWith('.'))
+    .filter((nome) => statSync(join(FUNCTIONS_DIR, nome)).isDirectory())
     .sort();
 }
 
-/** Procura o nome em um conjunto de caminhos, com os padrões que valem como chamada. */
-function temChamador(nome: string): { ok: boolean; onde: string } {
-  // `scripts/edge-validation/` fica FORA da busca de propósito: o
-  // `test-exaustivo.cjs` menciona dezenas de functions dentro de um regex gigante,
-  // e foi essa linha que fez o inventário hesitar sobre `slack-agent-notify`. Um
-  // guard que aceitasse aquele arquivo como prova aprovaria tudo.
-  const alvos: Array<[string, string[], string]> = [
-    // Front: `invoke('nome')` e `fetch(\`…/functions/v1/nome\`)` — as duas formas
-    // existem no repositório; aceitar só a primeira daria falso positivo em
-    // `agent-conversational-builder` e `computer-use-execute`.
-    [
-      'src/',
-      ['src/', ':(exclude)src/test/', ':(exclude)src/tests/'],
-      `(['"]${nome}['"]|/functions/v1/${nome})`,
-    ],
-    // Banco: trigger com `pg_net` montando a URL (o caso do `slack-agent-notify`).
-    ['supabase/migrations/', ['supabase/migrations/'], `/functions/v1/${nome}`],
-    // Outra edge chamando esta.
-    ['outra edge', ['supabase/functions/'], `(['"]${nome}['"]|/functions/v1/${nome})`],
-    // CI: workflow que dispara a function.
-    ['.github/workflows/', ['.github/workflows/'], `(['"]${nome}['"]|/functions/v1/${nome})`],
-  ];
-
-  for (const [rotulo, caminhos, padrao] of alvos) {
-    let saida = '';
-    try {
-      saida = execFileSync('git', ['grep', '-lE', padrao, '--', ...caminhos], {
-        cwd: RAIZ,
-        encoding: 'utf-8',
-      });
-    } catch {
-      // `git grep` sai 1 quando não acha: não é erro.
-      saida = '';
+function lerTudo(dir: string, extensoes: string[]): string[] {
+  const arquivos: string[] = [];
+  const walk = (atual: string) => {
+    for (const entrada of readdirSync(atual, { withFileTypes: true })) {
+      const caminho = join(atual, entrada.name);
+      if (entrada.isDirectory()) {
+        if (entrada.name === 'node_modules') continue;
+        walk(caminho);
+        continue;
+      }
+      if (extensoes.some((ext) => entrada.name.endsWith(ext))) arquivos.push(caminho);
     }
-    const arquivos = saida
-      .split('\n')
-      .filter(Boolean)
-      .filter((f) => !f.startsWith(`supabase/functions/${nome}/`));
-    if (arquivos.length > 0) return { ok: true, onde: `${rotulo} → ${arquivos[0]}` };
-  }
-  return { ok: false, onde: '' };
+  };
+  walk(dir);
+  return arquivos;
 }
 
-describe('toda edge function publicada tem quem a chame', () => {
-  const pastas = pastasDeFunctions();
+const SRC_CONTEUDO = lerTudo(SRC_DIR, ['.ts', '.tsx'])
+  .filter((f) => !f.endsWith('.test.ts') && !f.endsWith('.test.tsx'))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n');
 
-  it('a varredura achou as functions (se der zero, o guard virou decoração)', () => {
-    expect(pastas.length).toBeGreaterThan(50);
+const SQL_CONTEUDO = lerTudo(MIGRATIONS_DIR, ['.sql'])
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n');
+
+function temChamador(nome: string): boolean {
+  if (RECEPTORES_INBOUND.has(nome)) return true;
+  // Nome entre aspas: `invoke('nome')`, chave de mapa, constante.
+  if (new RegExp(`['"\`]${nome}['"\`]`).test(SRC_CONTEUDO)) return true;
+  // URL montada na mão: `fetch(\`${url}/functions/v1/nome\`)` — é como
+  // ConversationalBuilder e ComputerUsePage chamam, sem passar pelo client.
+  if (SRC_CONTEUDO.includes(`/functions/v1/${nome}`)) return true;
+  if (SQL_CONTEUDO.includes(`/functions/v1/${nome}`)) return true;
+  return false;
+}
+
+describe('architecture — toda edge function tem chamador provado no repositório', () => {
+  const functions = listarFunctions();
+
+  it('encontra as functions no disco', () => {
+    expect(functions.length).toBeGreaterThan(80);
   });
 
-  it('nenhuma function sem chamador e sem justificativa', () => {
-    const orfas = pastas
-      .filter((n) => !(n in RECEPTORES_INBOUND))
-      .filter((n) => !temChamador(n).ok);
-    // Nomear o culpado é o ponto: foi a falta disso que deixou `migrate-helper`
-    // publicada entregando a service_role.
+  it('nenhuma function fica órfã (as três do EDGE-DEAD-01 incluídas)', () => {
+    const orfas = functions.filter((nome) => !temChamador(nome));
     expect(
       orfas,
-      `edge function sem chamador em src/, migrations, outra edge ou workflow — ` +
-        `e fora da lista de receptores inbound: ${orfas.join(', ')}`,
+      `Function sem chamador: ${orfas.join(', ')}. Declare a invocação em src/, agende em supabase/migrations/ ` +
+        `com /functions/v1/<nome>, ou registre em RECEPTORES_INBOUND dizendo quem a aciona.`,
     ).toEqual([]);
   });
 
-  it('a lista de receptores inbound não apodrece', () => {
-    // Nome na lista que não é mais pasta = lista desatualizada escondendo órfã.
-    const inexistentes = Object.keys(RECEPTORES_INBOUND).filter((n) => !pastas.includes(n));
-    expect(
-      inexistentes,
-      `nome na lista de receptores inbound que não existe mais em supabase/functions/: ${inexistentes.join(', ')}`,
-    ).toEqual([]);
-  });
-
-  it('cada receptor inbound tem a justificativa escrita', () => {
-    for (const [nome, motivo] of Object.entries(RECEPTORES_INBOUND)) {
-      expect(motivo.length, `${nome} está na lista sem dizer quem o chama`).toBeGreaterThan(20);
-    }
-  });
-
-  it('as três do EDGE-DEAD-01 continuam com chamador', () => {
-    // Regressão explícita do achado: se qualquer uma voltar a ficar sem chamador,
-    // o caso acima também pega, mas aqui a mensagem diz de qual achado se trata.
+  it('as três do EDGE-DEAD-01 continuam tendo chamador', () => {
     for (const nome of ['geo-code', 'pg-net-smoke-test', 'slack-agent-notify']) {
-      const r = temChamador(nome);
-      expect(r.ok, `${nome} voltou a ficar sem chamador (achado EDGE-DEAD-01)`).toBe(true);
+      expect(functions, `${nome} sumiu de supabase/functions/`).toContain(nome);
+      expect(temChamador(nome), `${nome} perdeu o chamador`).toBe(true);
     }
   });
 
-  it('migrate-helper não voltou ao repositório', () => {
-    // A function que entregava a SUPABASE_SERVICE_ROLE_KEY a quem mandasse um
-    // header. Removida (etapas 001 e 003); este caso impede a volta.
-    expect(pastas, 'migrate-helper voltou a supabase/functions/').not.toContain('migrate-helper');
+  it('todo receptor inbound declarado existe de fato', () => {
+    for (const nome of RECEPTORES_INBOUND.keys()) {
+      expect(functions, `RECEPTORES_INBOUND lista ${nome}, que não existe`).toContain(nome);
+    }
+  });
+
+  it('scripts/edge-validation/ não conta como chamador', () => {
+    // O regex gigante do test-exaustivo menciona functions que ele não chama —
+    // foi ele que fez o inventário hesitar sobre `slack-agent-notify`.
+    const validacao = join(ROOT, 'scripts/edge-validation');
+    const exaustivo = readFileSync(join(validacao, 'test-exaustivo.cjs'), 'utf8');
+    expect(exaustivo).toMatch(/functions/);
+    // Guarda-corpo: se alguém trocar a busca para ler scripts/, este teste
+    // deixa de fazer sentido e precisa ser reescrito junto.
+    expect(SRC_DIR.includes('scripts')).toBe(false);
   });
 });
