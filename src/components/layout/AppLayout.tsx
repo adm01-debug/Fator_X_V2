@@ -19,7 +19,7 @@ import { SystemStatusIndicator } from "@/components/shared/SystemStatusIndicator
 import { WorkspaceSwitcher } from "@/components/shared/WorkspaceSwitcher";
 import { UnsavedChangesProvider } from "@/hooks/use-unsaved-changes";
 import { useNetworkStatus } from "@/hooks/use-network-status";
-import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useKeyboardShortcuts, type KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
@@ -90,9 +90,11 @@ export function AppLayout({ children }: AppLayoutProps) {
   useNetworkStatus();
 
   // Global keyboard shortcuts
-  const shortcuts = useMemo(() => [
-    { key: 'g', description: 'Ir para Dashboard', handler: () => navigate('/') },
-    { key: 'a', description: 'Ir para Agentes', handler: () => navigate('/agents') },
+  // Teclas nuas navegavam: `g` e `a` não são sequência de atalho (como no Gmail), são
+  // teclas isoladas -- qualquer digitação fora de campo pulava de tela. Passam a exigir Shift.
+  const shortcuts = useMemo<KeyboardShortcut[]>(() => [
+    { key: 'g', shift: true, description: 'Ir para Dashboard', handler: () => navigate('/') },
+    { key: 'a', shift: true, description: 'Ir para Agentes', handler: () => navigate('/agents') },
     { key: 'n', shift: true, description: 'Novo Agente', handler: () => navigate('/agents/new') },
     { key: 'Backspace', alt: true, description: 'Voltar', handler: () => {
       const backBtn = document.querySelector('[aria-label="Voltar para a página anterior"]') as HTMLButtonElement;
