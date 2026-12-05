@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ZoomIn, ZoomOut, RotateCcw, Moon, Sun, ExternalLink, Loader2, FileWarning } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import DOMPurify from 'dompurify';
+import { sanitizeDocumentHtml } from '@/lib/sanitize';
 import { logger } from '@/lib/logger';
 import { extractKeyPhrase } from '@/lib/citationHighlight';
 
@@ -69,7 +69,7 @@ export function DocumentViewerDialog({ source, onOpenChange }: Props) {
         const mammoth = (await import('mammoth')).default;
         const { value } = await mammoth.convertToHtml({ arrayBuffer: buffer });
         if (cancelled) return;
-        const clean = DOMPurify.sanitize(value, { USE_PROFILES: { html: true } });
+        const clean = sanitizeDocumentHtml(value);
         setDocxHtml(clean);
       } catch (e) {
         logger.error('cerebro.viewer.docx_failed', { error: e });

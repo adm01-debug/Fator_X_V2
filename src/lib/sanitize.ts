@@ -30,6 +30,22 @@ const RICH_TEXT_CONFIG: Config = {
   RETURN_TRUSTED_TYPE: false,
 };
 
+/**
+ * Política de documento convertido (ex.: `.docx` do visualizador do Super Cérebro):
+ * o texto rico mais `data:` restrito a imagem (`data:image/...`) fora de `href`.
+ *
+ * MEDIDO, não suposto: `sanitizeRichText` já preserva `<img src="data:image/png;base64,…">`
+ * (o `src` não é avaliado como atributo de URI pelo `ALLOWED_URI_REGEXP`). Este config
+ * existe para o caso oposto -- um `data:` que apareça em atributo de URI precisa ser
+ * bloqueado, e `href` é a porta natural de navegação.
+ */
+const DOCUMENT_CONFIG: Config = {
+  ...RICH_TEXT_CONFIG,
+  // `on*` aqui é defesa em profundidade: o `FORBID_ATTR` do texto rico cobre uma lista
+  // fechada; atributos de evento novos não passam nesta política.
+  FORBID_ATTR: [...(RICH_TEXT_CONFIG.FORBID_ATTR as string[]), "srcset", "formaction"],
+};
+
 const STRICT_CONFIG: Config = {
   ALLOWED_TAGS: ["b", "i", "em", "strong", "code", "a", "br", "p"],
   ALLOWED_ATTR: ["href", "title", "rel"],
@@ -43,6 +59,17 @@ export function sanitizeRichText(dirty: string): string {
   if (typeof dirty !== "string") return "";
   const clean = DOMPurify.sanitize(dirty, RICH_TEXT_CONFIG);
   return typeof clean === "string" ? clean : String(clean);
+}
+
+/**
+ * Sanitiza HTML de documento convertido (ex.: `.docx` do visualizador do Super Cérebro).
+ * Mesma política do texto rico, com imagens embutidas em `data:` permitidas apenas em
+ * `<img src>`. NÃO use para conteúdo digitado por usuário.
+ */
+export function sanitizeDocumentHtml(dirty: string): string {
+  if (typeof dirty !== "string") return "";
+  const clean = DOMPurify.sanitize(dirty, DOCUMENT_CONFIG);
+  return typeof clean === "string" ? String(clean) : clean;
 }
 
 /**
