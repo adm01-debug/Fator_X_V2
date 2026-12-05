@@ -92,3 +92,64 @@ describe('AuthContext — estabilidade de identidade do value', () => {
     expect(identidades[identidades.length - 1]).not.toBe(antes);
   });
 });
+
+describe('AuthContext — sessao nova com o mesmo usuario (etapa 269)', () => {
+  // O supabase-js dispara TOKEN_REFRESHED periodicamente com uma sessao nova
+  // desserializada. Estabilizar `user` corta o re-render dos consumidores que
+  // dependem dele; estabilizar `session` quebraria o token do client externo.
+  it('TOKEN_REFRESHED preserva o objeto user e troca o session', async () => {
+    const { result, identidades } = await montar();
+
+    const user = { id: 'u1', email: 'a@b.invalid' };
+    await act(async () => {
+      mocks.authListener?.('SIGNED_IN', { user, access_token: 'token-1' });
+    });
+    await waitFor(() => expect(result.current.user).not.toBeNull());
+    const userDepoisDoLogin = result.current.user;
+    const session1 = result.current.session;
+
+    await act(async () => {
+      // Mesmo id, objeto diferente e token renovado — o que o cliente faz a
+      // cada ~1h, sem nada ter mudado do ponto de vista do usuario.
+      mocks.authListener?.('TOKEN_REFRESHED', {
+        user: { id: 'u1', email: 'a@b.invalid' },
+        access_token: 'token-2',
+      });
+    });
+
+    await waitFor(() => expect(result.current.session).not.toBe(session1));
+    expect(result.current.user).toBe(userDepoisDoLogin);
+    expect(result.current.session).not.toBe(session1);
+    expect(identidades.length).toBeGreaterThan(0);
+  });
+
+  it('troca de usuario (id diferente) atualiza o user', async () => {
+    const { result } = await montar();
+
+    await act(async () => {
+      mocks.authListener?.('SIGNED_IN', { user: { id: 'u1' }, access_token: 't1' });
+    });
+    await waitFor(() => expect(result.current.user?.id).toBe('u1'));
+    const primeiro = result.current.user;
+
+    await act(async () => {
+      mocks.authListener?.('SIGNED_IN', { user: { id: 'u2' }, access_token: 't2' });
+    });
+    await waitFor(() => expect(result.current.user?.id).toBe('u2'));
+    expect(result.current.user).not.toBe(primeiro);
+  });
+
+  it('logout zera o user mesmo vindo de sessao existente', async () => {
+    const { result } = await montar();
+
+    await act(async () => {
+      mocks.authListener?.('SIGNED_IN', { user: { id: 'u1' }, access_token: 't1' });
+    });
+    await waitFor(() => expect(result.current.user).not.toBeNull());
+
+    await act(async () => {
+      mocks.authListener?.('SIGNED_OUT', null);
+    });
+    await waitFor(() => expect(result.current.user).toBeNull());
+  });
+});

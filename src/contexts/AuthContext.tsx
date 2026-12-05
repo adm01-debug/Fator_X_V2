@@ -44,7 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
-      setUser(session?.user ?? null);
+      // TOKEN_REFRESHED entrega uma sessao nova a cada ~1h com o MESMO usuario:
+      // trocar o objeto faz o efeito de todo consumidor com `[user]` remontar.
+      setUser((prev) => (prev?.id === session?.user?.id ? prev : (session?.user ?? null)));
       // O callback do Supabase precisa seguir sincrono. `loading` so cai depois
       // que o client externo tem (ou perde) o token: antes, a tela liberava e as
       // primeiras consultas saiam sem JWT, voltando vazias ou 401.
@@ -55,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .getSession()
       .then(async ({ data: { session } }) => {
         setSession(session);
-        setUser(session?.user ?? null);
+        setUser((prev) => (prev?.id === session?.user?.id ? prev : (session?.user ?? null)));
         // Sync access token to external DB client on initial load
         await syncExternalAuth();
         setLoading(false);
