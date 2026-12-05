@@ -214,6 +214,30 @@
       "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
+      "id": "legacy-unbounded-select-ratchet",
+      "kind": "legacy",
+      "files": ["scripts/ci/unbounded-select-ratchet.mjs"],
+      "manual": ["node", "scripts/ci/unbounded-select-ratchet.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado no job Ratchets do .github/workflows/guards.yml. Etapa 262 de docs/qa/04-PLANO.md. Sem gatilho proprio."
+    },
+    {
+      "id": "legacy-unbounded-select-ratchet-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/unbounded-select-ratchet.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/unbounded-select-ratchet.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado no job de verificacao unitaria dos guards (node --test scripts/ci/*.unit.mjs). Etapa 262 de docs/qa/04-PLANO.md. Sem gatilho proprio."
+    },
+    {
+      "id": "legacy-check-bundle-size-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-bundle-size.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-bundle-size.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado no job de verificacao unitaria dos guards (node --test scripts/ci/*.unit.mjs). Etapa 267 de docs/qa/04-PLANO.md. Sem gatilho proprio."
+    },
+    {
       "id": "legacy-audit-gate",
       "kind": "legacy",
       "files": ["scripts/ci/audit-gate.mjs"],
@@ -616,18 +640,102 @@
       "triggers": ["manual"],
       "reason": "Executado pelo job rls-tests do .github/workflows/ci.yml (etapa 094) para medir residuos @rls-tests.invalid criados pela suite. Depende de SUPABASE_URL e service_role, que so existem no runner."
     },
-    {"id": "legacy-18c1b6ef8d3144f7", "kind": "legacy", "files": ["scripts/ci/audit-log-trilha-particionada.unit.mjs"], "manual": ["node", "scripts/ci/audit-log-trilha-particionada.unit.mjs"], "triggers": ["manual"], "reason": "Guard da trilha de auditoria particionada: reprova funcao que grave em audit_log ou INSERT em audit_log_v2 sem resource_type. Roda no CI pelo glob de guards.yml."},
-    {"id": "legacy-d2bc47d8880077f1", "kind": "legacy", "files": ["scripts/ci/check-e2e-can-fail.mjs"], "manual": ["node", "scripts/ci/check-e2e-can-fail.mjs"], "triggers": ["manual"], "reason": "Verificacao de que a suite E2E consegue falhar (nao e vacua). Roda no CI."},
-    {"id": "legacy-7bf77de26c08d85c", "kind": "legacy", "files": ["scripts/ci/check-e2e-can-fail.unit.mjs"], "manual": ["node", "scripts/ci/check-e2e-can-fail.unit.mjs"], "triggers": ["manual"], "reason": "Teste do check-e2e-can-fail. Roda no CI pelo glob scripts/ci/*.unit.mjs."},
-    {"id": "legacy-e3f811f41949d4ce", "kind": "legacy", "files": ["scripts/ci/check-experiment-origin.mjs"], "manual": ["node", "scripts/ci/check-experiment-origin.mjs"], "triggers": ["manual"], "reason": "Guard da origem dos experimentos. Roda no CI."},
-    {"id": "legacy-8be0479c24fa5901", "kind": "legacy", "files": ["scripts/ci/check-experiment-origin.unit.mjs"], "manual": ["node", "scripts/ci/check-experiment-origin.unit.mjs"], "triggers": ["manual"], "reason": "Teste do check-experiment-origin. Roda no CI pelo glob scripts/ci/*.unit.mjs."},
-    {"id": "legacy-5a068f25a0ddfc12", "kind": "legacy", "files": ["scripts/ci/check-remote-deploy.mjs"], "manual": ["node", "scripts/ci/check-remote-deploy.mjs"], "triggers": ["manual"], "reason": "Verificacao de deploy remoto. Roda no CI."},
-    {"id": "legacy-ab03b730edcbb40f", "kind": "legacy", "files": ["scripts/ci/check-remote-deploy.unit.mjs"], "manual": ["node", "scripts/ci/check-remote-deploy.unit.mjs"], "triggers": ["manual"], "reason": "Teste do check-remote-deploy. Roda no CI pelo glob scripts/ci/*.unit.mjs."},
-    {"id": "legacy-1bd8900e166c2705", "kind": "legacy", "files": ["scripts/ci/db-policy-tenant.mjs"], "manual": ["node", "scripts/ci/db-policy-tenant.mjs"], "triggers": ["manual"], "reason": "Guard de policy RLS sem dono de tenant (etapa 071). Roda no CI."},
-    {"id": "legacy-d672cd32fc6296af", "kind": "legacy", "files": ["scripts/ci/db-policy-tenant.unit.mjs"], "manual": ["node", "scripts/ci/db-policy-tenant.unit.mjs"], "triggers": ["manual"], "reason": "Teste do guard de policy por tenant. Roda no CI pelo glob scripts/ci/*.unit.mjs."},
-    {"id": "legacy-eee3024a765e3ef1", "kind": "legacy", "files": ["scripts/services-dead-exports.mjs"], "manual": ["node", "scripts/services-dead-exports.mjs"], "triggers": ["manual"], "reason": "Medidor de exports mortos em src/services (etapas 237/238). Diagnostico por demanda; baseline em scripts/services-dead-exports-baseline.json."},
-    {"id": "legacy-8b6ebe1b4fc7504b", "kind": "legacy", "files": ["scripts/services-dead-exports.unit.mjs"], "manual": ["node", "scripts/services-dead-exports.unit.mjs"], "triggers": ["manual"], "reason": "Testes unitarios do medidor de exports mortos. Roda no CI pelo glob scripts/*.unit.mjs."},
-    {"id": "legacy-5b94ccaed17ee6d4", "kind": "legacy", "files": ["scripts/ci/rbac-permissoes-etapa-122.unit.mjs"], "manual": ["node", "scripts/ci/rbac-permissoes-etapa-122.unit.mjs"], "triggers": ["manual"], "reason": "Guard das permissoes da etapa 122: seed, ON CONFLICT compativel com indice parcial, matriz role_permissions e rotas sem permissao aproximada. Roda no CI pelo glob scripts/ci/*.unit.mjs."}
+    {
+      "id": "legacy-18c1b6ef8d3144f7",
+      "kind": "legacy",
+      "files": ["scripts/ci/audit-log-trilha-particionada.unit.mjs"],
+      "manual": ["node", "scripts/ci/audit-log-trilha-particionada.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guard da trilha de auditoria particionada: reprova funcao que grave em audit_log ou INSERT em audit_log_v2 sem resource_type. Roda no CI pelo glob de guards.yml."
+    },
+    {
+      "id": "legacy-d2bc47d8880077f1",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-e2e-can-fail.mjs"],
+      "manual": ["node", "scripts/ci/check-e2e-can-fail.mjs"],
+      "triggers": ["manual"],
+      "reason": "Verificacao de que a suite E2E consegue falhar (nao e vacua). Roda no CI."
+    },
+    {
+      "id": "legacy-7bf77de26c08d85c",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-e2e-can-fail.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-e2e-can-fail.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do check-e2e-can-fail. Roda no CI pelo glob scripts/ci/*.unit.mjs."
+    },
+    {
+      "id": "legacy-e3f811f41949d4ce",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-experiment-origin.mjs"],
+      "manual": ["node", "scripts/ci/check-experiment-origin.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guard da origem dos experimentos. Roda no CI."
+    },
+    {
+      "id": "legacy-8be0479c24fa5901",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-experiment-origin.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-experiment-origin.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do check-experiment-origin. Roda no CI pelo glob scripts/ci/*.unit.mjs."
+    },
+    {
+      "id": "legacy-5a068f25a0ddfc12",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-remote-deploy.mjs"],
+      "manual": ["node", "scripts/ci/check-remote-deploy.mjs"],
+      "triggers": ["manual"],
+      "reason": "Verificacao de deploy remoto. Roda no CI."
+    },
+    {
+      "id": "legacy-ab03b730edcbb40f",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-remote-deploy.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-remote-deploy.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do check-remote-deploy. Roda no CI pelo glob scripts/ci/*.unit.mjs."
+    },
+    {
+      "id": "legacy-1bd8900e166c2705",
+      "kind": "legacy",
+      "files": ["scripts/ci/db-policy-tenant.mjs"],
+      "manual": ["node", "scripts/ci/db-policy-tenant.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guard de policy RLS sem dono de tenant (etapa 071). Roda no CI."
+    },
+    {
+      "id": "legacy-d672cd32fc6296af",
+      "kind": "legacy",
+      "files": ["scripts/ci/db-policy-tenant.unit.mjs"],
+      "manual": ["node", "scripts/ci/db-policy-tenant.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do guard de policy por tenant. Roda no CI pelo glob scripts/ci/*.unit.mjs."
+    },
+    {
+      "id": "legacy-eee3024a765e3ef1",
+      "kind": "legacy",
+      "files": ["scripts/services-dead-exports.mjs"],
+      "manual": ["node", "scripts/services-dead-exports.mjs"],
+      "triggers": ["manual"],
+      "reason": "Medidor de exports mortos em src/services (etapas 237/238). Diagnostico por demanda; baseline em scripts/services-dead-exports-baseline.json."
+    },
+    {
+      "id": "legacy-8b6ebe1b4fc7504b",
+      "kind": "legacy",
+      "files": ["scripts/services-dead-exports.unit.mjs"],
+      "manual": ["node", "scripts/services-dead-exports.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Testes unitarios do medidor de exports mortos. Roda no CI pelo glob scripts/*.unit.mjs."
+    },
+    {
+      "id": "legacy-5b94ccaed17ee6d4",
+      "kind": "legacy",
+      "files": ["scripts/ci/rbac-permissoes-etapa-122.unit.mjs"],
+      "manual": ["node", "scripts/ci/rbac-permissoes-etapa-122.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guard das permissoes da etapa 122: seed, ON CONFLICT compativel com indice parcial, matriz role_permissions e rotas sem permissao aproximada. Roda no CI pelo glob scripts/ci/*.unit.mjs."
+    }
   ],
   "ci": [
     {
