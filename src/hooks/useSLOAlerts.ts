@@ -59,6 +59,13 @@ export function useSLOAlerts() {
           duration: 10_000,
           action: {
             label: 'Ver dashboard',
+            // O sonner pinta o botão com `bg-primary`; contra o texto branco isso dá
+            // 2.84:1, abaixo do 4.5:1 do WCAG AA, e o axe do E2E reprova a tela de
+            // login. Inverter as duas cores restaura o contraste.
+            actionButtonStyle: {
+              backgroundColor: 'hsl(var(--primary-foreground))',
+              color: 'hsl(var(--primary))',
+            },
             onClick: () => { navigate('/observability/slo'); },
           },
         });
