@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 /**
  * RestorePresetMenu — botão único no header do `<fieldset>` de campos do
  * diálogo de rollback. Permite:
@@ -48,7 +47,12 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
     if (creating) nameInputRef.current?.focus();
   }, [creating]);
 
-  const { data: presets = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: presets = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['restore-field-presets'],
     queryFn: async () => {
       const list = await listRestorePresets();
@@ -175,7 +179,10 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 .join(' · ') || 'nada'}
             </div>
             {}
-            <label className="flex items-center gap-1.5 text-meta text-foreground/90 cursor-pointer">
+            <label
+              htmlFor={asDefaultId}
+              className="flex items-center gap-1.5 text-meta text-foreground/90 cursor-pointer"
+            >
               <Checkbox
                 id={asDefaultId}
                 checked={newAsDefault}
