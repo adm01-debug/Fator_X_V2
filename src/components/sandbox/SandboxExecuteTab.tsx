@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
+import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,16 +26,21 @@ export function SandboxExecuteTab({
   onExecute,
   onStop,
 }: SandboxExecuteTabProps) {
+  const linguagemLabelId = useId();
   return (
     <Card className="bg-card border-border">
       <CardContent className="pt-4 space-y-3">
         <div className="flex items-center gap-2">
           {}
-          <label className="text-meta text-muted-foreground">Linguagem:</label>
-          <div className="flex gap-1">
+          <span id={linguagemLabelId} className="text-meta text-muted-foreground">
+            Linguagem:
+          </span>
+          <div role="radiogroup" aria-labelledby={linguagemLabelId} className="flex gap-1">
             {config.allowedLanguages.map((lang) => (
               <Badge
                 key={lang}
+                role="radio"
+                aria-checked={language === lang}
                 className={`cursor-pointer text-meta ${language === lang ? 'bg-primary text-foreground' : 'bg-muted text-muted-foreground hover:bg-muted'}`}
                 onClick={() => setLanguage(lang)}
               >
