@@ -37,7 +37,6 @@ jobs:
             paths:
               - src
               - supabase/functions
-              - scripts
             paths-ignore:
               - '**/*.test.ts'
               - '**/*.test.tsx'
