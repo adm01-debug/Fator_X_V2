@@ -90,6 +90,9 @@ const OUTCOMES: IRTabletopOutcome[] = ['scheduled', 'pass', 'partial', 'fail'];
 
 export default function IRPlaybooksPage() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [playbooks, setPlaybooks] = useState<IRPlaybook[]>([]);
   const [tabletops, setTabletops] = useState<IRTabletopExercise[]>([]);
@@ -128,7 +131,7 @@ export default function IRPlaybooksPage() {
   });
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     (async () => {
       try {
         const wid = await getWorkspaceId();
@@ -148,7 +151,7 @@ export default function IRPlaybooksPage() {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [userId]);
 
   const refresh = async () => {
     if (!workspaceId) return;

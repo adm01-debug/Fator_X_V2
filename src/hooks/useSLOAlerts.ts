@@ -19,10 +19,13 @@ const NOTIFIED_KEY = 'nexus-slo-last-alert';
 
 export function useSLOAlerts() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     let cancelled = false;
 
@@ -67,5 +70,5 @@ export function useSLOAlerts() {
       cancelled = true;
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [user]);
+  }, [userId]);
 }

@@ -90,6 +90,9 @@ const STATUSES: ChangeStatus[] = [
 
 export default function ChangeManagementPage() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [changes, setChanges] = useState<ChangeRequest[]>([]);
   const [freezes, setFreezes] = useState<FreezeWindow[]>([]);
@@ -123,11 +126,11 @@ export default function ChangeManagementPage() {
   });
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     getWorkspaceId().then((id) => {
       if (id) setWorkspaceId(id);
     });
-  }, [user]);
+  }, [userId]);
 
   const refresh = async () => {
     if (!workspaceId) return;

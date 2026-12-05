@@ -8,9 +8,12 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export function BudgetEventsMounter() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     const channel = supabase
       .channel("budget-events")
       .on(
@@ -45,7 +48,7 @@ export function BudgetEventsMounter() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [userId]);
 
   return null;
 }

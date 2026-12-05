@@ -56,6 +56,9 @@ function daysUntil(d: string | null) {
 
 export default function VendorsPage() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const qc = useQueryClient();
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [filterCrit, setFilterCrit] = useState<string>("all");
@@ -65,8 +68,8 @@ export default function VendorsPage() {
   const [selected, setSelected] = useState<Vendor | null>(null);
 
   useEffect(() => {
-    if (user) getWorkspaceId().then(setWorkspaceId).catch((e) => logger.error("ws", e));
-  }, [user]);
+    if (userId) getWorkspaceId().then(setWorkspaceId).catch((e) => logger.error("ws", e));
+  }, [userId]);
 
   const { data: vendors = [], isLoading } = useQuery({
     queryKey: ["vendors", workspaceId],
