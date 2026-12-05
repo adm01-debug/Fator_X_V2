@@ -1,7 +1,14 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/mod.ts';
+import {
+  getCorsHeaders,
+  handleCorsPreflight,
+  getRateLimitIdentifier,
+  checkRateLimit,
+  createRateLimitResponse,
+  RATE_LIMITS,
+} from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 
 const ComputerUseBodySchema = z
@@ -29,6 +36,7 @@ serve(async (req) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   let authorized = false;
+  let userId: string | null = null;
   if (token === serviceKey) {
     authorized = true;
   } else {
@@ -40,7 +48,10 @@ serve(async (req) => {
     const {
       data: { user },
     } = await caller.auth.getUser();
-    if (user) authorized = true;
+    if (user) {
+      authorized = true;
+      userId = user.id;
+    }
   }
   if (!authorized) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -48,6 +59,14 @@ serve(async (req) => {
       headers: jsonHeaders,
     });
   }
+
+  // Etapa 203: cada chamada dispara trabalho de navegador — sem freio, um laco
+  // no front vira gasto descontrolado. Preset `heavy` (5/min).
+  // ATENCAO: o limitador guarda estado na memoria do isolate (rate-limiter.ts:40),
+  // logo e por isolate ate as etapas 093-094. A autenticacao e o controle
+  // principal; este e o secundario. Com JWT desligado cai para o IP.
+  const rateCheck = checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
 
   const isStream = req.headers.get('accept') === 'text/event-stream';
   if (!isStream) {

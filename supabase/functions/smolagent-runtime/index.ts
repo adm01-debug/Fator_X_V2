@@ -1,6 +1,13 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { requireEnv, getCorsHeaders, handleCorsPreflight } from '../_shared/mod.ts';
+import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getCorsHeaders,
+  handleCorsPreflight,
+  requireEnv,
+  RATE_LIMITS,
+} from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 
 const SmolagentBodySchema = z
@@ -677,6 +684,12 @@ serve(async (req) => {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min).
+    // Estado em memoria do isolate ate as etapas 093-094; a autenticacao e o
+    // controle principal, este e o secundario.
+    const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.heavy);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
 
     const hfToken = requireEnv('HF_API_TOKEN');
 
