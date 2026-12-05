@@ -490,8 +490,8 @@
     },
     {
       "path": "supabase/functions/rag-embed-v2/index.ts",
-      "bytes": 12232,
-      "sha256": "4206bbcbe1b6eab73ece58d03d2a2c41387cfd5d68cd3ce6e3343e91a1974a64"
+      "bytes": 12953,
+      "sha256": "555b05075ba5241661f7661bd6347343e5b96f61dfdd46af4af48f0d33993799"
     },
     {
       "path": "supabase/functions/rag-ingest/index.ts",
@@ -1991,7 +1991,7 @@
       "name": "rag-embed-v2",
       "entrypoint": "supabase/functions/rag-embed-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "35d6c5d5b99aad19fc99f35f9c48fa77d20633c447b3d1d442a70887374d5537",
+      "source_sha256": "0fa762622b2d9b869cd6efec80aa3552c633acb143761a0ffed8b78ab02a3df4",
       "source_files": [
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
@@ -2779,5 +2779,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ef9ba66dc86aded5cca085b0ab3005356a0833255e5fde6afc09001505e525b4"
+  "manifest_sha256": "7827e3387191a192e7d07694eabb4c9520e6ea64e470b8f035823b664d349e0f"
 }

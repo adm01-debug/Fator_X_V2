@@ -188,7 +188,21 @@ serve(async (req) => {
       user = auth.user;
       supabase = auth.supabase;
       identifier = user.id;
+      // Sem header `x-workspace-id` o helper nao escolhe workspace por conta propria:
+      // para quem e membro de mais de um, a escolha voltaria a ser arbitraria. Usa a
+      // filiacao mais antiga do PROPRIO usuario, com `id` como desempate — `invited_at`
+      // e `created_at` sao nulaveis nesta tabela. Nao e consulta sem filtro: o
+      // `user_id` vem do JWT, entao nunca cai no workspace de outro inquilino.
       wsId = auth.workspaceId;
+      if (!wsId) {
+        const { data: members } = await supabase
+          .from('workspace_members')
+          .select('workspace_id')
+          .eq('user_id', user.id)
+          .order('id', { ascending: true })
+          .limit(1);
+        wsId = members?.[0]?.workspace_id ?? null;
+      }
     }
 
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
