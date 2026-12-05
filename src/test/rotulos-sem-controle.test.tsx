@@ -52,7 +52,8 @@ describe('rótulos que não rotulavam controle nenhum (etapa 300)', () => {
       const fonte = f();
       expect(fonte).toContain('const modeId = useId();');
       expect(fonte).toContain('const accentId = useId();');
-      expect(fonte).toMatch(/import \{ useId \} from "react";/);
+      // aspas simples ou duplas: o Prettier reescreve o arquivo no pre-commit hook
+      expect(fonte).toMatch(/import \{ useId \} from ['"]react['"];/);
     });
 
     it('o aria-label de cada switch foi preservado (não apostamos tudo no htmlFor)', () => {
