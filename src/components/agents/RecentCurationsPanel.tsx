@@ -89,6 +89,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { logger } from '@/lib/logger';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const FILTROS: Array<{ value: CurationFeedFilter; label: string }> = [
   { value: 'all', label: 'Tudo' },
@@ -113,7 +114,7 @@ export interface RecentCurationsPanelProps {
 }
 
 export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsPanelProps) {
-  const { data: currentUserId = null } = useQuery({
+  const { data: currentUserId = null, error, refetch} = useQuery({
     queryKey: ['current_user_id'],
     queryFn: async () => {
       const { data } = await supabase.auth.getUser();
@@ -122,6 +123,8 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
     staleTime: 5 * 60_000,
     retry: false,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const queryClient = useQueryClient();
   const [filtro, setFiltro] = useState<CurationFeedFilter>('all');
@@ -584,7 +587,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {isLoading ? (
+        {erroConsulta ? (
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        ) : isLoading ? (
           <div className="space-y-3" aria-busy="true">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-12 w-full" />

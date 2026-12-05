@@ -34,6 +34,7 @@ import {
 } from '@/services/skillsRegistryService';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { logger } from '@/lib/logger';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function SkillsModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -41,12 +42,14 @@ export function SkillsModule() {
   const queryClient = useQueryClient();
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
 
-  const { data: installed = [], isLoading: loadingInstalled } = useQuery({
+  const { data: installed = [], isLoading: loadingInstalled, error, refetch} = useQuery({
     queryKey: ['agent_installed_skills', agentId],
     queryFn: () => getInstalledSkills(agentId as string),
     enabled: Boolean(agentId),
     staleTime: 15_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Registry amplo para alimentar o recomendador (sem chamada LLM).
   const { data: registry } = useQuery({
@@ -187,6 +190,10 @@ export function SkillsModule() {
 
   return (
     <div className="space-y-6">
+
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       <SectionTitle
         icon="🧩"
         title="Skills do Agente"

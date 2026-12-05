@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 import type { ExecutionTrace } from '@/types/agentTypes';
 import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -375,7 +376,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading } = useQuery({
+  const { data: tests = [], isLoading, error, refetch} = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
@@ -387,6 +388,8 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
     },
     enabled: !!agentId,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Load prompt versions for selection
   const { data: versions = [] } = useQuery({
@@ -492,7 +495,9 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
       </p>
 
       {/* Existing tests */}
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin mx-auto" />
       ) : (
         tests.length > 0 && (

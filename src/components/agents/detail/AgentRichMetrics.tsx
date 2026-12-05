@@ -19,6 +19,7 @@ import { DayDrillDownDrawer } from './DayDrillDownDrawer';
 import { AgentFailuresTable } from './AgentFailuresTable';
 import { TrendInsightsBanner } from './TrendInsightsBanner';
 import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 
 interface Props {
@@ -28,10 +29,12 @@ interface Props {
 }
 
 export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
-  const { data: usage = [], isLoading: usageLoading } = useQuery({
+  const { data: usage = [], isLoading: usageLoading, error, refetch} = useQuery({
     queryKey: ['agent_usage_rich', agentId, days],
     queryFn: () => getAgentUsage(agentId, days),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Extra-long history just for the deep insights panel so the user can
   // compare windows up to 30d vs 30d (needs at least 60 days of daily history).
@@ -80,6 +83,10 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
 
   return (
     <div className="space-y-6">
+
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       <TrendInsightsBanner
         insights={[
           { key: 'success', label: 'Taxa de sucesso', cmp: totals.successCmp, format: (v) => `${v.toFixed(1)}%`, priority: 1 },

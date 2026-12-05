@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   getDatahubHealth,
   type DatahubProjectHealth,
@@ -36,11 +37,13 @@ function latencyColor(ms: number | null): string {
 }
 
 export function DataHubHealthTab() {
-  const { data: report, isLoading, refetch, isFetching } = useQuery({
+  const { data: report, isLoading, refetch, isFetching, error} = useQuery({
     queryKey: ['datahub-health'],
     queryFn: getDatahubHealth,
     refetchInterval: 60_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const overallCfg = report ? STATUS_STYLES[report.overall_status] : STATUS_STYLES.degraded;
   const OverallIcon = overallCfg.icon;
@@ -99,7 +102,9 @@ export function DataHubHealthTab() {
       )}
 
       {/* Per-project cards */}
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
