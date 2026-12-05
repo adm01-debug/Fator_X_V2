@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { CanvasNode, CanvasEdge } from '@/components/workflows/WorkflowCanvas';
 import type { Json } from '@/integrations/supabase/types';
+import { listWorkflowSummaries } from '@/services/workflowsService';
 
 interface WorkflowRecord {
   id: string;
@@ -27,41 +28,21 @@ export function useWorkflowPersistence() {
     if (!user) return;
     setLoading(true);
 
-    const { data, error } = await supabaseExternal
-      .from('workflows')
-      .select('id, name, status, config, created_at')
-      .order('updated_at', { ascending: false });
-
-    if (error) {
-      logger.error('Failed to fetch workflows', { error: error.message });
+    try {
+      const { data } = await listWorkflowSummaries(undefined, undefined, true);
+      setWorkflows(
+        data.map((w) => ({
+          ...w,
+          config: (w.config as WorkflowRecord['config']) ?? null,
+        })),
+      );
+    } catch (e) {
+      logger.error('Failed to fetch workflows', {
+        error: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const ids = (data ?? []).map((w) => w.id);
-    const stepCounts: Record<string, number> = {};
-
-    if (ids.length > 0) {
-      const { data: steps } = await supabaseExternal
-        .from('workflow_steps')
-        .select('workflow_id')
-        .in('workflow_id', ids);
-
-      if (steps) {
-        for (const s of steps) {
-          stepCounts[s.workflow_id!] = (stepCounts[s.workflow_id!] || 0) + 1;
-        }
-      }
-    }
-
-    setWorkflows(
-      (data ?? []).map((w) => ({
-        ...(w as unknown as WorkflowRecord),
-        step_count: stepCounts[w.id] || 0,
-      })),
-    );
-
-    setLoading(false);
   }, [user]);
 
   useEffect(() => {
