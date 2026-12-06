@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c89ba9e10300b73c4f6d33473ed182385798b2e6` (2026-12-05T23:54:07-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `16bdeb540e84c762a9a1976a2d5d698f54d8daf4` (2026-12-06T01:51:59-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,7 +436,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17244 nós · 43862 arestas · 1511 comunidades · grafo do commit `c89ba9e1`
+- 17244 nós · 43862 arestas · 1511 comunidades · grafo do commit `16bdeb54`
 - comunidades maiores: lucide-react (317), Button (258), getCorsHeaders (223), react (211), input.tsx (173), ref_node_fs (162), VendorsPage.tsx (159), App.tsx (155), authenticateRequest (129), cn (112), ref_node_url (106), vitest (104)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -449,14 +449,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (15)
 - .github/workflows/ci.yml (11)
 - supabase/functions/llm-gateway/index.ts (11)
+- docs/qa/05-PROGRESSO.md (9)
 - src/App.tsx (9)
-- docs/qa/05-PROGRESSO.md (8)
 - scripts/automation.config.json (8)
 - .github/workflows/edge-deploy.yml (7)
+- .github/workflows/guards.yml (7)
 - AGENTS.md (7)
 - src/components/layout/AppSidebar.tsx (7)
 - src/contexts/AuthContext.tsx (7)
-- supabase/functions/agent-conversational-builder/index.ts (7)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-06 `16bdeb5` docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)
 - 2026-12-05 `c89ba9e` feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)
 - 2026-12-05 `524bfa0` feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)
 - 2026-12-04 `3b5a366` feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `fcce3ed` fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)
 - 2026-12-03 `9999556` feat(rbac): as 8 rotas de alto risco passam a exigir permissão (#335)
 - 2026-12-03 `d2f6c2a` fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)
-- 2026-12-03 `664b996` fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

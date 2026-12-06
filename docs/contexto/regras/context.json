@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c89ba9e10300b73c4f6d33473ed182385798b2e6",
+  "sha": "16bdeb540e84c762a9a1976a2d5d698f54d8daf4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 03:17 UTC",
+  "generated_at": "2026-12-06 05:02 UTC",
   "files_total": 2319,
   "code_files": 2068,
   "code_lines": 407280
@@ -214620,10 +214620,20 @@
   }
  },
  "git": {
-  "sha": "c89ba9e10300b73c4f6d33473ed182385798b2e6",
+  "sha": "16bdeb540e84c762a9a1976a2d5d698f54d8daf4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "16bdeb5",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)",
+    "files": [
+     ".github/workflows/guards.yml",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "c89ba9e",
     "date": "2026-12-05",
@@ -215746,16 +215756,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/_shared/cors.ts"
     ]
-   },
-   {
-    "sha": "519670c",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "docs(qa): varredura de segredos no histórico completo do Git (etapa 005) (#337)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "docs/qa/08-VARREDURA-SEGREDOS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -215770,6 +215770,10 @@
    [
     "docs/qa/05-PROGRESSO.md",
     4
+   ],
+   [
+    ".github/workflows/guards.yml",
+    3
    ],
    [
     "src/pages/KnowledgePage.tsx",
@@ -215833,10 +215837,6 @@
    ],
    [
     "supabase/functions/guardrails-engine/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/llm-gateway/index.ts",
     3
    ]
   ]

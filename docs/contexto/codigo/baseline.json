@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c89ba9e10300b73c4f6d33473ed182385798b2e6",
+  "commit": "16bdeb540e84c762a9a1976a2d5d698f54d8daf4",
   "branch": "main",
-  "data_commit": "2026-12-05T23:54:07-03:00",
+  "data_commit": "2026-12-06T01:51:59-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "16bdeb5",
+    "data": "2026-12-06",
+    "assunto": "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)"
+   },
    {
     "sha": "c89ba9e",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "106e669",
     "data": "2026-12-03",
     "assunto": "fix(notes): etiqueta de nota e rede de links deixam de ser gravadas no escuro (etapa 211) (#351)"
-   },
-   {
-    "sha": "0b0baf3",
-    "data": "2026-12-03",
-    "assunto": "fix(notebook): família notebook deixa de descartar o erro do banco (etapa 212) (#352)"
    }
   ],
-  "arquivos_mudados_7d": 776,
+  "arquivos_mudados_7d": 770,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -226,12 +226,12 @@
     "mudancas": 11
    },
    {
-    "arquivo": "src/App.tsx",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 9
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 8
+    "arquivo": "src/App.tsx",
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": ".github/workflows/edge-deploy.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/guards.yml",
     "mudancas": 7
    },
    {
@@ -264,10 +268,6 @@
    {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 6
    },
    {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 240
+    "commits": 241
    },
    {
     "autor": "dependabot[bot]",

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)",
    "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)",
    "feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)",
    "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)",
-   "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)",
-   "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)"
+   "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
