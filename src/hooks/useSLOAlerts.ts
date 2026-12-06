@@ -8,11 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchSLOSummary } from '@/lib/slo/sloService';
-import {
-  SLO_TARGETS,
-  latencyStatus,
-  successRateStatus,
-} from '@/lib/slo/sloTargets';
+import { SLO_TARGETS, latencyStatus, successRateStatus } from '@/lib/slo/sloTargets';
 import { logger } from '@/lib/logger';
 
 const POLL_MS = 5 * 60_000;
@@ -40,10 +36,14 @@ export function useSLOAlerts() {
 
         const breaches: string[] = [];
         if (latencyStatus(summary.p95_latency_ms, SLO_TARGETS.p95LatencyMs) === 'breached') {
-          breaches.push(`Latência P95 ${summary.p95_latency_ms}ms (alvo ${SLO_TARGETS.p95LatencyMs}ms)`);
+          breaches.push(
+            `Latência P95 ${summary.p95_latency_ms}ms (alvo ${SLO_TARGETS.p95LatencyMs}ms)`,
+          );
         }
         if (successRateStatus(summary.success_rate) === 'breached') {
-          breaches.push(`Taxa de sucesso ${summary.success_rate}% (alvo ${SLO_TARGETS.successRatePct}%)`);
+          breaches.push(
+            `Taxa de sucesso ${summary.success_rate}% (alvo ${SLO_TARGETS.successRatePct}%)`,
+          );
         }
 
         if (breaches.length === 0) return;
@@ -66,7 +66,9 @@ export function useSLOAlerts() {
               backgroundColor: 'hsl(var(--primary-foreground))',
               color: 'hsl(var(--primary))',
             },
-            onClick: () => { navigate('/observability/slo'); },
+            onClick: () => {
+              navigate('/observability/slo');
+            },
           },
         });
       } catch (err) {
