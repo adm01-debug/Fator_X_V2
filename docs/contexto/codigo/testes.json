@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 402,
+ "total": 403,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 385
+  "unit": 386
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 344
+   "arquivos": 345
   },
   {
    "padrao": "outro",
@@ -2479,6 +2479,13 @@
    "linhas": 104,
    "testa": [],
    "casos": 11
+  },
+  {
+   "arquivo": "src/test/route-prefetch-consistency.test.tsx",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/sandbox-rotulos.test.tsx",

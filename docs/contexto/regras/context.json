@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6ef38041598114fc107607ee7d2b7bc5160bae58",
+  "sha": "bc02959db2c6d96c1ff093c296cb2ec62fd0c04b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 18:39 UTC",
-  "files_total": 2323,
-  "code_files": 2072,
-  "code_lines": 407717
+  "generated_at": "2026-12-06 19:57 UTC",
+  "files_total": 2324,
+  "code_files": 2073,
+  "code_lines": 407774
  },
  "version": "1.3.2",
- "facts_hash": "a424ff5c6df1747f",
+ "facts_hash": "d1be9a208bc2b607",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 819,
-   ".tsx": 748,
+   ".tsx": 749,
    ".sql": 415,
    ".mjs": 78,
    ".js": 5,
@@ -67312,8 +67312,8 @@
   },
   {
    "module": "src/test",
-   "files": 337,
-   "lines": 43102,
+   "files": 338,
+   "lines": 43159,
    "tables": [
     "chunks",
     "documents",
@@ -121068,6 +121068,26 @@
    {
     "file": "src/test/rotulos-sem-controle.test.tsx",
     "name": "a exceção de eslint.config.js da página de tipografia não foi mexida"
+   },
+   {
+    "file": "src/test/route-prefetch-consistency.test.tsx",
+    "name": "routePrefetch: as chaves apontam para rotas que existem"
+   },
+   {
+    "file": "src/test/route-prefetch-consistency.test.tsx",
+    "name": "lê um mapa de prefetch não vazio"
+   },
+   {
+    "file": "src/test/route-prefetch-consistency.test.tsx",
+    "name": "nenhuma chave aponta para rota inexistente no App.tsx"
+   },
+   {
+    "file": "src/test/route-prefetch-consistency.test.tsx",
+    "name": "as rotas de observabilidade e GRC estão cobertas com o caminho real"
+   },
+   {
+    "file": "src/test/route-prefetch-consistency.test.tsx",
+    "name": "nenhuma chave tem parâmetro — prefetchRoute compara a string exata do to"
    },
    {
     "file": "src/test/sandbox-rotulos.test.tsx",
@@ -199779,6 +199799,18 @@
     "a exceção de eslint.config.js da página de tipografia não foi mexida"
    ]
   },
+  "src/test/route-prefetch-consistency.test.tsx": {
+   "path": "src/test/route-prefetch-consistency.test.tsx",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "routePrefetch: as chaves apontam para rotas que existem",
+    "lê um mapa de prefetch não vazio",
+    "nenhuma chave aponta para rota inexistente no App.tsx",
+    "as rotas de observabilidade e GRC estão cobertas com o caminho real",
+    "nenhuma chave tem parâmetro — prefetchRoute compara a string exata do to"
+   ]
+  },
   "src/test/sandbox-rotulos.test.tsx": {
    "path": "src/test/sandbox-rotulos.test.tsx",
    "lines": 73,
@@ -214828,10 +214860,20 @@
   }
  },
  "git": {
-  "sha": "6ef38041598114fc107607ee7d2b7bc5160bae58",
+  "sha": "bc02959db2c6d96c1ff093c296cb2ec62fd0c04b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "bc02959",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)",
+    "files": [
+     "src/lib/routePrefetch.ts",
+     "src/test/route-prefetch-consistency.test.tsx"
+    ]
+   },
    {
     "sha": "6ef3804",
     "date": "2026-12-06",
@@ -215962,17 +216004,6 @@
      "src/services/notebooksService.ts",
      "src/test/notebooks-service.test.ts"
     ]
-   },
-   {
-    "sha": "f12ee66",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(help-center): resposta aceita sem thread resolvida deixa de virar sucesso (etapa 213) (#353)",
-    "files": [
-     "src/pages/PublicForumPage.tsx",
-     "src/services/knowledgeManagementService.ts",
-     "src/test/knowledge-management-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216025,10 +216056,6 @@
     3
    ],
    [
-    "src/services/knowledgeManagementService.ts",
-    3
-   ],
-   [
     "src/services/monitoringService.ts",
     3
    ],
@@ -216054,6 +216081,10 @@
    ],
    [
     "supabase/functions/a2a-server/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/bitrix24-webhook/index.ts",
     3
    ]
   ]

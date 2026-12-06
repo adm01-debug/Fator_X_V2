@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ef3804159` · branch `main` · 2026-12-06 18:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bc02959db2` · branch `main` · 2026-12-06 19:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4154,7 +4154,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3933 testes em 360 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3938 testes em 361 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4436,6 +4436,7 @@ _nenhum item encontrado_
 | `src/test/prompt-resumo-sem-falsa-ia.test.tsx` | 5 | PromptModule — o resumo não se apresenta como IA · não há prefixo  · não há elogio constante colado no resumo · não há espera artificial para parecer chamada de rede … |
 | `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
 | `src/test/relatedNotes.test.ts` | 5 | findRelatedNotes · excludes the active note itself · skips archived notes · boosts shared tags and wikilinks … |
+| `src/test/route-prefetch-consistency.test.tsx` | 5 | routePrefetch: as chaves apontam para rotas que existem · lê um mapa de prefetch não vazio · nenhuma chave aponta para rota inexistente no App.tsx · as rotas de observabilidade e GRC estão cobertas com o caminho real … |
 | `src/test/schema-contract.test.ts` | 5 | contrato de schema entre código e banco · encontra arquivos para analisar · todo .rpc() referencia uma função existente no schema · todo .from() referencia uma tabela ou view existente no schema … |
 | `src/test/sem-maquete-conhecimento.test.tsx` | 5 | KnowledgePage não exibe telemetria nem versionamento inventados · RealtimeVectorCharts nao exibe telemetria inventada · RagVersionControl nao exibe versionamento inventado · não afirma latência nem precisão de busca sem medição … |
 | `src/test/skills-tetos.test.ts` | 5 | etapa 259 — tetos e paginação do subdomínio de skills · o rebuild lê o catálogo inteiro em páginas, não só a primeira · o rebuild projeta só as colunas que o cálculo usa · a demanda é leitura com teto sinalizado, não lista silenciosa … |
@@ -4457,8 +4458,7 @@ _nenhum item encontrado_
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
 | `src/test/ajuda-forum-paginacao.test.ts` | 4 | etapa 260 — ajuda e fórum · listPosts lê o tópico inteiro em páginas, não só a primeira · listPosts mantém a ordem cronológica da conversa · listTranslations pagina com o tamanho padrão da etapa |
-| `src/test/alerta-regras-rotulos-ligados.test.tsx` | 4 | regras de alerta: cada rótulo nomeia e foca o seu campo (etapa 294) · o campo  · o rótulo aponta para o id do controle (é isso que o navegador segue ao clicar) · a supressão de a11y do arquivo inteiro não voltou |
-| … +60 linhas — lista completa em `context.json` | | |
+| … +61 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
