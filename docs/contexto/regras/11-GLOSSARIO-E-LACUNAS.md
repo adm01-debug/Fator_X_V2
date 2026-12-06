@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `78d8a82297` · branch `main` · 2026-12-06 21:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `69878792b9` · branch `main` · 2026-12-06 22:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -507,7 +507,7 @@ _nenhum item encontrado_
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/lgpd-governance.test.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/_shared/crmNormalize.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-mcp-server/index.ts` |
-| dinâmico | 17 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-query/index.ts` |
+| dinâmico | 18 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/datahub-query/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/dr-orchestrator/index.ts` |
 | segurança | função `is_user_locked_out` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260513175210_4dba7ebe-924a-4906-af1c-31e94145799f.sql` |
 | segurança | função `update_budget_on_usage` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "78d8a8229716bb4e1bc4c3e1ad29d2cf5e0d8911",
+  "commit": "69878792b956d85746de5c820f074a1578f57629",
   "branch": "main",
-  "data_commit": "2026-12-06T18:41:24-03:00",
+  "data_commit": "2026-12-06T19:29:10-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6987879",
+    "data": "2026-12-06",
+    "assunto": "chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)"
+   },
    {
     "sha": "78d8a82",
     "data": "2026-12-06",
@@ -126,18 +131,13 @@
     "sha": "664b996",
     "data": "2026-12-03",
     "assunto": "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)"
-   },
-   {
-    "sha": "12ca09f",
-    "data": "2026-12-03",
-    "assunto": "feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)"
    }
   ],
   "arquivos_mudados_7d": 762,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "pasta": "src/components/agent-builder",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 249
+    "commits": 250
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2319,
   "arquivos_codigo": 1659,
-  "linhas_codigo": 360330,
+  "linhas_codigo": 360352,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -556,7 +556,7 @@
   },
   "supabase/functions": {
    "arquivos": 143,
-   "linhas": 37466
+   "linhas": 37488
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -622,7 +622,7 @@
   },
   {
    "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1360
+   "linhas": 1382
   },
   {
    "arquivo": "src/lib/skills/skillsSimulation.ts",
@@ -690,7 +690,7 @@
   }
  ],
  "qualidade": {
-  "any": 101,
+  "any": 92,
   "console_log": 160,
   "ts_ignore": 0,
   "eslint_disable": 10,

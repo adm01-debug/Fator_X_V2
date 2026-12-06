@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "78d8a8229716bb4e1bc4c3e1ad29d2cf5e0d8911",
+  "sha": "69878792b956d85746de5c820f074a1578f57629",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 21:44 UTC",
+  "generated_at": "2026-12-06 22:32 UTC",
   "files_total": 2325,
   "code_files": 2074,
-  "code_lines": 407866
+  "code_lines": 407888
  },
  "version": "1.3.2",
- "facts_hash": "3caa8f484418d0c8",
+ "facts_hash": "a17d374277b2f151",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67509,7 +67509,7 @@
   {
    "module": "supabase/functions",
    "files": 143,
-   "lines": 37466,
+   "lines": 37488,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -73298,7 +73298,7 @@
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
-    "count": 17
+    "count": 18
    },
    {
     "file": "supabase/functions/dr-orchestrator/index.ts",
@@ -158651,7 +158651,7 @@
    },
    {
     "kind": "dinâmico",
-    "msg": "17 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "msg": "18 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/datahub-query/index.ts"
     ]
@@ -205997,8 +205997,8 @@
   },
   "supabase/functions/datahub-query/index.ts": {
    "path": "supabase/functions/datahub-query/index.ts",
-   "lines": 1360,
-   "dyn_from": 17,
+   "lines": 1382,
+   "dyn_from": 18,
    "rpc": [
     "exec_sql"
    ],
@@ -214875,10 +214875,20 @@
   }
  },
  "git": {
-  "sha": "78d8a8229716bb4e1bc4c3e1ad29d2cf5e0d8911",
+  "sha": "69878792b956d85746de5c820f074a1578f57629",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "6987879",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/datahub-query/index.ts"
+    ]
+   },
    {
     "sha": "78d8a82",
     "date": "2026-12-06",
@@ -216011,22 +216021,12 @@
      "src/components/agents/AgentCardViewer.tsx",
      "src/test/agent-card-erro-visivel.test.tsx"
     ]
-   },
-   {
-    "sha": "cd45844",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)",
-    "files": [
-     "src/hooks/useSlackConfig.ts",
-     "src/test/slack-upsert-chave-natural.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    12
+    13
    ],
    [
     "docs/qa/05-PROGRESSO.md",
