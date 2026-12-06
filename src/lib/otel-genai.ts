@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { calculateCostOnBackend } from '@/lib/llmPricing';
 /**
  * OpenTelemetry GenAI Semantic Conventions for Nexus
  * Spec: https://opentelemetry.io/docs/specs/semconv/gen-ai/
@@ -112,20 +113,15 @@ export async function estimateCost(
     );
   }
 
-  // Local fallback if edge function is unreachable
-  const pricing: Record<string, { input: number; output: number }> = {
-    'claude-sonnet-4-20250514': { input: 3, output: 15 },
-    'claude-haiku-4-5-20251001': { input: 0.8, output: 4 },
-    'claude-opus-4-6': { input: 15, output: 75 },
-    'gpt-4o': { input: 2.5, output: 10 },
-    'gpt-4o-mini': { input: 0.15, output: 0.6 },
-    'gemini-2.5-pro': { input: 1.25, output: 10 },
-    'gemini-2.5-flash': { input: 0.075, output: 0.3 },
-    'deepseek-chat': { input: 0.14, output: 0.28 },
-  };
-
-  const normalizedModel = Object.keys(pricing).find((k) => model.includes(k)) || '';
-  const price = pricing[normalizedModel] || { input: 1, output: 3 };
-
-  return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
+  // Etapa 123: sem tabela de preço local. Esta era a quarta tabela do sistema (e a que tinha
+  // `gemini-2.5-pro` de saída a 10 em vez de 5, e `deepseek-chat` num id que não existe). O front
+  // tem um caminho só — `llmPricing.calculateCostOnBackend` → edge `cost-calculator` → banco.
+  // Quando o modelo não tem preço, a resposta é `NaN` (desconhecido), nunca um chute silencioso.
+  try {
+    const data = await calculateCostOnBackend(model, inputTokens, outputTokens);
+    if (typeof data?.costUsd === 'number') return data.costUsd;
+  } catch (err) {
+    logger.error('estimateCost: cost-calculator indisponível e sem tabela local de reserva', err);
+  }
+  return Number.NaN;
 }

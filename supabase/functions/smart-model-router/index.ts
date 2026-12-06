@@ -25,6 +25,7 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
+import { FALLBACK_PRICE_PER_1M, aiCostUsd } from "../_shared/ai-provider.ts";
 
 // ═══ Input Schema ═══
 const RouteInput = z.object({
@@ -34,29 +35,35 @@ const RouteInput = z.object({
   task_hint: z.enum(['chat', 'code', 'reasoning', 'extraction', 'creative']).optional(),
 });
 
-// ═══ Model Catalog (per-1k token costs in USD) ═══
+// ═══ Model Catalog ═══
+// Etapa 123: o catálogo é de **capacidade** (tier, provedor, janela de contexto, vocação). O
+// preço NÃO vive aqui — a única tabela de preço das edges é `PRICES_PER_1M`
+// (`_shared/ai-provider.ts`), consultada por `aiCostUsd`. Cobertura e unidade ficam num lugar só.
 type ModelInfo = {
   id: string;
   tier: 'nano' | 'small' | 'large';
   provider: string;
-  input_cost_per_1k: number;
-  output_cost_per_1k: number;
   context_window: number;
   strengths: string[];
 };
 
 const MODELS: ModelInfo[] = [
   // NANO tier — high volume, low cost
-  { id: 'claude-haiku-4-5-20251001',     tier: 'nano',  provider: 'anthropic',  input_cost_per_1k: 0.0008, output_cost_per_1k: 0.004, context_window: 200_000, strengths: ['chat', 'extraction', 'classification'] },
-  { id: 'gpt-4o-mini',                   tier: 'nano',  provider: 'openai',     input_cost_per_1k: 0.00015, output_cost_per_1k: 0.0006, context_window: 128_000, strengths: ['chat', 'extraction'] },
-  { id: 'gemini-2.0-flash',              tier: 'nano',  provider: 'google',     input_cost_per_1k: 0.000075, output_cost_per_1k: 0.0003, context_window: 1_000_000, strengths: ['chat', 'long_context'] },
+  { id: 'claude-haiku-4-5-20251001',     tier: 'nano',  provider: 'anthropic',  context_window: 200_000, strengths: ['chat', 'extraction', 'classification'] },
+  { id: 'gpt-4o-mini',                   tier: 'nano',  provider: 'openai',     context_window: 128_000, strengths: ['chat', 'extraction'] },
+  { id: 'gemini-2.0-flash',              tier: 'nano',  provider: 'google',     context_window: 1_000_000, strengths: ['chat', 'long_context'] },
   // SMALL tier — workhorse
-  { id: 'claude-sonnet-4-6',             tier: 'small', provider: 'anthropic',  input_cost_per_1k: 0.003, output_cost_per_1k: 0.015, context_window: 200_000, strengths: ['chat', 'code', 'reasoning', 'extraction'] },
-  { id: 'gpt-4o',                        tier: 'small', provider: 'openai',     input_cost_per_1k: 0.0025, output_cost_per_1k: 0.01, context_window: 128_000, strengths: ['chat', 'code'] },
+  { id: 'claude-sonnet-4-6',             tier: 'small', provider: 'anthropic',  context_window: 200_000, strengths: ['chat', 'code', 'reasoning', 'extraction'] },
+  { id: 'gpt-4o',                        tier: 'small', provider: 'openai',     context_window: 128_000, strengths: ['chat', 'code'] },
   // LARGE tier — top reasoning
-  { id: 'claude-opus-4-6',               tier: 'large', provider: 'anthropic',  input_cost_per_1k: 0.015, output_cost_per_1k: 0.075, context_window: 200_000, strengths: ['reasoning', 'code', 'creative'] },
-  { id: 'gemini-2.5-pro',                tier: 'large', provider: 'google',     input_cost_per_1k: 0.00125, output_cost_per_1k: 0.005, context_window: 2_000_000, strengths: ['reasoning', 'long_context'] },
+  { id: 'claude-opus-4-6',               tier: 'large', provider: 'anthropic',  context_window: 200_000, strengths: ['reasoning', 'code', 'creative'] },
+  { id: 'gemini-2.5-pro',                tier: 'large', provider: 'google',     context_window: 2_000_000, strengths: ['reasoning', 'long_context'] },
 ];
+
+/** Preço de entrada (USD por 1M tokens) do modelo; o chute único do repositório quando desconhecido. */
+function inputPricePer1M(id: string): number {
+  return aiCostUsd(id, 1_000_000, 0) ?? FALLBACK_PRICE_PER_1M[0];
+}
 
 // ═══ Complexity Analyzer ═══
 type Complexity = { level: 'low' | 'medium' | 'high'; score: number; factors: string[] };
@@ -122,24 +129,26 @@ function pickModel(
   }
 
   // Sort by cost asc within tier
-  candidates.sort((a, b) => a.input_cost_per_1k - b.input_cost_per_1k);
+  candidates.sort((a, b) => inputPricePer1M(a.id) - inputPricePer1M(b.id));
   const recommended = candidates[0] ?? MODELS[0];
 
   // Build alternatives: 1 from each tier
   const alternatives: ModelInfo[] = [];
   for (const tier of ['nano', 'small', 'large'] as const) {
     if (tier === recommended.tier) continue;
-    const altList = MODELS.filter(m => m.tier === tier).sort((a, b) => a.input_cost_per_1k - b.input_cost_per_1k);
+    const altList = MODELS.filter(m => m.tier === tier).sort((a, b) => inputPricePer1M(a.id) - inputPricePer1M(b.id));
     if (altList[0]) alternatives.push(altList[0]);
   }
 
   return { recommended, alternatives };
 }
 
-function estimateCost(model: ModelInfo, queryTokens: number): number {
+function estimateCost(id: string, queryTokens: number): number {
   // Assume avg response is ~500 tokens
   const expectedOutput = 500;
-  return (queryTokens / 1000) * model.input_cost_per_1k + (expectedOutput / 1000) * model.output_cost_per_1k;
+  return aiCostUsd(id, queryTokens, expectedOutput) ??
+    (queryTokens / 1_000_000) * FALLBACK_PRICE_PER_1M[0] +
+      (expectedOutput / 1_000_000) * FALLBACK_PRICE_PER_1M[1];
 }
 
 // ═══ Server ═══
@@ -168,7 +177,7 @@ serve(async (req) => {
 
     // Rough token count (~4 chars per token)
     const queryTokens = Math.ceil(query.length / 4);
-    const estimatedCost = estimateCost(recommended, queryTokens);
+    const estimatedCost = estimateCost(recommended.id, queryTokens);
 
     return jsonResponse(req, {
       recommended_model: recommended.id,
@@ -180,7 +189,7 @@ serve(async (req) => {
         model: m.id,
         tier: m.tier,
         provider: m.provider,
-        cost: Number(estimateCost(m, queryTokens).toFixed(6)),
+        cost: Number(estimateCost(m.id, queryTokens).toFixed(6)),
       })),
       version: 'smart-model-router-v1.0',
     });

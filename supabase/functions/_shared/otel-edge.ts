@@ -12,6 +12,12 @@
  *   5. Propaga trace_id via headers (correlation)
  */
 
+import { aiCostUsd } from './ai-provider.ts';
+
+// Etapa 123: câmbio é **apresentação**, não cálculo. Só existe aqui porque `agent_usage` guarda
+// `total_cost_brl`; o cálculo de custo em si é em USD (`estimateLlmCost` / `aiCostUsd`).
+const USD_TO_BRL = 5.8;
+
 export interface TraceContext {
   traceId: string;
   spanId: string;
@@ -32,7 +38,7 @@ export interface ObservabilityOptions {
   /** Callback para custom attributes (ex: model, tokens, cost) */
   onComplete?: (
     ctx: TraceContext,
-    result: { status: number; durationMs: number; tokens?: number; costBrl?: number },
+    result: { status: number; durationMs: number; tokens?: number; costUsd?: number },
   ) => void;
   /** Callback para erros */
   onError?: (ctx: TraceContext, error: Error) => void;
@@ -205,29 +211,18 @@ export async function tracedFetch(
 }
 
 /**
- * Estima custo BRL de uma chamada LLM (usado no onComplete).
- * Modelos suportados (preços por 1M tokens input/output em USD, convertidos BRL).
+ * Estima o custo **USD** de uma chamada LLM (usado no onComplete).
+ * Etapa 123: sem tabela própria — usa `aiCostUsd` de `_shared/ai-provider.ts`, a única fonte de
+ * preço das edges. Antes devolvia BRL com um câmbio fixo (5.8) e não tinha chamador; a unidade
+ * agora é a mesma do resto do sistema e a conversão para BRL fica no front.
+ * Modelo fora da tabela devolve `null` — "não sei o preço" ≠ "custa zero".
  */
-const USD_TO_BRL = 5.8;
-
-const MODEL_PRICES: Record<string, [number, number]> = {
-  'google/gemini-2.5-flash': [0.075, 0.3],
-  'google/gemini-2.5-flash-lite': [0.0375, 0.15],
-  'google/gemini-2.5-pro': [1.25, 5.0],
-  'google/gemini-3-flash-preview': [0.1, 0.4],
-  'openai/gpt-5': [2.5, 10.0],
-  'openai/gpt-5-mini': [0.25, 1.0],
-  'openai/gpt-5-nano': [0.05, 0.2],
-  'anthropic/claude-sonnet-4': [3.0, 15.0],
-  'anthropic/claude-haiku-4': [0.8, 4.0],
-};
-
-export function estimateLlmCost(model: string, inputTokens: number, outputTokens: number): number {
-  const prices = MODEL_PRICES[model];
-  if (!prices) return 0;
-  const [inputPer1M, outputPer1M] = prices;
-  const costUsd = (inputTokens / 1_000_000) * inputPer1M + (outputTokens / 1_000_000) * outputPer1M;
-  return costUsd * USD_TO_BRL;
+export function estimateLlmCost(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+): number | null {
+  return aiCostUsd(model, inputTokens, outputTokens);
 }
 
 /**
@@ -241,7 +236,8 @@ export async function logLlmMetrics(
     model: string;
     inputTokens: number;
     outputTokens: number;
-    costBrl: number;
+    /** Custo em USD (`estimateLlmCost`). A coluna abaixo é em BRL, então converte-se aqui. */
+    costUsd: number;
     durationMs: number;
     success: boolean;
     errorMessage?: string;
@@ -256,7 +252,7 @@ export async function logLlmMetrics(
       total_calls: 1,
       total_input_tokens: params.inputTokens,
       total_output_tokens: params.outputTokens,
-      total_cost_brl: params.costBrl,
+      total_cost_brl: params.costUsd * USD_TO_BRL,
       total_duration_ms: params.durationMs,
       success: params.success,
       error_message: params.errorMessage ?? null,

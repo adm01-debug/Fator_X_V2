@@ -16,6 +16,7 @@ import {
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  FALLBACK_PRICE_PER_1M,
   aiCostUsd,
   aiModel,
 } from '../_shared/ai-provider.ts';
@@ -126,18 +127,11 @@ Use score >= 0.7 para passed=true.`;
 }
 
 function estimateCost(model: string, tokensIn: number, tokensOut: number): number {
-  const pricing: Record<string, [number, number]> = {
-    'google/gemini-2.5-flash': [0.075, 0.3],
-    'google/gemini-2.5-flash-lite': [0.0375, 0.15],
-    'google/gemini-2.5-pro': [1.25, 5.0],
-    'google/gemini-3-flash-preview': [0.1, 0.4],
-    'openai/gpt-5': [2.5, 10.0],
-    'openai/gpt-5-mini': [0.25, 1.0],
-    'openai/gpt-5-nano': [0.05, 0.2],
-  };
-  const deepseekCost = aiCostUsd(aiModel(model), tokensIn, tokensOut);
-  if (deepseekCost !== null) return deepseekCost;
-  const [inP, outP] = pricing[model] ?? [0.1, 0.4];
+  // Etapa 123: preço conhecido vem da tabela única de `_shared/ai-provider.ts`. Passa o id
+  // ORIGINAL, não `aiModel(model)` — normalizar antes converteria gemini/gpt-5 em deepseek.
+  const cost = aiCostUsd(model, tokensIn, tokensOut);
+  if (cost !== null) return cost;
+  const [inP, outP] = FALLBACK_PRICE_PER_1M;
   return (tokensIn / 1_000_000) * inP + (tokensOut / 1_000_000) * outP;
 }
 
