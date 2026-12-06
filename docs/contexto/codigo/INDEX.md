@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `712d2df88d55b82d56a19981254f478fb55fafae` (2026-12-06T18:20:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `78d8a8229716bb4e1bc4c3e1ad29d2cf5e0d8911` (2026-12-06T18:41:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2319 |
 | arquivos_codigo | 1659 |
-| linhas_codigo | 360334 |
+| linhas_codigo | 360330 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17276 nós · 43908 arestas · 1501 comunidades · grafo do commit `712d2df8`
-- comunidades maiores: Badge (303), react (239), select.tsx (213), getCorsHeaders (212), vitest (183), ref_node_fs (165), authenticateRequest (158), lucide-react (151), externalClient.ts (151), cn (136), tabs.tsx (133), llm-gateway/index.ts (128)
+- 17273 nós · 43915 arestas · 1487 comunidades · grafo do commit `78d8a822`
+- comunidades maiores: badge.tsx (299), App.tsx (241), react (231), getCorsHeaders (208), Button (202), llm-gateway/index.ts (165), ref_node_fs (158), lucide-react (154), fromTable (138), templateSkillLinkService.ts (129), authenticateRequest (117), cn (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-06 `78d8a82` chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)
 - 2026-12-06 `712d2df` chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)
 - 2026-12-06 `f9e1a24` chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)
 - 2026-12-06 `79bc685` fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `57fd02c` feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)
 - 2026-12-04 `49077dc` feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)
 - 2026-12-03 `c5faa11` fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)
-- 2026-12-03 `adf3eb2` fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

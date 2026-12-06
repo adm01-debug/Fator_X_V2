@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "712d2df88d55b82d56a19981254f478fb55fafae",
+  "commit": "78d8a8229716bb4e1bc4c3e1ad29d2cf5e0d8911",
   "branch": "main",
-  "data_commit": "2026-12-06T18:20:14-03:00",
+  "data_commit": "2026-12-06T18:41:24-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "78d8a82",
+    "data": "2026-12-06",
+    "assunto": "chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)"
+   },
    {
     "sha": "712d2df",
     "data": "2026-12-06",
@@ -126,11 +131,6 @@
     "sha": "12ca09f",
     "data": "2026-12-03",
     "assunto": "feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)"
-   },
-   {
-    "sha": "be2843f",
-    "data": "2026-12-03",
-    "assunto": "fix(agent-builder): o \"% Prob. Hit\" da memória era sorteado a cada render (#340)"
    }
   ],
   "arquivos_mudados_7d": 762,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 248
+    "commits": 249
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2319,
   "arquivos_codigo": 1659,
-  "linhas_codigo": 360334,
+  "linhas_codigo": 360330,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -528,7 +528,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55503
+   "linhas": 55480
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -536,7 +536,7 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35711
+   "linhas": 35730
   },
   "src/stores": {
    "arquivos": 12,

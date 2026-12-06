@@ -8392,6 +8392,7 @@
    "exports": [
     "Risk",
     "RiskCategory",
+    "RiskListItem",
     "RiskReviewEvent",
     "RiskStatus",
     "RiskSummary",
@@ -8408,7 +8409,7 @@
     "setRiskStatus"
    ],
    "export_default": null,
-   "linhas": 183,
+   "linhas": 202,
    "tabelas": [
     "risk_register",
     "risk_review_events"

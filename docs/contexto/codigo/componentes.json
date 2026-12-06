@@ -9916,7 +9916,7 @@
     "RiskRegisterPage"
    ],
    "export_default": "RiskRegisterPage",
-   "linhas": 676,
+   "linhas": 653,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
