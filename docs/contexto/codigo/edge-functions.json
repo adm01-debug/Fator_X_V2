@@ -127,7 +127,7 @@
    "nome": "agent-eval-runner",
    "entrada": "supabase/functions/agent-eval-runner/index.ts",
    "arquivos": 1,
-   "linhas": 344,
+   "linhas": 338,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -581,7 +581,7 @@
    "nome": "cost-calculator",
    "entrada": "supabase/functions/cost-calculator/index.ts",
    "arquivos": 1,
-   "linhas": 112,
+   "linhas": 117,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -595,6 +595,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "ai-provider.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2630,7 +2631,7 @@
    "nome": "smart-model-router",
    "entrada": "supabase/functions/smart-model-router/index.ts",
    "arquivos": 1,
-   "linhas": 192,
+   "linhas": 201,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2642,6 +2643,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "ai-provider.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [

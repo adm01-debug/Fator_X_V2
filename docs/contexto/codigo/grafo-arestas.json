@@ -4164,6 +4164,7 @@
   ],
   "src/lib/otel-genai.ts": [
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/llm-price-table.generated.ts",
    "src/lib/logger.ts"
   ],
   "src/lib/promptAutoFixers.ts": [
@@ -7121,6 +7122,9 @@
    "supabase/functions/_shared/webhookSender.ts",
    "supabase/functions/_shared/webhookSignature.ts"
   ],
+  "supabase/functions/_shared/otel-edge.ts": [
+   "supabase/functions/_shared/ai-provider.ts"
+  ],
   "supabase/functions/_shared/rate-limiter-db.ts": [
    "supabase/functions/_shared/rate-limiter.ts"
   ],
@@ -7211,6 +7215,7 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/cost-calculator/index.ts": [
+   "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/crm-bitrix-sync/index.ts": [
@@ -7503,6 +7508,7 @@
    "supabase/functions/_shared/slack.ts"
   ],
   "supabase/functions/smart-model-router/index.ts": [
+   "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/smolagent-runtime/index.ts": [

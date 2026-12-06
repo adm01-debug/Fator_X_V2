@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 401,
+ "total": 402,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 384
+  "unit": 385
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 343
+   "arquivos": 344
   },
   {
    "padrao": "outro",
@@ -2183,6 +2183,13 @@
     "src/pages/PostmortemsPage.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/pricing-tabela-unica.test.ts",
+   "tipo": "unit",
+   "linhas": 140,
+   "testa": [],
+   "casos": 11
   },
   {
    "arquivo": "src/test/privacy-rights.test.ts",

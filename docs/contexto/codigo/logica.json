@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 304,
+ "total": 305,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
-  "lib": 94,
+  "lib": 95,
   "python": 3,
   "services": 175,
   "stores": 12
@@ -1457,6 +1457,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/llm-price-table.generated.ts",
+   "camada": "lib",
+   "exports": [
+    "LLM_PRICE_PER_1M"
+   ],
+   "export_default": null,
+   "linhas": 35,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/llmPricing.ts",
    "camada": "lib",
    "exports": [
@@ -1840,10 +1863,11 @@
    "exports": [
     "GEN_AI",
     "createGenAIAttributes",
-    "estimateCost"
+    "estimateCost",
+    "localCostUsd"
    ],
    "export_default": null,
-   "linhas": 132,
+   "linhas": 158,
    "tabelas": [],
    "rpcs": [],
    "edges": [

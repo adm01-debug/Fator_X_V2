@@ -3,10 +3,10 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1566)",
+   "TypeScript (1568)",
    "SQL (415)",
    "Markdown (152)",
-   "JavaScript (84)",
+   "JavaScript (85)",
    "JSON (31)",
    "YAML (21)",
    "Shell (10)",
@@ -475,7 +475,8 @@
     "scripts/ci/math-random-ratchet.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
     "scripts/ci/unbounded-select-ratchet.mjs",
-    "scripts/edge-deploy/generate-manifest.mjs"
+    "scripts/edge-deploy/generate-manifest.mjs",
+    "scripts/llm-price-table.mjs"
    ],
    "npm_scripts": [
     "build"
@@ -656,7 +657,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Fator X V2 (Nexus Agents Studio)",
-   "linhas": 146
+   "linhas": 150
   },
   {
    "arquivo": "BACKLOG-10-10.md",

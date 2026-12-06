@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "32e0e16f618e04d5a525a733e699615a935f57d2",
+  "commit": "6ef38041598114fc107607ee7d2b7bc5160bae58",
   "branch": "main",
-  "data_commit": "2026-12-06T13:33:41-03:00",
+  "data_commit": "2026-12-06T15:39:14-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6ef3804",
+    "data": "2026-12-06",
+    "assunto": "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)"
+   },
+   {
+    "sha": "3a1fc14",
+    "data": "2026-12-06",
+    "assunto": "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#"
+   },
    {
     "sha": "32e0e16",
     "data": "2026-12-06",
@@ -121,35 +131,25 @@
     "sha": "cd45844",
     "data": "2026-12-03",
     "assunto": "fix(slack): salvar configuração de Slack para de duplicar linha e de falhar com 42P10 (#346)"
-   },
-   {
-    "sha": "c526d36",
-    "data": "2026-12-03",
-    "assunto": "chore(adr): revoga o ADR-004, que autorizava service contra tabela inexistente (#348)"
-   },
-   {
-    "sha": "996d1d9",
-    "data": "2026-12-03",
-    "assunto": "fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)"
    }
   ],
-  "arquivos_mudados_7d": 747,
+  "arquivos_mudados_7d": 752,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "pasta": "src/components/agent-builder",
     "mudancas": 27
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 26
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 27
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 25
+    "pasta": "package-lock.json",
+    "mudancas": 26
    },
    {
     "pasta": "package.json",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "pasta": "src/components/knowledge",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "arquivo": "package-lock.json",
@@ -222,31 +222,31 @@
     "mudancas": 11
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 11
+   },
+   {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 11
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 10
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
    },
    {
     "arquivo": "src/App.tsx",
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": ".github/workflows/guards.yml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "AGENTS.md",
     "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/edge-deploy.yml",
-    "mudancas": 7
-   },
-   {
-    "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "AGENTS.md",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 242
+    "commits": 244
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2314,
-  "arquivos_codigo": 1654,
-  "linhas_codigo": 359858,
+  "arquivos_total": 2317,
+  "arquivos_codigo": 1657,
+  "linhas_codigo": 360181,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,9 +324,9 @@
   "tabelas": 294,
   "migrations": 412,
   "cron_jobs": 42,
-  "testes": 401,
+  "testes": 402,
   "workflows": 15,
-  "scripts": 60,
+  "scripts": 61,
   "docs_md": 152
  },
  "por_pasta": {
@@ -450,6 +450,10 @@
    "arquivos": 1,
    "linhas": 101
   },
+  "scripts/llm-price-table.mjs": {
+   "arquivos": 1,
+   "linhas": 62
+  },
   "scripts/maintenance": {
    "arquivos": 4,
    "linhas": 2465
@@ -515,8 +519,8 @@
    "linhas": 18476
   },
   "src/lib": {
-   "arquivos": 97,
-   "linhas": 17314
+   "arquivos": 98,
+   "linhas": 17375
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -539,8 +543,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 336,
-   "linhas": 42962
+   "arquivos": 337,
+   "linhas": 43102
   },
   "src/tests": {
    "arquivos": 2,
@@ -552,7 +556,7 @@
   },
   "supabase/functions": {
    "arquivos": 142,
-   "linhas": 37282
+   "linhas": 37342
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -687,7 +691,7 @@
  ],
  "qualidade": {
   "any": 121,
-  "console_log": 158,
+  "console_log": 160,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 18,

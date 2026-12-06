@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "32e0e16f618e04d5a525a733e699615a935f57d2",
+  "sha": "6ef38041598114fc107607ee7d2b7bc5160bae58",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 16:37 UTC",
-  "files_total": 2320,
-  "code_files": 2069,
-  "code_lines": 407394
+  "generated_at": "2026-12-06 18:39 UTC",
+  "files_total": 2323,
+  "code_files": 2072,
+  "code_lines": 407717
  },
  "version": "1.3.2",
- "facts_hash": "ab410bea4d133a1d",
+ "facts_hash": "a424ff5c6df1747f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,10 +278,10 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 817,
+   ".ts": 819,
    ".tsx": 748,
    ".sql": 415,
-   ".mjs": 77,
+   ".mjs": 78,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -59678,7 +59678,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 53
+    "deps_count": 54
    },
    {
     "path": "",
@@ -61006,6 +61006,7 @@
      "agents",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61131,6 +61132,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61158,6 +61160,7 @@
      "automation_logs",
      "automation_rules",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61185,6 +61188,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -61215,6 +61219,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -61252,6 +61257,7 @@
      "crm_activities",
      "openclaw_events",
      "trace_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -61307,6 +61313,7 @@
      "api_keys",
      "browser_sessions",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61340,6 +61347,7 @@
      "knowledge_relations",
      "openclaw_events",
      "tool_integrations",
+     "usage_records",
      "webhook_delivery_logs",
      "workflow_steps",
      "workflows",
@@ -61374,6 +61382,7 @@
      "collections",
      "knowledge_bases",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61434,6 +61443,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61462,6 +61472,7 @@
      "api_keys",
      "model_pricing",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61486,6 +61497,7 @@
      "api_keys",
      "crm_activities",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -61526,6 +61538,7 @@
      "crm_deals",
      "openclaw_events",
      "slack_channel_routes",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61585,6 +61598,7 @@
      "cron_schedule_executions",
      "cron_schedules",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61611,6 +61625,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61638,6 +61653,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61668,6 +61684,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61700,6 +61717,7 @@
      "document_ingestions",
      "documents",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61739,6 +61757,7 @@
      "chunks",
      "documents",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61771,6 +61790,7 @@
      "dr_drills",
      "dr_snapshots",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61795,6 +61815,7 @@
      "api_keys",
      "eval_runs",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61823,6 +61844,7 @@
      "evaluation_runs",
      "openclaw_events",
      "test_cases",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -61847,6 +61869,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61937,6 +61960,7 @@
      "api_keys",
      "guardrail_policies",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61960,6 +61984,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -61983,6 +62008,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspaces"
@@ -62008,6 +62034,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62031,6 +62058,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62059,6 +62087,7 @@
      "chaos_experiments",
      "incident_playbooks",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62089,6 +62118,7 @@
      "knowledge_bases",
      "openclaw_events",
      "oracle_history",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62152,6 +62182,7 @@
      "security_events",
      "sessions",
      "traces",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62240,6 +62271,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62264,6 +62296,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62287,6 +62320,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62345,6 +62379,7 @@
      "notification_templates",
      "notifications",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62383,6 +62418,7 @@
      "api_keys",
      "idempotency_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62441,6 +62477,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62471,6 +62508,7 @@
      "api_keys",
      "openclaw_events",
      "oracle_history",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62498,6 +62536,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62521,6 +62560,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62550,6 +62590,7 @@
      "openclaw_events",
      "queue_items",
      "task_queues",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62579,6 +62620,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62607,6 +62649,7 @@
      "chunks",
      "documents",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62634,6 +62677,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -62665,6 +62709,7 @@
      "chunks",
      "documents",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -62697,6 +62742,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -62725,6 +62771,7 @@
      "api_keys",
      "hf_config",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -62754,6 +62801,7 @@
      "api_keys",
      "openclaw_events",
      "replay_forks",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62779,6 +62827,7 @@
      "openclaw_events",
      "sbom_components",
      "sbom_snapshots",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62806,6 +62855,7 @@
      "chunks",
      "documents",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62881,6 +62931,7 @@
      "openclaw_events",
      "skill_harvest_candidates",
      "skill_harvest_runs",
+     "usage_records",
      "user_roles",
      "webhook_delivery_logs",
      "workspace_members"
@@ -62909,6 +62960,7 @@
      "audit_events",
      "openclaw_events",
      "slack_agent_notifications",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62941,6 +62993,7 @@
      "openclaw_events",
      "slack_channel_routes",
      "slack_dispatch_dlq",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62970,6 +63023,7 @@
      "api_keys",
      "openclaw_events",
      "slack_dispatch_dlq",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -62994,6 +63048,7 @@
      "api_keys",
      "openclaw_events",
      "slack_dispatch_dlq",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63023,6 +63078,7 @@
      "openclaw_events",
      "slack_bot_bindings",
      "slack_workspace_config",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63050,6 +63106,7 @@
      "api_keys",
      "openclaw_events",
      "slack_rag_sources",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63077,6 +63134,7 @@
      "audit_events",
      "openclaw_events",
      "slack_workspace_config",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63102,6 +63160,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63126,6 +63185,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63157,6 +63217,7 @@
      "openclaw_events",
      "synthetic_checks",
      "synthetic_results",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63183,6 +63244,7 @@
      "evaluation_runs",
      "openclaw_events",
      "test_cases",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63209,6 +63271,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63240,6 +63303,7 @@
      "geo_allowed_countries",
      "ip_whitelist",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63288,6 +63352,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "voice_sessions",
      "webhook_delivery_logs",
      "workspace_members",
@@ -63364,6 +63429,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "webhook_endpoints",
      "webhook_events",
@@ -63389,6 +63455,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members",
      "workspace_secrets"
@@ -63426,6 +63493,7 @@
      "openclaw_events",
      "openclaw_whatsapp_instances",
      "openclaw_whatsapp_messages",
+     "usage_records",
      "webhook_delivery_logs",
      "workspace_members"
     ],
@@ -63454,6 +63522,7 @@
      "openclaw_whatsapp_instances",
      "openclaw_whatsapp_messages",
      "trace_events",
+     "usage_records",
      "webhook_delivery_logs",
      "whatsapp_webhook_events",
      "workspace_members",
@@ -63518,6 +63587,7 @@
      "agent_usage",
      "api_keys",
      "openclaw_events",
+     "usage_records",
      "webhook_delivery_logs",
      "workflow_runs",
      "workflow_steps",
@@ -65752,8 +65822,8 @@
   },
   {
    "module": "scripts",
-   "files": 89,
-   "lines": 25794,
+   "files": 90,
+   "lines": 25856,
    "tables": [
     "a",
     "agents",
@@ -65785,6 +65855,7 @@
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "check-bundle-size.mjs: SEM_ORCAMENTO_MIN_KB, nomeDoChunk, avaliarTamanhos",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
+    "llm-price-table.mjs: LLM_PRICE_PER_1M",
     "services-dead-exports.mjs: medirExportsMortos",
     "gerar.unit.mjs: AppRoutes, useContacts",
     "a11y-button-name-ratchet.mjs: readTagEnd, listSourceFiles, scanFile, scanAll, runRatchet, main",
@@ -65820,8 +65891,7 @@
     "generate.py: is_app_code, log, read_text, redact, rel, is_archived_sql",
     "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
     "test_generate.py: CurrentSqlSourcesTests",
-    "snapshot.py: env_int, log, valid_previous_snapshot, prepare_output_directory, record_error, jsonable",
-    "test_snapshot.py: OfflineConnection, function, migration, structural_records, SnapshotFixture, SnapshotSQLRecoveryTests"
+    "snapshot.py: env_int, log, valid_previous_snapshot, prepare_output_directory, record_error, jsonable"
    ],
    "docs": [
     "automation.mjs: !/usr/bin/env node",
@@ -65884,6 +65954,7 @@
     "scripts/generate-openapi.ts",
     "scripts/graphify-local.mjs",
     "scripts/graphify-local.unit.mjs",
+    "scripts/llm-price-table.mjs",
     "scripts/perf-regression.sql",
     "scripts/services-dead-exports.mjs",
     "scripts/services-dead-exports.unit.mjs",
@@ -65951,8 +66022,7 @@
     "scripts/inventario/banco.sql",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/inventario/gerar-repo.mjs",
-    "scripts/inventario/mudou-conteudo.mjs",
-    "scripts/lib/seguranca-processo.mjs"
+    "scripts/inventario/mudou-conteudo.mjs"
    ]
   },
   {
@@ -66488,8 +66558,8 @@
   },
   {
    "module": "src/lib",
-   "files": 97,
-   "lines": 17314,
+   "files": 98,
+   "lines": 17375,
    "tables": [
     "agents",
     "documents",
@@ -66520,6 +66590,7 @@
     "frontmatter.ts: FrontmatterValue, ParsedFrontmatter, parseFrontmatter, stringifyFrontmatter, upsertFrontmatter",
     "invokeWithRetry.ts: invokeWithRetry",
     "lineDiff.ts: DiffLine, computeLineDiff, diffStats, naiveThreeWayMerge",
+    "llm-price-table.generated.ts: LLM_PRICE_PER_1M",
     "llmPricing.ts: ModelPrice, LLM_MODELS, listModelPrices, USD_TO_BRL, USD_TO_BRL_LABEL, getModelPrice",
     "logger.ts: logger, initGlobalErrorHandlers",
     "maturityScore.ts: MaturityLevel, MaturityBreakdown, computeMaturity, maturityLabel, maturityTone",
@@ -66528,7 +66599,7 @@
     "openclawCompiler.ts: OpenclawSkillFile, OpenclawManifest, compileAgentForOpenclaw",
     "oracleExport.ts: exportToMarkdown, exportToJson, exportToPdf",
     "oracleHistory.ts: OracleHistoryEntry, HistoryFilters, saveOracleHistory, fetchOracleHistory, deleteOracleHistory",
-    "otel-genai.ts: GEN_AI, createGenAIAttributes, estimateCost",
+    "otel-genai.ts: GEN_AI, createGenAIAttributes, estimateCost, localCostUsd",
     "outline.ts: OutlineHeading, parseOutline",
     "promptAutoFixers.ts: FixerId, FixResult, fixInvisibleChars, fixEmptyBlocks, fixLongLines, fixExceedsCharLimit",
     "promptCompiler.ts: PromptSkill, CompilePromptInput, MAX_PROMPT_SKILLS, buildSkillsSection, CompiledPrompt, compilePrompt",
@@ -66540,8 +66611,7 @@
     "searchDsl.ts: Comparator, QueryFilter, ParsedQuery, parseQuery, EvaluatableNote, matchNote",
     "securityGuards.ts: PIIDetectionResult, detectAndRedactPII, InjectionDetectionResult, detectPromptInjection, checkOutputSafety",
     "sentry.ts: initSentry, isSentryEnabled, captureException",
-    "signedUrlCache.ts: SignedUrlCacheStats, getSignedUrlCacheStats, subscribeSignedUrlCacheStats, resetSignedUrlCacheStats, getCachedSignedUrl, refetchSignedUrl",
-    "sourceIdsSync.ts: MAX_SOURCES, parseSourceIds, serializeSourceIds, writeSourcesToUrl, readSourcesFromUrl"
+    "signedUrlCache.ts: SignedUrlCacheStats, getSignedUrlCacheStats, subscribeSignedUrlCacheStats, resetSignedUrlCacheStats, getCachedSignedUrl, refetchSignedUrl"
    ],
    "docs": [
     "alertMetrics.ts: alertMetrics — funções puras para calcular métricas de alerta a partir de traces mockados (`agent_traces`). Sem efeitos colaterais.",
@@ -66593,6 +66663,7 @@
     "src/lib/frontmatter.ts",
     "src/lib/invokeWithRetry.ts",
     "src/lib/lineDiff.ts",
+    "src/lib/llm-price-table.generated.ts",
     "src/lib/llmPricing.ts",
     "src/lib/logger.ts",
     "src/lib/maturityScore.ts",
@@ -66653,8 +66724,7 @@
     "src/lib/slo/exportDrilldownPdf.ts",
     "src/lib/slo/sloService.ts",
     "src/lib/slo/sloTargets.ts",
-    "src/lib/slo/useDrilldownAuditLog.ts",
-    "src/lib/tracing/tracingExporters.ts"
+    "src/lib/slo/useDrilldownAuditLog.ts"
    ]
   },
   {
@@ -67242,8 +67312,8 @@
   },
   {
    "module": "src/test",
-   "files": 336,
-   "lines": 42962,
+   "files": 337,
+   "lines": 43102,
    "tables": [
     "chunks",
     "documents",
@@ -67439,7 +67509,7 @@
   {
    "module": "supabase/functions",
    "files": 142,
-   "lines": 37282,
+   "lines": 37342,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67545,7 +67615,7 @@
     "workspaces"
    ],
    "exports": [
-    "ai-provider.ts: AI_CHAT_COMPLETIONS_URL, HERMES_CHAT_COMPLETIONS_URL, HERMES_API_KEY_ENV, AI_API_KEY_ENV, aiModel, aiCostUsd",
+    "ai-provider.ts: AI_CHAT_COMPLETIONS_URL, HERMES_CHAT_COMPLETIONS_URL, HERMES_API_KEY_ENV, AI_API_KEY_ENV, aiModel, FALLBACK_PRICE_PER_1M",
     "alternation.ts: ChatRole, ChatTurn, RepairOptions, repairAlternation",
     "auth.ts: AuthResult, AuthError, AuthResponse, createSupabaseClients, createAdminClient, authenticateRequest",
     "breakerEvents.ts: drainBreakerTransition",
@@ -76799,6 +76869,14 @@
    {
     "file": "scripts/db-drift-check.mjs",
     "msg": "Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)}"
+   },
+   {
+    "file": "scripts/llm-price-table.mjs",
+    "msg": "PRICES_PER_1M nao encontrado em ai-provider.ts"
+   },
+   {
+    "file": "scripts/llm-price-table.mjs",
+    "msg": "nenhum preco extraido de PRICES_PER_1M"
    },
    {
     "file": "scripts/sync-dependabot-findings.mjs",
@@ -96306,7 +96384,7 @@
    {
     "file": "supabase/functions/cost-calculator/index.ts",
     "name": "USD_TO_BRL",
-    "value": "5.75"
+    "value": "5.8"
    },
    {
     "file": "supabase/functions/crm-cadence-runner/index.ts",
@@ -109856,6 +109934,12 @@
     "body": "const changes: string[] = []; if (oldAgent.name !== newAgent.name) changes.push(`Nome alterado para \"${newAgent.name}\"`); if (oldAgent.mission !== newAgent.mission) changes.push('Missão atualizada'); if (oldAgent.model !== newAgent.model) changes.push(`Modelo trocado para ${newAgent.model}`); if (oldAgent.system_prompt !== newAgent.system_prompt) changes.push('Prompt do sistema alterado'); const oldTools = oldAgent.tools.filter(t => t.enabled).length; const newTools = newAgent.tools.filter(t => …"
    },
    {
+    "file": "supabase/functions/_shared/ai-provider.ts",
+    "name": "aiPricedModels",
+    "params": "",
+    "body": "return Object.keys(PRICES_PER_1M);"
+   },
+   {
     "file": "supabase/functions/_shared/auth.ts",
     "name": "validateApiKey",
     "params": "req: Request,",
@@ -110004,6 +110088,12 @@
     "name": "computeQualityScore",
     "params": "s: QualitySignals",
     "body": "const stars = Math.min(1, Math.log10(Math.max(1, s.stars)) / 3) * 12; let recency = 0; if (s.lastCommitAt) { const months = (Date.now() - new Date(s.lastCommitAt).getTime()) / (1000 * 60 * 60 * 24 * 30); recency = Math.max(0, 1 - months / 24) * 18; } const frontmatter = Math.max(0, Math.min(1, s.frontmatterCompleteness)) * 25; const department = Math.max(0, Math.min(1, (s.departmentConfidence ?? 0) / 0.5)) * 12; const total = stars + recency + frontmatter + department + (s.hasDocs ? 8 : 0) + (s. …"
+   },
+   {
+    "file": "supabase/functions/smart-model-router/index.ts",
+    "name": "inputPricePer1M",
+    "params": "id: string",
+    "body": "return aiCostUsd(id, 1_000_000, 0) ?? FALLBACK_PRICE_PER_1M[0];"
    },
    {
     "file": "supabase/functions/whatsapp-webhook/index.ts",
@@ -119602,6 +119692,26 @@
    {
     "file": "src/test/postmortems-editar-liga-editor.test.tsx",
     "name": "clicar no Editar não abre o painel inline da linha (stopPropagation)"
+   },
+   {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "etapa 123 — uma unica tabela de preco nas edges"
+   },
+   {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "so "
+   },
+   {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "o front nao tem a quarta tabela de preco (otel-genai)"
+   },
+   {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "a tabela gerada do front bate com a fonte unica (rode "
+   },
+   {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "a tabela unica cobre os modelos que os chamadores usam"
    },
    {
     "file": "src/test/privacy-rights.test.ts",
@@ -159304,6 +159414,21 @@
     "PATH"
    ]
   },
+  "scripts/llm-price-table.mjs": {
+   "path": "scripts/llm-price-table.mjs",
+   "lines": 62,
+   "exports": [
+    "const LLM_PRICE_PER_1M"
+   ],
+   "errors": [
+    "PRICES_PER_1M nao encontrado em ai-provider.ts",
+    "nenhum preco extraido de PRICES_PER_1M"
+   ],
+   "rule_comments": [
+    "divergiram (`gemini-2.5-pro` de saida a 10 no front e 5 na edge). O front nao pode importar de"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
   "scripts/perf-regression.sql": {
    "path": "scripts/perf-regression.sql",
    "lines": 148,
@@ -175468,6 +175593,14 @@
     }
    ]
   },
+  "src/lib/llm-price-table.generated.ts": {
+   "path": "src/lib/llm-price-table.generated.ts",
+   "lines": 35,
+   "exports": [
+    "const LLM_PRICE_PER_1M"
+   ],
+   "doc": "ARQUIVO GERADO — nao editar. Fonte: supabase/functions/_shared/ai-provider.ts. Regenere com: node scripts/llm-price-table.mjs Reserva local do front quando a edge cost-calculator esta indisponivel. Mesma unidade da fonte: USD por 1 milhao de tokens."
+  },
   "src/lib/llmPricing.ts": {
    "path": "src/lib/llmPricing.ts",
    "lines": 129,
@@ -175668,11 +175801,12 @@
   },
   "src/lib/otel-genai.ts": {
    "path": "src/lib/otel-genai.ts",
-   "lines": 132,
+   "lines": 158,
    "exports": [
     "const GEN_AI",
     "function createGenAIAttributes",
-    "function estimateCost"
+    "function estimateCost",
+    "function localCostUsd"
    ],
    "invokes": [
     "cost-calculator"
@@ -198866,6 +199000,27 @@
     "clicar no Editar não abre o painel inline da linha (stopPropagation)"
    ]
   },
+  "src/test/pricing-tabela-unica.test.ts": {
+   "path": "src/test/pricing-tabela-unica.test.ts",
+   "lines": 140,
+   "is_test": true,
+   "params": [
+    {
+     "name": "TABELA_UNICA",
+     "value": "'supabase/functions/_shared/ai-provider.ts'"
+    }
+   ],
+   "rule_comments": [
+    "`DEFAULT_PRICING` do cost-calculator e permitido apenas porque deriva do chute unico."
+   ],
+   "tests": [
+    "etapa 123 — uma unica tabela de preco nas edges",
+    "so ",
+    "o front nao tem a quarta tabela de preco (otel-genai)",
+    "a tabela gerada do front bate com a fonte unica (rode ",
+    "a tabela unica cobre os modelos que os chamadores usam"
+   ]
+  },
   "src/test/privacy-rights.test.ts": {
    "path": "src/test/privacy-rights.test.ts",
    "lines": 45,
@@ -202476,14 +202631,16 @@
   },
   "supabase/functions/_shared/ai-provider.ts": {
    "path": "supabase/functions/_shared/ai-provider.ts",
-   "lines": 143,
+   "lines": 199,
    "exports": [
     "const AI_CHAT_COMPLETIONS_URL",
     "const HERMES_CHAT_COMPLETIONS_URL",
     "const HERMES_API_KEY_ENV",
     "const AI_API_KEY_ENV",
     "function aiModel",
+    "const FALLBACK_PRICE_PER_1M",
     "function aiCostUsd",
+    "function aiPricedModels",
     "interface AiUsage",
     "interface ConsumoLlmContexto",
     "function registrarConsumoLlm"
@@ -202500,6 +202657,13 @@
    ],
    "rule_comments": [
     "Nunca lança: consumo não pode derrubar a resposta do usuário."
+   ],
+   "calc_fns": [
+    {
+     "name": "aiPricedModels",
+     "params": "",
+     "body": "return Object.keys(PRICES_PER_1M);"
+    }
    ]
   },
   "supabase/functions/_shared/alternation.test.ts": {
@@ -203110,7 +203274,7 @@
   },
   "supabase/functions/_shared/otel-edge.ts": {
    "path": "supabase/functions/_shared/otel-edge.ts",
-   "lines": 269,
+   "lines": 265,
    "exports": [
     "interface TraceContext",
     "interface ObservabilityOptions",
@@ -203927,7 +204091,7 @@
   },
   "supabase/functions/agent-eval-runner/index.ts": {
    "path": "supabase/functions/agent-eval-runner/index.ts",
-   "lines": 344,
+   "lines": 338,
    "tables": [
     {
      "table": "agent_eval_datasets",
@@ -205263,7 +205427,7 @@
   },
   "supabase/functions/cost-calculator/index.ts": {
    "path": "supabase/functions/cost-calculator/index.ts",
-   "lines": 112,
+   "lines": 117,
    "tables": [
     {
      "table": "model_pricing",
@@ -205293,7 +205457,7 @@
    "params": [
     {
      "name": "USD_TO_BRL",
-     "value": "5.75"
+     "value": "5.8"
     }
    ],
    "uses_service_role": true
@@ -210429,7 +210593,7 @@
   },
   "supabase/functions/smart-model-router/index.ts": {
    "path": "supabase/functions/smart-model-router/index.ts",
-   "lines": 192,
+   "lines": 201,
    "zod": [
     {
      "name": "RouteInput",
@@ -210441,6 +210605,13 @@
    ],
    "rule_comments": [
     "- Required reasoning depth"
+   ],
+   "calc_fns": [
+    {
+     "name": "inputPricePer1M",
+     "params": "id: string",
+     "body": "return aiCostUsd(id, 1_000_000, 0) ?? FALLBACK_PRICE_PER_1M[0];"
+    }
    ]
   },
   "supabase/functions/smolagent-runtime/index.ts": {
@@ -214657,10 +214828,41 @@
   }
  },
  "git": {
-  "sha": "32e0e16f618e04d5a525a733e699615a935f57d2",
+  "sha": "6ef38041598114fc107607ee7d2b7bc5160bae58",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "6ef3804",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)",
+    "files": [
+     ".github/workflows/guards.yml",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/automation.config.json",
+     "scripts/llm-price-table.mjs",
+     "src/lib/llm-price-table.generated.ts",
+     "src/lib/otel-genai.ts",
+     "src/test/pricing-tabela-unica.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/ai-provider.ts",
+     "supabase/functions/_shared/otel-edge.ts",
+     "supabase/functions/agent-eval-runner/index.ts",
+     "supabase/functions/cost-calculator/index.ts",
+     "supabase/functions/smart-model-router/index.ts"
+    ]
+   },
+   {
+    "sha": "3a1fc14",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#372)",
+    "files": [
+     "AGENTS.md",
+     "docs/agentes/regras-dominio.md"
+    ]
+   },
    {
     "sha": "32e0e16",
     "date": "2026-12-06",
@@ -215771,37 +215973,16 @@
      "src/services/knowledgeManagementService.ts",
      "src/test/knowledge-management-service.test.ts"
     ]
-   },
-   {
-    "sha": "325450e",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(ingestao): exclusão de documento deixa de apagar o registro e manter os chunks (etapa 214) (#354)",
-    "files": [
-     "src/services/documentIngestionService.ts",
-     "src/test/document-ingestion-service.test.ts"
-    ]
-   },
-   {
-    "sha": "85a6c8d",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(rbac): um só resolvedor de workspace no front, e determinístico (#338)",
-    "files": [
-     "src/hooks/useCurrentWorkspace.ts",
-     "src/hooks/useRBAC.ts",
-     "src/test/workspace-resolvedor-unico.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
    ],
    [
     "docs/qa/05-PROGRESSO.md",
-    5
+    6
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -215809,6 +215990,18 @@
    ],
    [
     ".github/workflows/guards.yml",
+    4
+   ],
+   [
+    "scripts/automation.config.json",
+    3
+   ],
+   [
+    "supabase/functions/smart-model-router/index.ts",
+    3
+   ],
+   [
+    "AGENTS.md",
     3
    ],
    [
@@ -215829,10 +216022,6 @@
    ],
    [
     "src/services/cronSchedulerService.ts",
-    3
-   ],
-   [
-    "src/services/documentIngestionService.ts",
     3
    ],
    [
@@ -215865,14 +216054,6 @@
    ],
    [
     "supabase/functions/a2a-server/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/bitrix24-webhook/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/guardrails-engine/index.ts",
     3
    ]
   ]

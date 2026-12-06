@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 60,
+ "total": 61,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -539,6 +539,17 @@
    ],
    "npm_scripts": [],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/llm-price-table.mjs",
+   "descricao": "* Gera `src/lib/llm-price-table.generated.ts` a partir de `_shared/ai-provider.ts`.",
+   "linhas": 62,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
    "orfao": false
   },
   {

@@ -17,11 +17,11 @@
   ],
   "servicos_logica": [
    "src/services (175)",
-   "src/lib (94)",
+   "src/lib (95)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (343)",
+   "co-localizado (*.test) (344)",
    "outro (38)",
    "e2e/ (9)"
   ],
@@ -41,7 +41,7 @@
  "nomenclatura": {
   "componentes": "PascalCase (93%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (96%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (88%)"
  },
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)",
+   "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#372)",
    "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)",
    "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)",
-   "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)",
-   "feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)",
-   "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)"
+   "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

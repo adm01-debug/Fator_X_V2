@@ -5012,9 +5012,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 47,
+   "arquivos": 48,
    "testes": 0,
-   "linhas": 6009,
+   "linhas": 6070,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7939,7 +7939,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 336,
+   "testes": 337,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `32e0e16f61` · branch `main` · 2026-12-06 16:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ef3804159` · branch `main` · 2026-12-06 18:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2868,6 +2868,10 @@ _nenhum item encontrado_
   ```
   const changes: string[] = []; if (oldAgent.name !== newAgent.name) changes.push(`Nome alterado para "${newAgent.name}"`); if (oldAgent.mission !== newAgent.mission) changes.push('Missão atualizada'); if (oldAgent.model !== newAgent.model) changes.push(`Modelo trocado para ${newAgent.model}`); if (oldAgent.system_prompt !== newAgent.system_prompt) changes.push('Prompt do sistema alterado'); const oldTools = oldAgent.tools.filter(t => t.enabled).length; const newTools = newAgent.tools.filter(t => …
   ```
+- **aiPricedModels()** — `supabase/functions/_shared/ai-provider.ts`
+  ```
+  return Object.keys(PRICES_PER_1M);
+  ```
 - **validateApiKey(req: Request,)** — `supabase/functions/_shared/auth.ts`
   ```
   valid: boolean; workspaceId: string | null; agentId: string | null
@@ -2967,6 +2971,10 @@ _nenhum item encontrado_
 - **computeQualityScore(s: QualitySignals)** — `supabase/functions/skill-harvester/lib.ts`
   ```
   const stars = Math.min(1, Math.log10(Math.max(1, s.stars)) / 3) * 12; let recency = 0; if (s.lastCommitAt) { const months = (Date.now() - new Date(s.lastCommitAt).getTime()) / (1000 * 60 * 60 * 24 * 30); recency = Math.max(0, 1 - months / 24) * 18; } const frontmatter = Math.max(0, Math.min(1, s.frontmatterCompleteness)) * 25; const department = Math.max(0, Math.min(1, (s.departmentConfidence ?? 0) / 0.5)) * 12; const total = stars + recency + frontmatter + department + (s.hasDocs ? 8 : 0) + (s. …
+  ```
+- **inputPricePer1M(id: string)** — `supabase/functions/smart-model-router/index.ts`
+  ```
+  return aiCostUsd(id, 1_000_000, 0) ?? FALLBACK_PRICE_PER_1M[0];
   ```
 - **generateTraceId()** — `supabase/functions/whatsapp-webhook/index.ts`
   ```
@@ -3358,7 +3366,7 @@ _nenhum item encontrado_
 | `MAX_CODE_BYTES` | `50` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `TIMEOUT_MS` | `30` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `SIMULATION_TIMEOUT_MS` | `45` | `supabase/functions/code-interpreter-execute/index.ts` |
-| `USD_TO_BRL` | `5.75` | `supabase/functions/cost-calculator/index.ts` |
+| `USD_TO_BRL` | `5.8` | `supabase/functions/cost-calculator/index.ts` |
 | `MAX_ATTEMPTS` | `5` | `supabase/functions/crm-cadence-runner/index.ts` |
 | `OCR_MODEL` | `'ibm-granite/granite-vision-3.3-2b'` | `supabase/functions/doc-ocr/index.ts` |
 | `OCR_TIMEOUT_MS` | `30000` | `supabase/functions/doc-ocr/index.ts` |
@@ -3811,6 +3819,8 @@ _nenhum item encontrado_
 | createE2EUser failed: ${error?.message ??  | `e2e/helpers/auth-fixtures.ts` |
 | falha fixture | `scripts/automation.unit.mjs` |
 | Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)} | `scripts/db-drift-check.mjs` |
+| PRICES_PER_1M nao encontrado em ai-provider.ts | `scripts/llm-price-table.mjs` |
+| nenhum preco extraido de PRICES_PER_1M | `scripts/llm-price-table.mjs` |
 | Management API ${res.status}: ${text.slice(0, 800)} | `scripts/sync-dependabot-findings.mjs` |
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
 | Argumento desconhecido: ${arg} | `scripts/ci/a11y-button-name-ratchet.mjs` |
@@ -4105,9 +4115,7 @@ _nenhum item encontrado_
 | ${rejected.length} skill(s) não entraram neste lote | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | ; import { Sparkles, Bot, Loader2, AlertTriangle, Scissors } from  | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | Erro ao adicionar skill | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| Erro ao adicionar skills | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| Falha ao gerar o CSV. | `src/components/skills/SkillClassificationEfficacyCard.tsx` |
-| … +607 linhas — lista completa em `context.json` | |
+| … +609 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4146,7 +4154,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3928 testes em 359 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3933 testes em 360 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4423,6 +4431,7 @@ _nenhum item encontrado_
 | `src/test/monitoring-paginacao.test.ts` | 5 | etapa 250 — monitoringService limita as consultas de telemetria · getSessionTraces pede 500 linhas por padrao e devolve o total · getSessionTraces respeita limit e offset informados · getTraceEvents pede 500 linhas por padrao e devolve o total … |
 | `src/test/notifications-drawer.test.tsx` | 5 | NotificationsDrawer · renders bell button · opens drawer and shows empty state · does not show mark-all-read when empty … |
 | `src/test/oracle-research-orcamento-e-historico.test.ts` | 5 | oracle-research — orcamento real e historico persistido · acumula o custo devolvido pelo gateway (nao  · para o laco quando estoura o teto de custo · le  … |
+| `src/test/pricing-tabela-unica.test.ts` | 5 | etapa 123 — uma unica tabela de preco nas edges · so  · o front nao tem a quarta tabela de preco (otel-genai) · a tabela gerada do front bate com a fonte unica (rode  … |
 | `src/test/privacy-rights.test.ts` | 5 | lgpdService - direitos do titular · requestDeletion apenas registra o pedido, sem apagar dados · deleteMyData executa a exclusao de verdade · anonymizeMyData usa a acao anonymize com escopo all … |
 | `src/test/prompt-resumo-sem-falsa-ia.test.tsx` | 5 | PromptModule — o resumo não se apresenta como IA · não há prefixo  · não há elogio constante colado no resumo · não há espera artificial para parecer chamada de rede … |
 | `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
@@ -4449,8 +4458,7 @@ _nenhum item encontrado_
 | `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
 | `src/test/ajuda-forum-paginacao.test.ts` | 4 | etapa 260 — ajuda e fórum · listPosts lê o tópico inteiro em páginas, não só a primeira · listPosts mantém a ordem cronológica da conversa · listTranslations pagina com o tamanho padrão da etapa |
 | `src/test/alerta-regras-rotulos-ligados.test.tsx` | 4 | regras de alerta: cada rótulo nomeia e foca o seu campo (etapa 294) · o campo  · o rótulo aponta para o id do controle (é isso que o navegador segue ao clicar) · a supressão de a11y do arquivo inteiro não voltou |
-| `src/test/architecture-services-orphans.test.ts` | 4 | architecture — export de service sem consumidor não cresce · a medição viu services (se der zero, o guard virou decoração) · categoria (i) não passa do baseline · os casos conhecidos continuam classificados onde a medição os pôs |
-| … +59 linhas — lista completa em `context.json` | | |
+| … +60 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
