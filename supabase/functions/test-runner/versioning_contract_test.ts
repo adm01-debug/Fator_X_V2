@@ -9,7 +9,7 @@ import {
   SlackEventsWebhookContracts,
   WebhookReceiverContracts,
 } from '../_shared/contracts.ts';
-import { parseBody } from '../_shared/validation.ts';
+import { parseBody, type ParseResult } from '../_shared/validation.ts';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -43,14 +43,22 @@ function makeReq(body: unknown, version?: string): Request {
  *
  * Returns the parsed JSON body for additional assertions in the caller.
  */
-// deno-lint-ignore no-explicit-any
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function expect422(result: any, fieldPath?: string): Promise<any> {
+interface ErrorBody {
+  error: string;
+  code: string;
+  message: string;
+  fields: Array<{ field: string; message: string }>;
+}
+
+async function expect422(
+  result: ParseResult<unknown>,
+  fieldPath?: string,
+): Promise<ErrorBody> {
   assertEquals(result.data, null, 'data must be null on a validation error');
   assertExists(result.error, 'error Response must be present');
   assertEquals(result.error.status, 422, 'HTTP status must be 422');
 
-  const body = await result.error.json();
+  const body = (await result.error.json()) as ErrorBody;
 
   assertEquals(typeof body.error, 'string', 'body.error must be a string');
   assertEquals(body.code, 'VALIDATION_ERROR', 'body.code must equal VALIDATION_ERROR');
@@ -86,9 +94,7 @@ async function expect422(result: any, fieldPath?: string): Promise<any> {
 /**
  * Assert that `result` represents a successful parse (data not null, error null).
  */
-// deno-lint-ignore no-explicit-any
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function expectSuccess(result: any): void {
+function expectSuccess(result: ParseResult<unknown>): void {
   assertEquals(result.error, null, 'error must be null on success');
   assertExists(result.data, 'data must not be null on success');
 }
@@ -104,9 +110,7 @@ Deno.test('[WebhookReceiver v1→v1] valid v1 payload with x-api-version: v1 →
   );
   expectSuccess(result);
   assertEquals(result.version, 'v1');
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  assertEquals((result.data as any).event_type, 'order.created');
+  assertEquals((result.data as Record<string, unknown>).event_type, 'order.created');
 });
 
 Deno.test(
@@ -140,9 +144,7 @@ Deno.test(
     const result = await parseBody(makeReq(v2Payload, 'v1'), WebhookReceiverContracts);
     expectSuccess(result);
     assertEquals(result.version, 'v1');
-    // deno-lint-ignore no-explicit-any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    assertEquals((result.data as any).event_type, 'order.updated');
+    assertEquals((result.data as Record<string, unknown>).event_type, 'order.updated');
   },
 );
 
@@ -157,9 +159,7 @@ Deno.test('[WebhookReceiver v2→v2] valid v2 payload with x-api-version: v2 →
   const result = await parseBody(makeReq(v2Payload, 'v2'), WebhookReceiverContracts);
   expectSuccess(result);
   assertEquals(result.version, 'v2');
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = result.data as any;
+  const data = result.data as Record<string, unknown>;
   assertEquals(data.event_type, 'order.completed');
   assertEquals(data.source, 'shopify-connector');
 });
@@ -199,9 +199,7 @@ Deno.test(
     );
     expectSuccess(result);
     assertEquals(result.version, 'v1');
-    // deno-lint-ignore no-explicit-any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    assertEquals((result.data as any).model, _llmModel);
+    assertEquals((result.data as Record<string, unknown>).model, _llmModel);
   },
 );
 
@@ -241,9 +239,8 @@ Deno.test(
     const result = await parseBody(makeReq(payload, 'v2'), LLMGatewayContracts);
     expectSuccess(result);
     assertEquals(result.version, 'v2');
-    // deno-lint-ignore no-explicit-any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    assertEquals((result.data as any).tools?.length, 2);
+    const tools = (result.data as Record<string, unknown>).tools as unknown[];
+    assertEquals(tools.length, 2);
   },
 );
 
@@ -297,9 +294,7 @@ Deno.test(
     );
     expectSuccess(result);
     // workspace_id is optional in v1 — absent input means undefined output
-    // deno-lint-ignore no-explicit-any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    assertEquals((result.data as any).workspace_id, undefined);
+    assertEquals((result.data as Record<string, unknown>).workspace_id, undefined);
   },
 );
 
@@ -314,9 +309,7 @@ Deno.test('[OpenclawWebhook v1] only type field → success', async () => {
   );
   expectSuccess(result);
   assertEquals(result.version, 'v1');
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  assertEquals((result.data as any).type, 'custom.arbitrary.event');
+  assertEquals((result.data as Record<string, unknown>).type, 'custom.arbitrary.event');
 });
 
 Deno.test('[OpenclawWebhook v1] missing type → 422', async () => {
@@ -338,9 +331,7 @@ Deno.test('[OpenclawWebhook v2] full strict payload → success', async () => {
   };
   const result = await parseBody(makeReq(payload, 'v2'), OpenclawWebhookContracts);
   expectSuccess(result);
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = result.data as any;
+  const data = result.data as Record<string, unknown>;
   assertEquals(data.type, 'message.inbound');
   assertEquals(data.instance_name, 'whatsapp-prod-01');
 });
@@ -387,9 +378,7 @@ Deno.test(
     };
     const result = await parseBody(makeReq(v2Payload, 'v1'), OpenclawWebhookContracts);
     expectSuccess(result);
-    // deno-lint-ignore no-explicit-any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    assertEquals((result.data as any).type, 'instance.disconnected');
+    assertEquals((result.data as Record<string, unknown>).type, 'instance.disconnected');
   },
 );
 
@@ -466,11 +455,10 @@ Deno.test('[Bitrix24 v2] full valid payload → success', async () => {
   const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
   expectSuccess(result);
   assertEquals(result.version, 'v2');
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = result.data as any;
+  const data = result.data as Record<string, unknown>;
   assertEquals(data.event, 'ONCRMDEALUPDATE');
-  assertEquals(data.auth.domain, 'mycompany.bitrix24.com');
+  const auth = data.auth as Record<string, unknown>;
+  assertEquals(auth.domain, 'mycompany.bitrix24.com');
 });
 
 Deno.test(
@@ -511,9 +499,7 @@ Deno.test('[SlackEvents v1] url_verification → success', async () => {
     SlackEventsWebhookContracts,
   );
   expectSuccess(result);
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = result.data as any;
+  const data = result.data as Record<string, unknown>;
   assertEquals(data.type, 'url_verification');
   assertEquals(data.challenge, '3eZbrw1aBm2rZgRNFdxV2595E9CY3gmd');
 });
@@ -545,12 +531,11 @@ Deno.test('[SlackEvents v2] event_callback with typed event → success', async 
   const result = await parseBody(makeReq(payload, 'v2'), SlackEventsWebhookContracts);
   expectSuccess(result);
   assertEquals(result.version, 'v2');
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = result.data as any;
+  const data = result.data as Record<string, unknown>;
   assertEquals(data.type, 'event_callback');
-  assertEquals(data.event?.type, 'message');
-  assertEquals(data.event?.channel, 'C0123456');
+  const event = data.event as Record<string, unknown>;
+  assertEquals(event.type, 'message');
+  assertEquals(event.channel, 'C0123456');
 });
 
 Deno.test('[SlackEvents v2] url_verification with challenge → success', async () => {
@@ -560,9 +545,7 @@ Deno.test('[SlackEvents v2] url_verification with challenge → success', async 
   );
   expectSuccess(result);
   assertEquals(result.version, 'v2');
-  // deno-lint-ignore no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  assertEquals((result.data as any).challenge, 'verify_me_abc');
+  assertEquals((result.data as Record<string, unknown>).challenge, 'verify_me_abc');
 });
 
 Deno.test(
@@ -581,9 +564,7 @@ Deno.test(
     expectSuccess(result);
     // token must not appear in the parsed output — stripped by Zod
     assertEquals(
-      // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (result.data as Record<string, any>).token,
+      (result.data as Record<string, unknown>).token,
       undefined,
       'legacy token field must be stripped by v2 schema',
     );
