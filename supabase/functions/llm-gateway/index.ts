@@ -392,7 +392,7 @@ async function checkBudget(
 }
 
 // ═══ Record Trace + Usage (non-blocking) ═══
-async function recordTrace(
+export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
@@ -440,26 +440,26 @@ async function recordTrace(
     });
 
     // 2. Sessions lifecycle — upsert session + insert session_trace
+    // Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode
+    // levar embora o registro de consumo e custo (blocos 3 e 4). Antes, tudo isso
+    // estava num `if` so e o `.catch()` pendurado num builder do PostgREST estourava
+    // `TypeError`, matando os blocos 3 e 4 junto.
     if (p.sessionId && p.userId) {
-      // Upsert session (create if new, update last activity)
       const agentId = p.agentId || '00000000-0000-0000-0000-000000000000';
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      const { data: existingSession } = await (supabase as any)
+      const { data: existingSession, error: sessErr } = await supabase
         .from('sessions')
         .select('id')
         .eq('id', p.sessionId)
         .maybeSingle();
-      if (!existingSession) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        await (supabase as any)
+      if (sessErr) console.error('Telemetry session read failed:', sessErr.message);
+      else if (!existingSession) {
+        const { error: insErr } = await supabase
           .from('sessions')
-          .insert({ id: p.sessionId, agent_id: agentId, user_id: p.userId, status: 'active' })
-          .then(() => {})
-          .catch(() => {});
+          .insert({ id: p.sessionId, agent_id: agentId, user_id: p.userId, status: 'active' });
+        if (insErr) console.error('Telemetry session insert failed:', insErr.message);
       }
-      // Insert session_trace
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      const { data: strace } = await (supabase as any)
+
+      const { data: strace, error: straceErr } = await supabase
         .from('session_traces')
         .insert({
           session_id: p.sessionId,
@@ -472,42 +472,65 @@ async function recordTrace(
           metadata: { model: p.model, provider: p.provider },
         })
         .select('id')
-        .single()
-        .catch(() => null);
-      // Insert trace_event
-      if (strace?.data?.id) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        await (supabase as any)
-          .from('trace_events')
-          .insert({
-            session_trace_id: strace.data.id,
-            event_type: p.event,
-            data: { level: p.level, guardrails: p.guardrailsTriggered },
-          })
-          .catch(() => {});
+        .single();
+      if (straceErr) console.error('Telemetry session_trace failed:', straceErr.message);
+
+      // `strace` JA e o `data`; o `?.data?.id` de antes testava um nivel a mais e
+      // por isso `trace_events` nunca recebia linha.
+      if (strace?.id) {
+        const { error: evErr } = await supabase.from('trace_events').insert({
+          session_trace_id: strace.id,
+          event_type: p.event,
+          data: { level: p.level, guardrails: p.guardrailsTriggered },
+        });
+        if (evErr) console.error('Telemetry trace_event failed:', evErr.message);
       }
 
       // FIX P2-05: Record audit for high-risk cost/usage
       if ((p.costUsd ?? 0) > 0.5 || p.level === 'critical') {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        await (supabase as any)
-          .from('audit_events')
-          .insert({
-            workspace_id: p.workspaceId,
-            user_id: p.userId,
-            event_type: 'high_cost_usage',
-            resource_type: 'llm_call',
-            resource_id: p.agentId,
-            action: 'execute',
-            metadata: { cost: p.costUsd, level: p.level, model: p.model },
-          })
-          .catch(() => {});
+        const { error: audErr } = await supabase.from('audit_events').insert({
+          workspace_id: p.workspaceId,
+          user_id: p.userId,
+          event_type: 'high_cost_usage',
+          resource_type: 'llm_call',
+          resource_id: p.agentId,
+          action: 'execute',
+          metadata: { cost: p.costUsd, level: p.level, model: p.model },
+        });
+        if (audErr) console.error('Telemetry audit_event failed:', audErr.message);
       }
     }
+  } catch (e: unknown) {
+    console.error('Trace failed:', e instanceof Error ? e.message : e);
+  }
+}
 
+// ═══ Usage + Aggregate (non-blocking) ═══
+// Irmaos do bloco de sessao, nao filhos: o registro de consumo exige `workspaceId`
+// e o agregado diario exige `userId`. Estavam dentro do `if (sessionId && userId)`,
+// entao uma chamada sem sessao nao gravava custo nenhum.
+export async function recordUsage(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+  supabase: any,
+  p: {
+    workspaceId?: string;
+    agentId?: string;
+    userId?: string;
+    model: string;
+    provider: string;
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    costUsd: number | null;
+    latencyMs: number;
+    caller?: string;
+  },
+) {
+  const caller = p.caller || 'external';
+  try {
     // 3. usage_records
     if (p.workspaceId) {
-      await supabase.from('usage_records').insert({
+      const { error: urErr } = await supabase.from('usage_records').insert({
         workspace_id: p.workspaceId,
         agent_id: p.agentId || null,
         record_type: 'llm_call',
@@ -515,18 +538,25 @@ async function recordTrace(
         cost_usd: p.costUsd,
         metadata: { model: p.model, provider: p.provider, latency_ms: p.latencyMs, caller },
       });
-      // 4. Daily aggregate
-      if (p.userId) {
-        const today = new Date().toISOString().split('T')[0];
-        const { data: existing } = await supabase
-          .from('agent_usage')
-          .select('id, requests, tokens_input, tokens_output, total_cost_usd')
-          .eq('agent_id', p.agentId || '00000000-0000-0000-0000-000000000000')
-          .eq('user_id', p.userId)
-          .eq('date', today)
-          .maybeSingle();
-        if (existing) {
-          await supabase
+      if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
+    }
+
+    // 4. Daily aggregate
+    if (p.userId) {
+      const today = new Date().toISOString().split('T')[0];
+      const { data: existing, error: selErr } = await supabase
+        .from('agent_usage')
+        .select('id, requests, tokens_input, tokens_output, total_cost_usd')
+        .eq('agent_id', p.agentId || '00000000-0000-0000-0000-000000000000')
+        .eq('user_id', p.userId)
+        .eq('date', today)
+        .maybeSingle();
+      if (selErr) {
+        console.error('Telemetry agent_usage read failed:', selErr.message);
+        return;
+      }
+      const { error: writeErr } = existing
+        ? await supabase
             .from('agent_usage')
             .update({
               requests: (existing.requests || 0) + 1,
@@ -534,26 +564,20 @@ async function recordTrace(
               tokens_output: (existing.tokens_output || 0) + p.completionTokens,
               total_cost_usd: (existing.total_cost_usd || 0) + (p.costUsd ?? 0),
             })
-            .eq('id', existing.id);
-        } else {
-          await supabase
-            .from('agent_usage')
-            .insert({
-              agent_id: p.agentId || '00000000-0000-0000-0000-000000000000',
-              user_id: p.userId,
-              date: today,
-              requests: 1,
-              tokens_input: p.promptTokens,
-              tokens_output: p.completionTokens,
-              total_cost_usd: p.costUsd ?? 0,
-            })
-            .then(() => {})
-            .catch(() => {});
-        }
-      }
+            .eq('id', existing.id)
+        : await supabase.from('agent_usage').insert({
+            agent_id: p.agentId || '00000000-0000-0000-0000-000000000000',
+            user_id: p.userId,
+            date: today,
+            requests: 1,
+            tokens_input: p.promptTokens,
+            tokens_output: p.completionTokens,
+            total_cost_usd: p.costUsd ?? 0,
+          });
+      if (writeErr) console.error('Telemetry agent_usage write failed:', writeErr.message);
     }
   } catch (e: unknown) {
-    console.error('Trace failed:', e instanceof Error ? e.message : e);
+    console.error('Usage recording failed:', e instanceof Error ? e.message : e);
   }
 }
 
@@ -1403,6 +1427,19 @@ serve(async (req) => {
                 level: injection.detected ? 'warning' : 'info',
                 caller,
               });
+              recordUsage(supabase, {
+                workspaceId,
+                agentId: agent_id,
+                userId: user.id,
+                model: opt.model,
+                provider: opt.provider,
+                promptTokens,
+                completionTokens,
+                totalTokens,
+                costUsd,
+                latencyMs,
+                caller,
+              });
             } catch (err) {
               console.error(
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
@@ -1504,6 +1541,19 @@ serve(async (req) => {
       guardrailsTriggered: gr.triggered,
       event: 'llm_call',
       level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
+      caller,
+    });
+    recordUsage(supabase, {
+      workspaceId,
+      agentId: agent_id,
+      userId: user.id,
+      model: usedModel,
+      provider,
+      promptTokens: result.usage.prompt_tokens,
+      completionTokens: result.usage.completion_tokens,
+      totalTokens: result.usage.total_tokens,
+      costUsd,
+      latencyMs: totalMs,
       caller,
     });
 
