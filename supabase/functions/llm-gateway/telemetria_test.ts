@@ -21,8 +21,8 @@ interface Gravado {
   op: string;
 }
 
-/** Cliente falso que registra cada operacao e nunca lanca. */
-function clienteFalso(falharEm: string[] = []) {
+/** Cliente falso que registra cada operacao e devolve erro em `falharEm`. */
+function _clienteFalso(falharEm: string[] = []) {
   const gravados: Gravado[] = [];
   const builder = (tabela: string) => {
     const op = { tabela, op: "" };
@@ -50,7 +50,6 @@ function clienteFalso(falharEm: string[] = []) {
     };
     return api;
   };
-  const vozes: Array<{ tabela: string; v: unknown }> = [];
   const cliente = {
     from: (tabela: string) => {
       gravados.push({ tabela, op: "" });
@@ -64,7 +63,7 @@ function clienteFalso(falharEm: string[] = []) {
       return b;
     },
   };
-  return { cliente, gravados, vozes };
+  return { cliente, gravados };
 }
 
 Deno.test('nenhuma chamada .catch() pendurada em builder do PostgREST', async () => {
