@@ -87,7 +87,30 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
   it('o front nao tem a quarta tabela de preco (otel-genai)', () => {
     const texto = readFileSync(join(RAIZ, 'src/lib/otel-genai.ts'), 'utf8');
     expect(texto).not.toMatch(/const pricing: Record<\s*string,\s*\{\s*input:\s*number/);
-    expect(texto).toMatch(/calculateCostOnBackend/);
+    // A reserva do front vem da tabela GERADA, nunca escrita a mao em otel-genai.
+    expect(texto).toMatch(/from '@\/lib\/llm-price-table\.generated'/);
+    expect(texto).toMatch(/localCostUsd/);
+  });
+
+  it('a tabela gerada do front bate com a fonte unica (rode `node scripts/llm-price-table.mjs`)', () => {
+    const fonte = readFileSync(join(RAIZ, TABELA_UNICA), 'utf8');
+    const gerada = readFileSync(join(RAIZ, 'src/lib/llm-price-table.generated.ts'), 'utf8');
+    const inicio = fonte.indexOf('const PRICES_PER_1M');
+    const bloco = fonte.slice(inicio, fonte.indexOf('\n};', inicio));
+
+    const esperado: Record<string, [string, string]> = {};
+    for (const linha of bloco.split('\n')) {
+      const m = /^\s*'([^']+)':\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/.exec(linha);
+      if (m) esperado[m[1]] = [m[2], m[3]];
+    }
+    expect(Object.keys(esperado).length).toBeGreaterThan(10);
+
+    for (const [id, [pu, pc]] of Object.entries(esperado)) {
+      const linha = `"${id}": [${Number(pu)}, ${Number(pc)}],`;
+      expect(gerada, `tabela gerada divergiu em ${id} — regenere`).toContain(linha);
+    }
+    const declarados = gerada.match(/^\s*"[^"]+": \[/gm) ?? [];
+    expect(declarados.length).toBe(Object.keys(esperado).length);
   });
 
   it('a tabela unica cobre os modelos que os chamadores usam', async () => {
@@ -105,6 +128,11 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
       'openai/gpt-4o-mini',
       'openai/gpt-5',
       'meta-llama/llama-4',
+      // Ids sem prefixo de provedor: e assim que o front e o smart-model-router chamam.
+      'claude-sonnet-4',
+      'gpt-4o',
+      'gemini-2.5-pro',
+      'llama-4',
     ]) {
       expect(texto, `falta preco para ${id}`).toContain(`'${id}':`);
     }
