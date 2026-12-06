@@ -17808,6 +17808,10 @@ export type Database = {
         }
         Returns: string
       }
+      rotate_workspace_secret: {
+        Args: { p_secret_id: string; p_value: string }
+        Returns: undefined
+      }
       rollback_change: {
         Args: { p_change_id: string; p_post_mortem_url: string }
         Returns: undefined
@@ -17921,6 +17925,10 @@ export type Database = {
         Returns: string
       }
       vault_read_credential: { Args: { _ref: string }; Returns: string }
+      workspace_secret_value: {
+        Args: { p_workspace_id: string; p_key_name: string }
+        Returns: string
+      }
       vault_update_credential: {
         Args: { _plaintext: string; _ref: string }
         Returns: string

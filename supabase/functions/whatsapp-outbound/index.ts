@@ -46,7 +46,6 @@ interface ProviderSecrets {
 
 interface SecretsRow {
   key_name: string;
-  key_value: string | null;
 }
 
 interface SecretsLookup {
@@ -66,22 +65,32 @@ interface SecretsLookup {
       };
     };
   };
+  rpc: (
+    fn: 'workspace_secret_value',
+    args: { p_workspace_id: string; p_key_name: string },
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
 }
 
 async function loadActiveProviderConfig(
   supabase: SecretsLookup,
   workspaceId: string,
 ): Promise<ProviderSecrets> {
+  // INT-001: `key_value` não existe mais. Só os NOMES saem da tabela (leitura
+  // pública do workspace); os valores vêm um a um pela função do servidor.
   const { data, error } = await supabase
     .from('workspace_secrets')
-    .select('key_name, key_value')
+    .select('key_name')
     .eq('workspace_id', workspaceId)
     .like('key_name', 'whatsapp_outbound_%');
   if (error) throw error;
 
   const map: Record<string, string> = {};
   for (const row of data ?? []) {
-    map[row.key_name] = row.key_value ?? '';
+    const { data: value } = await supabase.rpc('workspace_secret_value', {
+      p_workspace_id: workspaceId,
+      p_key_name: row.key_name,
+    });
+    map[row.key_name] = typeof value === 'string' ? value : '';
   }
 
   const provider = (map['whatsapp_outbound_active_provider'] ?? 'meta') as WhatsAppProvider;

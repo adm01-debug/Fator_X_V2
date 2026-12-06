@@ -18,6 +18,7 @@
  * Used by: src/services/ragPipelineService.ts → rerankDocuments()
  * ═══════════════════════════════════════════════════════════════
  */
+import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
@@ -215,15 +216,13 @@ serve(async (req) => {
     let cohereKey: string | undefined;
     let hfKey: string | undefined;
     if (wsId) {
-      const { data: secrets } = await supabase
-        .from('workspace_secrets')
-        .select('key_name, key_value')
-        .eq('workspace_id', wsId)
-        .in('key_name', ['cohere_api_key', 'huggingface_api_key']);
-      for (const s of secrets ?? []) {
-        if (s.key_name === 'cohere_api_key') cohereKey = s.key_value;
-        if (s.key_name === 'huggingface_api_key') hfKey = s.key_value;
-      }
+      // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+      const keys = await workspaceSecrets(supabase, wsId, [
+        'cohere_api_key',
+        'huggingface_api_key',
+      ] as const);
+      cohereKey = keys.cohere_api_key;
+      hfKey = keys.huggingface_api_key;
     }
     cohereKey ??= Deno.env.get('COHERE_API_KEY') ?? undefined;
     hfKey ??= Deno.env.get('HUGGINGFACE_API_KEY') ?? undefined;

@@ -1,3 +1,4 @@
+import { workspaceSecret } from '../_shared/workspaceSecrets.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
@@ -65,13 +66,8 @@ serve(async (req) => {
     // Layer 1: Cohere Rerank API
     try {
       if (wsId) {
-        const { data: secrets } = await supabase
-          .from('workspace_secrets')
-          .select('key_value')
-          .eq('workspace_id', wsId)
-          .eq('key_name', 'cohere_api_key')
-          .limit(1);
-        const cohereKeyValue = secrets?.[0]?.key_value;
+        // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+        const cohereKeyValue = await workspaceSecret(supabase, wsId, 'cohere_api_key');
 
         if (cohereKeyValue) {
           // Tempo-limite por tentativa; esgotou → cai para a camada HF/lexical abaixo.

@@ -181,23 +181,27 @@ serve(async (req) => {
       if (!tokenResp.ok) return errorResponse(req, 'Token exchange failed', 502);
       const tokens = await tokenResp.json();
 
+      // INT-001: o valor mora em `encrypted_value` (a coluna `key_value` foi
+      // removida e o OAuth gravava nela — o token nunca era salvo, e a conexão
+      // "concluída" voltava como "Bitrix24 não conectado" na primeira chamada).
       const tokenRows = [
         {
           key_name: 'bitrix24_access_token',
-          key_value: (tokens as Record<string, string>).access_token,
+          encrypted_value: (tokens as Record<string, string>).access_token,
         },
         {
           key_name: 'bitrix24_refresh_token',
-          key_value: (tokens as Record<string, string>).refresh_token,
+          encrypted_value: (tokens as Record<string, string>).refresh_token,
         },
       ].map((row) => ({
         ...row,
+        key_value: '',
         workspace_id: stateData.workspace_id,
         user_id: stateData.user_id ?? null,
       }));
 
       for (const row of tokenRows) {
-        if (!row.key_value) continue;
+        if (!row.encrypted_value) continue;
         const { error: upErr } = await supabase
           .from('workspace_secrets')
           .upsert(row, { onConflict: 'workspace_id,key_name' });
