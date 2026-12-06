@@ -121,8 +121,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em RBAC/permissões, guardrails,
   rate limit, i18n ou telas que mostram métrica. **Cadastro não é nosso**: cliente, fornecedor e
   transportadora (empresa + contatos) vêm de `Singu_V2`; colaborador e cargo vêm de
-  `Departamento_Pessoal_V3`. O Fator X espelha por rotina, nunca cria cadastro próprio — detalhe e
-  tabelas em `regras-dominio.md` §"Cadastro de empresa, contato e pessoa".
+  `Departamento_Pessoal_V3`; produto e como ele pode ser personalizado (técnica, área, preço) vêm de
+  `Promo_Gifts_V4` (`doufsxqlfjyuvxuezpln`). O Fator X espelha por rotina, nunca cria cadastro próprio —
+  detalhe e tabelas em `regras-dominio.md` §"Cadastro de empresa, contato e pessoa".
 - **Performance de consulta** — ler `docs/agentes/performance-consultas.md` ao escrever ou alterar listagem
   em `src/services/`.
 
