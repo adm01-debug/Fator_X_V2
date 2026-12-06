@@ -95,7 +95,6 @@ describe('normalizeLicense — invariantes sobre todas as entradas', () => {
         expect(once.length).toBeGreaterThan(0);
         expect(once.length).toBeLessThanOrEqual(60);
         expect(once).toBe(once.trim());
-        // eslint-disable-next-line no-control-regex
         expect(/[\u0000-\u001f\u007f]/.test(once)).toBe(false);
       }
     });

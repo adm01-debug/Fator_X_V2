@@ -108,13 +108,11 @@ interface SanitizeOutcome {
 function sanitizeWithReport(raw: string, maxLen: number): SanitizeOutcome {
   const kinds: SanitizationKind[] = [];
   if (/<[^>]*>/.test(raw)) kinds.push('html');
-  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(raw.replace(/[\n\r\t]/g, ''))) kinds.push('controle');
   if (/[\n\r]/.test(raw)) kinds.push('quebra_linha');
 
   const flat = raw
     .replace(/<[^>]*>/g, ' ')
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
