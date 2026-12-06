@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 400,
+ "migrations": 412,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -196,6 +196,7 @@
   "check_budget",
   "check_budget_alert",
   "check_rate_limit",
+  "check_rate_limit_shared",
   "check_retention_job_health",
   "chunks_fill_context_tiers",
   "chunks_search_vector_trigger",
@@ -291,6 +292,7 @@
   "is_user_locked_out",
   "is_workspace_admin",
   "kb_article_create_version",
+  "learn_agent_skill",
   "lgpd_apply_retention_policies",
   "lgpd_check_sar_deadlines",
   "lgpd_send_review_reminders",
@@ -320,9 +322,13 @@
   "purchase_skill",
   "purge_removed_template_skill_links",
   "purge_stale_harvest_checkpoints",
+  "rag_embed_pending_chunks",
+  "rag_embed_pending_memories",
   "reactivate_vendor",
+  "read_skillbook",
   "recalc_skill_rating",
   "recompute_memory_tier",
+  "record_agent_skill_outcome",
   "record_auth_attempt",
   "record_bcp_test",
   "record_dr_step",
@@ -3839,6 +3845,11 @@
    ],
    "indices": [
     {
+     "nome": "agent_skills_agent_nome_uidx",
+     "colunas": "agent_id, skill_name",
+     "unico": true
+    },
+    {
      "nome": "idx_agent_skills_agent",
      "colunas": "agent_id, confidence DESC",
      "unico": false
@@ -5563,6 +5574,11 @@
     {
      "nome": "idx_alerts_agent_id",
      "colunas": "agent_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_alerts_resolved_created_desc",
+     "colunas": "is_resolved, created_at DESC",
      "unico": false
     },
     {
@@ -17963,7 +17979,8 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "eval-judge"
+    "eval-judge",
+    "test-runner"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -28802,6 +28819,13 @@
      "default": "0",
      "ref": null
     },
+    "origin": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'unknown'",
+     "ref": null
+    },
     "prompt_version_id": {
      "tipo": "uuid",
      "nn": false,
@@ -28911,7 +28935,9 @@
     "workspace_id": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "origin"
+    ],
     "so_no_types": [
      "agent_id",
      "updated_at",
@@ -29596,6 +29622,54 @@
     "so_na_migration": [],
     "so_no_types": []
    },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "rate_limit_hits": {
+   "colunas": {
+    "bucket": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "identifier": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "idx_rate_limit_hits_lookup",
+     "colunas": "identifier, bucket, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261204143000_rate_limit_compartilhado.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -30664,6 +30738,11 @@
      "nome": "idx_role_permissions_role",
      "colunas": "role_id",
      "unico": false
+    },
+    {
+     "nome": "idx_role_permissions_role_permission_unique",
+     "colunas": "role_id, permission_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -31637,6 +31716,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "idx_session_traces_session_created",
+     "colunas": "session_id, created_at",
+     "unico": false
+    },
     {
      "nome": "idx_session_traces_session_id",
      "colunas": "session_id",
@@ -35583,7 +35667,8 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
-    "eval-judge"
+    "eval-judge",
+    "test-runner"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -35808,6 +35893,11 @@
      "nome": "idx_tool_policies_tool_integration_id",
      "colunas": "tool_integration_id",
      "unico": false
+    },
+    {
+     "nome": "ux_tool_policies_agent_nome",
+     "colunas": "agent_id, (config->>'name'",
+     "unico": true
     }
    ],
    "fks": [
@@ -35912,6 +36002,11 @@
    ],
    "indices": [
     {
+     "nome": "idx_trace_events_created_desc",
+     "colunas": "created_at DESC",
+     "unico": false
+    },
+    {
      "nome": "idx_trace_events_session",
      "colunas": "session_trace_id, created_at DESC",
      "unico": false
@@ -35919,6 +36014,11 @@
     {
      "nome": "idx_trace_events_session_trace_id",
      "colunas": "session_trace_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_trace_events_trace_created",
+     "colunas": "session_trace_id, created_at",
      "unico": false
     }
    ],
@@ -36758,6 +36858,7 @@
    },
    "usada_no_front": 4,
    "usada_em_edges": [
+    "_shared",
     "llm-gateway"
    ],
    "triggers": [
@@ -41081,7 +41182,12 @@
   {
    "nome": "check_budget",
    "definida": true,
-   "usada_em": 6
+   "usada_em": 7
+  },
+  {
+   "nome": "check_rate_limit_shared",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "claim_due_cadence_enrollments",
@@ -41369,6 +41475,11 @@
    "usada_em": 4
   },
   {
+   "nome": "learn_agent_skill",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "list_my_consents",
    "definida": true,
    "usada_em": 1
@@ -41422,6 +41533,26 @@
    "nome": "publish_postmortem",
    "definida": true,
    "usada_em": 1
+  },
+  {
+   "nome": "rag_embed_pending_chunks",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "rag_embed_pending_memories",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "read_skillbook",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "record_agent_skill_outcome",
+   "definida": true,
+   "usada_em": 2
   },
   {
    "nome": "record_auth_attempt",

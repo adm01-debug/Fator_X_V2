@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b5a3669a6` · branch `main` · 2026-12-04 21:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `524bfa0b03` · branch `main` · 2026-12-06 00:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -219,6 +219,7 @@
 | `prompt_versions` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = prompt_versions.agent_id AND a.user_id = (SELECT auth.uid()) )<br>authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = prompt_versions.agent_id AND public.is_workspace_admin((SELECT auth.uid() | authenticated: EXISTS ( SELECT 1 FROM public.agents a WHERE a.id = prompt_versions.agent_id AND a.user_id = (SELECT auth.uid()) ) | — | — |
 | `queue_items` | enabled | public: workspace_id IS NULL OR workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid())<br>public: workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner','admin'))<br>public: current_setting('request.jwt.claim.role', true) = 'service_role'<br>service_role: true | public: workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner','admin'))<br>public: current_setting('request.jwt.claim.role', true) = 'service_role'<br>service_role: true | public: workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner','admin'))<br>public: current_setting('request.jwt.claim.role', true) = 'service_role'<br>service_role: true | public: workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role IN ('owner','admin'))<br>public: current_setting('request.jwt.claim.role', true) = 'service_role'<br>service_role: true |
 | `rate_limit_entries` | enabled | public: false | public: false | public: false | public: false |
+| `rate_limit_hits` | enabled | — | — | — | — |
 | `rate_limit_logs` | enabled | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' |
 | `replay_forks` | enabled | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id |
 | `restore_field_presets` | enabled | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id |
@@ -315,12 +316,11 @@
 | `workspace_member_emails` | enabled | authenticated: user_id = auth.uid() OR public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = workspace_id AND w.owner_id = auth.uid()) OR public.is_workspace_admin | authenticated: user_id = auth.uid() OR public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) |
 | `workspace_members` | enabled | authenticated: workspace_id IN ( SELECT workspace_id FROM public.workspace_members wm WHERE wm.user_id = auth.uid() )<br>authenticated: user_id = (SELECT auth.uid()) OR is_workspace_admin((SELECT auth.uid()), workspace_id) OR workspace_id IN (SELECT get_user_wo<br>authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid())) | authenticated: EXISTS ( SELECT 1 FROM public.workspaces WHERE workspaces.id = workspace_id AND workspaces.owner_id = auth.uid() )<br>authenticated: public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) | authenticated: public.is_workspace_admin(auth.uid(), workspace_id) |
 | `workspace_members_directory` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `workspace_members_public` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| … +3 linhas — lista completa em `context.json` | | | | | |
+| … +4 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 229 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 241 arquivo(s)
 
 - `e2e/auth-flows.spec.ts`
 - `e2e/helpers/auth-fixtures.ts`
@@ -330,6 +330,8 @@
 - `scripts/ci/check-bundle-secrets.unit.mjs`
 - `scripts/ci/check-pr-workflow-secrets.unit.mjs`
 - `scripts/ci/conta-usuarios-rls.mjs`
+- `scripts/ci/db-policy-tenant.mjs`
+- `scripts/ci/db-policy-tenant.unit.mjs`
 - `scripts/edge-validation/test-exaustivo.cjs`
 - `scripts/inventario/gerar-banco.mjs`
 - `scripts/regras_negocio/generate.py`
@@ -345,14 +347,17 @@
 - `src/services/presets/credentialPresets.ts`
 - `src/services/secretsRotationService.ts`
 - `src/services/securityService.ts`
-- `src/test/architecture-edge-callers.test.ts`
 - `src/test/cobertura-embedding-sem-cron.test.ts`
 - `src/test/cron-executor-target-guard.test.ts`
 - `src/test/cron-rag-embed-backfill.test.ts`
+- `src/test/rag-embed-workspace-authz.test.ts`
+- `src/test/rate-limit-compartilhado.test.ts`
+- `src/test/test-runner-dataset-e-persistencia.test.ts`
 - `src/test/upload-sem-upsert.test.ts`
 - `supabase/functions/_shared/auth.ts`
 - `supabase/functions/_shared/breakerEvents.ts`
 - `supabase/functions/_shared/callerIdentity.ts`
+- `supabase/functions/_shared/cors.ts`
 - `supabase/functions/_shared/otel.ts`
 - `supabase/functions/_shared/requireEnv.ts`
 - `supabase/functions/_shared/runtimeAlerts.ts`
@@ -388,6 +393,8 @@
 - `supabase/functions/rag-embed-v2/index.ts`
 - `supabase/functions/sbom-scanner/index.ts`
 - `supabase/functions/semantic-search/index.ts`
+- `supabase/functions/skill-classify-llm/index.ts`
+- `supabase/functions/skill-describe-llm/index.ts`
 - `supabase/functions/slack-agent-notify/index.ts`
 - `supabase/functions/slack-alert-dispatcher/index.ts`
 - `supabase/functions/slack-dlq-discard/index.ts`
@@ -396,8 +403,11 @@
 - `supabase/functions/slack-rag-sync/index.ts`
 - `supabase/functions/slack-verify-connection/index.ts`
 - `supabase/functions/synthetic-runner/index.ts`
+- `supabase/functions/test-runner/index.ts`
 - `supabase/functions/validate-access/index.ts`
 - `supabase/functions/visual-search/index.ts`
+- `supabase/functions/voice-synthesize/index.ts`
+- `supabase/functions/voice-transcribe/index.ts`
 - `supabase/functions/whatsapp-outbound/index.ts`
 - `supabase/functions/whatsapp-router/index.ts`
 - `supabase/functions/whatsapp-webhook/index.ts`
@@ -462,17 +472,7 @@
 - `supabase/migrations/20260722145902_bffbbc2f-7da7-4f0e-b6a8-be6145c81fd8.sql`
 - `supabase/migrations/20260722155416_27f52f22-f229-45f3-bb70-630ae935d1d7.sql`
 - `supabase/migrations/20260722161523_1aa7a3ec-d763-42fe-958a-65dc737be6a8.sql`
-- `supabase/migrations/20260722170122_d38205c2-13c9-4c18-a88c-52b66ef4bfe6.sql`
-- `supabase/migrations/20260722171121_e5daea0c-20f0-475f-afaa-394b1e9ee631.sql`
-- `supabase/migrations/20260722172758_0f44574f-5ee8-4622-84a0-5c5f7922f6c7.sql`
-- `supabase/migrations/20260722190324_17cc00ed-c284-4250-a4bc-e87b33e6200b.sql`
-- `supabase/migrations/20260722201721_cf84116e-cd8b-4460-a9c4-36f103a6a88f.sql`
-- `supabase/migrations/20260723104301_1b5a5372-2487-4507-a5b6-544025ae034c.sql`
-- `supabase/migrations/20260723104817_9ba6b690-fa25-44d3-8f4a-24108745d00c.sql`
-- `supabase/migrations/20260723135619_e87e00a6-623a-4424-bc8f-30f5353da58d.sql`
-- `supabase/migrations/20260723135724_d78bc28b-1ad8-490e-ae93-98d93a70c8e1.sql`
-- `supabase/migrations/20260723135811_8eb4b830-a4a2-4163-9285-445fd0288e1f.sql`
-- … +79 (lista completa em `context.json`)
+- … +91 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -496,6 +496,7 @@
 - `check_budget_alert`
 - `check_partition_health`
 - `check_rate_limit`
+- `check_rate_limit_shared`
 - `check_retention_job_health`
 - `claim_due_cadence_enrollments`
 - `cleanup_auth_attempts`
@@ -588,6 +589,7 @@
 - `is_user_locked_out`
 - `is_workspace_admin`
 - `kb_article_create_version`
+- `learn_agent_skill`
 - `lgpd_apply_retention_policies`
 - `lgpd_check_sar_deadlines`
 - `lgpd_send_review_reminders`
@@ -614,9 +616,13 @@
 - `purge_removed_template_skill_links`
 - `purge_stale_harvest_checkpoints`
 - `purge_telemetry`
+- `rag_embed_pending_chunks`
+- `rag_embed_pending_memories`
 - `reactivate_vendor`
+- `read_skillbook`
 - `recalc_skill_rating`
 - `recompute_memory_tier`
+- `record_agent_skill_outcome`
 - `record_auth_attempt`
 - `record_bcp_test`
 - `record_dr_step`
@@ -686,6 +692,8 @@
 - `bitrix24-webhook`
 - `whatsapp-webhook`
 - `webhook-receiver`
+- `cron-executor`
+- `slack-dlq-retry`
 - `slack-agent-notify`
 
 ## Rotas protegidas no front
@@ -751,12 +759,12 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | select | `forum_threads_public`, `forum_posts_public`, `forum_threads_public`, `forum_posts_public` |
 | grant | anon, authenticated, service_role | execute | `check_rate_limit`, `is_user_locked_out`, `check_rate_limit` |
 | grant | authenticated | delete | `webhook_endpoints` |
-| grant | authenticated | execute | `get_user_workspace_ids`, `get_slo_summary`, `get_workspace_members_full`, `get_oncall_with_contacts`, `get_my_2fa_status`, `get_pending_invites_for_email`, `invite_workspace_member`, `get_wal_generation_rate`, `get_cron_job_health`, `get_embedding_coverage`, `get_embedding_coverage`, `reset_embedding_dead_letter`, `get_db_health_snapshot`, `get_db_health_snapshot`, `get_db_health_snapshot` … +38 |
+| grant | authenticated | execute | `get_user_workspace_ids`, `get_slo_summary`, `get_workspace_members_full`, `get_oncall_with_contacts`, `get_my_2fa_status`, `get_pending_invites_for_email`, `invite_workspace_member`, `get_wal_generation_rate`, `get_cron_job_health`, `get_embedding_coverage`, `get_embedding_coverage`, `reset_embedding_dead_letter`, `get_db_health_snapshot`, `get_db_health_snapshot`, `get_db_health_snapshot` … +40 |
 | grant | authenticated | select | `audit_log_safe`, `audit_log_safe`, `workspace_members_safe`, `workspace_members_directory`, `workspace_members_safe`, `workspace_members_safe`, `workspace_members_safe`, `slo_metrics_hourly`, `slo_metrics_hourly`, `workspace_members_safe`, `workspace_members_safe`, `oncall_schedule_safe`, `workspace_members_safe`, `workspace_members_directory`, `oncall_schedule_safe` … +44 |
 | grant | authenticated | select, insert, update | `citation_telemetry`, `skill_reclassification_reviews` |
 | grant | authenticated | select, insert, update, delete | `user_research_configs`, `mcp_servers`, `openclaw_deployments`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `slack_workspace_config`, `slack_channel_routes`, `slack_agent_notifications`, `slack_rag_sources`, `slack_bot_bindings`, `document_ingestions`, `collections`, `notebook_notes`, `knowledge_links`, `notebook_podcasts` … +19 |
 | grant | authenticated, anon | select | `forum_threads_safe`, `forum_posts_safe`, `forum_threads_safe`, `forum_posts_safe`, `forum_threads_public`, `forum_posts_public`, `forum_threads_safe`, `forum_posts_safe` |
-| grant | authenticated, service_role | execute | `is_user_locked_out`, `is_mfa_valid_for_role`, `increment_webhook_counter`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_slo_summary`, `get_slo_summary`, `memory_relevance`, `touch_memory`, `get_knowledge_graph_health`, `hybrid_memory_search`, `hybrid_memory_search`, `is_workspace_admin`, `touch_memory`, `get_slow_query_alerts_history` … +37 |
+| grant | authenticated, service_role | execute | `is_user_locked_out`, `is_mfa_valid_for_role`, `increment_webhook_counter`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_slo_summary`, `get_slo_summary`, `memory_relevance`, `touch_memory`, `get_knowledge_graph_health`, `hybrid_memory_search`, `hybrid_memory_search`, `is_workspace_admin`, `touch_memory`, `get_slow_query_alerts_history` … +42 |
 | grant | authenticated, service_role | select | `agent_daily_metrics`, `agent_daily_metrics`, `agent_daily_metrics` |
 | grant | postgres | execute | `_fase8_snapshot_as`, `_fase8_snapshot_as` |
 | grant | postgres, service_role | execute | `handle_new_user` |
@@ -766,9 +774,9 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select | `agent_daily_metrics`, `internal.agent_daily_metrics`, `llm_cost_by_caller`, `knowledge_graph_health`, `internal.agent_daily_metrics`, `llm_cost_by_caller`, `slack_dispatch_health`, `knowledge_graph_health`, `llm_cost_by_caller`, `slack_dispatch_health`, `platform_admins` |
 | grant | service_role | update, delete | `audit_log` |
 | grant | supabase_admin | execute | `public` |
-| revoke | PUBLIC | all | `prune_traces_retention`, `pg_net_schema`, `pg_net_smoke_post`, `pg_net_smoke_response`, `internal.check_partition_health`, `get_db_rollback_rate`, `knowledge_graph_health`, `hybrid_memory_search`, `get_embedding_coverage`, `get_embedding_coverage`, `reset_embedding_dead_letter`, `claim_due_cadence_enrollments`, `internal.cron_tokens`, `decide_skill_reclassification`, `apply_skill_description` … +5 |
+| revoke | PUBLIC | all | `prune_traces_retention`, `pg_net_schema`, `pg_net_smoke_post`, `pg_net_smoke_response`, `internal.check_partition_health`, `get_db_rollback_rate`, `knowledge_graph_health`, `hybrid_memory_search`, `get_embedding_coverage`, `get_embedding_coverage`, `reset_embedding_dead_letter`, `claim_due_cadence_enrollments`, `internal.cron_tokens`, `decide_skill_reclassification`, `apply_skill_description` … +9 |
 | revoke | PUBLIC | execute | `get_user_workspace_ids`, `is_user_locked_out`, `is_mfa_valid_for_role`, `validate_oncall_workspace_consistency`, `memory_relevance`, `touch_memory`, `get_knowledge_graph_health`, `hybrid_memory_search`, `get_user_workspace_ids`, `is_workspace_admin`, `get_knowledge_graph_health`, `is_user_locked_out`, `refresh_secrets_status`, `record_auth_attempt`, `is_workspace_admin` |
-| revoke | PUBLIC, anon | all | `get_slo_summary`, `get_slo_summary`, `get_db_health_snapshot`, `get_db_health_snapshot`, `get_db_health_timeseries`, `get_detector_slo_status`, `get_partition_health_snapshot`, `match_documents`, `get_chunk_embedding_coverage`, `hybrid_memory_search_notebook`, `hybrid_search_notebook`, `enable_my_2fa`, `disable_my_2fa`, `verify_my_2fa`, `is_mfa_valid_for_role` … +11 |
+| revoke | PUBLIC, anon | all | `get_slo_summary`, `get_slo_summary`, `get_db_health_snapshot`, `get_db_health_snapshot`, `get_db_health_timeseries`, `get_detector_slo_status`, `get_partition_health_snapshot`, `match_documents`, `get_chunk_embedding_coverage`, `hybrid_memory_search_notebook`, `hybrid_search_notebook`, `enable_my_2fa`, `disable_my_2fa`, `verify_my_2fa`, `is_mfa_valid_for_role` … +13 |
 | revoke | PUBLIC, anon | execute | `get_db_health_snapshot`, `get_slow_query_alerts_history`, `get_db_health_snapshot`, `get_vendor_summary`, `get_asset_summary`, `get_bcp_summary`, `get_change_summary`, `get_ir_summary`, `get_secrets_status_summary`, `get_user_workspace_ids`, `is_workspace_admin`, `is_workspace_admin`, `compute_cost_baselines`, `detect_cost_anomalies`, `assign_variant` … +6 |
 | revoke | PUBLIC, anon, authenticated | all | `run_prune_traces_retention_monitored`, `check_retention_job_health`, `internal.check_partition_health`, `trg_openclaw_whatsapp_autoreply`, `knowledge_graph_health`, `internal.cleanup_slack_ephemeral`, `_fase8_snapshot_as`, `internal.db_health_samples`, `internal.capture_db_health_sample`, `internal.prune_db_health_samples`, `internal.detect_health_trend_and_alert`, `internal.smoke_test_health_alerts`, `internal.smoke_test_wal_growth`, `internal.smoke_test_connections_saturation`, `internal.detector_slo_state` … +26 |
 | revoke | PUBLIC, anon, authenticated | execute | `prune_traces_retention`, `pg_net_smoke_post`, `pg_net_smoke_response`, `run_pg_net_smoke_test`, `get_cron_job_health`, `get_db_rollback_rate`, `get_rollback_rate_per_min`, `get_wal_generation_rate`, `internal.test_partition_automation`, `detect_slow_queries_and_alert`, `internal.detect_slo_breach_and_alert`, `collections_fill_workspace`, `explain_query_plan`, `log_ingestion_event`, `snapshot_note_version` … +30 |
@@ -811,7 +819,7 @@ Middleware matcher (Next.js): nenhum
 ## Multi-tenancy
 
 - Chave de tenant: **`workspace_id`** presente em 261 tabela(s): `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates`, `evaluation_runs`, `workspace_secrets`, `oracle_history`, `collections`, `documents`, `tool_integrations`, `tool_policies`, `workflows`, `workflow_steps`, `evaluation_datasets`, `test_cases`, `environments`, `sessions`, `session_traces`, `guardrail_policies`, `alerts`, `usage_records`, `budgets`, `agent_memories`, `model_pricing`, `workflow_runs`, `workflow_step_runs`, `deploy_connections`, `alert_rules`, `prompt_ab_tests`, `consent_records`, `data_deletion_requests`, `agent_versions`, `finetune_jobs`, `hf_config`, `rate_limit_logs`, `api_keys`, `security_events`, `roles`, `permissions`, `role_permissions`, `agent_permissions`, `mcp_servers`, `agent_skills`, `skill_registry`, `agent_installed_skills`, `workflow_executions`, `workflow_checkpoints`, `workflow_handoffs`, `cron_schedules`, `cron_schedule_executions`, `webhook_endpoints`, `webhook_events`, `dead_letter_queue`, `credential_vault`, `credential_audit_logs`, `notification_templates`, `automation_templates`, `installed_templates`, `execution_history`, `connector_registry`, `connector_instances`, `task_queues`, `queue_items`, `batch_jobs`, `agent_routing_config`, `bitrix24_webhook_events`, `whatsapp_webhook_events`, `ip_whitelist`, `geo_allowed_countries`, `access_blocked_log`, `help_centers`, `kb_articles`, `kb_article_versions`, `kb_translations`, `kb_query_gaps`, `forum_threads`, `forum_posts`, `automation_rules`, `automation_logs`, `agent_experiments`, `agent_experiment_runs`, `agent_eval_datasets`, `agent_eval_runs`, `agent_eval_results`, `agent_workflows`, `agent_workflow_runs`, `replay_forks`, `code_executions`, `skill_marketplace_meta`, `skill_purchases`, `skill_reviews`, `creator_payouts`, `prompt_experiments`, `prompt_experiment_runs`, `voice_sessions`, `browser_sessions`, `agent_graphs`, `graph_executions`, `chaos_experiments`, `synthetic_checks`, `synthetic_results`, `cost_baselines`, `cost_alerts`, `workspace_budgets`, `budget_events`, `game_days`, `incident_playbooks`, `incident_runs`, `oncall_schedule`, `dr_drills`, `dr_snapshots`, `dr_restore_logs`, `postmortems`, `postmortem_action_items`, `compliance_frameworks`, `compliance_controls`, `compliance_reports`, `compliance_evidence`, `sbom_snapshots`, `sbom_components`, `vulnerability_findings`, `managed_secrets`, `pentest_engagements`, `pentest_findings`, `risk_register`, `vendors`, `vendor_assessments`, `vendor_documents`, `business_systems`, `bcp_test_runs`, `change_requests`, `change_approvals`, `freeze_windows`, `ir_playbooks`, `ir_playbook_steps`, `ir_tabletop_exercises`, `assets`, `asset_audits`, `workspace_member_emails`, `oncall_schedule_emails`, `knowledge_entities`, `knowledge_relations`, `agent_memories_v2`, `entity_resolution_logs`, `audit_log`, `agent_traces`, `audit_log_v2`, `trace_events_v2`, `idempotency_keys`, `audit_events`, `security_alerts`, `retention_job_runs`, `user_research_configs`, `openclaw_deployments`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `openclaw_events`, `openclaw_agent_templates`, `slack_workspace_config`, `slack_channel_routes`, `slack_user_cache`, `slack_agent_notifications`, `slack_rag_sources`, `slack_bot_bindings`, `slack_dispatch_dlq`, `document_ingestions`, `citation_telemetry`, `notebook_notes`, `knowledge_links`, `notebook_podcasts`, `notebook_canvases`, `notebook_note_templates`, `notebook_note_versions`, `data_subject_requests`, `data_processing_register`, `personal_data_inventory`, `data_breach_log`, `lgpd_settings`, `data_retention_policies`, `account_lockouts`, `ip_rate_limits`, `crm_companies`, `crm_contacts`, `crm_pipelines`, `crm_stages`, `crm_deals`, `crm_activities`, `crm_icp_profiles`, `crm_cadences`, `crm_cadence_steps`, `crm_cadence_enrollments`, `crm_cadence_runs`, `webhook_delivery_logs`, `eval_runs`, `traces`, `spans`, `skill_harvest_candidates`, `template_skill_links`, `chat_threads`, `chat_messages`, `skill_harvest_checkpoints`, `forensic_snapshots`, `mcp_tools`, `agent_configs`, `audit_log_old`, `audit_log_v2_2026_09`, `audit_log_v2_2026_10`, `audit_log_v2_2026_11`, `audit_log_v2_2026_12`, `audit_log_v2_2027_01`, `audit_log_v2_2027_02`, `audit_log_v2_2027_03`, `audit_log_v2_2027_04`, `audit_log_v2_2027_05`, `audit_log_v2_2027_06`, `audit_log_v2_2027_07`, `audit_log_v2_2027_08`, `audit_log_v2_2027_09`, `audit_log_v2_2027_10`, `audit_log_v2_2027_11`, `audit_log_v2_2027_12`, `bitrix`, `skill_harvest_runs_old`, `skill_reclassification_reviews_old`, `skill_registry_old`, `trace_events_v2_2026_09`, `trace_events_v2_2026_10`, `trace_events_v2_2026_11`, `trace_events_v2_2026_12`, `trace_events_v2_2027_01`, `trace_events_v2_2027_02`, `trace_events_v2_2027_03`, `trace_events_v2_2027_04`, `trace_events_v2_2027_05`, `trace_events_v2_2027_06`, `trace_events_v2_2027_07`, `trace_events_v2_2027_08`, `trace_events_v2_2027_09`, `trace_events_v2_2027_10`, `trace_events_v2_2027_11`, `trace_events_v2_2027_12`, `user_filter_preferences_old`, `audit_log_safe`, `knowledge_graph_health`, `knowledge_graph_health_v`, `llm_cost_by_caller`, `oncall_schedule_safe`, `slack_dispatch_health`, `slack_dlq_stats`, `usage_records_cost_safe`, `workspace_members_directory`, `workspace_members_public`, `workspace_members_safe`
-- Cobertura: 86% das tabelas. Tabelas SEM a chave (verificar isolamento): `trace_events`, `rate_limit_entries`, `user_2fa`, `game_day_events`, `game_day_scorecards`, `secret_rotation_events`, `risk_review_events`, `user_filter_preferences`, `restore_field_presets`, `pg_net_smoke_runs`, `internal.index_usage_snapshots`, `internal.query_stats_snapshots`, `internal.table_activity_snapshots`, `internal.query_perf_baseline`, `internal.query_perf_snapshots`, `internal.rollback_snapshots`, `internal.wal_snapshots`, `slack_event_dedupe`, `internal.db_health_samples`, `internal.detector_slo_state`, `document_ingestion_events`, `internal.cron_tokens`, `internal.partitioned_families`, `skill_harvest_runs`, `skill_reclassification_reviews`, `agent_traces_v2`, `platform_admins`, `semantic_dictionary`, `agent_daily_metrics`, `agent_memories_v`, `agent_traces_v`, `forum_posts_public`, `forum_posts_safe`, `forum_threads_public`, `forum_threads_safe`, `skill_registry_safe`, `slo_metrics_hourly`, `trace_events_v`
+- Cobertura: 86% das tabelas. Tabelas SEM a chave (verificar isolamento): `trace_events`, `rate_limit_entries`, `user_2fa`, `game_day_events`, `game_day_scorecards`, `secret_rotation_events`, `risk_review_events`, `user_filter_preferences`, `restore_field_presets`, `pg_net_smoke_runs`, `internal.index_usage_snapshots`, `internal.query_stats_snapshots`, `internal.table_activity_snapshots`, `internal.query_perf_baseline`, `internal.query_perf_snapshots`, `internal.rollback_snapshots`, `internal.wal_snapshots`, `slack_event_dedupe`, `internal.db_health_samples`, `internal.detector_slo_state`, `document_ingestion_events`, `internal.cron_tokens`, `internal.partitioned_families`, `skill_harvest_runs`, `skill_reclassification_reviews`, `agent_traces_v2`, `platform_admins`, `rate_limit_hits`, `semantic_dictionary`, `agent_daily_metrics`, `agent_memories_v`, `agent_traces_v`, `forum_posts_public`, `forum_posts_safe`, `forum_threads_public`, `forum_threads_safe`, `skill_registry_safe`, `slo_metrics_hourly`, `trace_events_v`
 
 ## Soft delete (registros 'apagados' continuam na tabela — filtre!)
 
@@ -1072,6 +1080,7 @@ Middleware matcher (Next.js): nenhum
 | `agent_traces_v2` | `created_at` |
 | `mcp_tools` | `created_at`, `updated_at` |
 | `platform_admins` | `created_at` |
+| `rate_limit_hits` | `created_at` |
 | `agent_configs` | `created_at`, `created_by`, `updated_at` |
 | `audit_log_old` | `created_at`, `updated_at` |
 | `audit_log_v2_2026_09` | `created_at` |

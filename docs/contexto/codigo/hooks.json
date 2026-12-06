@@ -246,7 +246,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 206,
+   "linhas": 235,
    "dominio": "contexts",
    "tabelas": [
     "user_roles"
@@ -258,26 +258,24 @@
    ],
    "edges": [],
    "hooks_internos": [
+    "useCallback",
     "useContext",
     "useEffect",
+    "useMemo",
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 38,
+   "usado_por": 34,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/agents/CreateAgentWizard.tsx",
     "src/components/agents/wizard/QuickCreateWizard.tsx",
     "src/components/layout/AppLayout.tsx",
     "src/components/layout/AppSidebar.tsx",
-    "src/components/layout/AuthGuard.tsx",
     "src/components/rbac/ProtectedRoute.tsx",
     "src/components/security/TwoFactorChallengeGate.tsx",
-    "src/components/shared/BudgetEventsMounter.tsx",
-    "src/components/shared/CostAnomalyAlertsMounter.tsx",
     "src/components/shared/HealthAlertsMounter.tsx",
-    "src/components/shared/IncidentRunsMounter.tsx",
-    "src/components/shared/SyntheticAlertsMounter.tsx",
+    "src/components/shared/RealtimeAlertsMounter.tsx",
     "src/hooks/use-workflow-persistence.ts",
     "src/hooks/use2FA.ts",
     "src/hooks/useCurrentWorkspace.ts",
@@ -294,9 +292,13 @@
     "src/pages/DashboardPage.tsx",
     "src/pages/IRPlaybooksPage.tsx",
     "src/pages/IncidentPlaybooksPage.tsx",
-    "src/pages/OncallPage.tsx"
+    "src/pages/OncallPage.tsx",
+    "src/pages/PentestFindingsPage.tsx",
+    "src/pages/PentestPage.tsx",
+    "src/pages/PublicForumPage.tsx",
+    "src/pages/ResetPasswordPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/index.ts",
@@ -347,6 +349,7 @@
     "src/components/agent-builder/modules/EvalsModule.tsx",
     "src/components/agent-builder/modules/OrchestratorModule.tsx",
     "src/components/agents/traces/AgentContextPanel.tsx",
+    "src/components/automation/AutomationRulesPanel.tsx",
     "src/components/dashboard/BudgetWidget.tsx",
     "src/components/security/AccessControlPanel.tsx",
     "src/components/settings/HuggingFaceTab.tsx",
@@ -357,7 +360,6 @@
     "src/pages/AgentSessionsPage.tsx",
     "src/pages/AgentWorkflowsPage.tsx",
     "src/pages/AgentsPage.tsx",
-    "src/pages/AutomationsPage.tsx",
     "src/pages/BCPTestRunsPage.tsx",
     "src/pages/BudgetSettingsPage.tsx",
     "src/pages/BudgetsPage.tsx",
@@ -391,12 +393,13 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/agents/traces/ReplayDialog.tsx",
     "src/components/agents/wizard/quickSteps/AgentLivePreviewCard.tsx",
     "src/components/chat/AgentListPane.tsx",
     "src/components/datahub/DataBrowser.tsx",
+    "src/hooks/useCostEstimate.ts",
     "src/hooks/useGlobalSearch.ts",
     "src/pages/AgentTracesPage.tsx",
     "src/pages/CrmPage.tsx"
@@ -429,7 +432,7 @@
    "hooks_exportados": [
     "useKeyboardShortcuts"
    ],
-   "linhas": 41,
+   "linhas": 55,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -442,7 +445,7 @@
    "usado_por_arquivos": [
     "src/components/layout/AppLayout.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/use-mobile.tsx",
@@ -582,7 +585,7 @@
    "hooks_exportados": [
     "useWorkflowPersistence"
    ],
-   "linhas": 272,
+   "linhas": 263,
    "dominio": "hooks",
    "tabelas": [
     "workflow_steps",
@@ -830,7 +833,7 @@
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
-    "src/pages/AutomationsPage.tsx"
+    "src/components/automation/AutomationRulesPanel.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -884,7 +887,7 @@
    "hooks_exportados": [
     "useCostEstimate"
    ],
-   "linhas": 124,
+   "linhas": 135,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -892,6 +895,7 @@
     "cost-calculator"
    ],
    "hooks_internos": [
+    "useDebounce",
     "useEffect"
    ],
    "canais_realtime": [],
@@ -903,7 +907,7 @@
     "src/components/agents/wizard/quickSteps/QuickAgentTestPanel.tsx",
     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useCurationRealtime.ts",
@@ -1030,7 +1034,7 @@
    "hooks_exportados": [
     "useGuardrails"
    ],
-   "linhas": 36,
+   "linhas": 74,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -1044,7 +1048,7 @@
    "usado_por_arquivos": [
     "src/components/agent-builder/modules/GuardrailsModule.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useHfConfig.ts",
@@ -1313,14 +1317,15 @@
    "hooks_exportados": [
     "useSLOAlerts"
    ],
-   "linhas": 72,
+   "linhas": 88,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useAuth",
-    "useEffect"
+    "useEffect",
+    "useNavigate"
    ],
    "canais_realtime": [],
    "usado_por": 1,
@@ -1334,7 +1339,7 @@
    "hooks_exportados": [
     "useStreamingResponse"
    ],
-   "linhas": 314,
+   "linhas": 404,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -1350,7 +1355,7 @@
     "src/hooks/index.ts",
     "src/pages/ChatWithAgentPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useTracesData.ts",
@@ -1516,7 +1521,7 @@
     "useDeleteCanvas",
     "useUpdateCanvas"
    ],
-   "linhas": 166,
+   "linhas": 176,
    "dominio": "services",
    "tabelas": [
     "notebook_canvases"
@@ -1569,7 +1574,7 @@
     "useGeneratePodcast",
     "useNotebookPodcasts"
    ],
-   "linhas": 108,
+   "linhas": 119,
    "dominio": "services",
    "tabelas": [
     "notebook_podcasts"
@@ -1597,7 +1602,7 @@
     "useNotebooks",
     "useUpdateNotebook"
    ],
-   "linhas": 243,
+   "linhas": 254,
    "dominio": "services",
    "tabelas": [
     "collections",
@@ -1634,7 +1639,7 @@
     "useOutgoingLinks",
     "useUpdateNote"
    ],
-   "linhas": 372,
+   "linhas": 432,
    "dominio": "services",
    "tabelas": [
     "documents",
@@ -1682,7 +1687,7 @@
     "src/services/relatedNotesService.ts",
     "src/services/vaultSyncService.ts"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/services/noteTemplatesService.ts",
@@ -1692,7 +1697,7 @@
     "useTemplates",
     "useUpdateTemplate"
    ],
-   "linhas": 218,
+   "linhas": 227,
    "dominio": "services",
    "tabelas": [
     "notebook_note_templates",
@@ -1767,7 +1772,7 @@
    "hooks_exportados": [
     "useAgentBuilderStore"
    ],
-   "linhas": 633,
+   "linhas": 690,
    "dominio": "stores",
    "tabelas": [
     "agent_versions",
@@ -1810,7 +1815,7 @@
     "src/pages/AgentBuilder.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/stores/agentDrilldownStore.ts",
@@ -1941,7 +1946,7 @@
    "hooks_exportados": [
     "useOracleStore"
    ],
-   "linhas": 292,
+   "linhas": 344,
    "dominio": "stores",
    "tabelas": [],
    "rpcs": [],
@@ -1966,7 +1971,7 @@
     "src/pages/OraclePage.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/stores/uiStore.ts",

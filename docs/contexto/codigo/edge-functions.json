@@ -5,9 +5,11 @@
  "total": 88,
  "verify_jwt_false": [
   "bitrix24-webhook",
+  "cron-executor",
   "openclaw-webhook",
   "rag-embed-backfill",
   "slack-agent-notify",
+  "slack-dlq-retry",
   "slack-events-webhook",
   "webhook-receiver",
   "whatsapp-router",
@@ -36,6 +38,7 @@
   "supabase/functions/_shared/mod.ts",
   "supabase/functions/_shared/otel-edge.ts",
   "supabase/functions/_shared/otel.ts",
+  "supabase/functions/_shared/rate-limiter-db.ts",
   "supabase/functions/_shared/rate-limiter.ts",
   "supabase/functions/_shared/requireEnv.ts",
   "supabase/functions/_shared/retry.test.ts",
@@ -55,7 +58,7 @@
    "nome": "a2a-server",
    "entrada": "supabase/functions/a2a-server/index.ts",
    "arquivos": 1,
-   "linhas": 326,
+   "linhas": 323,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -158,7 +161,7 @@
    "nome": "agent-workflow-runner",
    "entrada": "supabase/functions/agent-workflow-runner/index.ts",
    "arquivos": 1,
-   "linhas": 279,
+   "linhas": 292,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -198,7 +201,7 @@
    "nome": "audio-transcribe",
    "entrada": "supabase/functions/audio-transcribe/index.ts",
    "arquivos": 1,
-   "linhas": 105,
+   "linhas": 102,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -262,7 +265,7 @@
    "nome": "bitrix24-api",
    "entrada": "supabase/functions/bitrix24-api/index.ts",
    "arquivos": 1,
-   "linhas": 69,
+   "linhas": 66,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -291,7 +294,7 @@
    "nome": "bitrix24-oauth",
    "entrada": "supabase/functions/bitrix24-oauth/index.ts",
    "arquivos": 1,
-   "linhas": 138,
+   "linhas": 246,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -304,6 +307,7 @@
     "BITRIX24_CLIENT_ID",
     "BITRIX24_CLIENT_SECRET",
     "BITRIX24_DOMAIN",
+    "BITRIX24_STATE_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -324,7 +328,7 @@
    "nome": "bitrix24-webhook",
    "entrada": "supabase/functions/bitrix24-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 430,
+   "linhas": 429,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -344,8 +348,7 @@
    "usa_shared": [
     "cors.ts",
     "crmNormalize.ts",
-    "mod.ts",
-    "webhookSignature.ts"
+    "mod.ts"
    ],
    "chamada_pelo_front": [
     "src/services/bitrix24WebhookService.ts"
@@ -470,7 +473,7 @@
    "nome": "cerebro-query",
    "entrada": "supabase/functions/cerebro-query/index.ts",
    "arquivos": 1,
-   "linhas": 309,
+   "linhas": 328,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -545,7 +548,7 @@
    "nome": "computer-use-execute",
    "entrada": "supabase/functions/computer-use-execute/index.ts",
    "arquivos": 1,
-   "linhas": 169,
+   "linhas": 188,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -578,7 +581,7 @@
    "nome": "cost-calculator",
    "entrada": "supabase/functions/cost-calculator/index.ts",
    "arquivos": 1,
-   "linhas": 111,
+   "linhas": 112,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -609,7 +612,7 @@
    "nome": "crm-bitrix-sync",
    "entrada": "supabase/functions/crm-bitrix-sync/index.ts",
    "arquivos": 1,
-   "linhas": 196,
+   "linhas": 193,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -642,7 +645,7 @@
    "nome": "crm-cadence-runner",
    "entrada": "supabase/functions/crm-cadence-runner/index.ts",
    "arquivos": 1,
-   "linhas": 481,
+   "linhas": 480,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -685,7 +688,7 @@
    "nome": "crm-enrich",
    "entrada": "supabase/functions/crm-enrich/index.ts",
    "arquivos": 1,
-   "linhas": 449,
+   "linhas": 469,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -718,7 +721,7 @@
    "entrada": "supabase/functions/cron-executor/index.ts",
    "arquivos": 1,
    "linhas": 335,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -835,7 +838,7 @@
    "nome": "doc-ocr",
    "entrada": "supabase/functions/doc-ocr/index.ts",
    "arquivos": 1,
-   "linhas": 124,
+   "linhas": 121,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -865,7 +868,7 @@
    "nome": "doc-parse",
    "entrada": "supabase/functions/doc-parse/index.ts",
    "arquivos": 1,
-   "linhas": 670,
+   "linhas": 686,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -906,7 +909,7 @@
    "nome": "doc-rechunk",
    "entrada": "supabase/functions/doc-rechunk/index.ts",
    "arquivos": 1,
-   "linhas": 247,
+   "linhas": 245,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -975,7 +978,7 @@
    "nome": "eval-engine-v2",
    "entrada": "supabase/functions/eval-engine-v2/index.ts",
    "arquivos": 1,
-   "linhas": 324,
+   "linhas": 322,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1050,7 +1053,7 @@
    "nome": "geo-code",
    "entrada": "supabase/functions/geo-code/index.ts",
    "arquivos": 2,
-   "linhas": 380,
+   "linhas": 388,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1119,7 +1122,7 @@
    "nome": "graph-execute",
    "entrada": "supabase/functions/graph-execute/index.ts",
    "arquivos": 1,
-   "linhas": 315,
+   "linhas": 333,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1154,7 +1157,7 @@
    "nome": "guardrails-engine",
    "entrada": "supabase/functions/guardrails-engine/index.ts",
    "arquivos": 1,
-   "linhas": 334,
+   "linhas": 331,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1171,16 +1174,18 @@
     "mod.ts"
    ],
    "chamada_pelo_front": [],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "llm-gateway"
+   ],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
    "nome": "guardrails-ml",
    "entrada": "supabase/functions/guardrails-ml/index.ts",
    "arquivos": 1,
-   "linhas": 199,
+   "linhas": 196,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1206,7 +1211,7 @@
    "nome": "health-check",
    "entrada": "supabase/functions/health-check/index.ts",
    "arquivos": 1,
-   "linhas": 73,
+   "linhas": 75,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1266,7 +1271,7 @@
    "nome": "image-analysis",
    "entrada": "supabase/functions/image-analysis/index.ts",
    "arquivos": 1,
-   "linhas": 106,
+   "linhas": 103,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1299,7 +1304,7 @@
    "nome": "incident-orchestrator",
    "entrada": "supabase/functions/incident-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 188,
+   "linhas": 187,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1444,7 +1449,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 9,
-   "linhas": 2080,
+   "linhas": 2171,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1476,7 +1481,6 @@
     "ENABLE_OUTPUT_TOXICITY",
     "ENABLE_PII_ML",
     "ENABLE_TOXICITY_CHECK",
-    "HERMES_API_KEY",
     "HERMES_BASE_URL",
     "HF_API_TOKEN",
     "OPENROUTER_API_KEY",
@@ -1484,11 +1488,12 @@
     "SUPABASE_URL"
    ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "guardrails-engine"
+   ],
    "hosts_externos": [
     "ai.gateway.lovable.dev",
     "api.anthropic.com",
-    "api.hermes.ai",
     "api.lovable.dev",
     "api.openai.com",
     "generativelanguage.googleapis.com",
@@ -1597,7 +1602,7 @@
    "nome": "nlp-pipeline",
    "entrada": "supabase/functions/nlp-pipeline/index.ts",
    "arquivos": 1,
-   "linhas": 241,
+   "linhas": 238,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1659,7 +1664,7 @@
    "nome": "notification-sender",
    "entrada": "supabase/functions/notification-sender/index.ts",
    "arquivos": 1,
-   "linhas": 316,
+   "linhas": 344,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1778,7 +1783,7 @@
    "nome": "oracle-council",
    "entrada": "supabase/functions/oracle-council/index.ts",
    "arquivos": 1,
-   "linhas": 473,
+   "linhas": 495,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1811,7 +1816,7 @@
    "nome": "oracle-research",
    "entrada": "supabase/functions/oracle-research/index.ts",
    "arquivos": 1,
-   "linhas": 367,
+   "linhas": 488,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1992,7 +1997,7 @@
    "nome": "rag-embed-backfill",
    "entrada": "supabase/functions/rag-embed-backfill/index.ts",
    "arquivos": 1,
-   "linhas": 344,
+   "linhas": 526,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2002,7 +2007,10 @@
     "chunks",
     "documents"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "rag_embed_pending_chunks",
+    "rag_embed_pending_memories"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [
@@ -2014,7 +2022,9 @@
     "callerIdentity.ts",
     "mod.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/components/metrics/EmbeddingCoverageCard.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
@@ -2024,7 +2034,7 @@
    "nome": "rag-embed-v2",
    "entrada": "supabase/functions/rag-embed-v2/index.ts",
    "arquivos": 2,
-   "linhas": 376,
+   "linhas": 383,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2279,7 +2289,7 @@
    "nome": "skill-classify-llm",
    "entrada": "supabase/functions/skill-classify-llm/index.ts",
    "arquivos": 2,
-   "linhas": 504,
+   "linhas": 544,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2312,14 +2322,16 @@
    "nome": "skill-describe-llm",
    "entrada": "supabase/functions/skill-describe-llm/index.ts",
    "arquivos": 1,
-   "linhas": 402,
+   "linhas": 436,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [],
-   "rpcs": [],
+   "rpcs": [
+    "check_budget"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],
@@ -2340,7 +2352,7 @@
    "nome": "skill-harvester",
    "entrada": "supabase/functions/skill-harvester/index.ts",
    "arquivos": 4,
-   "linhas": 2021,
+   "linhas": 2020,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2485,8 +2497,8 @@
    "nome": "slack-dlq-retry",
    "entrada": "supabase/functions/slack-dlq-retry/index.ts",
    "arquivos": 1,
-   "linhas": 173,
-   "verify_jwt": true,
+   "linhas": 179,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -2618,7 +2630,7 @@
    "nome": "smart-model-router",
    "entrada": "supabase/functions/smart-model-router/index.ts",
    "arquivos": 1,
-   "linhas": 195,
+   "linhas": 192,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2644,7 +2656,7 @@
    "nome": "smolagent-runtime",
    "entrada": "supabase/functions/smolagent-runtime/index.ts",
    "arquivos": 1,
-   "linhas": 853,
+   "linhas": 886,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2723,13 +2735,15 @@
    "nome": "test-runner",
    "entrada": "supabase/functions/test-runner/index.ts",
    "arquivos": 4,
-   "linhas": 1672,
+   "linhas": 1747,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "agents"
+    "agents",
+    "evaluation_runs",
+    "test_cases"
    ],
    "rpcs": [],
    "env": [
@@ -2758,7 +2772,7 @@
    "nome": "text-to-speech",
    "entrada": "supabase/functions/text-to-speech/index.ts",
    "arquivos": 1,
-   "linhas": 93,
+   "linhas": 90,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2791,7 +2805,7 @@
    "nome": "validate-access",
    "entrada": "supabase/functions/validate-access/index.ts",
    "arquivos": 1,
-   "linhas": 206,
+   "linhas": 203,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2823,7 +2837,7 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 228,
+   "linhas": 241,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2887,7 +2901,7 @@
    "nome": "voice-synthesize",
    "entrada": "supabase/functions/voice-synthesize/index.ts",
    "arquivos": 1,
-   "linhas": 157,
+   "linhas": 175,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2919,7 +2933,7 @@
    "nome": "voice-transcribe",
    "entrada": "supabase/functions/voice-transcribe/index.ts",
    "arquivos": 1,
-   "linhas": 138,
+   "linhas": 163,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2950,7 +2964,7 @@
    "nome": "webhook-receiver",
    "entrada": "supabase/functions/webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 263,
+   "linhas": 266,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3135,7 +3149,7 @@
    "nome": "workflow-engine-v2",
    "entrada": "supabase/functions/workflow-engine-v2/index.ts",
    "arquivos": 1,
-   "linhas": 540,
+   "linhas": 537,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

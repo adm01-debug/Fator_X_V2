@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b5a3669a6` · branch `main` · 2026-12-04 21:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `524bfa0b03` · branch `main` · 2026-12-06 00:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -205,11 +205,12 @@
 | `postmortem_action_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `postmortems` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
 | `prompt_ab_tests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `prompt_experiment_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
+| `prompt_experiment_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `prompt_experiments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
 | `prompt_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `queue_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
 | `rate_limit_entries` | Armazena timestamps de requests para rate limiting distribuído | 4 colunas | migration |
+| `rate_limit_hits` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `rate_limit_logs` | Rate limit events for abuse detection. Auto-cleanup recommended after 30 days. | 16 colunas | migration |
 | `replay_forks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
 | `restore_field_presets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
@@ -306,8 +307,7 @@
 | `workspace_member_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `workspace_members` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `workspace_members_directory` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | types.ts |
-| `workspace_members_public` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | types.ts |
-| … +283 linhas — lista completa em `context.json` | | | |
+| … +284 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -319,6 +319,8 @@ _nenhum item encontrado_
 
 | Tipo | Problema | Onde |
 |---|---|---|
+| status | valor `unavailable` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agent-builder/modules/GuardrailsModule.tsx`<br>`escreve:src/hooks/useGuardrails.ts` |
+| status | valor `allowed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agent-builder/modules/GuardrailsModule.tsx`<br>`escreve:src/hooks/useGuardrails.ts` |
 | status | valor `passed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agent-builder/modules/TestingModule.tsx`<br>`compara:src/pages/ComplianceReportsPage.tsx` |
 | status | valor `only-a` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/traces/CompareTracesSheet.tsx`<br>`escreve:src/components/agents/traces/CompareTracesSheet.tsx` |
 | status | valor `only-b` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/traces/CompareTracesSheet.tsx` |
@@ -332,14 +334,15 @@ _nenhum item encontrado_
 | status | valor `Ok` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
 | status | valor `err` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/integrations/Bitrix24ApiTester.tsx` |
 | status | valor `compliant` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/ComplianceFrameworks.tsx` |
-| status | valor `CHANNEL_ERROR` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/shared/IncidentRunsMounter.tsx`<br>`compara:src/hooks/useCurationRealtime.ts` |
+| status | valor `CHANNEL_ERROR` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/shared/RealtimeAlertsMounter.tsx`<br>`compara:src/hooks/useCurationRealtime.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/skills/SkillClassificationEfficacyCard.tsx`<br>`compara:src/hooks/useAutomation.ts`<br>`compara:supabase/functions/doc-parse/index.ts`<br>`compara:supabase/functions/oracle-council/index.ts` |
 | status | valor `noop` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`escreve:supabase/functions/doc-rechunk/index.ts` |
+| status | valor `blocked` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useGuardrails.ts` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/skills/observability.ts` |
 | status | valor `erro` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/skills/observability.ts` |
 | status | valor `vazio` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/skills/promptEvidenceLedger.ts` |
 | status | valor `breakpoint` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AgentDebuggerPage.tsx`<br>`escreve:src/pages/AgentDebuggerPage.tsx` |
-| status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AgentDebuggerPage.tsx`<br>`escreve:src/pages/AgentDebuggerPage.tsx` |
+| status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/AgentDebuggerPage.tsx` |
 | status | valor `stable` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CanaryDeploymentsPage.tsx`<br>`escreve:src/pages/CanaryDeploymentsPage.tsx` |
 | status | valor `canary` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CanaryDeploymentsPage.tsx`<br>`escreve:src/pages/CanaryDeploymentsPage.tsx` |
 | status | valor `Nominal` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/SettingsPage.tsx`<br>`escreve:src/pages/DashboardPage.tsx`<br>`escreve:src/pages/SettingsPage.tsx` |
@@ -413,6 +416,8 @@ _nenhum item encontrado_
 | tabela | tabela `tabela` usada no código não existe nas migrations/types do repo | `scripts/ci/gerar-matriz-edge-tabela.mjs`<br>`scripts/inventario/gerar-banco.mjs`<br>`scripts/inventario/gerar-repo.mjs`<br>`src/test/schema-contract.test.ts` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
+| tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.mjs`<br>`scripts/ci/unbounded-select-ratchet.unit.mjs` |
+| tabela | tabela `y` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | rls | `agent_daily_metrics`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/agentDailyMetricsService.ts` |
 | rls | `agents`: acessada do front (27 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
 | rls | `audit_log_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/auditLogService.ts` |
@@ -453,6 +458,7 @@ _nenhum item encontrado_
 | tenant | `skill_reclassification_reviews` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_traces_v2` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `platform_admins` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `rate_limit_hits` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `semantic_dictionary` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_daily_metrics` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_memories_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
@@ -465,6 +471,7 @@ _nenhum item encontrado_
 | tenant | `slo_metrics_hourly` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `trace_events_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | edge | edge function `dashboard-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
+| edge | edge function `edge-b` invocada mas não existe em supabase/functions/ | `scripts/ci/adr006-ratchet.unit.mjs` |
 | edge | edge function `fixture-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `ghost-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `inexistente` invocada mas não existe em supabase/functions/ | `scripts/ai-context/cenarios.mjs` |
@@ -492,6 +499,7 @@ _nenhum item encontrado_
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/supabaseExtended.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/adminCrudService.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/alertRulesService.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/notesService.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-scoring-service.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-service.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/fine-tuning-jobs.test.ts` |
@@ -504,7 +512,6 @@ _nenhum item encontrado_
 | segurança | função `is_user_locked_out` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260513175210_4dba7ebe-924a-4906-af1c-31e94145799f.sql` |
 | segurança | função `update_budget_on_usage` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | segurança | função `check_budget_alert` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| segurança | função `audit_trigger_fn` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260420000002_fix_audit_trigger_fn_v2.sql` |
 | segurança | função `user_has_permission` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260405000002_rbac_system.sql` |
 | segurança | função `auto_assign_admin_role` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20260405000002_rbac_system.sql` |
 | segurança | função `create_partition_if_not_exists` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
@@ -518,7 +525,7 @@ _nenhum item encontrado_
 - `chunks.embedding_status` tem valores ['done', 'failed', 'pending', 'processing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `vector_indexes.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `knowledge_bases.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `evaluation_runs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `evaluation_runs.status` tem valores ['completed', 'failed', 'queued', 'running'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `documents.status` tem valores ['failed', 'indexed', 'pending', 'processing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `workflows.status` tem valores ['active', 'archived', 'draft'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `workflow_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -655,7 +662,7 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 296/303 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
+- 297/304 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

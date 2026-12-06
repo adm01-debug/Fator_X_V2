@@ -11,6 +11,9 @@
   "scripts/ci/lint-ratchet.mjs": [
    "scripts/lib/seguranca-processo.mjs"
   ],
+  "scripts/db-drift-check.mjs": [
+   "scripts/ci/db-policy-tenant.mjs"
+  ],
   "scripts/edge-deploy/generate-manifest.mjs": [
    "scripts/edge-deploy/manifest-lib.mjs"
   ],
@@ -30,15 +33,12 @@
    "src/components/layout/AppLayout.tsx",
    "src/components/rbac/ProtectedRoute.tsx",
    "src/components/security/TwoFactorChallengeGate.tsx",
-   "src/components/shared/BudgetEventsMounter.tsx",
    "src/components/shared/ChaosBanner.tsx",
-   "src/components/shared/CostAnomalyAlertsMounter.tsx",
    "src/components/shared/ErrorBoundary.tsx",
    "src/components/shared/HealthAlertsMounter.tsx",
-   "src/components/shared/IncidentRunsMounter.tsx",
    "src/components/shared/PageLoading.tsx",
+   "src/components/shared/RealtimeAlertsMounter.tsx",
    "src/components/shared/SLOAlertsMounter.tsx",
-   "src/components/shared/SyntheticAlertsMounter.tsx",
    "src/components/ui/sonner.tsx",
    "src/components/ui/toaster.tsx",
    "src/components/ui/tooltip.tsx",
@@ -70,7 +70,6 @@
    "src/pages/AssetInventoryPage.tsx",
    "src/pages/AuthPage.tsx",
    "src/pages/AutomationCenterPage.tsx",
-   "src/pages/AutomationsPage.tsx",
    "src/pages/BCPPage.tsx",
    "src/pages/BCPTestRunsPage.tsx",
    "src/pages/BillingPage.tsx",
@@ -190,6 +189,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/admin/AuditTrailPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -289,6 +289,7 @@
    "src/types/dbRow.ts"
   ],
   "src/components/agent-builder/HandoffPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -413,6 +414,7 @@
   "src/components/agent-builder/modules/ObservabilityModule.tsx": [
    "src/components/agent-builder/ui/CollapsibleCard.tsx",
    "src/components/agent-builder/ui/index.ts",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -495,6 +497,7 @@
   "src/components/agent-builder/modules/SkillsModule.tsx": [
    "src/components/agent-builder/ui/index.ts",
    "src/components/shared/EmptyState.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/skills/SkillRecommendationsCard.tsx",
    "src/components/skills/SkillsPickerPanel.tsx",
    "src/components/ui/badge.tsx",
@@ -610,6 +613,7 @@
    "src/components/agent-builder/ui/ToggleField.tsx"
   ],
   "src/components/agents/A2ARegistry.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -654,6 +658,7 @@
    "src/types/agentTypes.ts"
   ],
   "src/components/agents/RecentCurationsPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -732,6 +737,7 @@
    "src/services/alertRulesService.ts"
   ],
   "src/components/agents/detail/AgentFailuresTable.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
@@ -747,6 +753,7 @@
    "src/components/charts/LightAreaChart.tsx",
    "src/components/charts/LightBarChart.tsx",
    "src/components/shared/MetricCard.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/services/agentsService.ts"
   ],
   "src/components/agents/detail/BehaviorImpactPanel.tsx": [
@@ -755,6 +762,7 @@
   ],
   "src/components/agents/detail/DayDrillDownDrawer.tsx": [
    "src/components/agents/detail/agentMetricsHelpers.ts",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/drawer.tsx",
    "src/components/ui/scroll-area.tsx",
@@ -806,6 +814,7 @@
    "src/services/agentsService.ts"
   ],
   "src/components/agents/detail/RestorePresetMenu.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
    "src/components/ui/input.tsx",
@@ -1288,6 +1297,7 @@
    "src/lib/validations/quickAgentSchema.ts"
   ],
   "src/components/agents/wizard/quickSteps/StepQuickSkills.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/skills/SkillRecommendationsCard.tsx",
    "src/components/skills/SkillsPickerPanel.tsx",
    "src/components/ui/badge.tsx",
@@ -1320,6 +1330,20 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/useAutomation.ts"
+  ],
+  "src/components/automation/AutomationRulesPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/use-data.ts",
+   "src/hooks/useAutomationRules.ts"
   ],
   "src/components/automation/AutomationTemplatesPanel.tsx": [
    "src/components/ui/badge.tsx",
@@ -1445,6 +1469,7 @@
    "src/services/costCalculatorService.ts"
   ],
   "src/components/billing/CostOptimizationPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/integrations/supabase/client.ts",
@@ -1636,6 +1661,7 @@
    "src/services/crmScoringService.ts"
   ],
   "src/components/dashboard/ActivityFeed.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/services/securityService.ts"
   ],
   "src/components/dashboard/BudgetWidget.tsx": [
@@ -1649,6 +1675,7 @@
    "src/services/costAnomalyService.ts"
   ],
   "src/components/dashboard/DashboardAlerts.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/lib/a11y.ts",
    "src/services/dashboardService.ts"
   ],
@@ -1726,11 +1753,13 @@
    "src/types/dbRow.ts"
   ],
   "src/components/datahub/DataHubHealthTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/datahubService.ts"
   ],
   "src/components/datahub/DataHubIdentityResolutionTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -1800,7 +1829,7 @@
    "src/components/ui/input.tsx",
    "src/config/datahub-columns.ts",
    "src/config/datahub-entities.ts",
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/types/dbRow.ts"
   ],
   "src/components/datahub/RecordSubComponents.tsx": [
@@ -1815,6 +1844,7 @@
    "src/lib/signedUrlCache.ts"
   ],
   "src/components/deployments/ApprovalQueuePanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -1912,6 +1942,7 @@
    "src/hooks/useAgentEvals.ts"
   ],
   "src/components/evaluations/EvaluationDatasetsPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -1925,6 +1956,7 @@
    "src/services/evaluationsService.ts"
   ],
   "src/components/evaluations/RAGASMetricsPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -1958,6 +1990,7 @@
    "src/services/securityService.ts"
   ],
   "src/components/integrations/Bitrix24WebhookPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -1970,6 +2003,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
    "src/lib/logger.ts",
+   "src/lib/mcp/mcpRegistry.ts",
    "src/lib/supabaseExtended.ts"
   ],
   "src/components/integrations/WhatsAppLiveConsole.tsx": [
@@ -1981,6 +2015,7 @@
    "src/services/whatsappWebhookService.ts"
   ],
   "src/components/integrations/WhatsAppWebhookPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -2097,10 +2132,6 @@
    "src/lib/logger.ts",
    "src/lib/utils.ts"
   ],
-  "src/components/layout/AuthGuard.tsx": [
-   "src/components/shared/PageLoading.tsx",
-   "src/contexts/AuthContext.tsx"
-  ],
   "src/components/lgpd/ConsentPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -2131,6 +2162,7 @@
    "src/components/ui/progress.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/components/metrics/KnowledgeGraphHealthCard.tsx": [
@@ -2154,6 +2186,7 @@
    "src/components/ui/select.tsx"
   ],
   "src/components/monitoring/AlertRulesPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/lib/validations/agentSchema.ts",
@@ -2191,6 +2224,7 @@
   "src/components/monitoring/TracingPanel.tsx": [
    "src/components/monitoring/LangfuseExporterDialog.tsx",
    "src/components/monitoring/SpanTreeView.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/services/monitoringService.ts"
   ],
@@ -2199,6 +2233,7 @@
    "src/components/ui/button.tsx"
   ],
   "src/components/openclaw/OpenclawStatusBadge.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/lib/utils.ts",
    "src/services/openclawDeployService.ts"
@@ -2234,6 +2269,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/lib/oracleExport.ts",
    "src/lib/researchConfig.ts",
    "src/services/llmGatewayService.ts"
   ],
@@ -2242,6 +2278,7 @@
    "src/stores/oracleStore.ts"
   ],
   "src/components/oracle/OracleAnalyticsPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/lib/oracleHistory.ts",
@@ -2328,6 +2365,7 @@
    "src/services/agentGraphService.ts"
   ],
   "src/components/prompts/CreateExperimentDialog.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
@@ -2375,6 +2413,7 @@
    "src/types/dbRow.ts"
   ],
   "src/components/routing/RoutingEventsMonitor.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/tabs.tsx",
@@ -2408,6 +2447,7 @@
    "src/services/searchService.ts"
   ],
   "src/components/security/AccessControlPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2424,6 +2464,7 @@
    "src/services/accountLockoutService.ts"
   ],
   "src/components/security/AuditLogSection.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/securityService.ts",
@@ -2434,6 +2475,7 @@
    "src/services/securityService.ts"
   ],
   "src/components/security/GuardrailPolicies.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -2447,6 +2489,7 @@
    "src/services/securityService.ts"
   ],
   "src/components/security/GuardrailsLibrary.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2490,6 +2533,7 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/components/security/SecurityEventsPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/useRBAC.ts",
@@ -2538,6 +2582,7 @@
   ],
   "src/components/settings/ApiKeysTab.tsx": [
    "src/components/rbac/index.ts",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
@@ -2546,6 +2591,7 @@
   ],
   "src/components/settings/EnvironmentsManager.tsx": [
    "src/components/rbac/index.ts",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
    "src/lib/agentService.ts",
@@ -2581,10 +2627,6 @@
   "src/components/shared/Breadcrumbs.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/shared/BudgetEventsMounter.tsx": [
-   "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts"
-  ],
   "src/components/shared/ChaosBanner.tsx": [
    "src/lib/agentService.ts",
    "src/services/chaosService.ts"
@@ -2593,6 +2635,7 @@
    "src/components/ui/badge.tsx"
   ],
   "src/components/shared/CommandPalette.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/command.tsx",
    "src/hooks/useGlobalSearch.ts",
    "src/integrations/supabase/externalClient.ts",
@@ -2600,10 +2643,6 @@
   ],
   "src/components/shared/ConfirmDialog.tsx": [
    "src/components/ui/alert-dialog.tsx"
-  ],
-  "src/components/shared/CostAnomalyAlertsMounter.tsx": [
-   "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts"
   ],
   "src/components/shared/DashboardSkeleton.tsx": [
    "src/components/ui/skeleton.tsx"
@@ -2623,11 +2662,6 @@
   "src/components/shared/HealthAlertsMounter.tsx": [
    "src/contexts/AuthContext.tsx",
    "src/services/healthAlertsService.ts"
-  ],
-  "src/components/shared/IncidentRunsMounter.tsx": [
-   "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts",
-   "src/lib/logger.ts"
   ],
   "src/components/shared/KeyboardShortcutsDialog.tsx": [
    "src/lib/a11y.ts"
@@ -2655,6 +2689,7 @@
    "src/lib/a11y.ts"
   ],
   "src/components/shared/NotificationsDrawer.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/sheet.tsx",
    "src/integrations/supabase/externalClient.ts",
@@ -2679,6 +2714,11 @@
   "src/components/shared/QueryErrorState.tsx": [
    "src/components/ui/button.tsx"
   ],
+  "src/components/shared/RealtimeAlertsMounter.tsx": [
+   "src/contexts/AuthContext.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
   "src/components/shared/SLOAlertsMounter.tsx": [
    "src/hooks/useSLOAlerts.ts"
   ],
@@ -2694,10 +2734,6 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/useStreamingResponse.ts"
-  ],
-  "src/components/shared/SyntheticAlertsMounter.tsx": [
-   "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts"
   ],
   "src/components/shared/SystemHealthBanner.tsx": [
    "src/components/ui/badge.tsx",
@@ -2825,6 +2861,7 @@
    "src/services/installCapLedgerService.ts"
   ],
   "src/components/skills/SkillLibraryInstallPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2946,9 +2983,19 @@
    "src/components/ui/tooltip.tsx",
    "src/services/skillRecommenderService.ts"
   ],
+  "src/components/skills/SkillSimulationPanel.tsx": [
+   "src/components/shared/EmptyState.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/table.tsx",
+   "src/lib/skills/skillsSimulation.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/skills/SkillsPickerPanel.tsx": [
    "src/components/shared/EmptyState.tsx",
    "src/components/shared/PageSkeleton.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
@@ -2987,6 +3034,7 @@
    "src/lib/skillComposer/skillDraft.ts"
   ],
   "src/components/slack/SlackAgentNotificationsPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -3001,6 +3049,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/components/slack/SlackBotBindingPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
@@ -3015,7 +3064,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/useCurrentWorkspace.ts",
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/components/slack/SlackHealthCard.tsx": [
@@ -3043,7 +3092,7 @@
   "src/components/slack/SlackTestBroadcastButton.tsx": [
    "src/components/ui/button.tsx",
    "src/hooks/useCurrentWorkspace.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/components/slo/DrilldownAuditPanel.tsx": [
    "src/components/ui/badge.tsx",
@@ -3110,6 +3159,7 @@
   ],
   "src/components/super-cerebro/DecayDetectionTab.tsx": [
    "src/components/rbac/index.ts",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/label.tsx",
@@ -3125,7 +3175,7 @@
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/slider.tsx",
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/signedUrlCache.ts"
   ],
   "src/components/super-cerebro/DocumentUploadTab.tsx": [
@@ -3146,10 +3196,12 @@
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/lib/citationHighlight.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/lib/sanitize.ts"
   ],
   "src/components/super-cerebro/EntityResolutionTab.tsx": [
    "src/components/rbac/index.ts",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/super-cerebro/MergeWizardDialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -3159,6 +3211,7 @@
    "src/services/entityResolutionService.ts"
   ],
   "src/components/super-cerebro/ExpertDiscoveryTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -3173,16 +3226,19 @@
    "src/services/documentIngestionService.ts"
   ],
   "src/components/super-cerebro/KnowledgeAreasTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/cerebroService.ts"
   ],
   "src/components/super-cerebro/KnowledgeGraphTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/super-cerebro/KnowledgeGraphSvg.tsx",
    "src/components/ui/button.tsx",
    "src/services/cerebroService.ts"
   ],
   "src/components/super-cerebro/KnowledgeHealthTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/cerebroService.ts"
@@ -3227,6 +3283,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/super-cerebro/OverviewTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/cerebroService.ts",
@@ -3248,6 +3305,7 @@
    "src/types/cerebroCitations.ts"
   ],
   "src/components/super-cerebro/TemporalGraphTab.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -3255,6 +3313,7 @@
    "src/services/temporalKnowledgeService.ts"
   ],
   "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -3270,7 +3329,7 @@
   "src/components/super-cerebro/notebook/AiStudio.tsx": [
    "src/components/super-cerebro/CitedMarkdown.tsx",
    "src/components/ui/button.tsx",
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/services/notesService.ts"
   ],
@@ -3430,6 +3489,7 @@
    "src/services/sketchService.ts"
   ],
   "src/components/super-cerebro/notebook/SourcesPanel.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
@@ -3756,6 +3816,7 @@
    "src/hooks/useWorkflowKeyboard.ts"
   ],
   "src/components/workflows/WorkflowHandoffVisualizer.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/services/agentHandoffService.ts",
@@ -3767,11 +3828,13 @@
    "src/components/ui/button.tsx"
   ],
   "src/components/workflows/WorkflowRunsHistory.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/services/workflowsService.ts"
   ],
   "src/components/workflows/WorkflowScheduler.tsx": [
    "src/components/shared/InfoHint.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
@@ -3780,6 +3843,7 @@
   ],
   "src/components/workflows/WorkflowSchedulerTab.tsx": [
    "src/components/shared/InfoHint.tsx",
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
@@ -3860,7 +3924,8 @@
    "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/integrations/supabase/types.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/services/workflowsService.ts"
   ],
   "src/hooks/use2FA.ts": [
    "src/contexts/AuthContext.tsx",
@@ -3871,7 +3936,7 @@
    "src/services/agentDailyMetricsService.ts"
   ],
   "src/hooks/useAgentEvals.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/hooks/useAgentExperiments.ts": [
    "src/integrations/supabase/client.ts",
@@ -3883,7 +3948,7 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/hooks/useAgentWorkflows.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/types/dbRow.ts"
   ],
   "src/hooks/useAutoE2EESync.ts": [
@@ -3899,13 +3964,14 @@
   ],
   "src/hooks/useAutomationRules.ts": [
    "src/hooks/use-toast.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/hooks/useBillingData.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/hooks/useCostEstimate.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/hooks/use-debounce.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/llmPricing.ts",
    "src/lib/logger.ts"
   ],
@@ -3925,9 +3991,10 @@
   ],
   "src/hooks/useGlobalSearch.ts": [
    "src/hooks/use-debounce.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/hooks/useGuardrails.ts": [
+   "src/lib/logger.ts",
    "src/services/guardrailsMLService.ts"
   ],
   "src/hooks/useHfConfig.ts": [
@@ -3965,7 +4032,7 @@
   ],
   "src/hooks/useSlackConfig.ts": [
    "src/hooks/useCurrentWorkspace.ts",
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/hooks/useStreamingResponse.ts": [
@@ -4043,7 +4110,7 @@
    "src/types/dbRow.ts"
   ],
   "src/lib/llmPricing.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/services/costCalculatorService.ts"
   ],
   "src/lib/logger.ts": [
@@ -4072,6 +4139,7 @@
    "src/types/agentTypes.ts"
   ],
   "src/lib/oracleExport.ts": [
+   "src/lib/downloadText.ts",
    "src/stores/oracleStore.ts"
   ],
   "src/lib/oracleHistory.ts": [
@@ -4100,7 +4168,6 @@
   "src/lib/routePrefetch.ts": [
    "src/pages/AIStudioPage.tsx",
    "src/pages/AdminPage.tsx",
-   "src/pages/AgentBuilder.tsx",
    "src/pages/AgentMetricsPage.tsx",
    "src/pages/AgentOrchestrationPage.tsx",
    "src/pages/AgentTemplatesPage.tsx",
@@ -4108,7 +4175,6 @@
    "src/pages/ApprovalQueuePage.tsx",
    "src/pages/AssetInventoryPage.tsx",
    "src/pages/AutomationCenterPage.tsx",
-   "src/pages/AutomationsPage.tsx",
    "src/pages/BCPPage.tsx",
    "src/pages/BillingPage.tsx",
    "src/pages/BrowserAgentPage.tsx",
@@ -4227,6 +4293,12 @@
   "src/lib/skills/queueFailureSummary.ts": [
    "src/lib/skills/llmClassificationQueue.ts"
   ],
+  "src/lib/skills/skillsSimulation.ts": [
+   "src/lib/skillComposer/skillDraft.ts",
+   "src/services/skillRecommenderService.ts",
+   "src/services/skillbookAuditService.ts",
+   "src/services/skillsRegistryService.ts"
+  ],
   "src/lib/slo/sloService.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -4300,7 +4372,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/pages/AdminPage.tsx": [
    "src/components/admin/AuditTrailPanel.tsx",
@@ -4642,6 +4714,7 @@
    "src/lib/validations/authSchemas.ts"
   ],
   "src/pages/AutomationCenterPage.tsx": [
+   "src/components/automation/AutomationRulesPanel.tsx",
    "src/components/automation/AutomationTemplatesPanel.tsx",
    "src/components/automation/BatchProcessorPanel.tsx",
    "src/components/automation/ConnectorRegistryPanel.tsx",
@@ -4653,21 +4726,6 @@
    "src/components/automation/WebhookManagerPanel.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/tabs.tsx"
-  ],
-  "src/pages/AutomationsPage.tsx": [
-   "src/components/shared/PageHeader.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/switch.tsx",
-   "src/components/ui/tabs.tsx",
-   "src/components/ui/textarea.tsx",
-   "src/hooks/use-data.ts",
-   "src/hooks/useAutomationRules.ts"
   ],
   "src/pages/BCPPage.tsx": [
    "src/components/ui/badge.tsx",
@@ -4919,6 +4977,7 @@
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/table.tsx",
@@ -5375,7 +5434,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/tabs.tsx",
-   "src/hooks/use-data.ts"
+   "src/hooks/use-data.ts",
+   "src/lib/downloadText.ts"
   ],
   "src/pages/MonitoringPage.tsx": [
    "src/components/charts/index.ts",
@@ -5573,6 +5633,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/progress.tsx",
@@ -5619,6 +5680,7 @@
    "src/types/dbRow.ts"
   ],
   "src/pages/PublicHelpCenterPage.tsx": [
+   "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -5871,6 +5933,7 @@
    "src/components/skills/SkillPipelineFlow.tsx",
    "src/components/skills/SkillPromptEvidenceLedgerCard.tsx",
    "src/components/skills/SkillPromptSimulator.tsx",
+   "src/components/skills/SkillSimulationPanel.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -5936,6 +5999,7 @@
    "src/components/ui/slider.tsx",
    "src/components/ui/textarea.tsx",
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/pages/SuperCerebroPage.tsx": [
@@ -6040,6 +6104,7 @@
    "src/components/integrations/Bitrix24Connect.tsx",
    "src/components/integrations/Bitrix24WebhookPanel.tsx",
    "src/components/integrations/MCPServerManager.tsx",
+   "src/components/integrations/WhatsAppLiveConsole.tsx",
    "src/components/integrations/WhatsAppWebhookPanel.tsx",
    "src/components/rbac/index.ts",
    "src/components/shared/PageHeader.tsx",
@@ -6048,6 +6113,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
+   "src/components/ui/dropdown-menu.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/progress.tsx",
@@ -6177,7 +6243,8 @@
    "src/components/ui/select.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
-   "src/hooks/use-data.ts"
+   "src/hooks/use-data.ts",
+   "src/lib/widget/escapeEmbed.ts"
   ],
   "src/pages/WorkflowsPage.tsx": [
    "src/components/rbac/AccessControl.tsx",
@@ -6198,7 +6265,7 @@
    "src/services/workflowsService.ts"
   ],
   "src/services/accessControlService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/accountLockoutService.ts": [
    "src/integrations/supabase/externalClient.ts",
@@ -6281,7 +6348,6 @@
    "src/services/agentTracesService.ts"
   ],
   "src/services/approvalService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/assetInventoryService.ts": [
@@ -6290,6 +6356,7 @@
   ],
   "src/services/audioService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/auditLogService.ts": [
@@ -6326,7 +6393,6 @@
    "src/lib/logger.ts"
   ],
   "src/services/browserAgentService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/budgetService.ts": [
@@ -6388,7 +6454,6 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/costCalculatorService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/services/types/costCalculatorTypes.ts"
@@ -6402,7 +6467,6 @@
    "src/services/types/credentialVaultTypes.ts"
   ],
   "src/services/crmCadenceService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
@@ -6415,7 +6479,6 @@
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/crmService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
@@ -6440,6 +6503,7 @@
   ],
   "src/services/datahubService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/deploymentsService.ts": [
@@ -6474,7 +6538,6 @@
    "src/lib/logger.ts"
   ],
   "src/services/evalEngineService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
@@ -6508,10 +6571,10 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/geoCodeService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/guardrailsMLService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/healthAlertsService.ts": [
@@ -6521,14 +6584,13 @@
    "src/stores/notificationStore.ts"
   ],
   "src/services/healthService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/hfConfigService.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/incidentService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/index.ts": [
@@ -6612,6 +6674,7 @@
    "src/hooks/useCurrentWorkspace.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/logger.ts",
    "src/services/llmGatewayService.ts",
    "src/services/types/knowledgeTypes.ts",
    "src/types/dbRow.ts"
@@ -6623,10 +6686,9 @@
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/lgpdService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/llmGatewayService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/tracing.ts",
@@ -6638,7 +6700,6 @@
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/memoryService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/middlewarePipelineService.ts": [
@@ -6647,7 +6708,7 @@
    "src/types/dbRow.ts"
   ],
   "src/services/modelRouterService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/monitoringService.ts": [
@@ -6657,7 +6718,7 @@
    "src/lib/logger.ts"
   ],
   "src/services/nlpPipelineService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/noteTemplatesService.ts": [
@@ -6672,13 +6733,11 @@
    "src/services/notesService.ts"
   ],
   "src/services/notebookPodcastsService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/signedUrlCache.ts"
   ],
   "src/services/notebookSearchService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/notebooksService.ts": [
@@ -6691,7 +6750,6 @@
    "src/lib/wikilink.ts"
   ],
   "src/services/notificationEngineService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
@@ -6699,7 +6757,7 @@
    "src/services/types/notificationTypes.ts"
   ],
   "src/services/openclawDeployService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/oracleService.ts": [
@@ -6710,7 +6768,7 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/pgNetSmokeService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/postmortemService.ts": [
    "src/integrations/supabase/client.ts",
@@ -6729,7 +6787,7 @@
    "src/services/types/queueManagerTypes.ts"
   ],
   "src/services/productMockupService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/progressiveSkillLoader.ts": [
@@ -6753,7 +6811,6 @@
    "src/lib/logger.ts"
   ],
   "src/services/queueManagerService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts",
@@ -6765,7 +6822,6 @@
    "src/data/quickAgentTemplates.ts"
   ],
   "src/services/ragPipelineService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
@@ -6798,14 +6854,13 @@
    "src/services/agentTestSimulationService.ts"
   ],
   "src/services/sbomService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/schemaDictionaryService.ts": [
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/searchService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/secretsRotationService.ts": [
@@ -6839,7 +6894,6 @@
    "src/services/skillRecommenderService.ts"
   ],
   "src/services/skillEnrichmentService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/skills/descriptionEnrichment.ts",
@@ -6872,7 +6926,6 @@
    "src/lib/skills/departmentReclassification.ts"
   ],
   "src/services/skillReclassificationService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/skills/departmentReclassification.ts",
@@ -6888,10 +6941,7 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/skillsSimulationService.ts": [
-   "src/lib/skillComposer/skillDraft.ts",
-   "src/services/skillRecommenderService.ts",
-   "src/services/skillbookAuditService.ts",
-   "src/services/skillsRegistryService.ts"
+   "src/lib/skills/skillsSimulation.ts"
   ],
   "src/services/syntheticService.ts": [
    "src/integrations/supabase/client.ts",
@@ -6946,11 +6996,10 @@
    "src/lib/supabaseExtended.ts"
   ],
   "src/services/visionService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
   "src/services/voiceAgentService.ts": [
-   "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/webhookTriggerService.ts": [
@@ -6961,7 +7010,7 @@
    "src/services/types/webhookTriggerTypes.ts"
   ],
   "src/services/whatsappOutboundService.ts": [
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/tracing.ts"
   ],
@@ -7048,6 +7097,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/json.ts",
    "supabase/functions/_shared/otel-edge.ts",
+   "supabase/functions/_shared/rate-limiter-db.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/requireEnv.ts",
    "supabase/functions/_shared/retry.ts",
@@ -7056,6 +7106,9 @@
    "supabase/functions/_shared/validation.ts",
    "supabase/functions/_shared/webhookSender.ts",
    "supabase/functions/_shared/webhookSignature.ts"
+  ],
+  "supabase/functions/_shared/rate-limiter-db.ts": [
+   "supabase/functions/_shared/rate-limiter.ts"
   ],
   "supabase/functions/_shared/slack.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",
@@ -7115,8 +7168,7 @@
   "supabase/functions/bitrix24-webhook/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/crmNormalize.ts",
-   "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/webhookSignature.ts"
+   "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/browser-agent-run/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3b5a3669a6059d76c001f14104cf8f4e9110ff86` (2026-12-04T18:01:05-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `524bfa0b03236e6a73d1a7087c7d728ffa6031f1` (2026-12-05T21:48:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1500), SQL (403), Markdown (149), JavaScript (69), JSON (28), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1563), SQL (415), Markdown (152), JavaScript (84), JSON (31), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,34 +34,34 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2215 |
-| arquivos_codigo | 1573 |
-| linhas_codigo | 345107 |
-| rotas | 153 |
+| arquivos_total | 2311 |
+| arquivos_codigo | 1651 |
+| linhas_codigo | 359344 |
+| rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
-| itens_menu | 118 |
-| modulos | 73 |
+| itens_menu | 120 |
+| modulos | 74 |
 | componentes | 668 |
 | hooks | 76 |
 | edge_functions | 88 |
-| tabelas | 293 |
-| migrations | 400 |
+| tabelas | 294 |
+| migrations | 412 |
 | cron_jobs | 42 |
-| testes | 330 |
+| testes | 400 |
 | workflows | 15 |
-| scripts | 54 |
-| docs_md | 149 |
+| scripts | 60 |
+| docs_md | 152 |
 
 ## Onde ficam as coisas
-- telas: src/pages (139)
-- componentes: src/components (524), src/pages (140), src/App.tsx (1)
+- telas: src/pages (138)
+- componentes: src/components (525), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
-- servicos_logica: src/services (175), src/lib (91), src/stores (12)
-- testes: co-localizado (*.test) (281), outro (29), e2e/ (9)
+- servicos_logica: src/services (175), src/lib (94), src/stores (12)
+- testes: co-localizado (*.test) (342), outro (38), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
-- scripts: scripts/ci (18), scripts/inventario (4), scripts/maintenance (4)
+- scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
 - docs: docs (41), (raiz) (24), .github (2)
 - nomenclatura: {"componentes":"PascalCase (93%)","hooks":"use + PascalCase","servicos":"camelCase (97%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (88%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
@@ -69,9 +69,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components/agent-builder | 0 | 0 | 51 | 31 | 15 | 32 |
+| components/agent-builder | 0 | 0 | 51 | 32 | 15 | 32 |
 | components/agents | 0 | 0 | 104 | 18 | 2 | 16 |
-| components/automation | 0 | 0 | 14 | 4 | 28 | 72 |
+| components/automation | 0 | 0 | 15 | 10 | 29 | 74 |
 | components/charts | 0 | 0 | 12 | 1 | 0 | 0 |
 | components/chat | 0 | 0 | 11 | 1 | 0 | 0 |
 | components/crm | 0 | 0 | 10 | 3 | 3 | 19 |
@@ -79,13 +79,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/datahub | 0 | 0 | 22 | 1 | 2 | 0 |
 | components/deployments | 0 | 0 | 5 | 0 | 3 | 6 |
 | components/dialogs | 0 | 0 | 5 | 2 | 4 | 28 |
-| components/integrations | 0 | 0 | 7 | 2 | 3 | 20 |
+| components/integrations | 0 | 0 | 7 | 2 | 3 | 21 |
 | components/knowledge | 0 | 0 | 9 | 2 | 11 | 13 |
 | components/monitoring | 0 | 0 | 9 | 2 | 1 | 11 |
 | components/oracle | 0 | 0 | 13 | 2 | 1 | 5 |
 | components/security | 0 | 0 | 20 | 8 | 1 | 24 |
-| components/shared | 0 | 0 | 47 | 15 | 6 | 14 |
-| components/skills | 0 | 0 | 26 | 7 | 3 | 18 |
+| components/shared | 0 | 0 | 44 | 15 | 6 | 14 |
+| components/skills | 0 | 0 | 27 | 7 | 3 | 18 |
 | components/slack | 0 | 0 | 7 | 7 | 5 | 10 |
 | components/super-cerebro | 0 | 0 | 58 | 35 | 9 | 28 |
 | components/tools | 0 | 0 | 7 | 0 | 2 | 0 |
@@ -94,10 +94,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | config | 0 | 0 | 10 | 0 | 0 | 0 |
 | data | 0 | 0 | 5 | 0 | 0 | 0 |
 | hooks | 0 | 0 | 45 | 69 | 14 | 50 |
-| lib | 0 | 0 | 46 | 87 | 64 | 160 |
-| lib/skills | 0 | 0 | 19 | 0 | 0 | 2 |
+| lib | 0 | 0 | 47 | 67 | 58 | 152 |
+| lib/skills | 0 | 0 | 20 | 0 | 0 | 4 |
 | lib/validations | 0 | 0 | 12 | 0 | 0 | 0 |
-| pages | 110 | 150 | 140 | 97 | 77 | 210 |
+| pages | 112 | 142 | 139 | 97 | 78 | 210 |
 | services | 0 | 0 | 155 | 30 | 61 | 178 |
 | services/presets | 0 | 0 | 5 | 0 | 0 | 0 |
 | services/types | 0 | 0 | 15 | 0 | 0 | 0 |
@@ -109,7 +109,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/a2a` [tela] → src/pages/A2APanelPage.tsx
 - `/ab-test` [tela] → src/pages/PromptABTestPage.tsx
 - `/admin` [tela] → src/pages/AdminPage.tsx (protegida)
-- `/agent-builder` [tela] → src/pages/AgentBuilder.tsx
 - `/agent-evals` [tela] → src/pages/AgentEvalsPage.tsx
 - `/agent-experiments` [tela] → src/pages/AgentExperimentsPage.tsx
 - `/agent-sessions` [tela] → src/pages/AgentSessionsPage.tsx
@@ -129,12 +128,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/arena` [tela] → src/pages/AgentArenaPage.tsx
 - `/auth` [tela] → src/pages/AuthPage.tsx (protegida)
 - `/automation` [tela] → src/pages/AutomationCenterPage.tsx
-- `/automations` [tela] → src/pages/AutomationsPage.tsx
+- `/automations` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/billing` [tela] → src/pages/BillingPage.tsx (protegida)
 - `/brain` [tela] → src/pages/SuperCerebroPage.tsx
 - `/browser-agent` [tela] → src/pages/BrowserAgentPage.tsx (protegida)
 - `/budgets` [tela] → src/pages/BudgetsPage.tsx (protegida)
-- `/builder` [tela] → src/pages/AgentBuilder.tsx
 - `/builder/:id` [tela] → src/pages/AgentBuilder.tsx
 - `/canary` [tela] → src/pages/CanaryDeploymentsPage.tsx (protegida)
 - `/chat` [tela] → src/pages/ChatWithAgentPage.tsx
@@ -147,11 +145,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/cost-simulator` [tela] → src/pages/CostSimulatorPage.tsx
 - `/creator-payouts` [tela] → src/pages/CreatorPayoutsPage.tsx (protegida)
 - `/crm` [tela] → src/pages/CrmPage.tsx
-- `/dashboard` [tela] → src/pages/DashboardPage.tsx
+- `/dashboard` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/data-storage` [tela] → src/pages/DataStoragePage.tsx
 - `/datahub` [tela] → src/pages/DataHubPage.tsx
 - `/debugger` [tela] → src/pages/AgentDebuggerPage.tsx
-- `/deploy/openclaw` [tela] → src/pages/OpenclawDeployPage.tsx
+- `/deploy/openclaw` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/deployments` [tela] → src/pages/DeploymentsPage.tsx (protegida)
 - `/disaster-recovery` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/docs/partitioning` [tela] → src/pages/PartitioningDocsPage.tsx
@@ -241,15 +239,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/skills/library` [tela] → src/pages/SkillLibraryPage.tsx
 - `/smolagent` [tela] → src/pages/SmolagentPage.tsx
 - `/sso` [tela] → src/pages/EnterpriseSSOPage.tsx (protegida)
-- `/super-cerebro` [tela] → src/pages/SuperCerebroPage.tsx
+- `/super-cerebro` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/super-cerebro/e2ee-simulacao` [tela] → src/pages/E2EESimulationPage.tsx
-- `/super-cerebro/n/:notebookId/note/:noteId` [tela] → src/pages/SuperCerebroPage.tsx
 - `/synthetic-data` [tela] → src/pages/SyntheticDataPage.tsx
 - `/system-jobs` [tela] → src/pages/SystemJobsPage.tsx
 - `/team` [tela] → src/pages/TeamPage.tsx (protegida)
 - `/tools` [tela] → src/pages/ToolsPage.tsx
 - `/traces` [tela] → src/pages/TracesTimelinePage.tsx
-- `/vendas` [tela] → src/pages/CrmPage.tsx
+- `/vendas` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/vision` [tela] → src/pages/VisionAgentsPage.tsx
 - `/voice` [tela] → src/pages/VoiceAgentStudioPage.tsx
 - `/voice-agents` [tela] → src/pages/VoiceAgentsPage.tsx
@@ -295,7 +292,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `crm-bitrix-sync` — tabelas: crm_activities, workspace_secrets; chamada por 1 arquivo(s) do front
 - `crm-cadence-runner` — tabelas: crm_activities, crm_cadence_enrollments, crm_cadence_runs, crm_cadence_steps, crm_cadences, crm_companies, crm_contacts, crm_deals, slack_channel_routes; chamada por 1 arquivo(s) do front
 - `crm-enrich` — tabelas: crm_activities, crm_companies, crm_contacts; chamada por 1 arquivo(s) do front
-- `cron-executor` — tabelas: cron_schedule_executions, cron_schedules; chamada por 1 arquivo(s) do front, por SQL/cron
+- `cron-executor` (verify_jwt=false) — tabelas: cron_schedule_executions, cron_schedules; chamada por 1 arquivo(s) do front, por SQL/cron
 - `datahub-mcp-server` — tabelas: -; chamada por 2 arquivo(s) do front
 - `datahub-query` — tabelas: -; chamada por 12 arquivo(s) do front
 - `doc-ocr` — tabelas: -; chamada por 0 arquivo(s) do front
@@ -307,7 +304,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `geo-code` — tabelas: -; chamada por 1 arquivo(s) do front
 - `global-search` — tabelas: agent_eval_datasets, agent_workflows, agents, automation_rules, documents, kb_articles, knowledge_bases; chamada por 1 arquivo(s) do front
 - `graph-execute` — tabelas: agent_graphs, agents, graph_executions, workspace_members; chamada por 1 arquivo(s) do front
-- `guardrails-engine` — tabelas: guardrail_policies; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `guardrails-engine` — tabelas: guardrail_policies; chamada por 0 arquivo(s) do front
 - `guardrails-ml` — tabelas: -; chamada por 1 arquivo(s) do front
 - `health-check` — tabelas: workspaces; chamada por 1 arquivo(s) do front
 - `hf-autotrain` — tabelas: agent_traces, workspace_members; chamada por 1 arquivo(s) do front
@@ -330,7 +327,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `product-mockup` — tabelas: -; chamada por 1 arquivo(s) do front
 - `queue-worker` — tabelas: queue_items, task_queues; chamada por 1 arquivo(s) do front
 - `quick-agent-test` — tabelas: -; chamada por 3 arquivo(s) do front
-- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 0 arquivo(s) do front, por SQL/cron
+- `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 1 arquivo(s) do front, por SQL/cron
 - `rag-embed-v2` — tabelas: workspace_members, workspace_secrets; chamada por 2 arquivo(s) do front
 - `rag-ingest` — tabelas: chunks, documents, workspace_members, workspace_secrets; chamada por 1 arquivo(s) do front
 - `rag-rerank` — tabelas: workspace_secrets; chamada por 2 arquivo(s) do front
@@ -344,14 +341,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `slack-agent-notify` (verify_jwt=false) — tabelas: audit_events, slack_agent_notifications; chamada por 0 arquivo(s) do front, por SQL/cron
 - `slack-alert-dispatcher` — tabelas: audit_events, slack_channel_routes, slack_dispatch_dlq, workspace_members; chamada por 2 arquivo(s) do front, por SQL/cron
 - `slack-dlq-discard` — tabelas: slack_dispatch_dlq; chamada por 1 arquivo(s) do front
-- `slack-dlq-retry` — tabelas: slack_dispatch_dlq, workspace_members; chamada por 1 arquivo(s) do front, por SQL/cron
+- `slack-dlq-retry` (verify_jwt=false) — tabelas: slack_dispatch_dlq, workspace_members; chamada por 1 arquivo(s) do front, por SQL/cron
 - `slack-events-webhook` (verify_jwt=false) — tabelas: audit_events, slack_bot_bindings, slack_workspace_config; chamada por 0 arquivo(s) do front
 - `slack-rag-sync` — tabelas: agent_memories_v2, slack_rag_sources; chamada por 1 arquivo(s) do front
 - `slack-verify-connection` — tabelas: audit_events, slack_workspace_config; chamada por 1 arquivo(s) do front
 - `smart-model-router` — tabelas: -; chamada por 1 arquivo(s) do front
 - `smolagent-runtime` — tabelas: agent_traces, workspace_members; chamada por 1 arquivo(s) do front
 - `synthetic-runner` — tabelas: synthetic_checks, synthetic_results; chamada por 1 arquivo(s) do front
-- `test-runner` — tabelas: agents; chamada por 1 arquivo(s) do front
+- `test-runner` — tabelas: agents, evaluation_runs, test_cases; chamada por 1 arquivo(s) do front
 - `text-to-speech` — tabelas: -; chamada por 1 arquivo(s) do front
 - `validate-access` — tabelas: access_blocked_log, geo_allowed_countries, ip_whitelist; chamada por 1 arquivo(s) do front
 - `visual-search` — tabelas: knowledge_bases; chamada por 1 arquivo(s) do front
@@ -411,55 +408,55 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
-- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, api.anthropic.com, huggingface.co, qdlnzopxrlsoljcrcmzv.supabase.co, api-inference.huggingface.co, exemplo.com, generativelanguage.googleapis.com, nexus.promobrindes.com.br, slack.com, ai.gateway.lovable.dev, api.cohere.ai, api.exemplo.com, api.hermes.ai
-- webhooks recebidos: bitrix24-webhook, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
-- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
+- hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, api.anthropic.com, api.supabase.com, exemplo.com, huggingface.co, qdlnzopxrlsoljcrcmzv.supabase.co, api-inference.huggingface.co, app.promobrindes.com.br, generativelanguage.googleapis.com, nexus.promobrindes.com.br, slack.com, ai.gateway.lovable.dev, api.cohere.ai
+- webhooks recebidos: bitrix24-webhook, cron-executor, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-dlq-retry, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
+- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
-- papéis no código: user (62), button (44), system (43), status (31), alert (18), assistant (15), group (7), tab (7), tablist (7), admin (6), listbox (6), option (6), progressbar (5), radio (5), radiogroup (5), dialog (4), region (4), agent (2), anon (2), editor (2), img (2), log (2), navigation (2), presentation (2), service_role (2), agent_editor (1), article (1), ausente (1), authenticated (1), banner (1), combobox (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), purchasing (1), sales (1), searchbox (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), textbox (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
+- papéis no código: user (62), button (43), system (43), status (31), alert (18), assistant (15), group (12), radio (11), radiogroup (11), tab (7), tablist (7), admin (6), listbox (6), option (6), dialog (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), img (2), log (2), navigation (2), presentation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
 - enums de papel: nenhum
-- guards: src/components/agent-builder/GuardrailsConfig.tsx, src/components/agent-builder/GuardrailsPolicyEditor.tsx, src/components/agent-builder/modules/GuardrailsModule.tsx, src/components/agents/versioning/GuardrailsDiffPanel.tsx, src/components/layout/AuthGuard.tsx, src/components/rbac/AccessControl.tsx, src/components/rbac/ProtectedRoute.tsx, src/components/security/GuardrailPolicies.tsx, src/components/security/GuardrailsLibrary.tsx, src/components/security/GuardrailsSimulator.tsx · rotas protegidas: 45 · públicas: /, /*, /a2a, /ab-test, /agent-builder, /agent-evals, /agent-experiments, /agent-sessions, /agents, /agents/:id, /agents/:id/alerts, /agents/:id/traces, /agents/:id/versions, /agents/:id/versions/v/:versionId, /agents/installed-skills, /agents/new, /agents/swarm, /agents/templates, /agents/workflows, /ai-studio, /arena, /automation, /automations, /brain, /builder, /builder/:id, /chat, /chat/:agentId, /cost-optimizer, /cost-simulator, /crm, /dashboard, /data-storage, /datahub, /debugger, /deploy/openclaw, /docs/partitioning, /docs/typography, /email-triggers, /entity-resolution, /evaluations, /fine-tuning, /graph-executions, /help/:slug, /help/:slug/:articleSlug, /help/:slug/forum, /help/:slug/forum/:threadId, /knowledge, /knowledge-decay, /knowledge-graph, /knowledge-management, /knowledge-management/article/:id, /llm-cost-by-caller, /marketplace-pro, /mcp-servers, /memory, /mobile-sdk, /monitoring, /monitoring/metrics, /nlp, /observability, /observability/cost-anomalies, /observability/game-days, /observability/game-days/:id/live, /observability/oncall, /observability/playbooks, /observability/postmortems, /observability/postmortems/:id, /observability/slo, /observability/synthetic, /openclaw, /openclaw/templates, /oracle, /orchestration, /prompts, /prompts/:id, /prompts/experiments, /replay, /reset-password, /routing, /schema-dictionary, /search, /security/chaos-experiments, /share/n, /simulation, /skills, /skills/audit, /skills/composer, /skills/library, /smolagent, /super-cerebro, /super-cerebro/e2ee-simulacao, /super-cerebro/n/:notebookId/note/:noteId, /synthetic-data, /system-jobs, /tools, /traces, /vendas, /vision, /voice, /voice-agents, /voice-telephony, /webhook-events, /widget-builder, /workflows
+- guards: src/components/agent-builder/GuardrailsConfig.tsx, src/components/agent-builder/GuardrailsPolicyEditor.tsx, src/components/agent-builder/modules/GuardrailsModule.tsx, src/components/agents/versioning/GuardrailsDiffPanel.tsx, src/components/rbac/AccessControl.tsx, src/components/rbac/ProtectedRoute.tsx, src/components/security/GuardrailPolicies.tsx, src/components/security/GuardrailsLibrary.tsx, src/components/security/GuardrailsSimulator.tsx · rotas protegidas: 45 · públicas: /, /*, /a2a, /ab-test, /agent-evals, /agent-experiments, /agent-sessions, /agents, /agents/:id, /agents/:id/alerts, /agents/:id/traces, /agents/:id/versions, /agents/:id/versions/v/:versionId, /agents/installed-skills, /agents/new, /agents/swarm, /agents/templates, /agents/workflows, /ai-studio, /arena, /automation, /brain, /builder/:id, /chat, /chat/:agentId, /cost-optimizer, /cost-simulator, /crm, /data-storage, /datahub, /debugger, /docs/partitioning, /docs/typography, /email-triggers, /entity-resolution, /evaluations, /fine-tuning, /graph-executions, /help/:slug, /help/:slug/:articleSlug, /help/:slug/forum, /help/:slug/forum/:threadId, /knowledge, /knowledge-decay, /knowledge-graph, /knowledge-management, /knowledge-management/article/:id, /llm-cost-by-caller, /marketplace-pro, /mcp-servers, /memory, /mobile-sdk, /monitoring, /monitoring/metrics, /nlp, /observability, /observability/cost-anomalies, /observability/game-days, /observability/game-days/:id/live, /observability/oncall, /observability/playbooks, /observability/postmortems, /observability/postmortems/:id, /observability/slo, /observability/synthetic, /openclaw, /openclaw/templates, /oracle, /orchestration, /prompts, /prompts/:id, /prompts/experiments, /replay, /reset-password, /routing, /schema-dictionary, /search, /security/chaos-experiments, /share/n, /simulation, /skills, /skills/audit, /skills/composer, /skills/library, /smolagent, /super-cerebro/e2ee-simulacao, /synthetic-data, /system-jobs, /tools, /traces, /vision, /voice, /voice-agents, /voice-telephony, /webhook-events, /widget-builder, /workflows
 - feature flags: ENABLE_AUTO_CLASSIFY, ENABLE_HF_RERANKER, ENABLE_LANGUAGE_DETECTION, ENABLE_ML_INJECTION_CHECK, ENABLE_TOXICITY_CHECK, ENABLE_AGENTIC_GUARDRAIL, ENABLE_EMOTION_DETECTION, ENABLE_HALLUCINATION_CHECK, ENABLE_HF_EMBEDDINGS, ENABLE_KEYPHRASE_EXTRACTION, ENABLE_OUTPUT_TOXICITY, ENABLE_PII_ML, FEATURE_X, nova-tela, novo-inbox
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 0
 - componentes_ambiguos: 0
 - menu_sem_destino: 7 — ex.: Coleções -> collections, Especialistas -> experts, Fatos -> facts
-- edges_orfas: 4 — ex.: bitrix24-api, bitrix24-oauth, guardrails-engine
+- edges_orfas: 3 — ex.: bitrix24-api, bitrix24-oauth, oracle-research
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 2 — ex.: agent_traces_v2_2026_12, agent_traces_v2_2027_01
 - tabelas_usadas_sem_definicao: 0
 - tabelas_com_drift_migration_vs_types: 198 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
 - rpcs_sem_definicao: 1 — ex.: exec_sql
-- componentes_orfaos: 37 — ex.: src/components/agents/AgentCardGrid.tsx, src/components/agents/detail/SLOPanel.tsx, src/components/agents/wizard/WizardStepComponents.tsx
+- componentes_orfaos: 34 — ex.: src/components/agents/AgentCardGrid.tsx, src/components/agents/detail/SLOPanel.tsx, src/components/agents/wizard/WizardStepComponents.tsx
 - componentes_com_nome_duplicado: 18 — ex.: AddressCard, CommandPalette, CrossDbResults
 - scripts_orfaos: 0
-- env_usadas_nao_declaradas: 6 — ex.: DEV, ENVIRONMENT, MODE
+- env_usadas_nao_declaradas: 8 — ex.: ALLOWED_DEV_ORIGINS, DEV, ENVIRONMENT
 - ciclos_de_import: 1
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 16646 nós · 42371 arestas · 1464 comunidades · grafo do commit `3b5a3669`
-- comunidades maiores: lucide-react (364), sonner (247), getCorsHeaders (196), react (188), cn (179), vitest (164), App.tsx (160), authenticateRequest (133), mod.ts (127), templateSkillLinkService.ts (121), AgentBuilder.tsx (120), PageHeader.tsx (104)
+- 17234 nós · 43809 arestas · 1491 comunidades · grafo do commit `524bfa0b`
+- comunidades maiores: lucide-react (303), react (303), getCorsHeaders (199), button.tsx (197), VendorsPage.tsx (175), App.tsx (156), llm-gateway/index.ts (143), ref_node_fs (140), externalClient.ts (136), DbRow (128), nexus-complete-test-suite.test.ts (122), logger.ts (120)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (64)
-- package-lock.json (29)
-- package.json (25)
-- docs/migration/MATRIZ_EDGE_TABELA.md (18)
-- src/integrations/supabase/types.ts (14)
-- .github/workflows/ci.yml (10)
-- supabase/functions/llm-gateway/index.ts (10)
-- src/App.tsx (8)
-- scripts/automation.config.json (7)
+- supabase/deployment-manifest.json (65)
+- package-lock.json (30)
+- package.json (26)
+- docs/migration/MATRIZ_EDGE_TABELA.md (19)
+- src/integrations/supabase/types.ts (15)
+- .github/workflows/ci.yml (11)
+- supabase/functions/llm-gateway/index.ts (11)
+- src/App.tsx (9)
+- scripts/automation.config.json (8)
+- .github/workflows/edge-deploy.yml (7)
+- AGENTS.md (7)
+- docs/qa/05-PROGRESSO.md (7)
+- src/components/layout/AppSidebar.tsx (7)
+- src/contexts/AuthContext.tsx (7)
 - supabase/functions/agent-conversational-builder/index.ts (7)
-- .github/workflows/edge-deploy.yml (6)
-- AGENTS.md (6)
-- docs/qa/05-PROGRESSO.md (6)
-- src/components/layout/AppSidebar.tsx (6)
-- src/contexts/AuthContext.tsx (6)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -523,7 +520,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Documentos (raiz e docs/)
 - `.github/PULL_REQUEST_TEMPLATE.md` (31 linhas)
 - `.github/pull_request_template.md` (26 linhas)
-- `AGENTS.md` — AGENTS.md — Fator X V2 (Nexus Agents Studio) (142 linhas)
+- `AGENTS.md` — AGENTS.md — Fator X V2 (Nexus Agents Studio) (146 linhas)
 - `BACKLOG-10-10.md` — 🎯 Backlog 10/10 — Nexus Agents Studio / FATOR X (166 linhas)
 - `CHANGELOG.md` — Changelog (190 linhas)
 - `CLAUDE.md` (2 linhas)
@@ -578,7 +575,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/ONBOARDING.md` — 🚀 Onboarding — Nexus Agents Studio (33 linhas)
 - `docs/QA-BASELINE-2026-07-15.md` — QA Baseline — 2026-07-15 (Fase 1 completa) (24 linhas)
 - `docs/QA-SIM-2026-07-21.md` — QA Simulação Exaustiva — 2026-07-21 (77 linhas)
-- `docs/RUNBOOK.md` — Nexus Agents Studio — Runbook Operacional (1186 linhas)
+- `docs/RUNBOOK.md` — Nexus Agents Studio — Runbook Operacional (1193 linhas)
 - `docs/SIMULACAO-CENARIOS-2026-07-22.md` — Simulação de Cenários — Slack Integration (2026-07-22) (51 linhas)
 - `docs/SIMULACAO-CENARIOS-FASE6.md` — 🧪 Simulação Fase 6 — 200 cenários auditados (84 linhas)
 - `docs/SIMULACAO-CENARIOS-FASE7.md` — 🧪 Simulação Fase 7 — 120 cenários pós-10/10 (63 linhas)
@@ -588,10 +585,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SLACK-INTEGRATION.md` — Integração Slack — Documentação Técnica (88 linhas)
 - `docs/TYPOGRAPHY-MIGRATION-REPORT.md` — Relatório da Migração de Tipografia — Fator X (79 linhas)
 - `docs/prod-readiness.md` (59 linhas)
-- subpastas de docs/: docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/auditoria-funcionalidades-2026-11 (10), docs/qa (9), docs/adr (8), docs/agentes (6), docs/architecture (2), docs/contexto (2), docs/runbooks (2), docs/banco (1), docs/migration (1)
+- subpastas de docs/: docs/pendencias (14), docs/auditoria-estado-2026-08 (11), docs/adr (10), docs/auditoria-funcionalidades-2026-11 (10), docs/qa (9), docs/agentes (7), docs/architecture (2), docs/contexto (2), docs/runbooks (2), docs/banco (1), docs/migration (1)
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-05 `524bfa0` feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)
 - 2026-12-04 `3b5a366` feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)
 - 2026-12-04 `57fd02c` feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)
 - 2026-12-04 `49077dc` feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)
@@ -606,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `d2f6c2a` fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)
 - 2026-12-03 `664b996` fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)
 - 2026-12-03 `12ca09f` feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)
-- 2026-12-03 `be2843f` fix(agent-builder): o "% Prob. Hit" da memória era sorteado a cada render (#340)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

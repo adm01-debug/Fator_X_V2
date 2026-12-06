@@ -3,11 +3,11 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (139)"
+   "src/pages (138)"
   ],
   "componentes": [
-   "src/components (524)",
-   "src/pages (140)",
+   "src/components (525)",
+   "src/pages (139)",
    "src/App.tsx (1)"
   ],
   "hooks": [
@@ -17,18 +17,18 @@
   ],
   "servicos_logica": [
    "src/services (175)",
-   "src/lib (91)",
+   "src/lib (94)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (281)",
-   "outro (29)",
+   "co-localizado (*.test) (342)",
+   "outro (38)",
    "e2e/ (9)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (18)",
+   "scripts/ci (23)",
    "scripts/inventario (4)",
    "scripts/maintenance (4)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)",
    "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)",
    "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)",
    "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)",
-   "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)",
-   "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)"
+   "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

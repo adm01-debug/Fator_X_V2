@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 153,
+  "urls": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 118,
-  "lazy": 161
+  "itens_menu": 120,
+  "lazy": 160
  },
  "urls": [
   {
@@ -102,10 +102,11 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 74
   },
   {
    "protegida": false,
@@ -174,10 +175,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "system",
     "user"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -274,178 +276,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 35
-  },
-  {
-   "protegida": false,
-   "wrappers": [
-    "SafePage"
-   ],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
-   "caminho": "/agent-builder",
-   "componente": "AgentBuilder",
-   "arquivo": "src/pages/AgentBuilder.tsx",
-   "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAgent",
-    "useAgentBuilderStore",
-    "useAgentVersions",
-    "useAgentWorkflows",
-    "useAgents",
-    "useAuth",
-    "useBillingData",
-    "useCallback",
-    "useChartDimensions",
-    "useContext",
-    "useCostEstimate",
-    "useCreateEvalDataset",
-    "useCreateExperiment",
-    "useCurrentWorkspace",
-    "useDeclareWinner",
-    "useDeleteEvalDataset",
-    "useDeleteExperiment",
-    "useEdgesState",
-    "useEffect",
-    "useEvalDatasets",
-    "useEvalResults",
-    "useEvalRuns",
-    "useExperimentRuns",
-    "useExperiments",
-    "useGuardrails",
-    "useId",
-    "useInvalidate",
-    "useLogRun",
-    "useMemo",
-    "useMemoryUpdate",
-    "useMutation",
-    "useNavigate",
-    "useNodesState",
-    "useParams",
-    "useQuery",
-    "useQueryClient",
-    "useRunEval",
-    "useSearchParams",
-    "useState",
-    "useStreamingResponse",
-    "useToast",
-    "useTracesData",
-    "useUpdateExperimentStatus",
-    "useWorkflowRuns",
-    "useWorkspace",
-    "useWorkspaceId"
-   ],
-   "hooks_locais": [
-    "useAgent",
-    "useAgentBuilderStore",
-    "useAgentVersions",
-    "useAgentWorkflows",
-    "useAgents",
-    "useAuth",
-    "useBillingData",
-    "useChartDimensions",
-    "useCostEstimate",
-    "useCreateEvalDataset",
-    "useCreateExperiment",
-    "useCurrentWorkspace",
-    "useDeclareWinner",
-    "useDeleteEvalDataset",
-    "useDeleteExperiment",
-    "useEvalDatasets",
-    "useEvalResults",
-    "useEvalRuns",
-    "useExperimentRuns",
-    "useExperiments",
-    "useGuardrails",
-    "useInvalidate",
-    "useLogRun",
-    "useRunEval",
-    "useStreamingResponse",
-    "useToast",
-    "useTracesData",
-    "useUpdateExperimentStatus",
-    "useWorkflowRuns",
-    "useWorkspace",
-    "useWorkspaceId"
-   ],
-   "tabelas": [
-    "agent_eval_datasets",
-    "agent_eval_results",
-    "agent_eval_runs",
-    "agent_experiment_runs",
-    "agent_experiments",
-    "agent_installed_skills",
-    "agent_skills",
-    "agent_traces",
-    "agent_usage",
-    "agent_versions",
-    "agent_workflow_runs",
-    "agent_workflows",
-    "agents",
-    "alerts",
-    "audit_events",
-    "chunks",
-    "collections",
-    "documents",
-    "guardrail_policies",
-    "knowledge_bases",
-    "model_pricing",
-    "prompt_versions",
-    "skill_registry",
-    "tool_policies",
-    "trace_events",
-    "usage_records",
-    "user_roles",
-    "vector_indexes",
-    "workflow_handoffs",
-    "workspace_members",
-    "workspace_secrets",
-    "workspaces"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_masked_secrets",
-    "get_my_2fa_status",
-    "increment_skill_installs",
-    "is_user_locked_out",
-    "log_audit_entry",
-    "record_auth_attempt"
-   ],
-   "edges": [
-    "agent-conversational-builder",
-    "agent-eval-runner",
-    "agent-workflow-runner",
-    "cerebro-query",
-    "cost-calculator",
-    "guardrails-ml",
-    "llm-gateway",
-    "openclaw-proxy",
-    "quick-agent-test",
-    "rag-rerank",
-    "semantic-search",
-    "skill-classify-llm",
-    "smart-model-router",
-    "test-runner",
-    "visual-search"
-   ],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [
-    "admin",
-    "assistant",
-    "button",
-    "status",
-    "system",
-    "tab",
-    "tablist",
-    "user"
-   ],
-   "arquivos_puxados": 155
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -645,6 +479,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -840,7 +675,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": false,
@@ -917,6 +752,7 @@
     "useCurrentWorkspace",
     "useDebounce",
     "useEffect",
+    "useId",
     "useInvalidate",
     "useIsMobile",
     "useLocation",
@@ -1127,7 +963,10 @@
     "agents",
     "skill_registry"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "learn_agent_skill",
+    "record_agent_skill_outcome"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -1223,7 +1062,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 109
   },
   {
    "protegida": false,
@@ -1258,8 +1097,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 20
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -1277,6 +1118,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
@@ -1423,7 +1265,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 22
   },
   {
    "protegida": true,
@@ -1577,25 +1419,39 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
     "useAuth",
+    "useAutomationRules",
     "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
     "useMemo",
     "useNavigate",
+    "useQuery",
+    "useQueryClient",
     "useState",
     "useToast",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
+    "useAutomationRules",
     "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
     "useToast",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
     "access_blocked_log",
@@ -1611,6 +1467,8 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
+    "automation_logs",
+    "automation_rules",
     "automation_templates",
     "batch_jobs",
     "budgets",
@@ -1680,6 +1538,8 @@
     "increment_skill_installs",
     "invite_workspace_member",
     "is_user_locked_out",
+    "learn_agent_skill",
+    "record_agent_skill_outcome",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "vault_create_credential",
@@ -1688,6 +1548,7 @@
    ],
    "edges": [
     "audio-transcribe",
+    "automation-pipeline",
     "cerebro-brain",
     "cerebro-query",
     "cost-calculator",
@@ -1726,82 +1587,31 @@
     "system",
     "user"
    ],
-   "arquivos_puxados": 124
+   "arquivos_puxados": 128
   },
   {
    "protegida": false,
    "wrappers": [
-    "SafePage"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/automations",
-   "componente": "AutomationsPage",
-   "arquivo": "src/pages/AutomationsPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAgent",
-    "useAgents",
-    "useAuth",
-    "useAutomationRules",
-    "useCallback",
-    "useContext",
-    "useCurrentWorkspace",
-    "useEffect",
-    "useInvalidate",
-    "useIsMobile",
-    "useLocation",
-    "useNavigate",
-    "useQuery",
-    "useQueryClient",
-    "useState",
-    "useToast",
-    "useUnsavedChanges",
-    "useWorkspace",
-    "useWorkspaceId"
-   ],
-   "hooks_locais": [
-    "useAgent",
-    "useAgents",
-    "useAuth",
-    "useAutomationRules",
-    "useCurrentWorkspace",
-    "useInvalidate",
-    "useIsMobile",
-    "useToast",
-    "useUnsavedChanges",
-    "useWorkspace",
-    "useWorkspaceId"
-   ],
-   "tabelas": [
-    "agent_traces",
-    "agent_usage",
-    "agent_versions",
-    "agents",
-    "alerts",
-    "automation_logs",
-    "automation_rules",
-    "user_roles",
-    "workspace_members",
-    "workspaces"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_my_2fa_status",
-    "record_auth_attempt"
-   ],
-   "edges": [
-    "automation-pipeline"
-   ],
+   "redireciona": "/automation",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "admin"
-   ],
-   "arquivos_puxados": 34
+   "papeis": [],
+   "arquivos_puxados": 0
   },
   {
    "protegida": true,
@@ -1820,6 +1630,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useChartDimensions",
     "useContext",
     "useCurrentWorkspace",
@@ -1864,9 +1675,10 @@
    ],
    "flags": [],
    "papeis": [
-    "admin"
+    "admin",
+    "alert"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,
@@ -1905,6 +1717,7 @@
     "useDropzone",
     "useEffect",
     "useGeneratePodcast",
+    "useId",
     "useIsMobile",
     "useKanbanColumns",
     "useLocation",
@@ -2035,7 +1848,7 @@
     "option",
     "workspace_admin"
    ],
-   "arquivos_puxados": 147
+   "arquivos_puxados": 149
   },
   {
    "protegida": true,
@@ -2098,6 +1911,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useMutation",
     "useNavigate",
     "useQuery",
@@ -2157,175 +1971,6 @@
    "indice": false,
    "lazy": true,
    "tipo": "tela",
-   "caminho": "/builder",
-   "componente": "AgentBuilder",
-   "arquivo": "src/pages/AgentBuilder.tsx",
-   "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAgent",
-    "useAgentBuilderStore",
-    "useAgentVersions",
-    "useAgentWorkflows",
-    "useAgents",
-    "useAuth",
-    "useBillingData",
-    "useCallback",
-    "useChartDimensions",
-    "useContext",
-    "useCostEstimate",
-    "useCreateEvalDataset",
-    "useCreateExperiment",
-    "useCurrentWorkspace",
-    "useDeclareWinner",
-    "useDeleteEvalDataset",
-    "useDeleteExperiment",
-    "useEdgesState",
-    "useEffect",
-    "useEvalDatasets",
-    "useEvalResults",
-    "useEvalRuns",
-    "useExperimentRuns",
-    "useExperiments",
-    "useGuardrails",
-    "useId",
-    "useInvalidate",
-    "useLogRun",
-    "useMemo",
-    "useMemoryUpdate",
-    "useMutation",
-    "useNavigate",
-    "useNodesState",
-    "useParams",
-    "useQuery",
-    "useQueryClient",
-    "useRunEval",
-    "useSearchParams",
-    "useState",
-    "useStreamingResponse",
-    "useToast",
-    "useTracesData",
-    "useUpdateExperimentStatus",
-    "useWorkflowRuns",
-    "useWorkspace",
-    "useWorkspaceId"
-   ],
-   "hooks_locais": [
-    "useAgent",
-    "useAgentBuilderStore",
-    "useAgentVersions",
-    "useAgentWorkflows",
-    "useAgents",
-    "useAuth",
-    "useBillingData",
-    "useChartDimensions",
-    "useCostEstimate",
-    "useCreateEvalDataset",
-    "useCreateExperiment",
-    "useCurrentWorkspace",
-    "useDeclareWinner",
-    "useDeleteEvalDataset",
-    "useDeleteExperiment",
-    "useEvalDatasets",
-    "useEvalResults",
-    "useEvalRuns",
-    "useExperimentRuns",
-    "useExperiments",
-    "useGuardrails",
-    "useInvalidate",
-    "useLogRun",
-    "useRunEval",
-    "useStreamingResponse",
-    "useToast",
-    "useTracesData",
-    "useUpdateExperimentStatus",
-    "useWorkflowRuns",
-    "useWorkspace",
-    "useWorkspaceId"
-   ],
-   "tabelas": [
-    "agent_eval_datasets",
-    "agent_eval_results",
-    "agent_eval_runs",
-    "agent_experiment_runs",
-    "agent_experiments",
-    "agent_installed_skills",
-    "agent_skills",
-    "agent_traces",
-    "agent_usage",
-    "agent_versions",
-    "agent_workflow_runs",
-    "agent_workflows",
-    "agents",
-    "alerts",
-    "audit_events",
-    "chunks",
-    "collections",
-    "documents",
-    "guardrail_policies",
-    "knowledge_bases",
-    "model_pricing",
-    "prompt_versions",
-    "skill_registry",
-    "tool_policies",
-    "trace_events",
-    "usage_records",
-    "user_roles",
-    "vector_indexes",
-    "workflow_handoffs",
-    "workspace_members",
-    "workspace_secrets",
-    "workspaces"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_masked_secrets",
-    "get_my_2fa_status",
-    "increment_skill_installs",
-    "is_user_locked_out",
-    "log_audit_entry",
-    "record_auth_attempt"
-   ],
-   "edges": [
-    "agent-conversational-builder",
-    "agent-eval-runner",
-    "agent-workflow-runner",
-    "cerebro-query",
-    "cost-calculator",
-    "guardrails-ml",
-    "llm-gateway",
-    "openclaw-proxy",
-    "quick-agent-test",
-    "rag-rerank",
-    "semantic-search",
-    "skill-classify-llm",
-    "smart-model-router",
-    "test-runner",
-    "visual-search"
-   ],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [
-    "admin",
-    "assistant",
-    "button",
-    "status",
-    "system",
-    "tab",
-    "tablist",
-    "user"
-   ],
-   "arquivos_puxados": 155
-  },
-  {
-   "protegida": false,
-   "wrappers": [
-    "SafePage"
-   ],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
    "caminho": "/builder/:id",
    "componente": "AgentBuilder",
    "arquivo": "src/pages/AgentBuilder.tsx",
@@ -2346,6 +1991,7 @@
     "useCreateEvalDataset",
     "useCreateExperiment",
     "useCurrentWorkspace",
+    "useDebounce",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -2392,6 +2038,7 @@
     "useCreateEvalDataset",
     "useCreateExperiment",
     "useCurrentWorkspace",
+    "useDebounce",
     "useDeclareWinner",
     "useDeleteEvalDataset",
     "useDeleteExperiment",
@@ -2476,15 +2123,18 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "assistant",
     "button",
+    "radio",
+    "radiogroup",
     "status",
     "system",
     "tab",
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 155
+   "arquivos_puxados": 157
   },
   {
    "protegida": true,
@@ -2910,6 +2560,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
@@ -3133,100 +2784,26 @@
   {
    "protegida": false,
    "wrappers": [
-    "SafePage"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/dashboard",
-   "componente": "DashboardPage",
-   "arquivo": "src/pages/DashboardPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAccessGuard",
-    "useAuth",
-    "useAutomationDashboard",
-    "useCallback",
-    "useChartDimensions",
-    "useContext",
-    "useCurrentWorkspace",
-    "useEffect",
-    "useId",
-    "useMemo",
-    "useNavigate",
-    "useQuery",
-    "useQueryClient",
-    "useRBAC",
-    "useRef",
-    "useState",
-    "useToast"
-   ],
-   "hooks_locais": [
-    "useAccessGuard",
-    "useAuth",
-    "useAutomationDashboard",
-    "useChartDimensions",
-    "useCurrentWorkspace",
-    "useRBAC",
-    "useToast"
-   ],
-   "tabelas": [
-    "agent_traces",
-    "agent_usage",
-    "agent_versions",
-    "agents",
-    "alerts",
-    "api_keys",
-    "audit_log",
-    "audit_log_safe",
-    "credential_audit_logs",
-    "credential_vault",
-    "cron_schedule_executions",
-    "cron_schedules",
-    "dead_letter_queue",
-    "execution_history",
-    "guardrail_policies",
-    "notification_templates",
-    "notifications",
-    "permissions",
-    "role_permissions",
-    "roles",
-    "security_alerts",
-    "security_events",
-    "trace_events",
-    "usage_records",
-    "user_roles",
-    "workspace_members",
-    "workspace_secrets",
-    "workspaces"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_masked_secrets",
-    "get_my_2fa_status",
-    "is_user_locked_out",
-    "record_auth_attempt",
-    "registrar_evento_seguranca",
-    "vault_create_credential",
-    "vault_read_credential",
-    "vault_update_credential"
-   ],
-   "edges": [
-    "cron-executor",
-    "notification-sender"
-   ],
-   "canais_realtime": [
-    "dashboard-alerts"
-   ],
+   "redireciona": "/",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "admin",
-    "button",
-    "workspace_admin"
-   ],
-   "arquivos_puxados": 73
+   "papeis": [],
+   "arquivos_puxados": 0
   },
   {
    "protegida": false,
@@ -3310,6 +2887,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "finance",
     "logistics",
@@ -3320,7 +2898,7 @@
     "support",
     "viewer"
    ],
-   "arquivos_puxados": 50
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -3361,55 +2939,26 @@
   {
    "protegida": false,
    "wrappers": [
-    "SafePage"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/deploy/openclaw",
-   "componente": "OpenclawDeployPage",
-   "arquivo": "src/pages/OpenclawDeployPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useCallback",
-    "useContext",
-    "useEffect",
-    "useIsMobile",
-    "useLocation",
-    "useNavigate",
-    "useQuery",
-    "useQueryClient",
-    "useRef",
-    "useState",
-    "useUnsavedChanges"
-   ],
-   "hooks_locais": [
-    "useIsMobile",
-    "useUnsavedChanges"
-   ],
-   "tabelas": [
-    "agent_traces",
-    "agent_usage",
-    "agent_versions",
-    "agents",
-    "alerts",
-    "openclaw_whatsapp_instances"
-   ],
+   "redireciona": "/openclaw",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
    "rpcs": [],
-   "edges": [
-    "openclaw-proxy"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "alert",
-    "assistant",
-    "log",
-    "user"
-   ],
-   "arquivos_puxados": 28
+   "papeis": [],
+   "arquivos_puxados": 0
   },
   {
    "protegida": true,
@@ -3481,9 +3030,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "status"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -3608,6 +3158,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -3711,6 +3262,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -3755,11 +3307,12 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "status",
     "user"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -3807,6 +3360,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useState",
     "useUnsavedChanges"
@@ -3871,6 +3425,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useMutation",
     "useNavigate",
     "useQuery",
@@ -4076,8 +3631,10 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 12
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 13
   },
   {
    "protegida": false,
@@ -4121,8 +3678,10 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 12
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 13
   },
   {
    "protegida": false,
@@ -4140,8 +3699,10 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useEffect",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -4196,8 +3757,10 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useEffect",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -4318,6 +3881,7 @@
    "flags": [],
    "papeis": [
     "button",
+    "group",
     "status",
     "toolbar",
     "workspace_admin"
@@ -4426,6 +3990,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -4569,7 +4134,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 18
   },
   {
    "protegida": true,
@@ -4913,7 +4478,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -4931,6 +4496,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useChartDimensions",
     "useContext",
     "useCurrentWorkspace",
@@ -4972,10 +4538,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "button",
     "status"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 54
   },
   {
    "protegida": false,
@@ -5029,7 +4596,9 @@
     "get_my_2fa_status",
     "record_auth_attempt"
    ],
-   "edges": [],
+   "edges": [
+    "rag-embed-backfill"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -5099,7 +4668,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -5117,9 +4686,12 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useMemo",
+    "useNavigate",
     "useQuery",
     "useState"
    ],
@@ -5173,6 +4745,7 @@
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useMemo",
     "useState"
    ],
    "hooks_locais": [
@@ -5285,6 +4858,7 @@
     "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
+    "useMemo",
     "useQuery",
     "useQueryClient",
     "useState",
@@ -5355,6 +4929,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -5458,9 +5033,11 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useMemo",
     "useState"
    ],
    "hooks_locais": [
@@ -5514,9 +5091,11 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useMemo",
     "useState"
    ],
    "hooks_locais": [
@@ -5579,6 +5158,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -5730,6 +5310,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useMutation",
     "useNavigate",
     "useQuery",
@@ -5822,7 +5403,7 @@
     "log",
     "user"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -5928,9 +5509,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 55
+   "arquivos_puxados": 57
   },
   {
    "protegida": false,
@@ -6005,9 +5587,11 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useState"
@@ -6121,7 +5705,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 36
+   "arquivos_puxados": 37
   },
   {
    "protegida": false,
@@ -6192,9 +5776,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 38
   },
   {
    "protegida": true,
@@ -6509,9 +6094,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -6582,7 +6168,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 14
   },
   {
    "protegida": true,
@@ -6681,9 +6267,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 65
+   "arquivos_puxados": 66
   },
   {
    "protegida": true,
@@ -6767,6 +6354,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
@@ -6831,6 +6419,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -6895,6 +6484,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
@@ -7139,6 +6729,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
@@ -7447,6 +7038,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -7518,6 +7110,7 @@
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useMemo",
     "useState"
    ],
    "hooks_locais": [
@@ -7726,6 +7319,7 @@
     "useInvalidate",
     "useMemo",
     "useMutation",
+    "useNavigate",
     "useQuery",
     "useQueryClient",
     "useRBAC",
@@ -7791,9 +7385,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 54
+   "arquivos_puxados": 55
   },
   {
    "protegida": true,
@@ -7814,10 +7409,12 @@
     "useAgent",
     "useAgents",
     "useAuth",
+    "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
     "useInvalidate",
+    "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
@@ -7887,6 +7484,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useMutation",
     "useNavigate",
     "useQuery",
@@ -7939,7 +7537,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -8243,9 +7841,10 @@
    ],
    "flags": [],
    "papeis": [
+    "alert",
     "status"
    ],
-   "arquivos_puxados": 77
+   "arquivos_puxados": 78
   },
   {
    "protegida": false,
@@ -8295,6 +7894,7 @@
    ],
    "tabelas": [
     "agent_installed_skills",
+    "agent_skills",
     "agent_traces",
     "agent_usage",
     "agent_versions",
@@ -8324,7 +7924,7 @@
     "progressbar",
     "status"
    ],
-   "arquivos_puxados": 75
+   "arquivos_puxados": 82
   },
   {
    "protegida": false,
@@ -8367,7 +7967,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 25
   },
   {
    "protegida": true,
@@ -8409,171 +8009,26 @@
   {
    "protegida": false,
    "wrappers": [
-    "SafePage"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/super-cerebro",
-   "componente": "SuperCerebroPage",
-   "arquivo": "src/pages/SuperCerebroPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAccessGuard",
-    "useAuth",
-    "useAutoE2EESync",
-    "useBacklinks",
-    "useBaseRows",
-    "useCallback",
-    "useCancelPodcast",
-    "useCanvas",
-    "useCanvases",
-    "useCerebroStore",
-    "useContext",
-    "useCreateCanvas",
-    "useCreateNote",
-    "useCreateNotebook",
-    "useCreateTemplate",
-    "useCurrentWorkspace",
-    "useDeleteCanvas",
-    "useDeletePodcast",
-    "useDeleteTemplate",
-    "useDropzone",
-    "useEffect",
-    "useGeneratePodcast",
-    "useIsMobile",
-    "useKanbanColumns",
-    "useLocation",
-    "useMemo",
-    "useMoveNote",
-    "useMutation",
-    "useNavigate",
-    "useNote",
-    "useNotebookPodcasts",
-    "useNotebooks",
-    "useNotes",
-    "useObsidianMode",
-    "useOutgoingLinks",
-    "useQuery",
-    "useQueryClient",
-    "useRBAC",
-    "useRef",
-    "useRelatedNotes",
-    "useRestoreVersion",
-    "useState",
-    "useTemplates",
-    "useUnsavedChanges",
-    "useUpdateCanvas",
-    "useUpdateNote",
-    "useUpdateNotebook",
-    "useUpdateTemplate",
-    "useVersions"
-   ],
-   "hooks_locais": [
-    "useAccessGuard",
-    "useAuth",
-    "useAutoE2EESync",
-    "useBacklinks",
-    "useBaseRows",
-    "useCancelPodcast",
-    "useCanvas",
-    "useCanvases",
-    "useCerebroStore",
-    "useCreateCanvas",
-    "useCreateNote",
-    "useCreateNotebook",
-    "useCreateTemplate",
-    "useCurrentWorkspace",
-    "useDeleteCanvas",
-    "useDeletePodcast",
-    "useDeleteTemplate",
-    "useGeneratePodcast",
-    "useIsMobile",
-    "useKanbanColumns",
-    "useMoveNote",
-    "useNote",
-    "useNotebookPodcasts",
-    "useNotebooks",
-    "useNotes",
-    "useObsidianMode",
-    "useOutgoingLinks",
-    "useRBAC",
-    "useRelatedNotes",
-    "useRestoreVersion",
-    "useTemplates",
-    "useUnsavedChanges",
-    "useUpdateCanvas",
-    "useUpdateNote",
-    "useUpdateNotebook",
-    "useUpdateTemplate",
-    "useVersions"
-   ],
-   "tabelas": [
-    "agent_memories",
-    "audit_events",
-    "audit_log",
-    "audit_log_safe",
-    "chunks",
-    "citation_telemetry",
-    "collections",
-    "document_ingestion_events",
-    "document_ingestions",
-    "documents",
-    "knowledge_bases",
-    "knowledge_entities",
-    "knowledge_links",
-    "notebook_canvases",
-    "notebook_note_templates",
-    "notebook_note_versions",
-    "notebook_notes",
-    "notebook_podcasts",
-    "permissions",
-    "prompt_versions",
-    "role_permissions",
-    "roles",
-    "trace_events",
-    "usage_records",
-    "user_roles",
-    "vector_indexes",
-    "workspace_members",
-    "workspace_secrets"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_masked_secrets",
-    "get_my_2fa_status",
-    "hybrid_search_notebook",
-    "is_user_locked_out",
-    "log_audit_entry",
-    "record_auth_attempt"
-   ],
-   "edges": [
-    "cerebro-brain",
-    "cerebro-query",
-    "doc-parse",
-    "doc-rechunk",
-    "memory-manager",
-    "memory-tools",
-    "notebook-podcast-generate",
-    "rag-embed-v2",
-    "rag-rerank"
-   ],
-   "canais_realtime": [
-    "ingestion-events:${ingestionId}",
-    "ingestions:${userId}"
-   ],
+   "redireciona": "/brain",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "alert",
-    "button",
-    "group",
-    "listbox",
-    "option",
-    "workspace_admin"
-   ],
-   "arquivos_puxados": 147
+   "papeis": [],
+   "arquivos_puxados": 0
   },
   {
    "protegida": false,
@@ -8645,175 +8100,6 @@
    "indice": false,
    "lazy": true,
    "tipo": "tela",
-   "caminho": "/super-cerebro/n/:notebookId/note/:noteId",
-   "componente": "SuperCerebroPage",
-   "arquivo": "src/pages/SuperCerebroPage.tsx",
-   "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAccessGuard",
-    "useAuth",
-    "useAutoE2EESync",
-    "useBacklinks",
-    "useBaseRows",
-    "useCallback",
-    "useCancelPodcast",
-    "useCanvas",
-    "useCanvases",
-    "useCerebroStore",
-    "useContext",
-    "useCreateCanvas",
-    "useCreateNote",
-    "useCreateNotebook",
-    "useCreateTemplate",
-    "useCurrentWorkspace",
-    "useDeleteCanvas",
-    "useDeletePodcast",
-    "useDeleteTemplate",
-    "useDropzone",
-    "useEffect",
-    "useGeneratePodcast",
-    "useIsMobile",
-    "useKanbanColumns",
-    "useLocation",
-    "useMemo",
-    "useMoveNote",
-    "useMutation",
-    "useNavigate",
-    "useNote",
-    "useNotebookPodcasts",
-    "useNotebooks",
-    "useNotes",
-    "useObsidianMode",
-    "useOutgoingLinks",
-    "useQuery",
-    "useQueryClient",
-    "useRBAC",
-    "useRef",
-    "useRelatedNotes",
-    "useRestoreVersion",
-    "useState",
-    "useTemplates",
-    "useUnsavedChanges",
-    "useUpdateCanvas",
-    "useUpdateNote",
-    "useUpdateNotebook",
-    "useUpdateTemplate",
-    "useVersions"
-   ],
-   "hooks_locais": [
-    "useAccessGuard",
-    "useAuth",
-    "useAutoE2EESync",
-    "useBacklinks",
-    "useBaseRows",
-    "useCancelPodcast",
-    "useCanvas",
-    "useCanvases",
-    "useCerebroStore",
-    "useCreateCanvas",
-    "useCreateNote",
-    "useCreateNotebook",
-    "useCreateTemplate",
-    "useCurrentWorkspace",
-    "useDeleteCanvas",
-    "useDeletePodcast",
-    "useDeleteTemplate",
-    "useGeneratePodcast",
-    "useIsMobile",
-    "useKanbanColumns",
-    "useMoveNote",
-    "useNote",
-    "useNotebookPodcasts",
-    "useNotebooks",
-    "useNotes",
-    "useObsidianMode",
-    "useOutgoingLinks",
-    "useRBAC",
-    "useRelatedNotes",
-    "useRestoreVersion",
-    "useTemplates",
-    "useUnsavedChanges",
-    "useUpdateCanvas",
-    "useUpdateNote",
-    "useUpdateNotebook",
-    "useUpdateTemplate",
-    "useVersions"
-   ],
-   "tabelas": [
-    "agent_memories",
-    "audit_events",
-    "audit_log",
-    "audit_log_safe",
-    "chunks",
-    "citation_telemetry",
-    "collections",
-    "document_ingestion_events",
-    "document_ingestions",
-    "documents",
-    "knowledge_bases",
-    "knowledge_entities",
-    "knowledge_links",
-    "notebook_canvases",
-    "notebook_note_templates",
-    "notebook_note_versions",
-    "notebook_notes",
-    "notebook_podcasts",
-    "permissions",
-    "prompt_versions",
-    "role_permissions",
-    "roles",
-    "trace_events",
-    "usage_records",
-    "user_roles",
-    "vector_indexes",
-    "workspace_members",
-    "workspace_secrets"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_masked_secrets",
-    "get_my_2fa_status",
-    "hybrid_search_notebook",
-    "is_user_locked_out",
-    "log_audit_entry",
-    "record_auth_attempt"
-   ],
-   "edges": [
-    "cerebro-brain",
-    "cerebro-query",
-    "doc-parse",
-    "doc-rechunk",
-    "memory-manager",
-    "memory-tools",
-    "notebook-podcast-generate",
-    "rag-embed-v2",
-    "rag-rerank"
-   ],
-   "canais_realtime": [
-    "ingestion-events:${ingestionId}",
-    "ingestions:${userId}"
-   ],
-   "flags": [],
-   "papeis": [
-    "alert",
-    "button",
-    "group",
-    "listbox",
-    "option",
-    "workspace_admin"
-   ],
-   "arquivos_puxados": 147
-  },
-  {
-   "protegida": false,
-   "wrappers": [
-    "SafePage"
-   ],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
    "caminho": "/synthetic-data",
    "componente": "SyntheticDataPage",
    "arquivo": "src/pages/SyntheticDataPage.tsx",
@@ -8827,6 +8113,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useState",
     "useUnsavedChanges"
@@ -8904,7 +8191,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 23
   },
   {
    "protegida": true,
@@ -9034,6 +8321,7 @@
     "audit_log_safe",
     "bitrix24_webhook_events",
     "guardrail_policies",
+    "mcp_servers",
     "permissions",
     "role_permissions",
     "roles",
@@ -9068,9 +8356,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 62
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -9094,6 +8383,7 @@
     "useLocation",
     "useMemo",
     "useNavigate",
+    "useSearchParams",
     "useState",
     "useUnsavedChanges"
    ],
@@ -9114,82 +8404,26 @@
   {
    "protegida": false,
    "wrappers": [
-    "SafePage"
+    "Navigate"
    ],
    "pai": null,
    "indice": false,
-   "lazy": true,
-   "tipo": "tela",
+   "lazy": false,
+   "tipo": "redirect",
    "caminho": "/vendas",
-   "componente": "CrmPage",
-   "arquivo": "src/pages/CrmPage.tsx",
+   "componente": null,
+   "arquivo": null,
    "definida_em": "src/App.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAuth",
-    "useCallback",
-    "useContext",
-    "useCurrentWorkspace",
-    "useDebounce",
-    "useEffect",
-    "useIsMobile",
-    "useLocation",
-    "useMemo",
-    "useMutation",
-    "useNavigate",
-    "useQuery",
-    "useQueryClient",
-    "useState",
-    "useToast",
-    "useUnsavedChanges"
-   ],
-   "hooks_locais": [
-    "useAuth",
-    "useCurrentWorkspace",
-    "useDebounce",
-    "useIsMobile",
-    "useToast",
-    "useUnsavedChanges"
-   ],
-   "tabelas": [
-    "agent_traces",
-    "agent_usage",
-    "agent_versions",
-    "agents",
-    "alerts",
-    "crm_activities",
-    "crm_cadence_enrollments",
-    "crm_cadence_runs",
-    "crm_cadence_steps",
-    "crm_cadences",
-    "crm_companies",
-    "crm_contacts",
-    "crm_deals",
-    "crm_icp_profiles",
-    "crm_pipelines",
-    "crm_stages",
-    "user_roles",
-    "workspace_members",
-    "workspaces"
-   ],
-   "rpcs": [
-    "check_auth_security",
-    "get_my_2fa_status",
-    "is_user_locked_out",
-    "record_auth_attempt"
-   ],
-   "edges": [
-    "crm-bitrix-sync",
-    "crm-cadence-runner",
-    "crm-enrich"
-   ],
+   "redireciona": "/crm",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [
-    "admin",
-    "status"
-   ],
-   "arquivos_puxados": 51
+   "papeis": [],
+   "arquivos_puxados": 0
   },
   {
    "protegida": false,
@@ -9229,7 +8463,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -9368,6 +8602,7 @@
     "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
@@ -9482,7 +8717,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 29
   },
   {
    "protegida": false,
@@ -9562,13 +8797,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "img",
     "system",
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 54
   }
  ],
  "rotas_http_backend": [
@@ -10556,6 +9792,15 @@
    "resolve_para": "src/pages/A2APanelPage.tsx"
   },
   {
+   "rotulo": "Papéis",
+   "destino": "/rbac/roles",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/AppSidebar.tsx",
+   "resolve_para": "src/pages/RolesPage.tsx"
+  },
+  {
    "rotulo": "Payouts do Criador",
    "destino": "/creator-payouts",
    "grupo": null,
@@ -10572,6 +9817,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/PentestPage.tsx"
+  },
+  {
+   "rotulo": "Permissões",
+   "destino": "/rbac/permissions",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/AppSidebar.tsx",
+   "resolve_para": "src/pages/PermissionsPage.tsx"
   },
   {
    "rotulo": "Playbook Particionamento",
@@ -10960,7 +10214,6 @@
   "AssetInventoryPage": "src/pages/AssetInventoryPage.tsx",
   "AuthPage": "src/pages/AuthPage.tsx",
   "AutomationCenterPage": "src/pages/AutomationCenterPage.tsx",
-  "AutomationsPage": "src/pages/AutomationsPage.tsx",
   "BCPPage": "src/pages/BCPPage.tsx",
   "BCPTestRunsPage": "src/pages/BCPTestRunsPage.tsx",
   "BillingModule": "src/components/agent-builder/modules/BillingModule.tsx",

@@ -1,40 +1,36 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1243,
- "arestas": 5437,
+ "nos": 1251,
+ "arestas": 5489,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 414
+   "importado_por": 416
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 361
+   "importado_por": 362
+  },
+  {
+   "arquivo": "src/integrations/supabase/externalClient.ts",
+   "importado_por": 221
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 206
+   "importado_por": 207
   },
   {
    "arquivo": "src/components/ui/input.tsx",
    "importado_por": 192
   },
   {
-   "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 191
-  },
-  {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 179
-  },
-  {
-   "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 154
+   "importado_por": 181
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 152
+   "importado_por": 153
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -49,12 +45,16 @@
    "importado_por": 108
   },
   {
+   "arquivo": "src/integrations/supabase/client.ts",
+   "importado_por": 108
+  },
+  {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 105
+   "importado_por": 106
   },
   {
    "arquivo": "src/components/shared/PageHeader.tsx",
-   "importado_por": 93
+   "importado_por": 92
   },
   {
    "arquivo": "supabase/functions/_shared/mod.ts",
@@ -77,6 +77,10 @@
    "importado_por": 58
   },
   {
+   "arquivo": "src/components/shared/QueryErrorState.tsx",
+   "importado_por": 56
+  },
+  {
    "arquivo": "src/components/ui/switch.tsx",
    "importado_por": 51
   },
@@ -94,7 +98,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 39
+   "importado_por": 36
   },
   {
    "arquivo": "src/hooks/use-data.ts",
@@ -110,11 +114,11 @@
   },
   {
    "arquivo": "src/services/notesService.ts",
-   "importado_por": 31
+   "importado_por": 32
   },
   {
    "arquivo": "src/stores/agentBuilderStore.ts",
-   "importado_por": 29
+   "importado_por": 31
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -154,15 +158,11 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 21
-  },
-  {
-   "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 21
+   "importado_por": 22
   },
   {
    "arquivo": "src/components/shared/EmptyState.tsx",
-   "importado_por": 20
+   "importado_por": 21
   }
  ],
  "ciclos": {
@@ -188,8 +188,6 @@
   "src/components/dashboard/CostAnomalyWidget.tsx",
   "src/components/datahub/DataHubStats.tsx",
   "src/components/datahub/RecordFieldRenderers.tsx",
-  "src/components/integrations/WhatsAppLiveConsole.tsx",
-  "src/components/layout/AuthGuard.tsx",
   "src/components/sandbox/SandboxConfigTab.tsx",
   "src/components/sandbox/SandboxExecuteTab.tsx",
   "src/components/sandbox/SandboxOutputTab.tsx",
@@ -199,7 +197,6 @@
   "src/components/shared/GenerativeUI.tsx",
   "src/components/shared/LoadingSpinner.tsx",
   "src/components/shared/PaginationControls.tsx",
-  "src/components/shared/QueryErrorState.tsx",
   "src/components/super-cerebro/CerebroTabNav.tsx",
   "src/components/super-cerebro/tabs/HealthTab.tsx",
   "src/components/super-cerebro/tabs/SandboxTab.tsx",
@@ -238,7 +235,7 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 57,
+   "depende_de": 58,
    "importado_por": 1
   },
   {
@@ -248,13 +245,18 @@
   },
   {
    "modulo": "services",
-   "depende_de": 13,
+   "depende_de": 12,
    "importado_por": 37
   },
   {
    "modulo": "components/ui",
    "depende_de": 2,
    "importado_por": 41
+  },
+  {
+   "modulo": "components/shared",
+   "depende_de": 7,
+   "importado_por": 25
   },
   {
    "modulo": "hooks",
@@ -275,11 +277,6 @@
    "modulo": "components/agents",
    "depende_de": 15,
    "importado_por": 2
-  },
-  {
-   "modulo": "components/shared",
-   "depende_de": 7,
-   "importado_por": 10
   },
   {
    "modulo": "components/agent-builder",
@@ -307,6 +304,16 @@
    "importado_por": 3
   },
   {
+   "modulo": "components/security",
+   "depende_de": 9,
+   "importado_por": 1
+  },
+  {
+   "modulo": "components/super-cerebro",
+   "depende_de": 9,
+   "importado_por": 1
+  },
+  {
    "modulo": "components/datahub",
    "depende_de": 8,
    "importado_por": 1
@@ -317,12 +324,7 @@
    "importado_por": 4
   },
   {
-   "modulo": "components/security",
-   "depende_de": 8,
-   "importado_por": 1
-  },
-  {
-   "modulo": "components/super-cerebro",
+   "modulo": "components/settings",
    "depende_de": 8,
    "importado_por": 1
   },
@@ -330,11 +332,6 @@
    "modulo": "config",
    "depende_de": 1,
    "importado_por": 8
-  },
-  {
-   "modulo": "contexts",
-   "depende_de": 2,
-   "importado_por": 7
   }
  ],
  "arestas_em": "docs/contexto/codigo/grafo-arestas.json"

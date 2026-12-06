@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1500)",
-   "SQL (403)",
-   "Markdown (149)",
-   "JavaScript (69)",
-   "JSON (28)",
+   "TypeScript (1563)",
+   "SQL (415)",
+   "Markdown (152)",
+   "JavaScript (84)",
+   "JSON (31)",
    "YAML (21)",
    "Shell (10)",
    "Python (5)"
@@ -101,7 +101,7 @@
    "react-hook-form": "^7.61.1",
    "react-markdown": "^10.1.0",
    "react-resizable-panels": "^2.1.9",
-   "react-router-dom": "^7.18.6",
+   "react-router-dom": "^7.18.7",
    "reactflow": "^11.11.4",
    "recharts": "^3.10.1",
    "tailwindcss-animate": "^1.0.7",
@@ -213,13 +213,15 @@
     "lighthouse",
     "load-test",
     "openapi-sync",
-    "notify-failure"
+    "notify-failure",
+    "resolve-ci-failure"
    ],
    "permissoes": [],
    "scripts_usados": [
     "scripts/check-agents-md-integrity.mjs",
     "scripts/check-openapi-coverage.mjs",
     "scripts/ci/audit-gate.mjs",
+    "scripts/ci/check-e2e-can-fail.mjs",
     "scripts/ci/conta-usuarios-rls.mjs",
     "scripts/db-drift-check.mjs"
    ],
@@ -244,6 +246,7 @@
    "actions": [
     "8398a7/action-slack",
     "actions/checkout",
+    "actions/github-script",
     "actions/setup-node",
     "actions/upload-artifact",
     "denoland/setup-deno",
@@ -362,6 +365,7 @@
     "contents: read"
    ],
    "scripts_usados": [
+    "scripts/ci/check-remote-deploy.mjs",
     "scripts/deploy-edge-functions.sh"
    ],
    "npm_scripts": [],
@@ -461,6 +465,7 @@
     "scripts/ci/check-edge-error-exposure.mjs",
     "scripts/ci/check-edge-zod-pin.mjs",
     "scripts/ci/check-env-vars.mjs",
+    "scripts/ci/check-experiment-origin.mjs",
     "scripts/ci/check-pr-workflow-secrets.mjs",
     "scripts/ci/check-supabase-url-import-meta.mjs",
     "scripts/ci/check-workspace-resolution.mjs",
@@ -469,6 +474,7 @@
     "scripts/ci/lint-ratchet.mjs",
     "scripts/ci/math-random-ratchet.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
+    "scripts/ci/unbounded-select-ratchet.mjs",
     "scripts/edge-deploy/generate-manifest.mjs"
    ],
    "npm_scripts": [
@@ -650,7 +656,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Fator X V2 (Nexus Agents Studio)",
-   "linhas": 142
+   "linhas": 146
   },
   {
    "arquivo": "BACKLOG-10-10.md",
@@ -925,7 +931,7 @@
   {
    "arquivo": "docs/RUNBOOK.md",
    "titulo": "Nexus Agents Studio — Runbook Operacional",
-   "linhas": 1186
+   "linhas": 1193
   },
   {
    "arquivo": "docs/SIMULACAO-CENARIOS-2026-07-22.md",
@@ -983,6 +989,10 @@
    "arquivos_md": 11
   },
   {
+   "pasta": "docs/adr",
+   "arquivos_md": 10
+  },
+  {
    "pasta": "docs/auditoria-funcionalidades-2026-11",
    "arquivos_md": 10
   },
@@ -991,12 +1001,8 @@
    "arquivos_md": 9
   },
   {
-   "pasta": "docs/adr",
-   "arquivos_md": 8
-  },
-  {
    "pasta": "docs/agentes",
-   "arquivos_md": 6
+   "arquivos_md": 7
   },
   {
    "pasta": "docs/architecture",
@@ -1055,11 +1061,13 @@
    "WHATSAPP_ZAPI_TOKEN"
   ],
   "usadas_no_front": [
+   "ALLOWED_DEV_ORIGINS",
    "DEV",
    "ENVIRONMENT",
    "MODE",
    "PROD",
    "RLS_TESTS_REQUIRED",
+   "SLACK_DISPATCH_SECRET",
    "VITEST",
    "VITE_DATAHUB_MONITORED_REFS",
    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
@@ -1070,9 +1078,11 @@
    "VITE_SUPABASE_URL"
   ],
   "usadas_nas_edges": [
+   "ALLOWED_DEV_ORIGINS",
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
    "BITRIX24_DOMAIN",
+   "BITRIX24_STATE_SECRET",
    "COHERE_API_KEY",
    "DENO_ENV",
    "EMAIL_FROM",
@@ -1089,7 +1099,6 @@
    "GITHUB_API_KEY",
    "GITHUB_TOKEN",
    "GOOGLE_MAPS_API_KEY",
-   "HERMES_API_KEY",
    "HERMES_BASE_URL",
    "HF_API_TOKEN",
    "HUGGINGFACE_API_KEY",
@@ -1141,11 +1150,13 @@
    "SUPABASE_SNAPSHOT_PUBLICACAO"
   ],
   "usadas_mas_nao_declaradas": [
+   "ALLOWED_DEV_ORIGINS",
    "DEV",
    "ENVIRONMENT",
    "MODE",
    "PROD",
    "RLS_TESTS_REQUIRED",
+   "SLACK_DISPATCH_SECRET",
    "VITEST"
   ],
   "secrets_em_workflows": [
@@ -1227,6 +1238,14 @@
     "arquivos": 4
    },
    {
+    "host": "api.supabase.com",
+    "arquivos": 4
+   },
+   {
+    "host": "exemplo.com",
+    "arquivos": 4
+   },
+   {
     "host": "huggingface.co",
     "arquivos": 4
    },
@@ -1239,7 +1258,7 @@
     "arquivos": 3
    },
    {
-    "host": "exemplo.com",
+    "host": "app.promobrindes.com.br",
     "arquivos": 3
    },
    {
@@ -1279,11 +1298,7 @@
     "arquivos": 2
    },
    {
-    "host": "api.supabase.com",
-    "arquivos": 2
-   },
-   {
-    "host": "app.promobrindes.com.br",
+    "host": "fator-x-v2.vercel.app",
     "arquivos": 2
    },
    {
@@ -1308,6 +1323,10 @@
    },
    {
     "host": "supabase.com",
+    "arquivos": 2
+   },
+   {
+    "host": "superagent-lab.lovable.app",
     "arquivos": 2
    },
    {
@@ -1344,6 +1363,10 @@
    },
    {
     "host": "api.z-api.io",
+    "arquivos": 1
+   },
+   {
+    "host": "apidocs.bitrix24.com",
     "arquivos": 1
    },
    {
@@ -1392,10 +1415,6 @@
    },
    {
     "host": "facebook-sam2.hf.space",
-    "arquivos": 1
-   },
-   {
-    "host": "fator-x-v2.vercel.app",
     "arquivos": 1
    },
    {
@@ -1508,6 +1527,7 @@
    "BITRIX24_APP_TOKEN",
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
+   "BITRIX24_STATE_SECRET",
    "COHERE_API_KEY",
    "GITHUB_API_KEY",
    "GITHUB_TOKEN",
@@ -1540,9 +1560,11 @@
   ],
   "webhooks_recebidos": [
    "bitrix24-webhook",
+   "cron-executor",
    "openclaw-webhook",
    "rag-embed-backfill",
    "slack-agent-notify",
+   "slack-dlq-retry",
    "slack-events-webhook",
    "webhook-receiver",
    "whatsapp-router",
@@ -1551,20 +1573,17 @@
   ],
   "realtime": [
    "billing-cost-stream",
-   "budget-events",
-   "cost-anomaly-alerts",
    "curation-feed-${filtro}",
    "dashboard-alerts",
    "dr-drills-${workspace.id}",
    "game-day-${id}",
-   "incident-runs-global",
+   "global-alerts",
    "ingestion-events:${ingestionId}",
    "ingestions:${userId}",
    "notifications-agents",
    "notifications-evals",
    "notifications-traces",
    "security_alerts_changes",
-   "synthetic-alerts",
    "wa-inbox-${workspaceId}"
   ]
  },
@@ -1576,7 +1595,7 @@
    },
    {
     "papel": "button",
-    "ocorrencias": 44
+    "ocorrencias": 43
    },
    {
     "papel": "system",
@@ -1596,7 +1615,15 @@
    },
    {
     "papel": "group",
-    "ocorrencias": 7
+    "ocorrencias": 12
+   },
+   {
+    "papel": "radio",
+    "ocorrencias": 11
+   },
+   {
+    "papel": "radiogroup",
+    "ocorrencias": 11
    },
    {
     "papel": "tab",
@@ -1619,20 +1646,12 @@
     "ocorrencias": 6
    },
    {
+    "papel": "dialog",
+    "ocorrencias": 5
+   },
+   {
     "papel": "progressbar",
     "ocorrencias": 5
-   },
-   {
-    "papel": "radio",
-    "ocorrencias": 5
-   },
-   {
-    "papel": "radiogroup",
-    "ocorrencias": 5
-   },
-   {
-    "papel": "dialog",
-    "ocorrencias": 4
    },
    {
     "papel": "region",
@@ -1644,6 +1663,10 @@
    },
    {
     "papel": "anon",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "combobox",
     "ocorrencias": 2
    },
    {
@@ -1667,11 +1690,23 @@
     "ocorrencias": 2
    },
    {
+    "papel": "searchbox",
+    "ocorrencias": 2
+   },
+   {
     "papel": "service_role",
     "ocorrencias": 2
    },
    {
+    "papel": "textbox",
+    "ocorrencias": 2
+   },
+   {
     "papel": "agent_editor",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "alertdialog",
     "ocorrencias": 1
    },
    {
@@ -1688,10 +1723,6 @@
    },
    {
     "papel": "banner",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "combobox",
     "ocorrencias": 1
    },
    {
@@ -1731,10 +1762,6 @@
     "ocorrencias": 1
    },
    {
-    "papel": "searchbox",
-    "ocorrencias": 1
-   },
-   {
     "papel": "separator",
     "ocorrencias": 1
    },
@@ -1756,10 +1783,6 @@
    },
    {
     "papel": "switch",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "textbox",
     "ocorrencias": 1
    },
    {
@@ -1793,7 +1816,6 @@
    "src/components/agent-builder/GuardrailsPolicyEditor.tsx",
    "src/components/agent-builder/modules/GuardrailsModule.tsx",
    "src/components/agents/versioning/GuardrailsDiffPanel.tsx",
-   "src/components/layout/AuthGuard.tsx",
    "src/components/rbac/AccessControl.tsx",
    "src/components/rbac/ProtectedRoute.tsx",
    "src/components/security/GuardrailPolicies.tsx",
@@ -1806,7 +1828,6 @@
    "/*",
    "/a2a",
    "/ab-test",
-   "/agent-builder",
    "/agent-evals",
    "/agent-experiments",
    "/agent-sessions",
@@ -1824,20 +1845,16 @@
    "/ai-studio",
    "/arena",
    "/automation",
-   "/automations",
    "/brain",
-   "/builder",
    "/builder/:id",
    "/chat",
    "/chat/:agentId",
    "/cost-optimizer",
    "/cost-simulator",
    "/crm",
-   "/dashboard",
    "/data-storage",
    "/datahub",
    "/debugger",
-   "/deploy/openclaw",
    "/docs/partitioning",
    "/docs/typography",
    "/email-triggers",
@@ -1892,14 +1909,11 @@
    "/skills/composer",
    "/skills/library",
    "/smolagent",
-   "/super-cerebro",
    "/super-cerebro/e2ee-simulacao",
-   "/super-cerebro/n/:notebookId/note/:noteId",
    "/synthetic-data",
    "/system-jobs",
    "/tools",
    "/traces",
-   "/vendas",
    "/vision",
    "/voice",
    "/voice-agents",

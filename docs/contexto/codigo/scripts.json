@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 54,
+ "total": 60,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -77,7 +77,7 @@
   {
    "arquivo": "scripts/check-bundle-size.mjs",
    "descricao": "* Bundle size budget guard.",
-   "linhas": 111,
+   "linhas": 155,
    "env": [],
    "npm_scripts": [
     "check:bundle"
@@ -112,7 +112,7 @@
   {
    "arquivo": "scripts/ci/adr006-ratchet.mjs",
    "descricao": "Ratchet: fails CI if the number of direct `supabase.from(` / `supabase.rpc(` calls through the AUTH client grows above baseline. Etapa 148 do `docs/qa/04-PLANO.md`.",
-   "linhas": 390,
+   "linhas": 450,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -156,6 +156,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/check-e2e-can-fail.mjs",
+   "descricao": "* Etapa 109 do `docs/qa/04-PLANO.md` (E2E-01).",
+   "linhas": 110,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "ci.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/check-edge-error-exposure.mjs",
    "descricao": "E33 do PLANO_GITHUB_ACTIONS_100_ETAPAS_2026-10-01: trava a invariante que fechou o alerta de Code Scanning #13 (js/stack-trace-exposure, supabase/functions/_shared/validation.ts).",
    "linhas": 306,
@@ -192,6 +203,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/check-experiment-origin.mjs",
+   "descricao": "Guard da etapa 128/129 de `docs/qa/04-PLANO.md` (DATA-01). O defeito original: o botão \"Simular 50 runs\" gravava métricas fabricadas na",
+   "linhas": 133,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/check-pr-workflow-secrets.mjs",
    "descricao": null,
    "linhas": 190,
@@ -199,6 +221,19 @@
    "npm_scripts": [],
    "workflows": [
     "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-remote-deploy.mjs",
+   "descricao": "* Etapa 032 do `docs/qa/04-PLANO.md` (SEC-02).",
+   "linhas": 111,
+   "env": [
+    "SUPABASE_ACCESS_TOKEN"
+   ],
+   "npm_scripts": [],
+   "workflows": [
+    "edge-deploy.yml"
    ],
    "orfao": false
   },
@@ -248,6 +283,15 @@
    "workflows": [
     "ci.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/db-policy-tenant.mjs",
+   "descricao": "* db-policy-tenant.mjs — Etapa 071 do docs/qa/04-PLANO.md",
+   "linhas": 194,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -306,9 +350,20 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/unbounded-select-ratchet.mjs",
+   "descricao": "Etapa 262 (PERF-03): ratchet das consultas de leitura sem limite. As etapas 239-261 corrigiram consulta sem teto em boa parte do repositorio;",
+   "linhas": 191,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "guards.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/db-drift-check.mjs",
    "descricao": "* ═══════════════════════════════════════════════════════════════════",
-   "linhas": 196,
+   "linhas": 218,
    "env": [
     "DB_DRIFT_ALLOW_SKIP",
     "DB_MCP_URL",
@@ -333,7 +388,7 @@
   {
    "arquivo": "scripts/deploy-edge-functions.sh",
    "descricao": "═══════════════════════════════════════════════════════════ Nexus — Deploy All Edge Functions to Supabase",
-   "linhas": 55,
+   "linhas": 63,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -572,6 +627,15 @@
    "arquivo": "scripts/regras_negocio/publish.sh",
    "descricao": "Publica docs/ai-context gerados: commit + push na branch padrão, ou PR quando a branch é protegida. Variáveis:",
    "linhas": 195,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/services-dead-exports.mjs",
+   "descricao": "* Mede exports mortos em src/services/ — etapa 206.",
+   "linhas": 159,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
