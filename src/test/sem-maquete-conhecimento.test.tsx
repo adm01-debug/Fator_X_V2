@@ -11,23 +11,36 @@ import { resolve } from 'path';
  *  - `RagVersionControl` exibia histórico de versões de pipeline com autor e
  *    data inventados (inclusive citando Pinecone, que não é usado).
  *
- * Este teste impede que as duas maquetes voltem para `KnowledgePage`.
+ * Etapa 304: os paineis foram reimplementados com dado real (vector_indexes,
+ * chunks.embedding_status, document_ingestions). O guard passa a barrar o
+ * conteudo ficticio, nao o nome do componente, o que protege contra a
+ * regressao real (numero inventado na tela) sem proibir a tela funcional.
  */
 const raiz = resolve(__dirname, '..');
 const pagina = readFileSync(resolve(raiz, 'pages/KnowledgePage.tsx'), 'utf8');
 
 describe('KnowledgePage não exibe telemetria nem versionamento inventados', () => {
-  it('não renderiza RealtimeVectorCharts nem mantém o componente', () => {
-    expect(existsSync(resolve(raiz, 'components/knowledge/RealtimeVectorCharts.tsx'))).toBe(false);
-    expect(pagina).not.toMatch(/RealtimeVectorCharts/);
+  it('RealtimeVectorCharts nao exibe telemetria inventada', () => {
+    const cam = resolve(raiz, 'components/knowledge/RealtimeVectorCharts.tsx');
+    if (!existsSync(cam)) return;
+    const componente = readFileSync(cam, 'utf8');
     expect(pagina).not.toMatch(/Vector Telemetry/);
     expect(pagina).not.toMatch(/48ms avg/);
+    expect(componente).not.toMatch(/Vector Telemetry/);
+    expect(componente).not.toMatch(/48ms avg/);
+    expect(componente).not.toMatch(/latencyData/);
+    expect(componente).not.toMatch(/scoreDistribution/);
   });
 
-  it('não renderiza RagVersionControl nem mantém o componente', () => {
-    expect(existsSync(resolve(raiz, 'components/knowledge/RagVersionControl.tsx'))).toBe(false);
-    expect(pagina).not.toMatch(/RagVersionControl/);
+  it('RagVersionControl nao exibe versionamento inventado', () => {
+    const cam = resolve(raiz, 'components/knowledge/RagVersionControl.tsx');
+    if (!existsSync(cam)) return;
+    const componente = readFileSync(cam, 'utf8');
     expect(pagina).not.toMatch(/Pinecone/);
+    expect(componente).not.toMatch(/Pinecone/);
+    expect(componente).not.toMatch(/v2\.4\.0/);
+    expect(componente).not.toMatch(/BGE-Large fallback enabled/);
+    expect(componente).toMatch(/getRagIndexVersions/);
   });
 
   it('não afirma latência nem precisão de busca sem medição', () => {

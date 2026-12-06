@@ -221,7 +221,11 @@ export async function fetchChunksForRerank(kbId?: string, limit = 50) {
     // requisição estoura o limite do servidor (414), não "vem pouca coisa".
     // O teto mantém a requisição válida e é sinalizado, porque o rerank com
     // parte dos documentos é pior que saber que houve corte.
-    const { data: docs, error: docsErr, count: docsCount } = await supabaseExternal
+    const {
+      data: docs,
+      error: docsErr,
+      count: docsCount,
+    } = await supabaseExternal
       .from('documents')
       .select('id, collection_id, collections!inner(knowledge_base_id)', { count: 'exact' })
       .eq('collections.knowledge_base_id', kbId)
@@ -450,4 +454,101 @@ export async function runDocOcr(opts: DocOcrOptions): Promise<DocOcrResult> {
       extractModel: () => 'ibm-granite-vision-3.3-2b',
     },
   );
+}
+
+/**
+ * Versao efetiva do pipeline RAG.
+ *
+ * O banco nao guarda "versoes do pipeline" como entidade: a versao efetiva e
+ * a combinacao provider/model/dimensoes de cada indice vetorial. O snapshot vem
+ * de `vector_indexes` agrupado por essa assinatura, na ordem do indice mais
+ * recente de cada combinacao.
+ */
+export type RagIndexVersion = {
+  key: string;
+  provider: string;
+  model: string;
+  dimensions: number;
+  status: string;
+  indexes: number;
+  knowledgeBases: string[];
+  createdAt: string;
+};
+
+export async function getRagIndexVersions(): Promise<RagIndexVersion[]> {
+  const { data, error } = await supabaseExternal
+    .from('vector_indexes')
+    .select('id, provider, model, dimensions, status, created_at, knowledge_bases(name)')
+    .order('created_at', { ascending: false })
+    .limit(500);
+  if (error) throw error;
+
+  const map = new Map<string, RagIndexVersion>();
+  for (const row of (data ?? []) as DbRow[]) {
+    const provider = (row.provider as string) || 'pgvector';
+    const model = (row.model as string) || 'text-embedding-3-large';
+    const dimensions = (row.dimensions as number) || 0;
+    const key = provider + ':' + model + ':' + dimensions;
+    const kbName = (row.knowledge_bases as { name?: string } | null)?.name;
+
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, {
+        key,
+        provider,
+        model,
+        dimensions,
+        status: (row.status as string) || 'active',
+        indexes: 1,
+        knowledgeBases: kbName ? [kbName] : [],
+        createdAt: (row.created_at as string) ?? '',
+      });
+      continue;
+    }
+    existing.indexes += 1;
+    if (kbName && !existing.knowledgeBases.includes(kbName)) {
+      existing.knowledgeBases.push(kbName);
+    }
+    if (row.status === 'active') existing.status = 'active';
+  }
+  return Array.from(map.values());
+}
+
+/** Ingestoes por dia (ultimos N dias), separando concluidas e com erro. */
+export type IngestionThroughputPoint = {
+  day: string;
+  ready: number;
+  error: number;
+  total: number;
+};
+
+export async function getIngestionThroughput(days = 14): Promise<IngestionThroughputPoint[]> {
+  const since = new Date();
+  since.setDate(since.getDate() - (days - 1));
+  since.setHours(0, 0, 0, 0);
+
+  const { data, error } = await supabaseExternal
+    .from('document_ingestions')
+    .select('created_at, status')
+    .gte('created_at', since.toISOString())
+    .limit(5000);
+  if (error) throw error;
+
+  const buckets = new Map<string, IngestionThroughputPoint>();
+  for (let i = 0; i < days; i += 1) {
+    const d = new Date(since);
+    d.setDate(since.getDate() + i);
+    const day = d.toISOString().slice(0, 10);
+    buckets.set(day, { day, ready: 0, error: 0, total: 0 });
+  }
+
+  for (const row of (data ?? []) as DbRow[]) {
+    const day = String(row.created_at ?? '').slice(0, 10);
+    const bucket = buckets.get(day);
+    if (!bucket) continue;
+    bucket.total += 1;
+    if (row.status === 'ready') bucket.ready += 1;
+    if (row.status === 'error') bucket.error += 1;
+  }
+  return Array.from(buckets.values());
 }
