@@ -30,15 +30,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, Trash2 } from "lucide-react";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AgentOption {
   id: string;
   name: string;
 }
 
-function useWorkspaceAgents(): AgentOption[] {
+function useWorkspaceAgents(): { data: AgentOption[]; erro: Error | null; recarregar: () => void } {
   const { workspaceId } = useCurrentWorkspace();
-  const { data } = useQuery({
+  const { data, error, refetch} = useQuery({
     queryKey: ["agents-min", workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
@@ -51,7 +52,7 @@ function useWorkspaceAgents(): AgentOption[] {
       return (data ?? []) as AgentOption[];
     },
   });
-  return data ?? [];
+  return { data: data ?? [], erro: error, recarregar: () => void refetch() };
 }
 
 interface FormState {
@@ -75,7 +76,10 @@ const EMPTY: FormState = {
 
 export function SlackAgentNotificationsPanel() {
   const { items, loading, upsert, remove } = useSlackAgentNotifications();
-  const agents = useWorkspaceAgents();
+  const agentesQuery = useWorkspaceAgents();
+  const agents = agentesQuery.data;
+  const erroConsulta = agentesQuery.erro;
+  const recarregar = agentesQuery.recarregar;
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY);
 
@@ -109,6 +113,13 @@ export function SlackAgentNotificationsPanel() {
 
   return (
     <Card>
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <CardHeader className="flex flex-row items-start justify-between">
         <div>
           <CardTitle>Notificações de agentes</CardTitle>

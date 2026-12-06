@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { CanvasNode, CanvasEdge } from '@/components/workflows/WorkflowCanvas';
 import type { Json } from '@/integrations/supabase/types';
+import { listWorkflowSummaries } from '@/services/workflowsService';
 
 interface WorkflowRecord {
   id: string;
@@ -18,59 +19,49 @@ interface WorkflowRecord {
 
 export function useWorkflowPersistence() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workflows, setWorkflows] = useState<WorkflowRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const fetchWorkflows = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
     setLoading(true);
 
-    const { data, error } = await supabaseExternal
-      .from('workflows')
-      .select('id, name, status, config, created_at')
-      .order('updated_at', { ascending: false });
-
-    if (error) {
-      logger.error('Failed to fetch workflows', { error: error.message });
+    try {
+      const { data } = await listWorkflowSummaries(undefined, undefined, true);
+      setWorkflows(
+        data.map((w) => ({
+          ...w,
+          config: (w.config as WorkflowRecord['config']) ?? null,
+        })),
+      );
+    } catch (e) {
+      logger.error('Failed to fetch workflows', {
+        error: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const ids = (data ?? []).map((w) => w.id);
-    const stepCounts: Record<string, number> = {};
-
-    if (ids.length > 0) {
-      const { data: steps } = await supabaseExternal
-        .from('workflow_steps')
-        .select('workflow_id')
-        .in('workflow_id', ids);
-
-      if (steps) {
-        for (const s of steps) {
-          stepCounts[s.workflow_id!] = (stepCounts[s.workflow_id!] || 0) + 1;
-        }
-      }
-    }
-
-    setWorkflows(
-      (data ?? []).map((w) => ({
-        ...(w as unknown as WorkflowRecord),
-        step_count: stepCounts[w.id] || 0,
-      })),
-    );
-
-    setLoading(false);
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetchWorkflows();
   }, [fetchWorkflows]);
 
   const saveCanvas = useCallback(
-    async (name: string, nodes: CanvasNode[], edges: CanvasEdge[], workflowId?: string | null) => {
-      if (!user) {
+    async (
+      name: string,
+      nodes: CanvasNode[],
+      edges: CanvasEdge[],
+      workflowId?: string | null,
+      // Etapa 242: o autosave nao pode notificar como save manual.
+      opcoes: { silencioso?: boolean } = {},
+    ) => {
+      if (!userId) {
         toast.error('Faça login para salvar');
         return null;
       }
@@ -135,7 +126,7 @@ export function useWorkflowPersistence() {
           await fetchWorkflows();
           return null;
         }
-        toast.success('Canvas salvo!');
+        if (!opcoes.silencioso) toast.success('Canvas salvo!');
         setSaving(false);
         await fetchWorkflows();
         return workflowId;
@@ -143,7 +134,7 @@ export function useWorkflowPersistence() {
 
       // Etapa 102 do `docs/qa/04-PLANO.md`: o workflow nasce no workspace canonico
       // do usuario. Sem `order()`, a criacao podia cair em outro workspace dele.
-      const workspaceId = await resolveWorkspaceId(user.id);
+      const workspaceId = await resolveWorkspaceId(userId);
       if (!workspaceId) {
         toast.error('Workspace não encontrado');
         setSaving(false);
@@ -185,7 +176,7 @@ export function useWorkflowPersistence() {
       await fetchWorkflows();
       return newId;
     },
-    [user, fetchWorkflows],
+    [userId, fetchWorkflows],
   );
 
   const loadCanvas = useCallback(

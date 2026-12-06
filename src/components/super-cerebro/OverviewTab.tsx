@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { compactMemories } from "@/services/memoryService";
 import { useState } from "react";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface MemoryEntry {
   id: string;
@@ -45,7 +46,7 @@ export function OverviewTab() {
       setCompacting(false);
     }
   };
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['cerebro_stats'],
     queryFn: async () => {
       const data = await invokeCerebroBrain({ action: 'stats' });
@@ -57,11 +58,12 @@ export function OverviewTab() {
       } as CerebroStats;
     },
   });
-
-  const { data: health, isLoading: healthLoading } = useQuery({
+  const { data: health, isLoading: healthLoading, error: healthError, refetch: refetchHealth } = useQuery({
     queryKey: ['cerebro_health'],
     queryFn: getHealthScore,
   });
+  const erroConsulta = statsError ?? healthError;
+  const recarregar = () => { refetchStats(); refetchHealth(); };
 
   const isLoading = statsLoading || healthLoading;
 
@@ -90,7 +92,9 @@ export function OverviewTab() {
 
   return (
     <div className="space-y-4">
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>

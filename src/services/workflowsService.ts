@@ -52,32 +52,96 @@ export interface Workflow {
   updated_at: string;
 }
 
+/** Tamanho de página das listagens (etapa 249). */
+const PAGE_DEFAULT = 50;
+
 /* ── List ── */
-export async function listWorkflows(): Promise<Workflow[]> {
-  const { data, error } = await supabaseExternal
+export async function listWorkflows(
+  limit = PAGE_DEFAULT,
+  offset = 0,
+): Promise<{ data: Workflow[]; total: number }> {
+  const { data, error, count } = await supabaseExternal
     .from('workflows')
-    .select('*')
-    .order('updated_at', { ascending: false });
+    .select('*', { count: 'exact' })
+    .order('updated_at', { ascending: false })
+    .range(offset, offset + limit - 1);
 
   if (error) throw error;
 
   const workflowIds = (data ?? []).map((w) => w.id);
 
-  // Fetch all steps for these workflows in one query
+  // Passos apenas dos workflows desta página (não da tabela inteira).
   let allSteps: WorkflowStep[] = [];
   if (workflowIds.length > 0) {
-    const { data: stepsData } = await supabaseExternal
+    const { data: stepsData, error: stepsErr } = await supabaseExternal
       .from('workflow_steps')
       .select('*')
       .in('workflow_id', workflowIds)
       .order('step_order', { ascending: true });
+    if (stepsErr) throw stepsErr;
     allSteps = (stepsData ?? []) as unknown as WorkflowStep[];
   }
 
-  return (data ?? []).map((row) => {
-    const steps = allSteps.filter((s) => s.workflow_id === row.id);
-    return mapWorkflow(row, steps);
-  });
+  return {
+    data: (data ?? []).map((row) => {
+      const steps = allSteps.filter((s) => s.workflow_id === row.id);
+      return mapWorkflow(row, steps);
+    }),
+    total: count ?? (data ?? []).length,
+  };
+}
+
+/**
+ * Lista enxuta para a tela de canvas: sem `config` (o grafo inteiro) e com a
+ * contagem de passos feita pelo banco (`workflow_steps(count)`), em vez de
+ * baixar uma linha por passo de todos os workflows para somar no navegador.
+ * É a fonte única da listagem para o hook de persistência — antes ele repetia a
+ * consulta aqui e mantinha uma segunda cópia da regra.
+ */
+export interface WorkflowSummary {
+  id: string;
+  name: string;
+  status: string | null;
+  created_at: string | null;
+  step_count: number;
+  config?: { nodes?: unknown[]; edges?: unknown[] } | null;
+}
+
+export async function listWorkflowSummaries(
+  limit = PAGE_DEFAULT,
+  offset = 0,
+  /** Inclui a coluna `config` (o grafo). O canvas precisa das arestas do
+   *  fallback legado; telas que só contam passos não precisam pagar o payload. */
+  incluirConfig = false,
+): Promise<{ data: WorkflowSummary[]; total: number }> {
+  const colunas = `id, name, status, created_at, workflow_steps(count)${
+    incluirConfig ? ', config' : ''
+  }`;
+  const { data, error, count } = await supabaseExternal
+    .from('workflows')
+    .select(colunas, { count: 'exact' })
+    .order('updated_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (error) throw error;
+
+  return {
+    data: (data ?? []).map((row) => {
+      const r = row as unknown as Record<string, unknown>;
+      const agregado = r.workflow_steps as Array<{ count: number }> | undefined;
+      return {
+        id: String(r.id),
+        name: String(r.name ?? ''),
+        status: (r.status as string | null) ?? null,
+        created_at: (r.created_at as string | null) ?? null,
+        step_count: agregado?.[0]?.count ?? 0,
+        ...(incluirConfig
+          ? { config: (r.config as WorkflowSummary["config"]) ?? null }
+          : {}),
+      };
+    }),
+    total: count ?? (data ?? []).length,
+  };
 }
 
 /* ── Get single ── */
@@ -88,7 +152,8 @@ export async function getWorkflow(id: string): Promise<Workflow> {
       .from('workflow_steps')
       .select('*')
       .eq('workflow_id', id)
-      .order('step_order', { ascending: true }),
+      .order('step_order', { ascending: true })
+      .range(0, WORKFLOW_STEPS_CAP - 1),
   ]);
 
   if (workflowRes.error) throw workflowRes.error;
@@ -129,14 +194,19 @@ export async function saveWorkflow(
     .from('workflow_steps')
     .select('*')
     .eq('workflow_id', workflowId)
-    .order('step_order', { ascending: true });
+    .order('step_order', { ascending: true })
+    .range(0, WORKFLOW_STEPS_CAP - 1);
 
   return mapWorkflow(data, (stepsData ?? []) as unknown as WorkflowStep[]);
 }
 
 /* ── Delete ── */
 export async function deleteWorkflow(id: string): Promise<void> {
-  await supabaseExternal.from('workflow_steps').delete().eq('workflow_id', id);
+  const { error: stepsError } = await supabaseExternal
+    .from('workflow_steps')
+    .delete()
+    .eq('workflow_id', id);
+  if (stepsError) throw stepsError;
   const { error } = await supabaseExternal.from('workflows').delete().eq('id', id);
   if (error) throw error;
 }
@@ -257,7 +327,7 @@ export async function executeWorkflow(
           span.setAttribute('workflow.engine', 'workflow-engine-v2');
           span.setAttribute('workflow.steps_count', steps.length);
 
-          const { data, error } = await supabase.functions.invoke('workflow-engine-v2', {
+          const { data, error } = await supabaseExternal.functions.invoke('workflow-engine-v2', {
             body: { workflow_id: workflowId, input: `Execute o workflow "${workflowName}"` },
           });
           if (error) throw new Error(error.message);
@@ -299,7 +369,7 @@ export async function executeWorkflow(
               `Retorne apenas o resultado da sua etapa de forma estruturada e objetiva.`,
             ].join('\n\n');
 
-            const { data, error } = await supabase.functions.invoke('llm-gateway', {
+            const { data, error } = await supabaseExternal.functions.invoke('llm-gateway', {
               body: {
                 model: 'claude-sonnet-4.6',
                 messages: [
@@ -346,12 +416,17 @@ export async function duplicateWorkflow(id: string): Promise<Workflow> {
 }
 
 /* ── Get steps for a workflow ── */
+/** Teto de passos lidos de um workflow: acima disso o editor de canvas travaria
+ *  montando o grafo. Um workflow real não chega perto; o limite é proteção. */
+export const WORKFLOW_STEPS_CAP = 500;
+
 export async function getWorkflowSteps(workflowId: string): Promise<WorkflowStep[]> {
   const { data, error } = await supabaseExternal
     .from('workflow_steps')
     .select('*')
     .eq('workflow_id', workflowId)
-    .order('step_order', { ascending: true });
+    .order('step_order', { ascending: true })
+    .range(0, WORKFLOW_STEPS_CAP - 1);
 
   if (error) throw error;
   return (data ?? []) as unknown as WorkflowStep[];

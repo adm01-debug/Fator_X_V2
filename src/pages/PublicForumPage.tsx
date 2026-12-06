@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -110,19 +109,22 @@ function ThreadList({
             <div className="space-y-3">
               {}
               <div>
-                <label htmlFor="publicforumpage-t-tulo-cf08c2" className="text-body-sm font-medium">
+                <label htmlFor="forum-titulo" className="text-body-sm font-medium">
                   Título
                 </label>
                 <Input
+                  id="forum-titulo"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
               </div>
               {}
               <div>
-                <label className="text-body-sm font-medium">Mensagem</label>
+                <label htmlFor="forum-mensagem" className="text-body-sm font-medium">
+                  Mensagem
+                </label>
                 <Textarea
-                  id="publicforumpage-t-tulo-cf08c2"
+                  id="forum-mensagem"
                   value={form.body}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
                   rows={6}

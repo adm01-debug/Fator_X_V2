@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 /**
  * RestorePresetMenu — botão único no header do `<fieldset>` de campos do
  * diálogo de rollback. Permite:
@@ -25,6 +24,7 @@ import {
 } from '@/services/restorePresetsService';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Props {
   current: { copyPrompt: boolean; copyTools: boolean; copyModel: boolean };
@@ -47,7 +47,12 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
     if (creating) nameInputRef.current?.focus();
   }, [creating]);
 
-  const { data: presets = [], isLoading } = useQuery({
+  const {
+    data: presets = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['restore-field-presets'],
     queryFn: async () => {
       const list = await listRestorePresets();
@@ -56,6 +61,8 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
     },
     staleTime: 30_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['restore-field-presets'] });
 
@@ -172,7 +179,10 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 .join(' · ') || 'nada'}
             </div>
             {}
-            <label className="flex items-center gap-1.5 text-meta text-foreground/90 cursor-pointer">
+            <label
+              htmlFor={asDefaultId}
+              className="flex items-center gap-1.5 text-meta text-foreground/90 cursor-pointer"
+            >
               <Checkbox
                 id={asDefaultId}
                 checked={newAsDefault}
@@ -219,7 +229,12 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
               <Loader2 className="h-3 w-3 animate-spin" /> Carregando presets…
             </div>
           )}
-          {!isLoading && presets.length === 0 && !creating && (
+          {erroConsulta && (
+            <div className="p-2.5">
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+            </div>
+          )}
+          {!isLoading && !erroConsulta && presets.length === 0 && !creating && (
             <div className="px-3 py-4 text-center text-meta text-muted-foreground">
               Nenhum preset salvo. Marque os campos desejados e clique em{' '}
               <strong>Salvar atual</strong>.

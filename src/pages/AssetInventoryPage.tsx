@@ -90,6 +90,9 @@ const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'outline' | 'dest
 
 export default function AssetInventoryPage() {
   const { user } = useAuth();
+  // Identidade, nao o objeto: o refresh de token entrega um `user` novo com o
+  // mesmo id, e o efeito remontaria (etapa 270).
+  const userId = user?.id;
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -146,17 +149,17 @@ export default function AssetInventoryPage() {
 
   useEffect(() => {
     (async () => {
-      if (!user) return;
+      if (!userId) return;
       const info = await getWorkspaceInfo();
       const wsId =
         (info as { workspaceId?: string } | null)?.workspaceId ??
-        (await getWorkspaceIdForUser(user.id));
+        (await getWorkspaceIdForUser(userId));
       if (!wsId) return;
       setWorkspaceId(wsId);
-      setIsAdmin(await isWorkspaceOwner(wsId, user.id));
+      setIsAdmin(await isWorkspaceOwner(wsId, userId));
       await load(wsId);
     })();
-  }, [user]);
+  }, [userId]);
 
   const filtered = useMemo(() => {
     return assets.filter((a) => {

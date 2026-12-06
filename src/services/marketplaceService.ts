@@ -19,7 +19,13 @@ export interface MarketplaceSkill {
   price_cents: number;
   pricing_model: 'free' | 'one_time' | 'subscription';
   creator_id: string | null;
-  creator_payout_pct: number;
+  /**
+   * Etapa 185: `null` significa "sem metadata" — o percentual efetivo é o default
+   * da coluna `skill_marketplace_meta.creator_payout_pct` (70), aplicado pelo
+   * banco no `purchase_skill`. Repetir o 70 aqui fazia o front continuar exibindo
+   * 70 mesmo se o default do banco mudasse.
+   */
+  creator_payout_pct: number | null;
   verified: boolean;
   avg_rating: number;
   review_count: number;
@@ -101,7 +107,7 @@ function mergeMeta(skill: SkillRow, meta: SkillMetaRow | undefined): Marketplace
     price_cents: meta?.price_cents ?? 0,
     pricing_model: meta?.pricing_model ?? 'free',
     creator_id: meta?.creator_id ?? null,
-    creator_payout_pct: meta?.creator_payout_pct ?? 70,
+    creator_payout_pct: meta?.creator_payout_pct ?? null,
     verified: meta?.verified ?? false,
     avg_rating: Number(meta?.avg_rating ?? 0),
     review_count: meta?.review_count ?? 0,

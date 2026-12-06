@@ -31,10 +31,12 @@ import {
   Clock,
   ArrowRight,
   ServerCog,
+  Search,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   Loader2,
   Bot as BotIcon,
@@ -59,6 +61,7 @@ const TYPE_META: Record<string, { label: string; icon: LucideIcon; color: string
 
 const pages = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard, keywords: 'home início' },
+  { name: 'Busca avançada', href: '/search', icon: Search, keywords: 'busca search visual imagem' },
   { name: 'Agentes', href: '/agents', icon: Bot, keywords: 'agents bots' },
   { name: 'Super Cérebro', href: '/brain', icon: Brain, keywords: 'knowledge brain' },
   { name: 'Oráculo', href: '/oracle', icon: Sparkles, keywords: 'oracle conselho' },
@@ -135,7 +138,7 @@ export function CommandPalette() {
   } = useGlobalSearch(search, open);
 
   // ═══ Fetch agents ═══
-  const { data: agents = [] } = useQuery({
+  const { data: agents = [], error, refetch} = useQuery({
     queryKey: ['agents_palette'],
     queryFn: async () => {
       const { data } = await supabaseExternal
@@ -147,6 +150,8 @@ export function CommandPalette() {
     },
     enabled: open,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // ═══ Fetch knowledge bases ═══
   const { data: knowledgeBases = [] } = useQuery({
@@ -245,7 +250,9 @@ export function CommandPalette() {
       />
       <CommandList>
         <CommandEmpty>
-          {isSearching ? (
+          {erroConsulta ? (
+            <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+          ) : isSearching ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Buscando…
             </div>

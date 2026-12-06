@@ -2,6 +2,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type ChangeType = 'standard' | 'normal' | 'emergency';
 export type ChangeRiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export type ChangeStatus =
@@ -72,7 +79,7 @@ export async function listChangeRequests(workspaceId: string): Promise<ChangeReq
     .from('change_requests')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ChangeRequest[];
 }
@@ -82,7 +89,7 @@ export async function listFreezeWindows(workspaceId: string): Promise<FreezeWind
     .from('freeze_windows')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('starts_at', { ascending: true });
+    .order('starts_at', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as FreezeWindow[];
 }
@@ -92,7 +99,7 @@ export async function listApprovals(changeId: string): Promise<ChangeApproval[]>
     .from('change_approvals')
     .select('*')
     .eq('change_id', changeId)
-    .order('decided_at', { ascending: false });
+    .order('decided_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ChangeApproval[];
 }

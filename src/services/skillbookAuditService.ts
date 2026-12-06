@@ -117,6 +117,13 @@ export async function fetchInstalledSkills(limit = 200): Promise<InstalledSkillE
   });
 }
 
+/**
+ * Teto das linhas de `agent_usage` lidas pelo impacto do skillbook. A tela soma
+ * pedidos, custo e erros por agente: truncar aqui **subestima** o impacto sem
+ * sinal, então o teto é alto e o corte tira dia antigo, nunca agente inteiro.
+ */
+export const USAGE_ROWS_CAP = 25000;
+
 export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
   const [learned, installed] = await Promise.all([
     fetchLearnedSkills(500),
@@ -131,7 +138,11 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
   const { data: usage, error } = await supabaseExternal
     .from('agent_usage')
     .select('agent_id, requests, total_cost_usd, avg_latency_ms, error_count, date')
-    .in('agent_id', agentIds);
+    .in('agent_id', agentIds)
+    .order('date', { ascending: false })
+    // Uma linha por agente por dia; o teto cobre ~3 anos de 24 agentes e evita
+    // que a aba de impacto vire a consulta mais pesada do painel.
+    .limit(USAGE_ROWS_CAP);
   if (error) throw error;
 
   const impactByAgent = new Map<string, SkillbookImpact>();

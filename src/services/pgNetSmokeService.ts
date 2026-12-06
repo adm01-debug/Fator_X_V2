@@ -7,7 +7,7 @@
  * serviço, um erro de configuração em `pg_net` (que derruba os webhooks de
  * alerta) só aparecia quando o webhook já tinha falhado em produção.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
 export interface PgNetSmokeResult {
   ok: boolean;
@@ -20,7 +20,7 @@ export interface PgNetSmokeResult {
 }
 
 export async function runPgNetSmokeTest(): Promise<PgNetSmokeResult> {
-  const { data, error } = await supabase.functions.invoke('pg-net-smoke-test', {
+  const { data, error } = await supabaseExternal.functions.invoke('pg-net-smoke-test', {
     body: { url: 'https://postman-echo.com/post', timeout_ms: 8000 },
   });
 

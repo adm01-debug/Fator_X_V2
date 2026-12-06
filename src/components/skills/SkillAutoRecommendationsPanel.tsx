@@ -28,6 +28,7 @@ import {
   listSkills,
   installSkill,
   bulkInstallSkills,
+  MAX_BULK_INSTALL,
   getInstalledSkills,
 } from '@/services/skillsRegistryService';
 import {
@@ -142,7 +143,13 @@ export function SkillAutoRecommendationsPanel() {
     setInstallingAll(true);
     try {
       const ids = refs.map((r) => r.id);
-      const { installed: ok, skipped } = await bulkInstallSkills(agentId, ids);
+      const { installed: ok, skipped, rejected } = await bulkInstallSkills(agentId, ids);
+      if (rejected.length > 0) {
+        // Etapa 202: nada de corte mudo.
+        toast.warning(`${rejected.length} skill(s) não entraram neste lote`, {
+          description: `O limite é de ${MAX_BULK_INSTALL} por vez. Instale as restantes em outra leva.`,
+        });
+      }
       await queryClient.invalidateQueries({ queryKey: ['installed_skills', agentId] });
 
       const record = buildInstallCapRecord({

@@ -22,6 +22,7 @@ import {
   type DecayItem,
 } from "@/services/knowledgeDecayService";
 import { AccessControl, DangerousActionDialog } from "@/components/rbac";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const LEVEL_CONFIG: Record<DecayLevel, { label: string; color: string; bgClass: string; icon: typeof CheckCircle2 }> = {
   fresh: { label: 'Fresco', color: 'hsl(var(--nexus-emerald))', bgClass: 'bg-nexus-emerald/10 border-nexus-emerald/30', icon: CheckCircle2 },
@@ -35,7 +36,7 @@ export function DecayDetectionTab() {
   const [scanLimit, setScanLimit] = useState(200);
   const [filterLevel, setFilterLevel] = useState<DecayLevel | 'all'>('all');
 
-  const { data: report, isLoading, refetch, isFetching } = useQuery({
+    const { data: report, isLoading, refetch, isFetching , error} = useQuery({
     queryKey: ['knowledge-decay', scanLimit],
     queryFn: async () => {
       try {
@@ -46,6 +47,9 @@ export function DecayDetectionTab() {
       }
     },
   });
+
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const filteredItems = report?.items.filter(
     (i) => filterLevel === 'all' || i.level === filterLevel
@@ -167,7 +171,9 @@ export function DecayDetectionTab() {
       )}
 
       {/* Items list */}
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>

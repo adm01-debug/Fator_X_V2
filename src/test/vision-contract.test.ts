@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const invoke = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
 }));
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), debug: vi.fn() },

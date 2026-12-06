@@ -9,7 +9,6 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
-import { supabase } from '@/integrations/supabase/client';
 
 // ═══ Tipos de domínio ═══
 
@@ -534,7 +533,7 @@ export async function syncFromBitrix24(
   entities: Array<'deal' | 'contact' | 'company' | 'lead'> = ['company', 'contact', 'deal'],
 ): Promise<Record<string, { inserted: number; updated: number; failed: number }>> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await supabase.functions.invoke('crm-bitrix-sync', {
+  const { data, error } = await supabaseExternal.functions.invoke('crm-bitrix-sync', {
     body: { workspace_id: wsId, entities },
   });
   if (error) {
@@ -560,7 +559,7 @@ export async function enrichCompanies(
   options: { limit?: number; useLlm?: boolean } = {},
 ): Promise<EnrichOutcome> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await supabase.functions.invoke('crm-enrich', {
+  const { data, error } = await supabaseExternal.functions.invoke('crm-enrich', {
     body: { workspace_id: wsId, limit: options.limit ?? 50, use_llm: options.useLlm ?? true },
   });
   if (error) {

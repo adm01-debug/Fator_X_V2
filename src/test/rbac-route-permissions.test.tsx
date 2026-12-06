@@ -2,7 +2,7 @@
  * Etapa 119 do `docs/qa/04-PLANO.md` (RBAC-01, RBAC-02) -- o mapa rota -> permissao,
  * congelado.
  *
- * `src/App.tsx` tem 153 rotas e o guard foi copiado de rota em rota; nada no
+ * `src/App.tsx` tem 150 rotas e o guard foi copiado de rota em rota; nada no
  * repositorio registrava qual permissao cada tela DEVERIA exigir. Sem esse registro,
  * qualquer ajuste de RBAC e uma mudanca sem referencia: ninguem consegue revisar se o
  * novo mapa esta certo, nem detectar que a proxima rota nasceu sem guarda.
@@ -23,52 +23,58 @@ const APP = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
 
 /** Rota -> permissao exigida. Escrito a mao: cada linha e uma decisao. */
 const MAPA_ESPERADO: Record<string, string> = {
-  '/admin': 'team.roles',
+  '/admin': 'governance.write',
   '/approvals': 'agents.deploy',
   '/billing': 'settings.billing',
   '/browser-agent': 'tools.write',
   '/budgets': 'settings.billing',
   '/canary': 'agents.deploy',
-  '/code-interpreter': 'tools.write',
-  '/compliance-frameworks': 'settings.write',
-  '/compliance-reports': 'settings.write',
-  '/computer-use': 'tools.write',
+  '/code-interpreter': 'code.execute',
+  '/compliance-frameworks': 'compliance.read',
+  '/compliance-reports': 'compliance.read',
+  '/computer-use': 'code.execute',
   '/creator-payouts': 'settings.billing',
   '/deployments': 'agents.deploy',
-  '/governance': 'team.roles',
-  '/governance/freeze-windows': 'settings.write',
-  '/lgpd': 'monitoring.audit',
-  '/lgpd-governanca': 'settings.write',
-  '/observability/chaos': 'settings.write',
-  '/observability/dr-drills': 'settings.write',
+  '/governance': 'governance.write',
+  '/governance/freeze-windows': 'governance.write',
+  '/lgpd': 'compliance.read',
+  '/lgpd-governanca': 'compliance.manage',
+  '/observability/chaos': 'security.write',
+  '/observability/dr-drills': 'security.write',
   '/rbac/permissions': 'team.roles',
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
-  '/residency': 'settings.write',
-  '/security': 'monitoring.audit',
-  '/security/assets': 'settings.write',
-  '/security/bcp': 'settings.write',
-  '/security/bcp-tests': 'monitoring.audit',
-  '/security/changes': 'settings.write',
-  '/security/forensic-snapshots': 'monitoring.audit',
-  '/security/ip-whitelist': 'settings.write',
-  '/security/ir': 'settings.write',
-  '/security/pentest-findings': 'settings.write',
-  '/security/pentests': 'settings.write',
-  '/security/performance': 'settings.write',
-  '/security/risks': 'settings.write',
-  '/security/sbom': 'settings.write',
+  '/residency': 'governance.write',
+  '/security': 'security.read',
+  '/security/assets': 'security.write',
+  '/security/bcp': 'security.write',
+  '/security/bcp-tests': 'security.write',
+  '/security/changes': 'security.write',
+  '/security/forensic-snapshots': 'security.write',
+  '/security/ip-whitelist': 'security.write',
+  '/security/ir': 'security.write',
+  '/security/pentest-findings': 'security.read',
+  '/security/pentests': 'security.read',
+  '/security/performance': 'security.write',
+  '/security/risks': 'security.write',
+  '/security/sbom': 'security.read',
   '/security/secrets-rotation': 'settings.api_keys',
-  '/security/vendors': 'settings.write',
-  '/security/vulnerabilities': 'settings.write',
+  '/security/vendors': 'security.write',
+  '/security/vulnerabilities': 'security.read',
   '/settings': 'settings.read',
   '/settings/budget': 'settings.billing',
   '/settings/slack': 'settings.read',
-  '/skills/harvest': 'team.roles',
-  '/sso': 'settings.write',
+  '/skills/harvest': 'governance.write',
+  '/sso': 'governance.write',
   '/team': 'team.read',
 };
 
+/**
+ * Etapa 122 -- a permissao vem do que a tela FAZ, nao do modulo em que ela mora:
+ * registro/consulta -> *.read; configuracao e gestao -> *.write / *.manage.
+ * /security/ir, /security/risks e afins continuam security.write porque
+ * editam incidente e risco, ainda que sejam paginas de "listagem".
+ */
 /**
  * Rotas que conscientemente NAO tem guarda. Rota nova sem guarda e sem estar aqui
  * reprova o teste -- e o unico jeito de o 154o item nao nascer esquecido.
@@ -78,7 +84,6 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/',
   '/a2a',
   '/ab-test',
-  '/agent-builder',
   '/agent-evals',
   '/agent-experiments',
   '/agent-sessions',
@@ -99,7 +104,6 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/automation',
   '/automations',
   '/brain',
-  '/builder',
   '/builder/:id',
   '/chat',
   '/chat/:agentId',
@@ -170,7 +174,6 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/smolagent',
   '/super-cerebro',
   '/super-cerebro/e2ee-simulacao',
-  '/super-cerebro/n/:notebookId/note/:noteId',
   '/synthetic-data',
   '/system-jobs',
   '/tools',
@@ -219,19 +222,26 @@ export function lerRotas(app: string): RotaLida[] {
   return rotas;
 }
 
-/** Permissoes declaradas no seed de `permissions` (migrations/20260416180547_*). */
+/** Permissoes declaradas no seed de `permissions`, lendo todas as migrations em ordem. */
 function permissoesDoSeed(): Set<string> {
   const dir = path.join(ROOT, 'supabase/migrations');
-  const arquivos = fs.readdirSync(dir).filter((f) => f.startsWith('20260416180547_'));
-  expect(arquivos.length).toBeGreaterThan(0);
-  const sql = arquivos.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-  const inicio = sql.indexOf('INSERT INTO public.permissions');
-  expect(inicio).toBeGreaterThanOrEqual(0);
-  const bloco = sql.slice(inicio, sql.indexOf('ON CONFLICT', inicio));
+  const arquivos = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
   const chaves = new Set<string>();
-  const re = /\('([a-z_]+\.[a-z_]+)'/gu;
-  let m;
-  while ((m = re.exec(bloco)) !== null) chaves.add(m[1]);
+  for (const f of arquivos) {
+    const sql = fs.readFileSync(path.join(dir, f), 'utf8');
+    const re = /INSERT INTO public\.permissions[\s\S]*?;/gu;
+    for (const bloco of sql.match(re) ?? []) {
+      const reChave = /\('([a-z_]+\.[a-z_]+)'/gu;
+      let m;
+      while ((m = reChave.exec(bloco)) !== null) chaves.add(m[1]);
+    }
+  }
+  // O seed de 2026-04 continua sendo a base; a etapa 122 acrescentou as demais em
+  // migration propria, e `db drift` so confirma depois de aplicada.
+  expect(chaves.size).toBeGreaterThan(30);
   return chaves;
 }
 
@@ -252,9 +262,9 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
-  it('o App.tsx continua tendo as 153 rotas de referencia', () => {
+  it('o App.tsx continua tendo as 150 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    expect(rotas.length).toBe(153);
+    expect(rotas.length).toBe(150);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {
@@ -291,5 +301,26 @@ describe('RBAC -- mapa rota -> permissao', () => {
     expect(seed.size).toBeGreaterThan(30);
     const usadas = new Set(Object.values(MAPA_ESPERADO));
     expect([...usadas].filter((p) => !seed.has(p))).toEqual([]);
+  });
+
+  it('nenhuma tela que escreve fica atras de permissao de visualizacao', () => {
+    /*
+     * As permissoes de categoria `view` no banco de producao sao `monitoring.audit`,
+     * `monitoring.read`, `monitoring.traces`, `settings.billing` e `oracle.history`.
+     * O papel **Auditor** possui as tres de `monitoring`. Como a RLS dessas tabelas
+     * nao consulta papel, deixar uma tela com escrita atras de uma delas e entregar
+     * a escrita ao Auditor.
+     */
+    const SOMENTE_LEITURA_NO_BANCO = ['monitoring.audit', 'monitoring.read', 'monitoring.traces'];
+    // Medido em 02/12/2026: as unicas telas de /security sem nenhuma escrita.
+    const SEM_ESCRITA = ['/security', '/security/forensic-snapshots', '/security/bcp-tests'];
+    const suspeitas = guardadas
+      .filter((r) => SOMENTE_LEITURA_NO_BANCO.includes(r.permission as string))
+      .map((r) => r.path)
+      .filter((p) => p.startsWith('/security') && !SEM_ESCRITA.includes(p));
+    expect(
+      suspeitas,
+      'rota de /security atras de permissao de visualizacao: confirme que a tela nao escreve antes de aceitar',
+    ).toEqual([]);
   });
 });

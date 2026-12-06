@@ -26,6 +26,7 @@ import {
   getInstalledSkills,
   installSkill,
   bulkInstallSkills,
+  MAX_BULK_INSTALL,
   uninstallSkill,
   type AgentSkillDefinition,
   computeSkillSelectionDiff,
@@ -33,6 +34,7 @@ import {
 } from '@/services/skillsRegistryService';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { logger } from '@/lib/logger';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function SkillsModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -40,12 +42,14 @@ export function SkillsModule() {
   const queryClient = useQueryClient();
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
 
-  const { data: installed = [], isLoading: loadingInstalled } = useQuery({
+  const { data: installed = [], isLoading: loadingInstalled, error, refetch} = useQuery({
     queryKey: ['agent_installed_skills', agentId],
     queryFn: () => getInstalledSkills(agentId as string),
     enabled: Boolean(agentId),
     staleTime: 15_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Registry amplo para alimentar o recomendador (sem chamada LLM).
   const { data: registry } = useQuery({
@@ -127,10 +131,12 @@ export function SkillsModule() {
     try {
       let installedCount = 0;
       let skippedCount = 0;
+      let rejectedCount = 0;
       if (idsToAdd.length > 0) {
         const res = await bulkInstallSkills(agentId, idsToAdd);
         installedCount = res.installed.length;
         skippedCount = res.skipped.length;
+        rejectedCount = res.rejected.length;
       }
       if (idsToRemove.length > 0) await bulkUninstallSkills(agentId, idsToRemove);
       await refresh();
@@ -140,6 +146,12 @@ export function SkillsModule() {
       if (skippedCount > 0) parts.push(`${skippedCount} já instalada(s)`);
       if (idsToRemove.length > 0) parts.push(`${idsToRemove.length} removida(s)`);
       if (parts.length > 0) toast.success('Skills atualizadas', { description: parts.join(' · ') });
+      // Etapa 202: o excedente do teto por lote precisa ser dito.
+      if (rejectedCount > 0) {
+        toast.warning(`${rejectedCount} skill(s) ficaram de fora`, {
+          description: `O limite é de ${MAX_BULK_INSTALL} por lote.`,
+        });
+      }
     } catch (error) {
       logger.error('Falha ao aplicar lote de skills', { error, agentId });
       toast.error('Não foi possível atualizar as skills');
@@ -178,6 +190,10 @@ export function SkillsModule() {
 
   return (
     <div className="space-y-6">
+
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       <SectionTitle
         icon="🧩"
         title="Skills do Agente"

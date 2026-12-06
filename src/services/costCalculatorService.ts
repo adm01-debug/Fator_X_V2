@@ -10,7 +10,6 @@ import type {
   CostBreakdownItem,
   ActualCost,
 } from './types/costCalculatorTypes';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
@@ -65,7 +64,7 @@ export async function getAllPricing(): Promise<ModelPricing[]> {
 
   if (error || !data) return [];
 
-  return (data || [])
+  return data
     .filter((p) => !!p.model_pattern)
     .map((p) => ({
       provider: (p.model_pattern ?? '').split('/')[0] || 'auto',
@@ -111,7 +110,7 @@ export async function calculateCost(
   const fullModel = model.includes('/') ? model : `${provider}/${model}`;
 
   try {
-    const { data, error } = await supabase.functions.invoke('cost-calculator', {
+    const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', {
       body: {
         model: fullModel,
         inputTokens,

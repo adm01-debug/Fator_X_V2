@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listMaskedSecrets, createWorkspaceSecret, deleteWorkspaceSecret, rotateWorkspaceSecret } from '@/services/settingsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function ApiKeysTab() {
   const queryClient = useQueryClient();
@@ -16,10 +17,12 @@ export function ApiKeysTab() {
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
 
-  const { data: secrets = [], isLoading: loadingSecrets } = useQuery({
+  const { data: secrets = [], isLoading: loadingSecrets, error, refetch} = useQuery({
     queryKey: ['workspace_secrets'],
     queryFn: async () => { const wsId = await getWorkspaceId(); return listMaskedSecrets(wsId); },
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const addKeyMutation = useMutation({
     mutationFn: async () => {
@@ -44,6 +47,13 @@ export function ApiKeysTab() {
 
   return (
     <div className="nexus-card space-y-4">
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <h3 className="text-body-sm font-semibold text-foreground">API Keys</h3>
       <p className="text-meta text-muted-foreground">Configure chaves de API para conectar modelos de IA e serviços externos.</p>
 

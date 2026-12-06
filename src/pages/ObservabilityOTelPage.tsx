@@ -15,6 +15,8 @@ import {
   Cpu,
   type LucideIcon,
 } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getRecentTraceEvents } from '@/services/monitoringService';
 import { getSystemHealth } from '@/services/healthService';
@@ -22,6 +24,9 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 export default function ObservabilityOTelPage() {
+  const [traceFilter, setTraceFilter] = useState('');
+  const [slowFirst, setSlowFirst] = useState(false);
+  const navigate = useNavigate();
   const { data: traces = [], isLoading: tracesLoading } = useQuery({
     queryKey: ['recent-traces'],
     queryFn: () => getRecentTraceEvents(30),
@@ -49,6 +54,25 @@ export default function ObservabilityOTelPage() {
         return 'text-muted-foreground';
     }
   };
+
+  const visibleTraces = (() => {
+    const q = traceFilter.trim().toLowerCase();
+    const list = q
+      ? traces.filter(
+          (t) =>
+            t.event_type.toLowerCase().includes(q) ||
+            JSON.stringify(t.data ?? {})
+              .toLowerCase()
+              .includes(q),
+        )
+      : traces;
+    if (!slowFirst) return list;
+    return [...list].sort((a, b) => {
+      const la = typeof a.data?.latency_ms === 'number' ? a.data.latency_ms : -1;
+      const lb = typeof b.data?.latency_ms === 'number' ? b.data.latency_ms : -1;
+      return lb - la;
+    });
+  })();
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
@@ -133,11 +157,26 @@ export default function ObservabilityOTelPage() {
                   Spans compatíveis com OTel GenAI v1.2
                 </CardDescription>
               </div>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-lg">
-                  <Search className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-lg">
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                  <input
+                    value={traceFilter}
+                    onChange={(e) => setTraceFilter(e.target.value)}
+                    placeholder="Filtrar spans..."
+                    aria-label="Filtrar spans"
+                    className="h-8 w-40 rounded-lg border border-border/50 bg-background pl-7 pr-2 text-meta focus:outline-none focus:ring-1 focus:ring-primary/40"
+                  />
+                </div>
+                <Button
+                  variant={slowFirst ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setSlowFirst((v) => !v)}
+                  className="h-8 w-8 p-0 rounded-lg"
+                  aria-pressed={slowFirst}
+                  aria-label="Ordenar por latência"
+                  title="Ordenar por latência"
+                >
                   <TrendingUp className="h-4 w-4" />
                 </Button>
               </div>
@@ -151,7 +190,7 @@ export default function ObservabilityOTelPage() {
                       Interceptando Fluxo...
                     </p>
                   </div>
-                ) : traces.length === 0 ? (
+                ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />
                     <p className="text-meta font-black uppercase tracking-widest">
@@ -159,7 +198,7 @@ export default function ObservabilityOTelPage() {
                     </p>
                   </div>
                 ) : (
-                  traces.map((trace) => (
+                  visibleTraces.map((trace) => (
                     <div
                       key={trace.id}
                       className="p-6 hover:bg-muted/30 transition-all group flex items-center justify-between gap-6 cursor-pointer"
@@ -310,6 +349,7 @@ export default function ObservabilityOTelPage() {
               </p>
               <Button
                 variant="link"
+                onClick={() => navigate('/traces')}
                 className="p-0 h-auto text-primary font-bold text-meta uppercase tracking-widest"
               >
                 Explorar Arquivos →

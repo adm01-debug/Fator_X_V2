@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function AuditLogSection() {
-  const { data: logsRaw = [], isLoading } = useQuery({
+  const { data: logsRaw = [], isLoading, error, refetch } = useQuery({
     queryKey: ['audit_log'],
     queryFn: () => getAuditLog({ limit: 50 }),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
   const logs = logsRaw as DbRow[];
 
   const handleExport = (format: 'csv' | 'json') => {
@@ -64,7 +67,9 @@ export function AuditLogSection() {
           </div>
         )}
       </div>
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
       ) : logs.length === 0 ? (
         <p className="text-meta text-muted-foreground py-4 text-center">Nenhum evento registrado</p>

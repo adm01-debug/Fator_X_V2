@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useWorkspaceId } from "@/hooks/use-data";
 import {
   listGameDays,
@@ -60,6 +61,7 @@ const STATUS_META: Record<string, { label: string; variant: "default" | "seconda
 };
 
 export default function GameDaysPage() {
+  const navigate = useNavigate();
   const { data: workspaceId } = useWorkspaceId();
   const [gameDays, setGameDays] = useState<GameDay[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,6 +141,10 @@ export default function GameDaysPage() {
       return;
     }
     toast.success("Status atualizado");
+    if (next === "running") {
+      navigate(`/observability/game-days/${id}/live`);
+      return;
+    }
     void load();
   };
 
@@ -247,6 +253,13 @@ export default function GameDaysPage() {
                     )}
                     {gd.status === "running" && (
                       <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => navigate(`/observability/game-days/${gd.id}/live`)}
+                        >
+                          Acompanhar ao vivo
+                        </Button>
                         <Button size="sm" variant="secondary" onClick={() => transition(gd.id, "completed")}>
                           <CheckCircle2 className="h-4 w-4 mr-1" />
                           Concluir

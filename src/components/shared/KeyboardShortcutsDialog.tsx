@@ -10,8 +10,8 @@ interface ShortcutEntry {
 
 const SHORTCUTS: ShortcutEntry[] = [
   { keys: ['⌘', 'K'], description: 'Busca rápida / Command Palette', category: 'Geral' },
-  { keys: ['G'], description: 'Ir para Dashboard', category: 'Navegação' },
-  { keys: ['A'], description: 'Ir para Agentes', category: 'Navegação' },
+  { keys: ['⇧', 'G'], description: 'Ir para Dashboard', category: 'Navegação' },
+  { keys: ['⇧', 'A'], description: 'Ir para Agentes', category: 'Navegação' },
   { keys: ['⇧', 'N'], description: 'Criar novo agente', category: 'Navegação' },
   { keys: ['Alt', '←'], description: 'Voltar página anterior', category: 'Navegação' },
   { keys: ['?'], description: 'Abrir/fechar atalhos de teclado', category: 'Geral' },

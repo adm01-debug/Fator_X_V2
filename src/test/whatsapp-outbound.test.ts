@@ -11,8 +11,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const mockInvoke = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     functions: {
       invoke: (...args: unknown[]) => mockInvoke(...args),
     },

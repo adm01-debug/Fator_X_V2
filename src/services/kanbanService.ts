@@ -101,7 +101,7 @@ export function useKanbanColumns(
 ) {
   const q = useQuery({
     queryKey: ["notes", collectionId],
-    queryFn: () => listNotes(collectionId as string),
+    queryFn: () => listNotes(collectionId as string).then((r) => r.data),
     enabled: !!collectionId,
   });
   const columns = useMemo(

@@ -5,6 +5,7 @@ import { invokeCerebroBrain } from "@/services/cerebroService";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface HealthItem {
   id: string;
@@ -25,13 +26,16 @@ interface HealthData {
 
 export function KnowledgeHealthTab() {
   const [reindexingId, setReindexingId] = useState<string | null>(null);
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch , error} = useQuery({
     queryKey: ['cerebro_health'],
     queryFn: async () => {
       const data = await invokeCerebroBrain({ action: 'knowledge_health' });
       return data as HealthData;
     },
   });
+
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const handleReindex = async (item: HealthItem) => {
     setReindexingId(item.id);
@@ -76,7 +80,11 @@ export function KnowledgeHealthTab() {
         </Button>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : data ? (
         <>

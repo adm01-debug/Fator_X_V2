@@ -85,6 +85,12 @@ export interface BulkInstallResult {
   installed: string[];
   /** Ids ignorados por já estarem instalados (ou repetidos no lote). */
   skipped: string[];
+  /**
+   * Ids válidos que ficaram de fora por exceder `MAX_BULK_INSTALL` no pedido.
+   * Antes eles eram descartados sem deixar rastro e a UI dizia "instaladas 100,
+   * ignoradas 0" para um pedido de 250 — perda de operação sem aviso.
+   */
+  rejected: string[];
 }
 
 /** Limite defensivo de ids por lote (evita payloads absurdos vindos de drafts). */
@@ -92,17 +98,30 @@ export const MAX_BULK_INSTALL = 100;
 
 /** Normaliza: remove não-strings, espaços, vazios, duplicatas e aplica limite. */
 export function normalizeSkillIdList(ids: readonly unknown[]): string[] {
-  const out: string[] = [];
+  return normalizeSkillIdListDetailed(ids).accepted;
+}
+
+/**
+ * Igual a `normalizeSkillIdList`, mas devolve também os ids válidos que
+ * excederam `MAX_BULK_INSTALL`. Quem chama decide o que fazer com eles — o
+ * contrato desta função é nunca perder um id em silêncio.
+ */
+export function normalizeSkillIdListDetailed(ids: readonly unknown[]): {
+  accepted: string[];
+  rejected: string[];
+} {
+  const accepted: string[] = [];
+  const rejected: string[] = [];
   const seen = new Set<string>();
   for (const raw of ids) {
     if (typeof raw !== 'string') continue;
     const id = raw.trim();
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    out.push(id);
-    if (out.length >= MAX_BULK_INSTALL) break;
+    if (accepted.length >= MAX_BULK_INSTALL) rejected.push(id);
+    else accepted.push(id);
   }
-  return out;
+  return { accepted, rejected };
 }
 
 /**
@@ -127,8 +146,8 @@ export async function bulkInstallSkills(
   agentId: string,
   skillIds: readonly string[],
 ): Promise<BulkInstallResult> {
-  const requested = normalizeSkillIdList(skillIds);
-  if (requested.length === 0) return { installed: [], skipped: [] };
+  const { accepted: requested, rejected } = normalizeSkillIdListDetailed(skillIds);
+  if (requested.length === 0) return { installed: [], skipped: [], rejected };
 
   const rows = requested.map((skill_id) => ({ agent_id: agentId, skill_id }));
   const { data, error } = await supabaseExternal
@@ -148,15 +167,24 @@ export async function bulkInstallSkills(
       installed.map((id) => supabaseExternal.rpc('increment_skill_installs', { p_skill_id: id })),
     );
   }
-  return { installed, skipped };
+  return { installed, skipped, rejected };
 }
+
+/**
+ * Teto de skills instaladas lidas por agente. Vem da tela (o painel do agente
+ * lista o que ele tem, não uma amostra), então o teto é alto e serve só para
+ * impedir que um agente com instalação anômala trave a abertura da página.
+ */
+export const INSTALLED_SKILLS_CAP = 500;
 
 // Get installed skills for an agent
 export async function getInstalledSkills(agentId: string): Promise<AgentSkillDefinition[]> {
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
     .select('skill_id, skill_registry(*)')
-    .eq('agent_id', agentId);
+    .eq('agent_id', agentId)
+    .order('installed_at', { ascending: false })
+    .limit(INSTALLED_SKILLS_CAP);
   if (error) throw error;
   return (data ?? []).map((d) => d.skill_registry as unknown as AgentSkillDefinition);
 }

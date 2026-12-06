@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface EntityMatch {
   source_db: string;
@@ -73,7 +74,7 @@ export function DataHubIdentityResolutionTab() {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [submittedType, setSubmittedType] = useState<string>('auto');
 
-  const { data: result, isLoading } = useQuery({
+  const { data: result, isLoading, error, refetch} = useQuery({
     queryKey: ['identity-resolution', submittedQuery, submittedType],
     queryFn: async (): Promise<IdentityResolutionResult> => {
       if (!submittedQuery.trim()) {
@@ -108,6 +109,8 @@ export function DataHubIdentityResolutionTab() {
     },
     enabled: !!submittedQuery,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const handleSearch = () => {
     if (!query.trim()) {
@@ -169,7 +172,9 @@ export function DataHubIdentityResolutionTab() {
             </Select>
           </div>
           <Button onClick={handleSearch} disabled={isLoading || !query.trim()} className="gap-1.5">
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {erroConsulta ? (
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+            ) : isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Resolver
           </Button>
         </div>

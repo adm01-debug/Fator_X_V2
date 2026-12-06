@@ -141,3 +141,69 @@ describe('nexus-design/no-adhoc-typography', () => {
     expect(true).toBe(true);
   });
 });
+
+const deadButtonRule = nexusDesign.rules['no-dead-button'];
+
+// Parser com JSX num RuleTester separado: os testes de classe acima usam apenas
+// literais e nao precisam do parserOptions de JSX.
+const jsxRuleTester = new RuleTester({
+  languageOptions: {
+    ecmaVersion: 2020,
+    sourceType: 'module',
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+describe('nexus-design/no-dead-button', () => {
+  it('reporta botao sem handler nem destino', () => {
+    jsxRuleTester.run('no-dead-button', deadButtonRule, {
+      valid: [],
+      invalid: [
+        { code: 'function C(){ return <div><Button>Salvar</Button></div>; }', errors: 1 },
+        { code: 'function C(){ return <Card><Button type="button" /></Card>; }', errors: 1 },
+      ],
+    });
+    expect(true).toBe(true);
+  });
+
+  it('aceita cliques reais e gatilhos que injetam o handler', () => {
+    jsxRuleTester.run('no-dead-button', deadButtonRule, {
+      valid: [
+        // onClick direto
+        { code: 'function C(){ return <Button onClick={fn}>Ok</Button>; }' },
+        // submit de form
+        { code: 'function C(){ return <Button type="submit">Ok</Button>; }' },
+        // asChild herda o comportamento do filho
+        { code: 'function C(){ return <Button asChild><a href="/x">Ok</a></Button>; }' },
+        // wrappers de navegacao injetam o clique
+        { code: 'function C(){ return <Link to="/x"><Button>Ok</Button></Link>; }' },
+        // triggers do Radix exigem asChild e injetam onClick
+        {
+          code: 'function C(){ return <DialogTrigger asChild><Button>Ok</Button></DialogTrigger>; }',
+        },
+        {
+          code: 'function C(){ return <DropdownMenuTrigger asChild><Button>Ok</Button></DropdownMenuTrigger>; }',
+        },
+        // expressao condicional entre o botao e o trigger
+        {
+          code: 'function C(){ return <Dialog><DialogTrigger asChild>{cond && <Button>Ok</Button>}</DialogTrigger></Dialog>; }',
+        },
+      ],
+      invalid: [],
+    });
+    expect(true).toBe(true);
+  });
+
+  it('nao sobe por wrapper generico (botao dentro de card continua morto)', () => {
+    jsxRuleTester.run('no-dead-button', deadButtonRule, {
+      valid: [],
+      invalid: [
+        {
+          code: 'function C(){ return <Link to="/x"><div><Button>Ok</Button></div></Link>; }',
+          errors: 1,
+        },
+      ],
+    });
+    expect(true).toBe(true);
+  });
+});

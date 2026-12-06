@@ -120,9 +120,9 @@ Deno.serve(async (req: Request) => {
   const started = Date.now();
 
   try {
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
+    // Etapa 096: excecao legitima. O catalogo de skills e global (nao pertence a
+    // inquilino); a autorizacao aqui e de PLATAFORMA (`platform_admin`, abaixo), e
+    // exigir workspace negaria a um admin de plataforma sem workspace.
     const auth = await authenticateRequest(req, { allowNoWorkspace: true });
     if (auth.error) return auth.error;
 
@@ -529,9 +529,8 @@ Deno.serve(async (req: Request) => {
       repo_file_totals: repoFileTotals,
     });
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    console.error('skill-harvester falhou:', message);
-    return new Response(JSON.stringify({ error: 'Falha interna no harvester', details: message }), {
+    console.error('skill-harvester falhou:', e instanceof Error ? e.message : String(e));
+    return new Response(JSON.stringify({ error: 'Falha interna no harvester' }), {
       status: 500,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });

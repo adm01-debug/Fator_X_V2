@@ -49,10 +49,7 @@ serve(async (req) => {
   const cors = getCorsHeaders(req);
 
   try {
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
-    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+    const auth = await authenticateRequest(req);
     if (auth.error) return auth.error;
     const { user } = auth;
 
@@ -238,7 +235,8 @@ serve(async (req) => {
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error('[doc-rechunk] falhou:', msg);
+    return new Response(JSON.stringify({ error: 'Falha ao rechunkar o documento' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

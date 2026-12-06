@@ -23,7 +23,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
             'group-[.toast]:font-heading group-[.toast]:font-semibold group-[.toast]:text-body-sm group-[.toast]:tracking-tight',
           description: 'group-[.toast]:text-muted-foreground group-[.toast]:text-meta',
           actionButton:
-            'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground group-[.toast]:rounded-lg group-[.toast]:text-meta group-[.toast]:font-medium group-[.toast]:shadow-nexus-md group-[.toast]:shadow-primary/20',
+            'group-[.toast]:bg-secondary group-[.toast]:text-foreground group-[.toast]:rounded-lg group-[.toast]:text-meta group-[.toast]:font-medium group-[.toast]:shadow-nexus-md group-[.toast]:shadow-primary/20',
           cancelButton:
             'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground group-[.toast]:rounded-lg',
           closeButton:

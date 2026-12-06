@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { fromTable } from '@/lib/supabaseExtended';
 import { promptExperimentService, type SuccessMetric } from '@/services/promptExperimentService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AgentMin { id: string; name: string }
 interface VersionMin { id: string; version: number; name: string | null; agent_id: string }
@@ -35,7 +36,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
   const [maxLat, setMaxLat] = useState(2000);
   const [minQual, setMinQual] = useState(0.6);
 
-  const { data: agents = [] } = useQuery({
+  const { data: agents = [], error, refetch} = useQuery({
     queryKey: ['agents-min', workspaceId],
     queryFn: async (): Promise<AgentMin[]> => {
       const { data, error } = await fromTable('agents').select('id,name').eq('workspace_id', workspaceId).limit(100);
@@ -44,6 +45,8 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
     },
     enabled: open,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: versions = [] } = useQuery({
     queryKey: ['agent-versions', agentId],
@@ -86,6 +89,13 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Novo experimento A/B</DialogTitle></DialogHeader>
 

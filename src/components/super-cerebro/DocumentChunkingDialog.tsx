@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from '@/components/ui/dialog';
@@ -59,7 +59,7 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('documents')
         .select('chunk_size, chunk_overlap, chunk_strategy, chunk_version, parsed_text')
         .eq('id', documentId)
@@ -100,7 +100,7 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
     if (!initial) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('doc-rechunk', {
+      const { data, error } = await supabaseExternal.functions.invoke('doc-rechunk', {
         body: {
           document_id: documentId,
           chunk_size: size,

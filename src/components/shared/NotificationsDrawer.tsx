@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useNotificationStore } from '@/stores/notificationStore';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Notification {
   id: string;
@@ -48,7 +49,7 @@ export function NotificationsDrawer() {
   const [realtimeNotifs, setRealtimeNotifs] = useState<Notification[]>([]);
   const queryClient = useQueryClient();
 
-  const { data: dbAlerts = [] } = useQuery({
+  const { data: dbAlerts = [], error, refetch} = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
       // Fetch warning/error traces
@@ -86,6 +87,8 @@ export function NotificationsDrawer() {
     },
     enabled: open,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   // Subscribe to realtime agent failure traces
   useEffect(() => {
@@ -311,7 +314,12 @@ export function NotificationsDrawer() {
         </SheetHeader>
 
         <div className="overflow-y-auto px-5 mt-3 space-y-2 max-h-[calc(100vh-80px)]">
-          {notifications.length === 0 ? (
+          {erroConsulta && (
+            <div className="py-4">
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+            </div>
+          )}
+          {!erroConsulta && notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Bell className="h-10 w-10 text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">Nenhuma notificação</p>

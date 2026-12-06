@@ -76,6 +76,24 @@ type IngestionStatus =
   | 'error'
   | 'cancelled';
 
+// O DOCX guarda o texto escapado (`&lt;script&gt;`). Decodificar depois de remover
+// as tags pode RECRIAR uma tag (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano
+// desescapado, sem `<` e sem `>`: o que chega ao documento e conteudo, nunca marcacao.
+function textoPlano(texto: string): string {
+  return decodeXmlEntities(texto)
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function decodeXmlEntities(texto: string): string {
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 async function extractDocxText(bytes: Uint8Array): Promise<string> {
   const { unzip } = await import('https://esm.sh/unzipit@1.4.3');
   const { entries } = await unzip(bytes);
@@ -87,7 +105,7 @@ async function extractDocxText(bytes: Uint8Array): Promise<string> {
     .split(/<w:p[\s>]/i)
     .map((p) =>
       (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? [])
-        .map((t) => t.replace(/<[^>]+>/g, ''))
+        .map((t) => textoPlano(t.replace(/<[^>]+>/g, '')))
         .join(''),
     )
     .filter(Boolean);
@@ -201,10 +219,7 @@ serve(async (req) => {
   const cors = getCorsHeaders(req);
 
   try {
-    // TODO etapa 096 (docs/qa/04-PLANO.md): decisao desta function pendente —
-    // o helper agora verifica workspace por padrao; a excecao mantem o
-    // comportamento de antes ate a etapa 0XX definir o escopo correto.
-    const auth = await authenticateRequest(req, { allowNoWorkspace: true });
+    const auth = await authenticateRequest(req);
     if (auth.error) return auth.error;
     const { user } = auth;
 
@@ -661,7 +676,8 @@ serve(async (req) => {
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error('[doc-parse] falhou:', msg);
+    return new Response(JSON.stringify({ error: 'Falha ao extrair o documento' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

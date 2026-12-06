@@ -3,7 +3,13 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  registrarConsumoLlm,
+} from '../_shared/ai-provider.ts';
+
+const MODELO_TRANSCRICAO = 'google/gemini-2.5-flash';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -58,7 +64,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: MODELO_TRANSCRICAO,
         messages: [
           {
             role: 'system',
@@ -97,6 +103,25 @@ Deno.serve(async (req) => {
 
     const json = await aiResp.json();
     const text = (json?.choices?.[0]?.message?.content || '').trim();
+
+    // Etapa 126: a transcrição é chamada paga; o workspace vem da sessão de voz.
+    let workspaceDaSessao: string | null = null;
+    if (session_id) {
+      const { data: sessao } = await supabase
+        .from('voice_sessions')
+        .select('workspace_id')
+        .eq('id', session_id)
+        .maybeSingle();
+      workspaceDaSessao = sessao?.workspace_id ?? null;
+    }
+    await registrarConsumoLlm(
+      createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }),
+      { caller: 'voice-transcribe', workspaceId: workspaceDaSessao, userId: user.id },
+      MODELO_TRANSCRICAO,
+      json?.usage,
+    );
 
     // Estimar duração (rough): tamanho base64 / ~16kbps webm
     const approxBytes = (audio_base64.length * 3) / 4;

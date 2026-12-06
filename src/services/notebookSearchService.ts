@@ -6,7 +6,6 @@
  * `hybrid_search_notebook`, que é escopada ao notebook e ao workspace do
  * usuário por RLS + get_user_workspace_ids.
  */
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface NotebookChunkHit {
@@ -36,7 +35,7 @@ interface RawHit {
  */
 async function embedQuery(query: string): Promise<number[] | null> {
   try {
-    const { data, error } = await supabase.functions.invoke('rag-embed-v2', {
+    const { data, error } = await supabaseExternal.functions.invoke('rag-embed-v2', {
       body: { texts: [query] },
     });
     if (error) return null;

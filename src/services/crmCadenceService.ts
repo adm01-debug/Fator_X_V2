@@ -12,7 +12,6 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
-import { supabase } from '@/integrations/supabase/client';
 import type { LeadTier } from '@/services/crmScoringService';
 
 export type CadenceChannel = 'email' | 'whatsapp' | 'slack' | 'task';
@@ -347,7 +346,7 @@ export async function runCadences(
   options: { dryRun?: boolean; batchSize?: number } = {},
 ): Promise<RunnerSummary> {
   const wsId = await getWorkspaceId();
-  const { data, error } = await supabase.functions.invoke('crm-cadence-runner', {
+  const { data, error } = await supabaseExternal.functions.invoke('crm-cadence-runner', {
     body: {
       workspace_id: wsId,
       dry_run: options.dryRun ?? false,

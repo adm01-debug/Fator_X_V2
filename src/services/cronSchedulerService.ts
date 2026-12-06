@@ -366,10 +366,11 @@ export async function recordExecution(
         n.setSeconds(n.getSeconds() + schedule.interval_seconds);
         updatePayload.next_run_at = n.toISOString();
       }
-      await supabaseExternal
+      const { error: scheduleError } = await supabaseExternal
         .from('cron_schedules')
         .update(asJson(updatePayload))
         .eq('id', scheduleId);
+      if (scheduleError) throw scheduleError;
     }
   }
   return data as ScheduleExecution;
@@ -426,7 +427,7 @@ export async function getScheduleStats(): Promise<ScheduleStats> {
 export { CRON_PRESETS } from './presets/cronPresets';
 
 export async function runCronExecutor(): Promise<CronExecutorRunResult> {
-  const { data, error } = await supabase.functions.invoke('cron-executor', {
+  const { data, error } = await supabaseExternal.functions.invoke('cron-executor', {
     body: { manual: true, source: 'frontend-panel' },
   });
   if (error) {

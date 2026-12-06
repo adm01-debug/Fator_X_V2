@@ -1,6 +1,13 @@
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import type { Database } from "@/integrations/supabase/types";
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type AssetType = Database["public"]["Enums"]["asset_type"];
 export type AssetEnvironment = Database["public"]["Enums"]["asset_environment"];
 export type AssetClassification = Database["public"]["Enums"]["asset_classification"];
@@ -25,7 +32,7 @@ export async function listAssets(workspaceId: string): Promise<Asset[]> {
     .from("assets")
     .select("*")
     .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return data ?? [];
 }
@@ -111,7 +118,7 @@ export async function listAssetAudits(assetId: string): Promise<AssetAudit[]> {
     .from("asset_audits")
     .select("*")
     .eq("asset_id", assetId)
-    .order("audited_at", { ascending: false });
+    .order("audited_at", { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return data ?? [];
 }

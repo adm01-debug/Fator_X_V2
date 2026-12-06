@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { getAgentFailures, type FailureRecord } from '@/services/agentsService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Props {
   agentId: string;
@@ -28,10 +29,12 @@ function styleFor(category: string) {
 }
 
 export function AgentFailuresTable({ agentId }: Props) {
-  const { data: failures = [], isLoading } = useQuery({
+  const { data: failures = [], isLoading, error, refetch} = useQuery({
     queryKey: ['agent_failures', agentId],
     queryFn: () => getAgentFailures(agentId, 200),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<'all' | 'alert' | 'trace'>('all');
@@ -138,7 +141,11 @@ export function AgentFailuresTable({ agentId }: Props) {
         )}
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>

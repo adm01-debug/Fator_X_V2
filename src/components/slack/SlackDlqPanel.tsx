@@ -3,7 +3,7 @@
  * Mostra estatísticas de DLQ e permite reprocessar/descartar itens.
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -30,7 +30,7 @@ export function SlackDlqPanel() {
     enabled: !!workspaceId,
     refetchInterval: 30_000,
     queryFn: async (): Promise<DlqStats | null> => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from("slack_dlq_stats" as never)
         .select("*")
         .eq("workspace_id", workspaceId!)
@@ -42,7 +42,7 @@ export function SlackDlqPanel() {
 
   const retryNow = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("slack-dlq-retry", { body: {} });
+      const { data, error } = await supabaseExternal.functions.invoke("slack-dlq-retry", { body: {} });
       if (error) throw error;
       return data;
     },
@@ -55,7 +55,7 @@ export function SlackDlqPanel() {
 
   const discardDead = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("slack-dlq-discard", {
+      const { data, error } = await supabaseExternal.functions.invoke("slack-dlq-discard", {
         body: { workspace_id: workspaceId },
       });
       if (error) throw error;

@@ -8,19 +8,22 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listEnvironments, createEnvironment, deleteEnvironment } from "@/services/settingsService";
 import { getWorkspaceId } from "@/lib/agentService";
 import { environmentSchema } from "@/lib/validations/agentSchema";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function EnvironmentsManager() {
   const queryClient = useQueryClient();
   const [newEnvName, setNewEnvName] = useState('');
   const [creating, setCreating] = useState(false);
 
-  const { data: environments = [], isLoading } = useQuery({
+  const { data: environments = [], isLoading, error, refetch} = useQuery({
     queryKey: ['environments'],
     queryFn: async () => {
       const wsId = await getWorkspaceId();
       return listEnvironments(wsId);
     },
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const handleCreate = async () => {
     const result = environmentSchema.safeParse({ name: newEnvName });
@@ -48,7 +51,9 @@ export function EnvironmentsManager() {
         <Input value={newEnvName} onChange={e => setNewEnvName(e.target.value)} placeholder="Ex: staging" className="bg-secondary/50 text-meta" />
         <Button size="sm" onClick={handleCreate} disabled={creating}>Criar</Button>
       </div>
-      {isLoading ? <p className="text-meta text-muted-foreground">Carregando...</p> : (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? <p className="text-meta text-muted-foreground">Carregando...</p> : (
         <div className="space-y-2">
           {environments.map((env) => (
             <div key={env.id} className="flex items-center justify-between py-2 px-3 rounded-lg bg-secondary/30">

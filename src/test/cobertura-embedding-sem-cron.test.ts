@@ -14,11 +14,16 @@
  * e é nesse caminho que a edge varre `agent_memories_v2` sem embedding
  * (`rag-embed-backfill/index.ts:156-164`, dentro de `if (isInternal)`).
  *
- * Ou seja: reprocessamento de memória acontece quando um documento é enviado ou
- * refatiado, e em nenhum outro momento. A tela dizia "Backfill roda a cada 5 min".
+ * Correção aplicada depois disso:
+ *  - etapa 171: o cron passou a chamar `rag-embed-backfill` a cada 15 min
+ *    (`20261204020000_cron_rag_embed_backfill.sql`);
+ *  - etapa 172: o card passou a invocar a edge escopada por `workspace_id`, e a edge
+ *    recusa `workspace_id` que não é o do chamador
+ *    (`rag_embed_pending_*` verificam o vínculo em `workspace_members`).
  *
- * Este guard trava o texto, não o layout: ele falha se alguém devolver uma promessa
- * de periodicidade ao card sem antes criar o agendamento de verdade (etapa 171).
+ * Este guard trava o contrato que torna o clique seguro: invocação SÓ com
+ * `workspace_id` do próprio card, texto que não promete processo inexistente e
+ * rótulos de estado.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
@@ -47,13 +52,16 @@ describe('EmbeddingCoverageCard — nenhuma promessa de agendamento', () => {
     expect(compacto).toContain('Sem cobertura');
   });
 
-  it('o toast do botão não promete reprocessamento imediato', () => {
-    // `reset_embedding_dead_letter` zera `embed_attempts`; não gera vetor.
+  it('o toast não promete "reenfileirar" sem dizer o que aconteceu de fato', () => {
     expect(compacto, 'o toast voltou a dizer "reenfileiradas para reprocessamento"').not.toMatch(
       /reenfileirad\w+ para reprocessamento/i,
     );
-    expect(compacto, 'o toast precisa dizer quando o reprocessamento acontece').toMatch(
-      /pr[óo]ximo envio ou refatiamento/i,
+    // O toast tem que reportar o resultado medido da edge, não um enfileiramento.
+    expect(compacto, 'o toast precisa dizer onde o reprocessamento continua').toMatch(
+      /pr[óo]xima varredura/i,
+    );
+    expect(compacto, 'o toast precisa reportar quantos vetores foram gerados').toMatch(
+      /vetorizada/,
     );
   });
 
@@ -67,17 +75,16 @@ describe('EmbeddingCoverageCard — nenhuma promessa de agendamento', () => {
     );
   });
 
-  it('o card não invoca a edge do navegador', () => {
-    /*
-     * `rag-embed-backfill` roda com SUPABASE_SERVICE_ROLE_KEY e, no caminho
-     * interno, varre `agent_memories_v2` de TODOS os workspaces. Chamá-la do
-     * front faria um usuário disparar processamento do dado de outro inquilino.
-     * O plano é explícito: esse caminho não entra sem o dono.
-     */
-    expect(compacto, 'invocação de edge no clique: é achado de multi-inquilino').not.toMatch(
-      /functions\.invoke/,
+  it('o card invoca a edge escopada pelo próprio workspace, nunca sem escopo', () => {
+    // Sem `workspace_id` a edge cai no caminho interno (service_role) e varre
+    // TODOS os workspaces — é o achado de multi-inquilino que a etapa 172 fecha.
+    const invoke = visivel.match(
+      /functions\.invoke\(\s*'([^']+)'\s*,\s*\{([\s\S]{0,200}?)workspace_id:\s*workspaceId/,
     );
-    expect(compacto).not.toContain('rag-embed-backfill');
+    expect(invoke, 'o card precisa invocar a edge no clique').not.toBeNull();
+    expect(invoke?.[1]).toBe('rag-embed-backfill');
+    // O grupo já é o trecho até `workspace_id: workspaceId` — basta existir.
+    expect(invoke?.[2], 'a invocação precisa levar workspace_id').toBeTruthy();
   });
 
   it('os três estados de carregamento continuam na tela', () => {

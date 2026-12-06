@@ -12,7 +12,10 @@
  * e valida três invariantes:
  *   1. Toda migration do repo está registrada no banco (e vice-versa);
  *   2. RLS cobertura = 100% das tabelas public;
- *   3. Zero grants de escrita (INSERT/UPDATE/DELETE/TRUNCATE) para anon.
+ *   3. Zero grants de escrita (INSERT/UPDATE/DELETE/TRUNCATE) para anon;
+ *   4. (etapa 071) Nenhuma policy de leitura em public sem separação de inquilino
+ *      — as três de cima passavam verdes no caso INT-01, em que a RLS estava ligada
+ *      e a policy lia linha de outro cliente. A lógica está em scripts/ci/db-policy-tenant.mjs.
  *
  * Exit 1 com relatório se qualquer invariante quebrar.
  *
@@ -31,8 +34,9 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { COLETA_SQL, avaliar } from './ci/db-policy-tenant.mjs';
 
 const MCP_URL = process.env.DB_MCP_URL;
 const MIGRATIONS_DIR = join(process.cwd(), 'supabase', 'migrations');
@@ -180,6 +184,22 @@ try {
     failures.push(`${anonWrites} grant(s) de escrita para anon detectado(s) — escalação de privilégio (ver Onda 1 da auditoria)`);
   }
 
+  // 4. Policies de leitura com separação de inquilino (etapa 071)
+  const policyRows = await sql(COLETA_SQL);
+  let policyBaseline;
+  try {
+    policyBaseline = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts', 'ci', 'policy-tenant-baseline.json'), 'utf8'),
+    );
+  } catch (e) {
+    failures.push(`baseline de policies ilegível (scripts/ci/policy-tenant-baseline.json): ${e.message}`);
+    policyBaseline = { legado: [], public: {}, deny: [] };
+  }
+  const polic = avaliar(policyRows, policyBaseline);
+  report.push(polic.resumo);
+  for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
+  failures.push(...polic.falhas);
+
   console.log('── db-drift-check ──');
   for (const line of report) console.log(`  ${line}`);
 
@@ -188,7 +208,9 @@ try {
     for (const f of failures) console.error(`  — ${f}`);
     process.exit(1);
   }
-  console.log('\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon).');
+  console.log(
+    '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino).',
+  );
 } catch (e) {
   if (e instanceof McpIndisponivel) sairSemMedir(e);
   throw e;

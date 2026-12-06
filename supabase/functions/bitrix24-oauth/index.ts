@@ -1,8 +1,17 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { handleCorsPreflight, jsonResponse, errorResponse, getCorsHeaders, getRateLimitIdentifier, checkRateLimit, RATE_LIMITS, createRateLimitResponse } from "../_shared/mod.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import {
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
+  getCorsHeaders,
+  getRateLimitIdentifier,
+  checkRateLimit,
+  RATE_LIMITS,
+  createRateLimitResponse,
+} from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
-import { authenticateRequest } from "../_shared/auth.ts";
+import { authenticateRequest } from '../_shared/auth.ts';
 
 const OAuthActionSchema = z.enum(['authorize', 'callback', 'status']);
 const OAuthQuerySchema = z.object({
@@ -10,6 +19,79 @@ const OAuthQuerySchema = z.object({
   code: z.string().min(1).max(2048).optional(),
   state: z.string().max(2048).optional(),
 });
+
+// ═══ Etapa 020: `state` assinado (HMAC) e com validade ═══
+// Antes o `state` era base64 puro: qualquer pessoa montava `{"workspace_id": "<alvo>"}`
+// e o `callback` gravava o token no workspace dela. Agora o conteúdo é assinado com a
+// chave do servidor e expira, então o callback só aceita state que ESTA função emitiu.
+const STATE_TTL_MS = 10 * 60 * 1000;
+
+interface OAuthState {
+  workspace_id: string;
+  user_id: string | null;
+  exp: number;
+  nonce: string;
+}
+
+function stateSecret(serviceKey: string): string {
+  // Chave própria se existir; senão o segredo do servidor (nunca vai ao cliente).
+  return Deno.env.get('BITRIX24_STATE_SECRET') ?? serviceKey;
+}
+
+function b64urlEncode(bytes: Uint8Array): string {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function b64urlDecode(value: string): Uint8Array {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function signState(payload: OAuthState, serviceKey: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(stateSecret(serviceKey)),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const body = new TextEncoder().encode(JSON.stringify(payload));
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, body));
+  return `${b64urlEncode(body)}.${b64urlEncode(sig)}`;
+}
+
+async function verifyState(
+  token: string | undefined,
+  serviceKey: string,
+): Promise<OAuthState | null> {
+  if (!token) return null;
+  const [bodyPart, sigPart] = token.split('.');
+  if (!bodyPart || !sigPart) return null;
+  try {
+    const bodyBytes = b64urlDecode(bodyPart);
+    const givenSig = b64urlDecode(sigPart);
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(stateSecret(serviceKey)),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    );
+    const valid = await crypto.subtle.verify('HMAC', key, givenSig, bodyBytes);
+    if (!valid) return null;
+    const parsed = JSON.parse(new TextDecoder().decode(bodyBytes)) as OAuthState;
+    if (!parsed?.workspace_id || typeof parsed.exp !== 'number') return null;
+    if (Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -48,7 +130,17 @@ serve(async (req) => {
       // workspace_id, nunca encontrava o token e a integracao nunca conectava.
       const auth = await authenticateRequest(req, { requireWorkspace: true });
       if (auth.error) return auth.error;
-      const state = btoa(JSON.stringify({ workspace_id: auth.workspaceId, user_id: auth.user.id }));
+      // Etapa 020: `state` assinado (HMAC-SHA256) e expirável — o callback só aceita
+      // state emitido aqui, o que impede apontar a conexão para outro workspace.
+      const state = await signState(
+        {
+          workspace_id: auth.workspaceId,
+          user_id: auth.user.id,
+          exp: Date.now() + STATE_TTL_MS,
+          nonce: crypto.randomUUID(),
+        },
+        supabaseServiceKey,
+      );
       const redirectUri = `${supabaseUrl}/functions/v1/bitrix24-oauth?action=callback`;
       const authUrl = `https://${bitrixDomain}/oauth/authorize/?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
       return jsonResponse(req, { auth_url: authUrl });
@@ -60,6 +152,18 @@ serve(async (req) => {
       }
       const code = url.searchParams.get('code');
       if (!code) return errorResponse(req, 'Missing authorization code', 400);
+
+      // Etapa 020: o state é validado ANTES de trocar o código pelo token. Antes a troca
+      // acontecia primeiro e só depois o state (base64 forjável) era lido para decidir em
+      // qual workspace gravar — trocar antes de autorizar já consumia o `code`.
+      const stateData = await verifyState(queryParsed.data.state, supabaseServiceKey);
+      if (!stateData) {
+        return errorResponse(
+          req,
+          'state invalido ou expirado: reconecte pelo painel de integracoes',
+          400,
+        );
+      }
 
       const redirectUri = `${supabaseUrl}/functions/v1/bitrix24-oauth?action=callback`;
       const tokenResp = await fetch(`https://${bitrixDomain}/oauth/token/`, {
@@ -77,20 +181,20 @@ serve(async (req) => {
       if (!tokenResp.ok) return errorResponse(req, 'Token exchange failed', 502);
       const tokens = await tokenResp.json();
 
-      let stateData: { workspace_id?: string; user_id?: string } = {};
-      try {
-        stateData = JSON.parse(atob(queryParsed.data.state ?? '')) as typeof stateData;
-      } catch (_stateErr) {
-        return errorResponse(req, 'state invalido: reconecte pelo painel de integracoes', 400);
-      }
-      if (!stateData.workspace_id) {
-        return errorResponse(req, 'state sem workspace_id: reconecte pelo painel', 400);
-      }
-
       const tokenRows = [
-        { key_name: 'bitrix24_access_token', key_value: (tokens as Record<string, string>).access_token },
-        { key_name: 'bitrix24_refresh_token', key_value: (tokens as Record<string, string>).refresh_token },
-      ].map((row) => ({ ...row, workspace_id: stateData.workspace_id, user_id: stateData.user_id ?? null }));
+        {
+          key_name: 'bitrix24_access_token',
+          key_value: (tokens as Record<string, string>).access_token,
+        },
+        {
+          key_name: 'bitrix24_refresh_token',
+          key_value: (tokens as Record<string, string>).refresh_token,
+        },
+      ].map((row) => ({
+        ...row,
+        workspace_id: stateData.workspace_id,
+        user_id: stateData.user_id ?? null,
+      }));
 
       for (const row of tokenRows) {
         if (!row.key_value) continue;
@@ -112,9 +216,12 @@ serve(async (req) => {
       }
 
       const cors = getCorsHeaders(req);
-      return new Response('<html><body><h2>Bitrix24 conectado com sucesso!</h2><script>window.close()</script></body></html>', {
-        headers: { ...cors, 'Content-Type': 'text/html' },
-      });
+      return new Response(
+        '<html><body><h2>Bitrix24 conectado com sucesso!</h2><script>window.close()</script></body></html>',
+        {
+          headers: { ...cors, 'Content-Type': 'text/html' },
+        },
+      );
     }
 
     if (action === 'status') {
@@ -122,7 +229,8 @@ serve(async (req) => {
       // existissem 2 linhas em qualquer lugar. Agora exige sessao + workspace.
       const auth = await authenticateRequest(req, { requireWorkspace: true });
       if (auth.error) return auth.error;
-      const { data } = await supabase.from('workspace_secrets')
+      const { data } = await supabase
+        .from('workspace_secrets')
         .select('key_name')
         .eq('workspace_id', auth.workspaceId)
         .in('key_name', ['bitrix24_access_token', 'bitrix24_refresh_token']);

@@ -3,43 +3,53 @@
  * Lista notas + documentos do notebook ativo, com multi-seleção para
  * restringir o escopo do chat via `source_ids`.
  */
-import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { FileText, Plus, StickyNote, Search } from "lucide-react";
-import { useNotes, useCreateNote } from "@/services/notesService";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { useCerebroStore } from "@/stores/cerebroStore";
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { FileText, Plus, StickyNote, Search } from 'lucide-react';
+import { useNotes, useCreateNote } from '@/services/notesService';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Props {
   workspaceId: string;
   collectionId: string;
 }
 
-interface DocRow { id: string; title: string; }
+interface DocRow {
+  id: string;
+  title: string;
+}
 
 export function SourcesPanel({ workspaceId, collectionId }: Props) {
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState('');
   const { data: notes = [] } = useNotes(collectionId);
-  const { data: docs = [] } = useQuery({
-    queryKey: ["notebook-docs", collectionId],
+  const {
+    data: docs = [],
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['notebook-docs', collectionId],
     queryFn: async (): Promise<DocRow[]> => {
       const { data } = await supabaseExternal
-        .from("documents")
-        .select("id,title")
-        .eq("collection_id", collectionId)
-        .order("updated_at", { ascending: false })
+        .from('documents')
+        .select('id,title')
+        .eq('collection_id', collectionId)
+        .order('updated_at', { ascending: false })
         .limit(200);
       return (data ?? []) as DocRow[];
     },
     enabled: !!collectionId,
     staleTime: 30_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const activeNoteId = useCerebroStore((s) => s.activeNoteId);
   const setActiveNote = useCerebroStore((s) => s.setActiveNote);
@@ -60,16 +70,21 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
 
   const handleNew = async () => {
     try {
-      const n = await create.mutateAsync({ workspaceId, title: "Nova nota" });
+      const n = await create.mutateAsync({ workspaceId, title: 'Nova nota' });
       setActiveNote(n.id);
-      toast.success("Nota criada");
+      toast.success('Nota criada');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao criar nota");
+      toast.error(e instanceof Error ? e.message : 'Falha ao criar nota');
     }
   };
 
   return (
     <div className="flex h-full flex-col border-r border-border/50 bg-secondary/20">
+      {erroConsulta && (
+        <div className="p-2">
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+        </div>
+      )}
       <div className="p-3 space-y-2 border-b border-border/50">
         <div className="flex items-center justify-between gap-2">
           <span className="text-meta font-semibold">Fontes</span>
@@ -89,7 +104,9 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
         {selected.length > 0 && (
           <div className="flex items-center justify-between text-meta text-muted-foreground">
             <span>{selected.length} fontes selecionadas</span>
-            <button className="underline" onClick={clearSources}>Limpar</button>
+            <button className="underline" onClick={clearSources}>
+              Limpar
+            </button>
           </div>
         )}
       </div>
@@ -109,10 +126,15 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                   role="button"
                   tabIndex={0}
                   className={`group flex items-center gap-2 rounded px-2 py-1.5 cursor-pointer hover:bg-secondary/60 ${
-                    isActive ? "bg-secondary/80" : ""
+                    isActive ? 'bg-secondary/80' : ''
                   }`}
                   onClick={() => setActiveNote(n.id)}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveNote(n.id); } }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveNote(n.id);
+                    }
+                  }}
                 >
                   <Checkbox
                     checked={isSel}
@@ -123,7 +145,8 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                   <span className="text-meta truncate flex-1">{n.title}</span>
                   {n.tags?.length > 0 && (
                     <Badge variant="outline" className="text-[9px] h-4 px-1">
-                      #{n.tags[0]}{n.tags.length > 1 ? ` +${n.tags.length - 1}` : ""}
+                      #{n.tags[0]}
+                      {n.tags.length > 1 ? ` +${n.tags.length - 1}` : ''}
                     </Badge>
                   )}
                 </div>

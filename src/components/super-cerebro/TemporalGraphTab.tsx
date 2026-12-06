@@ -4,6 +4,7 @@ import { invokeCerebroBrain } from '@/services/cerebroService';
 import { Loader2, Clock, TrendingUp, Calendar, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   Select,
   SelectContent,
@@ -82,6 +83,7 @@ export function TemporalGraphTab() {
     data: snapshot,
     isLoading: snapLoading,
     refetch: refetchSnap,
+    error: snapshotError,
   } = useQuery({
     queryKey: ['temporal-snapshot', window],
     queryFn: async () => {
@@ -95,6 +97,8 @@ export function TemporalGraphTab() {
       }
     },
   });
+  const erroConsulta = snapshotError;
+  const recarregar = refetchSnap;
 
   const { data: timeline = [], isLoading: timelineLoading } = useQuery({
     queryKey: ['temporal-timeline'],
@@ -151,7 +155,9 @@ export function TemporalGraphTab() {
             className="h-8"
             disabled={snapLoading}
           >
-            {snapLoading ? (
+            {erroConsulta ? (
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+            ) : snapLoading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Activity className="h-3.5 w-3.5" />
@@ -166,13 +172,17 @@ export function TemporalGraphTab() {
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">
             {snapshot?.total_memories ?? 0}
+            {(snapshot?.parcial ?? false) && (
+              <span className="ml-1 text-nexus-amber" title="O período tem mais registros do que o teto de varredura; os totais são parciais.">
+                ~
+              </span>
+            )}
           </p>
         </div>
         <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Chunks</p>
           <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
-        </div>
-        <div className="nexus-card text-center py-3">
+        </div>        <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" />

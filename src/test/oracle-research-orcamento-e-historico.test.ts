@@ -22,7 +22,10 @@ describe('oracle-research — orcamento real e historico persistido', () => {
   });
 
   it('para o laco quando estoura o teto de custo', () => {
-    expect(src).toMatch(/if \(totalCost > maxCostUsd\) \{ stoppedReason = 'budget_cost'; break; \}/);
+    // O bloco é multi-linha: comparar uma linha só reprovava código correto.
+    expect(src).toMatch(
+      /if \(totalCost > maxCostUsd\) \{\s*stoppedReason = 'budget_cost';\s*break;\s*\}/,
+    );
     expect(src).toMatch(/'budget_cost'/);
   });
 

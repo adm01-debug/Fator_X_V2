@@ -11,14 +11,11 @@
 
 const routeImports: Record<string, () => Promise<unknown>> = {
   '/': () => import('@/pages/DashboardPage'),
-  '/dashboard': () => import('@/pages/DashboardPage'),
   '/agents': () => import('@/pages/AgentsPage'),
   '/agents/new': () => import('@/pages/CreateAgentPage'),
   '/agents/templates': () => import('@/pages/AgentTemplatesPage'),
   '/agents/swarm': () => import('@/pages/SwarmOrchestrationPage'),
-  '/builder': () => import('@/pages/AgentBuilder'),
   '/brain': () => import('@/pages/SuperCerebroPage'),
-  '/super-cerebro': () => import('@/pages/SuperCerebroPage'),
   '/oracle': () => import('@/pages/OraclePage'),
   '/knowledge': () => import('@/pages/KnowledgePage'),
   '/knowledge-management': () => import('@/pages/KnowledgeManagementPage'),
@@ -29,7 +26,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   '/prompts/experiments': () => import('@/pages/PromptExperimentsPage'),
   '/workflows': () => import('@/pages/WorkflowsPage'),
   '/automation': () => import('@/pages/AutomationCenterPage'),
-  '/automations': () => import('@/pages/AutomationsPage'),
+
   '/evaluations': () => import('@/pages/EvaluationsPage'),
   '/deployments': () => import('@/pages/DeploymentsPage'),
   '/monitoring': () => import('@/pages/MonitoringPage'),

@@ -2,7 +2,8 @@
  * Nexus — Semantic + Visual Search Service
  * Wraps semantic-search and visual-search edge functions.
  */
-import { supabase } from "@/integrations/supabase/client";
+
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from "@/lib/logger";
 
 export interface SemanticSearchResult {
@@ -31,7 +32,7 @@ export async function semanticSearch(
   query: string,
   options?: { knowledgeBaseId?: string | null; topK?: number },
 ): Promise<SemanticSearchResponse> {
-  const { data, error } = await supabase.functions.invoke("semantic-search", {
+  const { data, error } = await supabaseExternal.functions.invoke("semantic-search", {
     body: {
       query,
       knowledge_base_id: options?.knowledgeBaseId ?? null,
@@ -53,7 +54,7 @@ export async function visualSearch(
     topK?: number;
   },
 ): Promise<VisualSearchResponse> {
-  const { data, error } = await supabase.functions.invoke("visual-search", {
+  const { data, error } = await supabaseExternal.functions.invoke("visual-search", {
     body: {
       image: imageBase64,
       hint: options?.hint ?? "",

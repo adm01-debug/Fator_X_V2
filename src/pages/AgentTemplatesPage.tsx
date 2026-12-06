@@ -38,7 +38,7 @@ import { AGENT_TEMPLATES, type AgentTemplate } from '@/data/agentTemplates';
 import { TemplateRecommenderCard } from '@/components/agents/TemplateRecommenderCard';
 import { TemplateLinkedSkillsPanel } from '@/components/agents/TemplateLinkedSkillsPanel';
 import { fetchTemplateLinkCounts } from '@/services/templateSkillLinkService';
-import { bulkInstallSkills } from '@/services/skillsRegistryService';
+import { bulkInstallSkills, MAX_BULK_INSTALL } from '@/services/skillsRegistryService';
 
 import { saveAgent } from '@/lib/agentService';
 import type { AgentConfig } from '@/types/agentTypes';
@@ -118,20 +118,22 @@ export default function AgentTemplatesPage() {
       // idempotente: falha na instalação não deve impedir a criação do agente).
       let installed = 0;
       let skipped = 0;
+      let rejected = 0;
       let skillsFailed = false;
       if (saved.id && linkedSkillIds.length > 0) {
         try {
           const result = await bulkInstallSkills(saved.id, linkedSkillIds);
           installed = result.installed.length;
           skipped = result.skipped.length;
+          rejected = result.rejected.length;
         } catch (err) {
           skillsFailed = true;
           logger.warn('bulk install linked skills failed', { err });
         }
       }
-      return { agent: saved, installed, skipped, skillsFailed };
+      return { agent: saved, installed, skipped, rejected, skillsFailed };
     },
-    onSuccess: ({ agent, installed, skipped, skillsFailed }, t) => {
+    onSuccess: ({ agent, installed, skipped, rejected, skillsFailed }, t) => {
       const description = skillsFailed
         ? 'Agente criado, mas falhou ao instalar as skills vinculadas.'
         : installed + skipped > 0
@@ -139,6 +141,12 @@ export default function AgentTemplatesPage() {
           : 'Abrindo no builder…';
       if (skillsFailed) toast.warning(`Agente "${t.name}" criado`, { description });
       else toast.success(`Agente "${t.name}" criado!`, { description });
+      // Etapa 202: skills que excederam o teto por lote não podem sumir caladas.
+      if (rejected > 0) {
+        toast.warning(`${rejected} skill(s) vinculada(s) não foram instaladas`, {
+          description: `O limite é de ${MAX_BULK_INSTALL} por lote. Instale as restantes no builder.`,
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ['agents'] });
       if (agent.id) navigate(`/builder/${agent.id}`);
     },
@@ -267,12 +275,12 @@ export default function AgentTemplatesPage() {
                     </div>
                   </div>
                 </div>
-                {(linkCounts?.[t.id] ?? 0) > 0 && (
+                {(linkCounts?.counts[t.id] ?? 0) > 0 && (
                   <div
                     className="text-meta font-mono text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded flex items-center gap-1 shrink-0"
                     title="Skills do Registry vinculadas a este template"
                   >
-                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.[t.id]} skills
+                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
                   </div>
                 )}
               </div>

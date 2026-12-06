@@ -125,25 +125,10 @@ export function AuthBrandingPanel() {
           <FeaturePill icon={Shield} text="Guardrails & Observabilidade" />
           <FeaturePill icon={Zap} text="Deploy em 1 clique" />
         </div>
-        <div className="mt-6 rounded-xl border border-border/30 bg-card/30 backdrop-blur-sm p-5 max-w-md">
-          <p className="text-body-sm text-muted-foreground italic leading-relaxed">
-            "Reduzimos 60% do tempo de atendimento ao cliente com agentes criados no Fator X. A
-            plataforma é intuitiva e segura."
-          </p>
-          <div className="flex items-center gap-3 mt-3">
-            <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-meta font-bold text-primary">
-              MC
-            </div>
-            <div>
-              <p className="text-meta font-medium text-foreground">Marcos Costa</p>
-              <p className="text-meta text-muted-foreground">Head de Operações, TechBR</p>
-            </div>
-          </div>
-        </div>
       </div>
       <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>
         <p className="text-meta text-muted-foreground/60">
-          🔒 Criptografia ponta-a-ponta · SOC 2 · LGPD Compliant
+          🔒 Criptografia ponta-a-ponta nas notas do Super Cérebro · LGPD: tratamento documentado
         </p>
       </div>
     </div>

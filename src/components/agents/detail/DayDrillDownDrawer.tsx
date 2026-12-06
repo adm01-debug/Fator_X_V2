@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { getAgentDayDetails } from '@/services/agentDayDetailsService';
 import { formatCost, formatNumber } from './agentMetricsHelpers';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface DaySummary {
   date: string;
@@ -56,11 +57,13 @@ function formatLongDate(iso: string): string {
 export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) {
   const navigate = useNavigate();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch} = useQuery({
     queryKey: ['agent_day_drill', agentId, day?.date],
     queryFn: () => getAgentDayDetails(agentId, day!.date),
     enabled: open && !!day,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const maxModelCost = useMemo(() => {
     if (!data?.byModel.length) return 0;
@@ -112,7 +115,9 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
 
         <ScrollArea className="flex-1 max-h-[calc(85vh-180px)]">
           <div className="p-4 space-y-6">
-            {isLoading ? (
+            {erroConsulta ? (
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+            ) : isLoading ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>

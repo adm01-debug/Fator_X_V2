@@ -2,7 +2,13 @@ import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { getCorsHeaders } from '../_shared/mod.ts';
+import {
+  checkRateLimit,
+  checkRateLimitShared,
+  createRateLimitResponse,
+  getCorsHeaders,
+  RATE_LIMITS,
+} from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 
 const CouncilBodySchema = z.object({
@@ -69,7 +75,26 @@ serve(async (req) => {
       });
     }
 
-    // Rate limit
+    // Etapa 203: o contador em memoria do isolate (abaixo) zera a cada freeze e
+    // permite `maxRequests x numero de isolates`. Somado a ele, o mesmo freio
+    // contado no Postgres para todos os isolates (etapa 116).
+    const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.oracle);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    const sharedCheck = await checkRateLimitShared(supabase, `user:${user.id}`, RATE_LIMITS.oracle);
+    if (!sharedCheck.allowed) {
+      return createRateLimitResponse(
+        {
+          allowed: false,
+          remaining: 0,
+          resetAt: Date.now() + RATE_LIMITS.oracle.windowMs,
+          limit: RATE_LIMITS.oracle.maxRequests,
+          retryAfterMs: RATE_LIMITS.oracle.windowMs,
+        },
+        getCorsHeaders(req),
+      );
+    }
+
+    // Rate limit (contador local, mantido para nao afrouxar o comportamento)
     if (!oracleRateLimit(user.id)) {
       return new Response(
         JSON.stringify({ error: 'Rate limit exceeded. Max 10 Oracle requests per minute.' }),
@@ -461,12 +486,9 @@ serve(async (req) => {
     );
   } catch (error: unknown) {
     console.error('oracle-council error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      {
-        status: 500,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      },
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    });
   }
 });

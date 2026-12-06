@@ -16814,6 +16814,40 @@ export type Database = {
         }
         Returns: Json
       }
+      check_rate_limit_shared: {
+        Args: {
+          p_identifier: string
+          p_bucket: string
+          p_window_ms: number
+          p_max: number
+        }
+        Returns: Json
+      }
+      learn_agent_skill: {
+        Args: {
+          p_agent_id: string
+          p_skill_name: string
+          p_description: string
+          p_pattern: string
+          p_workspace_id?: string | null
+          p_user_id?: string | null
+          p_trace_id?: string | null
+        }
+        Returns: Database['public']['Tables']['agent_skills']['Row']
+      }
+      read_skillbook: {
+        Args: { p_agent_id: string; p_min_confidence?: number; p_limit?: number }
+        Returns: {
+          skill_name: string
+          pattern: string
+          description: string
+          confidence: number
+        }[]
+      }
+      record_agent_skill_outcome: {
+        Args: { p_agent_id: string; p_skill_name: string; p_success: boolean }
+        Returns: Database['public']['Tables']['agent_skills']['Row']
+      }
       check_retention_job_health: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -17648,6 +17682,20 @@ export type Database = {
       refresh_secrets_status: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      rag_embed_pending_chunks: {
+        Args: { _workspace_id: string }
+        Returns: {
+          content: string
+          id: string
+        }[]
+      }
+      rag_embed_pending_memories: {
+        Args: { _workspace_id: string }
+        Returns: {
+          content: string
+          id: string
+        }[]
       }
       register_asset: {
         Args: {

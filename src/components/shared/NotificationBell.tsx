@@ -99,9 +99,11 @@ export function NotificationBell() {
                         </p>
                       </div>
                       {isUnread && (
-                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 shrink-0">
-                          <Check className="h-3 w-3" />
-                        </Button>
+                        // Etapa 273: era <Button> dentro de uma linha que já é o
+                        // controle (`role="button"` acima). O onClick do botão
+                        // somava ao do bubbling: markOneRead rodava DUAS vezes
+                        // por clique. O check é decoração — a linha é o controle.
+                        <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
                       )}
                     </div>
                   </div>

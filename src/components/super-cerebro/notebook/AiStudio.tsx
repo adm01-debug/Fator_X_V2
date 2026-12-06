@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sparkles, HelpCircle, Loader2 } from "lucide-react";
 import { CitedMarkdown } from "@/components/super-cerebro/CitedMarkdown";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useNote } from "@/services/notesService";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
@@ -29,7 +29,7 @@ interface CerebroResult {
 }
 
 async function askCerebro(query: string, notebookId: string | null, sourceIds: string[]): Promise<CerebroResult> {
-  const { data, error } = await supabase.functions.invoke("cerebro-query", {
+  const { data, error } = await supabaseExternal.functions.invoke("cerebro-query", {
     body: { query, notebook_id: notebookId, source_ids: sourceIds, stream: false },
   });
   if (error) throw error;

@@ -156,13 +156,22 @@ export default function AgentInstalledSkillsPage() {
     mutationFn: async () => {
       if (!agentId) throw new Error("Selecione um agente");
       const report = await reflectAndEvolve(agentId);
+      qc.setQueryData<SkillbookState>(["agent_skillbook", agentId], (prev) => ({
+        skills: prev?.skills ?? [],
+        report,
+        error: null,
+      }));
       return report;
     },
     onSuccess: (report) => {
-      toast.success(
+      const resumo =
         report.skills_discovered.length > 0
           ? `${report.skills_discovered.length} skill(s) nova(s) aprendida(s)`
-          : "Nenhum padrão novo encontrado na janela",
+          : "Nenhum padrão novo encontrado na janela";
+      toast.success(
+        report.parcial
+          ? `${resumo} — análise parcial: ${report.traces_analisados} traces mais recentes (há mais na janela)`
+          : resumo,
       );
       qc.invalidateQueries({ queryKey: ["agent_skillbook"] });
     },
@@ -385,6 +394,10 @@ export default function AgentInstalledSkillsPage() {
         </Card>
       )}
 
+      {agentId && skillbook.data?.report ? (
+        <EvolutionReportCard report={skillbook.data.report} />
+      ) : null}
+
       {agentId && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-2">
@@ -593,5 +606,90 @@ export default function AgentInstalledSkillsPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+
+/**
+ * Relatorio da ultima rodada de "Aprender agora".
+ *
+ * Fica fora da arvore de skills de proposito: o relatorio descreve o que a
+ * leitura de traces viu (inclusive quando nada foi aprendido), enquanto a
+ * lista descreve o estado atual do skillbook. Misturar os dois fazia o painel
+ * dizer "nenhuma skill aprendida" logo depois de um aprendizado que so mexeu
+ * na confianca das skills existentes.
+ */
+function EvolutionReportCard({ report }: { report: EvolutionReport }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Sparkles className="size-5 text-primary" />
+          Ultima leitura de traces
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+            <p className="text-meta uppercase tracking-wide text-muted-foreground">
+              Traces analisados
+            </p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">{report.traces_analisados}</p>
+            {report.parcial ? (
+              <p className="mt-0.5 text-meta text-nexus-amber">amostra parcial</p>
+            ) : null}
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+            <p className="text-meta uppercase tracking-wide text-muted-foreground">
+              Confianca media
+            </p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">
+              {(report.avg_confidence * 100).toFixed(0)}%
+            </p>
+            <p className="mt-0.5 text-meta text-muted-foreground">
+              em {report.total_skills} skill(s)
+            </p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+            <p className="text-meta uppercase tracking-wide text-muted-foreground">Skills novas</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">
+              {report.skills_discovered.length}
+            </p>
+          </div>
+        </div>
+
+        {report.skills_discovered.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {report.skills_discovered.map((s) => (
+              <Badge key={s.id} variant="secondary" className="text-meta">
+                {s.skill_name}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
+
+        {report.improvements_suggested.length > 0 ? (
+          <div>
+            <p className="text-body-sm font-medium">Melhorias sugeridas</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-body-sm text-muted-foreground">
+              {report.improvements_suggested.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {report.failure_patterns.length > 0 ? (
+          <div>
+            <p className="text-body-sm font-medium">Padroes de falha observados</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-body-sm text-muted-foreground">
+              {report.failure_patterns.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

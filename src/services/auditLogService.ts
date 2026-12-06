@@ -97,6 +97,7 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
 
     const { error } = await supabaseExternal.from('audit_log').insert(asJson(entry));
 
+    // GUARD: best-effort deliberado — auditoria nunca bloqueia a acao do usuario.
     if (error) {
       logger.error('audit log insert failed', {
         action: input.action,

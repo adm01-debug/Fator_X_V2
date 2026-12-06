@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useWorkspaceId } from "@/hooks/use-data";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listIpWhitelist,
   addIpWhitelist,
@@ -134,7 +135,12 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
   const [ip, setIp] = useState("");
   const [label, setLabel] = useState("");
 
-  const { data: rules = [], isLoading } = useQuery({
+  const {
+    data: rules = [],
+    isLoading,
+    error: rulesError,
+    refetch: refetchRules,
+  } = useQuery({
     queryKey: ["ip_whitelist", workspaceId],
     queryFn: () => listIpWhitelist(workspaceId),
   });
@@ -178,7 +184,11 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
         </Button>
       </div>
 
-      {rules.length === 0 && !isLoading && (
+      {rulesError && (
+        <QueryErrorState error={rulesError} onRetry={() => refetchRules()} variant="inline" />
+      )}
+
+      {rules.length === 0 && !isLoading && !rulesError && (
         <div className="rounded-md border border-dashed p-6 text-center text-body-sm text-muted-foreground">
           Nenhuma regra. Quando vazia, todos os IPs são permitidos.
         </div>

@@ -98,20 +98,29 @@ export async function getAgentDetailTraces(agentId: string, limit = 50): Promise
 /**
  * Usage records for a specific agent over the last N days.
  */
-export async function getAgentUsage(agentId: string, days = 7): Promise<AgentUsage[]> {
+export async function getAgentUsage(
+  agentId: string,
+  days = 7,
+  limit = 500,
+  offset = 0,
+): Promise<{ data: AgentUsage[]; total: number }> {
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - days);
-  const { data, error } = await supabaseExternal
+  const { data, error, count } = await supabaseExternal
     .from('agent_usage')
-    .select('*')
+    .select('agent_id, date, requests, total_cost_usd, tokens_input, tokens_output, avg_latency_ms', {
+      count: 'exact',
+    })
     .eq('agent_id', agentId)
     .gte('date', fromDate.toISOString().split('T')[0])
-    .order('date');
+    .order('date')
+    .range(offset, offset + limit - 1);
   if (error) {
     logger.error('Failed to fetch agent usage', { agentId, days, error: error.message });
     throw error;
   }
-  return (data ?? []) as AgentUsage[];
+  const rows = (data ?? []) as AgentUsage[];
+  return { data: rows, total: count ?? rows.length };
 }
 
 /**

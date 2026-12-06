@@ -20,6 +20,10 @@ const InputSchema = z
     template_vars: z.record(z.string(), z.unknown()).optional(),
     priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
+    // Etapa 201: politica de retentativa por notificacao. Passa a ser gravada
+    // pelo enviador (dono unico da regra) e lida por ele de volta.
+    max_retries: z.number().int().min(0).max(10).optional(),
+    retry_count: z.number().int().min(0).max(10).optional(),
   })
   .refine((d) => d.message || d.template_id, { message: 'message ou template_id é obrigatório' });
 
@@ -75,8 +79,18 @@ serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
-    const { channel, recipient, subject, message, template_id, template_vars, priority, metadata } =
-      parsedIn.data;
+    const {
+      channel,
+      recipient,
+      subject,
+      message,
+      template_id,
+      template_vars,
+      priority,
+      metadata,
+      max_retries,
+      retry_count,
+    } = parsedIn.data;
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -102,7 +116,8 @@ serve(async (req) => {
     }
 
     // Send via channel
-    let sendResult: { success: boolean; error?: string } = { success: false };
+    // Todos os ramos do `switch` atribuem; o inicial era escrita sempre sobrescrita.
+    let sendResult: { success: boolean; error?: string };
 
     switch (channel) {
       case 'email':
@@ -124,7 +139,16 @@ serve(async (req) => {
         sendResult = { success: true }; // Log only for unsupported channels
     }
 
-    // Record notification
+    // Etapa 201: o numero aplicado pelo enviador e o numero gravado na linha.
+    if (max_retries !== undefined && retry_count !== undefined && retry_count > max_retries) {
+      return new Response(
+        JSON.stringify({ error: 'retry_count excede max_retries', code: 'RETRY_EXHAUSTED' }),
+        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // Record notification (o enviador insere a linha e grava a politica de
+    // retentativa usada — antes gravava 0/3 fixo e o numero exibido era falso).
     const { data: notification, error: insertError } = await supabase
       .from('notifications')
       .insert({
@@ -141,6 +165,8 @@ serve(async (req) => {
         failed_at: !sendResult.success ? new Date().toISOString() : null,
         error: sendResult.error ?? null,
         source_type: 'system',
+        max_retries: max_retries ?? 3,
+        retry_count: retry_count ?? 0,
       })
       .select()
       .single();
@@ -161,10 +187,10 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error('notification-sender error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });
 
@@ -176,7 +202,9 @@ function renderTemplate(template: string, vars: Record<string, unknown>): string
       if (value && typeof value === 'object' && p in (value as Record<string, unknown>)) {
         value = (value as Record<string, unknown>)[p];
       } else {
-        return `{{${path}}}`;
+        // Etapa 201: variavel ausente nao pode vazar "{{var}}" para o texto
+        // final que o usuario le; vira string vazia.
+        return '';
       }
     }
     return String(value ?? '');

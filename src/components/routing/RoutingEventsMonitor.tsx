@@ -4,6 +4,7 @@ import { listRecentWhatsAppEvents } from '@/services/whatsappWebhookService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   CheckCircle2,
   AlertCircle,
@@ -17,11 +18,13 @@ import {
 } from 'lucide-react';
 
 export function RoutingEventsMonitor() {
-  const { data: bitrixEvents = [], isLoading: loadingBitrix } = useQuery({
+  const { data: bitrixEvents = [], isLoading: loadingBitrix, error, refetch} = useQuery({
     queryKey: ['bitrix24_webhook_events_routing'],
     queryFn: () => listRecentBitrix24Events(20),
     refetchInterval: 10000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: whatsappEvents = [], isLoading: loadingWhatsApp } = useQuery({
     queryKey: ['whatsapp_webhook_events_routing'],
@@ -59,6 +62,9 @@ export function RoutingEventsMonitor() {
 
   return (
     <Card className="nexus-card overflow-hidden">
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
         <CardTitle className="text-body-sm font-black uppercase tracking-widest flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />

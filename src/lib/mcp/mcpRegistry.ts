@@ -86,6 +86,55 @@ export async function callMCPTool(
 }
 
 /**
+ * Reconnect to a registered MCP server and rediscover its tools.
+ *
+ * Etapa 274 do `docs/qa/04-PLANO.md`: o status de um servidor inserido pela tela
+ * ficava `disconnected` para sempre, porque so o insert era feito. Aqui e o
+ * mesmo connect + discover + persistir de `registerMCPServer`, e o `clients` Map
+ * e atualizado para `callMCPTool` nao reusar um client morto.
+ */
+export async function reconnectMCPServer(serverId: string): Promise<void> {
+  const { data, error: readError } = await supabaseExternal
+    .from('mcp_servers')
+    .select('url')
+    .eq('id', serverId)
+    .single();
+
+  if (readError) throw readError;
+
+  const url = String((data as Record<string, unknown> | null)?.url ?? '');
+  if (!url) throw new Error('MCP server sem URL');
+
+  const client = new NexusMCPClient(url);
+  let tools: MCPTool[] = [];
+  // Todos os ramos de `try/catch` atribuem; o inicial era escrita sempre sobrescrita.
+  let status: MCPServer['status'];
+  let errorMsg: string | null = null;
+
+  try {
+    const result = await client.connect();
+    tools = result.tools;
+    status = 'connected';
+    clients.set(url, client);
+  } catch (err) {
+    status = 'error';
+    errorMsg = err instanceof Error ? err.message : 'Connection failed';
+    clients.delete(url);
+  }
+
+  const { error } = await supabaseExternal
+    .from('mcp_servers')
+    .update({
+      status,
+      tools_discovered: asJson(tools as unknown as Record<string, unknown>[]),
+      error: errorMsg,
+    })
+    .eq('id', serverId);
+
+  if (error) throw error;
+}
+
+/**
  * Remove an MCP server.
  */
 export async function removeMCPServer(serverId: string): Promise<void> {

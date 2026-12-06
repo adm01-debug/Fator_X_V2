@@ -23,12 +23,19 @@ import {
 import { toast } from 'sonner';
 import { toSafeHtml } from '@/lib/sanitize';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function PublicHelpCenterPage() {
   const { slug, articleSlug } = useParams<{ slug: string; articleSlug?: string }>();
   const [search, setSearch] = useState('');
 
-  const { data: hc, isLoading } = useQuery({
+  const {
+    data: hc,
+    isLoading,
+    isError: hcErro,
+    error: hcErroDetalhe,
+    refetch: recarregarHc,
+  } = useQuery({
     queryKey: ['public_hc', slug],
     queryFn: () => (slug ? getHelpCenterBySlug(slug) : Promise.resolve(null)),
     enabled: !!slug,
@@ -36,6 +43,17 @@ export default function PublicHelpCenterPage() {
 
   if (isLoading)
     return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
+  // Antes do estado vazio: sem esta guarda, rede fora do ar acusava conteúdo
+  // inexistente ("Help Center não encontrado") — os dois destinos antigos
+  // estavam errados, por isso isError vem primeiro.
+  if (hcErro)
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="w-full max-w-lg">
+          <QueryErrorState error={hcErroDetalhe} onRetry={() => void recarregarHc()} />
+        </div>
+      </div>
+    );
   if (!hc)
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">
@@ -112,7 +130,12 @@ function ArticleList({
   primaryColor: string;
 }) {
   const navigate = useNavigate();
-  const { data: articles = [] } = useQuery({
+  const {
+    data: articles = [],
+    isError: artigosErro,
+    error: artigosErroDetalhe,
+    refetch: recarregarArtigos,
+  } = useQuery({
     queryKey: ['public_articles', helpCenterId],
     queryFn: () => listPublicArticles(helpCenterId),
   });
@@ -141,7 +164,14 @@ function ArticleList({
     <div className="grid md:grid-cols-3 gap-8">
       <div className="md:col-span-2 space-y-3">
         <h2 className="text-title-sm font-heading font-semibold mb-4">Artigos</h2>
-        {filtered.length === 0 ? (
+        {artigosErro ? (
+          <QueryErrorState
+            error={artigosErroDetalhe}
+            onRetry={() => void recarregarArtigos()}
+            variant="inline"
+            title="Não foi possível carregar os artigos"
+          />
+        ) : filtered.length === 0 ? (
           <p className="text-body-sm text-muted-foreground py-8 text-center">
             Nenhum artigo encontrado.
           </p>
@@ -232,12 +262,27 @@ function ArticleView({
   articleSlug: string;
   primaryColor: string;
 }) {
-  const { data: article } = useQuery({
+  const {
+    data: article,
+    isError: artigoErro,
+    error: artigoErroDetalhe,
+    refetch: recarregarArtigo,
+  } = useQuery({
     queryKey: ['public_article', helpCenterId, articleSlug],
     queryFn: () => getPublicArticleBySlug(helpCenterId, articleSlug),
   });
   const [rated, setRated] = useState<'yes' | 'no' | null>(null);
 
+  if (artigoErro)
+    return (
+      <div className="py-12">
+        <QueryErrorState
+          error={artigoErroDetalhe}
+          onRetry={() => void recarregarArtigo()}
+          title="Não foi possível carregar o artigo"
+        />
+      </div>
+    );
   if (!article)
     return <div className="text-center text-muted-foreground py-12">Artigo não encontrado.</div>;
 

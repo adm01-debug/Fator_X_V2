@@ -70,24 +70,40 @@ export async function fetchTemplateSkillLinks(
   });
 }
 
+/**
+ * Teto da contagem de vínculos por template (badges da galeria). É contagem, não
+ * listagem: truncar aqui não devolve lista parcial, devolve badge com número
+ * menor. Por isso o retorno traz `parcial` e a galeria pode avisar.
+ */
+const TEMPLATE_LINK_COUNTS_CAP = 20000;
+
+export interface TemplateLinkCounts {
+  counts: Record<string, number>;
+  /** true quando a tabela passou do teto: os badges são pisos, não totais. */
+  parcial: boolean;
+}
+
 /** Contagem de vínculos por template — usado nos badges da galeria. */
-export async function fetchTemplateLinkCounts(): Promise<Record<string, number>> {
-  const { data, error } = await supabaseExternal
+export async function fetchTemplateLinkCounts(): Promise<TemplateLinkCounts> {
+  const { data, error, count } = await supabaseExternal
     .from('template_skill_links')
-    .select('template_id')
-    .is('deleted_at', null);
+    .select('template_id', { count: 'exact' })
+    .is('deleted_at', null)
+    .order('template_id')
+    .limit(TEMPLATE_LINK_COUNTS_CAP);
 
   if (error) {
     logger.error('fetchTemplateLinkCounts failed', { error: error.message });
     throw new Error(error.message);
   }
 
+  const rows = data ?? [];
   const counts: Record<string, number> = {};
-  for (const row of data ?? []) {
+  for (const row of rows) {
     const id = (row as { template_id: string }).template_id;
     counts[id] = (counts[id] ?? 0) + 1;
   }
-  return counts;
+  return { counts, parcial: (count ?? rows.length) > rows.length };
 }
 
 /** Forma normalizada consumida pela UI, independente da origem do vínculo. */
@@ -489,8 +505,8 @@ export function filterRemovalPlan(
  * tentativas e `unknown` pode ter efeito colateral desconhecido no servidor.
  * O UPSERT de restauração é idempotente, então reenviar é seguro.
  */
-export const RESTORE_MAX_ATTEMPTS = 3;
-export const RESTORE_BACKOFF_BASE_MS = 200;
+const RESTORE_MAX_ATTEMPTS = 3;
+const RESTORE_BACKOFF_BASE_MS = 200;
 
 /** Função pura: atraso exponencial (200ms, 400ms, 800ms...) da tentativa n. */
 export function restoreBackoffDelay(
@@ -624,7 +640,7 @@ export function buildRestoreFailuresFilename(date: Date = new Date()): string {
 }
 
 /** Chave de sessão onde as falhas parciais sobrevivem a um F5. */
-export const RESTORE_FAILURES_STORAGE_KEY = 'nexus:curation:restore-failures';
+const RESTORE_FAILURES_STORAGE_KEY = 'nexus:curation:restore-failures';
 
 const FAILURE_KINDS: readonly RestoreFailureKind[] = ['permission', 'network', 'unknown'];
 
@@ -641,7 +657,7 @@ const FAILURE_KINDS: readonly RestoreFailureKind[] = ['permission', 'network', '
  * Uma falha de ontem não descreve mais o estado do banco: o curador pode ter
  * restaurado por outro caminho. Expirar evita agir sobre informação morta.
  */
-export const RESTORE_FAILURES_TTL_MS = 24 * 60 * 60 * 1000;
+const RESTORE_FAILURES_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Normaliza `failedAt` vindo de storage; datas inválidas viram "agora". */
 function normalizeFailedAt(valor: unknown): string {
@@ -827,19 +843,30 @@ export type RebuildRow = Omit<TemplateSkillLink, 'id'> & {
 export async function rebuildTemplateSkillLinks(
   limitPerTemplate = MAX_LINKS_PER_TEMPLATE,
 ): Promise<RebuildResult> {
-  const { data: registryRows, error: registryError } = await supabaseExternal
-    .from('skill_registry')
-    .select('*')
-    .eq('is_public', true);
-
-  if (registryError) {
-    logger.error('rebuildTemplateSkillLinks: registry read failed', {
-      error: registryError.message,
-    });
-    throw new Error(registryError.message);
+  // O rebuild lê **todas** as skills públicas: truncar aqui apagaria vínculo de
+  // skill que a rodada não viu. Por isso paginação até o fim, nunca `limit`.
+  // A projeção cobre exatamente o que `linkSkillsToTemplate` usa (missão textual,
+  // afinidades por slug/tags/categoria/departamento e desempate por instalação);
+  // o corpo da skill não entra no cálculo.
+  const PAGINA = 500;
+  const registry: AgentSkillDefinition[] = [];
+  for (let offset = 0; ; offset += PAGINA) {
+    const { data, error } = await supabaseExternal
+      .from('skill_registry')
+      .select(
+        'id, name, slug, description, tags, category, department, install_count, is_public',
+      )
+      .eq('is_public', true)
+      .order('id')
+      .range(offset, offset + PAGINA - 1);
+    if (error) {
+      logger.error('rebuildTemplateSkillLinks: registry read failed', { error: error.message });
+      throw new Error(error.message);
+    }
+    const lote = (data ?? []) as unknown as AgentSkillDefinition[];
+    registry.push(...lote);
+    if (lote.length < PAGINA) break;
   }
-
-  const registry = (registryRows ?? []) as unknown as AgentSkillDefinition[];
   const templatesWithoutLinks: string[] = [];
   // `deleted_at`/`deleted_by` fazem parte do payload de reconstrução: sem eles,
   // um vínculo automático que já havia sido soft-deletado sobreviveria ao
@@ -992,6 +1019,14 @@ export function aggregateTemplateSkillLinks(
  * Nunca lança: o wizard rápido tem o recomendador textual como caminho feliz
  * alternativo, então uma falha de leitura degrada para lista vazia e é logada.
  */
+/**
+ * Teto da leitura agregada de vínculos. A seleção final é por template
+ * (`limitPerTemplate`), então este teto é só um freio para o `.in()` não
+ * varrer a tabela inteira; ordenado por força do vínculo, o corte tira o
+ * vínculo fraco antes do forte.
+ */
+const AGGREGATED_LINKS_CAP = 5000;
+
 export async function fetchAggregatedTemplateSkillLinks(
   templateIds: string[],
   limit = MAX_LINKS_PER_TEMPLATE,
@@ -1005,7 +1040,10 @@ export async function fetchAggregatedTemplateSkillLinks(
     .in('template_id', ids)
     .is('deleted_at', null)
     .order('is_strong_match', { ascending: false })
-    .order('score', { ascending: false });
+    .order('score', { ascending: false })
+    // Teto alto só para o `.in()` com muitos templates não trazer a tabela
+    // inteira; a seleção por template abaixo é que define o que aparece.
+    .limit(AGGREGATED_LINKS_CAP);
 
   if (error) {
     logger.warn('fetchAggregatedTemplateSkillLinks failed — degradando para vazio', {

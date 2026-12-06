@@ -6,6 +6,7 @@ import { OracleResultsPanel } from '@/components/oracle/OracleResultsPanel';
 import { StageProgress } from '@/components/oracle/StageProgress';
 import { OracleHistory } from '@/components/oracle/OracleHistory';
 import { DeepResearchPanel } from '@/components/oracle/DeepResearchPanel';
+import { toast } from 'sonner';
 import { ResearchHistoryPanel } from '@/components/oracle/ResearchHistoryPanel';
 import { OracleComparisonPanel } from '@/components/oracle/OracleComparisonPanel';
 import { OracleAnalyticsPanel } from '@/components/oracle/OracleAnalyticsPanel';
@@ -19,6 +20,14 @@ export default function OraclePage() {
   const store = useOracleStore();
   const [showHistory, setShowHistory] = useState(false);
   const [activeTab, setActiveTab] = useState('consult');
+  const [report, setReport] = useState<string | null>(null);
+  const handleShare = () => {
+    if (!report) return;
+    navigator.clipboard.writeText(report).then(
+      () => toast.success('Relatório copiado para a área de transferência'),
+      () => toast.error('Não foi possível copiar o relatório'),
+    );
+  };
 
   return (
     <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
@@ -32,19 +41,40 @@ export default function OraclePage() {
             <div>
               <h1 className="text-hero font-heading font-extrabold text-foreground tracking-tight flex items-center gap-3">
                 Oráculo v2
-                <Badge className="bg-primary/20 text-primary border-none text-meta font-bold px-2 py-0">PRO</Badge>
+                <Badge className="bg-primary/20 text-primary border-none text-meta font-bold px-2 py-0">
+                  PRO
+                </Badge>
               </h1>
-              <p className="text-body-sm text-muted-foreground max-w-md">O Conselho Multi-LLM definitivo para decisões complexas e pesquisa profunda</p>
+              <p className="text-body-sm text-muted-foreground max-w-md">
+                O Conselho Multi-LLM definitivo para decisões complexas e pesquisa profunda
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="default" size="sm" className="nexus-gradient-bg text-primary-foreground gap-1.5 h-10 rounded-xl px-5 font-bold shadow-nexus-lg shadow-primary/20" onClick={() => setActiveTab('research')}>
+            <Button
+              variant="default"
+              size="sm"
+              className="nexus-gradient-bg text-primary-foreground gap-1.5 h-10 rounded-xl px-5 font-bold shadow-nexus-lg shadow-primary/20"
+              onClick={() => setActiveTab('research')}
+            >
               <Search className="h-4 w-4" /> Deep Research
             </Button>
-             <Button variant="outline" size="sm" className="gap-1.5 h-10 rounded-xl" onClick={() => setShowHistory(!showHistory)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 h-10 rounded-xl"
+              onClick={() => setShowHistory(!showHistory)}
+            >
               <History className="h-4 w-4" /> Histórico
             </Button>
-            <Button variant="outline" size="sm" className="gap-1.5 h-10 rounded-xl">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 h-10 rounded-xl"
+              onClick={handleShare}
+              disabled={!report}
+              title={report ? 'Copiar relatório' : 'Execute uma pesquisa para compartilhar'}
+            >
               <Share2 className="h-4 w-4" /> Compartilhar
             </Button>
           </div>
@@ -56,17 +86,25 @@ export default function OraclePage() {
         <div className="lg:col-span-8 space-y-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="bg-muted/50 p-1 rounded-2xl h-12 w-full max-w-[400px] mb-6">
-              <TabsTrigger value="consult" className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm">
+              <TabsTrigger
+                value="consult"
+                className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm"
+              >
                 <Brain className="h-4 w-4" /> Consultar
               </TabsTrigger>
-              <TabsTrigger value="research" className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm">
+              <TabsTrigger
+                value="research"
+                className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm"
+              >
                 <Search className="h-4 w-4" /> Pesquisar
               </TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="consult" className="space-y-6 mt-0">
               <OracleInputArea />
-              {store.isRunning && <StageProgress mode={store.mode} currentStage={store.currentStage} />}
+              {store.isRunning && (
+                <StageProgress mode={store.mode} currentStage={store.currentStage} />
+              )}
               {store.error && (
                 <Card className="border-destructive/30 bg-destructive/5 p-4">
                   <p className="text-body-sm text-destructive font-medium flex items-center gap-2">
@@ -79,7 +117,7 @@ export default function OraclePage() {
 
             <TabsContent value="research" className="mt-0 space-y-6">
               <AccessControl permission="oracle.write">
-                <DeepResearchPanel />
+                <DeepResearchPanel onReportChange={setReport} />
               </AccessControl>
               <ResearchHistoryPanel />
             </TabsContent>
@@ -92,7 +130,9 @@ export default function OraclePage() {
                   <History className="h-5 w-5 text-muted-foreground" />
                   Histórico de Consultas
                 </h3>
-                <Button variant="ghost" size="sm" onClick={() => setShowHistory(false)}>Fechar</Button>
+                <Button variant="ghost" size="sm" onClick={() => setShowHistory(false)}>
+                  Fechar
+                </Button>
               </div>
               <OracleHistory />
             </Card>
@@ -103,7 +143,7 @@ export default function OraclePage() {
         <div className="lg:col-span-4 space-y-6">
           <OracleComparisonPanel />
           <OracleAnalyticsPanel />
-          
+
           <Card className="p-6 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
             <h4 className="font-bold text-body-sm mb-3 flex items-center gap-2">
               <Activity className="h-4 w-4 text-primary" />
@@ -114,7 +154,7 @@ export default function OraclePage() {
                 { label: 'Uptime', value: '99.9%', color: 'text-nexus-emerald' },
                 { label: 'Modelos Prontos', value: '24/26', color: 'text-primary' },
                 { label: 'Latência Média', value: '1.2s', color: 'text-foreground' },
-              ].map(stat => (
+              ].map((stat) => (
                 <div key={stat.label} className="flex justify-between items-center text-meta">
                   <span className="text-muted-foreground font-medium">{stat.label}</span>
                   <span className={`font-bold ${stat.color}`}>{stat.value}</span>

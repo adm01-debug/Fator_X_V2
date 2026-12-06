@@ -1,6 +1,13 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { requireEnv, getCorsHeaders, handleCorsPreflight } from '../_shared/mod.ts';
+import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getCorsHeaders,
+  handleCorsPreflight,
+  requireEnv,
+  RATE_LIMITS,
+} from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 
 const SmolagentBodySchema = z
@@ -57,6 +64,26 @@ interface AgentStep {
   action_input: Record<string, unknown>;
   observation: string;
   timestamp: number;
+}
+
+// O HTML de busca vem escapado. Decodificar depois de remover as tags pode recriar
+// uma (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano desescapado, sem `<` e
+// sem `>`: o agente le conteudo, nunca marcacao.
+function textoPlano(texto: string): string {
+  return decodeHtmlEntities(texto)
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// Remove as tags primeiro e so entao decodifica: na ordem inversa as entidades
+// viram tag e o texto voltaria com marcacao.
+function decodeHtmlEntities(texto: string): string {
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 const MAX_STEPS = 10;
@@ -380,7 +407,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         const snippets = html
           .match(/<a class="result__snippet"[^>]*>(.*?)<\/a>/g)
           ?.slice(0, 3)
-          .map((s) => s.replace(/<[^>]+>/g, '').trim()) || ['No results found'];
+          .map((s) => textoPlano(s.replace(/<[^>]+>/g, '')).trim()) || ['No results found'];
         return JSON.stringify({ results: snippets });
       },
     },
@@ -677,6 +704,12 @@ serve(async (req) => {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min).
+    // Estado em memoria do isolate ate as etapas 093-094; a autenticacao e o
+    // controle principal, este e o secundario.
+    const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.heavy);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
 
     const hfToken = requireEnv('HF_API_TOKEN');
 

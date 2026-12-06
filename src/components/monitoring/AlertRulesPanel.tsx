@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import {
   toggleAlertRule,
 } from '@/services/monitoringService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -22,10 +22,17 @@ export function AlertRulesPanel() {
   const [ruleThreshold, setRuleThreshold] = useState('10');
   const [ruleSeverity, setRuleSeverity] = useState('warning');
 
-  const { data: rules = [] } = useQuery({
+  const {
+    data: rulesResult = { data: [], total: 0 },
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['alert_rules'],
-    queryFn: listAlertRules,
+    queryFn: () => listAlertRules(),
   });
+  const rules = rulesResult.data;
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const handleCreateRule = async () => {
     const result = alertRuleSchema.safeParse({
@@ -71,6 +78,7 @@ export function AlertRulesPanel() {
 
   return (
     <div className="nexus-card mt-6">
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
       </h3>
@@ -81,8 +89,11 @@ export function AlertRulesPanel() {
       <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4 items-end">
         {}
         <div>
-          <label className="text-meta text-muted-foreground">Nome</label>
+          <label htmlFor="alerta-regra-nome" className="text-meta text-muted-foreground">
+            Nome
+          </label>
           <input
+            id="alerta-regra-nome"
             value={ruleName}
             onChange={(e) => setRuleName(e.target.value)}
             placeholder="Ex: Custo alto"
@@ -91,8 +102,11 @@ export function AlertRulesPanel() {
         </div>
         {}
         <div>
-          <label className="text-meta text-muted-foreground">Métrica</label>
+          <label htmlFor="alerta-regra-metrica" className="text-meta text-muted-foreground">
+            Métrica
+          </label>
           <select
+            id="alerta-regra-metrica"
             value={ruleMetric}
             onChange={(e) => setRuleMetric(e.target.value)}
             className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
@@ -105,8 +119,11 @@ export function AlertRulesPanel() {
         </div>
         {}
         <div>
-          <label className="text-meta text-muted-foreground">Operador</label>
+          <label htmlFor="alerta-regra-operador" className="text-meta text-muted-foreground">
+            Operador
+          </label>
           <select
+            id="alerta-regra-operador"
             value={ruleOp}
             onChange={(e) => setRuleOp(e.target.value)}
             className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
@@ -120,9 +137,12 @@ export function AlertRulesPanel() {
         </div>
         {}
         <div>
-          <label className="text-meta text-muted-foreground">Threshold</label>
+          <label htmlFor="alerta-regra-threshold" className="text-meta text-muted-foreground">
+            Threshold
+          </label>
           <input
             type="number"
+            id="alerta-regra-threshold"
             value={ruleThreshold}
             onChange={(e) => setRuleThreshold(e.target.value)}
             className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
@@ -130,8 +150,11 @@ export function AlertRulesPanel() {
         </div>
         {}
         <div>
-          <label className="text-meta text-muted-foreground">Severidade</label>
+          <label htmlFor="alerta-regra-severidade" className="text-meta text-muted-foreground">
+            Severidade
+          </label>
           <select
+            id="alerta-regra-severidade"
             value={ruleSeverity}
             onChange={(e) => setRuleSeverity(e.target.value)}
             className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
@@ -157,6 +180,11 @@ export function AlertRulesPanel() {
         </p>
       ) : (
         <div className="space-y-2">
+          {rulesResult.total > rules.length && (
+            <p className="text-meta text-muted-foreground text-center pb-1">
+              Mostrando {rules.length} de {rulesResult.total} regras
+            </p>
+          )}
           {rules.map((rule: Record<string, unknown>) => (
             <div
               key={String(rule.id)}

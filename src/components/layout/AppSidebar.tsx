@@ -231,6 +231,8 @@ const navSections = [
       { title: 'Governança LGPD', url: '/lgpd-governanca', icon: ShieldCheck },
       { title: 'Aprovações', url: '/approvals', icon: CircleCheckBig },
       { title: 'Equipe', url: '/team', icon: Users },
+      { title: 'Papéis', url: '/rbac/roles', icon: Users },
+      { title: 'Permissões', url: '/rbac/permissions', icon: KeyRound },
       { title: 'Faturamento', url: '/billing', icon: CreditCard },
       { title: 'Payouts do Criador', url: '/creator-payouts', icon: Wallet },
       { title: 'Orçamento', url: '/settings/budget', icon: Wallet },

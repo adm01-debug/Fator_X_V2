@@ -4,11 +4,18 @@ import { Search, Package, CheckCircle2, Shield, Download } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
 import { listSkills, type AgentSkillDefinition } from '@/services/skillsRegistryService';
 import { cn } from '@/lib/utils';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const CATEGORIES = [
   { value: 'all', label: 'Todas' },
@@ -43,7 +50,7 @@ export function SkillsPickerPanel({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['skills_picker', search, category],
     queryFn: () =>
       listSkills({
@@ -53,6 +60,8 @@ export function SkillsPickerPanel({
       }),
     staleTime: 30_000,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const skills = useMemo(() => data?.skills ?? [], [data]);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -95,7 +104,9 @@ export function SkillsPickerPanel({
         </Badge>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <CardGridSkeleton count={6} cols={2} />
       ) : skills.length === 0 ? (
         <EmptyState
@@ -136,16 +147,16 @@ function PickerCard({ skill, selected, recommended, onToggle }: PickerCardProps)
       aria-pressed={selected}
       className={cn(
         'text-left nexus-card flex flex-col gap-2 transition-all',
-        selected
-          ? 'border-primary ring-2 ring-primary/30 bg-primary/5'
-          : 'hover:border-primary/40',
+        selected ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'hover:border-primary/40',
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <h3 className="text-body-sm font-semibold text-foreground truncate">{skill.name}</h3>
-            {skill.is_verified && <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" aria-label="Verificada" />}
+            {skill.is_verified && (
+              <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" aria-label="Verificada" />
+            )}
             {recommended && (
               <Badge className="bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 text-meta">
                 Recomendada ⚡

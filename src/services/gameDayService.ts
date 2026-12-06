@@ -1,6 +1,13 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type GameDayScenario = 'provider_outage' | 'cost_spike' | 'db_slowdown' | 'auth_failure' | 'custom';
 export type GameDayStatus = 'scheduled' | 'running' | 'completed' | 'aborted';
 export type GameDayEventType = 'fault_injected' | 'detection' | 'mitigation' | 'resolution' | 'note';
@@ -54,14 +61,26 @@ export const SCENARIO_LABELS: Record<GameDayScenario, string> = {
   custom: 'Custom',
 };
 
+/**
+ * Game days do workspace. Os cartões da tela contam esta lista por status, então a
+ * leitura vai até o fim em páginas de `GRC_PAGE_SIZE` em vez de um teto.
+ */
 export async function listGameDays(workspaceId: string): Promise<GameDay[]> {
-  const { data, error } = await supabaseExternal
-    .from('game_days')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .order('scheduled_at', { ascending: false });
-  if (error) throw error;
-  return (data || []) as GameDay[];
+  const out: GameDay[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('game_days')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .order('scheduled_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data || []) as GameDay[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out;
 }
 
 export async function getGameDay(id: string): Promise<GameDay | null> {
@@ -130,7 +149,7 @@ export async function listEvents(gameDayId: string): Promise<GameDayEvent[]> {
     .from('game_day_events')
     .select('*')
     .eq('game_day_id', gameDayId)
-    .order('occurred_at', { ascending: true });
+    .order('occurred_at', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as GameDayEvent[];
 }

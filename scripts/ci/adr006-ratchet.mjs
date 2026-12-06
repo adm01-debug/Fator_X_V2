@@ -210,7 +210,11 @@ function markCalls(source, binding) {
   while ((hit = source.indexOf(binding, cursor)) !== -1) {
     const at = skipTypeTail(source, hit + binding.length);
     const rest = source.slice(at);
-    if (!rest.startsWith(".from(", 0) && !rest.startsWith(".rpc(", 0)) {
+    // Etapa 204: `functions.invoke` tambem resolve a URL a partir do cliente —
+    // pelo cliente de auth, a invocacao vai para o projeto errado. Era o ponto
+    // que o ADR-006 nao cobria na primeira versao.
+    const isInvoke = rest.startsWith(".functions.invoke(", 0);
+    if (!rest.startsWith(".from(", 0) && !rest.startsWith(".rpc(", 0) && !isInvoke) {
       cursor = hit + binding.length;
       continue;
     }
@@ -221,18 +225,42 @@ function markCalls(source, binding) {
   return out + source.slice(last);
 }
 export function countInContent(content, relPath, bindingsOverride) {
-  if (TEST_FILE.test(relPath)) return 0;
-  if (EXEMPT_FILES.includes(relPath)) return 0;
+  return countByKind(content, relPath, bindingsOverride).total;
+}
+
+function countMatches(source, regex) {
+  const hits = source.match(regex);
+  return hits ? hits.length : 0;
+}
+
+/**
+ * Separa `from()`/`rpc()` de `functions.invoke()`. A segunda conta existia
+ * dentro da primeira ate a etapa 204: 45 arquivos invocavam edge pelo cliente
+ * de auth e o numero simplesmente nao aparecia em lugar nenhum.
+ */
+export function countByKind(content, relPath, bindingsOverride) {
+  const zero = { data: 0, invoke: 0, total: 0 };
+  if (TEST_FILE.test(relPath)) return zero;
+  if (EXEMPT_FILES.includes(relPath)) return zero;
   const normalized = stripComments(normalizeEol(content));
   const bindings = bindingsOverride ?? authClientBindings(normalized);
   const source = normalizeCasts(normalized, bindings);
 
-  let count = 0;
+  let data = 0;
+  let invoke = 0;
   for (const binding of bindings) {
     const marked = markCalls(source, binding);
-    count += marked.split(CALL_MARKER).length - 1;
+    const hits = marked.split(CALL_MARKER).length - 1;
+    if (hits === 0) continue;
+    // Recontagem por tipo: no texto marcado, cada ocorrencia de `.functions.invoke(`
+    // sobrevivente (o marcador substitui a binding, nao a chamada) diz o tipo.
+    // Sem `/g` no split, o separador casa por igualdade literal: era isso que
+    // fazia o nome do arquivo (relPath) entrar na conta. Por isso o regex.
+    const invokes = countMatches(marked, /\.functions\.invoke\(/g);
+    invoke += invokes;
+    data += hits - invokes;
   }
-  return count;
+  return { data, invoke, total: data + invoke };
 }
 
 export function listFilesIn(dir) {
@@ -264,8 +292,8 @@ export function scanAll(root, { scopes = DEFAULT_SCOPES } = {}) {
       } catch {
         continue;
       }
-      const count = countInContent(content, relPath);
-      if (count > 0) occurrences.push({ file: relPath, count });
+      const { data, invoke, total } = countByKind(content, relPath);
+      if (total > 0) occurrences.push({ file: relPath, count: total, data, invoke });
     }
   }
   return occurrences.sort((a, b) => a.file.localeCompare(b.file));
@@ -283,30 +311,37 @@ export function runRatchet({
     baselinePath = path.resolve(root, baselinePath);
 
     const legacyOccurrences = scanAll(root, { scopes: legacyScopes });
-    const legacyCount = legacyOccurrences.reduce((total, item) => total + item.count, 0);
     const extendedOccurrences = scanAll(root, { scopes: extendedScopes });
-    const extendedCount = extendedOccurrences.reduce((total, item) => total + item.count, 0);
+    // Etapa 204: `from()`/`rpc()` e `functions.invoke()` tem baselines proprios.
+    // Somados, a migracao de um esconderia a entrada de outro.
+    const sum = (items, kind) => items.reduce((total, item) => total + (item[kind] ?? 0), 0);
+    const legacyCount = sum(legacyOccurrences, 'data');
+    const extendedCount = sum(extendedOccurrences, 'data');
+    const invokeCount = sum(legacyOccurrences, 'invoke') + sum(extendedOccurrences, 'invoke');
 
     if (updateBaseline) {
       const baseline = {
         baseline: legacyCount,
         baselineExtended: extendedCount,
+        baselineInvoke: invokeCount,
         generatedAt: new Date().toISOString(),
         schemaVersion: 2,
       };
       writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
       console.log(
-        `Baseline atualizado: escopo antigo = ${legacyCount}, escopo ampliado = ${extendedCount} em ${baselinePath}`,
+        `Baseline atualizado: escopo antigo = ${legacyCount}, escopo ampliado = ${extendedCount}, functions.invoke = ${invokeCount} em ${baselinePath}`,
       );
       return 0;
     }
 
     let legacyBaseline = 0;
     let extendedBaseline = null;
+    let invokeBaseline = null;
     if (existsSync(baselinePath)) {
       const data = JSON.parse(readFileSync(baselinePath, "utf8"));
       legacyBaseline = data.baseline ?? 0;
       extendedBaseline = typeof data.baselineExtended === "number" ? data.baselineExtended : null;
+      invokeBaseline = typeof data.baselineInvoke === "number" ? data.baselineInvoke : null;
     }
 
     console.log(
@@ -341,6 +376,31 @@ export function runRatchet({
     }
     if (extendedCount < extendedBaseline) {
       console.log(`  Otimo: ${extendedBaseline - extendedCount} chamada(s) migrada(s). Aperte o baseline.`);
+    }
+
+    if (invokeBaseline === null) {
+      console.error(`\nERROR: ${baselinePath} sem o campo "baselineInvoke" (etapa 204).`);
+      return 1;
+    }
+    console.log(
+      `ADR-006 (todo o front): functions.invoke() no client de auth = ${invokeCount} (baseline: ${invokeBaseline})`,
+    );
+    if (invokeCount > invokeBaseline) {
+      console.error(
+        `\nERROR: ${invokeCount - invokeBaseline} invocacao(oes) de edge nova(s) no client errado.`,
+      );
+      for (const item of [...legacyOccurrences, ...extendedOccurrences]) {
+        if (item.invoke > 0) console.error(`  ${item.file}: ${item.invoke}`);
+      }
+      console.error(
+        "Use `supabaseExternal.functions.invoke` — o cliente de auth aponta para o projeto errado quando as URLs divergem.",
+      );
+      return 1;
+    }
+    if (invokeCount < invokeBaseline) {
+      console.log(
+        `  Otimo: ${invokeBaseline - invokeCount} invocacao(oes) migrada(s). Aperte o baseline.`,
+      );
     }
 
     return 0;

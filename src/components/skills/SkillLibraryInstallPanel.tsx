@@ -30,6 +30,7 @@ import {
   listSkills,
   getInstalledSkills,
   bulkInstallSkills,
+  MAX_BULK_INSTALL,
   bulkUninstallSkills,
 } from '@/services/skillsRegistryService';
 import {
@@ -40,6 +41,7 @@ import {
 import { buildInstallCapRecord, shouldAuditInstall } from '@/lib/skills/installCapAudit';
 import { audit } from '@/lib/auditService';
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function SkillLibraryInstallPanel() {
   const queryClient = useQueryClient();
@@ -48,10 +50,17 @@ export function SkillLibraryInstallPanel() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
-  const { data: catalog, isLoading: loadingCatalog } = useQuery({
+  const {
+    data: catalog,
+    isLoading: loadingCatalog,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['skill_library_catalog', search],
     queryFn: () => listSkills({ search: search || undefined, limit: 40 }),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: installed } = useQuery({
     queryKey: ['skill_library_installed', agentId],
@@ -104,7 +113,7 @@ export function SkillLibraryInstallPanel() {
 
   const install = useMutation({
     mutationFn: () => bulkInstallSkills(agentId, selected),
-    onSuccess: ({ installed: ok, skipped }) => {
+    onSuccess: ({ installed: ok, skipped, rejected }) => {
       // Trilha de auditoria ANTES de limpar a seleção: se a operação estourou o
       // teto, precisamos registrar quem aceitou conscientemente a perda.
       const record = buildInstallCapRecord({
@@ -125,6 +134,13 @@ export function SkillLibraryInstallPanel() {
         `${ok.length} skill(s) instalada(s)` +
           (skipped.length > 0 ? ` · ${skipped.length} já estavam presentes` : ''),
       );
+      // Etapa 202: o teto cortava o lote em silêncio. Agora o que ficou de fora
+      // é dito, com o número do teto, para o operador instalar em outra leva.
+      if (rejected.length > 0) {
+        toast.warning(`${rejected.length} skill(s) não entraram neste lote`, {
+          description: `O limite é de ${MAX_BULK_INSTALL} por vez. Selecione as restantes e instale novamente.`,
+        });
+      }
     },
     onError: (e: unknown) =>
       toast.error(e instanceof Error ? e.message : 'Falha ao instalar skills'),
@@ -146,6 +162,7 @@ export function SkillLibraryInstallPanel() {
 
   return (
     <Card>
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="pb-3">
         <CardTitle className="text-body">Instalar em um agente</CardTitle>
       </CardHeader>

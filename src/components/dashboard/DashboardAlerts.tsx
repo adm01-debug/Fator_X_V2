@@ -3,21 +3,31 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getUnresolvedAlerts, subscribeToAlerts } from '@/services/dashboardService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function DashboardAlerts() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: alerts = [] } = useQuery({
+  const { data: alerts = [], error, refetch} = useQuery({
     queryKey: ['dashboard_alerts'],
     queryFn: () => getUnresolvedAlerts(5),
     retry: 1,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   useEffect(() => {
     return subscribeToAlerts(() => {
       queryClient.invalidateQueries({ queryKey: ['dashboard_alerts'] });
     });
   }, [queryClient]);
+
+  if (erroConsulta) {
+
+    return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
+
+  }
+
 
   if (alerts.length === 0) return null;
 

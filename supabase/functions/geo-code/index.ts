@@ -23,9 +23,13 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { z } from '../_shared/mod.ts';
 import {
   authenticateRequest,
+  checkRateLimit,
   createAdminClient,
+  createRateLimitResponse,
   getCorsHeaders,
+  getRateLimitIdentifier,
   handleCorsPreflight,
+  RATE_LIMITS,
   validateApiKey,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
@@ -45,6 +49,10 @@ serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+
+  // Etapa 203: geocodificacao custa por chamada e nao tinha teto nenhum.
+  const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
 
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'method not allowed' }), {

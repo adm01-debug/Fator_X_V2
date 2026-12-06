@@ -93,6 +93,8 @@ const PREFS_PADRAO: DemandPreferences = {
 
 export function SkillDemandPanel() {
   const [rows, setRows] = useState<SkillDemandRow[]>([]);
+  // A demanda é agregada no cliente: acima do teto o número vira piso, não total.
+  const [parcial, setParcial] = useState(false);
   const [loading, setLoading] = useState(true);
   const [reclassificarAberto, setReclassificarAberto] = useState(false);
   /** Dispara o lote de IA assim que o diálogo abrir (atalho "Sem depto."). */
@@ -140,7 +142,9 @@ export function SkillDemandPanel() {
   const carregar = useCallback(async () => {
     setLoading(true);
     try {
-      setRows(await fetchSkillDemand());
+      const demanda = await fetchSkillDemand();
+      setRows(demanda.rows);
+      setParcial(demanda.parcial);
     } catch (error) {
       logger.error('fetchSkillDemand failed', { error: (error as Error).message });
       toast.error('Não foi possível carregar a demanda das skills.');
@@ -265,6 +269,11 @@ export function SkillDemandPanel() {
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Badge variant="outline">{resumo.total} skills</Badge>
+            {parcial && (
+              <Badge variant="destructive" title="O catálogo é maior que a janela lida">
+                Demanda parcial
+              </Badge>
+            )}
             <Badge variant="outline">{resumo.coveragePct}% com demanda</Badge>
             {DEMAND_TIERS.map((tier) => (
               <Badge key={tier} variant="outline" className={cn(TIER_STYLE[tier])}>

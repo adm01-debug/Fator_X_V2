@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Bot, Network, Shield, Globe, Cpu, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function A2ARegistry() {
   // Etapa 164 do `docs/qa/04-PLANO.md` (SRV-DEAD-01): antes só `isLoading` era
@@ -21,6 +22,8 @@ export function A2ARegistry() {
     queryKey: ['a2a-registry'],
     queryFn: listAgentCards,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   if (isLoading) {
     return (
@@ -62,6 +65,10 @@ export function A2ARegistry() {
 
   return (
     <div className="space-y-6">
+
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold flex items-center gap-2">

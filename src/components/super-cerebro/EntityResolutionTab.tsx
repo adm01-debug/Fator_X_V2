@@ -14,6 +14,7 @@ import {
 import { invokeCerebroBrain } from "@/services/cerebroService";
 import { AccessControl, DangerousActionDialog } from "@/components/rbac";
 import { MergeWizardDialog } from "./MergeWizardDialog";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function EntityResolutionTab() {
   const queryClient = useQueryClient();
@@ -23,7 +24,7 @@ export function EntityResolutionTab() {
   const [wizardCluster, setWizardCluster] = useState<EntityCluster | null>(null);
 
 
-  const { data: report, isLoading, refetch, isFetching } = useQuery({
+  const { data: report, isLoading, refetch, isFetching , error} = useQuery({
     queryKey: ['entity-resolution', threshold, scanLimit],
     queryFn: async () => {
       try {
@@ -35,7 +36,11 @@ export function EntityResolutionTab() {
       }
     },
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
+
+  
   const handleMerge = async (cluster: EntityCluster) => {
     setMergingId(cluster.canonical.id);
     try {
@@ -130,7 +135,9 @@ export function EntityResolutionTab() {
       </div>
 
       {/* Clusters list */}
-      {isLoading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>

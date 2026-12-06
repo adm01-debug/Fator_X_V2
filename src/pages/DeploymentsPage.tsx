@@ -19,7 +19,7 @@ import {
   Cpu,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { listDeployedAgents } from '@/services/deploymentsService';
+import { listDeployedAgents, getApiEndpoint } from '@/services/deploymentsService';
 import { getSystemHealth } from '@/services/healthService';
 import { getDashboardMetrics } from '@/services/monitoringService';
 import { toast } from 'sonner';
@@ -206,13 +206,7 @@ export default function DeploymentsPage() {
                           >
                             <Rocket className="h-4 w-4 text-primary" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
-                          >
-                            <Terminal className="h-4 w-4" />
-                          </Button>
+                          <DeploymentInspectorDialog agents={deployments} agentName={dep.name} />
                         </div>
                       </div>
                     </div>
@@ -322,6 +316,91 @@ export default function DeploymentsPage() {
         }}
       />
     </div>
+  );
+}
+
+function DeploymentInspectorDialog({
+  agents,
+  agentName,
+}: {
+  agents: Array<{
+    id: string;
+    name: string;
+    channels?: Array<{ channel?: string; status?: string }>;
+  }>;
+  agentName: string;
+}) {
+  const agent = agents.find((a) => a.name === agentName);
+  const [open, setOpen] = useState(false);
+  const endpoint = agent ? getApiEndpoint(agent.id) : '';
+  const handleCopy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success('Copiado!');
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
+          aria-label={`Inspecionar ${agentName}`}
+        >
+          <Terminal className="h-4 w-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-xl rounded-[2rem] border-border/40 p-8">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-heading font-black flex items-center gap-3">
+            <Terminal className="h-5 w-5 text-primary" /> {agentName}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 mt-4">
+          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-2">
+              Agent ID
+            </p>
+            <code className="text-meta font-mono text-foreground break-all">
+              {agent?.id ?? '—'}
+            </code>
+          </div>
+          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+                Endpoint
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 rounded-lg"
+                onClick={() => handleCopy(endpoint)}
+                disabled={!endpoint}
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+            <code className="text-meta font-mono text-foreground break-all">{endpoint || '—'}</code>
+          </div>
+          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-3">
+              Canais conectados
+            </p>
+            {agent?.channels?.length ? (
+              <div className="flex flex-wrap gap-2">
+                {agent.channels.map((c, i) => (
+                  <Badge key={i} variant="outline" className="text-meta capitalize">
+                    {c.channel ?? 'canal'} · {c.status ?? '—'}
+                  </Badge>
+                ))}
+              </div>
+            ) : (
+              <p className="text-meta text-muted-foreground">Nenhum canal conectado.</p>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

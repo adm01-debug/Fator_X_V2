@@ -1,11 +1,11 @@
 import { logger } from '@/lib/logger';
 /**
  * Nexus Agents Studio — Middleware Pipeline Service
- * 
+ *
  * Inspired by Microsoft Agent Framework's middleware system.
  * Provides a composable pipeline of middleware that processes
  * LLM requests/responses for cross-cutting concerns:
- * 
+ *
  * - Logging & tracing
  * - Caching (avoid duplicate LLM calls)
  * - Rate limiting
@@ -15,10 +15,36 @@ import { logger } from '@/lib/logger';
  * - Response transformation
  * - Error handling & retry
  * - PII redaction
+ *
+ * ── Etapa 189: este pipeline NÃO está ligado ──────────────────────────────────
+ * Nenhuma requisição do produto passa por aqui. O caminho real de LLM tem as suas
+ * próprias camadas, todas no servidor: `llm-gateway` (orçamento, guardrails, rate
+ * limit), `_shared/rate-limiter.ts` e o retry de `llmGatewayService.ts`.
+ *
+ * O motivo é de lugar, não de qualidade: um interceptor de requisição LLM só tem
+ * efeito onde a requisição sai, e ela sai do `llm-gateway` (Deno). Trazer isto para
+ * `supabase/functions/_shared/` seria reescrita, não ligação — e o plano (etapas
+ * 093/094 e 104-123) já resolve rate limit e preço por lá, sem uma segunda camada.
+ *
+ * Decisão registrada no ADR-009 (`docs/adr/009-middleware-pipeline-desligado.md`): o código é
+ * preservado (trabalho de outro agente, com 8 testes) e a UI de
+ * `MiddlewarePipelinePanel` declara "simulado". Se o pipeline for adotado, o destino
+ * é `_shared/`, consumido pelo `llm-gateway` — nunca um segundo rate limit no cliente.
  */
 
-export type { LLMRequest, LLMResponse, MiddlewareContext, MiddlewareFn, MiddlewareConfig } from './types/middlewarePipelineTypes';
-import type { LLMRequest, LLMResponse, MiddlewareContext, MiddlewareConfig } from './types/middlewarePipelineTypes';
+export type {
+  LLMRequest,
+  LLMResponse,
+  MiddlewareContext,
+  MiddlewareFn,
+  MiddlewareConfig,
+} from './types/middlewarePipelineTypes';
+import type {
+  LLMRequest,
+  LLMResponse,
+  MiddlewareContext,
+  MiddlewareConfig,
+} from './types/middlewarePipelineTypes';
 import type { DbRow } from '@/types/dbRow';
 
 // ──────── Pipeline Class ────────
@@ -70,7 +96,7 @@ export class MiddlewarePipeline {
    */
   async execute(
     request: LLMRequest,
-    executor: (req: LLMRequest) => Promise<LLMResponse>
+    executor: (req: LLMRequest) => Promise<LLMResponse>,
   ): Promise<MiddlewareContext> {
     const ctx: MiddlewareContext = {
       request: { ...request, _startTime: Date.now() },
@@ -96,7 +122,7 @@ export class MiddlewarePipeline {
 
   private buildChain(
     middlewares: MiddlewareConfig[],
-    executor: (req: LLMRequest) => Promise<LLMResponse>
+    executor: (req: LLMRequest) => Promise<LLMResponse>,
   ): (ctx: MiddlewareContext) => Promise<MiddlewareContext> {
     // The innermost function is the actual LLM call
     let chain = async (ctx: MiddlewareContext): Promise<MiddlewareContext> => {
@@ -133,7 +159,7 @@ export class MiddlewarePipeline {
  * Logging middleware — logs request/response details
  */
 export function createLoggingMiddleware(
-  logFn?: (msg: string, data: Record<string, unknown>) => void
+  logFn?: (msg: string, data: Record<string, unknown>) => void,
 ): MiddlewareConfig {
   const log = logFn ?? ((msg, data) => logger.info(`[NexusMW:Log] ${msg}`, data));
 
@@ -239,7 +265,13 @@ export function createRetryMiddleware(options?: {
   const maxRetries = options?.maxRetries ?? 3;
   const baseDelayMs = options?.baseDelayMs ?? 1000;
   const retryableErrors = options?.retryableErrors ?? [
-    'rate_limit', 'timeout', 'server_error', '429', '500', '502', '503',
+    'rate_limit',
+    'timeout',
+    'server_error',
+    '429',
+    '500',
+    '502',
+    '503',
   ];
 
   return {
@@ -257,7 +289,7 @@ export function createRetryMiddleware(options?: {
 
           if (result.error && attempt < maxRetries) {
             const isRetryable = retryableErrors.some((e) =>
-              result.error?.message.toLowerCase().includes(e.toLowerCase())
+              result.error?.message.toLowerCase().includes(e.toLowerCase()),
             );
             if (isRetryable) {
               lastError = result.error;
@@ -296,9 +328,7 @@ export function createRetryMiddleware(options?: {
 /**
  * Token counter middleware — counts tokens and tracks cost
  */
-export function createTokenCounterMiddleware(
-  onCount?: (data: DbRow) => void
-): MiddlewareConfig {
+export function createTokenCounterMiddleware(onCount?: (data: DbRow) => void): MiddlewareConfig {
   return {
     name: 'token-counter',
     description: 'Tracks token usage and cost for each LLM call',
@@ -326,10 +356,22 @@ export function createTokenCounterMiddleware(
 export function createPiiRedactionMiddleware(): MiddlewareConfig {
   const patterns = [
     { name: 'cpf', regex: /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, replacement: '[CPF_REDACTED]' },
-    { name: 'cnpj', regex: /\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g, replacement: '[CNPJ_REDACTED]' },
-    { name: 'email', regex: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, replacement: '[EMAIL_REDACTED]' },
+    {
+      name: 'cnpj',
+      regex: /\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g,
+      replacement: '[CNPJ_REDACTED]',
+    },
+    {
+      name: 'email',
+      regex: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+      replacement: '[EMAIL_REDACTED]',
+    },
     { name: 'phone_br', regex: /\(?\d{2}\)?\s?\d{4,5}-?\d{4}/g, replacement: '[PHONE_REDACTED]' },
-    { name: 'credit_card', regex: /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}/g, replacement: '[CARD_REDACTED]' },
+    {
+      name: 'credit_card',
+      regex: /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}/g,
+      replacement: '[CARD_REDACTED]',
+    },
   ];
 
   function redact(text: string): string {

@@ -27,6 +27,7 @@ import {
   getBitrix24WebhookUrl,
 } from "@/services/bitrix24WebhookService";
 import { listAgents } from "@/lib/agentService";
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function Bitrix24WebhookPanel() {
   const queryClient = useQueryClient();
@@ -34,10 +35,12 @@ export function Bitrix24WebhookPanel() {
   const [selectedAgent, setSelectedAgent] = useState<string>("");
   const [adding, setAdding] = useState(false);
 
-  const { data: routes = [], isLoading: loadingRoutes } = useQuery({
+  const { data: routes = [], isLoading: loadingRoutes, error, refetch} = useQuery({
     queryKey: ["bitrix24_routes"],
     queryFn: listBitrix24Routes,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const { data: agents = [] } = useQuery({
     queryKey: ["agents_for_routing"],
@@ -108,6 +111,9 @@ export function Bitrix24WebhookPanel() {
 
   return (
     <div className="space-y-4">
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
       {/* Header */}
       <div className="flex items-center gap-2">
         <Webhook className="h-4 w-4 text-primary" />

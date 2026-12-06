@@ -25,6 +25,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function ApprovalQueuePanel() {
   const queryClient = useQueryClient();
@@ -32,11 +33,15 @@ export function ApprovalQueuePanel() {
     data: pending = [],
     isLoading,
     isError,
+    error,
+    refetch,
   } = useQuery({
     queryKey: ['pending-approvals'],
     queryFn: listPendingApprovals,
     refetchInterval: 10000, // Refresh every 10s for live ops
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const [selectedRun, setSelectedRun] = useState<{
     id: string;
@@ -96,6 +101,13 @@ export function ApprovalQueuePanel() {
 
   return (
     <Card className="nexus-card bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
+
+
+    {erroConsulta && (
+
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+    )}
       <CardHeader className="bg-nexus-amber/10 border-b border-nexus-amber/20 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

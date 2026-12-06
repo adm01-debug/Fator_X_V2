@@ -20,10 +20,26 @@ export async function getAgentBasic(agentId: string) {
   return data;
 }
 
+export interface PromptVersionSummary {
+  id: string;
+  agent_id: string | null;
+  version: number | null;
+  content?: string;
+  change_summary: string | null;
+  is_active: boolean | null;
+  created_at: string;
+}
+
+export const PROMPT_VERSIONS_PAGE_DEFAULT = 50;
+/** Teto da listagem de agentes (seletor de tela: um `limit` alto basta). */
+export const AGENTS_SELECT_CAP = 500;
+
 export async function listAgentsBasic() {
   const { data, error } = await supabaseExternal
     .from('agents')
-    .select('id, name, avatar_emoji');
+    .select('id, name, avatar_emoji')
+    .order('name')
+    .range(0, AGENTS_SELECT_CAP - 1);
   if (error) {
     logger.error('Failed to list agents', { error: error.message });
     throw error;
@@ -31,29 +47,46 @@ export async function listAgentsBasic() {
   return data ?? [];
 }
 
-export async function listAllPromptVersions() {
-  const { data, error } = await supabaseExternal
+export async function listAllPromptVersions(
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: PromptVersionSummary[]; total: number }> {
+  const { limit = PROMPT_VERSIONS_PAGE_DEFAULT, offset = 0 } = options;
+  // `select('*')` trazia o TEXTO de cada versão só para montar uma lista de
+  // versões — a tela usa id, agente, versão, resumo e se está ativa.
+  const { data, error, count } = await supabaseExternal
     .from('prompt_versions')
-    .select('*')
-    .order('created_at', { ascending: false });
+    .select('id, agent_id, version, change_summary, is_active, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) {
     logger.error('Failed to list all prompt versions', { error: error.message });
     throw error;
   }
-  return data ?? [];
+  const rows = (data ?? []) as PromptVersionSummary[];
+  return { data: rows, total: count ?? rows.length };
 }
 
-export async function listPromptVersions(agentId: string) {
-  const { data, error } = await supabaseExternal
+export async function listPromptVersions(
+  agentId: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ data: PromptVersionSummary[]; total: number }> {
+  const { limit = PROMPT_VERSIONS_PAGE_DEFAULT, offset = 0 } = options;
+  // O editor de prompt usa `content` (diff entre versões e restauração), então
+  // a coluna fica; o que sai é o `*`, que trazia colunas de auditoria à toa.
+  const { data, error, count } = await supabaseExternal
     .from('prompt_versions')
-    .select('*')
+    .select('id, agent_id, version, content, change_summary, is_active, created_at', {
+      count: 'exact',
+    })
     .eq('agent_id', agentId)
-    .order('version', { ascending: false });
+    .order('version', { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) {
     logger.error('Failed to list prompt versions', { agentId, error: error.message });
     throw error;
   }
-  return data ?? [];
+  const rows = (data ?? []) as PromptVersionSummary[];
+  return { data: rows, total: count ?? rows.length };
 }
 
 export async function createPromptVersion(params: {
@@ -62,7 +95,9 @@ export async function createPromptVersion(params: {
   changeSummary: string;
   nextVersion: number;
 }) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Não autenticado');
 
   // Transaction-like approach for versioning
@@ -74,18 +109,25 @@ export async function createPromptVersion(params: {
     version: params.nextVersion,
     is_active: true,
   });
-  
+
   if (error) {
     logger.error('Failed to create prompt version', { error: error.message });
     throw error;
   }
 
   // Deactivate previous versions
-  await supabaseExternal
+  const { error: deactivateError } = await supabaseExternal
     .from('prompt_versions')
     .update({ is_active: false })
     .eq('agent_id', params.agentId)
     .neq('version', params.nextVersion);
+  if (deactivateError) {
+    logger.error('Failed to deactivate previous prompt versions', {
+      agentId: params.agentId,
+      error: deactivateError.message,
+    });
+    throw deactivateError;
+  }
 }
 
 export async function updatePromptVersion(versionId: string, content: string) {
@@ -100,10 +142,7 @@ export async function updatePromptVersion(versionId: string, content: string) {
 }
 
 export async function deletePromptVersion(versionId: string) {
-  const { error } = await supabaseExternal
-    .from('prompt_versions')
-    .delete()
-    .eq('id', versionId);
+  const { error } = await supabaseExternal.from('prompt_versions').delete().eq('id', versionId);
   if (error) {
     logger.error('Failed to delete prompt version', { versionId, error: error.message });
     throw error;
@@ -111,8 +150,21 @@ export async function deletePromptVersion(versionId: string) {
 }
 
 export async function restorePromptVersion(agentId: string, versionId: string) {
-  await supabaseExternal.from('prompt_versions').update({ is_active: false }).eq('agent_id', agentId);
-  const { error } = await supabaseExternal.from('prompt_versions').update({ is_active: true }).eq('id', versionId);
+  const { error: deactivateError } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: false })
+    .eq('agent_id', agentId);
+  if (deactivateError) {
+    logger.error('Failed to deactivate prompt versions', {
+      agentId,
+      error: deactivateError.message,
+    });
+    throw deactivateError;
+  }
+  const { error } = await supabaseExternal
+    .from('prompt_versions')
+    .update({ is_active: true })
+    .eq('id', versionId);
   if (error) {
     logger.error('Failed to restore prompt version', { versionId, error: error.message });
     throw error;
@@ -126,13 +178,18 @@ export function diffLines(oldStr: string, newStr: string) {
   const oldLines = oldStr.split('\n');
   const newLines = newStr.split('\n');
   const diff: Array<{ value: string; added?: boolean; removed?: boolean }> = [];
-  
-  let i = 0, j = 0;
+
+  let i = 0,
+    j = 0;
   while (i < oldLines.length || j < newLines.length) {
     if (i < oldLines.length && j < newLines.length && oldLines[i] === newLines[j]) {
       diff.push({ value: oldLines[i] });
-      i++; j++;
-    } else if (j < newLines.length && (i >= oldLines.length || !oldLines.slice(i).includes(newLines[j]))) {
+      i++;
+      j++;
+    } else if (
+      j < newLines.length &&
+      (i >= oldLines.length || !oldLines.slice(i).includes(newLines[j]))
+    ) {
       diff.push({ value: newLines[j], added: true });
       j++;
     } else {
@@ -142,4 +199,3 @@ export function diffLines(oldStr: string, newStr: string) {
   }
   return diff;
 }
-

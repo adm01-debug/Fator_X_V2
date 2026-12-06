@@ -1,6 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type DRDrill = {
   id: string;
   workspace_id: string;
@@ -123,7 +130,7 @@ export async function listSnapshots(drillId: string): Promise<DRSnapshot[]> {
     .from("dr_snapshots")
     .select("*")
     .eq("drill_id", drillId)
-    .order("captured_at", { ascending: true });
+    .order("captured_at", { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as DRSnapshot[];
 }
@@ -133,13 +140,13 @@ export async function listRestoreLogs(drillId: string): Promise<DRRestoreLog[]> 
     .from("dr_restore_logs")
     .select("*")
     .eq("drill_id", drillId)
-    .order("started_at", { ascending: true });
+    .order("started_at", { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as DRRestoreLog[];
 }
 
 export async function executeDrill(drillId: string): Promise<{ status: string; rto_actual?: number; rpo_actual?: number; error?: string }> {
-  const { data, error } = await supabase.functions.invoke("dr-orchestrator", {
+  const { data, error } = await supabaseExternal.functions.invoke("dr-orchestrator", {
     body: { drill_id: drillId },
   });
   if (error) throw error;

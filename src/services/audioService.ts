@@ -2,11 +2,12 @@
  * Nexus Agents Studio — Audio Service
  * Wraps the audio-transcribe and text-to-speech Edge Functions.
  *
- * - transcribeAudio(): JSON-in/JSON-out via supabase.functions.invoke
+ * - transcribeAudio(): JSON-in/JSON-out via supabaseExternal.functions.invoke
  * - synthesizeSpeech(): returns a Blob (audio/wav) via direct fetch,
  *   because functions.invoke does not surface binary responses cleanly.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/integrations/supabase/client'
+import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 import { logger } from '@/lib/logger';
 
 // ─────────────────────────────────────────────
@@ -38,7 +39,7 @@ export async function transcribeAudio(opts: TranscribeOptions): Promise<Transcri
     throw new Error('Either audioBase64 or audioUrl is required');
   }
 
-  const { data, error } = await supabase.functions.invoke('audio-transcribe', {
+  const { data, error } = await supabaseExternal.functions.invoke('audio-transcribe', {
     body: {
       audio_base64: opts.audioBase64,
       audio_url: opts.audioUrl,

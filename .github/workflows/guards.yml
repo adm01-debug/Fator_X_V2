@@ -97,6 +97,8 @@ jobs:
         run: node scripts/ci/math-random-ratchet.mjs
       - name: ADR-006 dual-client ratchet
         run: node scripts/ci/adr006-ratchet.mjs
+      - name: Consulta sem limite ratchet
+        run: node scripts/ci/unbounded-select-ratchet.mjs
 
   segredos:
     name: Segredos no bundle e nos artefatos de E2E
@@ -118,6 +120,14 @@ jobs:
         run: npm run build
       - name: Nenhum JWT service_role no bundle
         run: node scripts/ci/check-bundle-secrets.mjs
+      - name: Testes do check-e2e-can-fail
+        run: node --test scripts/ci/check-e2e-can-fail.unit.mjs
+      - name: Testes do check-remote-deploy
+        run: node --test scripts/ci/check-remote-deploy.unit.mjs
+      - name: Estatística de experimento só conta medição real
+        run: node scripts/ci/check-experiment-origin.mjs
+      - name: Testes do check-experiment-origin
+        run: node --test scripts/ci/check-experiment-origin.unit.mjs
       - name: Workflow de E2E não publica report junto das credenciais
         run: node scripts/ci/check-e2e-artifact-secrets.mjs
       - name: Nenhuma edge function vaza detalhe interno em resposta 5xx

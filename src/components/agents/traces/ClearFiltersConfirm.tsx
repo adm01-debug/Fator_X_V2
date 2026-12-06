@@ -1,10 +1,9 @@
-/* eslint-disable jsx-a11y/label-has-associated-control -- a11y: visual caption for composite/custom control; tracked for dedicated a11y pass */
 /**
  * ClearFiltersConfirm — wraps a trigger with a confirmation modal listing
  * the currently active filters that will be reset. Includes a session-scoped
  * "don't ask again" bypass.
  */
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,6 +45,7 @@ interface Props {
 
 export function ClearFiltersConfirm({ trigger, activeFilters, onConfirm }: Props) {
   const [skip, setSkip] = useState(false);
+  const skipId = useId();
   const [open, setOpen] = useState(false);
 
   // If user already opted out this session, run directly via a wrapper.
@@ -96,8 +96,8 @@ export function ClearFiltersConfirm({ trigger, activeFilters, onConfirm }: Props
                 </ul>
               )}
               {}
-              <label className="flex items-center gap-2 text-meta cursor-pointer">
-                <Checkbox checked={skip} onCheckedChange={(v) => setSkip(v === true)} />
+              <label htmlFor={skipId} className="flex items-center gap-2 text-meta cursor-pointer">
+                <Checkbox id={skipId} checked={skip} onCheckedChange={(v) => setSkip(v === true)} />
                 <span>Não perguntar novamente nesta sessão</span>
               </label>
             </div>

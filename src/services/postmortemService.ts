@@ -1,6 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type PostmortemSeverity = "SEV1" | "SEV2" | "SEV3" | "SEV4";
 export type PostmortemStatus = "draft" | "review" | "published";
 export type PostmortemSource = "incident_run" | "game_day" | "dr_drill" | "manual";
@@ -54,7 +61,7 @@ export async function listPostmortems(workspaceId: string): Promise<Postmortem[]
     .from("postmortems")
     .select("*")
     .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as unknown as Postmortem[];
 }
@@ -128,7 +135,7 @@ export async function listActionItems(postmortemId: string): Promise<ActionItem[
     .select("*")
     .eq("postmortem_id", postmortemId)
     .order("priority", { ascending: true })
-    .order("due_date", { ascending: true, nullsFirst: false });
+    .order("due_date", { ascending: true, nullsFirst: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data || []) as unknown as ActionItem[];
 }

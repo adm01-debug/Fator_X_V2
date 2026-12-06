@@ -65,10 +65,11 @@ export default function KnowledgeManagementPage() {
     queryFn: getCurrentUserWorkspace,
   });
 
-  const { data: kbs = [] } = useQuery({
+  const { data: kbsResult } = useQuery({
     queryKey: ['knowledge_bases'],
-    queryFn: listKnowledgeBases,
+    queryFn: () => listKnowledgeBases(),
   });
+  const kbs = kbsResult?.data ?? [];
   const { data: helpCenters = [] } = useQuery({
     queryKey: ['help_centers', workspace?.id],
     queryFn: () => (workspace?.id ? listHelpCenters(workspace.id) : Promise.resolve([])),

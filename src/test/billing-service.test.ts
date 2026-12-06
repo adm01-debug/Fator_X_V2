@@ -181,8 +181,38 @@ describe('billingService — listagens', () => {
   it('listagens devolvem array vazio quando data vem nulo', async () => {
     db.setResult({ data: null });
     await expect(getUsageRecords()).resolves.toEqual([]);
-    await expect(listBudgets()).resolves.toEqual([]);
-    await expect(getModelPricing()).resolves.toEqual([]);
+    await expect(listBudgets()).resolves.toEqual({ data: [], total: 0 });
+    await expect(getModelPricing()).resolves.toEqual({ data: [], total: 0 });
+  });
+
+  it('listPaginated devolve o total do banco, nao o tamanho da pagina', async () => {
+    db.setResult({ data: [{ id: 'b1' }], count: 137 });
+    const r = await listBudgets();
+    expect(r.total).toBe(137);
+    expect(r.data).toHaveLength(1);
+  });
+
+  it('listPaginated pagina com range de 0 a limit-1', async () => {
+    db.setResult({ data: [], count: 0 });
+    await listBudgets(25, 50);
+    expect(db.calls.range).toHaveBeenCalledWith(50, 74);
+  });
+
+  it('getAgentUsage devolve total e pagina', async () => {
+    db.setResult({ data: [], count: 0 });
+    const r = await getAgentUsage(30);
+    expect(r.total).toBe(0);
+    expect(db.calls.range).toHaveBeenCalledWith(0, 499);
+  });
+
+  it('getUsageSummary marca truncated quando o banco tem mais linhas que o teto', async () => {
+    db.setResult({ data: [{ cost_usd: 1, record_type: 'llm', tokens: 10, created_at: 'x' }], count: 5000 });
+    await expect(getUsageSummary('month', 1)).resolves.toMatchObject({ truncated: true });
+  });
+
+  it('getUsageSummary sem truncamento devolve truncated false', async () => {
+    db.setResult({ data: [{ cost_usd: 1, record_type: 'llm', tokens: 10, created_at: 'x' }], count: 1 });
+    await expect(getUsageSummary('month')).resolves.toMatchObject({ truncated: false });
   });
 
   it('getUsageRecords aplica o limite solicitado', async () => {

@@ -128,17 +128,34 @@ export async function decryptBundle(bundle: EncryptedBundle, passphrase: string)
 }
 
 // ─── Bundle IO ──────────────────────────────────────────────────────────
+/**
+ * Teto de notas por bundle. O bundle é **exportação** (e a base do checkpoint
+ * do auto-sync): truncar em silêncio produziria um backup incompleto que só se
+ * descobre na hora de restaurar, então o leitor pagina até o fim e, se o teto
+ * for atingido, o bundle é recusado em vez de gravado pela metade.
+ */
+export const BUNDLE_PAGE_SIZE = 500;
+export const BUNDLE_MAX_NOTES = 20000;
+
 export async function buildBundleFromNotebook(notebookId: string): Promise<BundlePayload> {
-  const { data, error } = await supabaseExternal
-    .from("notebook_notes")
-    .select("id,title,body_md,tags,updated_at,is_archived")
-    .eq("collection_id", notebookId);
-  if (error) throw error;
-  return {
-    notebook_id: notebookId,
-    exported_at: new Date().toISOString(),
-    notes: (data ?? []) as BundlePayload["notes"],
-  };
+  const notes: BundlePayload["notes"] = [];
+  for (let offset = 0; offset < BUNDLE_MAX_NOTES; offset += BUNDLE_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from("notebook_notes")
+      .select("id,title,body_md,tags,updated_at,is_archived")
+      .eq("collection_id", notebookId)
+      .order("id")
+      .range(offset, offset + BUNDLE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as BundlePayload["notes"];
+    notes.push(...page);
+    if (page.length < BUNDLE_PAGE_SIZE) {
+      return { notebook_id: notebookId, exported_at: new Date().toISOString(), notes };
+    }
+  }
+  throw new Error(
+    `Notebook com mais de ${BUNDLE_MAX_NOTES} notas: exportação abortada para não gerar backup incompleto.`,
+  );
 }
 
 export function downloadBundle(bundle: EncryptedBundle, filename?: string): void {

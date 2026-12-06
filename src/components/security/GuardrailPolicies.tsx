@@ -42,6 +42,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listGuardrailPolicies,
   createGuardrailPolicy,
@@ -68,10 +69,12 @@ export function GuardrailPolicies() {
   const [grType, setGrType] = useState('content_filter');
   const [saving, setSaving] = useState(false);
 
-  const { data: guardrails = [], isLoading } = useQuery({
+  const { data: guardrails = [], isLoading, error, refetch } = useQuery({
     queryKey: ['guardrail_policies'],
     queryFn: listGuardrailPolicies,
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const handleCreate = async () => {
     if (!grName.trim()) {
@@ -171,7 +174,11 @@ export function GuardrailPolicies() {
         </Dialog>
       </div>
 
-      {isLoading ? (
+      {erroConsulta ? (
+
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+
+      ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>

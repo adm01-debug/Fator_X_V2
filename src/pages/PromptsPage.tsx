@@ -27,6 +27,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 export default function PromptsPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filterAgentId, setFilterAgentId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_prompts'],
@@ -39,7 +42,7 @@ export default function PromptsPage() {
     refetch,
   } = useQuery({
     queryKey: ['prompt_versions'],
-    queryFn: listAllPromptVersions,
+    queryFn: () => listAllPromptVersions().then((r) => r.data),
   });
 
   const agentMap = new Map(agents.map((a) => [a.id, a]));
@@ -52,7 +55,16 @@ export default function PromptsPage() {
     }
   }
 
+  const availableAgents = Array.from(
+    new Map(
+      Array.from(grouped.values())
+        .filter((p) => p.agent_id && agentMap.has(p.agent_id))
+        .map((p) => [p.agent_id as string, agentMap.get(p.agent_id as string)!.name]),
+    ).entries(),
+  );
+
   const filteredPrompts = Array.from(grouped.values()).filter((p) => {
+    if (filterAgentId && p.agent_id !== filterAgentId) return false;
     const agent = p.agent_id ? agentMap.get(p.agent_id) : undefined;
     const agentName = agent?.name?.toLowerCase() || '';
     const summary = (p.change_summary || '').toLowerCase();
@@ -63,6 +75,12 @@ export default function PromptsPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+      <CreatePromptDialog
+        agents={agents}
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreated={() => refetch()}
+      />
       {/* Header Elevated 10/10 */}
       <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
@@ -146,12 +164,57 @@ export default function PromptsPage() {
               />
             </div>
             <Button
-              variant="outline"
+              variant={showFilters || filterAgentId ? 'default' : 'outline'}
               size="lg"
               className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              aria-label="Alternar filtros"
             >
               <Filter className="h-5 w-5" /> Filtros
+              {filterAgentId && (
+                <Badge variant="secondary" className="ml-1 text-meta">
+                  1
+                </Badge>
+              )}
             </Button>
+            {showFilters && (
+              <div className="w-full mt-4 p-4 rounded-2xl border border-border/40 bg-card/50 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+                    Filtrar por agente
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-meta"
+                    onClick={() => setFilterAgentId(null)}
+                    disabled={!filterAgentId}
+                  >
+                    Limpar
+                  </Button>
+                </div>
+                {availableAgents.length === 0 ? (
+                  <p className="text-meta text-muted-foreground">
+                    Nenhum agente com prompt registrado.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {availableAgents.map(([id, name]) => (
+                      <Button
+                        key={id}
+                        variant={filterAgentId === id ? 'default' : 'outline'}
+                        size="sm"
+                        className="rounded-xl text-meta"
+                        onClick={() => setFilterAgentId(filterAgentId === id ? null : id)}
+                      >
+                        {name}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -266,7 +329,7 @@ export default function PromptsPage() {
               Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
               tempo real.
             </p>
-            <Button size="lg" className="rounded-2xl gap-2">
+            <Button size="lg" className="rounded-2xl gap-2" onClick={() => setCreateOpen(true)}>
               <Plus className="h-5 w-5" /> Criar Suite de Teste
             </Button>
           </div>
@@ -284,6 +347,7 @@ export default function PromptsPage() {
               variant="outline"
               size="lg"
               className="rounded-2xl gap-2 border-nexus-cyan/20 text-nexus-cyan hover:bg-nexus-cyan/5"
+              onClick={() => setCreateOpen(true)}
             >
               <Activity className="h-5 w-5" /> Analisar Biblioteca
             </Button>

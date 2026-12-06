@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 
@@ -48,7 +48,7 @@ export function useAgentWorkflows(agentId?: string) {
     queryKey: ['agent_workflows', agentId],
     enabled: !!agentId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agent_workflows')
         .select('*')
         .eq('agent_id', agentId!)
@@ -66,9 +66,9 @@ export function useAgentWorkflows(agentId?: string) {
       nodes?: DbRow[];
       edges?: DbRow[];
     }) => {
-      const { data: u } = await supabase.auth.getUser();
+      const { data: u } = await supabaseExternal.auth.getUser();
       if (!u.user) throw new Error('Não autenticado');
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agent_workflows')
         .insert({
           agent_id: agentId,
@@ -101,7 +101,7 @@ export function useAgentWorkflows(agentId?: string) {
       status?: string;
     }) => {
       const { id, ...patch } = input;
-      const { error } = await supabase
+      const { error } = await supabaseExternal
         .from('agent_workflows')
         .update(patch as never)
         .eq('id', id);
@@ -116,7 +116,7 @@ export function useAgentWorkflows(agentId?: string) {
 
   const deleteWorkflow = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('agent_workflows').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('agent_workflows').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -134,7 +134,7 @@ export function useWorkflowRuns(workflowId?: string) {
     queryKey: ['workflow_runs', workflowId],
     enabled: !!workflowId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from('agent_workflow_runs')
         .select('*')
         .eq('workflow_id', workflowId!)
@@ -147,7 +147,7 @@ export function useWorkflowRuns(workflowId?: string) {
 }
 
 export async function runWorkflow(workflowId: string, input: DbRow) {
-  const { data, error } = await supabase.functions.invoke('agent-workflow-runner', {
+  const { data, error } = await supabaseExternal.functions.invoke('agent-workflow-runner', {
     body: { workflow_id: workflowId, input },
   });
   if (error) throw error;

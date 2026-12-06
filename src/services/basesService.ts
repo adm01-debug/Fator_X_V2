@@ -223,7 +223,7 @@ export function discoverColumns(rows: BaseRow[]): string[] {
 export function useBaseRows(collectionId: string | null) {
   const q = useQuery({
     queryKey: ["notes", collectionId],
-    queryFn: () => listNotes(collectionId as string),
+    queryFn: () => listNotes(collectionId as string).then((r) => r.data),
     enabled: !!collectionId,
   });
   const rows = useMemo(() => (q.data ?? []).map(noteToRow), [q.data]);

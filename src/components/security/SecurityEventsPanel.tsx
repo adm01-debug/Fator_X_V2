@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { getSecurityEvents, type SecurityEventRow } from '@/services/securityService';
 import { useRBAC } from '@/hooks/useRBAC';
 import { cn } from '@/lib/utils';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const SEVERITY_FILTERS = [
   { value: '', label: 'Todos' },
@@ -32,10 +33,18 @@ export function SecurityEventsPanel() {
   const [severity, setSeverity] = useState<string>('');
   const { isAdmin, loading: rbacLoading } = useRBAC();
 
-  const { data: events = [], isLoading, isFetching, refetch } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    isFetching,
+    refetch,
+    error,
+  } = useQuery({
     queryKey: ['security_events', severity],
     queryFn: () => getSecurityEvents({ severity: severity || undefined, limit: 100 }),
   });
+  const erroConsulta = error;
+  const recarregar = refetch;
 
   const loading = isLoading || rbacLoading;
   const criticals = events.filter((e) => e.severity === 'critical').length;
@@ -75,7 +84,9 @@ export function SecurityEventsPanel() {
         </div>
       </div>
 
-      {loading ? (
+      {erroConsulta ? (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      ) : loading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
@@ -104,10 +115,15 @@ function SecurityEventRowItem({ event }: { event: SecurityEventRow }) {
         <span className="text-muted-foreground w-[130px] shrink-0 font-mono">
           {new Date(event.created_at).toLocaleString('pt-BR')}
         </span>
-        <Badge variant="outline" className="text-meta shrink-0">{event.event_type}</Badge>
+        <Badge variant="outline" className="text-meta shrink-0">
+          {event.event_type}
+        </Badge>
         <Badge
           variant="outline"
-          className={cn('text-meta shrink-0', SEVERITY_STYLES[event.severity] ?? SEVERITY_STYLES.info)}
+          className={cn(
+            'text-meta shrink-0',
+            SEVERITY_STYLES[event.severity] ?? SEVERITY_STYLES.info,
+          )}
         >
           {event.severity}
         </Badge>

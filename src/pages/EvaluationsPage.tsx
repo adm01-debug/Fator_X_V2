@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export default function EvaluationsPage() {
   const { data: evaluations = [], isLoading, refetch } = useQuery({
     queryKey: ['evaluation_runs'],
-    queryFn: listEvaluationRuns,
+    queryFn: () => listEvaluationRuns().then((r) => r.data),
   });
 
   return (

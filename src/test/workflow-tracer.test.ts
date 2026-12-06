@@ -22,9 +22,9 @@ const supabaseMock = getSharedSupabaseMock('workflow-tracer');
 const mockInvoke = vi.fn();
 supabaseMock.setInvokeImpl((name, opts) => mockInvoke(name, opts));
 
-vi.mock('@/integrations/supabase/client', async () => {
+vi.mock('@/integrations/supabase/externalClient', async () => {
   const m = await import('./utils/supabaseMock');
-  return { supabase: m.getSharedSupabaseMock('workflow-tracer').client };
+  return { supabaseExternal: m.getSharedSupabaseMock('workflow-tracer').client };
 });
 
 vi.mock('@/lib/supabaseExtended', async () => {

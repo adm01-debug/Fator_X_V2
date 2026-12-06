@@ -2,6 +2,13 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 import { z } from 'zod/v3';
 
+/**
+ * Página padrão das listagens de GRC/resiliência. São tabelas de registro
+ * operacional (dezenas a centenas de linhas) abertas numa tabela de tela; o teto
+ * existe para nenhuma delas varrer a tabela quando o registro crescer.
+ */
+const GRC_PAGE_SIZE = 50;
+
 export type SecretCategory =
   | 'api_key'
   | 'oauth_client'
@@ -95,7 +102,7 @@ export async function listManagedSecrets(workspaceId: string): Promise<ManagedSe
     .from('managed_secrets')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('next_rotation_due', { ascending: true, nullsFirst: false });
+    .order('next_rotation_due', { ascending: true, nullsFirst: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ManagedSecret[];
 }
@@ -152,7 +159,7 @@ export async function listRotationEvents(secretId: string): Promise<SecretRotati
     .from('secret_rotation_events')
     .select('*')
     .eq('secret_id', secretId)
-    .order('rotated_at', { ascending: false });
+    .order('rotated_at', { ascending: false }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as SecretRotationEvent[];
 }

@@ -16,10 +16,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
 
-vi.mock('@/integrations/supabase/client', async () => {
-  const m = await import('./utils/supabaseMock');
-  return { supabase: m.getSharedSupabaseMock('memory-local').client };
-});
 vi.mock('@/integrations/supabase/externalClient', async () => {
   const m = await import('./utils/supabaseMock');
   return { supabaseExternal: m.getSharedSupabaseMock('memory-external').client };
@@ -35,8 +31,8 @@ import {
   promoteMemoryToFact,
 } from '@/services/memoryService';
 
-const local = getSharedSupabaseMock('memory-local');
-const external = getSharedSupabaseMock('memory-external');
+const local = getSharedSupabaseMock('memory-external');
+const external = local;
 
 beforeEach(() => {
   local.reset();
@@ -123,8 +119,9 @@ describe('memoryService — fronteira entre client local e banco externo', () =>
     expect(external.calls.order).toHaveBeenCalledWith('created_at', { ascending: false });
     // offset..offset+limit-1 — um off-by-one aqui duplica ou perde linhas na paginação.
     expect(external.calls.range).toHaveBeenCalledWith(20, 29);
-    // A leitura NÃO pode vazar para o client local.
-    expect(local.calls.from?.mock.calls ?? []).toHaveLength(0);
+    // Etapa 204: a leitura e a edge saem pelo MESMO client (supabaseExternal).
+    // O que não pode acontecer é a leitura passar por `functions.invoke`.
+    expect(local.calls.invoke?.mock.calls ?? []).toHaveLength(0);
   });
 
   it('listMemories devolve total 0 quando o count vem nulo', async () => {

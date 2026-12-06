@@ -1,7 +1,8 @@
-import { SquareStack, Palette } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { useId } from 'react';
+import { SquareStack, Palette } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 interface ObsidianModeToggleProps {
   enabled: boolean;
@@ -23,11 +24,14 @@ export function ObsidianModeToggle({
   onToggleAccent,
   className,
 }: ObsidianModeToggleProps) {
+  const modeId = useId();
+  const accentId = useId();
+
   return (
     <TooltipProvider delayDuration={200}>
       <div
         className={cn(
-          "flex items-center gap-3 rounded-md border border-border/60 bg-card px-3 py-1.5",
+          'flex items-center gap-3 rounded-md border border-border/60 bg-card px-3 py-1.5',
           className,
         )}
         role="group"
@@ -35,11 +39,11 @@ export function ObsidianModeToggle({
       >
         <Tooltip>
           <TooltipTrigger asChild>
-            {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-            <label className="flex items-center gap-2 cursor-pointer text-meta">
+            <label htmlFor={modeId} className="flex items-center gap-2 cursor-pointer text-meta">
               <SquareStack className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               <span className="select-none">Obsidian Mode</span>
               <Switch
+                id={modeId}
                 checked={enabled}
                 onCheckedChange={onToggle}
                 aria-label="Ativar Obsidian Mode"
@@ -56,11 +60,14 @@ export function ObsidianModeToggle({
             <span className="h-4 w-px bg-border" aria-hidden />
             <Tooltip>
               <TooltipTrigger asChild>
-                {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-                <label className="flex items-center gap-2 cursor-pointer text-meta">
+                <label
+                  htmlFor={accentId}
+                  className="flex items-center gap-2 cursor-pointer text-meta"
+                >
                   <Palette className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                   <span className="select-none">Accent roxo</span>
                   <Switch
+                    id={accentId}
                     checked={accentPurple}
                     onCheckedChange={onToggleAccent}
                     aria-label="Trocar accent para roxo Obsidian"
