@@ -70,7 +70,7 @@ const atual = plano(contagem);
 if (flags.includes('--gravar')) {
   writeFileSync(
     BASELINE,
-    `${JSON.stringify({ eslint: '9.32.0', comando: 'npx eslint src/ --ext .ts,.tsx -f json', total, regras: atual }, null, 2)}\n`,
+    `${JSON.stringify({ eslint: '9.32.0', comando: 'npx eslint src supabase/functions scripts e2e tests --ext .ts,.tsx -f json', total, regras: atual }, null, 2)}\n`,
   );
   console.log(`baseline gravado: ${total} supressoes em ${Object.keys(atual).length} regras`);
   process.exit(0);
