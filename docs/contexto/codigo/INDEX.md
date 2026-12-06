@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `79bc685752ced3be5507909103dbb50904b1b23b` (2026-12-06T17:10:45-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd` (2026-12-06T18:04:23-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2319 |
 | arquivos_codigo | 1659 |
-| linhas_codigo | 360381 |
+| linhas_codigo | 360362 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17275 nós · 43920 arestas · 1501 comunidades · grafo do commit `79bc6857`
-- comunidades maiores: react (322), button.tsx (270), getCorsHeaders (210), @tanstack/react-query (190), ref_node_fs (160), mod.ts (152), PageHeader.tsx (146), externalClient.ts (141), authenticateRequest (139), templateSkillLinkService.ts (139), tabs.tsx (133), App.tsx (122)
+- 17276 nós · 43922 arestas · 1476 comunidades · grafo do commit `f9e1a241`
+- comunidades maiores: badge.tsx (307), react (249), lucide-react (235), vitest (213), getCorsHeaders (204), PageHeader.tsx (198), externalClient.ts (160), App.tsx (153), ref_path (148), authenticateRequest (133), templateSkillLinkService.ts (129), ref_node_url (123)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), useToast() (src/hooks/use-toast.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-06 `f9e1a24` chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)
 - 2026-12-06 `79bc685` fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)
 - 2026-12-06 `bc02959` fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)
 - 2026-12-06 `6ef3804` fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `c5faa11` fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)
 - 2026-12-03 `adf3eb2` fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)
 - 2026-12-03 `f3d1d1f` fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)
-- 2026-12-03 `e3d32c9` fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

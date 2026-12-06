@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "79bc685752ced3be5507909103dbb50904b1b23b",
+  "sha": "f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 20:12 UTC",
+  "generated_at": "2026-12-06 21:06 UTC",
   "files_total": 2325,
   "code_files": 2074,
-  "code_lines": 407917
+  "code_lines": 407898
  },
  "version": "1.3.2",
- "facts_hash": "b422f58cb850b23c",
+ "facts_hash": "daa2266a7d18f2e1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67509,7 +67509,7 @@
   {
    "module": "supabase/functions",
    "files": 143,
-   "lines": 37485,
+   "lines": 37466,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -211211,7 +211211,7 @@
   },
   "supabase/functions/test-runner/versioning_contract_test.ts": {
    "path": "supabase/functions/test-runner/versioning_contract_test.ts",
-   "lines": 697,
+   "lines": 678,
    "status_values": [
     {
      "field": "status",
@@ -214874,10 +214874,19 @@
   }
  },
  "git": {
-  "sha": "79bc685752ced3be5507909103dbb50904b1b23b",
+  "sha": "f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "f9e1a24",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)",
+    "files": [
+     "supabase/functions/test-runner/versioning_contract_test.ts"
+    ]
+   },
    {
     "sha": "79bc685",
     "date": "2026-12-06",
@@ -216007,16 +216016,6 @@
      "src/services/approvalService.ts",
      "src/test/approval-service.test.ts"
     ]
-   },
-   {
-    "sha": "106e669",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(notes): etiqueta de nota e rede de links deixam de ser gravadas no escuro (etapa 211) (#351)",
-    "files": [
-     "src/services/notesService.ts",
-     "src/test/notes-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216077,10 +216076,6 @@
     3
    ],
    [
-    "src/services/notesService.ts",
-    3
-   ],
-   [
     "src/test/architecture-dynamic-tables.test.ts",
     3
    ],
@@ -216098,6 +216093,10 @@
    ],
    [
     "supabase/functions/guardrails-engine/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/visual-search/index.ts",
     3
    ]
   ]

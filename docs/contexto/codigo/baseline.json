@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "79bc685752ced3be5507909103dbb50904b1b23b",
+  "commit": "f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd",
   "branch": "main",
-  "data_commit": "2026-12-06T17:10:45-03:00",
+  "data_commit": "2026-12-06T18:04:23-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "f9e1a24",
+    "data": "2026-12-06",
+    "assunto": "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)"
+   },
    {
     "sha": "79bc685",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "999f7ff",
     "data": "2026-12-03",
     "assunto": "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)"
-   },
-   {
-    "sha": "95f4ada",
-    "data": "2026-12-03",
-    "assunto": "feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)"
    }
   ],
-  "arquivos_mudados_7d": 754,
+  "arquivos_mudados_7d": 755,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 246
+    "commits": 247
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2319,
   "arquivos_codigo": 1659,
-  "linhas_codigo": 360381,
+  "linhas_codigo": 360362,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -556,7 +556,7 @@
   },
   "supabase/functions": {
    "arquivos": 143,
-   "linhas": 37485
+   "linhas": 37466
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -690,7 +690,7 @@
   }
  ],
  "qualidade": {
-  "any": 117,
+  "any": 101,
   "console_log": 160,
   "ts_ignore": 0,
   "eslint_disable": 10,

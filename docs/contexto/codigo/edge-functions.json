@@ -2737,7 +2737,7 @@
    "nome": "test-runner",
    "entrada": "supabase/functions/test-runner/index.ts",
    "arquivos": 4,
-   "linhas": 1747,
+   "linhas": 1728,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
