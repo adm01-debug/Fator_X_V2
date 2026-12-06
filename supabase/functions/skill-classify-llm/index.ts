@@ -90,7 +90,6 @@ function sanitize(value: string, maxLen: number): string {
   const flat = value
     .replace(/<[^>]*>/g, ' ')
     // deno-lint-ignore no-control-regex
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

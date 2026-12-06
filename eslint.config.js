@@ -115,6 +115,10 @@ export default tseslint.config(
       "src/services/vaultSyncService.ts",
       "src/test/skill-attribution.test.ts",
       "src/test/curation-csv.test.ts",
+      "supabase/functions/_shared/skills.ts",
+      "supabase/functions/skill-classify-llm/index.ts",
+      "supabase/functions/skill-describe-llm/index.ts",
+      "supabase/functions/skill-harvester/lib.ts",
     ],
     rules: {
       "no-control-regex": "off",

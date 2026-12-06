@@ -1,7 +1,7 @@
 {
   "eslint": "9.32.0",
   "comando": "npx eslint src supabase/functions scripts e2e tests --ext .ts,.tsx -f json",
-  "total": 233,
+  "total": 229,
   "regras": {
     "@typescript-eslint/no-explicit-any": {
       "src/components/metrics/EmbeddingCoverageCard.tsx": 3,
@@ -73,12 +73,6 @@
       "e2e/helpers/a11y.ts": 1,
       "src/lib/signedUrlCache.ts": 1,
       "tests/rls/personas.test.ts": 1
-    },
-    "no-control-regex": {
-      "supabase/functions/_shared/skills.ts": 1,
-      "supabase/functions/skill-classify-llm/index.ts": 1,
-      "supabase/functions/skill-describe-llm/index.ts": 1,
-      "supabase/functions/skill-harvester/lib.ts": 1
     },
     "react-hooks/exhaustive-deps": {
       "src/components/agent-builder/AgentPlayground.tsx": 1,
