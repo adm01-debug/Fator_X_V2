@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)",
    "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)",
    "fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)",
    "fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)",
-   "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)",
-   "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#372)"
+   "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

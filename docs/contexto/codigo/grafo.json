@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1256,
- "arestas": 5503,
+ "arestas": 5496,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -153,15 +153,15 @@
    "importado_por": 25
   },
   {
-   "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 23
-  },
-  {
    "arquivo": "src/components/ui/table.tsx",
    "importado_por": 22
   },
   {
    "arquivo": "src/components/shared/EmptyState.tsx",
+   "importado_por": 21
+  },
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
    "importado_por": 21
   }
  ],

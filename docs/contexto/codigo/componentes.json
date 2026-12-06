@@ -2308,11 +2308,9 @@
     "BatchProcessorPanel"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 114,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -2324,11 +2322,9 @@
     "ConnectorRegistryPanel"
    ],
    "export_default": null,
-   "linhas": 109,
+   "linhas": 107,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -2340,11 +2336,9 @@
     "CredentialVaultPanel"
    ],
    "export_default": null,
-   "linhas": 152,
+   "linhas": 150,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -2386,11 +2380,9 @@
     "ExecutionHistoryPanel"
    ],
    "export_default": null,
-   "linhas": 157,
+   "linhas": 155,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -2434,11 +2426,9 @@
     "NotificationCenterPanel"
    ],
    "export_default": null,
-   "linhas": 340,
+   "linhas": 335,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -2450,11 +2440,9 @@
     "QueueMonitorPanel"
    ],
    "export_default": null,
-   "linhas": 170,
+   "linhas": 165,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -2466,11 +2454,9 @@
     "WebhookManagerPanel"
    ],
    "export_default": null,
-   "linhas": 457,
+   "linhas": 447,
    "dominio": "components/automation",
-   "hooks_locais": [
-    "useToast"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,

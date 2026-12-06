@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd",
+  "commit": "712d2df88d55b82d56a19981254f478fb55fafae",
   "branch": "main",
-  "data_commit": "2026-12-06T18:04:23-03:00",
+  "data_commit": "2026-12-06T18:20:14-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "712d2df",
+    "data": "2026-12-06",
+    "assunto": "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)"
+   },
    {
     "sha": "f9e1a24",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "be2843f",
     "data": "2026-12-03",
     "assunto": "fix(agent-builder): o \"% Prob. Hit\" da memória era sorteado a cada render (#340)"
-   },
-   {
-    "sha": "999f7ff",
-    "data": "2026-12-03",
-    "assunto": "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)"
    }
   ],
-  "arquivos_mudados_7d": 755,
+  "arquivos_mudados_7d": 762,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 247
+    "commits": 248
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2319,
   "arquivos_codigo": 1659,
-  "linhas_codigo": 360362,
+  "linhas_codigo": 360334,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -492,7 +492,7 @@
   },
   "src/components": {
    "arquivos": 565,
-   "linhas": 108547
+   "linhas": 108519
   },
   "src/config": {
    "arquivos": 10,

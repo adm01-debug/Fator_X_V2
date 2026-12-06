@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd",
+  "sha": "712d2df88d55b82d56a19981254f478fb55fafae",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 21:06 UTC",
+  "generated_at": "2026-12-06 21:29 UTC",
   "files_total": 2325,
   "code_files": 2074,
-  "code_lines": 407898
+  "code_lines": 407870
  },
  "version": "1.3.2",
- "facts_hash": "daa2266a7d18f2e1",
+ "facts_hash": "c3e0e375a1b81c7b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66066,7 +66066,7 @@
   {
    "module": "src/components",
    "files": 565,
-   "lines": 108547,
+   "lines": 108519,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -166039,14 +166039,14 @@
   },
   "src/components/automation/BatchProcessorPanel.tsx": {
    "path": "src/components/automation/BatchProcessorPanel.tsx",
-   "lines": 116,
+   "lines": 114,
    "exports": [
     "function BatchProcessorPanel"
    ]
   },
   "src/components/automation/ConnectorRegistryPanel.tsx": {
    "path": "src/components/automation/ConnectorRegistryPanel.tsx",
-   "lines": 109,
+   "lines": 107,
    "exports": [
     "function ConnectorRegistryPanel"
    ],
@@ -166065,7 +166065,7 @@
   },
   "src/components/automation/CredentialVaultPanel.tsx": {
    "path": "src/components/automation/CredentialVaultPanel.tsx",
-   "lines": 152,
+   "lines": 150,
    "exports": [
     "function CredentialVaultPanel"
    ],
@@ -166111,7 +166111,7 @@
   },
   "src/components/automation/ExecutionHistoryPanel.tsx": {
    "path": "src/components/automation/ExecutionHistoryPanel.tsx",
-   "lines": 157,
+   "lines": 155,
    "exports": [
     "function ExecutionHistoryPanel"
    ],
@@ -166162,7 +166162,7 @@
   },
   "src/components/automation/NotificationCenterPanel.tsx": {
    "path": "src/components/automation/NotificationCenterPanel.tsx",
-   "lines": 340,
+   "lines": 335,
    "exports": [
     "function NotificationCenterPanel"
    ],
@@ -166177,7 +166177,7 @@
   },
   "src/components/automation/QueueMonitorPanel.tsx": {
    "path": "src/components/automation/QueueMonitorPanel.tsx",
-   "lines": 170,
+   "lines": 165,
    "exports": [
     "function QueueMonitorPanel"
    ],
@@ -166188,7 +166188,7 @@
   },
   "src/components/automation/WebhookManagerPanel.tsx": {
    "path": "src/components/automation/WebhookManagerPanel.tsx",
-   "lines": 457,
+   "lines": 447,
    "exports": [
     "function WebhookManagerPanel"
    ],
@@ -214874,10 +214874,25 @@
   }
  },
  "git": {
-  "sha": "f9e1a24118ab60b82dc0313cb93f50aaf7bea6dd",
+  "sha": "712d2df88d55b82d56a19981254f478fb55fafae",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "712d2df",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)",
+    "files": [
+     "src/components/automation/BatchProcessorPanel.tsx",
+     "src/components/automation/ConnectorRegistryPanel.tsx",
+     "src/components/automation/CredentialVaultPanel.tsx",
+     "src/components/automation/ExecutionHistoryPanel.tsx",
+     "src/components/automation/NotificationCenterPanel.tsx",
+     "src/components/automation/QueueMonitorPanel.tsx",
+     "src/components/automation/WebhookManagerPanel.tsx"
+    ]
+   },
    {
     "sha": "f9e1a24",
     "date": "2026-12-06",
@@ -216004,17 +216019,6 @@
     "files": [
      "docs/adr/004-dynamic-table-access.md",
      "src/test/architecture-dynamic-tables.test.ts"
-    ]
-   },
-   {
-    "sha": "996d1d9",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)",
-    "files": [
-     "src/components/deployments/ApprovalQueuePanel.tsx",
-     "src/services/approvalService.ts",
-     "src/test/approval-service.test.ts"
     ]
    }
   ],
