@@ -1,7 +1,7 @@
 {
   "eslint": "9.32.0",
   "comando": "npx eslint src/ --ext .ts,.tsx -f json",
-  "total": 124,
+  "total": 113,
   "regras": {
     "@typescript-eslint/no-explicit-any": {
       "src/components/metrics/EmbeddingCoverageCard.tsx": 3,
@@ -45,17 +45,6 @@
     },
     "no-console": {
       "src/lib/signedUrlCache.ts": 1
-    },
-    "no-control-regex": {
-      "src/lib/promptAutoFixers.ts": 1,
-      "src/lib/skills/attribution.ts": 2,
-      "src/lib/skills/promptSimulation.ts": 2,
-      "src/lib/skills/thresholdCalibration.ts": 1,
-      "src/lib/validations/promptSanitizer.ts": 1,
-      "src/services/templateSkillLinkService.ts": 1,
-      "src/services/vaultSyncService.ts": 1,
-      "src/test/curation-csv.test.ts": 1,
-      "src/test/skill-attribution.test.ts": 1
     },
     "react-hooks/exhaustive-deps": {
       "src/components/agent-builder/AgentPlayground.tsx": 1,

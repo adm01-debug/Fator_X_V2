@@ -99,5 +99,25 @@ export default tseslint.config(
     rules: {
       "react-refresh/only-export-components": "off",
     },
+  },
+  {
+    // Sanitizadores e validadores que PRECISAM casar caracteres de controle
+    // (\x00-\x1f): e exatamente o que eles removem ou detectam. Ligar a regra
+    // por caminho nominal, em vez de por eslint-disable espalhado, deixa a
+    // intencao explicita e verificavel num lugar so.
+    files: [
+      "src/lib/validations/promptSanitizer.ts",
+      "src/lib/promptAutoFixers.ts",
+      "src/lib/skills/thresholdCalibration.ts",
+      "src/lib/skills/promptSimulation.ts",
+      "src/lib/skills/attribution.ts",
+      "src/services/templateSkillLinkService.ts",
+      "src/services/vaultSyncService.ts",
+      "src/test/skill-attribution.test.ts",
+      "src/test/curation-csv.test.ts",
+    ],
+    rules: {
+      "no-control-regex": "off",
+    },
   }
 );
