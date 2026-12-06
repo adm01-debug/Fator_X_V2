@@ -23,6 +23,10 @@ import {
   registerRisk,
   reviewRisk,
   setRiskStatus,
+  type RiskCategory,
+  type RiskListItem,
+  type RiskStatus,
+  type RiskTreatment,
 } from '@/services/riskService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -57,33 +61,6 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
-
-type RiskCategory =
-  | 'strategic'
-  | 'operational'
-  | 'technical'
-  | 'security'
-  | 'compliance'
-  | 'financial'
-  | 'reputational';
-type RiskTreatment = 'accept' | 'mitigate' | 'transfer' | 'avoid';
-type RiskStatus = 'identified' | 'assessed' | 'treated' | 'monitored' | 'closed';
-
-interface Risk {
-  id: string;
-  title: string;
-  description: string | null;
-  category: RiskCategory;
-  likelihood: number;
-  impact: number;
-  inherent_score: number;
-  residual_score: number | null;
-  treatment: RiskTreatment;
-  mitigation_plan: string | null;
-  status: RiskStatus;
-  next_review_due: string;
-  created_at: string;
-}
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',
@@ -133,12 +110,12 @@ export default function RiskRegisterPage() {
     enabled: !!workspaceId,
   });
 
-  const [reviewTarget, setReviewTarget] = useState<Risk | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<RiskListItem | null>(null);
 
   // Heatmap 5x5: matrix[likelihood - 1][impact - 1] = riscos abertos naquela célula
   const heatmap = useMemo(() => {
-    const matrix: Risk[][][] = Array.from({ length: 5 }, () =>
-      Array.from({ length: 5 }, () => [] as Risk[]),
+    const matrix: RiskListItem[][][] = Array.from({ length: 5 }, () =>
+      Array.from({ length: 5 }, () => [] as RiskListItem[]),
     );
     for (const r of risks) {
       if (r.status === 'closed') continue;
@@ -583,7 +560,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
 }
 
 interface ReviewRiskDialogProps {
-  risk: Risk;
+  risk: RiskListItem;
   onSubmit: (v: { score: number; notes: string }) => void;
   isPending: boolean;
 }

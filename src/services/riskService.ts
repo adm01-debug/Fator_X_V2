@@ -11,6 +11,25 @@ export type RiskCategory = 'strategic' | 'operational' | 'technical' | 'security
 export type RiskTreatment = 'accept' | 'mitigate' | 'transfer' | 'avoid';
 export type RiskStatus = 'identified' | 'assessed' | 'treated' | 'monitored' | 'closed';
 
+/** As colunas que `listRisks` traz. Subconjunto de `Risk` — usar `Risk` aqui
+ * prometeria campos que a consulta nao seleciona. */
+export type RiskListItem = Pick<
+  Risk,
+  | 'id'
+  | 'title'
+  | 'description'
+  | 'category'
+  | 'likelihood'
+  | 'impact'
+  | 'inherent_score'
+  | 'residual_score'
+  | 'treatment'
+  | 'mitigation_plan'
+  | 'status'
+  | 'next_review_due'
+  | 'created_at'
+>;
+
 export interface Risk {
   id: string;
   workspace_id: string;
@@ -91,8 +110,8 @@ const RISK_LIST_COLUMNS =
  * que contam a lista inteira; por isso a leitura vai até o fim em páginas de
  * `GRC_PAGE_SIZE` em vez de um teto.
  */
-export async function listRisks(workspaceId: string): Promise<Risk[]> {
-  const out: Risk[] = [];
+export async function listRisks(workspaceId: string): Promise<RiskListItem[]> {
+  const out: RiskListItem[] = [];
   for (let from = 0; ; from += GRC_PAGE_SIZE) {
     const { data, error } = await supabaseExternal
       .from('risk_register')
@@ -102,7 +121,7 @@ export async function listRisks(workspaceId: string): Promise<Risk[]> {
       .order('id', { ascending: true })
       .range(from, from + GRC_PAGE_SIZE - 1);
     if (error) throw error;
-    const page = (data ?? []) as unknown as Risk[];
+    const page = (data ?? []) as unknown as RiskListItem[];
     out.push(...page);
     if (page.length < GRC_PAGE_SIZE) break;
   }
