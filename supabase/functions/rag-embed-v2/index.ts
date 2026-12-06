@@ -15,6 +15,7 @@
  * Used by: src/services/ragPipelineService.ts
  * ═══════════════════════════════════════════════════════════════
  */
+import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
@@ -230,16 +231,15 @@ serve(async (req) => {
     let openaiKey: string | undefined;
     let openrouterKey: string | undefined;
     if (wsId) {
-      const { data: secrets } = await supabase
-        .from('workspace_secrets')
-        .select('key_name, key_value')
-        .eq('workspace_id', wsId)
-        .in('key_name', ['huggingface_api_key', 'openai_api_key', 'openrouter_api_key']);
-      for (const s of secrets ?? []) {
-        if (s.key_name === 'huggingface_api_key') hfKey = s.key_value;
-        if (s.key_name === 'openai_api_key') openaiKey = s.key_value;
-        if (s.key_name === 'openrouter_api_key') openrouterKey = s.key_value;
-      }
+      // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+      const keys = await workspaceSecrets(supabase, wsId, [
+        'huggingface_api_key',
+        'openai_api_key',
+        'openrouter_api_key',
+      ] as const);
+      hfKey = keys.huggingface_api_key;
+      openaiKey = keys.openai_api_key;
+      openrouterKey = keys.openrouter_api_key;
     }
 
     // Fallback to env vars

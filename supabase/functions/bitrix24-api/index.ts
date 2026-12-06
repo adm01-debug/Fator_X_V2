@@ -14,19 +14,25 @@ const BitrixAPIInput = z.object({
   params: z.record(z.unknown()).optional().default({}),
 });
 
-async function getValidToken(supabase: ReturnType<typeof createClient>) {
-  const { data: tokenData } = await supabase
-    .from('workspace_secrets')
-    .select('key_name, key_value')
-    .in('key_name', ['bitrix24_access_token', 'bitrix24_refresh_token']);
+// Int-001 do `docs/pendencias/_ordem.md`: a coluna `key_value` foi removida por
+// `20260405225419`, então este `select` voltava 400 e o token nunca era lido —
+// toda chamada caía em "Bitrix24 não conectado". Além disso o filtro não tinha
+// `workspace_id`: com mais de um cliente conectado, o token de um podia ser usado
+// no CRM de outro. O valor agora vem de `workspace_secret_value()`, que só o
+// `service_role` executa; qualquer outro papel recebe erro e cai no mesmo aviso.
+async function getValidToken(supabase: ReturnType<typeof createClient>, workspaceId: string) {
+  const read = async (keyName: string) => {
+    const { data, error } = await supabase.rpc('workspace_secret_value', {
+      p_workspace_id: workspaceId,
+      p_key_name: keyName,
+    });
+    if (error) throw new Error(`Falha ao ler ${keyName}: ${error.message}`);
+    return typeof data === 'string' && data.length > 0 ? data : null;
+  };
 
-  const tokens: Record<string, string> = {};
-  (tokenData || []).forEach((t: { key_name: unknown; key_value: unknown }) => {
-    tokens[String(t.key_name)] = String(t.key_value);
-  });
-
-  if (!tokens.bitrix24_access_token) throw new Error('Bitrix24 não conectado');
-  return tokens.bitrix24_access_token;
+  const accessToken = await read('bitrix24_access_token');
+  if (!accessToken) throw new Error('Bitrix24 não conectado');
+  return accessToken;
 }
 
 serve(async (req) => {
@@ -35,7 +41,8 @@ serve(async (req) => {
   try {
     const auth = await authenticateRequest(req);
     if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    const { user, supabase, workspaceId } = auth;
+    if (!workspaceId) return errorResponse(req, 'Workspace não identificado', 400);
 
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -45,7 +52,7 @@ serve(async (req) => {
     if (parsed.error) return parsed.error;
     const { method, params } = parsed.data;
 
-    const token = await getValidToken(supabase as ReturnType<typeof createClient>);
+    const token = await getValidToken(supabase as ReturnType<typeof createClient>, workspaceId);
     const domain = Deno.env.get('BITRIX24_DOMAIN');
     if (!domain) return errorResponse(req, 'BITRIX24_DOMAIN not configured', 503);
 

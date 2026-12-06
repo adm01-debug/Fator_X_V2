@@ -572,6 +572,28 @@ async function resolveFallbackChain(
 ): Promise<ProviderOption[]> {
   const chain: ProviderOption[] = [];
 
+/**
+ * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
+ * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
+ * `select` — o PostgREST responde 400 (`column ... does not exist`), o `data`
+ * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
+ * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
+ * silenciosamente na chave da plataforma. O valor agora vem de
+ * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
+ * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
+ * de quebrar.
+ */
+async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
+  const { data, error } = await supabase.rpc('workspace_secret_value', {
+    p_workspace_id: workspaceId,
+    p_key_name: keyName,
+  });
+  if (error) {
+    console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
+    return null;
+  }
+  return typeof data === 'string' && data.length > 0 ? data : null;
+}
   // 1. Direct provider mapping for requested model
   const providerMap: Array<{ match: string; keyName: string; provider: string }> = [
     { match: 'huggingface/', keyName: 'huggingface_api_key', provider: 'huggingface' },
@@ -584,15 +606,10 @@ async function resolveFallbackChain(
     // Primary: direct provider for the model
     for (const pm of providerMap) {
       if (requestedModel.includes(pm.match)) {
-        const { data: k } = await supabase
-          .from('workspace_secrets')
-          .select('key_value')
-          .eq('workspace_id', workspaceId)
-          .eq('key_name', pm.keyName)
-          .single();
-        if (k?.key_value)
+        const byoKey = await providerKey(supabase, workspaceId, pm.keyName);
+        if (byoKey)
           chain.push({
-            apiKey: k.key_value,
+            apiKey: byoKey,
             provider: pm.provider,
             model: requestedModel,
             priority: 1,
@@ -615,15 +632,10 @@ async function resolveFallbackChain(
         });
     }
     // Secondary: OpenRouter as universal fallback (supports all models)
-    const { data: orKey } = await supabase
-      .from('workspace_secrets')
-      .select('key_value')
-      .eq('workspace_id', workspaceId)
-      .eq('key_name', 'openrouter_api_key')
-      .single();
-    if (orKey?.key_value)
+    const orKey = await providerKey(supabase, workspaceId, 'openrouter_api_key');
+    if (orKey)
       chain.push({
-        apiKey: orKey.key_value,
+        apiKey: orKey,
         provider: 'openrouter',
         model: requestedModel,
         priority: 2,
@@ -636,17 +648,12 @@ async function resolveFallbackChain(
     };
     for (const pm of providerMap) {
       if (!requestedModel.includes(pm.match)) {
-        const { data: k } = await supabase
-          .from('workspace_secrets')
-          .select('key_value')
-          .eq('workspace_id', workspaceId)
-          .eq('key_name', pm.keyName)
-          .single();
-        if (k?.key_value) {
+        const byoKey = await providerKey(supabase, workspaceId, pm.keyName);
+        if (byoKey) {
           const modelPrefix = Object.keys(fallbackModels).find((p) => requestedModel.includes(p));
           const fallbackModel = modelPrefix ? fallbackModels[modelPrefix] : requestedModel;
           chain.push({
-            apiKey: k.key_value,
+            apiKey: byoKey,
             provider: pm.provider,
             model: fallbackModel,
             priority: 3,

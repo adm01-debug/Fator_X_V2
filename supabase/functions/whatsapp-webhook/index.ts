@@ -337,13 +337,25 @@ async function resolveWorkspace(
   toPhone: string | null,
 ): Promise<string | null> {
   if (!toPhone) return null;
-  const { data } = await client
+  // INT-001: `key_value` foi removida; o número vive em `encrypted_value` e só
+  // sai pela função do servidor. Antes este filtro voltava 400 e a mensagem
+  // recebida não achava o workspace — o bot ficava surdo.
+  const { data: rows, error } = await client
     .from('workspace_secrets')
     .select('workspace_id')
-    .eq('key_name', 'whatsapp_phone_number')
-    .eq('key_value', toPhone)
-    .maybeSingle();
-  return (data as { workspace_id?: string } | null)?.workspace_id ?? null;
+    .eq('key_name', 'whatsapp_phone_number');
+  if (error || !rows) return null;
+  const digits = toPhone.replace(/\D/g, '');
+  for (const row of rows as { workspace_id?: string }[]) {
+    if (!row.workspace_id) continue;
+    const { data: value } = await client.rpc('workspace_secret_value', {
+      p_workspace_id: row.workspace_id,
+      p_key_name: 'whatsapp_phone_number',
+    });
+    if (typeof value !== 'string') continue;
+    if (value === toPhone || value.replace(/\D/g, '') === digits) return row.workspace_id;
+  }
+  return null;
 }
 
 // ─── Routing lookup ───
