@@ -226,7 +226,6 @@ describe('buildCurationCsv — fuzzing de integridade estrutural', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const motivo = ruidoAleatorio(seed);
       const csv = parseCsv(buildCurationCsv([day([entry({ reason: motivo })])]));
-      // eslint-disable-next-line no-control-regex
       const esperado = motivo.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
       const obtido = csv[1][7];
       expect(obtido === esperado || obtido === `'${esperado}`).toBe(true);
