@@ -8,7 +8,7 @@ import {
   CREDENTIAL_TEMPLATES,
   type VaultStats,
 } from '@/services/credentialVaultService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 const TYPE_ICONS: Record<string, string> = {
   api_key: '🔑',
@@ -26,7 +26,6 @@ export function CredentialVaultPanel() {
   const [credentials, setCredentials] = useState<Awaited<ReturnType<typeof listCredentials>>>([]);
   const [stats, setStats] = useState<VaultStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     Promise.all([listCredentials(), getVaultStats()])
@@ -34,9 +33,8 @@ export function CredentialVaultPanel() {
         setCredentials(c);
         setStats(s);
       })
-      .catch(() => toast({ title: 'Erro', variant: 'destructive' }))
+      .catch(() => toast.error('Erro'))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, []);
 
   return (

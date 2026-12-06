@@ -21,7 +21,7 @@ import {
   type WebhookEndpoint,
   type WebhookEvent,
 } from '@/services/webhookTriggerService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import {
   Dialog,
   DialogContent,
@@ -58,14 +58,12 @@ export function WebhookManagerPanel() {
   const [historyEvents, setHistoryEvents] = useState<WebhookEvent[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [replayingId, setReplayingId] = useState<string | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     listWebhooks()
       .then(setWebhooks)
-      .catch(() => toast({ title: 'Erro ao carregar webhooks', variant: 'destructive' }))
+      .catch(() => toast.error('Erro ao carregar webhooks'))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, []);
 
   const handleTest = async () => {
@@ -76,7 +74,7 @@ export function WebhookManagerPanel() {
       try {
         payloadObj = JSON.parse(testPayload);
       } catch {
-        toast({ title: 'JSON inválido', variant: 'destructive' });
+        toast.error('JSON inválido');
         setTestingId(null);
         return;
       }
@@ -86,16 +84,13 @@ export function WebhookManagerPanel() {
         payload: payloadObj,
       });
 
-      toast({
-        title: 'Webhook disparado',
+      toast.success('Webhook disparado', {
         description: `${selectedWebhook.name} — status ${result.status}`,
       });
       setTestDialogOpen(false);
     } catch (e) {
-      toast({
-        title: 'Falha no teste',
+      toast.error('Falha no teste', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setTestingId(null);
@@ -116,10 +111,8 @@ export function WebhookManagerPanel() {
       setHistoryEvents(await getWebhookEvents(w.id, 100));
     } catch (e) {
       setHistoryEvents([]);
-      toast({
-        title: 'Falha ao carregar histórico',
+      toast.error('Falha ao carregar histórico', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setHistoryLoading(false);
@@ -135,16 +128,13 @@ export function WebhookManagerPanel() {
         path: historyWebhook.path,
         payload: { ...(ev.body ?? {}), __replay_of: ev.id },
       });
-      toast({
-        title: 'Evento reenviado',
+      toast.success('Evento reenviado', {
         description: `${historyWebhook.name} — status ${result.status}`,
       });
       setHistoryEvents(await getWebhookEvents(historyWebhook.id, 100));
     } catch (e) {
-      toast({
-        title: 'Falha no replay',
+      toast.error('Falha no replay', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setReplayingId(null);

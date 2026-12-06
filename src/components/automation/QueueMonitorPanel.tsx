@@ -9,7 +9,7 @@ import {
   QUEUE_PRESETS,
   type QueueDefinition,
 } from '@/services/queueManagerService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 const STRATEGY_LABELS: Record<string, string> = {
   fifo: 'FIFO',
@@ -21,41 +21,36 @@ export function QueueMonitorPanel() {
   const [queues, setQueues] = useState<QueueDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const [runningId, setRunningId] = useState<string | null>(null);
-  const { toast } = useToast();
 
   const loadQueues = useCallback(async () => {
     try {
       const data = await listQueues();
       setQueues(data);
     } catch {
-      toast({ title: 'Erro ao carregar filas', variant: 'destructive' });
+      toast.error('Erro ao carregar filas');
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     loadQueues();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, []);
+  }, [loadQueues]);
 
   const handleRunWorker = async (q: QueueDefinition) => {
     setRunningId(q.id);
     try {
       const result = await runQueueWorker({ queue_id: q.id, batch_size: 10 });
       const summary = result.results?.[0];
-      toast({
-        title: 'Worker executado',
+      toast.success('Worker executado', {
         description: summary
           ? `${q.name}: ${summary.items_processed} processados (${summary.successes} ok, ${summary.failures} falhas)`
           : `${q.name} drenada`,
       });
       await loadQueues();
     } catch (e) {
-      toast({
-        title: 'Falha ao executar worker',
+      toast.error('Falha ao executar worker', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setRunningId(null);

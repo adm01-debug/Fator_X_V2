@@ -30,7 +30,7 @@ import {
   type NotificationStats,
   type NotificationChannel,
 } from '@/services/notificationEngineService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { MultiChannelComposer } from './MultiChannelComposer';
 
 const CHANNEL_ICONS: Record<string, typeof Bell> = {
@@ -73,7 +73,6 @@ export function NotificationCenterPanel() {
   const [testMessage, setTestMessage] = useState(
     'Este é um envio de teste a partir do Centro de Automação do Nexus.',
   );
-  const { toast } = useToast();
 
   const loadAll = useCallback(async () => {
     try {
@@ -81,20 +80,19 @@ export function NotificationCenterPanel() {
       setNotifications(n);
       setStats(s);
     } catch {
-      toast({ title: 'Erro ao carregar notificações', variant: 'destructive' });
+      toast.error('Erro ao carregar notificações');
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     loadAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, []);
+  }, [loadAll]);
 
   const handleSendTest = async () => {
     if (!testRecipient.trim() || !testMessage.trim()) {
-      toast({ title: 'Destinatário e mensagem são obrigatórios', variant: 'destructive' });
+      toast.error('Destinatário e mensagem são obrigatórios');
       return;
     }
     setSending(true);
@@ -107,17 +105,14 @@ export function NotificationCenterPanel() {
         priority: 'normal',
         metadata: { source: 'notification-center-panel-test' },
       });
-      toast({
-        title: 'Notificação de teste enviada',
+      toast.success('Notificação de teste enviada', {
         description: `${testChannel} → ${testRecipient} (${result.status ?? 'ok'})`,
       });
       setTestOpen(false);
       await loadAll();
     } catch (e) {
-      toast({
-        title: 'Falha no envio de teste',
+      toast.error('Falha no envio de teste', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setSending(false);
