@@ -27,8 +27,18 @@ on:
       - 'eslint.config.js'
       # `Guards` e `Ratchets` são required_status_checks do ruleset da main.
       # Sem `docs/**` aqui, qualquer PR só de documentação nasce impossível de
-      # mergear: o check nunca é criado e o ruleset exige o check.
+      # mergear: o check nunca é criado e o ruleset exige o check. O mesmo
+      # valia para PR de teste de RLS, de E2E/load e de mudança só de config:
+      # `tests/**`, `public/**`, `index.html` e `vite.config.ts` não casavam
+      # com nenhum padrão e o PR ficava travado sem o check existir.
       - 'docs/**'
+      - 'tests/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'vitest.config.ts'
+      - 'postcss.config.js'
+      - 'tailwind.config.ts'
   push:
     branches: [main]
     paths:
@@ -37,6 +47,13 @@ on:
       - 'scripts/**'
       - '.github/workflows/**'
       - 'docs/**'
+      - 'tests/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'vitest.config.ts'
+      - 'postcss.config.js'
+      - 'tailwind.config.ts'
   workflow_dispatch:
 
 concurrency:
