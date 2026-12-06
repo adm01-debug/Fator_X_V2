@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Globe,
   Settings2,
+  History,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -48,6 +49,7 @@ import { RagRerankTestDialog } from '@/components/knowledge/RagRerankTestDialog'
 import { IngestionLogsPanel } from '@/components/knowledge/IngestionLogsPanel';
 import { IngestionConfigPanel } from '@/components/knowledge/IngestionConfigPanel';
 import { VectorSearchResults } from '@/components/knowledge/VectorSearchResults';
+import { RagVersionControl } from '@/components/knowledge/RagVersionControl';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -187,6 +189,12 @@ export default function KnowledgePage() {
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
               <BarChart3 className="h-4 w-4" /> Ingestion Analytics
+            </TabsTrigger>
+            <TabsTrigger
+              value="versions"
+              className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
+            >
+              <History className="h-4 w-4" /> Versoes do Pipeline
             </TabsTrigger>
           </TabsList>
         </div>
@@ -572,6 +580,10 @@ export default function KnowledgePage() {
             <IngestionLogsPanel className="xl:col-span-2" />
             <VectorIndexesStatus />
           </div>
+        </TabsContent>
+
+        <TabsContent value="versions" className="m-0 focus-visible:ring-0">
+          <RagVersionControl />
         </TabsContent>
       </Tabs>
 
