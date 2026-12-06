@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { calculateCostOnBackend } from '@/lib/llmPricing';
+import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
 /**
  * OpenTelemetry GenAI Semantic Conventions for Nexus
  * Spec: https://opentelemetry.io/docs/specs/semconv/gen-ai/
@@ -113,15 +113,45 @@ export async function estimateCost(
     );
   }
 
-  // Etapa 123: sem tabela de preço local. Esta era a quarta tabela do sistema (e a que tinha
-  // `gemini-2.5-pro` de saída a 10 em vez de 5, e `deepseek-chat` num id que não existe). O front
-  // tem um caminho só — `llmPricing.calculateCostOnBackend` → edge `cost-calculator` → banco.
-  // Quando o modelo não tem preço, a resposta é `NaN` (desconhecido), nunca um chute silencioso.
-  try {
-    const data = await calculateCostOnBackend(model, inputTokens, outputTokens);
-    if (typeof data?.costUsd === 'number') return data.costUsd;
-  } catch (err) {
-    logger.error('estimateCost: cost-calculator indisponível e sem tabela local de reserva', err);
-  }
+  // Etapa 123: a tabela do front não é mais uma lista própria — ela *deriva* da fonte única
+  // (`_shared/ai-provider.ts`), a mesma que a edge `cost-calculator` usa. Antes esta era a quarta
+  // tabela do sistema, com `gemini-2.5-pro` de saída a 10 em vez de 5 e `deepseek-chat` num id que
+  // não existe; e quando o modelo não casava, aplicava `{input: 1, output: 3}` — preço inventado
+  // apresentado como se fosse real.
+  //
+  // `calculateCostOnBackend` abaixo chama a MESMA edge, então não serve de reserva: se ela está
+  // fora, ele falha igual. A reserva real é a fonte única, local e sem rede.
+  const reserva = localCostUsd(model, inputTokens, outputTokens);
+  if (reserva !== null) return reserva;
+
+  logger.warn('estimateCost: modelo sem preço na fonte única e edge cost-calculator indisponível', {
+    model,
+  });
   return Number.NaN;
+}
+
+/**
+ * Custo em USD pela tabela local, GERADA da fonte única das edges
+ * (`scripts/llm-price-table.mjs`). O front não tem cliente de banco nem pode importar de
+ * `supabase/` (quebra o bundle), então a lista é gerada — nunca escrita à mão, nunca uma
+ * segunda verdade.
+ *
+ * Devolve `null` quando o modelo não tem preço conhecido — nunca chuta.
+ */
+export function localCostUsd(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+): number | null {
+  const id = model.toLowerCase();
+  const preco =
+    LLM_PRICE_PER_1M[id] ??
+    // A tela manda o id completo (`claude-sonnet-4-20250514`) e a tabela guarda a família
+    // (`claude-sonnet-4`). Casamento por prefixo mais longo, determinístico.
+    Object.keys(LLM_PRICE_PER_1M)
+      .filter((k) => id.includes(k))
+      .sort((a, b) => b.length - a.length)
+      .map((k) => LLM_PRICE_PER_1M[k])[0];
+  if (!preco) return null;
+  return (inputTokens / 1_000_000) * preco[0] + (outputTokens / 1_000_000) * preco[1];
 }

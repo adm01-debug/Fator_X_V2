@@ -86,6 +86,10 @@ const PRICES_PER_1M: Record<string, [number, number]> = {
   'claude-opus-4': [15.0, 75.0],
   'gemini-2.0-flash': [0.075, 0.3],
   'gemini-2.5-flash': [0.075, 0.3],
+  'gemini-2.5-pro': [1.25, 5.0],
+  'gpt-4o': [5.0, 15.0],
+  'gpt-4o-mini': [0.15, 0.6],
+  'llama-4': [0.2, 0.8],
 };
 
 /**
