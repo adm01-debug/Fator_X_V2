@@ -38,6 +38,27 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      # Etapa 303: um token revogado fazia o `supabase secrets set` falhar com
+      # "Invalid access token" tres vezes e o job morria no passo seguinte, sem
+      # dizer o que estava errado. De 03/12 a 06/12 foram 8 execucoes vermelhas
+      # por isso, com o deploy publicando nada. A prova de vida do token vem
+      # primeiro, e a mensagem diz qual e o remédio.
+      - name: Token de deploy responde na Management API
+        env:
+          PROJECT_REF: qdlnzopxrlsoljcrcmzv
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN ausente no repositorio - sem ele nada e publicado."
+            exit 1
+          fi
+          CODE=$(curl -s -o /tmp/cli-me.json -w '%{http_code}' \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            https://api.supabase.com/v1/projects/"$PROJECT_REF")
+          if [ "$CODE" != "200" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN invalido ou expirado (Management API respondeu $CODE). Gere um Personal Access Token novo em https://supabase.com/dashboard/account/tokens e atualize o secret do repositorio."
+            exit 1
+          fi
+          echo "token ok: projeto $(node -e 'const p=require("/tmp/cli-me.json");process.stdout.write(p.name+" ("+p.status+")")' 2>/dev/null || echo "$PROJECT_REF")"
       - name: Aplica secrets de runtime nas edges
         shell: bash
         run: |
