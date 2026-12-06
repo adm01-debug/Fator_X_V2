@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Layers, Play, Pause, XCircle, CheckCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { listBatchJobs, getBatchStats, type BatchJob } from '@/services/batchProcessorService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 const STATUS_CONFIG: Record<string, { color: string; icon: typeof Play }> = {
   pending: { color: 'bg-muted text-muted-foreground', icon: Layers },
@@ -20,7 +20,6 @@ export function BatchProcessorPanel() {
   const [jobs, setJobs] = useState<BatchJob[]>([]);
   const [stats, setStats] = useState<Awaited<ReturnType<typeof getBatchStats>> | null>(null);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     Promise.all([listBatchJobs(undefined, 50), getBatchStats()])
@@ -28,9 +27,8 @@ export function BatchProcessorPanel() {
         setJobs(j);
         setStats(s);
       })
-      .catch(() => toast({ title: 'Erro', variant: 'destructive' }))
+      .catch(() => toast.error('Erro'))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, []);
 
   return (

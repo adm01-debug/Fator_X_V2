@@ -9,13 +9,12 @@ import {
   type ConnectorDefinition,
   type ConnectorInstance,
 } from '@/services/connectorRegistryService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 export function ConnectorRegistryPanel() {
   const [connectors, setConnectors] = useState<ConnectorDefinition[]>([]);
   const [instances, setInstances] = useState<ConnectorInstance[]>([]);
   const [, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     Promise.all([listConnectors(), listInstances()])
@@ -23,9 +22,8 @@ export function ConnectorRegistryPanel() {
         setConnectors(c);
         setInstances(i);
       })
-      .catch(() => toast({ title: 'Erro', variant: 'destructive' }))
+      .catch(() => toast.error('Erro'))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, []);
 
   const displayConnectors =
