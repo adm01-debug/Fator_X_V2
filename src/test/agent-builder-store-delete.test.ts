@@ -34,8 +34,17 @@ vi.mock('@/lib/agentService', () => ({ getWorkspaceId: vi.fn().mockResolvedValue
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
-const audit = { agentDeleted: vi.fn(), agentUpdated: vi.fn(), agentCreated: vi.fn() };
-vi.mock('@/lib/audit', () => ({ audit }));
+// O store importa de `@/lib/auditService` — mockar `@/lib/audit` cobria nada e o
+// teste só passava porque a auditoria real não é chamada quando o banco recusa.
+// O store importa de `@/lib/auditService` — mockar `@/lib/audit` cobria nada e o
+// teste só passava porque a auditoria real não é chamada quando o banco recusa.
+// `vi.hoisted` porque o `vi.mock` é içado para cima do import do store.
+const audit = vi.hoisted(() => ({
+  agentDeleted: vi.fn(),
+  agentUpdated: vi.fn(),
+  agentCreated: vi.fn(),
+}));
+vi.mock('@/lib/auditService', () => ({ audit }));
 
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 
