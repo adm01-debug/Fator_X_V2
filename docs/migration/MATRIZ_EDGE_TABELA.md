@@ -16,7 +16,7 @@
 | `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents` |
 | `audio-transcribe` | — |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
-| `bitrix24-api` | `workspace_secrets` |
+| `bitrix24-api` | — |
 | `bitrix24-oauth` | `workspace_secrets` |
 | `bitrix24-webhook` | `agent_routing_config`, `bitrix24_webhook_events`, `trace_events`, `workspace_secrets` |
 | `browser-agent-run` | `browser_sessions` |
@@ -26,7 +26,7 @@
 | `code-interpreter-execute` | `code_executions` |
 | `computer-use-execute` | — |
 | `cost-calculator` | `model_pricing` |
-| `crm-bitrix-sync` | `crm_activities`, `workspace_secrets` |
+| `crm-bitrix-sync` | `crm_activities` |
 | `crm-cadence-runner` | `crm_activities`, `crm_cadence_enrollments`, `crm_cadence_runs`, `crm_cadence_steps`, `crm_cadences`, `crm_companies`, `crm_contacts`, `crm_deals`, `slack_channel_routes` |
 | `crm-enrich` | `crm_activities`, `crm_companies`, `crm_contacts` |
 | `cron-executor` | `cron_schedule_executions`, `cron_schedules` |
@@ -37,7 +37,7 @@
 | `doc-rechunk` | `audit_events`, `chunks`, `documents`, `workspace_members` |
 | `dr-orchestrator` | `dr_drills`, `dr_snapshots` |
 | `eval-engine-v2` | `eval_runs` |
-| `eval-judge` | `agents`, `evaluation_runs`, `test_cases`, `workspace_members`, `workspace_secrets` |
+| `eval-judge` | `agents`, `evaluation_runs`, `test_cases`, `workspace_members` |
 | `geo-code` | — |
 | `global-search` | `agent_eval_datasets`, `agent_workflows`, `agents`, `automation_rules`, `documents`, `kb_articles`, `knowledge_bases` |
 | `graph-execute` | `agent_graphs`, `agents`, `graph_executions`, `workspace_members` |
@@ -50,7 +50,7 @@
 | `kb-analyze-gaps` | `kb_query_gaps`, `knowledge_bases`, `oracle_history`, `workspace_members` |
 | `kb-translate-article` | `kb_articles`, `kb_translations` |
 | `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members` |
-| `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members`, `workspace_secrets` |
+| `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members` |
 | `memory-manager` | `agent_memories` |
 | `memory-tools` | `agent_memories`, `workspace_members` |
 | `nlp-pipeline` | — |
@@ -65,10 +65,10 @@
 | `queue-worker` | `queue_items`, `task_queues` |
 | `quick-agent-test` | — |
 | `rag-embed-backfill` | `agent_memories_v2`, `chunks`, `documents` |
-| `rag-embed-v2` | `workspace_members`, `workspace_secrets` |
-| `rag-ingest` | `chunks`, `documents`, `workspace_members`, `workspace_secrets` |
-| `rag-rerank` | `workspace_members`, `workspace_secrets` |
-| `rag-rerank-v2` | `workspace_members`, `workspace_secrets` |
+| `rag-embed-v2` | `workspace_members` |
+| `rag-ingest` | `chunks`, `documents`, `workspace_members` |
+| `rag-rerank` | `workspace_members` |
+| `rag-rerank-v2` | `workspace_members` |
 | `replay-fork-execute` | `replay_forks` |
 | `sbom-scanner` | `sbom_components`, `sbom_snapshots` |
 | `semantic-search` | `chunks`, `documents` |
@@ -197,5 +197,5 @@
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
 | `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
-| `workspace_secrets` | `bitrix24-api`, `bitrix24-oauth`, `bitrix24-webhook`, `crm-bitrix-sync`, `eval-judge`, `llm-gateway`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `whatsapp-outbound`, `whatsapp-webhook` |
+| `workspace_secrets` | `bitrix24-oauth`, `bitrix24-webhook`, `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
