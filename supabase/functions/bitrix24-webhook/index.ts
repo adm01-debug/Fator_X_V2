@@ -107,14 +107,25 @@ async function resolveWorkspace(
   domain?: string,
 ): Promise<string | null> {
   if (!domain) return null;
-  // Look up workspace_secrets where bitrix24_domain matches
-  const { data } = await client
+  // INT-001: `key_value` foi removida; o domínio vive em `encrypted_value` e só
+  // sai pela função do servidor. Antes este filtro voltava 400 e TODO webhook do
+  // Bitrix chegava sem workspace — o evento era descartado em silêncio.
+  const { data: rows, error } = await client
     .from('workspace_secrets')
     .select('workspace_id')
-    .eq('key_name', 'bitrix24_domain')
-    .eq('key_value', domain)
-    .maybeSingle();
-  return (data as { workspace_id?: string } | null)?.workspace_id ?? null;
+    .eq('key_name', 'bitrix24_domain');
+  if (error || !rows) return null;
+  for (const row of rows as { workspace_id?: string }[]) {
+    if (!row.workspace_id) continue;
+    const { data: value } = await client.rpc('workspace_secret_value', {
+      p_workspace_id: row.workspace_id,
+      p_key_name: 'bitrix24_domain',
+    });
+    if (typeof value === 'string' && value.toLowerCase() === domain.toLowerCase()) {
+      return row.workspace_id;
+    }
+  }
+  return null;
 }
 
 // ─── Find routing target ───

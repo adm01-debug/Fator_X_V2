@@ -1,3 +1,4 @@
+import { workspaceSecret } from '../_shared/workspaceSecrets.ts';
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
@@ -96,12 +97,8 @@ serve(async (req) => {
             .eq('user_id', user.id)
             .limit(1)
             .single();
-          const { data: secret } = await supabase
-            .from('workspace_secrets')
-            .select('key_value')
-            .eq('workspace_id', memberData?.workspace_id)
-            .eq('key_name', 'openai_api_key')
-            .single();
+          // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+          const openaiKey = await workspaceSecret(supabase, memberData?.workspace_id, 'openai_api_key');
 
           const chunkRows = chunks.map((c, i) => ({
             document_id,
@@ -120,7 +117,7 @@ serve(async (req) => {
           let failedChunks = 0;
           if (insertedChunks && insertedChunks.length > 0) {
             const embedModel = 'text-embedding-3-small';
-            const embedUrl = secret?.key_value ? 'https://api.openai.com/v1/embeddings' : null;
+            const embedUrl = openaiKey ? 'https://api.openai.com/v1/embeddings' : null;
 
             // Sem chave OpenAI no workspace, usa o embedder canonico do projeto
             // (rag-embed-v2). Antes o bloco inteiro era pulado e o documento
@@ -137,7 +134,7 @@ serve(async (req) => {
                       method: 'POST',
                       headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${secret!.key_value}`,
+                        Authorization: `Bearer ${openaiKey}`,
                       },
                       body: JSON.stringify({ model: embedModel, input: text }),
                       timeoutMs: 20_000,

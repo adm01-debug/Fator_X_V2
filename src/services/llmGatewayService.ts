@@ -198,16 +198,19 @@ export async function saveWorkspaceSecret(
 ) {
   try {
     if (isUpdate) {
+      // Int-001: `key_value` foi removida do banco; o valor mora em
+      // `encrypted_value`. Girar por `key_name` continua possível — o workspace
+      // e o nome identificam a linha.
       const { error } = await supabaseExternal
         .from('workspace_secrets')
-        .update({ key_value: value, updated_at: new Date().toISOString() } as never)
+        .update({ encrypted_value: value, updated_at: new Date().toISOString() } as never)
         .eq('workspace_id', wsId)
         .eq('key_name', keyName);
       if (error) throw error;
     } else {
       const { error } = await supabaseExternal
         .from('workspace_secrets')
-        .insert({ workspace_id: wsId, key_name: keyName, key_value: value } as never);
+        .insert({ workspace_id: wsId, key_name: keyName, key_value: '', encrypted_value: value } as never);
       if (error) throw error;
     }
   } catch (err) {
