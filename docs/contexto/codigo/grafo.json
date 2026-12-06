@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1255,
+ "nos": 1256,
  "arestas": 5503,
  "hubs": [
   {
@@ -228,6 +228,7 @@
   "src/lib/validations/brazilianDocuments.ts",
   "src/services/skillsSimulationService.ts",
   "src/stores/index.ts",
+  "supabase/functions/llm-gateway/telemetria_test.ts",
   "supabase/functions/test-runner/contract_test.ts",
   "supabase/functions/test-runner/security_contract_test.ts",
   "supabase/functions/test-runner/versioning_contract_test.ts"

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bc02959db2` · branch `main` · 2026-12-06 19:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `79bc685752` · branch `main` · 2026-12-06 20:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4951,4 +4951,4 @@ _nenhum item encontrado_
 | mas não pode sumir sem log. | `src/services/credentialVaultService.ts` |
 | * Uma rodada do runner, gravada pela Edge Function (somente leitura no cliente). */ | `src/services/crmCadenceService.ts` |
 | 3. Testabilidade — a regra de negócio fica coberta por testes unitários | `src/services/crmScoringService.ts` |
-| … +295 linhas — lista completa em `context.json` | |
+| … +296 linhas — lista completa em `context.json` | |

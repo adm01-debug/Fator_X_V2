@@ -1449,8 +1449,8 @@
   {
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
-   "arquivos": 9,
-   "linhas": 2171,
+   "arquivos": 10,
+   "linhas": 2314,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

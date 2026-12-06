@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc02959db2c6d96c1ff093c296cb2ec62fd0c04b",
+  "commit": "79bc685752ced3be5507909103dbb50904b1b23b",
   "branch": "main",
-  "data_commit": "2026-12-06T16:54:51-03:00",
+  "data_commit": "2026-12-06T17:10:45-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "79bc685",
+    "data": "2026-12-06",
+    "assunto": "fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)"
+   },
    {
     "sha": "bc02959",
     "data": "2026-12-06",
@@ -126,18 +131,13 @@
     "sha": "95f4ada",
     "data": "2026-12-03",
     "assunto": "feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)"
-   },
-   {
-    "sha": "95da066",
-    "data": "2026-12-03",
-    "assunto": "fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)"
    }
   ],
-  "arquivos_mudados_7d": 753,
+  "arquivos_mudados_7d": 754,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "pasta": "src/components/agent-builder",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 14
+    "mudancas": 16
    },
    {
     "pasta": ".github/workflows/ci.yml",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "arquivo": "package-lock.json",
@@ -218,15 +218,15 @@
     "mudancas": 15
    },
    {
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 12
+   },
+   {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 11
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 11
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 245
+    "commits": 246
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2318,
-  "arquivos_codigo": 1658,
-  "linhas_codigo": 360238,
+  "arquivos_total": 2319,
+  "arquivos_codigo": 1659,
+  "linhas_codigo": 360381,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -555,8 +555,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 142,
-   "linhas": 37342
+   "arquivos": 143,
+   "linhas": 37485
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -601,12 +601,12 @@
    "linhas": 2138
   },
   {
-   "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1791
+   "arquivo": "supabase/functions/llm-gateway/index.ts",
+   "linhas": 1826
   },
   {
-   "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1776
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1791
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
@@ -690,7 +690,7 @@
   }
  ],
  "qualidade": {
-  "any": 121,
+  "any": 117,
   "console_log": 160,
   "ts_ignore": 0,
   "eslint_disable": 10,

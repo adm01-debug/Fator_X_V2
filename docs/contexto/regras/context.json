@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bc02959db2c6d96c1ff093c296cb2ec62fd0c04b",
+  "sha": "79bc685752ced3be5507909103dbb50904b1b23b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 19:57 UTC",
-  "files_total": 2324,
-  "code_files": 2073,
-  "code_lines": 407774
+  "generated_at": "2026-12-06 20:12 UTC",
+  "files_total": 2325,
+  "code_files": 2074,
+  "code_lines": 407917
  },
  "version": "1.3.2",
- "facts_hash": "d1be9a208bc2b607",
+ "facts_hash": "b422f58cb850b23c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 819,
+   ".ts": 820,
    ".tsx": 749,
    ".sql": 415,
    ".mjs": 78,
@@ -67508,8 +67508,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 142,
-   "lines": 37342,
+   "files": 143,
+   "lines": 37485,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67648,13 +67648,13 @@
     "webhookSignature.ts: hmacSha256Hex, verifyHmac, validateWebhookRequest",
     "index.ts: OcrPageEvent",
     "geo.ts: GeoResult, mapboxGeocode, mapboxReverse, googleGeocode, googleReverse",
+    "index.ts: recordTrace, recordUsage",
     "types.ts: LLMCallParams, LLMResult",
     "utils.ts: normalizeOpenAIResponse",
     "anthropic.ts: callAnthropic",
     "huggingface.ts: callHuggingFace",
     "lovable.ts: callLovable",
-    "openai.ts: callOpenAICompatible",
-    "openrouter.ts: callOpenRouter"
+    "openai.ts: callOpenAICompatible"
    ],
    "docs": [
     "auth.ts: Nexus Agents Studio — Shared Auth Helper (HARDENED) FIX P2-01: x-workspace-id header support FIX P2-02: HMAC-based API key validation (constant-time)",
@@ -67750,7 +67750,7 @@
     "supabase/functions/lgpd-manager/index.ts",
     "supabase/functions/llm-gateway/index.ts",
     "supabase/functions/llm-gateway/providers.ts",
-    "supabase/functions/llm-gateway/types.ts"
+    "supabase/functions/llm-gateway/telemetria_test.ts"
    ]
   },
   {
@@ -82621,6 +82621,10 @@
    {
     "file": "supabase/functions/llm-gateway/index.ts",
     "text": "para quem chamasse. \"Nao sei de quem e esta chamada\" nao e \"nao ha regra a"
+   },
+   {
+    "file": "supabase/functions/llm-gateway/index.ts",
+    "text": "Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode"
    },
    {
     "file": "supabase/functions/llm-gateway/index.ts",
@@ -207769,7 +207773,11 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 1776,
+   "lines": 1826,
+   "exports": [
+    "function recordTrace",
+    "function recordUsage"
+   ],
    "tables": [
     {
      "table": "model_pricing",
@@ -207998,6 +208006,7 @@
     "Validation logic removed — now using parseBody with LLMGatewayContracts",
     "`guardrail_policies`, e **nenhuma edge lia essas linhas** — a tela mostrava \"regra",
     "para quem chamasse. \"Nao sei de quem e esta chamada\" nao e \"nao ha regra a",
+    "Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode",
     "* HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */",
     "Parse and Validate body with contract validation",
     "ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,"
@@ -208024,6 +208033,11 @@
    "path": "supabase/functions/llm-gateway/providers.ts",
    "lines": 12,
    "doc": "LLM Gateway Providers — Re-export barrel file Each provider is in its own module for maintainability."
+  },
+  "supabase/functions/llm-gateway/telemetria_test.ts": {
+   "path": "supabase/functions/llm-gateway/telemetria_test.ts",
+   "lines": 93,
+   "doc": "Testes de comportamento da telemetria do llm-gateway (etapa 284 do backlog). O `index.ts` da gateway sobe um `serve()` no import, entao o corpo da funcao e exercitado aqui por copia controlada das duas rotinas: o que este teste trava e o CONTRATO delas — (a) nenhuma chamada `.catch()` pendurada num …"
   },
   "supabase/functions/llm-gateway/types.ts": {
    "path": "supabase/functions/llm-gateway/types.ts",
@@ -214860,10 +214874,21 @@
   }
  },
  "git": {
-  "sha": "bc02959db2c6d96c1ff093c296cb2ec62fd0c04b",
+  "sha": "79bc685752ced3be5507909103dbb50904b1b23b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "79bc685",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/llm-gateway/index.ts",
+     "supabase/functions/llm-gateway/telemetria_test.ts"
+    ]
+   },
    {
     "sha": "bc02959",
     "date": "2026-12-06",
@@ -215992,24 +216017,12 @@
      "src/services/notesService.ts",
      "src/test/notes-service.test.ts"
     ]
-   },
-   {
-    "sha": "0b0baf3",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(notebook): família notebook deixa de descartar o erro do banco (etapa 212) (#352)",
-    "files": [
-     "src/services/noteTemplatesService.ts",
-     "src/services/noteVersionsService.ts",
-     "src/services/notebooksService.ts",
-     "src/test/notebooks-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    11
+    12
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -216018,6 +216031,10 @@
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     5
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    4
    ],
    [
     ".github/workflows/guards.yml",
@@ -216060,14 +216077,6 @@
     3
    ],
    [
-    "src/services/noteTemplatesService.ts",
-    3
-   ],
-   [
-    "src/services/notebooksService.ts",
-    3
-   ],
-   [
     "src/services/notesService.ts",
     3
    ],
@@ -216085,6 +216094,10 @@
    ],
    [
     "supabase/functions/bitrix24-webhook/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/guardrails-engine/index.ts",
     3
    ]
   ]

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)",
    "fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)",
    "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)",
    "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#372)",
-   "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)",
-   "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)"
+   "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
