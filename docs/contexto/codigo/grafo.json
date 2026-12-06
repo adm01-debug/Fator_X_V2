@@ -106,7 +106,7 @@
   },
   {
    "arquivo": "src/services/agentsService.ts",
-   "importado_por": 34
+   "importado_por": 35
   },
   {
    "arquivo": "src/lib/a11y.ts",
@@ -118,7 +118,7 @@
   },
   {
    "arquivo": "src/stores/agentBuilderStore.ts",
-   "importado_por": 31
+   "importado_por": 32
   },
   {
    "arquivo": "src/components/ui/progress.tsx",

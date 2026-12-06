@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 400,
+ "total": 401,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 383
+  "unit": 384
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 342
+   "arquivos": 343
   },
   {
    "padrao": "outro",
@@ -556,6 +556,16 @@
    "linhas": 68,
    "testa": [],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/agent-builder-store-delete.test.ts",
+   "tipo": "unit",
+   "linhas": 114,
+   "testa": [
+    "src/services/agentsService.ts",
+    "src/stores/agentBuilderStore.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/agent-builder-versao-e-autosave.test.ts",
@@ -3810,7 +3820,7 @@
   "src/services/agentEvolutionService.ts": 4,
   "src/services/agentHandoffService.ts": 2,
   "src/services/agentRoutingService.ts": 1,
-  "src/services/agentsService.ts": 1,
+  "src/services/agentsService.ts": 2,
   "src/services/approvalService.ts": 2,
   "src/services/automationTemplateService.ts": 3,
   "src/services/basesService.ts": 1,
@@ -3895,7 +3905,7 @@
   "src/services/workflowCheckpointService.ts": 1,
   "src/services/workflowsService.ts": 6,
   "src/services/workspaceContextService.ts": 1,
-  "src/stores/agentBuilderStore.ts": 4,
+  "src/stores/agentBuilderStore.ts": 5,
   "src/stores/oracleStore.ts": 2,
   "src/stores/uiStore.ts": 1,
   "src/types/agentTypes.ts": 3,

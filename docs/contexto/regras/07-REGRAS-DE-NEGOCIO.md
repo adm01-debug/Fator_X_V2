@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `16bdeb540e` · branch `main` · 2026-12-06 05:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `32e0e16f61` · branch `main` · 2026-12-06 16:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4146,7 +4146,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3922 testes em 358 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3928 testes em 359 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4353,6 +4353,7 @@ _nenhum item encontrado_
 | `supabase/functions/geo-code/geo.test.ts` | 7 | mapboxGeocode: normaliza endereço completo · mapboxReverse: inverte coordenadas · mapboxGeocode: sem resultados lança erro · mapboxGeocode: erro HTTP lança … |
 | `e2e/auth-flows.spec.ts` | 6 | Auth Flows (synthetic user) · login válido redireciona para área autenticada · login inválido mantém usuário em /auth com mensagem de erro · rota protegida sem auth redireciona para /auth … |
 | `src/components/agents/wizard/quickSteps/__tests__/PromptContradictionAutoFixPanel.test.tsx` | 6 | PromptContradictionAutoFixPanel · renders nothing when the prompt has no contradictions · shows a fix row for each detected contradiction · applies a fix, clears the contradiction, and surfaces the undo banner … |
+| `src/test/agent-builder-store-delete.test.ts` | 6 | agentBuilderStore.deleteAgent — estado so muda quando o banco aceitou (etapa 239) · UPDATE recusado: lanca, mantem o agente na lista e nao audita exclusao · UPDATE aceito: tira da lista, avisa o cache e audita com o nome do agente · agentsService.archiveAgent — UPDATE sem linha afetada vira erro (nao  … |
 | `src/test/agent-builder-versao-e-autosave.test.ts` | 6 | etapa 240 — a versão vem do banco · parte da versão do banco, não da memória, ao incrementar · falha de leitura da versão interrompe o save em vez de pular o conflito · etapa 241 — o autosave não grava o agente errado … |
 | `src/test/animated-counter.test.tsx` | 6 | AnimatedCounter · renders initial value · renders with prefix and suffix · renders with decimals … |
 | `src/test/architecture-edge-callers.test.ts` | 6 | architecture — toda edge function tem chamador provado no repositório · encontra as functions no disco · nenhuma function fica órfã (as três do EDGE-DEAD-01 incluídas) · as três do EDGE-DEAD-01 continuam tendo chamador … |
@@ -4449,8 +4450,7 @@ _nenhum item encontrado_
 | `src/test/ajuda-forum-paginacao.test.ts` | 4 | etapa 260 — ajuda e fórum · listPosts lê o tópico inteiro em páginas, não só a primeira · listPosts mantém a ordem cronológica da conversa · listTranslations pagina com o tamanho padrão da etapa |
 | `src/test/alerta-regras-rotulos-ligados.test.tsx` | 4 | regras de alerta: cada rótulo nomeia e foca o seu campo (etapa 294) · o campo  · o rótulo aponta para o id do controle (é isso que o navegador segue ao clicar) · a supressão de a11y do arquivo inteiro não voltou |
 | `src/test/architecture-services-orphans.test.ts` | 4 | architecture — export de service sem consumidor não cresce · a medição viu services (se der zero, o guard virou decoração) · categoria (i) não passa do baseline · os casos conhecidos continuam classificados onde a medição os pôs |
-| `src/test/arena-ab-real.test.tsx` | 4 | PromptABTestDialog chama o modelo · envia cada pergunta para as duas versões e mostra a resposta real · mostra o erro da edge em vez de uma resposta de mentira · não tem Math.random nem setTimeout no código-fonte |
-| … +58 linhas — lista completa em `context.json` | | |
+| … +59 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

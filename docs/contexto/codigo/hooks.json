@@ -1815,7 +1815,7 @@
     "src/pages/AgentBuilder.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/stores/agentDrilldownStore.ts",

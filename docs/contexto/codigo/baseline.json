@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "16bdeb540e84c762a9a1976a2d5d698f54d8daf4",
+  "commit": "32e0e16f618e04d5a525a733e699615a935f57d2",
   "branch": "main",
-  "data_commit": "2026-12-06T01:51:59-03:00",
+  "data_commit": "2026-12-06T13:33:41-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "32e0e16",
+    "data": "2026-12-06",
+    "assunto": "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)"
+   },
    {
     "sha": "16bdeb5",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "996d1d9",
     "data": "2026-12-03",
     "assunto": "fix(approvals): fila de aprovação crítica deixa de falhar em silêncio (etapa 208) (#350)"
-   },
-   {
-    "sha": "106e669",
-    "data": "2026-12-03",
-    "assunto": "fix(notes): etiqueta de nota e rede de links deixam de ser gravadas no escuro (etapa 211) (#351)"
    }
   ],
-  "arquivos_mudados_7d": 770,
+  "arquivos_mudados_7d": 747,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -188,11 +188,11 @@
     "mudancas": 11
    },
    {
-    "pasta": "src/components/knowledge",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 10
    },
    {
-    "pasta": "src/components/layout",
+    "pasta": "src/components/knowledge",
     "mudancas": 10
    }
   ],
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/App.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 241
+    "commits": 242
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2313,
-  "arquivos_codigo": 1653,
-  "linhas_codigo": 359744,
+  "arquivos_total": 2314,
+  "arquivos_codigo": 1654,
+  "linhas_codigo": 359858,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 294,
   "migrations": 412,
   "cron_jobs": 42,
-  "testes": 400,
+  "testes": 401,
   "workflows": 15,
   "scripts": 60,
   "docs_md": 152
@@ -539,8 +539,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 335,
-   "linhas": 42848
+   "arquivos": 336,
+   "linhas": 42962
   },
   "src/tests": {
    "arquivos": 2,
