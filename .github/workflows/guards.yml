@@ -25,6 +25,10 @@ on:
       - 'package-lock.json'
       - 'tsconfig*.json'
       - 'eslint.config.js'
+      # `Guards` e `Ratchets` são required_status_checks do ruleset da main.
+      # Sem `docs/**` aqui, qualquer PR só de documentação nasce impossível de
+      # mergear: o check nunca é criado e o ruleset exige o check.
+      - 'docs/**'
   push:
     branches: [main]
     paths:
@@ -32,6 +36,7 @@ on:
       - 'supabase/functions/**'
       - 'scripts/**'
       - '.github/workflows/**'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
