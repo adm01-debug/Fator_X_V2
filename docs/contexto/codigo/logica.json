@@ -3362,7 +3362,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 152,
+   "usado_por": 153,
    "usado_por_modulos": [
     "components",
     "components/agent-builder",
@@ -6897,6 +6897,8 @@
    "arquivo": "src/services/knowledgeService.ts",
    "camada": "services",
    "exports": [
+    "IngestionThroughputPoint",
+    "RagIndexVersion",
     "createCollection",
     "createCollectionForKB",
     "createCollectionInKB",
@@ -6912,7 +6914,9 @@
     "getChunkEmbeddingStats",
     "getCollectionStats",
     "getDocumentCount",
+    "getIngestionThroughput",
     "getKBHealthStats",
+    "getRagIndexVersions",
     "invokeRagIngest",
     "listChunksForDocuments",
     "listCollections",
@@ -6928,10 +6932,11 @@
     "updateKnowledgeBase"
    ],
    "export_default": null,
-   "linhas": 454,
+   "linhas": 555,
    "tabelas": [
     "chunks",
     "collections",
+    "document_ingestions",
     "documents",
     "knowledge_bases",
     "prompt_versions",
@@ -6950,7 +6955,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 11,
+   "usado_por": 13,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/dialogs",

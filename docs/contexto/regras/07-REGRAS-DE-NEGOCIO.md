@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `524bfa0b03` · branch `main` · 2026-12-06 00:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c89ba9e103` · branch `main` · 2026-12-06 03:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1282,7 +1282,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `accepted_risk` | compara | `src/services/pentestService.ts` |
 | `status` | `acknowledged` | compara | `src/pages/VulnerabilitiesPage.tsx` |
 | `status` | `acting` | escreve | `supabase/functions/smolagent-runtime/index.ts` |
-| `status` | `active` | compara, escreve, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/automation/CredentialVaultPanel.tsx`<br>`src/components/automation/WebhookManagerPanel.tsx`<br>`src/components/crm/CadencesPanel.tsx`<br>… +30 |
+| `status` | `active` | compara, escreve, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/automation/CredentialVaultPanel.tsx`<br>`src/components/automation/WebhookManagerPanel.tsx`<br>`src/components/crm/CadencesPanel.tsx`<br>… +32 |
 | `status` | `added` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`src/components/agents/versioning/VersionComparePanel.tsx` |
 | `status` | `aguardando_retry` | compara | `src/components/skills/SkillReclassifyDialog.tsx` |
 | `status` | `all` | compara | `src/services/crmService.ts`<br>`src/services/skillHarvestService.ts` |
@@ -1325,7 +1325,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `ended` | compara, escreve | `src/pages/VoiceAgentsPage.tsx`<br>`supabase/functions/voice-session/index.ts` |
 | `status` | `err` | escreve | `src/components/integrations/Bitrix24ApiTester.tsx` |
 | `status` | `erro` | compara | `src/lib/skills/observability.ts` |
-| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +20 |
+| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +21 |
 | `status` | `executando` | compara | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | `status` | `expired` | compara, escreve | `src/components/automation/CredentialVaultPanel.tsx`<br>`src/pages/FreezeWindowsPage.tsx`<br>`src/services/credentialVaultService.ts` |
 | `status` | `fail` | compara, escreve | `src/services/evaluationsService.ts` |
@@ -3109,6 +3109,7 @@ _nenhum item encontrado_
 | `HISTORY_MAX` | `10` | `src/components/datahub/DataHubQueryBuilderTab.tsx` |
 | `DOCS_BASE` | `'https://apidocs.bitrix24.com/api-reference/'` | `src/components/integrations/Bitrix24ApiTester.tsx` |
 | `MAX_BYTES` | `25` | `src/components/knowledge/AudioUploadDialog.tsx` |
+| `BAR_MAX_PX` | `96` | `src/components/knowledge/RealtimeVectorCharts.tsx` |
 | `PENDING_INTERVAL_MS` | `2000` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
 | `CONNECTED_INTERVAL_MS` | `30` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
 | `PAIRING_TIMEOUT_MS` | `90` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
@@ -3374,8 +3375,7 @@ _nenhum item encontrado_
 | `MAX_BODY` | `1024` | `supabase/functions/openclaw-webhook/index.ts` |
 | `REPLAY_WINDOW_MS` | `5` | `supabase/functions/openclaw-webhook/index.ts` |
 | `ORACLE_RATE_LIMIT_MAX` | `10` | `supabase/functions/oracle-council/index.ts` |
-| `ORACLE_RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/oracle-council/index.ts` |
-| … +49 linhas — lista completa em `context.json` | | |
+| … +50 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3743,6 +3743,8 @@ _nenhum item encontrado_
 | 50 | `src/services/drDrillService.ts` |
 | 0 | `src/services/evaluationsService.ts` |
 | 0 | `src/services/knowledgeService.ts` |
+| 500 | `src/services/knowledgeService.ts` |
+| 5000 | `src/services/knowledgeService.ts` |
 | 50 | `src/services/marketplaceService.ts` |
 | 50 | `src/services/noteVersionsService.ts` |
 | 1 | `src/services/notebooksService.ts` |
@@ -4425,7 +4427,7 @@ _nenhum item encontrado_
 | `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
 | `src/test/relatedNotes.test.ts` | 5 | findRelatedNotes · excludes the active note itself · skips archived notes · boosts shared tags and wikilinks … |
 | `src/test/schema-contract.test.ts` | 5 | contrato de schema entre código e banco · encontra arquivos para analisar · todo .rpc() referencia uma função existente no schema · todo .from() referencia uma tabela ou view existente no schema … |
-| `src/test/sem-maquete-conhecimento.test.tsx` | 5 | KnowledgePage não exibe telemetria nem versionamento inventados · não renderiza RealtimeVectorCharts nem mantém o componente · não renderiza RagVersionControl nem mantém o componente · não afirma latência nem precisão de busca sem medição … |
+| `src/test/sem-maquete-conhecimento.test.tsx` | 5 | KnowledgePage não exibe telemetria nem versionamento inventados · RealtimeVectorCharts nao exibe telemetria inventada · RagVersionControl nao exibe versionamento inventado · não afirma latência nem precisão de busca sem medição … |
 | `src/test/skills-tetos.test.ts` | 5 | etapa 259 — tetos e paginação do subdomínio de skills · o rebuild lê o catálogo inteiro em páginas, não só a primeira · o rebuild projeta só as colunas que o cálculo usa · a demanda é leitura com teto sinalizado, não lista silenciosa … |
 | `src/test/teams-members-full.test.ts` | 5 | listMembersForTeam · mescla o e-mail da tabela isolada no membro correspondente · lê os e-mails escopados no workspace · não derruba a lista de membros quando a leitura de e-mail falha … |
 | `src/test/template-skill-link.test.ts` | 5 | linkSkillsToTemplate · gera sinais normalizados do template · marca match forte quando há tag em comum · ignora skills virtuais de template … |

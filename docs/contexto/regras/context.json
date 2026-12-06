@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "524bfa0b03236e6a73d1a7087c7d728ffa6031f1",
+  "sha": "c89ba9e10300b73c4f6d33473ed182385798b2e6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 00:51 UTC",
-  "files_total": 2317,
-  "code_files": 2066,
-  "code_lines": 406880
+  "generated_at": "2026-12-06 03:17 UTC",
+  "files_total": 2319,
+  "code_files": 2068,
+  "code_lines": 407280
  },
  "version": "1.3.2",
- "facts_hash": "1fe7846025ca22da",
+ "facts_hash": "08328e132b0b53f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 816,
-   ".tsx": 746,
+   ".tsx": 748,
    ".sql": 415,
    ".mjs": 77,
    ".js": 5,
@@ -58393,6 +58393,7 @@
      "cron_schedules",
      "dead_letter_queue",
      "deploy_connections",
+     "document_ingestions",
      "documents",
      "environments",
      "evaluation_datasets",
@@ -59441,6 +59442,7 @@
     "tables_transitive": [
      "chunks",
      "collections",
+     "document_ingestions",
      "documents",
      "forum_posts",
      "forum_posts_safe",
@@ -59514,7 +59516,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 55
+    "deps_count": 58
    },
    {
     "path": "",
@@ -59978,6 +59980,7 @@
      "audit_log_safe",
      "chunks",
      "collections",
+     "document_ingestions",
      "documents",
      "guardrail_policies",
      "knowledge_bases",
@@ -65001,7 +65004,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 563,
+  "components_count": 565,
   "hooks": [
    {
     "name": "useContacts",
@@ -65992,8 +65995,8 @@
   },
   {
    "module": "src/components",
-   "files": 563,
-   "lines": 108273,
+   "files": 565,
+   "lines": 108547,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66657,7 +66660,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55491,
+   "lines": 55503,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -66850,7 +66853,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35610,
+   "lines": 35711,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67240,7 +67243,7 @@
   {
    "module": "src/test",
    "files": 335,
-   "lines": 42835,
+   "lines": 42848,
    "tables": [
     "chunks",
     "documents",
@@ -68854,6 +68857,7 @@
     "select": [
      "src/components/super-cerebro/notebook/NotebookWorkspace.tsx",
      "src/services/documentIngestionService.ts",
+     "src/services/knowledgeService.ts",
      "supabase/functions/doc-parse/index.ts",
      "supabase/functions/notebook-podcast-generate/index.ts"
     ],
@@ -71081,6 +71085,7 @@
    "document_ingestions": [
     "cancel_requested",
     "collection_id",
+    "created_at",
     "id",
     "status",
     "summary",
@@ -71723,6 +71728,14 @@
     "role_key",
     "user_id",
     "workspace_id"
+   ],
+   "vector_indexes": [
+    "created_at",
+    "dimensions",
+    "id",
+    "model",
+    "provider",
+    "status"
    ],
    "vendor_assessments": [
     "vendor_id"
@@ -95046,6 +95059,11 @@
     "value": "25"
    },
    {
+    "file": "src/components/knowledge/RealtimeVectorCharts.tsx",
+    "name": "BAR_MAX_PX",
+    "value": "96"
+   },
+   {
     "file": "src/components/openclaw/OpenclawWhatsappSetup.tsx",
     "name": "PENDING_INTERVAL_MS",
     "value": "2000"
@@ -98607,6 +98625,12 @@
     "file": "src/components/knowledge/KnowledgeBaseDetail.tsx",
     "field": "embedding_status",
     "value": "completed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/knowledge/RagVersionControl.tsx",
+    "field": "status",
+    "value": "active",
     "kind": "compara"
    },
    {
@@ -104500,6 +104524,24 @@
     "field": "status",
     "value": "pending",
     "kind": "escreve"
+   },
+   {
+    "file": "src/services/knowledgeService.ts",
+    "field": "status",
+    "value": "active",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/knowledgeService.ts",
+    "field": "status",
+    "value": "ready",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/knowledgeService.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "compara"
    },
    {
     "file": "src/services/knowledgeService.ts",
@@ -121251,11 +121293,11 @@
    },
    {
     "file": "src/test/sem-maquete-conhecimento.test.tsx",
-    "name": "não renderiza RealtimeVectorCharts nem mantém o componente"
+    "name": "RealtimeVectorCharts nao exibe telemetria inventada"
    },
    {
     "file": "src/test/sem-maquete-conhecimento.test.tsx",
-    "name": "não renderiza RagVersionControl nem mantém o componente"
+    "name": "RagVersionControl nao exibe versionamento inventado"
    },
    {
     "file": "src/test/sem-maquete-conhecimento.test.tsx",
@@ -140644,6 +140686,14 @@
     "limit": "0"
    },
    {
+    "file": "src/services/knowledgeService.ts",
+    "limit": "500"
+   },
+   {
+    "file": "src/services/knowledgeService.ts",
+    "limit": "5000"
+   },
+   {
     "file": "src/services/marketplaceService.ts",
     "limit": "50"
    },
@@ -143274,6 +143324,7 @@
       "compara:src/components/automation/CredentialVaultPanel.tsx",
       "compara:src/components/automation/WebhookManagerPanel.tsx",
       "compara:src/components/crm/CadencesPanel.tsx",
+      "compara:src/components/knowledge/RagVersionControl.tsx",
       "compara:src/components/shared/CommandPalette.tsx",
       "compara:src/components/workflows/WorkflowListTab.tsx",
       "compara:src/components/workflows/WorkflowScheduler.tsx",
@@ -143288,6 +143339,7 @@
       "compara:src/services/credentialVaultService.ts",
       "compara:src/services/cronSchedulerService.ts",
       "compara:src/services/irPlaybookService.ts",
+      "compara:src/services/knowledgeService.ts",
       "escreve:src/components/agent-builder/modules/DeployModule.tsx",
       "escreve:src/components/settings/HuggingFaceTab.tsx",
       "escreve:src/integrations/supabase/types.extended.ts",
@@ -143337,6 +143389,7 @@
       "compara:src/pages/TracesTimelinePage.tsx",
       "compara:src/services/connectorRegistryService.ts",
       "compara:src/services/documentIngestionService.ts",
+      "compara:src/services/knowledgeService.ts",
       "compara:src/services/llmGatewayService.ts",
       "escreve:src/components/super-cerebro/tabs/SandboxTab.tsx",
       "escreve:src/services/documentIngestionService.ts",
@@ -143805,6 +143858,7 @@
       "compara:src/components/super-cerebro/notebook/PodcastPanel.tsx",
       "compara:src/pages/FineTuningPage.tsx",
       "compara:src/services/documentIngestionService.ts",
+      "compara:src/services/knowledgeService.ts",
       "escreve:src/pages/SwarmOrchestrationPage.tsx",
       "escreve:src/services/fineTuningService.ts",
       "escreve:supabase/functions/doc-parse/index.ts",
@@ -167815,6 +167869,33 @@
     }
    ]
   },
+  "src/components/knowledge/RagVersionControl.tsx": {
+   "path": "src/components/knowledge/RagVersionControl.tsx",
+   "lines": 87,
+   "exports": [
+    "function RagVersionControl"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "compara"
+    }
+   ]
+  },
+  "src/components/knowledge/RealtimeVectorCharts.tsx": {
+   "path": "src/components/knowledge/RealtimeVectorCharts.tsx",
+   "lines": 187,
+   "exports": [
+    "function RealtimeVectorCharts"
+   ],
+   "params": [
+    {
+     "name": "BAR_MAX_PX",
+     "value": "96"
+    }
+   ]
+  },
   "src/components/knowledge/RichEditor.tsx": {
    "path": "src/components/knowledge/RichEditor.tsx",
    "lines": 83,
@@ -180782,7 +180863,7 @@
   },
   "src/pages/KnowledgePage.tsx": {
    "path": "src/pages/KnowledgePage.tsx",
-   "lines": 684,
+   "lines": 696,
    "exports": [
     "function KnowledgePage"
    ],
@@ -188480,7 +188561,7 @@
   },
   "src/services/knowledgeService.ts": {
    "path": "src/services/knowledgeService.ts",
-   "lines": 454,
+   "lines": 555,
    "exports": [
     "function listCollections",
     "function createCollection",
@@ -188510,7 +188591,11 @@
     "function deleteDocument",
     "function createDocumentWithIngest",
     "function updateKBCounts",
-    "function runDocOcr"
+    "function runDocOcr",
+    "type RagIndexVersion",
+    "function getRagIndexVersions",
+    "type IngestionThroughputPoint",
+    "function getIngestionThroughput"
    ],
    "tables": [
     {
@@ -188640,6 +188725,14 @@
     {
      "table": "knowledge_bases",
      "op": "update"
+    },
+    {
+     "table": "vector_indexes",
+     "op": "select"
+    },
+    {
+     "table": "document_ingestions",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -188669,6 +188762,18 @@
      "id",
      "is_active",
      "version"
+    ],
+    "vector_indexes": [
+     "created_at",
+     "dimensions",
+     "id",
+     "model",
+     "provider",
+     "status"
+    ],
+    "document_ingestions": [
+     "created_at",
+     "status"
     ]
    },
    "env": [
@@ -188698,6 +188803,21 @@
      "kind": "escreve"
     },
     {
+     "field": "status",
+     "value": "active",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "ready",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "compara"
+    },
+    {
      "field": "embedding_status",
      "value": "done",
      "kind": "filtra"
@@ -188725,7 +188845,9 @@
     }
    ],
    "pagination": [
-    "0"
+    "0",
+    "500",
+    "5000"
    ]
   },
   "src/services/lgpdGovernanceService.ts": {
@@ -199634,12 +199756,12 @@
   },
   "src/test/sem-maquete-conhecimento.test.tsx": {
    "path": "src/test/sem-maquete-conhecimento.test.tsx",
-   "lines": 42,
+   "lines": 55,
    "is_test": true,
    "tests": [
     "KnowledgePage não exibe telemetria nem versionamento inventados",
-    "não renderiza RealtimeVectorCharts nem mantém o componente",
-    "não renderiza RagVersionControl nem mantém o componente",
+    "RealtimeVectorCharts nao exibe telemetria inventada",
+    "RagVersionControl nao exibe versionamento inventado",
     "não afirma latência nem precisão de busca sem medição",
     "mantém o dado real de embeddings"
    ]
@@ -214498,10 +214620,24 @@
   }
  },
  "git": {
-  "sha": "524bfa0b03236e6a73d1a7087c7d728ffa6031f1",
+  "sha": "c89ba9e10300b73c4f6d33473ed182385798b2e6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c89ba9e",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/knowledge/RagVersionControl.tsx",
+     "src/components/knowledge/RealtimeVectorCharts.tsx",
+     "src/pages/KnowledgePage.tsx",
+     "src/services/knowledgeService.ts",
+     "src/test/sem-maquete-conhecimento.test.tsx"
+    ]
+   },
    {
     "sha": "524bfa0",
     "date": "2026-12-05",
@@ -215620,17 +215756,6 @@
      "docs/qa/05-PROGRESSO.md",
      "docs/qa/08-VARREDURA-SEGREDOS.md"
     ]
-   },
-   {
-    "sha": "aa46f5c",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(a2a): o Registro Global A2A listava zero agentes por filtrar status inexistente (#344)",
-    "files": [
-     "src/components/agents/A2ARegistry.tsx",
-     "src/services/agentCardService.ts",
-     "src/test/registro-a2a-status.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -215643,11 +215768,19 @@
     5
    ],
    [
-    ".github/workflows/ci.yml",
+    "docs/qa/05-PROGRESSO.md",
+    4
+   ],
+   [
+    "src/pages/KnowledgePage.tsx",
     3
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "src/services/knowledgeService.ts",
+    3
+   ],
+   [
+    ".github/workflows/ci.yml",
     3
    ],
    [
@@ -215705,14 +215838,6 @@
    [
     "supabase/functions/llm-gateway/index.ts",
     3
-   ],
-   [
-    "supabase/functions/visual-search/index.ts",
-    3
-   ],
-   [
-    ".env.example",
-    2
    ]
   ]
  }

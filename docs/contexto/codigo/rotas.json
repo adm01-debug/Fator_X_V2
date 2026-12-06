@@ -1482,6 +1482,7 @@
     "cron_schedules",
     "dead_letter_queue",
     "deploy_connections",
+    "document_ingestions",
     "documents",
     "environments",
     "evaluation_datasets",
@@ -2077,6 +2078,7 @@
     "audit_events",
     "chunks",
     "collections",
+    "document_ingestions",
     "documents",
     "guardrail_policies",
     "knowledge_bases",
@@ -3882,11 +3884,12 @@
    "papeis": [
     "button",
     "group",
+    "img",
     "status",
     "toolbar",
     "workspace_admin"
    ],
-   "arquivos_puxados": 57
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -4006,6 +4009,7 @@
    "tabelas": [
     "chunks",
     "collections",
+    "document_ingestions",
     "documents",
     "forum_posts",
     "forum_posts_safe",
@@ -5607,6 +5611,7 @@
     "audit_log_safe",
     "chunks",
     "collections",
+    "document_ingestions",
     "documents",
     "guardrail_policies",
     "knowledge_bases",

@@ -586,6 +586,7 @@
     "audit_events",
     "chunks",
     "collections",
+    "document_ingestions",
     "documents",
     "guardrail_policies",
     "knowledge_bases",
@@ -941,6 +942,7 @@
     "cron_schedules",
     "dead_letter_queue",
     "deploy_connections",
+    "document_ingestions",
     "documents",
     "environments",
     "evaluation_datasets",
@@ -1675,6 +1677,7 @@
     "audit_log_safe",
     "chunks",
     "collections",
+    "document_ingestions",
     "documents",
     "evaluation_datasets",
     "evaluation_runs",
@@ -1928,13 +1931,13 @@
   },
   {
    "modulo": "components/knowledge",
-   "arquivos": 9,
+   "arquivos": 11,
    "testes": 0,
-   "linhas": 1838,
+   "linhas": 2112,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 9,
+   "componentes": 11,
    "hooks_locais": [
     "useAuth",
     "useCurrentWorkspace"
@@ -1994,7 +1997,9 @@
    ],
    "flags": [],
    "papeis": [
-    "button"
+    "button",
+    "img",
+    "status"
    ],
    "diretos": {
     "edges": [
@@ -5963,7 +5968,7 @@
    "modulo": "pages",
    "arquivos": 139,
    "testes": 0,
-   "linhas": 55491,
+   "linhas": 55503,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -6904,7 +6909,7 @@
    "modulo": "services",
    "arquivos": 155,
    "testes": 1,
-   "linhas": 34261,
+   "linhas": 34362,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

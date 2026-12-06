@@ -2079,6 +2079,19 @@
    "src/components/ui/textarea.tsx",
    "src/services/ragPipelineService.ts"
   ],
+  "src/components/knowledge/RagVersionControl.tsx": [
+   "src/components/knowledge/RealtimeVectorCharts.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/services/knowledgeService.ts"
+  ],
+  "src/components/knowledge/RealtimeVectorCharts.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/lib/utils.ts",
+   "src/services/knowledgeService.ts"
+  ],
   "src/components/knowledge/RichEditor.tsx": [
    "src/components/ui/button.tsx"
   ],
@@ -5342,6 +5355,7 @@
    "src/components/knowledge/IngestionLogsPanel.tsx",
    "src/components/knowledge/KnowledgeBaseDetail.tsx",
    "src/components/knowledge/RagRerankTestDialog.tsx",
+   "src/components/knowledge/RagVersionControl.tsx",
    "src/components/knowledge/VectorSearchResults.tsx",
    "src/components/rbac/index.ts",
    "src/components/shared/PageSkeleton.tsx",

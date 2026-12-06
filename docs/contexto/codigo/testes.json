@@ -2525,7 +2525,7 @@
   {
    "arquivo": "src/test/sem-maquete-conhecimento.test.tsx",
    "tipo": "unit",
-   "linhas": 42,
+   "linhas": 55,
    "testa": [],
    "casos": 4
   },

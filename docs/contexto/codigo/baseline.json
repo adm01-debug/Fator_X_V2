@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "524bfa0b03236e6a73d1a7087c7d728ffa6031f1",
+  "commit": "c89ba9e10300b73c4f6d33473ed182385798b2e6",
   "branch": "main",
-  "data_commit": "2026-12-05T21:48:14-03:00",
+  "data_commit": "2026-12-05T23:54:07-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c89ba9e",
+    "data": "2026-12-05",
+    "assunto": "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)"
+   },
    {
     "sha": "524bfa0",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "0b0baf3",
     "data": "2026-12-03",
     "assunto": "fix(notebook): família notebook deixa de descartar o erro do banco (etapa 212) (#352)"
-   },
-   {
-    "sha": "f12ee66",
-    "data": "2026-12-03",
-    "assunto": "fix(help-center): resposta aceita sem thread resolvida deixa de virar sucesso (etapa 213) (#353)"
    }
   ],
-  "arquivos_mudados_7d": 780,
+  "arquivos_mudados_7d": 776,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -188,12 +188,12 @@
     "mudancas": 11
    },
    {
-    "pasta": "src/components/layout",
+    "pasta": "src/components/knowledge",
     "mudancas": 10
    },
    {
-    "pasta": "src/App.tsx",
-    "mudancas": 9
+    "pasta": "src/components/layout",
+    "mudancas": 10
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -230,6 +230,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 8
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 8
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 239
+    "commits": 240
    },
    {
     "autor": "dependabot[bot]",
@@ -310,15 +310,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2311,
-  "arquivos_codigo": 1651,
-  "linhas_codigo": 359344,
+  "arquivos_total": 2313,
+  "arquivos_codigo": 1653,
+  "linhas_codigo": 359744,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 120,
   "modulos": 74,
-  "componentes": 668,
+  "componentes": 670,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 294,
@@ -487,8 +487,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 563,
-   "linhas": 108273
+   "arquivos": 565,
+   "linhas": 108547
   },
   "src/config": {
    "arquivos": 10,
@@ -524,7 +524,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55491
+   "linhas": 55503
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -532,7 +532,7 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35610
+   "linhas": 35711
   },
   "src/stores": {
    "arquivos": 12,
@@ -540,7 +540,7 @@
   },
   "src/test": {
    "arquivos": 335,
-   "linhas": 42835
+   "linhas": 42848
   },
   "src/tests": {
    "arquivos": 2,
@@ -691,7 +691,7 @@
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 18,
-  "arquivos_acima_500_linhas": 110
+  "arquivos_acima_500_linhas": 111
  },
  "todos": [
   {

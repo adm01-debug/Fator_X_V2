@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 668,
+ "total": 670,
  "orfaos": 34,
  "nomes_duplicados": {
   "AddressCard": [
@@ -3850,6 +3850,34 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/knowledge/RagVersionControl.tsx",
+   "exports": [
+    "RagVersionControl"
+   ],
+   "export_default": null,
+   "linhas": 87,
+   "dominio": "components/knowledge",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/knowledge/RealtimeVectorCharts.tsx",
+   "exports": [
+    "RealtimeVectorCharts"
+   ],
+   "export_default": null,
+   "linhas": 187,
+   "dominio": "components/knowledge",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/knowledge/RichEditor.tsx",
    "exports": [
     "RichEditor"
@@ -7261,7 +7289,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 361,
+   "usado_por": 362,
    "orfao": false
   },
   {
@@ -7296,7 +7324,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 414,
+   "usado_por": 415,
    "orfao": false
   },
   {
@@ -7330,7 +7358,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 206,
+   "usado_por": 208,
    "orfao": false
   },
   {
@@ -7669,7 +7697,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 28,
+   "usado_por": 29,
    "orfao": false
   },
   {
@@ -9418,7 +9446,7 @@
     "KnowledgePage"
    ],
    "export_default": "KnowledgePage",
-   "linhas": 684,
+   "linhas": 696,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
