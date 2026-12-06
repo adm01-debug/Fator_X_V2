@@ -358,6 +358,14 @@
       "reason": "Executado pelo job 'Segredos' do .github/workflows/guards.yml (run node scripts/ci/gerar-matriz-edge-tabela.mjs --check). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
+      "id": "legacy-3f5c81b27ad04e19",
+      "kind": "legacy",
+      "files": ["scripts/llm-price-table.mjs"],
+      "manual": ["node", "scripts/llm-price-table.mjs"],
+      "triggers": ["manual"],
+      "reason": "Executado pelo job 'Artefatos gerados' do .github/workflows/guards.yml (run node scripts/llm-price-table.mjs --check). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
+    },
+    {
       "id": "legacy-7a86ab4bc10fbc89",
       "kind": "legacy",
       "files": ["scripts/ci/gerar-matriz-edge-tabela.unit.mjs"],
