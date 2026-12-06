@@ -462,6 +462,22 @@
       "reason": "Executado pelo job 'VerificaÃ§Ã£o unitÃ¡ria dos guards' do .github/workflows/guards.yml (run node --test scripts/ci/*.unit.mjs). Sem gatilho prÃ³prio; execuÃ§Ã£o manual controlada, o dispatcher nÃ£o executa esta operaÃ§Ã£o."
     },
     {
+      "id": "legacy-lint-gate-catraca",
+      "kind": "legacy",
+      "files": ["scripts/lint-gate.mjs"],
+      "manual": ["node", "scripts/lint-gate.mjs", "eslint-report.json"],
+      "triggers": ["manual"],
+      "reason": "Gate de supressoes do ESLint por par (regra, arquivo), com catraca. Roda manualmente sobre o relatorio JSON e e o passo a ligar no ci.yml; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-lint-gate-catraca-unit",
+      "kind": "legacy",
+      "files": ["scripts/lint-gate.unit.mjs"],
+      "manual": ["node", "--test", "scripts/lint-gate.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste unitario do scripts/lint-gate.mjs: baseline fecha, supressao nova em arquivo conhecido reprova, supressao nova em arquivo sem baseline reprova, remocao passa."
+    },
+    {
       "id": "legacy-b870486fd78304fd",
       "kind": "legacy",
       "files": ["scripts/ci/typecheck-ratchet.mjs"],
