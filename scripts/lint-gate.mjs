@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASELINE = join(RAIZ, 'lint-suppressions-baseline.json');
+const BASELINE = join(RAIZ, 'scripts/ci/lint-suppressions-baseline.json');
 
 const [relatorioPath, ...flags] = process.argv.slice(2);
 if (!relatorioPath) {

@@ -31,7 +31,7 @@ function rodar(caminho) {
   }
 }
 
-const baseline = JSON.parse(readFileSync(join(RAIZ, 'lint-suppressions-baseline.json'), 'utf8'));
+const baseline = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'ci', 'lint-suppressions-baseline.json'), 'utf8'));
 const [regra] = Object.keys(baseline.regras);
 const [arquivo, limite] = Object.entries(baseline.regras[regra])[0];
 

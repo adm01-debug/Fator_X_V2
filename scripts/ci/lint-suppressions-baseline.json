@@ -1,7 +1,7 @@
 {
   "eslint": "9.32.0",
-  "comando": "npx eslint src/ --ext .ts,.tsx -f json",
-  "total": 124,
+  "comando": "npx eslint src supabase/functions scripts e2e tests --ext .ts,.tsx -f json",
+  "total": 229,
   "regras": {
     "@typescript-eslint/no-explicit-any": {
       "src/components/metrics/EmbeddingCoverageCard.tsx": 3,
@@ -9,7 +9,33 @@
       "src/pages/AIStudioPage.tsx": 1,
       "src/pages/SmolagentPage.tsx": 1,
       "src/stores/oracleStore.ts": 2,
-      "src/types/dbRow.ts": 1
+      "src/types/dbRow.ts": 1,
+      "supabase/functions/_shared/chaos.ts": 3,
+      "supabase/functions/_shared/skills.ts": 3,
+      "supabase/functions/_shared/validation.ts": 1,
+      "supabase/functions/a2a-server/index.ts": 1,
+      "supabase/functions/agent-workflow-runner/index.ts": 10,
+      "supabase/functions/browser-agent-run/index.ts": 4,
+      "supabase/functions/cerebro-brain/index.ts": 1,
+      "supabase/functions/cerebro-query/index.ts": 5,
+      "supabase/functions/code-interpreter-execute/index.ts": 1,
+      "supabase/functions/computer-use-execute/index.ts": 2,
+      "supabase/functions/datahub-query/index.ts": 15,
+      "supabase/functions/eval-judge/index.ts": 1,
+      "supabase/functions/global-search/index.ts": 7,
+      "supabase/functions/graph-execute/index.ts": 1,
+      "supabase/functions/hf-autotrain/index.ts": 8,
+      "supabase/functions/llm-gateway/index.ts": 8,
+      "supabase/functions/openclaw-webhook/index.ts": 1,
+      "supabase/functions/oracle-council/index.ts": 5,
+      "supabase/functions/rag-ingest/index.ts": 3,
+      "supabase/functions/test-runner/contract_test.ts": 3,
+      "supabase/functions/test-runner/index.ts": 1,
+      "supabase/functions/test-runner/versioning_contract_test.ts": 17,
+      "supabase/functions/voice-synthesize/index.ts": 4,
+      "supabase/functions/voice-transcribe/index.ts": 1,
+      "supabase/functions/webhook-receiver/index.ts": 1,
+      "supabase/functions/workflow-engine-v2/index.ts": 7
     },
     "jsx-a11y/anchor-has-content": {
       "src/components/ui/pagination.tsx": 1
@@ -44,18 +70,9 @@
       "src/pages/DashboardPage.tsx": 1
     },
     "no-console": {
-      "src/lib/signedUrlCache.ts": 1
-    },
-    "no-control-regex": {
-      "src/lib/promptAutoFixers.ts": 1,
-      "src/lib/skills/attribution.ts": 2,
-      "src/lib/skills/promptSimulation.ts": 2,
-      "src/lib/skills/thresholdCalibration.ts": 1,
-      "src/lib/validations/promptSanitizer.ts": 1,
-      "src/services/templateSkillLinkService.ts": 1,
-      "src/services/vaultSyncService.ts": 1,
-      "src/test/curation-csv.test.ts": 1,
-      "src/test/skill-attribution.test.ts": 1
+      "e2e/helpers/a11y.ts": 1,
+      "src/lib/signedUrlCache.ts": 1,
+      "tests/rls/personas.test.ts": 1
     },
     "react-hooks/exhaustive-deps": {
       "src/components/agent-builder/AgentPlayground.tsx": 1,
