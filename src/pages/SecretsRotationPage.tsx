@@ -78,7 +78,7 @@ export default function SecretsRotationPage() {
       if (!workspaceId) return;
       const r = await refreshSecretsStatus(workspaceId);
       toast.success(`${r.marked_overdue} em atraso, ${r.marked_pending} a vencer em 7 dias`);
-      load(workspaceId);
+      if (workspaceId) load(workspaceId);
     } catch {
       toast.error("Falha ao atualizar status");
     }
@@ -121,7 +121,7 @@ export default function SecretsRotationPage() {
       setRotateSecret(null);
       setRotateNotes("");
       setRotateReason("scheduled");
-      load(workspaceId);
+      if (workspaceId) load(workspaceId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erro";
       toast.error(`Falha: ${msg}`);
@@ -133,7 +133,7 @@ export default function SecretsRotationPage() {
     try {
       await markSecretRetired(secret.id);
       toast.success("Secret aposentado");
-      load(workspaceId);
+      if (workspaceId) load(workspaceId);
     } catch {
       toast.error("Falha ao aposentar");
     }
