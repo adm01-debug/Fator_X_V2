@@ -76,7 +76,7 @@ function classifyZodCode(
   if (!code) return 'unknown';
   if (code === 'too_small') {
     // zod usa "too_small" tanto para string vazia quanto curta — diferenciamos pela presença de texto
-    return isEmpty ? 'required' : 'too_small';
+    return 'too_small';
   }
   if (code === 'too_big') return 'too_big';
   if (code === 'invalid_type') return 'invalid_type';

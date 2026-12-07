@@ -144,7 +144,7 @@ function buildSuccessInsight(
 
   if (worsened && errDelta > 0) {
     causes.push({
-      headline: `${errDelta > 0 ? '+' : ''}${errDelta} erro${Math.abs(errDelta) !== 1 ? 's' : ''} em valor absoluto`,
+      headline: `${errDelta} erro${Math.abs(errDelta) !== 1 ? 's' : ''} em valor absoluto`,
       detail: `A taxa de erro passou de ${prevRate.toFixed(2)}% para ${curRate.toFixed(2)}% — ${curErr.length} traces com nível error/critical no período atual.`,
       tone: 'negative',
     });
