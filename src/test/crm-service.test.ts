@@ -52,6 +52,10 @@ import {
   summarizeDeals,
   syncFromBitrix24,
   formatCurrency,
+  updateContact,
+  softDeleteContact,
+  updateCompany,
+  softDeleteCompany,
   type CrmDeal,
   type CrmStage,
 } from '@/services/crmService';
@@ -243,5 +247,40 @@ describe('propagação de erro nas leituras', () => {
     await expect(listDeals()).rejects.toMatchObject({
       message: 'permission denied for table crm_deals',
     });
+  });
+});
+
+describe('edição e exclusão de contatos e empresas', () => {
+  it('softDeleteContact e softDeleteCompany marcam deleted_at sem apagar a linha', async () => {
+    db.setResult({ data: null, error: null });
+
+    await softDeleteContact('c1');
+    await softDeleteCompany('k1');
+
+    const payloads = db.calls.update.mock.calls.map(([payload]) => payload as Record<string, unknown>);
+    expect(payloads).toHaveLength(2);
+    for (const payload of payloads) {
+      expect(Object.keys(payload)).toEqual(['deleted_at']);
+      expect(typeof payload.deleted_at).toBe('string');
+    }
+    expect(db.calls.delete).not.toHaveBeenCalled();
+  });
+
+  it('updateContact e updateCompany aplicam o patch na linha certa', async () => {
+    db.setResult({ data: null, error: null });
+
+    await updateContact('c1', { full_name: 'Ana Souza', opted_out: true });
+    await updateCompany('k1', { name: 'Acme Ltda' });
+
+    expect(db.calls.update).toHaveBeenCalledWith({ full_name: 'Ana Souza', opted_out: true });
+    expect(db.calls.update).toHaveBeenCalledWith({ name: 'Acme Ltda' });
+    expect(db.calls.eq).toHaveBeenCalledWith('id', 'c1');
+    expect(db.calls.eq).toHaveBeenCalledWith('id', 'k1');
+  });
+
+  it('exclusão de contato propaga erro do PostgREST em vez de fingir sucesso', async () => {
+    db.setTableResult('crm_contacts', { data: null, error: { message: 'rls negou' } });
+
+    await expect(softDeleteContact('c1')).rejects.toBeTruthy();
   });
 });

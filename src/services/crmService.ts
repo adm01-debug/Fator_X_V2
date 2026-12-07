@@ -400,6 +400,25 @@ export async function createContact(
   return data as CrmContact;
 }
 
+export async function updateContact(id: string, patch: Partial<CrmContact>): Promise<void> {
+  const { error } = await supabaseExternal.from('crm_contacts').update(asJson(patch)).eq('id', id);
+  if (error) {
+    logger.error('updateContact failed', { error: error.message });
+    throw error;
+  }
+}
+
+export async function softDeleteContact(id: string): Promise<void> {
+  const { error } = await supabaseExternal
+    .from('crm_contacts')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    logger.error('softDeleteContact failed', { error: error.message });
+    throw error;
+  }
+}
+
 export async function createCompany(
   input: Pick<CrmCompany, 'name'> & Partial<Omit<CrmCompany, 'id' | 'workspace_id'>>,
 ): Promise<CrmCompany> {
@@ -416,8 +435,26 @@ export async function createCompany(
   return normalizeCompany(data as Record<string, unknown>);
 }
 
-// ═══ Timeline ═══
+export async function updateCompany(id: string, patch: Partial<CrmCompany>): Promise<void> {
+  const { error } = await supabaseExternal.from('crm_companies').update(asJson(patch)).eq('id', id);
+  if (error) {
+    logger.error('updateCompany failed', { error: error.message });
+    throw error;
+  }
+}
 
+export async function softDeleteCompany(id: string): Promise<void> {
+  const { error } = await supabaseExternal
+    .from('crm_companies')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    logger.error('softDeleteCompany failed', { error: error.message });
+    throw error;
+  }
+}
+
+// ═══ Timeline ═══
 export async function listActivities(
   ref: { dealId?: string; contactId?: string; companyId?: string },
   limit = 100,
