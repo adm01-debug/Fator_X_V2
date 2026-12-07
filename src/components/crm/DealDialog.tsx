@@ -265,7 +265,7 @@ export function DealDialog({
           <div className="space-y-2">
             <Label htmlFor="deal-stage">Estágio</Label>
             <Select value={stageId} onValueChange={setStageId}>
-              <SelectTrigger id="deal-stage">
+              <SelectTrigger id="deal-stage" aria-label="Estágio do negócio">
                 <SelectValue
                   placeholder={stageOptions.length ? 'Selecione' : 'Crie o funil padrão'}
                 />
@@ -283,7 +283,7 @@ export function DealDialog({
           <div className="space-y-2">
             <Label htmlFor="deal-status">Situação</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as DealStatus)}>
-              <SelectTrigger id="deal-status">
+              <SelectTrigger id="deal-status" aria-label="Situação do negócio">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -309,7 +309,7 @@ export function DealDialog({
           <div className="space-y-2">
             <Label htmlFor="deal-company">Empresa</Label>
             <Select value={companyId} onValueChange={setCompanyId}>
-              <SelectTrigger id="deal-company">
+              <SelectTrigger id="deal-company" aria-label="Empresa do negócio">
                 <SelectValue placeholder="Nenhuma" />
               </SelectTrigger>
               <SelectContent>
@@ -326,7 +326,7 @@ export function DealDialog({
           <div className="space-y-2">
             <Label htmlFor="deal-contact">Contato</Label>
             <Select value={contactId} onValueChange={setContactId}>
-              <SelectTrigger id="deal-contact">
+              <SelectTrigger id="deal-contact" aria-label="Contato do negócio">
                 <SelectValue placeholder="Nenhum" />
               </SelectTrigger>
               <SelectContent>

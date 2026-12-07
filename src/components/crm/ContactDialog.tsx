@@ -184,7 +184,7 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
           <div className="space-y-2">
             <Label htmlFor="contact-company">Empresa</Label>
             <Select value={companyId} onValueChange={setCompanyId}>
-              <SelectTrigger id="contact-company">
+              <SelectTrigger id="contact-company" aria-label="Empresa do contato">
                 <SelectValue placeholder="Nenhuma" />
               </SelectTrigger>
               <SelectContent>

@@ -188,7 +188,7 @@ export function CompanyDialog({ open, onOpenChange, company }: CompanyDialogProp
           <div className="space-y-2">
             <Label htmlFor="company-size">Porte</Label>
             <Select value={sizeBand} onValueChange={setSizeBand}>
-              <SelectTrigger id="company-size">
+              <SelectTrigger id="company-size" aria-label="Porte da empresa">
                 <SelectValue placeholder="Não informado" />
               </SelectTrigger>
               <SelectContent>
