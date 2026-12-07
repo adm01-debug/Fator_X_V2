@@ -686,13 +686,13 @@
   },
   {
    "modulo": "components/agents",
-   "arquivos": 104,
+   "arquivos": 103,
    "testes": 3,
-   "linhas": 30242,
+   "linhas": 30060,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 86,
+   "componentes": 85,
    "hooks_locais": [
     "useAgent",
     "useAgentSLOTargets",
@@ -1471,13 +1471,13 @@
   },
   {
    "modulo": "components/datahub",
-   "arquivos": 22,
+   "arquivos": 20,
    "testes": 0,
-   "linhas": 5096,
+   "linhas": 4595,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 22,
+   "componentes": 20,
    "hooks_locais": [
     "useDebounce"
    ],
@@ -3166,45 +3166,6 @@
    ]
   },
   {
-   "modulo": "components/sandbox",
-   "arquivos": 4,
-   "testes": 0,
-   "linhas": 524,
-   "itens_menu": [],
-   "telas": [],
-   "rotas_http": [],
-   "componentes": 4,
-   "hooks_locais": [],
-   "hooks_definidos": [],
-   "edges": [],
-   "tabelas": [],
-   "rpcs": [],
-   "buckets": [],
-   "canais_realtime": [],
-   "env": [],
-   "flags": [],
-   "papeis": [
-    "button",
-    "group",
-    "radio",
-    "radiogroup"
-   ],
-   "diretos": {
-    "edges": [],
-    "tabelas": [],
-    "rpcs": []
-   },
-   "importado_por_outros_modulos": [],
-   "depende_de_modulos": [
-    "components/ui",
-    "components/workflows",
-    "lib"
-   ],
-   "pacotes_externos": [
-    "lucide-react"
-   ]
-  },
-  {
    "modulo": "components/search",
    "arquivos": 1,
    "testes": 0,
@@ -3470,13 +3431,13 @@
   },
   {
    "modulo": "components/shared",
-   "arquivos": 44,
+   "arquivos": 42,
    "testes": 0,
-   "linhas": 4570,
+   "linhas": 4350,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 40,
+   "componentes": 38,
    "hooks_locais": [
     "useAgentDrilldownStore",
     "useAuth",
@@ -4167,7 +4128,6 @@
     "components/rbac",
     "components/replay",
     "components/routing",
-    "components/sandbox",
     "components/search",
     "components/security",
     "components/settings",
@@ -4261,7 +4221,7 @@
    "modulo": "components/workflows",
    "arquivos": 16,
    "testes": 0,
-   "linhas": 3382,
+   "linhas": 3453,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4336,7 +4296,6 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/sandbox",
     "hooks",
     "pages"
    ],
@@ -4772,6 +4731,7 @@
     "button",
     "combobox",
     "dialog",
+    "img",
     "searchbox",
     "system",
     "textbox",
@@ -5471,7 +5431,6 @@
     "components/openclaw",
     "components/oracle",
     "components/prompts",
-    "components/sandbox",
     "components/security",
     "components/settings",
     "components/shared",
@@ -7946,7 +7905,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 341,
+   "testes": 343,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

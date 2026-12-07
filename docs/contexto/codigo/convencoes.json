@@ -6,7 +6,7 @@
    "src/pages (138)"
   ],
   "componentes": [
-   "src/components (527)",
+   "src/components (518)",
    "src/pages (139)",
    "src/App.tsx (1)"
   ],
@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (348)",
+   "co-localizado (*.test) (350)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (670)"
+  ".tsx (661)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)",
    "fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)",
    "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)",
    "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)",
-   "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)",
-   "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)"
+   "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

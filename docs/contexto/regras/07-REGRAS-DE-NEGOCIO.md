@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8a54fbac6b` · branch `main` · 2026-12-07 07:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a0d44e7892` · branch `main` · 2026-12-07 07:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1293,7 +1293,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `answered` | escreve | `supabase/functions/whatsapp-router/index.ts` |
 | `status` | `approved` | compara | `src/lib/skills/observability.ts`<br>`src/pages/ChangeManagementPage.tsx` |
 | `status` | `aprovado` | compara | `src/lib/skills/observability.ts` |
-| `status` | `archived` | compara, escreve | `src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/pages/IRPlaybooksPage.tsx`<br>… +3 |
+| `status` | `archived` | compara, escreve | `src/components/agents/AgentCard.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/pages/IRPlaybooksPage.tsx`<br>`src/services/agentsService.ts`<br>… +2 |
 | `status` | `atencao` | compara | `src/lib/skills/calibrationGovernance.ts` |
 | `status` | `auto_rejected` | compara | `src/pages/SkillHarvestPage.tsx` |
 | `status` | `available` | compara, escreve | `src/components/settings/HuggingFaceTab.tsx`<br>`src/services/connectorRegistryService.ts`<br>`src/services/presets/connectorPresets.ts` |
@@ -1305,7 +1305,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `canceled` | escreve | `supabase/functions/notebook-podcast-generate/index.ts` |
 | `status` | `cancelled` | compara, escreve | `src/components/super-cerebro/DocumentUploadTab.tsx`<br>`src/services/batchProcessorService.ts`<br>`src/services/documentIngestionService.ts`<br>`src/services/notificationEngineService.ts`<br>`supabase/functions/browser-agent-run/index.ts`<br>… +2 |
 | `status` | `closed` | compara | `src/pages/RiskRegisterPage.tsx`<br>`supabase/migrations/20260418134141_767d2a2b-4edb-4e37-9a3e-59845e843de2.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agent-builder/modules/ObservabilityModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/sandbox/SandboxOutputTab.tsx`<br>… +42 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agent-builder/modules/ObservabilityModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>… +41 |
 | `status` | `compliant` | compara | `src/components/security/ComplianceFrameworks.tsx` |
 | `status` | `concluido` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `connected` | compara, escreve | `src/components/automation/ConnectorRegistryPanel.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/integrations/MCPServerManager.tsx`<br>`src/components/settings/MCPServersPanel.tsx`<br>`src/lib/mcp/mcpClient.ts`<br>… +8 |
@@ -1318,13 +1318,13 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `delivered` | compara, escreve | `src/components/shared/NotificationBell.tsx`<br>`src/hooks/useNotifications.ts`<br>`src/services/notificationEngineService.ts` |
 | `status` | `denied` | compara | `src/components/admin/AuditTrailPanel.tsx`<br>`src/services/lgpdGovernanceService.ts` |
 | `status` | `deployed` | escreve | `src/components/agent-builder/modules/DeployModule.tsx` |
-| `status` | `deprecated` | compara | `src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/shared/NotificationsDrawer.tsx` |
+| `status` | `deprecated` | compara | `src/components/agents/AgentCard.tsx`<br>`src/components/shared/NotificationsDrawer.tsx` |
 | `status` | `desconhecido` | escreve | `src/lib/skills/promptEvidenceLedger.ts` |
 | `status` | `discarded` | compara | `src/services/retryEngineService.ts` |
 | `status` | `disconnected` | compara, escreve | `src/components/datahub/ConnectionCard.tsx`<br>`src/components/integrations/MCPServerManager.tsx`<br>`supabase/functions/openclaw-webhook/index.ts` |
 | `status` | `done` | compara, escreve | `src/pages/AgentDebuggerPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>`src/services/postmortemService.ts` |
 | `status` | `down` | compara, escreve | `src/components/shared/SystemHealthBanner.tsx`<br>`src/services/healthService.ts`<br>`supabase/functions/health-check/index.ts` |
-| `status` | `draft` | compara, escreve | `src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/agents/CreateAgentWizard.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>… +17 |
+| `status` | `draft` | compara, escreve | `src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/components/agents/AgentCard.tsx`<br>`src/components/agents/CreateAgentWizard.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>… +16 |
 | `status` | `ended` | compara, escreve | `src/pages/VoiceAgentsPage.tsx`<br>`supabase/functions/voice-session/index.ts` |
 | `status` | `err` | escreve | `src/components/integrations/Bitrix24ApiTester.tsx` |
 | `status` | `erro` | compara | `src/lib/skills/observability.ts` |
@@ -1332,7 +1332,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `executando` | compara | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | `status` | `expired` | compara, escreve | `src/components/automation/CredentialVaultPanel.tsx`<br>`src/pages/FreezeWindowsPage.tsx`<br>`src/services/credentialVaultService.ts` |
 | `status` | `fail` | compara, escreve | `src/services/evaluationsService.ts` |
-| `status` | `failed` | compara, escreve | `src/components/admin/AuditTrailPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>… +40 |
+| `status` | `failed` | compara, escreve | `src/components/admin/AuditTrailPanel.tsx`<br>`src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agent-builder/modules/EvalsModule.tsx`<br>`src/components/agent-builder/modules/OrchestratorModule.tsx`<br>`src/components/agent-builder/modules/TestingModule.tsx`<br>… +39 |
 | `status` | `falhou` | compara | `src/components/skills/SkillReclassifyDialog.tsx`<br>`src/lib/skills/queueFailureSummary.ts` |
 | `status` | `false_positive` | compara | `src/pages/PentestFindingsPage.tsx`<br>`src/services/pentestService.ts` |
 | `status` | `fixed` | compara, escreve | `src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/VulnerabilitiesPage.tsx`<br>`src/services/pentestService.ts` |
@@ -1353,7 +1353,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `misconfigured` | escreve | `src/services/openclawDeployService.ts` |
 | `status` | `missing` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/lib/promptSectionLocator.ts` |
 | `status` | `modified` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx` |
-| `status` | `monitoring` | compara | `src/components/agents/AgentCard.tsx`<br>`src/components/agents/AgentCardGrid.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>`src/components/dashboard/DashboardInsight.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>… +1 |
+| `status` | `monitoring` | compara | `src/components/agents/AgentCard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>`src/components/dashboard/DashboardInsight.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/pages/DashboardPage.tsx` |
 | `status` | `new` | escreve | `supabase/functions/test-runner/versioning_contract_test.ts` |
 | `status` | `no_budget` | escreve | `src/services/billingService.ts` |
 | `status` | `noop` | compara, escreve | `src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`supabase/functions/doc-rechunk/index.ts` |
@@ -4024,7 +4024,6 @@ _nenhum item encontrado_
 | Query falhou: ${msg} | `src/components/datahub/DataHubQueryBuilderTab.tsx` |
 | ${db.name} ainda hibernado — tente novamente em alguns minutos | `src/components/datahub/HibernatedDatabasesPanel.tsx` |
 | Erro: ${e instanceof Error ? e.message : String(e)} | `src/components/datahub/InlineEditCell.tsx` |
-| Erro ao salvar: ${e instanceof Error ? e.message : String(e)} | `src/components/datahub/RecordFieldRenderers.tsx` |
 | Erro ao salvar: ${e instanceof Error ? e.message : String(e)} | `src/components/datahub/RecordSubComponents.tsx` |
 | Erro:  | `src/components/deployments/ApprovalQueuePanel.tsx` |
 | Selecione um agente antes de implantar. | `src/components/deployments/DeploymentWizard.tsx` |
@@ -4110,7 +4109,8 @@ _nenhum item encontrado_
 | ${rejected.length} skill(s) não entraram neste lote | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | ; import { Sparkles, Bot, Loader2, AlertTriangle, Scissors } from  | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | Erro ao adicionar skill | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| … +611 linhas — lista completa em `context.json` | |
+| Erro ao adicionar skills | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
+| … +610 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4149,7 +4149,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3952 testes em 364 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3959 testes em 366 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4453,7 +4453,7 @@ _nenhum item encontrado_
 | `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
-| … +64 linhas — lista completa em `context.json` | | |
+| … +66 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4504,7 +4504,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/datahub/HibernatedDatabasesPanel.tsx` |
 | `invoke(` | `src/components/datahub/InlineEditCell.tsx` |
 | `invoke(` | `src/components/datahub/RecordDetail.tsx` |
-| `invoke(` | `src/components/datahub/RecordFieldRenderers.tsx` |
 | `invoke(` | `src/components/datahub/RecordSubComponents.tsx` |
 | `sendWhatsAppMessage` | `src/components/deployments/WhatsAppSendDialog.tsx` |
 | `invoke(` | `src/components/metrics/EmbeddingCoverageCard.tsx` |

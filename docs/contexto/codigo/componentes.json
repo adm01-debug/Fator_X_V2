@@ -1,68 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 670,
- "orfaos": 32,
+ "total": 661,
+ "orfaos": 22,
  "nomes_duplicados": {
-  "AddressCard": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
   "CommandPalette": [
    "src/components/shared/CommandPalette.tsx",
    "src/components/super-cerebro/CommandPalette.tsx"
-  ],
-  "CrossDbResults": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "EmailList": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "EmptySecondary": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
   ],
   "EmptyState": [
    "src/components/agent-builder/ui/EmptyState.tsx",
    "src/components/shared/EmptyState.tsx"
   ],
-  "FieldValue": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "GenericSecondaryCard": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "GroupMembers": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "MessagesTimeline": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "PhoneList": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "SECONDARY_LABELS": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
-  "SECONDARY_RENDERERS": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
-  ],
   "SliderField": [
    "src/components/agent-builder/ui/SliderField.tsx",
    "src/components/workflows/sandbox/SandboxFields.tsx"
-  ],
-  "SupplierScoreCard": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
   ],
   "Toaster": [
    "src/components/ui/sonner.tsx",
@@ -71,10 +23,6 @@
   "ToggleField": [
    "src/components/agent-builder/ui/ToggleField.tsx",
    "src/components/workflows/sandbox/SandboxFields.tsx"
-  ],
-  "VendorCard": [
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/datahub/RecordSubComponents.tsx"
   ]
  },
  "componentes": [
@@ -972,20 +920,6 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/agents/AgentCardGrid.tsx",
-   "exports": [
-    "AgentCardGrid"
-   ],
-   "export_default": null,
-   "linhas": 182,
-   "dominio": "components/agents",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/agents/AgentCardViewer.tsx",
@@ -3249,20 +3183,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/datahub/DataHubStats.tsx",
-   "exports": [
-    "DataHubStats"
-   ],
-   "export_default": null,
-   "linhas": 40,
-   "dominio": "components/datahub",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/datahub/DataHubSyncTab.tsx",
    "exports": [
     "DataHubSyncTab"
@@ -3370,34 +3290,6 @@
    ],
    "usado_por": 1,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/datahub/RecordFieldRenderers.tsx",
-   "exports": [
-    "AddressCard",
-    "CrossDbResults",
-    "EmailList",
-    "EmptySecondary",
-    "FieldValue",
-    "GenericSecondaryCard",
-    "GroupMembers",
-    "MessagesTimeline",
-    "PhoneList",
-    "SECONDARY_LABELS",
-    "SECONDARY_RENDERERS",
-    "SupplierScoreCard",
-    "VendorCard"
-   ],
-   "export_default": null,
-   "linhas": 461,
-   "dominio": "components/datahub",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [
-    "datahub-query"
-   ],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/datahub/RecordSubComponents.tsx",
@@ -4565,64 +4457,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/sandbox/SandboxConfigTab.tsx",
-   "exports": [
-    "RUNTIME_OPTIONS",
-    "SECURITY_LEVEL_COLORS",
-    "SandboxConfigTab"
-   ],
-   "export_default": null,
-   "linhas": 168,
-   "dominio": "components/sandbox",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
-   "arquivo": "src/components/sandbox/SandboxExecuteTab.tsx",
-   "exports": [
-    "SandboxExecuteTab"
-   ],
-   "export_default": null,
-   "linhas": 112,
-   "dominio": "components/sandbox",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
-   "arquivo": "src/components/sandbox/SandboxOutputTab.tsx",
-   "exports": [
-    "SandboxOutputTab"
-   ],
-   "export_default": null,
-   "linhas": 73,
-   "dominio": "components/sandbox",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
-   "arquivo": "src/components/sandbox/SandboxSecurityTab.tsx",
-   "exports": [
-    "SandboxSecurityTab"
-   ],
-   "export_default": null,
-   "linhas": 171,
-   "dominio": "components/sandbox",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/search/VisualSearchButton.tsx",
    "exports": [
     "VisualSearchButton"
@@ -5063,20 +4897,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/shared/CitationRenderer.tsx",
-   "exports": [
-    "CitationRenderer"
-   ],
-   "export_default": null,
-   "linhas": 129,
-   "dominio": "components/shared",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/shared/CommandPalette.tsx",
    "exports": [
     "CommandPalette"
@@ -5110,23 +4930,6 @@
    "edges": [],
    "usado_por": 2,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/shared/DashboardSkeleton.tsx",
-   "exports": [
-    "ChartCardSkeleton",
-    "DashboardSkeleton",
-    "ListCardSkeleton",
-    "MetricCardSkeleton"
-   ],
-   "export_default": null,
-   "linhas": 91,
-   "dominio": "components/shared",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/shared/DiffViewer.tsx",
@@ -5493,7 +5296,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 11,
+   "usado_por": 10,
    "orfao": false
   },
   {
@@ -7275,7 +7078,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 362,
+   "usado_por": 356,
    "orfao": false
   },
   {
@@ -7344,7 +7147,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 208,
+   "usado_por": 205,
    "orfao": false
   },
   {
@@ -7376,7 +7179,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 20,
+   "usado_por": 19,
    "orfao": false
   },
   {
@@ -7569,7 +7372,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 192,
+   "usado_por": 191,
    "orfao": false
   },
   {
@@ -7729,7 +7532,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 60,
+   "usado_por": 59,
    "orfao": false
   },
   {
@@ -7842,7 +7645,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 58,
+   "usado_por": 57,
    "orfao": false
   },
   {
@@ -8056,13 +7859,13 @@
     "CanvasMinimap"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 90,
    "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/workflows/sandbox/SandboxFields.tsx",
@@ -8090,8 +7893,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
-   "orfao": false
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/workflows/StepComparePanel.tsx",
@@ -8129,7 +7932,7 @@
     "WorkflowCanvas"
    ],
    "export_default": "WorkflowCanvas",
-   "linhas": 399,
+   "linhas": 437,
    "dominio": "components/workflows",
    "hooks_locais": [
     "useWorkflowStore"
@@ -8191,7 +7994,7 @@
     "WorkflowRunsHistory"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 102,
    "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],
@@ -8254,8 +8057,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",

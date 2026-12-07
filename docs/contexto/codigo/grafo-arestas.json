@@ -629,13 +629,6 @@
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
   ],
-  "src/components/agents/AgentCardGrid.tsx": [
-   "src/components/shared/StatusBadge.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/checkbox.tsx",
-   "src/integrations/supabase/types.ts",
-   "src/lib/a11y.ts"
-  ],
   "src/components/agents/AgentCardViewer.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -1817,14 +1810,6 @@
    "src/config/datahub-entities.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
-  "src/components/datahub/RecordFieldRenderers.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/input.tsx",
-   "src/config/datahub-columns.ts",
-   "src/config/datahub-entities.ts",
-   "src/integrations/supabase/externalClient.ts",
-   "src/types/dbRow.ts"
-  ],
   "src/components/datahub/RecordSubComponents.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/input.tsx",
@@ -2426,28 +2411,6 @@
    "src/services/bitrix24WebhookService.ts",
    "src/services/whatsappWebhookService.ts"
   ],
-  "src/components/sandbox/SandboxConfigTab.tsx": [
-   "src/components/workflows/SandboxExecutionPanel.tsx",
-   "src/lib/a11y.ts"
-  ],
-  "src/components/sandbox/SandboxExecuteTab.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/workflows/SandboxExecutionPanel.tsx"
-  ],
-  "src/components/sandbox/SandboxOutputTab.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/workflows/SandboxExecutionPanel.tsx"
-  ],
-  "src/components/sandbox/SandboxSecurityTab.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/workflows/SandboxExecutionPanel.tsx",
-   "src/lib/a11y.ts"
-  ],
   "src/components/search/VisualSearchButton.tsx": [
    "src/components/ui/button.tsx",
    "src/services/searchService.ts"
@@ -2637,9 +2600,6 @@
    "src/lib/agentService.ts",
    "src/services/chaosService.ts"
   ],
-  "src/components/shared/CitationRenderer.tsx": [
-   "src/components/ui/badge.tsx"
-  ],
   "src/components/shared/CommandPalette.tsx": [
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/command.tsx",
@@ -2649,9 +2609,6 @@
   ],
   "src/components/shared/ConfirmDialog.tsx": [
    "src/components/ui/alert-dialog.tsx"
-  ],
-  "src/components/shared/DashboardSkeleton.tsx": [
-   "src/components/ui/skeleton.tsx"
   ],
   "src/components/shared/EmptyState.tsx": [
    "src/components/ui/button.tsx"
@@ -3803,6 +3760,7 @@
    "src/types/dbRow.ts"
   ],
   "src/components/workflows/WorkflowCanvas.tsx": [
+   "src/components/workflows/CanvasMinimap.tsx",
    "src/components/workflows/nodes/index.ts",
    "src/lib/a11y.ts",
    "src/services/workflowsService.ts",
@@ -3836,6 +3794,8 @@
   "src/components/workflows/WorkflowRunsHistory.tsx": [
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/workflows/WorkflowTimeTravelPanel.tsx",
    "src/services/workflowsService.ts"
   ],
   "src/components/workflows/WorkflowScheduler.tsx": [

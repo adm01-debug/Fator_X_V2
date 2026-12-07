@@ -8803,6 +8803,8 @@
     "trace_events",
     "usage_records",
     "user_roles",
+    "workflow_checkpoints",
+    "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
     "workflow_steps",
@@ -8832,7 +8834,7 @@
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 54
+   "arquivos_puxados": 62
   }
  ],
  "rotas_http_backend": [

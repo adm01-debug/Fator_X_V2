@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1574)",
+   "TypeScript (1567)",
    "SQL (417)",
    "Markdown (152)",
    "JavaScript (87)",
@@ -1595,12 +1595,12 @@
     "ocorrencias": 62
    },
    {
-    "papel": "button",
+    "papel": "system",
     "ocorrencias": 43
    },
    {
-    "papel": "system",
-    "ocorrencias": 43
+    "papel": "button",
+    "ocorrencias": 41
    },
    {
     "papel": "status",
@@ -1616,15 +1616,15 @@
    },
    {
     "papel": "group",
-    "ocorrencias": 12
+    "ocorrencias": 11
    },
    {
     "papel": "radio",
-    "ocorrencias": 11
+    "ocorrencias": 9
    },
    {
     "papel": "radiogroup",
-    "ocorrencias": 11
+    "ocorrencias": 9
    },
    {
     "papel": "tab",
@@ -1655,12 +1655,12 @@
     "ocorrencias": 5
    },
    {
-    "papel": "region",
+    "papel": "img",
     "ocorrencias": 4
    },
    {
-    "papel": "img",
-    "ocorrencias": 3
+    "papel": "region",
+    "ocorrencias": 4
    },
    {
     "papel": "agent",

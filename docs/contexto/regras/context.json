@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8a54fbac6b9944ca98b29b2428fef9c534ea8f32",
+  "sha": "a0d44e7892d1adf9f8d9923f937c523d7e70017e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 07:10 UTC",
-  "files_total": 2334,
-  "code_files": 2082,
-  "code_lines": 408503
+  "generated_at": "2026-12-07 07:43 UTC",
+  "files_total": 2327,
+  "code_files": 2075,
+  "code_lines": 407269
  },
  "version": "1.3.2",
- "facts_hash": "8f9f6c6f271ee098",
+ "facts_hash": "2f8b517ab63601b5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 823,
-   ".tsx": 750,
+   ".tsx": 743,
    ".sql": 417,
    ".mjs": 80,
    ".js": 5,
@@ -61000,6 +61000,8 @@
      "trace_events",
      "usage_records",
      "user_roles",
+     "workflow_checkpoints",
+     "workflow_executions",
      "workflow_handoffs",
      "workflow_runs",
      "workflow_steps",
@@ -61018,7 +61020,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 53
+    "deps_count": 61
    },
    {
     "path": "/help/:slug, /help/:slug/:articleSlug",
@@ -65173,7 +65175,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 565,
+  "components_count": 556,
   "hooks": [
    {
     "name": "useContacts",
@@ -66164,8 +66166,8 @@
   },
   {
    "module": "src/components",
-   "files": 565,
-   "lines": 108489,
+   "files": 556,
+   "lines": 107133,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66337,7 +66339,6 @@
     "src/components/agent-builder/ui/index.ts",
     "src/components/agents/A2ARegistry.tsx",
     "src/components/agents/AgentCard.tsx",
-    "src/components/agents/AgentCardGrid.tsx",
     "src/components/agents/AgentCardViewer.tsx",
     "src/components/agents/CreateAgentWizard.tsx",
     "src/components/agents/RecentCurationsPanel.tsx",
@@ -66358,7 +66359,8 @@
     "src/components/agents/detail/RestoreChangelogEditor.tsx",
     "src/components/agents/detail/RestoreDiffPreview.tsx",
     "src/components/agents/detail/RestoreHistorySection.tsx",
-    "src/components/agents/detail/RestorePresetMenu.tsx"
+    "src/components/agents/detail/RestorePresetMenu.tsx",
+    "src/components/agents/detail/RestoreSummaryShare.tsx"
    ]
   },
   {
@@ -67411,8 +67413,8 @@
   },
   {
    "module": "src/test",
-   "files": 341,
-   "lines": 43355,
+   "files": 343,
+   "lines": 43477,
    "tables": [
     "chunks",
     "documents",
@@ -67528,6 +67530,7 @@
     "src/test/calibration-csv-export.test.ts",
     "src/test/calibration-governance.test.ts",
     "src/test/calibration-scale-partition.test.ts",
+    "src/test/canvas-minimap-montado.test.tsx",
     "src/test/catalogo-templates-banco.test.ts",
     "src/test/cerebro-service.test.ts",
     "src/test/chat-message-bubble.test.tsx",
@@ -67555,8 +67558,7 @@
     "src/test/cron-scheduler.test.ts",
     "src/test/curated-skills.test.ts",
     "src/test/curation-csv.test.ts",
-    "src/test/curation-feed-pagination.test.ts",
-    "src/test/curation-feed.test.ts"
+    "src/test/curation-feed-pagination.test.ts"
    ]
   },
   {
@@ -73015,7 +73017,6 @@
     "src/components/datahub/HibernatedDatabasesPanel.tsx",
     "src/components/datahub/InlineEditCell.tsx",
     "src/components/datahub/RecordDetail.tsx",
-    "src/components/datahub/RecordFieldRenderers.tsx",
     "src/components/datahub/RecordSubComponents.tsx",
     "src/services/datahubService.ts"
    ],
@@ -77810,10 +77811,6 @@
    {
     "file": "src/components/datahub/InlineEditCell.tsx",
     "msg": "Erro: ${e instanceof Error ? e.message : String(e)}"
-   },
-   {
-    "file": "src/components/datahub/RecordFieldRenderers.tsx",
-    "msg": "Erro ao salvar: ${e instanceof Error ? e.message : String(e)}"
    },
    {
     "file": "src/components/datahub/RecordSubComponents.tsx",
@@ -97438,36 +97435,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/agents/AgentCardGrid.tsx",
-    "field": "status",
-    "value": "production",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/agents/AgentCardGrid.tsx",
-    "field": "status",
-    "value": "monitoring",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/agents/AgentCardGrid.tsx",
-    "field": "status",
-    "value": "deprecated",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/agents/AgentCardGrid.tsx",
-    "field": "status",
-    "value": "archived",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/agents/AgentCardGrid.tsx",
-    "field": "status",
-    "value": "draft",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/agents/CreateAgentWizard.tsx",
     "field": "status",
     "value": "draft",
@@ -99247,30 +99214,6 @@
     "file": "src/components/routing/RoutingEventsMonitor.tsx",
     "field": "routing_status",
     "value": "pending",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/sandbox/SandboxOutputTab.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/sandbox/SandboxOutputTab.tsx",
-    "field": "status",
-    "value": "failed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/sandbox/SandboxOutputTab.tsx",
-    "field": "status",
-    "value": "timeout",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/sandbox/SandboxOutputTab.tsx",
-    "field": "status",
-    "value": "running",
     "kind": "compara"
    },
    {
@@ -114192,6 +114135,18 @@
     "name": "não quebra com data inválida"
    },
    {
+    "file": "src/test/canvas-minimap-montado.test.tsx",
+    "name": "WorkflowCanvas — minimapa"
+   },
+   {
+    "file": "src/test/canvas-minimap-montado.test.tsx",
+    "name": "não renderiza o minimapa com o canvas vazio"
+   },
+   {
+    "file": "src/test/canvas-minimap-montado.test.tsx",
+    "name": "renderiza o minimapa quando existe pelo menos um nó"
+   },
+   {
     "file": "src/test/catalogo-templates-banco.test.ts",
     "name": "enrichTemplate com linha de agent_templates"
    },
@@ -126520,6 +126475,22 @@
     "name": "each node has label, icon, and color"
    },
    {
+    "file": "src/test/workflow-runs-timeline.test.tsx",
+    "name": "WorkflowRunsHistory — timeline de execução"
+   },
+   {
+    "file": "src/test/workflow-runs-timeline.test.tsx",
+    "name": "mostra o botão de timeline em cada execução"
+   },
+   {
+    "file": "src/test/workflow-runs-timeline.test.tsx",
+    "name": "abre o painel de time-travel com o id da execução clicada"
+   },
+   {
+    "file": "src/test/workflow-runs-timeline.test.tsx",
+    "name": "fecha o painel ao clicar de novo"
+   },
+   {
     "file": "src/test/workflow-steps-salvamento.test.ts",
     "name": "saveWorkflow — falha nas etapas não pode virar sucesso"
    },
@@ -127729,10 +127700,6 @@
    },
    {
     "file": "src/components/datahub/RecordDetail.tsx",
-    "call": "invoke("
-   },
-   {
-    "file": "src/components/datahub/RecordFieldRenderers.tsx",
     "call": "invoke("
    },
    {
@@ -143609,7 +143576,6 @@
       "compara:src/components/automation/ExecutionTimelineDialog.tsx",
       "compara:src/components/oracle/OracleComparisonPanel.tsx",
       "compara:src/components/replay/ForkHistoryPanel.tsx",
-      "compara:src/components/sandbox/SandboxOutputTab.tsx",
       "compara:src/components/super-cerebro/notebook/PodcastPanel.tsx",
       "compara:src/components/workflows/SandboxExecutionPanel.tsx",
       "compara:src/components/workflows/WorkflowRunsHistory.tsx",
@@ -143777,7 +143743,6 @@
      "production": [
       "compara:src/components/agent-builder/modules/DeployModule.tsx",
       "compara:src/components/agents/AgentCard.tsx",
-      "compara:src/components/agents/AgentCardGrid.tsx",
       "compara:src/components/agents/traces/AgentContextPanel.tsx",
       "compara:src/components/billing/CostOptimizationPanel.tsx",
       "compara:src/components/dashboard/DashboardInsight.tsx",
@@ -143792,7 +143757,6 @@
      "completed": [
       "compara:src/components/agent-builder/modules/EvalsModule.tsx",
       "compara:src/components/agent-builder/modules/OrchestratorModule.tsx",
-      "compara:src/components/sandbox/SandboxOutputTab.tsx",
       "compara:src/components/shared/NotificationsDrawer.tsx",
       "compara:src/components/workflows/SandboxExecutionPanel.tsx",
       "compara:src/components/workflows/WorkflowHandoffVisualizer.tsx",
@@ -143847,7 +143811,6 @@
       "compara:src/components/agent-builder/modules/ObservabilityModule.tsx",
       "compara:src/components/automation/ExecutionTimelineDialog.tsx",
       "compara:src/components/oracle/OracleComparisonPanel.tsx",
-      "compara:src/components/sandbox/SandboxOutputTab.tsx",
       "compara:src/components/workflows/SandboxExecutionPanel.tsx",
       "compara:src/components/workflows/WorkflowCanvas.tsx",
       "compara:src/hooks/useAgentExperiments.ts",
@@ -143906,7 +143869,6 @@
      "draft": [
       "compara:src/components/agent-builder/modules/ExperimentsModule.tsx",
       "compara:src/components/agents/AgentCard.tsx",
-      "compara:src/components/agents/AgentCardGrid.tsx",
       "compara:src/components/agents/traces/AgentContextPanel.tsx",
       "compara:src/components/dashboard/DashboardInsight.tsx",
       "compara:src/pages/AgentExperimentsPage.tsx",
@@ -143947,7 +143909,6 @@
      ],
      "monitoring": [
       "compara:src/components/agents/AgentCard.tsx",
-      "compara:src/components/agents/AgentCardGrid.tsx",
       "compara:src/components/billing/CostOptimizationPanel.tsx",
       "compara:src/components/dashboard/DashboardInsight.tsx",
       "compara:src/components/shared/NotificationsDrawer.tsx",
@@ -143955,12 +143916,10 @@
      ],
      "deprecated": [
       "compara:src/components/agents/AgentCard.tsx",
-      "compara:src/components/agents/AgentCardGrid.tsx",
       "compara:src/components/shared/NotificationsDrawer.tsx"
      ],
      "archived": [
       "compara:src/components/agents/AgentCard.tsx",
-      "compara:src/components/agents/AgentCardGrid.tsx",
       "compara:src/components/agents/traces/AgentContextPanel.tsx",
       "compara:src/components/shared/NotificationsDrawer.tsx",
       "compara:src/pages/IRPlaybooksPage.tsx",
@@ -144153,10 +144112,6 @@
       "compara:src/components/security/ComplianceFrameworks.tsx",
       "compara:src/services/batchProcessorService.ts"
      ],
-     "timeout": [
-      "compara:src/components/sandbox/SandboxOutputTab.tsx",
-      "compara:src/components/workflows/SandboxExecutionPanel.tsx"
-     ],
      "pass": [
       "compara:src/components/security/ComplianceFrameworks.tsx",
       "compara:src/components/security/SecurityPosture.tsx",
@@ -144258,6 +144213,9 @@
       "compara:src/components/super-cerebro/notebook/PodcastPanel.tsx",
       "compara:src/services/notebookPodcastsService.ts",
       "escreve:supabase/functions/notebook-podcast-generate/index.ts"
+     ],
+     "timeout": [
+      "compara:src/components/workflows/SandboxExecutionPanel.tsx"
      ],
      "idle": [
       "compara:src/pages/AgentTracesPage.tsx",
@@ -163935,40 +163893,6 @@
     }
    ]
   },
-  "src/components/agents/AgentCardGrid.tsx": {
-   "path": "src/components/agents/AgentCardGrid.tsx",
-   "lines": 182,
-   "exports": [
-    "function AgentCardGrid"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "production",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "monitoring",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "deprecated",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "archived",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "draft",
-     "kind": "compara"
-    }
-   ]
-  },
   "src/components/agents/AgentCardViewer.tsx": {
    "path": "src/components/agents/AgentCardViewer.tsx",
    "lines": 172,
@@ -167603,13 +167527,6 @@
     "invoke("
    ]
   },
-  "src/components/datahub/DataHubStats.tsx": {
-   "path": "src/components/datahub/DataHubStats.tsx",
-   "lines": 40,
-   "exports": [
-    "function DataHubStats"
-   ]
-  },
   "src/components/datahub/DataHubSyncTab.tsx": {
    "path": "src/components/datahub/DataHubSyncTab.tsx",
    "lines": 284,
@@ -167705,34 +167622,6 @@
    ],
    "invokes": [
     "datahub-query"
-   ],
-   "side_effects": [
-    "invoke("
-   ]
-  },
-  "src/components/datahub/RecordFieldRenderers.tsx": {
-   "path": "src/components/datahub/RecordFieldRenderers.tsx",
-   "lines": 461,
-   "exports": [
-    "function FieldValue",
-    "function PhoneList",
-    "function EmailList",
-    "function AddressCard",
-    "function VendorCard",
-    "function SupplierScoreCard",
-    "function MessagesTimeline",
-    "function GenericSecondaryCard",
-    "function CrossDbResults",
-    "function EmptySecondary",
-    "function GroupMembers",
-    "const SECONDARY_RENDERERS",
-    "const SECONDARY_LABELS"
-   ],
-   "invokes": [
-    "datahub-query"
-   ],
-   "errors": [
-    "Erro ao salvar: ${e instanceof Error ? e.message : String(e)}"
    ],
    "side_effects": [
     "invoke("
@@ -169321,56 +169210,6 @@
     }
    ]
   },
-  "src/components/sandbox/SandboxConfigTab.tsx": {
-   "path": "src/components/sandbox/SandboxConfigTab.tsx",
-   "lines": 168,
-   "exports": [
-    "function SandboxConfigTab"
-   ]
-  },
-  "src/components/sandbox/SandboxExecuteTab.tsx": {
-   "path": "src/components/sandbox/SandboxExecuteTab.tsx",
-   "lines": 112,
-   "exports": [
-    "function SandboxExecuteTab"
-   ]
-  },
-  "src/components/sandbox/SandboxOutputTab.tsx": {
-   "path": "src/components/sandbox/SandboxOutputTab.tsx",
-   "lines": 73,
-   "exports": [
-    "function SandboxOutputTab"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "failed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "timeout",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "running",
-     "kind": "compara"
-    }
-   ]
-  },
-  "src/components/sandbox/SandboxSecurityTab.tsx": {
-   "path": "src/components/sandbox/SandboxSecurityTab.tsx",
-   "lines": 171,
-   "exports": [
-    "function SandboxSecurityTab"
-   ]
-  },
   "src/components/search/VisualSearchButton.tsx": {
    "path": "src/components/search/VisualSearchButton.tsx",
    "lines": 94,
@@ -169835,13 +169674,6 @@
     "function ChaosBanner"
    ]
   },
-  "src/components/shared/CitationRenderer.tsx": {
-   "path": "src/components/shared/CitationRenderer.tsx",
-   "lines": 129,
-   "exports": [
-    "function CitationRenderer"
-   ]
-  },
   "src/components/shared/CommandPalette.tsx": {
    "path": "src/components/shared/CommandPalette.tsx",
    "lines": 457,
@@ -169928,16 +169760,6 @@
     "function ConfirmDialog"
    ],
    "doc": "ConfirmDialog — substitui window.confirm() nativo com UI consistente."
-  },
-  "src/components/shared/DashboardSkeleton.tsx": {
-   "path": "src/components/shared/DashboardSkeleton.tsx",
-   "lines": 91,
-   "exports": [
-    "function MetricCardSkeleton",
-    "function ChartCardSkeleton",
-    "function ListCardSkeleton",
-    "function DashboardSkeleton"
-   ]
   },
   "src/components/shared/DiffViewer.tsx": {
    "path": "src/components/shared/DiffViewer.tsx",
@@ -172506,7 +172328,7 @@
   },
   "src/components/workflows/CanvasMinimap.tsx": {
    "path": "src/components/workflows/CanvasMinimap.tsx",
-   "lines": 83,
+   "lines": 90,
    "exports": [
     "function CanvasMinimap"
    ],
@@ -172600,7 +172422,7 @@
   },
   "src/components/workflows/WorkflowCanvas.tsx": {
    "path": "src/components/workflows/WorkflowCanvas.tsx",
-   "lines": 399,
+   "lines": 437,
    "exports": [
     "function WorkflowCanvas",
     "type CanvasNode",
@@ -172733,7 +172555,7 @@
   },
   "src/components/workflows/WorkflowRunsHistory.tsx": {
    "path": "src/components/workflows/WorkflowRunsHistory.tsx",
-   "lines": 76,
+   "lines": 102,
    "exports": [
     "function WorkflowRunsHistory"
    ],
@@ -196516,6 +196338,16 @@
     "não quebra com data inválida"
    ]
   },
+  "src/test/canvas-minimap-montado.test.tsx": {
+   "path": "src/test/canvas-minimap-montado.test.tsx",
+   "lines": 54,
+   "is_test": true,
+   "tests": [
+    "WorkflowCanvas — minimapa",
+    "não renderiza o minimapa com o canvas vazio",
+    "renderiza o minimapa quando existe pelo menos um nó"
+   ]
+  },
   "src/test/catalogo-templates-banco.test.ts": {
    "path": "src/test/catalogo-templates-banco.test.ts",
    "lines": 40,
@@ -200115,13 +199947,9 @@
   },
   "src/test/sandbox-rotulos.test.tsx": {
    "path": "src/test/sandbox-rotulos.test.tsx",
-   "lines": 73,
+   "lines": 68,
    "is_test": true,
    "params": [
-    {
-     "name": "SANDBOX",
-     "value": "'src/components/sandbox'"
-    },
     {
      "name": "PAINEL",
      "value": "'src/components/workflows/SandboxExecutionPanel.tsx'"
@@ -202464,6 +202292,17 @@
     "all node types have defaults",
     "categories cover all nodes",
     "each node has label, icon, and color"
+   ]
+  },
+  "src/test/workflow-runs-timeline.test.tsx": {
+   "path": "src/test/workflow-runs-timeline.test.tsx",
+   "lines": 73,
+   "is_test": true,
+   "tests": [
+    "WorkflowRunsHistory — timeline de execução",
+    "mostra o botão de timeline em cada execução",
+    "abre o painel de time-travel com o id da execução clicada",
+    "fecha o painel ao clicar de novo"
    ]
   },
   "src/test/workflow-steps-salvamento.test.ts": {
@@ -215120,10 +214959,34 @@
   }
  },
  "git": {
-  "sha": "8a54fbac6b9944ca98b29b2428fef9c534ea8f32",
+  "sha": "a0d44e7892d1adf9f8d9923f937c523d7e70017e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "a0d44e7",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)",
+    "files": [
+     "docs/qa/01-INVENTARIO.md",
+     "src/components/agents/AgentCardGrid.tsx",
+     "src/components/datahub/DataHubStats.tsx",
+     "src/components/datahub/RecordFieldRenderers.tsx",
+     "src/components/sandbox/SandboxConfigTab.tsx",
+     "src/components/sandbox/SandboxExecuteTab.tsx",
+     "src/components/sandbox/SandboxOutputTab.tsx",
+     "src/components/sandbox/SandboxSecurityTab.tsx",
+     "src/components/shared/CitationRenderer.tsx",
+     "src/components/shared/DashboardSkeleton.tsx",
+     "src/components/workflows/CanvasMinimap.tsx",
+     "src/components/workflows/WorkflowCanvas.tsx",
+     "src/components/workflows/WorkflowRunsHistory.tsx",
+     "src/test/canvas-minimap-montado.test.tsx",
+     "src/test/sandbox-rotulos.test.tsx",
+     "src/test/workflow-runs-timeline.test.tsx"
+    ]
+   },
    {
     "sha": "8a54fba",
     "date": "2026-12-07",
@@ -215964,423 +215827,88 @@
      ".github/workflows/ci.yml",
      "scripts/ci/conta-usuarios-rls.mjs"
     ]
-   },
-   {
-    "sha": "49077dc",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)",
-    "files": [
-     ".env.example",
-     ".github/CODEOWNERS",
-     ".github/workflows/ci.yml",
-     ".github/workflows/guards.yml",
-     "AGENTS.md",
-     "docs/adr/006-dual-client-architecture.md",
-     "docs/adr/007-papel-fonte-unica.md",
-     "docs/adr/README.md",
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "docs/qa/05-PROGRESSO.md",
-     "e2e/__screenshots__/visual.spec.ts/auth-signup-desktop.png",
-     "package-lock.json",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/ci/README.md",
-     "scripts/ci/adr006-baseline.json",
-     "scripts/ci/adr006-ratchet.mjs",
-     "scripts/ci/adr006-ratchet.unit.mjs",
-     "scripts/ci/audit-baseline.json",
-     "scripts/ci/audit-gate.mjs",
-     "scripts/ci/audit-gate.unit.mjs",
-     "scripts/ci/check-edge-zod-pin.mjs",
-     "scripts/ci/check-edge-zod-pin.unit.mjs",
-     "scripts/ci/check-env-vars.mjs",
-     "scripts/ci/check-env-vars.unit.mjs",
-     "scripts/ci/check-workspace-resolution.mjs",
-     "scripts/ci/check-workspace-resolution.unit.mjs",
-     "scripts/ci/conta-usuarios-rls.mjs",
-     "scripts/ci/math-random-baseline.json",
-     "scripts/ci/math-random-ratchet.mjs",
-     "scripts/ci/math-random-ratchet.unit.mjs",
-     "scripts/db-drift-check.mjs",
-     "src/App.tsx",
-     "src/components/agent-builder/CostEstimateCard.tsx",
-     "src/components/agent-builder/GuardrailsConfig.tsx",
-     "src/components/agent-builder/GuardrailsPolicyEditor.tsx",
-     "src/components/agent-builder/modules/BillingModule.tsx",
-     "src/components/agent-builder/modules/DeployModule.tsx",
-     "src/components/agent-builder/modules/GuardrailsModule.tsx",
-     "src/components/agent-builder/modules/PromptABTestDialog.tsx",
-     "src/components/agent-builder/modules/PromptModule.tsx",
-     "src/components/agent-builder/modules/RAGModule.tsx",
-     "src/components/agent-builder/modules/ToolSuggestions.tsx",
-     "src/components/agent-builder/modules/ToolsModule.tsx",
-     "src/components/agents/detail/SavedTestRunsPanel.tsx",
-     "src/components/agents/detail/SimulationResultDialog.tsx",
-     "src/components/agents/wizard/QuickCreateWizard.tsx",
-     "src/components/agents/wizard/quickSteps/AgentLivePreviewCard.tsx",
-     "src/components/agents/wizard/quickSteps/QuickAgentTestPanel.tsx",
-     "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx",
-     "src/components/datahub/HibernatedDatabasesPanel.tsx",
-     "src/components/dialogs/CreateEvaluationDialog.tsx",
-     "src/components/knowledge/IngestionLogsPanel.tsx",
-     "src/components/knowledge/KnowledgeBaseDetail.tsx",
-     "src/components/knowledge/RagVersionControl.tsx",
-     "src/components/knowledge/RealtimeVectorCharts.tsx",
-     "src/components/monitoring/AdvancedTraceFilters.tsx",
-     "src/components/monitoring/MiddlewarePipelinePanel.tsx",
-     "src/components/security/GuardrailPolicies.tsx",
-     "src/components/security/TwoFactorSetup.tsx",
-     "src/components/shared/CommandPalette.tsx",
-     "src/components/shared/NotificationsDrawer.tsx",
-     "src/contexts/AuthContext.tsx",
-     "src/hooks/use-workflow-persistence.ts",
-     "src/hooks/use2FA.ts",
-     "src/hooks/useAgentExperiments.ts",
-     "src/hooks/useCostEstimate.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/agentExportImport.ts",
-     "src/lib/agentService.ts",
-     "src/lib/llmPricing.ts",
-     "src/lib/mcp/mcpRegistry.ts",
-     "src/lib/oracleHistory.ts",
-     "src/lib/researchConfig.ts",
-     "src/lib/skillComposer/skillDraft.ts",
-     "src/lib/supabaseExtended.ts",
-     "src/lib/tracing/tracingExporters.ts",
-     "src/lib/validations/agentSchema.ts",
-     "src/lib/validations/authSchemas.ts",
-     "src/lib/validations/brazilianDocuments.ts",
-     "src/lib/validations/dialogSchemas.ts",
-     "src/lib/validations/guardrailPolicy.ts",
-     "src/lib/validations/quickAgentSchema.ts",
-     "src/lib/validations/researchConfig.ts",
-     "src/lib/validations/skillImport.ts",
-     "src/pages/ArticleEditorPage.tsx",
-     "src/pages/AssetInventoryPage.tsx",
-     "src/pages/BudgetsPage.tsx",
-     "src/pages/ComplianceFrameworksPage.tsx",
-     "src/pages/ComputerUsePage.tsx",
-     "src/pages/DeploymentsPage.tsx",
-     "src/pages/FineTuningPage.tsx",
-     "src/pages/KnowledgeManagementPage.tsx",
-     "src/pages/KnowledgePage.tsx",
-     "src/pages/MonitoringPage.tsx",
-     "src/pages/PromptEditorPage.tsx",
-     "src/pages/PromptsPage.tsx",
-     "src/pages/PublicHelpCenterPage.tsx",
-     "src/pages/RiskRegisterPage.tsx",
-     "src/pages/VendorsPage.tsx",
-     "src/pages/WebhookEventsPage.tsx",
-     "src/services/accountLockoutService.ts",
-     "src/services/agentCardService.ts",
-     "src/services/agentEvolutionService.ts",
-     "src/services/agentGraphService.ts",
-     "src/services/agentHandoffService.ts",
-     "src/services/agentRoutingService.ts",
-     "src/services/agentTestSimulationService.ts",
-     "src/services/agentTracesService.ts",
-     "src/services/agentsService.ts",
-     "src/services/alertRulesService.ts",
-     "src/services/assetInventoryService.ts",
-     "src/services/auditLogService.ts",
-     "src/services/automationTemplateService.ts",
-     "src/services/batchProcessorService.ts",
-     "src/services/bcpService.ts",
-     "src/services/billingService.ts",
-     "src/services/bitrix24WebhookService.ts",
-     "src/services/browserAgentService.ts",
-     "src/services/budgetService.ts",
-     "src/services/cerebroService.ts",
-     "src/services/changeManagementService.ts",
-     "src/services/chaosService.ts",
-     "src/services/chatThreadService.ts",
-     "src/services/codeInterpreterService.ts",
-     "src/services/complianceService.ts",
-     "src/services/connectorRegistryService.ts",
-     "src/services/consentService.ts",
-     "src/services/costAnomalyService.ts",
-     "src/services/costCalculatorService.ts",
-     "src/services/credentialVaultService.ts",
-     "src/services/crmCadenceService.ts",
-     "src/services/crmScoringService.ts",
-     "src/services/crmService.ts",
-     "src/services/cronSchedulerService.ts",
-     "src/services/deploymentsService.ts",
-     "src/services/documentIngestionService.ts",
-     "src/services/drDrillService.ts",
-     "src/services/executionHistoryService.ts",
-     "src/services/fineTuningService.ts",
-     "src/services/freezeWindowService.ts",
-     "src/services/gameDayService.ts",
-     "src/services/hfConfigService.ts",
-     "src/services/incidentService.ts",
-     "src/services/index.ts",
-     "src/services/irPlaybookService.ts",
-     "src/services/knowledgeManagementService.ts",
-     "src/services/lgpdGovernanceService.ts",
-     "src/services/marketplaceService.ts",
-     "src/services/monitoringService.ts",
-     "src/services/noteTemplatesService.ts",
-     "src/services/noteVersionsService.ts",
-     "src/services/notebookSearchService.ts",
-     "src/services/notebooksService.ts",
-     "src/services/notesService.ts",
-     "src/services/notificationEngineService.ts",
-     "src/services/pentestService.ts",
-     "src/services/postmortemService.ts",
-     "src/services/progressiveSkillLoader.ts",
-     "src/services/promptExperimentService.ts",
-     "src/services/queueManagerService.ts",
-     "src/services/rbacService.ts",
-     "src/services/replayForkService.ts",
-     "src/services/restorePresetsService.ts",
-     "src/services/retryEngineService.ts",
-     "src/services/riskService.ts",
-     "src/services/sbomService.ts",
-     "src/services/secretsRotationService.ts",
-     "src/services/securityService.ts",
-     "src/services/skillClassificationTimelineService.ts",
-     "src/services/skillObservabilityService.ts",
-     "src/services/syntheticService.ts",
-     "src/services/teamsService.ts",
-     "src/services/thresholdCalibrationService.ts",
-     "src/services/userFilterPreferencesService.test.ts",
-     "src/services/userFilterPreferencesService.ts",
-     "src/services/vendorRiskService.ts",
-     "src/services/voiceAgentService.ts",
-     "src/services/webhookTriggerService.ts",
-     "src/services/whatsappWebhookService.ts",
-     "src/services/workflowCheckpointService.ts",
-     "src/services/workflowsService.ts",
-     "src/services/workspaceContextService.ts",
-     "src/stores/agentBuilderStore.ts",
-     "src/stores/oracleStore.ts",
-     "src/test/account-lockout.test.ts",
-     "src/test/agent-routing.test.ts",
-     "src/test/agent-save-workspace.test.ts",
-     "src/test/architecture-dynamic-tables.test.ts",
-     "src/test/arena-ab-real.test.tsx",
-     "src/test/auth-context-signin.test.tsx",
-     "src/test/batch-processor.test.ts",
-     "src/test/billing-service.test.ts",
-     "src/test/bitrix24-webhook.test.ts",
-     "src/test/browser-sessions-service.test.ts",
-     "src/test/busca-rag-e-hibernacao.test.tsx",
-     "src/test/colunas-tipadas.test.ts",
-     "src/test/consent-service.test.ts",
-     "src/test/cost-anomaly-service.test.ts",
-     "src/test/cost-calculator.test.ts",
-     "src/test/credential-vault.test.ts",
-     "src/test/crm-scoring-service.test.ts",
-     "src/test/crm-service.test.ts",
-     "src/test/cron-executor-target-guard.test.ts",
-     "src/test/delete-agent-confere-erro.test.ts",
-     "src/test/document-ingestion-service.test.ts",
-     "src/test/fine-tuning-jobs.test.ts",
-     "src/test/forum-safe-views.test.ts",
-     "src/test/freeze-window-service.test.ts",
-     "src/test/guardrails-policy-contract.test.ts",
-     "src/test/hf-config.test.ts",
-     "src/test/knowledge-embedding-health-service.test.ts",
-     "src/test/knowledge-management-service.test.ts",
-     "src/test/lgpd-governance.test.ts",
-     "src/test/llm-pricing-sem-tabela-local.test.ts",
-     "src/test/middleware-pipeline-panel.test.tsx",
-     "src/test/monitoring-service.test.ts",
-     "src/test/notebook-search-service.test.ts",
-     "src/test/notebooks-service.test.ts",
-     "src/test/notes-service.test.ts",
-     "src/test/notification-and-middleware.test.ts",
-     "src/test/oracle-research-orcamento-e-historico.test.ts",
-     "src/test/queue-manager.test.ts",
-     "src/test/rbac-route-permissions.test.tsx",
-     "src/test/research-config-leitura-coage.test.ts",
-     "src/test/research-config-limits-parity.test.ts",
-     "src/test/research-config-schema.test.ts",
-     "src/test/retry-engine.test.ts",
-     "src/test/risk-register-rpc-ui.test.tsx",
-     "src/test/schema-contract.test.ts",
-     "src/test/sem-maquete-conhecimento.test.tsx",
-     "src/test/services.test.ts",
-     "src/test/sugestao-ferramenta-real.test.tsx",
-     "src/test/use2fa.test.ts",
-     "src/test/vendor-suspender-reativar.test.ts",
-     "src/test/voice-agents-service.test.ts",
-     "src/test/whatsapp-webhook.test.ts",
-     "src/test/workflow-steps-salvamento.test.ts",
-     "src/test/workflow-tracer.test.ts",
-     "src/test/workspace-context-service.test.ts",
-     "src/tests/automation-services.test.ts",
-     "src/tests/nexus-complete-test-suite.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/auth.ts",
-     "supabase/functions/_shared/contracts.ts",
-     "supabase/functions/_shared/mod.ts",
-     "supabase/functions/_shared/rate-limiter.ts",
-     "supabase/functions/_shared/scheduleTarget.ts",
-     "supabase/functions/_shared/validation.ts",
-     "supabase/functions/a2a-server/index.ts",
-     "supabase/functions/agent-conversational-builder/index.ts",
-     "supabase/functions/agent-eval-runner/index.ts",
-     "supabase/functions/audio-transcribe/index.ts",
-     "supabase/functions/automation-pipeline/index.ts",
-     "supabase/functions/bitrix24-api/index.ts",
-     "supabase/functions/bitrix24-oauth/index.ts",
-     "supabase/functions/bitrix24-webhook/index.ts",
-     "supabase/functions/browser-agent-run/index.ts",
-     "supabase/functions/browser-session-cancel/index.ts",
-     "supabase/functions/cerebro-query/index.ts",
-     "supabase/functions/code-interpreter-execute/index.ts",
-     "supabase/functions/computer-use-execute/index.ts",
-     "supabase/functions/crm-bitrix-sync/index.ts",
-     "supabase/functions/crm-cadence-runner/index.ts",
-     "supabase/functions/crm-enrich/index.ts",
-     "supabase/functions/cron-executor/index.ts",
-     "supabase/functions/datahub-mcp-server/index.ts",
-     "supabase/functions/datahub-query/index.ts",
-     "supabase/functions/doc-ocr/index.ts",
-     "supabase/functions/doc-parse/index.ts",
-     "supabase/functions/doc-rechunk/index.ts",
-     "supabase/functions/dr-orchestrator/index.ts",
-     "supabase/functions/eval-engine-v2/index.ts",
-     "supabase/functions/eval-judge/index.ts",
-     "supabase/functions/geo-code/index.ts",
-     "supabase/functions/global-search/index.ts",
-     "supabase/functions/graph-execute/index.ts",
-     "supabase/functions/guardrails-engine/index.ts",
-     "supabase/functions/guardrails-ml/index.ts",
-     "supabase/functions/health-check/index.ts",
-     "supabase/functions/hf-autotrain/index.ts",
-     "supabase/functions/image-analysis/index.ts",
-     "supabase/functions/incident-orchestrator/index.ts",
-     "supabase/functions/kb-analyze-gaps/index.ts",
-     "supabase/functions/kb-translate-article/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/functions/memory-tools/index.ts",
-     "supabase/functions/nlp-pipeline/index.ts",
-     "supabase/functions/notebook-podcast-generate/index.ts",
-     "supabase/functions/notification-sender/index.ts",
-     "supabase/functions/oracle-council/index.ts",
-     "supabase/functions/oracle-research/index.ts",
-     "supabase/functions/product-mockup/index.ts",
-     "supabase/functions/queue-worker/index.ts",
-     "supabase/functions/quick-agent-test/index.ts",
-     "supabase/functions/rag-embed-v2/index.ts",
-     "supabase/functions/rag-ingest/index.ts",
-     "supabase/functions/replay-fork-execute/index.ts",
-     "supabase/functions/sbom-scanner/index.ts",
-     "supabase/functions/semantic-search/index.ts",
-     "supabase/functions/skill-classify-llm/index.ts",
-     "supabase/functions/skill-describe-llm/index.ts",
-     "supabase/functions/skill-harvester/index.ts",
-     "supabase/functions/smart-model-router/index.ts",
-     "supabase/functions/smolagent-runtime/index.ts",
-     "supabase/functions/synthetic-runner/index.ts",
-     "supabase/functions/text-to-speech/index.ts",
-     "supabase/functions/validate-access/index.ts",
-     "supabase/functions/visual-search/index.ts",
-     "supabase/functions/voice-session/index.ts",
-     "supabase/functions/voice-synthesize/index.ts",
-     "supabase/functions/voice-transcribe/index.ts",
-     "supabase/functions/whatsapp-outbound/index.ts",
-     "supabase/functions/whatsapp-router/index.ts",
-     "supabase/functions/widget-proxy/index.ts",
-     "supabase/functions/workflow-engine-v2/index.ts",
-     "supabase/migrations/20261129023000_consentimento_lgpd.sql",
-     "supabase/migrations/20261202120000_agent_templates_escopo_e_publicacao.sql",
-     "supabase/migrations/20261202180000_webhook_events_rls_por_workspace.sql",
-     "supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql",
-     "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql",
-     "supabase/migrations/20261202210000_is_workspace_admin_fonte_unica.sql",
-     "supabase/migrations/20261202220000_invite_valida_papel.sql",
-     "supabase/migrations/20261202230000_invite_resolve_usuario_por_email.sql",
-     "supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql",
-     "supabase/migrations/20261203000000_log_audit_entry_grava_na_trilha_particionada.sql",
-     "supabase/migrations/20261203010000_consent_records_agent_id_e_version.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    8
    ],
    [
     "docs/qa/05-PROGRESSO.md",
-    7
-   ],
-   [
-    ".github/workflows/guards.yml",
     6
    ],
    [
+    ".github/workflows/guards.yml",
+    5
+   ],
+   [
+    "src/components/sandbox/SandboxConfigTab.tsx",
+    3
+   ],
+   [
+    "src/components/sandbox/SandboxExecuteTab.tsx",
+    3
+   ],
+   [
+    "src/components/sandbox/SandboxSecurityTab.tsx",
+    3
+   ],
+   [
     "supabase/functions/llm-gateway/index.ts",
-    4
+    3
    ],
    [
     "scripts/automation.config.json",
-    4
-   ],
-   [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
+    "src/components/datahub/RecordFieldRenderers.tsx",
+    2
    ],
    [
-    "supabase/functions/bitrix24-api/index.ts",
-    3
+    "src/components/workflows/WorkflowRunsHistory.tsx",
+    2
    ],
    [
-    "supabase/functions/bitrix24-oauth/index.ts",
-    3
+    "src/test/sandbox-rotulos.test.tsx",
+    2
    ],
    [
-    "supabase/functions/bitrix24-webhook/index.ts",
-    3
+    "bundle-budget.json",
+    2
    ],
    [
-    "supabase/functions/crm-bitrix-sync/index.ts",
-    3
+    ".impeccable/hook.cache.json",
+    2
    ],
    [
-    "supabase/functions/rag-embed-v2/index.ts",
-    3
+    "src/components/agents/detail/RestorePresetMenu.tsx",
+    2
    ],
    [
-    "src/components/agent-builder/modules/RAGModule.tsx",
-    3
+    "src/components/agents/traces/ClearFiltersConfirm.tsx",
+    2
    ],
    [
-    "src/components/agent-builder/modules/ToolsModule.tsx",
-    3
+    "src/components/agents/versioning/TimelineRangeFilter.tsx",
+    2
    ],
    [
-    "supabase/functions/datahub-query/index.ts",
-    3
+    "src/components/shared/OnboardingTour.tsx",
+    2
    ],
    [
-    "supabase/functions/skill-classify-llm/index.ts",
-    3
+    "src/pages/AgentArenaPage.tsx",
+    2
    ],
    [
-    "supabase/functions/skill-describe-llm/index.ts",
-    3
+    "src/pages/NLPPipelinePage.tsx",
+    2
    ],
    [
-    "src/services/riskService.ts",
-    3
-   ],
-   [
-    "supabase/functions/smart-model-router/index.ts",
-    3
-   ],
-   [
-    "AGENTS.md",
-    3
+    "src/pages/PublicForumPage.tsx",
+    2
    ]
   ]
  }

@@ -828,7 +828,6 @@
     "src/components/datahub/HibernatedDatabasesPanel.tsx",
     "src/components/datahub/InlineEditCell.tsx",
     "src/components/datahub/RecordDetail.tsx",
-    "src/components/datahub/RecordFieldRenderers.tsx",
     "src/components/datahub/RecordSubComponents.tsx",
     "src/services/datahubService.ts"
    ],

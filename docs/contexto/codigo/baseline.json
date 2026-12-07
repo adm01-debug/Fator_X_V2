@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8a54fbac6b9944ca98b29b2428fef9c534ea8f32",
+  "commit": "a0d44e7892d1adf9f8d9923f937c523d7e70017e",
   "branch": "main",
-  "data_commit": "2026-12-07T03:57:14-03:00",
+  "data_commit": "2026-12-07T04:39:01-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "a0d44e7",
+    "data": "2026-12-07",
+    "assunto": "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)"
+   },
    {
     "sha": "8a54fba",
     "data": "2026-12-07",
@@ -126,14 +131,9 @@
     "sha": "32e0e16",
     "data": "2026-12-06",
     "assunto": "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)"
-   },
-   {
-    "sha": "16bdeb5",
-    "data": "2026-12-06",
-    "assunto": "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)"
    }
   ],
-  "arquivos_mudados_7d": 787,
+  "arquivos_mudados_7d": 796,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -149,18 +149,18 @@
    },
    {
     "pasta": "src/components/agents",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "pasta": "package-lock.json",
     "mudancas": 26
    },
    {
-    "pasta": "package.json",
-    "mudancas": 23
+    "pasta": "src/components/shared",
+    "mudancas": 25
    },
    {
-    "pasta": "src/components/shared",
+    "pasta": "package.json",
     "mudancas": 23
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 266
    },
    {
     "autor": "dependabot[bot]",
@@ -310,21 +310,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2328,
-  "arquivos_codigo": 1665,
-  "linhas_codigo": 360845,
+  "arquivos_total": 2321,
+  "arquivos_codigo": 1658,
+  "linhas_codigo": 359611,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 120,
-  "modulos": 74,
-  "componentes": 670,
+  "modulos": 73,
+  "componentes": 661,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 407,
+  "testes": 409,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -499,8 +499,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 565,
-   "linhas": 108489
+   "arquivos": 556,
+   "linhas": 107133
   },
   "src/config": {
    "arquivos": 10,
@@ -551,8 +551,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 341,
-   "linhas": 43355
+   "arquivos": 343,
+   "linhas": 43477
   },
   "src/tests": {
    "arquivos": 2,
@@ -1048,17 +1048,8 @@
    "exec_sql"
   ],
   "componentes_orfaos": [
-   "src/components/agents/AgentCardGrid.tsx",
    "src/components/agents/detail/SLOPanel.tsx",
    "src/components/agents/wizard/WizardStepComponents.tsx",
-   "src/components/datahub/DataHubStats.tsx",
-   "src/components/datahub/RecordFieldRenderers.tsx",
-   "src/components/sandbox/SandboxConfigTab.tsx",
-   "src/components/sandbox/SandboxExecuteTab.tsx",
-   "src/components/sandbox/SandboxOutputTab.tsx",
-   "src/components/sandbox/SandboxSecurityTab.tsx",
-   "src/components/shared/CitationRenderer.tsx",
-   "src/components/shared/DashboardSkeleton.tsx",
    "src/components/shared/GenerativeUI.tsx",
    "src/components/shared/LoadingSpinner.tsx",
    "src/components/shared/PaginationControls.tsx",
@@ -1077,29 +1068,15 @@
    "src/components/ui/navigation-menu.tsx",
    "src/components/ui/pagination.tsx",
    "src/components/ui/resizable.tsx",
-   "src/components/workflows/CanvasMinimap.tsx",
-   "src/components/workflows/WorkflowScheduler.tsx",
-   "src/components/workflows/WorkflowTimeTravelPanel.tsx"
+   "src/components/workflows/SandboxExecutionPanel.tsx",
+   "src/components/workflows/WorkflowScheduler.tsx"
   ],
   "componentes_com_nome_duplicado": [
-   "AddressCard",
    "CommandPalette",
-   "CrossDbResults",
-   "EmailList",
-   "EmptySecondary",
    "EmptyState",
-   "FieldValue",
-   "GenericSecondaryCard",
-   "GroupMembers",
-   "MessagesTimeline",
-   "PhoneList",
-   "SECONDARY_LABELS",
-   "SECONDARY_RENDERERS",
    "SliderField",
-   "SupplierScoreCard",
    "Toaster",
-   "ToggleField",
-   "VendorCard"
+   "ToggleField"
   ],
   "scripts_orfaos": [],
   "env_usadas_nao_declaradas": [
@@ -1112,7 +1089,7 @@
    "SLACK_DISPATCH_SECRET",
    "VITEST"
   ],
-  "ciclos_de_import": 1,
+  "ciclos_de_import": 2,
   "possiveis_segredos_no_codigo": [
    "scripts/ai-context/cenarios.mjs:102",
    "scripts/ci/inventario-banco.unit.mjs:138"

@@ -314,7 +314,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/datahub"
    ],
@@ -341,7 +341,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/datahub",
     "pages"
@@ -780,7 +780,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 216,
+   "usado_por": 215,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -861,7 +861,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 21,
+   "usado_por": 20,
    "usado_por_modulos": [
     "components/agents",
     "hooks",
@@ -893,7 +893,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 33,
+   "usado_por": 30,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -901,7 +901,6 @@
     "components/datahub",
     "components/evaluations",
     "components/knowledge",
-    "components/sandbox",
     "components/shared",
     "components/workflows",
     "pages"

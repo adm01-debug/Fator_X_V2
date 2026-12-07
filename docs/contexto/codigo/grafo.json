@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1258,
- "arestas": 5503,
+ "nos": 1249,
+ "arestas": 5479,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -10,19 +10,19 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 363
+   "importado_por": 357
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 221
+   "importado_por": 220
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 209
+   "importado_por": 206
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 192
+   "importado_por": 191
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -66,15 +66,15 @@
   },
   {
    "arquivo": "src/types/dbRow.ts",
-   "importado_por": 65
+   "importado_por": 64
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 60
+   "importado_por": 59
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 58
+   "importado_por": 57
   },
   {
    "arquivo": "src/components/shared/QueryErrorState.tsx",
@@ -109,16 +109,16 @@
    "importado_por": 35
   },
   {
-   "arquivo": "src/lib/a11y.ts",
-   "importado_por": 33
-  },
-  {
    "arquivo": "src/services/notesService.ts",
    "importado_por": 32
   },
   {
    "arquivo": "src/stores/agentBuilderStore.ts",
    "importado_por": 32
+  },
+  {
+   "arquivo": "src/lib/a11y.ts",
+   "importado_por": 30
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -161,13 +161,20 @@
    "importado_por": 21
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
+   "arquivo": "supabase/functions/_shared/ai-provider.ts",
    "importado_por": 21
   }
  ],
  "ciclos": {
-  "total": 1,
+  "total": 2,
   "maiores": [
+   {
+    "tamanho": 2,
+    "arquivos": [
+     "src/components/workflows/CanvasMinimap.tsx",
+     "src/components/workflows/WorkflowCanvas.tsx"
+    ]
+   },
    {
     "tamanho": 2,
     "arquivos": [
@@ -180,18 +187,9 @@
  "orfaos": [
   "playwright-fixture.ts",
   "public/sw.js",
-  "src/components/agents/AgentCardGrid.tsx",
   "src/components/agents/detail/SLOPanel.tsx",
   "src/components/agents/wizard/WizardStepComponents.tsx",
   "src/components/automation/index.ts",
-  "src/components/datahub/DataHubStats.tsx",
-  "src/components/datahub/RecordFieldRenderers.tsx",
-  "src/components/sandbox/SandboxConfigTab.tsx",
-  "src/components/sandbox/SandboxExecuteTab.tsx",
-  "src/components/sandbox/SandboxOutputTab.tsx",
-  "src/components/sandbox/SandboxSecurityTab.tsx",
-  "src/components/shared/CitationRenderer.tsx",
-  "src/components/shared/DashboardSkeleton.tsx",
   "src/components/shared/GenerativeUI.tsx",
   "src/components/shared/LoadingSpinner.tsx",
   "src/components/shared/PaginationControls.tsx",
@@ -212,9 +210,8 @@
   "src/components/ui/pagination.tsx",
   "src/components/ui/resizable.tsx",
   "src/components/ui/use-toast.ts",
-  "src/components/workflows/CanvasMinimap.tsx",
+  "src/components/workflows/SandboxExecutionPanel.tsx",
   "src/components/workflows/WorkflowScheduler.tsx",
-  "src/components/workflows/WorkflowTimeTravelPanel.tsx",
   "src/config/auto-facts.ts",
   "src/config/env.ts",
   "src/config/huggingface-models.ts",
@@ -240,7 +237,7 @@
   {
    "modulo": "lib",
    "depende_de": 10,
-   "importado_por": 43
+   "importado_por": 42
   },
   {
    "modulo": "services",
@@ -250,7 +247,7 @@
   {
    "modulo": "components/ui",
    "depende_de": 2,
-   "importado_por": 41
+   "importado_por": 40
   },
   {
    "modulo": "components/shared",
@@ -290,7 +287,7 @@
   {
    "modulo": "components/workflows",
    "depende_de": 10,
-   "importado_por": 3
+   "importado_por": 2
   },
   {
    "modulo": "lib/validations",
