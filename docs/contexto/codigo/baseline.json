@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8c3f0911601807a1a8c9ba40a00f44ffea661908",
+  "commit": "889b29cb94fb0610a85e6dfa106c1dd40c4f12ac",
   "branch": "main",
-  "data_commit": "2026-12-07T09:10:57-03:00",
+  "data_commit": "2026-12-07T09:26:38-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "889b29c",
+    "data": "2026-12-07",
+    "assunto": "infra(ci): nao exigir secreto de producao em PR do dependabot (#407)"
+   },
    {
     "sha": "8c3f091",
     "data": "2026-12-07",
@@ -126,11 +131,6 @@
     "sha": "712d2df",
     "data": "2026-12-06",
     "assunto": "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)"
-   },
-   {
-    "sha": "f9e1a24",
-    "data": "2026-12-06",
-    "assunto": "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)"
    }
   ],
   "arquivos_mudados_7d": 820,
@@ -184,15 +184,15 @@
     "mudancas": 16
    },
    {
+    "pasta": ".github/workflows/ci.yml",
+    "mudancas": 12
+   },
+   {
     "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 12
    },
    {
     "pasta": "src/components/workflows",
-    "mudancas": 12
-   },
-   {
-    "pasta": "src/lib/validations",
     "mudancas": 12
    }
   ],
@@ -215,19 +215,19 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 14
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 13
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 12
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 11
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": "src/App.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "AGENTS.md",
     "mudancas": 9
    },
    {
@@ -246,62 +250,58 @@
     "mudancas": 8
    },
    {
-    "arquivo": "AGENTS.md",
+    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/contexts/AuthContext.tsx",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/rag-embed-v2/index.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/rag-ingest/index.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/rag-rerank/index.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/visual-search/index.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": ".env.example",
-    "mudancas": 5
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 271
+    "commits": 272
    },
    {
     "autor": "dependabot[bot]",

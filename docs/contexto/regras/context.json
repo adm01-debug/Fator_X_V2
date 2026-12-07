@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8c3f0911601807a1a8c9ba40a00f44ffea661908",
+  "sha": "889b29cb94fb0610a85e6dfa106c1dd40c4f12ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 12:22 UTC",
+  "generated_at": "2026-12-07 12:28 UTC",
   "files_total": 2332,
   "code_files": 2080,
   "code_lines": 408517
@@ -215253,10 +215253,19 @@
   }
  },
  "git": {
-  "sha": "8c3f0911601807a1a8c9ba40a00f44ffea661908",
+  "sha": "889b29cb94fb0610a85e6dfa106c1dd40c4f12ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "889b29c",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "infra(ci): nao exigir secreto de producao em PR do dependabot (#407)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "8c3f091",
     "date": "2026-12-07",
@@ -215652,16 +215661,6 @@
      "AGENTS.md",
      "docs/agentes/regras-dominio.md"
     ]
-   },
-   {
-    "sha": "32e0e16",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/test/agent-builder-store-delete.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -215679,10 +215678,6 @@
    ],
    [
     ".github/workflows/guards.yml",
-    3
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
     3
    ],
    [
@@ -215718,6 +215713,10 @@
     2
    ],
    [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
     "supabase/functions/datahub-query/index.ts",
     2
    ],
@@ -215734,15 +215733,15 @@
     2
    ],
    [
+    ".github/workflows/ci.yml",
+    1
+   ],
+   [
     "package-lock.json",
     1
    ],
    [
     "package.json",
-    1
-   ],
-   [
-    "src/components/agents/traces/highlightMatch.tsx",
     1
    ]
   ]

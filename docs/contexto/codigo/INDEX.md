@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8c3f0911601807a1a8c9ba40a00f44ffea661908` (2026-12-07T09:10:57-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `889b29cb94fb0610a85e6dfa106c1dd40c4f12ac` (2026-12-07T09:26:38-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,7 +436,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17310 nós · 44123 arestas · 1501 comunidades · grafo do commit `8c3f0911`
+- 17310 nós · 44123 arestas · 1501 comunidades · grafo do commit `889b29cb`
 - comunidades maiores: sonner (339), card.tsx (320), lucide-react (256), getCorsHeaders (220), badge.tsx (206), App.tsx (180), ref_node_fs (165), mod.ts (143), authenticateRequest (133), vitest (133), lib/utils.ts (117), AgentBuilder.tsx (106)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -446,17 +446,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (31)
 - package.json (27)
 - docs/migration/MATRIZ_EDGE_TABELA.md (20)
-- src/integrations/supabase/types.ts (16)
-- supabase/functions/llm-gateway/index.ts (13)
+- src/integrations/supabase/types.ts (17)
+- supabase/functions/llm-gateway/index.ts (14)
+- .github/workflows/ci.yml (13)
 - docs/qa/05-PROGRESSO.md (12)
-- .github/workflows/ci.yml (11)
 - .github/workflows/guards.yml (10)
 - scripts/automation.config.json (10)
-- src/App.tsx (9)
+- src/App.tsx (10)
+- AGENTS.md (9)
 - .github/workflows/edge-deploy.yml (8)
-- AGENTS.md (8)
-- src/components/layout/AppSidebar.tsx (7)
-- src/contexts/AuthContext.tsx (7)
+- src/components/layout/AppSidebar.tsx (8)
+- src/contexts/AuthContext.tsx (8)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-07 `889b29c` infra(ci): nao exigir secreto de producao em PR do dependabot (#407)
 - 2026-12-07 `8c3f091` chore(deps): alinha todo o @tiptap na 3.35.2 (#405)
 - 2026-12-07 `b8a09d8` chore(codeql): fecha 6 alertas de qualidade no front (#404)
 - 2026-12-07 `70feaed` fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `6fa7206` chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)
 - 2026-12-07 `54840e9` chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)
 - 2026-12-07 `3c6a6ba` fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)
-- 2026-12-07 `da6c6e4` fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
