@@ -10,7 +10,7 @@ function escapeRegExp(s: string): string {
  * <mark>. Returns the original string when query is empty or has no matches.
  */
 export function highlightMatch(text: string | null | undefined, query: string): ReactNode {
-  if (!text) return text ?? '';
+  if (!text) return '';
   const q = query.trim();
   if (q.length === 0) return text;
   let re: RegExp;

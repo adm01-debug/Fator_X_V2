@@ -12,7 +12,6 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
-  errorInfo: string | null;
   retryCount: number;
 }
 
@@ -21,7 +20,7 @@ const MAX_RETRIES = 3;
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null, retryCount: 0 };
+    this.state = { hasError: false, error: null, retryCount: 0 };
   }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
@@ -30,7 +29,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     const errorInfo = info.componentStack || '';
-    this.setState({ errorInfo });
 
     // Structured error logging
     logger.error("[ErrorBoundary] Uncaught error:", {
@@ -54,7 +52,6 @@ export class ErrorBoundary extends Component<Props, State> {
     this.setState(prev => ({
       hasError: false,
       error: null,
-      errorInfo: null,
       retryCount: prev.retryCount + 1,
     }));
   };

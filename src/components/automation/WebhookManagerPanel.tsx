@@ -70,7 +70,7 @@ export function WebhookManagerPanel() {
     if (!selectedWebhook) return;
     setTestingId(selectedWebhook.id);
     try {
-      let payloadObj = { test: true };
+      let payloadObj: Record<string, unknown>;
       try {
         payloadObj = JSON.parse(testPayload);
       } catch {

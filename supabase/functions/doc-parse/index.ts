@@ -85,6 +85,17 @@ function textoPlano(texto: string): string {
     .replace(/>/g, '&gt;');
 }
 
+/** Tira tags em passes sucessivos: remover uma tag pode RECRIAR outra (`<scr<script>ipt>`). */
+function removerTags(html: string): string {
+  let atual = html;
+  let anterior: string;
+  do {
+    anterior = atual;
+    atual = atual.replace(/<[^>]+>/g, '');
+  } while (atual !== anterior);
+  return atual;
+}
+
 function decodeXmlEntities(texto: string): string {
   return texto
     .replace(/&lt;/g, '<')
@@ -105,7 +116,7 @@ async function extractDocxText(bytes: Uint8Array): Promise<string> {
     .split(/<w:p[\s>]/i)
     .map((p) =>
       (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? [])
-        .map((t) => textoPlano(t.replace(/<[^>]+>/g, '')))
+        .map((t) => textoPlano(removerTags(t)))
         .join(''),
     )
     .filter(Boolean);
