@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8b08b389a` · branch `main` · 2026-12-07 03:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3c6a6ba0c0` · branch `main` · 2026-12-07 03:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -455,6 +455,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `documents` | `created_at` | default now() |
 | `documents` | `updated_at` | default now() |
 | `documents` | `chunk_size` | default 1000 |
+| `documents` | `workspace_id` | FK → workspaces.id ON DELETE CASCADE |
 | `documents` | `(tabela)` | constraint documents_status_check CHECK (status IN ('pending','processing','indexed','failed')) |
 | `documents` | `(tabela)` | constraint documents_chunk_strategy_check CHECK (chunk_strategy IN ('fixed','paragraph','sentence')) |
 | `documents` | `(tabela)` | constraint documents_chunk_size_check CHECK (chunk_size BETWEEN 200 AND 4000 AND chunk_overlap >= 0 AND chunk_overlap < chunk_size) |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `status` | default 'inactive' |
 | `deploy_connections` | `config` | default '{}' |
 | `deploy_connections` | `message_count` | default 0 |
-| `deploy_connections` | `created_at` | default now() |
-| … +2092 linhas — lista completa em `context.json` | | |
+| … +2093 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -2928,14 +2928,6 @@ _nenhum item encontrado_
   ```
   const parts = expr.trim().split(/\s+/); if (parts.length !== 5) return new Date(Date.now() + 60000).toISOString(); const parseField = (field: string, min: number, max: number): number[] => { const values: number[] = []; for (const p of field.split(',')) { if (p === '*') { for (let i = min; i <= max; i++) values.push(i); } else if (p.includes('/')) { const [r, s] = p.split('/'); const step = parseInt(s); const start = r === '*' ? min : parseInt(r); for (let i = start; i <= max; i += step) values. …
   ```
-- **applyStaticFilter(query: any, filterStr: string)** — `supabase/functions/datahub-query/index.ts`
-  ```
-  const parts = filterStr.split(' AND ').map((f: string) => f.trim()); for (const f of parts) { const eqMatch = f.match(/^(\w+)\s*=\s*(.+)$/); if (eqMatch) { const [, col, val] = eqMatch; const cleanVal = val.replace(/^'|'$/g, ''); if (cleanVal === 'true') query = query.eq(col, true); else if (cleanVal === 'false') query = query.eq(col, false); else query = query.eq(col, cleanVal); } const neqMatch = f.match(/^(\w+)\s*(IS NOT NULL|!= '')$/i); if (neqMatch) { const [, col, op] = neqMatch; if (op.to …
-  ```
-- **applyDynamicFilters(query: any, filters: Array<Record<string, unknown>>)** — `supabase/functions/datahub-query/index.ts`
-  ```
-  for (const f of filters) { if (!f.column || !f.operator) continue; const col = String(f.column).replace(/[^a-zA-Z0-9_]/g, ''); const val = f.value; switch (f.operator) { case 'eq': if (val === 'true') query = query.eq(col, true); else if (val === 'false') query = query.eq(col, false); else query = query.eq(col, val); break; case 'neq': query = query.neq(col, val); break; case 'ilike': query = query.ilike(col, val); break; case 'gt': query = query.gt(col, val); break; case 'lt': query = query.lt( …
-  ```
 - **lexicalScore(text: string | null | undefined)** — `supabase/functions/global-search/index.ts`
   ```
   if (!text) return 0; const t = text.toLowerCase(); if (t === ql) return 1; if (t.startsWith(ql)) return 0.85; const words = ql.split(/\s+/).filter((w) => w.length > 1); const matches = words.filter((w) => t.includes(w)).length; if (matches === words.length && words.length > 0) return 0.7; if (matches > 0) return 0.4 + (matches / words.length) * 0.25; if (t.includes(ql)) return 0.6; return 0.3;
@@ -4154,7 +4146,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3938 testes em 361 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3941 testes em 362 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4458,7 +4450,7 @@ _nenhum item encontrado_
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
 | `src/test/ajuda-forum-paginacao.test.ts` | 4 | etapa 260 — ajuda e fórum · listPosts lê o tópico inteiro em páginas, não só a primeira · listPosts mantém a ordem cronológica da conversa · listTranslations pagina com o tamanho padrão da etapa |
-| … +61 linhas — lista completa em `context.json` | | |
+| … +62 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

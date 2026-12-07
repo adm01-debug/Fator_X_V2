@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 412,
+ "migrations": 413,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -16871,6 +16871,13 @@
      "pk": false,
      "default": "now()",
      "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "workspaces"
     }
    },
    "rls": true,
@@ -16899,13 +16906,19 @@
      "unico": false
     },
     {
+     "nome": "idx_documents_workspace_id",
+     "colunas": "workspace_id",
+     "unico": false
+    },
+    {
      "nome": "uniq_documents_collection_hash",
      "colunas": "collection_id, content_hash",
      "unico": true
     }
    ],
    "fks": [
-    "collection_id->collections"
+    "collection_id->collections",
+    "workspace_id->workspaces"
    ],
    "criada_em": "20260401103519_4b56ff49-6fed-4489-b19a-43e0381a8534.sql",
    "colunas_types": {
@@ -16936,8 +16949,7 @@
     "so_no_types": [
      "agent_id",
      "user_id",
-     "version",
-     "workspace_id"
+     "version"
     ]
    },
    "usada_no_front": 12,

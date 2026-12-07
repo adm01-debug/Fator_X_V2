@@ -2659,7 +2659,7 @@
    "modulo": "components/monitoring",
    "arquivos": 9,
    "testes": 0,
-   "linhas": 1720,
+   "linhas": 1715,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7940,7 +7940,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 338,
+   "testes": 339,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

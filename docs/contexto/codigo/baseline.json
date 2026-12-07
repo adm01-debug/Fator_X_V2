@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c8b08b389a72e8ba8a228ec697b012b632218634",
+  "commit": "3c6a6ba0c0373499aff3829818570a5df8717b9e",
   "branch": "main",
-  "data_commit": "2026-12-07T00:04:21-03:00",
+  "data_commit": "2026-12-07T00:23:59-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3c6a6ba",
+    "data": "2026-12-07",
+    "assunto": "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)"
+   },
+   {
+    "sha": "da6c6e4",
+    "data": "2026-12-07",
+    "assunto": "fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)"
+   },
+   {
+    "sha": "edc3e67",
+    "data": "2026-12-07",
+    "assunto": "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)"
+   },
+   {
+    "sha": "0cdbcee",
+    "data": "2026-12-07",
+    "assunto": "chore(datahub): recupera a tipagem dos filtros que a #376 deixou de fora (#382)"
+   },
+   {
+    "sha": "c02d022",
+    "data": "2026-12-07",
+    "assunto": "chore(a11y): remove os 5 objetos JSX orfaos do AlertRulesPanel (etapa 294) (#384)"
+   },
    {
     "sha": "c8b08b3",
     "data": "2026-12-07",
@@ -106,38 +131,13 @@
     "sha": "adf3eb2",
     "data": "2026-12-03",
     "assunto": "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)"
-   },
-   {
-    "sha": "f3d1d1f",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)"
-   },
-   {
-    "sha": "e3d32c9",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)"
-   },
-   {
-    "sha": "45a1cfb",
-    "data": "2026-12-03",
-    "assunto": "fix(rag): rerank para de sortear o workspace que paga a conta (#328)"
-   },
-   {
-    "sha": "c8f0dff",
-    "data": "2026-12-03",
-    "assunto": "revert: desfaz o merge da #355 (migration de particionamento) (#359)"
-   },
-   {
-    "sha": "fcce3ed",
-    "data": "2026-12-03",
-    "assunto": "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)"
    }
   ],
-  "arquivos_mudados_7d": 775,
+  "arquivos_mudados_7d": 777,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -184,11 +184,11 @@
     "mudancas": 16
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 12
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": ".github/workflows/ci.yml",
     "mudancas": 11
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "arquivo": "package-lock.json",
@@ -218,6 +218,10 @@
     "mudancas": 15
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 12
+   },
+   {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 12
    },
@@ -226,28 +230,24 @@
     "mudancas": 11
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 11
-   },
-   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 10
+   },
+   {
+    "arquivo": ".github/workflows/guards.yml",
+    "mudancas": 9
    },
    {
     "arquivo": "src/App.tsx",
     "mudancas": 9
    },
    {
-    "arquivo": ".github/workflows/guards.yml",
+    "arquivo": ".github/workflows/edge-deploy.yml",
     "mudancas": 8
    },
    {
     "arquivo": "AGENTS.md",
     "mudancas": 8
-   },
-   {
-    "arquivo": ".github/workflows/edge-deploy.yml",
-    "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/AppSidebar.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 253
+    "commits": 258
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2322,
-  "arquivos_codigo": 1661,
-  "linhas_codigo": 360550,
+  "arquivos_total": 2324,
+  "arquivos_codigo": 1662,
+  "linhas_codigo": 360589,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,9 +322,9 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 294,
-  "migrations": 412,
+  "migrations": 413,
   "cron_jobs": 42,
-  "testes": 404,
+  "testes": 405,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -500,7 +500,7 @@
   },
   "src/components": {
    "arquivos": 565,
-   "linhas": 108519
+   "linhas": 108514
   },
   "src/config": {
    "arquivos": 10,
@@ -551,8 +551,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 338,
-   "linhas": 43157
+   "arquivos": 339,
+   "linhas": 43189
   },
   "src/tests": {
    "arquivos": 2,
@@ -564,7 +564,7 @@
   },
   "supabase/functions": {
    "arquivos": 143,
-   "linhas": 37484
+   "linhas": 37496
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -630,7 +630,7 @@
   },
   {
    "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1382
+   "linhas": 1394
   },
   {
    "arquivo": "src/lib/skills/skillsSimulation.ts",
@@ -698,7 +698,7 @@
   }
  ],
  "qualidade": {
-  "any": 92,
+  "any": 89,
   "console_log": 162,
   "ts_ignore": 0,
   "eslint_disable": 10,

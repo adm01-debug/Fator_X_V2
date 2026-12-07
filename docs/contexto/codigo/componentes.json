@@ -4057,7 +4057,7 @@
     "AlertRulesPanel"
    ],
    "export_default": null,
-   "linhas": 228,
+   "linhas": 223,
    "dominio": "components/monitoring",
    "hooks_locais": [],
    "tabelas": [],

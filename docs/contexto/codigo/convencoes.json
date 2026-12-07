@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (345)",
+   "co-localizado (*.test) (346)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)",
-   "chore(lint): baseline declara o comando do escopo ampliado (#381)",
-   "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)",
-   "chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)",
-   "chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)"
+   "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)",
+   "fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)",
+   "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)",
+   "chore(datahub): recupera a tipagem dos filtros que a #376 deixou de fora (#382)",
+   "chore(a11y): remove os 5 objetos JSX orfaos do AlertRulesPanel (etapa 294) (#384)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

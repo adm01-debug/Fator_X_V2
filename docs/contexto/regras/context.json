@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c8b08b389a72e8ba8a228ec697b012b632218634",
+  "sha": "3c6a6ba0c0373499aff3829818570a5df8717b9e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 03:15 UTC",
-  "files_total": 2328,
-  "code_files": 2076,
-  "code_lines": 408086
+  "generated_at": "2026-12-07 03:35 UTC",
+  "files_total": 2330,
+  "code_files": 2078,
+  "code_lines": 408142
  },
  "version": "1.3.2",
- "facts_hash": "04688d18b71dbfe7",
+ "facts_hash": "aad4669702a3cba4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,9 +278,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 820,
+   ".ts": 821,
    ".tsx": 749,
-   ".sql": 415,
+   ".sql": 416,
    ".mjs": 80,
    ".js": 5,
    ".py": 5,
@@ -2366,6 +2366,13 @@
       "src": "supabase/migrations/20260722172520_0e96b669-f1ac-4640-b953-8c4a283aadbb.sql"
      },
      {
+      "name": "workspace_id",
+      "type": "UUID REFERENCES public.workspaces(id) ON DELETE CASCADE",
+      "fk": "workspaces.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
+     },
+     {
       "name": "agent_id",
       "type": "string | null",
       "fk": "",
@@ -2410,13 +2417,6 @@
      {
       "name": "version",
       "type": "number | null",
-      "fk": "",
-      "generated": "",
-      "src": "src/integrations/supabase/types.ts"
-     },
-     {
-      "name": "workspace_id",
-      "type": "string | null",
       "fk": "",
       "generated": "",
       "src": "src/integrations/supabase/types.ts"
@@ -50558,6 +50558,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql"
+   },
+   {
+    "name": "idx_documents_workspace_id",
+    "table": "documents",
+    "columns": "workspace_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
    }
   ],
   "cron_jobs": [
@@ -51319,6 +51327,7 @@
    "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql",
    "supabase/migrations/20261204235900_rbac_permissoes_seguranca_compliance_governanca.sql",
    "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql",
+   "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -57868,7 +57877,8 @@
    "column:model_pricing.effective_from": "Inicio da vigencia desta faixa de preco (inclusive).",
    "column:model_pricing.effective_to": "Fim da vigencia (exclusivo). NULL = faixa vigente.",
    "table:platform_admins": "Quem administra o catalogo global (todos os inquilinos). Escrita so por service_role; ",
-   "column:prompt_experiment_runs.origin": "measured = gravado pelo caminho de medicao real; simulated = metricas fabricadas; unknown = historico anterior a etapa 128."
+   "column:prompt_experiment_runs.origin": "measured = gravado pelo caminho de medicao real; simulated = metricas fabricadas; unknown = historico anterior a etapa 128.",
+   "column:documents.workspace_id": "Workspace dono do documento. Usada por rag_embed_pending_chunks (etapa 172) e pelo escopo de cobertura de embedding."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -66066,7 +66076,7 @@
   {
    "module": "src/components",
    "files": 565,
-   "lines": 108519,
+   "lines": 108514,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67312,8 +67322,8 @@
   },
   {
    "module": "src/test",
-   "files": 338,
-   "lines": 43157,
+   "files": 339,
+   "lines": 43189,
    "tables": [
     "chunks",
     "documents",
@@ -67509,7 +67519,7 @@
   {
    "module": "supabase/functions",
    "files": 143,
-   "lines": 37484,
+   "lines": 37496,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67755,8 +67765,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 412,
-   "lines": 47243,
+   "files": 413,
+   "lines": 47260,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -83701,6 +83711,11 @@
     "table": "documents",
     "column": "chunk_size",
     "rule": "default 1000"
+   },
+   {
+    "table": "documents",
+    "column": "workspace_id",
+    "rule": "FK → workspaces.id ON DELETE CASCADE"
    },
    {
     "table": "documents",
@@ -110032,18 +110047,6 @@
     "body": "const parts = expr.trim().split(/\\s+/); if (parts.length !== 5) return new Date(Date.now() + 60000).toISOString(); const parseField = (field: string, min: number, max: number): number[] => { const values: number[] = []; for (const p of field.split(',')) { if (p === '*') { for (let i = min; i <= max; i++) values.push(i); } else if (p.includes('/')) { const [r, s] = p.split('/'); const step = parseInt(s); const start = r === '*' ? min : parseInt(r); for (let i = start; i <= max; i += step) values. …"
    },
    {
-    "file": "supabase/functions/datahub-query/index.ts",
-    "name": "applyStaticFilter",
-    "params": "query: any, filterStr: string",
-    "body": "const parts = filterStr.split(' AND ').map((f: string) => f.trim()); for (const f of parts) { const eqMatch = f.match(/^(\\w+)\\s*=\\s*(.+)$/); if (eqMatch) { const [, col, val] = eqMatch; const cleanVal = val.replace(/^'|'$/g, ''); if (cleanVal === 'true') query = query.eq(col, true); else if (cleanVal === 'false') query = query.eq(col, false); else query = query.eq(col, cleanVal); } const neqMatch = f.match(/^(\\w+)\\s*(IS NOT NULL|!= '')$/i); if (neqMatch) { const [, col, op] = neqMatch; if (op.to …"
-   },
-   {
-    "file": "supabase/functions/datahub-query/index.ts",
-    "name": "applyDynamicFilters",
-    "params": "query: any, filters: Array<Record<string, unknown>>",
-    "body": "for (const f of filters) { if (!f.column || !f.operator) continue; const col = String(f.column).replace(/[^a-zA-Z0-9_]/g, ''); const val = f.value; switch (f.operator) { case 'eq': if (val === 'true') query = query.eq(col, true); else if (val === 'false') query = query.eq(col, false); else query = query.eq(col, val); break; case 'neq': query = query.neq(col, val); break; case 'ilike': query = query.ilike(col, val); break; case 'gt': query = query.gt(col, val); break; case 'lt': query = query.lt( …"
-   },
-   {
     "file": "supabase/functions/global-search/index.ts",
     "name": "lexicalScore",
     "params": "text: string | null | undefined",
@@ -118532,6 +118535,18 @@
    {
     "file": "src/test/middleware-pipeline.test.ts",
     "name": "can disable specific middlewares"
+   },
+   {
+    "file": "src/test/migrations-colunas-usadas.test.ts",
+    "name": "colunas usadas por funcoes SQL existem em alguma migration"
+   },
+   {
+    "file": "src/test/migrations-colunas-usadas.test.ts",
+    "name": "documents.workspace_id e criada por migration"
+   },
+   {
+    "file": "src/test/migrations-colunas-usadas.test.ts",
+    "name": "a migration corretiva e aditiva e nao apaga dado"
    },
    {
     "file": "src/test/model-router-service.test.ts",
@@ -168296,7 +168311,7 @@
   },
   "src/components/monitoring/AlertRulesPanel.tsx": {
    "path": "src/components/monitoring/AlertRulesPanel.tsx",
-   "lines": 228,
+   "lines": 223,
    "exports": [
     "function AlertRulesPanel"
    ],
@@ -198401,6 +198416,16 @@
     "can disable specific middlewares"
    ]
   },
+  "src/test/migrations-colunas-usadas.test.ts": {
+   "path": "src/test/migrations-colunas-usadas.test.ts",
+   "lines": 32,
+   "is_test": true,
+   "tests": [
+    "colunas usadas por funcoes SQL existem em alguma migration",
+    "documents.workspace_id e criada por migration",
+    "a migration corretiva e aditiva e nao apaga dado"
+   ]
+  },
   "src/test/model-router-service.test.ts": {
    "path": "src/test/model-router-service.test.ts",
    "lines": 49,
@@ -206017,7 +206042,7 @@
   },
   "supabase/functions/datahub-query/index.ts": {
    "path": "supabase/functions/datahub-query/index.ts",
-   "lines": 1382,
+   "lines": 1394,
    "dyn_from": 18,
    "rpc": [
     "exec_sql"
@@ -206098,18 +206123,6 @@
    "rule_comments": [
     "Must start with SELECT",
     "').limit(20);"
-   ],
-   "calc_fns": [
-    {
-     "name": "applyStaticFilter",
-     "params": "query: any, filterStr: string",
-     "body": "const parts = filterStr.split(' AND ').map((f: string) => f.trim()); for (const f of parts) { const eqMatch = f.match(/^(\\w+)\\s*=\\s*(.+)$/); if (eqMatch) { const [, col, val] = eqMatch; const cleanVal = val.replace(/^'|'$/g, ''); if (cleanVal === 'true') query = query.eq(col, true); else if (cleanVal === 'false') query = query.eq(col, false); else query = query.eq(col, cleanVal); } const neqMatch = f.match(/^(\\w+)\\s*(IS NOT NULL|!= '')$/i); if (neqMatch) { const [, col, op] = neqMatch; if (op.to …"
-    },
-    {
-     "name": "applyDynamicFilters",
-     "params": "query: any, filters: Array<Record<string, unknown>>",
-     "body": "for (const f of filters) { if (!f.column || !f.operator) continue; const col = String(f.column).replace(/[^a-zA-Z0-9_]/g, ''); const val = f.value; switch (f.operator) { case 'eq': if (val === 'true') query = query.eq(col, true); else if (val === 'false') query = query.eq(col, false); else query = query.eq(col, val); break; case 'neq': query = query.neq(col, val); break; case 'ilike': query = query.ilike(col, val); break; case 'gt': query = query.gt(col, val); break; case 'lt': query = query.lt( …"
-    }
    ],
    "side_effects": [
     "enqueue("
@@ -214728,6 +214741,10 @@
    "path": "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql",
    "lines": 40
   },
+  "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql": {
+   "path": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
+   "lines": 17
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -214895,10 +214912,58 @@
   }
  },
  "git": {
-  "sha": "c8b08b389a72e8ba8a228ec697b012b632218634",
+  "sha": "3c6a6ba0c0373499aff3829818570a5df8717b9e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3c6a6ba",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)",
+    "files": [
+     ".github/workflows/edge-deploy.yml",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "da6c6e4",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)",
+    "files": [
+     ".github/workflows/guards.yml"
+    ]
+   },
+   {
+    "sha": "edc3e67",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)",
+    "files": [
+     "src/test/migrations-colunas-usadas.test.ts",
+     "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
+    ]
+   },
+   {
+    "sha": "0cdbcee",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "chore(datahub): recupera a tipagem dos filtros que a #376 deixou de fora (#382)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/datahub-query/index.ts"
+    ]
+   },
+   {
+    "sha": "c02d022",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "chore(a11y): remove os 5 objetos JSX orfaos do AlertRulesPanel (etapa 294) (#384)",
+    "files": [
+     "src/components/monitoring/AlertRulesPanel.tsx"
+    ]
+   },
    {
     "sha": "c8b08b3",
     "date": "2026-12-07",
@@ -216007,56 +216072,6 @@
      "src/services/monitoringService.ts",
      "src/test/workspace-sem-filtro-usuario.test.ts"
     ]
-   },
-   {
-    "sha": "9999556",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(rbac): as 8 rotas de alto risco passam a exigir permissão (#335)",
-    "files": [
-     "src/App.tsx",
-     "src/test/rbac-route-permissions.test.tsx"
-    ]
-   },
-   {
-    "sha": "d2f6c2a",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)",
-    "files": [
-     "src/test/bitrix-ordem-assinatura.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/bitrix24-webhook/index.ts"
-    ]
-   },
-   {
-    "sha": "664b996",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)",
-    "files": [
-     "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql"
-    ]
-   },
-   {
-    "sha": "12ca09f",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(conhecimento): a aba Busca passa a buscar de verdade, em vez de mostrar 3 resultados inventados (#339)",
-    "files": [
-     "src/components/knowledge/VectorSearchResults.tsx",
-     "src/test/busca-vetorial-real.test.tsx"
-    ]
-   },
-   {
-    "sha": "be2843f",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(agent-builder): o \"% Prob. Hit\" da memória era sorteado a cada render (#340)",
-    "files": [
-     "src/components/agent-builder/modules/MemoryModule.tsx",
-     "src/test/memoria-prob-hit.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -216066,7 +216081,11 @@
    ],
    [
     "docs/qa/05-PROGRESSO.md",
-    6
+    7
+   ],
+   [
+    ".github/workflows/guards.yml",
+    5
    ],
    [
     "scripts/automation.config.json",
@@ -216077,12 +216096,12 @@
     4
    ],
    [
-    ".github/workflows/guards.yml",
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
     4
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    4
+    "supabase/functions/datahub-query/index.ts",
+    3
    ],
    [
     "supabase/functions/skill-classify-llm/index.ts",
@@ -216117,10 +216136,6 @@
     3
    ],
    [
-    "src/App.tsx",
-    3
-   ],
-   [
     "src/services/cronSchedulerService.ts",
     3
    ],
@@ -216129,16 +216144,16 @@
     3
    ],
    [
-    "src/test/rbac-route-permissions.test.tsx",
-    3
-   ],
-   [
     "supabase/functions/a2a-server/index.ts",
     3
    ],
    [
-    "supabase/functions/bitrix24-webhook/index.ts",
+    "supabase/functions/visual-search/index.ts",
     3
+   ],
+   [
+    ".github/workflows/edge-deploy.yml",
+    2
    ]
   ]
  }
