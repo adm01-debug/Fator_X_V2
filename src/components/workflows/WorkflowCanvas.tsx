@@ -6,7 +6,7 @@
  * Uses semantic design tokens instead of hardcoded colors.
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useWorkflowStore } from '@/stores/workflowStore';
 import {
   NODE_TYPES,
@@ -18,6 +18,7 @@ import {
 import { executeWorkflow } from '@/services/workflowsService';
 import { toast } from 'sonner';
 import { handleKeyboardClick } from "@/lib/a11y";
+import { CanvasMinimap } from './CanvasMinimap';
 
 // ═══ Custom Node Component ═══
 function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: boolean }) {
@@ -171,6 +172,31 @@ export function WorkflowCanvas() {
   const store = useWorkflowStore();
   const canvasRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  // Estado do minimapa: scroll do container e tamanho visível (o canvas rola, não usa transform).
+  const [viewport, setViewport] = useState({
+    scroll: { x: 0, y: 0 },
+    containerWidth: 0,
+    containerHeight: 0,
+  });
+
+  const medirViewport = useCallback(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    setViewport({
+      scroll: { x: el.scrollLeft, y: el.scrollTop },
+      containerWidth: el.clientWidth,
+      containerHeight: el.clientHeight,
+    });
+  }, []);
+
+  useEffect(() => {
+    medirViewport();
+    const el = canvasRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(medirViewport);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [medirViewport]);
 
   const addNode = useCallback(
     (type: NodeType) => {
@@ -243,6 +269,7 @@ export function WorkflowCanvas() {
             backgroundImage: `radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)`,
             backgroundSize: `${24 * zoom}px ${24 * zoom}px`,
           }}
+          onScroll={medirViewport}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             const type = e.dataTransfer.getData('nodeType') as NodeType;
@@ -348,6 +375,17 @@ export function WorkflowCanvas() {
                 </p>
               </div>
             </div>
+          )}
+
+          {store.nodes.length > 0 && (
+            <CanvasMinimap
+              nodes={store.nodes}
+              edges={store.edges}
+              zoom={zoom}
+              scroll={viewport.scroll}
+              containerWidth={viewport.containerWidth}
+              containerHeight={viewport.containerHeight}
+            />
           )}
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2 shadow-nexus-md">
