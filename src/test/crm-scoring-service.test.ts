@@ -451,3 +451,81 @@ describe('rescoreOpenDeals', () => {
     expect(db.calls.upsert).not.toHaveBeenCalled();
   });
 });
+
+describe('rescoreDeal — recálculo de um único negócio', () => {
+  const dealRow = {
+    id: 'd1',
+    title: 'Negócio A',
+    workspace_id: 'ws-alpha',
+    company_id: 'c1',
+    contact_id: 'p1',
+    score_reason: { tier: 'cold' },
+  };
+
+  const setupOne = (overrides: { deal?: unknown[]; companies?: unknown[]; contacts?: unknown[]; activities?: unknown[] } & Record<string, unknown[]> = {}) => {
+    db.setTableResult('crm_deals', {
+      data: overrides.deal === undefined ? dealRow : overrides.deal,
+      error: null,
+    });
+    db.setTableResult('crm_companies', {
+      data: overrides.companies ?? [
+        { id: 'c1', industry: 'Tecnologia da Informação', size_band: '51-200' },
+      ],
+      error: null,
+    });
+    db.setTableResult('crm_contacts', {
+      data: overrides.contacts ?? [{ id: 'p1', job_title: 'Diretor de TI' }],
+      error: null,
+    });
+    db.setTableResult('crm_activities', {
+      data: overrides.activities ?? [{ occurred_at: NOW.toISOString() }],
+      error: null,
+    });
+  };
+
+  it('pontua o card e devolve a faixa anterior para a UI comparar', async () => {
+    const { rescoreDeal } = await import('@/services/crmScoringService');
+    setupOne();
+
+    const outcome = await rescoreDeal('d1', profile, NOW);
+
+    expect(outcome.dealId).toBe('d1');
+    expect(outcome.result.score).toBeGreaterThan(0);
+    expect(outcome.previousTier).toBe('cold');
+    expect(outcome.result.tier).not.toBe('cold');
+
+    const patch = db.calls.update.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(patch.lead_score).toBe(outcome.result.score);
+    expect(patch.icp_profile_id).toBe('icp-1');
+  });
+
+  it('negócio nunca pontuado devolve previousTier nulo', async () => {
+    const { rescoreDeal } = await import('@/services/crmScoringService');
+    setupOne({ deal: [{ ...dealRow, score_reason: null }] });
+
+    const outcome = await rescoreDeal('d1', profile, NOW);
+    expect(outcome.previousTier).toBeNull();
+  });
+
+  it('cadastro incompleto não impede a pontuação', async () => {
+    const { rescoreDeal } = await import('@/services/crmScoringService');
+    setupOne({ companies: [], contacts: [] });
+
+    const outcome = await rescoreDeal('d1', profile, NOW);
+
+    // Sem empresa e sem contato metade dos sinais falta, mas o score é gravado
+    // (o funil não pode ficar cego por cadastro incompleto).
+    expect(outcome.result.missingSignals).toEqual(['Setor', 'Porte da empresa', 'Cargo']);
+    const patch = db.calls.update.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(patch.lead_score).toBe(outcome.result.score);
+  });
+
+  it('erro na leitura de atividades não grava score parcial', async () => {
+    const { rescoreDeal } = await import('@/services/crmScoringService');
+    setupOne();
+    db.setTableResult('crm_activities', { data: null, error: { message: 'boom' } });
+
+    await expect(rescoreDeal('d1', profile, NOW)).rejects.toMatchObject({ message: 'boom' });
+    expect(db.calls.update).not.toHaveBeenCalled();
+  });
+});
