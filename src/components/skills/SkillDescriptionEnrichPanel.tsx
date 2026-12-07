@@ -328,7 +328,7 @@ export function SkillDescriptionEnrichPanel({
                 variant="outline"
                 size="sm"
                 onClick={() => void retentarRetentaveis()}
-                disabled={gerando || gravando}
+                disabled={gravando}
               >
                 <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
                 Retentar {falhas.retryableSkillIds.length} retentáve
