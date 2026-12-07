@@ -69,11 +69,14 @@ export function fixInvisibleChars(prompt: string): FixResult {
     JS_URI_RE.lastIndex = 0;
   });
 
-  const fixed = prompt
-    .replace(CONTROL_CHARS_RE, '')
-    .replace(ZERO_WIDTH_RE, '')
-    .replace(DANGEROUS_TAGS_RE, '')
-    .replace(JS_URI_RE, '');
+  let semControle = prompt.replace(CONTROL_CHARS_RE, '').replace(ZERO_WIDTH_RE, '');
+  // Tirar uma tag pode RECRIAR outra (`<scr<script>ipt>`): repete até estabilizar.
+  let anterior: string;
+  do {
+    anterior = semControle;
+    semControle = semControle.replace(DANGEROUS_TAGS_RE, '').replace(JS_URI_RE, '');
+  } while (semControle !== anterior);
+  const fixed = semControle;
 
   const removedChars = prompt.length - fixed.length;
   const parts: string[] = [];

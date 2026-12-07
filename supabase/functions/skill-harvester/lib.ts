@@ -118,11 +118,11 @@ const CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 /** Remove HTML/JS e caracteres de controle. Nunca renderize sem isso. */
 export function stripUnsafe(input: string, maxLen = 4000): string {
   return input
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style\s*>/gi, ' ')
     .replace(TAG_RE, ' ')
     .replace(CTRL_RE, '')
-    .replace(/javascript:/gi, '')
+    .replace(/javascript:|vbscript:|data:text\/html/gi, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen);

@@ -62,7 +62,12 @@ export function sanitizePromptInput(
   const jsUriMatches = clean.match(JS_URI_RE);
   const removedTags = (tagMatches?.length ?? 0) + (jsUriMatches?.length ?? 0);
   if (removedTags > 0) {
-    clean = clean.replace(DANGEROUS_TAGS_RE, '').replace(JS_URI_RE, '');
+    // Tirar uma tag pode RECRIAR outra (`<scr<script>ipt>`): repete até estabilizar.
+    let anterior: string;
+    do {
+      anterior = clean;
+      clean = clean.replace(DANGEROUS_TAGS_RE, '').replace(JS_URI_RE, '');
+    } while (clean !== anterior);
     warnings.push('Tags HTML perigosas removidas (segurança).');
   }
 
