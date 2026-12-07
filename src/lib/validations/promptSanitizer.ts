@@ -19,6 +19,8 @@ const CONTROL_CHARS_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
 // Tags HTML perigosas (open/close)
 const DANGEROUS_TAGS_RE = /<\/?\s*(script|iframe|object|embed|style|link|meta)\b[^>]*>/gi;
+// Remove QUALQUER tag em um passe: consome até o próximo `>`, então não sobra tag parcial.
+const STRIP_ALL_TAGS_RE = /<[^>]*>/g;
 // URLs javascript:
 const JS_URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:/gi;
 
@@ -62,12 +64,9 @@ export function sanitizePromptInput(
   const jsUriMatches = clean.match(JS_URI_RE);
   const removedTags = (tagMatches?.length ?? 0) + (jsUriMatches?.length ?? 0);
   if (removedTags > 0) {
-    // Tirar uma tag pode RECRIAR outra (`<scr<script>ipt>`): repete até estabilizar.
-    let anterior: string;
-    do {
-      anterior = clean;
-      clean = clean.replace(DANGEROUS_TAGS_RE, '').replace(JS_URI_RE, '');
-    } while (clean !== anterior);
+    // `/<[^>]*>/g` consome tudo até o próximo `>`, então não sobra tag parcial.
+    // O esquema de URL é neutralizado (nunca removido) para não ser remontado.
+    clean = clean.replace(STRIP_ALL_TAGS_RE, '').replace(JS_URI_RE, 'bloqueado:');
     warnings.push('Tags HTML perigosas removidas (segurança).');
   }
 
