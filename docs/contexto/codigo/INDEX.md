@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6fa72063d32b8552f3a8a6ab6ccc0187c71e5995` (2026-12-07T01:06:52-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9ee243adff27d55b3b96b149c48c53d35f31ebc1` (2026-12-07T02:01:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1571), SQL (416), Markdown (152), JavaScript (87), JSON (32), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1573), SQL (417), Markdown (152), JavaScript (87), JSON (32), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2324 |
-| arquivos_codigo | 1662 |
-| linhas_codigo | 360572 |
+| arquivos_total | 2327 |
+| arquivos_codigo | 1664 |
+| linhas_codigo | 360785 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 76 |
 | edge_functions | 88 |
 | tabelas | 294 |
-| migrations | 413 |
+| migrations | 414 |
 | cron_jobs | 42 |
-| testes | 405 |
+| testes | 406 |
 | workflows | 15 |
 | scripts | 62 |
 | docs_md | 152 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (527), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (175), src/lib (95), src/stores (12)
-- testes: co-localizado (*.test) (346), outro (39), e2e/ (9)
+- testes: co-localizado (*.test) (347), outro (39), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -279,7 +279,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `agent-workflow-runner` — tabelas: agent_workflow_runs, agent_workflows, agents; chamada por 1 arquivo(s) do front
 - `audio-transcribe` — tabelas: -; chamada por 1 arquivo(s) do front
 - `automation-pipeline` — tabelas: automation_logs, automation_rules; chamada por 1 arquivo(s) do front
-- `bitrix24-api` — tabelas: workspace_secrets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `bitrix24-api` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `bitrix24-oauth` — tabelas: workspace_secrets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `bitrix24-webhook` (verify_jwt=false) — tabelas: agent_routing_config, bitrix24_webhook_events, trace_events, workspace_secrets; chamada por 1 arquivo(s) do front
 - `browser-agent-run` — tabelas: browser_sessions; chamada por 1 arquivo(s) do front
@@ -289,7 +289,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `code-interpreter-execute` — tabelas: code_executions; chamada por 1 arquivo(s) do front
 - `computer-use-execute` — tabelas: -; chamada por 1 arquivo(s) do front
 - `cost-calculator` — tabelas: model_pricing; chamada por 4 arquivo(s) do front
-- `crm-bitrix-sync` — tabelas: crm_activities, workspace_secrets; chamada por 1 arquivo(s) do front
+- `crm-bitrix-sync` — tabelas: crm_activities; chamada por 1 arquivo(s) do front
 - `crm-cadence-runner` — tabelas: crm_activities, crm_cadence_enrollments, crm_cadence_runs, crm_cadence_steps, crm_cadences, crm_companies, crm_contacts, crm_deals, slack_channel_routes; chamada por 1 arquivo(s) do front
 - `crm-enrich` — tabelas: crm_activities, crm_companies, crm_contacts; chamada por 1 arquivo(s) do front
 - `cron-executor` (verify_jwt=false) — tabelas: cron_schedule_executions, cron_schedules; chamada por 1 arquivo(s) do front, por SQL/cron
@@ -300,7 +300,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `doc-rechunk` — tabelas: audit_events, chunks, documents, workspace_members; chamada por 1 arquivo(s) do front
 - `dr-orchestrator` — tabelas: dr_drills, dr_snapshots; chamada por 1 arquivo(s) do front
 - `eval-engine-v2` — tabelas: eval_runs; chamada por 1 arquivo(s) do front
-- `eval-judge` — tabelas: agents, evaluation_runs, test_cases, workspace_members, workspace_secrets; chamada por 1 arquivo(s) do front
+- `eval-judge` — tabelas: agents, evaluation_runs, test_cases, workspace_members; chamada por 1 arquivo(s) do front
 - `geo-code` — tabelas: -; chamada por 1 arquivo(s) do front
 - `global-search` — tabelas: agent_eval_datasets, agent_workflows, agents, automation_rules, documents, kb_articles, knowledge_bases; chamada por 1 arquivo(s) do front
 - `graph-execute` — tabelas: agent_graphs, agents, graph_executions, workspace_members; chamada por 1 arquivo(s) do front
@@ -313,7 +313,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `kb-analyze-gaps` — tabelas: kb_query_gaps, knowledge_bases, oracle_history, workspace_members; chamada por 1 arquivo(s) do front
 - `kb-translate-article` — tabelas: kb_articles, kb_translations; chamada por 1 arquivo(s) do front
 - `lgpd-manager` — tabelas: agent_eval_runs, agent_memories, consent_records, data_deletion_requests, security_events, sessions, traces, workspace_members; chamada por 1 arquivo(s) do front
-- `llm-gateway` — tabelas: agent_traces, agent_usage, agents, audit_events, budgets, model_pricing, session_traces, sessions, trace_events, usage_records, workspace_members, workspace_secrets; chamada por 3 arquivo(s) do front
+- `llm-gateway` — tabelas: agent_traces, agent_usage, agents, audit_events, budgets, model_pricing, session_traces, sessions, trace_events, usage_records, workspace_members; chamada por 3 arquivo(s) do front
 - `memory-manager` — tabelas: agent_memories; chamada por 1 arquivo(s) do front
 - `memory-tools` — tabelas: agent_memories, workspace_members; chamada por 1 arquivo(s) do front
 - `nlp-pipeline` — tabelas: -; chamada por 1 arquivo(s) do front
@@ -328,10 +328,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `queue-worker` — tabelas: queue_items, task_queues; chamada por 1 arquivo(s) do front
 - `quick-agent-test` — tabelas: -; chamada por 3 arquivo(s) do front
 - `rag-embed-backfill` (verify_jwt=false) — tabelas: agent_memories_v2, chunks, documents; chamada por 1 arquivo(s) do front, por SQL/cron
-- `rag-embed-v2` — tabelas: workspace_members, workspace_secrets; chamada por 2 arquivo(s) do front
-- `rag-ingest` — tabelas: chunks, documents, workspace_members, workspace_secrets; chamada por 1 arquivo(s) do front
-- `rag-rerank` — tabelas: workspace_secrets; chamada por 2 arquivo(s) do front
-- `rag-rerank-v2` — tabelas: workspace_secrets; chamada por 1 arquivo(s) do front
+- `rag-embed-v2` — tabelas: workspace_members; chamada por 2 arquivo(s) do front
+- `rag-ingest` — tabelas: chunks, documents, workspace_members; chamada por 1 arquivo(s) do front
+- `rag-rerank` — tabelas: -; chamada por 2 arquivo(s) do front
+- `rag-rerank-v2` — tabelas: -; chamada por 1 arquivo(s) do front
 - `replay-fork-execute` — tabelas: replay_forks; chamada por 1 arquivo(s) do front
 - `sbom-scanner` — tabelas: sbom_components, sbom_snapshots; chamada por 1 arquivo(s) do front
 - `semantic-search` — tabelas: chunks, documents; chamada por 1 arquivo(s) do front
@@ -436,19 +436,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17311 nós · 43978 arestas · 1493 comunidades · grafo do commit `6fa72063`
-- comunidades maiores: badge.tsx (314), button.tsx (234), getCorsHeaders (221), react (204), vitest (202), authenticateRequest (161), label.tsx (156), App.tsx (149), ChangeManagementPage.tsx (128), ref_path (127), mod.ts (126), templateSkillLinkService.ts (119)
+- 17324 nós · 44003 arestas · 1497 comunidades · grafo do commit `9ee243ad`
+- comunidades maiores: lucide-react (336), App.tsx (314), select.tsx (288), react (248), mod.ts (227), ref_node_fs (202), externalClient.ts (172), vitest (166), authenticateRequest (128), fromTable (123), ai-provider.ts (111), getWorkspaceId (110)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (70)
+- supabase/deployment-manifest.json (71)
 - package-lock.json (30)
 - package.json (26)
-- docs/migration/MATRIZ_EDGE_TABELA.md (19)
-- src/integrations/supabase/types.ts (15)
+- docs/migration/MATRIZ_EDGE_TABELA.md (20)
+- src/integrations/supabase/types.ts (16)
+- supabase/functions/llm-gateway/index.ts (13)
 - docs/qa/05-PROGRESSO.md (12)
-- supabase/functions/llm-gateway/index.ts (12)
 - .github/workflows/ci.yml (11)
 - scripts/automation.config.json (10)
 - .github/workflows/guards.yml (9)
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-07 `9ee243a` fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)
+- 2026-12-07 `43e2bd7` fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)
 - 2026-12-07 `6fa7206` chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)
 - 2026-12-07 `54840e9` chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)
 - 2026-12-07 `3c6a6ba` fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `6987879` chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)
 - 2026-12-06 `78d8a82` chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)
 - 2026-12-06 `712d2df` chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)
-- 2026-12-06 `f9e1a24` chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)
-- 2026-12-06 `79bc685` fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

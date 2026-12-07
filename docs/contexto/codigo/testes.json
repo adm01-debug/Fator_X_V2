@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 405,
+ "total": 406,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 388
+  "unit": 389
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 346
+   "arquivos": 347
   },
   {
    "padrao": "outro",
@@ -283,11 +283,11 @@
   {
    "arquivo": "scripts/ci/db-policy-tenant.unit.mjs",
    "tipo": "unit",
-   "linhas": 118,
+   "linhas": 127,
    "testa": [
     "scripts/ci/db-policy-tenant.mjs"
    ],
-   "casos": 10
+   "casos": 11
   },
   {
    "arquivo": "scripts/ci/gerar-matriz-edge-tabela.unit.mjs",
@@ -2559,6 +2559,13 @@
     "src/services/securityService.ts"
    ],
    "casos": 21
+  },
+  {
+   "arquivo": "src/test/segredo-workspace-servidor.test.ts",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [],
+   "casos": 10
   },
   {
    "arquivo": "src/test/sem-maquete-conhecimento.test.tsx",

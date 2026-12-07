@@ -51,7 +51,8 @@
   "supabase/functions/_shared/validation.ts",
   "supabase/functions/_shared/webhookHeaders.ts",
   "supabase/functions/_shared/webhookSender.ts",
-  "supabase/functions/_shared/webhookSignature.ts"
+  "supabase/functions/_shared/webhookSignature.ts",
+  "supabase/functions/_shared/workspaceSecrets.ts"
  ],
  "edges": [
   {
@@ -265,15 +266,15 @@
    "nome": "bitrix24-api",
    "entrada": "supabase/functions/bitrix24-api/index.ts",
    "arquivos": 1,
-   "linhas": 66,
+   "linhas": 73,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [
-    "workspace_secrets"
+   "tabelas": [],
+   "rpcs": [
+    "workspace_secret_value"
    ],
-   "rpcs": [],
    "env": [
     "BITRIX24_DOMAIN"
    ],
@@ -294,7 +295,7 @@
    "nome": "bitrix24-oauth",
    "entrada": "supabase/functions/bitrix24-oauth/index.ts",
    "arquivos": 1,
-   "linhas": 246,
+   "linhas": 250,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -328,7 +329,7 @@
    "nome": "bitrix24-webhook",
    "entrada": "supabase/functions/bitrix24-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 429,
+   "linhas": 440,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -340,7 +341,9 @@
     "trace_events",
     "workspace_secrets"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "workspace_secret_value"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],
@@ -613,17 +616,18 @@
    "nome": "crm-bitrix-sync",
    "entrada": "supabase/functions/crm-bitrix-sync/index.ts",
    "arquivos": 1,
-   "linhas": 193,
+   "linhas": 197,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
-    "crm_activities",
-    "workspace_secrets"
+    "crm_activities"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "workspace_secret_value"
+   ],
    "env": [
     "BITRIX24_DOMAIN"
    ],
@@ -1014,7 +1018,7 @@
    "nome": "eval-judge",
    "entrada": "supabase/functions/eval-judge/index.ts",
    "arquivos": 1,
-   "linhas": 329,
+   "linhas": 309,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1023,8 +1027,7 @@
     "agents",
     "evaluation_runs",
     "test_cases",
-    "workspace_members",
-    "workspace_secrets"
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [],
@@ -1040,7 +1043,8 @@
    ],
    "usa_shared": [
     "mod.ts",
-    "retry.ts"
+    "retry.ts",
+    "workspaceSecrets.ts"
    ],
    "chamada_pelo_front": [
     "src/services/evaluationsService.ts"
@@ -1450,7 +1454,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 10,
-   "linhas": 2314,
+   "linhas": 2321,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1466,11 +1470,11 @@
     "sessions",
     "trace_events",
     "usage_records",
-    "workspace_members",
-    "workspace_secrets"
+    "workspace_members"
    ],
    "rpcs": [
-    "check_budget"
+    "check_budget",
+    "workspace_secret_value"
    ],
    "env": [
     "ENABLE_AGENTIC_GUARDRAIL",
@@ -2041,8 +2045,7 @@
     "OPTIONS"
    ],
    "tabelas": [
-    "workspace_members",
-    "workspace_secrets"
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [
@@ -2060,7 +2063,8 @@
    ],
    "usa_shared": [
     "mod.ts",
-    "retry.ts"
+    "retry.ts",
+    "workspaceSecrets.ts"
    ],
    "chamada_pelo_front": [
     "src/services/notebookSearchService.ts",
@@ -2080,7 +2084,7 @@
    "nome": "rag-ingest",
    "entrada": "supabase/functions/rag-ingest/index.ts",
    "arquivos": 1,
-   "linhas": 259,
+   "linhas": 256,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2088,8 +2092,7 @@
    "tabelas": [
     "chunks",
     "documents",
-    "workspace_members",
-    "workspace_secrets"
+    "workspace_members"
    ],
    "rpcs": [],
    "env": [
@@ -2104,7 +2107,8 @@
    ],
    "usa_shared": [
     "mod.ts",
-    "retry.ts"
+    "retry.ts",
+    "workspaceSecrets.ts"
    ],
    "chamada_pelo_front": [
     "src/components/knowledge/KnowledgeBaseDetail.tsx"
@@ -2118,14 +2122,12 @@
    "nome": "rag-rerank",
    "entrada": "supabase/functions/rag-rerank/index.ts",
    "arquivos": 1,
-   "linhas": 180,
+   "linhas": 176,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [
-    "workspace_secrets"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "env": [
     "HF_API_TOKEN"
@@ -2139,7 +2141,8 @@
    "usa_shared": [
     "hf-config.ts",
     "mod.ts",
-    "retry.ts"
+    "retry.ts",
+    "workspaceSecrets.ts"
    ],
    "chamada_pelo_front": [
     "src/services/knowledgeService.ts",
@@ -2156,14 +2159,12 @@
    "nome": "rag-rerank-v2",
    "entrada": "supabase/functions/rag-rerank-v2/index.ts",
    "arquivos": 1,
-   "linhas": 265,
+   "linhas": 264,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [
-    "workspace_secrets"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "env": [
     "COHERE_API_KEY",
@@ -2177,7 +2178,8 @@
    ],
    "usa_shared": [
     "mod.ts",
-    "retry.ts"
+    "retry.ts",
+    "workspaceSecrets.ts"
    ],
    "chamada_pelo_front": [
     "src/services/ragPipelineService.ts"
@@ -3000,7 +3002,7 @@
    "nome": "whatsapp-outbound",
    "entrada": "supabase/functions/whatsapp-outbound/index.ts",
    "arquivos": 1,
-   "linhas": 339,
+   "linhas": 348,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -3009,7 +3011,9 @@
    "tabelas": [
     "workspace_secrets"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "workspace_secret_value"
+   ],
    "env": [],
    "buckets": [],
    "chama_edges": [],
@@ -3068,7 +3072,7 @@
    "nome": "whatsapp-webhook",
    "entrada": "supabase/functions/whatsapp-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 752,
+   "linhas": 764,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -3084,7 +3088,9 @@
     "whatsapp_webhook_events",
     "workspace_secrets"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "workspace_secret_value"
+   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",

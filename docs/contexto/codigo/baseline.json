@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6fa72063d32b8552f3a8a6ab6ccc0187c71e5995",
+  "commit": "9ee243adff27d55b3b96b149c48c53d35f31ebc1",
   "branch": "main",
-  "data_commit": "2026-12-07T01:06:52-03:00",
+  "data_commit": "2026-12-07T02:01:29-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "9ee243a",
+    "data": "2026-12-07",
+    "assunto": "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)"
+   },
+   {
+    "sha": "43e2bd7",
+    "data": "2026-12-07",
+    "assunto": "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)"
+   },
    {
     "sha": "6fa7206",
     "data": "2026-12-07",
@@ -121,23 +131,13 @@
     "sha": "3b5a366",
     "data": "2026-12-04",
     "assunto": "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)"
-   },
-   {
-    "sha": "57fd02c",
-    "data": "2026-12-04",
-    "assunto": "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)"
-   },
-   {
-    "sha": "49077dc",
-    "data": "2026-12-04",
-    "assunto": "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)"
    }
   ],
-  "arquivos_mudados_7d": 777,
+  "arquivos_mudados_7d": 782,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 70
+    "mudancas": 71
    },
    {
     "pasta": "src/components/agent-builder",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "package-lock.json",
@@ -165,10 +165,14 @@
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "pasta": "src/integrations/supabase",
+    "mudancas": 18
+   },
+   {
+    "pasta": "supabase/functions/llm-gateway",
     "mudancas": 17
    },
    {
@@ -177,10 +181,6 @@
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 16
-   },
-   {
-    "pasta": "supabase/functions/llm-gateway",
     "mudancas": 16
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 70
+    "mudancas": 71
    },
    {
     "arquivo": "package-lock.json",
@@ -211,18 +211,18 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 15
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 12
+    "mudancas": 16
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 12
    },
    {
@@ -266,15 +266,27 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
+    "arquivo": "supabase/functions/rag-embed-v2/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rag-ingest/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rag-rerank/index.ts",
     "mudancas": 6
    },
    {
@@ -284,24 +296,12 @@
    {
     "arquivo": ".env.example",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/hooks/use2FA.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/FineTuningPage.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/services/fineTuningService.ts",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 262
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2324,
-  "arquivos_codigo": 1662,
-  "linhas_codigo": 360572,
+  "arquivos_total": 2327,
+  "arquivos_codigo": 1664,
+  "linhas_codigo": 360785,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -322,9 +322,9 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 294,
-  "migrations": 413,
+  "migrations": 414,
   "cron_jobs": 42,
-  "testes": 405,
+  "testes": 406,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -412,7 +412,7 @@
   },
   "scripts/ci": {
    "arquivos": 51,
-   "linhas": 9629
+   "linhas": 9641
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
@@ -524,7 +524,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 18476
+   "linhas": 18484
   },
   "src/lib": {
    "arquivos": 98,
@@ -544,15 +544,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35728
+   "linhas": 35741
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 339,
-   "linhas": 43189
+   "arquivos": 340,
+   "linhas": 43291
   },
   "src/tests": {
    "arquivos": 2,
@@ -563,8 +563,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 143,
-   "linhas": 37496
+   "arquivos": 144,
+   "linhas": 37574
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -598,7 +598,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18197
+   "linhas": 18205
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
@@ -610,7 +610,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1826
+   "linhas": 1833
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -702,7 +702,7 @@
   "console_log": 162,
   "ts_ignore": 0,
   "eslint_disable": 10,
-  "todos": 18,
+  "todos": 19,
   "arquivos_acima_500_linhas": 111
  },
  "todos": [
@@ -801,6 +801,12 @@
    "linha": 4,
    "tipo": "TODO",
    "texto": "template departamental encontre skills instaláveis no"
+  },
+  {
+   "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
+   "linha": 111,
+   "tipo": "TODO",
+   "texto": "webhook do"
   },
   {
    "arquivo": "vitest.rls.config.ts",

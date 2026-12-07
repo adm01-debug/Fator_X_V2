@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (346)",
+   "co-localizado (*.test) (347)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)",
+   "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)",
    "chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)",
    "chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)",
-   "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)",
-   "fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)",
-   "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)"
+   "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

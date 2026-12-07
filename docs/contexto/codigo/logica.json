@@ -852,7 +852,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 18197,
+   "linhas": 18205,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -7096,7 +7096,7 @@
     "saveWorkspaceSecret"
    ],
    "export_default": null,
-   "linhas": 232,
+   "linhas": 235,
    "tabelas": [
     "workspace_secrets"
    ],
@@ -8705,14 +8705,15 @@
     "rotateWorkspaceSecret"
    ],
    "export_default": null,
-   "linhas": 159,
+   "linhas": 169,
    "tabelas": [
     "environments",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
-    "get_masked_secrets"
+    "get_masked_secrets",
+    "rotate_workspace_secret"
    ],
    "edges": [],
    "env": [],

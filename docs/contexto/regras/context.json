@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6fa72063d32b8552f3a8a6ab6ccc0187c71e5995",
+  "sha": "9ee243adff27d55b3b96b149c48c53d35f31ebc1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 04:17 UTC",
-  "files_total": 2330,
-  "code_files": 2078,
-  "code_lines": 408125
+  "generated_at": "2026-12-07 05:14 UTC",
+  "files_total": 2333,
+  "code_files": 2081,
+  "code_lines": 408443
  },
  "version": "1.3.2",
- "facts_hash": "0a46b6e909e05f99",
+ "facts_hash": "6e2d97d5b14c6105",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,9 +278,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 821,
+   ".ts": 823,
    ".tsx": 749,
-   ".sql": 416,
+   ".sql": 417,
    ".mjs": 80,
    ".js": 5,
    ".py": 5,
@@ -45044,6 +45044,39 @@
      "agent_skills"
     ]
    },
+   "workspace_secret_value": {
+    "args": "p_workspace_id uuid, p_key_name text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _value text; BEGIN IF p_workspace_id IS NULL OR p_key_name IS NULL OR length(p_key_name) = 0 THEN RETURN NULL; END IF; SELECT s.encrypted_value INTO _value FROM public.workspace_secrets s WHERE s.workspace_id = p_workspace_id AND s.key_name = p_key_name ORDER BY s.updated_at DESC NULLS LAST LIMIT 1; RETURN NULLIF(_value, ''); END;",
+    "raises": [],
+    "tables": [
+     "_value",
+     "workspace_secrets"
+    ]
+   },
+   "rotate_workspace_secret": {
+    "args": "p_secret_id uuid, p_value text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _workspace_id uuid; BEGIN IF p_value IS NULL OR length(trim(p_value)) = 0 THEN RAISE EXCEPTION 'valor vazio'; END IF; SELECT s.workspace_id INTO _workspace_id FROM public.workspace_secrets s WHERE s.id = p_secret_id; IF _workspace_id IS NULL THEN RAISE EXCEPTION 'segredo inexistente'; END IF; IF NOT EXISTS ( SELECT 1 FROM public.workspace_members m WHERE m.workspace_id = _workspace_id AND m.user_id = auth.uid() AND m.role IN ('owner', 'admin') ) THEN RAISE EXCEPTION 'sem permissao para girar este segredo' USING ERRCODE = '42501'; END IF; UPDATE public.workspace_secrets SET encrypted_value = trim(p_value), updated_at = now(), version = COALESCE(version, 1) + 1 WHERE id = p_secret_id; …",
+    "raises": [
+     "valor vazio",
+     "segredo inexistente",
+     "sem permissao para girar este segredo"
+    ],
+    "tables": [
+     "_workspace_id",
+     "workspace_members",
+     "workspace_secrets"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -51327,6 +51360,7 @@
    "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql",
    "supabase/migrations/20261204235900_rbac_permissoes_seguranca_compliance_governanca.sql",
    "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql",
+   "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -57002,6 +57036,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "workspace_secret_value",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "workspace_secret_value",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rotate_workspace_secret",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "rotate_workspace_secret",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
    }
   ],
   "raises": [
@@ -57814,6 +57880,21 @@
     "function": "update_pentest_finding_status",
     "msg": "forbidden: workspace admin required",
     "src": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql"
+   },
+   {
+    "function": "rotate_workspace_secret",
+    "msg": "valor vazio",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "function": "rotate_workspace_secret",
+    "msg": "segredo inexistente",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "function": "rotate_workspace_secret",
+    "msg": "sem permissao para girar este segredo",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
    }
   ],
   "seed": [],
@@ -58488,6 +58569,7 @@
      "learn_agent_skill",
      "record_agent_skill_outcome",
      "registrar_evento_seguranca",
+     "rotate_workspace_secret",
      "vault_create_credential",
      "vault_read_credential",
      "vault_update_credential"
@@ -60349,7 +60431,8 @@
      "get_my_2fa_status",
      "is_user_locked_out",
      "record_auth_attempt",
-     "registrar_evento_seguranca"
+     "registrar_evento_seguranca",
+     "rotate_workspace_secret"
     ],
     "deps_count": 54
    },
@@ -61200,8 +61283,7 @@
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "BITRIX24_DOMAIN"
@@ -61212,7 +61294,8 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "Bitrix24 não conectado"
+     "Bitrix24 não conectado",
+     "Falha ao ler ${keyName}: ${error.message}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -61509,8 +61592,7 @@
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "BITRIX24_DOMAIN"
@@ -61522,7 +61604,8 @@
     "doc": "",
     "errors": [
      "Bitrix24 ${entity}: ${body.error_description}",
-     "Bitrix24 não conectado neste workspace"
+     "Bitrix24 não conectado neste workspace",
+     "Falha ao ler o token do Bitrix24: ${error.message}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -61856,8 +61939,7 @@
      "test_cases",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [],
     "external": [],
@@ -62229,8 +62311,7 @@
      "traces",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "ENABLE_AGENTIC_GUARDRAIL",
@@ -62689,8 +62770,7 @@
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "HUGGINGFACE_API_KEY",
@@ -62721,8 +62801,7 @@
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "SUPABASE_URL"
@@ -62754,8 +62833,7 @@
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "COHERE_API_KEY",
@@ -62783,8 +62861,7 @@
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
-     "workspace_members",
-     "workspace_secrets"
+     "workspace_members"
     ],
     "env": [
      "HF_API_TOKEN"
@@ -65833,7 +65910,7 @@
   {
    "module": "scripts",
    "files": 92,
-   "lines": 26045,
+   "lines": 26057,
    "tables": [
     "a",
     "agents",
@@ -66536,7 +66613,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 18476,
+   "lines": 18484,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -66933,7 +67010,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35728,
+   "lines": 35741,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67322,8 +67399,8 @@
   },
   {
    "module": "src/test",
-   "files": 339,
-   "lines": 43189,
+   "files": 340,
+   "lines": 43291,
    "tables": [
     "chunks",
     "documents",
@@ -67518,8 +67595,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 143,
-   "lines": 37496,
+   "files": 144,
+   "lines": 37574,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67656,6 +67733,7 @@
     "webhookHeaders.ts: DIAGNOSTIC_HEADERS, PRESENCE_ONLY_HEADERS, PRESENCE_MARKER, pickSafeHeaders",
     "webhookSender.ts: WebhookPayload, WebhookDeliveryResult, WebhookSenderOptions, deliverWebhook, deliverWebhookWithLogging",
     "webhookSignature.ts: hmacSha256Hex, verifyHmac, validateWebhookRequest",
+    "workspaceSecrets.ts: workspaceSecret, workspaceSecrets",
     "index.ts: OcrPageEvent",
     "geo.ts: GeoResult, mapboxGeocode, mapboxReverse, googleGeocode, googleReverse",
     "index.ts: recordTrace, recordUsage",
@@ -67663,8 +67741,7 @@
     "utils.ts: normalizeOpenAIResponse",
     "anthropic.ts: callAnthropic",
     "huggingface.ts: callHuggingFace",
-    "lovable.ts: callLovable",
-    "openai.ts: callOpenAICompatible"
+    "lovable.ts: callLovable"
    ],
    "docs": [
     "auth.ts: Nexus Agents Studio — Shared Auth Helper (HARDENED) FIX P2-01: x-workspace-id header support FIX P2-02: HMAC-based API key validation (constant-time)",
@@ -67716,6 +67793,7 @@
     "supabase/functions/_shared/webhookHeaders.ts",
     "supabase/functions/_shared/webhookSender.ts",
     "supabase/functions/_shared/webhookSignature.ts",
+    "supabase/functions/_shared/workspaceSecrets.ts",
     "supabase/functions/a2a-server/index.ts",
     "supabase/functions/agent-conversational-builder/index.ts",
     "supabase/functions/agent-eval-runner/index.ts",
@@ -67759,14 +67837,13 @@
     "supabase/functions/kb-translate-article/index.ts",
     "supabase/functions/lgpd-manager/index.ts",
     "supabase/functions/llm-gateway/index.ts",
-    "supabase/functions/llm-gateway/providers.ts",
-    "supabase/functions/llm-gateway/telemetria_test.ts"
+    "supabase/functions/llm-gateway/providers.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 413,
-   "lines": 47260,
+   "files": 414,
+   "lines": 47365,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -70551,8 +70628,7 @@
    },
    "workspace_secrets": {
     "update": [
-     "src/services/llmGatewayService.ts",
-     "src/services/settingsService.ts"
+     "src/services/llmGatewayService.ts"
     ],
     "insert": [
      "src/services/llmGatewayService.ts",
@@ -70563,23 +70639,15 @@
      "src/services/settingsService.ts",
      "supabase/functions/bitrix24-oauth/index.ts"
     ],
+    "upsert": [
+     "supabase/functions/bitrix24-oauth/index.ts"
+    ],
     "select": [
-     "supabase/functions/bitrix24-api/index.ts",
      "supabase/functions/bitrix24-oauth/index.ts",
      "supabase/functions/bitrix24-webhook/index.ts",
-     "supabase/functions/crm-bitrix-sync/index.ts",
-     "supabase/functions/eval-judge/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/functions/rag-embed-v2/index.ts",
-     "supabase/functions/rag-ingest/index.ts",
-     "supabase/functions/rag-rerank-v2/index.ts",
-     "supabase/functions/rag-rerank/index.ts",
      "supabase/functions/whatsapp-outbound/index.ts",
      "supabase/functions/whatsapp-webhook/index.ts",
      "tests/rls/personas.test.ts"
-    ],
-    "upsert": [
-     "supabase/functions/bitrix24-oauth/index.ts"
     ]
    },
    "workspaces": {
@@ -71908,7 +71976,6 @@
    "workspace_secrets": [
     "id",
     "key_name",
-    "key_value",
     "workspace_id"
    ],
    "workspaces": [
@@ -72815,6 +72882,9 @@
    "rollback_change": [
     "src/services/changeManagementService.ts"
    ],
+   "rotate_workspace_secret": [
+    "src/services/settingsService.ts"
+   ],
    "runtime_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -72859,6 +72929,15 @@
    ],
    "verify_my_2fa_or_backup": [
     "src/components/security/TwoFactorChallenge.tsx"
+   ],
+   "workspace_secret_value": [
+    "supabase/functions/_shared/workspaceSecrets.ts",
+    "supabase/functions/bitrix24-api/index.ts",
+    "supabase/functions/bitrix24-webhook/index.ts",
+    "supabase/functions/crm-bitrix-sync/index.ts",
+    "supabase/functions/llm-gateway/index.ts",
+    "supabase/functions/whatsapp-outbound/index.ts",
+    "supabase/functions/whatsapp-webhook/index.ts"
    ]
   },
   "invokes": {
@@ -80241,6 +80320,10 @@
     "msg": "Bitrix24 não conectado"
    },
    {
+    "file": "supabase/functions/bitrix24-api/index.ts",
+    "msg": "Falha ao ler ${keyName}: ${error.message}"
+   },
+   {
     "file": "supabase/functions/browser-agent-run/index.ts",
     "msg": "AI gateway: ${resp.status}"
    },
@@ -80271,6 +80354,10 @@
    {
     "file": "supabase/functions/crm-bitrix-sync/index.ts",
     "msg": "Bitrix24 não conectado neste workspace"
+   },
+   {
+    "file": "supabase/functions/crm-bitrix-sync/index.ts",
+    "msg": "Falha ao ler o token do Bitrix24: ${error.message}"
    },
    {
     "file": "supabase/functions/crm-cadence-runner/index.ts",
@@ -81989,6 +82076,10 @@
     "text": "pode significar \"sem eventos\" ou \"sem permissão\": quem chama deve dizer qual."
    },
    {
+    "file": "src/services/settingsService.ts",
+    "text": "`key_value` vazio fica apenas porque a coluna ainda é `NOT NULL` no banco."
+   },
+   {
     "file": "src/services/shareService.ts",
     "text": "limite defensivo (URLs muito longas quebram em alguns browsers)"
    },
@@ -82463,6 +82554,10 @@
    {
     "file": "supabase/functions/_shared/webhookHeaders.ts",
     "text": "* Credenciais e assinaturas: grava-se apenas o FATO de estarem presentes, porque"
+   },
+   {
+    "file": "supabase/functions/_shared/workspaceSecrets.ts",
+    "text": "e concedida apenas ao `service_role`. Este helper é o caminho único: edges que"
    },
    {
     "file": "supabase/functions/agent-conversational-builder/index.ts",
@@ -121465,6 +121560,34 @@
     "name": "marca a sessão corrente e expõe apenas um prefixo do token"
    },
    {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "segredo de integração do workspace (INT-001)"
+   },
+   {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "%s não pede mais a coluna removida"
+   },
+   {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "%s lê o valor pela função do servidor"
+   },
+   {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "nenhuma edge do repositório pede a coluna removida"
+   },
+   {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "bitrix24-api não busca token sem dizer de qual workspace"
+   },
+   {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "a migration cria a função e tira o acesso de anon e authenticated"
+   },
+   {
+    "file": "src/test/segredo-workspace-servidor.test.ts",
+    "name": "girar a chave pela UI não escreve em key_value e não devolve o segredo"
+   },
+   {
     "file": "src/test/sem-maquete-conhecimento.test.tsx",
     "name": "KnowledgePage não exibe telemetria nem versionamento inventados"
    },
@@ -139513,6 +139636,39 @@
      "agent_skills"
     ]
    },
+   "workspace_secret_value": {
+    "args": "p_workspace_id uuid, p_key_name text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _value text; BEGIN IF p_workspace_id IS NULL OR p_key_name IS NULL OR length(p_key_name) = 0 THEN RETURN NULL; END IF; SELECT s.encrypted_value INTO _value FROM public.workspace_secrets s WHERE s.workspace_id = p_workspace_id AND s.key_name = p_key_name ORDER BY s.updated_at DESC NULLS LAST LIMIT 1; RETURN NULLIF(_value, ''); END;",
+    "raises": [],
+    "tables": [
+     "_value",
+     "workspace_secrets"
+    ]
+   },
+   "rotate_workspace_secret": {
+    "args": "p_secret_id uuid, p_value text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _workspace_id uuid; BEGIN IF p_value IS NULL OR length(trim(p_value)) = 0 THEN RAISE EXCEPTION 'valor vazio'; END IF; SELECT s.workspace_id INTO _workspace_id FROM public.workspace_secrets s WHERE s.id = p_secret_id; IF _workspace_id IS NULL THEN RAISE EXCEPTION 'segredo inexistente'; END IF; IF NOT EXISTS ( SELECT 1 FROM public.workspace_members m WHERE m.workspace_id = _workspace_id AND m.user_id = auth.uid() AND m.role IN ('owner', 'admin') ) THEN RAISE EXCEPTION 'sem permissao para girar este segredo' USING ERRCODE = '42501'; END IF; UPDATE public.workspace_secrets SET encrypted_value = trim(p_value), updated_at = now(), version = COALESCE(version, 1) + 1 WHERE id = p_secret_id; …",
+    "raises": [
+     "valor vazio",
+     "segredo inexistente",
+     "sem permissao para girar este segredo"
+    ],
+    "tables": [
+     "_workspace_id",
+     "workspace_members",
+     "workspace_secrets"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -140501,6 +140657,21 @@
     "function": "update_pentest_finding_status",
     "msg": "forbidden: workspace admin required",
     "src": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql"
+   },
+   {
+    "function": "rotate_workspace_secret",
+    "msg": "valor vazio",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "function": "rotate_workspace_secret",
+    "msg": "segredo inexistente",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "function": "rotate_workspace_secret",
+    "msg": "sem permissao para girar este segredo",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
    }
   ],
   "db_generated": [
@@ -149043,6 +149214,7 @@
    "src/test/cron-rag-embed-backfill.test.ts",
    "src/test/rag-embed-workspace-authz.test.ts",
    "src/test/rate-limit-compartilhado.test.ts",
+   "src/test/segredo-workspace-servidor.test.ts",
    "src/test/test-runner-dataset-e-persistencia.test.ts",
    "src/test/upload-sem-upsert.test.ts",
    "supabase/functions/_shared/auth.ts",
@@ -149053,14 +149225,17 @@
    "supabase/functions/_shared/requireEnv.ts",
    "supabase/functions/_shared/runtimeAlerts.ts",
    "supabase/functions/_shared/scheduleTarget.ts",
+   "supabase/functions/_shared/workspaceSecrets.ts",
    "supabase/functions/a2a-server/index.ts",
    "supabase/functions/agent-eval-runner/index.ts",
    "supabase/functions/agent-workflow-runner/index.ts",
    "supabase/functions/automation-pipeline/index.ts",
+   "supabase/functions/bitrix24-api/index.ts",
    "supabase/functions/bitrix24-oauth/index.ts",
    "supabase/functions/bitrix24-webhook/index.ts",
    "supabase/functions/computer-use-execute/index.ts",
    "supabase/functions/cost-calculator/index.ts",
+   "supabase/functions/crm-bitrix-sync/index.ts",
    "supabase/functions/crm-cadence-runner/index.ts",
    "supabase/functions/cron-executor/index.ts",
    "supabase/functions/datahub-mcp-server/index.ts",
@@ -149250,6 +149425,7 @@
    "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql",
    "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
    "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
+   "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -149424,6 +149600,7 @@
    "review_risk",
    "rollback_change",
    "rotate_cron_token",
+   "rotate_workspace_secret",
    "run_pg_net_smoke_test",
    "run_prune_traces_retention_monitored",
    "run_purge_template_skill_links_monitored",
@@ -149460,7 +149637,8 @@
    "verify_cron_token",
    "verify_my_2fa",
    "verify_my_2fa_or_backup",
-   "webhook_rotate_secret"
+   "webhook_rotate_secret",
+   "workspace_secret_value"
   ],
   "public_functions": [
    "openclaw-webhook",
@@ -154916,6 +155094,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "workspace_secret_value",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "workspace_secret_value",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rotate_workspace_secret",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "rotate_workspace_secret",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
    }
   ],
   "guards": [
@@ -160541,7 +160751,7 @@
   },
   "scripts/ci/db-policy-tenant.mjs": {
    "path": "scripts/ci/db-policy-tenant.mjs",
-   "lines": 194,
+   "lines": 197,
    "exports": [
     "const COLETA_SQL",
     "function chave",
@@ -160565,7 +160775,7 @@
   },
   "scripts/ci/db-policy-tenant.unit.mjs": {
    "path": "scripts/ci/db-policy-tenant.unit.mjs",
-   "lines": 118,
+   "lines": 127,
    "doc": "!/usr/bin/env node Testes do guard de policies (etapa 071). As linhas usam o mesmo formato da consulta COLETA_SQL; nenhum teste fala com o banco.",
    "uses_service_role": true
   },
@@ -175169,7 +175379,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 18197,
+   "lines": 18205,
    "exports": [
     "type Json",
     "type Database",
@@ -189272,7 +189482,7 @@
   },
   "src/services/llmGatewayService.ts": {
    "path": "src/services/llmGatewayService.ts",
-   "lines": 232,
+   "lines": 235,
    "exports": [
     "function invokeLLMGateway",
     "function invokeGuardrailsEngine",
@@ -192012,7 +192222,7 @@
   },
   "src/services/settingsService.ts": {
    "path": "src/services/settingsService.ts",
-   "lines": 159,
+   "lines": 169,
    "exports": [
     "interface MaskedSecret",
     "interface Workspace",
@@ -192034,10 +192244,6 @@
     {
      "table": "workspace_secrets",
      "op": "delete"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "update"
     },
     {
      "table": "workspaces",
@@ -192069,10 +192275,14 @@
     ]
    },
    "rpc": [
-    "get_masked_secrets"
+    "get_masked_secrets",
+    "rotate_workspace_secret"
    ],
    "errors": [
     "Novo valor é obrigatório"
+   ],
+   "rule_comments": [
+    "`key_value` vazio fica apenas porque a coluna ainda é `NOT NULL` no banco."
    ],
    "doc": "Nexus Agents Studio — Settings Service Workspace settings, API keys (workspace_secrets), and environments. Encapsulates all CRUD for the SettingsPage so pages do not call supabaseExternal directly. All functions log errors via logger.ts."
   },
@@ -200028,6 +200238,21 @@
     "marca a sessão corrente e expõe apenas um prefixo do token"
    ]
   },
+  "src/test/segredo-workspace-servidor.test.ts": {
+   "path": "src/test/segredo-workspace-servidor.test.ts",
+   "lines": 102,
+   "is_test": true,
+   "tests": [
+    "segredo de integração do workspace (INT-001)",
+    "%s não pede mais a coluna removida",
+    "%s lê o valor pela função do servidor",
+    "nenhuma edge do repositório pede a coluna removida",
+    "bitrix24-api não busca token sem dizer de qual workspace",
+    "a migration cria a função e tira o acesso de anon e authenticated",
+    "girar a chave pela UI não escreve em key_value e não devolve o segredo"
+   ],
+   "uses_service_role": true
+  },
   "src/test/sem-maquete-conhecimento.test.tsx": {
    "path": "src/test/sem-maquete-conhecimento.test.tsx",
    "lines": 55,
@@ -203927,6 +204152,22 @@
     }
    ]
   },
+  "supabase/functions/_shared/workspaceSecrets.ts": {
+   "path": "supabase/functions/_shared/workspaceSecrets.ts",
+   "lines": 52,
+   "exports": [
+    "function workspaceSecret",
+    "function workspaceSecrets"
+   ],
+   "rpc": [
+    "workspace_secret_value"
+   ],
+   "rule_comments": [
+    "e concedida apenas ao `service_role`. Este helper é o caminho único: edges que"
+   ],
+   "doc": "Leitura de segredo de integração por workspace (INT-001 de `docs/pendencias/_ordem.md`). `workspace_secrets.key_value` foi removida pela migration `20260405225419` e o valor passou a viver em `encrypted_value`, fora do alcance do navegador. Toda select nessa coluna voltava 400 no PostgREST, o `data` …",
+   "uses_service_role": true
+  },
   "supabase/functions/a2a-server/index.ts": {
    "path": "supabase/functions/a2a-server/index.ts",
    "lines": 323,
@@ -204523,19 +204764,10 @@
   },
   "supabase/functions/bitrix24-api/index.ts": {
    "path": "supabase/functions/bitrix24-api/index.ts",
-   "lines": 66,
-   "tables": [
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    }
+   "lines": 73,
+   "rpc": [
+    "workspace_secret_value"
    ],
-   "table_cols": {
-    "workspace_secrets": [
-     "key_name",
-     "key_value"
-    ]
-   },
    "external_urls": [
     "https://${domain}/rest/…"
    ],
@@ -204543,7 +204775,8 @@
     "BITRIX24_DOMAIN"
    ],
    "errors": [
-    "Bitrix24 não conectado"
+    "Bitrix24 não conectado",
+    "Falha ao ler ${keyName}: ${error.message}"
    ],
    "zod": [
     {
@@ -204553,11 +204786,12 @@
      "refines": [],
      "chain": []
     }
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/bitrix24-oauth/index.ts": {
    "path": "supabase/functions/bitrix24-oauth/index.ts",
-   "lines": 246,
+   "lines": 250,
    "tables": [
     {
      "table": "workspace_secrets",
@@ -204625,7 +204859,7 @@
   },
   "supabase/functions/bitrix24-webhook/index.ts": {
    "path": "supabase/functions/bitrix24-webhook/index.ts",
-   "lines": 429,
+   "lines": 440,
    "tables": [
     {
      "table": "workspace_secrets",
@@ -204651,7 +204885,6 @@
    "table_cols": {
     "workspace_secrets": [
      "key_name",
-     "key_value",
      "workspace_id"
     ],
     "agent_routing_config": [
@@ -204668,6 +204901,9 @@
      "workspace_id"
     ]
    },
+   "rpc": [
+    "workspace_secret_value"
+   ],
    "zod": [
     {
      "name": "Bitrix24PayloadSchema",
@@ -205546,24 +205782,16 @@
   },
   "supabase/functions/crm-bitrix-sync/index.ts": {
    "path": "supabase/functions/crm-bitrix-sync/index.ts",
-   "lines": 193,
+   "lines": 197,
    "tables": [
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
     {
      "table": "crm_activities",
      "op": "insert"
     }
    ],
-   "table_cols": {
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
-     "workspace_id"
-    ]
-   },
+   "rpc": [
+    "workspace_secret_value"
+   ],
    "external_urls": [
     "https://${domain}/rest/…"
    ],
@@ -205572,7 +205800,8 @@
    ],
    "errors": [
     "Bitrix24 ${entity}: ${body.error_description}",
-    "Bitrix24 não conectado neste workspace"
+    "Bitrix24 não conectado neste workspace",
+    "Falha ao ler o token do Bitrix24: ${error.message}"
    ],
    "zod": [
     {
@@ -205586,7 +205815,8 @@
    "rule_comments": [
     "* O webhook do Bitrix24 entrega apenas o ID da entidade, o que produz",
     "Uma linha ruim não pode abortar a reconciliação inteira."
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/crm-cadence-runner/index.ts": {
    "path": "supabase/functions/crm-cadence-runner/index.ts",
@@ -206693,7 +206923,7 @@
   },
   "supabase/functions/eval-judge/index.ts": {
    "path": "supabase/functions/eval-judge/index.ts",
-   "lines": 329,
+   "lines": 309,
    "tables": [
     {
      "table": "agents",
@@ -206705,22 +206935,6 @@
     },
     {
      "table": "workspace_members",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
      "op": "select"
     },
     {
@@ -206740,11 +206954,6 @@
     ],
     "workspace_members": [
      "user_id",
-     "workspace_id"
-    ],
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
      "workspace_id"
     ],
     "evaluation_runs": [
@@ -207807,7 +208016,7 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 1826,
+   "lines": 1833,
    "exports": [
     "function recordTrace",
     "function recordUsage"
@@ -207870,18 +208079,6 @@
      "op": "insert"
     },
     {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "select"
-    },
-    {
      "table": "workspace_members",
      "op": "select"
     },
@@ -207925,11 +208122,6 @@
      "total_cost_usd",
      "user_id"
     ],
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
-     "workspace_id"
-    ],
     "workspace_members": [
      "user_id",
      "workspace_id"
@@ -207940,7 +208132,8 @@
     ]
    },
    "rpc": [
-    "check_budget"
+    "check_budget",
+    "workspace_secret_value"
    ],
    "external_urls": [
     "https://router.huggingface.co/hf-inference/models/facebook/…",
@@ -209318,20 +209511,11 @@
     {
      "table": "workspace_members",
      "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
-     "op": "select"
     }
    ],
    "table_cols": {
     "workspace_members": [
      "user_id",
-     "workspace_id"
-    ],
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
      "workspace_id"
     ]
    },
@@ -209362,7 +209546,7 @@
   },
   "supabase/functions/rag-ingest/index.ts": {
    "path": "supabase/functions/rag-ingest/index.ts",
-   "lines": 259,
+   "lines": 256,
    "tables": [
     {
      "table": "documents",
@@ -209370,10 +209554,6 @@
     },
     {
      "table": "workspace_members",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
      "op": "select"
     },
     {
@@ -209407,11 +209587,6 @@
     ],
     "workspace_members": [
      "user_id",
-     "workspace_id"
-    ],
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
      "workspace_id"
     ],
     "chunks": [
@@ -209499,25 +209674,16 @@
   },
   "supabase/functions/rag-rerank/index.ts": {
    "path": "supabase/functions/rag-rerank/index.ts",
-   "lines": 180,
+   "lines": 176,
    "tables": [
     {
      "table": "workspace_members",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
      "op": "select"
     }
    ],
    "table_cols": {
     "workspace_members": [
      "user_id",
-     "workspace_id"
-    ],
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
      "workspace_id"
     ]
    },
@@ -209552,25 +209718,16 @@
   },
   "supabase/functions/rag-rerank-v2/index.ts": {
    "path": "supabase/functions/rag-rerank-v2/index.ts",
-   "lines": 265,
+   "lines": 264,
    "tables": [
     {
      "table": "workspace_members",
-     "op": "select"
-    },
-    {
-     "table": "workspace_secrets",
      "op": "select"
     }
    ],
    "table_cols": {
     "workspace_members": [
      "user_id",
-     "workspace_id"
-    ],
-    "workspace_secrets": [
-     "key_name",
-     "key_value",
      "workspace_id"
     ]
    },
@@ -211700,7 +211857,7 @@
   },
   "supabase/functions/whatsapp-outbound/index.ts": {
    "path": "supabase/functions/whatsapp-outbound/index.ts",
-   "lines": 339,
+   "lines": 348,
    "exports": [
     "type WhatsAppProvider"
    ],
@@ -211713,10 +211870,12 @@
    "table_cols": {
     "workspace_secrets": [
      "key_name",
-     "key_value",
      "workspace_id"
     ]
    },
+   "rpc": [
+    "workspace_secret_value"
+   ],
    "external_urls": [
     "https://api.twilio.com/2010-04-01/Accounts/${sid}/…",
     "https://api.z-api.io/instances/${instanceId}/token/${token}/…",
@@ -211903,7 +212062,7 @@
   },
   "supabase/functions/whatsapp-webhook/index.ts": {
    "path": "supabase/functions/whatsapp-webhook/index.ts",
-   "lines": 752,
+   "lines": 764,
    "tables": [
     {
      "table": "whatsapp_webhook_events",
@@ -211964,7 +212123,6 @@
     ],
     "workspace_secrets": [
      "key_name",
-     "key_value",
      "workspace_id"
     ],
     "agent_routing_config": [
@@ -211984,6 +212142,9 @@
      "id"
     ]
    },
+   "rpc": [
+    "workspace_secret_value"
+   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",
@@ -214741,6 +214902,11 @@
    "path": "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql",
    "lines": 40
   },
+  "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql": {
+   "path": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
+   "lines": 105,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql": {
    "path": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
    "lines": 17
@@ -214912,10 +215078,48 @@
   }
  },
  "git": {
-  "sha": "6fa72063d32b8552f3a8a6ab6ccc0187c71e5995",
+  "sha": "9ee243adff27d55b3b96b149c48c53d35f31ebc1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "9ee243a",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "src/integrations/supabase/types.ts",
+     "src/services/llmGatewayService.ts",
+     "src/services/settingsService.ts",
+     "src/test/segredo-workspace-servidor.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/workspaceSecrets.ts",
+     "supabase/functions/bitrix24-api/index.ts",
+     "supabase/functions/bitrix24-oauth/index.ts",
+     "supabase/functions/bitrix24-webhook/index.ts",
+     "supabase/functions/crm-bitrix-sync/index.ts",
+     "supabase/functions/eval-judge/index.ts",
+     "supabase/functions/llm-gateway/index.ts",
+     "supabase/functions/rag-embed-v2/index.ts",
+     "supabase/functions/rag-ingest/index.ts",
+     "supabase/functions/rag-rerank-v2/index.ts",
+     "supabase/functions/rag-rerank/index.ts",
+     "supabase/functions/whatsapp-outbound/index.ts",
+     "supabase/functions/whatsapp-webhook/index.ts",
+     "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+    ]
+   },
+   {
+    "sha": "43e2bd7",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)",
+    "files": [
+     "scripts/ci/db-policy-tenant.mjs",
+     "scripts/ci/db-policy-tenant.unit.mjs"
+    ]
+   },
    {
     "sha": "6fa7206",
     "date": "2026-12-07",
@@ -216049,41 +216253,24 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/slack-dlq-retry/index.ts"
     ]
-   },
-   {
-    "sha": "e3d32c9",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): cron-executor exige identidade e valida o destino (etapas 008/038) (#315)",
-    "files": [
-     "src/services/cronSchedulerService.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/cron-executor/index.ts",
-     "supabase/migrations/20261202160000_credencial_do_tick_do_cron_executor.sql"
-    ]
-   },
-   {
-    "sha": "45a1cfb",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(rag): rerank para de sortear o workspace que paga a conta (#328)",
-    "files": [
-     "src/test/rerank-workspace-determinista.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/auth.ts",
-     "supabase/functions/rag-rerank-v2/index.ts",
-     "supabase/functions/rag-rerank/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    13
+    12
    ],
    [
     "docs/qa/05-PROGRESSO.md",
     7
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    5
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    5
    ],
    [
     ".github/workflows/guards.yml",
@@ -216094,12 +216281,28 @@
     4
    ],
    [
-    "supabase/functions/llm-gateway/index.ts",
-    4
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    4
+    "supabase/functions/bitrix24-api/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/bitrix24-oauth/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/bitrix24-webhook/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/crm-bitrix-sync/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/rag-embed-v2/index.ts",
+    3
    ],
    [
     "src/components/agent-builder/modules/RAGModule.tsx",
@@ -216132,30 +216335,6 @@
    [
     "AGENTS.md",
     3
-   ],
-   [
-    "src/pages/KnowledgePage.tsx",
-    3
-   ],
-   [
-    ".github/workflows/ci.yml",
-    3
-   ],
-   [
-    "src/services/cronSchedulerService.ts",
-    3
-   ],
-   [
-    "supabase/functions/a2a-server/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/visual-search/index.ts",
-    3
-   ],
-   [
-    "src/components/sandbox/SandboxConfigTab.tsx",
-    2
    ]
   ]
  }

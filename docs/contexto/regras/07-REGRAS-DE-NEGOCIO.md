@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6fa72063d3` · branch `main` · 2026-12-07 04:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9ee243adff` · branch `main` · 2026-12-07 05:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -911,6 +911,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `review_risk` | residual score must be between 1 and 25 | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `update_pentest_finding_status` | finding not found | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `update_pentest_finding_status` | forbidden: workspace admin required | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
+| `rotate_workspace_secret` | valor vazio | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
+| `rotate_workspace_secret` | segredo inexistente | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
+| `rotate_workspace_secret` | sem permissao para girar este segredo | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -4107,7 +4110,7 @@ _nenhum item encontrado_
 | ${rejected.length} skill(s) não entraram neste lote | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | ; import { Sparkles, Bot, Loader2, AlertTriangle, Scissors } from  | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
 | Erro ao adicionar skill | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| … +609 linhas — lista completa em `context.json` | |
+| … +611 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4146,7 +4149,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3941 testes em 362 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3948 testes em 363 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4339,6 +4342,7 @@ _nenhum item encontrado_
 | `src/test/openclaw-compiler.test.ts` | 7 | compileAgentForOpenclaw · gera SOUL.md com system prompt e tom · lista guardrails ativos e ferramentas em AGENTS.md · cria um SKILL.md por ferramenta com filename normalizado … |
 | `src/test/query-error-state.test.tsx` | 7 | QueryErrorState · anuncia como alerta, não como status neutro · mostra a mensagem real do erro · usa o título padrão e aceita um título próprio … |
 | `src/test/rls-exigencia.test.ts` | 7 | rlsTestsRequired · exige quando CI está definido e nada foi dito explicitamente · não exige fora de CI · RLS_TESTS_REQUIRED vence CI nos dois sentidos … |
+| `src/test/segredo-workspace-servidor.test.ts` | 7 | segredo de integração do workspace (INT-001) · %s não pede mais a coluna removida · %s lê o valor pela função do servidor · nenhuma edge do repositório pede a coluna removida … |
 | `src/test/silent-error-guard.test.ts` | 7 | edge functions não engolem erros em silêncio · encontra arquivos para inspecionar · não usa handler de rejeição vazio em .then() · não usa bloco catch vazio … |
 | `src/test/skill-department-classifier-invariants.test.ts` | 7 | classificador de departamento — invariantes · monotonicidade: somar um termo do léxico nunca reduz o score daquele departamento · não acumula termos transversais: boilerplate puro nunca vira departamento de negócio · transversal jamais compete com um departamento de negócio com sinal … |
 | `src/test/skill-description-parity.test.ts` | 7 | paridade de placeholders frontend ↔ Edge Function · a Edge Function declara exatamente os mesmos marcadores · todo marcador da Edge é reconhecido como vazio pelo módulo canônico · marcadores dobrados não colidem em uma forma vazia inesperada … |
@@ -4449,8 +4453,7 @@ _nenhum item encontrado_
 | `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
 | `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
-| `src/test/ajuda-forum-paginacao.test.ts` | 4 | etapa 260 — ajuda e fórum · listPosts lê o tópico inteiro em páginas, não só a primeira · listPosts mantém a ordem cronológica da conversa · listTranslations pagina com o tamanho padrão da etapa |
-| … +62 linhas — lista completa em `context.json` | | |
+| … +63 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4943,4 +4946,4 @@ _nenhum item encontrado_
 | centenas de ids a URL estoura o limite do servidor e volta 414 — a busca | `src/services/contextTiersService.ts` |
 | mas não pode sumir sem log. | `src/services/credentialVaultService.ts` |
 | * Uma rodada do runner, gravada pela Edge Function (somente leitura no cliente). */ | `src/services/crmCadenceService.ts` |
-| … +297 linhas — lista completa em `context.json` | |
+| … +299 linhas — lista completa em `context.json` | |

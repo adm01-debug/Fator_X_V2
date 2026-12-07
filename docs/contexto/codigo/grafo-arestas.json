@@ -7257,7 +7257,8 @@
   ],
   "supabase/functions/eval-judge/index.ts": [
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/workspaceSecrets.ts"
   ],
   "supabase/functions/geo-code/geo.ts": [
    "supabase/functions/_shared/retry.ts"
@@ -7421,21 +7422,25 @@
   "supabase/functions/rag-embed-v2/index.ts": [
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/workspaceSecrets.ts",
    "supabase/functions/rag-embed-v2/embedder.ts"
   ],
   "supabase/functions/rag-ingest/index.ts": [
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/workspaceSecrets.ts",
    "supabase/functions/rag-embed-v2/embedder.ts"
   ],
   "supabase/functions/rag-rerank-v2/index.ts": [
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/workspaceSecrets.ts"
   ],
   "supabase/functions/rag-rerank/index.ts": [
    "supabase/functions/_shared/hf-config.ts",
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/workspaceSecrets.ts"
   ],
   "supabase/functions/replay-fork-execute/index.ts": [
    "supabase/functions/_shared/cors.ts",

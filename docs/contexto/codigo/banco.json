@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 413,
+ "migrations": 414,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -349,6 +349,7 @@
   "reset_workspace_budget",
   "review_risk",
   "rollback_change",
+  "rotate_workspace_secret",
   "run_pg_net_smoke_test",
   "run_prune_traces_retention_monitored",
   "run_purge_template_skill_links_monitored",
@@ -389,7 +390,8 @@
   "verify_cron_token",
   "verify_my_2fa",
   "verify_my_2fa_or_backup",
-  "webhook_rotate_secret"
+  "webhook_rotate_secret",
+  "workspace_secret_value"
  ],
  "triggers": [
   {
@@ -40979,16 +40981,8 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
-    "bitrix24-api",
     "bitrix24-oauth",
     "bitrix24-webhook",
-    "crm-bitrix-sync",
-    "eval-judge",
-    "llm-gateway",
-    "rag-embed-v2",
-    "rag-ingest",
-    "rag-rerank",
-    "rag-rerank-v2",
     "whatsapp-outbound",
     "whatsapp-webhook"
    ],
@@ -41647,6 +41641,11 @@
    "usada_em": 1
   },
   {
+   "nome": "rotate_workspace_secret",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "set_my_consent",
    "definida": true,
    "usada_em": 1
@@ -41705,6 +41704,11 @@
    "nome": "verify_my_2fa_or_backup",
    "definida": true,
    "usada_em": 1
+  },
+  {
+   "nome": "workspace_secret_value",
+   "definida": true,
+   "usada_em": 7
   }
  ]
 }

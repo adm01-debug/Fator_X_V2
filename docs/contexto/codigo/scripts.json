@@ -288,7 +288,7 @@
   {
    "arquivo": "scripts/ci/db-policy-tenant.mjs",
    "descricao": "* db-policy-tenant.mjs — Etapa 071 do docs/qa/04-PLANO.md",
-   "linhas": 194,
+   "linhas": 197,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

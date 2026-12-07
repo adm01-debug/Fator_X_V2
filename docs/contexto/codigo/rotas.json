@@ -1543,6 +1543,7 @@
     "record_agent_skill_outcome",
     "record_auth_attempt",
     "registrar_evento_seguranca",
+    "rotate_workspace_secret",
     "vault_create_credential",
     "vault_read_credential",
     "vault_update_credential"
@@ -7381,7 +7382,8 @@
     "get_my_2fa_status",
     "is_user_locked_out",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "rotate_workspace_secret"
    ],
    "edges": [
     "bitrix24-webhook"
