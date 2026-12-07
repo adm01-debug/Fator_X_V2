@@ -9,13 +9,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { Building2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Building2, Plus } from 'lucide-react';
 import type { CrmCompany, CompanySizeBand } from '@/services/crmService';
 
 interface CompaniesTableProps {
   companies: CrmCompany[];
   isLoading: boolean;
   onSelect?: (company: CrmCompany) => void;
+  onCreate?: () => void;
 }
 
 /** Rótulos PT-BR para as camadas do enriquecimento cascata (crm-enrich). */
@@ -44,7 +46,7 @@ const SIZE_LABEL: Record<CompanySizeBand, string> = {
   enterprise: 'Enterprise',
 };
 
-export function CompaniesTable({ companies, isLoading, onSelect }: CompaniesTableProps) {
+export function CompaniesTable({ companies, isLoading, onSelect, onCreate }: CompaniesTableProps) {
   if (isLoading) {
     return (
       <div className="space-y-2">
@@ -60,69 +62,85 @@ export function CompaniesTable({ companies, isLoading, onSelect }: CompaniesTabl
       <EmptyState
         icon={Building2}
         title="Nenhuma empresa cadastrada"
-        description="Empresas são criadas pela sincronização com o Bitrix24 ou pelo enriquecimento de leads."
+        description="Cadastre uma empresa manualmente ou sincronize com o Bitrix24 para popular a base."
+        actionLabel={onCreate ? 'Nova empresa' : undefined}
+        onAction={onCreate}
       />
     );
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Empresa</TableHead>
-            <TableHead>Domínio</TableHead>
-            <TableHead>Setor</TableHead>
-            <TableHead>Porte</TableHead>
-            <TableHead>Origem</TableHead>
-            <TableHead className="text-right">Score ICP</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {companies.map((company) => (
-            <TableRow
-              key={company.id}
-              className="cursor-pointer"
-              onClick={() => onSelect?.(company)}
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') onSelect?.(company);
-              }}
-            >
-              <TableCell className="font-medium">{company.name}</TableCell>
-              <TableCell className="text-muted-foreground">{company.domain ?? '—'}</TableCell>
-              <TableCell className="text-muted-foreground">{company.industry ?? '—'}</TableCell>
-              <TableCell>
-                {company.size_band ? (
-                  <Badge variant="secondary">{SIZE_LABEL[company.size_band]}</Badge>
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                )}
-              </TableCell>
-              <TableCell>
-                {(() => {
-                  const sources = readSources(company.enrichment_json);
-                  if (sources.length === 0) {
-                    return <span className="text-muted-foreground">—</span>;
-                  }
-                  return (
-                    <div className="flex flex-wrap gap-1">
-                      {sources.map((source) => (
-                        <Badge key={source} variant="outline" className="text-caption font-normal">
-                          {SOURCE_LABEL[source] ?? source}
-                        </Badge>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </TableCell>
-              <TableCell className="text-right tabular-nums text-muted-foreground">
-                {company.icp_score === null ? '—' : company.icp_score.toFixed(0)}
-              </TableCell>
+    <div className="space-y-2">
+      {onCreate && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={onCreate} className="gap-2">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nova empresa
+          </Button>
+        </div>
+      )}
+      <div className="rounded-lg border border-border overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Empresa</TableHead>
+              <TableHead>Domínio</TableHead>
+              <TableHead>Setor</TableHead>
+              <TableHead>Porte</TableHead>
+              <TableHead>Origem</TableHead>
+              <TableHead className="text-right">Score ICP</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {companies.map((company) => (
+              <TableRow
+                key={company.id}
+                className="cursor-pointer"
+                onClick={() => onSelect?.(company)}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') onSelect?.(company);
+                }}
+              >
+                <TableCell className="font-medium">{company.name}</TableCell>
+                <TableCell className="text-muted-foreground">{company.domain ?? '—'}</TableCell>
+                <TableCell className="text-muted-foreground">{company.industry ?? '—'}</TableCell>
+                <TableCell>
+                  {company.size_band ? (
+                    <Badge variant="secondary">{SIZE_LABEL[company.size_band]}</Badge>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {(() => {
+                    const sources = readSources(company.enrichment_json);
+                    if (sources.length === 0) {
+                      return <span className="text-muted-foreground">—</span>;
+                    }
+                    return (
+                      <div className="flex flex-wrap gap-1">
+                        {sources.map((source) => (
+                          <Badge
+                            key={source}
+                            variant="outline"
+                            className="text-caption font-normal"
+                          >
+                            {SOURCE_LABEL[source] ?? source}
+                          </Badge>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {company.icp_score === null ? '—' : company.icp_score.toFixed(0)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

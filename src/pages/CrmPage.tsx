@@ -20,8 +20,11 @@ import {
 } from '@/components/ui/select';
 import { CrmSummaryCards } from '@/components/crm/CrmSummaryCards';
 import { DealsTable } from '@/components/crm/DealsTable';
+import { DealDialog } from '@/components/crm/DealDialog';
 import { ContactsTable } from '@/components/crm/ContactsTable';
+import { ContactDialog } from '@/components/crm/ContactDialog';
 import { CompaniesTable } from '@/components/crm/CompaniesTable';
+import { CompanyDialog } from '@/components/crm/CompanyDialog';
 import { IcpProfilePanel } from '@/components/crm/IcpProfilePanel';
 import { CadencesPanel } from '@/components/crm/CadencesPanel';
 import { CadenceRunsPanel } from '@/components/crm/CadenceRunsPanel';
@@ -39,6 +42,9 @@ import {
   syncFromBitrix24,
   enrichCompanies,
   type DealStatus,
+  type CrmDeal,
+  type CrmContact,
+  type CrmCompany,
 } from '@/services/crmService';
 import { ensureDefaultIcpProfile, rescoreOpenDeals } from '@/services/crmScoringService';
 
@@ -48,6 +54,13 @@ export default function CrmPage() {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
   const queryClient = useQueryClient();
+
+  const [dealDialogOpen, setDealDialogOpen] = useState(false);
+  const [selectedDeal, setSelectedDeal] = useState<CrmDeal | null>(null);
+  const [contactDialogOpen, setContactDialogOpen] = useState(false);
+  const [selectedContact, setSelectedContact] = useState<CrmContact | null>(null);
+  const [companyDialogOpen, setCompanyDialogOpen] = useState(false);
+  const [selectedCompany, setSelectedCompany] = useState<CrmCompany | null>(null);
 
   const stagesQuery = useQuery({
     queryKey: ['crm', 'stages'],
@@ -64,7 +77,8 @@ export default function CrmPage() {
   const contactsQuery = useQuery({
     queryKey: ['crm', 'contacts', debouncedSearch],
     queryFn: () => listContacts(debouncedSearch || undefined),
-    enabled: tab === 'contacts',
+    // O diálogo de negócio escolhe contato: precisa da lista mesmo fora da aba.
+    enabled: tab === 'contacts' || dealDialogOpen,
     staleTime: 30_000,
   });
 
@@ -259,7 +273,14 @@ export default function CrmPage() {
             deals={deals}
             stages={stages}
             isLoading={dealsQuery.isLoading}
-            onCreate={() => seedPipeline.mutate()}
+            onCreate={() => {
+              setSelectedDeal(null);
+              setDealDialogOpen(true);
+            }}
+            onSelect={(deal) => {
+              setSelectedDeal(deal);
+              setDealDialogOpen(true);
+            }}
           />
         </TabsContent>
 
@@ -268,6 +289,14 @@ export default function CrmPage() {
             contacts={contactsQuery.data ?? []}
             companies={companiesQuery.data ?? []}
             isLoading={contactsQuery.isLoading}
+            onCreate={() => {
+              setSelectedContact(null);
+              setContactDialogOpen(true);
+            }}
+            onSelect={(contact) => {
+              setSelectedContact(contact);
+              setContactDialogOpen(true);
+            }}
           />
         </TabsContent>
 
@@ -275,6 +304,14 @@ export default function CrmPage() {
           <CompaniesTable
             companies={companiesQuery.data ?? []}
             isLoading={companiesQuery.isLoading}
+            onCreate={() => {
+              setSelectedCompany(null);
+              setCompanyDialogOpen(true);
+            }}
+            onSelect={(company) => {
+              setSelectedCompany(company);
+              setCompanyDialogOpen(true);
+            }}
           />
         </TabsContent>
 
@@ -293,6 +330,28 @@ export default function CrmPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      <DealDialog
+        open={dealDialogOpen}
+        onOpenChange={setDealDialogOpen}
+        deal={selectedDeal}
+        stages={stages}
+        companies={companiesQuery.data ?? []}
+        contacts={contactsQuery.data ?? []}
+      />
+
+      <ContactDialog
+        open={contactDialogOpen}
+        onOpenChange={setContactDialogOpen}
+        contact={selectedContact}
+        companies={companiesQuery.data ?? []}
+      />
+
+      <CompanyDialog
+        open={companyDialogOpen}
+        onOpenChange={setCompanyDialogOpen}
+        company={selectedCompany}
+      />
     </div>
   );
 }
