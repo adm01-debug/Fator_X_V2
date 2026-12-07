@@ -950,6 +950,38 @@ Subtotal de código morto: **3.741 linhas** (soma `wc -l` dos 23 `.tsx` acima + 
 > `tabs/HealthTab`/`KnowledgeHealthTab`, `tabs/SandboxTab`/`BrainSandboxTab`, `WorkflowScheduler`/`WorkflowSchedulerTab`,
 > `layout/AuthGuard`/`App.tsx:200`. A antiga nunca foi apagada.
 
+#### 3.1.1 Resolução do §3.1 — o que foi montado e o que foi removido
+
+Auditado linha a linha. Só saiu o que tinha substituto vivo provado; o que era funcionalidade real foi montado.
+
+**Montados (eram feature pronta e invisível):**
+
+| Arquivo | Onde passou a ser renderizado | Por quê |
+| --- | --- | --- |
+| `workflows/WorkflowTimeTravelPanel.tsx` (746) + `workflows/StepComparePanel.tsx` (255) | `WorkflowRunsHistory.tsx` — botão "Ver timeline" em cada execução | `WorkflowRunsHistory` listava execuções sem nenhum clique: sem timeline, sem inspeção de checkpoint, sem fork, sem replay, sem comparação A/B, sem exportação. `workflowCheckpointService` é real. |
+| `dashboard/BudgetWidget.tsx` (72) + `dashboard/CostAnomalyWidget.tsx` (40) | `DashboardPage.tsx` — grid novo antes de "Industrial Quick Actions" | Consumo de orçamento e anomalias de custo nunca apareciam para o usuário, embora `/settings/budget` e `/observability/cost-anomalies` existissem. |
+| `workflows/CanvasMinimap.tsx` (82) | `WorkflowCanvas.tsx` — overlay quando há ≥ 1 nó | Canvas tinha zoom e scroll sem noção de posição: em fluxo grande, navegar era às cegas. Adaptado de `pan` para `scroll` porque o canvas usa `overflow-auto`. |
+| `integrations/WhatsAppLiveConsole.tsx` (203) | já estava em `ToolsPage.tsx:696` (etapa 279) | conferido — não precisou de ação |
+
+**Removidos como duplicata provada:**
+
+| Arquivo | Substituto vivo | Prova |
+| --- | --- | --- |
+| `sandbox/` (4 arquivos, 525) | `workflows/SandboxExecutionPanel.tsx` | 25 dos 26 rótulos de UI presentes no painel vivo; o 26º é uma classe CSS. `sandbox-rotulos.test.tsx` foi reorientado para o painel vivo. |
+| `datahub/RecordFieldRenderers.tsx` (460) | `datahub/RecordSubComponents.tsx` | superconjunto estrito: 421 vs 415 linhas normalizadas; as 14 exclusivas são reformatação. `isSensitive(unknown)` é mais amplo que `isSensitive(DbRow)`. |
+| `datahub/DataHubStats.tsx` (39) | `DataHubPage.tsx:225-247` | os mesmos 5 KPIs já são renderizados inline. |
+| `shared/CitationRenderer.tsx` (128) | `super-cerebro/CitedMarkdown.tsx` | o vivo renderiza markdown, abre `CitationDialog`, busca signed URL, valida citações e entende `[1]`, `[1,2]`, `(1)`, sobrescrito. Tem 3 consumidores. |
+| `shared/DashboardSkeleton.tsx` (90) | `shared/SkeletonLoader.tsx` | `DashboardPage.tsx:46,53` já usa `<SkeletonLoader variant="dashboard">`. |
+| `agents/AgentCardGrid.tsx` (181) | `AgentCard` em `AgentsPage.tsx:511-524` | a página mapeia com exatamente os mesmos handlers (`handleToggleFav`, `handleClone`, `handleAutoTag`, `handleExport`, `toggleSelect`, `navigate`). |
+| `super-cerebro/CerebroTabNav.tsx` (57) | `<Tabs>` inline em `SuperCerebroPage.tsx` | 0 imports; grava em `useCerebroStore().activeTab`, que ninguém lê (a página usa `useState`). |
+
+**Mantidos apesar de sem consumidor** (não são duplicata, têm valor próprio):
+
+- `hooks/use-paginated-query.ts` + `shared/PaginationControls.tsx` — paginação server-side real (`count` + `range`). As listas de hoje já usam `limit`, então não é gargalo; é infraestrutura para uma etapa de paginação.
+- `shared/GenerativeUI.tsx` (204) — renderer A2UI (table/form/chart/card/progress/alert/code/list). Nenhum substituto; depende de uma decisão de produto sobre agentes emitirem UI estruturada.
+
+**Falso positivo do grafo — 3 "edges órfãs" estão vivas.** `bitrix24-api`, `bitrix24-oauth` e `oracle-research` não têm `/functions/v1/<nome>` literal no front porque `src/services/llmGatewayService.ts:58` invoca por variável (`tracedInvoke(functionName)`). As chamadas estão em `:150,:154,:170,:174`. `bitrix24-oauth` implementa o `state` assinado com HMAC da etapa 020, e os painéis estão em `SettingsPage.tsx:497,521` e `OraclePage.tsx:120,122`.
+
 #### 3.2 Órfãos que são arquivos de teste (esperado — Vitest os carrega por glob, não por import)
 
 | Arquivo                                                                                      | Status                   |
