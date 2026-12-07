@@ -10,7 +10,11 @@ import { PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
 const CONTROL_CHARS_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
 const DANGEROUS_TAGS_RE = /<\/?\s*(script|iframe|object|embed|style|link|meta)\b[^>]*>/gi;
-const JS_URI_RE = /javascript\s*:/gi;
+// Remove QUALQUER tag em um passe e troca por espaço (mantém a separação entre
+// palavras). A alternativa `<` sozinha limpa a tag malformada (`<<script` sem `>`):
+// nenhum `<` sobrevive, então não há sequência perigosa para remontar.
+const STRIP_ALL_TAGS_RE = /<[^>]*>|</g;
+const JS_URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:/gi;
 
 export type FixerId = 'invisible' | 'empty' | 'longLines' | 'truncate';
 
@@ -69,11 +73,12 @@ export function fixInvisibleChars(prompt: string): FixResult {
     JS_URI_RE.lastIndex = 0;
   });
 
-  const fixed = prompt
-    .replace(CONTROL_CHARS_RE, '')
-    .replace(ZERO_WIDTH_RE, '')
-    .replace(DANGEROUS_TAGS_RE, '')
-    .replace(JS_URI_RE, '');
+  const semControle = prompt.replace(CONTROL_CHARS_RE, '').replace(ZERO_WIDTH_RE, '');
+  // `/<[^>]*>/g` consome tudo até o próximo `>`, então não sobra tag parcial.
+  // O esquema de URL é neutralizado (nunca removido) para não ser remontado.
+  const fixed = semControle
+    .replace(STRIP_ALL_TAGS_RE, ' ')
+    .replace(JS_URI_RE, 'bloqueado:');
 
   const removedChars = prompt.length - fixed.length;
   const parts: string[] = [];

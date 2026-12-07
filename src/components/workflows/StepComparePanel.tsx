@@ -100,7 +100,7 @@ function DiffColumn({
   return (
     <pre className="text-meta leading-5 font-mono whitespace-pre-wrap break-all">
       {rows.map((r, i) => {
-        let cls = "text-muted-foreground";
+        let cls: string;
         if (r.kind === "removed") cls = "bg-destructive/15 text-destructive line-through";
         else if (r.kind === "added") cls = "bg-nexus-emerald/15 text-nexus-emerald";
         else if (r.kind === "pad") cls = "bg-muted/30 text-transparent select-none";

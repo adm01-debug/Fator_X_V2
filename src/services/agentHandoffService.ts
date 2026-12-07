@@ -285,7 +285,7 @@ function matchesCondition(
             case 'contains':
               return String(fieldVal).toLowerCase().includes(val.toLowerCase());
             case 'exists':
-              return fieldVal !== undefined && fieldVal !== null;
+              return fieldVal !== null;
             default:
               return false;
           }
