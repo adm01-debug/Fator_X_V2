@@ -35,8 +35,7 @@ const DatahubBodySchema = z
 
 const encoder = new TextEncoder();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-function sseEvent(event: string, data: any) {
+function sseEvent(event: string, data: unknown) {
   return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
@@ -215,9 +214,22 @@ const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
 
 /* ── Filter parser helper ────────────────────────────── */
 
-// deno-lint-ignore no-explicit-any -- Supabase query builder type is complex
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-function applyStaticFilter(query: any, filterStr: string) {
+/** Só os métodos que o parser chama — tipar o builder do PostgREST nominalmente só empurraria o `any` para dentro. */
+interface FilterableQuery<Q> {
+  eq(column: string, value: unknown): Q;
+  neq(column: string, value: unknown): Q;
+  not(column: string, operator: string, value: unknown): Q;
+}
+
+interface DynamicFilterableQuery<Q> extends FilterableQuery<Q> {
+  ilike(column: string, value: unknown): Q;
+  gt(column: string, value: unknown): Q;
+  lt(column: string, value: unknown): Q;
+  gte(column: string, value: unknown): Q;
+  lte(column: string, value: unknown): Q;
+}
+
+function applyStaticFilter<Q extends FilterableQuery<Q>>(query: Q, filterStr: string): Q {
   const parts = filterStr.split(' AND ').map((f: string) => f.trim());
   for (const f of parts) {
     const eqMatch = f.match(/^(\w+)\s*=\s*(.+)$/);
@@ -240,9 +252,10 @@ function applyStaticFilter(query: any, filterStr: string) {
 
 /* ── Dynamic filters from client ─────────────────────── */
 
-// deno-lint-ignore no-explicit-any -- Supabase query builder type is complex
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-function applyDynamicFilters(query: any, filters: Array<Record<string, unknown>>) {
+function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
+  query: Q,
+  filters: Array<Record<string, unknown>>,
+): Q {
   for (const f of filters) {
     if (!f.column || !f.operator) continue;
     const col = String(f.column).replace(/[^a-zA-Z0-9_]/g, '');
@@ -525,8 +538,8 @@ serve(async (req) => {
           }
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const enriched: Record<string, any> = {};
+        // enriched guarda as linhas de cada tabela secundaria, indexadas pelo nome da tabela.
+        const enriched: Record<string, Array<Record<string, unknown>>> = {};
         if (mapping.secondary) {
           for (const sec of mapping.secondary) {
             try {
@@ -546,15 +559,14 @@ serve(async (req) => {
           }
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const crossData: Record<string, any> = {};
+        const crossData: Record<string, Array<Record<string, unknown>>> = {};
         if (mapping.cross_db) {
           for (const cross of mapping.cross_db) {
             try {
               const crossClient = getExternalClient(cross.connection);
               let matchValue: string | null = null;
               if (cross.match_by === 'phone' && enriched['company_phones']?.length > 0) {
-                matchValue = enriched['company_phones'][0].phone;
+                matchValue = String(enriched['company_phones'][0].phone ?? '');
               } else if (cross.match_by === 'email') {
                 matchValue = record?.email ?? null;
               } else if (cross.match_by === 'cnpj_raiz' && record?.cnpj) {
