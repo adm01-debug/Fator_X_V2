@@ -872,7 +872,7 @@
    "nome": "doc-parse",
    "entrada": "supabase/functions/doc-parse/index.ts",
    "arquivos": 1,
-   "linhas": 686,
+   "linhas": 697,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2659,7 +2659,7 @@
    "nome": "smolagent-runtime",
    "entrada": "supabase/functions/smolagent-runtime/index.ts",
    "arquivos": 1,
-   "linhas": 886,
+   "linhas": 897,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

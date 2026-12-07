@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `580215c03f` · branch `main` · 2026-12-07 11:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `70feaed360` · branch `main` · 2026-12-07 11:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4163,7 +4163,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3963 testes em 366 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3975 testes em 367 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4272,6 +4272,7 @@ _nenhum item encontrado_
 | `src/test/oracle-comparison-aggregate.test.ts` | 12 | Oracle Comparison — pickWinner · returns null when no runs are successful · picks the run with highest confidence_score · ignores failed runs even if they would have higher confidence … |
 | `src/test/quick-type-template-map.test.ts` | 12 | QUICK_TYPE_TEMPLATE_MAP — contrato · cobre todos os tipos do wizard rápido · referencia apenas templates existentes na galeria · não repete o mesmo template dentro de um tipo … |
 | `src/test/rotulos-sem-controle.test.tsx` | 12 | rótulos que não rotulavam controle nenhum (etapa 300) · a última supressão de label-has-associated-control saiu do src/ · ObsidianModeToggle: os dois switches · o rótulo dá a área de clique e continua clicável … |
+| `src/test/sanitizacao-tags-e-esquemas.test.ts` | 12 | sanitizePromptInput — tags e esquemas de URL · não deixa sobrar tag parcial em aninhamento · remove tags comuns do texto colado · limpa tag malformada (sem  … |
 | `src/test/skill-prompt-evidence.test.ts` | 12 | artifactChecksum · é determinístico e cabe em 8 hex · muda com alteração de um único caractere · não colide em 2.000 artefatos sintéticos distintos … |
 | `src/test/status-badge.test.tsx` | 12 | StatusBadge · renders known status with correct label · renders unknown status with raw value as label · applies success class for production status … |
 | `supabase/functions/_shared/retry.test.ts` | 12 | sucesso imediato — 1 call · erro network transitório — recupera antes de esgotar · exaustão — sempre erro transitório · não-retriable — 4xx não repete … |
@@ -4466,8 +4467,7 @@ _nenhum item encontrado_
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
 | `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
 | `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
-| `src/test/agente-builder-nao-move-workspace.test.ts` | 4 | builder — salvar agente · na criação, grava o workspace resolvido e nunca nulo · na atualização, NÃO manda workspace_id — não move o agente de inquilino · sem workspace resolvível, não grava nada |
-| … +66 linhas — lista completa em `context.json` | | |
+| … +67 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1923,7 +1923,7 @@
     "fixLongLines"
    ],
    "export_default": null,
-   "linhas": 256,
+   "linhas": 261,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1936,7 +1936,7 @@
    "usado_por_modulos": [
     "components/agents"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -3701,7 +3701,7 @@
     "sanitizePromptInput"
    ],
    "export_default": null,
-   "linhas": 477,
+   "linhas": 483,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3716,7 +3716,7 @@
     "lib",
     "lib/validations"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

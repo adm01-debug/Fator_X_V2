@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "580215c03f3cc59a6b58ef97e67ef59ac047cfc6",
+  "commit": "70feaed360befda9aecf88230ed48d5ccb370f27",
   "branch": "main",
-  "data_commit": "2026-12-07T08:07:18-03:00",
+  "data_commit": "2026-12-07T08:30:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "70feaed",
+    "data": "2026-12-07",
+    "assunto": "fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)"
+   },
    {
     "sha": "580215c",
     "data": "2026-12-07",
@@ -126,22 +131,17 @@
     "sha": "bc02959",
     "data": "2026-12-06",
     "assunto": "fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)"
-   },
-   {
-    "sha": "6ef3804",
-    "data": "2026-12-06",
-    "assunto": "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)"
    }
   ],
-  "arquivos_mudados_7d": 815,
+  "arquivos_mudados_7d": 820,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "pasta": "src/components/agents",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "pasta": "src/components/agent-builder",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "pasta": "package.json",
@@ -192,14 +192,14 @@
     "mudancas": 12
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "pasta": "src/lib/validations",
+    "mudancas": 12
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "arquivo": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 268
+    "commits": 269
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2325,
-  "arquivos_codigo": 1662,
-  "linhas_codigo": 360763,
+  "arquivos_total": 2326,
+  "arquivos_codigo": 1663,
+  "linhas_codigo": 360859,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 409,
+  "testes": 410,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -500,7 +500,7 @@
   },
   "src/components": {
    "arquivos": 560,
-   "linhas": 108145
+   "linhas": 108142
   },
   "src/config": {
    "arquivos": 10,
@@ -528,7 +528,7 @@
   },
   "src/lib": {
    "arquivos": 98,
-   "linhas": 17373
+   "linhas": 17384
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -551,8 +551,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 343,
-   "linhas": 43516
+   "arquivos": 344,
+   "linhas": 43582
   },
   "src/tests": {
    "arquivos": 2,
@@ -564,7 +564,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37574
+   "linhas": 37596
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -673,6 +673,10 @@
    "linhas": 924
   },
   {
+   "arquivo": "supabase/functions/smolagent-runtime/index.ts",
+   "linhas": 897
+  },
+  {
    "arquivo": "src/components/agents/detail/RestoreHistorySection.tsx",
    "linhas": 896
   },
@@ -683,10 +687,6 @@
   {
    "arquivo": "src/pages/SkillHarvestPage.tsx",
    "linhas": 889
-  },
-  {
-   "arquivo": "supabase/functions/smolagent-runtime/index.ts",
-   "linhas": 886
   },
   {
    "arquivo": "src/components/agents/wizard/DraftRecoveryBanner.tsx",

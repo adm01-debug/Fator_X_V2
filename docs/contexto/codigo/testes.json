@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 409,
+ "total": 410,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 392
+  "unit": 393
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 350
+   "arquivos": 351
   },
   {
    "padrao": "outro",
@@ -2528,6 +2528,17 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/sanitizacao-tags-e-esquemas.test.ts",
+   "tipo": "unit",
+   "linhas": 66,
+   "testa": [
+    "src/lib/promptAutoFixers.ts",
+    "src/lib/validations/promptSanitizer.ts",
+    "supabase/functions/skill-harvester/lib.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/test/sanitize-documento.test.ts",
    "tipo": "unit",
    "linhas": 73,
@@ -3831,6 +3842,7 @@
   "src/lib/normalize.ts": 2,
   "src/lib/openclawCompiler.ts": 1,
   "src/lib/otel-genai.ts": 2,
+  "src/lib/promptAutoFixers.ts": 1,
   "src/lib/promptCompiler.ts": 5,
   "src/lib/researchConfig.ts": 1,
   "src/lib/sanitize.ts": 1,
@@ -3867,6 +3879,7 @@
   "src/lib/validations/dialogSchemas.ts": 1,
   "src/lib/validations/guardrailPolicy.ts": 1,
   "src/lib/validations/promptContradictions.ts": 3,
+  "src/lib/validations/promptSanitizer.ts": 1,
   "src/lib/validations/quickAgentSchema.ts": 2,
   "src/lib/validations/researchConfig.ts": 1,
   "src/lib/widget/escapeEmbed.ts": 1,
@@ -3986,7 +3999,7 @@
   "supabase/functions/geo-code/geo.ts": 1,
   "supabase/functions/rag-embed-v2/embedder.ts": 1,
   "supabase/functions/skill-harvester/departments.ts": 1,
-  "supabase/functions/skill-harvester/lib.ts": 1
+  "supabase/functions/skill-harvester/lib.ts": 2
  },
  "sem_teste": {
   "telas": [
