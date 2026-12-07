@@ -39,6 +39,9 @@ on:
       - 'vitest.config.ts'
       - 'postcss.config.js'
       - 'tailwind.config.ts'
+      # `bundle-budget.json` é a fonte do job `segredos` e do guard de bundle: PR que só
+      # mexe nele não casava com nenhum padrão e ficava travado sem os required checks.
+      - 'bundle-budget.json'
   push:
     branches: [main]
     paths:

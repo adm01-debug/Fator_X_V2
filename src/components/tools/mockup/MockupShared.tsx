@@ -1,6 +1,7 @@
 import { Upload, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { isSafePreviewUrl } from "./safePreview";
 
 export function FilePicker({
   id,
@@ -29,7 +30,7 @@ export function FilePicker({
         />
         <Upload className="h-4 w-4 text-muted-foreground" />
       </div>
-      {preview && (
+      {preview && isSafePreviewUrl(preview) && (
         <img
           src={preview}
           alt={label}
