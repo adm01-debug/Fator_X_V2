@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 661,
+ "total": 664,
  "orfaos": 22,
  "nomes_duplicados": {
   "CommandPalette": [
@@ -2804,7 +2804,35 @@
     "CompaniesTable"
    ],
    "export_default": null,
-   "linhas": 129,
+   "linhas": 147,
+   "dominio": "components/crm",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/crm/CompanyDialog.tsx",
+   "exports": [
+    "CompanyDialog"
+   ],
+   "export_default": null,
+   "linhas": 254,
+   "dominio": "components/crm",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/crm/ContactDialog.tsx",
+   "exports": [
+    "ContactDialog"
+   ],
+   "export_default": null,
+   "linhas": 264,
    "dominio": "components/crm",
    "hooks_locais": [],
    "tabelas": [],
@@ -2818,7 +2846,7 @@
     "ContactsTable"
    ],
    "export_default": null,
-   "linhas": 90,
+   "linhas": 110,
    "dominio": "components/crm",
    "hooks_locais": [],
    "tabelas": [],
@@ -2841,12 +2869,26 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/crm/DealDialog.tsx",
+   "exports": [
+    "DealDialog"
+   ],
+   "export_default": null,
+   "linhas": 432,
+   "dominio": "components/crm",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/crm/DealsTable.tsx",
    "exports": [
     "DealsTable"
    ],
    "export_default": null,
-   "linhas": 113,
+   "linhas": 124,
    "dominio": "components/crm",
    "hooks_locais": [],
    "tabelas": [],
@@ -7031,7 +7073,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 20,
+   "usado_por": 23,
    "orfao": false
   },
   {
@@ -7078,7 +7120,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 356,
+   "usado_por": 357,
    "orfao": false
   },
   {
@@ -7113,7 +7155,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 415,
+   "usado_por": 421,
    "orfao": false
   },
   {
@@ -7252,7 +7294,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 106,
+   "usado_por": 109,
    "orfao": false
   },
   {
@@ -7372,7 +7414,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 191,
+   "usado_por": 194,
    "orfao": false
   },
   {
@@ -7386,7 +7428,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 136,
+   "usado_por": 139,
    "orfao": false
   },
   {
@@ -7555,7 +7597,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 134,
+   "usado_por": 137,
    "orfao": false
   },
   {
@@ -7569,7 +7611,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -7687,7 +7729,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 51,
+   "usado_por": 52,
    "orfao": false
   },
   {
@@ -7740,7 +7782,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 108,
+   "usado_por": 109,
    "orfao": false
   },
   {
@@ -8832,7 +8874,7 @@
     "CrmPage"
    ],
    "export_default": "CrmPage",
-   "linhas": 299,
+   "linhas": 358,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce"

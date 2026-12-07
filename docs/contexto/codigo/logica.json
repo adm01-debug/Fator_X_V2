@@ -5732,13 +5732,17 @@
     "listStages",
     "logActivity",
     "moveDealToStage",
+    "softDeleteCompany",
+    "softDeleteContact",
     "softDeleteDeal",
     "summarizeDeals",
     "syncFromBitrix24",
+    "updateCompany",
+    "updateContact",
     "updateDeal"
    ],
    "export_default": null,
-   "linhas": 576,
+   "linhas": 613,
    "tabelas": [
     "crm_activities",
     "crm_companies",
@@ -5757,7 +5761,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/crm",
     "pages"

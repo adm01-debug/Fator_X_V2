@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42f0d89eda` · branch `main` · 2026-12-07 07:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `580215c03f` · branch `main` · 2026-12-07 11:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1362,7 +1362,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +19 |
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
-| `status` | `open` | compara, escreve, filtra | `src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>`src/pages/PostmortemsPage.tsx`<br>… +7 |
+| `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +8 |
 | `status` | `others` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx` |
 | `status` | `overdue` | compara | `src/services/secretsRotationService.ts`<br>`supabase/migrations/20260418130622_50bc8bdd-4752-4321-b754-607b67617c40.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
@@ -2305,6 +2305,8 @@ _nenhum item encontrado_
 | `cost-calc-input-tokens` | type=number | `src/components/billing/CostCalculatorPanel.tsx` |
 | `cost-calc-output-tokens` | type=number | `src/components/billing/CostCalculatorPanel.tsx` |
 | `cadence-delay` | type=number, min=0 | `src/components/crm/CadenceStepsEditor.tsx` |
+| `contact-email` | type=email | `src/components/crm/ContactDialog.tsx` |
+| `deal-close` | type=date | `src/components/crm/DealDialog.tsx` |
 | `icp-min` | min, type=number, min=0, min | `src/components/crm/IcpProfilePanel.tsx` |
 | `icp-max` | max, type=number, min=0, max | `src/components/crm/IcpProfilePanel.tsx` |
 | `icp-qualified` | type=number, min=0, max=100 | `src/components/crm/IcpProfilePanel.tsx` |
@@ -2502,6 +2504,18 @@ _nenhum item encontrado_
 - **invalidate()** — `src/components/crm/CadenceStepsEditor.tsx`
   ```
   
+  ```
+- **invalidate()** — `src/components/crm/CompanyDialog.tsx`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['crm'] });
+  ```
+- **invalidate()** — `src/components/crm/ContactDialog.tsx`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['crm'] });
+  ```
+- **invalidate()** — `src/components/crm/DealDialog.tsx`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['crm'] });
   ```
 - **generateJSON()** — `src/components/evaluations/AuditReportDialog.tsx`
   ```
@@ -3108,6 +3122,9 @@ _nenhum item encontrado_
 | `WARN_AT` | `3600` | `src/components/chat/ChatComposer.tsx` |
 | `MAX_ATTACHMENTS` | `5` | `src/components/chat/ChatComposer.tsx` |
 | `MAX_ATTACHMENT_SIZE` | `25` | `src/components/chat/ChatComposer.tsx` |
+| `NONE` | `'none'` | `src/components/crm/CompanyDialog.tsx` |
+| `NONE` | `'none'` | `src/components/crm/ContactDialog.tsx` |
+| `NONE` | `'none'` | `src/components/crm/DealDialog.tsx` |
 | `PAGE_SIZE` | `25` | `src/components/datahub/DataHubExplorerTab.tsx` |
 | `HISTORY_MAX` | `10` | `src/components/datahub/DataHubQueryBuilderTab.tsx` |
 | `DOCS_BASE` | `'https://apidocs.bitrix24.com/api-reference/'` | `src/components/integrations/Bitrix24ApiTester.tsx` |
@@ -3375,10 +3392,7 @@ _nenhum item encontrado_
 | `HF_INJECTION_TIMEOUT_MS` | `3000` | `supabase/functions/llm-gateway/index.ts` |
 | `SCRIPT_TIMEOUT_MS` | `50` | `supabase/functions/notebook-podcast-generate/index.ts` |
 | `TTS_TIMEOUT_MS` | `80` | `supabase/functions/notebook-podcast-generate/index.ts` |
-| `MAX_BODY` | `1024` | `supabase/functions/openclaw-webhook/index.ts` |
-| `REPLAY_WINDOW_MS` | `5` | `supabase/functions/openclaw-webhook/index.ts` |
-| `ORACLE_RATE_LIMIT_MAX` | `10` | `supabase/functions/oracle-council/index.ts` |
-| … +50 linhas — lista completa em `context.json` | | |
+| … +53 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4008,6 +4022,9 @@ _nenhum item encontrado_
 | Não foi possível copiar. | `src/components/chat/MessageBubble.tsx` |
 | Falha ao recalcular baselines: ${err.message} | `src/components/cost/CostBaselinePanel.tsx` |
 | Falha ao adicionar passo | `src/components/crm/CadenceStepsEditor.tsx` |
+| Falha ao excluir empresa | `src/components/crm/CompanyDialog.tsx` |
+| Falha ao excluir contato | `src/components/crm/ContactDialog.tsx` |
+| Falha ao excluir negócio | `src/components/crm/DealDialog.tsx` |
 | Falha ao salvar ICP | `src/components/crm/IcpProfilePanel.tsx` |
 | O limiar  | `src/components/crm/IcpProfilePanel.tsx` |
 | : { label:  | `src/components/dashboard/ActivityFeed.tsx` |
@@ -4107,10 +4124,7 @@ _nenhum item encontrado_
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Nenhuma skill registrada — hidrate do banco primeiro | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | ${rejected.length} skill(s) não entraram neste lote | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| ; import { Sparkles, Bot, Loader2, AlertTriangle, Scissors } from  | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| Erro ao adicionar skill | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| Erro ao adicionar skills | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| … +610 linhas — lista completa em `context.json` | |
+| … +613 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4149,7 +4163,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3959 testes em 366 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3963 testes em 366 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4172,6 +4186,7 @@ _nenhum item encontrado_
 | `src/test/services.test.ts` | 30 | Service Layer · knowledgeService · exports listKnowledgeBases · exports deleteKnowledgeBase … |
 | `src/test/skill-demand-department-filter.test.ts` | 30 | normalizeDepartmentFilter · aceita a taxonomia canônica e os dois sentinelas · normaliza caixa e espaços sem perder o alvo · degrada entradas hostis para all em vez de lançar … |
 | `src/test/whatsapp-webhook.test.ts` | 30 | whatsappWebhookService — catálogo · exposes documented event types · exposes 4 supported providers · every provider has tokenEnv … |
+| `src/test/crm-service.test.ts` | 29 | isolamento multi-tenant · listDeals filtra por workspace_id e ignora soft-deletados · listContacts, listCompanies e listStages também escopam por workspace · logActivity carimba o workspace mesmo se o chamador tentar sobrescrever … |
 | `src/test/extended-services.test.ts` | 29 | Extended Service Layer Tests · llmGatewayService · exports invokeLLMGateway · exports invokeGuardrailsEngine … |
 | `src/test/skill-classification-efficacy.test.ts` | 28 | deriveVerdict · aprovar sobre departamento existente = erro do classificador · aprovar sobre vazio = preenchimento, não erro · rejeitar com departamento vigente = confirmação do rótulo automático … |
 | `src/test/billing-service.test.ts` | 27 | billingService — agregação de consumo · soma custo e tokens ignorando nulos, e agrupa por tipo · trata numeric do Postgres devolvido como string sem concatenar · classifica registros sem record_type como llm … |
@@ -4180,7 +4195,6 @@ _nenhum item encontrado_
 | `src/test/skill-prompt-evidence-ledger.test.ts` | 26 | isValidChecksum · aceita apenas 8 dígitos hex minúsculos · parseEvidenceRows — robustez · descarta linhas sem checksum válido … |
 | `src/lib/validations/__tests__/promptContradictions.test.ts` | 25 | polarity contradictions · detects nunca vs sempre on the same topic (PT) · detects proibido vs obrigatório on the same topic · detects  … |
 | `src/test/bitrix24-webhook.test.ts` | 25 | bitrix24WebhookService — catálogo · exposes the documented event types · every event type has a label and description · não há ids duplicados (chave do upsert onConflict) … |
-| `src/test/crm-service.test.ts` | 25 | isolamento multi-tenant · listDeals filtra por workspace_id e ignora soft-deletados · listContacts, listCompanies e listStages também escopam por workspace · logActivity carimba o workspace mesmo se o chamador tentar sobrescrever … |
 | `src/test/observability-governance-alerts.test.ts` | 25 | silêncio em instalação nova · não emite nenhum alerta quando não há calibração alguma · expõe o digest mesmo sem histórico, com as duas réguas em sem-dados · calibração envelhecida … |
 | `src/test/regression-ui-invariants.test.tsx` | 25 | Design Tokens: nexus-* declaradas em src/index.css · deve declarar --nexus-${token} · Design Tokens: variáveis semânticas shadcn · deve declarar --${token} … |
 | `src/test/skill-llm-classification-queue.test.ts` | 25 | runBatchQueue — resultados e invariantes básicas · processa todos os itens e resolve com um snapshot completo · deduplica ids repetidos em vez de sobrescrever estado · ignora entradas malformadas sem derrubar o lote … |
@@ -4717,6 +4731,8 @@ _nenhum item encontrado_
 | * Persisted user rule: when true, edits coming from the section checklist | `src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx` |
 | * Ready-to-use templates for each required prompt section | `src/components/agents/wizard/quickSteps/sectionTemplates.ts` |
 | * Sem `PageHeader`: o titulo e o botao "Nova Regra" sao da secao da aba, nao da pagina. | `src/components/automation/AutomationRulesPanel.tsx` |
+| * DealDialog — criar, editar, mover de estágio e excluir negócio. | `src/components/crm/DealDialog.tsx` |
+| Reabrir o diálogo sempre parte do estado real do negócio (ou em branco). | `src/components/crm/DealDialog.tsx` |
 | * Budget Widget — Dashboard summary card showing current spend vs limit. | `src/components/dashboard/BudgetWidget.tsx` |
 | Consulta falhou: a fila crítica não pode desaparecer em silêncio como se | `src/components/deployments/ApprovalQueuePanel.tsx` |
 | preserva erros existentes + atualiza apenas para o campo alterado | `src/components/oracle/ResearchSettingsDialog.tsx` |
@@ -4912,6 +4928,7 @@ _nenhum item encontrado_
 | Only ISO strings that parse to a valid Date are honoured; from must be < to. | `src/pages/AgentTracesPage.tsx` |
 | Inicialização da URL: roda APENAS na primeira chegada das versões (ou quando | `src/pages/AgentVersioningPage.tsx` |
 | Somente leitura: o criador vê seus próprios ciclos de payout, valores acumulados e status. | `src/pages/CreatorPayoutsPage.tsx` |
+| O diálogo de negócio escolhe contato: precisa da lista mesmo fora da aba. | `src/pages/CrmPage.tsx` |
 | a uma falha do Hub. Job sem registro local apenas devolve null. | `src/pages/FineTuningPage.tsx` |
 | O treino já começou no Hub: falhar aqui não pode virar erro para o usuário. | `src/pages/FineTuningPage.tsx` |
 | e um código errado faz a regra de geo-restrição nunca bloquear ninguém. | `src/pages/GovernancePage.tsx` |
@@ -4942,7 +4959,4 @@ _nenhum item encontrado_
 | * Chave legada do localStorage, usada apenas na migração única. */ | `src/services/chatThreadService.ts` |
 | * Executa no máximo uma vez por navegador (flag em localStorage) e | `src/services/chatThreadService.ts` |
 | ').order('code').limit(GRC_PAGE_SIZE); | `src/services/complianceService.ts` |
-| centenas de ids a URL estoura o limite do servidor e volta 414 — a busca | `src/services/contextTiersService.ts` |
-| mas não pode sumir sem log. | `src/services/credentialVaultService.ts` |
-| * Uma rodada do runner, gravada pela Edge Function (somente leitura no cliente). */ | `src/services/crmCadenceService.ts` |
-| … +299 linhas — lista completa em `context.json` | |
+| … +302 linhas — lista completa em `context.json` | |

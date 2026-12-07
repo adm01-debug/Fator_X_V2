@@ -1176,11 +1176,11 @@
   {
    "arquivo": "src/test/crm-service.test.ts",
    "tipo": "unit",
-   "linhas": 248,
+   "linhas": 287,
    "testa": [
     "src/services/crmService.ts"
    ],
-   "casos": 19
+   "casos": 22
   },
   {
    "arquivo": "src/test/cron-executor-target-guard.test.ts",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "42f0d89edaf0a4cdbb8f551cdac8212eb1e574fb",
+  "commit": "580215c03f3cc59a6b58ef97e67ef59ac047cfc6",
   "branch": "main",
-  "data_commit": "2026-12-07T04:39:06-03:00",
+  "data_commit": "2026-12-07T08:07:18-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "580215c",
+    "data": "2026-12-07",
+    "assunto": "feat(crm): CRUD completo de negocios, contatos e empresas (#402)"
+   },
    {
     "sha": "42f0d89",
     "data": "2026-12-07",
@@ -126,14 +131,9 @@
     "sha": "6ef3804",
     "data": "2026-12-06",
     "assunto": "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)"
-   },
-   {
-    "sha": "3a1fc14",
-    "data": "2026-12-06",
-    "assunto": "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#"
    }
   ],
-  "arquivos_mudados_7d": 808,
+  "arquivos_mudados_7d": 815,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 267
+    "commits": 268
    },
    {
     "autor": "dependabot[bot]",
@@ -310,15 +310,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2322,
-  "arquivos_codigo": 1659,
-  "linhas_codigo": 359629,
+  "arquivos_total": 2325,
+  "arquivos_codigo": 1662,
+  "linhas_codigo": 360763,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 120,
   "modulos": 73,
-  "componentes": 661,
+  "componentes": 664,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 294,
@@ -499,8 +499,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 557,
-   "linhas": 107146
+   "arquivos": 560,
+   "linhas": 108145
   },
   "src/config": {
    "arquivos": 10,
@@ -536,7 +536,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55484
+   "linhas": 55543
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -544,7 +544,7 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35741
+   "linhas": 35778
   },
   "src/stores": {
    "arquivos": 12,
@@ -552,7 +552,7 @@
   },
   "src/test": {
    "arquivos": 343,
-   "linhas": 43477
+   "linhas": 43516
   },
   "src/tests": {
    "arquivos": 2,

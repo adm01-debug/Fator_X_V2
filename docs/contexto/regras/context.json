@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "42f0d89edaf0a4cdbb8f551cdac8212eb1e574fb",
+  "sha": "580215c03f3cc59a6b58ef97e67ef59ac047cfc6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 07:45 UTC",
-  "files_total": 2328,
-  "code_files": 2076,
-  "code_lines": 407287
+  "generated_at": "2026-12-07 11:09 UTC",
+  "files_total": 2331,
+  "code_files": 2079,
+  "code_lines": 408421
  },
  "version": "1.3.2",
- "facts_hash": "ddf10f64b2f32c78",
+ "facts_hash": "0614da7aaa8a1577",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 824,
-   ".tsx": 743,
+   ".tsx": 746,
    ".sql": 417,
    ".mjs": 80,
    ".js": 5,
@@ -59057,7 +59057,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 50
+    "deps_count": 55
    },
    {
     "path": "",
@@ -65175,7 +65175,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 557,
+  "components_count": 560,
   "hooks": [
    {
     "name": "useContacts",
@@ -66166,8 +66166,8 @@
   },
   {
    "module": "src/components",
-   "files": 557,
-   "lines": 107146,
+   "files": 560,
+   "lines": 108145,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66831,7 +66831,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55484,
+   "lines": 55543,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67024,7 +67024,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35741,
+   "lines": 35778,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67414,7 +67414,7 @@
   {
    "module": "src/test",
    "files": 343,
-   "lines": 43477,
+   "lines": 43516,
    "tables": [
     "chunks",
     "documents",
@@ -68861,6 +68861,7 @@
      "src/services/crmService.ts"
     ],
     "update": [
+     "src/services/crmService.ts",
      "supabase/functions/crm-enrich/index.ts"
     ]
    },
@@ -68873,6 +68874,9 @@
      "supabase/functions/crm-enrich/index.ts"
     ],
     "insert": [
+     "src/services/crmService.ts"
+    ],
+    "update": [
      "src/services/crmService.ts"
     ]
    },
@@ -75363,6 +75367,16 @@
     "rules": "type=number, min=0"
    },
    {
+    "file": "src/components/crm/ContactDialog.tsx",
+    "field": "contact-email",
+    "rules": "type=email"
+   },
+   {
+    "file": "src/components/crm/DealDialog.tsx",
+    "field": "deal-close",
+    "rules": "type=date"
+   },
+   {
     "file": "src/components/crm/IcpProfilePanel.tsx",
     "field": "icp-min",
     "rules": "min, type=number, min=0, min"
@@ -77747,6 +77761,18 @@
    {
     "file": "src/components/crm/CadenceStepsEditor.tsx",
     "msg": "Falha ao adicionar passo"
+   },
+   {
+    "file": "src/components/crm/CompanyDialog.tsx",
+    "msg": "Falha ao excluir empresa"
+   },
+   {
+    "file": "src/components/crm/ContactDialog.tsx",
+    "msg": "Falha ao excluir contato"
+   },
+   {
+    "file": "src/components/crm/DealDialog.tsx",
+    "msg": "Falha ao excluir negócio"
    },
    {
     "file": "src/components/crm/IcpProfilePanel.tsx",
@@ -81017,6 +81043,14 @@
     "text": "* Sem `PageHeader`: o titulo e o botao \"Nova Regra\" sao da secao da aba, nao da pagina."
    },
    {
+    "file": "src/components/crm/DealDialog.tsx",
+    "text": "* DealDialog — criar, editar, mover de estágio e excluir negócio."
+   },
+   {
+    "file": "src/components/crm/DealDialog.tsx",
+    "text": "Reabrir o diálogo sempre parte do estado real do negócio (ou em branco)."
+   },
+   {
     "file": "src/components/dashboard/BudgetWidget.tsx",
     "text": "* Budget Widget — Dashboard summary card showing current spend vs limit."
    },
@@ -81795,6 +81829,10 @@
    {
     "file": "src/pages/CreatorPayoutsPage.tsx",
     "text": "Somente leitura: o criador vê seus próprios ciclos de payout, valores acumulados e status."
+   },
+   {
+    "file": "src/pages/CrmPage.tsx",
+    "text": "O diálogo de negócio escolhe contato: precisa da lista mesmo fora da aba."
    },
    {
     "file": "src/pages/FineTuningPage.tsx",
@@ -95244,6 +95282,21 @@
     "value": "25"
    },
    {
+    "file": "src/components/crm/CompanyDialog.tsx",
+    "name": "NONE",
+    "value": "'none'"
+   },
+   {
+    "file": "src/components/crm/ContactDialog.tsx",
+    "name": "NONE",
+    "value": "'none'"
+   },
+   {
+    "file": "src/components/crm/DealDialog.tsx",
+    "name": "NONE",
+    "value": "'none'"
+   },
+   {
     "file": "src/components/datahub/DataHubExplorerTab.tsx",
     "name": "PAGE_SIZE",
     "value": "25"
@@ -98236,6 +98289,12 @@
     "file": "src/components/crm/CadencesPanel.tsx",
     "field": "status",
     "value": "active",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/crm/DealDialog.tsx",
+    "field": "status",
+    "value": "open",
     "kind": "compara"
    },
    {
@@ -109455,6 +109514,24 @@
     "body": ""
    },
    {
+    "file": "src/components/crm/CompanyDialog.tsx",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
+   },
+   {
+    "file": "src/components/crm/ContactDialog.tsx",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
+   },
+   {
+    "file": "src/components/crm/DealDialog.tsx",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
+   },
+   {
     "file": "src/components/evaluations/AuditReportDialog.tsx",
     "name": "generateJSON",
     "params": "",
@@ -114989,6 +115066,22 @@
    {
     "file": "src/test/crm-service.test.ts",
     "name": "listDeals lança quando o PostgREST devolve erro"
+   },
+   {
+    "file": "src/test/crm-service.test.ts",
+    "name": "edição e exclusão de contatos e empresas"
+   },
+   {
+    "file": "src/test/crm-service.test.ts",
+    "name": "softDeleteContact e softDeleteCompany marcam deleted_at sem apagar a linha"
+   },
+   {
+    "file": "src/test/crm-service.test.ts",
+    "name": "updateContact e updateCompany aplicam o patch na linha certa"
+   },
+   {
+    "file": "src/test/crm-service.test.ts",
+    "name": "exclusão de contato propaga erro do PostgREST em vez de fingir sucesso"
    },
    {
     "file": "src/test/cron-executor-target-guard.test.ts",
@@ -144070,6 +144163,23 @@
      "SUBSCRIBED": [
       "compara:src/components/billing/RealTimeCostStream.tsx"
      ],
+     "open": [
+      "compara:src/components/crm/DealDialog.tsx",
+      "compara:src/pages/KnowledgeManagementPage.tsx",
+      "compara:src/pages/PentestFindingsPage.tsx",
+      "compara:src/pages/PostmortemsPage.tsx",
+      "compara:src/pages/VulnerabilitiesPage.tsx",
+      "compara:src/services/crmService.ts",
+      "compara:src/services/sbomService.ts",
+      "compara:supabase/functions/crm-cadence-runner/index.ts",
+      "escreve:src/pages/PentestPage.tsx",
+      "escreve:src/pages/PostmortemEditorPage.tsx",
+      "escreve:src/pages/PostmortemsPage.tsx",
+      "escreve:src/services/sbomService.ts",
+      "filtra:src/services/crmCadenceService.ts",
+      "filtra:src/services/crmScoringService.ts",
+      "filtra:supabase/functions/kb-analyze-gaps/index.ts"
+     ],
      "disconnected": [
       "compara:src/components/datahub/ConnectionCard.tsx",
       "escreve:src/components/datahub/ConnectionCard.tsx",
@@ -144382,22 +144492,6 @@
      "aborted": [
       "compara:src/pages/GameDaysPage.tsx",
       "escreve:src/pages/GameDaysPage.tsx"
-     ],
-     "open": [
-      "compara:src/pages/KnowledgeManagementPage.tsx",
-      "compara:src/pages/PentestFindingsPage.tsx",
-      "compara:src/pages/PostmortemsPage.tsx",
-      "compara:src/pages/VulnerabilitiesPage.tsx",
-      "compara:src/services/crmService.ts",
-      "compara:src/services/sbomService.ts",
-      "compara:supabase/functions/crm-cadence-runner/index.ts",
-      "escreve:src/pages/PentestPage.tsx",
-      "escreve:src/pages/PostmortemEditorPage.tsx",
-      "escreve:src/pages/PostmortemsPage.tsx",
-      "escreve:src/services/sbomService.ts",
-      "filtra:src/services/crmCadenceService.ts",
-      "filtra:src/services/crmScoringService.ts",
-      "filtra:supabase/functions/kb-analyze-gaps/index.ts"
      ],
      "resolved": [
       "compara:src/pages/KnowledgeManagementPage.tsx",
@@ -166883,14 +166977,68 @@
   },
   "src/components/crm/CompaniesTable.tsx": {
    "path": "src/components/crm/CompaniesTable.tsx",
-   "lines": 129,
+   "lines": 147,
    "exports": [
     "function CompaniesTable"
    ]
   },
+  "src/components/crm/CompanyDialog.tsx": {
+   "path": "src/components/crm/CompanyDialog.tsx",
+   "lines": 254,
+   "exports": [
+    "function CompanyDialog"
+   ],
+   "errors": [
+    "Falha ao excluir empresa"
+   ],
+   "params": [
+    {
+     "name": "NONE",
+     "value": "'none'"
+    }
+   ],
+   "doc": "CompanyDialog — criar, editar e excluir empresa do CRM. Os campos alimentam o cálculo de ICP: `industry`, `size_band` e `country` entram no score após o enriquecimento.",
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
+    }
+   ]
+  },
+  "src/components/crm/ContactDialog.tsx": {
+   "path": "src/components/crm/ContactDialog.tsx",
+   "lines": 264,
+   "exports": [
+    "function ContactDialog"
+   ],
+   "errors": [
+    "Falha ao excluir contato"
+   ],
+   "html_constraints": [
+    {
+     "field": "contact-email",
+     "rules": "type=email"
+    }
+   ],
+   "params": [
+    {
+     "name": "NONE",
+     "value": "'none'"
+    }
+   ],
+   "doc": "ContactDialog — criar, editar e excluir contato do CRM. `opted_out` é o consentimento de contato: quando marcado, cadências e disparos devem ignorar o registro.",
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
+    }
+   ]
+  },
   "src/components/crm/ContactsTable.tsx": {
    "path": "src/components/crm/ContactsTable.tsx",
-   "lines": 90,
+   "lines": 110,
    "exports": [
     "function ContactsTable"
    ]
@@ -166902,9 +167050,50 @@
     "function CrmSummaryCards"
    ]
   },
+  "src/components/crm/DealDialog.tsx": {
+   "path": "src/components/crm/DealDialog.tsx",
+   "lines": 432,
+   "exports": [
+    "function DealDialog"
+   ],
+   "errors": [
+    "Falha ao excluir negócio"
+   ],
+   "html_constraints": [
+    {
+     "field": "deal-close",
+     "rules": "type=date"
+    }
+   ],
+   "params": [
+    {
+     "name": "NONE",
+     "value": "'none'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "open",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* DealDialog — criar, editar, mover de estágio e excluir negócio.",
+    "Reabrir o diálogo sempre parte do estado real do negócio (ou em branco)."
+   ],
+   "doc": "DealDialog — criar, editar, mover de estágio e excluir negócio. Consome o CRUD canônico de `crmService`: `createDeal`, `updateDeal`, `moveDealToStage` (que já registra a mudança na timeline), `softDeleteDeal`, `listPipelines`, `listActivities` e `logActivity`.",
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
+    }
+   ]
+  },
   "src/components/crm/DealsTable.tsx": {
    "path": "src/components/crm/DealsTable.tsx",
-   "lines": 113,
+   "lines": 124,
    "exports": [
     "function DealsTable"
    ]
@@ -180191,7 +180380,7 @@
   },
   "src/pages/CrmPage.tsx": {
    "path": "src/pages/CrmPage.tsx",
-   "lines": 299,
+   "lines": 358,
    "exports": [
     "function CrmPage"
    ],
@@ -180200,6 +180389,9 @@
     "Falha ao recalcular scores",
     "Falha na sincronização",
     "Falha no enriquecimento"
+   ],
+   "rule_comments": [
+    "O diálogo de negócio escolhe contato: precisa da lista mesmo fora da aba."
    ],
    "doc": "CrmPage — Vendas (Fase 1 do Sales Automation). Lista negócios, contatos e empresas do modelo canônico `crm_*`, com resumo de funil calculado a partir da probabilidade de cada estágio."
   },
@@ -186413,7 +186605,7 @@
   },
   "src/services/crmService.ts": {
    "path": "src/services/crmService.ts",
-   "lines": 576,
+   "lines": 613,
    "exports": [
     "type DealStatus",
     "type CompanySizeBand",
@@ -186437,7 +186629,11 @@
     "function listContacts",
     "function listCompanies",
     "function createContact",
+    "function updateContact",
+    "function softDeleteContact",
     "function createCompany",
+    "function updateCompany",
+    "function softDeleteCompany",
     "function listActivities",
     "function logActivity",
     "interface CrmSummary",
@@ -186501,8 +186697,24 @@
      "op": "insert,select"
     },
     {
+     "table": "crm_contacts",
+     "op": "update"
+    },
+    {
+     "table": "crm_contacts",
+     "op": "update"
+    },
+    {
      "table": "crm_companies",
      "op": "insert,select"
+    },
+    {
+     "table": "crm_companies",
+     "op": "update"
+    },
+    {
+     "table": "crm_companies",
+     "op": "update"
     },
     {
      "table": "crm_activities",
@@ -186529,10 +186741,12 @@
     ],
     "crm_contacts": [
      "deleted_at",
+     "id",
      "workspace_id"
     ],
     "crm_companies": [
      "deleted_at",
+     "id",
      "workspace_id"
     ],
     "crm_activities": [
@@ -196755,7 +196969,7 @@
   },
   "src/test/crm-service.test.ts": {
    "path": "src/test/crm-service.test.ts",
-   "lines": 248,
+   "lines": 287,
    "is_test": true,
    "dyn_from": 1,
    "rule_comments": [
@@ -196787,7 +197001,11 @@
     "formata em BRL pt-BR",
     "respeita moeda alternativa",
     "propagação de erro nas leituras",
-    "listDeals lança quando o PostgREST devolve erro"
+    "listDeals lança quando o PostgREST devolve erro",
+    "edição e exclusão de contatos e empresas",
+    "softDeleteContact e softDeleteCompany marcam deleted_at sem apagar a linha",
+    "updateContact e updateCompany aplicam o patch na linha certa",
+    "exclusão de contato propaga erro do PostgREST em vez de fingir sucesso"
    ]
   },
   "src/test/cron-executor-target-guard.test.ts": {
@@ -214967,10 +215185,27 @@
   }
  },
  "git": {
-  "sha": "42f0d89edaf0a4cdbb8f551cdac8212eb1e574fb",
+  "sha": "580215c03f3cc59a6b58ef97e67ef59ac047cfc6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "580215c",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "feat(crm): CRUD completo de negocios, contatos e empresas (#402)",
+    "files": [
+     "src/components/crm/CompaniesTable.tsx",
+     "src/components/crm/CompanyDialog.tsx",
+     "src/components/crm/ContactDialog.tsx",
+     "src/components/crm/ContactsTable.tsx",
+     "src/components/crm/DealDialog.tsx",
+     "src/components/crm/DealsTable.tsx",
+     "src/pages/CrmPage.tsx",
+     "src/services/crmService.ts",
+     "src/test/crm-service.test.ts"
+    ]
+   },
    {
     "sha": "42f0d89",
     "date": "2026-12-07",
@@ -215838,24 +216073,12 @@
      "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql",
      "vite.config.ts"
     ]
-   },
-   {
-    "sha": "3b5a366",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)",
-    "files": [
-     "src/test/cron-rag-embed-backfill.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/rag-embed-backfill/index.ts",
-     "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    8
+    7
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -215888,6 +216111,10 @@
    [
     "scripts/automation.config.json",
     3
+   ],
+   [
+    "src/services/crmService.ts",
+    2
    ],
    [
     "src/components/agents/detail/AgentRichMetrics.tsx",
@@ -215927,10 +216154,6 @@
    ],
    [
     "src/components/agents/traces/ClearFiltersConfirm.tsx",
-    2
-   ],
-   [
-    "src/components/agents/versioning/TimelineRangeFilter.tsx",
     2
    ]
   ]
