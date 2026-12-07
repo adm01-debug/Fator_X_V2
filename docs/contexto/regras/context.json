@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d492670a809c17b01388f832018b8185be9251a4",
+  "sha": "8a54fbac6b9944ca98b29b2428fef9c534ea8f32",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 05:26 UTC",
+  "generated_at": "2026-12-07 07:10 UTC",
   "files_total": 2334,
   "code_files": 2082,
   "code_lines": 408503
@@ -215120,10 +215120,20 @@
   }
  },
  "git": {
-  "sha": "d492670a809c17b01388f832018b8185be9251a4",
+  "sha": "8a54fbac6b9944ca98b29b2428fef9c534ea8f32",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8a54fba",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)",
+    "files": [
+     ".github/workflows/guards.yml",
+     "bundle-budget.json"
+    ]
+   },
    {
     "sha": "d492670",
     "date": "2026-12-07",
@@ -216289,22 +216299,12 @@
      "supabase/migrations/20261203000000_log_audit_entry_grava_na_trilha_particionada.sql",
      "supabase/migrations/20261203010000_consent_records_agent_id_e_version.sql"
     ]
-   },
-   {
-    "sha": "c5faa11",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/a2a-server/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    9
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -216312,7 +216312,7 @@
    ],
    [
     ".github/workflows/guards.yml",
-    5
+    6
    ],
    [
     "supabase/functions/llm-gateway/index.ts",

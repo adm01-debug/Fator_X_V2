@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d492670a809c17b01388f832018b8185be9251a4` (2026-12-07T02:04:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8a54fbac6b9944ca98b29b2428fef9c534ea8f32` (2026-12-07T03:57:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,7 +436,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17327 nós · 44017 arestas · 1499 comunidades · grafo do commit `d492670a`
+- 17327 nós · 44017 arestas · 1499 comunidades · grafo do commit `8a54fbac`
 - comunidades maiores: lucide-react (331), App.tsx (229), react (226), getCorsHeaders (224), button.tsx (215), cn (160), ref_node_fs (150), agentTypes.ts (134), authenticateRequest (120), vitest (119), ref_node_url (115), SlackSettingsPage.tsx (115)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -450,8 +450,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/llm-gateway/index.ts (13)
 - docs/qa/05-PROGRESSO.md (12)
 - .github/workflows/ci.yml (11)
+- .github/workflows/guards.yml (10)
 - scripts/automation.config.json (10)
-- .github/workflows/guards.yml (9)
 - src/App.tsx (9)
 - .github/workflows/edge-deploy.yml (8)
 - AGENTS.md (8)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-07 `8a54fba` fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)
 - 2026-12-07 `d492670` feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)
 - 2026-12-07 `befc7a6` chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)
 - 2026-12-07 `9ee243a` fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `c8b08b3` fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)
 - 2026-12-06 `6593a06` chore(lint): baseline declara o comando do escopo ampliado (#381)
 - 2026-12-06 `518f8e3` fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)
-- 2026-12-06 `6987879` chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
