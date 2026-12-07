@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -43,13 +43,17 @@ jobs:
   db-drift-check:
     name: DB Drift Check
     runs-on: ubuntu-latest
+    # PR do dependabot recebe secret source "Dependabot", que nao tem os secrets do
+    # repo: o job reprovaria por falta de DB_MCP_URL em toda PR de bump, sem que
+    # nada do diff toque banco. Bump de dependencia nao muda migration nem RLS.
+    if: github.actor != 'dependabot[bot]'
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           # histórico completo: o guard precisa do merge-base com a base do PR
           fetch-depth: 0
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
       - name: Run db drift check (banco × repo)
@@ -65,7 +69,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -116,7 +120,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -163,10 +167,14 @@ jobs:
     #     entao nao ha duas suites criando e apagando os mesmos usuarios;
     #   * os usuarios de teste usam dominio @rls-tests.invalid e o passo de
     #     contagem mede o que sobrou, avisando em vez de esconder.
+    #   * PR do dependabot nao roda: o secret source "Dependabot" nao entrega
+    #     SUPABASE_SERVICE_ROLE_KEY, entao o job reprovaria sem chegar ao banco.
     if: |
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]')
     timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -175,7 +183,7 @@ jobs:
       RLS_TESTS_REQUIRED: '1'
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -208,7 +216,7 @@ jobs:
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -279,7 +287,7 @@ jobs:
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -305,7 +313,7 @@ jobs:
         profile: [desktop, mobile]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -363,7 +371,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -417,7 +425,7 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
       - name: Open or reopen CI failure issue
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const ref = context.ref.replace('refs/heads/', '');
@@ -468,7 +476,7 @@ jobs:
       issues: write
     steps:
       - name: Close open issue for this branch
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const ref = context.ref.replace('refs/heads/', '');
