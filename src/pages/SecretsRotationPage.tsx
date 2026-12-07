@@ -78,7 +78,7 @@ export default function SecretsRotationPage() {
       if (!workspaceId) return;
       const r = await refreshSecretsStatus(workspaceId);
       toast.success(`${r.marked_overdue} em atraso, ${r.marked_pending} a vencer em 7 dias`);
-      if (workspaceId) load(workspaceId);
+      load(workspaceId);
     } catch {
       toast.error("Falha ao atualizar status");
     }
