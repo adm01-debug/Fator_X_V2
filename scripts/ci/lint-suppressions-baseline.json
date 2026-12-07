@@ -1,0 +1,129 @@
+{
+  "eslint": "9.32.0",
+  "comando": "npx eslint src/ --ext .ts,.tsx -f json",
+  "total": 205,
+  "regras": {
+    "@typescript-eslint/no-explicit-any": {
+      "src/components/metrics/EmbeddingCoverageCard.tsx": 3,
+      "src/hooks/useOpenclawTemplates.ts": 1,
+      "src/pages/AIStudioPage.tsx": 1,
+      "src/pages/SmolagentPage.tsx": 1,
+      "src/stores/oracleStore.ts": 2,
+      "src/types/dbRow.ts": 1,
+      "supabase/functions/_shared/chaos.ts": 3,
+      "supabase/functions/_shared/skills.ts": 3,
+      "supabase/functions/_shared/validation.ts": 1,
+      "supabase/functions/a2a-server/index.ts": 1,
+      "supabase/functions/agent-workflow-runner/index.ts": 10,
+      "supabase/functions/browser-agent-run/index.ts": 4,
+      "supabase/functions/cerebro-brain/index.ts": 1,
+      "supabase/functions/cerebro-query/index.ts": 5,
+      "supabase/functions/code-interpreter-execute/index.ts": 1,
+      "supabase/functions/computer-use-execute/index.ts": 2,
+      "supabase/functions/datahub-query/index.ts": 15,
+      "supabase/functions/eval-judge/index.ts": 1,
+      "supabase/functions/global-search/index.ts": 7,
+      "supabase/functions/graph-execute/index.ts": 1,
+      "supabase/functions/hf-autotrain/index.ts": 8,
+      "supabase/functions/llm-gateway/index.ts": 8,
+      "supabase/functions/openclaw-webhook/index.ts": 1,
+      "supabase/functions/oracle-council/index.ts": 5,
+      "supabase/functions/rag-ingest/index.ts": 3,
+      "supabase/functions/test-runner/contract_test.ts": 3,
+      "supabase/functions/test-runner/index.ts": 1,
+      "supabase/functions/voice-synthesize/index.ts": 4,
+      "supabase/functions/voice-transcribe/index.ts": 1,
+      "supabase/functions/webhook-receiver/index.ts": 1,
+      "supabase/functions/workflow-engine-v2/index.ts": 7
+    },
+    "jsx-a11y/anchor-has-content": {
+      "src/components/ui/pagination.tsx": 1
+    },
+    "jsx-a11y/aria-activedescendant-has-tabindex": {
+      "src/components/agents/traces/ExecutionTimeline.tsx": 1
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "src/components/shared/OnboardingTour.tsx": 1,
+      "src/pages/DashboardPage.tsx": 1
+    },
+    "jsx-a11y/heading-has-content": {
+      "src/components/ui/alert.tsx": 1,
+      "src/components/ui/card.tsx": 1
+    },
+    "jsx-a11y/no-autofocus": {
+      "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx": 1,
+      "src/components/super-cerebro/NotebookFormDialog.tsx": 1
+    },
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "src/components/agents/traces/ExecutionTimeline.tsx": 1,
+      "src/components/chat/MessageBubble.tsx": 1,
+      "src/components/shared/OnboardingTour.tsx": 1
+    },
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "src/components/agent-builder/ui/ConfigCard.tsx": 1,
+      "src/components/agents/traces/ExecutionTimeline.tsx": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "src/components/agent-builder/ui/ConfigCard.tsx": 1,
+      "src/components/super-cerebro/notebook/KanbanBoard.tsx": 1,
+      "src/pages/DashboardPage.tsx": 1
+    },
+    "no-console": {
+      "e2e/helpers/a11y.ts": 1,
+      "src/lib/signedUrlCache.ts": 1,
+      "tests/rls/personas.test.ts": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "src/components/agent-builder/AgentPlayground.tsx": 1,
+      "src/components/agent-builder/DraftVersionsDialog.tsx": 1,
+      "src/components/agent-builder/modules/OrchestratorModule.tsx": 1,
+      "src/components/agents/TemplateLinkedSkillsPanel.tsx": 2,
+      "src/components/agents/traces/ReplayDialog.tsx": 4,
+      "src/components/agents/versioning/NewVersionDialog.tsx": 3,
+      "src/components/agents/versioning/RestoreVersionDialog.tsx": 2,
+      "src/components/agents/wizard/QuickCreateWizard.tsx": 8,
+      "src/components/agents/wizard/quickSteps/CompiledPromptPreview.tsx": 2,
+      "src/components/agents/wizard/quickSteps/PromptHistoryPanel.tsx": 2,
+      "src/components/agents/wizard/quickSteps/QuickAgentTestPanel.tsx": 1,
+      "src/components/agents/wizard/quickSteps/RealExamplePreview.tsx": 2,
+      "src/components/billing/CostOptimizationPanel.tsx": 1,
+      "src/components/layout/AppSidebar.tsx": 1,
+      "src/components/metrics/EmbeddingCoverageCard.tsx": 1,
+      "src/components/oracle/OracleInputArea.tsx": 1,
+      "src/components/orchestration/NodeConfigPanel.tsx": 1,
+      "src/components/security/SecurityMonitoringPanel.tsx": 1,
+      "src/components/shared/DirectionalTransition.tsx": 1,
+      "src/components/super-cerebro/CitationDialog.tsx": 1,
+      "src/components/super-cerebro/notebook/BookmarksPanel.tsx": 1,
+      "src/components/super-cerebro/notebook/EditorAutocomplete.tsx": 1,
+      "src/components/super-cerebro/notebook/NotebookWorkspace.tsx": 1,
+      "src/components/super-cerebro/notebook/NoteEditor.tsx": 2,
+      "src/components/workflows/StepComparePanel.tsx": 1,
+      "src/hooks/use-paginated-query.ts": 2,
+      "src/hooks/useFilterPersistence.ts": 2,
+      "src/hooks/useRBAC.ts": 1,
+      "src/hooks/useRetryAction.ts": 1,
+      "src/hooks/useWorkflowAutosave.ts": 1,
+      "src/pages/AgentAlertsPage.tsx": 1,
+      "src/pages/AgentBuilder.tsx": 1,
+      "src/pages/AgentDetailPage.tsx": 2,
+      "src/pages/AgentOrchestrationPage.tsx": 1,
+      "src/pages/AgentTracesPage.tsx": 7,
+      "src/pages/AgentVersioningPage.tsx": 5,
+      "src/pages/AgentWorkflowsPage.tsx": 1,
+      "src/pages/BCPPage.tsx": 1,
+      "src/pages/ChangeManagementPage.tsx": 1,
+      "src/pages/ChaosExperimentsPage.tsx": 1,
+      "src/pages/ChatWithAgentPage.tsx": 2,
+      "src/pages/ComplianceReportsPage.tsx": 1,
+      "src/pages/FreezeWindowsPage.tsx": 1,
+      "src/pages/GameDayLivePage.tsx": 1,
+      "src/pages/PromptEditorPage.tsx": 1,
+      "src/pages/SLODashboard.tsx": 1,
+      "src/pages/VoiceAgentsPage.tsx": 1
+    },
+    "react-refresh/only-export-components": {
+      "src/components/super-cerebro/notebook/NoteEditor.tsx": 1
+    }
+  }
+}

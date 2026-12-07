@@ -135,8 +135,8 @@
     },
     {
       "path": "supabase/functions/_shared/skills.ts",
-      "bytes": 9056,
-      "sha256": "dfba054ee270e3e5f063c4a9e9c7831c77be3649d014aef07ca209f7ecca59da"
+      "bytes": 9007,
+      "sha256": "574a6aa563dbefd16990bc562bd39f93adfd51e0407965b22f8b4e5c9d1fbe37"
     },
     {
       "path": "supabase/functions/_shared/slack.ts",
@@ -530,13 +530,13 @@
     },
     {
       "path": "supabase/functions/skill-classify-llm/index.ts",
-      "bytes": 18534,
-      "sha256": "e9b83d04aca07de19a611fa187754077f2bc1eb641564bf18bedbce5bba95b1f"
+      "bytes": 18485,
+      "sha256": "b4b882b9da6507f7a9072f4251a0f1a3ee0e3a0513769a35864186b0decfb086"
     },
     {
       "path": "supabase/functions/skill-describe-llm/index.ts",
-      "bytes": 16061,
-      "sha256": "102bb46088302be1f5f468308df9341586ed3020207f93571a173810b6f9d378"
+      "bytes": 16012,
+      "sha256": "666fdc1a660495b9b88085d2994a1c14e2db7be45b1003e066ab47849283af8f"
     },
     {
       "path": "supabase/functions/skill-harvester/departments.ts",
@@ -555,8 +555,8 @@
     },
     {
       "path": "supabase/functions/skill-harvester/lib.ts",
-      "bytes": 22077,
-      "sha256": "76a26532f035c018b3d7a794efabd775b927d695d0dada11401a2f951f231d07"
+      "bytes": 21968,
+      "sha256": "eed00854ff227d1abd1cb520d266992a0189fd4dbf3aa7ed9b0e3af03421ee4a"
     },
     {
       "path": "supabase/functions/slack-agent-notify/index.ts",
@@ -752,7 +752,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "cdc27813c400426d3ff49cd70848e320f86402ea3fea365e91e8975e5eeb1a86",
+      "source_sha256": "5c9e7bea34cbb5d7b9908c47745647f5c71b55f50cd6193a2f4f4201cdbd15a1",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1413,7 +1413,7 @@
       "name": "graph-execute",
       "entrypoint": "supabase/functions/graph-execute/index.ts",
       "verify_jwt": true,
-      "source_sha256": "205dde38673cbbccf9c5c0281ce95f3e1e2cb4745bdda72c993a43db71cd9f88",
+      "source_sha256": "86bdb31f2a410d45ff7fa8a7c62d4c737a49c2afe80eca7b684416d27ae01763",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1985,7 +1985,7 @@
       "name": "quick-agent-test",
       "entrypoint": "supabase/functions/quick-agent-test/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ada1529d04f2d8e7640e2a6f06db4d5cffdb8b463d4725d3b1dc6114a793cf11",
+      "source_sha256": "7b141a1cf87971bfd17d8519a580b9018f4211db8c9c84ffcdda45d387003751",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2206,7 +2206,7 @@
       "name": "skill-classify-llm",
       "entrypoint": "supabase/functions/skill-classify-llm/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c20ff9729c680449a66cb0c4a4912b25268c567d88e7054135c3ed39219bd4be",
+      "source_sha256": "6315cfd0d138463bd006a05003c38d61e0036a3e74e8692850dbf2cbf6c04888",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2231,7 +2231,7 @@
       "name": "skill-describe-llm",
       "entrypoint": "supabase/functions/skill-describe-llm/index.ts",
       "verify_jwt": true,
-      "source_sha256": "0622117ba5a584e66ce5a83f08d3ad87a0f957046c41020dafb5f5300109a8f6",
+      "source_sha256": "d89aac30004ae42a97d5bc53fb8b6b6bfbe1ffe6da2ec9d5ef6b22bb76465d7b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2255,7 +2255,7 @@
       "name": "skill-harvester",
       "entrypoint": "supabase/functions/skill-harvester/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5d723d5d5732503223fb88354b9d7700d160cdea938a4403709434be397a01c3",
+      "source_sha256": "e978b8d1e7cf4216b99a4bd79357ea92b151ee83f3668a00e46ebf984eef65ac",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2850,5 +2850,5 @@
       ]
     }
   ],
-  "manifest_sha256": "4483a1cb4caf1303b1d00d0ae36aa5e645639a436bd46a6d6a675ffad5774014"
+  "manifest_sha256": "017b1df77deaabc4d950aca00c77233157633bb3446ea00ef159fb079c1f0cc2"
 }
