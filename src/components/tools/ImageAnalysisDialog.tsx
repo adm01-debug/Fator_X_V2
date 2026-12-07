@@ -36,6 +36,7 @@ import {
   type ClassifyEntry,
 } from "@/services/visionService";
 import { imageToBase64 } from "@/services/productMockupService";
+import { isSafePreviewUrl } from "@/components/tools/mockup/safePreview";
 
 type Mode = "analyze" | "classify" | "nsfw";
 
@@ -135,7 +136,7 @@ export function ImageAnalysisDialog() {
               />
               <Upload className="h-4 w-4 text-muted-foreground" />
             </div>
-            {preview && (
+            {preview && isSafePreviewUrl(preview) && (
               <img
                 src={preview}
                 alt="preview"

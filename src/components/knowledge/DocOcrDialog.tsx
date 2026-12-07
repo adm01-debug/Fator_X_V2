@@ -35,6 +35,7 @@ import {
 import { toast } from "sonner";
 import { runDocOcr, type DocOcrAction } from "@/services/knowledgeService";
 import { imageToBase64 } from "@/services/productMockupService";
+import { isSafePreviewUrl } from "@/components/tools/mockup/safePreview";
 
 export function DocOcrDialog() {
   const [open, setOpen] = useState(false);
@@ -154,7 +155,7 @@ export function DocOcrDialog() {
               />
               <Upload className="h-4 w-4 text-muted-foreground" />
             </div>
-            {preview && (
+            {preview && isSafePreviewUrl(preview) && (
               <img
                 src={preview}
                 alt="preview"
