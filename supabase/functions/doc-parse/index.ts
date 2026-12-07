@@ -105,7 +105,7 @@ async function extractDocxText(bytes: Uint8Array): Promise<string> {
     .split(/<w:p[\s>]/i)
     .map((p) =>
       (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? [])
-        .map((t) => textoPlano(t.replace(/<[^>]+>/g, '')))
+        .map((t) => textoPlano(t.replace(/<[^>]+>/g, ' ')))
         .join(''),
     )
     .filter(Boolean);

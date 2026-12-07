@@ -407,7 +407,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         const snippets = html
           .match(/<a class="result__snippet"[^>]*>(.*?)<\/a>/g)
           ?.slice(0, 3)
-          .map((s) => textoPlano(s.replace(/<[^>]+>/g, '')).trim()) || ['No results found'];
+          .map((s) => textoPlano(s.replace(/<[^>]+>/g, ' ')).trim()) || ['No results found'];
         return JSON.stringify({ results: snippets });
       },
     },

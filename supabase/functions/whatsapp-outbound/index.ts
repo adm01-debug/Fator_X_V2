@@ -17,6 +17,7 @@ import {
   handleCorsPreflight,
   getCorsHeaders,
   jsonResponse,
+  errorResponse,
   authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
@@ -341,7 +342,9 @@ Deno.serve(async (req) => {
     }
     return jsonResponse(req, result, result.ok ? 200 : 502);
   } catch (err) {
+    // A mensagem do provider pode carregar URL, token e trecho de stack. 5xx sai
+    // generico e o detalhe fica no log (ver `errorResponse`).
     const msg = err instanceof Error ? err.message : String(err);
-    return jsonResponse(req, { ok: false, error: msg }, 502);
+    return errorResponse(req, msg, 502);
   }
 });
