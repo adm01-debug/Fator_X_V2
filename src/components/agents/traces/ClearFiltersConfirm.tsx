@@ -95,7 +95,6 @@ export function ClearFiltersConfirm({ trigger, activeFilters, onConfirm }: Props
                   ))}
                 </ul>
               )}
-              {}
               <label htmlFor={skipId} className="flex items-center gap-2 text-meta cursor-pointer">
                 <Checkbox id={skipId} checked={skip} onCheckedChange={(v) => setSkip(v === true)} />
                 <span>Não perguntar novamente nesta sessão</span>

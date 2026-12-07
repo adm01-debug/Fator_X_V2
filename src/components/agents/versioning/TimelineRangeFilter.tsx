@@ -177,7 +177,6 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   }
                 />
               </label>
-              {}
               <label htmlFor="range-vmax" className="text-meta text-muted-foreground space-y-1">
                 <span>Até (vMax)</span>
                 <Input
@@ -252,7 +251,6 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                   }
                 />
               </label>
-              {}
               <label htmlFor="range-to" className="text-meta text-muted-foreground space-y-1">
                 <span>Até</span>
                 <Input
