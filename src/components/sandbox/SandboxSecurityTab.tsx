@@ -94,7 +94,6 @@ export function SandboxSecurityTab({ config, onUpdate }: SandboxSecurityTabProps
 
         {config.networkEnabled && (
           <div className="space-y-1">
-            {}
             <label htmlFor={dominiosId} className="text-meta text-muted-foreground">
               Domínios Permitidos
             </label>

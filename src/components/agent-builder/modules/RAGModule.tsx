@@ -318,7 +318,6 @@ export function RAGModule() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    {}
                     <label
                       htmlFor={`rag-source-name-${source.id}`}
                       className="text-meta font-medium text-foreground"
@@ -341,7 +340,6 @@ export function RAGModule() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  {}
                   <label
                     htmlFor={`rag-source-location-${source.id}`}
                     className="text-meta font-medium text-foreground"

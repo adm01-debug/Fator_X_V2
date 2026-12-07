@@ -159,7 +159,6 @@ export function SandboxExecutionPanel({
           <Card className="bg-card border-border">
             <CardContent className="pt-4 space-y-4">
               <div className="space-y-2">
-                {}
                 <span id={runtimeLabelId} className="text-meta text-muted-foreground font-medium">
                   Runtime
                 </span>
@@ -192,7 +191,6 @@ export function SandboxExecutionPanel({
               </div>
               {config.runtime !== 'none' && (
                 <div role="group" aria-labelledby={limitesLabelId} className="space-y-3">
-                  {}
                   <span id={limitesLabelId} className="text-meta text-muted-foreground font-medium">
                     Limites de Recursos
                   </span>
@@ -243,7 +241,6 @@ export function SandboxExecutionPanel({
           <Card className="bg-card border-border">
             <CardContent className="pt-4 space-y-3">
               <div className="flex items-center gap-2">
-                {}
                 <span id={linguagemLabelId} className="text-meta text-muted-foreground">
                   Linguagem:
                 </span>
@@ -431,7 +428,6 @@ export function SandboxExecutionPanel({
               />
               {config.networkEnabled && (
                 <div className="space-y-1">
-                  {}
                   <label htmlFor={dominiosId} className="text-meta text-muted-foreground">
                     Domínios Permitidos
                   </label>

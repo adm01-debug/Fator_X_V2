@@ -107,7 +107,6 @@ function ThreadList({
               <DialogTitle>Criar tópico</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              {}
               <div>
                 <label htmlFor="forum-titulo" className="text-body-sm font-medium">
                   Título
@@ -118,7 +117,6 @@ function ThreadList({
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
               </div>
-              {}
               <div>
                 <label htmlFor="forum-mensagem" className="text-body-sm font-medium">
                   Mensagem
