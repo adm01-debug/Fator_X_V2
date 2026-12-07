@@ -79,7 +79,7 @@ function detectModelCaps(modelRaw: string | null | undefined): ModelCaps {
   const m = String(modelRaw ?? '').toLowerCase();
 
   // Reasoning models — não aceitam temperature customizada
-  if (/^o[1-9]|gpt-5|gpt-4\.5|deepseek-r1|r1-/.test(m)) {
+  if (/^(?:o[1-9]|gpt-5|gpt-4\.5|deepseek-r1|r1-)/.test(m)) {
     return { supportsReasoning: true, supportsTemperature: false, maxTokensCap: 128_000, family: 'reasoning' };
   }
   

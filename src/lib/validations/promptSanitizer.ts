@@ -20,7 +20,7 @@ const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
 // Tags HTML perigosas (open/close)
 const DANGEROUS_TAGS_RE = /<\/?\s*(script|iframe|object|embed|style|link|meta)\b[^>]*>/gi;
 // URLs javascript:
-const JS_URI_RE = /javascript\s*:/gi;
+const JS_URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:/gi;
 
 export interface SanitizeResult {
   clean: string;

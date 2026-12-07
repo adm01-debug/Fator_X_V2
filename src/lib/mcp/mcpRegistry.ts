@@ -36,7 +36,7 @@ export async function registerMCPServer(server: {
   // Try to connect and discover tools
   const client = new NexusMCPClient(server.url);
   let tools: MCPTool[] = [];
-  let status: MCPServer['status'] = 'disconnected';
+  let status: MCPServer['status'];
   let errorMsg: string | undefined;
 
   try {

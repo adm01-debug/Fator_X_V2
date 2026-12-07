@@ -194,7 +194,7 @@ export function WorkflowTimeTravelPanel({
   const handleInspect = async (checkpointId: string) => {
     if (compareMode) {
       // Round-robin assignment: fill A first, then B, then replace A again.
-      if (!compareAId || (compareAId && compareBId)) {
+      if (!compareAId || compareBId) {
         setCompareAId(checkpointId);
         setCompareBId(null);
         setCompareA(null);
