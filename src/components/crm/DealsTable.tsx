@@ -11,7 +11,7 @@ import {
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
 import { LeadScoreBadge } from './LeadScoreBadge';
-import { Briefcase, Plus } from 'lucide-react';
+import { Briefcase, Gauge, Loader2, Plus } from 'lucide-react';
 import { formatCurrency, type CrmDeal, type CrmStage } from '@/services/crmService';
 
 interface DealsTableProps {
@@ -20,6 +20,10 @@ interface DealsTableProps {
   isLoading: boolean;
   onSelect?: (deal: CrmDeal) => void;
   onCreate?: () => void;
+  /** Recalcula o score de um único negócio (o card que acabou de mudar). */
+  onRescore?: (deal: CrmDeal) => void;
+  /** Id do negócio cujo score está sendo recalculado, para o spinner da linha. */
+  rescoringId?: string | null;
 }
 
 const STATUS_LABEL: Record<CrmDeal['status'], string> = {
@@ -39,7 +43,15 @@ function formatDate(value: string | null): string {
   return new Date(value).toLocaleDateString('pt-BR');
 }
 
-export function DealsTable({ deals, stages, isLoading, onSelect, onCreate }: DealsTableProps) {
+export function DealsTable({
+  deals,
+  stages,
+  isLoading,
+  onSelect,
+  onCreate,
+  onRescore,
+  rescoringId,
+}: DealsTableProps) {
   const stageName = new Map(stages.map((s) => [s.id, s.name]));
 
   if (isLoading) {
@@ -84,6 +96,11 @@ export function DealsTable({ deals, stages, isLoading, onSelect, onCreate }: Dea
               <TableHead>Situação</TableHead>
               <TableHead>Score</TableHead>
               <TableHead>Fechamento previsto</TableHead>
+              {onRescore && (
+                <TableHead className="w-10">
+                  <span className="sr-only">Recalcular score</span>
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -113,6 +130,30 @@ export function DealsTable({ deals, stages, isLoading, onSelect, onCreate }: Dea
                 <TableCell className="text-muted-foreground">
                   {formatDate(deal.expected_close_at)}
                 </TableCell>
+                {onRescore && (
+                  <TableCell className="text-right">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      title="Recalcular score deste negócio"
+                      aria-label={`Recalcular score de ${deal.title}`}
+                      disabled={rescoringId === deal.id}
+                      onClick={(e) => {
+                        // A linha inteira abre o negócio; sem isto, recalcular abriria o modal.
+                        e.stopPropagation();
+                        onRescore(deal);
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      {rescoringId === deal.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Gauge className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </Button>
+                  </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>

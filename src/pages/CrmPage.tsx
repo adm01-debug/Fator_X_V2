@@ -46,7 +46,12 @@ import {
   type CrmContact,
   type CrmCompany,
 } from '@/services/crmService';
-import { ensureDefaultIcpProfile, rescoreOpenDeals } from '@/services/crmScoringService';
+import {
+  ensureDefaultIcpProfile,
+  rescoreDeal,
+  rescoreOpenDeals,
+  TIER_LABELS,
+} from '@/services/crmScoringService';
 
 export default function CrmPage() {
   const [tab, setTab] = useState('deals');
@@ -153,6 +158,30 @@ export default function CrmPage() {
     onError: (error: unknown) =>
       toast({
         title: 'Falha ao recalcular scores',
+        description: error instanceof Error ? error.message : String(error),
+        variant: 'destructive',
+      }),
+  });
+
+  const rescoreOne = useMutation({
+    mutationFn: async (deal: CrmDeal) => {
+      const profile = await ensureDefaultIcpProfile();
+      return rescoreDeal(deal.id, profile);
+    },
+    onSuccess: ({ result, previousTier }, deal) => {
+      const novo = TIER_LABELS[result.tier];
+      const mudou = previousTier !== null && previousTier !== result.tier;
+      toast({
+        title: `Score de "${deal.title}" recalculado`,
+        description: mudou
+          ? `${result.score} pontos · faixa ${TIER_LABELS[previousTier]} → ${novo}.`
+          : `${result.score} pontos · faixa ${novo}${previousTier === null ? ' (primeira pontuação)' : ''}.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['crm', 'deals'] });
+    },
+    onError: (error: unknown) =>
+      toast({
+        title: 'Falha ao recalcular o score',
         description: error instanceof Error ? error.message : String(error),
         variant: 'destructive',
       }),
@@ -281,6 +310,8 @@ export default function CrmPage() {
               setSelectedDeal(deal);
               setDealDialogOpen(true);
             }}
+            onRescore={(deal) => rescoreOne.mutate(deal)}
+            rescoringId={rescoreOne.isPending ? (rescoreOne.variables?.id ?? null) : null}
           />
         </TabsContent>
 
