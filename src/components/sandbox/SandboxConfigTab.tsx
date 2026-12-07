@@ -61,7 +61,6 @@ function SliderField({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        {}
         <label className="text-meta text-muted-foreground">{label}</label>
         <span className="text-meta font-medium text-foreground">
           {value} {unit}
@@ -91,7 +90,6 @@ export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
   return (
     <div className="pt-4 space-y-4">
       <div className="space-y-2">
-        {}
         <span id={runtimeLabelId} className="text-meta text-muted-foreground font-medium">
           Runtime
         </span>
@@ -121,7 +119,6 @@ export function SandboxConfigTab({ config, onUpdate }: SandboxConfigTabProps) {
 
       {config.runtime !== 'none' && (
         <div role="group" aria-labelledby={limitesLabelId} className="space-y-3">
-          {}
           <span id={limitesLabelId} className="text-meta text-muted-foreground font-medium">
             Limites de Recursos
           </span>
