@@ -39,6 +39,8 @@ import {
 import { UsageCharts } from '@/components/dashboard/UsageCharts';
 import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
 import { AutomationOverviewWidget } from '@/components/automation/AutomationOverviewWidget';
+import { BudgetWidget } from '@/components/dashboard/BudgetWidget';
+import { CostAnomalyWidget } from '@/components/dashboard/CostAnomalyWidget';
 import { DashboardAlerts } from '@/components/dashboard/DashboardAlerts';
 import { DashboardInsight } from '@/components/dashboard/DashboardInsight';
 import { cn } from '@/lib/utils';
@@ -264,6 +266,12 @@ export default function DashboardPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Budget & Cost Alerts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <BudgetWidget />
+            <CostAnomalyWidget />
           </div>
 
           {/* Industrial Quick Actions Grid */}
