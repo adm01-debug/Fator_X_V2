@@ -129,7 +129,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
       if (rpcErr) throw rpcErr;
       // Zero memórias em dead-letter não impede reprocessar as pendências comuns
       // do workspace — a edge devolve o que conseguiu vetorizar agora.
-      const { data: runData, error: invokeErr } = await supabaseExternal.functions.invoke(
+      const { data: runData, error: invokeErr } = await supabase.functions.invoke(
         'rag-embed-backfill',
         { body: { workspace_id: workspaceId } },
       );
