@@ -87,7 +87,6 @@ export function AlertRulesPanel() {
       </p>
 
       <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4 items-end">
-        {}
         <div>
           <label htmlFor="alerta-regra-nome" className="text-meta text-muted-foreground">
             Nome
@@ -100,7 +99,6 @@ export function AlertRulesPanel() {
             className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
           />
         </div>
-        {}
         <div>
           <label htmlFor="alerta-regra-metrica" className="text-meta text-muted-foreground">
             Métrica
@@ -117,7 +115,6 @@ export function AlertRulesPanel() {
             <option value="error_count">Erros</option>
           </select>
         </div>
-        {}
         <div>
           <label htmlFor="alerta-regra-operador" className="text-meta text-muted-foreground">
             Operador
@@ -135,7 +132,6 @@ export function AlertRulesPanel() {
             <option value="==">=</option>
           </select>
         </div>
-        {}
         <div>
           <label htmlFor="alerta-regra-threshold" className="text-meta text-muted-foreground">
             Threshold
@@ -148,7 +144,6 @@ export function AlertRulesPanel() {
             className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
           />
         </div>
-        {}
         <div>
           <label htmlFor="alerta-regra-severidade" className="text-meta text-muted-foreground">
             Severidade

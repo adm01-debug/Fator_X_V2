@@ -326,7 +326,6 @@ function CompetidorResult({
             </div>
 
             <div className="space-y-2">
-              {}
               <span className="block text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Resposta
               </span>

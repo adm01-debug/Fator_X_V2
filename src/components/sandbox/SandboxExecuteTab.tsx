@@ -31,7 +31,6 @@ export function SandboxExecuteTab({
     <Card className="bg-card border-border">
       <CardContent className="pt-4 space-y-3">
         <div className="flex items-center gap-2">
-          {}
           <span id={linguagemLabelId} className="text-meta text-muted-foreground">
             Linguagem:
           </span>

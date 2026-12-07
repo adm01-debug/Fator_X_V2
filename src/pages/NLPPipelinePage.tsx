@@ -89,7 +89,6 @@ export default function NLPPipelinePage() {
                 <Tag className="h-3.5 w-3.5 text-nexus-blue" />
                 NER (entidades)
               </label>
-              {}
               <label
                 htmlFor="nlp-sentiment"
                 className="flex items-center gap-2 text-meta cursor-pointer"

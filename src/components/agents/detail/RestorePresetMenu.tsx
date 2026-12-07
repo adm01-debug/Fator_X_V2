@@ -178,7 +178,6 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 .filter(Boolean)
                 .join(' · ') || 'nada'}
             </div>
-            {}
             <label
               htmlFor={asDefaultId}
               className="flex items-center gap-1.5 text-meta text-foreground/90 cursor-pointer"
