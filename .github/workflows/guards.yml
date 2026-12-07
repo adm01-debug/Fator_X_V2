@@ -159,6 +159,8 @@ jobs:
         run: node scripts/ci/gerar-matriz-edge-tabela.mjs --check
       - name: supabase/deployment-manifest.json bate com supabase/functions/
         run: node scripts/edge-deploy/generate-manifest.mjs --check
+      - name: src/lib/llm-price-table.generated.ts bate com _shared/ai-provider.ts
+        run: node scripts/llm-price-table.mjs --check
 
   achados-herdados:
     name: Achados herdados (informativo)

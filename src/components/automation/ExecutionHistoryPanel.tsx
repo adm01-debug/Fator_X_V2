@@ -9,7 +9,7 @@ import {
   getExecutionStats,
   type ExecutionRecord,
 } from '@/services/executionHistoryService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { ExecutionTimelineDialog } from './ExecutionTimelineDialog';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -37,7 +37,6 @@ export function ExecutionHistoryPanel() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     Promise.all([listExecutions(search ? { search } : undefined, 50), getExecutionStats(24)])
@@ -46,9 +45,8 @@ export function ExecutionHistoryPanel() {
         setTotal(t);
         setStats(s);
       })
-      .catch(() => toast({ title: 'Erro', variant: 'destructive' }))
+      .catch(() => toast.error('Erro'))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, [search]);
 
   return (

@@ -13,6 +13,7 @@ import {
   RATE_LIMITS,
   authenticateRequest,
 } from '../_shared/mod.ts';
+import { FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
 
 /**
  * Edge Function to calculate LLM costs based on centralized pricing.
@@ -25,16 +26,20 @@ const CostRequestSchema = z.object({
   outputTokens: z.number().nonnegative(),
 });
 
+// Etapa 123: sem preço próprio. O preço vem de `model_pricing` (banco) e, para modelo que o banco
+// não cobre, do chute único do repositório em `_shared/ai-provider.ts`. Antes este arquivo tinha a
+// sexta tabela de preço do sistema — `0.003 / 0.015`, o preço do Sonnet aplicado a qualquer modelo
+// desconhecido, e um câmbio próprio (5.75 contra 5.8 no resto).
 const DEFAULT_PRICING = {
-  input_cost_per_1k: 0.003,
-  output_cost_per_1k: 0.015,
+  input_cost_per_1k: FALLBACK_PRICE_PER_1M[0] / 1000,
+  output_cost_per_1k: FALLBACK_PRICE_PER_1M[1] / 1000,
   provider: 'unknown',
   avg_latency_ms: 1000,
   context_window: 128000,
   label: 'Unknown Model',
 };
 
-const USD_TO_BRL = 5.75; // Updated to match current service value
+const USD_TO_BRL = 5.8;
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);

@@ -1432,7 +1432,6 @@ export const CURATION_CSV_HEADER = [
 export function escapeCsvField(value: unknown): string {
   const bruto = value === null || value === undefined ? '' : String(value);
   // Sanitiza caracteres de controle que não sejam CR/LF (podem corromper o arquivo).
-  // eslint-disable-next-line no-control-regex
   const limpo = bruto.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const perigoso = /^[=+\-@\t\r]/.test(limpo);
   const texto = perigoso ? `'${limpo}` : limpo;

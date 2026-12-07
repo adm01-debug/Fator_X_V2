@@ -102,7 +102,6 @@ const COPYLEFT = new Set<string>(['GPL-3.0', 'AGPL-3.0', 'LGPL-3.0', 'MPL-2.0', 
 export function normalizeLicense(raw: string | null | undefined): string | null {
   if (typeof raw !== 'string') return null;
   // Remove caracteres de controle antes de qualquer decisão.
-  // eslint-disable-next-line no-control-regex
   const cleaned = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
   if (cleaned.length === 0) return null;
 
@@ -148,7 +147,6 @@ export function safeSourceUrl(raw: string | null | undefined): string | null {
   const trimmed = raw.trim();
   if (trimmed.length === 0 || trimmed.length > 2048) return null;
   // Espaços internos ou caracteres de controle indicam entrada malformada.
-  // eslint-disable-next-line no-control-regex
   if (/[\s\u0000-\u001f\u007f]/.test(trimmed)) return null;
 
   let url: URL;

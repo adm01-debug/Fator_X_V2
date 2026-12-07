@@ -20,6 +20,46 @@ Resumo no `AGENTS.md`.
 - Serviço novo que precisa de dado → use `supabaseExternal`, não `supabase`. Usar o client de auth para
   `from()` funciona em dev (fallback) e quebra quando as duas URLs divergirem.
 
+## Cadastro de empresa, contato e pessoa — quem é a fonte
+
+Decisão do dono (dez/2026): **o Fator X não é dono do cadastro**. Cliente, fornecedor, transportadora e
+colaborador têm uma fonte por sistema, e o Fator X **espelha** o que precisar — nunca cria cadastro próprio.
+
+| Entidade | Fonte | O que vem de lá |
+| --- | --- | --- |
+| Cliente (empresa + contatos) | `Singu_V2` | `companies` + `clients` + `contacts` |
+| Fornecedor (empresa + contatos) | `Singu_V2` | `companies` + `suppliers` + `contacts` |
+| Transportadora (empresa + contatos) | `Singu_V2` | `companies` + `carriers` + `contacts` |
+| Colaborador da Promo e cargo | `Departamento_Pessoal_V3` | ficha do colaborador + cargo |
+| Produto e como ele pode ser personalizado | `Promo_Gifts_V4` | `products`, `product_variants`, `personalization_techniques`, `product_*_locations`, preço |
+
+No Singu a empresa é uma linha em `companies` e o papel (`clients`/`suppliers`/`carriers`) é uma tabela
+satélite que aponta para ela por `company_id` (`carriers_company_id_key` é UNIQUE). O contato é
+`contacts`, ligado por `company_id` + `company_id` da satélite. Uma mesma empresa pode ser cliente **e**
+fornecedor — são linhas separadas nas satélites.
+
+No `Promo_Gifts_V4` (projeto Supabase `doufsxqlfjyuvxuezpln` — o mesmo `SUPABASE - GESTÃO DE PRODUTOS`)
+fica o catálogo: `products` é o produto, `product_variants` a cor/SKU vendável, e **como o produto pode ser
+personalizado** está em `personalization_techniques` (a técnica: silk, bordado, laser, hot stamping…),
+`product_personalization_areas` / `product_print_areas` (onde cabe gravação), `product_component_locations`
+e `product_customization_prices` / `product_technique_pricing_tiers` (quanto custa por técnica/local).
+Regra de negócio: **técnica que não está mapeada para o produto não é oferta válida** — o Fator X não inventa
+combinação de produto + técnica, só lê o que o catálogo declara.
+
+O espelho é o mesmo padrão já usado com o Bitrix24 em `crm_*`: modelo local com `external_ref` apontando para
+a chave da fonte, alimentado por rotina (`_shared/crmNormalize.ts`, `crm-enrich`), e leitura pelo app. O que
+o Fator X acrescenta (`icp_score`, `enrichment_json`, deal, atividade) é **local** e não volta para a fonte.
+
+**Nunca**:
+- criar `clientes`/`fornecedores`/`transportadoras`/`colaboradores`/`produtos` como tabela de cadastro no Fator X;
+- editar dado de cadastro diretamente no espelho — o dado é da fonte, a próxima sincronização sobrescreve;
+- deduzir que `crm_companies` é cadastro próprio: o comentário em `src/services/crmService.ts:1-8` diz
+  "modelo canônico próprio", mas no negócio ele é espelho de Bitrix24 **e** de Singu;
+- duplicar catálogo de produto (nome, cor, técnica, preço de personalização) dentro do Fator X — o
+  `doufsxqlfjyuvxuezpln` é a fonte, e `SUPABASE - GESTÃO DE PRODUTOS` é **só leitura** a partir daqui.
+
+Se o dado ainda não estiver no espelho, a resposta é "sincronizar a fonte", não "criar aqui".
+
 ## Guardrails e rate limit (edge)
 
 - `supabase/functions/guardrails-engine/index.ts`: 4 camadas (`input`, `dialog`, `output`, `runtime`) e 4

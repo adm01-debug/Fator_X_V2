@@ -195,7 +195,12 @@ function createSnapshot(report, root = process.cwd()) {
     const normalizedPath = normalizeFilePath(result.filePath, root);
     scannedFiles.push(normalizedPath);
     const normalizedIssues = [];
-    for (const message of result.messages) {
+    // O ESLint entrega as violacoes desativadas por eslint-disable numa lista
+    // separada, suppressedMessages, que o passo --max-warnings do CI nao le.
+    // Medido em 2026-12-06: 230 delas, sem nenhuma visivel para este ratchet.
+    // Sem esta soma, apagar uma etapa e devolver o `eslint-disable` no lugar
+    // nao era detectado como regressao.
+    for (const message of [...result.messages, ...(result.suppressedMessages ?? [])]) {
       if ((Number(message.severity) || 0) > 0) {
         normalizedIssues.push(normalizeIssue(result, message, root, source));
       }

@@ -69,8 +69,39 @@ function getExternalClient(connectionId: string) {
 
 /* ── Entity mappings ─────────────────────────────────── */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-const ENTITY_MAPPINGS: Record<string, any> = {
+interface EntityMappingTable {
+  connection: string;
+  table: string;
+  id_column: string;
+  display_column?: string;
+  filter?: string;
+}
+
+interface EntityMappingSecondary {
+  table: string;
+  join_col: string;
+  join_source?: string;
+  fields?: string[];
+  extra_filter?: string;
+  limit?: number;
+}
+
+interface EntityMappingCrossDb {
+  connection: string;
+  table: string;
+  match_by: string;
+}
+
+interface EntityMapping {
+  primary: EntityMappingTable;
+  secondary?: EntityMappingSecondary[];
+  cross_db?: EntityMappingCrossDb[];
+  sensitive_fields?: string[];
+  group_by?: string;
+  exclude_self?: boolean;
+}
+
+const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
   cliente: {
     primary: {
       connection: 'bancodadosclientes',
@@ -1274,16 +1305,12 @@ serve(async (req) => {
     if (action === 'list_tables') {
       const tables: Record<string, string[]> = {};
       for (const [_connId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const conn = (mapping as any).primary.connection;
+        const conn = mapping.primary.connection;
         if (!tables[conn]) tables[conn] = [];
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const tbl = (mapping as any).primary.table;
+        const tbl = mapping.primary.table;
         if (!tables[conn].includes(tbl)) tables[conn].push(tbl);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        if ((mapping as any).secondary) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          for (const sec of (mapping as any).secondary) {
+        if (mapping.secondary) {
+          for (const sec of mapping.secondary) {
             if (!tables[conn].includes(sec.table)) tables[conn].push(sec.table);
           }
         }
@@ -1299,20 +1326,15 @@ serve(async (req) => {
       const tableSet = new Set<string>();
       for (const [, mapping] of Object.entries(ENTITY_MAPPINGS)) {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          const client = getExternalClient((mapping as any).primary.connection);
+          const client = getExternalClient(mapping.primary.connection);
           let q = client
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            .from((mapping as any).primary.table)
+            .from(mapping.primary.table)
             .select('id', { count: 'exact', head: true });
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          if ((mapping as any).primary.filter)
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            q = applyStaticFilter(q, (mapping as any).primary.filter);
+          if (mapping.primary.filter)
+            q = applyStaticFilter(q, mapping.primary.filter);
           const { count } = await q;
           totalRecords += count ?? 0;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          tableSet.add((mapping as any).primary.table);
+          tableSet.add(mapping.primary.table);
         } catch {
           /* skip */
         }

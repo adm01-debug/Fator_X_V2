@@ -42,23 +42,79 @@ export function aiModel(requested?: string | null): string {
   return PRO_HINT.test(requested) ? pro : flash;
 }
 
-// USD por 1M tokens na OpenRouter (entrada sem cache, saída) — conservador; via ai-restricted no pico.
-// Fonte: https://openrouter.ai/models (consultada em 21/11/2026).
+// ÚNICA tabela de preço das edge functions (etapa 123 do docs/qa). Unidade vencedora: **USD por
+// 1M tokens**, porque é a unidade em que o provedor publica o preço. Conversão para BRL é
+// apresentação e fica no front — não entra nesta camada.
+//
+// As chaves são o id **original** do modelo, o mesmo que `model_pricing.model_pattern` usa e o
+// mesmo que `aiCostUsd` recebe. NÃO normalize com `aiModel()` antes de chamar `aiCostUsd`:
+// `aiModel()` converte qualquer id desconhecido para deepseek, e aí gemini/gpt-5 nunca casariam.
+// `aiCostUsd` já normaliza caixa (`toLowerCase`).
+//
+// Fonte única de cada linha: `public.model_pricing` (migration 20260401200000, em USD por 1k —
+// aqui multiplicado por 1000). O que só existia em tabela local e não tem preço publicado lá
+// permanece com a fonte anotada na linha.
 const PRICES_PER_1M: Record<string, [number, number]> = {
+  // DeepSeek — https://openrouter.ai/models (consultada em 21/11/2026).
   'deepseek/deepseek-chat-v3-0324': [0.28, 0.42],
   'deepseek/deepseek-reasoner': [0.55, 2.19],
+  // Anthropic — model_pricing: claude-haiku-4 (0.0008 / 0.004 por 1k). `claude-3.5-haiku` do
+  // OpenRouter é a mesma família e o mesmo preço.
   'anthropic/claude-3.5-haiku': [0.8, 4.0],
+  'anthropic/claude-haiku-4': [0.8, 4.0],
+  'anthropic/claude-sonnet-4': [3.0, 15.0],
+  'anthropic/claude-opus-4': [15.0, 75.0],
+  // Google — model_pricing: gemini-2.5-flash (0.000075 / 0.0003) e gemini-2.5-pro (0.00125 / 0.005).
+  'google/gemini-2.5-flash': [0.075, 0.3],
+  'google/gemini-2.5-pro': [1.25, 5.0],
+  // Sem linha em model_pricing — preço do provedor, sem fonte versionada.
+  'google/gemini-2.5-flash-lite': [0.0375, 0.15],
+  'google/gemini-2.0-flash': [0.075, 0.3],
+  'google/gemini-3-flash-preview': [0.1, 0.4],
+  // OpenAI — model_pricing: gpt-4o (0.005 / 0.015) e gpt-4o-mini (0.00015 / 0.0006).
+  'openai/gpt-4o': [5.0, 15.0],
+  'openai/gpt-4o-mini': [0.15, 0.6],
+  'openai/gpt-5': [2.5, 10.0],
+  'openai/gpt-5-mini': [0.25, 1.0],
+  'openai/gpt-5-nano': [0.05, 0.2],
+  // Meta — model_pricing: llama-4 (0.0002 / 0.0008).
+  'meta-llama/llama-4': [0.2, 0.8],
+  // Ids que as edges usam SEM prefixo de provedor (`smart-model-router`, `otel-genai`). Mesmo preço
+  // da linha com prefixo correspondente — a duplicação é de chave, não de número.
+  'claude-haiku-4-5': [0.8, 4.0],
+  'claude-sonnet-4': [3.0, 15.0],
+  'claude-opus-4': [15.0, 75.0],
+  'gemini-2.0-flash': [0.075, 0.3],
+  'gemini-2.5-flash': [0.075, 0.3],
+  'gemini-2.5-pro': [1.25, 5.0],
+  'gpt-4o': [5.0, 15.0],
+  'gpt-4o-mini': [0.15, 0.6],
+  'llama-4': [0.2, 0.8],
 };
 
-/** Custo em USD de uma chamada; null se o modelo não estiver na tabela OpenRouter conhecida. */
+/**
+ * Preço de chute para modelo fora da tabela — USD por 1M tokens (entrada, saída).
+ * É o ÚNICO número de chute do repositório: quem precisa estimar sem preço conhecido usa este,
+ * em vez de inventar tabela própria. Nunca é devolvido por `aiCostUsd`, que prefere `null`
+ * ("não sei o preço" ≠ "custa zero").
+ */
+export const FALLBACK_PRICE_PER_1M: readonly [number, number] = [0.1, 0.4];
+
+/** Custo em USD de uma chamada; null se o modelo não estiver na tabela de preço conhecida. */
 export function aiCostUsd(
   model: string,
   promptTokens: number,
   completionTokens: number,
 ): number | null {
+  if (!model) return null;
   const p = PRICES_PER_1M[model.toLowerCase()];
   if (!p) return null;
   return (promptTokens / 1_000_000) * p[0] + (completionTokens / 1_000_000) * p[1];
+}
+
+/** Lista de ids com preço conhecido — usada por guard de teste e por diagnóstico. */
+export function aiPricedModels(): string[] {
+  return Object.keys(PRICES_PER_1M);
 }
 
 // ---------------------------------------------------------------------------------------------
