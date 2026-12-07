@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)",
+   "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)",
+   "chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)",
    "chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)",
-   "chore(deps)(deps): bump @sentry/react (#397)",
-   "chore(deps)(deps): bump @supabase/supabase-js (#396)",
-   "docs(qa): etapas 302 e 303 fechadas com medição, não com suposição (#410)",
-   "feat(crm): recalcular score de um negócio direto na lista (#408)"
+   "chore(deps)(deps): bump @sentry/react (#397)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

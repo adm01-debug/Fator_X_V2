@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0324a20bdee6cebf2e6ed9fbfb57f16fed3cfc48",
+  "sha": "ea1b7aeac34f05618d4fc490efad93e484cc8448",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 13:22 UTC",
+  "generated_at": "2026-12-07 13:29 UTC",
   "files_total": 2332,
   "code_files": 2080,
   "code_lines": 408770
@@ -215347,10 +215347,47 @@
   }
  },
  "git": {
-  "sha": "0324a20bdee6cebf2e6ed9fbfb57f16fed3cfc48",
+  "sha": "ea1b7aeac34f05618d4fc490efad93e484cc8448",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "ea1b7ae",
+    "date": "2026-12-07",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
+   {
+    "sha": "c44ad2f",
+    "date": "2026-12-07",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)",
+    "files": [
+     ".github/workflows/automation-local.yml",
+     ".github/workflows/ci.yml",
+     ".github/workflows/contexto.yml",
+     ".github/workflows/edge-deploy.yml",
+     ".github/workflows/edge-prune.yml",
+     ".github/workflows/gen-types.yml",
+     ".github/workflows/guards.yml",
+     ".github/workflows/inventario-estado-semanal.yml",
+     ".github/workflows/migrations-deploy.yml",
+     ".github/workflows/sync-vulnerabilities.yml"
+    ]
+   },
+   {
+    "sha": "144c0b6",
+    "date": "2026-12-07",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "0324a20",
     "date": "2026-12-07",
@@ -215709,54 +215746,27 @@
      "supabase/functions/skill-describe-llm/index.ts",
      "supabase/functions/skill-harvester/lib.ts"
     ]
-   },
-   {
-    "sha": "6987879",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-query/index.ts"
-    ]
-   },
-   {
-    "sha": "78d8a82",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)",
-    "files": [
-     "src/pages/RiskRegisterPage.tsx",
-     "src/services/riskService.ts"
-    ]
-   },
-   {
-    "sha": "712d2df",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)",
-    "files": [
-     "src/components/automation/BatchProcessorPanel.tsx",
-     "src/components/automation/ConnectorRegistryPanel.tsx",
-     "src/components/automation/CredentialVaultPanel.tsx",
-     "src/components/automation/ExecutionHistoryPanel.tsx",
-     "src/components/automation/NotificationCenterPanel.tsx",
-     "src/components/automation/QueueMonitorPanel.tsx",
-     "src/components/automation/WebhookManagerPanel.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/deployment-manifest.json",
+    "package-lock.json",
     5
    ],
    [
-    "package-lock.json",
+    "package.json",
     4
    ],
    [
-    "package.json",
+    "supabase/deployment-manifest.json",
+    4
+   ],
+   [
+    ".github/workflows/ci.yml",
+    3
+   ],
+   [
+    ".github/workflows/guards.yml",
     3
    ],
    [
@@ -215768,6 +215778,10 @@
     3
    ],
    [
+    ".github/workflows/edge-deploy.yml",
+    2
+   ],
+   [
     "docs/qa/05-PROGRESSO.md",
     2
    ],
@@ -215777,10 +215791,6 @@
    ],
    [
     "src/pages/CrmPage.tsx",
-    2
-   ],
-   [
-    "src/components/automation/WebhookManagerPanel.tsx",
     2
    ],
    [
@@ -215804,15 +215814,7 @@
     2
    ],
    [
-    ".github/workflows/guards.yml",
-    2
-   ],
-   [
     "src/components/shared/OnboardingTour.tsx",
-    2
-   ],
-   [
-    "supabase/functions/datahub-query/index.ts",
     2
    ],
    [
@@ -215824,7 +215826,7 @@
     2
    ],
    [
-    "src/services/crmScoringService.ts",
+    ".github/workflows/automation-local.yml",
     1
    ]
   ]

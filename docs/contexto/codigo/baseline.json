@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0324a20bdee6cebf2e6ed9fbfb57f16fed3cfc48",
+  "commit": "ea1b7aeac34f05618d4fc490efad93e484cc8448",
   "branch": "main",
-  "data_commit": "2026-12-07T10:17:18-03:00",
+  "data_commit": "2026-12-07T10:18:09-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "ea1b7ae",
+    "data": "2026-12-07",
+    "assunto": "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)"
+   },
+   {
+    "sha": "c44ad2f",
+    "data": "2026-12-07",
+    "assunto": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)"
+   },
+   {
+    "sha": "144c0b6",
+    "data": "2026-12-07",
+    "assunto": "chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)"
+   },
    {
     "sha": "0324a20",
     "data": "2026-12-07",
@@ -116,24 +131,9 @@
     "sha": "edc3e67",
     "data": "2026-12-07",
     "assunto": "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)"
-   },
-   {
-    "sha": "0cdbcee",
-    "data": "2026-12-07",
-    "assunto": "chore(datahub): recupera a tipagem dos filtros que a #376 deixou de fora (#382)"
-   },
-   {
-    "sha": "c02d022",
-    "data": "2026-12-07",
-    "assunto": "chore(a11y): remove os 5 objetos JSX orfaos do AlertRulesPanel (etapa 294) (#384)"
-   },
-   {
-    "sha": "c8b08b3",
-    "data": "2026-12-07",
-    "assunto": "fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)"
    }
   ],
-  "arquivos_mudados_7d": 820,
+  "arquivos_mudados_7d": 826,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -172,20 +172,16 @@
     "mudancas": 32
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 30
-   },
-   {
     "pasta": "src/components/datahub",
     "mudancas": 29
    },
    {
-    "pasta": "src/components/workflows",
+    "pasta": "package-lock.json",
     "mudancas": 28
    },
    {
-    "pasta": "package.json",
-    "mudancas": 26
+    "pasta": "src/components/workflows",
+    "mudancas": 28
    },
    {
     "pasta": "supabase/functions/llm-gateway",
@@ -194,6 +190,10 @@
    {
     "pasta": "src/lib/validations",
     "mudancas": 25
+   },
+   {
+    "pasta": "package.json",
+    "mudancas": 24
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 24
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -218,12 +218,12 @@
     "mudancas": 17
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 14
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 14
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -243,7 +243,7 @@
    },
    {
     "arquivo": ".github/workflows/edge-deploy.yml",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "AGENTS.md",
@@ -251,10 +251,6 @@
    },
    {
     "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 8
    },
    {
@@ -272,6 +268,10 @@
    {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": "src/contexts/AuthContext.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 273
+    "commits": 272
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 27
+    "commits": 28
    }
   ]
  },
