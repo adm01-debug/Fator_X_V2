@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "f6a1c4fcb8e7706f647c2fc31a61d71b8a780d55",
+  "sha": "09bfbb74aa5597c945b33484e2dcc40151bef868",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 13:48 UTC",
+  "generated_at": "2026-12-07 14:24 UTC",
   "files_total": 2332,
   "code_files": 2080,
   "code_lines": 408773
@@ -215352,10 +215352,19 @@
   }
  },
  "git": {
-  "sha": "f6a1c4fcb8e7706f647c2fc31a61d71b8a780d55",
+  "sha": "09bfbb74aa5597c945b33484e2dcc40151bef868",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "09bfbb7",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(ci): guards roda em PR que so toca inventario (#411)",
+    "files": [
+     ".github/workflows/guards.yml"
+    ]
+   },
    {
     "sha": "f6a1c4f",
     "date": "2026-12-07",
@@ -215722,22 +215731,16 @@
     "files": [
      "src/components/shared/OnboardingTour.tsx"
     ]
-   },
-   {
-    "sha": "6593a06",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "chore(lint): baseline declara o comando do escopo ampliado (#381)",
-    "files": [
-     "scripts/ci/lint-suppressions-baseline.json",
-     "scripts/lint-gate.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
     5
+   ],
+   [
+    ".github/workflows/guards.yml",
+    4
    ],
    [
     "supabase/deployment-manifest.json",
@@ -215749,10 +215752,6 @@
    ],
    [
     ".github/workflows/ci.yml",
-    3
-   ],
-   [
-    ".github/workflows/guards.yml",
     3
    ],
    [
