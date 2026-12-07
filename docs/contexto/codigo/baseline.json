@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "05401353bc73d310ba526b14a920841d14482f3e",
+  "commit": "0324a20bdee6cebf2e6ed9fbfb57f16fed3cfc48",
   "branch": "main",
-  "data_commit": "2026-12-07T10:07:50-03:00",
+  "data_commit": "2026-12-07T10:17:18-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "0324a20",
+    "data": "2026-12-07",
+    "assunto": "chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)"
+   },
+   {
+    "sha": "498110e",
+    "data": "2026-12-07",
+    "assunto": "chore(deps)(deps): bump @sentry/react (#397)"
+   },
    {
     "sha": "0540135",
     "data": "2026-12-07",
@@ -121,79 +131,69 @@
     "sha": "c8b08b3",
     "data": "2026-12-07",
     "assunto": "fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)"
-   },
-   {
-    "sha": "6593a06",
-    "data": "2026-12-06",
-    "assunto": "chore(lint): baseline declara o comando do escopo ampliado (#381)"
-   },
-   {
-    "sha": "518f8e3",
-    "data": "2026-12-06",
-    "assunto": "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)"
    }
   ],
   "arquivos_mudados_7d": 820,
   "pastas_mais_mudadas_30d": [
    {
+    "pasta": "src/components/agents",
+    "mudancas": 140
+   },
+   {
+    "pasta": "src/components/agent-builder",
+    "mudancas": 81
+   },
+   {
+    "pasta": "src/components/super-cerebro",
+    "mudancas": 74
+   },
+   {
     "pasta": "supabase/deployment-manifest.json",
     "mudancas": 72
    },
    {
-    "pasta": "src/components/agents",
-    "mudancas": 33
-   },
-   {
-    "pasta": "src/components/agent-builder",
-    "mudancas": 30
+    "pasta": "src/components/shared",
+    "mudancas": 71
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 29
+    "mudancas": 58
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 28
-   },
-   {
-    "pasta": "src/components/shared",
-    "mudancas": 26
-   },
-   {
-    "pasta": "package.json",
-    "mudancas": 25
-   },
-   {
-    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 20
-   },
-   {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 18
-   },
-   {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 17
+    "pasta": "src/components/ui",
+    "mudancas": 49
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 16
+    "mudancas": 33
    },
    {
-    "pasta": "src/components/super-cerebro",
-    "mudancas": 16
+    "pasta": "src/components/skills",
+    "mudancas": 32
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "pasta": "package-lock.json",
+    "mudancas": 30
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "pasta": "src/components/datahub",
+    "mudancas": 29
    },
    {
     "pasta": "src/components/workflows",
-    "mudancas": 12
+    "mudancas": 28
+   },
+   {
+    "pasta": "package.json",
+    "mudancas": 26
+   },
+   {
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 26
+   },
+   {
+    "pasta": "src/lib/validations",
+    "mudancas": 25
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
@@ -242,11 +242,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 9
+    "arquivo": ".github/workflows/edge-deploy.yml",
+    "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/edge-deploy.yml",
+    "arquivo": "AGENTS.md",
     "mudancas": 8
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 274
+    "commits": 273
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 25
+    "commits": 27
    }
   ]
  },

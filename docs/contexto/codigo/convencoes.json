@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)",
+   "chore(deps)(deps): bump @sentry/react (#397)",
    "chore(deps)(deps): bump @supabase/supabase-js (#396)",
    "docs(qa): etapas 302 e 303 fechadas com medição, não com suposição (#410)",
-   "feat(crm): recalcular score de um negócio direto na lista (#408)",
-   "infra(ci): nao exigir secreto de producao em PR do dependabot (#407)",
-   "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)"
+   "feat(crm): recalcular score de um negócio direto na lista (#408)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
