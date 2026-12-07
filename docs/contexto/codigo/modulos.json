@@ -1936,7 +1936,7 @@
    "modulo": "components/knowledge",
    "arquivos": 11,
    "testes": 0,
-   "linhas": 2112,
+   "linhas": 2113,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2017,6 +2017,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/tools",
     "components/ui",
     "integrations/supabase",
     "lib",
@@ -4013,9 +4014,9 @@
   },
   {
    "modulo": "components/tools",
-   "arquivos": 7,
+   "arquivos": 8,
    "testes": 0,
-   "linhas": 592,
+   "linhas": 604,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4048,6 +4049,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/knowledge",
     "pages"
    ],
    "depende_de_modulos": [
@@ -5884,7 +5886,7 @@
    "modulo": "lib/workflows",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 293,
+   "linhas": 298,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

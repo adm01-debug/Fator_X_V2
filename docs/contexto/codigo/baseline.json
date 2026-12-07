@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a0d44e7892d1adf9f8d9923f937c523d7e70017e",
+  "commit": "42f0d89edaf0a4cdbb8f551cdac8212eb1e574fb",
   "branch": "main",
-  "data_commit": "2026-12-07T04:39:01-03:00",
+  "data_commit": "2026-12-07T04:39:06-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "42f0d89",
+    "data": "2026-12-07",
+    "assunto": "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)"
+   },
    {
     "sha": "a0d44e7",
     "data": "2026-12-07",
@@ -126,18 +131,17 @@
     "sha": "3a1fc14",
     "data": "2026-12-06",
     "assunto": "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#"
-   },
-   {
-    "sha": "32e0e16",
-    "data": "2026-12-06",
-    "assunto": "test(agente): provar que a exclusao so muda a tela quando o banco aceita (etapa 239) (#368)"
    }
   ],
-  "arquivos_mudados_7d": 796,
+  "arquivos_mudados_7d": 808,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
     "mudancas": 71
+   },
+   {
+    "pasta": "src/components/agents",
+    "mudancas": 32
    },
    {
     "pasta": "src/components/agent-builder",
@@ -146,10 +150,6 @@
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 29
-   },
-   {
-    "pasta": "src/components/agents",
-    "mudancas": 28
    },
    {
     "pasta": "package-lock.json",
@@ -188,12 +188,12 @@
     "mudancas": 12
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "pasta": "src/components/workflows",
+    "mudancas": 12
    },
    {
-    "pasta": ".github/workflows/guards.yml",
-    "mudancas": 10
+    "pasta": ".github/workflows/ci.yml",
+    "mudancas": 11
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 266
+    "commits": 267
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2321,
-  "arquivos_codigo": 1658,
-  "linhas_codigo": 359611,
+  "arquivos_total": 2322,
+  "arquivos_codigo": 1659,
+  "linhas_codigo": 359629,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -499,8 +499,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 556,
-   "linhas": 107133
+   "arquivos": 557,
+   "linhas": 107146
   },
   "src/config": {
    "arquivos": 10,
@@ -528,7 +528,7 @@
   },
   "src/lib": {
    "arquivos": 98,
-   "linhas": 17368
+   "linhas": 17373
   },
   "src/main.tsx": {
    "arquivos": 1,

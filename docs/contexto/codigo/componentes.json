@@ -3659,7 +3659,7 @@
     "DocOcrDialog"
    ],
    "export_default": null,
-   "linhas": 271,
+   "linhas": 272,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -6900,7 +6900,7 @@
     "ImageAnalysisDialog"
    ],
    "export_default": null,
-   "linhas": 248,
+   "linhas": 249,
    "dominio": "components/tools",
    "hooks_locais": [],
    "tabelas": [],
@@ -6929,7 +6929,7 @@
     "ResultImage"
    ],
    "export_default": null,
-   "linhas": 65,
+   "linhas": 66,
    "dominio": "components/tools",
    "hooks_locais": [],
    "tabelas": [],

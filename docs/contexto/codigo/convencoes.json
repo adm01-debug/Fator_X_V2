@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)",
    "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)",
    "fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)",
    "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)",
-   "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)",
-   "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)"
+   "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

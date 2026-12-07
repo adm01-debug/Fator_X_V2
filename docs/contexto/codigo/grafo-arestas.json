@@ -2010,6 +2010,7 @@
    "src/services/audioService.ts"
   ],
   "src/components/knowledge/DocOcrDialog.tsx": [
+   "src/components/tools/mockup/safePreview.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -3541,6 +3542,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/components/tools/ImageAnalysisDialog.tsx": [
+   "src/components/tools/mockup/safePreview.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -3565,6 +3567,7 @@
    "src/services/productMockupService.ts"
   ],
   "src/components/tools/mockup/MockupShared.tsx": [
+   "src/components/tools/mockup/safePreview.ts",
    "src/components/ui/button.tsx",
    "src/components/ui/label.tsx"
   ],

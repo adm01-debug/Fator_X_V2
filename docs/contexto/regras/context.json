@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a0d44e7892d1adf9f8d9923f937c523d7e70017e",
+  "sha": "42f0d89edaf0a4cdbb8f551cdac8212eb1e574fb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 07:43 UTC",
-  "files_total": 2327,
-  "code_files": 2075,
-  "code_lines": 407269
+  "generated_at": "2026-12-07 07:45 UTC",
+  "files_total": 2328,
+  "code_files": 2076,
+  "code_lines": 407287
  },
  "version": "1.3.2",
- "facts_hash": "2f8b517ab63601b5",
+ "facts_hash": "ddf10f64b2f32c78",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 823,
+   ".ts": 824,
    ".tsx": 743,
    ".sql": 417,
    ".mjs": 80,
@@ -59620,7 +59620,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 58
+    "deps_count": 59
    },
    {
     "path": "",
@@ -60803,7 +60803,7 @@
      "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
-    "deps_count": 66
+    "deps_count": 67
    },
    {
     "path": "",
@@ -65175,7 +65175,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 556,
+  "components_count": 557,
   "hooks": [
    {
     "name": "useContacts",
@@ -66166,8 +66166,8 @@
   },
   {
    "module": "src/components",
-   "files": 556,
-   "lines": 107133,
+   "files": 557,
+   "lines": 107146,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66660,7 +66660,7 @@
   {
    "module": "src/lib",
    "files": 98,
-   "lines": 17368,
+   "lines": 17373,
    "tables": [
     "agents",
     "documents",
@@ -168102,7 +168102,7 @@
   },
   "src/components/knowledge/DocOcrDialog.tsx": {
    "path": "src/components/knowledge/DocOcrDialog.tsx",
-   "lines": 271,
+   "lines": 272,
    "exports": [
     "function DocOcrDialog"
    ],
@@ -171958,7 +171958,7 @@
   },
   "src/components/tools/ImageAnalysisDialog.tsx": {
    "path": "src/components/tools/ImageAnalysisDialog.tsx",
-   "lines": 248,
+   "lines": 249,
    "exports": [
     "function ImageAnalysisDialog"
    ],
@@ -171992,7 +171992,7 @@
   },
   "src/components/tools/mockup/MockupShared.tsx": {
    "path": "src/components/tools/mockup/MockupShared.tsx",
-   "lines": 65,
+   "lines": 66,
    "exports": [
     "function FilePicker",
     "function ResultImage"
@@ -172055,6 +172055,14 @@
    "errors": [
     "Selecione uma imagem"
    ]
+  },
+  "src/components/tools/mockup/safePreview.ts": {
+   "path": "src/components/tools/mockup/safePreview.ts",
+   "lines": 10,
+   "exports": [
+    "function isSafePreviewUrl"
+   ],
+   "doc": "`src` de <img> so aceita blob: (URL.createObjectURL) ou data:image. Um `data:text/html` ou esquema desconhecido apontado por `preview` faria o navegador avaliar conteudo do arquivo."
   },
   "src/components/ui/accordion.tsx": {
    "path": "src/components/ui/accordion.tsx",
@@ -178647,7 +178655,7 @@
   },
   "src/lib/workflows/exportTimeTravelReport.ts": {
    "path": "src/lib/workflows/exportTimeTravelReport.ts",
-   "lines": 293,
+   "lines": 298,
    "exports": [
     "type TimelineEntry",
     "interface ExportInput",
@@ -214959,10 +214967,35 @@
   }
  },
  "git": {
-  "sha": "a0d44e7892d1adf9f8d9923f937c523d7e70017e",
+  "sha": "42f0d89edaf0a4cdbb8f551cdac8212eb1e574fb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "42f0d89",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/components/agents/detail/AgentRichMetrics.tsx",
+     "src/components/agents/detail/kpiInsights.ts",
+     "src/components/agents/detail/restoreValidation.ts",
+     "src/components/agents/wizard/draftStore.ts",
+     "src/components/knowledge/DocOcrDialog.tsx",
+     "src/components/tools/ImageAnalysisDialog.tsx",
+     "src/components/tools/mockup/MockupShared.tsx",
+     "src/components/tools/mockup/safePreview.ts",
+     "src/components/workflows/StepComparePanel.tsx",
+     "src/components/workflows/WorkflowTimeTravelPanel.tsx",
+     "src/lib/mcp/mcpRegistry.ts",
+     "src/lib/normalize.ts",
+     "src/lib/promptAutoFixers.ts",
+     "src/lib/skills/promptAuditArtifact.ts",
+     "src/lib/validations/promptSanitizer.ts",
+     "src/lib/workflows/exportTimeTravelReport.ts"
+    ]
+   },
    {
     "sha": "a0d44e7",
     "date": "2026-12-07",
@@ -215817,16 +215850,6 @@
      "supabase/functions/rag-embed-backfill/index.ts",
      "supabase/migrations/20261204020000_cron_rag_embed_backfill.sql"
     ]
-   },
-   {
-    "sha": "57fd02c",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "scripts/ci/conta-usuarios-rls.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -215841,6 +215864,10 @@
    [
     ".github/workflows/guards.yml",
     5
+   ],
+   [
+    ".impeccable/hook.cache.json",
+    3
    ],
    [
     "src/components/sandbox/SandboxConfigTab.tsx",
@@ -215863,6 +215890,22 @@
     3
    ],
    [
+    "src/components/agents/detail/AgentRichMetrics.tsx",
+    2
+   ],
+   [
+    "src/lib/mcp/mcpRegistry.ts",
+    2
+   ],
+   [
+    "src/lib/promptAutoFixers.ts",
+    2
+   ],
+   [
+    "src/lib/validations/promptSanitizer.ts",
+    2
+   ],
+   [
     "src/components/datahub/RecordFieldRenderers.tsx",
     2
    ],
@@ -215879,10 +215922,6 @@
     2
    ],
    [
-    ".impeccable/hook.cache.json",
-    2
-   ],
-   [
     "src/components/agents/detail/RestorePresetMenu.tsx",
     2
    ],
@@ -215892,22 +215931,6 @@
    ],
    [
     "src/components/agents/versioning/TimelineRangeFilter.tsx",
-    2
-   ],
-   [
-    "src/components/shared/OnboardingTour.tsx",
-    2
-   ],
-   [
-    "src/pages/AgentArenaPage.tsx",
-    2
-   ],
-   [
-    "src/pages/NLPPipelinePage.tsx",
-    2
-   ],
-   [
-    "src/pages/PublicForumPage.tsx",
     2
    ]
   ]
