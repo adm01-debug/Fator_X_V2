@@ -142,7 +142,6 @@ export function IdentityModule() {
             hint="Uma frase clara que define o propósito principal"
           />
           <div className="space-y-1.5">
-            {}
             <span id={avatarLabelId} className="text-meta font-medium text-foreground">
               Avatar
             </span>
