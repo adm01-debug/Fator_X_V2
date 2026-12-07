@@ -21,6 +21,12 @@ describe('sanitizePromptInput — tags e esquemas de URL', () => {
     expect(clean).not.toContain('<');
   });
 
+  it('limpa tag malformada (sem `>`) junto com as bem formadas', () => {
+    const { clean } = sanitizePromptInput('<script>alert(1)</script><<script');
+    expect(clean).not.toContain('<');
+    expect(clean).toContain('alert(1)');
+  });
+
   it('neutraliza javascript: em vez de remontar depois da remoção', () => {
     const { clean } = sanitizePromptInput('veja [aqui](javascript:alert(1))');
     expect(clean.toLowerCase()).not.toContain('javascript:');
@@ -31,6 +37,11 @@ describe('sanitizePromptInput — tags e esquemas de URL', () => {
 describe('fixInvisibleChars — mesma garantia', () => {
   it('não remonta tag aninhada', () => {
     const { fixed } = fixInvisibleChars('<scr<script>ipt>alert(1)');
+    expect(fixed).not.toContain('<');
+  });
+
+  it('limpa tag malformada (sem `>`) quando já há tag completa no texto', () => {
+    const { fixed } = fixInvisibleChars('<script>x</script><<script');
     expect(fixed).not.toContain('<');
   });
 

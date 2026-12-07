@@ -19,8 +19,9 @@ const CONTROL_CHARS_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
 // Tags HTML perigosas (open/close)
 const DANGEROUS_TAGS_RE = /<\/?\s*(script|iframe|object|embed|style|link|meta)\b[^>]*>/gi;
-// Remove QUALQUER tag em um passe: consome até o próximo `>`, então não sobra tag parcial.
-const STRIP_ALL_TAGS_RE = /<[^>]*>/g;
+// Remove QUALQUER tag em um passe. A alternativa `<` sozinha limpa a tag malformada
+// (`<<script` sem `>`), então nenhuma sequência perigosa sobrevive à substituição.
+const STRIP_ALL_TAGS_RE = /<[^>]*>|</g;
 // URLs javascript:
 const JS_URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:/gi;
 
