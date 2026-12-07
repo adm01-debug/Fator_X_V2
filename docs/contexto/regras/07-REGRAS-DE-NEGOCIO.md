@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ea1b7aeac3` · branch `main` · 2026-12-07 13:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f6a1c4fcb8` · branch `main` · 2026-12-07 13:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4961,4 +4961,4 @@ _nenhum item encontrado_
 | * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
 | Hoje escrevemos apenas o caminho linear (cada mensagem aponta | `src/services/chatThreadService.ts` |
 | - Todo IO é defensivo: falha de rede nunca derruba a UI, apenas | `src/services/chatThreadService.ts` |
-| … +308 linhas — lista completa em `context.json` | |
+| … +309 linhas — lista completa em `context.json` | |

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ea1b7aeac34f05618d4fc490efad93e484cc8448",
+  "sha": "f6a1c4fcb8e7706f647c2fc31a61d71b8a780d55",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 13:29 UTC",
+  "generated_at": "2026-12-07 13:48 UTC",
   "files_total": 2332,
   "code_files": 2080,
-  "code_lines": 408770
+  "code_lines": 408773
  },
  "version": "1.3.2",
- "facts_hash": "a0cf7bdae295190e",
+ "facts_hash": "49b4b206c63291e8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67610,7 +67610,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37596,
+   "lines": 37599,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -83149,6 +83149,10 @@
    {
     "file": "supabase/functions/whatsapp-outbound/index.ts",
     "text": "servidor. O cliente autentica por JWT e envia apenas o destino/conteúdo;"
+   },
+   {
+    "file": "supabase/functions/whatsapp-outbound/index.ts",
+    "text": "com 5xx troca por texto generico e deixa o detalhe somente no log."
    },
    {
     "file": "supabase/functions/whatsapp-webhook/index.ts",
@@ -212126,7 +212130,7 @@
   },
   "supabase/functions/whatsapp-outbound/index.ts": {
    "path": "supabase/functions/whatsapp-outbound/index.ts",
-   "lines": 348,
+   "lines": 351,
    "exports": [
     "type WhatsAppProvider"
    ],
@@ -212206,7 +212210,8 @@
     }
    ],
    "rule_comments": [
-    "servidor. O cliente autentica por JWT e envia apenas o destino/conteúdo;"
+    "servidor. O cliente autentica por JWT e envia apenas o destino/conteúdo;",
+    "com 5xx troca por texto generico e deixa o detalhe somente no log."
    ],
    "doc": "whatsapp-outbound — envia mensagens WhatsApp/Twilio server-side. Int-004: move a leitura de credenciais de provedor do browser para o servidor. O cliente autentica por JWT e envia apenas o destino/conteúdo; a edge resolve workspace_secrets com service-role e chama o provedor. Seguranca: - Autorizaca …",
    "uses_service_role": true
@@ -215347,10 +215352,20 @@
   }
  },
  "git": {
-  "sha": "ea1b7aeac34f05618d4fc490efad93e484cc8448",
+  "sha": "f6a1c4fcb8e7706f647c2fc31a61d71b8a780d55",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "f6a1c4f",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/whatsapp-outbound/index.ts"
+    ]
+   },
    {
     "sha": "ea1b7ae",
     "date": "2026-12-07",
@@ -215717,35 +215732,6 @@
      "scripts/ci/lint-suppressions-baseline.json",
      "scripts/lint-gate.mjs"
     ]
-   },
-   {
-    "sha": "518f8e3",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)",
-    "files": [
-     "eslint.config.js",
-     "scripts/automation.config.json",
-     "scripts/ci/eslint-baseline.json",
-     "scripts/ci/lint-ratchet.mjs",
-     "scripts/ci/lint-suppressions-baseline.json",
-     "scripts/lint-gate.mjs",
-     "scripts/lint-gate.unit.mjs",
-     "src/lib/promptAutoFixers.ts",
-     "src/lib/skills/attribution.ts",
-     "src/lib/skills/promptSimulation.ts",
-     "src/lib/skills/thresholdCalibration.ts",
-     "src/lib/validations/promptSanitizer.ts",
-     "src/services/templateSkillLinkService.ts",
-     "src/services/vaultSyncService.ts",
-     "src/test/curation-csv.test.ts",
-     "src/test/skill-attribution.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/skills.ts",
-     "supabase/functions/skill-classify-llm/index.ts",
-     "supabase/functions/skill-describe-llm/index.ts",
-     "supabase/functions/skill-harvester/lib.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -215754,11 +215740,11 @@
     5
    ],
    [
-    "package.json",
+    "supabase/deployment-manifest.json",
     4
    ],
    [
-    "supabase/deployment-manifest.json",
+    "package.json",
     4
    ],
    [
@@ -215770,12 +215756,8 @@
     3
    ],
    [
-    "src/lib/promptAutoFixers.ts",
-    3
-   ],
-   [
-    "src/lib/validations/promptSanitizer.ts",
-    3
+    "supabase/functions/whatsapp-outbound/index.ts",
+    2
    ],
    [
     ".github/workflows/edge-deploy.yml",
@@ -215794,7 +215776,11 @@
     2
    ],
    [
-    "supabase/functions/skill-harvester/lib.ts",
+    "src/lib/promptAutoFixers.ts",
+    2
+   ],
+   [
+    "src/lib/validations/promptSanitizer.ts",
     2
    ],
    [
@@ -215818,15 +215804,15 @@
     2
    ],
    [
-    "scripts/ci/lint-suppressions-baseline.json",
-    2
-   ],
-   [
-    "scripts/lint-gate.mjs",
-    2
-   ],
-   [
     ".github/workflows/automation-local.yml",
+    1
+   ],
+   [
+    ".github/workflows/contexto.yml",
+    1
+   ],
+   [
+    ".github/workflows/edge-prune.yml",
     1
    ]
   ]

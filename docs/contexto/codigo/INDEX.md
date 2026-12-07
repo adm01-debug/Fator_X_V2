@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ea1b7aeac34f05618d4fc490efad93e484cc8448` (2026-12-07T10:18:09-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f6a1c4fcb8e7706f647c2fc31a61d71b8a780d55` (2026-12-07T10:47:27-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2326 |
 | arquivos_codigo | 1663 |
-| linhas_codigo | 361112 |
+| linhas_codigo | 361115 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,27 +436,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17313 nós · 44137 arestas · 1500 comunidades · grafo do commit `ea1b7aea`
+- 17313 nós · 44138 arestas · 1500 comunidades · grafo do commit `f6a1c4fc`
 - comunidades maiores: card.tsx (324), react (311), lucide-react (224), getCorsHeaders (200), button.tsx (184), VendorsPage.tsx (172), mod.ts (157), ref_node_fs (151), authenticateRequest (147), cn (128), constantTimeEqual (123), App.tsx (118)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (72)
+- supabase/deployment-manifest.json (73)
 - package-lock.json (28)
-- package.json (24)
+- package.json (23)
 - docs/migration/MATRIZ_EDGE_TABELA.md (20)
 - src/integrations/supabase/types.ts (17)
-- .github/workflows/ci.yml (14)
 - supabase/functions/llm-gateway/index.ts (14)
+- .github/workflows/ci.yml (13)
 - docs/qa/05-PROGRESSO.md (13)
 - .github/workflows/guards.yml (11)
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
 - .github/workflows/edge-deploy.yml (9)
-- AGENTS.md (8)
 - src/components/layout/AppSidebar.tsx (8)
 - supabase/functions/agent-conversational-builder/index.ts (8)
+- supabase/functions/agent-workflow-runner/index.ts (8)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-07 `f6a1c4f` fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)
 - 2026-12-07 `ea1b7ae` chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)
 - 2026-12-07 `c44ad2f` chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)
 - 2026-12-07 `144c0b6` chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `70feaed` fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)
 - 2026-12-07 `580215c` feat(crm): CRUD completo de negocios, contatos e empresas (#402)
 - 2026-12-07 `42f0d89` fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)
-- 2026-12-07 `a0d44e7` feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

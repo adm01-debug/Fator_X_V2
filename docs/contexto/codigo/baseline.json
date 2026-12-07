@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ea1b7aeac34f05618d4fc490efad93e484cc8448",
+  "commit": "f6a1c4fcb8e7706f647c2fc31a61d71b8a780d55",
   "branch": "main",
-  "data_commit": "2026-12-07T10:18:09-03:00",
+  "data_commit": "2026-12-07T10:47:27-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "f6a1c4f",
+    "data": "2026-12-07",
+    "assunto": "fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)"
+   },
    {
     "sha": "ea1b7ae",
     "data": "2026-12-07",
@@ -126,11 +131,6 @@
     "sha": "da6c6e4",
     "data": "2026-12-07",
     "assunto": "fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)"
-   },
-   {
-    "sha": "edc3e67",
-    "data": "2026-12-07",
-    "assunto": "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)"
    }
   ],
   "arquivos_mudados_7d": 826,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 72
+    "mudancas": 73
    },
    {
     "pasta": "src/components/shared",
@@ -192,14 +192,14 @@
     "mudancas": 25
    },
    {
-    "pasta": "package.json",
+    "pasta": "src/lib/skills",
     "mudancas": 24
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 72
+    "mudancas": 73
    },
    {
     "arquivo": "package-lock.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -218,12 +218,12 @@
     "mudancas": 17
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 14
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 14
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 13
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -246,10 +246,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 8
    },
@@ -268,6 +264,10 @@
    {
     "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 7
    },
    {
     "arquivo": "src/contexts/AuthContext.tsx",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2326,
   "arquivos_codigo": 1663,
-  "linhas_codigo": 361112,
+  "linhas_codigo": 361115,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -564,7 +564,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37596
+   "linhas": 37599
   },
   "tailwind.config.ts": {
    "arquivos": 1,
