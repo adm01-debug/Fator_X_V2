@@ -655,8 +655,8 @@
     },
     {
       "path": "supabase/functions/whatsapp-outbound/index.ts",
-      "bytes": 11383,
-      "sha256": "e2e48cc20b1be428ea20b853b1b0c28a755778e566b2ad6162f3e715c62cc6b7"
+      "bytes": 11535,
+      "sha256": "d8e6fade0fef1d9e3094dddb183596d69044e04a8d2abd90bb2bf3ff078e8a20"
     },
     {
       "path": "supabase/functions/whatsapp-router/index.ts",
@@ -2741,7 +2741,7 @@
       "name": "whatsapp-outbound",
       "entrypoint": "supabase/functions/whatsapp-outbound/index.ts",
       "verify_jwt": true,
-      "source_sha256": "7699a18a9bd27517cd367354428fb4c52cea30a043fb6b767a4ada657158ea7e",
+      "source_sha256": "876caba409c127f0a5bc7b848c66a161c4ebcf19efbd33a9808632911705b6af",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ae2cd9a0c61296929559db769621aecd5ddaae524e57608824bcf50c3a816ba9"
+  "manifest_sha256": "883baacb2104f025046bb2d83c08d2b0048d35042161acec69105ca439f0f83d"
 }
