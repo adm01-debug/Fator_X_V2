@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `518f8e305edf87e629caec610654e0db0a8714e2` (2026-12-06T21:47:17-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c8b08b389a72e8ba8a228ec697b012b632218634` (2026-12-07T00:04:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,7 +436,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17295 nós · 43946 arestas · 1504 comunidades · grafo do commit `518f8e30`
+- 17295 nós · 43946 arestas · 1504 comunidades · grafo do commit `c8b08b38`
 - comunidades maiores: App.tsx (279), badge.tsx (279), sonner (226), getCorsHeaders (212), vitest (207), react (176), ref_node_fs (159), VendorsPage.tsx (137), mod.ts (132), authenticateRequest (129), QuickCreateWizard.tsx (127), Button (125)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-07 `c8b08b3` fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)
+- 2026-12-06 `6593a06` chore(lint): baseline declara o comando do escopo ampliado (#381)
 - 2026-12-06 `518f8e3` fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)
 - 2026-12-06 `6987879` chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)
 - 2026-12-06 `78d8a82` chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `16bdeb5` docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)
 - 2026-12-05 `c89ba9e` feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)
 - 2026-12-05 `524bfa0` feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)
-- 2026-12-04 `3b5a366` feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)
-- 2026-12-04 `57fd02c` feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

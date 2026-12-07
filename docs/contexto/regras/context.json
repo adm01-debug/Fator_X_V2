@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "518f8e305edf87e629caec610654e0db0a8714e2",
+  "sha": "c8b08b389a72e8ba8a228ec697b012b632218634",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 00:51 UTC",
+  "generated_at": "2026-12-07 03:15 UTC",
   "files_total": 2328,
   "code_files": 2076,
   "code_lines": 408086
@@ -214895,10 +214895,29 @@
   }
  },
  "git": {
-  "sha": "518f8e305edf87e629caec610654e0db0a8714e2",
+  "sha": "c8b08b389a72e8ba8a228ec697b012b632218634",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c8b08b3",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)",
+    "files": [
+     "src/components/shared/OnboardingTour.tsx"
+    ]
+   },
+   {
+    "sha": "6593a06",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "chore(lint): baseline declara o comando do escopo ampliado (#381)",
+    "files": [
+     "scripts/ci/lint-suppressions-baseline.json",
+     "scripts/lint-gate.mjs"
+    ]
+   },
    {
     "sha": "518f8e3",
     "date": "2026-12-06",
@@ -216038,42 +216057,16 @@
      "src/components/agent-builder/modules/MemoryModule.tsx",
      "src/test/memoria-prob-hit.test.tsx"
     ]
-   },
-   {
-    "sha": "999f7ff",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(agent-builder): o resumo da versão do prompt para de se dizer feito por IA (#341)",
-    "files": [
-     "src/components/agent-builder/modules/PromptModule.tsx",
-     "src/test/prompt-resumo-sem-falsa-ia.test.tsx"
-    ]
-   },
-   {
-    "sha": "95f4ada",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(guardrails): o motor passa a ler a policy do agente, em vez de números fixos (#343)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "src/test/guardrails-policy-contract.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/guardrails-engine/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    14
+    13
    ],
    [
     "docs/qa/05-PROGRESSO.md",
     6
-   ],
-   [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    5
    ],
    [
     "scripts/automation.config.json",
@@ -216085,6 +216078,10 @@
    ],
    [
     ".github/workflows/guards.yml",
+    4
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
     4
    ],
    [

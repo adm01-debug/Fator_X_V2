@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "518f8e305edf87e629caec610654e0db0a8714e2",
+  "commit": "c8b08b389a72e8ba8a228ec697b012b632218634",
   "branch": "main",
-  "data_commit": "2026-12-06T21:47:17-03:00",
+  "data_commit": "2026-12-07T00:04:21-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c8b08b3",
+    "data": "2026-12-07",
+    "assunto": "fix(a11y): a dica do tour de onboarding passa a ter contraste AA nos dois temas (#383)"
+   },
+   {
+    "sha": "6593a06",
+    "data": "2026-12-06",
+    "assunto": "chore(lint): baseline declara o comando do escopo ampliado (#381)"
+   },
    {
     "sha": "518f8e3",
     "data": "2026-12-06",
@@ -121,19 +131,9 @@
     "sha": "fcce3ed",
     "data": "2026-12-03",
     "assunto": "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)"
-   },
-   {
-    "sha": "9999556",
-    "data": "2026-12-03",
-    "assunto": "feat(rbac): as 8 rotas de alto risco passam a exigir permissão (#335)"
-   },
-   {
-    "sha": "d2f6c2a",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)"
    }
   ],
-  "arquivos_mudados_7d": 774,
+  "arquivos_mudados_7d": 775,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -156,11 +156,11 @@
     "mudancas": 23
    },
    {
-    "pasta": "src/components/agents",
-    "mudancas": 21
+    "pasta": "src/components/shared",
+    "mudancas": 22
    },
    {
-    "pasta": "src/components/shared",
+    "pasta": "src/components/agents",
     "mudancas": 21
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 251
+    "commits": 253
    },
    {
     "autor": "dependabot[bot]",
