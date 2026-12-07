@@ -9,8 +9,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { Button } from '@/components/ui/button';
 import { LeadScoreBadge } from './LeadScoreBadge';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, Plus } from 'lucide-react';
 import { formatCurrency, type CrmDeal, type CrmStage } from '@/services/crmService';
 
 interface DealsTableProps {
@@ -64,49 +65,59 @@ export function DealsTable({ deals, stages, isLoading, onSelect, onCreate }: Dea
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Negócio</TableHead>
-            <TableHead>Estágio</TableHead>
-            <TableHead className="text-right">Valor</TableHead>
-            <TableHead>Situação</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead>Fechamento previsto</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {deals.map((deal) => (
-            <TableRow
-              key={deal.id}
-              className="cursor-pointer"
-              onClick={() => onSelect?.(deal)}
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') onSelect?.(deal);
-              }}
-            >
-              <TableCell className="font-medium">{deal.title}</TableCell>
-              <TableCell className="text-muted-foreground">
-                {deal.stage_id ? (stageName.get(deal.stage_id) ?? '—') : '—'}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatCurrency(deal.amount, deal.currency)}
-              </TableCell>
-              <TableCell>
-                <Badge variant={STATUS_VARIANT[deal.status]}>{STATUS_LABEL[deal.status]}</Badge>
-              </TableCell>
-              <TableCell>
-                <LeadScoreBadge score={deal.lead_score} scoreReason={deal.score_reason} />
-              </TableCell>
-              <TableCell className="text-muted-foreground">
-                {formatDate(deal.expected_close_at)}
-              </TableCell>
+    <div className="space-y-2">
+      {onCreate && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={onCreate} className="gap-2">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Novo negócio
+          </Button>
+        </div>
+      )}
+      <div className="rounded-lg border border-border overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Negócio</TableHead>
+              <TableHead>Estágio</TableHead>
+              <TableHead className="text-right">Valor</TableHead>
+              <TableHead>Situação</TableHead>
+              <TableHead>Score</TableHead>
+              <TableHead>Fechamento previsto</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {deals.map((deal) => (
+              <TableRow
+                key={deal.id}
+                className="cursor-pointer"
+                onClick={() => onSelect?.(deal)}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') onSelect?.(deal);
+                }}
+              >
+                <TableCell className="font-medium">{deal.title}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {deal.stage_id ? (stageName.get(deal.stage_id) ?? '—') : '—'}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatCurrency(deal.amount, deal.currency)}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={STATUS_VARIANT[deal.status]}>{STATUS_LABEL[deal.status]}</Badge>
+                </TableCell>
+                <TableCell>
+                  <LeadScoreBadge score={deal.lead_score} scoreReason={deal.score_reason} />
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {formatDate(deal.expected_close_at)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
