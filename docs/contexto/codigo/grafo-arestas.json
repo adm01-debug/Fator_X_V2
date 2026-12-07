@@ -5030,6 +5030,8 @@
   "src/pages/DashboardPage.tsx": [
    "src/components/automation/AutomationOverviewWidget.tsx",
    "src/components/dashboard/ActivityFeed.tsx",
+   "src/components/dashboard/BudgetWidget.tsx",
+   "src/components/dashboard/CostAnomalyWidget.tsx",
    "src/components/dashboard/DashboardAlerts.tsx",
    "src/components/dashboard/DashboardInsight.tsx",
    "src/components/dashboard/DateRangePicker.tsx",

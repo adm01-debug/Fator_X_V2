@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9ee243adff27d55b3b96b149c48c53d35f31ebc1",
+  "commit": "d492670a809c17b01388f832018b8185be9251a4",
   "branch": "main",
-  "data_commit": "2026-12-07T02:01:29-03:00",
+  "data_commit": "2026-12-07T02:04:28-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d492670",
+    "data": "2026-12-07",
+    "assunto": "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)"
+   },
+   {
+    "sha": "befc7a6",
+    "data": "2026-12-07",
+    "assunto": "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)"
+   },
    {
     "sha": "9ee243a",
     "data": "2026-12-07",
@@ -121,19 +131,9 @@
     "sha": "c89ba9e",
     "data": "2026-12-05",
     "assunto": "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)"
-   },
-   {
-    "sha": "524bfa0",
-    "data": "2026-12-05",
-    "assunto": "feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)"
-   },
-   {
-    "sha": "3b5a366",
-    "data": "2026-12-04",
-    "assunto": "feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)"
    }
   ],
-  "arquivos_mudados_7d": 782,
+  "arquivos_mudados_7d": 787,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -148,6 +148,10 @@
     "mudancas": 29
    },
    {
+    "pasta": "src/components/agents",
+    "mudancas": 27
+   },
+   {
     "pasta": "package-lock.json",
     "mudancas": 26
    },
@@ -157,11 +161,7 @@
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 22
-   },
-   {
-    "pasta": "src/components/agents",
-    "mudancas": 21
+    "mudancas": 23
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 264
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2327,
-  "arquivos_codigo": 1664,
-  "linhas_codigo": 360785,
+  "arquivos_total": 2328,
+  "arquivos_codigo": 1665,
+  "linhas_codigo": 360845,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 406,
+  "testes": 407,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -500,7 +500,7 @@
   },
   "src/components": {
    "arquivos": 565,
-   "linhas": 108497
+   "linhas": 108489
   },
   "src/config": {
    "arquivos": 10,
@@ -536,7 +536,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55480
+   "linhas": 55484
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -551,8 +551,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 340,
-   "linhas": 43291
+   "arquivos": 341,
+   "linhas": 43355
   },
   "src/tests": {
    "arquivos": 2,
@@ -678,7 +678,7 @@
   },
   {
    "arquivo": "src/components/agents/traces/ExecutionTimeline.tsx",
-   "linhas": 895
+   "linhas": 893
   },
   {
    "arquivo": "src/pages/SkillHarvestPage.tsx",
@@ -1051,8 +1051,6 @@
    "src/components/agents/AgentCardGrid.tsx",
    "src/components/agents/detail/SLOPanel.tsx",
    "src/components/agents/wizard/WizardStepComponents.tsx",
-   "src/components/dashboard/BudgetWidget.tsx",
-   "src/components/dashboard/CostAnomalyWidget.tsx",
    "src/components/datahub/DataHubStats.tsx",
    "src/components/datahub/RecordFieldRenderers.tsx",
    "src/components/sandbox/SandboxConfigTab.tsx",

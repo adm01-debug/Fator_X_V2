@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9ee243adff27d55b3b96b149c48c53d35f31ebc1",
+  "sha": "d492670a809c17b01388f832018b8185be9251a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 05:14 UTC",
-  "files_total": 2333,
-  "code_files": 2081,
-  "code_lines": 408443
+  "generated_at": "2026-12-07 05:26 UTC",
+  "files_total": 2334,
+  "code_files": 2082,
+  "code_lines": 408503
  },
  "version": "1.3.2",
- "facts_hash": "6e2d97d5b14c6105",
+ "facts_hash": "8f9f6c6f271ee098",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 823,
-   ".tsx": 749,
+   ".tsx": 750,
    ".sql": 417,
    ".mjs": 80,
    ".js": 5,
@@ -59093,11 +59093,15 @@
     "tables_transitive": [
      "agent_traces",
      "agent_usage",
+     "agent_versions",
      "agents",
      "alerts",
      "api_keys",
      "audit_log",
      "audit_log_safe",
+     "budget_events",
+     "cost_alerts",
+     "cost_baselines",
      "credential_audit_logs",
      "credential_vault",
      "cron_schedule_executions",
@@ -59113,6 +59117,7 @@
      "security_alerts",
      "security_events",
      "user_roles",
+     "workspace_budgets",
      "workspace_members",
      "workspace_secrets",
      "workspaces"
@@ -59122,17 +59127,24 @@
      "notification-sender"
     ],
     "rpc_transitive": [
+     "acknowledge_cost_alert",
      "check_auth_security",
+     "check_budget",
+     "compute_cost_baselines",
+     "detect_cost_anomalies",
+     "enforce_budget",
+     "get_current_spend",
      "get_masked_secrets",
      "get_my_2fa_status",
      "is_user_locked_out",
      "record_auth_attempt",
      "registrar_evento_seguranca",
+     "reset_workspace_budget",
      "vault_create_credential",
      "vault_read_credential",
      "vault_update_credential"
     ],
-    "deps_count": 68
+    "deps_count": 77
    },
    {
     "path": "",
@@ -66153,7 +66165,7 @@
   {
    "module": "src/components",
    "files": 565,
-   "lines": 108497,
+   "lines": 108489,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66817,7 +66829,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55480,
+   "lines": 55484,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67399,8 +67411,8 @@
   },
   {
    "module": "src/test",
-   "files": 340,
-   "lines": 43291,
+   "files": 341,
+   "lines": 43355,
    "tables": [
     "chunks",
     "documents",
@@ -115782,6 +115794,22 @@
    {
     "file": "src/test/curation-realtime.test.ts",
     "name": "preserva as invariantes sob payload arbitrário"
+   },
+   {
+    "file": "src/test/dashboard-widgets-orcamento.test.tsx",
+    "name": "widgets do dashboard que estavam sem montagem"
+   },
+   {
+    "file": "src/test/dashboard-widgets-orcamento.test.tsx",
+    "name": "orçamento não configurado mostra o estado vazio em vez de zero dólar"
+   },
+   {
+    "file": "src/test/dashboard-widgets-orcamento.test.tsx",
+    "name": "orçamento configurado mostra gasto, limite e percentual reais"
+   },
+   {
+    "file": "src/test/dashboard-widgets-orcamento.test.tsx",
+    "name": "anomalia de custo mostra a contagem de alertas ativos e não "
    },
    {
     "file": "src/test/datahub-service.test.ts",
@@ -164357,7 +164385,7 @@
   },
   "src/components/agents/detail/RestorePresetMenu.tsx": {
    "path": "src/components/agents/detail/RestorePresetMenu.tsx",
-   "lines": 309,
+   "lines": 308,
    "exports": [
     "function RestorePresetMenu"
    ],
@@ -164416,7 +164444,7 @@
   },
   "src/components/agents/detail/SLOViolationTimeline.tsx": {
    "path": "src/components/agents/detail/SLOViolationTimeline.tsx",
-   "lines": 226,
+   "lines": 225,
    "exports": [
     "type ViolationKind",
     "function SLOViolationTimeline"
@@ -164785,7 +164813,7 @@
   },
   "src/components/agents/traces/ClearFiltersConfirm.tsx": {
    "path": "src/components/agents/traces/ClearFiltersConfirm.tsx",
-   "lines": 122,
+   "lines": 121,
    "exports": [
     "function shouldSkipClearConfirm",
     "function setSkipClearConfirm",
@@ -164802,7 +164830,7 @@
   },
   "src/components/agents/traces/ClearFiltersToast.tsx": {
    "path": "src/components/agents/traces/ClearFiltersToast.tsx",
-   "lines": 94,
+   "lines": 93,
    "exports": [
     "interface ClearedField",
     "function ClearFiltersToast"
@@ -164900,11 +164928,11 @@
   },
   "src/components/agents/traces/ExecutionTimeline.tsx": {
    "path": "src/components/agents/traces/ExecutionTimeline.tsx",
-   "lines": 895,
+   "lines": 893,
    "exports": [
     "function ExecutionTimeline"
    ],
-   "doc": "eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/aria-activedescendant-has-tabindex -- composite keyboard-navigable timeline widget; tracked for dedicated a11y pass"
+   "doc": "eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- composite keyboard-navigable timeline widget; tracked for dedicated a11y pass"
   },
   "src/components/agents/traces/ReplayDialog.tsx": {
    "path": "src/components/agents/traces/ReplayDialog.tsx",
@@ -165114,7 +165142,7 @@
   },
   "src/components/agents/versioning/TimelineRangeFilter.tsx": {
    "path": "src/components/agents/versioning/TimelineRangeFilter.tsx",
-   "lines": 377,
+   "lines": 375,
    "exports": [
     "type RangeMode",
     "interface TimelineRange",
@@ -170250,7 +170278,6 @@
    "exports": [
     "function OnboardingTour"
    ],
-   "doc": "eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; intentional interaction on semantic element ; decorative wrapper / click-through container; tracked for dedicated a11y pass",
    "temporal": [
     "const t = setTimeout(() => setVisible(true), 1200);"
    ]
@@ -178895,7 +178922,7 @@
   },
   "src/pages/AgentArenaPage.tsx": {
    "path": "src/pages/AgentArenaPage.tsx",
-   "lines": 363,
+   "lines": 362,
    "exports": [
     "function AgentArenaPage"
    ],
@@ -180411,7 +180438,7 @@
   },
   "src/pages/DashboardPage.tsx": {
    "path": "src/pages/DashboardPage.tsx",
-   "lines": 523,
+   "lines": 531,
    "exports": [
     "function DashboardPage"
    ],
@@ -181420,7 +181447,7 @@
   },
   "src/pages/NLPPipelinePage.tsx": {
    "path": "src/pages/NLPPipelinePage.tsx",
-   "lines": 261,
+   "lines": 260,
    "exports": [
     "function NLPPipelinePage"
    ],
@@ -181936,7 +181963,7 @@
   },
   "src/pages/PublicForumPage.tsx": {
    "path": "src/pages/PublicForumPage.tsx",
-   "lines": 332,
+   "lines": 330,
    "exports": [
     "function PublicForumPage"
    ],
@@ -197226,6 +197253,21 @@
     "restauração (deleted_at volta a null) dispara nos dois filtros",
     "shouldRefreshCurationFeed — 600 cenários aleatórios",
     "preserva as invariantes sob payload arbitrário"
+   ]
+  },
+  "src/test/dashboard-widgets-orcamento.test.tsx": {
+   "path": "src/test/dashboard-widgets-orcamento.test.tsx",
+   "lines": 64,
+   "is_test": true,
+   "rule_comments": [
+    "Estes três testes prendem a montagem e o conteúdo que o negócio espera ver."
+   ],
+   "doc": "Os widgets de orçamento e de anomalia de custo existiam completos em `src/components/dashboard/`, com serviço real e destino já roteado, mas nunca foram montados em lugar nenhum — ficavam invisíveis para o usuário. Estes três testes prendem a montagem e o conteúdo que o negócio espera ver.",
+   "tests": [
+    "widgets do dashboard que estavam sem montagem",
+    "orçamento não configurado mostra o estado vazio em vez de zero dólar",
+    "orçamento configurado mostra gasto, limite e percentual reais",
+    "anomalia de custo mostra a contagem de alertas ativos e não "
    ]
   },
   "src/test/datahub-service.test.ts": {
@@ -215078,10 +215120,39 @@
   }
  },
  "git": {
-  "sha": "9ee243adff27d55b3b96b149c48c53d35f31ebc1",
+  "sha": "d492670a809c17b01388f832018b8185be9251a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "d492670",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)",
+    "files": [
+     "src/pages/DashboardPage.tsx",
+     "src/test/dashboard-widgets-orcamento.test.tsx"
+    ]
+   },
+   {
+    "sha": "befc7a6",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/components/agents/detail/RestorePresetMenu.tsx",
+     "src/components/agents/detail/SLOViolationTimeline.tsx",
+     "src/components/agents/traces/ClearFiltersConfirm.tsx",
+     "src/components/agents/traces/ClearFiltersToast.tsx",
+     "src/components/agents/traces/ExecutionTimeline.tsx",
+     "src/components/agents/versioning/TimelineRangeFilter.tsx",
+     "src/components/shared/OnboardingTour.tsx",
+     "src/pages/AgentArenaPage.tsx",
+     "src/pages/NLPPipelinePage.tsx",
+     "src/pages/PublicForumPage.tsx"
+    ]
+   },
    {
     "sha": "9ee243a",
     "date": "2026-12-07",
@@ -216228,57 +216299,32 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/a2a-server/index.ts"
     ]
-   },
-   {
-    "sha": "adf3eb2",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/agent-conversational-builder/index.ts",
-     "supabase/functions/kb-translate-article/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/functions/visual-search/index.ts"
-    ]
-   },
-   {
-    "sha": "f3d1d1f",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): slack-dlq-retry limita o usuário à fila do próprio workspace (#318)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/slack-dlq-retry/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    12
+    10
    ],
    [
     "docs/qa/05-PROGRESSO.md",
     7
    ],
    [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    5
-   ],
-   [
-    "supabase/functions/llm-gateway/index.ts",
-    5
-   ],
-   [
     ".github/workflows/guards.yml",
     5
    ],
    [
+    "supabase/functions/llm-gateway/index.ts",
+    4
+   ],
+   [
     "scripts/automation.config.json",
     4
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    3
    ],
    [
     "src/integrations/supabase/types.ts",

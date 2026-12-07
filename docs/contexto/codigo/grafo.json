@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1258,
- "arestas": 5501,
+ "arestas": 5503,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -184,8 +184,6 @@
   "src/components/agents/detail/SLOPanel.tsx",
   "src/components/agents/wizard/WizardStepComponents.tsx",
   "src/components/automation/index.ts",
-  "src/components/dashboard/BudgetWidget.tsx",
-  "src/components/dashboard/CostAnomalyWidget.tsx",
   "src/components/datahub/DataHubStats.tsx",
   "src/components/datahub/RecordFieldRenderers.tsx",
   "src/components/sandbox/SandboxConfigTab.tsx",

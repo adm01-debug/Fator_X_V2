@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 670,
- "orfaos": 34,
+ "orfaos": 32,
  "nomes_duplicados": {
   "AddressCard": [
    "src/components/datahub/RecordFieldRenderers.tsx",
@@ -1225,7 +1225,7 @@
     "RestorePresetMenu"
    ],
    "export_default": null,
-   "linhas": 309,
+   "linhas": 308,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1324,7 +1324,7 @@
     "ViolationKind"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 225,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1443,7 +1443,7 @@
     "ClearFiltersConfirm"
    ],
    "export_default": null,
-   "linhas": 122,
+   "linhas": 121,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1458,7 +1458,7 @@
     "ClearedField"
    ],
    "export_default": null,
-   "linhas": 94,
+   "linhas": 93,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1516,7 +1516,7 @@
     "ExecutionTimeline"
    ],
    "export_default": null,
-   "linhas": 895,
+   "linhas": 893,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -1709,7 +1709,7 @@
     "TimelineRangeFilter"
    ],
    "export_default": null,
-   "linhas": 377,
+   "linhas": 375,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -2991,8 +2991,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/dashboard/CostAnomalyWidget.tsx",
@@ -3005,8 +3005,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/dashboard/DashboardAlerts.tsx",
@@ -8357,7 +8357,7 @@
     "AgentArenaPage"
    ],
    "export_default": "AgentArenaPage",
-   "linhas": 363,
+   "linhas": 362,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -9045,7 +9045,7 @@
     "DashboardPage"
    ],
    "export_default": "DashboardPage",
-   "linhas": 523,
+   "linhas": 531,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -9564,7 +9564,7 @@
     "NLPPipelinePage"
    ],
    "export_default": "NLPPipelinePage",
-   "linhas": 261,
+   "linhas": 260,
    "dominio": "pages",
    "hooks_locais": [
     "useNLPAnalysis"
@@ -9839,7 +9839,7 @@
     "PublicForumPage"
    ],
    "export_default": "PublicForumPage",
-   "linhas": 332,
+   "linhas": 330,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"

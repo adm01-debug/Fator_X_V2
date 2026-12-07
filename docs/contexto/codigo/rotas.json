@@ -25,6 +25,8 @@
    "redireciona": null,
    "hooks": [
     "useAccessGuard",
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useAutomationDashboard",
     "useCallback",
@@ -33,6 +35,7 @@
     "useCurrentWorkspace",
     "useEffect",
     "useId",
+    "useInvalidate",
     "useMemo",
     "useNavigate",
     "useQuery",
@@ -40,16 +43,23 @@
     "useRBAC",
     "useRef",
     "useState",
-    "useToast"
+    "useToast",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
     "useAccessGuard",
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useAutomationDashboard",
     "useChartDimensions",
     "useCurrentWorkspace",
+    "useInvalidate",
     "useRBAC",
-    "useToast"
+    "useToast",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
     "agent_traces",
@@ -60,6 +70,9 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
+    "budget_events",
+    "cost_alerts",
+    "cost_baselines",
     "credential_audit_logs",
     "credential_vault",
     "cron_schedule_executions",
@@ -77,17 +90,25 @@
     "trace_events",
     "usage_records",
     "user_roles",
+    "workspace_budgets",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
    ],
    "rpcs": [
+    "acknowledge_cost_alert",
     "check_auth_security",
+    "check_budget",
+    "compute_cost_baselines",
+    "detect_cost_anomalies",
+    "enforce_budget",
+    "get_current_spend",
     "get_masked_secrets",
     "get_my_2fa_status",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca",
+    "reset_workspace_budget",
     "vault_create_credential",
     "vault_read_credential",
     "vault_update_credential"
@@ -106,7 +127,7 @@
     "button",
     "workspace_admin"
    ],
-   "arquivos_puxados": 74
+   "arquivos_puxados": 80
   },
   {
    "protegida": false,

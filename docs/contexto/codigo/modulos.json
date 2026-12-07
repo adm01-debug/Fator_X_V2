@@ -688,7 +688,7 @@
    "modulo": "components/agents",
    "arquivos": 104,
    "testes": 3,
-   "linhas": 30250,
+   "linhas": 30242,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2453,7 +2453,6 @@
     "manager",
     "navigation",
     "option",
-    "presentation",
     "progressbar",
     "purchasing",
     "radio",
@@ -3552,7 +3551,6 @@
     "assistant",
     "button",
     "dialog",
-    "presentation",
     "status",
     "toolbar",
     "user"
@@ -5974,7 +5972,7 @@
    "modulo": "pages",
    "arquivos": 139,
    "testes": 0,
-   "linhas": 55480,
+   "linhas": 55484,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -7948,7 +7946,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 340,
+   "testes": 341,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
