@@ -42,6 +42,10 @@ on:
       # `bundle-budget.json` é a fonte do job `segredos` e do guard de bundle: PR que só
       # mexe nele não casava com nenhum padrão e ficava travado sem os required checks.
       - 'bundle-budget.json'
+      # `inventario/**` é escrito só pela rotina semanal de inventário. Sem ele aqui, a PR
+      # gerada por essa rotina toca apenas `inventario/` e nasce impossível de mergear:
+      # os jobs deste arquivo nunca são criados e o ruleset exige os quatro.
+      - 'inventario/**'
   push:
     branches: [main]
     paths:
