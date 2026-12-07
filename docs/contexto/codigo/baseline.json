@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3c6a6ba0c0373499aff3829818570a5df8717b9e",
+  "commit": "54840e9c8660a25eb437b1677ccefb361ab7c162",
   "branch": "main",
-  "data_commit": "2026-12-07T00:23:59-03:00",
+  "data_commit": "2026-12-07T01:06:38-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "54840e9",
+    "data": "2026-12-07",
+    "assunto": "chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)"
+   },
    {
     "sha": "3c6a6ba",
     "data": "2026-12-07",
@@ -126,11 +131,6 @@
     "sha": "c5faa11",
     "data": "2026-12-03",
     "assunto": "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)"
-   },
-   {
-    "sha": "adf3eb2",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): identidade e orcamento nas 4 edges de IA restantes (#304)"
    }
   ],
   "arquivos_mudados_7d": 777,
@@ -140,12 +140,12 @@
     "mudancas": 70
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 28
+    "pasta": "src/components/agent-builder",
+    "mudancas": 30
    },
    {
-    "pasta": "src/components/agent-builder",
-    "mudancas": 27
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 28
    },
    {
     "pasta": "package-lock.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 258
+    "commits": 259
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2324,
   "arquivos_codigo": 1662,
-  "linhas_codigo": 360589,
+  "linhas_codigo": 360581,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -500,7 +500,7 @@
   },
   "src/components": {
    "arquivos": 565,
-   "linhas": 108514
+   "linhas": 108506
   },
   "src/config": {
    "arquivos": 10,

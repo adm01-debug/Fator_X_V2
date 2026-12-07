@@ -415,7 +415,7 @@
     "IdentityModule"
    ],
    "export_default": null,
-   "linhas": 360,
+   "linhas": 359,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -531,7 +531,7 @@
     "RAGModule"
    ],
    "export_default": null,
-   "linhas": 517,
+   "linhas": 515,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"
@@ -629,7 +629,7 @@
     "ToolsModule"
    ],
    "export_default": null,
-   "linhas": 475,
+   "linhas": 470,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3c6a6ba0c0373499aff3829818570a5df8717b9e",
+  "sha": "54840e9c8660a25eb437b1677ccefb361ab7c162",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 03:35 UTC",
+  "generated_at": "2026-12-07 04:10 UTC",
   "files_total": 2330,
   "code_files": 2078,
-  "code_lines": 408142
+  "code_lines": 408134
  },
  "version": "1.3.2",
- "facts_hash": "aad4669702a3cba4",
+ "facts_hash": "ca801772b405fd7d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66076,7 +66076,7 @@
   {
    "module": "src/components",
    "files": 565,
-   "lines": 108514,
+   "lines": 108506,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -163227,7 +163227,7 @@
   },
   "src/components/agent-builder/modules/IdentityModule.tsx": {
    "path": "src/components/agent-builder/modules/IdentityModule.tsx",
-   "lines": 360,
+   "lines": 359,
    "exports": [
     "function IdentityModule"
    ],
@@ -163353,7 +163353,7 @@
   },
   "src/components/agent-builder/modules/RAGModule.tsx": {
    "path": "src/components/agent-builder/modules/RAGModule.tsx",
-   "lines": 517,
+   "lines": 515,
    "exports": [
     "function RAGModule"
    ],
@@ -163482,7 +163482,7 @@
   },
   "src/components/agent-builder/modules/ToolsModule.tsx": {
    "path": "src/components/agent-builder/modules/ToolsModule.tsx",
-   "lines": 475,
+   "lines": 470,
    "exports": [
     "function ToolsModule"
    ],
@@ -214912,10 +214912,21 @@
   }
  },
  "git": {
-  "sha": "3c6a6ba0c0373499aff3829818570a5df8717b9e",
+  "sha": "54840e9c8660a25eb437b1677ccefb361ab7c162",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "54840e9",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)",
+    "files": [
+     "src/components/agent-builder/modules/IdentityModule.tsx",
+     "src/components/agent-builder/modules/RAGModule.tsx",
+     "src/components/agent-builder/modules/ToolsModule.tsx"
+    ]
+   },
    {
     "sha": "3c6a6ba",
     "date": "2026-12-07",
@@ -216060,18 +216071,6 @@
     "files": [
      "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql"
     ]
-   },
-   {
-    "sha": "fcce3ed",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(multi-inquilino): os três pontos que resolviam workspace sem olhar o usuário (#358)",
-    "files": [
-     "src/hooks/useCurrentWorkspace.ts",
-     "src/services/knowledgeService.ts",
-     "src/services/monitoringService.ts",
-     "src/test/workspace-sem-filtro-usuario.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216098,6 +216097,14 @@
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
     4
+   ],
+   [
+    "src/components/agent-builder/modules/RAGModule.tsx",
+    3
+   ],
+   [
+    "src/components/agent-builder/modules/ToolsModule.tsx",
+    3
    ],
    [
     "supabase/functions/datahub-query/index.ts",
@@ -216128,19 +216135,11 @@
     3
    ],
    [
-    "src/services/knowledgeService.ts",
-    3
-   ],
-   [
     ".github/workflows/ci.yml",
     3
    ],
    [
     "src/services/cronSchedulerService.ts",
-    3
-   ],
-   [
-    "src/services/monitoringService.ts",
     3
    ],
    [
@@ -216152,7 +216151,7 @@
     3
    ],
    [
-    ".github/workflows/edge-deploy.yml",
+    "src/components/agent-builder/modules/IdentityModule.tsx",
     2
    ]
   ]
