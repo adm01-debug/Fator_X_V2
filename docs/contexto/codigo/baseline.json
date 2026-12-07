@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "09bfbb74aa5597c945b33484e2dcc40151bef868",
+  "commit": "63ba31809580a4674f16eb0743578df495af9d3a",
   "branch": "main",
-  "data_commit": "2026-12-07T11:20:38-03:00",
+  "data_commit": "2026-12-07T11:46:00-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "63ba318",
+    "data": "2026-12-07",
+    "assunto": "chore: inventario do estado real [auto] (#403)"
+   },
    {
     "sha": "09bfbb7",
     "data": "2026-12-07",
@@ -126,14 +131,9 @@
     "sha": "54840e9",
     "data": "2026-12-07",
     "assunto": "chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)"
-   },
-   {
-    "sha": "3c6a6ba",
-    "data": "2026-12-07",
-    "assunto": "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)"
    }
   ],
-  "arquivos_mudados_7d": 826,
+  "arquivos_mudados_7d": 827,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -234,10 +234,6 @@
     "mudancas": 12
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 10
-   },
-   {
     "arquivo": "src/App.tsx",
     "mudancas": 10
    },
@@ -246,23 +242,11 @@
     "mudancas": 9
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 8
    },
    {
@@ -274,6 +258,18 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 7
    },
@@ -282,30 +278,38 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/rag-ingest/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/rag-rerank/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/visual-search/index.ts",
+    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
     "mudancas": 7
    },
    {
     "arquivo": ".env.example",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/use2FA.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/FineTuningPage.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/services/fineTuningService.ts",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 272
+    "commits": 271
    },
    {
     "autor": "dependabot[bot]",
     "commits": 28
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 1
    }
   ]
  },
