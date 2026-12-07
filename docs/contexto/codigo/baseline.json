@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "889b29cb94fb0610a85e6dfa106c1dd40c4f12ac",
+  "commit": "dd0b03c12f01777b81dcde39147169e15ab5eb69",
   "branch": "main",
-  "data_commit": "2026-12-07T09:26:38-03:00",
+  "data_commit": "2026-12-07T09:28:53-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "dd0b03c",
+    "data": "2026-12-07",
+    "assunto": "feat(crm): recalcular score de um negócio direto na lista (#408)"
+   },
    {
     "sha": "889b29c",
     "data": "2026-12-07",
@@ -126,11 +131,6 @@
     "sha": "78d8a82",
     "data": "2026-12-06",
     "assunto": "chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)"
-   },
-   {
-    "sha": "712d2df",
-    "data": "2026-12-06",
-    "assunto": "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)"
    }
   ],
   "arquivos_mudados_7d": 820,
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
+    "mudancas": 26
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 272
+    "commits": 273
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2326,
   "arquivos_codigo": 1663,
-  "linhas_codigo": 360859,
+  "linhas_codigo": 361112,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -500,7 +500,7 @@
   },
   "src/components": {
    "arquivos": 560,
-   "linhas": 108142
+   "linhas": 108183
   },
   "src/config": {
    "arquivos": 10,
@@ -536,7 +536,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55543
+   "linhas": 55574
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -544,7 +544,7 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35778
+   "linhas": 35881
   },
   "src/stores": {
    "arquivos": 12,
@@ -552,7 +552,7 @@
   },
   "src/test": {
    "arquivos": 344,
-   "linhas": 43582
+   "linhas": 43660
   },
   "src/tests": {
    "arquivos": 2,

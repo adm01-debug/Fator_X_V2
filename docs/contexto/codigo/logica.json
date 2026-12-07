@@ -5659,6 +5659,7 @@
    "camada": "services",
    "exports": [
     "DEFAULT_ICP_INPUT",
+    "DealRescoreOutcome",
     "IcpProfile",
     "LeadSignals",
     "LeadTier",
@@ -5672,12 +5673,13 @@
     "normalizeTerm",
     "parseSizeBand",
     "persistDealScore",
+    "rescoreDeal",
     "rescoreOpenDeals",
     "scoreLead",
     "updateIcpProfile"
    ],
    "export_default": null,
-   "linhas": 587,
+   "linhas": 690,
    "tabelas": [
     "crm_activities",
     "crm_companies",
@@ -5761,10 +5763,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_modulos": [
     "components/crm",
-    "pages"
+    "pages",
+    "services"
    ],
    "coberto_por_testes": 1,
    "orfao": false

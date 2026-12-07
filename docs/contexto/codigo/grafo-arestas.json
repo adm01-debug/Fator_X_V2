@@ -6489,7 +6489,8 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/supabaseExtended.ts",
+   "src/services/crmService.ts"
   ],
   "src/services/crmService.ts": [
    "src/integrations/supabase/externalClient.ts",

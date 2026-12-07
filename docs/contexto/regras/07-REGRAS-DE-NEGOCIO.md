@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `889b29cb94` · branch `main` · 2026-12-07 12:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dd0b03c12f` · branch `main` · 2026-12-07 12:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3751,8 +3751,10 @@ _nenhum item encontrado_
 | 200 | `src/services/crmCadenceService.ts` |
 | 2000 | `src/services/crmCadenceService.ts` |
 | 5000 | `src/services/crmCadenceService.ts` |
+| 1 | `src/services/crmScoringService.ts` |
 | 10000 | `src/services/crmScoringService.ts` |
 | 2000 | `src/services/crmScoringService.ts` |
+| 500 | `src/services/crmScoringService.ts` |
 | 5000 | `src/services/crmScoringService.ts` |
 | 1000 | `src/services/cronSchedulerService.ts` |
 | 200 | `src/services/documentIngestionService.ts` |
@@ -4124,7 +4126,7 @@ _nenhum item encontrado_
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Nenhuma skill registrada — hidrate do banco primeiro | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | ${rejected.length} skill(s) não entraram neste lote | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| … +613 linhas — lista completa em `context.json` | |
+| … +615 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4163,7 +4165,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3975 testes em 367 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3980 testes em 367 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4172,8 +4174,8 @@ _nenhum item encontrado_
 | `src/tests/automation-services.test.ts` | 80 | CronSchedulerService · parseCronExpression · deve parsear expressão a cada minuto · deve parsear expressão a cada 5 minutos … |
 | `src/tests/nexus-complete-test-suite.test.ts` | 74 | A. Exports Validation · cronSchedulerService: 10 presets + core functions · webhookTriggerService: 6 templates + HMAC + transform · retryEngineService: 6 presets + retry + circuit breaker … |
 | `src/test/template-skill-links-restore-all.test.ts` | 56 | groupRemovalsByTemplate · ignora vínculos ativos e agrupa apenas remoções · deduplica a mesma skill repetida em dias diferentes · descarta ids vazios ou só com espaços … |
+| `src/test/crm-scoring-service.test.ts` | 53 | normalizeTerm · remove acentos e caixa · apara espaços nas bordas · parseSizeBand … |
 | `src/test/validations.test.ts` | 49 | agentIdentitySchema · validates a correct identity · rejects short name · rejects short mission … |
-| `src/test/crm-scoring-service.test.ts` | 48 | normalizeTerm · remove acentos e caixa · apara espaços nas bordas · parseSizeBand … |
 | `src/test/progressive-skill-loader.test.ts` | 44 | progressiveSkillLoader — registry CRUD · registerSkill + getSkill round trip · registerSkills registers multiple at once · getAllSkills returns all registered skills … |
 | `src/test/agent-handoff.test.ts` | 38 | agentHandoffService — evaluateHandoffRules · filters out disabled rules · sorts matching rules by priority descending · returns empty when no rules match … |
 | `src/test/notification-and-middleware.test.ts` | 38 | notificationEngineService — acesso a dados · markAllRead escopa por canal in_app, destinatário e status pendentes · markAllRead devolve 0 quando não há nada pendente · markAllRead propaga erro em vez de fingir que zerou o badge … |
@@ -4733,6 +4735,9 @@ _nenhum item encontrado_
 | * Sem `PageHeader`: o titulo e o botao "Nova Regra" sao da secao da aba, nao da pagina. | `src/components/automation/AutomationRulesPanel.tsx` |
 | * DealDialog — criar, editar, mover de estágio e excluir negócio. | `src/components/crm/DealDialog.tsx` |
 | Reabrir o diálogo sempre parte do estado real do negócio (ou em branco). | `src/components/crm/DealDialog.tsx` |
+| * Recalcula o score de um único negócio (o card que acabou de mudar). */ | `src/components/crm/DealsTable.tsx` |
+| * Id do negócio cujo score está sendo recalculado, para o spinner da linha. */ | `src/components/crm/DealsTable.tsx` |
+| A linha inteira abre o negócio; sem isto, recalcular abriria o modal. | `src/components/crm/DealsTable.tsx` |
 | * Budget Widget — Dashboard summary card showing current spend vs limit. | `src/components/dashboard/BudgetWidget.tsx` |
 | Consulta falhou: a fila crítica não pode desaparecer em silêncio como se | `src/components/deployments/ApprovalQueuePanel.tsx` |
 | preserva erros existentes + atualiza apenas para o campo alterado | `src/components/oracle/ResearchSettingsDialog.tsx` |
@@ -4956,7 +4961,4 @@ _nenhum item encontrado_
 | * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
 | Hoje escrevemos apenas o caminho linear (cada mensagem aponta | `src/services/chatThreadService.ts` |
 | - Todo IO é defensivo: falha de rede nunca derruba a UI, apenas | `src/services/chatThreadService.ts` |
-| * Chave legada do localStorage, usada apenas na migração única. */ | `src/services/chatThreadService.ts` |
-| * Executa no máximo uma vez por navegador (flag em localStorage) e | `src/services/chatThreadService.ts` |
-| ').order('code').limit(GRC_PAGE_SIZE); | `src/services/complianceService.ts` |
-| … +302 linhas — lista completa em `context.json` | |
+| … +308 linhas — lista completa em `context.json` | |

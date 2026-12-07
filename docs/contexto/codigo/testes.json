@@ -1167,11 +1167,11 @@
   {
    "arquivo": "src/test/crm-scoring-service.test.ts",
    "tipo": "unit",
-   "linhas": 454,
+   "linhas": 532,
    "testa": [
     "src/services/crmScoringService.ts"
    ],
-   "casos": 36
+   "casos": 40
   },
   {
    "arquivo": "src/test/crm-service.test.ts",

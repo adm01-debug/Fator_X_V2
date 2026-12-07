@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "889b29cb94fb0610a85e6dfa106c1dd40c4f12ac",
+  "sha": "dd0b03c12f01777b81dcde39147169e15ab5eb69",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 12:28 UTC",
+  "generated_at": "2026-12-07 12:35 UTC",
   "files_total": 2332,
   "code_files": 2080,
-  "code_lines": 408517
+  "code_lines": 408770
  },
  "version": "1.3.2",
- "facts_hash": "48ac1d090575be09",
+ "facts_hash": "38cbb4cf6063eda4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66167,7 +66167,7 @@
   {
    "module": "src/components",
    "files": 560,
-   "lines": 108142,
+   "lines": 108183,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66831,7 +66831,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55543,
+   "lines": 55574,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67024,7 +67024,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35778,
+   "lines": 35881,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67414,7 +67414,7 @@
   {
    "module": "src/test",
    "files": 344,
-   "lines": 43582,
+   "lines": 43660,
    "tables": [
     "chunks",
     "documents",
@@ -79020,6 +79020,10 @@
    },
    {
     "file": "src/pages/CrmPage.tsx",
+    "msg": "Falha ao recalcular o score"
+   },
+   {
+    "file": "src/pages/CrmPage.tsx",
     "msg": "Falha ao recalcular scores"
    },
    {
@@ -79813,6 +79817,10 @@
    {
     "file": "src/services/credentialVaultService.ts",
     "msg": "vault_create_credential nao retornou referencia"
+   },
+   {
+    "file": "src/services/crmScoringService.ts",
+    "msg": "Negócio não encontrado"
    },
    {
     "file": "src/services/cronSchedulerService.ts",
@@ -81051,6 +81059,18 @@
     "text": "Reabrir o diálogo sempre parte do estado real do negócio (ou em branco)."
    },
    {
+    "file": "src/components/crm/DealsTable.tsx",
+    "text": "* Recalcula o score de um único negócio (o card que acabou de mudar). */"
+   },
+   {
+    "file": "src/components/crm/DealsTable.tsx",
+    "text": "* Id do negócio cujo score está sendo recalculado, para o spinner da linha. */"
+   },
+   {
+    "file": "src/components/crm/DealsTable.tsx",
+    "text": "A linha inteira abre o negócio; sem isto, recalcular abriria o modal."
+   },
+   {
     "file": "src/components/dashboard/BudgetWidget.tsx",
     "text": "* Budget Widget — Dashboard summary card showing current spend vs limit."
    },
@@ -81985,6 +82005,18 @@
    {
     "file": "src/services/crmScoringService.ts",
     "text": "atividades da janela) em vez de N+1 por negócio. Com 500 negócios isso é a"
+   },
+   {
+    "file": "src/services/crmScoringService.ts",
+    "text": "* Faixa gravada antes do recálculo; `null` quando o negócio nunca foi pontuado. */"
+   },
+   {
+    "file": "src/services/crmScoringService.ts",
+    "text": "* Recalcula o score de **um** negócio."
+   },
+   {
+    "file": "src/services/crmScoringService.ts",
+    "text": "caso é o oposto: a pessoa acabou de mexer em um negócio (trocou empresa ou"
    },
    {
     "file": "src/services/crmService.ts",
@@ -114968,6 +115000,26 @@
     "name": "erro em qualquer leitura aborta antes de escrever"
    },
    {
+    "file": "src/test/crm-scoring-service.test.ts",
+    "name": "rescoreDeal — recálculo de um único negócio"
+   },
+   {
+    "file": "src/test/crm-scoring-service.test.ts",
+    "name": "pontua o card e devolve a faixa anterior para a UI comparar"
+   },
+   {
+    "file": "src/test/crm-scoring-service.test.ts",
+    "name": "negócio nunca pontuado devolve previousTier nulo"
+   },
+   {
+    "file": "src/test/crm-scoring-service.test.ts",
+    "name": "cadastro incompleto não impede a pontuação"
+   },
+   {
+    "file": "src/test/crm-scoring-service.test.ts",
+    "name": "erro na leitura de atividades não grava score parcial"
+   },
+   {
     "file": "src/test/crm-service.test.ts",
     "name": "isolamento multi-tenant"
    },
@@ -141135,11 +141187,19 @@
    },
    {
     "file": "src/services/crmScoringService.ts",
+    "limit": "1"
+   },
+   {
+    "file": "src/services/crmScoringService.ts",
     "limit": "10000"
    },
    {
     "file": "src/services/crmScoringService.ts",
     "limit": "2000"
+   },
+   {
+    "file": "src/services/crmScoringService.ts",
+    "limit": "500"
    },
    {
     "file": "src/services/crmScoringService.ts",
@@ -167141,9 +167201,14 @@
   },
   "src/components/crm/DealsTable.tsx": {
    "path": "src/components/crm/DealsTable.tsx",
-   "lines": 124,
+   "lines": 165,
    "exports": [
     "function DealsTable"
+   ],
+   "rule_comments": [
+    "* Recalcula o score de um único negócio (o card que acabou de mudar). */",
+    "* Id do negócio cujo score está sendo recalculado, para o spinner da linha. */",
+    "A linha inteira abre o negócio; sem isto, recalcular abriria o modal."
    ]
   },
   "src/components/crm/IcpProfilePanel.tsx": {
@@ -180428,12 +180493,13 @@
   },
   "src/pages/CrmPage.tsx": {
    "path": "src/pages/CrmPage.tsx",
-   "lines": 358,
+   "lines": 389,
    "exports": [
     "function CrmPage"
    ],
    "errors": [
     "Falha ao criar funil",
+    "Falha ao recalcular o score",
     "Falha ao recalcular scores",
     "Falha na sincronização",
     "Falha no enriquecimento"
@@ -186517,7 +186583,7 @@
   },
   "src/services/crmScoringService.ts": {
    "path": "src/services/crmScoringService.ts",
-   "lines": 587,
+   "lines": 690,
    "exports": [
     "interface IcpProfile",
     "interface LeadSignals",
@@ -186535,7 +186601,9 @@
     "function persistDealScore",
     "const TIER_LABELS",
     "interface RescoreOutcome",
-    "function rescoreOpenDeals"
+    "function rescoreOpenDeals",
+    "interface DealRescoreOutcome",
+    "function rescoreDeal"
    ],
    "tables": [
     {
@@ -186573,6 +186641,18 @@
     {
      "table": "crm_deals",
      "op": "upsert"
+    },
+    {
+     "table": "crm_companies",
+     "op": "select"
+    },
+    {
+     "table": "crm_contacts",
+     "op": "select"
+    },
+    {
+     "table": "crm_activities",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -186612,6 +186692,9 @@
      "workspace_id"
     ]
    },
+   "errors": [
+    "Negócio não encontrado"
+   ],
    "enums": [
     {
      "name": "LeadTier",
@@ -186640,14 +186723,19 @@
     "Perfil sem alvo definido não deve punir ninguém — trata como neutro.",
     "NaN vindo de data inválida não pode contaminar o score.",
     "* Persiste o score de um negócio. Grava também `score_reason` e `scored_at`",
-    "atividades da janela) em vez de N+1 por negócio. Com 500 negócios isso é a"
+    "atividades da janela) em vez de N+1 por negócio. Com 500 negócios isso é a",
+    "* Faixa gravada antes do recálculo; `null` quando o negócio nunca foi pontuado. */",
+    "* Recalcula o score de **um** negócio.",
+    "caso é o oposto: a pessoa acabou de mexer em um negócio (trocou empresa ou"
    ],
    "percents": [
     "const match = Number((volume * 0.6 + recency * 0.4).toFixed(4));"
    ],
    "pagination": [
+    "1",
     "10000",
     "2000",
+    "500",
     "5000"
    ]
   },
@@ -196957,11 +197045,12 @@
   },
   "src/test/crm-scoring-service.test.ts": {
    "path": "src/test/crm-scoring-service.test.ts",
-   "lines": 454,
+   "lines": 532,
    "is_test": true,
    "dyn_from": 2,
    "rule_comments": [
-    "* O foco é a regra de negócio pura: normalização de acentos, faixas de porte,"
+    "* O foco é a regra de negócio pura: normalização de acentos, faixas de porte,",
+    "(o funil não pode ficar cego por cadastro incompleto)."
    ],
    "doc": "crmScoringService — testes do motor de lead scoring. O foco é a regra de negócio pura: normalização de acentos, faixas de porte, decaimento de engajamento, pesos degenerados e classificação em tiers. São exatamente os pontos onde um erro silencioso zera o funil inteiro.",
    "tests": [
@@ -197012,7 +197101,12 @@
     "score_reason ausente ou malformado não quebra a detecção de faixa",
     "negócio sem empresa e sem contato ainda é pontuado, com sinais faltantes",
     "funil vazio não dispara escrita",
-    "erro em qualquer leitura aborta antes de escrever"
+    "erro em qualquer leitura aborta antes de escrever",
+    "rescoreDeal — recálculo de um único negócio",
+    "pontua o card e devolve a faixa anterior para a UI comparar",
+    "negócio nunca pontuado devolve previousTier nulo",
+    "cadastro incompleto não impede a pontuação",
+    "erro na leitura de atividades não grava score parcial"
    ]
   },
   "src/test/crm-service.test.ts": {
@@ -215253,10 +215347,22 @@
   }
  },
  "git": {
-  "sha": "889b29cb94fb0610a85e6dfa106c1dd40c4f12ac",
+  "sha": "dd0b03c12f01777b81dcde39147169e15ab5eb69",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "dd0b03c",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "feat(crm): recalcular score de um negócio direto na lista (#408)",
+    "files": [
+     "src/components/crm/DealsTable.tsx",
+     "src/pages/CrmPage.tsx",
+     "src/services/crmScoringService.ts",
+     "src/test/crm-scoring-service.test.ts"
+    ]
+   },
    {
     "sha": "889b29c",
     "date": "2026-12-07",
@@ -215651,16 +215757,6 @@
      "supabase/functions/cost-calculator/index.ts",
      "supabase/functions/smart-model-router/index.ts"
     ]
-   },
-   {
-    "sha": "3a1fc14",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "docs(dominio): registrar as 5 fontes externas de cadastro (cliente, fornecedor, transportadora, colaborador, produto) (#372)",
-    "files": [
-     "AGENTS.md",
-     "docs/agentes/regras-dominio.md"
-    ]
    }
   ],
   "hot_files": [
@@ -215679,6 +215775,14 @@
    [
     ".github/workflows/guards.yml",
     3
+   ],
+   [
+    "src/components/crm/DealsTable.tsx",
+    2
+   ],
+   [
+    "src/pages/CrmPage.tsx",
+    2
    ],
    [
     "src/components/automation/WebhookManagerPanel.tsx",
@@ -215733,15 +215837,7 @@
     2
    ],
    [
-    ".github/workflows/ci.yml",
-    1
-   ],
-   [
-    "package-lock.json",
-    1
-   ],
-   [
-    "package.json",
+    "src/services/crmScoringService.ts",
     1
    ]
   ]

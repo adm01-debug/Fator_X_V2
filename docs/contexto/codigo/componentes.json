@@ -2888,7 +2888,7 @@
     "DealsTable"
    ],
    "export_default": null,
-   "linhas": 124,
+   "linhas": 165,
    "dominio": "components/crm",
    "hooks_locais": [],
    "tabelas": [],
@@ -8874,7 +8874,7 @@
     "CrmPage"
    ],
    "export_default": "CrmPage",
-   "linhas": 358,
+   "linhas": 389,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce"
