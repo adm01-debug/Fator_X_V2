@@ -15,6 +15,7 @@
  * guarda a decomposição para auditoria.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { getDeal } from '@/services/crmService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
@@ -421,6 +422,10 @@ export interface RescoreOutcome {
 }
 
 /** Faixa persistida anteriormente, quando houver — permite detectar promoções/rebaixamentos. */
+function previousTierOf(scoreReason: unknown): LeadTier | null {
+  return previousTier(scoreReason);
+}
+
 function previousTier(scoreReason: unknown): LeadTier | null {
   if (!scoreReason || typeof scoreReason !== 'object') return null;
   const tier = (scoreReason as { tier?: unknown }).tier;
@@ -584,3 +589,101 @@ export async function rescoreOpenDeals(
   });
   return { evaluated: deals.length, updated, tierChanges, skipped: deals.length - updated };
 }
+
+export interface DealRescoreOutcome {
+  dealId: string;
+  result: ScoreResult;
+  /** Faixa gravada antes do recálculo; `null` quando o negócio nunca foi pontuado. */
+  previousTier: LeadTier | null;
+}
+
+/**
+ * Recalcula o score de **um** negócio.
+ *
+ * `rescoreOpenDeals` varre o funil inteiro (4 leituras em bloco + upsert). Aqui o
+ * caso é o oposto: a pessoa acabou de mexer em um negócio (trocou empresa ou
+ * contato, registrou atividade) e quer o score daquele card. Ler o funil inteiro
+ * para isso custaria 10 mil linhas de atividade por clique.
+ */
+export async function rescoreDeal(
+  dealId: string,
+  profile: IcpProfile,
+  now: Date = new Date(),
+): Promise<DealRescoreOutcome> {
+  const deal = await getDeal(dealId);
+  if (!deal) throw new Error('Negócio não encontrado');
+
+  const since = new Date(now.getTime() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString();
+
+  // Filtro por id vazio devolve zero linhas, então os três casos (com e sem
+  // empresa/contato) usam a mesma forma de resposta.
+  const [companyRes, contactRes, activitiesRes] = await Promise.all([
+    supabaseExternal
+      .from('crm_companies')
+      .select('id, industry, size_band')
+      .eq('workspace_id', deal.workspace_id)
+      .eq('id', deal.company_id ?? '')
+      .is('deleted_at', null)
+      .limit(1),
+    supabaseExternal
+      .from('crm_contacts')
+      .select('id, job_title')
+      .eq('workspace_id', deal.workspace_id)
+      .eq('id', deal.contact_id ?? '')
+      .is('deleted_at', null)
+      .limit(1),
+    supabaseExternal
+      .from('crm_activities')
+      .select('occurred_at')
+      .eq('workspace_id', deal.workspace_id)
+      .eq('deal_id', deal.id)
+      .is('deleted_at', null)
+      .gte('occurred_at', since)
+      .limit(500),
+  ]);
+
+  const firstError = companyRes.error ?? contactRes.error ?? activitiesRes.error;
+  if (firstError) {
+    logger.error('rescoreDeal read failed', { error: firstError.message, dealId });
+    throw firstError;
+  }
+
+  const company = (
+    (companyRes.data ?? []) as unknown as Array<{
+      id: string;
+      industry: string | null;
+      size_band: string | null;
+    }>
+  )[0];
+  const contact = (
+    (contactRes.data ?? []) as unknown as Array<{ id: string; job_title: string | null }>
+  )[0];
+  const activities = (activitiesRes.data ?? []) as unknown as Array<{
+    occurred_at: string | null;
+  }>;
+
+  let lastActivityAt: string | null = null;
+  for (const raw of activities) {
+    if (raw.occurred_at && (!lastActivityAt || raw.occurred_at > lastActivityAt))
+      lastActivityAt = raw.occurred_at;
+  }
+
+  const result = scoreLead(
+    {
+      industry: company?.industry ?? null,
+      sizeBand: company?.size_band ?? null,
+      jobTitle: contact?.job_title ?? null,
+      recentActivityCount: activities.length,
+      lastActivityAt,
+    },
+    profile,
+    now,
+  );
+
+  const previousTier = previousTierOf(deal.score_reason);
+  await persistDealScore(dealId, profile, result);
+
+  logger.info('rescoreDeal completed', { dealId, tier: result.tier, previousTier });
+  return { dealId, result, previousTier };
+}
+
