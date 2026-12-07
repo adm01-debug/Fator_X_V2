@@ -45,6 +45,11 @@ function fmtTokens(n: number): string {
   if (n > 1000) return `${(n / 1000).toFixed(1)}K`;
   return String(n);
 }
+/** Celula de tabela markdown: pipe, barra invertida e quebra de linha quebrariam as colunas. */
+function mdCell(value: string): string {
+  return String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').trim() || '—';
+}
+
 function safeJson(value: DbRow): string {
   if (value === null || value === undefined) return "—";
   try {
@@ -77,10 +82,10 @@ export function buildMarkdownReport(input: ExportInput): string {
   for (const e of timeline) {
     const isActive = activeCheckpoint?.id === e.id ? " ⭐" : "";
     lines.push(
-      `| ${e.step_index}${isActive} | \`${e.node_id}\` | ${e.node_type} | ${e.status} | ${fmtCost(
+      `| ${e.step_index}${isActive} | \`${mdCell(e.node_id)}\` | ${mdCell(e.node_type)} | ${mdCell(e.status)} | ${fmtCost(
         e.cost_usd,
       )} | ${fmtTokens(e.tokens_used)} | ${fmtDuration(e.duration_ms)} | ${
-        e.error ? e.error.replace(/\|/g, "\\|") : "—"
+        e.error ? mdCell(e.error) : "—"
       } |`,
     );
   }

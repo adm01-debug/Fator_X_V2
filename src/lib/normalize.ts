@@ -77,7 +77,7 @@ export function normalizeEmail(raw: string | null | undefined): string | null {
 export function formatCnpj(digits: string | null | undefined): string {
   if (!digits) return '';
   const clean = digits.replace(/[^0-9]/g, '');
-  if (clean.length !== 14) return digits ?? '';
+  if (clean.length !== 14) return digits;
   return `${clean.slice(0, 2)}.${clean.slice(2, 5)}.${clean.slice(5, 8)}/${clean.slice(8, 12)}-${clean.slice(12)}`;
 }
 
@@ -93,5 +93,5 @@ export function formatPhone(digits: string | null | undefined): string {
   if (clean.length === 10) {
     return `(${clean.slice(0, 2)}) ${clean.slice(2, 6)}-${clean.slice(6)}`;
   }
-  return digits ?? '';
+  return digits;
 }
