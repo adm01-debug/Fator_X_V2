@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dd0b03c12f01777b81dcde39147169e15ab5eb69",
+  "sha": "05401353bc73d310ba526b14a920841d14482f3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 12:35 UTC",
+  "generated_at": "2026-12-07 13:09 UTC",
   "files_total": 2332,
   "code_files": 2080,
   "code_lines": 408770
  },
  "version": "1.3.2",
- "facts_hash": "38cbb4cf6063eda4",
+ "facts_hash": "86d40dceb3b7a7c3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -22,7 +22,7 @@
     "in": "package.json"
    },
    "@supabase/supabase-js": {
-    "version": "2.119.2",
+    "version": "2.120.0",
     "role": "Supabase (DB/Auth/Storage/Functions)",
     "in": "package.json"
    },
@@ -215347,10 +215347,29 @@
   }
  },
  "git": {
-  "sha": "dd0b03c12f01777b81dcde39147169e15ab5eb69",
+  "sha": "05401353bc73d310ba526b14a920841d14482f3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0540135",
+    "date": "2026-12-07",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump @supabase/supabase-js (#396)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "dcd7a70",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "docs(qa): etapas 302 e 303 fechadas com medição, não com suposição (#410)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "dd0b03c",
     "date": "2026-12-07",
@@ -215726,43 +215745,12 @@
      "supabase/functions/llm-gateway/index.ts",
      "supabase/functions/llm-gateway/telemetria_test.ts"
     ]
-   },
-   {
-    "sha": "bc02959",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)",
-    "files": [
-     "src/lib/routePrefetch.ts",
-     "src/test/route-prefetch-consistency.test.tsx"
-    ]
-   },
-   {
-    "sha": "6ef3804",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(custo): uma unica tabela de preco de LLM nas edges (etapa 123) (#371)",
-    "files": [
-     ".github/workflows/guards.yml",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/automation.config.json",
-     "scripts/llm-price-table.mjs",
-     "src/lib/llm-price-table.generated.ts",
-     "src/lib/otel-genai.ts",
-     "src/test/pricing-tabela-unica.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/ai-provider.ts",
-     "supabase/functions/_shared/otel-edge.ts",
-     "supabase/functions/agent-eval-runner/index.ts",
-     "supabase/functions/cost-calculator/index.ts",
-     "supabase/functions/smart-model-router/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    6
    ],
    [
     "src/lib/promptAutoFixers.ts",
@@ -215773,8 +215761,16 @@
     3
    ],
    [
-    ".github/workflows/guards.yml",
-    3
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
    ],
    [
     "src/components/crm/DealsTable.tsx",
@@ -215809,15 +215805,15 @@
     2
    ],
    [
+    ".github/workflows/guards.yml",
+    2
+   ],
+   [
     "src/components/shared/OnboardingTour.tsx",
     2
    ],
    [
     "supabase/functions/llm-gateway/index.ts",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
     2
    ],
    [
@@ -215831,14 +215827,6 @@
    [
     "scripts/lint-gate.mjs",
     2
-   ],
-   [
-    "scripts/automation.config.json",
-    2
-   ],
-   [
-    "src/services/crmScoringService.ts",
-    1
    ]
   ]
  }

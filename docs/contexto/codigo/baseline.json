@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dd0b03c12f01777b81dcde39147169e15ab5eb69",
+  "commit": "05401353bc73d310ba526b14a920841d14482f3e",
   "branch": "main",
-  "data_commit": "2026-12-07T09:28:53-03:00",
+  "data_commit": "2026-12-07T10:07:50-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "0540135",
+    "data": "2026-12-07",
+    "assunto": "chore(deps)(deps): bump @supabase/supabase-js (#396)"
+   },
+   {
+    "sha": "dcd7a70",
+    "data": "2026-12-07",
+    "assunto": "docs(qa): etapas 302 e 303 fechadas com medição, não com suposição (#410)"
+   },
    {
     "sha": "dd0b03c",
     "data": "2026-12-07",
@@ -121,16 +131,6 @@
     "sha": "518f8e3",
     "data": "2026-12-06",
     "assunto": "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)"
-   },
-   {
-    "sha": "6987879",
-    "data": "2026-12-06",
-    "assunto": "chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)"
-   },
-   {
-    "sha": "78d8a82",
-    "data": "2026-12-06",
-    "assunto": "chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)"
    }
   ],
   "arquivos_mudados_7d": 820,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "pasta": "src/components/shared",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -184,11 +184,11 @@
     "mudancas": 16
    },
    {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 13
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": ".github/workflows/ci.yml",
     "mudancas": 12
    },
    {
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "package.json",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 273
+    "commits": 274
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 24
+    "commits": 25
    }
   ]
  },

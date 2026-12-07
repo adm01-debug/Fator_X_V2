@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(deps)(deps): bump @supabase/supabase-js (#396)",
+   "docs(qa): etapas 302 e 303 fechadas com medição, não com suposição (#410)",
    "feat(crm): recalcular score de um negócio direto na lista (#408)",
    "infra(ci): nao exigir secreto de producao em PR do dependabot (#407)",
-   "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)",
-   "chore(codeql): fecha 6 alertas de qualidade no front (#404)",
-   "fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)"
+   "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
