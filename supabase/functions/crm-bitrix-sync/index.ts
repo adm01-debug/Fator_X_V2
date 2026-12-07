@@ -71,13 +71,17 @@ async function getAccessToken(
   admin: ReturnType<typeof createClient>,
   workspaceId: string,
 ): Promise<string> {
-  const { data } = await admin
-    .from('workspace_secrets')
-    .select('key_value')
-    .eq('workspace_id', workspaceId)
-    .eq('key_name', 'bitrix24_access_token')
-    .maybeSingle();
-  const token = (data as { key_value?: string } | null)?.key_value;
+  // Int-001 do `docs/pendencias/_ordem.md`: `key_value` foi removida por
+  // `20260405225419`, então este `select` voltava 400 e a sincronização morria em
+  // "Bitrix24 não conectado" mesmo com o OAuth feito. O valor vem agora de
+  // `workspace_secret_value()`, que só o `service_role` executa — e é exatamente o
+  // client usado aqui, depois de `validateWorkspaceMembership`.
+  const { data, error } = await admin.rpc('workspace_secret_value', {
+    p_workspace_id: workspaceId,
+    p_key_name: 'bitrix24_access_token',
+  });
+  if (error) throw new Error(`Falha ao ler o token do Bitrix24: ${error.message}`);
+  const token = typeof data === 'string' && data.length > 0 ? data : null;
   if (!token) throw new Error('Bitrix24 não conectado neste workspace');
   return token;
 }

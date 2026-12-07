@@ -60,7 +60,8 @@ export async function createWorkspaceSecret(params: {
   const { error } = await supabaseExternal.from('workspace_secrets').insert({
     workspace_id: params.workspaceId,
     key_name: params.keyName,
-    key_value: params.keyValue,
+    key_value: '',
+    encrypted_value: params.keyValue,
   } as never);
   if (error) {
     logger.error('Failed to create workspace secret', {
@@ -72,7 +73,9 @@ export async function createWorkspaceSecret(params: {
 }
 
 /**
- * Hard-deletes a workspace secret by id.
+ * Creates a workspace secret.
+ * O valor entra por `encrypted_value` (a coluna `key_value` não existe mais); o
+ * `key_value` vazio fica apenas porque a coluna ainda é `NOT NULL` no banco.
  */
 export async function deleteWorkspaceSecret(id: string): Promise<void> {
   const { error } = await supabaseExternal.from('workspace_secrets').delete().eq('id', id);
@@ -84,13 +87,20 @@ export async function deleteWorkspaceSecret(id: string): Promise<void> {
 
 /**
  * Rotates a workspace secret value.
+ *
+ * Int-001 do `docs/pendencias/_ordem.md`: o UPDATE em `key_value` escrevia numa
+ * coluna que a migration `20260405225419` apagou — girar a chave dava erro do
+ * PostgREST e nenhuma tela dizia que a chave antiga continuava valendo. O valor
+ * agora vai para `encrypted_value` pela função `rotate_workspace_secret()`
+ * (SECURITY DEFINER, dono do workspace), e o servidor só devolve o sucesso ou a
+ * recusa: o segredo não volta para o navegador.
  */
 export async function rotateWorkspaceSecret(id: string, newValue: string): Promise<void> {
   if (!newValue.trim()) throw new Error('Novo valor é obrigatório');
-  const { error } = await supabaseExternal
-    .from('workspace_secrets')
-    .update({ key_value: newValue.trim() } as never)
-    .eq('id', id);
+  const { error } = await supabaseExternal.rpc('rotate_workspace_secret', {
+    p_secret_id: id,
+    p_value: newValue.trim(),
+  });
   if (error) {
     logger.error('Failed to rotate workspace secret', { id, error: error.message });
     throw error;

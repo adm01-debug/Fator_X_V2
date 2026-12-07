@@ -1,3 +1,4 @@
+import { workspaceSecret } from '../_shared/workspaceSecrets.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
@@ -102,38 +103,17 @@ serve(async (req) => {
       if (judge_model?.startsWith('huggingface/')) {
         const hfToken = requireEnv('HF_API_TOKEN');
         if (hfToken) return { key: hfToken, provider: 'huggingface' };
-        if (wsId) {
-          const { data: hf } = await supabase
-            .from('workspace_secrets')
-            .select('key_value')
-            .eq('workspace_id', wsId)
-            .eq('key_name', 'huggingface_api_key')
-            .single();
-          if (hf?.key_value) return { key: hf.key_value, provider: 'huggingface' };
-        }
+        // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+        const hf = wsId ? await workspaceSecret(supabase, wsId, 'huggingface_api_key') : null;
+        if (hf) return { key: hf, provider: 'huggingface' };
       }
       if (wsId) {
-        const { data: or } = await supabase
-          .from('workspace_secrets')
-          .select('key_value')
-          .eq('workspace_id', wsId)
-          .eq('key_name', 'openrouter_api_key')
-          .single();
-        if (or?.key_value) return { key: or.key_value, provider: 'openrouter' };
-        const { data: an } = await supabase
-          .from('workspace_secrets')
-          .select('key_value')
-          .eq('workspace_id', wsId)
-          .eq('key_name', 'anthropic_api_key')
-          .single();
-        if (an?.key_value) return { key: an.key_value, provider: 'anthropic' };
-        const { data: oa } = await supabase
-          .from('workspace_secrets')
-          .select('key_value')
-          .eq('workspace_id', wsId)
-          .eq('key_name', 'openai_api_key')
-          .single();
-        if (oa?.key_value) return { key: oa.key_value, provider: 'openai' };
+        const or = await workspaceSecret(supabase, wsId, 'openrouter_api_key');
+        if (or) return { key: or, provider: 'openrouter' };
+        const an = await workspaceSecret(supabase, wsId, 'anthropic_api_key');
+        if (an) return { key: an, provider: 'anthropic' };
+        const oa = await workspaceSecret(supabase, wsId, 'openai_api_key');
+        if (oa) return { key: oa, provider: 'openai' };
       }
       const hfEnv = requireEnv('HF_API_TOKEN');
       if (hfEnv) return { key: hfEnv, provider: 'huggingface' };
