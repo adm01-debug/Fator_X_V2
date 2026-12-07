@@ -75,6 +75,7 @@ const normaliza = (v) => String(v ?? '').trim();
  */
 export function classificar(rows, baseline) {
   const publicas = new Set(Object.keys(baseline.public ?? {}));
+  const nega = new Set(baseline.deny ?? []);
   const legado = new Set(baseline.legado ?? []);
   const out = { separada: [], publica: [], nega: [], legado: [], violacao: [] };
   for (const row of rows) {
@@ -92,6 +93,8 @@ export function classificar(rows, baseline) {
       out.separada.push(k);
     } else if (publicas.has(k)) {
       out.publica.push(k);
+    } else if (nega.has(k)) {
+      out.nega.push(k);
     } else if (legado.has(k)) {
       out.legado.push(k);
     } else {

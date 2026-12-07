@@ -84,8 +84,17 @@ test('policy herdada no baseline entra como inventario, nao como violacao', () =
   assert.match(r.resumo, /1 permissivas de leitura herdadas/);
 });
 
-test('excecao que sumiu do banco reprova, para o baseline nao virar deposito', () => {
-  const orfas = excecoesOrfas([], { ...VAZIO, deny: ['tabela.sumiu'] });
+test('excecao de deny no baseline nao reprova como violacao', () => {
+  const r = avaliar([policy('sessoes', 'nega_anon', 'r', 'true')], {
+    ...VAZIO,
+    deny: ['sessoes.nega_anon'],
+  });
+  assert.deepEqual(r.classes.nega, ['sessoes.nega_anon']);
+  assert.deepEqual(r.classes.violacao, []);
+  assert.deepEqual(r.falhas, []);
+});
+
+test('excecao que sumiu do banco reprova, para o baseline nao virar deposito', () => {  const orfas = excecoesOrfas([], { ...VAZIO, deny: ['tabela.sumiu'] });
   assert.deepEqual(orfas, ['tabela.sumiu']);
   const r = avaliar([], { ...VAZIO, deny: ['tabela.sumiu'] });
   assert.match(r.falhas[0], /n\u00e3o existem mais no banco/);
