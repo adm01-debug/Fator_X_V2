@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "70feaed360befda9aecf88230ed48d5ccb370f27",
+  "sha": "8c3f0911601807a1a8c9ba40a00f44ffea661908",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 11:34 UTC",
+  "generated_at": "2026-12-07 12:22 UTC",
   "files_total": 2332,
   "code_files": 2080,
   "code_lines": 408517
@@ -215253,10 +215253,27 @@
   }
  },
  "git": {
-  "sha": "70feaed360befda9aecf88230ed48d5ccb370f27",
+  "sha": "8c3f0911601807a1a8c9ba40a00f44ffea661908",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8c3f091",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "b8a09d8",
+    "date": "2026-12-07",
+    "author": "adm01-debug",
+    "subject": "chore(codeql): fecha 6 alertas de qualidade no front (#404)",
+    "files": []
+   },
    {
     "sha": "70feaed",
     "date": "2026-12-07",
@@ -215645,30 +215662,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/test/agent-builder-store-delete.test.ts"
     ]
-   },
-   {
-    "sha": "16bdeb5",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "docs(qa): etapa 305 — auditoria das 61 branches locais com prova de conteúdo (#366)",
-    "files": [
-     ".github/workflows/guards.yml",
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "c89ba9e",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "feat(conhecimento): paineis de versao e telemetria do RAG com dado real (etapa 304) (#365)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/knowledge/RagVersionControl.tsx",
-     "src/components/knowledge/RealtimeVectorCharts.tsx",
-     "src/pages/KnowledgePage.tsx",
-     "src/services/knowledgeService.ts",
-     "src/test/sem-maquete-conhecimento.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -215677,19 +215670,19 @@
     7
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    5
-   ],
-   [
-    ".github/workflows/guards.yml",
-    4
-   ],
-   [
     "src/lib/promptAutoFixers.ts",
     3
    ],
    [
     "src/lib/validations/promptSanitizer.ts",
+    3
+   ],
+   [
+    ".github/workflows/guards.yml",
+    3
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
     3
    ],
    [
@@ -215741,15 +215734,15 @@
     2
    ],
    [
+    "package-lock.json",
+    1
+   ],
+   [
+    "package.json",
+    1
+   ],
+   [
     "src/components/agents/traces/highlightMatch.tsx",
-    1
-   ],
-   [
-    "src/components/shared/ErrorBoundary.tsx",
-    1
-   ],
-   [
-    "src/components/skills/SkillDescriptionEnrichPanel.tsx",
     1
    ]
   ]

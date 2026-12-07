@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)",
+   "chore(codeql): fecha 6 alertas de qualidade no front (#404)",
    "fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)",
    "feat(crm): CRUD completo de negocios, contatos e empresas (#402)",
-   "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)",
-   "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)",
-   "fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)"
+   "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

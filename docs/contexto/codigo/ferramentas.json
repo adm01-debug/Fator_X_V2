@@ -87,7 +87,7 @@
    "test:watch": "vitest",
    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
-  "dependencias": 90,
+  "dependencias": 91,
   "dev_dependencias": 25,
   "principais": {
    "@supabase/supabase-js": "2.119.2",

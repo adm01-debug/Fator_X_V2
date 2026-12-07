@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "70feaed360befda9aecf88230ed48d5ccb370f27",
+  "commit": "8c3f0911601807a1a8c9ba40a00f44ffea661908",
   "branch": "main",
-  "data_commit": "2026-12-07T08:30:32-03:00",
+  "data_commit": "2026-12-07T09:10:57-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8c3f091",
+    "data": "2026-12-07",
+    "assunto": "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)"
+   },
+   {
+    "sha": "b8a09d8",
+    "data": "2026-12-07",
+    "assunto": "chore(codeql): fecha 6 alertas de qualidade no front (#404)"
+   },
    {
     "sha": "70feaed",
     "data": "2026-12-07",
@@ -121,16 +131,6 @@
     "sha": "f9e1a24",
     "data": "2026-12-06",
     "assunto": "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)"
-   },
-   {
-    "sha": "79bc685",
-    "data": "2026-12-06",
-    "assunto": "fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)"
-   },
-   {
-    "sha": "bc02959",
-    "data": "2026-12-06",
-    "assunto": "fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)"
    }
   ],
   "arquivos_mudados_7d": 820,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "pasta": "src/components/shared",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 269
+    "commits": 271
    },
    {
     "autor": "dependabot[bot]",
