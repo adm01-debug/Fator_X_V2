@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/aria-activedescendant-has-tabindex -- composite keyboard-navigable timeline widget; tracked for dedicated a11y pass */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- composite keyboard-navigable timeline widget; tracked for dedicated a11y pass */
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
