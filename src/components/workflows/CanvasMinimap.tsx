@@ -7,12 +7,13 @@ interface Props {
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   zoom: number;
-  pan: { x: number; y: number };
+  /** Deslocamento de scroll do container (o canvas usa overflow-auto, não pan por transform). */
+  scroll: { x: number; y: number };
   containerWidth: number;
   containerHeight: number;
 }
 
-export function CanvasMinimap({ nodes, edges, zoom, pan, containerWidth, containerHeight }: Props) {
+export function CanvasMinimap({ nodes, edges, zoom, scroll, containerWidth, containerHeight }: Props) {
   if (nodes.length === 0) return null;
 
   // Compute bounding box of all nodes (with padding)
@@ -34,8 +35,8 @@ export function CanvasMinimap({ nodes, edges, zoom, pan, containerWidth, contain
   });
 
   // Viewport rectangle in world coords
-  const vpX = -pan.x / zoom;
-  const vpY = -pan.y / zoom;
+  const vpX = scroll.x / zoom;
+  const vpY = scroll.y / zoom;
   const vpW = containerWidth / zoom;
   const vpH = containerHeight / zoom;
   const vp = toMini(vpX, vpY);
@@ -43,10 +44,16 @@ export function CanvasMinimap({ nodes, edges, zoom, pan, containerWidth, contain
 
   return (
     <div
-      className="absolute bottom-3 right-3 rounded-lg border border-border bg-card shadow-nexus-lg z-20 overflow-hidden"
+      className="absolute bottom-20 right-4 rounded-lg border border-border bg-card shadow-nexus-lg z-20 overflow-hidden"
       style={{ width: MINIMAP_W, height: MINIMAP_H }}
     >
-      <svg width={MINIMAP_W} height={MINIMAP_H} xmlns="http://www.w3.org/2000/svg">
+      <svg
+        width={MINIMAP_W}
+        height={MINIMAP_H}
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="Minimapa do fluxo"
+      >
         {/* Edges */}
         {edges.map((edge, i) => {
           const fromNode = nodes.find(n => n.id === edge.source);
