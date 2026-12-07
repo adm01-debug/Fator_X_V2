@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "54840e9c8660a25eb437b1677ccefb361ab7c162",
+  "commit": "6fa72063d32b8552f3a8a6ab6ccc0187c71e5995",
   "branch": "main",
-  "data_commit": "2026-12-07T01:06:38-03:00",
+  "data_commit": "2026-12-07T01:06:52-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6fa7206",
+    "data": "2026-12-07",
+    "assunto": "chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)"
+   },
    {
     "sha": "54840e9",
     "data": "2026-12-07",
@@ -126,11 +131,6 @@
     "sha": "49077dc",
     "data": "2026-12-04",
     "assunto": "feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)"
-   },
-   {
-    "sha": "c5faa11",
-    "data": "2026-12-03",
-    "assunto": "fix(seguranca): a2a-server para de inventar credencial para executar tarefa (#305)"
    }
   ],
   "arquivos_mudados_7d": 777,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 259
+    "commits": 260
    },
    {
     "autor": "dependabot[bot]",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 2324,
   "arquivos_codigo": 1662,
-  "linhas_codigo": 360581,
+  "linhas_codigo": 360572,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -500,7 +500,7 @@
   },
   "src/components": {
    "arquivos": 565,
-   "linhas": 108506
+   "linhas": 108497
   },
   "src/config": {
    "arquivos": 10,

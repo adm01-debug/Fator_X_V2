@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `54840e9c8660a25eb437b1677ccefb361ab7c162` (2026-12-07T01:06:38-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6fa72063d32b8552f3a8a6ab6ccc0187c71e5995` (2026-12-07T01:06:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2324 |
 | arquivos_codigo | 1662 |
-| linhas_codigo | 360581 |
+| linhas_codigo | 360572 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,7 +436,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17311 nós · 43978 arestas · 1493 comunidades · grafo do commit `54840e9c`
+- 17311 nós · 43978 arestas · 1493 comunidades · grafo do commit `6fa72063`
 - comunidades maiores: badge.tsx (314), button.tsx (234), getCorsHeaders (221), react (204), vitest (202), authenticateRequest (161), label.tsx (156), App.tsx (149), ChangeManagementPage.tsx (128), ref_path (127), mod.ts (126), templateSkillLinkService.ts (119)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-07 `6fa7206` chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)
 - 2026-12-07 `54840e9` chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)
 - 2026-12-07 `3c6a6ba` fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)
 - 2026-12-07 `da6c6e4` fix(ci): guards dispara tambem em tests, public e nas configs de build (#369)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `712d2df` chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)
 - 2026-12-06 `f9e1a24` chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)
 - 2026-12-06 `79bc685` fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)
-- 2026-12-06 `bc02959` fix(prefetch): 18 chaves apontavam para rotas que nao existem mais (#374)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

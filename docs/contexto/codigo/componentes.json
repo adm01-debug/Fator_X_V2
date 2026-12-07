@@ -4572,7 +4572,7 @@
     "SandboxConfigTab"
    ],
    "export_default": null,
-   "linhas": 171,
+   "linhas": 168,
    "dominio": "components/sandbox",
    "hooks_locais": [],
    "tabelas": [],
@@ -4586,7 +4586,7 @@
     "SandboxExecuteTab"
    ],
    "export_default": null,
-   "linhas": 113,
+   "linhas": 112,
    "dominio": "components/sandbox",
    "hooks_locais": [],
    "tabelas": [],
@@ -4614,7 +4614,7 @@
     "SandboxSecurityTab"
    ],
    "export_default": null,
-   "linhas": 172,
+   "linhas": 171,
    "dominio": "components/sandbox",
    "hooks_locais": [],
    "tabelas": [],
@@ -8085,7 +8085,7 @@
     "SandboxExecutionPanel"
    ],
    "export_default": null,
-   "linhas": 514,
+   "linhas": 510,
    "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],
