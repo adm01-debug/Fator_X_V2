@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
-import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Loader2, History } from 'lucide-react';
 import { listWorkflowRuns } from '@/services/workflowsService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { WorkflowTimeTravelPanel } from './WorkflowTimeTravelPanel';
 
 export function WorkflowRunsHistory() {
+  const [executionAberta, setExecutionAberta] = useState<string | null>(null);
   const {
     data: runs = [],
     isLoading,
@@ -67,6 +71,28 @@ export function WorkflowRunsHistory() {
               </Badge>
             </div>
             {run.error && <p className="text-meta text-destructive mt-2">{String(run.error)}</p>}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-2 gap-2 text-meta"
+              aria-expanded={executionAberta === String(run.id)}
+              onClick={() =>
+                setExecutionAberta((atual) =>
+                  atual === String(run.id) ? null : String(run.id),
+                )
+              }
+            >
+              <History className="h-3.5 w-3.5" />
+              {executionAberta === String(run.id) ? 'Fechar timeline' : 'Ver timeline'}
+            </Button>
+            {executionAberta === String(run.id) && (
+              <div className="mt-3 border-t border-border pt-3">
+                <WorkflowTimeTravelPanel
+                  executionId={String(run.id)}
+                  onForkCreated={(novoId) => setExecutionAberta(novoId)}
+                />
+              </div>
+            )}
           </div>
         );
       })}
