@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 61,
+ "total": 62,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -319,7 +319,7 @@
   {
    "arquivo": "scripts/ci/lint-ratchet.mjs",
    "descricao": "Artefatos produzidos por testes nao sao fonte do projeto. O ESLint nao le o .gitignore por padrao em todas as versoes/configuracoes, entao o ratchet os",
-   "linhas": 651,
+   "linhas": 656,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -537,6 +537,15 @@
    "env": [
     "PATH"
    ],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/lint-gate.mjs",
+   "descricao": "* Gate do ESLint em modo catraca.",
+   "linhas": 116,
+   "env": [],
    "npm_scripts": [],
    "workflows": [],
    "orfao": false

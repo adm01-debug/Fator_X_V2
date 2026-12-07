@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `69878792b9` · branch `main` · 2026-12-06 22:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `518f8e305e` · branch `main` · 2026-12-07 00:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4651,6 +4651,7 @@ _nenhum item encontrado_
 
 | Comentário | Arquivo |
 |---|---|
+| (\x00-\x1f): e exatamente o que eles removem ou detectam. Ligar a regra | `eslint.config.js` |
 | Sourcemaps só em dev (produção mantém apenas via Sentry upload no CI). | `vite.config.ts` |
 | Aumenta o limite pois hoje separamos bundles grandes intencionalmente (ex: reactflow, tiptap). | `vite.config.ts` |
 | "supabaseUrl is required" at module load time in the test environment. | `vitest.config.ts` |
@@ -4950,5 +4951,4 @@ _nenhum item encontrado_
 | centenas de ids a URL estoura o limite do servidor e volta 414 — a busca | `src/services/contextTiersService.ts` |
 | mas não pode sumir sem log. | `src/services/credentialVaultService.ts` |
 | * Uma rodada do runner, gravada pela Edge Function (somente leitura no cliente). */ | `src/services/crmCadenceService.ts` |
-| 3. Testabilidade — a regra de negócio fica coberta por testes unitários | `src/services/crmScoringService.ts` |
-| … +296 linhas — lista completa em `context.json` | |
+| … +297 linhas — lista completa em `context.json` | |

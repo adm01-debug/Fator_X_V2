@@ -1924,7 +1924,7 @@
     "fixLongLines"
    ],
    "export_default": null,
-   "linhas": 257,
+   "linhas": 256,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2311,7 +2311,7 @@
     "safeSourceUrl"
    ],
    "export_default": null,
-   "linhas": 354,
+   "linhas": 352,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2840,7 +2840,7 @@
     "simulatePrompt"
    ],
    "export_default": null,
-   "linhas": 254,
+   "linhas": 252,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3021,7 +3021,7 @@
     "parseThresholdCalibrations"
    ],
    "export_default": null,
-   "linhas": 397,
+   "linhas": 396,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3702,7 +3702,7 @@
     "sanitizePromptInput"
    ],
    "export_default": null,
-   "linhas": 478,
+   "linhas": 477,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9403,7 +9403,7 @@
     "toDisplayLink"
    ],
    "export_default": null,
-   "linhas": 1486,
+   "linhas": 1485,
    "tabelas": [
     "skill_registry",
     "template_skill_links"
@@ -10031,7 +10031,7 @@
     "sanitizeFilename"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 180,
    "tabelas": [
     "notebook_notes"
    ],

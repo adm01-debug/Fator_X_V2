@@ -2290,7 +2290,7 @@
    "nome": "skill-classify-llm",
    "entrada": "supabase/functions/skill-classify-llm/index.ts",
    "arquivos": 2,
-   "linhas": 544,
+   "linhas": 543,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2323,7 +2323,7 @@
    "nome": "skill-describe-llm",
    "entrada": "supabase/functions/skill-describe-llm/index.ts",
    "arquivos": 1,
-   "linhas": 436,
+   "linhas": 435,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2353,7 +2353,7 @@
    "nome": "skill-harvester",
    "entrada": "supabase/functions/skill-harvester/index.ts",
    "arquivos": 4,
-   "linhas": 2020,
+   "linhas": 2019,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

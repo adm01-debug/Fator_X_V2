@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `69878792b956d85746de5c820f074a1578f57629` (2026-12-06T19:29:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `518f8e305edf87e629caec610654e0db0a8714e2` (2026-12-06T21:47:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1570), SQL (415), Markdown (152), JavaScript (85), JSON (31), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1570), SQL (415), Markdown (152), JavaScript (87), JSON (32), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2319 |
-| arquivos_codigo | 1659 |
-| linhas_codigo | 360352 |
+| arquivos_total | 2322 |
+| arquivos_codigo | 1661 |
+| linhas_codigo | 360550 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,9 +48,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 294 |
 | migrations | 412 |
 | cron_jobs | 42 |
-| testes | 403 |
+| testes | 404 |
 | workflows | 15 |
-| scripts | 61 |
+| scripts | 62 |
 | docs_md | 152 |
 
 ## Onde ficam as coisas
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (527), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (175), src/lib (95), src/stores (12)
-- testes: co-localizado (*.test) (345), outro (38), e2e/ (9)
+- testes: co-localizado (*.test) (345), outro (39), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -436,13 +436,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17277 nós · 43919 arestas · 1484 comunidades · grafo do commit `69878792`
-- comunidades maiores: badge.tsx (343), button.tsx (318), App.tsx (262), getCorsHeaders (258), react (229), vitest (189), ref_node_url (165), Badge (143), llm-gateway/index.ts (128), authenticateRequest (126), agentsService.ts (126), agentTypes.ts (119)
+- 17295 nós · 43946 arestas · 1504 comunidades · grafo do commit `518f8e30`
+- comunidades maiores: App.tsx (279), badge.tsx (279), sonner (226), getCorsHeaders (212), vitest (207), react (176), ref_node_fs (159), VendorsPage.tsx (137), mod.ts (132), authenticateRequest (129), QuickCreateWizard.tsx (127), Button (125)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (68)
+- supabase/deployment-manifest.json (69)
 - package-lock.json (30)
 - package.json (26)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
@@ -450,7 +450,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/llm-gateway/index.ts (12)
 - .github/workflows/ci.yml (11)
 - docs/qa/05-PROGRESSO.md (11)
-- scripts/automation.config.json (9)
+- scripts/automation.config.json (10)
 - src/App.tsx (9)
 - .github/workflows/guards.yml (8)
 - AGENTS.md (8)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-06 `518f8e3` fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)
 - 2026-12-06 `6987879` chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)
 - 2026-12-06 `78d8a82` chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)
 - 2026-12-06 `712d2df` chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `524bfa0` feat(rag): reprocessamento de embedding escopado por workspace (etapa 172) (#363)
 - 2026-12-04 `3b5a366` feat(cron): agendar o rag-embed-backfill a cada 15 min (etapa 171) (#362)
 - 2026-12-04 `57fd02c` feat(ci): ligar a suite de isolamento RLS ao CI e consertar log_audit_entry (etapas 094 e 061) (#361)
-- 2026-12-04 `49077dc` feat(adr-006): ratchet de dual-client no CI + 44 services no client externo (etapas 124-162) (#360)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

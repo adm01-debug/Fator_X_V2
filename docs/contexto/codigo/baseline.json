@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "69878792b956d85746de5c820f074a1578f57629",
+  "commit": "518f8e305edf87e629caec610654e0db0a8714e2",
   "branch": "main",
-  "data_commit": "2026-12-06T19:29:10-03:00",
+  "data_commit": "2026-12-06T21:47:17-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "518f8e3",
+    "data": "2026-12-06",
+    "assunto": "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)"
+   },
    {
     "sha": "6987879",
     "data": "2026-12-06",
@@ -126,25 +131,20 @@
     "sha": "d2f6c2a",
     "data": "2026-12-03",
     "assunto": "fix(seguranca): bitrix24-webhook autentica antes de consultar o banco (#326)"
-   },
-   {
-    "sha": "664b996",
-    "data": "2026-12-03",
-    "assunto": "fix(db): migration de particionamento deixa de quebrar ao recriar o banco (#355)"
    }
   ],
-  "arquivos_mudados_7d": 762,
+  "arquivos_mudados_7d": 774,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 68
-   },
-   {
-    "pasta": "src/components/agent-builder",
-    "mudancas": 27
+    "mudancas": 69
    },
    {
     "pasta": "supabase/functions/_shared",
+    "mudancas": 28
+   },
+   {
+    "pasta": "src/components/agent-builder",
     "mudancas": 27
    },
    {
@@ -192,14 +192,14 @@
     "mudancas": 11
    },
    {
-    "pasta": "src/components/knowledge",
+    "pasta": "scripts/automation.config.json",
     "mudancas": 10
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "arquivo": "package-lock.json",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/App.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 250
+    "commits": 251
    },
    {
     "autor": "dependabot[bot]",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2319,
-  "arquivos_codigo": 1659,
-  "linhas_codigo": 360352,
+  "arquivos_total": 2322,
+  "arquivos_codigo": 1661,
+  "linhas_codigo": 360550,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,9 +324,9 @@
   "tabelas": 294,
   "migrations": 412,
   "cron_jobs": 42,
-  "testes": 403,
+  "testes": 404,
   "workflows": 15,
-  "scripts": 61,
+  "scripts": 62,
   "docs_md": 152
  },
  "por_pasta": {
@@ -368,7 +368,7 @@
   },
   "eslint.config.js": {
    "arquivos": 1,
-   "linhas": 104
+   "linhas": 128
   },
   "playwright-fixture.ts": {
    "arquivos": 1,
@@ -412,7 +412,7 @@
   },
   "scripts/ci": {
    "arquivos": 51,
-   "linhas": 9624
+   "linhas": 9629
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
@@ -449,6 +449,14 @@
   "scripts/lib": {
    "arquivos": 1,
    "linhas": 101
+  },
+  "scripts/lint-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 116
+  },
+  "scripts/lint-gate.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 68
   },
   "scripts/llm-price-table.mjs": {
    "arquivos": 1,
@@ -520,7 +528,7 @@
   },
   "src/lib": {
    "arquivos": 98,
-   "linhas": 17375
+   "linhas": 17368
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -536,7 +544,7 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35730
+   "linhas": 35728
   },
   "src/stores": {
    "arquivos": 12,
@@ -544,7 +552,7 @@
   },
   "src/test": {
    "arquivos": 338,
-   "linhas": 43159
+   "linhas": 43157
   },
   "src/tests": {
    "arquivos": 2,
@@ -556,7 +564,7 @@
   },
   "supabase/functions": {
    "arquivos": 143,
-   "linhas": 37488
+   "linhas": 37484
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -618,7 +626,7 @@
   },
   {
    "arquivo": "src/services/templateSkillLinkService.ts",
-   "linhas": 1486
+   "linhas": 1485
   },
   {
    "arquivo": "supabase/functions/datahub-query/index.ts",
@@ -691,7 +699,7 @@
  ],
  "qualidade": {
   "any": 92,
-  "console_log": 160,
+  "console_log": 162,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 18,

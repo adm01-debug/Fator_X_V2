@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "69878792b956d85746de5c820f074a1578f57629",
+  "sha": "518f8e305edf87e629caec610654e0db0a8714e2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-06 22:32 UTC",
-  "files_total": 2325,
-  "code_files": 2074,
-  "code_lines": 407888
+  "generated_at": "2026-12-07 00:51 UTC",
+  "files_total": 2328,
+  "code_files": 2076,
+  "code_lines": 408086
  },
  "version": "1.3.2",
- "facts_hash": "a17d374277b2f151",
+ "facts_hash": "04688d18b71dbfe7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -281,7 +281,7 @@
    ".ts": 820,
    ".tsx": 749,
    ".sql": 415,
-   ".mjs": 78,
+   ".mjs": 80,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -65713,7 +65713,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 535,
+   "lines": 559,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -65822,8 +65822,8 @@
   },
   {
    "module": "scripts",
-   "files": 90,
-   "lines": 25856,
+   "files": 92,
+   "lines": 26045,
    "tables": [
     "a",
     "agents",
@@ -65954,6 +65954,8 @@
     "scripts/generate-openapi.ts",
     "scripts/graphify-local.mjs",
     "scripts/graphify-local.unit.mjs",
+    "scripts/lint-gate.mjs",
+    "scripts/lint-gate.unit.mjs",
     "scripts/llm-price-table.mjs",
     "scripts/perf-regression.sql",
     "scripts/services-dead-exports.mjs",
@@ -66020,9 +66022,7 @@
     "scripts/edge-validation/test-exaustivo.cjs",
     "scripts/edge-validation/validacao-exaustiva.cjs",
     "scripts/inventario/banco.sql",
-    "scripts/inventario/gerar-banco.mjs",
-    "scripts/inventario/gerar-repo.mjs",
-    "scripts/inventario/mudou-conteudo.mjs"
+    "scripts/inventario/gerar-banco.mjs"
    ]
   },
   {
@@ -66559,7 +66559,7 @@
   {
    "module": "src/lib",
    "files": 98,
-   "lines": 17375,
+   "lines": 17368,
    "tables": [
     "agents",
     "documents",
@@ -66923,7 +66923,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35730,
+   "lines": 35728,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67313,7 +67313,7 @@
   {
    "module": "src/test",
    "files": 338,
-   "lines": 43159,
+   "lines": 43157,
    "tables": [
     "chunks",
     "documents",
@@ -67509,7 +67509,7 @@
   {
    "module": "supabase/functions",
    "files": 143,
-   "lines": 37488,
+   "lines": 37484,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -80622,6 +80622,10 @@
    }
   ],
   "comments": [
+   {
+    "file": "eslint.config.js",
+    "text": "(\\x00-\\x1f): e exatamente o que eles removem ou detectam. Ligar a regra"
+   },
    {
     "file": "vite.config.ts",
     "text": "Sourcemaps só em dev (produção mantém apenas via Sentry upload no CI)."
@@ -158866,9 +158870,12 @@
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
-   "lines": 104,
+   "lines": 128,
    "exports": [
     "default tseslint"
+   ],
+   "rule_comments": [
+    "(\\x00-\\x1f): e exatamente o que eles removem ou detectam. Ligar a regra"
    ]
   },
   "playwright-fixture.ts": {
@@ -159437,6 +159444,19 @@
     "GRAPHIFY_FIXTURE_SECRET",
     "PATH"
    ]
+  },
+  "scripts/lint-gate.mjs": {
+   "path": "scripts/lint-gate.mjs",
+   "lines": 116,
+   "rule_comments": [
+    "* Este script soma as duas listas, agrupa por par (regra, arquivo) e compara com",
+    "* @type {Record<string, Record<string, number>>} regra -> arquivo -> contagem */"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/lint-gate.unit.mjs": {
+   "path": "scripts/lint-gate.unit.mjs",
+   "lines": 68
   },
   "scripts/llm-price-table.mjs": {
    "path": "scripts/llm-price-table.mjs",
@@ -160687,7 +160707,7 @@
   },
   "scripts/ci/lint-ratchet.mjs": {
    "path": "scripts/ci/lint-ratchet.mjs",
-   "lines": 651,
+   "lines": 656,
    "exports": [
     "function createBaseline",
     "function stripVolatilePosition",
@@ -175850,7 +175870,7 @@
   },
   "src/lib/promptAutoFixers.ts": {
    "path": "src/lib/promptAutoFixers.ts",
-   "lines": 257,
+   "lines": 256,
    "exports": [
     "type FixerId",
     "interface FixResult",
@@ -176643,7 +176663,7 @@
   },
   "src/lib/skills/attribution.ts": {
    "path": "src/lib/skills/attribution.ts",
-   "lines": 354,
+   "lines": 352,
    "exports": [
     "const KNOWN_LICENSES",
     "type KnownLicense",
@@ -177319,7 +177339,7 @@
   },
   "src/lib/skills/promptSimulation.ts": {
    "path": "src/lib/skills/promptSimulation.ts",
-   "lines": 254,
+   "lines": 252,
    "exports": [
     "const NAME_MAX_LEN",
     "const DESCRIPTION_MAX_LEN",
@@ -177587,7 +177607,7 @@
   },
   "src/lib/skills/thresholdCalibration.ts": {
    "path": "src/lib/skills/thresholdCalibration.ts",
-   "lines": 397,
+   "lines": 396,
    "exports": [
     "const THRESHOLD_CALIBRATION_ACTION",
     "type CalibrationScale",
@@ -178302,7 +178322,7 @@
   },
   "src/lib/validations/promptSanitizer.ts": {
    "path": "src/lib/validations/promptSanitizer.ts",
-   "lines": 478,
+   "lines": 477,
    "exports": [
     "const PROMPT_LIMITS",
     "interface SanitizeResult",
@@ -193071,7 +193091,7 @@
   },
   "src/services/templateSkillLinkService.ts": {
    "path": "src/services/templateSkillLinkService.ts",
-   "lines": 1486,
+   "lines": 1485,
    "exports": [
     "const MAX_LINKS_PER_TEMPLATE",
     "interface TemplateSkillLink",
@@ -193519,7 +193539,7 @@
   },
   "src/services/vaultSyncService.ts": {
    "path": "src/services/vaultSyncService.ts",
-   "lines": 181,
+   "lines": 180,
    "exports": [
     "function sanitizeFilename",
     "function exportNotebookToVault",
@@ -196766,7 +196786,7 @@
   },
   "src/test/curation-csv.test.ts": {
    "path": "src/test/curation-csv.test.ts",
-   "lines": 250,
+   "lines": 249,
    "is_test": true,
    "rule_comments": [
     "* Parser CSV mínimo (RFC 4180) usado apenas como oráculo dos testes."
@@ -200113,7 +200133,7 @@
   },
   "src/test/skill-attribution.test.ts": {
    "path": "src/test/skill-attribution.test.ts",
-   "lines": 286,
+   "lines": 285,
    "is_test": true,
    "doc": "Simulação determinística de centenas de cenários de atribuição de skills. Estratégia: produto cartesiano de licenças (válidas, aliases, sujas, hostis) × URLs (seguras e hostis) × repositórios × autores, verificando invariantes que precisam valer para *toda* combinação — em vez de exemplos pontuais.",
    "tests": [
@@ -203619,7 +203639,7 @@
   },
   "supabase/functions/_shared/skills.ts": {
    "path": "supabase/functions/_shared/skills.ts",
-   "lines": 239,
+   "lines": 238,
    "exports": [
     "const MAX_PROMPT_SKILLS",
     "interface RuntimeSkill",
@@ -209742,7 +209762,7 @@
   },
   "supabase/functions/skill-classify-llm/index.ts": {
    "path": "supabase/functions/skill-classify-llm/index.ts",
-   "lines": 495,
+   "lines": 494,
    "tables": [
     {
      "table": "workspace_members",
@@ -209885,7 +209905,7 @@
   },
   "supabase/functions/skill-describe-llm/index.ts": {
    "path": "supabase/functions/skill-describe-llm/index.ts",
-   "lines": 436,
+   "lines": 435,
    "exports": [
     "const MIN_DESCRIPTION",
     "const MAX_DESCRIPTION",
@@ -210124,7 +210144,7 @@
   },
   "supabase/functions/skill-harvester/lib.ts": {
    "path": "supabase/functions/skill-harvester/lib.ts",
-   "lines": 693,
+   "lines": 692,
    "exports": [
     "function tokenize",
     "function stripUnsafe",
@@ -214875,10 +214895,39 @@
   }
  },
  "git": {
-  "sha": "69878792b956d85746de5c820f074a1578f57629",
+  "sha": "518f8e305edf87e629caec610654e0db0a8714e2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "518f8e3",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)",
+    "files": [
+     "eslint.config.js",
+     "scripts/automation.config.json",
+     "scripts/ci/eslint-baseline.json",
+     "scripts/ci/lint-ratchet.mjs",
+     "scripts/ci/lint-suppressions-baseline.json",
+     "scripts/lint-gate.mjs",
+     "scripts/lint-gate.unit.mjs",
+     "src/lib/promptAutoFixers.ts",
+     "src/lib/skills/attribution.ts",
+     "src/lib/skills/promptSimulation.ts",
+     "src/lib/skills/thresholdCalibration.ts",
+     "src/lib/validations/promptSanitizer.ts",
+     "src/services/templateSkillLinkService.ts",
+     "src/services/vaultSyncService.ts",
+     "src/test/curation-csv.test.ts",
+     "src/test/skill-attribution.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/skills.ts",
+     "supabase/functions/skill-classify-llm/index.ts",
+     "supabase/functions/skill-describe-llm/index.ts",
+     "supabase/functions/skill-harvester/lib.ts"
+    ]
+   },
    {
     "sha": "6987879",
     "date": "2026-12-06",
@@ -216011,22 +216060,12 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/guardrails-engine/index.ts"
     ]
-   },
-   {
-    "sha": "95da066",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(a2a): o diálogo Agent Card abria vazio quando a geração falhava (#345)",
-    "files": [
-     "src/components/agents/AgentCardViewer.tsx",
-     "src/test/agent-card-erro-visivel.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    13
+    14
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -216037,6 +216076,10 @@
     5
    ],
    [
+    "scripts/automation.config.json",
+    4
+   ],
+   [
     "supabase/functions/llm-gateway/index.ts",
     4
    ],
@@ -216045,11 +216088,15 @@
     4
    ],
    [
-    "src/services/riskService.ts",
+    "supabase/functions/skill-classify-llm/index.ts",
     3
    ],
    [
-    "scripts/automation.config.json",
+    "supabase/functions/skill-describe-llm/index.ts",
+    3
+   ],
+   [
+    "src/services/riskService.ts",
     3
    ],
    [
@@ -216094,14 +216141,6 @@
    ],
    [
     "supabase/functions/bitrix24-webhook/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/guardrails-engine/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/visual-search/index.ts",
     3
    ]
   ]

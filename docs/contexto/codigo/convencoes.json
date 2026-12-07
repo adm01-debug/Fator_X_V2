@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (345)",
-   "outro (38)",
+   "outro (39)",
    "e2e/ (9)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ci): lint-ratchet passa a enxergar as 230 violacoes suprimidas (#380)",
    "chore(datahub): tipa ENTITY_MAPPINGS e remove 10 supressoes de any (#375)",
    "chore(riscos): remove os tipos duplicados da pagina e deriva RiskListItem no service (#379)",
    "chore(automation): troca useToast por sonner e remove as 7 supressoes de exhaustive-deps (#378)",
-   "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)",
-   "fix(llm-gateway): telemetria deixava de gravar consumo e custo de toda chamada (#373)"
+   "chore(test): tipa o teste de contrato de versao e zera as supressoes de any (#377)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
