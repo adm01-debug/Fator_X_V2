@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/aria-activedescendant-has-tabindex -- composite keyboard-navigable timeline widget; tracked for dedicated a11y pass */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- composite keyboard-navigable timeline widget; tracked for dedicated a11y pass */
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -233,13 +233,11 @@ export function ExecutionTimeline({ execution, selectedStep, onSelectStep }: Pro
           ? 'Atalhos de teclado ativos: setas para navegar, n para próximo match, b para próximo marcador.'
           : 'Clique na linha do tempo para ativar os atalhos de teclado.'}
       </span>
-      // eslint-disable-next-line jsx-a11y/aria-activedescendant-has-tabindex -- tabIndex declarado
-      no container pai (linha 150)
-      {}
       <ol
         className="space-y-1.5 mt-3"
         role="listbox"
         aria-label="Eventos da execução"
+        tabIndex={0}
         aria-activedescendant={
           execution.traces[step] ? `trace-${execution.traces[step].id}` : undefined
         }

@@ -53,7 +53,6 @@ export function SLOViolationTimeline({ data, daily, onDayClick, onViolationClick
           return (
             <Tooltip key={day.date}>
               <TooltipTrigger asChild>
-                {}
                 <div
                   role="button"
                   tabIndex={0}
