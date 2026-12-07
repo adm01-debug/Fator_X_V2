@@ -75,6 +75,17 @@ function textoPlano(texto: string): string {
     .replace(/>/g, '&gt;');
 }
 
+/** Tira tags em passes sucessivos: remover uma tag pode RECRIAR outra (`<scr<script>ipt>`). */
+function removerTags(html: string): string {
+  let atual = html;
+  let anterior: string;
+  do {
+    anterior = atual;
+    atual = atual.replace(/<[^>]+>/g, '');
+  } while (atual !== anterior);
+  return atual;
+}
+
 // Remove as tags primeiro e so entao decodifica: na ordem inversa as entidades
 // viram tag e o texto voltaria com marcacao.
 function decodeHtmlEntities(texto: string): string {
@@ -407,7 +418,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         const snippets = html
           .match(/<a class="result__snippet"[^>]*>(.*?)<\/a>/g)
           ?.slice(0, 3)
-          .map((s) => textoPlano(s.replace(/<[^>]+>/g, '')).trim()) || ['No results found'];
+          .map((s) => textoPlano(removerTags(s)).trim()) || ['No results found'];
         return JSON.stringify({ results: snippets });
       },
     },

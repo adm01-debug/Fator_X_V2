@@ -112,17 +112,17 @@ export function tokenize(text: string): Set<string> {
 
 // ─────────────────────────────────────────── sanitização
 
-const TAG_RE = /<\/?[a-z][\s\S]*?>/gi;
+const TAG_RE = /<[a-z][^<>]*>|<\/[a-z][^<>]*>|<\/>|</gi;
 const CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:|data\s*:\s*text\/html/gi;
 
 /** Remove HTML/JS e caracteres de controle. Nunca renderize sem isso. */
 export function stripUnsafe(input: string, maxLen = 4000): string {
   return input
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(TAG_RE, ' ')
     .replace(CTRL_RE, '')
-    .replace(/javascript:/gi, '')
+    // Neutraliza o esquema (nunca remove): remover permitiria remontar a sequência.
+    .replace(URI_RE, 'bloqueado:')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen);
