@@ -1,21 +1,22 @@
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { RefreshCw, CheckCircle2, XCircle, Clock, Activity, Info } from "lucide-react";
-import { PartitionHealthCard } from "@/components/system/PartitionHealthCard";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { runPgNetSmokeTest } from "@/services/pgNetSmokeService";
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { RefreshCw, CheckCircle2, XCircle, Clock, Activity, Info } from 'lucide-react';
+import { PartitionHealthCard } from '@/components/system/PartitionHealthCard';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { runPgNetSmokeTest } from '@/services/pgNetSmokeService';
 
 type RetentionRun = {
   id: string;
@@ -73,14 +74,14 @@ type CronJobHealth = {
 
 const statusBadge = (status: string) => {
   const s = status.toLowerCase();
-  if (s.includes("success") || s.includes("complet") || s === "ok") {
+  if (s.includes('success') || s.includes('complet') || s === 'ok') {
     return (
       <Badge variant="outline" className="text-nexus-emerald border-nexus-emerald/40">
         <CheckCircle2 className="h-3 w-3 mr-1" /> {status}
       </Badge>
     );
   }
-  if (s.includes("fail") || s.includes("error")) {
+  if (s.includes('fail') || s.includes('error')) {
     return (
       <Badge variant="outline" className="text-destructive border-destructive/40">
         <XCircle className="h-3 w-3 mr-1" /> {status}
@@ -95,69 +96,70 @@ const statusBadge = (status: string) => {
 };
 
 const timeAgo = (iso: string | null) =>
-  iso ? formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR }) : "—";
+  iso ? formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR }) : '—';
 
 export default function SystemJobsPage() {
+  const [limites, setLimites] = useState({ retention: 50, automation: 50, pgnet: 50, entity: 50 });
   const retention = useQuery({
-    queryKey: ["system-jobs", "retention"],
+    queryKey: ['system-jobs', 'retention', limites.retention],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("retention_job_runs" as never)
-        .select("*")
-        .order("started_at", { ascending: false })
-        .limit(50);
+      const { data, error, count } = await supabase
+        .from('retention_job_runs' as never)
+        .select('*', { count: 'exact' })
+        .order('started_at', { ascending: false })
+        .limit(limites.retention);
       if (error) throw error;
-      return (data ?? []) as unknown as RetentionRun[];
+      return { rows: (data ?? []) as unknown as RetentionRun[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const automation = useQuery({
-    queryKey: ["system-jobs", "automation"],
+    queryKey: ['system-jobs', 'automation', limites.automation],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("automation_logs" as never)
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50);
+      const { data, error, count } = await supabase
+        .from('automation_logs' as never)
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .limit(limites.automation);
       if (error) throw error;
-      return (data ?? []) as unknown as AutomationLog[];
+      return { rows: (data ?? []) as unknown as AutomationLog[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const pgnet = useQuery({
-    queryKey: ["system-jobs", "pgnet"],
+    queryKey: ['system-jobs', 'pgnet', limites.pgnet],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pg_net_smoke_runs" as never)
-        .select("*")
-        .order("run_at", { ascending: false })
-        .limit(50);
+      const { data, error, count } = await supabase
+        .from('pg_net_smoke_runs' as never)
+        .select('*', { count: 'exact' })
+        .order('run_at', { ascending: false })
+        .limit(limites.pgnet);
       if (error) throw error;
-      return (data ?? []) as unknown as PgNetRun[];
+      return { rows: (data ?? []) as unknown as PgNetRun[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const entity = useQuery({
-    queryKey: ["system-jobs", "entity"],
+    queryKey: ['system-jobs', 'entity', limites.entity],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("entity_resolution_logs" as never)
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50);
+      const { data, error, count } = await supabase
+        .from('entity_resolution_logs' as never)
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .limit(limites.entity);
       if (error) throw error;
-      return (data ?? []) as unknown as EntityLog[];
+      return { rows: (data ?? []) as unknown as EntityLog[], total: count ?? 0 };
     },
     refetchInterval: 60_000,
   });
 
   const cron = useQuery({
-    queryKey: ["system-jobs", "cron"],
+    queryKey: ['system-jobs', 'cron'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_cron_job_health" as never);
+      const { data, error } = await supabase.rpc('get_cron_job_health' as never);
       if (error) throw error;
       return (data ?? []) as unknown as CronJobHealth[];
     },
@@ -192,7 +194,7 @@ export default function SystemJobsPage() {
       }
       // Nenhuma rotina grava o resultado em pg_net_smoke_runs; recarrega o
       // histórico para não exibir dado desatualizado após o teste.
-      queryClient.invalidateQueries({ queryKey: ["system-jobs", "pgnet"] });
+      queryClient.invalidateQueries({ queryKey: ['system-jobs', 'pgnet'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao executar o smoke test');
     } finally {
@@ -201,14 +203,12 @@ export default function SystemJobsPage() {
   };
 
   const cronJobs = cron.data ?? [];
-  const cronFails = cronJobs.filter((c) => c.last_status && c.last_status !== "succeeded").length;
+  const cronFails = cronJobs.filter((c) => c.last_status && c.last_status !== 'succeeded').length;
 
   const kpi = (label: string, value: number | string, icon: React.ReactNode) => (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-body-sm font-medium text-muted-foreground">
-          {label}
-        </CardTitle>
+        <CardTitle className="text-body-sm font-medium text-muted-foreground">{label}</CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
@@ -217,17 +217,21 @@ export default function SystemJobsPage() {
     </Card>
   );
 
-  const retentionRuns = retention.data ?? [];
-  const automationRuns = automation.data ?? [];
-  const pgnetRuns = pgnet.data ?? [];
-  const entityRuns = entity.data ?? [];
+  const retentionRuns = retention.data?.rows ?? [];
+  const automationRuns = automation.data?.rows ?? [];
+  const pgnetRuns = pgnet.data?.rows ?? [];
+  const entityRuns = entity.data?.rows ?? [];
+  const retentionTotal = retention.data?.total ?? 0;
+  const automationTotal = automation.data?.total ?? 0;
+  const pgnetTotal = pgnet.data?.total ?? 0;
+  const entityTotal = entity.data?.total ?? 0;
 
   const retentionFails = retentionRuns.filter((r) =>
-    (r.status ?? "").toLowerCase().includes("fail")
+    (r.status ?? '').toLowerCase().includes('fail'),
   ).length;
   const pgnetFails = pgnetRuns.filter((r) => !r.succeeded).length;
   const automationFails = automationRuns.filter((r) =>
-    (r.status ?? "").toLowerCase().includes("fail")
+    (r.status ?? '').toLowerCase().includes('fail'),
   ).length;
 
   return (
@@ -247,44 +251,42 @@ export default function SystemJobsPage() {
         <Info className="h-4 w-4" />
         <AlertTitle>Playbook de particionamento</AlertTitle>
         <AlertDescription>
-          Consulte o{" "}
+          Consulte o{' '}
           <a href="/docs/partitioning" className="underline text-primary font-medium">
             playbook completo
-          </a>{" "}
-          com gatilhos, steps SQL e validações para conversão segura preservando FKs e ON DELETE CASCADE.
+          </a>{' '}
+          com gatilhos, steps SQL e validações para conversão segura preservando FKs e ON DELETE
+          CASCADE.
         </AlertDescription>
       </Alert>
 
       <PartitionHealthCard />
 
-
-
-
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(
-          "pg_cron jobs",
+          'pg_cron jobs',
           `${cronJobs.length} • ${cronFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />
+          <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
-          "Retenção (últimas 50)",
+          'Retenção (últimas 50)',
           `${retentionRuns.length} • ${retentionFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />
+          <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
-          "Automações (últimas 50)",
+          'Automações (últimas 50)',
           `${automationRuns.length} • ${automationFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />
+          <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
-          "pg_net smoke",
+          'pg_net smoke',
           `${pgnetRuns.length} • ${pgnetFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />
+          <Activity className="h-4 w-4 text-primary" />,
         )}
         {kpi(
-          "Resoluções de entidade",
+          'Resoluções de entidade',
           entityRuns.length,
-          <Activity className="h-4 w-4 text-primary" />
+          <Activity className="h-4 w-4 text-primary" />,
         )}
       </div>
 
@@ -310,7 +312,8 @@ export default function SystemJobsPage() {
                   <Info className="h-4 w-4" />
                   <AlertTitle>Nenhum job agendado</AlertTitle>
                   <AlertDescription>
-                    Requer permissão de administrador para visualizar. Se você é admin, aguarde a primeira execução.
+                    Requer permissão de administrador para visualizar. Se você é admin, aguarde a
+                    primeira execução.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -320,12 +323,12 @@ export default function SystemJobsPage() {
                       const rate = c.success_rate;
                       const rateColor =
                         rate === null
-                          ? "text-muted-foreground border-muted"
+                          ? 'text-muted-foreground border-muted'
                           : rate >= 95
-                          ? "text-nexus-emerald border-nexus-emerald/40"
-                          : rate >= 80
-                          ? "text-nexus-amber border-nexus-amber/40"
-                          : "text-destructive border-destructive/40";
+                            ? 'text-nexus-emerald border-nexus-emerald/40'
+                            : rate >= 80
+                              ? 'text-nexus-amber border-nexus-amber/40'
+                              : 'text-destructive border-destructive/40';
                       return (
                         <div
                           key={c.jobid}
@@ -342,14 +345,17 @@ export default function SystemJobsPage() {
                             <div className="flex items-center gap-2">
                               {c.last_status && statusBadge(c.last_status)}
                               <Badge variant="outline" className={rateColor}>
-                                {rate === null ? "sem dados" : `${rate}% ok`}
+                                {rate === null ? 'sem dados' : `${rate}% ok`}
                               </Badge>
                             </div>
                           </div>
                           <div className="mt-2 flex flex-wrap gap-3 text-meta text-muted-foreground">
                             <span>Última: {timeAgo(c.last_run_at)}</span>
-                            <span>Duração última: {c.last_duration_ms ?? "—"} ms</span>
-                            <span>Média (20): {c.avg_duration_ms ? Number(c.avg_duration_ms).toFixed(0) : "—"} ms</span>
+                            <span>Duração última: {c.last_duration_ms ?? '—'} ms</span>
+                            <span>
+                              Média (20):{' '}
+                              {c.avg_duration_ms ? Number(c.avg_duration_ms).toFixed(0) : '—'} ms
+                            </span>
                             <span>
                               20 execs: {c.success_20} ok • {c.failure_20} falhas
                             </span>
@@ -364,13 +370,21 @@ export default function SystemJobsPage() {
           </Card>
         </TabsContent>
 
-
         <TabsContent value="retention">
           <Card>
             <CardHeader>
               <CardTitle>Execuções de retenção</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={retentionRuns.length}
+                total={retentionTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, retention: l.retention + 50 }))}
+                loading={retention.isLoading}
+              >
+                Mostrando as {retentionRuns.length} execuções mais recentes de {retentionTotal}.
+              </JanelaAviso>
               {retention.isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -382,7 +396,8 @@ export default function SystemJobsPage() {
                   <Info className="h-4 w-4" />
                   <AlertTitle>Sem execuções recentes</AlertTitle>
                   <AlertDescription>
-                    Os jobs de retenção são disparados via pg_cron. Aguarde a próxima janela agendada.
+                    Os jobs de retenção são disparados via pg_cron. Aguarde a próxima janela
+                    agendada.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -399,7 +414,7 @@ export default function SystemJobsPage() {
                         </div>
                         <div className="mt-2 flex flex-wrap gap-3 text-meta text-muted-foreground">
                           <span>Iniciado {timeAgo(r.started_at)}</span>
-                          <span>Duração: {r.duration_ms ?? "—"} ms</span>
+                          <span>Duração: {r.duration_ms ?? '—'} ms</span>
                           <span>Partições removidas: {r.partitions_dropped ?? 0}</span>
                         </div>
                         {r.error_message && (
@@ -422,6 +437,15 @@ export default function SystemJobsPage() {
               <CardTitle>Execuções de automações</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={automationRuns.length}
+                total={automationTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, automation: l.automation + 50 }))}
+                loading={automation.isLoading}
+              >
+                Mostrando as {automationRuns.length} execuções mais recentes de {automationTotal}.
+              </JanelaAviso>
               {automation.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : automationRuns.length === 0 ? (
@@ -442,13 +466,13 @@ export default function SystemJobsPage() {
                       >
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="font-medium text-body-sm">
-                            Regra {a.rule_id?.slice(0, 8) ?? "—"}…
+                            Regra {a.rule_id?.slice(0, 8) ?? '—'}…
                           </span>
                           {statusBadge(a.status)}
                         </div>
                         <div className="mt-2 flex flex-wrap gap-3 text-meta text-muted-foreground">
                           <span>{timeAgo(a.created_at)}</span>
-                          <span>Duração: {a.duration_ms ?? "—"} ms</span>
+                          <span>Duração: {a.duration_ms ?? '—'} ms</span>
                         </div>
                         {a.error_message && (
                           <p className="mt-2 text-meta text-destructive break-words">
@@ -475,11 +499,20 @@ export default function SystemJobsPage() {
                 disabled={pgNetRunning}
                 className="gap-2"
               >
-                <RefreshCw className={`h-4 w-4 ${pgNetRunning ? "animate-spin" : ""}`} />
-                {pgNetRunning ? "Testando..." : "Executar teste agora"}
+                <RefreshCw className={`h-4 w-4 ${pgNetRunning ? 'animate-spin' : ''}`} />
+                {pgNetRunning ? 'Testando...' : 'Executar teste agora'}
               </Button>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={pgnetRuns.length}
+                total={pgnetTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, pgnet: l.pgnet + 50 }))}
+                loading={pgnet.isLoading}
+              >
+                Mostrando as {pgnetRuns.length} execuções mais recentes de {pgnetTotal}.
+              </JanelaAviso>
               {pgnet.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : pgnetRuns.length === 0 ? (
@@ -487,9 +520,8 @@ export default function SystemJobsPage() {
                   <Info className="h-4 w-4" />
                   <AlertTitle>Nenhum smoke test registrado</AlertTitle>
                   <AlertDescription>
-                    O histórico só é preenchido por rotinas agendadas no banco. Use "Executar
-                    teste agora" para validar a entrega de webhooks de ponta a ponta neste
-                    momento.
+                    O histórico só é preenchido por rotinas agendadas no banco. Use "Executar teste
+                    agora" para validar a entrega de webhooks de ponta a ponta neste momento.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -508,7 +540,7 @@ export default function SystemJobsPage() {
                               className="text-nexus-emerald border-nexus-emerald/40"
                             >
                               <CheckCircle2 className="h-3 w-3 mr-1" />
-                              {p.status_code ?? "OK"}
+                              {p.status_code ?? 'OK'}
                             </Badge>
                           ) : (
                             <Badge
@@ -516,13 +548,13 @@ export default function SystemJobsPage() {
                               className="text-destructive border-destructive/40"
                             >
                               <XCircle className="h-3 w-3 mr-1" />
-                              {p.status_code ?? "falha"}
+                              {p.status_code ?? 'falha'}
                             </Badge>
                           )}
                         </div>
                         <div className="mt-2 flex flex-wrap gap-3 text-meta text-muted-foreground">
                           <span>{timeAgo(p.run_at)}</span>
-                          <span>Latência: {p.latency_ms ?? "—"} ms</span>
+                          <span>Latência: {p.latency_ms ?? '—'} ms</span>
                         </div>
                         {p.error_msg && (
                           <p className="mt-2 text-meta text-destructive break-words">
@@ -544,6 +576,15 @@ export default function SystemJobsPage() {
               <CardTitle>Resoluções de entidade</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={entityRuns.length}
+                total={entityTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, entity: l.entity + 50 }))}
+                loading={entity.isLoading}
+              >
+                Mostrando as {entityRuns.length} resoluções mais recentes de {entityTotal}.
+              </JanelaAviso>
               {entity.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : entityRuns.length === 0 ? (

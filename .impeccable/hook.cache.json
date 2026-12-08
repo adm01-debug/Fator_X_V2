@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1796727250627,
+      "updatedAt": 1796771331755,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -37,6 +37,31 @@
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\a2ui\\src\\test\\generative-ui-widgets-jsonl.test.tsx": {
           "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\components\\shared\\JanelaAviso.tsx": {
+          "editCount": 2,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\LlmCostByCallerPage.tsx": {
+          "editCount": 5,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\A2APanelPage.tsx": {
+          "editCount": 4,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\SystemJobsPage.tsx": {
+          "editCount": 11,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\ReplayForkPage.tsx": {
+          "editCount": 5,
           "findings": [],
           "cleanAcked": true
         }
