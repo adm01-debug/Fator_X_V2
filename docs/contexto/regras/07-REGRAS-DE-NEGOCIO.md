@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `631f09fbbc` · branch `main` · 2026-12-08 14:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `05419660e0` · branch `main` · 2026-12-08 14:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4169,7 +4169,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4009 testes em 372 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4013 testes em 373 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4473,7 +4473,7 @@ _nenhum item encontrado_
 | `src/components/slack/__tests__/SlackOnboardingWizard.test.tsx` | 4 | SlackOnboardingWizard · renderiza passo 1 por padrão · avança e volta entre passos · dispara verifyConnection no passo 3 |
 | `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
 | `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
-| … +72 linhas — lista completa em `context.json` | | |
+| … +73 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

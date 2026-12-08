@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 62,
+ "total": 63,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -358,6 +358,15 @@
    "workflows": [
     "guards.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/components-orphans.mjs",
+   "descricao": "* Mede componentes/paginas de UI sem NENHUM consumidor em src/.",
+   "linhas": 122,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {

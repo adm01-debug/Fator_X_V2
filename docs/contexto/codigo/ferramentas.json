@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1578)",
+   "TypeScript (1580)",
    "SQL (417)",
-   "Markdown (152)",
-   "JavaScript (87)",
-   "JSON (32)",
+   "Markdown (153)",
+   "JavaScript (88)",
+   "JSON (33)",
    "YAML (21)",
    "Shell (10)",
    "Python (5)"
@@ -999,7 +999,7 @@
   },
   {
    "pasta": "docs/qa",
-   "arquivos_md": 9
+   "arquivos_md": 10
   },
   {
    "pasta": "docs/agentes",

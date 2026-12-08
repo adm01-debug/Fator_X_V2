@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "631f09fbbc5cd7282eaeb51a6e62a5babb053bb2",
+  "commit": "05419660e022d7f49cee239baa47ede2efaf3bcc",
   "branch": "main",
-  "data_commit": "2026-12-08T11:28:59-03:00",
+  "data_commit": "2026-12-08T11:29:03-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "0541966",
+    "data": "2026-12-08",
+    "assunto": "chore(guards): mede e trava componentes de UI sem consumidor (#415)"
+   },
    {
     "sha": "631f09f",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "8a54fba",
     "data": "2026-12-07",
     "assunto": "fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)"
-   },
-   {
-    "sha": "d492670",
-    "data": "2026-12-07",
-    "assunto": "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)"
    }
   ],
-  "arquivos_mudados_7d": 830,
+  "arquivos_mudados_7d": 835,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 71
+    "mudancas": 70
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 71
+    "mudancas": 70
    },
    {
     "arquivo": "package-lock.json",
@@ -234,15 +234,15 @@
     "mudancas": 12
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 10
    },
    {
     "arquivo": ".github/workflows/edge-deploy.yml",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 9
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2332,
-  "arquivos_codigo": 1669,
-  "linhas_codigo": 361921,
+  "arquivos_total": 2337,
+  "arquivos_codigo": 1672,
+  "linhas_codigo": 362122,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 415,
+  "testes": 416,
   "workflows": 15,
-  "scripts": 62,
-  "docs_md": 152
+  "scripts": 63,
+  "docs_md": 153
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -417,6 +417,14 @@
   "scripts/ci": {
    "arquivos": 51,
    "linhas": 9641
+  },
+  "scripts/components-orphans.d.mts": {
+   "arquivos": 1,
+   "linhas": 13
+  },
+  "scripts/components-orphans.mjs": {
+   "arquivos": 1,
+   "linhas": 122
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
@@ -555,8 +563,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 349,
-   "linhas": 44155
+   "arquivos": 350,
+   "linhas": 44221
   },
   "src/tests": {
    "arquivos": 2,

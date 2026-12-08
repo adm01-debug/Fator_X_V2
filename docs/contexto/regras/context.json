@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "631f09fbbc5cd7282eaeb51a6e62a5babb053bb2",
+  "sha": "05419660e022d7f49cee239baa47ede2efaf3bcc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 14:30 UTC",
-  "files_total": 2338,
-  "code_files": 2086,
-  "code_lines": 409579
+  "generated_at": "2026-12-08 14:52 UTC",
+  "files_total": 2343,
+  "code_files": 2088,
+  "code_lines": 409767
  },
  "version": "1.3.2",
- "facts_hash": "4024f8e3c319a80d",
+ "facts_hash": "9b38341714569145",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,10 +278,10 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 828,
+   ".ts": 829,
    ".tsx": 749,
    ".sql": 417,
-   ".mjs": 80,
+   ".mjs": 81,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -65922,8 +65922,8 @@
   },
   {
    "module": "scripts",
-   "files": 92,
-   "lines": 26057,
+   "files": 93,
+   "lines": 26179,
    "tables": [
     "a",
     "agents",
@@ -65954,6 +65954,7 @@
    "exports": [
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "check-bundle-size.mjs: SEM_ORCAMENTO_MIN_KB, nomeDoChunk, avaliarTamanhos",
+    "components-orphans.mjs: medirComponentesOrfaos",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
     "llm-price-table.mjs: LLM_PRICE_PER_1M",
     "services-dead-exports.mjs: medirExportsMortos",
@@ -65990,8 +65991,7 @@
     "run.mjs: parseArgs, networkPrefix, allowedSourceFiles, prettierCandidates, main",
     "generate.py: is_app_code, log, read_text, redact, rel, is_archived_sql",
     "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
-    "test_generate.py: CurrentSqlSourcesTests",
-    "snapshot.py: env_int, log, valid_previous_snapshot, prepare_output_directory, record_error, jsonable"
+    "test_generate.py: CurrentSqlSourcesTests"
    ],
    "docs": [
     "automation.mjs: !/usr/bin/env node",
@@ -66048,6 +66048,7 @@
     "scripts/check-agents-md-integrity.mjs",
     "scripts/check-bundle-size.mjs",
     "scripts/check-openapi-coverage.mjs",
+    "scripts/components-orphans.mjs",
     "scripts/db-drift-check.mjs",
     "scripts/db-explain-top-queries.sql",
     "scripts/generate-audit-pdf.mjs",
@@ -66121,8 +66122,7 @@
     "scripts/edge-deploy/manifest.unit.mjs",
     "scripts/edge-validation/test-exaustivo.cjs",
     "scripts/edge-validation/validacao-exaustiva.cjs",
-    "scripts/inventario/banco.sql",
-    "scripts/inventario/gerar-banco.mjs"
+    "scripts/inventario/banco.sql"
    ]
   },
   {
@@ -67412,8 +67412,8 @@
   },
   {
    "module": "src/test",
-   "files": 349,
-   "lines": 44155,
+   "files": 350,
+   "lines": 44221,
    "tables": [
     "chunks",
     "documents",
@@ -67501,6 +67501,7 @@
     "src/test/animated-counter.test.tsx",
     "src/test/app-sidebar.test.tsx",
     "src/test/approval-service.test.ts",
+    "src/test/architecture-components-orphans.test.ts",
     "src/test/architecture-dual-client.test.ts",
     "src/test/architecture-dynamic-tables.test.ts",
     "src/test/architecture-edge-callers.test.ts",
@@ -67556,8 +67557,7 @@
     "src/test/cron-rag-embed-backfill.test.ts",
     "src/test/cron-scheduler.test.ts",
     "src/test/curated-skills.test.ts",
-    "src/test/curation-csv.test.ts",
-    "src/test/curation-feed-pagination.test.ts"
+    "src/test/curation-csv.test.ts"
    ]
   },
   {
@@ -113263,6 +113263,22 @@
    {
     "file": "src/test/approval-service.test.ts",
     "name": "grava status failed com o motivo da rejeição"
+   },
+   {
+    "file": "src/test/architecture-components-orphans.test.ts",
+    "name": "architecture — componente sem consumidor nao cresce"
+   },
+   {
+    "file": "src/test/architecture-components-orphans.test.ts",
+    "name": "a medicao viu candidatos (se der zero, o guard virou decoracao)"
+   },
+   {
+    "file": "src/test/architecture-components-orphans.test.ts",
+    "name": "orfaos de grau 1 nao passam do baseline"
+   },
+   {
+    "file": "src/test/architecture-components-orphans.test.ts",
+    "name": "nenhum componente e orfao por transicao (cadeia de codigo morto)"
    },
    {
     "file": "src/test/architecture-dual-client.test.ts",
@@ -159953,6 +159969,13 @@
    ],
    "doc": "!/usr/bin/env node"
   },
+  "scripts/components-orphans.mjs": {
+   "path": "scripts/components-orphans.mjs",
+   "lines": 122,
+   "exports": [
+    "function medirComponentesOrfaos"
+   ]
+  },
   "scripts/db-drift-check.mjs": {
    "path": "scripts/db-drift-check.mjs",
    "lines": 218,
@@ -196380,6 +196403,20 @@
     "grava status failed com o motivo da rejeição"
    ]
   },
+  "src/test/architecture-components-orphans.test.ts": {
+   "path": "src/test/architecture-components-orphans.test.ts",
+   "lines": 66,
+   "is_test": true,
+   "rule_comments": [
+    "* Guard: componente/pagina sem consumidor nao pode CRESCER."
+   ],
+   "tests": [
+    "architecture — componente sem consumidor nao cresce",
+    "a medicao viu candidatos (se der zero, o guard virou decoracao)",
+    "orfaos de grau 1 nao passam do baseline",
+    "nenhum componente e orfao por transicao (cadeia de codigo morto)"
+   ]
+  },
   "src/test/architecture-dual-client.test.ts": {
    "path": "src/test/architecture-dual-client.test.ts",
    "lines": 91,
@@ -215685,10 +215722,24 @@
   }
  },
  "git": {
-  "sha": "631f09fbbc5cd7282eaeb51a6e62a5babb053bb2",
+  "sha": "05419660e022d7f49cee239baa47ede2efaf3bcc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0541966",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore(guards): mede e trava componentes de UI sem consumidor (#415)",
+    "files": [
+     "docs/qa/06-ORFAOS-UI.md",
+     "scripts/automation.config.json",
+     "scripts/components-orphans-baseline.json",
+     "scripts/components-orphans.d.mts",
+     "scripts/components-orphans.mjs",
+     "src/test/architecture-components-orphans.test.ts"
+    ]
+   },
    {
     "sha": "631f09f",
     "date": "2026-12-08",
@@ -216057,17 +216108,6 @@
      "src/components/sandbox/SandboxSecurityTab.tsx",
      "src/components/workflows/SandboxExecutionPanel.tsx"
     ]
-   },
-   {
-    "sha": "54840e9",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)",
-    "files": [
-     "src/components/agent-builder/modules/IdentityModule.tsx",
-     "src/components/agent-builder/modules/RAGModule.tsx",
-     "src/components/agent-builder/modules/ToolsModule.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -216128,27 +216168,27 @@
     2
    ],
    [
-    "src/services/datahubService.ts",
+    "docs/qa/06-ORFAOS-UI.md",
     1
    ],
    [
-    "src/test/invoke-with-retry.test.ts",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "src/components/datahub/CreateRecordDialog.tsx",
+    "scripts/components-orphans-baseline.json",
     1
    ],
    [
-    "src/test/datahub-create-record-cnpj.test.tsx",
+    "scripts/components-orphans.d.mts",
     1
    ],
    [
-    "src/pages/WebhookEventsPage.tsx",
+    "scripts/components-orphans.mjs",
     1
    ],
    [
-    "src/test/webhook-events-page-pagination.test.tsx",
+    "src/test/architecture-components-orphans.test.ts",
     1
    ]
   ]
