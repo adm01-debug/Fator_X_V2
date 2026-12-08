@@ -3254,15 +3254,13 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [
-    "entity_resolution_logs"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -3603,15 +3601,13 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [
-    "graph_executions"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,

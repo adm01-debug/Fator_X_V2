@@ -5267,7 +5267,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -9025,12 +9025,10 @@
     "EntityResolutionLogsPage"
    ],
    "export_default": "EntityResolutionLogsPage",
-   "linhas": 128,
+   "linhas": 145,
    "dominio": "pages",
    "hooks_locais": [],
-   "tabelas": [
-    "entity_resolution_logs"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -9069,7 +9067,7 @@
     "ForensicSnapshotsPage"
    ],
    "export_default": "ForensicSnapshotsPage",
-   "linhas": 288,
+   "linhas": 300,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9154,12 +9152,10 @@
     "GraphExecutionsPage"
    ],
    "export_default": "GraphExecutionsPage",
-   "linhas": 179,
+   "linhas": 185,
    "dominio": "pages",
    "hooks_locais": [],
-   "tabelas": [
-    "graph_executions"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false

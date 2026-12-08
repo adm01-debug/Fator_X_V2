@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 416,
+ "total": 418,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 399
+  "unit": 401
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 357
+   "arquivos": 359
   },
   {
    "padrao": "outro",
@@ -1459,6 +1459,15 @@
    "casos": 6
   },
   {
+   "arquivo": "src/test/entity-resolution-logs-paginacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/pages/EntityResolutionLogsPage.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/error-boundary.test.tsx",
    "tipo": "unit",
    "linhas": 54,
@@ -1620,6 +1629,15 @@
     "src/services/geoCodeService.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/test/graph-executions-paginacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 111,
+   "testa": [
+    "src/pages/GraphExecutionsPage.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/test/grc-paginacao.test.ts",
@@ -3947,8 +3965,10 @@
   "src/pages/AgentInstalledSkillsPage.tsx": 1,
   "src/pages/CreatorPayoutsPage.tsx": 1,
   "src/pages/DashboardPage.tsx": 1,
+  "src/pages/EntityResolutionLogsPage.tsx": 1,
   "src/pages/FineTuningPage.tsx": 1,
   "src/pages/GameDaysPage.tsx": 1,
+  "src/pages/GraphExecutionsPage.tsx": 1,
   "src/pages/KnowledgeManagementPage.tsx": 1,
   "src/pages/OpenclawDeployPage.tsx": 1,
   "src/pages/PostmortemsPage.tsx": 1,
@@ -4116,13 +4136,11 @@
    "src/pages/E2EESimulationPage.tsx",
    "src/pages/EmailCalendarTriggersPage.tsx",
    "src/pages/EnterpriseSSOPage.tsx",
-   "src/pages/EntityResolutionLogsPage.tsx",
    "src/pages/EvaluationsPage.tsx",
    "src/pages/ForensicSnapshotsPage.tsx",
    "src/pages/FreezeWindowsPage.tsx",
    "src/pages/GameDayLivePage.tsx",
    "src/pages/GovernancePage.tsx",
-   "src/pages/GraphExecutionsPage.tsx",
    "src/pages/IPWhitelistPage.tsx",
    "src/pages/IRPlaybooksPage.tsx",
    "src/pages/IncidentPlaybooksPage.tsx",

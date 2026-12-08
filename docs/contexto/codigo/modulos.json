@@ -5936,7 +5936,7 @@
    "modulo": "pages",
    "arquivos": 139,
    "testes": 0,
-   "linhas": 55593,
+   "linhas": 55628,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -6772,7 +6772,6 @@
      "forensic_snapshots",
      "game_days",
      "geo_allowed_countries",
-     "graph_executions",
      "idempotency_keys",
      "ip_whitelist",
      "llm_cost_by_caller",
@@ -7910,7 +7909,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 350,
+   "testes": 352,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

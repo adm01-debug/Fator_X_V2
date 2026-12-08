@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c7fa1ab999` · branch `main` · 2026-12-08 15:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25c7460a64` · branch `main` · 2026-12-08 20:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3235,6 +3235,8 @@ _nenhum item encontrado_
 | `TYPING_DELAY_MS` | `400` | `src/pages/ChatWithAgentPage.tsx` |
 | `EMAIL_TRIGGER` | `"email_received"` | `src/pages/EmailCalendarTriggersPage.tsx` |
 | `CALENDAR_TRIGGER` | `"calendar_event"` | `src/pages/EmailCalendarTriggersPage.tsx` |
+| `PAGE_SIZE` | `20` | `src/pages/EntityResolutionLogsPage.tsx` |
+| `PAGE_SIZE` | `20` | `src/pages/GraphExecutionsPage.tsx` |
 | `DEFAULT_AUTO_REFRESH_MS` | `60` | `src/pages/SLODashboard.tsx` |
 | `DEFAULT_WINDOW_HOURS` | `24` | `src/pages/SLODashboard.tsx` |
 | `FILTER_PERSIST_DEBOUNCE_MS` | `350` | `src/pages/SLODashboard.tsx` |
@@ -3394,9 +3396,7 @@ _nenhum item encontrado_
 | `MAX_NODES` | `15` | `supabase/functions/graph-execute/index.ts` |
 | `RATE_LIMIT_MAX` | `30` | `supabase/functions/llm-gateway/index.ts` |
 | `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/llm-gateway/index.ts` |
-| `HF_INJECTION_TIMEOUT_MS` | `3000` | `supabase/functions/llm-gateway/index.ts` |
-| `SCRIPT_TIMEOUT_MS` | `50` | `supabase/functions/notebook-podcast-generate/index.ts` |
-| … +54 linhas — lista completa em `context.json` | | |
+| … +56 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3728,9 +3728,7 @@ _nenhum item encontrado_
 | 300 | `src/pages/AgentSessionsPage.tsx` |
 | 200 | `src/pages/AgentWorkflowsPage.tsx` |
 | 50 | `src/pages/BudgetsPage.tsx` |
-| 200 | `src/pages/EntityResolutionLogsPage.tsx` |
 | 200 | `src/pages/ForensicSnapshotsPage.tsx` |
-| 200 | `src/pages/GraphExecutionsPage.tsx` |
 | 1000 | `src/pages/LlmCostByCallerPage.tsx` |
 | 500 | `src/pages/ReplayForkPage.tsx` |
 | 50 | `src/pages/SystemJobsPage.tsx` |
@@ -4169,7 +4167,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4015 testes em 373 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4024 testes em 375 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4440,6 +4438,7 @@ _nenhum item encontrado_
 | `src/test/cors-dev-em-producao-contrato.test.ts` | 5 | CORS — modo desenvolvimento não pode valer em produção · isDevelopment recusa antes de olhar as variáveis de ambiente · na dúvida sobre o ambiente, assume produção (fecha, não abre) · nenhum caminho emite Access-Control-Allow-Origin: * … |
 | `src/test/cost-calculator-contrato.test.ts` | 5 | estimateCost — contrato com a edge cost-calculator · manda inputTokens/outputTokens, os nomes que o schema da edge exige · lê costUsd da resposta, não cost_usd · resposta no formato antigo (cost_usd) cai no preço local, não devolve 0 … |
 | `src/test/edge-rate-limit-guard.test.ts` | 5 | etapa 203 — nenhuma edge fica sem limite de taxa · toda edge, exceto os jobs de cron declarados, chama um limitador · a exceção de cron é só a declarada, e ela realmente não tem freio por IP · ${fn} usa o preset ${preset} … |
+| `src/test/entity-resolution-logs-paginacao.test.tsx` | 5 | resolução de entidades — paginação real · a primeira carga pede 20 registros e exibe o total do banco · avançar de página pede o intervalo seguinte ao banco · não perde o nome da entidade principal que vem do join … |
 | `src/test/eval-engine-gravacao-contrato.test.ts` | 5 | eval-engine-v2 — gravação não pode falhar em silêncio · o erro do insert é lido, não descartado · a resposta diz se gravou · a autorização usa a MESMA definição da RLS, e vem antes de gravar … |
 | `src/test/grc-paginacao.test.ts` | 5 | GRC — leitura completa onde a tela conta · %s devolve a lista inteira em páginas de 50 · para na primeira página incompleta · GRC — teto nas listagens de tabela … |
 | `src/test/guardrails-ml-service.test.ts` | 5 | guardrailsMLService · checkInput returns guardrail response · checkOutput returns guardrail response · isTextSafe returns boolean … |
@@ -4472,8 +4471,7 @@ _nenhum item encontrado_
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
 | `src/components/security/SecurityMonitoringPanel.test.tsx` | 4 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially · recarrega com o filtro novo ao trocar de aba (sem closure obsoleta) |
 | `src/components/slack/__tests__/SlackOnboardingWizard.test.tsx` | 4 | SlackOnboardingWizard · renderiza passo 1 por padrão · avança e volta entre passos · dispara verifyConnection no passo 3 |
-| `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
-| … +73 linhas — lista completa em `context.json` | | |
+| … +75 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c7fa1ab999f4f072a737979af4fc8dd9ee1f8d2c",
+  "sha": "25c7460a647091acb1b34fcf614bec3236376dcd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 15:33 UTC",
-  "files_total": 2343,
-  "code_files": 2088,
-  "code_lines": 409809
+  "generated_at": "2026-12-08 20:51 UTC",
+  "files_total": 2345,
+  "code_files": 2090,
+  "code_lines": 410077
  },
  "version": "1.3.2",
- "facts_hash": "8b5138dbef791671",
+ "facts_hash": "a75d80401290931b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 829,
-   ".tsx": 749,
+   ".tsx": 751,
    ".sql": 417,
    ".mjs": 81,
    ".js": 5,
@@ -59273,7 +59273,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 16
+    "deps_count": 18
    },
    {
     "path": "",
@@ -59419,7 +59419,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 18
+    "deps_count": 20
    },
    {
     "path": "",
@@ -66830,7 +66830,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55593,
+   "lines": 55628,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -66844,11 +66844,9 @@
     "compliance_controls",
     "compliance_frameworks",
     "creator_payouts",
-    "entity_resolution_logs",
     "forensic_snapshots",
     "game_days",
     "geo_allowed_countries",
-    "graph_executions",
     "ip_whitelist",
     "openclaw_whatsapp_instances",
     "openclaw_whatsapp_messages",
@@ -67412,8 +67410,8 @@
   },
   {
    "module": "src/test",
-   "files": 350,
-   "lines": 44245,
+   "files": 352,
+   "lines": 44478,
    "tables": [
     "chunks",
     "documents",
@@ -69114,7 +69112,6 @@
    },
    "entity_resolution_logs": {
     "select": [
-     "src/pages/EntityResolutionLogsPage.tsx",
      "supabase/functions/cerebro-brain/index.ts"
     ]
    },
@@ -69298,7 +69295,6 @@
    },
    "graph_executions": {
     "select": [
-     "src/pages/GraphExecutionsPage.tsx",
      "src/services/agentGraphService.ts",
      "supabase/functions/graph-execute/index.ts"
     ],
@@ -95865,6 +95861,16 @@
     "value": "\"calendar_event\""
    },
    {
+    "file": "src/pages/EntityResolutionLogsPage.tsx",
+    "name": "PAGE_SIZE",
+    "value": "20"
+   },
+   {
+    "file": "src/pages/GraphExecutionsPage.tsx",
+    "name": "PAGE_SIZE",
+    "value": "20"
+   },
+   {
     "file": "src/pages/SLODashboard.tsx",
     "name": "DEFAULT_AUTO_REFRESH_MS",
     "value": "60"
@@ -116917,6 +116923,26 @@
     "name": "nenhum consumidor persiste ou busca com vetor degradado"
    },
    {
+    "file": "src/test/entity-resolution-logs-paginacao.test.tsx",
+    "name": "resolução de entidades — paginação real"
+   },
+   {
+    "file": "src/test/entity-resolution-logs-paginacao.test.tsx",
+    "name": "a primeira carga pede 20 registros e exibe o total do banco"
+   },
+   {
+    "file": "src/test/entity-resolution-logs-paginacao.test.tsx",
+    "name": "avançar de página pede o intervalo seguinte ao banco"
+   },
+   {
+    "file": "src/test/entity-resolution-logs-paginacao.test.tsx",
+    "name": "não perde o nome da entidade principal que vem do join"
+   },
+   {
+    "file": "src/test/entity-resolution-logs-paginacao.test.tsx",
+    "name": "o card de total só diz "
+   },
+   {
     "file": "src/test/error-boundary.test.tsx",
     "name": "ErrorBoundary"
    },
@@ -117571,6 +117597,22 @@
    {
     "file": "src/test/geo-code-service.test.ts",
     "name": "recusa coordenadas fora do intervalo válido"
+   },
+   {
+    "file": "src/test/graph-executions-paginacao.test.tsx",
+    "name": "execuções de grafos — paginação real"
+   },
+   {
+    "file": "src/test/graph-executions-paginacao.test.tsx",
+    "name": "pede 20 por página ordenado por started_at e mostra o total do banco"
+   },
+   {
+    "file": "src/test/graph-executions-paginacao.test.tsx",
+    "name": "avançar de página alcança execuções antigas que o limit(200) escondia"
+   },
+   {
+    "file": "src/test/graph-executions-paginacao.test.tsx",
+    "name": "não é uma janela fixa: a página 24 existe quando há 480 registros"
    },
    {
     "file": "src/test/grc-paginacao.test.ts",
@@ -141283,15 +141325,7 @@
     "limit": "50"
    },
    {
-    "file": "src/pages/EntityResolutionLogsPage.tsx",
-    "limit": "200"
-   },
-   {
     "file": "src/pages/ForensicSnapshotsPage.tsx",
-    "limit": "200"
-   },
-   {
-    "file": "src/pages/GraphExecutionsPage.tsx",
     "limit": "200"
    },
    {
@@ -181190,21 +181224,18 @@
   },
   "src/pages/EntityResolutionLogsPage.tsx": {
    "path": "src/pages/EntityResolutionLogsPage.tsx",
-   "lines": 128,
+   "lines": 145,
    "exports": [
     "function EntityResolutionLogsPage"
-   ],
-   "tables": [
-    {
-     "table": "entity_resolution_logs",
-     "op": "select"
-    }
    ],
    "errors": [
     "Falha ao carregar logs de resolução"
    ],
-   "pagination": [
-    "200"
+   "params": [
+    {
+     "name": "PAGE_SIZE",
+     "value": "20"
+    }
    ]
   },
   "src/pages/EvaluationsPage.tsx": {
@@ -181282,7 +181313,7 @@
   },
   "src/pages/ForensicSnapshotsPage.tsx": {
    "path": "src/pages/ForensicSnapshotsPage.tsx",
-   "lines": 288,
+   "lines": 300,
    "exports": [
     "function ForensicSnapshotsPage"
    ],
@@ -181498,18 +181529,18 @@
   },
   "src/pages/GraphExecutionsPage.tsx": {
    "path": "src/pages/GraphExecutionsPage.tsx",
-   "lines": 179,
+   "lines": 185,
    "exports": [
     "function GraphExecutionsPage"
    ],
-   "tables": [
-    {
-     "table": "graph_executions",
-     "op": "select"
-    }
-   ],
    "errors": [
     "Falha ao carregar execuções"
+   ],
+   "params": [
+    {
+     "name": "PAGE_SIZE",
+     "value": "20"
+    }
    ],
    "status_values": [
     {
@@ -181522,9 +181553,6 @@
      "value": "failed",
      "kind": "compara"
     }
-   ],
-   "pagination": [
-    "200"
    ]
   },
   "src/pages/IPWhitelistPage.tsx": {
@@ -198186,6 +198214,22 @@
     "nenhum consumidor persiste ou busca com vetor degradado"
    ]
   },
+  "src/test/entity-resolution-logs-paginacao.test.tsx": {
+   "path": "src/test/entity-resolution-logs-paginacao.test.tsx",
+   "lines": 122,
+   "is_test": true,
+   "rule_comments": [
+    "`limit(200)` e chamava de \"Total\" o que era o tamanho da página. O hook"
+   ],
+   "doc": "Etapa 258 (continuação) — a listagem de resolução de entidades cortava em `limit(200)` e chamava de \"Total\" o que era o tamanho da página. O hook `usePaginatedQuery` existia sem consumidor; esta tela passa a usá-lo.",
+   "tests": [
+    "resolução de entidades — paginação real",
+    "a primeira carga pede 20 registros e exibe o total do banco",
+    "avançar de página pede o intervalo seguinte ao banco",
+    "não perde o nome da entidade principal que vem do join",
+    "o card de total só diz "
+   ]
+  },
   "src/test/error-boundary.test.tsx": {
    "path": "src/test/error-boundary.test.tsx",
    "lines": 54,
@@ -198507,6 +198551,17 @@
     "reconhece latitude, longitude com ou sem sinal",
     "trata qualquer outro texto como endereço",
     "recusa coordenadas fora do intervalo válido"
+   ]
+  },
+  "src/test/graph-executions-paginacao.test.tsx": {
+   "path": "src/test/graph-executions-paginacao.test.tsx",
+   "lines": 111,
+   "is_test": true,
+   "tests": [
+    "execuções de grafos — paginação real",
+    "pede 20 por página ordenado por started_at e mostra o total do banco",
+    "avançar de página alcança execuções antigas que o limit(200) escondia",
+    "não é uma janela fixa: a página 24 existe quando há 480 registros"
    ]
   },
   "src/test/grc-paginacao.test.ts": {
@@ -215735,10 +215790,24 @@
   }
  },
  "git": {
-  "sha": "c7fa1ab999f4f072a737979af4fc8dd9ee1f8d2c",
+  "sha": "25c7460a647091acb1b34fcf614bec3236376dcd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "25c7460",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)",
+    "files": [
+     "src/hooks/use-paginated-query.ts",
+     "src/pages/EntityResolutionLogsPage.tsx",
+     "src/pages/ForensicSnapshotsPage.tsx",
+     "src/pages/GraphExecutionsPage.tsx",
+     "src/test/entity-resolution-logs-paginacao.test.tsx",
+     "src/test/graph-executions-paginacao.test.tsx"
+    ]
+   },
    {
     "sha": "c7fa1ab",
     "date": "2026-12-08",
@@ -216112,16 +216181,6 @@
      "supabase/functions/whatsapp-webhook/index.ts",
      "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
     ]
-   },
-   {
-    "sha": "43e2bd7",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)",
-    "files": [
-     "scripts/ci/db-policy-tenant.mjs",
-     "scripts/ci/db-policy-tenant.unit.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -216190,19 +216249,19 @@
     2
    ],
    [
-    "scripts/automation.config.json",
+    "src/hooks/use-paginated-query.ts",
     1
    ],
    [
-    "src/services/datahubService.ts",
+    "src/pages/EntityResolutionLogsPage.tsx",
     1
    ],
    [
-    "src/test/invoke-with-retry.test.ts",
+    "src/pages/ForensicSnapshotsPage.tsx",
     1
    ],
    [
-    "src/components/datahub/CreateRecordDialog.tsx",
+    "src/pages/GraphExecutionsPage.tsx",
     1
    ]
   ]

@@ -508,9 +508,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_arquivos": [
-    "src/components/shared/PaginationControls.tsx"
+    "src/components/shared/PaginationControls.tsx",
+    "src/pages/EntityResolutionLogsPage.tsx",
+    "src/pages/GraphExecutionsPage.tsx"
    ],
    "coberto_por_testes": 0
   },

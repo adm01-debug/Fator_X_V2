@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c7fa1ab999f4f072a737979af4fc8dd9ee1f8d2c",
+  "commit": "25c7460a647091acb1b34fcf614bec3236376dcd",
   "branch": "main",
-  "data_commit": "2026-12-08T12:30:38-03:00",
+  "data_commit": "2026-12-08T17:46:31-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "25c7460",
+    "data": "2026-12-08",
+    "assunto": "feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)"
+   },
    {
     "sha": "c7fa1ab",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "42f0d89",
     "data": "2026-12-07",
     "assunto": "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)"
-   },
-   {
-    "sha": "a0d44e7",
-    "data": "2026-12-07",
-    "assunto": "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)"
    }
   ],
-  "arquivos_mudados_7d": 835,
+  "arquivos_mudados_7d": 840,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2337,
-  "arquivos_codigo": 1672,
-  "linhas_codigo": 362168,
+  "arquivos_total": 2339,
+  "arquivos_codigo": 1674,
+  "linhas_codigo": 362436,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 416,
+  "testes": 418,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 153
@@ -548,7 +548,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55593
+   "linhas": 55628
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -563,8 +563,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 350,
-   "linhas": 44245
+   "arquivos": 352,
+   "linhas": 44478
   },
   "src/tests": {
    "arquivos": 2,

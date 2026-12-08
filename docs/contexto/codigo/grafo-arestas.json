@@ -5148,10 +5148,11 @@
   ],
   "src/pages/EntityResolutionLogsPage.tsx": [
    "src/components/shared/PageHeader.tsx",
+   "src/components/shared/PaginationControls.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/integrations/supabase/externalClient.ts",
+   "src/hooks/use-paginated-query.ts",
    "src/lib/logger.ts"
   ],
   "src/pages/EvaluationsPage.tsx": [
@@ -5257,12 +5258,13 @@
   ],
   "src/pages/GraphExecutionsPage.tsx": [
    "src/components/shared/PageHeader.tsx",
+   "src/components/shared/PaginationControls.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/scroll-area.tsx",
-   "src/integrations/supabase/externalClient.ts",
+   "src/hooks/use-paginated-query.ts",
    "src/lib/logger.ts"
   ],
   "src/pages/IPWhitelistPage.tsx": [
