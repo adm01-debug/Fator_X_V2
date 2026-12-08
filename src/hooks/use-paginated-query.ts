@@ -61,7 +61,7 @@ export function usePaginatedQuery<T = Record<string, unknown>>(
   } = config;
 
   const [data, setData] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
   const [pagination, setPagination] = useState<PaginationState>({
     page: 1,
