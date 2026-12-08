@@ -2,16 +2,14 @@
  * GenerativeUI — Renders dynamic UI components from agent responses.
  * Implements A2UI spec basics: agents can output structured UI instead of just text.
  *
- * Supported widgets: table, form, chart, card, progress, alert, code
+ * Supported widgets: table, form, chart, card, progress, alert, code, text, list
  */
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import type { UIWidget } from '@/lib/a2ui';
 
-export interface UIWidget {
-  type: 'table' | 'form' | 'chart' | 'card' | 'progress' | 'alert' | 'code' | 'text' | 'list';
-  title?: string;
-  data: Record<string, unknown>;
-}
+export type { UIWidget } from '@/lib/a2ui';
 
 export interface GenerativeUIProps {
   widgets: UIWidget[];
@@ -170,11 +168,153 @@ function CodeWidget({ widget }: { widget: UIWidget }) {
   );
 }
 
+function ListWidget({ widget }: { widget: UIWidget }) {
+  const items = (widget.data.items || []) as Array<string | Record<string, unknown>>;
+  if (items.length === 0) {
+    return <div className="text-meta text-muted-foreground">Lista vazia</div>;
+  }
+  return (
+    <div className="nexus-card space-y-1">
+      {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
+      <ul className="list-disc pl-5 space-y-0.5 text-meta text-foreground">
+        {items.map((item, i) => (
+          <li key={i}>
+            {typeof item === 'string'
+              ? item
+              : String(
+                  (item as Record<string, unknown>).label ??
+                    (item as Record<string, unknown>).text ??
+                    JSON.stringify(item),
+                )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ChartWidget({ widget }: { widget: UIWidget }) {
+  const { series, unit } = widget.data as {
+    series?: Array<{ label: string; value: number }>;
+    unit?: string;
+  };
+  const data = series || [];
+  const max = data.reduce((m, s) => Math.max(m, Number(s.value) || 0), 0);
+  if (data.length === 0) {
+    return <div className="text-meta text-muted-foreground">Gráfico sem dados</div>;
+  }
+  return (
+    <div className="nexus-card space-y-2">
+      {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
+      {data.map((s, i) => {
+        const pct = max > 0 ? Math.round(((Number(s.value) || 0) / max) * 100) : 0;
+        return (
+          <div key={i} className="space-y-0.5">
+            <div className="flex justify-between text-meta text-muted-foreground">
+              <span>{s.label}</span>
+              <span className="text-foreground">
+                {s.value}
+                {unit ? ` ${unit}` : ''}
+              </span>
+            </div>
+            <div
+              className="h-2 rounded bg-secondary/40 overflow-hidden"
+              role="img"
+              aria-label={`${s.label}: ${s.value}${unit ? ' ' + unit : ''}`}
+            >
+              <div className="h-full bg-primary rounded" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function FormWidget({
+  widget,
+  onAction,
+}: {
+  widget: UIWidget;
+  onAction?: GenerativeUIProps['onAction'];
+}) {
+  const { fields, submitLabel } = widget.data as {
+    fields?: Array<{
+      name: string;
+      label?: string;
+      type?: string;
+      placeholder?: string;
+      required?: boolean;
+      options?: string[];
+    }>;
+    submitLabel?: string;
+  };
+  const [values, setValues] = useState<Record<string, string>>({});
+  const campos = fields || [];
+  return (
+    <form
+      className="nexus-card space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onAction?.('submit', { ...widget.data, values });
+      }}
+    >
+      {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
+      {campos.map((f) => (
+        <label key={f.name} className="block text-meta text-muted-foreground">
+          {f.label || f.name}
+          {f.type === 'select' ? (
+            <select
+              value={values[f.name] || ''}
+              onChange={(e) => setValues((prev) => ({ ...prev, [f.name]: e.target.value }))}
+              required={f.required}
+              aria-label={f.label || f.name}
+              className="mt-1 w-full bg-muted border border-border rounded px-2 py-1 text-body-sm text-foreground"
+            >
+              <option value="">{f.placeholder || 'Selecione...'}</option>
+              {(f.options || []).map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type={f.type || 'text'}
+              value={values[f.name] || ''}
+              onChange={(e) => setValues((prev) => ({ ...prev, [f.name]: e.target.value }))}
+              placeholder={f.placeholder}
+              required={f.required}
+              aria-label={f.label || f.name}
+              className="mt-1 w-full bg-muted border border-border rounded px-2 py-1 text-body-sm text-foreground"
+            />
+          )}
+        </label>
+      ))}
+      <Button
+        type="submit"
+        size="sm"
+        variant="outline"
+        className="text-meta"
+        disabled={!onAction || campos.length === 0}
+      >
+        {submitLabel || 'Enviar'}
+      </Button>
+    </form>
+  );
+}
+
 export function GenerativeUI({ widgets, onAction }: GenerativeUIProps) {
   return (
     <div className="space-y-3">
       {widgets.map((w, i) => {
         switch (w.type) {
+          case 'form':
+            return <FormWidget key={i} widget={w} onAction={onAction} />;
+          case 'chart':
+            return <ChartWidget key={i} widget={w} />;
+          case 'list':
+            return <ListWidget key={i} widget={w} />;
           case 'table':
             return <TableWidget key={i} widget={w} />;
           case 'card':
