@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "63ba31809580a4674f16eb0743578df495af9d3a",
+  "commit": "a895d68445a70911cecfe7f8b448d0929c2bcb9c",
   "branch": "main",
-  "data_commit": "2026-12-07T11:46:00-03:00",
+  "data_commit": "2026-12-08T07:26:00-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "a895d68",
+    "data": "2026-12-08",
+    "assunto": "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)"
+   },
    {
     "sha": "63ba318",
     "data": "2026-12-07",
@@ -126,14 +131,9 @@
     "sha": "6fa7206",
     "data": "2026-12-07",
     "assunto": "chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)"
-   },
-   {
-    "sha": "54840e9",
-    "data": "2026-12-07",
-    "assunto": "chore(a11y): remove os 8 objetos JSX orfaos dos modulos do Agent Builder (etapa 297) (#385)"
    }
   ],
-  "arquivos_mudados_7d": 827,
+  "arquivos_mudados_7d": 824,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2326,
-  "arquivos_codigo": 1663,
-  "linhas_codigo": 361115,
+  "arquivos_total": 2327,
+  "arquivos_codigo": 1664,
+  "linhas_codigo": 361168,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 410,
+  "testes": 411,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -555,8 +555,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 344,
-   "linhas": 43660
+   "arquivos": 345,
+   "linhas": 43713
   },
   "src/tests": {
    "arquivos": 2,

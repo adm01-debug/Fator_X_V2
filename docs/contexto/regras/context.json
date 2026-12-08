@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "63ba31809580a4674f16eb0743578df495af9d3a",
+  "sha": "a895d68445a70911cecfe7f8b448d0929c2bcb9c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-07 14:55 UTC",
-  "files_total": 2332,
-  "code_files": 2080,
-  "code_lines": 408773
+  "generated_at": "2026-12-08 10:26 UTC",
+  "files_total": 2333,
+  "code_files": 2081,
+  "code_lines": 408826
  },
  "version": "1.3.2",
- "facts_hash": "49b4b206c63291e8",
+ "facts_hash": "e43bcfc17bc49b97",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 825,
+   ".ts": 826,
    ".tsx": 746,
    ".sql": 417,
    ".mjs": 80,
@@ -67413,8 +67413,8 @@
   },
   {
    "module": "src/test",
-   "files": 344,
-   "lines": 43660,
+   "files": 345,
+   "lines": 43713,
    "tables": [
     "chunks",
     "documents",
@@ -116646,6 +116646,30 @@
    {
     "file": "src/test/e2ee-service.test.ts",
     "name": "mantém local quando updated_at é inválido em ambos"
+   },
+   {
+    "file": "src/test/edge-erro-e-sanitizacao.test.ts",
+    "name": "tags em texto plano de edge"
+   },
+   {
+    "file": "src/test/edge-erro-e-sanitizacao.test.ts",
+    "name": "${edge} remove tag ate estabilizar"
+   },
+   {
+    "file": "src/test/edge-erro-e-sanitizacao.test.ts",
+    "name": "${edge} passa o conteudo por removerTags"
+   },
+   {
+    "file": "src/test/edge-erro-e-sanitizacao.test.ts",
+    "name": "whatsapp-outbound"
+   },
+   {
+    "file": "src/test/edge-erro-e-sanitizacao.test.ts",
+    "name": "erro de provider passa por errorResponse (5xx generico)"
+   },
+   {
+    "file": "src/test/edge-erro-e-sanitizacao.test.ts",
+    "name": "errorResponse troca a mensagem por texto generico em 5xx"
    },
    {
     "file": "src/test/edge-rate-limit-guard.test.ts",
@@ -197756,6 +197780,19 @@
     "mantém local quando updated_at é inválido em ambos"
    ]
   },
+  "src/test/edge-erro-e-sanitizacao.test.ts": {
+   "path": "src/test/edge-erro-e-sanitizacao.test.ts",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "tags em texto plano de edge",
+    "${edge} remove tag ate estabilizar",
+    "${edge} passa o conteudo por removerTags",
+    "whatsapp-outbound",
+    "erro de provider passa por errorResponse (5xx generico)",
+    "errorResponse troca a mensagem por texto generico em 5xx"
+   ]
+  },
   "src/test/edge-rate-limit-guard.test.ts": {
    "path": "src/test/edge-rate-limit-guard.test.ts",
    "lines": 77,
@@ -215352,10 +215389,19 @@
   }
  },
  "git": {
-  "sha": "63ba31809580a4674f16eb0743578df495af9d3a",
+  "sha": "a895d68445a70911cecfe7f8b448d0929c2bcb9c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "a895d68",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)",
+    "files": [
+     "src/test/edge-erro-e-sanitizacao.test.ts"
+    ]
+   },
    {
     "sha": "63ba318",
     "date": "2026-12-07",
@@ -215722,15 +215768,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/datahub-query/index.ts"
     ]
-   },
-   {
-    "sha": "c02d022",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "chore(a11y): remove os 5 objetos JSX orfaos do AlertRulesPanel (etapa 294) (#384)",
-    "files": [
-     "src/components/monitoring/AlertRulesPanel.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -215799,6 +215836,10 @@
     2
    ],
    [
+    "src/test/edge-erro-e-sanitizacao.test.ts",
+    1
+   ],
+   [
     "inventario/estado/edges.json",
     1
    ],
@@ -215808,10 +215849,6 @@
    ],
    [
     ".github/workflows/contexto.yml",
-    1
-   ],
-   [
-    ".github/workflows/edge-prune.yml",
     1
    ]
   ]

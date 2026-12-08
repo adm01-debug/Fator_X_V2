@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `63ba318095` · branch `main` · 2026-12-07 14:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a895d68445` · branch `main` · 2026-12-08 10:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4165,7 +4165,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3980 testes em 367 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3986 testes em 368 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4386,6 +4386,7 @@ _nenhum item encontrado_
 | `src/test/cors-sem-curinga-subdominio.test.ts` | 6 | CORS — origens · não há regex com subdomínio curinga sobre domínio compartilhado · o próprio projeto em supabase.co é a origem exata aceita · as origens de preview vêm de variável de ambiente, não do código … |
 | `src/test/cost-baseline-panel.test.tsx` | 6 | CostBaselinePanel · mostra escopo, janela e custo médio da baseline · recalcula as baselines pelo admin · esconde o recálculo de quem não é admin … |
 | `src/test/cron-rag-embed-backfill.test.ts` | 6 | rag-embed-backfill — agendamento declarado em migration · existe exatamente uma migration que agenda o job · o job usa x-cron-secret lido de internal.cron_tokens, nao GUC inexistente · o token do job nasce no banco … |
+| `src/test/edge-erro-e-sanitizacao.test.ts` | 6 | tags em texto plano de edge · ${edge} remove tag ate estabilizar · ${edge} passa o conteudo por removerTags · whatsapp-outbound … |
 | `src/test/edge-runtime-contract.test.ts` | 6 | Edge Functions — contrato de runtime · encontra os entrypoints das Edge Functions · nunca lê  · nunca passa o Request cru como headers de CORS para createRateLimitResponse … |
 | `src/test/evaluations-service.test.ts` | 6 | evaluationsService exports · module exports the documented public surface · evaluationsService types · exports at least 10 functions … |
 | `src/test/genai-protocol-panel.test.tsx` | 6 | GenAIProtocolPanel · monta os atributos semanticos gen_ai a partir dos campos da tela · estima o custo pelo valor devolvido pela edge cost-calculator · cai na tabela local quando a edge cost-calculator esta indisponivel … |
@@ -4468,8 +4469,7 @@ _nenhum item encontrado_
 | `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
 | `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
-| `src/test/agent-evolution.test.ts` | 4 | Agent Self-Evolution · builds skillbook prompt from skills · returns empty for no skills · reflects on traces |
-| … +67 linhas — lista completa em `context.json` | | |
+| … +68 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

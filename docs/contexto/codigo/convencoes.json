@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (351)",
+   "co-localizado (*.test) (352)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)",
    "chore: inventario do estado real [auto] (#403)",
    "fix(ci): guards roda em PR que so toca inventario (#411)",
    "fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)",
-   "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)",
-   "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)"
+   "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

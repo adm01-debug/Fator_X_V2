@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 410,
+ "total": 411,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 393
+  "unit": 394
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 351
+   "arquivos": 352
   },
   {
    "padrao": "outro",
@@ -1394,6 +1394,13 @@
     "src/services/e2eeService.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/test/edge-erro-e-sanitizacao.test.ts",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/edge-rate-limit-guard.test.ts",
