@@ -1,24 +1,20 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useWorkspaceId } from "@/hooks/use-data";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { RefreshCw, ShieldAlert, KeyRound, Zap, Info, Eye } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationControls } from '@/components/shared/PaginationControls';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { RefreshCw, ShieldAlert, KeyRound, Zap, Info, Eye } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 type WebhookEvent = {
   id: string;
@@ -55,42 +51,49 @@ const timeAgo = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
 
 const statusColor = (code: number | null) => {
-  if (code === null) return "text-muted-foreground border-muted";
-  if (code >= 200 && code < 300) return "text-nexus-emerald border-nexus-emerald/40";
-  if (code >= 400 && code < 500) return "text-nexus-amber border-nexus-amber/40";
-  if (code >= 500) return "text-destructive border-destructive/40";
-  return "text-muted-foreground border-muted";
+  if (code === null) return 'text-muted-foreground border-muted';
+  if (code >= 200 && code < 300) return 'text-nexus-emerald border-nexus-emerald/40';
+  if (code >= 400 && code < 500) return 'text-nexus-amber border-nexus-amber/40';
+  if (code >= 500) return 'text-destructive border-destructive/40';
+  return 'text-muted-foreground border-muted';
 };
+
+const EVENTS_PAGE_SIZE = 50;
 
 export default function WebhookEventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<WebhookEvent | null>(null);
+  const [eventsPage, setEventsPage] = useState(1);
   const { data: workspaceId } = useWorkspaceId();
 
   const events = useQuery({
-    queryKey: ["webhook-events", "recent", workspaceId],
+    queryKey: ['webhook-events', 'recent', workspaceId, eventsPage],
     enabled: !!workspaceId,
     queryFn: async () => {
       // Etapa 065: a policy isola por workspace; o filtro abaixo e a conveniencia que impede
-      // trazer 100 linhas para depois nao enxergar nenhuma.
-      const { data, error } = await supabase
-        .from("webhook_events" as never)
-        .select("*")
-        .eq("workspace_id" as never, workspaceId as never)
-        .order("created_at", { ascending: false })
-        .limit(100);
+      // trazer uma pagina inteira para depois nao enxergar nenhuma.
+      const from = (eventsPage - 1) * EVENTS_PAGE_SIZE;
+      const { data, error, count } = await supabase
+        .from('webhook_events' as never)
+        .select('*', { count: 'exact' })
+        .eq('workspace_id' as never, workspaceId as never)
+        .order('created_at', { ascending: false })
+        .range(from, from + EVENTS_PAGE_SIZE - 1);
       if (error) throw error;
-      return (data ?? []) as unknown as WebhookEvent[];
+      return {
+        rows: (data ?? []) as unknown as WebhookEvent[],
+        total: count ?? 0,
+      };
     },
     refetchInterval: 15_000,
   });
 
   const idem = useQuery({
-    queryKey: ["webhook-events", "idempotency"],
+    queryKey: ['webhook-events', 'idempotency'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("idempotency_keys" as never)
-        .select("*")
-        .order("created_at", { ascending: false })
+        .from('idempotency_keys' as never)
+        .select('*')
+        .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
       return (data ?? []) as unknown as IdempotencyKey[];
@@ -99,12 +102,12 @@ export default function WebhookEventsPage() {
   });
 
   const blocked = useQuery({
-    queryKey: ["webhook-events", "blocked"],
+    queryKey: ['webhook-events', 'blocked'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("access_blocked_log" as never)
-        .select("*")
-        .order("created_at", { ascending: false })
+        .from('access_blocked_log' as never)
+        .select('*')
+        .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
       return (data ?? []) as unknown as BlockedLog[];
@@ -118,20 +121,19 @@ export default function WebhookEventsPage() {
     blocked.refetch();
   };
 
-  const eventList = events.data ?? [];
+  const eventList = events.data?.rows ?? [];
+  const eventsTotal = events.data?.total ?? 0;
   const idemList = idem.data ?? [];
   const blockedList = blocked.data ?? [];
 
   const failures = eventList.filter(
-    (e) => (e.response_code ?? 200) >= 400 || e.status === "failed"
+    (e) => (e.response_code ?? 200) >= 400 || e.status === 'failed',
   ).length;
 
   const kpi = (label: string, value: React.ReactNode, icon: React.ReactNode) => (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-body-sm font-medium text-muted-foreground">
-          {label}
-        </CardTitle>
+        <CardTitle className="text-body-sm font-medium text-muted-foreground">{label}</CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
@@ -155,19 +157,19 @@ export default function WebhookEventsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {kpi(
-          "Eventos recentes",
-          `${eventList.length} • ${failures} falhas`,
-          <Zap className="h-4 w-4 text-primary" />
+          'Eventos recebidos',
+          `${eventsTotal} • ${failures} ${failures === 1 ? 'falha' : 'falhas'} nesta página`,
+          <Zap className="h-4 w-4 text-primary" />,
         )}
         {kpi(
-          "Chaves de idempotência",
+          'Chaves de idempotência',
           idemList.length,
-          <KeyRound className="h-4 w-4 text-primary" />
+          <KeyRound className="h-4 w-4 text-primary" />,
         )}
         {kpi(
-          "Acessos bloqueados",
+          'Acessos bloqueados',
           blockedList.length,
-          <ShieldAlert className="h-4 w-4 text-destructive" />
+          <ShieldAlert className="h-4 w-4 text-destructive" />,
         )}
       </div>
 
@@ -181,7 +183,7 @@ export default function WebhookEventsPage() {
         <TabsContent value="events">
           <Card>
             <CardHeader>
-              <CardTitle>Últimos 100 eventos</CardTitle>
+              <CardTitle>Eventos de webhook</CardTitle>
             </CardHeader>
             <CardContent>
               {events.isLoading ? (
@@ -214,7 +216,7 @@ export default function WebhookEventsPage() {
                               {e.response_code ?? e.status}
                             </Badge>
                             <span className="text-meta text-muted-foreground">
-                              webhook {e.webhook_id?.slice(0, 8) ?? "—"}…
+                              webhook {e.webhook_id?.slice(0, 8) ?? '—'}…
                             </span>
                           </div>
                           <Eye className="h-4 w-4 text-muted-foreground" />
@@ -228,6 +230,16 @@ export default function WebhookEventsPage() {
                   </div>
                 </ScrollArea>
               )}
+              <PaginationControls
+                pagination={{
+                  page: eventsPage,
+                  pageSize: EVENTS_PAGE_SIZE,
+                  total: eventsTotal,
+                  totalPages: Math.max(1, Math.ceil(eventsTotal / EVENTS_PAGE_SIZE)),
+                }}
+                onPageChange={setEventsPage}
+                className="mt-4"
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -245,7 +257,8 @@ export default function WebhookEventsPage() {
                   <Info className="h-4 w-4" />
                   <AlertTitle>Sem chaves registradas</AlertTitle>
                   <AlertDescription>
-                    Chaves de idempotência são criadas automaticamente por integrações que suportam retries.
+                    Chaves de idempotência são criadas automaticamente por integrações que suportam
+                    retries.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -257,9 +270,7 @@ export default function WebhookEventsPage() {
                         className="p-3 border rounded-lg bg-card hover:bg-accent/30 transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="font-mono text-meta truncate max-w-[60%]">
-                            {k.key}
-                          </span>
+                          <span className="font-mono text-meta truncate max-w-[60%]">{k.key}</span>
                           <Badge variant="outline" className={statusColor(k.status_code)}>
                             {k.status_code}
                           </Badge>
@@ -290,7 +301,8 @@ export default function WebhookEventsPage() {
                   <Info className="h-4 w-4" />
                   <AlertTitle>Nenhum bloqueio recente</AlertTitle>
                   <AlertDescription>
-                    Bloqueios são registrados por IP whitelist, restrições geográficas ou rate limits.
+                    Bloqueios são registrados por IP whitelist, restrições geográficas ou rate
+                    limits.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -310,9 +322,7 @@ export default function WebhookEventsPage() {
                               <ShieldAlert className="h-3 w-3 mr-1" />
                               {b.reason}
                             </Badge>
-                            {b.country_code && (
-                              <Badge variant="secondary">{b.country_code}</Badge>
-                            )}
+                            {b.country_code && <Badge variant="secondary">{b.country_code}</Badge>}
                           </div>
                           <span className="text-meta text-muted-foreground">
                             {timeAgo(b.created_at)}
@@ -320,9 +330,7 @@ export default function WebhookEventsPage() {
                         </div>
                         <div className="mt-2 text-meta text-muted-foreground space-y-1">
                           {b.ip_address && <div>IP: {b.ip_address}</div>}
-                          {b.user_agent && (
-                            <div className="truncate">UA: {b.user_agent}</div>
-                          )}
+                          {b.user_agent && <div className="truncate">UA: {b.user_agent}</div>}
                         </div>
                       </div>
                     ))}
@@ -354,7 +362,7 @@ export default function WebhookEventsPage() {
                 </div>
                 <div>
                   <div className="text-muted-foreground text-meta">Origem</div>
-                  <div className="font-mono">{selectedEvent.source_ip ?? "—"}</div>
+                  <div className="font-mono">{selectedEvent.source_ip ?? '—'}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground text-meta">Recebido</div>
