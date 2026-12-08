@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1254,
- "arestas": 5520,
+ "arestas": 5521,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -191,7 +191,6 @@
   "src/components/agents/wizard/WizardStepComponents.tsx",
   "src/components/automation/index.ts",
   "src/components/shared/LoadingSpinner.tsx",
-  "src/components/shared/PaginationControls.tsx",
   "src/components/super-cerebro/CerebroTabNav.tsx",
   "src/components/super-cerebro/tabs/HealthTab.tsx",
   "src/components/super-cerebro/tabs/SandboxTab.tsx",

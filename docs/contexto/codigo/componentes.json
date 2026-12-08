@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 664,
- "orfaos": 21,
+ "orfaos": 20,
  "nomes_duplicados": {
   "CommandPalette": [
    "src/components/shared/CommandPalette.tsx",
@@ -5267,8 +5267,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/shared/QueryErrorState.tsx",
@@ -10257,7 +10257,7 @@
     "WebhookEventsPage"
    ],
    "export_default": "WebhookEventsPage",
-   "linhas": 398,
+   "linhas": 417,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"

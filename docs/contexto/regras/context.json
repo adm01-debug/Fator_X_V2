@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "40da414d34d19614765a6f8bf90f612f15d70661",
+  "sha": "6b34daa6632bbf23dae78dad43e9367b96295c51",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 11:23 UTC",
-  "files_total": 2335,
-  "code_files": 2083,
-  "code_lines": 409278
+  "generated_at": "2026-12-08 12:55 UTC",
+  "files_total": 2336,
+  "code_files": 2084,
+  "code_lines": 409394
  },
  "version": "1.3.2",
- "facts_hash": "be1aba36e467075a",
+ "facts_hash": "acff9ba4e0c16c6b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 827,
-   ".tsx": 747,
+   ".tsx": 748,
    ".sql": 417,
    ".mjs": 80,
    ".js": 5,
@@ -60958,7 +60958,7 @@
      "get_my_2fa_status",
      "record_auth_attempt"
     ],
-    "deps_count": 28
+    "deps_count": 30
    },
    {
     "path": "",
@@ -66831,7 +66831,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55574,
+   "lines": 55593,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67413,8 +67413,8 @@
   },
   {
    "module": "src/test",
-   "files": 346,
-   "lines": 43899,
+   "files": 347,
+   "lines": 43996,
    "tables": [
     "chunks",
     "documents",
@@ -95930,6 +95930,11 @@
     "file": "src/pages/SkillHarvestPage.tsx",
     "name": "MAX_HARVEST_BATCHES",
     "value": "12"
+   },
+   {
+    "file": "src/pages/WebhookEventsPage.tsx",
+    "name": "EVENTS_PAGE_SIZE",
+    "value": "50"
    },
    {
     "file": "src/services/agentDraftVersionsService.ts",
@@ -126372,6 +126377,22 @@
     "name": "propaga erro da edge em vez de devolver resposta inventada"
    },
    {
+    "file": "src/test/webhook-events-page-pagination.test.tsx",
+    "name": "WebhookEventsPage — paginação dos eventos"
+   },
+   {
+    "file": "src/test/webhook-events-page-pagination.test.tsx",
+    "name": "mostra a primeira página com o total real do banco"
+   },
+   {
+    "file": "src/test/webhook-events-page-pagination.test.tsx",
+    "name": "avançar busca o offset seguinte em vez de cortar a lista"
+   },
+   {
+    "file": "src/test/webhook-events-page-pagination.test.tsx",
+    "name": "o KPI de falhas conta só a página exibida e avisa disso"
+   },
+   {
     "file": "src/test/webhook-headers.test.ts",
     "name": "pickSafeHeaders"
    },
@@ -141212,10 +141233,6 @@
    {
     "file": "src/pages/TracesTimelinePage.tsx",
     "limit": "200"
-   },
-   {
-    "file": "src/pages/WebhookEventsPage.tsx",
-    "limit": "100"
    },
    {
     "file": "src/pages/WebhookEventsPage.tsx",
@@ -183275,12 +183292,18 @@
   },
   "src/pages/WebhookEventsPage.tsx": {
    "path": "src/pages/WebhookEventsPage.tsx",
-   "lines": 398,
+   "lines": 417,
    "exports": [
     "function WebhookEventsPage"
    ],
    "errors": [
     ";\nimport { Button } from "
+   ],
+   "params": [
+    {
+     "name": "EVENTS_PAGE_SIZE",
+     "value": "50"
+    }
    ],
    "status_values": [
     {
@@ -183290,7 +183313,6 @@
     }
    ],
    "pagination": [
-    "100",
     "50"
    ]
   },
@@ -202655,6 +202677,17 @@
     "invoke("
    ]
   },
+  "src/test/webhook-events-page-pagination.test.tsx": {
+   "path": "src/test/webhook-events-page-pagination.test.tsx",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "WebhookEventsPage — paginação dos eventos",
+    "mostra a primeira página com o total real do banco",
+    "avançar busca o offset seguinte em vez de cortar a lista",
+    "o KPI de falhas conta só a página exibida e avisa disso"
+   ]
+  },
   "src/test/webhook-headers.test.ts": {
    "path": "src/test/webhook-headers.test.ts",
    "lines": 89,
@@ -215542,10 +215575,20 @@
   }
  },
  "git": {
-  "sha": "40da414d34d19614765a6f8bf90f612f15d70661",
+  "sha": "6b34daa6632bbf23dae78dad43e9367b96295c51",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "6b34daa",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)",
+    "files": [
+     "src/pages/WebhookEventsPage.tsx",
+     "src/test/webhook-events-page-pagination.test.tsx"
+    ]
+   },
    {
     "sha": "40da414",
     "date": "2026-12-08",
@@ -215914,16 +215957,6 @@
     "files": [
      ".github/workflows/guards.yml"
     ]
-   },
-   {
-    "sha": "edc3e67",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(banco): a coluna documents.workspace_id passa a existir fora de producao (#370)",
-    "files": [
-     "src/test/migrations-colunas-usadas.test.ts",
-     "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -215992,19 +216025,19 @@
     2
    ],
    [
+    "src/pages/WebhookEventsPage.tsx",
+    1
+   ],
+   [
+    "src/test/webhook-events-page-pagination.test.tsx",
+    1
+   ],
+   [
     "src/components/shared/GenerativeUI.tsx",
     1
    ],
    [
     "src/components/shared/StreamingChat.tsx",
-    1
-   ],
-   [
-    "src/lib/a2ui.ts",
-    1
-   ],
-   [
-    "src/test/generative-ui-widgets-jsonl.test.tsx",
     1
    ]
   ]

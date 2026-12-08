@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `40da414d34` · branch `main` · 2026-12-08 11:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6b34daa663` · branch `main` · 2026-12-08 12:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3244,6 +3244,7 @@ _nenhum item encontrado_
 | `FILTER_DEBOUNCE_MS` | `350` | `src/pages/SLODashboard.tsx` |
 | `COVERAGE_TARGET` | `5` | `src/pages/SkillHarvestPage.tsx` |
 | `MAX_HARVEST_BATCHES` | `12` | `src/pages/SkillHarvestPage.tsx` |
+| `EVENTS_PAGE_SIZE` | `50` | `src/pages/WebhookEventsPage.tsx` |
 | `MAX_DRAFTS_PER_AGENT` | `20` | `src/services/agentDraftVersionsService.ts` |
 | `TRACES_WINDOW_CAP` | `5000` | `src/services/agentEvolutionService.ts` |
 | `INSTALLED_LIMIT` | `100` | `src/services/agentPromptSimulationService.ts` |
@@ -3391,8 +3392,7 @@ _nenhum item encontrado_
 | `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/llm-gateway/index.ts` |
 | `HF_INJECTION_TIMEOUT_MS` | `3000` | `supabase/functions/llm-gateway/index.ts` |
 | `SCRIPT_TIMEOUT_MS` | `50` | `supabase/functions/notebook-podcast-generate/index.ts` |
-| `TTS_TIMEOUT_MS` | `80` | `supabase/functions/notebook-podcast-generate/index.ts` |
-| … +53 linhas — lista completa em `context.json` | | |
+| … +54 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3731,7 +3731,6 @@ _nenhum item encontrado_
 | 500 | `src/pages/ReplayForkPage.tsx` |
 | 50 | `src/pages/SystemJobsPage.tsx` |
 | 200 | `src/pages/TracesTimelinePage.tsx` |
-| 100 | `src/pages/WebhookEventsPage.tsx` |
 | 50 | `src/pages/WebhookEventsPage.tsx` |
 | 1000 | `src/services/agentBehaviorImpactService.ts` |
 | 500 | `src/services/agentDayDetailsService.ts` |
@@ -4166,7 +4165,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3996 testes em 369 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4000 testes em 370 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4470,7 +4469,7 @@ _nenhum item encontrado_
 | `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
 | `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
-| … +69 linhas — lista completa em `context.json` | | |
+| … +70 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

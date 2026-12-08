@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "40da414d34d19614765a6f8bf90f612f15d70661",
+  "commit": "6b34daa6632bbf23dae78dad43e9367b96295c51",
   "branch": "main",
-  "data_commit": "2026-12-08T08:21:39-03:00",
+  "data_commit": "2026-12-08T09:50:24-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6b34daa",
+    "data": "2026-12-08",
+    "assunto": "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)"
+   },
    {
     "sha": "40da414",
     "data": "2026-12-08",
@@ -126,11 +131,6 @@
     "sha": "9ee243a",
     "data": "2026-12-07",
     "assunto": "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)"
-   },
-   {
-    "sha": "43e2bd7",
-    "data": "2026-12-07",
-    "assunto": "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)"
    }
   ],
   "arquivos_mudados_7d": 827,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 81
+    "mudancas": 79
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2329,
-  "arquivos_codigo": 1666,
-  "linhas_codigo": 361620,
+  "arquivos_total": 2330,
+  "arquivos_codigo": 1667,
+  "linhas_codigo": 361736,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 412,
+  "testes": 413,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -540,7 +540,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55574
+   "linhas": 55593
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -555,8 +555,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 346,
-   "linhas": 43899
+   "arquivos": 347,
+   "linhas": 43996
   },
   "src/tests": {
    "arquivos": 2,
@@ -1055,7 +1055,6 @@
    "src/components/agents/detail/SLOPanel.tsx",
    "src/components/agents/wizard/WizardStepComponents.tsx",
    "src/components/shared/LoadingSpinner.tsx",
-   "src/components/shared/PaginationControls.tsx",
    "src/components/super-cerebro/CerebroTabNav.tsx",
    "src/components/super-cerebro/tabs/HealthTab.tsx",
    "src/components/super-cerebro/tabs/SandboxTab.tsx",

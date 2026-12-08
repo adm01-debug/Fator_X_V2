@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (353)",
+   "co-localizado (*.test) (354)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)",
    "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)",
    "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)",
    "chore: inventario do estado real [auto] (#403)",
-   "fix(ci): guards roda em PR que so toca inventario (#411)",
-   "fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)"
+   "fix(ci): guards roda em PR que so toca inventario (#411)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

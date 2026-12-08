@@ -6239,6 +6239,7 @@
   ],
   "src/pages/WebhookEventsPage.tsx": [
    "src/components/shared/PageHeader.tsx",
+   "src/components/shared/PaginationControls.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
