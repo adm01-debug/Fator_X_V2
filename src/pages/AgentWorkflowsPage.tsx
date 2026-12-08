@@ -102,13 +102,27 @@ export default function AgentWorkflowsPage() {
 
     const ids = (wfRes.data ?? []).map((w) => w.id);
     if (ids.length > 0) {
-      const runsRes = await supabase
-        .from("agent_workflow_runs")
-        .select("id, workflow_id, status, started_at, completed_at, error_message")
-        .in("workflow_id", ids)
-        .order("started_at", { ascending: false })
-        .limit(200);
-      if (!runsRes.error) setRuns((runsRes.data ?? []) as WorkflowRun[]);
+      // A ultima execucao e a taxa de sucesso sao por workflow: uma unica janela global
+      // deixava os workflows menos ativos sem nenhum run conhecido.
+      const BLOCO = 200;
+      const TETO = 1000;
+      let coletados: WorkflowRun[] = [];
+      let inicio = 0;
+      while (inicio < TETO) {
+        const runsRes = await supabase
+          .from("agent_workflow_runs")
+          .select("id, workflow_id, status, started_at, completed_at, error_message")
+          .in("workflow_id", ids)
+          .order("started_at", { ascending: false })
+          .range(inicio, inicio + BLOCO - 1);
+        if (runsRes.error) break;
+        const pagina = (runsRes.data ?? []) as WorkflowRun[];
+        coletados = coletados.concat(pagina);
+        const cobertos = new Set(coletados.map((r) => r.workflow_id));
+        if (pagina.length < BLOCO || ids.every((id) => cobertos.has(id))) break;
+        inicio += BLOCO;
+      }
+      setRuns(coletados);
     } else {
       setRuns([]);
     }

@@ -87,18 +87,22 @@ export default function TracesTimelinePage() {
   const [minCost, setMinCost] = useState(0);
   const [selected, setSelected] = useState<TraceRecord | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  // KPIs, heatmap e p95 agregam tudo o que foi carregado, entao paginar daria totais
+  // parciais; crescer a janela sob demanda mantem a agregacao correta.
+  const [limite, setLimite] = useState(200);
+  const [totalDisponivel, setTotalDisponivel] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabaseExternal
+        const { data, error, count } = await supabaseExternal
           .from('trace_events')
-          .select('id,event_type,data,created_at')
+          .select('id,event_type,data,created_at', { count: 'exact' })
           .eq('event_type', 'trace_complete')
           .order('created_at', { ascending: false })
-          .limit(200);
+          .range(0, limite - 1);
         if (error) throw error;
 
         const records: TraceRecord[] = (data ?? []).map((row: DbRow) => {
@@ -133,7 +137,10 @@ export default function TracesTimelinePage() {
           };
         });
 
-        if (active) setTraces(records);
+        if (active) {
+          setTraces(records);
+          setTotalDisponivel(count ?? records.length);
+        }
       } catch (e) {
         logger.error('Failed to load traces', e);
         if (active) toast.error('Falha ao carregar traces');
@@ -144,7 +151,7 @@ export default function TracesTimelinePage() {
     return () => {
       active = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, limite]);
 
   // Aggregate kind frequency for heatmap
   const kindStats = useMemo(() => {
@@ -377,6 +384,17 @@ export default function TracesTimelinePage() {
               </div>
             </div>
           </CardHeader>
+          {totalDisponivel !== null && traces.length < totalDisponivel && !loading && (
+            <div className="px-4 pb-3 flex flex-wrap items-center justify-between gap-3 text-meta text-muted-foreground">
+              <span>
+                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap e
+                p95 consideram esta janela.
+              </span>
+              <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + 200)}>
+                Carregar mais 200
+              </Button>
+            </div>
+          )}
           <CardContent className="p-0">
             <ScrollArea className="h-[560px]">
               {loading && (
