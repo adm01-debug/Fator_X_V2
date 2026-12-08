@@ -7,6 +7,8 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { budgetStatusFor } from "@/services/billingService";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { PaginationControls } from "@/components/shared/PaginationControls";
+import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,19 +97,15 @@ export default function BudgetsPage() {
     },
   });
 
-  const eventsQ = useQuery({
-    queryKey: ["budget_events", workspaceId],
+  // O historico cortava em 50 sem avisar: quem estourava o orcamento varias vezes
+  // so via os ultimos eventos e nao sabia que havia mais.
+  const eventsQ = usePaginatedQuery<BudgetEvent>({
+    table: "budget_events",
+    pageSize: 20,
+    orderBy: "triggered_at",
+    select: "*",
     enabled: !!workspaceId,
-    queryFn: async () => {
-      const { data, error } = await supabaseExternal
-        .from("budget_events")
-        .select("*")
-        .eq("workspace_id", workspaceId!)
-        .order("triggered_at", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return (data ?? []) as BudgetEvent[];
-    },
+    eqFilters: workspaceId ? { workspace_id: workspaceId } : {},
   });
 
   const createMut = useMutation({
@@ -233,7 +231,7 @@ export default function BudgetsPage() {
         <TabsList>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="workspace">Limite Global</TabsTrigger>
-          <TabsTrigger value="events">Eventos ({eventsQ.data?.length ?? 0})</TabsTrigger>
+          <TabsTrigger value="events">Eventos ({eventsQ.pagination.total})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="budgets" className="space-y-4">
@@ -372,10 +370,12 @@ export default function BudgetsPage() {
         <TabsContent value="events">
           <Card className="p-0 overflow-hidden">
             <div className="divide-y divide-border">
-              {(eventsQ.data ?? []).length === 0 && (
-                <div className="p-8 text-center text-muted-foreground">Nenhum evento registrado.</div>
+              {eventsQ.data.length === 0 && (
+                <div className="p-8 text-center text-muted-foreground">
+                  {eventsQ.loading ? "Carregando..." : "Nenhum evento registrado."}
+                </div>
               )}
-              {(eventsQ.data ?? []).map((e) => (
+              {eventsQ.data.map((e) => (
                 <div key={e.id} className="p-4 flex items-center justify-between gap-3 flex-wrap">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -400,6 +400,11 @@ export default function BudgetsPage() {
                 </div>
               ))}
             </div>
+            <PaginationControls
+              pagination={eventsQ.pagination}
+              onPageChange={eventsQ.goToPage}
+              className="px-4 py-3 border-t border-border"
+            />
           </Card>
         </TabsContent>
       </Tabs>
