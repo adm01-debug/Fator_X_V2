@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a895d68445a70911cecfe7f8b448d0929c2bcb9c",
+  "sha": "40da414d34d19614765a6f8bf90f612f15d70661",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 10:26 UTC",
-  "files_total": 2333,
-  "code_files": 2081,
-  "code_lines": 408826
+  "generated_at": "2026-12-08 11:23 UTC",
+  "files_total": 2335,
+  "code_files": 2083,
+  "code_lines": 409278
  },
  "version": "1.3.2",
- "facts_hash": "e43bcfc17bc49b97",
+ "facts_hash": "be1aba36e467075a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,8 +278,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 826,
-   ".tsx": 746,
+   ".ts": 827,
+   ".tsx": 747,
    ".sql": 417,
    ".mjs": 80,
    ".js": 5,
@@ -60594,7 +60594,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 24
+    "deps_count": 26
    },
    {
     "path": "",
@@ -66167,7 +66167,7 @@
   {
    "module": "src/components",
    "files": 560,
-   "lines": 108183,
+   "lines": 108409,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66659,8 +66659,8 @@
   },
   {
    "module": "src/lib",
-   "files": 98,
-   "lines": 17384,
+   "files": 99,
+   "lines": 17424,
    "tables": [
     "agents",
     "documents",
@@ -66674,6 +66674,7 @@
    ],
    "exports": [
     "a11y.ts: onActivateKey, handleKeyboardClick",
+    "a2ui.ts: UIWidget, parseWidgets",
     "agentBulkActions.ts: bulkUpdateStatus, bulkDelete, bulkAddTags",
     "agentChangelog.ts: ChangelogKind, ChangelogEntry, VersionLike, generateChangelog, summarizeChangelog, getVersionTools",
     "agentExportImport.ts: exportAgentToJSON, downloadJSON, validateImportedAgent, importAgentFromJSON, readFileAsText",
@@ -66711,16 +66712,15 @@
     "sanitize.ts: sanitizeRichText, sanitizeDocumentHtml, sanitizeStrict, stripHtml, toSafeHtml",
     "searchDsl.ts: Comparator, QueryFilter, ParsedQuery, parseQuery, EvaluatableNote, matchNote",
     "securityGuards.ts: PIIDetectionResult, detectAndRedactPII, InjectionDetectionResult, detectPromptInjection, checkOutputSafety",
-    "sentry.ts: initSentry, isSentryEnabled, captureException",
-    "signedUrlCache.ts: SignedUrlCacheStats, getSignedUrlCacheStats, subscribeSignedUrlCacheStats, resetSignedUrlCacheStats, getCachedSignedUrl, refetchSignedUrl"
+    "sentry.ts: initSentry, isSentryEnabled, captureException"
    ],
    "docs": [
+    "a2ui.ts: A2UI — spec de UI estruturada emitida por agentes. Contrato de transporte: um bloco ```a2ui com uma linha JSON por widget.",
     "alertMetrics.ts: alertMetrics — funções puras para calcular métricas de alerta a partir de traces mockados (`agent_traces`). Sem efeitos colaterais.",
     "citationHighlight.ts: Utilidades de destaque de citação: extrai frase-chave do snippet e monta URL de viewer já posicionada na página / no texto correto quando possível.",
     "citationValidation.ts: validateCitations — garante consistência entre marcadores [n] no texto e o array de citations retornado pela `cerebro-query`. Regras auditadas: 1. Máximo 8 citações (limite de UX/RAG). 2. Números em [n] devem ser únicos por citation. 3. Todo [n] presente no texto deve existir no array (missing). 4. …",
     "commands.ts: Registro central de comandos da paleta ⌘P do Super Cérebro. Cada comando é serializável e resolvido no host via `run`.",
-    "edgeUrl.ts: buildEdgeUrl — helper para construir URLs absolutas de Edge Functions. Uso: fetch(buildEdgeUrl('llm-gateway'), ...)",
-    "frontmatter.ts: Parser leve de frontmatter YAML no estilo Obsidian. Suporta subset seguro (sem eval): strings, números, booleans, null, datas ISO, listas inline `[a, b]` e listas em bloco (`- item`). Retorna também o corpo (markdown) sem o bloco frontmatter, para o preview e o parser de wikilinks operarem só no con …"
+    "edgeUrl.ts: buildEdgeUrl — helper para construir URLs absolutas de Edge Functions. Uso: fetch(buildEdgeUrl('llm-gateway'), ...)"
    ],
    "deps": [
     "@sentry/react",
@@ -66747,6 +66747,7 @@
    ],
    "file_list": [
     "src/lib/a11y.ts",
+    "src/lib/a2ui.ts",
     "src/lib/agentBulkActions.ts",
     "src/lib/agentChangelog.ts",
     "src/lib/agentExportImport.ts",
@@ -66824,8 +66825,7 @@
     "src/lib/skills/thresholdCalibration.ts",
     "src/lib/slo/exportDrilldownPdf.ts",
     "src/lib/slo/sloService.ts",
-    "src/lib/slo/sloTargets.ts",
-    "src/lib/slo/useDrilldownAuditLog.ts"
+    "src/lib/slo/sloTargets.ts"
    ]
   },
   {
@@ -67413,8 +67413,8 @@
   },
   {
    "module": "src/test",
-   "files": 345,
-   "lines": 43713,
+   "files": 346,
+   "lines": 43899,
    "tables": [
     "chunks",
     "documents",
@@ -80675,6 +80675,10 @@
    {
     "file": "src/components/openclaw/OpenclawTestConsole.tsx",
     "value": "user"
+   },
+   {
+    "file": "src/components/shared/StreamingChat.tsx",
+    "value": "assistant"
    },
    {
     "file": "src/components/shared/StreamingChat.tsx",
@@ -99476,8 +99480,26 @@
    {
     "file": "src/components/shared/GenerativeUI.tsx",
     "field": "type",
-    "value": "table",
-    "kind": "escreve"
+    "value": "select",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/shared/GenerativeUI.tsx",
+    "field": "type",
+    "value": "form",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/shared/GenerativeUI.tsx",
+    "field": "type",
+    "value": "chart",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/shared/GenerativeUI.tsx",
+    "field": "type",
+    "value": "list",
+    "kind": "compara"
    },
    {
     "file": "src/components/shared/GenerativeUI.tsx",
@@ -99681,6 +99703,12 @@
     "file": "src/components/shared/StreamingChat.tsx",
     "field": "role",
     "value": "user",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/shared/StreamingChat.tsx",
+    "field": "role",
+    "value": "assistant",
     "kind": "compara"
    },
    {
@@ -101266,6 +101294,18 @@
     "field": "ir_playbook_status",
     "value": "draft",
     "kind": "escreve"
+   },
+   {
+    "file": "src/lib/a2ui.ts",
+    "field": "type",
+    "value": "table",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/a2ui.ts",
+    "field": "type",
+    "value": "string",
+    "kind": "compara"
    },
    {
     "file": "src/lib/agentExportImport.ts",
@@ -117390,6 +117430,46 @@
    {
     "file": "src/test/genai-protocol-panel.test.tsx",
     "name": "copia os atributos em JSON para o coletor"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "parseWidgets — contrato JSONL"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "extrai widgets de um bloco a2ui e remove o bloco do texto"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "ignora linha malformada sem perder os widgets válidos"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "texto sem bloco a2ui volta intacto e sem widgets"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "GenerativeUI — widgets que antes caíam no placeholder"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "renderiza list, chart e form sem placeholder"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "submit do form devolve os valores ao agente via onAction"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "lista vazia e gráfico vazio têm estado vazio explícito"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "StreamingChat — widget sai da resposta do agente e a ação volta"
+   },
+   {
+    "file": "src/test/generative-ui-widgets-jsonl.test.tsx",
+    "name": "renderiza o widget da resposta e reenvia a ação do card"
    },
    {
     "file": "src/test/geo-code-service.test.ts",
@@ -143183,6 +143263,7 @@
       "compara:src/components/datahub/CreateRecordDialog.tsx",
       "compara:src/components/datahub/DataBrowser.tsx",
       "compara:src/components/datahub/DataBrowserFilters.tsx",
+      "compara:src/components/shared/GenerativeUI.tsx",
       "escreve:src/components/datahub/CreateRecordDialog.tsx",
       "escreve:src/config/datahub-columns.ts"
      ],
@@ -143243,9 +143324,18 @@
      "page": [
       "escreve:src/components/shared/CommandPalette.tsx"
      ],
+     "form": [
+      "compara:src/components/shared/GenerativeUI.tsx"
+     ],
+     "chart": [
+      "compara:src/components/shared/GenerativeUI.tsx"
+     ],
+     "list": [
+      "compara:src/components/shared/GenerativeUI.tsx"
+     ],
      "table": [
       "compara:src/components/shared/GenerativeUI.tsx",
-      "escreve:src/components/shared/GenerativeUI.tsx"
+      "escreve:src/lib/a2ui.ts"
      ],
      "card": [
       "compara:src/components/shared/GenerativeUI.tsx"
@@ -143274,6 +143364,7 @@
      "string": [
       "compara:src/components/skills/composer/InputsBuilder.tsx",
       "compara:src/hooks/useStreamingResponse.ts",
+      "compara:src/lib/a2ui.ts",
       "escreve:src/components/skills/composer/InputsBuilder.tsx",
       "escreve:src/components/skills/composer/OutputsAndPromptBuilder.tsx",
       "escreve:src/lib/skills/skillsSimulation.ts",
@@ -144941,6 +145032,7 @@
      ],
      "assistant": [
       "compara:src/components/agent-builder/AgentPlayground.tsx",
+      "compara:src/components/shared/StreamingChat.tsx",
       "compara:supabase/functions/_shared/alternation.ts",
       "escreve:src/components/agent-builder/AgentPlayground.tsx",
       "escreve:src/components/agent-builder/ConversationalBuilder.tsx",
@@ -170137,9 +170229,8 @@
   },
   "src/components/shared/GenerativeUI.tsx": {
    "path": "src/components/shared/GenerativeUI.tsx",
-   "lines": 205,
+   "lines": 345,
    "exports": [
-    "interface UIWidget",
     "interface GenerativeUIProps",
     "function GenerativeUI"
    ],
@@ -170149,8 +170240,23 @@
    "status_values": [
     {
      "field": "type",
-     "value": "table",
-     "kind": "escreve"
+     "value": "select",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "form",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "chart",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "list",
+     "kind": "compara"
     },
     {
      "field": "type",
@@ -170183,7 +170289,7 @@
      "kind": "compara"
     }
    ],
-   "doc": "GenerativeUI — Renders dynamic UI components from agent responses. Implements A2UI spec basics: agents can output structured UI instead of just text. Supported widgets: table, form, chart, card, progress, alert, code"
+   "doc": "GenerativeUI — Renders dynamic UI components from agent responses. Implements A2UI spec basics: agents can output structured UI instead of just text. Supported widgets: table, form, chart, card, progress, alert, code, text, list"
   },
   "src/components/shared/HealthAlertsMounter.tsx": {
    "path": "src/components/shared/HealthAlertsMounter.tsx",
@@ -170551,7 +170657,7 @@
   },
   "src/components/shared/StreamingChat.tsx": {
    "path": "src/components/shared/StreamingChat.tsx",
-   "lines": 121,
+   "lines": 207,
    "exports": [
     "function StreamingChat"
    ],
@@ -170580,9 +170686,15 @@
      "field": "role",
      "value": "user",
      "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "assistant",
+     "kind": "compara"
     }
    ],
    "role_checks": [
+    "assistant",
     "user"
    ],
    "doc": "StreamingChat — Token-by-token chat with AG-UI event display. Shows tokens appearing in real-time, tool call progress, and state updates."
@@ -175612,6 +175724,27 @@
     "function onActivateKey",
     "function handleKeyboardClick"
    ]
+  },
+  "src/lib/a2ui.ts": {
+   "path": "src/lib/a2ui.ts",
+   "lines": 40,
+   "exports": [
+    "interface UIWidget",
+    "function parseWidgets"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "table",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "string",
+     "kind": "compara"
+    }
+   ],
+   "doc": "A2UI — spec de UI estruturada emitida por agentes. Contrato de transporte: um bloco ```a2ui com uma linha JSON por widget."
   },
   "src/lib/agentBulkActions.ts": {
    "path": "src/lib/agentBulkActions.ts",
@@ -198168,6 +198301,26 @@
     "invoke("
    ]
   },
+  "src/test/generative-ui-widgets-jsonl.test.tsx": {
+   "path": "src/test/generative-ui-widgets-jsonl.test.tsx",
+   "lines": 186,
+   "is_test": true,
+   "errors": [
+    ");\n  });\n\n  it("
+   ],
+   "tests": [
+    "parseWidgets — contrato JSONL",
+    "extrai widgets de um bloco a2ui e remove o bloco do texto",
+    "ignora linha malformada sem perder os widgets válidos",
+    "texto sem bloco a2ui volta intacto e sem widgets",
+    "GenerativeUI — widgets que antes caíam no placeholder",
+    "renderiza list, chart e form sem placeholder",
+    "submit do form devolve os valores ao agente via onAction",
+    "lista vazia e gráfico vazio têm estado vazio explícito",
+    "StreamingChat — widget sai da resposta do agente e a ação volta",
+    "renderiza o widget da resposta e reenvia a ação do card"
+   ]
+  },
   "src/test/geo-code-service.test.ts": {
    "path": "src/test/geo-code-service.test.ts",
    "lines": 100,
@@ -215389,10 +215542,23 @@
   }
  },
  "git": {
-  "sha": "a895d68445a70911cecfe7f8b448d0929c2bcb9c",
+  "sha": "40da414d34d19614765a6f8bf90f612f15d70661",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "40da414",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/components/shared/GenerativeUI.tsx",
+     "src/components/shared/StreamingChat.tsx",
+     "src/lib/a2ui.ts",
+     "src/test/generative-ui-widgets-jsonl.test.tsx"
+    ]
+   },
    {
     "sha": "a895d68",
     "date": "2026-12-08",
@@ -215758,16 +215924,6 @@
      "src/test/migrations-colunas-usadas.test.ts",
      "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
     ]
-   },
-   {
-    "sha": "0cdbcee",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "chore(datahub): recupera a tipagem dos filtros que a #376 deixou de fora (#382)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-query/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -215780,12 +215936,16 @@
     4
    ],
    [
-    "supabase/deployment-manifest.json",
+    "package.json",
     4
    ],
    [
-    "package.json",
-    4
+    ".impeccable/hook.cache.json",
+    3
+   ],
+   [
+    "supabase/deployment-manifest.json",
+    3
    ],
    [
     ".github/workflows/ci.yml",
@@ -215820,10 +215980,6 @@
     2
    ],
    [
-    ".impeccable/hook.cache.json",
-    2
-   ],
-   [
     "src/components/sandbox/SandboxConfigTab.tsx",
     2
    ],
@@ -215836,19 +215992,19 @@
     2
    ],
    [
-    "src/test/edge-erro-e-sanitizacao.test.ts",
+    "src/components/shared/GenerativeUI.tsx",
     1
    ],
    [
-    "inventario/estado/edges.json",
+    "src/components/shared/StreamingChat.tsx",
     1
    ],
    [
-    ".github/workflows/automation-local.yml",
+    "src/lib/a2ui.ts",
     1
    ],
    [
-    ".github/workflows/contexto.yml",
+    "src/test/generative-ui-widgets-jsonl.test.tsx",
     1
    ]
   ]

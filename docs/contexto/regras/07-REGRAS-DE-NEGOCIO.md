@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a895d68445` · branch `main` · 2026-12-08 10:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `40da414d34` · branch `main` · 2026-12-08 11:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1121,6 +1121,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `cache_opportunity` | escreve | `src/components/billing/CostOptimizationPanel.tsx` |
 | `type` | `calendar` | compara, escreve | `src/pages/EmailCalendarTriggersPage.tsx` |
 | `type` | `card` | compara | `src/components/shared/GenerativeUI.tsx` |
+| `type` | `chart` | compara | `src/components/shared/GenerativeUI.tsx` |
 | `type` | `chatbot` | escreve | `src/data/quickAgentTemplates.ts`<br>`src/lib/validations/quickAgentSchema.ts` |
 | `type` | `clear` | compara, escreve | `src/hooks/useFilterPersistence.ts` |
 | `type` | `clear-event` | compara, escreve | `src/components/agents/traces/EmptyTracesForAgent.tsx`<br>`src/pages/AgentTracesPage.tsx` |
@@ -1159,6 +1160,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `exists` | compara | `src/services/agentHandoffService.ts` |
 | `type` | `final` | compara | `src/pages/ComputerUsePage.tsx`<br>`src/stores/oracleStore.ts` |
 | `type` | `fix` | escreve | `src/pages/VulnerabilitiesPage.tsx` |
+| `type` | `form` | compara | `src/components/shared/GenerativeUI.tsx` |
 | `type` | `function` | escreve | `supabase/functions/agent-conversational-builder/index.ts`<br>`supabase/functions/browser-agent-run/index.ts`<br>`supabase/functions/global-search/index.ts`<br>`supabase/functions/skill-classify-llm/index.ts`<br>`supabase/functions/skill-describe-llm/index.ts` |
 | `type` | `good` | compara, escreve | `src/components/super-cerebro/OverviewTab.tsx` |
 | `type` | `gt` | compara | `src/services/agentHandoffService.ts` |
@@ -1176,6 +1178,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `json_object` | escreve | `supabase/functions/code-interpreter-execute/index.ts`<br>`supabase/functions/crm-enrich/index.ts` |
 | `type` | `keyword` | compara, escreve | `src/services/agentHandoffService.ts`<br>`src/services/types/agentHandoffTypes.ts` |
 | `type` | `knowledge_base` | compara, escreve | `src/components/super-cerebro/KnowledgeGraphSvg.tsx`<br>`src/components/super-cerebro/KnowledgeHealthTab.tsx`<br>`supabase/functions/cerebro-brain/index.ts`<br>`supabase/functions/global-search/index.ts` |
+| `type` | `list` | compara | `src/components/shared/GenerativeUI.tsx` |
 | `type` | `llm` | escreve | `src/pages/AgentDebuggerPage.tsx` |
 | `type` | `llm_call` | compara, escreve | `supabase/functions/workflow-engine-v2/index.ts` |
 | `type` | `loop` | escreve | `src/services/automationTemplateService.ts` |
@@ -1229,7 +1232,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `sdr` | compara, escreve | `src/components/agents/CreateAgentWizard.tsx`<br>`src/data/quickAgentTemplates.ts` |
 | `type` | `search` | escreve | `src/services/presets/connectorPresets.ts` |
 | `type` | `section` | escreve | `supabase/functions/_shared/slack.ts` |
-| `type` | `select` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`src/components/datahub/DataBrowser.tsx`<br>`src/components/datahub/DataBrowserFilters.tsx`<br>`src/config/datahub-columns.ts` |
+| `type` | `select` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`src/components/datahub/DataBrowser.tsx`<br>`src/components/datahub/DataBrowserFilters.tsx`<br>`src/components/shared/GenerativeUI.tsx`<br>`src/config/datahub-columns.ts` |
 | `type` | `sep` | compara, escreve | `src/pages/ChatWithAgentPage.tsx` |
 | `type` | `set` | compara, escreve | `src/hooks/useFilterPersistence.ts` |
 | `type` | `smolagent_runtime` | compara | `supabase/functions/workflow-engine-v2/index.ts` |
@@ -1238,11 +1241,11 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `start` | compara | `src/components/workflows/WorkflowCanvas.tsx` |
 | `type` | `status` | compara | `src/components/knowledge/KnowledgeBaseDetail.tsx`<br>`src/pages/ComputerUsePage.tsx` |
 | `type` | `stdout` | compara, escreve | `supabase/functions/code-interpreter-execute/index.ts` |
-| `type` | `string` | compara, escreve | `src/components/skills/composer/InputsBuilder.tsx`<br>`src/components/skills/composer/OutputsAndPromptBuilder.tsx`<br>`src/hooks/useStreamingResponse.ts`<br>`src/lib/skills/skillsSimulation.ts`<br>`supabase/functions/agent-conversational-builder/index.ts`<br>… +7 |
+| `type` | `string` | compara, escreve | `src/components/skills/composer/InputsBuilder.tsx`<br>`src/components/skills/composer/OutputsAndPromptBuilder.tsx`<br>`src/hooks/useStreamingResponse.ts`<br>`src/lib/a2ui.ts`<br>`src/lib/skills/skillsSimulation.ts`<br>… +8 |
 | `type` | `success` | compara, escreve | `src/components/dashboard/DashboardInsight.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/services/healthAlertsService.ts` |
 | `type` | `support` | compara, escreve | `src/components/agents/CreateAgentWizard.tsx`<br>`src/data/quickAgentTemplates.ts` |
 | `type` | `switch_provider` | compara, escreve | `src/services/incidentService.ts`<br>`supabase/functions/incident-orchestrator/index.ts` |
-| `type` | `table` | compara, escreve | `src/components/shared/GenerativeUI.tsx` |
+| `type` | `table` | compara, escreve | `src/components/shared/GenerativeUI.tsx`<br>`src/lib/a2ui.ts` |
 | `type` | `task` | escreve | `src/pages/SwarmOrchestrationPage.tsx` |
 | `type` | `template` | escreve | `supabase/functions/whatsapp-outbound/index.ts` |
 | `type` | `text` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`src/components/integrations/A2APanel.tsx`<br>`src/components/shared/GenerativeUI.tsx`<br>`src/config/datahub-columns.ts`<br>`src/lib/mcp/mcpClient.ts`<br>… +10 |
@@ -1369,10 +1372,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
 | `status` | `partial` | compara | `src/components/oracle/ResearchHistoryPanel.tsx`<br>`src/components/security/ComplianceFrameworks.tsx`<br>`src/services/batchProcessorService.ts` |
 | `status` | `pass` | compara, escreve | `src/components/security/ComplianceFrameworks.tsx`<br>`src/components/security/SecurityPosture.tsx`<br>`src/lib/skills/skillsSimulation.ts`<br>`src/services/securityService.ts`<br>`src/services/types/evaluationsTypes.ts` |
-| `status` | `passed` | compara | `src/components/agent-builder/modules/TestingModule.tsx`<br>`src/pages/ComplianceReportsPage.tsx` |
-| `status` | `paused` | compara, escreve | `src/components/agent-builder/modules/ExperimentsModule.tsx`<br>`src/pages/AgentExperimentsPage.tsx`<br>`src/services/batchProcessorService.ts`<br>`src/services/cronSchedulerService.ts`<br>`src/services/workflowCheckpointService.ts`<br>… +1 |
-| `status` | `pendente` | compara, escreve | `src/components/skills/SkillDescriptionEnrichPanel.tsx`<br>`src/components/skills/SkillReclassificationReviewPanel.tsx`<br>`src/lib/skills/llmClassificationQueue.ts`<br>`src/lib/skills/observability.ts`<br>`src/services/skillReclassificationReviewService.ts` |
-| … +120 linhas — lista completa em `context.json` | | | |
+| … +123 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -4143,6 +4143,7 @@ _nenhum item encontrado_
 | `textbox` | `src/components/agents/traces/ReplayDialog.tsx` |
 | `user` | `src/components/chat/MessageBubble.tsx` |
 | `user` | `src/components/openclaw/OpenclawTestConsole.tsx` |
+| `assistant` | `src/components/shared/StreamingChat.tsx` |
 | `user` | `src/components/shared/StreamingChat.tsx` |
 | `combobox` | `src/hooks/use-keyboard-shortcuts.ts` |
 | `searchbox` | `src/hooks/use-keyboard-shortcuts.ts` |
@@ -4165,7 +4166,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (3986 testes em 368 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3996 testes em 369 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4293,6 +4294,7 @@ _nenhum item encontrado_
 | `src/test/connector-registry.test.ts` | 10 | connectorRegistryService — BUILTIN_CONNECTORS · has at least 5 built-in connectors · all connectors have required fields · connectors have unique slugs … |
 | `src/test/document-ingestion-service.test.ts` | 10 | nenhum handler de rejeição vazio no arquivo · não há  · deleteIngestion · lança quando os chunks não podem ser apagados, preservando o registro da ingestão … |
 | `src/test/e2ee-service.test.ts` | 10 | e2eeService — encrypt/decrypt round-trip · cifra e decifra preservando o payload · cada cifragem produz IV/salt distintos · rejeita passphrase curta … |
+| `src/test/generative-ui-widgets-jsonl.test.tsx` | 10 | parseWidgets — contrato JSONL · extrai widgets de um bloco a2ui e remove o bloco do texto · ignora linha malformada sem perder os widgets válidos · texto sem bloco a2ui volta intacto e sem widgets … |
 | `src/test/geo-code-service.test.ts` | 10 | geoCodeService · geocodeAddress envia action=geocode com o endereço · reverseGeocode envia action=reverse com latitude/longitude numéricos · sem envelope data rejeita com mensagem legível … |
 | `src/test/notebooks-service.test.ts` | 10 | família notebook · notebooksService.listNotebooks · lança quando a contagem de documentos falha, em vez de mostrar  · notebooksService.createNotebook … |
 | `src/test/rate-limit-compartilhado.test.ts` | 10 | check_rate_limit_shared · conta e registra na mesma instrução · é SECURITY DEFINER com search_path fixo e não aberta a anon · a tabela tem RLS e limpeza por idade … |
@@ -4468,8 +4470,7 @@ _nenhum item encontrado_
 | `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
 | `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
-| `src/test/agent-evolucao-aprende.test.ts` | 4 | reflectAndEvolve grava o que aprende · nao grava nada quando nao ha padrao repetido · converte erro repetido em skill persistida · nao duplica skill que o agente ja possui |
-| … +68 linhas — lista completa em `context.json` | | |
+| … +69 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

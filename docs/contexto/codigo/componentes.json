@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 664,
- "orfaos": 22,
+ "orfaos": 21,
  "nomes_duplicados": {
   "CommandPalette": [
    "src/components/shared/CommandPalette.tsx",
@@ -5047,17 +5047,16 @@
    "arquivo": "src/components/shared/GenerativeUI.tsx",
    "exports": [
     "GenerativeUI",
-    "GenerativeUIProps",
-    "UIWidget"
+    "GenerativeUIProps"
    ],
    "export_default": null,
-   "linhas": 205,
+   "linhas": 345,
    "dominio": "components/shared",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/shared/InfoHint.tsx",
@@ -5347,7 +5346,7 @@
     "StreamingChat"
    ],
    "export_default": null,
-   "linhas": 121,
+   "linhas": 207,
    "dominio": "components/shared",
    "hooks_locais": [
     "useStreamingResponse"

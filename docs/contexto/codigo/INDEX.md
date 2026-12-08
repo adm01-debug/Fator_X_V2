@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a895d68445a70911cecfe7f8b448d0929c2bcb9c` (2026-12-08T07:26:00-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `40da414d34d19614765a6f8bf90f612f15d70661` (2026-12-08T08:21:39-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1573), SQL (417), Markdown (152), JavaScript (87), JSON (32), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1575), SQL (417), Markdown (152), JavaScript (87), JSON (32), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2327 |
-| arquivos_codigo | 1664 |
-| linhas_codigo | 361168 |
+| arquivos_total | 2329 |
+| arquivos_codigo | 1666 |
+| linhas_codigo | 361620 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 294 |
 | migrations | 414 |
 | cron_jobs | 42 |
-| testes | 411 |
+| testes | 412 |
 | workflows | 15 |
 | scripts | 62 |
 | docs_md | 152 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (138)
 - componentes: src/components (521), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
-- servicos_logica: src/services (175), src/lib (95), src/stores (12)
-- testes: co-localizado (*.test) (352), outro (39), e2e/ (9)
+- servicos_logica: src/services (175), src/lib (96), src/stores (12)
+- testes: co-localizado (*.test) (353), outro (39), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -94,7 +94,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | config | 0 | 0 | 10 | 0 | 0 | 0 |
 | data | 0 | 0 | 5 | 0 | 0 | 0 |
 | hooks | 0 | 0 | 45 | 69 | 14 | 50 |
-| lib | 0 | 0 | 48 | 67 | 58 | 152 |
+| lib | 0 | 0 | 49 | 67 | 58 | 152 |
 | lib/skills | 0 | 0 | 20 | 0 | 0 | 4 |
 | lib/validations | 0 | 0 | 12 | 0 | 0 | 0 |
 | pages | 112 | 142 | 139 | 97 | 78 | 210 |
@@ -413,7 +413,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
-- papéis no código: user (62), system (43), button (41), status (33), alert (18), assistant (15), group (11), radio (9), radiogroup (9), tab (7), tablist (7), admin (6), listbox (6), option (6), dialog (5), progressbar (5), img (4), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
+- papéis no código: user (63), system (43), button (41), status (33), alert (18), assistant (15), group (11), radio (9), radiogroup (9), tab (7), tablist (7), admin (6), listbox (6), option (6), dialog (5), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
 - enums de papel: nenhum
 - guards: src/components/agent-builder/GuardrailsConfig.tsx, src/components/agent-builder/GuardrailsPolicyEditor.tsx, src/components/agent-builder/modules/GuardrailsModule.tsx, src/components/agents/versioning/GuardrailsDiffPanel.tsx, src/components/rbac/AccessControl.tsx, src/components/rbac/ProtectedRoute.tsx, src/components/security/GuardrailPolicies.tsx, src/components/security/GuardrailsLibrary.tsx, src/components/security/GuardrailsSimulator.tsx · rotas protegidas: 45 · públicas: /, /*, /a2a, /ab-test, /agent-evals, /agent-experiments, /agent-sessions, /agents, /agents/:id, /agents/:id/alerts, /agents/:id/traces, /agents/:id/versions, /agents/:id/versions/v/:versionId, /agents/installed-skills, /agents/new, /agents/swarm, /agents/templates, /agents/workflows, /ai-studio, /arena, /automation, /brain, /builder/:id, /chat, /chat/:agentId, /cost-optimizer, /cost-simulator, /crm, /data-storage, /datahub, /debugger, /docs/partitioning, /docs/typography, /email-triggers, /entity-resolution, /evaluations, /fine-tuning, /graph-executions, /help/:slug, /help/:slug/:articleSlug, /help/:slug/forum, /help/:slug/forum/:threadId, /knowledge, /knowledge-decay, /knowledge-graph, /knowledge-management, /knowledge-management/article/:id, /llm-cost-by-caller, /marketplace-pro, /mcp-servers, /memory, /mobile-sdk, /monitoring, /monitoring/metrics, /nlp, /observability, /observability/cost-anomalies, /observability/game-days, /observability/game-days/:id/live, /observability/oncall, /observability/playbooks, /observability/postmortems, /observability/postmortems/:id, /observability/slo, /observability/synthetic, /openclaw, /openclaw/templates, /oracle, /orchestration, /prompts, /prompts/:id, /prompts/experiments, /replay, /reset-password, /routing, /schema-dictionary, /search, /security/chaos-experiments, /share/n, /simulation, /skills, /skills/audit, /skills/composer, /skills/library, /smolagent, /super-cerebro/e2ee-simulacao, /synthetic-data, /system-jobs, /tools, /traces, /vision, /voice, /voice-agents, /voice-telephony, /webhook-events, /widget-builder, /workflows
 - feature flags: ENABLE_AUTO_CLASSIFY, ENABLE_HF_RERANKER, ENABLE_LANGUAGE_DETECTION, ENABLE_ML_INJECTION_CHECK, ENABLE_TOXICITY_CHECK, ENABLE_AGENTIC_GUARDRAIL, ENABLE_EMOTION_DETECTION, ENABLE_HALLUCINATION_CHECK, ENABLE_HF_EMBEDDINGS, ENABLE_KEYPHRASE_EXTRACTION, ENABLE_OUTPUT_TOXICITY, ENABLE_PII_ML, FEATURE_X, nova-tela, novo-inbox
@@ -428,7 +428,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_usadas_sem_definicao: 0
 - tabelas_com_drift_migration_vs_types: 198 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
 - rpcs_sem_definicao: 1 — ex.: exec_sql
-- componentes_orfaos: 22 — ex.: src/components/agents/detail/SLOPanel.tsx, src/components/agents/wizard/WizardStepComponents.tsx, src/components/shared/GenerativeUI.tsx
+- componentes_orfaos: 21 — ex.: src/components/agents/detail/SLOPanel.tsx, src/components/agents/wizard/WizardStepComponents.tsx, src/components/shared/LoadingSpinner.tsx
 - componentes_com_nome_duplicado: 5 — ex.: CommandPalette, EmptyState, SliderField
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 8 — ex.: ALLOWED_DEV_ORIGINS, DEV, ENVIRONMENT
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17316 nós · 44143 arestas · 1506 comunidades · grafo do commit `a895d684`
-- comunidades maiores: sonner (336), badge.tsx (303), App.tsx (285), mod.ts (254), ref_node_fs (173), externalClient.ts (171), lucide-react (164), authenticateRequest (149), ComplianceFrameworksPage.tsx (143), vitest (141), templateSkillLinkService.ts (139), fetchWithTimeout (121)
+- 17326 nós · 44172 arestas · 1497 comunidades · grafo do commit `40da414d`
+- comunidades maiores: App.tsx (307), lucide-react (294), button.tsx (279), getCorsHeaders (223), react (220), ref_node_fs (163), agentTypes.ts (144), cn (143), VendorsPage.tsx (136), authenticateRequest (124), mod.ts (118), templateSkillLinkService.ts (116)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -455,8 +455,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/edge-deploy.yml (9)
 - scripts/automation.config.json (9)
 - src/components/layout/AppSidebar.tsx (8)
-- AGENTS.md (7)
 - src/contexts/AuthContext.tsx (7)
+- supabase/functions/agent-conversational-builder/index.ts (7)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-08 `40da414` feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)
 - 2026-12-08 `a895d68` test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)
 - 2026-12-07 `63ba318` chore: inventario do estado real [auto] (#403)
 - 2026-12-07 `09bfbb7` fix(ci): guards roda em PR que so toca inventario (#411)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `dd0b03c` feat(crm): recalcular score de um negócio direto na lista (#408)
 - 2026-12-07 `889b29c` infra(ci): nao exigir secreto de producao em PR do dependabot (#407)
 - 2026-12-07 `8c3f091` chore(deps): alinha todo o @tiptap na 3.35.2 (#405)
-- 2026-12-07 `b8a09d8` chore(codeql): fecha 6 alertas de qualidade no front (#404)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -3434,7 +3434,7 @@
    "modulo": "components/shared",
    "arquivos": 42,
    "testes": 0,
-   "linhas": 4347,
+   "linhas": 4573,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3513,6 +3513,7 @@
     "assistant",
     "button",
     "dialog",
+    "img",
     "status",
     "toolbar",
     "user"
@@ -4977,9 +4978,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 48,
+   "arquivos": 49,
    "testes": 0,
-   "linhas": 6074,
+   "linhas": 6114,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7907,7 +7908,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 345,
+   "testes": 346,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

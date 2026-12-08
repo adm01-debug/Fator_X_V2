@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1573)",
+   "TypeScript (1575)",
    "SQL (417)",
    "Markdown (152)",
    "JavaScript (87)",
@@ -1592,7 +1592,7 @@
   "papeis_no_codigo": [
    {
     "papel": "user",
-    "ocorrencias": 62
+    "ocorrencias": 63
    },
    {
     "papel": "system",
@@ -1651,12 +1651,12 @@
     "ocorrencias": 5
    },
    {
-    "papel": "progressbar",
+    "papel": "img",
     "ocorrencias": 5
    },
    {
-    "papel": "img",
-    "ocorrencias": 4
+    "papel": "progressbar",
+    "ocorrencias": 5
    },
    {
     "papel": "region",

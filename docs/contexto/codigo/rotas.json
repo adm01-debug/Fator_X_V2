@@ -7993,9 +7993,10 @@
    "flags": [],
    "papeis": [
     "assistant",
+    "img",
     "user"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 27
   },
   {
    "protegida": true,

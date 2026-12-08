@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a895d68445a70911cecfe7f8b448d0929c2bcb9c",
+  "commit": "40da414d34d19614765a6f8bf90f612f15d70661",
   "branch": "main",
-  "data_commit": "2026-12-08T07:26:00-03:00",
+  "data_commit": "2026-12-08T08:21:39-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "40da414",
+    "data": "2026-12-08",
+    "assunto": "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)"
+   },
    {
     "sha": "a895d68",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "43e2bd7",
     "data": "2026-12-07",
     "assunto": "fix(guard): baseline.deny passa a ser honrado na classificacao de policies (#392)"
-   },
-   {
-    "sha": "6fa7206",
-    "data": "2026-12-07",
-    "assunto": "chore(a11y): remove os 9 objetos JSX orfaos da familia Sandbox (etapa 298) (#386)"
    }
   ],
-  "arquivos_mudados_7d": 824,
+  "arquivos_mudados_7d": 827,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -148,12 +148,12 @@
     "mudancas": 74
    },
    {
-    "pasta": "supabase/deployment-manifest.json",
+    "pasta": "src/components/shared",
     "mudancas": 73
    },
    {
-    "pasta": "src/components/shared",
-    "mudancas": 71
+    "pasta": "supabase/deployment-manifest.json",
+    "mudancas": 73
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -250,10 +250,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 7
    },
@@ -286,6 +282,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/hooks/use2FA.ts",
     "mudancas": 6
    },
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2327,
-  "arquivos_codigo": 1664,
-  "linhas_codigo": 361168,
+  "arquivos_total": 2329,
+  "arquivos_codigo": 1666,
+  "linhas_codigo": 361620,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 411,
+  "testes": 412,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -504,7 +504,7 @@
   },
   "src/components": {
    "arquivos": 560,
-   "linhas": 108183
+   "linhas": 108409
   },
   "src/config": {
    "arquivos": 10,
@@ -531,8 +531,8 @@
    "linhas": 18484
   },
   "src/lib": {
-   "arquivos": 98,
-   "linhas": 17384
+   "arquivos": 99,
+   "linhas": 17424
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -555,8 +555,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 345,
-   "linhas": 43713
+   "arquivos": 346,
+   "linhas": 43899
   },
   "src/tests": {
    "arquivos": 2,
@@ -1054,7 +1054,6 @@
   "componentes_orfaos": [
    "src/components/agents/detail/SLOPanel.tsx",
    "src/components/agents/wizard/WizardStepComponents.tsx",
-   "src/components/shared/GenerativeUI.tsx",
    "src/components/shared/LoadingSpinner.tsx",
    "src/components/shared/PaginationControls.tsx",
    "src/components/super-cerebro/CerebroTabNav.tsx",

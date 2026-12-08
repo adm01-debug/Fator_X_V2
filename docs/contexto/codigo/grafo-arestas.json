@@ -2658,7 +2658,8 @@
   ],
   "src/components/shared/GenerativeUI.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx"
+   "src/components/ui/button.tsx",
+   "src/lib/a2ui.ts"
   ],
   "src/components/shared/HealthAlertsMounter.tsx": [
    "src/contexts/AuthContext.tsx",
@@ -2732,9 +2733,11 @@
    "src/lib/utils.ts"
   ],
   "src/components/shared/StreamingChat.tsx": [
+   "src/components/shared/GenerativeUI.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/hooks/useStreamingResponse.ts"
+   "src/hooks/useStreamingResponse.ts",
+   "src/lib/a2ui.ts"
   ],
   "src/components/shared/SystemHealthBanner.tsx": [
    "src/components/ui/badge.tsx",

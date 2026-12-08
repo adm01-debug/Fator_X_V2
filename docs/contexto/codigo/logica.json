@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 305,
+ "total": 306,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
-  "lib": 95,
+  "lib": 96,
   "python": 3,
   "services": 175,
   "stores": 12
@@ -906,6 +906,30 @@
     "pages"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/a2ui.ts",
+   "camada": "lib",
+   "exports": [
+    "UIWidget",
+    "parseWidgets"
+   ],
+   "export_default": null,
+   "linhas": 40,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/shared"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
