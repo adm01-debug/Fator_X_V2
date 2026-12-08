@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)",
    "chore(guards): mede e trava componentes de UI sem consumidor (#415)",
    "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)",
    "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)",
-   "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)",
-   "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)"
+   "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

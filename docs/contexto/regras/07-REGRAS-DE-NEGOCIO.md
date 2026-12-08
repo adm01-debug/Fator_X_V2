@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `05419660e0` · branch `main` · 2026-12-08 14:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c7fa1ab999` · branch `main` · 2026-12-08 15:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4169,7 +4169,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4013 testes em 373 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4015 testes em 373 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4382,6 +4382,7 @@ _nenhum item encontrado_
 | `src/test/agent-builder-store-delete.test.ts` | 6 | agentBuilderStore.deleteAgent — estado so muda quando o banco aceitou (etapa 239) · UPDATE recusado: lanca, mantem o agente na lista e nao audita exclusao · UPDATE aceito: tira da lista, avisa o cache e audita com o nome do agente · agentsService.archiveAgent — UPDATE sem linha afetada vira erro (nao  … |
 | `src/test/agent-builder-versao-e-autosave.test.ts` | 6 | etapa 240 — a versão vem do banco · parte da versão do banco, não da memória, ao incrementar · falha de leitura da versão interrompe o save em vez de pular o conflito · etapa 241 — o autosave não grava o agente errado … |
 | `src/test/animated-counter.test.tsx` | 6 | AnimatedCounter · renders initial value · renders with prefix and suffix · renders with decimals … |
+| `src/test/architecture-components-orphans.test.ts` | 6 | architecture — componente sem consumidor nao cresce · a medicao viu candidatos (se der zero, o guard virou decoracao) · orfaos de grau 1 ficam exatamente no baseline · nenhum componente e orfao por transicao (cadeia de codigo morto) … |
 | `src/test/architecture-edge-callers.test.ts` | 6 | architecture — toda edge function tem chamador provado no repositório · encontra as functions no disco · nenhuma function fica órfã (as três do EDGE-DEAD-01 incluídas) · as três do EDGE-DEAD-01 continuam tendo chamador … |
 | `src/test/auth-context-signin.test.tsx` | 6 | signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts) · consulta o guard e registra sucesso sem bloquear o login · guarda indisponível não impede login válido · falha de autenticação é preservada e registrada como insucesso … |
 | `src/test/automacao-uma-porta-de-entrada.test.tsx` | 6 | automação com uma porta de entrada (etapa 288) · /automations redireciona para /automation · as regras aparecem numa aba do Centro de Automacao · o painel manteve as acoes que a pagina tinha … |
@@ -4472,7 +4473,6 @@ _nenhum item encontrado_
 | `src/components/security/SecurityMonitoringPanel.test.tsx` | 4 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially · recarrega com o filtro novo ao trocar de aba (sem closure obsoleta) |
 | `src/components/slack/__tests__/SlackOnboardingWizard.test.tsx` | 4 | SlackOnboardingWizard · renderiza passo 1 por padrão · avança e volta entre passos · dispara verifyConnection no passo 3 |
 | `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
-| `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
 | … +73 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

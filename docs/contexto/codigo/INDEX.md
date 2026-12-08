@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `05419660e022d7f49cee239baa47ede2efaf3bcc` (2026-12-08T11:29:03-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c7fa1ab999f4f072a737979af4fc8dd9ee1f8d2c` (2026-12-08T12:30:38-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2337 |
 | arquivos_codigo | 1672 |
-| linhas_codigo | 362122 |
+| linhas_codigo | 362168 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,13 +436,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17367 nós · 44252 arestas · 1513 comunidades · grafo do commit `05419660`
-- comunidades maiores: App.tsx (330), badge.tsx (328), sonner (258), getCorsHeaders (225), button.tsx (223), vitest (220), ref_node_fs (198), ref_node_url (133), ai-provider.ts (115), lucide-react (112), VendorsPage.tsx (111), cn (108)
+- 17372 nós · 44264 arestas · 1491 comunidades · grafo do commit `c7fa1ab9`
+- comunidades maiores: badge.tsx (335), button.tsx (310), App.tsx (252), getCorsHeaders (213), react (191), ref_node_fs (180), vitest (158), cn (150), logger (150), lucide-react (140), ref_node_url (140), QuickCreateWizard.tsx (134)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (70)
+- supabase/deployment-manifest.json (69)
 - package-lock.json (28)
 - package.json (23)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-08 `c7fa1ab` chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)
 - 2026-12-08 `0541966` chore(guards): mede e trava componentes de UI sem consumidor (#415)
 - 2026-12-08 `631f09f` fix(datahub): repete leituras da edge em erro transitório de cold start (#417)
 - 2026-12-08 `2ad63f9` fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `144c0b6` chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)
 - 2026-12-07 `0324a20` chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)
 - 2026-12-07 `498110e` chore(deps)(deps): bump @sentry/react (#397)
-- 2026-12-07 `0540135` chore(deps)(deps): bump @supabase/supabase-js (#396)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

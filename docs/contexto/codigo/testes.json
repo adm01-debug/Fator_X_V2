@@ -742,11 +742,11 @@
   {
    "arquivo": "src/test/architecture-components-orphans.test.ts",
    "tipo": "unit",
-   "linhas": 66,
+   "linhas": 90,
    "testa": [
     "scripts/components-orphans.mjs"
    ],
-   "casos": 3
+   "casos": 4
   },
   {
    "arquivo": "src/test/architecture-dual-client.test.ts",
