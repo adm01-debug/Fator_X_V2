@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 418,
+ "total": 419,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 401
+  "unit": 402
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 359
+   "arquivos": 360
   },
   {
    "padrao": "outro",
@@ -3368,6 +3368,16 @@
    "casos": 11
   },
   {
+   "arquivo": "src/test/traces-e-workflows-janela.test.tsx",
+   "tipo": "unit",
+   "linhas": 175,
+   "testa": [
+    "src/pages/AgentWorkflowsPage.tsx",
+    "src/pages/TracesTimelinePage.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/tracing.test.ts",
    "tipo": "unit",
    "linhas": 307,
@@ -3966,6 +3976,7 @@
   "src/lib/widget/escapeEmbed.ts": 1,
   "src/lib/wikilink.ts": 1,
   "src/pages/AgentInstalledSkillsPage.tsx": 1,
+  "src/pages/AgentWorkflowsPage.tsx": 1,
   "src/pages/CreatorPayoutsPage.tsx": 1,
   "src/pages/DashboardPage.tsx": 1,
   "src/pages/EntityResolutionLogsPage.tsx": 1,
@@ -3978,6 +3989,7 @@
   "src/pages/PublicHelpCenterPage.tsx": 1,
   "src/pages/RiskRegisterPage.tsx": 1,
   "src/pages/SettingsPage.tsx": 1,
+  "src/pages/TracesTimelinePage.tsx": 1,
   "src/pages/WebhookEventsPage.tsx": 1,
   "src/services/accountLockoutService.ts": 1,
   "src/services/agentCardService.ts": 2,
@@ -4104,7 +4116,6 @@
    "src/pages/AgentTemplatesPage.tsx",
    "src/pages/AgentTracesPage.tsx",
    "src/pages/AgentVersioningPage.tsx",
-   "src/pages/AgentWorkflowsPage.tsx",
    "src/pages/AgentsPage.tsx",
    "src/pages/ApprovalQueuePage.tsx",
    "src/pages/ArticleEditorPage.tsx",
@@ -4201,7 +4212,6 @@
    "src/pages/SystemJobsPage.tsx",
    "src/pages/TeamPage.tsx",
    "src/pages/ToolsPage.tsx",
-   "src/pages/TracesTimelinePage.tsx",
    "src/pages/TypographyDocsPage.tsx",
    "src/pages/VendorsPage.tsx",
    "src/pages/VisionAgentsPage.tsx",

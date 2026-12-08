@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1582)",
+   "TypeScript (1583)",
    "SQL (417)",
-   "Markdown (153)",
+   "Markdown (154)",
    "JavaScript (88)",
    "JSON (33)",
    "YAML (21)",
@@ -990,15 +990,15 @@
    "arquivos_md": 11
   },
   {
+   "pasta": "docs/qa",
+   "arquivos_md": 11
+  },
+  {
    "pasta": "docs/adr",
    "arquivos_md": 10
   },
   {
    "pasta": "docs/auditoria-funcionalidades-2026-11",
-   "arquivos_md": 10
-  },
-  {
-   "pasta": "docs/qa",
    "arquivos_md": 10
   },
   {

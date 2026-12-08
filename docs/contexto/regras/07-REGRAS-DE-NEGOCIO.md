@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73846b3b7a` · branch `main` · 2026-12-08 20:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c807f0b6e` · branch `main` · 2026-12-08 21:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3230,6 +3230,8 @@ _nenhum item encontrado_
 | `OVERRIDE_REVIEW_DEADLINE_DAYS` | `30` | `src/lib/skills/thresholdCalibration.ts` |
 | `MAX_ENTRIES` | `200` | `src/lib/slo/useDrilldownAuditLog.ts` |
 | `ALL` | `'all'` | `src/pages/AgentTemplatesPage.tsx` |
+| `BLOCO` | `200` | `src/pages/AgentWorkflowsPage.tsx` |
+| `TETO` | `1000` | `src/pages/AgentWorkflowsPage.tsx` |
 | `MAX_ATTEMPTS` | `5` | `src/pages/AuthPage.tsx` |
 | `LOCKOUT_DURATION_MS` | `60` | `src/pages/AuthPage.tsx` |
 | `TYPING_DELAY_MS` | `400` | `src/pages/ChatWithAgentPage.tsx` |
@@ -3394,9 +3396,7 @@ _nenhum item encontrado_
 | `OCR_CONCURRENCY` | `3` | `supabase/functions/doc-parse/index.ts` |
 | `RERANK_TIMEOUT_MS` | `8` | `supabase/functions/global-search/index.ts` |
 | `MAX_NODES` | `15` | `supabase/functions/graph-execute/index.ts` |
-| `RATE_LIMIT_MAX` | `30` | `supabase/functions/llm-gateway/index.ts` |
-| `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/llm-gateway/index.ts` |
-| … +56 linhas — lista completa em `context.json` | | |
+| … +58 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3726,13 +3726,12 @@ _nenhum item encontrado_
 | 50 | `src/pages/A2APanelPage.tsx` |
 | 200 | `src/pages/AgentSessionsPage.tsx` |
 | 300 | `src/pages/AgentSessionsPage.tsx` |
-| 200 | `src/pages/AgentWorkflowsPage.tsx` |
 | 50 | `src/pages/BudgetsPage.tsx` |
 | 200 | `src/pages/ForensicSnapshotsPage.tsx` |
 | 1000 | `src/pages/LlmCostByCallerPage.tsx` |
 | 500 | `src/pages/ReplayForkPage.tsx` |
 | 50 | `src/pages/SystemJobsPage.tsx` |
-| 200 | `src/pages/TracesTimelinePage.tsx` |
+| 0 | `src/pages/TracesTimelinePage.tsx` |
 | 50 | `src/pages/WebhookEventsPage.tsx` |
 | 1000 | `src/services/agentBehaviorImpactService.ts` |
 | 500 | `src/services/agentDayDetailsService.ts` |
@@ -4167,7 +4166,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4025 testes em 375 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4030 testes em 376 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4463,6 +4462,7 @@ _nenhum item encontrado_
 | `src/test/teams-members-full.test.ts` | 5 | listMembersForTeam · mescla o e-mail da tabela isolada no membro correspondente · lê os e-mails escopados no workspace · não derruba a lista de membros quando a leitura de e-mail falha … |
 | `src/test/template-skill-link.test.ts` | 5 | linkSkillsToTemplate · gera sinais normalizados do template · marca match forte quando há tag em comum · ignora skills virtuais de template … |
 | `src/test/templates.test.ts` | 5 | Agent Templates · has at least 37 templates · all templates have required fields · all template IDs are unique … |
+| `src/test/traces-e-workflows-janela.test.tsx` | 5 | TracesTimelinePage - janela expansível · pede a contagem exata e avisa quando a janela é menor que o total · não mostra o aviso quando a janela cobre todo o histórico · AgentWorkflowsPage - última execução por workflow … |
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
 | `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
@@ -4470,8 +4470,7 @@ _nenhum item encontrado_
 | `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
 | `src/components/security/SecurityMonitoringPanel.test.tsx` | 4 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially · recarrega com o filtro novo ao trocar de aba (sem closure obsoleta) |
-| `src/components/slack/__tests__/SlackOnboardingWizard.test.tsx` | 4 | SlackOnboardingWizard · renderiza passo 1 por padrão · avança e volta entre passos · dispara verifyConnection no passo 3 |
-| … +75 linhas — lista completa em `context.json` | | |
+| … +76 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

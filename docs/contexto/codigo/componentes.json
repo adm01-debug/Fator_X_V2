@@ -8452,7 +8452,7 @@
     "AgentWorkflowsPage"
    ],
    "export_default": "AgentWorkflowsPage",
-   "linhas": 400,
+   "linhas": 414,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
@@ -10135,7 +10135,7 @@
     "TracesTimelinePage"
    ],
    "export_default": "TracesTimelinePage",
-   "linhas": 575,
+   "linhas": 593,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "73846b3b7adfbedf2963cbb39072ac1908dc467b",
+  "sha": "9c807f0b6e24bcbf68b51360bfd6ae1477682cea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 20:59 UTC",
-  "files_total": 2345,
-  "code_files": 2090,
-  "code_lines": 410130
+  "generated_at": "2026-12-08 21:34 UTC",
+  "files_total": 2347,
+  "code_files": 2091,
+  "code_lines": 410337
  },
  "version": "1.3.2",
- "facts_hash": "25c6952296d63a31",
+ "facts_hash": "449c4eb2a68460e1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 829,
-   ".tsx": 751,
+   ".tsx": 752,
    ".sql": 417,
    ".mjs": 81,
    ".js": 5,
@@ -66830,7 +66830,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55628,
+   "lines": 55660,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67410,8 +67410,8 @@
   },
   {
    "module": "src/test",
-   "files": 352,
-   "lines": 44510,
+   "files": 353,
+   "lines": 44685,
    "tables": [
     "chunks",
     "documents",
@@ -95834,6 +95834,16 @@
     "file": "src/pages/AgentTemplatesPage.tsx",
     "name": "ALL",
     "value": "'all'"
+   },
+   {
+    "file": "src/pages/AgentWorkflowsPage.tsx",
+    "name": "BLOCO",
+    "value": "200"
+   },
+   {
+    "file": "src/pages/AgentWorkflowsPage.tsx",
+    "name": "TETO",
+    "value": "1000"
    },
    {
     "file": "src/pages/AuthPage.tsx",
@@ -125971,6 +125981,26 @@
     "name": "trata origem desconhecida como sem variação"
    },
    {
+    "file": "src/test/traces-e-workflows-janela.test.tsx",
+    "name": "TracesTimelinePage - janela expansível"
+   },
+   {
+    "file": "src/test/traces-e-workflows-janela.test.tsx",
+    "name": "pede a contagem exata e avisa quando a janela é menor que o total"
+   },
+   {
+    "file": "src/test/traces-e-workflows-janela.test.tsx",
+    "name": "não mostra o aviso quando a janela cobre todo o histórico"
+   },
+   {
+    "file": "src/test/traces-e-workflows-janela.test.tsx",
+    "name": "AgentWorkflowsPage - última execução por workflow"
+   },
+   {
+    "file": "src/test/traces-e-workflows-janela.test.tsx",
+    "name": "continua buscando runs até cobrir todos os workflows"
+   },
+   {
     "file": "src/test/tracing.test.ts",
     "name": "tracing — TraceContext basics"
    },
@@ -141321,10 +141351,6 @@
     "limit": "300"
    },
    {
-    "file": "src/pages/AgentWorkflowsPage.tsx",
-    "limit": "200"
-   },
-   {
     "file": "src/pages/BudgetsPage.tsx",
     "limit": "50"
    },
@@ -141346,7 +141372,7 @@
    },
    {
     "file": "src/pages/TracesTimelinePage.tsx",
-    "limit": "200"
+    "limit": "0"
    },
    {
     "file": "src/pages/WebhookEventsPage.tsx",
@@ -179947,7 +179973,7 @@
   },
   "src/pages/AgentWorkflowsPage.tsx": {
    "path": "src/pages/AgentWorkflowsPage.tsx",
-   "lines": 400,
+   "lines": 414,
    "exports": [
     "function AgentWorkflowsPage"
    ],
@@ -180001,6 +180027,16 @@
     "Erro ao criar workflow: ",
     "Nome é obrigatório"
    ],
+   "params": [
+    {
+     "name": "BLOCO",
+     "value": "200"
+    },
+    {
+     "name": "TETO",
+     "value": "1000"
+    }
+   ],
    "status_values": [
     {
      "field": "status",
@@ -180037,9 +180073,6 @@
      "value": "active",
      "kind": "compara"
     }
-   ],
-   "pagination": [
-    "200"
    ]
   },
   "src/pages/AgentsPage.tsx": {
@@ -183065,7 +183098,7 @@
   },
   "src/pages/TracesTimelinePage.tsx": {
    "path": "src/pages/TracesTimelinePage.tsx",
-   "lines": 575,
+   "lines": 593,
    "exports": [
     "function TracesTimelinePage"
    ],
@@ -183125,7 +183158,7 @@
    ],
    "doc": "TracesTimelinePage — Observabilidade LangSmith-grade Lê de `trace_events` (event_type='trace_complete') para reconstruir traces com hierarquia de spans (parent_span_id), exibindo waterfall interativo via SpanTreeView, filtros avançados (cost/latency/status/kind), heatmap por tipo de span, e export O …",
    "pagination": [
-    "200"
+    "0"
    ]
   },
   "src/pages/TypographyDocsPage.tsx": {
@@ -202652,6 +202685,18 @@
     "trata origem desconhecida como sem variação"
    ]
   },
+  "src/test/traces-e-workflows-janela.test.tsx": {
+   "path": "src/test/traces-e-workflows-janela.test.tsx",
+   "lines": 175,
+   "is_test": true,
+   "tests": [
+    "TracesTimelinePage - janela expansível",
+    "pede a contagem exata e avisa quando a janela é menor que o total",
+    "não mostra o aviso quando a janela cobre todo o histórico",
+    "AgentWorkflowsPage - última execução por workflow",
+    "continua buscando runs até cobrir todos os workflows"
+   ]
+  },
   "src/test/tracing.test.ts": {
    "path": "src/test/tracing.test.ts",
    "lines": 307,
@@ -215795,10 +215840,30 @@
   }
  },
  "git": {
-  "sha": "73846b3b7adfbedf2963cbb39072ac1908dc467b",
+  "sha": "9c807f0b6e24bcbf68b51360bfd6ae1477682cea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "9c807f0",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)",
+    "files": [
+     "src/pages/AgentWorkflowsPage.tsx",
+     "src/pages/TracesTimelinePage.tsx",
+     "src/test/traces-e-workflows-janela.test.tsx"
+    ]
+   },
+   {
+    "sha": "891dc02",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)",
+    "files": [
+     "docs/qa/07-AUDITORIA-DESCARTADO.md"
+    ]
+   },
    {
     "sha": "73846b3",
     "date": "2026-12-08",
@@ -216139,35 +216204,6 @@
      ".github/workflows/guards.yml",
      "bundle-budget.json"
     ]
-   },
-   {
-    "sha": "d492670",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)",
-    "files": [
-     "src/pages/DashboardPage.tsx",
-     "src/test/dashboard-widgets-orcamento.test.tsx"
-    ]
-   },
-   {
-    "sha": "befc7a6",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/agents/detail/RestorePresetMenu.tsx",
-     "src/components/agents/detail/SLOViolationTimeline.tsx",
-     "src/components/agents/traces/ClearFiltersConfirm.tsx",
-     "src/components/agents/traces/ClearFiltersToast.tsx",
-     "src/components/agents/traces/ExecutionTimeline.tsx",
-     "src/components/agents/versioning/TimelineRangeFilter.tsx",
-     "src/components/shared/OnboardingTour.tsx",
-     "src/pages/AgentArenaPage.tsx",
-     "src/pages/NLPPipelinePage.tsx",
-     "src/pages/PublicForumPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -216178,10 +216214,6 @@
    [
     "package.json",
     4
-   ],
-   [
-    ".impeccable/hook.cache.json",
-    3
    ],
    [
     ".github/workflows/guards.yml",
@@ -216212,6 +216244,10 @@
     2
    ],
    [
+    ".impeccable/hook.cache.json",
+    2
+   ],
+   [
     "supabase/deployment-manifest.json",
     2
    ],
@@ -216232,23 +216268,23 @@
     2
    ],
    [
+    "src/pages/AgentWorkflowsPage.tsx",
+    1
+   ],
+   [
+    "src/pages/TracesTimelinePage.tsx",
+    1
+   ],
+   [
+    "src/test/traces-e-workflows-janela.test.tsx",
+    1
+   ],
+   [
+    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    1
+   ],
+   [
     "src/components/agent-builder/modules/BrainModule.tsx",
-    1
-   ],
-   [
-    "src/test/pricing-tabela-unica.test.ts",
-    1
-   ],
-   [
-    "src/hooks/use-paginated-query.ts",
-    1
-   ],
-   [
-    "src/pages/EntityResolutionLogsPage.tsx",
-    1
-   ],
-   [
-    "src/pages/ForensicSnapshotsPage.tsx",
     1
    ]
   ]

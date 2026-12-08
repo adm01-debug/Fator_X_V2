@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "73846b3b7adfbedf2963cbb39072ac1908dc467b",
+  "commit": "9c807f0b6e24bcbf68b51360bfd6ae1477682cea",
   "branch": "main",
-  "data_commit": "2026-12-08T17:46:43-03:00",
+  "data_commit": "2026-12-08T18:27:23-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "9c807f0",
+    "data": "2026-12-08",
+    "assunto": "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)"
+   },
+   {
+    "sha": "891dc02",
+    "data": "2026-12-08",
+    "assunto": "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)"
+   },
    {
     "sha": "73846b3",
     "data": "2026-12-08",
@@ -121,19 +131,9 @@
     "sha": "b8a09d8",
     "data": "2026-12-07",
     "assunto": "chore(codeql): fecha 6 alertas de qualidade no front (#404)"
-   },
-   {
-    "sha": "70feaed",
-    "data": "2026-12-07",
-    "assunto": "fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)"
-   },
-   {
-    "sha": "580215c",
-    "data": "2026-12-07",
-    "assunto": "feat(crm): CRUD completo de negocios, contatos e empresas (#402)"
    }
   ],
-  "arquivos_mudados_7d": 841,
+  "arquivos_mudados_7d": 844,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 27
+    "mudancas": 25
    },
    {
     "pasta": "src/lib/validations",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 27
+    "mudancas": 25
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 271
+    "commits": 273
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 28
+    "commits": 26
    },
    {
     "autor": "github-actions[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2339,
-  "arquivos_codigo": 1674,
-  "linhas_codigo": 362489,
+  "arquivos_total": 2341,
+  "arquivos_codigo": 1675,
+  "linhas_codigo": 362696,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 418,
+  "testes": 419,
   "workflows": 15,
   "scripts": 63,
-  "docs_md": 153
+  "docs_md": 154
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -548,7 +548,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55628
+   "linhas": 55660
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -563,8 +563,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 352,
-   "linhas": 44510
+   "arquivos": 353,
+   "linhas": 44685
   },
   "src/tests": {
    "arquivos": 2,
