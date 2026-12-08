@@ -45,6 +45,7 @@ export type { SandboxRuntime, SandboxConfig, SandboxExecution } from './sandbox/
 
 export function SandboxExecutionPanel({
   agentId,
+  initialConfig,
   onConfigChange,
   onExecute,
 }: SandboxExecutionPanelProps) {
@@ -52,7 +53,7 @@ export function SandboxExecutionPanel({
   const limitesLabelId = useId();
   const linguagemLabelId = useId();
   const dominiosId = useId();
-  const [config, setConfig] = useState<SandboxConfig>({ ...DEFAULT_CONFIG });
+  const [config, setConfig] = useState<SandboxConfig>({ ...DEFAULT_CONFIG, ...initialConfig });
   const [executions, setExecutions] = useState<SandboxExecution[]>([]);
   const [codeInput, setCodeInput] = useState('print("Hello from Nexus Sandbox!")');
   const [language, setLanguage] = useState('python');

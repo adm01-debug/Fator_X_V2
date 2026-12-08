@@ -42,6 +42,8 @@ export interface SandboxExecution {
 
 export interface SandboxExecutionPanelProps {
   agentId?: string;
+  /** Config salva do agente. Sem ela o painel abre em DEFAULT_CONFIG. */
+  initialConfig?: SandboxConfig;
   onConfigChange?: (config: SandboxConfig) => void;
   onExecute?: (code: string, language: string) => Promise<SandboxExecution>;
 }
