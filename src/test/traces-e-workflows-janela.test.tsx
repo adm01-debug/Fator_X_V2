@@ -117,7 +117,9 @@ beforeEach(() => {
 describe('TracesTimelinePage - janela expansível', () => {
   it('pede a contagem exata e avisa quando a janela é menor que o total', async () => {
     estadoTraces.count = 350;
-    estadoTraces.rows = Array.from({ length: 200 }, (_, i) => traceRow(i));
+    // 30 linhas bastam para provar a janela: 200 estouravam o testTimeout de 20s no CI
+    // (Recharts + agregacoes sobre 200 traces levavam ~14s aqui e >20s no runner).
+    estadoTraces.rows = Array.from({ length: 30 }, (_, i) => traceRow(i));
 
     render(
       <MemoryRouter>
@@ -125,7 +127,7 @@ describe('TracesTimelinePage - janela expansível', () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(screen.getByText(/Mostrando 200 de 350/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Mostrando 30 de 350/)).toBeInTheDocument());
     expect(estadoTraces.selects[0]).toBe('id,event_type,data,created_at');
     expect(estadoTraces.ranges[0]).toEqual([0, 199]);
 
