@@ -737,6 +737,14 @@
       "reason": "Teste do guard de policy por tenant. Roda no CI pelo glob scripts/ci/*.unit.mjs."
     },
     {
+      "id": "components-orphans",
+      "kind": "legacy",
+      "files": ["scripts/components-orphans.mjs"],
+      "manual": ["node", "scripts/components-orphans.mjs"],
+      "triggers": ["manual"],
+      "reason": "Medidor de componentes/paginas de UI sem consumidor (par da UI do services-dead-exports). Guard em src/test/architecture-components-orphans.test.ts; baseline em scripts/components-orphans-baseline.json."
+    },
+    {
       "id": "legacy-eee3024a765e3ef1",
       "kind": "legacy",
       "files": ["scripts/services-dead-exports.mjs"],
