@@ -3,7 +3,8 @@
 Fonte: `scripts/components-orphans.mjs` (medidor) + `scripts/components-orphans-baseline.json` (baseline)
 + `src/test/architecture-components-orphans.test.ts` (guard). Medido em 08/12/2026.
 
-**Grau 1: 22 arquivos / 2.921 linhas.** Grau 2 (cadeia de codigo morto): 0.
+**Grau 1: 21 arquivos / 2.411 linhas.** Grau 2 (cadeia de codigo morto): 0. (Era 22 / 2.921 antes de
+`SandboxExecutionPanel` ser montado — ver abaixo.)
 
 O numero anterior em circulacao era **3.741 linhas**, de uma varredura manual que casava so
 `from '...'`. Ela dava por orfao todo `lazy(() => import('@/pages/X'))` e todo import por string —
@@ -25,11 +26,13 @@ como consumidor (componente que so o teste importa nao chegou ao produto).
 | `agents/wizard/WizardStepComponents.tsx` | 498 | duplicata superada | `agents/wizard/QuickCreateWizard.tsx` + `agents/wizard/quickSteps/` |
 | `agents/detail/SLOPanel.tsx` | 65 | duplicata superada | `InteractiveSLOPanel.tsx` faz `computeSLO` + health inline (`:63-70`) + `SLOViolationTimeline`, montado em `AgentRichMetrics.tsx`. `buildSLOTargets` (`agentMetricsHelpers.ts:97`) fica sem consumidor por isso |
 | `shared/LoadingSpinner.tsx` | 35 | primitivo generico | sem consumidor, mas e spinner reutilizavel com `aria-label`; manter |
-| `workflows/SandboxExecutionPanel.tsx` | 510 | design sem backend | config de sandbox por agente (`cpuLimit`, `networkEnabled`, `allowedDomains`); **nao existe** coluna/tabela `sandbox_config` em `supabase/migrations/` nem em `src/integrations/supabase/types.ts`. Ligar exigiria tabela nova = DDL (regra 8). Preservado, nao montado |
+| `workflows/SandboxExecutionPanel.tsx` | 510 | **montado** (era o unico sem tela) | limites de execucao por agente; agora tem tabela (`agent_sandbox_configs`, migration `20261208010000`), service, wrapper `agents/detail/AgentSandboxTab.tsx` montado em `AgentDetailPage.tsx` e execucao pelo `code-interpreter-execute` (historico em `code_executions`) |
 
-Nenhum dos 22 e trabalho parcial inacabado. Os 4 primeiros grupos de duplicata tem sucessor vivo
-no produto; `SandboxExecutionPanel` e o unico que representa feature nao entregue, e ela depende de
-decisao de arquitetura (tabela propria) antes de virar tela.
+Nenhum dos 21 restantes era trabalho parcial inacabado. Os 4 primeiros grupos de duplicata tem
+sucessor vivo no produto; `SandboxExecutionPanel` era o unico que representava feature nao entregue
+e foi entregue: a decisao de arquitetura (tabela propria por agente, historico reaproveitando
+`code_executions`) esta na migration `20261208010000_sandbox_config_por_agente.sql`, e o painel
+esta montado em `AgentDetailPage.tsx` via `AgentSandboxTab`.
 
 ## Orfaos fora da UI (hooks, lib, utils, config, services)
 
