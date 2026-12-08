@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { PaginationControls } from "@/components/shared/PaginationControls";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -62,24 +63,31 @@ const statusColor = (code: number | null) => {
   return "text-muted-foreground border-muted";
 };
 
+const EVENTS_PAGE_SIZE = 50;
+
 export default function WebhookEventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<WebhookEvent | null>(null);
+  const [eventsPage, setEventsPage] = useState(1);
   const { data: workspaceId } = useWorkspaceId();
 
   const events = useQuery({
-    queryKey: ["webhook-events", "recent", workspaceId],
+    queryKey: ["webhook-events", "recent", workspaceId, eventsPage],
     enabled: !!workspaceId,
     queryFn: async () => {
       // Etapa 065: a policy isola por workspace; o filtro abaixo e a conveniencia que impede
-      // trazer 100 linhas para depois nao enxergar nenhuma.
-      const { data, error } = await supabase
+      // trazer uma pagina inteira para depois nao enxergar nenhuma.
+      const from = (eventsPage - 1) * EVENTS_PAGE_SIZE;
+      const { data, error, count } = await supabase
         .from("webhook_events" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("workspace_id" as never, workspaceId as never)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .range(from, from + EVENTS_PAGE_SIZE - 1);
       if (error) throw error;
-      return (data ?? []) as unknown as WebhookEvent[];
+      return {
+        rows: (data ?? []) as unknown as WebhookEvent[],
+        total: count ?? 0,
+      };
     },
     refetchInterval: 15_000,
   });
@@ -118,7 +126,8 @@ export default function WebhookEventsPage() {
     blocked.refetch();
   };
 
-  const eventList = events.data ?? [];
+  const eventList = events.data?.rows ?? [];
+  const eventsTotal = events.data?.total ?? 0;
   const idemList = idem.data ?? [];
   const blockedList = blocked.data ?? [];
 
@@ -155,8 +164,8 @@ export default function WebhookEventsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {kpi(
-          "Eventos recentes",
-          `${eventList.length} • ${failures} falhas`,
+          "Eventos recebidos",
+          `${eventsTotal} • ${failures} ${failures === 1 ? "falha" : "falhas"} nesta página`,
           <Zap className="h-4 w-4 text-primary" />
         )}
         {kpi(
@@ -181,7 +190,7 @@ export default function WebhookEventsPage() {
         <TabsContent value="events">
           <Card>
             <CardHeader>
-              <CardTitle>Últimos 100 eventos</CardTitle>
+              <CardTitle>Eventos de webhook</CardTitle>
             </CardHeader>
             <CardContent>
               {events.isLoading ? (
@@ -228,6 +237,16 @@ export default function WebhookEventsPage() {
                   </div>
                 </ScrollArea>
               )}
+              <PaginationControls
+                pagination={{
+                  page: eventsPage,
+                  pageSize: EVENTS_PAGE_SIZE,
+                  total: eventsTotal,
+                  totalPages: Math.max(1, Math.ceil(eventsTotal / EVENTS_PAGE_SIZE)),
+                }}
+                onPageChange={setEventsPage}
+                className="mt-4"
+              />
             </CardContent>
           </Card>
         </TabsContent>
