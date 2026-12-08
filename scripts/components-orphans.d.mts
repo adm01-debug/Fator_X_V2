@@ -9,4 +9,8 @@ export interface MedicaoOrfaos {
   linhasTotais: number;
 }
 
+export const DIRS_NAO_UI: string[];
+
+export function medirOrfaosEm(raiz: string, dirsCandidatos: string[]): MedicaoOrfaos;
 export function medirComponentesOrfaos(raiz: string): MedicaoOrfaos;
+export function medirOrfaosNaoUi(raiz: string): MedicaoOrfaos;

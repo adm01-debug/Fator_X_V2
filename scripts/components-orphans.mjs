@@ -60,9 +60,11 @@ function regexDe(base) {
 }
 
 /**
+ * @param {string} raiz
+ * @param {string[]} dirsCandidatos diretorios (relativos a raiz) cujos arquivos serao medidos
  * @returns {{grau1: {arquivo: string, linhas: number}[], transitivos: {arquivo: string, linhas: number}[], linhasTotais: number}}
  */
-export function medirComponentesOrfaos(raiz) {
+export function medirOrfaosEm(raiz, dirsCandidatos) {
   const todos = andar(join(raiz, 'src'));
   const consumidores = todos.filter((p) => EXT_CONSUMIDORES.has(extname(p)) && !ehTeste(p));
   const conteudo = new Map(consumidores.map((p) => [p, readFileSync(p, 'utf-8')]));
@@ -71,7 +73,7 @@ export function medirComponentesOrfaos(raiz) {
     (p) =>
       EXT_CANDIDATOS.has(extname(p)) &&
       !ehTeste(p) &&
-      DIRS_CANDIDATOS.some((d) => relative(raiz, p).startsWith(d + '/')),
+      dirsCandidatos.some((d) => relative(raiz, p).startsWith(d + '/')),
   );
 
   const referenciadoPor = (candidato, universo) => {
@@ -118,4 +120,20 @@ export function medirComponentesOrfaos(raiz) {
     linhasTotais:
       g1.reduce((s, o) => s + o.linhas, 0) + transitivos.reduce((s, o) => s + o.linhas, 0),
   };
+}
+
+/**
+ * Diretorios medidos pelo mesmo medidor fora da UI. A primeira leitura (08/12/2026)
+ * achou 6 arquivos / 440 linhas; cada um tem veredito em docs/qa/06-ORFAOS-UI.md.
+ */
+export const DIRS_NAO_UI = ['src/hooks', 'src/lib', 'src/utils', 'src/config', 'src/services'];
+
+/** @param {string} raiz */
+export function medirComponentesOrfaos(raiz) {
+  return medirOrfaosEm(raiz, DIRS_CANDIDATOS);
+}
+
+/** @param {string} raiz */
+export function medirOrfaosNaoUi(raiz) {
+  return medirOrfaosEm(raiz, DIRS_NAO_UI);
 }

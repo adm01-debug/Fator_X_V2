@@ -24,5 +24,17 @@
     "src/components/workflows/SandboxExecutionPanel.tsx",
     "src/components/workflows/WorkflowScheduler.tsx",
     "src/pages/Index.tsx"
-  ]
+  ],
+  "naoUi": {
+    "_doc": "Arquivos de src/hooks, src/lib, src/utils, src/config e src/services sem consumidor de producao. Veredito de cada um em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
+    "grau1": 6,
+    "grau1Arquivos": [
+      "src/config/auto-facts.ts",
+      "src/config/env.ts",
+      "src/config/huggingface-models.ts",
+      "src/config/huggingface.ts",
+      "src/hooks/useRetryAction.ts",
+      "src/services/skillsSimulationService.ts"
+    ]
+  }
 }

@@ -21,12 +21,15 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { medirComponentesOrfaos } from '../../scripts/components-orphans.mjs';
+import {
+  medirComponentesOrfaos,
+  medirOrfaosNaoUi,
+} from '../../scripts/components-orphans.mjs';
 
 const RAIZ = resolve(__dirname, '../..');
 const BASELINE = JSON.parse(
   readFileSync(resolve(RAIZ, 'scripts/components-orphans-baseline.json'), 'utf-8'),
-) as { grau1: number };
+) as { grau1: number; naoUi: { grau1: number } };
 
 type Medicao = ReturnType<typeof medirComponentesOrfaos>;
 
@@ -43,7 +46,7 @@ describe('architecture — componente sem consumidor nao cresce', () => {
     expect(medicao.grau1.length + medicao.transitivos.length).toBeGreaterThan(0);
   });
 
-  it('orfaos de grau 1 nao passam do baseline', () => {
+  it('orfaos de grau 1 ficam exatamente no baseline', () => {
     const nomes = medicao.grau1.map((o) => o.arquivo).sort();
     expect(
       medicao.grau1.length,
@@ -53,7 +56,7 @@ describe('architecture — componente sem consumidor nao cresce', () => {
           `ou remova-o. Baixar o baseline e o caminho; subir nao.`
         : `Baseline diz ${BASELINE.grau1}, a medicao viu ${medicao.grau1.length} (${nomes.join(', ')}). ` +
           `Aperte scripts/components-orphans-baseline.json.`,
-    ).toBeLessThanOrEqual(BASELINE.grau1);
+    ).toBe(BASELINE.grau1);
   });
 
   it('nenhum componente e orfao por transicao (cadeia de codigo morto)', () => {
@@ -61,5 +64,26 @@ describe('architecture — componente sem consumidor nao cresce', () => {
       medicao.transitivos.map((o) => o.arquivo),
       'Arquivo cujo unico consumidor ja e orfao: a cadeia inteira e codigo morto e precisa do mesmo veredito.',
     ).toEqual([]);
+  });
+});
+
+describe('architecture — codigo morto fora da UI tambem nao cresce', () => {
+  let naoUi: Medicao;
+
+  beforeAll(() => {
+    naoUi = medirOrfaosNaoUi(RAIZ);
+  }, 300_000);
+
+  it('orfaos de hooks/lib/utils/config/services ficam exatamente no baseline', () => {
+    const nomes = naoUi.grau1.map((o) => o.arquivo).sort();
+    expect(
+      naoUi.grau1.length,
+      naoUi.grau1.length > BASELINE.naoUi.grau1
+        ? `Arquivos sem consumidor fora da UI subiram de ${BASELINE.naoUi.grau1} para ` +
+          `${naoUi.grau1.length}. Novos: ${nomes.slice(BASELINE.naoUi.grau1).join(', ')}. ` +
+          `Use o arquivo onde ele foi criado, ou remova-o.`
+        : `Baseline diz ${BASELINE.naoUi.grau1}, a medicao viu ${naoUi.grau1.length} ` +
+          `(${nomes.join(', ')}). Aperte scripts/components-orphans-baseline.json.`,
+    ).toBe(BASELINE.naoUi.grau1);
   });
 });
