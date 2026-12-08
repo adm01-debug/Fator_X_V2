@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 664,
- "orfaos": 20,
+ "total": 665,
+ "orfaos": 19,
  "nomes_duplicados": {
   "CommandPalette": [
    "src/components/shared/CommandPalette.tsx",
@@ -1016,6 +1016,21 @@
    ],
    "export_default": null,
    "linhas": 351,
+   "dominio": "components/agents",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/agents/detail/AgentSandboxTab.tsx",
+   "exports": [
+    "AgentSandboxTab",
+    "AgentSandboxTabProps"
+   ],
+   "export_default": null,
+   "linhas": 211,
    "dominio": "components/agents",
    "hooks_locais": [],
    "tabelas": [],
@@ -7929,13 +7944,13 @@
     "SandboxExecutionPanel"
    ],
    "export_default": null,
-   "linhas": 510,
+   "linhas": 511,
    "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/workflows/StepComparePanel.tsx",
@@ -8245,7 +8260,7 @@
     "AgentDetailPage"
    ],
    "export_default": "AgentDetailPage",
-   "linhas": 800,
+   "linhas": 805,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

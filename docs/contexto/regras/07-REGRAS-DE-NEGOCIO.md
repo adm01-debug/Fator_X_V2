@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c807f0b6e` · branch `main` · 2026-12-08 21:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `24632ecb9b` · branch `main` · 2026-12-08 21:46 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
 | `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `ir_playbooks` | ir_playbooks_admin_write | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +359 linhas — lista completa em `context.json` | | | | | | |
+| … +361 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `status` | default 'inactive' |
 | `deploy_connections` | `config` | default '{}' |
 | `deploy_connections` | `message_count` | default 0 |
-| … +2093 linhas — lista completa em `context.json` | | |
+| … +2098 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -744,6 +744,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_notify_slack_on_trace_end | AFTER INSERT | `traces` | `notify_slack_on_agent_run` | `NEW.status = 'error'` |
 | trg_notify_slack_on_agent_trace | AFTER INSERT | `agent_traces` | `notify_slack_on_agent_run` | `NEW.event IN ('run_completed', 'run_failed')` |
 | trg_chunks_fill_context_tiers | BEFORE INSERT OR UPDATE OF CONTENT | `chunks` | `chunks_fill_context_tiers` |  |
+| agent_sandbox_configs_workspace | BEFORE INSERT OR UPDATE | `agent_sandbox_configs` | `agent_sandbox_config_workspace` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -914,6 +915,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `rotate_workspace_secret` | valor vazio | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `rotate_workspace_secret` | segredo inexistente | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `rotate_workspace_secret` | sem permissao para girar este segredo | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
+| `agent_sandbox_config_workspace` | agente inexistente: % | `supabase/migrations/20261208010000_sandbox_config_por_agente.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1158,6 +1160,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `event_callback` | compara, escreve | `supabase/functions/slack-events-webhook/index.ts`<br>`supabase/functions/test-runner/contract_test.ts`<br>`supabase/functions/test-runner/versioning_contract_test.ts` |
 | `type` | `executor` | escreve | `src/components/workflows/WorkflowCanvasTab.tsx`<br>`src/pages/WorkflowsPage.tsx` |
 | `type` | `exists` | compara | `src/services/agentHandoffService.ts` |
+| `type` | `file` | escreve | `src/components/agents/detail/AgentSandboxTab.tsx` |
 | `type` | `final` | compara | `src/pages/ComputerUsePage.tsx`<br>`src/stores/oracleStore.ts` |
 | `type` | `fix` | escreve | `src/pages/VulnerabilitiesPage.tsx` |
 | `type` | `form` | compara | `src/components/shared/GenerativeUI.tsx` |
@@ -1371,8 +1374,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
 | `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
 | `status` | `partial` | compara | `src/components/oracle/ResearchHistoryPanel.tsx`<br>`src/components/security/ComplianceFrameworks.tsx`<br>`src/services/batchProcessorService.ts` |
-| `status` | `pass` | compara, escreve | `src/components/security/ComplianceFrameworks.tsx`<br>`src/components/security/SecurityPosture.tsx`<br>`src/lib/skills/skillsSimulation.ts`<br>`src/services/securityService.ts`<br>`src/services/types/evaluationsTypes.ts` |
-| … +123 linhas — lista completa em `context.json` | | | |
+| … +127 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3100,6 +3102,7 @@ _nenhum item encontrado_
 | `POLICY_TYPE` | `'agent_rails'` | `src/components/agent-builder/GuardrailsPolicyEditor.tsx` |
 | `DISPLAY_LIMIT` | `5` | `src/components/agents/TemplateLinkedSkillsPanel.tsx` |
 | `ALL_DEPARTMENTS` | `'all'` | `src/components/agents/TemplateRecommenderCard.tsx` |
+| `ESPERA_SALVAR_MS` | `700` | `src/components/agents/detail/AgentSandboxTab.tsx` |
 | `SEGMENTS` | `14` | `src/components/agents/detail/InteractiveSLOPanel.tsx` |
 | `UNDO_WINDOW_MS` | `5` | `src/components/agents/detail/RestoreHistorySection.tsx` |
 | `SEGMENTS` | `14` | `src/components/agents/detail/SLOViolationTimeline.tsx` |
@@ -3395,8 +3398,7 @@ _nenhum item encontrado_
 | `OCR_MIN_TEXT_PER_PAGE` | `40` | `supabase/functions/doc-parse/index.ts` |
 | `OCR_CONCURRENCY` | `3` | `supabase/functions/doc-parse/index.ts` |
 | `RERANK_TIMEOUT_MS` | `8` | `supabase/functions/global-search/index.ts` |
-| `MAX_NODES` | `15` | `supabase/functions/graph-execute/index.ts` |
-| … +58 linhas — lista completa em `context.json` | | |
+| … +59 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3962,6 +3964,7 @@ _nenhum item encontrado_
 |  \|\| !f.is_resolved)) return false;       if (q && ! | `src/components/agents/detail/AgentFailuresTable.tsx` |
 |  \|\| f.is_resolved)) return false;       if (statusFilter ===  | `src/components/agents/detail/AgentFailuresTable.tsx` |
 | >Alerts</SelectItem>             <SelectItem value= | `src/components/agents/detail/AgentFailuresTable.tsx` |
+| O executor remoto roda python, javascript e typescript.  | `src/components/agents/detail/AgentSandboxTab.tsx` |
 | Falha ao gerar o CSV | `src/components/agents/detail/InteractiveSLOPanel.tsx` |
 | Falha ao gerar o relatório PDF | `src/components/agents/detail/InteractiveSLOPanel.tsx` |
 | Nada a exportar | `src/components/agents/detail/InteractiveSLOPanel.tsx` |
@@ -4125,8 +4128,7 @@ _nenhum item encontrado_
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Nenhuma skill registrada — hidrate do banco primeiro | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| ${rejected.length} skill(s) não entraram neste lote | `src/components/skills/SkillAutoRecommendationsPanel.tsx` |
-| … +615 linhas — lista completa em `context.json` | |
+| … +616 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4166,7 +4168,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4030 testes em 376 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4042 testes em 377 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4269,6 +4271,7 @@ _nenhum item encontrado_
 | `src/test/threshold-calibration.test.ts` | 13 | parseThresholdCalibrations · converte uma linha completa · ignora ações de outros domínios · descarta linha sem id estável … |
 | `src/components/agents/wizard/__tests__/RestoreFeedbackBanner.keyboard.test.tsx` | 12 | RestoreFeedbackBanner — navegação por teclado · Banner completo (3 ações + dispensar) · Tab percorre na ordem: Copiar link → Corrigir agora → Ir ao campo → Dispensar · Shift+Tab volta na ordem inversa do banner … |
 | `src/components/agents/wizard/__tests__/promptVariantState.test.ts` | 12 | wizard / prompt variant state · 1) Apply variant + reload · restores the explicitly picked variant — not the auto-detected fallback · still restores the user pick when text happens to match a different variant … |
+| `src/test/agent-sandbox-tab.test.tsx` | 12 | AgentSandboxTab — config por agente · mostra carregando e depois entrega a config salva ao painel · agente sem config salva cai nos padroes sem gritar erro · falha de leitura aparece na tela e nao impede usar o painel … |
 | `src/test/cron-executor-target-guard.test.ts` | 12 | edge_function — target_id precisa ser nome de function conhecida · aceita nome que o manifesto conhece · recusa travessia de caminho que desviaria a service_role para o REST · recusa nome que nao existe no manifesto … |
 | `src/test/execution-history.test.ts` | 12 | executionHistoryService — compareExecutions · calculates duration diff correctly · calculates duration diff percentage · handles zero duration_ms in percentage calc … |
 | `src/test/nexus-design-eslint.test.ts` | 12 | nexus-design/no-hardcoded-colors · mapeia cores diretas em className · cobre template literals usados em cn() · não confunde tokens nexus-* nem palavras contendo cores … |
@@ -4469,8 +4472,7 @@ _nenhum item encontrado_
 | `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
 | `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
-| `src/components/security/SecurityMonitoringPanel.test.tsx` | 4 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially · recarrega com o filtro novo ao trocar de aba (sem closure obsoleta) |
-| … +76 linhas — lista completa em `context.json` | | |
+| … +77 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4687,6 +4689,7 @@ _nenhum item encontrado_
 | * A RLS da tabela `template_skill_links` é a fonte de verdade da permissão: | `src/components/agents/TemplateLinkedSkillsPanel.tsx` |
 | Usado apenas para personalizar a trilha de auditoria ("você" vs. admin X). | `src/components/agents/TemplateLinkedSkillsPanel.tsx` |
 | Recalcula apenas quando o template ou os vínculos fortes mudam. | `src/components/agents/TemplateLinkedSkillsPanel.tsx` |
+| Sem linha ou sem permissao de leitura: o painel abre nos padroes e diz isso. | `src/components/agents/detail/AgentSandboxTab.tsx` |
 | de impacto operacional (não apenas score numérico): | `src/components/agents/detail/RestoreDiffPreview.tsx` |
 | * Janela após a qual o "Desfazer rollback" expira automaticamente. | `src/components/agents/detail/RestoreHistorySection.tsx` |
 | mas APENAS enquanto `active` for `true`. Quando todas as entradas já | `src/components/agents/detail/RestoreHistorySection.tsx` |
@@ -4961,5 +4964,4 @@ _nenhum item encontrado_
 | Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
 | * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
 | Hoje escrevemos apenas o caminho linear (cada mensagem aponta | `src/services/chatThreadService.ts` |
-| - Todo IO é defensivo: falha de rede nunca derruba a UI, apenas | `src/services/chatThreadService.ts` |
-| … +309 linhas — lista completa em `context.json` | |
+| … +310 linhas — lista completa em `context.json` | |

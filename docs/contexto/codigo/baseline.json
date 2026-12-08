@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9c807f0b6e24bcbf68b51360bfd6ae1477682cea",
+  "commit": "24632ecb9bf29b13552f7d2b86db73a50e84e573",
   "branch": "main",
-  "data_commit": "2026-12-08T18:27:23-03:00",
+  "data_commit": "2026-12-08T18:44:22-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "24632ec",
+    "data": "2026-12-08",
+    "assunto": "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)"
+   },
+   {
+    "sha": "455aec9",
+    "data": "2026-12-08",
+    "assunto": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)"
+   },
    {
     "sha": "9c807f0",
     "data": "2026-12-08",
@@ -121,23 +131,13 @@
     "sha": "889b29c",
     "data": "2026-12-07",
     "assunto": "infra(ci): nao exigir secreto de producao em PR do dependabot (#407)"
-   },
-   {
-    "sha": "8c3f091",
-    "data": "2026-12-07",
-    "assunto": "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)"
-   },
-   {
-    "sha": "b8a09d8",
-    "data": "2026-12-07",
-    "assunto": "chore(codeql): fecha 6 alertas de qualidade no front (#404)"
    }
   ],
-  "arquivos_mudados_7d": 844,
+  "arquivos_mudados_7d": 850,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
-    "mudancas": 140
+    "mudancas": 141
    },
    {
     "pasta": "src/components/agent-builder",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 69
+    "mudancas": 67
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/components/workflows",
-    "mudancas": 28
+    "mudancas": 30
    },
    {
     "pasta": "package-lock.json",
@@ -192,14 +192,14 @@
     "mudancas": 24
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 24
+    "pasta": "src/components/automation",
+    "mudancas": 23
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 69
+    "mudancas": 67
    },
    {
     "arquivo": "package-lock.json",
@@ -215,14 +215,10 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
-   },
-   {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 13
    },
    {
@@ -231,6 +227,10 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 12
    },
    {
@@ -250,6 +250,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 7
    },
@@ -266,15 +270,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/workflow-engine-v2/index.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": ".env.example",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "AGENTS.md",
     "mudancas": 6
    },
    {
@@ -296,16 +292,20 @@
    {
     "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/cost-calculator/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 273
+    "commits": 274
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 26
+    "commits": 25
    },
    {
     "autor": "github-actions[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2341,
-  "arquivos_codigo": 1675,
-  "linhas_codigo": 362696,
+  "arquivos_total": 2345,
+  "arquivos_codigo": 1678,
+  "linhas_codigo": 363255,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 120,
   "modulos": 73,
-  "componentes": 664,
+  "componentes": 665,
   "hooks": 76,
   "edge_functions": 88,
-  "tabelas": 294,
-  "migrations": 414,
+  "tabelas": 295,
+  "migrations": 415,
   "cron_jobs": 42,
-  "testes": 419,
+  "testes": 420,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 154
@@ -511,8 +511,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 560,
-   "linhas": 108452
+   "arquivos": 561,
+   "linhas": 108666
   },
   "src/config": {
    "arquivos": 10,
@@ -536,7 +536,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 18484
+   "linhas": 18524
   },
   "src/lib": {
    "arquivos": 99,
@@ -548,23 +548,23 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 55660
+   "linhas": 55665
   },
   "src/security.test.ts": {
    "arquivos": 1,
    "linhas": 43
   },
   "src/services": {
-   "arquivos": 176,
-   "linhas": 35885
+   "arquivos": 177,
+   "linhas": 35977
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 353,
-   "linhas": 44685
+   "arquivos": 354,
+   "linhas": 44893
   },
   "src/tests": {
    "arquivos": 2,
@@ -610,7 +610,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18205
+   "linhas": 18245
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
@@ -1078,7 +1078,6 @@
    "src/components/ui/navigation-menu.tsx",
    "src/components/ui/pagination.tsx",
    "src/components/ui/resizable.tsx",
-   "src/components/workflows/SandboxExecutionPanel.tsx",
    "src/components/workflows/WorkflowScheduler.tsx"
   ],
   "componentes_com_nome_duplicado": [

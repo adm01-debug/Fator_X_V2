@@ -6,7 +6,7 @@
    "src/pages (138)"
   ],
   "componentes": [
-   "src/components (521)",
+   "src/components (522)",
    "src/pages (139)",
    "src/App.tsx (1)"
   ],
@@ -16,12 +16,12 @@
    "src/services (9)"
   ],
   "servicos_logica": [
-   "src/services (175)",
+   "src/services (176)",
    "src/lib (96)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (360)",
+   "co-localizado (*.test) (361)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (664)"
+  ".tsx (665)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)",
+   "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)",
    "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)",
    "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)",
-   "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)",
-   "feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)",
-   "chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)"
+   "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

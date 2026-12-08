@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9c807f0b6e24bcbf68b51360bfd6ae1477682cea",
+  "sha": "24632ecb9bf29b13552f7d2b86db73a50e84e573",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 21:34 UTC",
-  "files_total": 2347,
-  "code_files": 2091,
-  "code_lines": 410337
+  "generated_at": "2026-12-08 21:46 UTC",
+  "files_total": 2351,
+  "code_files": 2095,
+  "code_lines": 410975
  },
  "version": "1.3.2",
- "facts_hash": "449c4eb2a68460e1",
+ "facts_hash": "43e3977f445754f1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,9 +278,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 829,
-   ".tsx": 752,
-   ".sql": 417,
+   ".ts": 830,
+   ".tsx": 754,
+   ".sql": 418,
    ".mjs": 81,
    ".js": 5,
    ".py": 5,
@@ -28449,6 +28449,51 @@
     "comment": "",
     "origin": "migration"
    },
+   "agent_sandbox_configs": {
+    "columns": [
+     {
+      "name": "agent_id",
+      "type": "uuid NOT NULL PRIMARY KEY REFERENCES public.agents(id) ON DELETE CASCADE",
+      "fk": "agents.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+     },
+     {
+      "name": "workspace_id",
+      "type": "uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE",
+      "fk": "workspaces.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+     },
+     {
+      "name": "config",
+      "type": "jsonb NOT NULL DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT agent_sandbox_configs_config_objeto CHECK (jsonb_typeof(config) = 'object')"
+    ],
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "agent_configs": {
     "columns": [
      {
@@ -40250,6 +40295,26 @@
     "using": "public.is_platform_admin(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql"
+   },
+   {
+    "name": "Membros leem config de sandbox do agente",
+    "table": "agent_sandbox_configs",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = agent_sandbox_configs.workspace_id AND wm.user_id = (SELECT auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "Admins escrevem config de sandbox do agente",
+    "table": "agent_sandbox_configs",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
+    "check": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "triggers": [
@@ -41341,6 +41406,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
+   },
+   {
+    "name": "agent_sandbox_configs_workspace",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "agent_sandbox_configs",
+    "function": "agent_sandbox_config_workspace",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "functions": {
@@ -45075,6 +45149,22 @@
      "_workspace_id",
      "workspace_members",
      "workspace_secrets"
+    ]
+   },
+   "agent_sandbox_config_workspace": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE _workspace_id uuid; BEGIN SELECT a.workspace_id INTO _workspace_id FROM public.agents a WHERE a.id = NEW.agent_id; IF _workspace_id IS NULL THEN RAISE EXCEPTION 'agente inexistente: %', NEW.agent_id USING ERRCODE = '23503'; END IF; NEW.workspace_id := _workspace_id; NEW.updated_at := now(); NEW.updated_by := COALESCE(NEW.updated_by, auth.uid()); RETURN NEW; END;",
+    "raises": [
+     "agente inexistente: %"
+    ],
+    "tables": [
+     "_workspace_id",
+     "agents"
     ]
    },
    "Args": {
@@ -50599,6 +50689,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
+   },
+   {
+    "name": "agent_sandbox_configs_workspace_idx",
+    "table": "agent_sandbox_configs",
+    "columns": "workspace_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "cron_jobs": [
@@ -51362,6 +51460,7 @@
    "supabase/migrations/20261205010000_indices_compostos_alerts_telemetria.sql",
    "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
+   "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -51594,7 +51693,8 @@
    "agent_usage": "enabled",
    "prompt_versions": "enabled",
    "platform_admins": "forced",
-   "rate_limit_hits": "enabled"
+   "rate_limit_hits": "enabled",
+   "agent_sandbox_configs": "enabled"
   },
   "grants": [
    {
@@ -57068,6 +57168,30 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.agent_sandbox_config_workspace",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "agent_sandbox_configs",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "agent_sandbox_configs",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "raises": [
@@ -57895,6 +58019,11 @@
     "function": "rotate_workspace_secret",
     "msg": "sem permissao para girar este segredo",
     "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "function": "agent_sandbox_config_workspace",
+    "msg": "agente inexistente: %",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "seed": [],
@@ -58089,20 +58218,23 @@
     "file": "src/pages/AgentDetailPage.tsx",
     "component": "AgentDetailPage",
     "tables_transitive": [
+     "agent_sandbox_configs",
      "agent_traces",
      "agent_usage",
      "agent_versions",
      "agents",
      "alerts",
+     "code_executions",
      "restore_field_presets"
     ],
     "invokes_transitive": [
+     "code-interpreter-execute",
      "cost-calculator"
     ],
     "rpc_transitive": [
      "is_user_locked_out"
     ],
-    "deps_count": 77
+    "deps_count": 86
    },
    {
     "path": "",
@@ -65174,7 +65306,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 560,
+  "components_count": 561,
   "hooks": [
    {
     "name": "useContacts",
@@ -66165,8 +66297,8 @@
   },
   {
    "module": "src/components",
-   "files": 560,
-   "lines": 108452,
+   "files": 561,
+   "lines": 108666,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66349,6 +66481,7 @@
     "src/components/agents/alerts/AlertSimulationPanel.tsx",
     "src/components/agents/detail/AgentFailuresTable.tsx",
     "src/components/agents/detail/AgentRichMetrics.tsx",
+    "src/components/agents/detail/AgentSandboxTab.tsx",
     "src/components/agents/detail/BehaviorImpactPanel.tsx",
     "src/components/agents/detail/DayDrillDownDrawer.tsx",
     "src/components/agents/detail/ErrorAnalysisPanel.tsx",
@@ -66358,8 +66491,7 @@
     "src/components/agents/detail/RestoreChangelogEditor.tsx",
     "src/components/agents/detail/RestoreDiffPreview.tsx",
     "src/components/agents/detail/RestoreHistorySection.tsx",
-    "src/components/agents/detail/RestorePresetMenu.tsx",
-    "src/components/agents/detail/RestoreSummaryShare.tsx"
+    "src/components/agents/detail/RestorePresetMenu.tsx"
    ]
   },
   {
@@ -66626,7 +66758,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 18484,
+   "lines": 18524,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -66830,7 +66962,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55660,
+   "lines": 55665,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67020,8 +67152,8 @@
   },
   {
    "module": "src/services",
-   "files": 176,
-   "lines": 35885,
+   "files": 177,
+   "lines": 35977,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67029,6 +67161,7 @@
     "agent_installed_skills",
     "agent_memories",
     "agent_routing_config",
+    "agent_sandbox_configs",
     "agent_skills",
     "agent_traces",
     "agent_usage",
@@ -67216,6 +67349,7 @@
     "agentHandoffService.ts: toRecord, toRecords, initiateHandoff, acceptHandoff, completeHandoff, rejectHandoff",
     "agentPromptSimulationService.ts: AgentPromptContext, AgentOption, fetchAgentOptions, fetchAgentPromptContext",
     "agentRoutingService.ts: RoutingSource, AgentRoutingRow, RoutingSummary, listAllRoutes, listRoutesBySource, summarizeRoutes",
+    "agentSandboxConfigService.ts: normalizarConfigSandbox, agentSandboxConfigService",
     "agentSimulationRunService.ts: SimulationPersona, SimulationPersonaResult, SIMULATION_PERSONAS, runSimulation",
     "agentSkillLoadService.ts: fetchAgentSkillLoads",
     "agentTestSimulationService.ts: SimulatedErrorType, SimulatedRun, SimulationSummary, simulateAgentRun",
@@ -67241,8 +67375,7 @@
     "chaosService.ts: ChaosTarget, ChaosFaultType, ChaosExperiment, CreateChaosInput, listChaosExperiments, listActiveChaosExperiments",
     "chatThreadService.ts: MESSAGE_PAGE_SIZE, ChatThread, getOrCreateThread, fetchMessages, AppendMessageInput, appendMessage",
     "citationTelemetryService.ts: CitationTelemetryContext, CitationTelemetryHandle, logCitationOpen, logCitationClose, markCitationDocumentOpened",
-    "codeInterpreterService.ts: CodeRuntime, CodeExecution, CodeStreamEvent, codeInterpreterService",
-    "complianceService.ts: ComplianceFramework, ComplianceControl, ComplianceReport, ComplianceEvidence, complianceService"
+    "codeInterpreterService.ts: CodeRuntime, CodeExecution, CodeStreamEvent, codeInterpreterService"
    ],
    "docs": [
     "accessControlService.ts: Nexus — IP Restriction + Geo-Blocking Service Manages allowed IPs/CIDRs and country whitelists per workspace, plus reads the access_blocked_log audit trail.",
@@ -67282,6 +67415,7 @@
     "src/services/agentHandoffService.ts",
     "src/services/agentPromptSimulationService.ts",
     "src/services/agentRoutingService.ts",
+    "src/services/agentSandboxConfigService.ts",
     "src/services/agentSimulationRunService.ts",
     "src/services/agentSkillLoadService.ts",
     "src/services/agentTestSimulationService.ts",
@@ -67347,8 +67481,7 @@
     "src/services/kanbanService.ts",
     "src/services/knowledgeDecayService.ts",
     "src/services/knowledgeManagementService.ts",
-    "src/services/knowledgeService.ts",
-    "src/services/lgpdGovernanceService.ts"
+    "src/services/knowledgeService.ts"
    ]
   },
   {
@@ -67410,8 +67543,8 @@
   },
   {
    "module": "src/test",
-   "files": 353,
-   "lines": 44685,
+   "files": 354,
+   "lines": 44893,
    "tables": [
     "chunks",
     "documents",
@@ -67428,10 +67561,10 @@
    "docs": [
     "agent-handoff.test.ts: agentHandoffService tests Covers: evaluateHandoffRules, matchesCondition (keyword, intent, threshold, custom), prepareHandoffContext, triageHandoff. Pure functions only — DB-dependent functions are mocked.",
     "agent-routing.test.ts: agentRoutingService tests. A versão anterior cobria apenas `summarizeRoutes` e os labels — as funções que tocam o banco ficavam sem teste algum (`from: vi.fn()` devolvia `undefined`, então qualquer chamada real explodiria). Com o mock compartilhado passamos a cobrir também o caminho de dados, com de …",
+    "agent-sandbox-tab.test.tsx: `SandboxExecutionPanel` existia com 510 linhas e nenhum consumidor: limites de execucao por agente prontos, mas sem tabela onde salvar e sem tela que montasse. Este teste cobre a ligacao que faltava — leitura da config, gravacao com debounce e traducao de linguagem para o runtime que a edge `code-in …",
     "agent-save-workspace.test.ts: Etapa 083 do `docs/qa/04-PLANO.md` (DATA-02). `saveAgent` era o único de ~20 chamadores de `getWorkspaceId()` que transformava a falha de inquilino em valor nulo: gravava `workspace_id: null`, mostrava o toast de sucesso e o agente nascia órfão de workspace. Este teste fixa as duas metades do contra …",
     "agents-service.test.ts: agentsService — suíte migrada para o mock compartilhado do PostgREST. O mock raso anterior declarava manualmente `select/eq/gte/order/limit/maybeSingle`. Isso deixava `getAgentFailures` sem cobertura possível: ele encadeia `.in(...)`, método ausente do mock, então qualquer teste dessa função quebrar …",
-    "alerta-regras-rotulos-ligados.test.tsx: Etapa 294 do `docs/qa/04-PLANO.md` (A11Y-01). O formulario de regra de alerta tinha um `eslint-disable` de arquivo inteiro (`jsx-a11y/label-has-associated-control`) justificando \"visual caption for composite/custom control\" -- mas os 5 rotulos estavam sobre controles NATIVOS (input/select) sem `id`. …",
-    "atalhos-de-teclado-modificadores.test.tsx: Etapa 296 do `docs/qa/04-PLANO.md` (KEY-01). Contrato quebrado em silencio: `AppLayout` registrava `{ key: 'Backspace', alt: true }`, mas a interface do hook nao tinha `alt` e a comparacao nunca lia `e.altKey`. O efeito medido aqui e o sintoma do usuario: **Backspace nu navegava para tras** em qualq …"
+    "alerta-regras-rotulos-ligados.test.tsx: Etapa 294 do `docs/qa/04-PLANO.md` (A11Y-01). O formulario de regra de alerta tinha um `eslint-disable` de arquivo inteiro (`jsx-a11y/label-has-associated-control`) justificando \"visual caption for composite/custom control\" -- mas os 5 rotulos estavam sobre controles NATIVOS (input/select) sem `id`. …"
    ],
    "deps": [
     "@\\/hooks\\",
@@ -67489,6 +67622,7 @@
     "src/test/agent-handoff.test.ts",
     "src/test/agent-installed-skills-page.test.tsx",
     "src/test/agent-routing.test.ts",
+    "src/test/agent-sandbox-tab.test.tsx",
     "src/test/agent-save-workspace.test.ts",
     "src/test/agent-templates-merge.test.ts",
     "src/test/agente-builder-nao-move-workspace.test.ts",
@@ -67554,8 +67688,7 @@
     "src/test/cron-executor-target-guard.test.ts",
     "src/test/cron-rag-embed-backfill.test.ts",
     "src/test/cron-scheduler.test.ts",
-    "src/test/curated-skills.test.ts",
-    "src/test/curation-csv.test.ts"
+    "src/test/curated-skills.test.ts"
    ]
   },
   {
@@ -67853,8 +67986,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 414,
-   "lines": 47365,
+   "files": 415,
+   "lines": 47444,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -68162,6 +68295,14 @@
     "upsert": [
      "src/services/bitrix24WebhookService.ts",
      "src/services/whatsappWebhookService.ts"
+    ]
+   },
+   "agent_sandbox_configs": {
+    "select": [
+     "src/services/agentSandboxConfigService.ts"
+    ],
+    "upsert": [
+     "src/services/agentSandboxConfigService.ts"
     ]
    },
    "agent_skills": {
@@ -70768,6 +70909,10 @@
     "is_enabled",
     "source",
     "workspace_id"
+   ],
+   "agent_sandbox_configs": [
+    "agent_id",
+    "config"
    ],
    "agent_skills": [
     "agent_id",
@@ -73517,7 +73662,8 @@
     "lgpd_settings",
     "data_retention_policies",
     "crm_cadence_runs",
-    "forensic_snapshots"
+    "forensic_snapshots",
+    "agent_sandbox_configs"
    ],
    "documents": [
     "chunks"
@@ -73650,6 +73796,7 @@
     "data_retention_policies",
     "crm_cadence_runs",
     "forensic_snapshots",
+    "agent_sandbox_configs",
     "agent_permissions",
     "user_filter_preferences",
     "user_research_configs",
@@ -73675,7 +73822,8 @@
     "agent_workflow_runs",
     "openclaw_deployments",
     "chat_threads",
-    "chat_messages"
+    "chat_messages",
+    "agent_sandbox_configs"
    ],
    "collections": [
     "documents",
@@ -77509,6 +77657,10 @@
     "msg": ">Alerts</SelectItem>\n            <SelectItem value="
    },
    {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "msg": "O executor remoto roda python, javascript e typescript. "
+   },
+   {
     "file": "src/components/agents/detail/InteractiveSLOPanel.tsx",
     "msg": "Falha ao gerar o CSV"
    },
@@ -80859,6 +81011,10 @@
    {
     "file": "src/components/agents/TemplateLinkedSkillsPanel.tsx",
     "text": "Recalcula apenas quando o template ou os vínculos fortes mudam."
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "text": "Sem linha ou sem permissao de leitura: o painel abre nos padroes e diz isso."
    },
    {
     "file": "src/components/agents/detail/RestoreDiffPreview.tsx",
@@ -94384,6 +94540,31 @@
     "rule": "default now()"
    },
    {
+    "table": "agent_sandbox_configs",
+    "column": "agent_id",
+    "rule": "PK; FK → agents.id ON DELETE CASCADE"
+   },
+   {
+    "table": "agent_sandbox_configs",
+    "column": "workspace_id",
+    "rule": "obrigatório; FK → workspaces.id ON DELETE CASCADE"
+   },
+   {
+    "table": "agent_sandbox_configs",
+    "column": "config",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "agent_sandbox_configs",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "agent_sandbox_configs",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT agent_sandbox_configs_config_objeto CHECK (jsonb_typeof(config) = 'object')"
+   },
+   {
     "table": "agent_configs",
     "column": "id",
     "rule": "obrigatório"
@@ -95184,6 +95365,11 @@
     "file": "src/components/agents/TemplateRecommenderCard.tsx",
     "name": "ALL_DEPARTMENTS",
     "value": "'all'"
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "name": "ESPERA_SALVAR_MS",
+    "value": "700"
    },
    {
     "file": "src/components/agents/detail/InteractiveSLOPanel.tsx",
@@ -97598,6 +97784,36 @@
     "file": "src/components/agents/CreateAgentWizard.tsx",
     "field": "type",
     "value": "analyst",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "field": "type",
+    "value": "file",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "field": "status",
+    "value": "timeout",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "field": "estado",
+    "value": "salvando",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "field": "estado",
+    "value": "salvo",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/agents/detail/AgentSandboxTab.tsx",
+    "field": "estado",
+    "value": "falhou",
     "kind": "compara"
    },
    {
@@ -112983,6 +113199,54 @@
    {
     "file": "src/test/agent-routing.test.ts",
     "name": "toggleRoute e deleteRoute agem exatamente sobre o id informado"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "AgentSandboxTab — config por agente"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "mostra carregando e depois entrega a config salva ao painel"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "agente sem config salva cai nos padroes sem gritar erro"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "falha de leitura aparece na tela e nao impede usar o painel"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "mudanca de config grava uma vez so (debounce) e mostra salvo"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "falha ao salvar aparece com o motivo"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "AgentSandboxTab — execucao"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "python vira runtime python e o resultado e convertido para SandboxExecution"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "bash e recusado com explicacao, sem chamar a edge"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "normalizarConfigSandbox"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "jsonb vazio ou invalido volta para os padroes"
+   },
+   {
+    "file": "src/test/agent-sandbox-tab.test.tsx",
+    "name": "respeita a config valida e limita numero fora de faixa"
    },
    {
     "file": "src/test/agent-save-workspace.test.ts",
@@ -135311,6 +135575,26 @@
     "using": "public.is_platform_admin(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql"
+   },
+   {
+    "name": "Membros leem config de sandbox do agente",
+    "table": "agent_sandbox_configs",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = agent_sandbox_configs.workspace_id AND wm.user_id = (SELECT auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "Admins escrevem config de sandbox do agente",
+    "table": "agent_sandbox_configs",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
+    "check": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "db_triggers": [
@@ -136402,6 +136686,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql"
+   },
+   {
+    "name": "agent_sandbox_configs_workspace",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "agent_sandbox_configs",
+    "function": "agent_sandbox_config_workspace",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "db_functions": {
@@ -140138,6 +140431,22 @@
      "workspace_secrets"
     ]
    },
+   "agent_sandbox_config_workspace": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE _workspace_id uuid; BEGIN SELECT a.workspace_id INTO _workspace_id FROM public.agents a WHERE a.id = NEW.agent_id; IF _workspace_id IS NULL THEN RAISE EXCEPTION 'agente inexistente: %', NEW.agent_id USING ERRCODE = '23503'; END IF; NEW.workspace_id := _workspace_id; NEW.updated_at := now(); NEW.updated_by := COALESCE(NEW.updated_by, auth.uid()); RETURN NEW; END;",
+    "raises": [
+     "agente inexistente: %"
+    ],
+    "tables": [
+     "_workspace_id",
+     "agents"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -141141,6 +141450,11 @@
     "function": "rotate_workspace_secret",
     "msg": "sem permissao para girar este segredo",
     "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "function": "agent_sandbox_config_workspace",
+    "msg": "agente inexistente: %",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "db_generated": [
@@ -143325,6 +143639,9 @@
       "compara:src/components/agents/CreateAgentWizard.tsx",
       "escreve:src/data/quickAgentTemplates.ts"
      ],
+     "file": [
+      "escreve:src/components/agents/detail/AgentSandboxTab.tsx"
+     ],
      "widen-window": [
       "compara:src/pages/AgentTracesPage.tsx",
       "escreve:src/components/agents/traces/EmptyTracesForAgent.tsx"
@@ -144407,6 +144724,10 @@
       "escreve:src/services/irPlaybookService.ts",
       "escreve:src/stores/agentBuilderStore.ts"
      ],
+     "timeout": [
+      "compara:src/components/agents/detail/AgentSandboxTab.tsx",
+      "compara:src/components/workflows/SandboxExecutionPanel.tsx"
+     ],
      "critical": [
       "compara:src/components/agents/detail/InteractiveSLOPanel.tsx",
       "compara:src/components/agents/detail/SLOViolationTimeline.tsx",
@@ -144710,9 +145031,6 @@
       "compara:src/components/super-cerebro/notebook/PodcastPanel.tsx",
       "compara:src/services/notebookPodcastsService.ts",
       "escreve:supabase/functions/notebook-podcast-generate/index.ts"
-     ],
-     "timeout": [
-      "compara:src/components/workflows/SandboxExecutionPanel.tsx"
      ],
      "idle": [
       "compara:src/pages/AgentTracesPage.tsx",
@@ -145258,6 +145576,17 @@
       "escreve:src/pages/VoiceAgentStudioPage.tsx"
      ]
     },
+    "estado": {
+     "salvando": [
+      "compara:src/components/agents/detail/AgentSandboxTab.tsx"
+     ],
+     "salvo": [
+      "compara:src/components/agents/detail/AgentSandboxTab.tsx"
+     ],
+     "falhou": [
+      "compara:src/components/agents/detail/AgentSandboxTab.tsx"
+     ]
+    },
     "state": {
      "open": [
       "compara:src/components/automation/AutomationOverviewWidget.tsx",
@@ -145766,6 +146095,22 @@
     "DELETE": [
      "public: workspace_id IN ( SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() )",
      "service_role: true"
+    ]
+   },
+   "agent_sandbox_configs": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = agent_sandbox_configs.workspace_id AND wm.user_id ",
+     "authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id)"
+    ],
+    "INSERT": [
+     "authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id)"
+    ],
+    "UPDATE": [
+     "authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id)"
+    ],
+    "DELETE": [
+     "authenticated: public.is_workspace_admin((SELECT auth.uid()), workspace_id)"
     ]
    },
    "agent_skills": {
@@ -149894,6 +150239,7 @@
    "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
    "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
    "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
+   "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -155594,6 +155940,30 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.agent_sandbox_config_workspace",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "agent_sandbox_configs",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "agent_sandbox_configs",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    }
   ],
   "guards": [
@@ -156328,6 +156698,7 @@
    "skill_harvest_checkpoints",
    "forensic_snapshots",
    "mcp_tools",
+   "agent_sandbox_configs",
    "agent_configs",
    "audit_log_old",
    "audit_log_v2_2026_09",
@@ -157474,6 +157845,10 @@
    "rate_limit_hits": [
     "created_at"
    ],
+   "agent_sandbox_configs": [
+    "updated_at",
+    "updated_by"
+   ],
    "agent_configs": [
     "created_at",
     "created_by",
@@ -158493,6 +158868,20 @@
     "msg": "valor `answered` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/whatsapp-router/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `salvando` para `estado` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/agents/detail/AgentSandboxTab.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `salvo` para `estado` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/agents/detail/AgentSandboxTab.tsx"
     ]
    },
    {
@@ -159554,7 +159943,7 @@
    "`trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "297/304 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …",
+   "298/305 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -164622,6 +165011,53 @@
    "lines": 351,
    "exports": [
     "function AgentRichMetrics"
+   ]
+  },
+  "src/components/agents/detail/AgentSandboxTab.tsx": {
+   "path": "src/components/agents/detail/AgentSandboxTab.tsx",
+   "lines": 211,
+   "exports": [
+    "interface AgentSandboxTabProps",
+    "function AgentSandboxTab"
+   ],
+   "errors": [
+    "O executor remoto roda python, javascript e typescript. "
+   ],
+   "params": [
+    {
+     "name": "ESPERA_SALVAR_MS",
+     "value": "700"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "file",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "timeout",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "salvando",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "salvo",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "falhou",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "Sem linha ou sem permissao de leitura: o painel abre nos padroes e diz isso."
    ]
   },
   "src/components/agents/detail/BehaviorImpactPanel.tsx": {
@@ -172994,7 +173430,7 @@
   },
   "src/components/workflows/SandboxExecutionPanel.tsx": {
    "path": "src/components/workflows/SandboxExecutionPanel.tsx",
-   "lines": 510,
+   "lines": 511,
    "exports": [
     "function SandboxExecutionPanel"
    ],
@@ -173281,7 +173717,7 @@
   },
   "src/components/workflows/sandbox/sandboxTypes.ts": {
    "path": "src/components/workflows/sandbox/sandboxTypes.ts",
-   "lines": 83,
+   "lines": 85,
    "exports": [
     "type SandboxRuntime",
     "interface SandboxConfig",
@@ -175865,7 +176301,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 18205,
+   "lines": 18245,
    "exports": [
     "type Json",
     "type Database",
@@ -179551,7 +179987,7 @@
   },
   "src/pages/AgentDetailPage.tsx": {
    "path": "src/pages/AgentDetailPage.tsx",
-   "lines": 800,
+   "lines": 805,
    "exports": [
     "function AgentDetailPage"
    ],
@@ -184321,6 +184757,30 @@
     }
    ],
    "doc": "Agent Routing Service — Nexus Agents Studio (sprint #4) Unified CRUD over the agent_routing_config table that backs both Bitrix24 and WhatsApp routing (and any future source). Use this when you need a cross-source view (e.g., the unified RoutingConfigPage) instead of the per-source services. Per-sou …"
+  },
+  "src/services/agentSandboxConfigService.ts": {
+   "path": "src/services/agentSandboxConfigService.ts",
+   "lines": 92,
+   "exports": [
+    "function normalizarConfigSandbox",
+    "const agentSandboxConfigService"
+   ],
+   "tables": [
+    {
+     "table": "agent_sandbox_configs",
+     "op": "select"
+    },
+    {
+     "table": "agent_sandbox_configs",
+     "op": "upsert"
+    }
+   ],
+   "table_cols": {
+    "agent_sandbox_configs": [
+     "agent_id",
+     "config"
+    ]
+   }
   },
   "src/services/agentSimulationRunService.ts": {
    "path": "src/services/agentSimulationRunService.ts",
@@ -196311,6 +196771,26 @@
     "bulkToggleSource devolve 0 quando o banco retorna null (não quebra a UI)",
     "bulkToggleSource propaga erro em vez de reportar sucesso silencioso",
     "toggleRoute e deleteRoute agem exatamente sobre o id informado"
+   ]
+  },
+  "src/test/agent-sandbox-tab.test.tsx": {
+   "path": "src/test/agent-sandbox-tab.test.tsx",
+   "lines": 208,
+   "is_test": true,
+   "doc": "`SandboxExecutionPanel` existia com 510 linhas e nenhum consumidor: limites de execucao por agente prontos, mas sem tabela onde salvar e sem tela que montasse. Este teste cobre a ligacao que faltava — leitura da config, gravacao com debounce e traducao de linguagem para o runtime que a edge `code-in …",
+   "tests": [
+    "AgentSandboxTab — config por agente",
+    "mostra carregando e depois entrega a config salva ao painel",
+    "agente sem config salva cai nos padroes sem gritar erro",
+    "falha de leitura aparece na tela e nao impede usar o painel",
+    "mudanca de config grava uma vez so (debounce) e mostra salvo",
+    "falha ao salvar aparece com o motivo",
+    "AgentSandboxTab — execucao",
+    "python vira runtime python e o resultado e convertido para SandboxExecution",
+    "bash e recusado com explicacao, sem chamar a edge",
+    "normalizarConfigSandbox",
+    "jsonb vazio ou invalido volta para os padroes",
+    "respeita a config valida e limita numero fora de faixa"
    ]
   },
   "src/test/agent-save-workspace.test.ts": {
@@ -215673,6 +216153,11 @@
    "path": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
    "lines": 17
   },
+  "supabase/migrations/20261208010000_sandbox_config_por_agente.sql": {
+   "path": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+   "lines": 79,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -215840,10 +216325,38 @@
   }
  },
  "git": {
-  "sha": "9c807f0b6e24bcbf68b51360bfd6ae1477682cea",
+  "sha": "24632ecb9bf29b13552f7d2b86db73a50e84e573",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "24632ec",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)",
+    "files": [
+     "docs/qa/06-ORFAOS-UI.md",
+     "scripts/components-orphans-baseline.json",
+     "src/components/agents/detail/AgentSandboxTab.tsx",
+     "src/components/workflows/SandboxExecutionPanel.tsx",
+     "src/components/workflows/sandbox/sandboxTypes.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/AgentDetailPage.tsx",
+     "src/services/agentSandboxConfigService.ts",
+     "src/test/agent-sandbox-tab.test.tsx",
+     "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+    ]
+   },
+   {
+    "sha": "455aec9",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)",
+    "files": [
+     "AGENTS.md",
+     "docs/agentes/deploy.md"
+    ]
+   },
    {
     "sha": "9c807f0",
     "date": "2026-12-08",
@@ -216170,40 +216683,6 @@
      "src/lib/validations/promptSanitizer.ts",
      "src/lib/workflows/exportTimeTravelReport.ts"
     ]
-   },
-   {
-    "sha": "a0d44e7",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "feat: monta 4 features invisíveis e remove 7 duplicatas provadas (#390)",
-    "files": [
-     "docs/qa/01-INVENTARIO.md",
-     "src/components/agents/AgentCardGrid.tsx",
-     "src/components/datahub/DataHubStats.tsx",
-     "src/components/datahub/RecordFieldRenderers.tsx",
-     "src/components/sandbox/SandboxConfigTab.tsx",
-     "src/components/sandbox/SandboxExecuteTab.tsx",
-     "src/components/sandbox/SandboxOutputTab.tsx",
-     "src/components/sandbox/SandboxSecurityTab.tsx",
-     "src/components/shared/CitationRenderer.tsx",
-     "src/components/shared/DashboardSkeleton.tsx",
-     "src/components/workflows/CanvasMinimap.tsx",
-     "src/components/workflows/WorkflowCanvas.tsx",
-     "src/components/workflows/WorkflowRunsHistory.tsx",
-     "src/test/canvas-minimap-montado.test.tsx",
-     "src/test/sandbox-rotulos.test.tsx",
-     "src/test/workflow-runs-timeline.test.tsx"
-    ]
-   },
-   {
-    "sha": "8a54fba",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(build): declara o teto do chunk WorkflowsPage no orçamento de bundle (#393)",
-    "files": [
-     ".github/workflows/guards.yml",
-     "bundle-budget.json"
-    ]
    }
   ],
   "hot_files": [
@@ -216216,20 +216695,16 @@
     4
    ],
    [
-    ".github/workflows/guards.yml",
+    "docs/qa/06-ORFAOS-UI.md",
+    3
+   ],
+   [
+    "scripts/components-orphans-baseline.json",
     3
    ],
    [
     ".github/workflows/ci.yml",
     3
-   ],
-   [
-    "docs/qa/06-ORFAOS-UI.md",
-    2
-   ],
-   [
-    "scripts/components-orphans-baseline.json",
-    2
    ],
    [
     "scripts/components-orphans.d.mts",
@@ -216245,6 +216720,10 @@
    ],
    [
     ".impeccable/hook.cache.json",
+    2
+   ],
+   [
+    ".github/workflows/guards.yml",
     2
    ],
    [
@@ -216268,23 +216747,23 @@
     2
    ],
    [
-    "src/pages/AgentWorkflowsPage.tsx",
+    "src/components/agents/detail/AgentSandboxTab.tsx",
     1
    ],
    [
-    "src/pages/TracesTimelinePage.tsx",
+    "src/components/workflows/SandboxExecutionPanel.tsx",
     1
    ],
    [
-    "src/test/traces-e-workflows-janela.test.tsx",
+    "src/components/workflows/sandbox/sandboxTypes.ts",
     1
    ],
    [
-    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    "src/integrations/supabase/types.ts",
     1
    ],
    [
-    "src/components/agent-builder/modules/BrainModule.tsx",
+    "src/pages/AgentDetailPage.tsx",
     1
    ]
   ]

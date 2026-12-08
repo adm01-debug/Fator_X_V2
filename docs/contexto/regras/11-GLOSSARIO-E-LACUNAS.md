@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c807f0b6e` · branch `main` · 2026-12-08 21:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `24632ecb9b` · branch `main` · 2026-12-08 21:46 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -25,6 +25,7 @@
 | `agent_memories_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
 | `agent_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `agent_routing_config` | Maps external event sources (bitrix24, slack, gmail, ...) and event types to agents that should handle them. | 16 colunas | migration |
+| `agent_sandbox_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `agent_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `agent_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
@@ -306,8 +307,7 @@
 | `workspace_budgets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `workspace_member_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `workspace_members` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `workspace_members_directory` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | types.ts |
-| … +284 linhas — lista completa em `context.json` | | | |
+| … +285 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -374,6 +374,8 @@ _nenhum item encontrado_
 | status | valor `routing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts` |
 | status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts`<br>`escreve:supabase/functions/whatsapp-webhook/index.ts` |
 | status | valor `answered` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/whatsapp-router/index.ts` |
+| status | valor `salvando` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/detail/AgentSandboxTab.tsx` |
+| status | valor `salvo` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/detail/AgentSandboxTab.tsx` |
 | status | valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/AppSidebar.tsx`<br>`compara:src/components/ui/sidebar.tsx` |
 | status | valor `expanded` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/ui/sidebar.tsx` |
 | status | valor `recording` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/VoiceAgentsPage.tsx` |
@@ -662,7 +664,7 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 297/304 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
+- 298/305 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

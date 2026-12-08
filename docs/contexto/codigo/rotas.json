@@ -667,11 +667,13 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_sandbox_configs",
     "agent_traces",
     "agent_usage",
     "agent_versions",
     "agents",
     "alerts",
+    "code_executions",
     "model_pricing",
     "restore_field_presets"
    ],
@@ -679,6 +681,7 @@
     "is_user_locked_out"
    ],
    "edges": [
+    "code-interpreter-execute",
     "cost-calculator"
    ],
    "canais_realtime": [],
@@ -696,7 +699,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 85
+   "arquivos_puxados": 94
   },
   {
    "protegida": false,

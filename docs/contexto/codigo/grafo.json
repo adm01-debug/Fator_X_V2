@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1256,
- "arestas": 5526,
+ "nos": 1258,
+ "arestas": 5534,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 218
+   "importado_por": 219
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -208,7 +208,6 @@
   "src/components/ui/pagination.tsx",
   "src/components/ui/resizable.tsx",
   "src/components/ui/use-toast.ts",
-  "src/components/workflows/SandboxExecutionPanel.tsx",
   "src/components/workflows/WorkflowScheduler.tsx",
   "src/config/auto-facts.ts",
   "src/config/env.ts",
@@ -237,7 +236,7 @@
   },
   {
    "modulo": "services",
-   "depende_de": 12,
+   "depende_de": 13,
    "importado_por": 37
   },
   {
@@ -267,7 +266,7 @@
   },
   {
    "modulo": "components/agents",
-   "depende_de": 15,
+   "depende_de": 16,
    "importado_por": 2
   },
   {
@@ -281,14 +280,14 @@
    "importado_por": 8
   },
   {
+   "modulo": "components/workflows",
+   "depende_de": 10,
+   "importado_por": 4
+  },
+  {
    "modulo": "lib/validations",
    "depende_de": 3,
    "importado_por": 10
-  },
-  {
-   "modulo": "components/workflows",
-   "depende_de": 10,
-   "importado_por": 2
   },
   {
    "modulo": "components/skills",

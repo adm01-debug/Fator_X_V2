@@ -686,13 +686,13 @@
   },
   {
    "modulo": "components/agents",
-   "arquivos": 103,
+   "arquivos": 104,
    "testes": 3,
-   "linhas": 30060,
+   "linhas": 30271,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 85,
+   "componentes": 86,
    "hooks_locais": [
     "useAgent",
     "useAgentSLOTargets",
@@ -719,11 +719,13 @@
     "useFieldHighlight"
    ],
    "edges": [
+    "code-interpreter-execute",
     "cost-calculator",
     "quick-agent-test"
    ],
    "tabelas": [
     "agent_installed_skills",
+    "agent_sandbox_configs",
     "agent_templates",
     "agent_traces",
     "agent_usage",
@@ -732,6 +734,7 @@
     "alerts",
     "audit_log",
     "audit_log_safe",
+    "code_executions",
     "model_pricing",
     "restore_field_presets",
     "skill_registry",
@@ -807,6 +810,7 @@
     "components/shared",
     "components/skills",
     "components/ui",
+    "components/workflows",
     "contexts",
     "data",
     "hooks",
@@ -4225,7 +4229,7 @@
    "modulo": "components/workflows",
    "arquivos": 16,
    "testes": 0,
-   "linhas": 3453,
+   "linhas": 3456,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4300,8 +4304,10 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/agents",
     "hooks",
-    "pages"
+    "pages",
+    "services"
    ],
    "depende_de_modulos": [
     "components/shared",
@@ -4911,7 +4917,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 18445,
+   "linhas": 18485,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5936,7 +5942,7 @@
    "modulo": "pages",
    "arquivos": 139,
    "testes": 0,
-   "linhas": 55660,
+   "linhas": 55665,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -6389,6 +6395,7 @@
     "agent_installed_skills",
     "agent_memories",
     "agent_routing_config",
+    "agent_sandbox_configs",
     "agent_skills",
     "agent_templates",
     "agent_traces",
@@ -6875,9 +6882,9 @@
   },
   {
    "modulo": "services",
-   "arquivos": 155,
+   "arquivos": 156,
    "testes": 1,
-   "linhas": 34536,
+   "linhas": 34628,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7014,6 +7021,7 @@
     "agent_installed_skills",
     "agent_memories",
     "agent_routing_config",
+    "agent_sandbox_configs",
     "agent_skills",
     "agent_traces",
     "agent_usage",
@@ -7361,6 +7369,7 @@
      "agent_installed_skills",
      "agent_memories",
      "agent_routing_config",
+     "agent_sandbox_configs",
      "agent_skills",
      "agent_traces",
      "agent_usage",
@@ -7649,6 +7658,7 @@
    ],
    "depende_de_modulos": [
     "components/chat",
+    "components/workflows",
     "config",
     "data",
     "hooks",
@@ -7909,7 +7919,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 353,
+   "testes": 354,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

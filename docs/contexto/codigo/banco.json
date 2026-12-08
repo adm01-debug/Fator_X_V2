@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 414,
+ "migrations": 415,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -435,6 +435,13 @@
    "evento": "update",
    "tabela": "agent_routing_config",
    "funcao": "touch_agent_routing_updated_at"
+  },
+  {
+   "nome": "agent_sandbox_configs_workspace",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "agent_sandbox_configs",
+   "funcao": "internal"
   },
   {
    "nome": "increment_agent_skills_version",
@@ -3720,6 +3727,90 @@
    ],
    "triggers": [
     "trg_agent_routing_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "agent_sandbox_configs": {
+   "colunas": {
+    "agent_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": null,
+     "ref": "agents"
+    },
+    "config": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "updated_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "workspaces"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Admins escrevem config de sandbox do agente",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Membros leem config de sandbox do agente",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "agent_sandbox_configs_workspace_idx",
+     "colunas": "workspace_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "agent_id->agents",
+    "workspace_id->workspaces"
+   ],
+   "criada_em": "20261208010000_sandbox_config_por_agente.sql",
+   "colunas_types": {
+    "agent_id": "string",
+    "config": "Json",
+    "updated_at": "string",
+    "updated_by": "string | null",
+    "workspace_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "agent_sandbox_configs_workspace"
    ],
    "sem_rls": false,
    "nao_usada": false

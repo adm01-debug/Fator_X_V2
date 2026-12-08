@@ -750,6 +750,12 @@
    "src/components/shared/QueryErrorState.tsx",
    "src/services/agentsService.ts"
   ],
+  "src/components/agents/detail/AgentSandboxTab.tsx": [
+   "src/components/workflows/SandboxExecutionPanel.tsx",
+   "src/components/workflows/sandbox/sandboxTypes.ts",
+   "src/services/agentSandboxConfigService.ts",
+   "src/services/codeInterpreterService.ts"
+  ],
   "src/components/agents/detail/BehaviorImpactPanel.tsx": [
    "src/components/agents/detail/restoreDiffHelpers.ts",
    "src/services/agentBehaviorImpactService.ts"
@@ -4461,6 +4467,7 @@
    "src/components/agents/AgentCardViewer.tsx",
    "src/components/agents/VersionDiffDialog.tsx",
    "src/components/agents/detail/AgentRichMetrics.tsx",
+   "src/components/agents/detail/AgentSandboxTab.tsx",
    "src/components/agents/detail/BehaviorImpactPanel.tsx",
    "src/components/agents/detail/HighRiskAcknowledge.tsx",
    "src/components/agents/detail/RestoreChangelogEditor.tsx",
@@ -6340,6 +6347,11 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts"
+  ],
+  "src/services/agentSandboxConfigService.ts": [
+   "src/components/workflows/sandbox/sandboxTypes.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/integrations/supabase/types.ts"
   ],
   "src/services/agentSimulationRunService.ts": [
    "src/integrations/supabase/externalClient.ts",

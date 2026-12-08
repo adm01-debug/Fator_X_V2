@@ -1,14 +1,14 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 306,
+ "total": 307,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
   "lib": 96,
   "python": 3,
-  "services": 175,
+  "services": 176,
   "stores": 12
  },
  "arquivos": [
@@ -780,7 +780,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 213,
+   "usado_por": 214,
    "usado_por_modulos": [
     "components/agent-builder",
     "components/agents",
@@ -852,7 +852,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 18205,
+   "linhas": 18245,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -861,7 +861,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "usado_por_modulos": [
     "components/agents",
     "hooks",
@@ -4399,6 +4399,32 @@
    "orfao": false
   },
   {
+   "arquivo": "src/services/agentSandboxConfigService.ts",
+   "camada": "services",
+   "exports": [
+    "agentSandboxConfigService",
+    "normalizarConfigSandbox"
+   ],
+   "export_default": null,
+   "linhas": 92,
+   "tabelas": [
+    "agent_sandbox_configs"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/agents"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/agentSimulationRunService.ts",
    "camada": "services",
    "exports": [
@@ -5371,8 +5397,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
+    "components/agents",
     "pages"
    ],
    "coberto_por_testes": 0,

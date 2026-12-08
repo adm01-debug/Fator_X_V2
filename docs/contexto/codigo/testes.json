@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 419,
+ "total": 420,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 402
+  "unit": 403
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 360
+   "arquivos": 361
   },
   {
    "padrao": "outro",
@@ -646,6 +646,16 @@
     "src/services/agentRoutingService.ts"
    ],
    "casos": 18
+  },
+  {
+   "arquivo": "src/test/agent-sandbox-tab.test.tsx",
+   "tipo": "unit",
+   "linhas": 208,
+   "testa": [
+    "src/components/agents/detail/AgentSandboxTab.tsx",
+    "src/services/agentSandboxConfigService.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/test/agent-save-workspace.test.ts",
@@ -3839,6 +3849,7 @@
   "src/components/agent-builder/modules/ToolSuggestions.tsx": 1,
   "src/components/agents/A2ARegistry.tsx": 1,
   "src/components/agents/AgentCardViewer.tsx": 1,
+  "src/components/agents/detail/AgentSandboxTab.tsx": 1,
   "src/components/agents/wizard/RestoreFeedbackBanner.tsx": 1,
   "src/components/agents/wizard/draftStore.ts": 2,
   "src/components/agents/wizard/quickSteps/PromptContradictionAutoFixPanel.tsx": 1,
@@ -3996,6 +4007,7 @@
   "src/services/agentEvolutionService.ts": 4,
   "src/services/agentHandoffService.ts": 2,
   "src/services/agentRoutingService.ts": 1,
+  "src/services/agentSandboxConfigService.ts": 1,
   "src/services/agentsService.ts": 2,
   "src/services/approvalService.ts": 2,
   "src/services/automationTemplateService.ts": 3,
