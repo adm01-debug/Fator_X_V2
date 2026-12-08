@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 414,
+ "total": 415,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 397
+  "unit": 398
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 355
+   "arquivos": 356
   },
   {
    "padrao": "outro",
@@ -1727,6 +1727,15 @@
     "src/i18n/translations.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/test/invoke-with-retry.test.ts",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [
+    "src/lib/invokeWithRetry.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/kanbanService.test.ts",
@@ -3875,6 +3884,7 @@
   "src/lib/citationValidation.ts": 1,
   "src/lib/curationHighlight.ts": 1,
   "src/lib/frontmatter.ts": 1,
+  "src/lib/invokeWithRetry.ts": 1,
   "src/lib/llmPricing.ts": 1,
   "src/lib/mcp/mcpClient.ts": 1,
   "src/lib/mcp/mcpRegistry.ts": 1,

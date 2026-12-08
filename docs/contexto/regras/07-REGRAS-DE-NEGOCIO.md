@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ad63f9732` · branch `main` · 2026-12-08 14:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `631f09fbbc` · branch `main` · 2026-12-08 14:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4169,7 +4169,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4004 testes em 371 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4009 testes em 372 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4444,6 +4444,7 @@ _nenhum item encontrado_
 | `src/test/guardrails-ml-service.test.ts` | 5 | guardrailsMLService · checkInput returns guardrail response · checkOutput returns guardrail response · isTextSafe returns boolean … |
 | `src/test/health-alerts-service.test.ts` | 5 | healthAlertsService · checkOnce runs without error · getCurrentState returns state shape · start and stop manage polling … |
 | `src/test/hermes-nao-finge-existir.test.ts` | 5 | Hermes (etapa 105) · a URL default do Hermes tem um dono só: _shared/ai-provider.ts · a ausência do segredo deixa de ser silenciosa · o elo continua na cadeia quando o segredo existir … |
+| `src/test/invoke-with-retry.test.ts` | 5 | invokeWithRetry — retry só em erro transitório · devolve o primeiro resultado quando não há erro · repete em erro transitório e devolve o sucesso · não repete em erro permanente e propaga o último erro … |
 | `src/test/marketplace-cobranca-simulada.test.ts` | 5 | marketplace diz que a cobrança é simulada (etapa 182) · o selo existe e é exibido no histórico de compras · o selo acompanha o botão de compra de skill paga · o toast não afirma compra concluída … |
 | `src/test/memory-tiers.test.ts` | 5 | computeTier (Autograph) · pinned sempre retorna core · mapeia relevância aos 5 tiers · valores inválidos caem em archive … |
 | `src/test/middleware-pipeline-desligado.test.ts` | 5 | middlewarePipelineService desligado (etapa 189) · PROVA NEGATIVA: nada em produção consome o pipeline, só o barril exporta · o próprio service declara que não está ligado e por quê · o painel diz que é simulado e não importa o service … |
@@ -4472,8 +4473,7 @@ _nenhum item encontrado_
 | `src/components/slack/__tests__/SlackOnboardingWizard.test.tsx` | 4 | SlackOnboardingWizard · renderiza passo 1 por padrão · avança e volta entre passos · dispara verifyConnection no passo 3 |
 | `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
 | `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
-| `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
-| … +71 linhas — lista completa em `context.json` | | |
+| … +72 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

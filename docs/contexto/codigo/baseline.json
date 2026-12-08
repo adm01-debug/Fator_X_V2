@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2ad63f9732fa6469e77f5fac3d80ff917ab049d8",
+  "commit": "631f09fbbc5cd7282eaeb51a6e62a5babb053bb2",
   "branch": "main",
-  "data_commit": "2026-12-08T11:20:47-03:00",
+  "data_commit": "2026-12-08T11:28:59-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "631f09f",
+    "data": "2026-12-08",
+    "assunto": "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)"
+   },
    {
     "sha": "2ad63f9",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "d492670",
     "data": "2026-12-07",
     "assunto": "feat(dashboard): montar os widgets de orçamento e de anomalia de custo (#389)"
-   },
-   {
-    "sha": "befc7a6",
-    "data": "2026-12-07",
-    "assunto": "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)"
    }
   ],
-  "arquivos_mudados_7d": 829,
+  "arquivos_mudados_7d": 830,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 72
+    "mudancas": 71
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 58
+    "mudancas": 57
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 72
+    "mudancas": 71
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
     "mudancas": 6
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2331,
-  "arquivos_codigo": 1668,
-  "linhas_codigo": 361867,
+  "arquivos_total": 2332,
+  "arquivos_codigo": 1669,
+  "linhas_codigo": 361921,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 414,
+  "testes": 415,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -548,15 +548,15 @@
   },
   "src/services": {
    "arquivos": 176,
-   "linhas": 35881
+   "linhas": 35885
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 348,
-   "linhas": 44105
+   "arquivos": 349,
+   "linhas": 44155
   },
   "src/tests": {
    "arquivos": 2,

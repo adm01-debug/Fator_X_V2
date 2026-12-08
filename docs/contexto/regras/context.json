@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2ad63f9732fa6469e77f5fac3d80ff917ab049d8",
+  "sha": "631f09fbbc5cd7282eaeb51a6e62a5babb053bb2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 14:22 UTC",
-  "files_total": 2337,
-  "code_files": 2085,
-  "code_lines": 409525
+  "generated_at": "2026-12-08 14:30 UTC",
+  "files_total": 2338,
+  "code_files": 2086,
+  "code_lines": 409579
  },
  "version": "1.3.2",
- "facts_hash": "c5222d6a64048f9d",
+ "facts_hash": "4024f8e3c319a80d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 827,
+   ".ts": 828,
    ".tsx": 749,
    ".sql": 417,
    ".mjs": 80,
@@ -58540,7 +58540,6 @@
      "cost-calculator",
      "cron-executor",
      "datahub-mcp-server",
-     "datahub-query",
      "eval-judge",
      "health-check",
      "hf-autotrain",
@@ -58574,7 +58573,7 @@
      "vault_read_credential",
      "vault_update_credential"
     ],
-    "deps_count": 124
+    "deps_count": 125
    },
    {
     "path": "",
@@ -59157,7 +59156,7 @@
      "nlp-pipeline"
     ],
     "rpc_transitive": [],
-    "deps_count": 51
+    "deps_count": 52
    },
    {
     "path": "",
@@ -67024,7 +67023,7 @@
   {
    "module": "src/services",
    "files": 176,
-   "lines": 35881,
+   "lines": 35885,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67413,8 +67412,8 @@
   },
   {
    "module": "src/test",
-   "files": 348,
-   "lines": 44105,
+   "files": 349,
+   "lines": 44155,
    "tables": [
     "chunks",
     "documents",
@@ -73021,8 +73020,7 @@
     "src/components/datahub/HibernatedDatabasesPanel.tsx",
     "src/components/datahub/InlineEditCell.tsx",
     "src/components/datahub/RecordDetail.tsx",
-    "src/components/datahub/RecordSubComponents.tsx",
-    "src/services/datahubService.ts"
+    "src/components/datahub/RecordSubComponents.tsx"
    ],
    "doc-parse": [
     "src/services/documentIngestionService.ts"
@@ -117949,6 +117947,26 @@
    {
     "file": "src/test/i18n.test.ts",
     "name": "interpolation placeholders are paired across locales"
+   },
+   {
+    "file": "src/test/invoke-with-retry.test.ts",
+    "name": "invokeWithRetry — retry só em erro transitório"
+   },
+   {
+    "file": "src/test/invoke-with-retry.test.ts",
+    "name": "devolve o primeiro resultado quando não há erro"
+   },
+   {
+    "file": "src/test/invoke-with-retry.test.ts",
+    "name": "repete em erro transitório e devolve o sucesso"
+   },
+   {
+    "file": "src/test/invoke-with-retry.test.ts",
+    "name": "não repete em erro permanente e propaga o último erro"
+   },
+   {
+    "file": "src/test/invoke-with-retry.test.ts",
+    "name": "esgota as tentativas e devolve o último erro transitório"
    },
    {
     "file": "src/test/kanbanService.test.ts",
@@ -187393,7 +187411,7 @@
   },
   "src/services/datahubService.ts": {
    "path": "src/services/datahubService.ts",
-   "lines": 330,
+   "lines": 334,
    "exports": [
     "function streamInvoke",
     "function queryEntity",
@@ -187412,8 +187430,7 @@
     "function invokeDatahubMCPTool"
    ],
    "invokes": [
-    "datahub-mcp-server",
-    "datahub-query"
+    "datahub-mcp-server"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -198685,6 +198702,18 @@
     "has at least 200 keys per locale (T14.2 expansion)",
     "covers all major namespaces",
     "interpolation placeholders are paired across locales"
+   ]
+  },
+  "src/test/invoke-with-retry.test.ts": {
+   "path": "src/test/invoke-with-retry.test.ts",
+   "lines": 50,
+   "is_test": true,
+   "tests": [
+    "invokeWithRetry — retry só em erro transitório",
+    "devolve o primeiro resultado quando não há erro",
+    "repete em erro transitório e devolve o sucesso",
+    "não repete em erro permanente e propaga o último erro",
+    "esgota as tentativas e devolve o último erro transitório"
    ]
   },
   "src/test/kanbanService.test.ts": {
@@ -215656,10 +215685,20 @@
   }
  },
  "git": {
-  "sha": "2ad63f9732fa6469e77f5fac3d80ff917ab049d8",
+  "sha": "631f09fbbc5cd7282eaeb51a6e62a5babb053bb2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "631f09f",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)",
+    "files": [
+     "src/services/datahubService.ts",
+     "src/test/invoke-with-retry.test.ts"
+    ]
+   },
    {
     "sha": "2ad63f9",
     "date": "2026-12-08",
@@ -216029,16 +216068,6 @@
      "src/components/agent-builder/modules/RAGModule.tsx",
      "src/components/agent-builder/modules/ToolsModule.tsx"
     ]
-   },
-   {
-    "sha": "3c6a6ba",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(ci): falha do deploy de edges nomeia token invalido em vez de deploy (#364)",
-    "files": [
-     ".github/workflows/edge-deploy.yml",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216071,14 +216100,6 @@
     2
    ],
    [
-    ".github/workflows/edge-deploy.yml",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
-    2
-   ],
-   [
     "src/components/crm/DealsTable.tsx",
     2
    ],
@@ -216105,6 +216126,14 @@
    [
     "src/components/sandbox/SandboxSecurityTab.tsx",
     2
+   ],
+   [
+    "src/services/datahubService.ts",
+    1
+   ],
+   [
+    "src/test/invoke-with-retry.test.ts",
+    1
    ],
    [
     "src/components/datahub/CreateRecordDialog.tsx",

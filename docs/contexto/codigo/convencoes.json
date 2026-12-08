@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (355)",
+   "co-localizado (*.test) (356)",
    "outro (39)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)",
    "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)",
    "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)",
    "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)",
-   "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)",
-   "chore: inventario do estado real [auto] (#403)"
+   "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -6523,6 +6523,7 @@
   "src/services/datahubService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/invokeWithRetry.ts",
    "src/lib/logger.ts"
   ],
   "src/services/deploymentsService.ts": [

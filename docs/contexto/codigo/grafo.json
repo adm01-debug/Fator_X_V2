@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1254,
- "arestas": 5522,
+ "arestas": 5523,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -217,7 +217,6 @@
   "src/data/curatedSkills.ts",
   "src/hooks/useRetryAction.ts",
   "src/integrations/supabase/types.extended.ts",
-  "src/lib/invokeWithRetry.ts",
   "src/services/skillsSimulationService.ts",
   "src/stores/index.ts",
   "supabase/functions/llm-gateway/telemetria_test.ts",

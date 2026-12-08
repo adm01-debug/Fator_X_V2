@@ -1610,7 +1610,7 @@
     "system",
     "user"
    ],
-   "arquivos_puxados": 128
+   "arquivos_puxados": 129
   },
   {
    "protegida": false,
@@ -2922,7 +2922,7 @@
     "support",
     "viewer"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 53
   },
   {
    "protegida": false,
