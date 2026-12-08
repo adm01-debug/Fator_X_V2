@@ -3380,7 +3380,7 @@
   {
    "arquivo": "src/test/traces-e-workflows-janela.test.tsx",
    "tipo": "unit",
-   "linhas": 175,
+   "linhas": 179,
    "testa": [
     "src/pages/AgentWorkflowsPage.tsx",
     "src/pages/TracesTimelinePage.tsx"

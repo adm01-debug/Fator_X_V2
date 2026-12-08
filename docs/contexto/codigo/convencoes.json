@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(testes): tira o teste da janela de traces do limite de 20s (#426)",
    "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)",
    "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)",
    "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)",
-   "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)",
-   "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)"
+   "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

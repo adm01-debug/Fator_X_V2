@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "24632ecb9bf29b13552f7d2b86db73a50e84e573",
+  "sha": "464e36a7c756e94c1de11920b7383769976af0a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 21:46 UTC",
+  "generated_at": "2026-12-08 22:59 UTC",
   "files_total": 2351,
   "code_files": 2095,
-  "code_lines": 410975
+  "code_lines": 410979
  },
  "version": "1.3.2",
- "facts_hash": "43e3977f445754f1",
+ "facts_hash": "0c8ad820d77b0303",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67544,7 +67544,7 @@
   {
    "module": "src/test",
    "files": 354,
-   "lines": 44893,
+   "lines": 44897,
    "tables": [
     "chunks",
     "documents",
@@ -203167,7 +203167,7 @@
   },
   "src/test/traces-e-workflows-janela.test.tsx": {
    "path": "src/test/traces-e-workflows-janela.test.tsx",
-   "lines": 175,
+   "lines": 179,
    "is_test": true,
    "tests": [
     "TracesTimelinePage - janela expansível",
@@ -216325,10 +216325,19 @@
   }
  },
  "git": {
-  "sha": "24632ecb9bf29b13552f7d2b86db73a50e84e573",
+  "sha": "464e36a7c756e94c1de11920b7383769976af0a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "464e36a",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(testes): tira o teste da janela de traces do limite de 20s (#426)",
+    "files": [
+     "src/test/traces-e-workflows-janela.test.tsx"
+    ]
+   },
    {
     "sha": "24632ec",
     "date": "2026-12-08",
@@ -216658,31 +216667,6 @@
      "src/services/crmService.ts",
      "src/test/crm-service.test.ts"
     ]
-   },
-   {
-    "sha": "42f0d89",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/agents/detail/AgentRichMetrics.tsx",
-     "src/components/agents/detail/kpiInsights.ts",
-     "src/components/agents/detail/restoreValidation.ts",
-     "src/components/agents/wizard/draftStore.ts",
-     "src/components/knowledge/DocOcrDialog.tsx",
-     "src/components/tools/ImageAnalysisDialog.tsx",
-     "src/components/tools/mockup/MockupShared.tsx",
-     "src/components/tools/mockup/safePreview.ts",
-     "src/components/workflows/StepComparePanel.tsx",
-     "src/components/workflows/WorkflowTimeTravelPanel.tsx",
-     "src/lib/mcp/mcpRegistry.ts",
-     "src/lib/normalize.ts",
-     "src/lib/promptAutoFixers.ts",
-     "src/lib/skills/promptAuditArtifact.ts",
-     "src/lib/validations/promptSanitizer.ts",
-     "src/lib/workflows/exportTimeTravelReport.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216707,6 +216691,10 @@
     3
    ],
    [
+    "src/test/traces-e-workflows-janela.test.tsx",
+    2
+   ],
+   [
     "scripts/components-orphans.d.mts",
     2
    ],
@@ -216716,10 +216704,6 @@
    ],
    [
     "src/test/architecture-components-orphans.test.ts",
-    2
-   ],
-   [
-    ".impeccable/hook.cache.json",
     2
    ],
    [
@@ -216736,14 +216720,6 @@
    ],
    [
     "src/pages/CrmPage.tsx",
-    2
-   ],
-   [
-    "src/lib/promptAutoFixers.ts",
-    2
-   ],
-   [
-    "src/lib/validations/promptSanitizer.ts",
     2
    ],
    [
@@ -216764,6 +216740,14 @@
    ],
    [
     "src/pages/AgentDetailPage.tsx",
+    1
+   ],
+   [
+    "src/services/agentSandboxConfigService.ts",
+    1
+   ],
+   [
+    "src/test/agent-sandbox-tab.test.tsx",
     1
    ]
   ]
