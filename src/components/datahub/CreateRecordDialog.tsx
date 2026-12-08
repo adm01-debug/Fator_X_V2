@@ -9,13 +9,14 @@ import {
 import { Loader2, Plus, CheckCircle2 } from "lucide-react";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { toast } from "sonner";
+import { isValidCPF, isValidCNPJ } from "@/lib/validations/brazilianDocuments";
 
 /* ── Field definitions per entity for creation forms ── */
 
 interface FormField {
   key: string;
   label: string;
-  type: 'text' | 'select' | 'boolean' | 'number';
+  type: 'text' | 'select' | 'boolean' | 'number' | 'cpf' | 'cnpj';
   required?: boolean;
   placeholder?: string;
   options?: { label: string; value: string }[];
@@ -26,7 +27,7 @@ const ENTITY_CREATE_FIELDS: Record<string, FormField[]> = {
   cliente: [
     { key: 'razao_social', label: 'Razão Social', type: 'text', required: true, placeholder: 'Ex: Empresa ABC Ltda' },
     { key: 'nome_fantasia', label: 'Nome Fantasia', type: 'text', placeholder: 'Ex: ABC' },
-    { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: '00.000.000/0000-00' },
+    { key: 'cnpj', label: 'CNPJ', type: 'cnpj', placeholder: '00.000.000/0000-00' },
     { key: 'inscricao_estadual', label: 'Inscrição Estadual', type: 'text', placeholder: 'IE' },
     { key: 'status', label: 'Status', type: 'select', options: [
       { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
@@ -35,7 +36,7 @@ const ENTITY_CREATE_FIELDS: Record<string, FormField[]> = {
   fornecedor: [
     { key: 'razao_social', label: 'Razão Social', type: 'text', required: true, placeholder: 'Ex: Fornecedor XYZ' },
     { key: 'nome_fantasia', label: 'Nome Fantasia', type: 'text', placeholder: 'Ex: XYZ' },
-    { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: '00.000.000/0000-00' },
+    { key: 'cnpj', label: 'CNPJ', type: 'cnpj', placeholder: '00.000.000/0000-00' },
     { key: 'status', label: 'Status', type: 'select', options: [
       { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
     ], defaultValue: 'ativo' },
@@ -43,7 +44,7 @@ const ENTITY_CREATE_FIELDS: Record<string, FormField[]> = {
   transportadora: [
     { key: 'razao_social', label: 'Razão Social', type: 'text', required: true, placeholder: 'Ex: Transportes Rápidos' },
     { key: 'nome_fantasia', label: 'Nome Fantasia', type: 'text', placeholder: 'Ex: TR' },
-    { key: 'cnpj', label: 'CNPJ', type: 'text', placeholder: '00.000.000/0000-00' },
+    { key: 'cnpj', label: 'CNPJ', type: 'cnpj', placeholder: '00.000.000/0000-00' },
     { key: 'status', label: 'Status', type: 'select', options: [
       { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
     ], defaultValue: 'ativo' },
@@ -97,7 +98,22 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
     setValues(prev => ({ ...prev, [key]: val }));
   };
 
-  const isValid = fields.filter(f => f.required).every(f => values[f.key]?.trim());
+  const valorInvalido = (field: FormField): string | null => {
+    const valor = values[field.key]?.trim();
+    if (!valor) return null;
+    if (field.type === 'cnpj' && !isValidCNPJ(valor)) return 'CNPJ inválido';
+    if (field.type === 'cpf' && !isValidCPF(valor)) return 'CPF inválido';
+    return null;
+  };
+
+  const errors: Record<string, string> = {};
+  for (const field of fields) {
+    const erro = valorInvalido(field);
+    if (erro) errors[field.key] = erro;
+  }
+
+  const isValid = fields.filter(f => f.required).every(f => values[f.key]?.trim())
+    && Object.keys(errors).length === 0;
 
   const handleCreate = async () => {
     if (!isValid) return;
@@ -183,12 +199,18 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
                   </SelectContent>
                 </Select>
               ) : (
-                <Input
-                  placeholder={field.placeholder}
-                  value={values[field.key] ?? ''}
-                  onChange={e => updateField(field.key, e.target.value)}
-                  type={field.type === 'number' ? 'number' : 'text'}
-                />
+                <>
+                  <Input
+                    placeholder={field.placeholder}
+                    value={values[field.key] ?? ''}
+                    onChange={e => updateField(field.key, e.target.value)}
+                    type={field.type === 'number' ? 'number' : 'text'}
+                    aria-invalid={errors[field.key] ? true : undefined}
+                  />
+                  {errors[field.key] && (
+                    <p className="text-meta text-destructive">{errors[field.key]}</p>
+                  )}
+                </>
               )}
             </div>
           ))}
