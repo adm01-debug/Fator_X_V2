@@ -7,6 +7,28 @@ import { useStreamingResponse } from '@/hooks/useStreamingResponse';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Send, Square, Zap, Clock, Hash } from 'lucide-react';
+import { GenerativeUI } from '@/components/shared/GenerativeUI';
+import { parseWidgets } from '@/lib/a2ui';
+
+function AssistantContent({
+  content,
+  onAction,
+}: {
+  content: string;
+  onAction: (action: string, data: Record<string, unknown>) => void;
+}) {
+  const { text, widgets } = parseWidgets(content);
+  return (
+    <>
+      {text && <span className="whitespace-pre-wrap">{text}</span>}
+      {widgets.length > 0 && (
+        <div className="mt-2">
+          <GenerativeUI widgets={widgets} onAction={onAction} />
+        </div>
+      )}
+    </>
+  );
+}
 
 interface StreamingChatProps {
   endpoint: string;
@@ -25,10 +47,9 @@ export function StreamingChat({ endpoint, placeholder = 'Digite sua mensagem...'
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [text, messages]);
 
-  async function handleSend() {
-    if (!input.trim() || isStreaming) return;
-    const userMsg = input.trim();
-    setInput('');
+  async function sendMessage(texto: string) {
+    if (!texto.trim() || isStreaming) return;
+    const userMsg = texto.trim();
     setMessages(prev => [...prev, { role: 'user', content: userMsg }]);
 
     const body = buildBody ? buildBody(userMsg) : { messages: [...messages, { role: 'user', content: userMsg }] };
@@ -41,6 +62,17 @@ export function StreamingChat({ endpoint, placeholder = 'Digite sua mensagem...'
     });
   }
 
+  async function handleSend() {
+    if (!input.trim()) return;
+    const userMsg = input.trim();
+    setInput('');
+    await sendMessage(userMsg);
+  }
+
+  function handleWidgetAction(action: string, data: Record<string, unknown>) {
+    void sendMessage(`[acao] ${action} ${JSON.stringify(data)}`);
+  }
+
   return (
     <div className={`flex flex-col h-full bg-background rounded-xl border border-border ${className}`}>
       {/* Messages */}
@@ -50,7 +82,11 @@ export function StreamingChat({ endpoint, placeholder = 'Digite sua mensagem...'
             <div className={`max-w-[80%] rounded-lg px-3 py-2 text-body-sm ${
               msg.role === 'user' ? 'bg-primary/20 text-foreground' : 'bg-muted text-foreground'
             }`}>
-              {msg.content}
+              {msg.role === 'assistant' ? (
+                <AssistantContent content={msg.content} onAction={handleWidgetAction} />
+              ) : (
+                msg.content
+              )}
             </div>
           </div>
         ))}
