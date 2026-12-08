@@ -30,3 +30,21 @@ como consumidor (componente que so o teste importa nao chegou ao produto).
 Nenhum dos 22 e trabalho parcial inacabado. Os 4 primeiros grupos de duplicata tem sucessor vivo
 no produto; `SandboxExecutionPanel` e o unico que representa feature nao entregue, e ela depende de
 decisao de arquitetura (tabela propria) antes de virar tela.
+
+## Orfaos fora da UI (hooks, lib, utils, config, services)
+
+O mesmo medidor roda em `src/hooks`, `src/lib`, `src/utils`, `src/config` e `src/services`
+(`medirOrfaosNaoUi`), com baseline proprio em `components-orphans-baseline.json` → `naoUi`.
+
+**Grau 1: 6 arquivos / 440 linhas.** Medido em 08/12/2026, depois de `brazilianDocuments.ts` e
+`invokeWithRetry.ts` ganharem consumidor (PRs #416 e #417) — os dois eram orfaos e foram ligados.
+
+| Arquivo | Linhas | Veredito | Evidencia |
+|---|---:|---|---|
+| `hooks/useRetryAction.ts` | 115 | manter — redundante com o motor vivo | embrulha `executeWithCircuitBreaker`/`executeWithRetry` de `retryEngineService` para uso em componente, mas `RetryEnginePanel.tsx` exibe presets e `useAutomation.ts` le os breakers direto. Retry de edge agora passa por `invokeWithRetry` (ligado nas leituras do DataHub). Nao apagar: e a unica ponte pronta entre o motor e um componente com toast/loading |
+| `config/env.ts` | 47 | manter — contradiz o desenho de degradacao | `validateEnv()` lanca se faltar `VITE_SUPABASE_URL`/`PUBLISHABLE_KEY`, mas `client.ts:8` expoe `isSupabaseConfigured` e `AuthContext.tsx:38` usa esse booleano para rodar sem Supabase. Ligar `env` no bootstrap quebraria esse modo |
+| `config/auto-facts.ts` | 65 | manter — depende de fonte que nao existe no app | 15 fatos de `config_regras_negocio` com placeholder `{value}` e 6 queries; nenhum endpoint resolve `{value}`, entao montar aba agora exibiria template ou numero hardcoded — o mesmo defeito ja removido em `RealtimeVectorCharts.tsx` |
+| `config/huggingface.ts` | 173 | manter — config de referencia | ids e timeouts das 26 integracoes HF; `supabase/functions/image-analysis/index.ts:58` repete `Falconsai/nsfw_image_detection` em vez de importar. Consolidar exige mexer em edge functions — pendencia registrada, nao refatoracao oportunista |
+| `config/huggingface-models.ts` | 32 | manter — catalogo de referencia | tabela de 13 modelos com custo por 1M (tier, contexto, capabilities); `BrainModule.tsx:16` tem lista propria (`id`/`title`) que nao usa esses campos. Nao ha UI parcial esperando por ele |
+| `services/skillsSimulationService.ts` | 8 | manter — barril legado | `export *` de `@/lib/skills/skillsSimulation`, que tem consumidor real (`SkillSimulationPanel.tsx:23`); o docstring diz "para os consumidores que ja importavam daqui", e hoje nenhum importa. Remover seria churn |
+
