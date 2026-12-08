@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
@@ -32,19 +33,22 @@ export default function LlmCostByCallerPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState<'7d' | '30d' | '90d'>('30d');
+  const [rowLimit, setRowLimit] = useState(1000);
+  const [totalRows, setTotalRows] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setLoading(true);
       const since = new Date(Date.now() - RANGES[range] * 86400_000).toISOString();
-      const { data, error } = await supabaseExternal
+      const { data, error, count } = await supabaseExternal
         .from('llm_cost_by_caller' as never)
-        .select('*')
+        .select('*', { count: 'exact' })
         .gte('day', since)
         .order('cost_usd', { ascending: false })
-        .limit(1000);
+        .limit(rowLimit);
       if (cancelled) return;
+      setTotalRows(count ?? 0);
       if (error) {
         toast.error('Falha ao carregar custos por chamador', { description: error.message });
         setRows([]);
@@ -54,7 +58,7 @@ export default function LlmCostByCallerPage() {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [range]);
+  }, [range, rowLimit]);
 
   const byCaller = useMemo(() => {
     const map = new Map<string, { calls: number; tokens: number; cost: number }>();
@@ -102,6 +106,16 @@ export default function LlmCostByCallerPage() {
       <Card>
         <CardHeader><CardTitle>Ranking por função chamadora</CardTitle></CardHeader>
         <CardContent>
+          <JanelaAviso
+            carregados={rows.length}
+            total={totalRows}
+            passo={1000}
+            onMais={() => setRowLimit((l) => l + 1000)}
+            loading={loading}
+          >
+            Mostrando as {rows.length} linhas mais caras de {totalRows} — os totais e o
+            ranking do período cobrem só essas linhas.
+          </JanelaAviso>
           {loading ? (
             <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
           ) : byCaller.length === 0 ? (
