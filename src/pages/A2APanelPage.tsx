@@ -2,18 +2,19 @@
  * A2A Panel — Registro global de agentes A2A, cartões de identidade
  * e visualizador de handoffs de workflow em um só lugar.
  */
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Network, Globe, GitBranch, Copy, Loader2, Bot } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { A2ARegistry } from "@/components/agents/A2ARegistry";
-import { AgentCardViewer } from "@/components/agents/AgentCardViewer";
-import { WorkflowHandoffVisualizer } from "@/components/workflows/WorkflowHandoffVisualizer";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Network, Globe, GitBranch, Copy, Loader2, Bot } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { A2ARegistry } from '@/components/agents/A2ARegistry';
+import { AgentCardViewer } from '@/components/agents/AgentCardViewer';
+import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface AgentRow {
   id: string;
@@ -23,20 +24,25 @@ interface AgentRow {
 }
 
 export default function A2APanelPage() {
-  const [tab, setTab] = useState("registry");
+  const [tab, setTab] = useState('registry');
 
-  const { data: agents = [], isLoading } = useQuery<AgentRow[]>({
-    queryKey: ["agents_for_a2a"],
+  const [agentLimit, setAgentLimit] = useState(50);
+
+  const { data: agentsPage, isLoading } = useQuery<{ rows: AgentRow[]; total: number }>({
+    queryKey: ['agents_for_a2a', agentLimit],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("agents")
-        .select("id, name, mission, status")
-        .order("created_at", { ascending: false })
-        .limit(50);
+      const { data, error, count } = await supabase
+        .from('agents')
+        .select('id, name, mission, status', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .limit(agentLimit);
       if (error) throw error;
-      return (data ?? []) as AgentRow[];
+      return { rows: (data ?? []) as AgentRow[], total: count ?? 0 };
     },
   });
+
+  const agents = agentsPage?.rows ?? [];
+  const agentTotal = agentsPage?.total ?? 0;
 
   const wellKnownUrl = `${window.location.origin}/.well-known/agent-card.json`;
 
@@ -51,15 +57,19 @@ export default function A2APanelPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Globe className="h-5 w-5 text-primary shrink-0" />
           <div className="flex-1 min-w-[200px]">
-            <p className="text-body-sm font-bold text-foreground">Endpoint público de descoberta A2A</p>
-            <code className="text-meta font-mono text-muted-foreground break-all">{wellKnownUrl}</code>
+            <p className="text-body-sm font-bold text-foreground">
+              Endpoint público de descoberta A2A
+            </p>
+            <code className="text-meta font-mono text-muted-foreground break-all">
+              {wellKnownUrl}
+            </code>
           </div>
           <Button
             size="sm"
             variant="outline"
             onClick={() => {
               navigator.clipboard.writeText(wellKnownUrl);
-              toast.success("URL copiada");
+              toast.success('URL copiada');
             }}
           >
             <Copy className="h-4 w-4 mr-2" /> Copiar
@@ -85,38 +95,53 @@ export default function A2APanelPage() {
         </TabsContent>
 
         <TabsContent value="cards" className="mt-6">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : agents.length === 0 ? (
-            <Card className="p-10 text-center">
-              <Network className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-body font-bold text-foreground">Nenhum agente cadastrado</p>
-              <p className="text-body-sm text-muted-foreground">Crie um agente para gerar seu Agent Card A2A.</p>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {agents.map((agent) => (
-                <Card key={agent.id} className="hover:border-primary/40 transition-colors">
-                  <CardContent className="p-5 space-y-3">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                        <Bot className="h-5 w-5 text-primary" />
+          <div className="space-y-4">
+            <JanelaAviso
+              carregados={agents.length}
+              total={agentTotal}
+              passo={50}
+              onMais={() => setAgentLimit((l) => l + 50)}
+              loading={isLoading}
+            >
+              Mostrando os {agents.length} agentes mais recentes de {agentTotal}.
+            </JanelaAviso>
+            {isLoading ? (
+              <div className="flex items-center justify-center py-16">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              </div>
+            ) : agents.length === 0 ? (
+              <Card className="p-10 text-center">
+                <Network className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+                <p className="text-body font-bold text-foreground">Nenhum agente cadastrado</p>
+                <p className="text-body-sm text-muted-foreground">
+                  Crie um agente para gerar seu Agent Card A2A.
+                </p>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {agents.map((agent) => (
+                  <Card key={agent.id} className="hover:border-primary/40 transition-colors">
+                    <CardContent className="p-5 space-y-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                          <Bot className="h-5 w-5 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-body font-bold text-foreground truncate">
+                            {agent.name}
+                          </p>
+                          <p className="text-meta text-muted-foreground line-clamp-2">
+                            {agent.mission || 'Sem missão definida'}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-body font-bold text-foreground truncate">{agent.name}</p>
-                        <p className="text-meta text-muted-foreground line-clamp-2">
-                          {agent.mission || "Sem missão definida"}
-                        </p>
-                      </div>
-                    </div>
-                    <AgentCardViewer agentId={agent.id} agentName={agent.name} />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+                      <AgentCardViewer agentId={agent.id} agentName={agent.name} />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
         </TabsContent>
 
         <TabsContent value="handoffs" className="mt-6">
