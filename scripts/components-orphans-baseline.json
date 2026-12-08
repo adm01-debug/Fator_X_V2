@@ -1,6 +1,6 @@
 {
   "_doc": "Grau 1 = arquivo de src/components ou src/pages sem consumidor de producao. Ver scripts/components-orphans.mjs. Baixar o baseline a cada limpeza; subir nao e caminho.",
-  "grau1": 22,
+  "grau1": 21,
   "grau1Arquivos": [
     "src/components/agents/detail/SLOPanel.tsx",
     "src/components/agents/wizard/WizardStepComponents.tsx",
@@ -21,7 +21,6 @@
     "src/components/ui/navigation-menu.tsx",
     "src/components/ui/pagination.tsx",
     "src/components/ui/resizable.tsx",
-    "src/components/workflows/SandboxExecutionPanel.tsx",
     "src/components/workflows/WorkflowScheduler.tsx",
     "src/pages/Index.tsx"
   ],

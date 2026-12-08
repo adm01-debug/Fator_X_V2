@@ -30,6 +30,7 @@ import {
 import { VersionDiffDialog } from '@/components/agents/VersionDiffDialog';
 import { AgentCardViewer } from '@/components/agents/AgentCardViewer';
 import { AgentRichMetrics } from '@/components/agents/detail/AgentRichMetrics';
+import { AgentSandboxTab } from '@/components/agents/detail/AgentSandboxTab';
 import { SimulationResultDialog } from '@/components/agents/detail/SimulationResultDialog';
 import { SavedTestRunsPanel } from '@/components/agents/detail/SavedTestRunsPanel';
 import { RestoreDiffPreview } from '@/components/agents/detail/RestoreDiffPreview';
@@ -267,6 +268,7 @@ export default function AgentDetailPage() {
 
       {/* Agent Metrics — rich panel with charts, SLO and daily history */}
       <AgentRichMetrics agentId={id!} agentName={agent.name} days={14} />
+      <AgentSandboxTab agentId={id!} agentName={agent.name} />
       <SavedTestRunsPanel agentId={id!} agentName={agent.name} />
       <VersionHistory agentId={id!} />
 
