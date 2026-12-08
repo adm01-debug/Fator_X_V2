@@ -8,6 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { JanelaAviso } from "@/components/shared/JanelaAviso";
 import { RefreshCw, CheckCircle2, XCircle, Clock, Activity, Info } from "lucide-react";
 import { PartitionHealthCard } from "@/components/system/PartitionHealthCard";
 import { formatDistanceToNow } from "date-fns";
@@ -98,58 +99,59 @@ const timeAgo = (iso: string | null) =>
   iso ? formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR }) : "—";
 
 export default function SystemJobsPage() {
+  const [limites, setLimites] = useState({ retention: 50, automation: 50, pgnet: 50, entity: 50 });
   const retention = useQuery({
-    queryKey: ["system-jobs", "retention"],
+    queryKey: ["system-jobs", "retention", limites.retention],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("retention_job_runs" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .order("started_at", { ascending: false })
-        .limit(50);
+        .limit(limites.retention);
       if (error) throw error;
-      return (data ?? []) as unknown as RetentionRun[];
+      return { rows: (data ?? []) as unknown as RetentionRun[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const automation = useQuery({
-    queryKey: ["system-jobs", "automation"],
+    queryKey: ["system-jobs", "automation", limites.automation],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("automation_logs" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(limites.automation);
       if (error) throw error;
-      return (data ?? []) as unknown as AutomationLog[];
+      return { rows: (data ?? []) as unknown as AutomationLog[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const pgnet = useQuery({
-    queryKey: ["system-jobs", "pgnet"],
+    queryKey: ["system-jobs", "pgnet", limites.pgnet],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("pg_net_smoke_runs" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .order("run_at", { ascending: false })
-        .limit(50);
+        .limit(limites.pgnet);
       if (error) throw error;
-      return (data ?? []) as unknown as PgNetRun[];
+      return { rows: (data ?? []) as unknown as PgNetRun[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const entity = useQuery({
-    queryKey: ["system-jobs", "entity"],
+    queryKey: ["system-jobs", "entity", limites.entity],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("entity_resolution_logs" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(limites.entity);
       if (error) throw error;
-      return (data ?? []) as unknown as EntityLog[];
+      return { rows: (data ?? []) as unknown as EntityLog[], total: count ?? 0 };
     },
     refetchInterval: 60_000,
   });
@@ -217,10 +219,14 @@ export default function SystemJobsPage() {
     </Card>
   );
 
-  const retentionRuns = retention.data ?? [];
-  const automationRuns = automation.data ?? [];
-  const pgnetRuns = pgnet.data ?? [];
-  const entityRuns = entity.data ?? [];
+  const retentionRuns = retention.data?.rows ?? [];
+  const automationRuns = automation.data?.rows ?? [];
+  const pgnetRuns = pgnet.data?.rows ?? [];
+  const entityRuns = entity.data?.rows ?? [];
+  const retentionTotal = retention.data?.total ?? 0;
+  const automationTotal = automation.data?.total ?? 0;
+  const pgnetTotal = pgnet.data?.total ?? 0;
+  const entityTotal = entity.data?.total ?? 0;
 
   const retentionFails = retentionRuns.filter((r) =>
     (r.status ?? "").toLowerCase().includes("fail")
@@ -371,6 +377,15 @@ export default function SystemJobsPage() {
               <CardTitle>Execuções de retenção</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={retentionRuns.length}
+                total={retentionTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, retention: l.retention + 50 }))}
+                loading={retention.isLoading}
+              >
+                Mostrando as {retentionRuns.length} execuções mais recentes de {retentionTotal}.
+              </JanelaAviso>
               {retention.isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -422,6 +437,15 @@ export default function SystemJobsPage() {
               <CardTitle>Execuções de automações</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={automationRuns.length}
+                total={automationTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, automation: l.automation + 50 }))}
+                loading={automation.isLoading}
+              >
+                Mostrando as {automationRuns.length} execuções mais recentes de {automationTotal}.
+              </JanelaAviso>
               {automation.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : automationRuns.length === 0 ? (
@@ -480,6 +504,15 @@ export default function SystemJobsPage() {
               </Button>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={pgnetRuns.length}
+                total={pgnetTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, pgnet: l.pgnet + 50 }))}
+                loading={pgnet.isLoading}
+              >
+                Mostrando as {pgnetRuns.length} execuções mais recentes de {pgnetTotal}.
+              </JanelaAviso>
               {pgnet.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : pgnetRuns.length === 0 ? (
@@ -544,6 +577,15 @@ export default function SystemJobsPage() {
               <CardTitle>Resoluções de entidade</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={entityRuns.length}
+                total={entityTotal}
+                passo={50}
+                onMais={() => setLimites((l) => ({ ...l, entity: l.entity + 50 }))}
+                loading={entity.isLoading}
+              >
+                Mostrando as {entityRuns.length} resoluções mais recentes de {entityTotal}.
+              </JanelaAviso>
               {entity.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : entityRuns.length === 0 ? (

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { JanelaAviso } from "@/components/shared/JanelaAviso";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -46,6 +47,8 @@ export default function ReplayForkPage() {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [snapLimit, setSnapLimit] = useState(500);
+  const [snapTotal, setSnapTotal] = useState(0);
 
   const [forks, setForks] = useState<ReplayFork[]>([]);
   const [forksLoading, setForksLoading] = useState(true);
@@ -58,13 +61,14 @@ export default function ReplayForkPage() {
 
   const loadSnapshots = useCallback(async () => {
     try {
-      const { data, error } = await supabaseExternal
+      const { data, error, count } = await supabaseExternal
         .from("forensic_snapshots")
-        .select("id,agent_id,execution_id,step_index,decision_type,decision_rationale,state_before,state_after,input_hash,output_hash,chain_hash,previous_hash,created_at")
+        .select("id,agent_id,execution_id,step_index,decision_type,decision_rationale,state_before,state_after,input_hash,output_hash,chain_hash,previous_hash,created_at", { count: "exact" })
         .order("created_at", { ascending: false })
-        .limit(500);
+        .limit(snapLimit);
       if (error) throw error;
       const all = (data as Snapshot[]) || [];
+      setSnapTotal(count ?? 0);
       setSnapshots(all);
       const byExec = new Map<string, { id: string; agent_id: string; count: number; start: string }>();
       for (const s of all) {
@@ -78,7 +82,7 @@ export default function ReplayForkPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [snapLimit]);
 
   const loadForks = useCallback(async () => {
     setForksLoading(true);
@@ -202,6 +206,18 @@ export default function ReplayForkPage() {
         {/* LEFT: executions list */}
         <Card>
           <CardHeader className="pb-3"><CardTitle className="text-body-sm flex items-center gap-2"><Layers className="h-4 w-4" />Execuções</CardTitle></CardHeader>
+          <div className="px-4">
+            <JanelaAviso
+              carregados={snapshots.length}
+              total={snapTotal}
+              passo={500}
+              onMais={() => setSnapLimit((l) => l + 500)}
+              loading={loading}
+            >
+              A lista vem dos {snapshots.length} snapshots mais recentes de {snapTotal} —
+              execuções mais antigas podem não aparecer.
+            </JanelaAviso>
+          </div>
           <CardContent className="p-0">
             <ScrollArea className="h-[640px]">
               {loading && <div className="p-4 text-body-sm text-muted-foreground">Carregando...</div>}

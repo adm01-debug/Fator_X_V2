@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { JanelaAviso } from "@/components/shared/JanelaAviso";
 import { A2ARegistry } from "@/components/agents/A2ARegistry";
 import { AgentCardViewer } from "@/components/agents/AgentCardViewer";
 import { WorkflowHandoffVisualizer } from "@/components/workflows/WorkflowHandoffVisualizer";
@@ -25,18 +26,23 @@ interface AgentRow {
 export default function A2APanelPage() {
   const [tab, setTab] = useState("registry");
 
-  const { data: agents = [], isLoading } = useQuery<AgentRow[]>({
-    queryKey: ["agents_for_a2a"],
+  const [agentLimit, setAgentLimit] = useState(50);
+
+  const { data: agentsPage, isLoading } = useQuery<{ rows: AgentRow[]; total: number }>({
+    queryKey: ["agents_for_a2a", agentLimit],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("agents")
-        .select("id, name, mission, status")
+        .select("id, name, mission, status", { count: "exact" })
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(agentLimit);
       if (error) throw error;
-      return (data ?? []) as AgentRow[];
+      return { rows: (data ?? []) as AgentRow[], total: count ?? 0 };
     },
   });
+
+  const agents = agentsPage?.rows ?? [];
+  const agentTotal = agentsPage?.total ?? 0;
 
   const wellKnownUrl = `${window.location.origin}/.well-known/agent-card.json`;
 
@@ -85,6 +91,16 @@ export default function A2APanelPage() {
         </TabsContent>
 
         <TabsContent value="cards" className="mt-6">
+          <div className="space-y-4">
+          <JanelaAviso
+            carregados={agents.length}
+            total={agentTotal}
+            passo={50}
+            onMais={() => setAgentLimit((l) => l + 50)}
+            loading={isLoading}
+          >
+            Mostrando os {agents.length} agentes mais recentes de {agentTotal}.
+          </JanelaAviso>
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -117,6 +133,7 @@ export default function A2APanelPage() {
               ))}
             </div>
           )}
+          </div>
         </TabsContent>
 
         <TabsContent value="handoffs" className="mt-6">
