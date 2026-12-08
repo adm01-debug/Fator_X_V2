@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "25c7460a647091acb1b34fcf614bec3236376dcd",
+  "sha": "73846b3b7adfbedf2963cbb39072ac1908dc467b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 20:51 UTC",
+  "generated_at": "2026-12-08 20:59 UTC",
   "files_total": 2345,
   "code_files": 2090,
-  "code_lines": 410077
+  "code_lines": 410130
  },
  "version": "1.3.2",
- "facts_hash": "a75d80401290931b",
+ "facts_hash": "25c6952296d63a31",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66166,7 +66166,7 @@
   {
    "module": "src/components",
    "files": 560,
-   "lines": 108431,
+   "lines": 108452,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67411,7 +67411,7 @@
   {
    "module": "src/test",
    "files": 352,
-   "lines": 44478,
+   "lines": 44510,
    "tables": [
     "chunks",
     "documents",
@@ -120191,6 +120191,10 @@
     "name": "a tabela unica cobre os modelos que os chamadores usam"
    },
    {
+    "file": "src/test/pricing-tabela-unica.test.ts",
+    "name": "o seletor de modelo do agente mostra o preco da fonte unica, nunca um numero proprio"
+   },
+   {
     "file": "src/test/privacy-rights.test.ts",
     "name": "lgpdService - direitos do titular"
    },
@@ -163653,7 +163657,7 @@
   },
   "src/components/agent-builder/modules/BrainModule.tsx": {
    "path": "src/components/agent-builder/modules/BrainModule.tsx",
-   "lines": 430,
+   "lines": 451,
    "exports": [
     "function BrainModule"
    ],
@@ -199955,7 +199959,7 @@
   },
   "src/test/pricing-tabela-unica.test.ts": {
    "path": "src/test/pricing-tabela-unica.test.ts",
-   "lines": 140,
+   "lines": 172,
    "is_test": true,
    "params": [
     {
@@ -199971,7 +199975,8 @@
     "so ",
     "o front nao tem a quarta tabela de preco (otel-genai)",
     "a tabela gerada do front bate com a fonte unica (rode ",
-    "a tabela unica cobre os modelos que os chamadores usam"
+    "a tabela unica cobre os modelos que os chamadores usam",
+    "o seletor de modelo do agente mostra o preco da fonte unica, nunca um numero proprio"
    ]
   },
   "src/test/privacy-rights.test.ts": {
@@ -215790,10 +215795,20 @@
   }
  },
  "git": {
-  "sha": "25c7460a647091acb1b34fcf614bec3236376dcd",
+  "sha": "73846b3b7adfbedf2963cbb39072ac1908dc467b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "73846b3",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)",
+    "files": [
+     "src/components/agent-builder/modules/BrainModule.tsx",
+     "src/test/pricing-tabela-unica.test.ts"
+    ]
+   },
    {
     "sha": "25c7460",
     "date": "2026-12-08",
@@ -216153,34 +216168,6 @@
      "src/pages/NLPPipelinePage.tsx",
      "src/pages/PublicForumPage.tsx"
     ]
-   },
-   {
-    "sha": "9ee243a",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)",
-    "files": [
-     "docs/migration/MATRIZ_EDGE_TABELA.md",
-     "src/integrations/supabase/types.ts",
-     "src/services/llmGatewayService.ts",
-     "src/services/settingsService.ts",
-     "src/test/segredo-workspace-servidor.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/_shared/workspaceSecrets.ts",
-     "supabase/functions/bitrix24-api/index.ts",
-     "supabase/functions/bitrix24-oauth/index.ts",
-     "supabase/functions/bitrix24-webhook/index.ts",
-     "supabase/functions/crm-bitrix-sync/index.ts",
-     "supabase/functions/eval-judge/index.ts",
-     "supabase/functions/llm-gateway/index.ts",
-     "supabase/functions/rag-embed-v2/index.ts",
-     "supabase/functions/rag-ingest/index.ts",
-     "supabase/functions/rag-rerank-v2/index.ts",
-     "supabase/functions/rag-rerank/index.ts",
-     "supabase/functions/whatsapp-outbound/index.ts",
-     "supabase/functions/whatsapp-webhook/index.ts",
-     "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -216198,10 +216185,6 @@
    ],
    [
     ".github/workflows/guards.yml",
-    3
-   ],
-   [
-    "supabase/deployment-manifest.json",
     3
    ],
    [
@@ -216229,7 +216212,7 @@
     2
    ],
    [
-    "supabase/functions/whatsapp-outbound/index.ts",
+    "supabase/deployment-manifest.json",
     2
    ],
    [
@@ -216249,6 +216232,14 @@
     2
    ],
    [
+    "src/components/agent-builder/modules/BrainModule.tsx",
+    1
+   ],
+   [
+    "src/test/pricing-tabela-unica.test.ts",
+    1
+   ],
+   [
     "src/hooks/use-paginated-query.ts",
     1
    ],
@@ -216258,10 +216249,6 @@
    ],
    [
     "src/pages/ForensicSnapshotsPage.tsx",
-    1
-   ],
-   [
-    "src/pages/GraphExecutionsPage.tsx",
     1
    ]
   ]

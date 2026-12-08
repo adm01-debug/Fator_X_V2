@@ -270,7 +270,7 @@
     "BrainModule"
    ],
    "export_default": null,
-   "linhas": 430,
+   "linhas": 451,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore"

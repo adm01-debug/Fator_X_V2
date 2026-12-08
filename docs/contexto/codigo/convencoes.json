@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)",
    "feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)",
    "chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)",
    "chore(guards): mede e trava componentes de UI sem consumidor (#415)",
-   "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)",
-   "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)"
+   "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

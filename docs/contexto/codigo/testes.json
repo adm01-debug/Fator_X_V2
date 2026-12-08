@@ -2283,9 +2283,11 @@
   {
    "arquivo": "src/test/pricing-tabela-unica.test.ts",
    "tipo": "unit",
-   "linhas": 140,
-   "testa": [],
-   "casos": 11
+   "linhas": 172,
+   "testa": [
+    "src/lib/llm-price-table.generated.ts"
+   ],
+   "casos": 12
   },
   {
    "arquivo": "src/test/privacy-rights.test.ts",
@@ -3913,6 +3915,7 @@
   "src/lib/curationHighlight.ts": 1,
   "src/lib/frontmatter.ts": 1,
   "src/lib/invokeWithRetry.ts": 1,
+  "src/lib/llm-price-table.generated.ts": 1,
   "src/lib/llmPricing.ts": 1,
   "src/lib/mcp/mcpClient.ts": 1,
   "src/lib/mcp/mcpRegistry.ts": 1,

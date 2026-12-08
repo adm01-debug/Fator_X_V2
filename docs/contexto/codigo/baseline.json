@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "25c7460a647091acb1b34fcf614bec3236376dcd",
+  "commit": "73846b3b7adfbedf2963cbb39072ac1908dc467b",
   "branch": "main",
-  "data_commit": "2026-12-08T17:46:31-03:00",
+  "data_commit": "2026-12-08T17:46:43-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "73846b3",
+    "data": "2026-12-08",
+    "assunto": "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)"
+   },
    {
     "sha": "25c7460",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "580215c",
     "data": "2026-12-07",
     "assunto": "feat(crm): CRUD completo de negocios, contatos e empresas (#402)"
-   },
-   {
-    "sha": "42f0d89",
-    "data": "2026-12-07",
-    "assunto": "fix(seguranca): recupera o fechamento dos 29 alertas CodeQL que ficou sem PR (#391)"
    }
   ],
-  "arquivos_mudados_7d": 840,
+  "arquivos_mudados_7d": 841,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 79
+    "mudancas": 80
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -176,12 +176,12 @@
     "mudancas": 30
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/components/workflows",
     "mudancas": 28
    },
    {
-    "pasta": "src/components/workflows",
-    "mudancas": 28
+    "pasta": "package-lock.json",
+    "mudancas": 27
    },
    {
     "pasta": "src/lib/validations",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "package.json",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2339,
   "arquivos_codigo": 1674,
-  "linhas_codigo": 362436,
+  "linhas_codigo": 362489,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -512,7 +512,7 @@
   },
   "src/components": {
    "arquivos": 560,
-   "linhas": 108431
+   "linhas": 108452
   },
   "src/config": {
    "arquivos": 10,
@@ -564,7 +564,7 @@
   },
   "src/test": {
    "arquivos": 352,
-   "linhas": 44478
+   "linhas": 44510
   },
   "src/tests": {
    "arquivos": 2,

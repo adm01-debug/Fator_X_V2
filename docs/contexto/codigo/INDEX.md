@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `25c7460a647091acb1b34fcf614bec3236376dcd` (2026-12-08T17:46:31-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `73846b3b7adfbedf2963cbb39072ac1908dc467b` (2026-12-08T17:46:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2339 |
 | arquivos_codigo | 1674 |
-| linhas_codigo | 362436 |
+| linhas_codigo | 362489 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,15 +436,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17381 nós · 44287 arestas · 1503 comunidades · grafo do commit `25c7460a`
-- comunidades maiores: sonner (306), badge.tsx (297), getCorsHeaders (212), externalClient.ts (198), lucide-react (188), react (166), authenticateRequest (158), ref_node_fs (156), cn (155), notesService.ts (151), App.tsx (151), llm-gateway/index.ts (139)
+- 17384 nós · 44295 arestas · 1506 comunidades · grafo do commit `73846b3b`
+- comunidades maiores: badge.tsx (354), sonner (319), react (275), getCorsHeaders (226), App.tsx (177), ref_node_fs (168), cn (144), fetchWithTimeout (126), authenticateRequest (118), VendorsPage.tsx (118), vitest (111), ref_node_assert (108)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (69)
-- package-lock.json (28)
-- package.json (23)
+- package-lock.json (27)
+- package.json (22)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
 - src/integrations/supabase/types.ts (17)
 - docs/qa/05-PROGRESSO.md (13)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-08 `73846b3` fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)
 - 2026-12-08 `25c7460` feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)
 - 2026-12-08 `c7fa1ab` chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)
 - 2026-12-08 `0541966` chore(guards): mede e trava componentes de UI sem consumidor (#415)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `ea1b7ae` chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)
 - 2026-12-07 `c44ad2f` chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)
 - 2026-12-07 `144c0b6` chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)
-- 2026-12-07 `0324a20` chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

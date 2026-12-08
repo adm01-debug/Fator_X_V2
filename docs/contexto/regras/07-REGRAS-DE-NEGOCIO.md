@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25c7460a64` · branch `main` · 2026-12-08 20:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73846b3b7a` · branch `main` · 2026-12-08 20:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4167,7 +4167,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4024 testes em 375 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4025 testes em 375 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4406,6 +4406,7 @@ _nenhum item encontrado_
 | `src/test/openclaw-runtime.test.tsx` | 6 | OpenclawDeployPage (Runtime OpenClaw) · renderiza o título Runtime OpenClaw · mostra saúde do runtime após carregar · lista agents retornados pelo service … |
 | `src/test/oracle-service.test.ts` | 6 | oracleService exports · module exports the documented public surface · oracleService types · exports exactly 3 functions … |
 | `src/test/platform-admins-semeio-owner.test.ts` | 6 | platform_admins — semeio · a tabela nasce sem policy, então o semeio tem de ser por migration · o semeio insere quem é owner de workspace · o usuário semeado existe em auth.users … |
+| `src/test/pricing-tabela-unica.test.ts` | 6 | etapa 123 — uma unica tabela de preco nas edges · so  · o front nao tem a quarta tabela de preco (otel-genai) · a tabela gerada do front bate com a fonte unica (rode  … |
 | `src/test/rag-embed-workspace-authz.test.ts` | 6 | rag-embed-backfill — escopo por workspace · existe a migration que cria as RPCs de pendência · as RPCs só devolvem linhas de quem é membro do workspace · a edge recusa workspace_id que não é o do chamador … |
 | `src/test/real-time-cost-stream.test.tsx` | 6 | RealTimeCostStream · renders header, totals and waiting state on mount · starts with CONECTANDO badge before subscribe callback fires · pause button toggles label between Pausar and Retomar … |
 | `src/test/rerank-workspace-determinista.test.ts` | 6 | rerank — workspace resolvido num só lugar · ${fn}: não resolve workspace por conta própria · ${fn}: exige workspace no helper, em vez de degradar calado · ${fn}: mantém a ordem autenticar -> rate limit -> validar corpo … |
@@ -4451,7 +4452,6 @@ _nenhum item encontrado_
 | `src/test/monitoring-paginacao.test.ts` | 5 | etapa 250 — monitoringService limita as consultas de telemetria · getSessionTraces pede 500 linhas por padrao e devolve o total · getSessionTraces respeita limit e offset informados · getTraceEvents pede 500 linhas por padrao e devolve o total … |
 | `src/test/notifications-drawer.test.tsx` | 5 | NotificationsDrawer · renders bell button · opens drawer and shows empty state · does not show mark-all-read when empty … |
 | `src/test/oracle-research-orcamento-e-historico.test.ts` | 5 | oracle-research — orcamento real e historico persistido · acumula o custo devolvido pelo gateway (nao  · para o laco quando estoura o teto de custo · le  … |
-| `src/test/pricing-tabela-unica.test.ts` | 5 | etapa 123 — uma unica tabela de preco nas edges · so  · o front nao tem a quarta tabela de preco (otel-genai) · a tabela gerada do front bate com a fonte unica (rode  … |
 | `src/test/privacy-rights.test.ts` | 5 | lgpdService - direitos do titular · requestDeletion apenas registra o pedido, sem apagar dados · deleteMyData executa a exclusao de verdade · anonymizeMyData usa a acao anonymize com escopo all … |
 | `src/test/prompt-resumo-sem-falsa-ia.test.tsx` | 5 | PromptModule — o resumo não se apresenta como IA · não há prefixo  · não há elogio constante colado no resumo · não há espera artificial para parecer chamada de rede … |
 | `src/test/rag-embed-inquilino-contrato.test.ts` | 5 | rag-embed-v2 — inquilino do caminho interno · não busca workspace_members sem filtro de usuário · a consulta que sobrou é determinística (tem order estável) · aceita workspace_id no schema e só honra no caminho interno … |
