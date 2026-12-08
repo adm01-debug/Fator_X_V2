@@ -12,13 +12,34 @@ import { Badge } from '@/components/ui/badge';
 import { Sparkles, Loader2, Cpu, Zap, Brain } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
+
+/**
+ * Id do seletor → chave da fonte única de preço (`scripts/llm-price-table.mjs`, gerada de
+ * `supabase/functions/_shared/ai-provider.ts`). Os ids com ponto são os que a UI grava no agente;
+ * a fonte de preço conhece os mesmos modelos com hífen ou sem versão.
+ */
+const PRICE_KEY: Record<string, string> = {
+  'claude-opus-4.6': 'claude-opus-4',
+  'claude-sonnet-4.6': 'claude-sonnet-4',
+  'claude-haiku-4.5': 'claude-haiku-4-5',
+};
+
+const fmtUsd = (n: number) => `$${Number(n.toFixed(3))}`;
+
+/** Descrição do modelo com o preço da fonte única; sem preço conhecido, devolve a base. */
+function descricao(base: string, id: string): string {
+  const preco = LLM_PRICE_PER_1M[PRICE_KEY[id] ?? id];
+  if (!preco) return base;
+  return `${base} · ${fmtUsd(preco[0])}/${fmtUsd(preco[1])} por 1M`;
+}
 
 const MODELS = [
   {
     id: 'claude-opus-4.6',
     icon: '🟤',
     title: 'Claude Opus 4.6',
-    description: 'Anthropic · 200K ctx · $15/$75 por 1M',
+    description: descricao('Anthropic · 200K ctx', 'claude-opus-4.6'),
     badge: <NexusBadge color="orange">Premium</NexusBadge>,
     accentColor: 'hsl(var(--nexus-gold))',
   },
@@ -26,7 +47,7 @@ const MODELS = [
     id: 'claude-sonnet-4.6',
     icon: '🔵',
     title: 'Claude Sonnet 4.6',
-    description: 'Anthropic · 200K ctx · $3/$15 por 1M',
+    description: descricao('Anthropic · 200K ctx', 'claude-sonnet-4.6'),
     badge: <NexusBadge color="blue">Recomendado</NexusBadge>,
     accentColor: 'hsl(var(--nexus-blue))',
   },
@@ -34,7 +55,7 @@ const MODELS = [
     id: 'claude-haiku-4.5',
     icon: '🟢',
     title: 'Claude Haiku 4.5',
-    description: 'Anthropic · 200K ctx · $0.25/$1.25 por 1M',
+    description: descricao('Anthropic · 200K ctx', 'claude-haiku-4.5'),
     badge: <NexusBadge color="green">Econômico</NexusBadge>,
     accentColor: 'hsl(var(--nexus-green))',
   },
@@ -42,7 +63,7 @@ const MODELS = [
     id: 'gpt-4o',
     icon: '🔴',
     title: 'GPT-4o',
-    description: 'OpenAI · 128K ctx · $2.50/$10 por 1M',
+    description: descricao('OpenAI · 128K ctx', 'gpt-4o'),
     badge: <NexusBadge color="red">Premium</NexusBadge>,
     accentColor: 'hsl(var(--nexus-red))',
   },
@@ -50,7 +71,7 @@ const MODELS = [
     id: 'gemini-2.5-pro',
     icon: '🟡',
     title: 'Gemini 2.5 Pro',
-    description: 'Google · 1M ctx · $1.25/$5 por 1M',
+    description: descricao('Google · 1M ctx', 'gemini-2.5-pro'),
     badge: <NexusBadge color="yellow">Premium</NexusBadge>,
     accentColor: 'hsl(var(--nexus-yellow))',
   },
@@ -58,7 +79,7 @@ const MODELS = [
     id: 'llama-4',
     icon: '🟣',
     title: 'Llama 4',
-    description: 'Meta (Open) · 128K ctx · Custo infra',
+    description: descricao('Meta (Open) · 128K ctx', 'llama-4'),
     badge: <NexusBadge color="purple">Open Source</NexusBadge>,
     accentColor: 'hsl(var(--nexus-purple))',
   },

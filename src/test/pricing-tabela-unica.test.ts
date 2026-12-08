@@ -13,6 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
 
 const RAIZ = resolve(__dirname, '../..');
 const FUNCTIONS = join(RAIZ, 'supabase/functions');
@@ -135,6 +136,37 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
       'llama-4',
     ]) {
       expect(texto, `falta preco para ${id}`).toContain(`'${id}':`);
+    }
+  });
+
+  it('o seletor de modelo do agente mostra o preco da fonte unica, nunca um numero proprio', () => {
+    // Antes: o seletor dizia `$0.25/$1.25` para o Haiku 4.5 (a fonte diz 0.8/4) e `$2.50/$10`
+    // para o gpt-4o (a fonte diz 5/15) — quem escolhia modelo lia um custo 4x menor.
+    const texto = readFileSync(
+      join(RAIZ, 'src/components/agent-builder/modules/BrainModule.tsx'),
+      'utf8',
+    );
+    const inicioAlias = texto.indexOf('const PRICE_KEY');
+    const blocoAlias = texto.slice(inicioAlias, texto.indexOf('};', inicioAlias));
+    const alias: Record<string, string> = {};
+    for (const m of blocoAlias.matchAll(/'([^']+)':\s*'([^']+)'/g)) alias[m[1]] = m[2];
+
+    const inicio = texto.indexOf('const MODELS = [');
+    const bloco = texto.slice(inicio, texto.indexOf('\n];', inicio));
+
+    // Nenhum preco escrito a mao nos modelos que a fonte unica cobre. O catalogo HuggingFace
+    // tem preco de fornecedor e nao entra nesta tabela.
+    const entradas = bloco.split(/\n {2}\{/).slice(1);
+    const cobertos = entradas.filter((e) => !e.includes("id: 'huggingface/")).join('\n');
+    expect(cobertos).not.toMatch(/\$\d/);
+    expect(bloco).toMatch(/descricao\(/);
+
+    const ids = [...bloco.matchAll(/^\s*id: '([^']+)',$/gm)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(5);
+    for (const id of ids) {
+      // Catalogo HuggingFace tem preco de fornecedor, fora desta tabela.
+      if (id.startsWith('huggingface/')) continue;
+      expect(LLM_PRICE_PER_1M[alias[id] ?? id], `sem preco para ${id}`).toBeDefined();
     }
   });
 });
