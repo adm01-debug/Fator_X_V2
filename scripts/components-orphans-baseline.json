@@ -1,0 +1,28 @@
+{
+  "_doc": "Grau 1 = arquivo de src/components ou src/pages sem consumidor de producao. Ver scripts/components-orphans.mjs. Baixar o baseline a cada limpeza; subir nao e caminho.",
+  "grau1": 22,
+  "grau1Arquivos": [
+    "src/components/agents/detail/SLOPanel.tsx",
+    "src/components/agents/wizard/WizardStepComponents.tsx",
+    "src/components/shared/LoadingSpinner.tsx",
+    "src/components/super-cerebro/CerebroTabNav.tsx",
+    "src/components/super-cerebro/tabs/HealthTab.tsx",
+    "src/components/super-cerebro/tabs/SandboxTab.tsx",
+    "src/components/ui/accordion.tsx",
+    "src/components/ui/aspect-ratio.tsx",
+    "src/components/ui/avatar.tsx",
+    "src/components/ui/breadcrumb.tsx",
+    "src/components/ui/calendar.tsx",
+    "src/components/ui/carousel.tsx",
+    "src/components/ui/context-menu.tsx",
+    "src/components/ui/form.tsx",
+    "src/components/ui/input-otp.tsx",
+    "src/components/ui/menubar.tsx",
+    "src/components/ui/navigation-menu.tsx",
+    "src/components/ui/pagination.tsx",
+    "src/components/ui/resizable.tsx",
+    "src/components/workflows/SandboxExecutionPanel.tsx",
+    "src/components/workflows/WorkflowScheduler.tsx",
+    "src/pages/Index.tsx"
+  ]
+}
