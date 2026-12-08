@@ -1,14 +1,27 @@
-import { useEffect, useState, useCallback } from "react";
-import { supabaseExternal as supabase } from "@/integrations/supabase/externalClient";
+import { useEffect, useMemo, useRef } from "react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PaginationControls } from "@/components/shared/PaginationControls";
+import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { RefreshCw, Merge } from "lucide-react";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
+const PAGE_SIZE = 20;
+
+interface RawRow {
+  id: string;
+  primary_entity_id?: string | null;
+  merged_entity_id?: string | null;
+  resolution_method?: string | null;
+  confidence?: number | null;
+  created_at: string;
+  knowledge_entities?: { name?: string } | null;
+}
 
 interface Row {
   id: string;
@@ -21,44 +34,41 @@ interface Row {
 }
 
 export default function EntityResolutionLogsPage() {
-  const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, error, pagination, goToPage, refresh } = usePaginatedQuery<RawRow>({
+    table: "entity_resolution_logs",
+    pageSize: PAGE_SIZE,
+    select: "*, knowledge_entities!entity_resolution_logs_primary_entity_id_fkey(name)",
+  });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("entity_resolution_logs")
-      .select("*, knowledge_entities!entity_resolution_logs_primary_entity_id_fkey(name)")
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (error) {
-      logger.error("entity_resolution_logs.load", error);
-      toast.error("Falha ao carregar logs de resolução");
-      setLoading(false);
-      return;
-    }
-    const mapped: Row[] = (data ?? []).map((d: Record<string, unknown>) => ({
-      id: d.id as string,
-      primary_entity_id: (d.primary_entity_id as string) ?? null,
-      merged_entity_id: (d.merged_entity_id as string) ?? null,
-      resolution_method: (d.resolution_method as string) ?? null,
-      confidence: (d.confidence as number) ?? null,
-      created_at: d.created_at as string,
-      primary_name: (d.knowledge_entities as { name?: string } | null)?.name,
-    }));
-    setRows(mapped);
-    setLoading(false);
-  }, []);
+  const rows = useMemo<Row[]>(
+    () =>
+      (data ?? []).map((d) => ({
+        id: d.id,
+        primary_entity_id: d.primary_entity_id ?? null,
+        merged_entity_id: d.merged_entity_id ?? null,
+        resolution_method: d.resolution_method ?? null,
+        confidence: d.confidence ?? null,
+        created_at: d.created_at,
+        primary_name: d.knowledge_entities?.name,
+      })),
+    [data],
+  );
 
+  const erroAvisado = useRef<string | null>(null);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!error || error === erroAvisado.current) return;
+    erroAvisado.current = error;
+    logger.error("entity_resolution_logs.load", { error });
+    toast.error("Falha ao carregar logs de resolução");
+  }, [error]);
 
   const avgConfidence = rows.length
     ? (rows.reduce((s, r) => s + (r.confidence ?? 0), 0) / rows.length) * 100
     : 0;
   const highConf = rows.filter((r) => (r.confidence ?? 0) >= 0.9).length;
   const lowConf = rows.filter((r) => (r.confidence ?? 0) < 0.7).length;
+  // Cards somam a página corrente; só é o total real quando há uma página só.
+  const periodo = pagination.totalPages <= 1 ? "Total" : "Nesta página";
 
   const confColor = (c: number | null) => {
     const v = c ?? 0;
@@ -74,15 +84,15 @@ export default function EntityResolutionLogsPage() {
           title="Resolução de Entidades"
           description="Histórico de deduplicações e merges do grafo de conhecimento"
         />
-        <Button variant="outline" onClick={() => void load()} disabled={loading}>
+        <Button variant="outline" onClick={() => void refresh()} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
           Atualizar
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold">{rows.length}</div></CardContent></Card>
+        <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">{periodo}</CardTitle></CardHeader>
+          <CardContent><div className="text-2xl font-bold">{pagination.total}</div></CardContent></Card>
         <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Confiança média</CardTitle></CardHeader>
           <CardContent><div className="text-2xl font-bold">{avgConfidence.toFixed(1)}%</div></CardContent></Card>
         <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Alta confiança</CardTitle></CardHeader>
@@ -119,6 +129,13 @@ export default function EntityResolutionLogsPage() {
                 </div>
               ))}
             </div>
+          )}
+          {!loading && (
+            <PaginationControls
+              className="mt-4 border-t border-border/40 pt-3"
+              pagination={pagination}
+              onPageChange={goToPage}
+            />
           )}
         </CardContent>
       </Card>

@@ -140,6 +140,18 @@ export default function ForensicSnapshotsPage() {
         </Alert>
       )}
 
+      {chainStats.total >= 200 && (
+        <Alert>
+          <Link2 className="h-4 w-4" />
+          <AlertTitle>Validação limitada às 200 decisões mais recentes</AlertTitle>
+          <AlertDescription>
+            Os elos válidos e quebrados são conferidos só nesta janela — snapshots mais
+            antigos não entram no cálculo. Para auditar uma execução específica, filtre
+            pelo <code>execution_id</code>: o filtro roda no banco, não sobre a janela.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="flex items-center gap-2">

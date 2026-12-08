@@ -1,16 +1,19 @@
-import { useEffect, useState, useCallback } from "react";
-import { supabaseExternal as supabase } from "@/integrations/supabase/externalClient";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { PaginationControls } from "@/components/shared/PaginationControls";
+import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { RefreshCw, Eye, Clock, DollarSign, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
+const PAGE_SIZE = 20;
 
 interface GraphExecution {
   id: string;
@@ -36,33 +39,29 @@ const statusColor: Record<string, string> = {
 };
 
 export default function GraphExecutionsPage() {
-  const [rows, setRows] = useState<GraphExecution[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<GraphExecution | null>(null);
+  const { data, loading, error, pagination, goToPage, refresh } = usePaginatedQuery<GraphExecution>({
+    table: "graph_executions",
+    pageSize: PAGE_SIZE,
+    orderBy: "started_at",
+    select: "*",
+  });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("graph_executions")
-      .select("*")
-      .order("started_at", { ascending: false })
-      .limit(200);
-    if (error) {
-      logger.error("graph_executions.load", error);
-      toast.error("Falha ao carregar execuções");
-    } else {
-      setRows((data ?? []) as unknown as GraphExecution[]);
-    }
-    setLoading(false);
-  }, []);
+  const rows = useMemo<GraphExecution[]>(() => (data ?? []) as GraphExecution[], [data]);
 
+  const erroAvisado = useRef<string | null>(null);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!error || error === erroAvisado.current) return;
+    erroAvisado.current = error;
+    logger.error("graph_executions.load", { error });
+    toast.error("Falha ao carregar execuções");
+  }, [error]);
 
   const totalCost = rows.reduce((s, r) => s + (r.total_cost_cents ?? 0), 0) / 100;
   const running = rows.filter((r) => r.status === "running").length;
   const failed = rows.filter((r) => r.status === "failed").length;
+  // Os cartões derivados somam a página corrente; só é o total real com uma página só.
+  const periodo = pagination.totalPages <= 1 ? "Total" : "Nesta página";
 
   const durationOf = (r: GraphExecution) => {
     if (!r.ended_at) return "—";
@@ -79,7 +78,7 @@ export default function GraphExecutionsPage() {
           title="Execuções de Grafos"
           description="Trilha completa de execução de agent graphs — nós visitados, custos e falhas"
         />
-        <Button variant="outline" onClick={() => void load()} disabled={loading}>
+        <Button variant="outline" onClick={() => void refresh()} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
           Atualizar
         </Button>
@@ -87,8 +86,8 @@ export default function GraphExecutionsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Total</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold">{rows.length}</div></CardContent>
+          <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">{periodo}</CardTitle></CardHeader>
+          <CardContent><div className="text-2xl font-bold">{pagination.total}</div></CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Rodando</CardTitle></CardHeader>
@@ -105,7 +104,7 @@ export default function GraphExecutionsPage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Últimas 200 execuções</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Execuções registradas</CardTitle></CardHeader>
         <CardContent>
           {loading ? (
             <div className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</div>
@@ -132,6 +131,13 @@ export default function GraphExecutionsPage() {
                 </div>
               ))}
             </div>
+          )}
+          {!loading && (
+            <PaginationControls
+              className="mt-4 border-t border-border/40 pt-3"
+              pagination={pagination}
+              onPageChange={goToPage}
+            />
           )}
         </CardContent>
       </Card>
