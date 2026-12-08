@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client'
 import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 import { logger } from '@/lib/logger';
+import { invokeWithRetry } from '@/lib/invokeWithRetry';
 
 export async function streamInvoke(
   action: string,
@@ -132,7 +133,8 @@ export async function getDatahubStats() {
 }
 
 export async function testDatahubConnections() {
-  const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
+  // GUARD: leitura idempotente — retry só em erro transitório de edge (cold start/503).
+  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
     body: { action: 'test_connections' },
   });
   if (error) throw error;
@@ -140,7 +142,7 @@ export async function testDatahubConnections() {
 }
 
 export async function listDatahubEntities() {
-  const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
+  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
     body: { action: 'list_entities' },
   });
   if (error) throw error;
@@ -148,7 +150,7 @@ export async function listDatahubEntities() {
 }
 
 export async function listDatahubTables() {
-  const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
+  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
     body: { action: 'list_tables' },
   });
   if (error) throw error;
@@ -225,7 +227,7 @@ export interface RlsPolicyReport {
  * that gracefully.
  */
 export async function getDatahubRlsPolicies(connection?: string): Promise<RlsPolicyReport> {
-  const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
+  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
     body: { action: 'list_rls_policies', connection },
   });
   if (error) {
@@ -245,7 +247,9 @@ export async function getDatahubHealth(): Promise<DatahubHealthReport> {
   for (const proj of DATAHUB_PROJECTS) {
     const start = Date.now();
     try {
-      const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
+      // GUARD: leitura idempotente — retry evita marcar projeto como unreachable
+      // por cold start/503 transitório da edge.
+      const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
         body: { action: 'health_check', project_ref: proj.ref },
       });
       const latency = Date.now() - start;
