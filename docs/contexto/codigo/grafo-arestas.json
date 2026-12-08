@@ -1731,7 +1731,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
-   "src/integrations/supabase/externalClient.ts"
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/validations/brazilianDocuments.ts"
   ],
   "src/components/datahub/DataBrowser.tsx": [
    "src/components/datahub/BulkEditDialog.tsx",

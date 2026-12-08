@@ -1473,7 +1473,7 @@
    "modulo": "components/datahub",
    "arquivos": 20,
    "testes": 0,
-   "linhas": 4595,
+   "linhas": 4617,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1533,6 +1533,7 @@
     "hooks",
     "integrations/supabase",
     "lib",
+    "lib/validations",
     "services",
     "types"
    ],
@@ -5835,6 +5836,7 @@
    "importado_por_outros_modulos": [
     "components/agent-builder",
     "components/agents",
+    "components/datahub",
     "components/dialogs",
     "components/monitoring",
     "components/oracle",
@@ -7908,7 +7910,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 347,
+   "testes": 348,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

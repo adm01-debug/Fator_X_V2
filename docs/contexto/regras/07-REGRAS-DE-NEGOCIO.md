@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6b34daa663` · branch `main` · 2026-12-08 12:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ad63f9732` · branch `main` · 2026-12-08 14:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1126,7 +1126,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `clear` | compara, escreve | `src/hooks/useFilterPersistence.ts` |
 | `type` | `clear-event` | compara, escreve | `src/components/agents/traces/EmptyTracesForAgent.tsx`<br>`src/pages/AgentTracesPage.tsx` |
 | `type` | `clear-level` | compara, escreve | `src/components/agents/traces/EmptyTracesForAgent.tsx`<br>`src/pages/AgentTracesPage.tsx` |
-| `type` | `cnpj` | compara, escreve | `supabase/functions/nlp-pipeline/index.ts` |
+| `type` | `cnpj` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`supabase/functions/nlp-pipeline/index.ts` |
 | `type` | `code` | compara | `src/components/shared/GenerativeUI.tsx` |
 | `type` | `condition` | compara, escreve | `src/components/agent-builder/orchestrator/nodes/CustomNodes.tsx`<br>`src/components/workflows/WorkflowCanvas.tsx`<br>`src/config/workflow-templates.ts`<br>`src/services/automationTemplateService.ts`<br>`supabase/functions/agent-workflow-runner/index.ts` |
 | `type` | `conditional` | compara | `supabase/functions/workflow-engine-v2/index.ts` |
@@ -1136,7 +1136,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `context` | escreve | `src/components/replay/StateDiff.tsx`<br>`supabase/functions/_shared/slack.ts` |
 | `type` | `context_overflow` | escreve | `src/services/agentTestSimulationService.ts` |
 | `type` | `copilot` | escreve | `src/data/quickAgentTemplates.ts` |
-| `type` | `cpf` | compara, escreve | `supabase/functions/nlp-pipeline/index.ts` |
+| `type` | `cpf` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`supabase/functions/nlp-pipeline/index.ts` |
 | `type` | `critic` | escreve | `src/components/workflows/WorkflowCanvasTab.tsx` |
 | `type` | `crm` | escreve | `src/types/agentTypes.ts` |
 | `type` | `custom` | compara, escreve | `src/data/guardrailPresets.ts`<br>`src/services/agentHandoffService.ts` |
@@ -2516,6 +2516,10 @@ _nenhum item encontrado_
 - **invalidate()** — `src/components/crm/DealDialog.tsx`
   ```
   queryClient.invalidateQueries({ queryKey: ['crm'] });
+  ```
+- **valorInvalido(field: FormField)** — `src/components/datahub/CreateRecordDialog.tsx`
+  ```
+  const valor = values[field.key]?.trim(); if (!valor) return null; if (field.type === 'cnpj' && !isValidCNPJ(valor)) return 'CNPJ inválido'; if (field.type === 'cpf' && !isValidCPF(valor)) return 'CPF inválido'; return null;
   ```
 - **generateJSON()** — `src/components/evaluations/AuditReportDialog.tsx`
   ```
@@ -4165,7 +4169,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4000 testes em 370 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4004 testes em 371 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4469,7 +4473,7 @@ _nenhum item encontrado_
 | `src/test/agent-builder-cache-invalidation.test.ts` | 4 | agent-builder — cache é avisado a cada gravação · saveAgent bem-sucedido incrementa savedSignal · deleteAgent incrementa savedSignal (lista não mantém o excluído) · gravação que falhou NÃO incrementa — não descarta cache à toa |
 | `src/test/agent-builder-rotulos.test.ts` | 4 | Agent Builder: rótulo ligado ao controle certo (etapa 297) · %s: o rótulo  · o rótulo Avatar virou rótulo de grupo acessível, não  · as supressões de arquivo inteiro não voltaram |
 | `src/test/agent-card-service.test.ts` | 4 | agentCardService · lê de agents, nunca da tabela fantasma · deriva skills de config.tools — sem isso o card não passa em validateAgentCard · lista agentes ativos a partir de agents |
-| … +70 linhas — lista completa em `context.json` | | |
+| … +71 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

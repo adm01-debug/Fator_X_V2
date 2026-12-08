@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1254,
- "arestas": 5521,
+ "arestas": 5522,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -218,7 +218,6 @@
   "src/hooks/useRetryAction.ts",
   "src/integrations/supabase/types.extended.ts",
   "src/lib/invokeWithRetry.ts",
-  "src/lib/validations/brazilianDocuments.ts",
   "src/services/skillsSimulationService.ts",
   "src/stores/index.ts",
   "supabase/functions/llm-gateway/telemetria_test.ts",
@@ -283,19 +282,24 @@
    "importado_por": 8
   },
   {
+   "modulo": "lib/validations",
+   "depende_de": 3,
+   "importado_por": 10
+  },
+  {
    "modulo": "components/workflows",
    "depende_de": 10,
    "importado_por": 2
   },
   {
-   "modulo": "lib/validations",
-   "depende_de": 3,
-   "importado_por": 9
-  },
-  {
    "modulo": "components/skills",
    "depende_de": 8,
    "importado_por": 3
+  },
+  {
+   "modulo": "components/datahub",
+   "depende_de": 9,
+   "importado_por": 1
   },
   {
    "modulo": "components/security",
@@ -305,11 +309,6 @@
   {
    "modulo": "components/super-cerebro",
    "depende_de": 9,
-   "importado_por": 1
-  },
-  {
-   "modulo": "components/datahub",
-   "depende_de": 8,
    "importado_por": 1
   },
   {

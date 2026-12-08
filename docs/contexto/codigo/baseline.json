@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6b34daa6632bbf23dae78dad43e9367b96295c51",
+  "commit": "2ad63f9732fa6469e77f5fac3d80ff917ab049d8",
   "branch": "main",
-  "data_commit": "2026-12-08T09:50:24-03:00",
+  "data_commit": "2026-12-08T11:20:47-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2ad63f9",
+    "data": "2026-12-08",
+    "assunto": "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)"
+   },
    {
     "sha": "6b34daa",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "befc7a6",
     "data": "2026-12-07",
     "assunto": "chore(a11y): remove os 34 objetos JSX orfaos restantes no src (#387)"
-   },
-   {
-    "sha": "9ee243a",
-    "data": "2026-12-07",
-    "assunto": "fix: chave de integracao do cliente volta a ser lida (INT-001) (#367)"
    }
   ],
-  "arquivos_mudados_7d": 827,
+  "arquivos_mudados_7d": 829,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 73
+    "mudancas": 72
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/components/datahub",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "package-lock.json",
@@ -184,22 +184,22 @@
     "mudancas": 28
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 26
-   },
-   {
     "pasta": "src/lib/validations",
     "mudancas": 25
    },
    {
     "pasta": "src/lib/skills",
     "mudancas": 24
+   },
+   {
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 24
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 73
+    "mudancas": 72
    },
    {
     "arquivo": "package-lock.json",
@@ -218,11 +218,11 @@
     "mudancas": 17
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 14
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 13
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 13
    },
    {
@@ -251,14 +251,6 @@
    },
    {
     "arquivo": "src/contexts/AuthContext.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 7
    },
    {
@@ -296,6 +288,14 @@
    {
     "arquivo": "src/services/fineTuningService.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/services/knowledgeManagementService.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2330,
-  "arquivos_codigo": 1667,
-  "linhas_codigo": 361736,
+  "arquivos_total": 2331,
+  "arquivos_codigo": 1668,
+  "linhas_codigo": 361867,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 294,
   "migrations": 414,
   "cron_jobs": 42,
-  "testes": 413,
+  "testes": 414,
   "workflows": 15,
   "scripts": 62,
   "docs_md": 152
@@ -504,7 +504,7 @@
   },
   "src/components": {
    "arquivos": 560,
-   "linhas": 108409
+   "linhas": 108431
   },
   "src/config": {
    "arquivos": 10,
@@ -555,8 +555,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 347,
-   "linhas": 43996
+   "arquivos": 348,
+   "linhas": 44105
   },
   "src/tests": {
    "arquivos": 2,
