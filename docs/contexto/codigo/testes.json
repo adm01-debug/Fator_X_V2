@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 420,
+ "total": 421,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 403
+  "unit": 404
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 361
+   "arquivos": 362
   },
   {
    "padrao": "outro",
@@ -2252,6 +2252,16 @@
    "casos": 1
   },
   {
+   "arquivo": "src/test/paginacao-orcamento-sessoes.test.tsx",
+   "tipo": "unit",
+   "linhas": 182,
+   "testa": [
+    "src/pages/AgentSessionsPage.tsx",
+    "src/pages/BudgetsPage.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/painel-debug-so-em-dev.test.tsx",
    "tipo": "unit",
    "linhas": 39,
@@ -3987,7 +3997,9 @@
   "src/lib/widget/escapeEmbed.ts": 1,
   "src/lib/wikilink.ts": 1,
   "src/pages/AgentInstalledSkillsPage.tsx": 1,
+  "src/pages/AgentSessionsPage.tsx": 1,
   "src/pages/AgentWorkflowsPage.tsx": 1,
+  "src/pages/BudgetsPage.tsx": 1,
   "src/pages/CreatorPayoutsPage.tsx": 1,
   "src/pages/DashboardPage.tsx": 1,
   "src/pages/EntityResolutionLogsPage.tsx": 1,
@@ -4123,7 +4135,6 @@
    "src/pages/AgentExperimentsPage.tsx",
    "src/pages/AgentMetricsPage.tsx",
    "src/pages/AgentOrchestrationPage.tsx",
-   "src/pages/AgentSessionsPage.tsx",
    "src/pages/AgentSimulationPage.tsx",
    "src/pages/AgentTemplatesPage.tsx",
    "src/pages/AgentTracesPage.tsx",
@@ -4139,7 +4150,6 @@
    "src/pages/BillingPage.tsx",
    "src/pages/BrowserAgentPage.tsx",
    "src/pages/BudgetSettingsPage.tsx",
-   "src/pages/BudgetsPage.tsx",
    "src/pages/CanaryDeploymentsPage.tsx",
    "src/pages/ChangeManagementPage.tsx",
    "src/pages/ChaosExperimentsPage.tsx",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `464e36a7c756e94c1de11920b7383769976af0a6` (2026-12-08T19:54:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5c1d69593b218faf9d4c6f92ac0d793a7156d36a` (2026-12-08T20:37:55-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1586), SQL (418), Markdown (154), JavaScript (88), JSON (33), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1587), SQL (418), Markdown (154), JavaScript (88), JSON (33), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2345 |
-| arquivos_codigo | 1678 |
-| linhas_codigo | 363259 |
+| arquivos_total | 2346 |
+| arquivos_codigo | 1679 |
+| linhas_codigo | 363672 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 295 |
 | migrations | 415 |
 | cron_jobs | 42 |
-| testes | 420 |
+| testes | 421 |
 | workflows | 15 |
 | scripts | 63 |
 | docs_md | 154 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (522), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (176), src/lib (96), src/stores (12)
-- testes: co-localizado (*.test) (361), outro (39), e2e/ (9)
+- testes: co-localizado (*.test) (362), outro (39), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -436,21 +436,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17422 nós · 44375 arestas · 1519 comunidades · grafo do commit `464e36a7`
-- comunidades maiores: badge.tsx (305), button.tsx (276), getCorsHeaders (239), sonner (220), lucide-react (186), react (185), ref_node_fs (173), App.tsx (164), authenticateRequest (145), VendorsPage.tsx (136), fetchWithTimeout (131), ai-provider.ts (121)
+- 17437 nós · 44400 arestas · 1500 comunidades · grafo do commit `5c1d6959`
+- comunidades maiores: lucide-react (296), App.tsx (276), vitest (275), Button (238), sonner (231), getCorsHeaders (212), ref_node_fs (184), button.tsx (167), cn (150), ref_node_url (141), Onda 4 — Funcionalidades incompletas (115), authenticateRequest (114)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (67)
+- supabase/deployment-manifest.json (66)
 - package-lock.json (25)
 - package.json (21)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
 - src/integrations/supabase/types.ts (18)
 - docs/qa/05-PROGRESSO.md (13)
 - .github/workflows/guards.yml (12)
-- supabase/functions/llm-gateway/index.ts (12)
 - .github/workflows/ci.yml (11)
+- supabase/functions/llm-gateway/index.ts (11)
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
 - .github/workflows/edge-deploy.yml (9)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-08 `5c1d695` fix(paginas): janela visivel e paginacao no orcamento e nas sessoes de agente (#425)
 - 2026-12-08 `464e36a` fix(testes): tira o teste da janela de traces do limite de 20s (#426)
 - 2026-12-08 `24632ec` feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)
 - 2026-12-08 `455aec9` docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `6b34daa` feat(webhooks): pagina eventos de webhook com PaginationControls (#414)
 - 2026-12-08 `40da414` feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)
 - 2026-12-08 `a895d68` test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)
-- 2026-12-07 `63ba318` chore: inventario do estado real [auto] (#403)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -5282,7 +5282,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -8368,7 +8368,7 @@
     "AgentSessionsPage"
    ],
    "export_default": "AgentSessionsPage",
-   "linhas": 394,
+   "linhas": 578,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
@@ -8652,13 +8652,12 @@
     "BudgetsPage"
    ],
    "export_default": "BudgetsPage",
-   "linhas": 409,
+   "linhas": 456,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
    ],
    "tabelas": [
-    "budget_events",
     "budgets",
     "workspace_budgets"
    ],

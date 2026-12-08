@@ -4819,6 +4819,7 @@
   ],
   "src/pages/BudgetsPage.tsx": [
    "src/components/shared/PageHeader.tsx",
+   "src/components/shared/PaginationControls.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -4830,6 +4831,7 @@
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/use-data.ts",
+   "src/hooks/use-paginated-query.ts",
    "src/integrations/supabase/externalClient.ts",
    "src/services/billingService.ts"
   ],

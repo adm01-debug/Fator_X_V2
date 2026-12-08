@@ -1964,7 +1964,6 @@
     "agent_versions",
     "agents",
     "alerts",
-    "budget_events",
     "budgets",
     "model_pricing",
     "usage_records",
@@ -1986,7 +1985,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 34
   },
   {
    "protegida": false,
