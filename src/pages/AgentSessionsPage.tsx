@@ -69,6 +69,34 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
 
 const fmtCost = (cents: number | null) =>
   cents === null || cents === undefined ? "-" : `$${(cents / 100).toFixed(4)}`;
+// As listas cortavam em 200/200/300 sem avisar, e os cards de custo/audio
+// agregavam essa fatia como se fosse o total. A janela agora declara seu escopo.
+function AvisoJanela({
+  carregados,
+  total,
+  passo,
+  onMais,
+  loading,
+}: {
+  carregados: number;
+  total: number;
+  passo: number;
+  onMais: () => void;
+  loading: boolean;
+}) {
+  if (total <= carregados) return null;
+  return (
+    <div className="flex items-center justify-between gap-3 flex-wrap rounded border border-nexus-amber/40 bg-nexus-amber/10 px-3 py-2">
+      <span className="text-meta text-muted-foreground">
+        Mostrando as {carregados} mais recentes de {total} ? os totais acima n?o incluem as {total - carregados} mais antigas.
+      </span>
+      <Button variant="outline" size="sm" onClick={onMais} disabled={loading}>
+        Carregar mais {passo}
+      </Button>
+    </div>
+  );
+}
+
 const fmtDuration = (ms: number | null) => {
   if (!ms) return "-";
   const s = Math.round(ms / 1000);
@@ -85,23 +113,34 @@ export default function AgentSessionsPage() {
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [voiceLimit, setVoiceLimit] = useState(200);
+  const [browserLimit, setBrowserLimit] = useState(200);
+  const [messageLimit, setMessageLimit] = useState(300);
+  const [voiceTotal, setVoiceTotal] = useState(0);
+  const [browserTotal, setBrowserTotal] = useState(0);
+  const [messagesTotal, setMessagesTotal] = useState(0);
 
   const load = useCallback(async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const [{ data: v, error: ve }, { data: b, error: be }, { data: inst }, { data: msgs }] = await Promise.all([
+    const [
+      { data: v, error: ve, count: vTotal },
+      { data: b, error: be, count: bTotal },
+      { data: inst },
+      { data: msgs, count: mTotal },
+    ] = await Promise.all([
       supabase
         .from("voice_sessions")
-        .select("id,status,started_at,ended_at,duration_ms,audio_in_seconds,audio_out_seconds,cost_cents,agent_id")
+        .select("id,status,started_at,ended_at,duration_ms,audio_in_seconds,audio_out_seconds,cost_cents,agent_id", { count: "exact" })
         .eq("workspace_id", workspaceId)
         .order("started_at", { ascending: false })
-        .limit(200),
+        .range(0, voiceLimit - 1),
       supabase
         .from("browser_sessions")
-        .select("id,status,goal,start_url,steps_count,max_steps,cost_cents,final_result,error_message,started_at,ended_at,agent_id")
+        .select("id,status,goal,start_url,steps_count,max_steps,cost_cents,final_result,error_message,started_at,ended_at,agent_id", { count: "exact" })
         .eq("workspace_id", workspaceId)
         .order("started_at", { ascending: false })
-        .limit(200),
+        .range(0, browserLimit - 1),
       supabase
         .from("openclaw_whatsapp_instances")
         .select("id,instance_name,phone_number,status")
@@ -109,18 +148,21 @@ export default function AgentSessionsPage() {
         .order("instance_name", { ascending: true }),
       supabase
         .from("openclaw_whatsapp_messages")
-        .select("id,instance_id,remote_phone,direction,body,status,created_at")
+        .select("id,instance_id,remote_phone,direction,body,status,created_at", { count: "exact" })
         .eq("workspace_id", workspaceId)
         .order("created_at", { ascending: false })
-        .limit(300),
+        .range(0, messageLimit - 1),
     ]);
     if (ve || be) toast.error("Erro ao carregar sessões");
     setVoice((v ?? []) as VoiceSession[]);
     setBrowser((b ?? []) as BrowserSession[]);
     setInstances((inst ?? []) as WhatsappInstance[]);
     setMessages((msgs ?? []) as WhatsappMessage[]);
+    setVoiceTotal(vTotal ?? (v?.length ?? 0));
+    setBrowserTotal(bTotal ?? (b?.length ?? 0));
+    setMessagesTotal(mTotal ?? (msgs?.length ?? 0));
     setLoading(false);
-  }, [workspaceId]);
+  }, [workspaceId, voiceLimit, browserLimit, messageLimit]);
 
   useEffect(() => {
     void load();
@@ -143,7 +185,8 @@ export default function AgentSessionsPage() {
           const msg = payload.new as WhatsappMessage;
           setMessages((prev) => {
             if (prev.some((m) => m.id === msg.id)) return prev;
-            return [msg, ...prev].slice(0, 300);
+            setMessagesTotal((t) => t + 1);
+            return [msg, ...prev].slice(0, messageLimit);
           });
           if (msg.direction === "inbound") {
             toast.info(`Nova mensagem WhatsApp de ${msg.remote_phone}`, {
@@ -156,7 +199,7 @@ export default function AgentSessionsPage() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [workspaceId]);
+  }, [workspaceId, messageLimit]);
 
   const voiceStats = {
     total: voice.length,
@@ -187,9 +230,9 @@ export default function AgentSessionsPage() {
 
       <Tabs defaultValue="voice">
         <TabsList>
-          <TabsTrigger value="voice"><Mic className="h-4 w-4 mr-2" /> Voz ({voice.length})</TabsTrigger>
-          <TabsTrigger value="browser"><Globe className="h-4 w-4 mr-2" /> Browser ({browser.length})</TabsTrigger>
-          <TabsTrigger value="whatsapp"><MessageCircle className="h-4 w-4 mr-2" /> WhatsApp ({messages.length})</TabsTrigger>
+          <TabsTrigger value="voice"><Mic className="h-4 w-4 mr-2" /> Voz ({voiceTotal})</TabsTrigger>
+          <TabsTrigger value="browser"><Globe className="h-4 w-4 mr-2" /> Browser ({browserTotal})</TabsTrigger>
+          <TabsTrigger value="whatsapp"><MessageCircle className="h-4 w-4 mr-2" /> WhatsApp ({messagesTotal})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="voice" className="space-y-4">
@@ -199,6 +242,13 @@ export default function AgentSessionsPage() {
             <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Áudio total</CardTitle></CardHeader><CardContent><p className="text-2xl font-semibold">{Math.round(voiceStats.total_seconds)}s</p></CardContent></Card>
             <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Custo total</CardTitle></CardHeader><CardContent><p className="text-2xl font-semibold">{fmtCost(voiceStats.total_cost)}</p></CardContent></Card>
           </div>
+          <AvisoJanela
+            carregados={voice.length}
+            total={voiceTotal}
+            passo={200}
+            onMais={() => setVoiceLimit((l) => l + 200)}
+            loading={loading}
+          />
           <Card>
             <CardHeader><CardTitle>Sessões de voz recentes</CardTitle></CardHeader>
             <CardContent className="space-y-2">
@@ -236,6 +286,13 @@ export default function AgentSessionsPage() {
             <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Falhas</CardTitle></CardHeader><CardContent><p className="text-2xl font-semibold text-destructive">{browserStats.failed}</p></CardContent></Card>
             <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Custo total</CardTitle></CardHeader><CardContent><p className="text-2xl font-semibold">{fmtCost(browserStats.total_cost)}</p></CardContent></Card>
           </div>
+          <AvisoJanela
+            carregados={browser.length}
+            total={browserTotal}
+            passo={200}
+            onMais={() => setBrowserLimit((l) => l + 200)}
+            loading={loading}
+          />
           <Card>
             <CardHeader><CardTitle>Sessões de navegação recentes</CardTitle></CardHeader>
             <CardContent className="space-y-2">
@@ -292,6 +349,13 @@ export default function AgentSessionsPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
+              <AvisoJanela
+                carregados={messages.length}
+                total={messagesTotal}
+                passo={300}
+                onMais={() => setMessageLimit((l) => l + 300)}
+                loading={loading}
+              />
               {loading ? (
                 <p className="text-body-sm text-muted-foreground">Carregando…</p>
               ) : messages.length === 0 ? (
