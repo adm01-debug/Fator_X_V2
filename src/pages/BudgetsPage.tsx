@@ -1,26 +1,34 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 // Etapa 198 do docs/qa/04-PLANO.md: o limiar de alerta e' decidido no service, nao
 // recalculado aqui — antes esta pagina e o service respondiam a mesma pergunta
 // com resultados diferentes.
-import { budgetStatusFor } from "@/services/billingService";
-import { useWorkspaceId } from "@/hooks/use-data";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner";
-import { AlertTriangle, DollarSign, Plus, Trash2, TrendingUp } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { budgetStatusFor } from '@/services/billingService';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationControls } from '@/components/shared/PaginationControls';
+import { usePaginatedQuery } from '@/hooks/use-paginated-query';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { AlertTriangle, DollarSign, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 interface Budget {
   id: string;
@@ -57,68 +65,64 @@ interface WorkspaceBudget {
 }
 
 const fmtUsd = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n ?? 0);
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n ?? 0);
 
 export default function BudgetsPage() {
   const qc = useQueryClient();
   const { data: workspaceId } = useWorkspaceId();
-  const [name, setName] = useState("");
-  const [limit, setLimit] = useState("100");
-  const [period, setPeriod] = useState("monthly");
-  const [threshold, setThreshold] = useState("80");
+  const [name, setName] = useState('');
+  const [limit, setLimit] = useState('100');
+  const [period, setPeriod] = useState('monthly');
+  const [threshold, setThreshold] = useState('80');
 
   const budgetsQ = useQuery({
-    queryKey: ["budgets", workspaceId],
+    queryKey: ['budgets', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await supabaseExternal
-        .from("budgets")
-        .select("*")
-        .eq("workspace_id", workspaceId!)
-        .order("created_at", { ascending: false });
+        .from('budgets')
+        .select('*')
+        .eq('workspace_id', workspaceId!)
+        .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Budget[];
     },
   });
 
   const wsBudgetQ = useQuery({
-    queryKey: ["workspace_budgets", workspaceId],
+    queryKey: ['workspace_budgets', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await supabaseExternal
-        .from("workspace_budgets")
-        .select("*")
-        .eq("workspace_id", workspaceId!)
+        .from('workspace_budgets')
+        .select('*')
+        .eq('workspace_id', workspaceId!)
         .maybeSingle();
       if (error) throw error;
       return data as WorkspaceBudget | null;
     },
   });
 
-  const eventsQ = useQuery({
-    queryKey: ["budget_events", workspaceId],
+  // O historico cortava em 50 sem avisar: quem estourava o orcamento varias vezes
+  // so via os ultimos eventos e nao sabia que havia mais.
+  const eventsQ = usePaginatedQuery<BudgetEvent>({
+    table: 'budget_events',
+    pageSize: 20,
+    orderBy: 'triggered_at',
+    select: '*',
     enabled: !!workspaceId,
-    queryFn: async () => {
-      const { data, error } = await supabaseExternal
-        .from("budget_events")
-        .select("*")
-        .eq("workspace_id", workspaceId!)
-        .order("triggered_at", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return (data ?? []) as BudgetEvent[];
-    },
+    eqFilters: workspaceId ? { workspace_id: workspaceId } : {},
   });
 
   const createMut = useMutation({
     mutationFn: async () => {
-      if (!workspaceId) throw new Error("Workspace não encontrado");
+      if (!workspaceId) throw new Error('Workspace não encontrado');
       const limitNum = Number(limit);
       const thresholdNum = Number(threshold) / 100;
       if (!name.trim() || !Number.isFinite(limitNum) || limitNum <= 0) {
-        throw new Error("Nome e limite (>0) são obrigatórios");
+        throw new Error('Nome e limite (>0) são obrigatórios');
       }
-      const { error } = await supabaseExternal.from("budgets").insert({
+      const { error } = await supabaseExternal.from('budgets').insert({
         workspace_id: workspaceId,
         name: name.trim(),
         limit_usd: limitNum,
@@ -129,49 +133,49 @@ export default function BudgetsPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Orçamento criado");
-      setName("");
-      setLimit("100");
-      qc.invalidateQueries({ queryKey: ["budgets", workspaceId] });
+      toast.success('Orçamento criado');
+      setName('');
+      setLimit('100');
+      qc.invalidateQueries({ queryKey: ['budgets', workspaceId] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const toggleMut = useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
-      const { error } = await supabaseExternal.from("budgets").update({ is_active }).eq("id", id);
+      const { error } = await supabaseExternal.from('budgets').update({ is_active }).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["budgets", workspaceId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['budgets', workspaceId] }),
   });
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from("budgets").delete().eq("id", id);
+      const { error } = await supabaseExternal.from('budgets').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Orçamento removido");
-      qc.invalidateQueries({ queryKey: ["budgets", workspaceId] });
+      toast.success('Orçamento removido');
+      qc.invalidateQueries({ queryKey: ['budgets', workspaceId] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const upsertWsMut = useMutation({
     mutationFn: async (payload: Partial<WorkspaceBudget>) => {
-      if (!workspaceId) throw new Error("Workspace não encontrado");
+      if (!workspaceId) throw new Error('Workspace não encontrado');
       const { data: userRes } = await supabaseExternal.auth.getUser();
       const created_by = userRes.user?.id ?? null;
       const row: Record<string, unknown> = { workspace_id: workspaceId, ...payload };
       if (created_by) row.created_by = created_by;
       const { error } = await supabaseExternal
-        .from("workspace_budgets")
-        .upsert(row as never, { onConflict: "workspace_id" });
+        .from('workspace_budgets')
+        .upsert(row as never, { onConflict: 'workspace_id' });
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Limite global atualizado");
-      qc.invalidateQueries({ queryKey: ["workspace_budgets", workspaceId] });
+      toast.success('Limite global atualizado');
+      qc.invalidateQueries({ queryKey: ['workspace_budgets', workspaceId] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -180,7 +184,7 @@ export default function BudgetsPage() {
   const totalLimit = budgets.reduce((s, b) => s + Number(b.limit_usd || 0), 0);
   const totalCurrent = budgets.reduce((s, b) => s + Number(b.current_usd || 0), 0);
   const overThreshold = budgets.filter(
-    (b) => budgetStatusFor(b.current_usd, b.limit_usd, b.alert_threshold).status !== "ok",
+    (b) => budgetStatusFor(b.current_usd, b.limit_usd, b.alert_threshold).status !== 'ok',
   );
 
   const ws = wsBudgetQ.data;
@@ -197,7 +201,8 @@ export default function BudgetsPage() {
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>{overThreshold.length} orçamento(s) acima do threshold</AlertTitle>
           <AlertDescription>
-            {overThreshold.map((b) => b.name).join(", ")} — considere ajustar limites ou pausar consumo.
+            {overThreshold.map((b) => b.name).join(', ')} — considere ajustar limites ou pausar
+            consumo.
           </AlertDescription>
         </Alert>
       )}
@@ -233,7 +238,7 @@ export default function BudgetsPage() {
         <TabsList>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="workspace">Limite Global</TabsTrigger>
-          <TabsTrigger value="events">Eventos ({eventsQ.data?.length ?? 0})</TabsTrigger>
+          <TabsTrigger value="events">Eventos ({eventsQ.pagination.total})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="budgets" className="space-y-4">
@@ -242,16 +247,29 @@ export default function BudgetsPage() {
             <div className="grid gap-3 md:grid-cols-5">
               <div className="md:col-span-2">
                 <Label htmlFor="b-name">Nome</Label>
-                <Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Marketing Q1" />
+                <Input
+                  id="b-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex.: Marketing Q1"
+                />
               </div>
               <div>
                 <Label htmlFor="b-limit">Limite (USD)</Label>
-                <Input id="b-limit" type="number" min={1} value={limit} onChange={(e) => setLimit(e.target.value)} />
+                <Input
+                  id="b-limit"
+                  type="number"
+                  min={1}
+                  value={limit}
+                  onChange={(e) => setLimit(e.target.value)}
+                />
               </div>
               <div>
                 <Label htmlFor="b-period">Período</Label>
                 <Select value={period} onValueChange={setPeriod}>
-                  <SelectTrigger id="b-period"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="b-period">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="daily">Diário</SelectItem>
                     <SelectItem value="weekly">Semanal</SelectItem>
@@ -262,11 +280,22 @@ export default function BudgetsPage() {
               </div>
               <div>
                 <Label htmlFor="b-th">Alerta (%)</Label>
-                <Input id="b-th" type="number" min={1} max={100} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
+                <Input
+                  id="b-th"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={threshold}
+                  onChange={(e) => setThreshold(e.target.value)}
+                />
               </div>
             </div>
             <div className="mt-3 flex justify-end">
-              <Button onClick={() => createMut.mutate()} disabled={createMut.isPending} className="gap-2">
+              <Button
+                onClick={() => createMut.mutate()}
+                disabled={createMut.isPending}
+                className="gap-2"
+              >
                 <Plus className="h-4 w-4" /> Criar orçamento
               </Button>
             </div>
@@ -275,13 +304,17 @@ export default function BudgetsPage() {
           <div className="space-y-2">
             {budgetsQ.isLoading && <p className="text-muted-foreground text-meta">Carregando…</p>}
             {budgets.length === 0 && !budgetsQ.isLoading && (
-              <Card className="p-8 text-center text-muted-foreground">Nenhum orçamento criado ainda.</Card>
+              <Card className="p-8 text-center text-muted-foreground">
+                Nenhum orçamento criado ainda.
+              </Card>
             )}
             {budgets.map((b) => {
               const { percentage: pct, status: budgetStatus } = budgetStatusFor(
-                b.current_usd, b.limit_usd, b.alert_threshold,
+                b.current_usd,
+                b.limit_usd,
+                b.alert_threshold,
               );
-              const isOver = budgetStatus !== "ok";
+              const isOver = budgetStatus !== 'ok';
               return (
                 <Card key={b.id} className="p-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -293,7 +326,8 @@ export default function BudgetsPage() {
                         {!b.is_active && <Badge variant="secondary">Inativo</Badge>}
                       </div>
                       <p className="text-meta text-muted-foreground mt-1">
-                        {fmtUsd(b.current_usd)} de {fmtUsd(b.limit_usd)} · alerta em {(b.alert_threshold * 100).toFixed(0)}%
+                        {fmtUsd(b.current_usd)} de {fmtUsd(b.limit_usd)} · alerta em{' '}
+                        {(b.alert_threshold * 100).toFixed(0)}%
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -322,7 +356,9 @@ export default function BudgetsPage() {
         <TabsContent value="workspace">
           <Card className="p-5 space-y-4">
             <div>
-              <h3 className="font-heading text-body-sm font-semibold">Limite global do workspace</h3>
+              <h3 className="font-heading text-body-sm font-semibold">
+                Limite global do workspace
+              </h3>
               <p className="text-meta text-muted-foreground">
                 Aplicado como guarda de último recurso a todo o consumo do workspace.
               </p>
@@ -372,18 +408,20 @@ export default function BudgetsPage() {
         <TabsContent value="events">
           <Card className="p-0 overflow-hidden">
             <div className="divide-y divide-border">
-              {(eventsQ.data ?? []).length === 0 && (
-                <div className="p-8 text-center text-muted-foreground">Nenhum evento registrado.</div>
+              {eventsQ.data.length === 0 && (
+                <div className="p-8 text-center text-muted-foreground">
+                  {eventsQ.loading ? 'Carregando...' : 'Nenhum evento registrado.'}
+                </div>
               )}
-              {(eventsQ.data ?? []).map((e) => (
+              {eventsQ.data.map((e) => (
                 <div key={e.id} className="p-4 flex items-center justify-between gap-3 flex-wrap">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge
                         variant={
-                          e.event_type.includes("exceed") || e.event_type.includes("hard")
-                            ? "destructive"
-                            : "outline"
+                          e.event_type.includes('exceed') || e.event_type.includes('hard')
+                            ? 'destructive'
+                            : 'outline'
                         }
                       >
                         {e.event_type}
@@ -391,15 +429,24 @@ export default function BudgetsPage() {
                       <span className="text-meta text-muted-foreground">{e.period}</span>
                     </div>
                     <p className="text-meta text-muted-foreground mt-1">
-                      {fmtUsd(Number(e.period_spend_usd))} de {fmtUsd(Number(e.period_limit_usd))} ({Number(e.pct_used).toFixed(1)}%)
+                      {fmtUsd(Number(e.period_spend_usd))} de {fmtUsd(Number(e.period_limit_usd))} (
+                      {Number(e.pct_used).toFixed(1)}%)
                     </p>
                   </div>
                   <span className="text-meta text-muted-foreground">
-                    {formatDistanceToNow(new Date(e.triggered_at), { addSuffix: true, locale: ptBR })}
+                    {formatDistanceToNow(new Date(e.triggered_at), {
+                      addSuffix: true,
+                      locale: ptBR,
+                    })}
                   </span>
                 </div>
               ))}
             </div>
+            <PaginationControls
+              pagination={eventsQ.pagination}
+              onPageChange={eventsQ.goToPage}
+              className="px-4 py-3 border-t border-border"
+            />
           </Card>
         </TabsContent>
       </Tabs>
