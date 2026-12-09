@@ -30,7 +30,7 @@ código, vale o código.
 | `src/lib/`                                   | utilitários, `mcp/`, `sanitize.ts`, `securityGuards.ts`, `logger.ts`                                                  |
 | `src/i18n/`                                  | pt-BR / en-US                                                                                                         |
 | `supabase/functions/`                        | ~90 edge functions Deno + `_shared/` (cors, auth, rate-limiter, validation, slack, retry, circuitBreaker…)            |
-| `supabase/migrations/`                       | 329 migrations                                                                                                        |
+| `supabase/migrations/`                       | 415 migrations                                                                                                        |
 | `supabase/config.toml`                       | project_id + `verify_jwt` por função                                                                                  |
 | `e2e/`                                       | Playwright (auth, navegação, segurança, agent-builder, visual com `__screenshots__/`)                                 |
 | `tests/rls/`                                 | personas de RLS (Vitest, config própria) · `tests/load/`                                                              | k6  |
