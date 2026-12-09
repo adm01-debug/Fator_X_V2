@@ -1616,3 +1616,29 @@ O `llm-gateway` lê as chaves com o client anon+JWT do usuário (`:34-38`): `:51
 **O que mudou desde 24/11:** nada na policy. `71009dd` (#171) e `5e8f39d` (#247) mexeram no `llm-gateway` e deslocaram as linhas (515-551 → 518-574), sem alterar o caminho.
 **Severidade hoje:** mantém (Média) — custo silenciosamente transferido para o dono da plataforma
 **Residuo:** decisão de negócio (quem deve ler a chave do inquilino) antes do patch de policy; não há métrica que mostre hoje quanto do consumo caiu no crédito da plataforma por esse desvio.
+
+---
+
+## 6. Fechamento em 2026-12-09 - SEC-02 medido em producao
+
+O item SEC-02 da secao 3 ficou aberto porque faltava medir o `verify_jwt` **publicado**, nao o do
+manifesto. Medido hoje, o veredito muda de "falta republicar as 88 edges" para "ja esta no ar":
+
+- **O manifesto nao marca 88 edges com `verify_jwt: true`.** `supabase/deployment-manifest.json` tem 88
+  edges: **77 com `true`** e **11 com `false`** - `bitrix24-webhook`, `cron-executor`, `openclaw-webhook`,
+  `rag-embed-backfill`, `slack-agent-notify`, `slack-dlq-retry`, `slack-events-webhook`,
+  `webhook-receiver`, `whatsapp-router`, `whatsapp-webhook`, `widget-proxy`. Sao exatamente os
+  recebedores de webhook e de cron, que nao tem JWT de usuario para apresentar.
+- **Producao recusa request sem credencial.** `GET` sem nenhum header, hoje:
+  `skill-classify-llm` -> **401** `UNAUTHORIZED_NO_AUTH_HEADER`; `skill-describe-llm` -> **401**;
+  `geo-code` -> **401**; `cron-executor` -> **401**. As tres primeiras eram justamente as que a secao 3
+  mandava abrir antes de trata-las como "so endurecer": respondem 401, entao autenticam.
+- **As 11 sem `verify_jwt` autenticam dentro do handler.** `bitrix24-webhook` valida HMAC e responde
+  `401 Invalid signature` (`supabase/functions/bitrix24-webhook/index.ts:255-273`, com a assinatura
+  conferida **antes** do banco desde a etapa 110); `slack-agent-notify` exige `x-slack-notify-secret`
+  (`SLACK_NOTIFY_SECRET`) ou admin do workspace (`:72-116`); `slack-dlq-retry` exige `x-cron-secret`
+  e usuario autenticado (`:78-99`).
+- **Nao ha o que republicar.** O script de deploy segue lendo `verify_jwt` do manifesto por edge
+  (`scripts/deploy-edge-functions.sh:23-41`) e o workflow `edge-deploy.yml` re-verifica o modo publicado
+  depois do deploy. O risco que a secao 3 descrevia ("APIs executaveis sem credencial") nao existe
+  hoje; o que resta do SEC-02 e nenhum item de infra.
