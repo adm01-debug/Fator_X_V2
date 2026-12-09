@@ -45,11 +45,26 @@ export function OpenclawEventsPanel() {
         if (!mounted) return;
         const rows = (data ?? []) as unknown as OpenclawEvent[];
         setEvents(rows);
+        // Os badges somam o banco, não a janela de 100: `rows` pode ter menos que 24h
+        // de eventos, e o número exibido precisa ser o do período real.
+        const contar = (nivel?: 'error' | 'warn') => {
+          let q = supabaseExternal
+            .from('openclaw_events')
+            .select('id', { count: 'exact', head: true })
+            .gte('created_at', since);
+          if (nivel) q = q.eq('level', nivel);
+          return q;
+        };
+        const [total24h, erros24h, warns24h] = await Promise.all([
+          contar(),
+          contar('error'),
+          contar('warn'),
+        ]);
         const recent = rows.filter((r) => r.created_at >= since);
         setCounters({
-          total: recent.length,
-          errors: recent.filter((r) => r.level === 'error').length,
-          warns: recent.filter((r) => r.level === 'warn').length,
+          total: total24h.count ?? recent.length,
+          errors: erros24h.count ?? recent.filter((r) => r.level === 'error').length,
+          warns: warns24h.count ?? recent.filter((r) => r.level === 'warn').length,
         });
       } catch (err) {
         logger.error('Failed to load openclaw events', err);
@@ -104,9 +119,7 @@ export function OpenclawEventsPanel() {
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium text-foreground truncate">
                     <span className="font-mono">{ev.kind}</span>
-                    {ev.source && (
-                      <span className="text-muted-foreground"> · {ev.source}</span>
-                    )}
+                    {ev.source && <span className="text-muted-foreground"> · {ev.source}</span>}
                   </p>
                   {ev.payload && Object.keys(ev.payload).length > 0 && (
                     <p className="text-meta text-muted-foreground truncate font-mono">
