@@ -24,42 +24,52 @@ const evento = (i: number) => ({
 });
 
 // Builder de count: PostgREST com `head: true` devolve só o count.
-const contador = (count: number): unknown => {
-  const p = Promise.resolve({ data: null, error: null, count }) as unknown as Record<
-    string,
-    unknown
-  >;
-  p.eq = () => contador(count);
-  p.in = () => contador(count);
-  return p;
-};
+// Builder de count: PostgREST com `head: true` devolve só o count.
+// As factories de `vi.mock` são içadas para o topo do módulo, então o mock e os
+// helpers precisam nascer dentro de `vi.hoisted`.
+const { supabaseMock } = vi.hoisted(() => {
+  const contador = (count: number): unknown => {
+    const p = Promise.resolve({ data: null, error: null, count }) as unknown as Record<
+      string,
+      unknown
+    >;
+    p.eq = () => contador(count);
+    p.in = () => contador(count);
+    return p;
+  };
+  const statusCount = (status: string) =>
+    status === 'routed' ? 90 : status === 'pending' ? 27 : 20;
 
-const statusCount = (status: string) => (status === 'routed' ? 90 : status === 'pending' ? 27 : 20);
-
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: () => ({
-      select: (_cols: string, opts?: { count?: string; head?: boolean }) => {
-        if (opts?.head) {
+  return {
+    supabaseMock: {
+      from: () => ({
+        select: (_cols: string, opts?: { count?: string; head?: boolean }) => {
+          if (opts?.head) {
+            return {
+              eq: (_col: string, val: string) => contador(statusCount(val)),
+              in: () => contador(statusCount('failed')),
+            };
+          }
           return {
-            eq: (_col: string, val: string) => contador(statusCount(val)),
-            in: () => contador(statusCount('failed')),
+            order: () => ({
+              limit: () =>
+                Promise.resolve({
+                  data: Array.from({ length: JANELA }, (_, i) => evento(i)),
+                  error: null,
+                  count: TOTAL,
+                }),
+            }),
           };
-        }
-        return {
-          order: () => ({
-            limit: () =>
-              Promise.resolve({
-                data: Array.from({ length: JANELA }, (_, i) => evento(i)),
-                error: null,
-                count: TOTAL,
-              }),
-          }),
-        };
-      },
-    }),
-  },
-}));
+        },
+      }),
+    },
+  };
+});
+
+// O painel agora consulta pelo `supabaseExternal` (ADR-006); o client de auth
+// fica mockado vazio para que nenhuma chamada escape para a rede.
+vi.mock('@/integrations/supabase/externalClient', () => ({ supabaseExternal: supabaseMock }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: supabaseMock }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
