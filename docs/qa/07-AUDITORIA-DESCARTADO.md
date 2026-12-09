@@ -67,7 +67,7 @@ Medido por `scripts/components-orphans.mjs`: 21 arquivos de UI (2.411 linhas) e 
 (440 linhas), todos com veredito em `06-ORFAOS-UI.md`. O unico que representava funcionalidade nao
 entregue era `SandboxExecutionPanel.tsx` (510 linhas, sem tabela de configuracao). Foi ligado de ponta a ponta (tela, service e migration) na PR #419, o que derruba o baseline para 21.
 
-## Conclusao
+## Conclusao (secoes 1-3)
 
 Nenhum trabalho parcial ficou para tras. O que continua descartado e o que deve continuar:
 `migrate-helper` (segredo hardcoded em repositorio publico) e as 4 telas mock sem persistencia.
@@ -112,3 +112,81 @@ Nas `DIVERGENTE` a `main` é a versão mais nova, não a branch. Conferido nos c
 - `doc-parse` e `smolagent-runtime`: a `main` já tem `removerTags` com passes sucessivos contra
   `<scr<script>ipt>`; a branch não tinha.
 - `whatsapp-outbound`: diferença só de comentário.
+
+### Branches locais fora do prefixo `claude/*` ? 16 auditadas
+
+Ficaram no clone 16 branches de sessao de auditoria (`tmp381b`, `fix380`, `tmp-380c`, `tmpdep396-399`,
+`pr396-399`, `tmp-edge-rebase`, `orfaos2`, `fix381b`, `fix381c`). Mesmo metodo, mesmo resultado:
+
+| Veredito                           | Quantidade                 |
+| ---------------------------------- | -------------------------- |
+| Conteudo identico a `main` (`inc`) | 0 a 32 arquivos por branch |
+| `main` mais nova (`div`)           | 0 a 7 arquivos por branch  |
+| **Trabalho ausente**               | **0**                      |
+
+As `DIVERGENTE` sao a `main` mais nova: `package.json` com versoes _maiores_ (`@playwright/test` 1.65.2 vs
+1.65.1, `autoprefixer` 10.7.1 vs 10.7.0, `postcss` 8.5.34 vs 8.5.33), `scripts/lint-gate.mjs` com escopo
+de lint maior (`src supabase/functions scripts e2e tests` vs `src/`), `promptSanitizer`/`promptAutoFixers`
+com as regex de seguranca novas, `doc-parse`/`smolagent-runtime` com `removerTags` multi-passe,
+`deployment-manifest.json` com 88 edges e `edge-erro-e-sanitizacao.test.ts` com 52 linhas contra 32.
+
+Conclusao: nenhuma branch local — `claude/*` ou nao — guarda trabalho ausente da `main`.
+
+## 5. PRs fechadas sem merge (39 `claude/*`) — auditoria por `refs/pull/N/head`
+
+O número da seção 2 (29) contava só as PRs com título `claude/*` naquele momento. O total real hoje é
+**430 PRs: 0 abertas, 378 mergeadas, 52 fechadas sem merge**, das quais **39** são de agente.
+
+O `baseRefOid` das PRs antigas já foi coletado pelo GitHub, então `git diff` contra a base falha com
+`BASE-AUSENTE`. O caminho que funciona é buscar o head de cada PR:
+
+```bash
+for n in $PRS; do git fetch origin pull/$n/head:refs/audit/pr$n; done
+# por arquivo do diff:
+h() { git show "$1:$2" 2>/dev/null | tr -d '[:space:]' | md5sum | cut -d' ' -f1; }
+# p = versão da PR, m = main, base = merge-base(origin/main, ref)
+# m == p  -> incorporado | m == base -> candidato a perda | resto -> divergente (main evoluiu)
+```
+
+### Veredito
+
+| Situação                                  | PRs                  | O que é                                              |
+| ----------------------------------------- | -------------------- | ---------------------------------------------------- |
+| Incorporado ou `main` mais nova (`aus=0`) | 34                   | nada ausente                                         |
+| Sem diff no GitHub (0 byte)               | 3 (#325, #323, #312) | conteúdo já na `main`, conferido por caminho         |
+| Deletavam workflows e a `main` manteve    | 2 (#109, #110)       | experimento de "CI isolado", descartado de propósito |
+| Criavam workflow de teste descartável     | 3 (#111, #112, #113) | `probe-ci.yml` / `ci-copy.yml` ("probe ok")          |
+| **Trabalho funcional ausente**            | **0**                | —                                                    |
+
+Os 5 `AUSENTE` são todos `.github/workflows/`, nenhum arquivo de produto:
+
+- `probe-ci.yml` (PRs 110–113) e `ci-copy.yml` (113): jobs de uma linha (`echo "probe ok"`) criados para
+  testar se o Actions roda em PR de agente. Nunca foram produto e não têm consumidor.
+- `release-drafter.yml` e os demais workflows (109, 110): as PRs **removiam** esses arquivos; a `main`
+  manteve, e `release-drafter.yml` segue ativo com o job `update_release_draft` passando nas PRs.
+
+Além do hash, os símbolos que cada PR de código declarava (`export function` / `const` / `type` / `interface`)
+foram procurados na `main`: **nenhum faltando**. Os dois "FALTANDO" do primeiro passe eram variáveis locais
+(`const c`, `const has2fa`), não API. O caso do 2FA (PR #187) está inteiro na `main`, e evoluído:
+`src/hooks/use2FA.ts`, `src/test/use2fa.test.ts`, `AuthContext` com `pending2fa`/`needs2fa` e as migrations
+`20261129000000_2fa_operante.sql` + `20261129140000_verifica_2fa_com_backup.sql`.
+
+Por regra 8 (`.github/workflows/**` = CI/infra), as PRs 109–113 não são reabertas nem recuperadas: eram
+experimentos de CI, não funcionalidade. A decisão sobre workflow é do dono.
+
+## 6. `origin/contexto` — bot, não trabalho de agente
+
+`origin/contexto` tem **257 commits à frente da `main`**, mas todos são de `contexto[bot]`, no formato
+`chore(contexto): N fonte(s) regerada(s) @ main <sha> [skip ci]`, e tocam **apenas `docs/contexto/**`** —
+artefatos gerados a partir da própria `main`. O diff `origin/main..origin/contexto` lista 2392 arquivos
+porque a `main` já incorporou os mesmos artefatos por outro caminho (o bot regenera e commita na branch,
+e o conteúdo final chega por PR).
+
+Não há código, UI, regra de negócio ou migration nesses commits. Não é trabalho de agente a recuperar, e a
+branch pode continuar existindo como espelho do gerador.
+
+## Conclusao final
+
+Nenhum trabalho de agente ficou fora da `main`: 0 PRs abertas, 0 branches locais com conteúdo ausente,
+0 PRs fechadas sem merge com código ausente. Os únicos itens "perdidos" eram workflows de teste de CI
+(regra 8), sem efeito no produto.
