@@ -111,7 +111,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 ## Serviços
 
 - **Deploy** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Medido em 02/12/2026:
-  **merge em `main` publica produção na Vercel** (projeto `fator-x-v2`, time `tipromos-projects`) — 6 deploys `READY` seguidos
+  **merge em `main` publica produção na Vercel** (projeto `fator-x-v2`, time `promo-brindes-2027`) — 6 deploys `READY` seguidos
   nesta data, um por merge. Lovable segue como caminho alternativo (`docs/RUNBOOK.md`). Edge functions **sobem
   no merge** pelo workflow `.github/workflows/edge-deploy.yml` (88 publicadas no run 46870723669), que respeita
   o `verify_jwt` por função do manifesto; `bash scripts/deploy-edge-functions.sh` é o caminho manual.
