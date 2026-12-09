@@ -75,14 +75,17 @@ auditoria. Nenhuma exibe apenas documentacao estatica.
 
 ---
 
-## Debitos que continuam reais
+## Debitos — estado verificado em 2026-12-09
 
-| Item | Por que ainda esta aberto |
+Dois dos quatro debitos abaixo foram fechados por migration que ja esta aplicada no projeto oficial
+(`supabase migration list` contra `qdlnzopxrlsoljcrcmzv` = 0 pendentes, run 48312659964).
+
+| Item | Estado |
 |---|---|
-| Marketplace de agentes | nao existe tabela, coluna de visibilidade, RPC de compra nem fluxo de publicacao de agentes. Construir = feature nova com DDL e decisao de preco |
-| Squads de agentes | sem modelagem no banco e sem componente. A promessa foi retirada da UI; falta decidir se vira feature |
-| Context Tiers L0/L1/L2 preenchidos | a RPC ja le as colunas certas, mas nenhum trigger preenchia L0. Migration da PR #237 adiciona o trigger e o backfill |
-| Forum publico sem `is_published` na projecao | migrations das PRs #232 e #237 endurecem a view |
+| Marketplace de agentes | **aberto — decisao de produto.** Nao existe tabela, coluna de visibilidade, RPC de compra nem fluxo de publicacao. Construir = feature nova com DDL e decisao de preco |
+| Squads de agentes | **aberto — decisao de produto.** Sem modelagem no banco e sem componente; a promessa foi retirada da UI e falta decidir se vira feature |
+| Context Tiers L0/L1/L2 preenchidos | **fechado.** `20261130150000_context_l0_usa_colunas_reais.sql` cria `trg_chunks_fill_context_tiers` (`BEFORE INSERT OR UPDATE OF content`) e faz o backfill de `l0_abstract`/`l1_overview`; consumido por `contextTiersService.ts:29` -> `ContextTiersTab.tsx` |
+| Forum publico sem `is_published` na projecao | **fechado.** `20261126130000_forum_safe_views_is_published.sql` poe `WHERE is_published` nas duas views `_safe`, e `knowledgeManagementService.ts:328,341,365` le exatamente essas views; as escritas seguem nas tabelas |
 
 ---
 
