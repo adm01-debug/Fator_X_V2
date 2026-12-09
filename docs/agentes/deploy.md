@@ -11,7 +11,7 @@ padrão — reative a Vercel antes de considerar o Lovable.
 
 | Caminho                                         | Como                                                                           | Estado medido                                                                                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vercel** — projeto `fator-x-v2`, time `promo-brindes-2027` | Git integration no repo; framework `vite`, Node **24.x**                       | Último deploy de **produção**: `main` em **2026-09-05 18:27 UTC** (commit da PR #54). Último deploy de qualquer tipo: **preview** da branch `fix/security-audit-main-29-10`, 2026-10-29 |
+| **Vercel** — projeto `fator-x-v2`, time `promo-brindes-2027` | Git integration no repo; framework `vite`, Node **24.x**                       | Vercel publica produção a cada merge em `main` — último medido **09/12/2026** (`dabaee7c5`, deploy `Production` 18:12 UTC); ver a nota de 02/12/2026 abaixo |
 | **Lovable** — `docs/RUNBOOK.md`                 | edição no Lovable Chat → preview → botão **Publish**; rollback por **History** | Caminho documentado como oficial no RUNBOOK; `lovable-tagger` e `@lovable.dev/cloud-auth-js` estão no `package.json`                                                                    |
 
 > ## ⚠️ Atualização medida em 02/12/2026 — a Vercel voltou a publicar produção

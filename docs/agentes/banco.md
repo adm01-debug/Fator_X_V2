@@ -57,7 +57,7 @@ confira as 4 variáveis; sem elas o dev server fala com o projeto que estiver em
 
 ## Regras de migration
 
-1. Migration é arquivo em `supabase/migrations/` (329 hoje), nunca SQL colado à mão no painel.
+1. Migration é arquivo em `supabase/migrations/` (415 hoje), nunca SQL colado à mão no painel.
 2. **Registrada ≠ aplicada.** A auditoria mediu migrations gravadas em `supabase_migrations.schema_migrations`
    cujo SQL nunca executou (`ESTADO-ATUAL.md` §3.1-3.2). Depois de aplicar, **meça**: a tabela/policy/função
    existe? Sem `SELECT` de confirmação, não diga que aplicou.
@@ -68,23 +68,38 @@ confira as 4 variáveis; sem elas o dev server fala com o projeto que estiver em
    em tabela nova criada pelo Dashboard: RLS é a única defesa nesse modelo.
 5. Migration que cria trigger com `net.http_post` precisa apontar para `qdlnzopxrlsoljcrcmzv` (ver a tabela de
    IDs acima) e não embutir JWT no SQL.
-6. `pg_cron`/`pg_net`: 11 jobs declarados em migrations, **0 ativos** quando a auditoria mediu. Se o fluxo
-   depende de cron, confirme o agendamento no banco antes de dizer que funciona.
+6. `pg_cron`/`pg_net`: 11 jobs declarados em migrations e **26 ativos** medidos em 02/12/2026
+   (`ESTADO-ATUAL.md` §4). "Existe migration" não prova job agendado — confirme o job específico no
+   banco antes de dizer que funciona.
 7. Migration destrutiva (`DROP`, `TRUNCATE`, `ALTER ... DROP COLUMN`), rotação de chave e mudança de grant:
    só com o dono, em PR separada, com plano de volta.
 
-## Riscos de segurança abertos no banco (medidos em 2026-08, `ESTADO-ATUAL.md` §4)
+## Riscos de segurança do banco — estado medido em 2026-12-02 (`ESTADO-ATUAL.md` §4)
 
-Leia antes de prometer qualquer hardening — e não "aproveite para corrigir" sem pedido:
+A lista abaixo foi escrita com medições de **2026-08-16**. Os três vermelhos foram remedidos em
+02/12/2026 por consulta direta ao banco `qdlnzopxrlsoljcrcmzv` e **estão fechados** — não gaste etapa
+reabrindo, e não "aproveite para corrigir" sem pedido:
 
-- `public.exec_sql(query text)` em produção, `SECURITY DEFINER`, com `EXECUTE` para `anon`: SQL arbitrário
-  ignorando RLS. **Nenhuma migration cria essa função** (a única ocorrência de `exec_sql` em
-  `supabase/migrations/` é um `REVOKE EXECUTE ... FROM anon` em `20260905140000_security_hotfix_validation.sql:19`,
-  não um `CREATE`) — a função em si veio de bootstrap externo.
-- `user_roles` (e `credential_vault`, `api_keys`, `roles`, `workspace_members`) sem RLS e com escrita para
-  `anon` → escalação a `workspace_admin`, que `useRBAC` trata como "pode tudo".
-- 176 de 215 tabelas sem RLS, legíveis por `anon`. Hoje o impacto é baixo porque estão vazias.
-- 5 tabelas com policy escrita e **RLS desligado** (policy inerte).
-- `rag-embed-backfill` com `verify_jwt = false` (`supabase/config.toml`) usando `SERVICE_ROLE_KEY` sem checar
-  identidade; outras 16 functions usam `SERVICE_ROLE_KEY` confiando só no `verify_jwt` da plataforma.
-- Protegido de verdade: `workspace_secrets` (RLS ligado, 4 policies por dono do workspace).
+- `public.exec_sql(query text)` — **FECHADO**. A função continua `SECURITY DEFINER` e **nenhuma migration
+  a cria** (a única ocorrência de `exec_sql` em `supabase/migrations/` é um `REVOKE EXECUTE ... FROM anon`
+  em `20260905140000_security_hotfix_validation.sql:19`) — ela veio de bootstrap externo. Mas
+  `has_function_privilege('anon', ?, 'EXECUTE')` = **false**, e `authenticated` também.
+- `user_roles`, `credential_vault`, `api_keys`, `roles`, `workspace_members` — **FECHADO**. **0 tabelas** do
+  schema `public` com RLS desligado e **0** com `INSERT/UPDATE/DELETE/TRUNCATE` para `anon`; a escalação a
+  `workspace_admin` que `useRBAC` permitia não tem mais porta de entrada.
+- "176 de 215 tabelas sem RLS, legíveis por `anon`" — **FECHADO**. **267 de 267** tabelas com RLS ligado e
+  **889 policies**. A ressalva de agosto ("o impacto é baixo porque estão vazias") não vale: hoje **25
+  tabelas têm linhas**.
+- `rag-embed-backfill` com `verify_jwt = false` usando `SERVICE_ROLE_KEY` sem checar identidade —
+  **continua**, e é a exceção a auditar. O número de agosto ("outras 16 functions") não vale: hoje
+  **11 das 88 edges** rodam sem `verify_jwt` (`supabase/deployment-manifest.json`: 77 `true`, 11 `false`),
+  e as auditadas autenticam no handler (`bitrix24-webhook` valida HMAC; `slack-agent-notify` e
+  `slack-dlq-retry` exigem secret).
+- "5 tabelas com policy escrita e **RLS desligado** (policy inerte)" — **FECHADO** pelo mesmo motivo:
+  se **0** tabelas estão com RLS desligado, não há policy inerte.
+- "5 tabelas com policy escrita e **RLS desligado** (policy inerte)" — **FECHADO** pelo mesmo motivo:
+  se **0** tabelas estão com RLS desligado, não há policy inerte.
+- `workspace_secrets` — segue protegido (RLS ligado, 4 policies por dono do workspace).
+
+O risco **aberto** que esta seção não resolve é outro: a chave de serviço exposta no histórico público
+do Git (etapa 002 do `docs/qa/04-PLANO.md`, decisão do dono).
