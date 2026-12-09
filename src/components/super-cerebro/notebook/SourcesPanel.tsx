@@ -16,6 +16,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
 
 interface Props {
   workspaceId: string;
@@ -29,25 +30,33 @@ interface DocRow {
 
 export function SourcesPanel({ workspaceId, collectionId }: Props) {
   const [q, setQ] = useState('');
+  const [docLimit, setDocLimit] = useState(200);
   const { data: notes = [] } = useNotes(collectionId);
   const {
-    data: docs = [],
+    data: docsPage,
     error,
     refetch,
   } = useQuery({
-    queryKey: ['notebook-docs', collectionId],
-    queryFn: async (): Promise<DocRow[]> => {
-      const { data } = await supabaseExternal
+    queryKey: ['notebook-docs', collectionId, docLimit],
+    queryFn: async (): Promise<{ rows: DocRow[]; total: number }> => {
+      const {
+        data,
+        error: erro,
+        count,
+      } = await supabaseExternal
         .from('documents')
-        .select('id,title')
+        .select('id,title', { count: 'exact' })
         .eq('collection_id', collectionId)
         .order('updated_at', { ascending: false })
-        .limit(200);
-      return (data ?? []) as DocRow[];
+        .limit(docLimit);
+      if (erro) throw erro;
+      return { rows: (data ?? []) as DocRow[], total: count ?? 0 };
     },
     enabled: !!collectionId,
     staleTime: 30_000,
   });
+  const docs = useMemo(() => docsPage?.rows ?? [], [docsPage]);
+  const docTotal = docsPage?.total ?? 0;
   const erroConsulta = error;
   const recarregar = refetch;
 
@@ -113,6 +122,15 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
 
       <ScrollArea className="flex-1">
         <div className="p-2 space-y-4">
+          <JanelaAviso
+            carregados={docs.length}
+            total={docTotal}
+            passo={200}
+            onMais={() => setDocLimit((l) => Math.min(l + 200, docTotal))}
+          >
+            Documentos: os {docs.length} mais recentes de {docTotal}. Os demais não aparecem na
+            busca nem na seleção de fontes.
+          </JanelaAviso>
           <section>
             <div className="text-meta uppercase tracking-wider text-muted-foreground px-2 mb-1">
               Notas ({filteredNotes.length})
@@ -159,7 +177,8 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
 
           <section>
             <div className="text-meta uppercase tracking-wider text-muted-foreground px-2 mb-1">
-              Documentos ({filteredDocs.length})
+              Documentos ({filteredDocs.length}
+              {docTotal > docs.length ? ` de ${docTotal}` : ''})
             </div>
             {filteredDocs.map((d) => {
               const isSel = selected.includes(d.id);

@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1796775742212,
+      "updatedAt": 1796776330021,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -40,13 +40,58 @@
           "findings": [],
           "cleanAcked": true
         },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag5\\src\\pages\\WebhookEventsPage.tsx": {
-          "editCount": 9,
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\components\\shared\\JanelaAviso.tsx": {
+          "editCount": 2,
           "findings": [],
           "cleanAcked": true
         },
-        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag5\\src\\pages\\ForensicSnapshotsPage.tsx": {
-          "editCount": 8,
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\LlmCostByCallerPage.tsx": {
+          "editCount": 5,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\A2APanelPage.tsx": {
+          "editCount": 4,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\SystemJobsPage.tsx": {
+          "editCount": 11,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\ReplayForkPage.tsx": {
+          "editCount": 5,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag4\\src\\pages\\AgentSessionsPage.tsx": {
+          "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag6\\src\\components\\deployments\\WhatsAppInboxPanel.tsx": {
+          "editCount": 5,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag6\\src\\components\\super-cerebro\\notebook\\SourcesPanel.tsx": {
+          "editCount": 6,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag6\\src\\components\\super-cerebro\\notebook\\AdvancedSearchPanel.tsx": {
+          "editCount": 5,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag6\\src\\components\\security\\OpenclawEventsPanel.tsx": {
+          "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\pag6\\src\\components\\metrics\\RandomRecallMetricsCard.tsx": {
+          "editCount": 5,
           "findings": [],
           "cleanAcked": true
         }

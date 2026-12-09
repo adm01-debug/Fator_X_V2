@@ -18,6 +18,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { toast } from 'sonner';
 
 interface WhatsAppEvent {
@@ -89,38 +90,58 @@ export function WhatsAppInboxPanel() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selected, setSelected] = useState<WhatsAppEvent | null>(null);
+  const [evLimit, setEvLimit] = useState(100);
 
-  const {
-    data: events = [],
-    isLoading,
-    refetch,
-    isRefetching,
-  } = useQuery({
-    queryKey: ['whatsapp_webhook_events'],
+  const { data, isLoading, refetch, isRefetching } = useQuery({
+    queryKey: ['whatsapp_webhook_events', evLimit],
     queryFn: async () => {
       // O `as never` que existia aqui era sintoma, não solução: a tabela não
       // existia no schema, então os tipos gerados não a conheciam e o cast
       // silenciava o erro. Com a tabela criada, a query é tipada de verdade.
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('whatsapp_webhook_events')
-        .select('*')
+        .select('*', { count: 'exact' })
         .order('received_at', { ascending: false })
-        .limit(100);
+        .limit(evLimit);
       if (error) throw error;
-      return (data ?? []) as unknown as WhatsAppEvent[];
+      return { rows: (data ?? []) as unknown as WhatsAppEvent[], total: count ?? 0 };
     },
     refetchInterval: 30000,
   });
 
-  const stats = useMemo(() => {
-    const total = events.length;
-    const routed = events.filter((e) => e.routing_status === 'routed').length;
-    const failed = events.filter((e) =>
-      ['failed', 'invalid_signature'].includes(e.routing_status),
-    ).length;
-    const pending = events.filter((e) => e.routing_status === 'pending').length;
-    return { total, routed, failed, pending };
-  }, [events]);
+  const events = useMemo(() => data?.rows ?? [], [data]);
+  const evTotal = data?.total ?? 0;
+
+  const { data: statusTotals } = useQuery({
+    queryKey: ['whatsapp_webhook_events', 'por_status'],
+    queryFn: async () => {
+      const contar = () =>
+        supabase.from('whatsapp_webhook_events').select('id', { count: 'exact', head: true });
+      const [routed, pending, failed] = await Promise.all([
+        contar().eq('routing_status', 'routed'),
+        contar().eq('routing_status', 'pending'),
+        contar().in('routing_status', ['failed', 'invalid_signature']),
+      ]);
+      const erro = routed.error ?? pending.error ?? failed.error;
+      if (erro) throw erro;
+      return {
+        routed: routed.count ?? 0,
+        pending: pending.count ?? 0,
+        failed: failed.count ?? 0,
+      };
+    },
+    refetchInterval: 30000,
+  });
+
+  const stats = useMemo(
+    () => ({
+      total: evTotal,
+      routed: statusTotals?.routed ?? 0,
+      failed: statusTotals?.failed ?? 0,
+      pending: statusTotals?.pending ?? 0,
+    }),
+    [evTotal, statusTotals],
+  );
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
@@ -189,6 +210,17 @@ export function WhatsAppInboxPanel() {
       </div>
 
       {/* Filters */}
+      <JanelaAviso
+        carregados={events.length}
+        total={evTotal}
+        passo={100}
+        onMais={() => setEvLimit((l) => Math.min(l + 100, evTotal))}
+        loading={isLoading}
+      >
+        Mostrando os {events.length} eventos mais recentes de {evTotal}. Os totais acima são do
+        banco inteiro; a lista e os filtros cobrem só a janela.
+      </JanelaAviso>
+
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
