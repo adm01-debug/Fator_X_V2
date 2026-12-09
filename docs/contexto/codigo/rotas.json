@@ -1874,7 +1874,7 @@
     "option",
     "workspace_admin"
    ],
-   "arquivos_puxados": 149
+   "arquivos_puxados": 150
   },
   {
    "protegida": true,
@@ -3059,7 +3059,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -4628,7 +4628,7 @@
    "papeis": [
     "status"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,

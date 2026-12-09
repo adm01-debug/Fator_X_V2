@@ -3439,7 +3439,7 @@
     "WhatsAppInboxPanel"
    ],
    "export_default": "WhatsAppInboxPanel",
-   "linhas": 384,
+   "linhas": 416,
    "dominio": "components/deployments",
    "hooks_locais": [],
    "tabelas": [
@@ -3973,7 +3973,7 @@
     "RandomRecallMetricsCard"
    ],
    "export_default": null,
-   "linhas": 149,
+   "linhas": 175,
    "dominio": "components/metrics",
    "hooks_locais": [],
    "tabelas": [
@@ -4633,7 +4633,7 @@
     "OpenclawEventsPanel"
    ],
    "export_default": null,
-   "linhas": 128,
+   "linhas": 141,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [
@@ -5098,7 +5098,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 7,
+   "usado_por": 11,
    "orfao": false
   },
   {
@@ -6281,7 +6281,7 @@
     "AdvancedSearchPanel"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 318,
    "dominio": "components/super-cerebro",
    "hooks_locais": [
     "useCerebroStore",
@@ -6667,7 +6667,7 @@
     "SourcesPanel"
    ],
    "export_default": null,
-   "linhas": 186,
+   "linhas": 205,
    "dominio": "components/super-cerebro",
    "hooks_locais": [
     "useCerebroStore",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d0586f70fe` · branch `main` · 2026-12-09 01:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `13e84c530c` · branch `main` · 2026-12-09 01:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1374,7 +1374,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
 | `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
 | `status` | `partial` | compara | `src/components/oracle/ResearchHistoryPanel.tsx`<br>`src/components/security/ComplianceFrameworks.tsx`<br>`src/services/batchProcessorService.ts` |
-| … +127 linhas — lista completa em `context.json` | | | |
+| … +128 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3137,6 +3137,7 @@ _nenhum item encontrado_
 | `DOCS_BASE` | `'https://apidocs.bitrix24.com/api-reference/'` | `src/components/integrations/Bitrix24ApiTester.tsx` |
 | `MAX_BYTES` | `25` | `src/components/knowledge/AudioUploadDialog.tsx` |
 | `BAR_MAX_PX` | `96` | `src/components/knowledge/RealtimeVectorCharts.tsx` |
+| `RECALL_LIMIT` | `5000` | `src/components/metrics/RandomRecallMetricsCard.tsx` |
 | `PENDING_INTERVAL_MS` | `2000` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
 | `CONNECTED_INTERVAL_MS` | `30` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
 | `PAIRING_TIMEOUT_MS` | `90` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
@@ -3397,8 +3398,7 @@ _nenhum item encontrado_
 | `MAX_BYTES` | `20` | `supabase/functions/doc-parse/index.ts` |
 | `OCR_MIN_TEXT_PER_PAGE` | `40` | `supabase/functions/doc-parse/index.ts` |
 | `OCR_CONCURRENCY` | `3` | `supabase/functions/doc-parse/index.ts` |
-| `RERANK_TIMEOUT_MS` | `8` | `supabase/functions/global-search/index.ts` |
-| … +59 linhas — lista completa em `context.json` | | |
+| … +60 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3707,15 +3707,11 @@ _nenhum item encontrado_
 |---|---|
 | 1 | `src/components/agents/detail/RestoreHistorySection.tsx` |
 | 300 | `src/components/agents/versioning/RunFilter.tsx` |
-| 100 | `src/components/deployments/WhatsAppInboxPanel.tsx` |
-| 5000 | `src/components/metrics/RandomRecallMetricsCard.tsx` |
 | 100 | `src/components/prompts/CreateExperimentDialog.tsx` |
 | 100 | `src/components/security/OpenclawEventsPanel.tsx` |
 | 10 | `src/components/shared/CommandPalette.tsx` |
 | 8 | `src/components/shared/CommandPalette.tsx` |
 | 20 | `src/components/shared/NotificationsDrawer.tsx` |
-| 2000 | `src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx` |
-| 200 | `src/components/super-cerebro/notebook/SourcesPanel.tsx` |
 | 1 | `src/components/super-cerebro/notebook/WikilinkHoverCard.tsx` |
 | 50 | `src/hooks/useAgentEvals.ts` |
 | 500 | `src/hooks/useAgentExperiments.ts` |
@@ -4161,7 +4157,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4053 testes em 380 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4056 testes em 381 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4465,7 +4461,7 @@ _nenhum item encontrado_
 | `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
 | `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
-| … +80 linhas — lista completa em `context.json` | | |
+| … +81 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

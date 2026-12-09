@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d0586f70fed2a2f8fde6438de2ad6344d3945449",
+  "sha": "13e84c530c6c5d234134f3fc8cd7f025b9b42496",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-09 01:07 UTC",
-  "files_total": 2355,
-  "code_files": 2099,
-  "code_lines": 411885
+  "generated_at": "2026-12-09 01:55 UTC",
+  "files_total": 2356,
+  "code_files": 2100,
+  "code_lines": 412158
  },
  "version": "1.3.2",
- "facts_hash": "c85205ed0eee15b1",
+ "facts_hash": "d3235f62d81abed4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 830,
-   ".tsx": 758,
+   ".tsx": 759,
    ".sql": 418,
    ".mjs": 81,
    ".js": 5,
@@ -58323,7 +58323,7 @@
      "get_my_2fa_status",
      "record_auth_attempt"
     ],
-    "deps_count": 44
+    "deps_count": 45
    },
    {
     "path": "",
@@ -59349,7 +59349,7 @@
      "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
-    "deps_count": 38
+    "deps_count": 39
    },
    {
     "path": "",
@@ -60777,7 +60777,7 @@
      "log_audit_entry",
      "record_auth_attempt"
     ],
-    "deps_count": 144
+    "deps_count": 145
    },
    {
     "path": "",
@@ -66298,7 +66298,7 @@
   {
    "module": "src/components",
    "files": 562,
-   "lines": 108700,
+   "lines": 108862,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67542,8 +67542,8 @@
   },
   {
    "module": "src/test",
-   "files": 357,
-   "lines": 45185,
+   "files": 358,
+   "lines": 45296,
    "tables": [
     "chunks",
     "documents",
@@ -95540,6 +95540,11 @@
     "value": "96"
    },
    {
+    "file": "src/components/metrics/RandomRecallMetricsCard.tsx",
+    "name": "RECALL_LIMIT",
+    "value": "5000"
+   },
+   {
     "file": "src/components/openclaw/OpenclawWhatsappSetup.tsx",
     "name": "PENDING_INTERVAL_MS",
     "value": "2000"
@@ -99042,13 +99047,19 @@
     "file": "src/components/deployments/WhatsAppInboxPanel.tsx",
     "field": "routing_status",
     "value": "routed",
-    "kind": "compara"
+    "kind": "filtra"
    },
    {
     "file": "src/components/deployments/WhatsAppInboxPanel.tsx",
     "field": "routing_status",
     "value": "pending",
-    "kind": "compara"
+    "kind": "filtra"
+   },
+   {
+    "file": "src/components/deployments/WhatsAppInboxPanel.tsx",
+    "field": "routing_status",
+    "value": "failed",
+    "kind": "filtra"
    },
    {
     "file": "src/components/dialogs/CreateEvaluationDialog.tsx",
@@ -126291,6 +126302,18 @@
     "name": "trata origem desconhecida como sem variação"
    },
    {
+    "file": "src/test/totais-reais-paineis.test.tsx",
+    "name": "inbox de WhatsApp - totais reais"
+   },
+   {
+    "file": "src/test/totais-reais-paineis.test.tsx",
+    "name": "mostra o total do banco nos KPIs, nao o tamanho da janela de 100"
+   },
+   {
+    "file": "src/test/totais-reais-paineis.test.tsx",
+    "name": "declara que a lista e os filtros cobrem so a janela"
+   },
+   {
     "file": "src/test/traces-e-workflows-janela.test.tsx",
     "name": "TracesTimelinePage - janela expansível"
    },
@@ -141623,14 +141646,6 @@
     "limit": "300"
    },
    {
-    "file": "src/components/deployments/WhatsAppInboxPanel.tsx",
-    "limit": "100"
-   },
-   {
-    "file": "src/components/metrics/RandomRecallMetricsCard.tsx",
-    "limit": "5000"
-   },
-   {
     "file": "src/components/prompts/CreateExperimentDialog.tsx",
     "limit": "100"
    },
@@ -141649,14 +141664,6 @@
    {
     "file": "src/components/shared/NotificationsDrawer.tsx",
     "limit": "20"
-   },
-   {
-    "file": "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-    "limit": "2000"
-   },
-   {
-    "file": "src/components/super-cerebro/notebook/SourcesPanel.tsx",
-    "limit": "200"
    },
    {
     "file": "src/components/super-cerebro/notebook/WikilinkHoverCard.tsx",
@@ -145660,17 +145667,20 @@
     },
     "routing_status": {
      "routed": [
-      "compara:src/components/deployments/WhatsAppInboxPanel.tsx",
       "compara:supabase/migrations/20260408140000_bitrix24_webhook_routing.sql",
-      "compara:supabase/migrations/20260408190000_whatsapp_webhook.sql"
+      "compara:supabase/migrations/20260408190000_whatsapp_webhook.sql",
+      "filtra:src/components/deployments/WhatsAppInboxPanel.tsx"
      ],
      "pending": [
-      "compara:src/components/deployments/WhatsAppInboxPanel.tsx",
       "compara:src/components/routing/RoutingEventsMonitor.tsx",
       "escreve:src/services/bitrix24WebhookService.ts",
       "escreve:src/services/whatsappWebhookService.ts",
       "escreve:supabase/functions/bitrix24-webhook/index.ts",
-      "escreve:supabase/functions/whatsapp-webhook/index.ts"
+      "escreve:supabase/functions/whatsapp-webhook/index.ts",
+      "filtra:src/components/deployments/WhatsAppInboxPanel.tsx"
+     ],
+     "failed": [
+      "filtra:src/components/deployments/WhatsAppInboxPanel.tsx"
      ]
     },
     "embedding_status": {
@@ -168814,7 +168824,7 @@
   },
   "src/components/deployments/WhatsAppInboxPanel.tsx": {
    "path": "src/components/deployments/WhatsAppInboxPanel.tsx",
-   "lines": 384,
+   "lines": 416,
    "exports": [
     "function WhatsAppInboxPanel"
    ],
@@ -168822,22 +168832,33 @@
     {
      "table": "whatsapp_webhook_events",
      "op": "select"
+    },
+    {
+     "table": "whatsapp_webhook_events",
+     "op": "select"
     }
    ],
+   "table_cols": {
+    "whatsapp_webhook_events": [
+     "id"
+    ]
+   },
    "status_values": [
     {
      "field": "routing_status",
      "value": "routed",
-     "kind": "compara"
+     "kind": "filtra"
     },
     {
      "field": "routing_status",
      "value": "pending",
-     "kind": "compara"
+     "kind": "filtra"
+    },
+    {
+     "field": "routing_status",
+     "value": "failed",
+     "kind": "filtra"
     }
-   ],
-   "pagination": [
-    "100"
    ]
   },
   "src/components/deployments/WhatsAppSendDialog.tsx": {
@@ -169435,7 +169456,7 @@
   },
   "src/components/metrics/RandomRecallMetricsCard.tsx": {
    "path": "src/components/metrics/RandomRecallMetricsCard.tsx",
-   "lines": 149,
+   "lines": 175,
    "exports": [
     "function RandomRecallMetricsCard"
    ],
@@ -169453,10 +169474,13 @@
      "workspace_id"
     ]
    },
-   "doc": "RandomRecallMetricsCard — visualização das métricas de Random Recall. Consome `audit_events` filtrando `event_type = 'random_recall'` para exibir: - Quantidade de recalls disparados no período (7d / 30d) - Distribuição por agente (top 5) - Timeline diária Serve como feedback loop da Autograph Memory …",
-   "pagination": [
-    "5000"
-   ]
+   "params": [
+    {
+     "name": "RECALL_LIMIT",
+     "value": "5000"
+    }
+   ],
+   "doc": "RandomRecallMetricsCard — visualização das métricas de Random Recall. Consome `audit_events` filtrando `event_type = 'random_recall'` para exibir: - Quantidade de recalls disparados no período (7d / 30d) - Distribuição por agente (top 5) - Timeline diária Serve como feedback loop da Autograph Memory …"
   },
   "src/components/monitoring/AdvancedTraceFilters.tsx": {
    "path": "src/components/monitoring/AdvancedTraceFilters.tsx",
@@ -170382,7 +170406,7 @@
   },
   "src/components/security/OpenclawEventsPanel.tsx": {
    "path": "src/components/security/OpenclawEventsPanel.tsx",
-   "lines": 128,
+   "lines": 141,
    "exports": [
     "function OpenclawEventsPanel"
    ],
@@ -170390,8 +170414,18 @@
     {
      "table": "openclaw_events",
      "op": "select"
+    },
+    {
+     "table": "openclaw_events",
+     "op": "select"
     }
    ],
+   "table_cols": {
+    "openclaw_events": [
+     "created_at",
+     "id"
+    ]
+   },
    "doc": "OpenclawEventsPanel — últimos eventos emitidos pelas Edge Functions do OpenClaw. Fonte: tabela public.openclaw_events (workspace-scoped via RLS).",
    "temporal": [
     "const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();"
@@ -172445,7 +172479,7 @@
   },
   "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx": {
    "path": "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-   "lines": 246,
+   "lines": 318,
    "exports": [
     "function AdvancedSearchPanel"
    ],
@@ -172468,10 +172502,7 @@
      "workspace_id"
     ]
    },
-   "doc": "AdvancedSearchPanel — busca DSL estilo Obsidian sobre todas as notas do workspace ativo. Suporta filtros combináveis, salva queries recentes em localStorage e permite abrir a nota diretamente no Workspace.",
-   "pagination": [
-    "2000"
-   ]
+   "doc": "AdvancedSearchPanel — busca DSL estilo Obsidian sobre todas as notas do workspace ativo. Suporta filtros combináveis, salva queries recentes em localStorage e permite abrir a nota diretamente no Workspace."
   },
   "src/components/super-cerebro/notebook/AiStudio.tsx": {
    "path": "src/components/super-cerebro/notebook/AiStudio.tsx",
@@ -172838,7 +172869,7 @@
   },
   "src/components/super-cerebro/notebook/SourcesPanel.tsx": {
    "path": "src/components/super-cerebro/notebook/SourcesPanel.tsx",
-   "lines": 186,
+   "lines": 205,
    "exports": [
     "function SourcesPanel"
    ],
@@ -172855,10 +172886,7 @@
      "title"
     ]
    },
-   "doc": "SourcesPanel — coluna esquerda do NotebookWorkspace (padrão NotebookLM). Lista notas + documentos do notebook ativo, com multi-seleção para restringir o escopo do chat via `source_ids`.",
-   "pagination": [
-    "200"
-   ]
+   "doc": "SourcesPanel — coluna esquerda do NotebookWorkspace (padrão NotebookLM). Lista notas + documentos do notebook ativo, com multi-seleção para restringir o escopo do chat via `source_ids`."
   },
   "src/components/super-cerebro/notebook/StudioPanel.tsx": {
    "path": "src/components/super-cerebro/notebook/StudioPanel.tsx",
@@ -203201,6 +203229,26 @@
     "trata origem desconhecida como sem variação"
    ]
   },
+  "src/test/totais-reais-paineis.test.tsx": {
+   "path": "src/test/totais-reais-paineis.test.tsx",
+   "lines": 111,
+   "is_test": true,
+   "params": [
+    {
+     "name": "JANELA",
+     "value": "100"
+    },
+    {
+     "name": "TOTAL",
+     "value": "137"
+    }
+   ],
+   "tests": [
+    "inbox de WhatsApp - totais reais",
+    "mostra o total do banco nos KPIs, nao o tamanho da janela de 100",
+    "declara que a lista e os filtros cobrem so a janela"
+   ]
+  },
   "src/test/traces-e-workflows-janela.test.tsx": {
    "path": "src/test/traces-e-workflows-janela.test.tsx",
    "lines": 179,
@@ -216361,10 +216409,25 @@
   }
  },
  "git": {
-  "sha": "d0586f70fed2a2f8fde6438de2ad6344d3945449",
+  "sha": "13e84c530c6c5d234134f3fc8cd7f025b9b42496",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "13e84c5",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/components/deployments/WhatsAppInboxPanel.tsx",
+     "src/components/metrics/RandomRecallMetricsCard.tsx",
+     "src/components/security/OpenclawEventsPanel.tsx",
+     "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
+     "src/components/super-cerebro/notebook/SourcesPanel.tsx",
+     "src/test/totais-reais-paineis.test.tsx"
+    ]
+   },
    {
     "sha": "d0586f7",
     "date": "2026-12-08",
@@ -216687,30 +216750,16 @@
     "files": [
      ".github/workflows/ci.yml"
     ]
-   },
-   {
-    "sha": "8c3f091",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "chore(deps): alinha todo o @tiptap na 3.35.2 (#405)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package-lock.json",
-    5
-   ],
-   [
-    "package.json",
+    ".impeccable/hook.cache.json",
     4
    ],
    [
-    ".impeccable/hook.cache.json",
-    3
+    "package-lock.json",
+    4
    ],
    [
     "docs/qa/06-ORFAOS-UI.md",
@@ -216722,6 +216771,10 @@
    ],
    [
     ".github/workflows/ci.yml",
+    3
+   ],
+   [
+    "package.json",
     3
    ],
    [
@@ -216757,27 +216810,27 @@
     2
    ],
    [
-    "src/test/janela-snapshots-forenses.test.tsx",
+    "src/components/deployments/WhatsAppInboxPanel.tsx",
     1
    ],
    [
-    "src/components/shared/JanelaAviso.tsx",
+    "src/components/metrics/RandomRecallMetricsCard.tsx",
     1
    ],
    [
-    "src/pages/A2APanelPage.tsx",
+    "src/components/security/OpenclawEventsPanel.tsx",
     1
    ],
    [
-    "src/pages/LlmCostByCallerPage.tsx",
+    "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
     1
    ],
    [
-    "src/pages/ReplayForkPage.tsx",
+    "src/components/super-cerebro/notebook/SourcesPanel.tsx",
     1
    ],
    [
-    "src/pages/SystemJobsPage.tsx",
+    "src/test/totais-reais-paineis.test.tsx",
     1
    ]
   ]

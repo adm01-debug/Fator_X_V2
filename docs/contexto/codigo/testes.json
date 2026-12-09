@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 423,
+ "total": 424,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 406
+  "unit": 407
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 364
+   "arquivos": 365
   },
   {
    "padrao": "outro",
@@ -3406,6 +3406,15 @@
    "casos": 11
   },
   {
+   "arquivo": "src/test/totais-reais-paineis.test.tsx",
+   "tipo": "unit",
+   "linhas": 111,
+   "testa": [
+    "src/components/deployments/WhatsAppInboxPanel.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/traces-e-workflows-janela.test.tsx",
    "tipo": "unit",
    "linhas": 179,
@@ -3888,6 +3897,7 @@
   "src/components/dashboard/BudgetWidget.tsx": 1,
   "src/components/dashboard/CostAnomalyWidget.tsx": 1,
   "src/components/datahub/CreateRecordDialog.tsx": 1,
+  "src/components/deployments/WhatsAppInboxPanel.tsx": 1,
   "src/components/integrations/WhatsAppLiveConsole.tsx": 1,
   "src/components/knowledge/IngestionLogsPanel.tsx": 1,
   "src/components/knowledge/RichEditor.tsx": 1,

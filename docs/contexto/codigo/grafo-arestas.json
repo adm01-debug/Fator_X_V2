@@ -1892,12 +1892,13 @@
    "src/services/widgetService.ts"
   ],
   "src/components/deployments/WhatsAppInboxPanel.tsx": [
+   "src/components/shared/JanelaAviso.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/scroll-area.tsx",
-   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
    "src/lib/utils.ts"
   ],
   "src/components/deployments/WhatsAppSendDialog.tsx": [
@@ -2212,6 +2213,7 @@
   "src/components/metrics/RandomRecallMetricsCard.tsx": [
    "src/components/charts/index.ts",
    "src/components/shared/EmptyState.tsx",
+   "src/components/shared/JanelaAviso.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/externalClient.ts"
@@ -3328,6 +3330,7 @@
    "src/services/temporalKnowledgeService.ts"
   ],
   "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx": [
+   "src/components/shared/JanelaAviso.tsx",
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -3504,6 +3507,7 @@
    "src/services/sketchService.ts"
   ],
   "src/components/super-cerebro/notebook/SourcesPanel.tsx": [
+   "src/components/shared/JanelaAviso.tsx",
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
