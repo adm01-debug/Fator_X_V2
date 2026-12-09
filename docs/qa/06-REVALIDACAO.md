@@ -1649,8 +1649,8 @@ manifesto. Medido hoje, o veredito muda de "falta republicar as 88 edges" para "
 
 A secao 2 marca 28 achados de severidade Alta como **AINDA_VALIDO**, mas cada veredito foi escrito em
 24/11 e nunca foi reescrito depois que as etapas seguintes do `docs/qa/04-PLANO.md` corrigiram quase
-todos. Reconferido agora contra a `main`: **27 estao corrigidos** e **1 esta parcial**. Nao ha achado de
-severidade Alta realmente aberto. A tabela da secao 2 fica como registro historico; **vale esta secao**.
+todos. Reconferido agora contra a `main`: **os 28 estao corrigidos**. Nao ha achado de severidade Alta
+aberto. A tabela da secao 2 fica como registro historico; **vale esta secao**.
 
 ### 7.1 Corrigidos, com a etapa citada no proprio codigo
 
@@ -1689,12 +1689,22 @@ severidade Alta realmente aberto. A tabela da secao 2 fica como registro histori
 | `INT-02` | `src/services/webhookTriggerService.ts` gera path e segredo com `crypto.getRandomValues` (etapa 069) - sem `Math.random` |
 | `RLS-TEST-01` | job `RLS Tests` existe e roda (`.github/workflows/ci.yml:158`). Divida que resta e outra: nao e *required* na branch protection |
 
-### 7.3 O unico que ficou
+### 7.3 `DOC-01` tambem caiu (era o unico "PARCIAL")
 
-| Achado | Estado | Residuo |
+| Item do achado | Estado medido | Prova |
 |---|---|---|
-| `DOC-01` | **PARCIAL** | o item de deploy do manifesto caiu (o script le `verify_jwt` por edge, PR #264); as outras 9 linhas da tabela de comandos/documentacao por arquivo seguem abertas |
+| `AGENTS.md` afirmava repo "privado" | **corrigido** | `AGENTS.md:60-63` diz **publico**, com a medicao da API e a ressalva de que fechar o repo e a etapa 004, decisao do dono |
+| `docs/agentes/deploy.md` so apontava a Vercel de 08/11 | **corrigido** | nota "Atualizacao medida em 02/12/2026" no topo do arquivo, sobrepondo a tabela antiga |
+| `ESTADO-ATUAL.md` §4.2/4.3 ("176 tabelas sem RLS") | **corrigido** | a tabela de §4 traz as tres linhas como **Fechado**, com **267 de 267** tabelas com RLS e 889 policies |
+| `docs/adr/004` autorizava escrever contra tabela inexistente | **corrigido** | o ADR esta **Superseded** desde 02/12, com a explicacao do caso `agent_configs` (SRV-DEAD-01) |
+| manifesto de deploy com `verify_jwt` fixo | **corrigido** | PR #264: `scripts/deploy-edge-functions.sh` le o `verify_jwt` por edge |
+| Comentario do `bitrix24-webhook` ("still recorded for forensics") | **residuo textual** | a trilha de fato registra (`routing_status = 'invalid_signature'`) antes do `401`; o texto sugere processamento que nao acontece. Correcao de 1 linha, nao muda comportamento |
 
-**O que isso muda:** as 28 linhas de "AINDA_VALIDO" da secao 2 nao sao backlog. Sao achados fechados com
-codigo **e** teste (ou com medicao reproduzivel), mais um documento por atualizar. Tratar a tabela da
-secao 2 como pendencia leva ao retrabalho de reimplementar o que ja existe.
+**Veredito final desta secao:** dos **28 achados de severidade Alta** marcados "AINDA_VALIDO", **28 estao
+corrigidos** - 23 com a etapa carimbada no codigo/teste/migration, 4 por medicao reproduzivel, e o
+`DOC-01` pela atualizacao dos documentos. O unico residuo e um comentario de uma linha numa edge, sem
+efeito de comportamento.
+
+O que resta de divida **nao** esta na tabela da secao 2: esta em `docs/qa/05-PROGRESSO.md` como etapas 002
+(rotacionar `service_role`) e 004 (visibilidade do repo), ambas decisao do dono, mais o `RLS Tests` que
+roda mas nao e *required* na branch protection.
