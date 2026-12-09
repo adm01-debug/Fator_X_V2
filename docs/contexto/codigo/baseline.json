@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "13e84c530c6c5d234134f3fc8cd7f025b9b42496",
+  "commit": "049afcad17ba4a57511f09a53f17084b5c1ebb97",
   "branch": "main",
-  "data_commit": "2026-12-08T22:44:46-03:00",
+  "data_commit": "2026-12-09T11:42:40-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "049afca",
+    "data": "2026-12-09",
+    "assunto": "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)"
+   },
+   {
+    "sha": "be717c1",
+    "data": "2026-12-09",
+    "assunto": "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)"
+   },
+   {
+    "sha": "d6e7f12",
+    "data": "2026-12-08",
+    "assunto": "docs(auditoria): fecha a varredura das 27 branches locais (#430)"
+   },
    {
     "sha": "13e84c5",
     "data": "2026-12-08",
@@ -116,24 +131,9 @@
     "sha": "ea1b7ae",
     "data": "2026-12-07",
     "assunto": "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)"
-   },
-   {
-    "sha": "c44ad2f",
-    "data": "2026-12-07",
-    "assunto": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)"
-   },
-   {
-    "sha": "144c0b6",
-    "data": "2026-12-07",
-    "assunto": "chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)"
-   },
-   {
-    "sha": "0324a20",
-    "data": "2026-12-07",
-    "assunto": "chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)"
    }
   ],
-  "arquivos_mudados_7d": 863,
+  "arquivos_mudados_7d": 850,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",

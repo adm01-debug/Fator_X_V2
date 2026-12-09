@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `13e84c530c6c5d234134f3fc8cd7f025b9b42496` (2026-12-08T22:44:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `049afcad17ba4a57511f09a53f17084b5c1ebb97` (2026-12-09T11:42:40-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17453 nós · 44453 arestas · 1511 comunidades · grafo do commit `13e84c53`
-- comunidades maiores: card.tsx (371), sonner (322), lucide-react (304), getCorsHeaders (223), externalClient.ts (171), authenticateRequest (162), ref_node_fs (160), cn (153), SuperCerebroPage.tsx (151), App.tsx (138), client.ts (136), fromTable (109)
+- 17460 nós · 44461 arestas · 1520 comunidades · grafo do commit `049afcad`
+- comunidades maiores: badge.tsx (305), App.tsx (281), button.tsx (244), getCorsHeaders (222), react (206), vitest (197), ref_node_url (154), mod.ts (150), authenticateRequest (142), cn (141), lucide-react (127), logger (111)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -567,7 +567,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/FASE8-OBSERVABILIDADE-PROFUNDA.md` — Fase 8 — Observabilidade Profunda e Auto-Drenagem (42 linhas)
 - `docs/FASE8-TEST-REPORT.md` — 📊 Relatório de Testes — Fase 8 (Observabilidade Profunda) (78 linhas)
 - `docs/FASE9-PERF-TUNING.md` — Fase 9 — Perf Tuning e Alerting Automático de Queries Lentas (55 linhas)
-- `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md` — 🕳️ Funcionalidades sem Interface Visual Completa — V2 (319 linhas)
+- `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md` — 🕳️ Funcionalidades sem Interface Visual Completa — V2 (322 linhas)
 - `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL.md` — 🕳️ Funcionalidades sem Interface Visual Completa (194 linhas)
 - `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md` — 🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades (366 linhas)
 - `docs/GAP-ANALYSIS-CLASSE-MUNDIAL-2026.md` — 🌍 Análise de Gaps — Classe Mundial vs Nexus Agents Studio (433 linhas)
@@ -589,6 +589,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-09 `049afca` docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)
+- 2026-12-09 `be717c1` docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)
+- 2026-12-08 `d6e7f12` docs(auditoria): fecha a varredura das 27 branches locais (#430)
 - 2026-12-08 `13e84c5` fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)
 - 2026-12-08 `d0586f7` fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)
 - 2026-12-08 `0f675b2` feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)
@@ -601,9 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `73846b3` fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)
 - 2026-12-08 `25c7460` feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)
 - 2026-12-08 `c7fa1ab` chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)
-- 2026-12-08 `0541966` chore(guards): mede e trava componentes de UI sem consumidor (#415)
-- 2026-12-08 `631f09f` fix(datahub): repete leituras da edge em erro transitório de cold start (#417)
-- 2026-12-08 `2ad63f9` fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

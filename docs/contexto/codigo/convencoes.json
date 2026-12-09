@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)",
+   "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)",
+   "docs(auditoria): fecha a varredura das 27 branches locais (#430)",
    "fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)",
-   "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)",
-   "feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)",
-   "fix(paginas): janela visivel e paginacao no orcamento e nas sessoes de agente (#425)",
-   "fix(testes): tira o teste da janela de traces do limite de 20s (#426)"
+   "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

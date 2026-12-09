@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "13e84c530c6c5d234134f3fc8cd7f025b9b42496",
+  "sha": "049afcad17ba4a57511f09a53f17084b5c1ebb97",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-09 01:55 UTC",
+  "generated_at": "2026-12-09 16:13 UTC",
   "files_total": 2356,
   "code_files": 2100,
   "code_lines": 412158
@@ -216409,10 +216409,38 @@
   }
  },
  "git": {
-  "sha": "13e84c530c6c5d234134f3fc8cd7f025b9b42496",
+  "sha": "049afcad17ba4a57511f09a53f17084b5c1ebb97",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "049afca",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)",
+    "files": [
+     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
+     "docs/qa/06-REVALIDACAO.md"
+    ]
+   },
+   {
+    "sha": "be717c1",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)",
+    "files": [
+     "docs/qa/07-AUDITORIA-DESCARTADO.md"
+    ]
+   },
+   {
+    "sha": "d6e7f12",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): fecha a varredura das 27 branches locais (#430)",
+    "files": [
+     "docs/qa/07-AUDITORIA-DESCARTADO.md"
+    ]
+   },
    {
     "sha": "13e84c5",
     "date": "2026-12-08",
@@ -216720,36 +216748,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "dcd7a70",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "docs(qa): etapas 302 e 303 fechadas com medição, não com suposição (#410)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "dd0b03c",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "feat(crm): recalcular score de um negócio direto na lista (#408)",
-    "files": [
-     "src/components/crm/DealsTable.tsx",
-     "src/pages/CrmPage.tsx",
-     "src/services/crmScoringService.ts",
-     "src/test/crm-scoring-service.test.ts"
-    ]
-   },
-   {
-    "sha": "889b29c",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "infra(ci): nao exigir secreto de producao em PR do dependabot (#407)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -216762,15 +216760,15 @@
     4
    ],
    [
+    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    3
+   ],
+   [
     "docs/qa/06-ORFAOS-UI.md",
     3
    ],
    [
     "scripts/components-orphans-baseline.json",
-    3
-   ],
-   [
-    ".github/workflows/ci.yml",
     3
    ],
    [
@@ -216810,6 +216808,18 @@
     2
    ],
    [
+    ".github/workflows/ci.yml",
+    2
+   ],
+   [
+    "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
+    1
+   ],
+   [
+    "docs/qa/06-REVALIDACAO.md",
+    1
+   ],
+   [
     "src/components/deployments/WhatsAppInboxPanel.tsx",
     1
    ],
@@ -216819,18 +216829,6 @@
    ],
    [
     "src/components/security/OpenclawEventsPanel.tsx",
-    1
-   ],
-   [
-    "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-    1
-   ],
-   [
-    "src/components/super-cerebro/notebook/SourcesPanel.tsx",
-    1
-   ],
-   [
-    "src/test/totais-reais-paineis.test.tsx",
     1
    ]
   ]
