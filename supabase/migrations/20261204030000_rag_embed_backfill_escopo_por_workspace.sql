@@ -13,6 +13,15 @@
 -- Não há `workspace_id` em `agent_memories_v2`: o vínculo é via
 -- `agents.workspace_id` (mesmo caminho de `get_embedding_coverage`).
 
+-- REPLAY: a coluna `documents.workspace_id` existe em producao, mas nenhuma
+-- migration anterior a esta a cria (a reconciliacao ficou em
+-- 20261207020000_documents_workspace_id_reconciliacao.sql, que roda DEPOIS).
+-- Banco novo (preview, clone, restore) quebrava aqui com
+-- `column d.workspace_id does not exist` (SQLSTATE 42703).
+-- Aditivo e idempotente: em producao nao faz nada.
+ALTER TABLE IF EXISTS public.documents
+  ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES public.workspaces(id) ON DELETE CASCADE;
+
 CREATE OR REPLACE FUNCTION public.rag_embed_pending_memories(_workspace_id uuid)
 RETURNS TABLE(id uuid, content text)
 LANGUAGE sql
