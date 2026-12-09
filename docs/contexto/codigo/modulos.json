@@ -3437,13 +3437,13 @@
   },
   {
    "modulo": "components/shared",
-   "arquivos": 42,
+   "arquivos": 43,
    "testes": 0,
-   "linhas": 4573,
+   "linhas": 4607,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 38,
+   "componentes": 39,
    "hooks_locais": [
     "useAgentDrilldownStore",
     "useAuth",
@@ -5942,7 +5942,7 @@
    "modulo": "pages",
    "arquivos": 139,
    "testes": 0,
-   "linhas": 55896,
+   "linhas": 56215,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -7918,7 +7918,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 355,
+   "testes": 356,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5c1d69593b218faf9d4c6f92ac0d793a7156d36a",
+  "sha": "0f675b2a1356d71de248dc2d12f45e09fdf9ec59",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-08 23:39 UTC",
-  "files_total": 2352,
-  "code_files": 2096,
-  "code_lines": 411392
+  "generated_at": "2026-12-09 00:23 UTC",
+  "files_total": 2354,
+  "code_files": 2098,
+  "code_lines": 411781
  },
  "version": "1.3.2",
- "facts_hash": "e8d68e22455526f1",
+ "facts_hash": "92cb6d4a7a2686c4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 830,
-   ".tsx": 755,
+   ".tsx": 757,
    ".sql": 418,
    ".mjs": 81,
    ".js": 5,
@@ -58105,7 +58105,7 @@
     "rpc_transitive": [
      "is_user_locked_out"
     ],
-    "deps_count": 27
+    "deps_count": 28
    },
    {
     "path": "",
@@ -58373,7 +58373,7 @@
      "get_my_2fa_status",
      "record_auth_attempt"
     ],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "",
@@ -59807,7 +59807,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "",
@@ -60289,7 +60289,7 @@
      "replay-fork-execute"
     ],
     "rpc_transitive": [],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "",
@@ -60853,7 +60853,7 @@
     "rpc_transitive": [
      "get_partition_health_snapshot"
     ],
-    "deps_count": 22
+    "deps_count": 23
    },
    {
     "path": "",
@@ -65306,7 +65306,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 561,
+  "components_count": 562,
   "hooks": [
    {
     "name": "useContacts",
@@ -66297,8 +66297,8 @@
   },
   {
    "module": "src/components",
-   "files": 561,
-   "lines": 108666,
+   "files": 562,
+   "lines": 108700,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66962,7 +66962,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 55896,
+   "lines": 56215,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67542,8 +67542,8 @@
   },
   {
    "module": "src/test",
-   "files": 355,
-   "lines": 45079,
+   "files": 356,
+   "lines": 45115,
    "tables": [
     "chunks",
     "documents",
@@ -110959,6 +110959,10 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
+    "file": "src/pages/SystemJobsPage.tsx",
+    "line": "const [limites, setLimites] = useState({ retention: 50, automation: 50, pgnet: 50, entity: 50 });"
+   },
+   {
     "file": "src/pages/VulnerabilitiesPage.tsx",
     "line": "return sum + d / (1000 * 60 * 60);"
    },
@@ -118305,6 +118309,22 @@
    {
     "file": "src/test/invoke-with-retry.test.ts",
     "name": "esgota as tentativas e devolve o último erro transitório"
+   },
+   {
+    "file": "src/test/janela-aviso.test.tsx",
+    "name": "JanelaAviso"
+   },
+   {
+    "file": "src/test/janela-aviso.test.tsx",
+    "name": "nao renderiza nada quando a janela cobre o total"
+   },
+   {
+    "file": "src/test/janela-aviso.test.tsx",
+    "name": "avisa o escopo da janela e deixa ampliar"
+   },
+   {
+    "file": "src/test/janela-aviso.test.tsx",
+    "name": "bloqueia o botao enquanto a proxima janela carrega"
    },
    {
     "file": "src/test/kanbanService.test.ts",
@@ -141667,28 +141687,12 @@
     "limit": "50"
    },
    {
-    "file": "src/pages/A2APanelPage.tsx",
-    "limit": "50"
-   },
-   {
     "file": "src/pages/AgentSessionsPage.tsx",
     "limit": "0"
    },
    {
     "file": "src/pages/ForensicSnapshotsPage.tsx",
     "limit": "200"
-   },
-   {
-    "file": "src/pages/LlmCostByCallerPage.tsx",
-    "limit": "1000"
-   },
-   {
-    "file": "src/pages/ReplayForkPage.tsx",
-    "limit": "500"
-   },
-   {
-    "file": "src/pages/SystemJobsPage.tsx",
-    "limit": "50"
    },
    {
     "file": "src/pages/TracesTimelinePage.tsx",
@@ -170935,6 +170939,13 @@
     "function InfoHint"
    ]
   },
+  "src/components/shared/JanelaAviso.tsx": {
+   "path": "src/components/shared/JanelaAviso.tsx",
+   "lines": 34,
+   "exports": [
+    "function JanelaAviso"
+   ]
+  },
   "src/components/shared/KeyboardShortcutsDialog.tsx": {
    "path": "src/components/shared/KeyboardShortcutsDialog.tsx",
    "lines": 123,
@@ -179777,7 +179788,7 @@
   },
   "src/pages/A2APanelPage.tsx": {
    "path": "src/pages/A2APanelPage.tsx",
-   "lines": 129,
+   "lines": 154,
    "exports": [
     "function A2APanelPage"
    ],
@@ -179795,10 +179806,7 @@
      "status"
     ]
    },
-   "doc": "A2A Panel — Registro global de agentes A2A, cartões de identidade e visualizador de handoffs de workflow em um só lugar.",
-   "pagination": [
-    "50"
-   ]
+   "doc": "A2A Panel — Registro global de agentes A2A, cartões de identidade e visualizador de handoffs de workflow em um só lugar."
   },
   "src/pages/AIStudioPage.tsx": {
    "path": "src/pages/AIStudioPage.tsx",
@@ -180163,7 +180171,7 @@
   },
   "src/pages/AgentSessionsPage.tsx": {
    "path": "src/pages/AgentSessionsPage.tsx",
-   "lines": 578,
+   "lines": 562,
    "exports": [
     "function AgentSessionsPage"
    ],
@@ -182284,17 +182292,14 @@
   },
   "src/pages/LlmCostByCallerPage.tsx": {
    "path": "src/pages/LlmCostByCallerPage.tsx",
-   "lines": 140,
+   "lines": 204,
    "exports": [
     "function LlmCostByCallerPage"
    ],
    "errors": [
     "Falha ao carregar custos por chamador"
    ],
-   "doc": "LlmCostByCallerPage — visualiza custo de LLM segregado por Edge Function chamadora. Consome `public.llm_cost_by_caller`, populada por `usage_records.metadata.caller` (header `X-Caller-Function` propagado pelas edge functions ao chamar o `llm-gateway`).",
-   "pagination": [
-    "1000"
-   ]
+   "doc": "LlmCostByCallerPage — visualiza custo de LLM segregado por Edge Function chamadora. Consome `public.llm_cost_by_caller`, populada por `usage_records.metadata.caller` (header `X-Caller-Function` propagado pelas edge functions ao chamar o `llm-gateway`)."
   },
   "src/pages/MCPServersPage.tsx": {
    "path": "src/pages/MCPServersPage.tsx",
@@ -182910,7 +182915,7 @@
   },
   "src/pages/ReplayForkPage.tsx": {
    "path": "src/pages/ReplayForkPage.tsx",
-   "lines": 397,
+   "lines": 602,
    "exports": [
     "function ReplayForkPage"
    ],
@@ -182942,9 +182947,6 @@
     "Falhou",
     "Fork falhou",
     "Override input não é um JSON válido"
-   ],
-   "pagination": [
-    "500"
    ]
   },
   "src/pages/ResetPasswordPage.tsx": {
@@ -183476,7 +183478,7 @@
   },
   "src/pages/SystemJobsPage.tsx": {
    "path": "src/pages/SystemJobsPage.tsx",
-   "lines": 587,
+   "lines": 628,
    "exports": [
     "function SystemJobsPage"
    ],
@@ -183497,8 +183499,8 @@
      "kind": "compara"
     }
    ],
-   "pagination": [
-    "50"
+   "temporal": [
+    "const [limites, setLimites] = useState({ retention: 50, automation: 50, pgnet: 50, entity: 50 });"
    ]
   },
   "src/pages/TeamPage.tsx": {
@@ -199331,6 +199333,17 @@
     "repete em erro transitório e devolve o sucesso",
     "não repete em erro permanente e propaga o último erro",
     "esgota as tentativas e devolve o último erro transitório"
+   ]
+  },
+  "src/test/janela-aviso.test.tsx": {
+   "path": "src/test/janela-aviso.test.tsx",
+   "lines": 36,
+   "is_test": true,
+   "tests": [
+    "JanelaAviso",
+    "nao renderiza nada quando a janela cobre o total",
+    "avisa o escopo da janela e deixa ampliar",
+    "bloqueia o botao enquanto a proxima janela carrega"
    ]
   },
   "src/test/kanbanService.test.ts": {
@@ -216334,10 +216347,26 @@
   }
  },
  "git": {
-  "sha": "5c1d69593b218faf9d4c6f92ac0d793a7156d36a",
+  "sha": "0f675b2a1356d71de248dc2d12f45e09fdf9ec59",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0f675b2",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/components/shared/JanelaAviso.tsx",
+     "src/pages/A2APanelPage.tsx",
+     "src/pages/AgentSessionsPage.tsx",
+     "src/pages/LlmCostByCallerPage.tsx",
+     "src/pages/ReplayForkPage.tsx",
+     "src/pages/SystemJobsPage.tsx",
+     "src/test/janela-aviso.test.tsx"
+    ]
+   },
    {
     "sha": "5c1d695",
     "date": "2026-12-08",
@@ -216649,27 +216678,6 @@
     "author": "adm01-debug",
     "subject": "chore(codeql): fecha 6 alertas de qualidade no front (#404)",
     "files": []
-   },
-   {
-    "sha": "70feaed",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): 13 alertas CodeQL da etapa 302 (#401)",
-    "files": [
-     "src/components/agents/traces/highlightMatch.tsx",
-     "src/components/automation/WebhookManagerPanel.tsx",
-     "src/components/shared/ErrorBoundary.tsx",
-     "src/components/skills/SkillDescriptionEnrichPanel.tsx",
-     "src/lib/promptAutoFixers.ts",
-     "src/lib/validations/promptSanitizer.ts",
-     "src/pages/SecretsRotationPage.tsx",
-     "src/services/agentHandoffService.ts",
-     "src/test/sanitizacao-tags-e-esquemas.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/doc-parse/index.ts",
-     "supabase/functions/skill-harvester/lib.ts",
-     "supabase/functions/smolagent-runtime/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216694,6 +216702,14 @@
     3
    ],
    [
+    ".impeccable/hook.cache.json",
+    2
+   ],
+   [
+    "src/pages/AgentSessionsPage.tsx",
+    2
+   ],
+   [
     "src/test/traces-e-workflows-janela.test.tsx",
     2
    ],
@@ -216714,11 +216730,27 @@
     2
    ],
    [
-    "supabase/deployment-manifest.json",
-    2
+    "src/components/shared/JanelaAviso.tsx",
+    1
    ],
    [
-    "src/pages/AgentSessionsPage.tsx",
+    "src/pages/A2APanelPage.tsx",
+    1
+   ],
+   [
+    "src/pages/LlmCostByCallerPage.tsx",
+    1
+   ],
+   [
+    "src/pages/ReplayForkPage.tsx",
+    1
+   ],
+   [
+    "src/pages/SystemJobsPage.tsx",
+    1
+   ],
+   [
+    "src/test/janela-aviso.test.tsx",
     1
    ],
    [
@@ -216727,30 +216759,6 @@
    ],
    [
     "src/test/paginacao-orcamento-sessoes.test.tsx",
-    1
-   ],
-   [
-    "src/components/agents/detail/AgentSandboxTab.tsx",
-    1
-   ],
-   [
-    "src/components/workflows/SandboxExecutionPanel.tsx",
-    1
-   ],
-   [
-    "src/components/workflows/sandbox/sandboxTypes.ts",
-    1
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
-    "src/pages/AgentDetailPage.tsx",
-    1
-   ],
-   [
-    "src/services/agentSandboxConfigService.ts",
     1
    ]
   ]

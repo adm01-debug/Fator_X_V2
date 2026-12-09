@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5c1d69593b` · branch `main` · 2026-12-08 23:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f675b2a13` · branch `main` · 2026-12-09 00:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3500,6 +3500,7 @@ _nenhum item encontrado_
 | `setTimeout(() => navigate('/'), 2000);` | `src/pages/ResetPasswordPage.tsx` |
 | `const to = new Date(from.getTime() + 60 * 60 * 1000);` | `src/pages/SLODashboard.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/pages/SchemaDictionaryPage.tsx` |
+| `const [limites, setLimites] = useState({ retention: 50, automation: 50, pgnet: 50, entity: 50 });` | `src/pages/SystemJobsPage.tsx` |
 | `return sum + d / (1000 * 60 * 60);` | `src/pages/VulnerabilitiesPage.tsx` |
 | `const horizon = now - 24 * 60 * 60_000;` | `src/services/alertRulesService.ts` |
 | `const diff = (Date.now() - last.getTime()) / (1000 * 60 * 60 * 24);` | `src/services/assetInventoryService.ts` |
@@ -3725,12 +3726,8 @@ _nenhum item encontrado_
 | 1 | `src/hooks/useRBAC.ts` |
 | 1 | `src/hooks/useSlackConfig.ts` |
 | 50 | `src/lib/oracleHistory.ts` |
-| 50 | `src/pages/A2APanelPage.tsx` |
 | 0 | `src/pages/AgentSessionsPage.tsx` |
 | 200 | `src/pages/ForensicSnapshotsPage.tsx` |
-| 1000 | `src/pages/LlmCostByCallerPage.tsx` |
-| 500 | `src/pages/ReplayForkPage.tsx` |
-| 50 | `src/pages/SystemJobsPage.tsx` |
 | 0 | `src/pages/TracesTimelinePage.tsx` |
 | 50 | `src/pages/WebhookEventsPage.tsx` |
 | 1000 | `src/services/agentBehaviorImpactService.ts` |
@@ -4166,7 +4163,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4046 testes em 378 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4050 testes em 379 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4470,7 +4467,7 @@ _nenhum item encontrado_
 | `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
 | `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
-| … +78 linhas — lista completa em `context.json` | | |
+| … +79 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

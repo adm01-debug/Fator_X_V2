@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 665,
+ "total": 666,
  "orfaos": 19,
  "nomes_duplicados": {
   "CommandPalette": [
@@ -5088,6 +5088,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/shared/JanelaAviso.tsx",
+   "exports": [
+    "JanelaAviso"
+   ],
+   "export_default": null,
+   "linhas": 34,
+   "dominio": "components/shared",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 5,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/shared/KeyboardShortcutsDialog.tsx",
    "exports": [
     "KeyboardShortcutsDialog"
@@ -7169,7 +7183,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 421,
+   "usado_por": 422,
    "orfao": false
   },
   {
@@ -8172,7 +8186,7 @@
     "A2APanelPage"
    ],
    "export_default": "A2APanelPage",
-   "linhas": 129,
+   "linhas": 154,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -8368,7 +8382,7 @@
     "AgentSessionsPage"
    ],
    "export_default": "AgentSessionsPage",
-   "linhas": 578,
+   "linhas": 562,
    "dominio": "pages",
    "hooks_locais": [
     "useWorkspaceId"
@@ -9330,7 +9344,7 @@
     "LlmCostByCallerPage"
    ],
    "export_default": "LlmCostByCallerPage",
-   "linhas": 140,
+   "linhas": 204,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9737,7 +9751,7 @@
     "ReplayForkPage"
    ],
    "export_default": "ReplayForkPage",
-   "linhas": 397,
+   "linhas": 602,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -10100,7 +10114,7 @@
     "SystemJobsPage"
    ],
    "export_default": "SystemJobsPage",
-   "linhas": 587,
+   "linhas": 628,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
