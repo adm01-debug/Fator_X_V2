@@ -19,24 +19,31 @@ errado. Resumo no `AGENTS.md`.
   `git worktree prune`). É só isolamento de disco — as regras de branch/PR acima continuam valendo.
   Na orquestração do Hermes, worker/editor **não** mexe em git, branch ou PR: só o orquestrador.
 
-## Perímetro do GitHub — estado canônico (medido 2026-11-08)
+## Perímetro do GitHub — estado canônico (tudo abaixo remedido em **09/12/2026**)
 
-`main` com branch protection:
+`main` com branch protection, medido por `GET .../branches/main/protection`:
 
-| Item                                | Valor                                                                                                  |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Checks obrigatórios                 | `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`                          |
-| `strict` (exigir branch atualizada) | **false** — PR atrasada não é barrada; rebase quando o diff da `main` importar                         |
-| Histórico linear                    | **true** (merge commit em PR não passa; use squash)                                                    |
-| `enforce_admins`                    | **true** — nem o dono empurra direto                                                                   |
-| Force-push / deleção de `main`      | bloqueados                                                                                             |
-| Review obrigatório                  | **não configurado**                                                                                    |
-| Resolução de conversa obrigatória   | não                                                                                                    |
-| Merges permitidos no repo           | squash, merge e rebase (use **squash**); `delete_branch_on_merge` = **false** → apague a branch na mão |
+| Item                                | Valor medido                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Checks obrigatórios                 | **14**: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`, `Guards`, `E2E Tests`, `Edge Function Contract Tests`, `RLS Tests`, `Ratchets (lint, typecheck, implicit-any, a11y, math-random, adr-006)`, `Testes dos próprios guards`, `Segredos no bundle e nos artefatos de E2E`, `Artefatos gerados em dia (matriz e manifesto de edges)`, `OpenAPI Sync` |
+| `strict` (exigir branch atualizada) | **true** desde 09/12/2026 — PR atrasada **não** entra; rebase na `main` antes do merge                |
+| Histórico linear                    | **true** (merge commit em PR não passa; use squash)                                                          |
+| `enforce_admins`                    | **true** — nem o dono empurra direto                                                                         |
+| Force-push / deleção de `main`      | bloqueados                                                                                                      |
+| Review obrigatório                  | **não configurado**                                                                                          |
+| Resolução de conversa obrigatória   | não                                                                                                          |
+| Merges permitidos no repo           | squash, merge e rebase (use **squash**); `delete_branch_on_merge` = **true** — a branch some no merge        |
 
-**CODEOWNERS está inerte.** `.github/CODEOWNERS` tem 27 entradas para times `@nexus/*` que não existem (o repo
-é de uma conta pessoal, não de organização): `github_get_codeowners_errors` devolve "Unknown owner" nas 27.
-Nenhum revisor é atribuído automaticamente. Não cite CODEOWNERS como controle.
+Os 14 nomes são os que **bloqueiam** merge. `Lighthouse CI`, `Analyze (javascript-typescript)`, `Dependency Review`,
+`Contratos da automação local`, `Achados herdados (informativo)` e `update_release_draft` **rodam mas não
+bloqueiam**. Não leia "todos os checks verdes" como "os obrigatórios passaram": confira os 14.
+
+**CODEOWNERS é válido e aponta para o dono.** Até a etapa 066 o arquivo listava 28 entradas `@nexus/...` para
+times que não existem (o repo é de conta pessoal, não de organização) e o GitHub não atribuía revisor
+nenhum. Hoje tem **6 caminhos protegidos, todos `@adm01-debug`** (`.github/`, `supabase/migrations/`, `scripts/`,
+`vercel.json`, `bundle-budget.json`, `vite.config.ts`) e `GET .../codeowners/errors` devolve `{"errors":[]}`.
+O GitHub passa a pedir review do dono nesses caminhos — mas **não bloqueia**, porque review obrigatório
+não está configurado. Quem bloqueia nesses caminhos é a regra 8 do `AGENTS.md`, não o CODEOWNERS.
 
 Outros fatos do perímetro:
 
@@ -47,15 +54,27 @@ Outros fatos do perímetro:
 - `release-drafter.yml` monta o rascunho de release a partir dos títulos de PR: título de PR ruim vira
   changelog ruim.
 
-## Workflows (`.github/workflows/`)
+## Workflows (`.github/workflows/`) — **15 arquivos**
 
-| Workflow                | Quando                                  | O que faz           |
-| ----------------------- | --------------------------------------- | ------------------- |
-| `ci.yml` (**Nexus CI**) | push em `main`, PR, `workflow_dispatch` | 13 jobs, abaixo     |
-| `codeql.yml`            | análise de código                       | CodeQL              |
-| `release-drafter.yml`   | PR/merge                                | rascunho de release |
+| Workflow                | Quando                                                   | O que faz                                                                   |
+| ----------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `ci.yml` (**Nexus CI**) | push em `main`, PR, `workflow_dispatch`                  | os 13 jobs abaixo                                                           |
+| `guards.yml` (**Guards**)| PR e push em `main` que toque `src/`, `supabase/functions/`, `scripts/` ou workflows | ratchets (lint, typecheck, implicit-any, a11y, math-random), bundle sem `service_role`, matriz edge × tabela, manifesto de edges em dia |
+| `automation-local.yml`  | PR                                                       | contrato da automação local (job `Contratos da automação local`) |
+| `dependency-review.yml` (**Dependency Review**) | PR                                            | barra dependência **nova** com vulnerabilidade alta/crítica; dívida antiga não trava PR     |
+| `codeql.yml` (**CodeQL**) | push e PR                                              | análise de código CodeQL                                                          |
+| `contexto.yml`          | push em `main` que toque código, banco, `scripts/` ou docs/contexto | regera `docs/contexto/{codigo,supabase,regras}/` das três fontes de verdade |
+| `edge-deploy.yml` (**Edge Deploy**) | push em `main` tocando `supabase/functions/`, ou dispatch | deploy de todas as edges via Supabase CLI                              |
+| `edge-prune.yml` (**Edge Prune**)   | `workflow_dispatch` (manual de propósito)          | confirma que a edge sumiu do repo **e** responde 404 no projeto antes de podar |
+| `gen-types.yml` (**Gerar tipos do Supabase**) | `workflow_dispatch`                            | regera `src/integrations/supabase/types.ts` a partir do banco               |
+| `migrations-deploy.yml` (**Migrations Deploy**) | `workflow_dispatch` com confirmação explícita | mostra as migrations pendentes e roda o `db push`                       |
+| `schema-probe.yml` (**Schema Probe**) | `workflow_dispatch` com SQL somente leitura             | consulta a Management API (default: confere se as RPCs existem)             |
+| `inventario-estado-semanal.yml` | seg 10:23 UTC e dispatch                        | regera inventário de estado (banco, edges) a partir do banco oficial         |
+| `sync-vulnerabilities.yml` | diário 05:17 UTC e dispatch                        | leva os alertas do Dependabot para `/security/vulnerabilities`              |
+| `anti-stale-dependabot.yml` | sex 06:42 UTC e dispatch                           | rebase das PRs do Dependabot com base atrasada                              |
+| `release-drafter.yml` (**release-drafter**) | push                                   | rascunho de release a partir dos títulos de PR                                |
 
-Jobs do `ci.yml`, na ordem de dependência:
+Jobs do `ci.yml` (**13**), na ordem de dependência:
 
 1. `Security Audit` — `npm audit --audit-level=critical --omit=dev`. O nível é `critical` de propósito:
    `react-router` tem advisories HIGH sobrepostos sem versão que limpe os dois (comentário no próprio YAML).
@@ -65,13 +84,17 @@ Jobs do `ci.yml`, na ordem de dependência:
    `stylish` do ESLint 9.32 quebra; `json` é o estável) + gate de zero regressão em
    `@typescript-eslint/no-explicit-any` e `nexus-design/no-hardcoded-colors|no-adhoc-typography|no-adhoc-shadows`.
 4. `Unit Tests` — suíte inteira com cobertura e **orçamento de 300s** (passar de 300s falha o job).
-5. `E2E Tests` — só em PR; Playwright chromium, refaz baselines visuais antes de rodar.
-6. `Edge Function Contract Tests` — só em PR; Deno contra `supabase/functions/_shared/edge-contract_test.ts`;
+5. `RLS Tests` — prova de policy no banco real; é **required** na branch protection. Foi por ele passar sem
+   bloquear que uma PR conseguiu desfazer a etapa 095 em silêncio (ver `docs/qa/06-REVALIDACAO.md`).
+6. `E2E Tests` — só em PR; Playwright chromium, refaz baselines visuais antes de rodar.
+7. `Edge Function Contract Tests` — só em PR; Deno contra `supabase/functions/_shared/edge-contract_test.ts`;
    sem `VITE_SUPABASE_URL` sai com warning.
-7. `Build` — `npm run build` + `npm run docs:pdf` + `npm run check:bundle` (orçamento em `bundle-budget.json`).
-8. `Lighthouse CI` — só em PR, matriz desktop/mobile.
-9. `Load Test (k6 — llm-gateway)` — só em PR; smoke sempre, carga cheia só com a label `load-test`.
-10. `Notify Slack on Failure` — só em push; sem `SLACK_WEBHOOK_URL` emite warning e fica verde.
+8. `Build` — `npm run build` + `npm run docs:pdf` + `npm run check:bundle` (orçamento em `bundle-budget.json`).
+9. `Lighthouse CI` — só em PR, matriz desktop/mobile; **não** é required.
+10. `Load Test (k6 — llm-gateway)` — só em PR; smoke sempre, carga cheia só com a label `load-test`.
+11. `OpenAPI Sync` — confere o contrato OpenAPI contra as edges; **required**.
+12. `Notify Slack on Failure` — só em push; sem `SLACK_WEBHOOK_URL` emite warning e fica verde.
+13. `Close CI failure issue` — fecha a issue de falha de CI quando o run volta verde.
 
 Observações que já custaram tempo:
 
