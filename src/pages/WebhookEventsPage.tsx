@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PaginationControls } from "@/components/shared/PaginationControls";
+import { JanelaAviso } from "@/components/shared/JanelaAviso";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -68,6 +69,8 @@ const EVENTS_PAGE_SIZE = 50;
 export default function WebhookEventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<WebhookEvent | null>(null);
   const [eventsPage, setEventsPage] = useState(1);
+  const [idemLimit, setIdemLimit] = useState(50);
+  const [blockedLimit, setBlockedLimit] = useState(50);
   const { data: workspaceId } = useWorkspaceId();
 
   const events = useQuery({
@@ -93,29 +96,29 @@ export default function WebhookEventsPage() {
   });
 
   const idem = useQuery({
-    queryKey: ["webhook-events", "idempotency"],
+    queryKey: ["webhook-events", "idempotency", idemLimit],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("idempotency_keys" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(idemLimit);
       if (error) throw error;
-      return (data ?? []) as unknown as IdempotencyKey[];
+      return { rows: (data ?? []) as unknown as IdempotencyKey[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
 
   const blocked = useQuery({
-    queryKey: ["webhook-events", "blocked"],
+    queryKey: ["webhook-events", "blocked", blockedLimit],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("access_blocked_log" as never)
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(blockedLimit);
       if (error) throw error;
-      return (data ?? []) as unknown as BlockedLog[];
+      return { rows: (data ?? []) as unknown as BlockedLog[], total: count ?? 0 };
     },
     refetchInterval: 30_000,
   });
@@ -128,8 +131,10 @@ export default function WebhookEventsPage() {
 
   const eventList = events.data?.rows ?? [];
   const eventsTotal = events.data?.total ?? 0;
-  const idemList = idem.data ?? [];
-  const blockedList = blocked.data ?? [];
+  const idemList = idem.data?.rows ?? [];
+  const idemTotal = idem.data?.total ?? 0;
+  const blockedList = blocked.data?.rows ?? [];
+  const blockedTotal = blocked.data?.total ?? 0;
 
   const failures = eventList.filter(
     (e) => (e.response_code ?? 200) >= 400 || e.status === "failed"
@@ -170,12 +175,12 @@ export default function WebhookEventsPage() {
         )}
         {kpi(
           "Chaves de idempotência",
-          idemList.length,
+          idemTotal,
           <KeyRound className="h-4 w-4 text-primary" />
         )}
         {kpi(
           "Acessos bloqueados",
-          blockedList.length,
+          blockedTotal,
           <ShieldAlert className="h-4 w-4 text-destructive" />
         )}
       </div>
@@ -257,6 +262,15 @@ export default function WebhookEventsPage() {
               <CardTitle>Chaves ativas</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={idemList.length}
+                total={idemTotal}
+                passo={50}
+                onMais={() => setIdemLimit((l) => l + 50)}
+                loading={idem.isLoading}
+              >
+                Mostrando as {idemList.length} chaves mais recentes de {idemTotal}.
+              </JanelaAviso>
               {idem.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : idemList.length === 0 ? (
@@ -302,6 +316,15 @@ export default function WebhookEventsPage() {
               <CardTitle>Acessos bloqueados</CardTitle>
             </CardHeader>
             <CardContent>
+              <JanelaAviso
+                carregados={blockedList.length}
+                total={blockedTotal}
+                passo={50}
+                onMais={() => setBlockedLimit((l) => l + 50)}
+                loading={blocked.isLoading}
+              >
+                Mostrando os {blockedList.length} bloqueios mais recentes de {blockedTotal}.
+              </JanelaAviso>
               {blocked.isLoading ? (
                 <Skeleton className="h-80 w-full" />
               ) : blockedList.length === 0 ? (
