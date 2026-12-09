@@ -27,8 +27,9 @@
  *
  * The application_token is set by Bitrix24 when registering the webhook
  * and acts as a shared secret. We validate it against BITRIX24_APP_TOKEN
- * env var. Mismatched tokens are logged with signature_valid=false but
- * still recorded for forensics.
+ * env var. Mismatched tokens are written to the audit table with
+ * signature_valid=false and routing_status='invalid_signature' for
+ * forensics, and the request is rejected with 401 -- nothing is routed.
  *
  * verify_jwt: false (Bitrix24 cannot send JWT — auth is via app_token)
  */
