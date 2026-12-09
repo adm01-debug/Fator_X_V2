@@ -63,5 +63,7 @@ LLM sem corrigir isso é trabalho perdido.
 - Edge: `npx supabase secrets set` (ou painel). Nunca em migration, nunca em `src/`, nunca no chat.
 - O repo já teve JWT anônimo de terceiro projeto hardcoded em migration (`09-integracoes.md` §4) — se você
   encontrar chave em SQL, reporte ao dono em vez de "só corrigir".
-- `supabase/config.toml` tem 13 linhas para ~90 functions: a maioria roda com o default de `verify_jwt`.
-  Trocar esse flag é mudança de segurança → PR aberta + dono.
+- `supabase/config.toml` tem **12** entradas de `verify_jwt` para **88** edges: as demais rodam com o
+  default da plataforma. O retrato completo está em `supabase/deployment-manifest.json` (**77 `true`, 11
+  `false`**) e `scripts/deploy-edge-functions.sh` derruba o deploy se uma edge não tiver entrada lá.
+  Trocar esse flag é mudança de segurança — PR aberta + dono.

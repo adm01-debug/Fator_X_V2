@@ -51,7 +51,7 @@ Outros fatos do perímetro:
 
 | Workflow                | Quando                                  | O que faz           |
 | ----------------------- | --------------------------------------- | ------------------- |
-| `ci.yml` (**Nexus CI**) | push em `main`, PR, `workflow_dispatch` | 10 jobs, abaixo     |
+| `ci.yml` (**Nexus CI**) | push em `main`, PR, `workflow_dispatch` | 13 jobs, abaixo     |
 | `codeql.yml`            | análise de código                       | CodeQL              |
 | `release-drafter.yml`   | PR/merge                                | rascunho de release |
 
