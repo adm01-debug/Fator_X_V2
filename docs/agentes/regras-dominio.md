@@ -75,13 +75,21 @@ Se o dado ainda não estiver no espelho, a resposta é "sincronizar a fonte", n�
 ## Telas que mostram número
 
 Regra: **se a tela exibe métrica, a métrica vem de query real ou a tela mostra estado vazio.** Nunca
-`Math.random()`, nunca array hardcoded com badge "Live". Casos registrados (`ESTADO-ATUAL.md` §5), que servem
-de contraexemplo e **não** devem ser copiados:
+`Math.random()`, nunca array hardcoded com badge "Live".
 
-- `src/pages/PromptExperimentsPage.tsx:287-297` — botão "simular" grava 50 execuções geradas com
-  `Math.random()`, com viés para a variante B, na tabela de runs de experimento. É dado fabricado em banco real.
-- `src/components/knowledge/RealtimeVectorCharts.tsx:22,48` — série hardcoded (`latencyData`) com badge "Live".
-- `src/components/knowledge/IngestionLogsPanel.tsx:26` — `mockLogs` com progresso falso.
+Os três casos que a auditoria de agosto registrou (`ESTADO-ATUAL.md` §5) **já foram corrigidos**. Ficam
+aqui como histórico do defeito, não como estado atual — e não pelas linhas antigas, que não existem mais:
+
+- `PromptExperimentsPage`: o botão "Simular 50 runs" gravava 50 execuções com `Math.random()` em
+  `prompt_experiment_runs`. Hoje usa a RPC `assign_variant` e **não grava métrica nenhuma**
+  (`src/pages/PromptExperimentsPage.tsx:282-285` guarda o registro).
+- `RealtimeVectorCharts`: a série `latencyData` hardcoded com badge "Live" saiu; as séries vêm de
+  `useQuery` com `refetchInterval`.
+- `IngestionLogsPanel`: o `mockLogs` e o rodapé "Pipeline Health · 99.8% Nominal" saíram; lê
+  `document_ingestion_events` e assina os novos (`src/components/knowledge/IngestionLogsPanel.tsx:1-22`
+  guarda o registro).
+
+O que continua valendo: onde está certo, está certo — e **não** reintroduzir número literal em tela nova.
 
 ## i18n
 
