@@ -68,7 +68,7 @@ coluna que ninguém lê é custo puro.
 "tem mais página?", peça `limit + 1` linhas e descarte a última.
 
 Isso é um problema **diferente** do payload, com correção diferente. Hoje há consultas que são **só** contagem
-em tabela de volume — `src/services/knowledgeService.ts:281-284` e `src/services/cerebroService.ts:17-20`
+em tabela de volume — `src/services/cerebroService.ts:17-20`
 (três `select('*', { count: 'exact', head: true })` sem filtro em `documents`, `chunks` e `collections`).
 Elas não baixam payload nenhum, mas varrem a tabela inteira. A saída não é `range`: é `count: 'planned'`/
 estimado, ou coluna materializada.
