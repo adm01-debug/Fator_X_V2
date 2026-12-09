@@ -210,8 +210,8 @@
     },
     {
       "path": "supabase/functions/bitrix24-webhook/index.ts",
-      "bytes": 15695,
-      "sha256": "542a514be852d5bd48f52fc901317b35e6ef8971ac33e280424b6ea38ab47c30"
+      "bytes": 15797,
+      "sha256": "4f87c3c81fa15cf2af08b331ac513ac849505935279a379a52424b5dff50e9e5"
     },
     {
       "path": "supabase/functions/browser-agent-run/index.ts",
@@ -880,7 +880,7 @@
       "name": "bitrix24-webhook",
       "entrypoint": "supabase/functions/bitrix24-webhook/index.ts",
       "verify_jwt": false,
-      "source_sha256": "2ac0511729a86be66146763966c58bdbf31100ca915106f0b25e37337908acd3",
+      "source_sha256": "0d14117fc4c7e3ab19effce9ecfee956ef9e6a2250f60d3ff92465762916bf08",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "883baacb2104f025046bb2d83c08d2b0048d35042161acec69105ca439f0f83d"
+  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
 }
