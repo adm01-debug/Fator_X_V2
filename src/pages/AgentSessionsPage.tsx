@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -79,32 +80,6 @@ const fmtCost = (cents: number | null) =>
   cents === null || cents === undefined ? '-' : `$${(cents / 100).toFixed(4)}`;
 // As listas cortavam em 200/200/300 sem avisar, e os cards de custo/audio
 // agregavam essa fatia como se fosse o total. A janela agora declara seu escopo.
-function AvisoJanela({
-  carregados,
-  total,
-  passo,
-  onMais,
-  loading,
-}: {
-  carregados: number;
-  total: number;
-  passo: number;
-  onMais: () => void;
-  loading: boolean;
-}) {
-  if (total <= carregados) return null;
-  return (
-    <div className="flex items-center justify-between gap-3 flex-wrap rounded border border-nexus-amber/40 bg-nexus-amber/10 px-3 py-2">
-      <span className="text-meta text-muted-foreground">
-        Mostrando as {carregados} mais recentes de {total} ? os totais acima n?o incluem as{' '}
-        {total - carregados} mais antigas.
-      </span>
-      <Button variant="outline" size="sm" onClick={onMais} disabled={loading}>
-        Carregar mais {passo}
-      </Button>
-    </div>
-  );
-}
 
 const fmtDuration = (ms: number | null) => {
   if (!ms) return '-';
@@ -293,13 +268,16 @@ export default function AgentSessionsPage() {
               </CardContent>
             </Card>
           </div>
-          <AvisoJanela
+          <JanelaAviso
             carregados={voice.length}
             total={voiceTotal}
             passo={200}
             onMais={() => setVoiceLimit((l) => l + 200)}
             loading={loading}
-          />
+          >
+            Mostrando as {voice.length} mais recentes de {voiceTotal} — os totais acima não incluem
+            as {voiceTotal - voice.length} mais antigas.
+          </JanelaAviso>
           <Card>
             <CardHeader>
               <CardTitle>Sessões de voz recentes</CardTitle>
@@ -378,13 +356,16 @@ export default function AgentSessionsPage() {
               </CardContent>
             </Card>
           </div>
-          <AvisoJanela
+          <JanelaAviso
             carregados={browser.length}
             total={browserTotal}
             passo={200}
             onMais={() => setBrowserLimit((l) => l + 200)}
             loading={loading}
-          />
+          >
+            Mostrando as {browser.length} mais recentes de {browserTotal} — os totais acima não
+            incluem as {browserTotal - browser.length} mais antigas.
+          </JanelaAviso>
           <Card>
             <CardHeader>
               <CardTitle>Sessões de navegação recentes</CardTitle>
@@ -461,13 +442,16 @@ export default function AgentSessionsPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <AvisoJanela
+              <JanelaAviso
                 carregados={messages.length}
                 total={messagesTotal}
                 passo={300}
                 onMais={() => setMessageLimit((l) => l + 300)}
                 loading={loading}
-              />
+              >
+                Mostrando as {messages.length} mais recentes de {messagesTotal} — os totais acima
+                não incluem as {messagesTotal - messages.length} mais antigas.
+              </JanelaAviso>
               {loading ? (
                 <p className="text-body-sm text-muted-foreground">Carregando…</p>
               ) : messages.length === 0 ? (
