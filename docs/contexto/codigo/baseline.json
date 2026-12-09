@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "049afcad17ba4a57511f09a53f17084b5c1ebb97",
+  "commit": "c201415625b4719898066af0a8998d5bd6e16072",
   "branch": "main",
-  "data_commit": "2026-12-09T11:42:40-03:00",
+  "data_commit": "2026-12-09T18:10:35-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c201415",
+    "data": "2026-12-09",
+    "assunto": "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)"
+   },
+   {
+    "sha": "e9183fb",
+    "data": "2026-12-09",
+    "assunto": "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)"
+   },
+   {
+    "sha": "9f54455",
+    "data": "2026-12-09",
+    "assunto": "docs: equipe Vercel passa a promo-brindes-2027 (#434)"
+   },
+   {
+    "sha": "dabaee7",
+    "data": "2026-12-09",
+    "assunto": "docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)"
+   },
+   {
+    "sha": "dbcf034",
+    "data": "2026-12-09",
+    "assunto": "docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)"
+   },
    {
     "sha": "049afca",
     "data": "2026-12-09",
@@ -106,34 +131,9 @@
     "sha": "40da414",
     "data": "2026-12-08",
     "assunto": "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)"
-   },
-   {
-    "sha": "a895d68",
-    "data": "2026-12-08",
-    "assunto": "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)"
-   },
-   {
-    "sha": "63ba318",
-    "data": "2026-12-07",
-    "assunto": "chore: inventario do estado real [auto] (#403)"
-   },
-   {
-    "sha": "09bfbb7",
-    "data": "2026-12-07",
-    "assunto": "fix(ci): guards roda em PR que so toca inventario (#411)"
-   },
-   {
-    "sha": "f6a1c4f",
-    "data": "2026-12-07",
-    "assunto": "fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)"
-   },
-   {
-    "sha": "ea1b7ae",
-    "data": "2026-12-07",
-    "assunto": "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)"
    }
   ],
-  "arquivos_mudados_7d": 850,
+  "arquivos_mudados_7d": 828,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 74
+    "mudancas": 70
    },
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -234,10 +234,6 @@
     "mudancas": 11
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 10
-   },
-   {
     "arquivo": "src/App.tsx",
     "mudancas": 10
    },
@@ -246,11 +242,15 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 8
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
    },
    {
     "arquivo": "AGENTS.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 7
    },
    {
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/cost-calculator/index.ts",
+    "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
     "mudancas": 6
    }
   ],
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2350,
   "arquivos_codigo": 1683,
-  "linhas_codigo": 364438,
+  "linhas_codigo": 364439,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -576,7 +576,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37599
+   "linhas": 37600
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -816,7 +816,7 @@
   },
   {
    "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
-   "linha": 111,
+   "linha": 112,
    "tipo": "TODO",
    "texto": "webhook do"
   },

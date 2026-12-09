@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `049afcad17ba4a57511f09a53f17084b5c1ebb97` (2026-12-09T11:42:40-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c201415625b4719898066af0a8998d5bd6e16072` (2026-12-09T18:10:35-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2350 |
 | arquivos_codigo | 1683 |
-| linhas_codigo | 364438 |
+| linhas_codigo | 364439 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17460 nós · 44461 arestas · 1520 comunidades · grafo do commit `049afcad`
-- comunidades maiores: badge.tsx (305), App.tsx (281), button.tsx (244), getCorsHeaders (222), react (206), vitest (197), ref_node_url (154), mod.ts (150), authenticateRequest (142), cn (141), lucide-react (127), logger (111)
+- 17464 nós · 44472 arestas · 1494 comunidades · grafo do commit `c2014156`
+- comunidades maiores: App.tsx (336), badge.tsx (333), externalClient.ts (278), mod.ts (256), react (227), select.tsx (207), ref_node_fs (177), vitest (177), button.tsx (170), QuickCreateWizard.tsx (140), authenticateRequest (134), ai-provider.ts (125)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -451,11 +451,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/guards.yml (12)
 - .github/workflows/ci.yml (11)
 - supabase/functions/llm-gateway/index.ts (11)
-- scripts/automation.config.json (10)
 - src/App.tsx (10)
 - .github/workflows/edge-deploy.yml (9)
-- src/components/layout/AppSidebar.tsx (8)
-- AGENTS.md (7)
+- scripts/automation.config.json (9)
+- AGENTS.md (8)
+- src/components/layout/AppSidebar.tsx (7)
 - src/contexts/AuthContext.tsx (7)
 
 ## Workflows
@@ -589,6 +589,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-09 `c201415` fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)
+- 2026-12-09 `e9183fb` docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)
+- 2026-12-09 `9f54455` docs: equipe Vercel passa a promo-brindes-2027 (#434)
+- 2026-12-09 `dabaee7` docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)
+- 2026-12-09 `dbcf034` docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)
 - 2026-12-09 `049afca` docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)
 - 2026-12-09 `be717c1` docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)
 - 2026-12-08 `d6e7f12` docs(auditoria): fecha a varredura das 27 branches locais (#430)
@@ -599,11 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `464e36a` fix(testes): tira o teste da janela de traces do limite de 20s (#426)
 - 2026-12-08 `24632ec` feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)
 - 2026-12-08 `455aec9` docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)
-- 2026-12-08 `9c807f0` fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)
-- 2026-12-08 `891dc02` docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)
-- 2026-12-08 `73846b3` fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)
-- 2026-12-08 `25c7460` feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)
-- 2026-12-08 `c7fa1ab` chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

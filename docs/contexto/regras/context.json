@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "049afcad17ba4a57511f09a53f17084b5c1ebb97",
+  "sha": "c201415625b4719898066af0a8998d5bd6e16072",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-09 16:13 UTC",
+  "generated_at": "2026-12-09 21:13 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412158
+  "code_lines": 412159
  },
  "version": "1.3.2",
- "facts_hash": "d3235f62d81abed4",
+ "facts_hash": "9aa0f4ac5d12a5af",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67739,7 +67739,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37599,
+   "lines": 37600,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -206184,7 +206184,7 @@
   },
   "supabase/functions/bitrix24-webhook/index.ts": {
    "path": "supabase/functions/bitrix24-webhook/index.ts",
-   "lines": 440,
+   "lines": 441,
    "tables": [
     {
      "table": "workspace_secrets",
@@ -216409,10 +216409,63 @@
   }
  },
  "git": {
-  "sha": "049afcad17ba4a57511f09a53f17084b5c1ebb97",
+  "sha": "c201415625b4719898066af0a8998d5bd6e16072",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c201415",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)",
+    "files": [
+     "supabase/deployment-manifest.json",
+     "supabase/functions/bitrix24-webhook/index.ts"
+    ]
+   },
+   {
+    "sha": "e9183fb",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)",
+    "files": [
+     "docs/agentes/banco.md",
+     "docs/agentes/deploy.md",
+     "docs/agentes/github-ci.md",
+     "docs/agentes/integracoes.md",
+     "docs/agentes/mapa-repo.md",
+     "docs/agentes/performance-consultas.md",
+     "docs/agentes/regras-dominio.md"
+    ]
+   },
+   {
+    "sha": "9f54455",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs: equipe Vercel passa a promo-brindes-2027 (#434)",
+    "files": [
+     "AGENTS.md",
+     "docs/agentes/deploy.md"
+    ]
+   },
+   {
+    "sha": "dabaee7",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)",
+    "files": [
+     "docs/qa/06-REVALIDACAO.md"
+    ]
+   },
+   {
+    "sha": "dbcf034",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)",
+    "files": [
+     "docs/qa/06-REVALIDACAO.md"
+    ]
+   },
    {
     "sha": "049afca",
     "date": "2026-12-09",
@@ -216691,63 +216744,6 @@
     "files": [
      ".github/workflows/ci.yml"
     ]
-   },
-   {
-    "sha": "c44ad2f",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#394)",
-    "files": [
-     ".github/workflows/automation-local.yml",
-     ".github/workflows/ci.yml",
-     ".github/workflows/contexto.yml",
-     ".github/workflows/edge-deploy.yml",
-     ".github/workflows/edge-prune.yml",
-     ".github/workflows/gen-types.yml",
-     ".github/workflows/guards.yml",
-     ".github/workflows/inventario-estado-semanal.yml",
-     ".github/workflows/migrations-deploy.yml",
-     ".github/workflows/sync-vulnerabilities.yml"
-    ]
-   },
-   {
-    "sha": "144c0b6",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump tailwind-merge from 2.6.0 to 3.7.3 (#399)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "0324a20",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev)(deps-dev): bump the dev-dependencies group across 1 directory with 3 updates (#398)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "498110e",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump @sentry/react (#397)",
-    "files": [
-     "package-lock.json"
-    ]
-   },
-   {
-    "sha": "0540135",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump @supabase/supabase-js (#396)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -216756,8 +216752,12 @@
     4
    ],
    [
-    "package-lock.json",
-    4
+    "docs/agentes/deploy.md",
+    3
+   ],
+   [
+    "docs/qa/06-REVALIDACAO.md",
+    3
    ],
    [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
@@ -216772,8 +216772,12 @@
     3
    ],
    [
-    "package.json",
-    3
+    "supabase/deployment-manifest.json",
+    2
+   ],
+   [
+    "AGENTS.md",
+    2
    ],
    [
     "src/pages/ForensicSnapshotsPage.tsx",
@@ -216804,31 +216808,23 @@
     2
    ],
    [
-    ".github/workflows/guards.yml",
-    2
-   ],
-   [
-    ".github/workflows/ci.yml",
-    2
-   ],
-   [
-    "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
+    "supabase/functions/bitrix24-webhook/index.ts",
     1
    ],
    [
-    "docs/qa/06-REVALIDACAO.md",
+    "docs/agentes/banco.md",
     1
    ],
    [
-    "src/components/deployments/WhatsAppInboxPanel.tsx",
+    "docs/agentes/github-ci.md",
     1
    ],
    [
-    "src/components/metrics/RandomRecallMetricsCard.tsx",
+    "docs/agentes/integracoes.md",
     1
    ],
    [
-    "src/components/security/OpenclawEventsPanel.tsx",
+    "docs/agentes/mapa-repo.md",
     1
    ]
   ]

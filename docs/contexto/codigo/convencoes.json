@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)",
-   "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)",
-   "docs(auditoria): fecha a varredura das 27 branches locais (#430)",
-   "fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)",
-   "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)"
+   "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)",
+   "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)",
+   "docs: equipe Vercel passa a promo-brindes-2027 (#434)",
+   "docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)",
+   "docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
