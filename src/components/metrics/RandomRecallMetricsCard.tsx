@@ -10,12 +10,13 @@
  * medir o quanto o mecanismo de "recordação espontânea" está enriquecendo
  * as respostas dos agentes.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Brain, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { LightBarChart } from '@/components/charts';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
@@ -34,28 +35,34 @@ function toDayLabel(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 
+/** Teto de eventos lidos para montar a timeline e o ranking; avisa quando o período excede. */
+const RECALL_LIMIT = 5000;
+
 export function RandomRecallMetricsCard({ workspaceId, days = 30 }: RandomRecallMetricsCardProps) {
+  const [eventLimit, setEventLimit] = useState(RECALL_LIMIT);
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['random-recall-metrics', workspaceId, days],
+    queryKey: ['random-recall-metrics', workspaceId, days, eventLimit],
     enabled: !!workspaceId,
-    queryFn: async (): Promise<RecallEvent[]> => {
+    queryFn: async (): Promise<{ rows: RecallEvent[]; total: number }> => {
       const since = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
-      const { data, error } = await supabaseExternal
+      const { data, error, count } = await supabaseExternal
         .from('audit_events')
-        .select('created_at, metadata')
+        .select('created_at, metadata', { count: 'exact' })
         .eq('workspace_id', workspaceId as string)
         .eq('event_type', 'random_recall')
         .gte('created_at', since)
         .order('created_at', { ascending: true })
-        .limit(5000);
+        .limit(eventLimit);
       if (error) throw error;
-      return (data ?? []) as RecallEvent[];
+      return { rows: (data ?? []) as RecallEvent[], total: count ?? 0 };
     },
     staleTime: 60_000,
   });
 
+  const recallTotal = data?.total ?? 0;
+
   const { timeline, byAgent, total } = useMemo(() => {
-    const events = data ?? [];
+    const events = data?.rows ?? [];
     const dayMap = new Map<string, number>();
     const agentMap = new Map<string, number>();
 
@@ -77,7 +84,10 @@ export function RandomRecallMetricsCard({ workspaceId, days = 30 }: RandomRecall
     const byAgent = Array.from(agentMap.entries())
       .sort(([, a], [, b]) => b - a)
       .slice(0, 5)
-      .map(([name, count]) => ({ label: name.length > 18 ? `${name.slice(0, 15)}…` : name, count }));
+      .map(([name, count]) => ({
+        label: name.length > 18 ? `${name.slice(0, 15)}…` : name,
+        count,
+      }));
 
     return { timeline, byAgent, total: events.length };
   }, [data]);
@@ -91,7 +101,10 @@ export function RandomRecallMetricsCard({ workspaceId, days = 30 }: RandomRecall
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <EmptyState title="Sem workspace" description="Selecione um workspace para ver métricas de recall." />
+          <EmptyState
+            title="Sem workspace"
+            description="Selecione um workspace para ver métricas de recall."
+          />
         </CardContent>
       </Card>
     );
@@ -109,10 +122,23 @@ export function RandomRecallMetricsCard({ workspaceId, days = 30 }: RandomRecall
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
+        <JanelaAviso
+          carregados={total}
+          total={recallTotal}
+          passo={RECALL_LIMIT}
+          onMais={() => setEventLimit((l) => Math.min(l + RECALL_LIMIT, recallTotal))}
+          loading={isLoading}
+        >
+          A timeline e o ranking usam os {total} recalls mais antigos de {recallTotal} no período —
+          os {recallTotal - total} mais recentes não entram no gráfico.
+        </JanelaAviso>
         {isLoading ? (
           <Skeleton className="h-48 w-full" />
         ) : isError ? (
-          <EmptyState title="Falha ao carregar" description="Não foi possível consultar audit_events." />
+          <EmptyState
+            title="Falha ao carregar"
+            description="Não foi possível consultar audit_events."
+          />
         ) : total === 0 ? (
           <EmptyState
             title="Nenhum recall no período"
