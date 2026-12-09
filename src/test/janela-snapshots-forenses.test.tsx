@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const TOTAL = 450;
 const limits: number[] = [];
@@ -9,7 +9,7 @@ const limits: number[] = [];
 const makeRows = (n: number) =>
   Array.from({ length: Math.min(n, TOTAL) }, (_, i) => ({
     id: `s${i}`,
-    execution_id: 'exec-1',
+    execution_id: "exec-1",
     step_index: i,
     chain_hash: `h${i}`,
     previous_hash: i === 0 ? null : `h${i - 1}`,
@@ -17,7 +17,7 @@ const makeRows = (n: number) =>
     metadata: null,
   }));
 
-vi.mock('@/integrations/supabase/client', () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({
       select: () => ({
@@ -32,7 +32,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import ForensicSnapshotsPage from '@/pages/ForensicSnapshotsPage';
+import ForensicSnapshotsPage from "@/pages/ForensicSnapshotsPage";
 
 const renderPage = () => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -41,26 +41,29 @@ const renderPage = () => {
       <MemoryRouter>
         <ForensicSnapshotsPage />
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
 };
 
-describe('snapshots forenses - janela expansivel', () => {
+describe("snapshots forenses - janela expansivel", () => {
   beforeEach(() => {
     limits.length = 0;
   });
 
-  it('avisa que a cadeia foi validada so na janela carregada', async () => {
+  it("avisa quantos snapshots ficaram fora do calculo da cadeia", async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText(/250\s*snapshots mais antigos/)).toBeTruthy());
-    expect(screen.getByText(/Carregar mais/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/250 snapshots mais antigos/)).toBeTruthy());
+    expect(screen.getByText(/Carregar mais 200/)).toBeTruthy();
   });
 
-  it('amplia a janela ao carregar mais e para de avisar quando cobre o total', async () => {
+  it("amplia a janela ao carregar mais e so esconde o aviso quando cobre o total", async () => {
     renderPage();
-    const botao = await screen.findByText(/Carregar mais/);
-    fireEvent.click(botao);
+    fireEvent.click(await screen.findByText(/Carregar mais 200/));
     await waitFor(() => expect(limits).toContain(400));
-    await waitFor(() => expect(screen.queryByText(/Carregar mais/)).toBeNull());
+    await waitFor(() => expect(screen.getByText(/50 snapshots mais antigos/)).toBeTruthy());
+
+    fireEvent.click(screen.getByText(/Carregar mais 200/));
+    await waitFor(() => expect(limits).toContain(450));
+    await waitFor(() => expect(screen.queryByText(/Carregar mais 200/)).toBeNull());
   });
 });

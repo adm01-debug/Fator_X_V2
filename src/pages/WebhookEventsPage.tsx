@@ -255,7 +255,7 @@ export default function WebhookEventsPage() {
                 carregados={idemList.length}
                 total={idemTotal}
                 passo={50}
-                onMais={() => setIdemLimit((l) => l + 50)}
+                onMais={() => setIdemLimit((l) => Math.min(l + 50, idemTotal))}
                 loading={idem.isLoading}
               >
                 Mostrando as {idemList.length} chaves mais recentes de {idemTotal}.
@@ -308,7 +308,7 @@ export default function WebhookEventsPage() {
                 carregados={blockedList.length}
                 total={blockedTotal}
                 passo={50}
-                onMais={() => setBlockedLimit((l) => l + 50)}
+                onMais={() => setBlockedLimit((l) => Math.min(l + 50, blockedTotal))}
                 loading={blocked.isLoading}
               >
                 Mostrando os {blockedList.length} bloqueios mais recentes de {blockedTotal}.
