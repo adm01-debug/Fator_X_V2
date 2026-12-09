@@ -18,6 +18,7 @@ import { parseQuery, matchNote, extractTerms, type EvaluatableNote } from "@/lib
 import { foldForSearch } from "@/lib/normalize";
 import { cn } from "@/lib/utils";
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
 
 const STORAGE_KEY = "nexus.savedQueries.v1";
 
@@ -46,28 +47,34 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
 
   useEffect(() => persistSaved(saved), [saved]);
 
-  const { data: notes = [], isLoading, error, refetch } = useQuery({
-    queryKey: ["adv-search", "notes", workspaceId],
+  const [noteLimit, setNoteLimit] = useState(2000);
+  const { data: notesPage, isLoading, error, refetch } = useQuery({
+    queryKey: ["adv-search", "notes", workspaceId, noteLimit],
     enabled: !!workspaceId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabaseExternal
+      const { data, error: erro, count } = await supabaseExternal
         .from("notebook_notes")
-        .select("id,title,body_md,tags,created_at,updated_at,is_archived,collection_id")
+        .select("id,title,body_md,tags,created_at,updated_at,is_archived,collection_id", {
+          count: "exact",
+        })
         .eq("workspace_id", workspaceId as string)
-        .limit(2000);
-      if (error) throw error;
-      return (data ?? []) as EvaluatableNote[];
+        .limit(noteLimit);
+      if (erro) throw erro;
+      return { rows: (data ?? []) as EvaluatableNote[], total: count ?? 0 };
     },
   });
+  const notes = useMemo(() => notesPage?.rows ?? [], [notesPage]);
+  const noteTotal = notesPage?.total ?? 0;
   const erroConsulta = error;
   const recarregar = refetch;
 
   const parsed = useMemo(() => parseQuery(query), [query]);
-  const results = useMemo(() => {
+  const matched = useMemo(() => {
     if (!query.trim()) return [];
-    return notes.filter((n) => matchNote(n, parsed)).slice(0, 200);
+    return notes.filter((n) => matchNote(n, parsed));
   }, [notes, parsed, query]);
+  const results = useMemo(() => matched.slice(0, 200), [matched]);
 
   const terms = useMemo(() => extractTerms(parsed), [parsed]);
 
@@ -147,12 +154,32 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
             <span>
               {erroConsulta ? (
                 <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-              ) : isLoading ? "Indexando…" : `${results.length} resultado(s) em ${notes.length} nota(s)`}
+              ) : isLoading ? (
+                "Indexando…"
+              ) : (
+                <>
+                  {results.length}
+                  {matched.length > results.length ? ` de ${matched.length}` : ""} resultado(s) em{" "}
+                  {notes.length}
+                  {noteTotal > notes.length ? ` de ${noteTotal}` : ""} nota(s)
+                </>
+              )}
             </span>
             {parsed.filters.length > 0 && (
               <span>{parsed.filters.length} filtro(s) · {parsed.text.length + parsed.phrases.length} termo(s)</span>
             )}
           </div>
+
+          <JanelaAviso
+            carregados={notes.length}
+            total={noteTotal}
+            passo={2000}
+            onMais={() => setNoteLimit((l) => Math.min(l + 2000, noteTotal))}
+            loading={isLoading}
+          >
+            A busca varre as {notes.length} notas mais recentes de {noteTotal}; as mais antigas não
+            entram no resultado.
+          </JanelaAviso>
 
           <ScrollArea className="h-[52vh] pr-2">
             <ul className="space-y-1">
