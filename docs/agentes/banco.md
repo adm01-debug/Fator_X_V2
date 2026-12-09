@@ -97,6 +97,8 @@ reabrindo, e não "aproveite para corrigir" sem pedido:
   `slack-dlq-retry` exigem secret).
 - "5 tabelas com policy escrita e **RLS desligado** (policy inerte)" — **FECHADO** pelo mesmo motivo:
   se **0** tabelas estão com RLS desligado, não há policy inerte.
+- "5 tabelas com policy escrita e **RLS desligado** (policy inerte)" — **FECHADO** pelo mesmo motivo:
+  se **0** tabelas estão com RLS desligado, não há policy inerte.
 - `workspace_secrets` — segue protegido (RLS ligado, 4 policies por dono do workspace).
 
 O risco **aberto** que esta seção não resolve é outro: a chave de serviço exposta no histórico público
