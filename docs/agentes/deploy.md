@@ -11,7 +11,7 @@ padrão — reative a Vercel antes de considerar o Lovable.
 
 | Caminho                                         | Como                                                                           | Estado medido                                                                                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vercel** — projeto `fator-x-v2`, time `tipromos-projects` | Git integration no repo; framework `vite`, Node **24.x**                       | Último deploy de **produção**: `main` em **2026-09-05 18:27 UTC** (commit da PR #54). Último deploy de qualquer tipo: **preview** da branch `fix/security-audit-main-29-10`, 2026-10-29 |
+| **Vercel** — projeto `fator-x-v2`, time `promo-brindes-2027` | Git integration no repo; framework `vite`, Node **24.x**                       | Último deploy de **produção**: `main` em **2026-09-05 18:27 UTC** (commit da PR #54). Último deploy de qualquer tipo: **preview** da branch `fix/security-audit-main-29-10`, 2026-10-29 |
 | **Lovable** — `docs/RUNBOOK.md`                 | edição no Lovable Chat → preview → botão **Publish**; rollback por **History** | Caminho documentado como oficial no RUNBOOK; `lovable-tagger` e `@lovable.dev/cloud-auth-js` estão no `package.json`                                                                    |
 
 > ## ⚠️ Atualização medida em 02/12/2026 — a Vercel voltou a publicar produção
@@ -44,7 +44,7 @@ projeto no painel).
 _"GitHub couldn't verify an account for commit ... Vercel blocks this deployment before it can verify the
 account's access to the team"_ (marcador `vercel-commit-author-required`).
 
-**Causa isolada (medida via MCP Vercel):** o time `tipromos-projects` **já tem** a conta GitHub `adm01-debug` como
+**Causa isolada (medida via MCP Vercel):** o time `promo-brindes-2027` **já tem** a conta GitHub `adm01-debug` como
 membro (`list_team_members` → `adm01-5665`, role `OWNER`, `github.login: "adm01-debug"`). O time está
 corretamente ligado — não é isso que falta. O que falta é mais específico: os commits bloqueados têm autor
 `adm01-debug <comercial@aquarellaprint.com.br>`, e o GitHub não consegue confirmar esse **e-mail** como
