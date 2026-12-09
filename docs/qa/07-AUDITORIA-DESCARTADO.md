@@ -8,10 +8,10 @@ Objetivo: provar, com evidencia reproduzivel, que nada do que foi fechado nesta 
 
 Comparacao estrutural da foto completa de sessao (`d5bce03cf`) contra a `main`:
 
-| Medida | Foto | main |
-|---|---:|---:|
-| migrations | 329 | 414 |
-| paginas (`src/pages`) | 141 | 141 |
+| Medida                | Foto | main |
+| --------------------- | ---: | ---: |
+| migrations            |  329 |  414 |
+| paginas (`src/pages`) |  141 |  141 |
 
 `comm -23` das duas listas de migrations: **0 migrations existem so na foto**. A foto e um
 snapshot anterior a `main`, nao um trabalho perdido.
@@ -37,11 +37,11 @@ Lista completa: 184, 185, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197,
 Metodo: baixar `.diff` de cada PR e tentar `git apply --check -R` na `main`. Se o patch reverso aplica
 sem conflito, o conteudo da PR **ja esta na main, byte a byte**.
 
-| Resultado | PRs |
-|---|---|
-| patch reverso limpo (conteudo integral na main) | 188, 190, 191, 192, 193, 194, 195, 196, 197, 234, 277, 286 |
-| sem diff no GitHub (`commits=0`, `files=0`) e conteudo presente na main | 312, 323, 325 |
-| main mudou ao redor; conferido linha a linha | 184, 185, 187, 189, 198, 222, 265, 284, 285, 347, 376, 388, 400, 406 |
+| Resultado                                                               | PRs                                                                  |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| patch reverso limpo (conteudo integral na main)                         | 188, 190, 191, 192, 193, 194, 195, 196, 197, 234, 277, 286           |
+| sem diff no GitHub (`commits=0`, `files=0`) e conteudo presente na main | 312, 323, 325                                                        |
+| main mudou ao redor; conferido linha a linha                            | 184, 185, 187, 189, 198, 222, 265, 284, 285, 347, 376, 388, 400, 406 |
 
 Para o terceiro grupo, extrai todas as linhas adicionadas (>= 25 caracteres) e comparei com o conteudo
 inteiro da `main`. Sobraram no maximo 18 linhas por PR, e todas sao:
@@ -65,10 +65,50 @@ e `admin_release_account_lockout` (`20261129021000_gestao_de_lockout.sql` + `acc
 
 Medido por `scripts/components-orphans.mjs`: 22 arquivos de UI (2.921 linhas) e 6 fora da UI
 (440 linhas), todos com veredito em `06-ORFAOS-UI.md`. O unico que representava funcionalidade nao
-entregue era `SandboxExecutionPanel.tsx` (510 linhas, sem tabela de configuracao). Ele esta sendo
-ligado de ponta a ponta — tela, service e migration — e ao entrar o baseline cai para 21.
+entregue era `SandboxExecutionPanel.tsx` (510 linhas, sem tabela de configuracao). Foi ligado de ponta a ponta (tela, service e migration) na PR #419, o que derruba o baseline para 21.
 
 ## Conclusao
 
 Nenhum trabalho parcial ficou para tras. O que continua descartado e o que deve continuar:
 `migrate-helper` (segredo hardcoded em repositorio publico) e as 4 telas mock sem persistencia.
+
+## 4. Branches locais — 27 com commits à frente da `main`
+
+As branches existem só no disco ou tiveram a PR fechada sem merge. O critério é o mesmo da byte a
+byte: só conta como trabalho perdido o arquivo que a branch alterou, a `main` continua igual à base
+comum (`merge-base`) e a versão da branch difere. Se a `main` evoluiu no arquivo (`DIVERGENTE`), vai
+para inspeção manual com `prettier --parser typescript` nos dois lados, porque reformatação não é
+trabalho.
+
+```bash
+for b in $(git for-each-ref --format='%(refname:short)' refs/heads/claude); do
+  mb=$(git merge-base origin/main "$b")
+  for f in $(git diff --name-only "$mb" "$b"); do
+    m=$(git show origin/main:"$f" | tr -d '[:space:]' | md5sum)   # main normalizada
+    bb=$(git show "$b":"$f"        | tr -d '[:space:]' | md5sum)   # branch normalizada
+    base=$(git show "$mb":"$f"     | tr -d '[:space:]' | md5sum)   # base comum
+    if [ "$m" = "$bb" ]; then continue; fi                 # incorporado
+    if [ "$m" = "$base" ]; then echo "AUSENTE $b $f"; fi   # candidato a perda
+  done
+done
+```
+
+| Veredito                                                      | Quantidade |
+| ------------------------------------------------------------- | ---------- |
+| Conteúdo já incorporado (idêntico ignorando espaço em branco) | 26         |
+| Só reformatação, nenhuma mudança semântica                    | 1          |
+| Trabalho funcional ausente                                    | **0**      |
+
+A única branch com arquivos `AUSENTE` foi `claude/chore-manutencao-261207-0853-5a6d9002` (commit
+`8ca0f6f6d`, "aplica correcoes locais verificadas"): 7 arquivos de `src/components/agent-builder`.
+Depois de `prettier --parser typescript` nos dois lados, `diff` = 0 linhas em todos, então era só
+formatação. Recuperar como diff custaria churn em 10 arquivos sem efeito; a foto ficou na tag
+`arquivo/2026-12-09/chore-manutencao` (`8ca0f6f6d`) e o conteúdo não é reaplicado.
+
+Nas `DIVERGENTE` a `main` é a versão mais nova, não a branch. Conferido nos casos de segurança:
+
+- `promptSanitizer.ts` / `promptAutoFixers.ts`: a `main` já usa `STRIP_ALL_TAGS_RE = /<[^>]*>|</g` e
+  neutraliza URL JS com `bloqueado:` (a branch ainda tinha `DANGEROUS_TAGS_RE` e removia o esquema).
+- `doc-parse` e `smolagent-runtime`: a `main` já tem `removerTags` com passes sucessivos contra
+  `<scr<script>ipt>`; a branch não tinha.
+- `whatsapp-outbound`: diferença só de comentário.
