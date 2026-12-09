@@ -63,7 +63,7 @@ e `admin_release_account_lockout` (`20261129021000_gestao_de_lockout.sql` + `acc
 
 ## 3. Orfaos de UI e fora da UI
 
-Medido por `scripts/components-orphans.mjs`: 22 arquivos de UI (2.921 linhas) e 6 fora da UI
+Medido por `scripts/components-orphans.mjs`: 21 arquivos de UI (2.411 linhas) e 6 fora da UI
 (440 linhas), todos com veredito em `06-ORFAOS-UI.md`. O unico que representava funcionalidade nao
 entregue era `SandboxExecutionPanel.tsx` (510 linhas, sem tabela de configuracao). Foi ligado de ponta a ponta (tela, service e migration) na PR #419, o que derruba o baseline para 21.
 
