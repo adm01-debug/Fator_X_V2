@@ -72,6 +72,16 @@ errada neste ponto, e eu conferi os três arquivos de novo:**
 Os três autenticam. A varredura do grupo 1 usou um padrão de busca que não pega `getAuthUserId`. Vale como
 lembrete do que já aconteceu duas vezes nesta auditoria: **grep não substitui abrir o arquivo.**
 
+> **Aviso - leia antes de usar esta secao (2026-12-09).** A tabela abaixo e o retrato de **24/11/2026** e
+> **nao** deve ser tratada como backlog. Ja foi reconferida uma vez, achado por achado: os **28 achados de
+> severidade Alta** marcados `AINDA VALIDO` **estao todos corrigidos** - com etapa carimbada no codigo, teste
+> ou migration, ou por medicao reproduzivel. O veredito atual, com a prova de cada um, esta na **secao 7**
+> (`## 7. Reconferencia dos 28 achados de Alta`); o `DOC-01`, unico `PARCIAL` que sobrava, tambem caiu (7.3).
+>
+> Trabalhar sobre a coluna "Veredito hoje" desta secao leva ao retrabalho de reimplementar o que ja existe.
+> As dividas reais estao em `docs/qa/05-PROGRESSO.md` (etapas 002 e 004, decisao do dono) - nenhuma delas
+> nesta tabela.
+
 ## 2. Resumo dos vereditos
 
 70 achados reconferidos, de um catálogo de 103 (os demais são ocorrências agrupadas sob um
