@@ -5197,6 +5197,7 @@
    "src/services/fineTuningService.ts"
   ],
   "src/pages/ForensicSnapshotsPage.tsx": [
+   "src/components/shared/JanelaAviso.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -6259,6 +6260,7 @@
    "src/services/sbomService.ts"
   ],
   "src/pages/WebhookEventsPage.tsx": [
+   "src/components/shared/JanelaAviso.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/shared/PaginationControls.tsx",
    "src/components/ui/alert.tsx",

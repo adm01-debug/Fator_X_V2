@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f675b2a1356d71de248dc2d12f45e09fdf9ec59",
+  "commit": "d0586f70fed2a2f8fde6438de2ad6344d3945449",
   "branch": "main",
-  "data_commit": "2026-12-08T21:19:59-03:00",
+  "data_commit": "2026-12-08T22:04:50-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d0586f7",
+    "data": "2026-12-08",
+    "assunto": "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)"
+   },
    {
     "sha": "0f675b2",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "498110e",
     "data": "2026-12-07",
     "assunto": "chore(deps)(deps): bump @sentry/react (#397)"
-   },
-   {
-    "sha": "0540135",
-    "data": "2026-12-07",
-    "assunto": "chore(deps)(deps): bump @supabase/supabase-js (#396)"
    }
   ],
-  "arquivos_mudados_7d": 858,
+  "arquivos_mudados_7d": 859,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2348,
-  "arquivos_codigo": 1681,
-  "linhas_codigo": 364061,
+  "arquivos_total": 2349,
+  "arquivos_codigo": 1682,
+  "linhas_codigo": 364165,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 415,
   "cron_jobs": 42,
-  "testes": 422,
+  "testes": 423,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 154
@@ -548,7 +548,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 56215
+   "linhas": 56249
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -563,8 +563,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 356,
-   "linhas": 45115
+   "arquivos": 357,
+   "linhas": 45185
   },
   "src/tests": {
    "arquivos": 2,

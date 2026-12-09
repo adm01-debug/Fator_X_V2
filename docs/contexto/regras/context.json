@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0f675b2a1356d71de248dc2d12f45e09fdf9ec59",
+  "sha": "d0586f70fed2a2f8fde6438de2ad6344d3945449",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-09 00:23 UTC",
-  "files_total": 2354,
-  "code_files": 2098,
-  "code_lines": 411781
+  "generated_at": "2026-12-09 01:07 UTC",
+  "files_total": 2355,
+  "code_files": 2099,
+  "code_lines": 411885
  },
  "version": "1.3.2",
- "facts_hash": "92cb6d4a7a2686c4",
+ "facts_hash": "c85205ed0eee15b1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 830,
-   ".tsx": 757,
+   ".tsx": 758,
    ".sql": 418,
    ".mjs": 81,
    ".js": 5,
@@ -59472,7 +59472,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 18
+    "deps_count": 19
    },
    {
     "path": "",
@@ -61089,7 +61089,7 @@
      "get_my_2fa_status",
      "record_auth_attempt"
     ],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "",
@@ -66962,7 +66962,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 56215,
+   "lines": 56249,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67542,8 +67542,8 @@
   },
   {
    "module": "src/test",
-   "files": 356,
-   "lines": 45115,
+   "files": 357,
+   "lines": 45185,
    "tables": [
     "chunks",
     "documents",
@@ -118327,6 +118327,18 @@
     "name": "bloqueia o botao enquanto a proxima janela carrega"
    },
    {
+    "file": "src/test/janela-snapshots-forenses.test.tsx",
+    "name": "snapshots forenses - janela expansivel"
+   },
+   {
+    "file": "src/test/janela-snapshots-forenses.test.tsx",
+    "name": "avisa quantos snapshots ficaram fora do calculo da cadeia"
+   },
+   {
+    "file": "src/test/janela-snapshots-forenses.test.tsx",
+    "name": "amplia a janela ao carregar mais e so esconde o aviso quando cobre o total"
+   },
+   {
     "file": "src/test/kanbanService.test.ts",
     "name": "kanbanService"
    },
@@ -141691,16 +141703,8 @@
     "limit": "0"
    },
    {
-    "file": "src/pages/ForensicSnapshotsPage.tsx",
-    "limit": "200"
-   },
-   {
     "file": "src/pages/TracesTimelinePage.tsx",
     "limit": "0"
-   },
-   {
-    "file": "src/pages/WebhookEventsPage.tsx",
-    "limit": "50"
    },
    {
     "file": "src/services/agentBehaviorImpactService.ts",
@@ -181789,7 +181793,7 @@
   },
   "src/pages/ForensicSnapshotsPage.tsx": {
    "path": "src/pages/ForensicSnapshotsPage.tsx",
-   "lines": 300,
+   "lines": 326,
    "exports": [
     "function ForensicSnapshotsPage"
    ],
@@ -181799,10 +181803,7 @@
      "op": "select"
     }
    ],
-   "doc": "Forensic Snapshots — trilha imutável de decisões de agentes com chain-hash para auditoria forense (compliance SOC2/ISO27001).",
-   "pagination": [
-    "200"
-   ]
+   "doc": "Forensic Snapshots — trilha imutável de decisões de agentes com chain-hash para auditoria forense (compliance SOC2/ISO27001)."
   },
   "src/pages/FreezeWindowsPage.tsx": {
    "path": "src/pages/FreezeWindowsPage.tsx",
@@ -183896,7 +183897,7 @@
   },
   "src/pages/WebhookEventsPage.tsx": {
    "path": "src/pages/WebhookEventsPage.tsx",
-   "lines": 417,
+   "lines": 425,
    "exports": [
     "function WebhookEventsPage"
    ],
@@ -183915,9 +183916,6 @@
      "value": "failed",
      "kind": "compara"
     }
-   ],
-   "pagination": [
-    "50"
    ]
   },
   "src/pages/WidgetBuilderPage.tsx": {
@@ -199344,6 +199342,22 @@
     "nao renderiza nada quando a janela cobre o total",
     "avisa o escopo da janela e deixa ampliar",
     "bloqueia o botao enquanto a proxima janela carrega"
+   ]
+  },
+  "src/test/janela-snapshots-forenses.test.tsx": {
+   "path": "src/test/janela-snapshots-forenses.test.tsx",
+   "lines": 70,
+   "is_test": true,
+   "params": [
+    {
+     "name": "TOTAL",
+     "value": "450"
+    }
+   ],
+   "tests": [
+    "snapshots forenses - janela expansivel",
+    "avisa quantos snapshots ficaram fora do calculo da cadeia",
+    "amplia a janela ao carregar mais e so esconde o aviso quando cobre o total"
    ]
   },
   "src/test/kanbanService.test.ts": {
@@ -216347,10 +216361,22 @@
   }
  },
  "git": {
-  "sha": "0f675b2a1356d71de248dc2d12f45e09fdf9ec59",
+  "sha": "d0586f70fed2a2f8fde6438de2ad6344d3945449",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "d0586f7",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/pages/ForensicSnapshotsPage.tsx",
+     "src/pages/WebhookEventsPage.tsx",
+     "src/test/janela-snapshots-forenses.test.tsx"
+    ]
+   },
    {
     "sha": "0f675b2",
     "date": "2026-12-08",
@@ -216671,13 +216697,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "b8a09d8",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "chore(codeql): fecha 6 alertas de qualidade no front (#404)",
-    "files": []
    }
   ],
   "hot_files": [
@@ -216688,6 +216707,10 @@
    [
     "package.json",
     4
+   ],
+   [
+    ".impeccable/hook.cache.json",
+    3
    ],
    [
     "docs/qa/06-ORFAOS-UI.md",
@@ -216702,7 +216725,11 @@
     3
    ],
    [
-    ".impeccable/hook.cache.json",
+    "src/pages/ForensicSnapshotsPage.tsx",
+    2
+   ],
+   [
+    "src/pages/WebhookEventsPage.tsx",
     2
    ],
    [
@@ -216730,6 +216757,10 @@
     2
    ],
    [
+    "src/test/janela-snapshots-forenses.test.tsx",
+    1
+   ],
+   [
     "src/components/shared/JanelaAviso.tsx",
     1
    ],
@@ -216747,18 +216778,6 @@
    ],
    [
     "src/pages/SystemJobsPage.tsx",
-    1
-   ],
-   [
-    "src/test/janela-aviso.test.tsx",
-    1
-   ],
-   [
-    "src/pages/BudgetsPage.tsx",
-    1
-   ],
-   [
-    "src/test/paginacao-orcamento-sessoes.test.tsx",
     1
    ]
   ]

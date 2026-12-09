@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 422,
+ "total": 423,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 405
+  "unit": 406
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 363
+   "arquivos": 364
   },
   {
    "padrao": "outro",
@@ -1782,6 +1782,15 @@
     "src/components/shared/JanelaAviso.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/janela-snapshots-forenses.test.tsx",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/pages/ForensicSnapshotsPage.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/test/kanbanService.test.ts",
@@ -4014,6 +4023,7 @@
   "src/pages/DashboardPage.tsx": 1,
   "src/pages/EntityResolutionLogsPage.tsx": 1,
   "src/pages/FineTuningPage.tsx": 1,
+  "src/pages/ForensicSnapshotsPage.tsx": 1,
   "src/pages/GameDaysPage.tsx": 1,
   "src/pages/GraphExecutionsPage.tsx": 1,
   "src/pages/KnowledgeManagementPage.tsx": 1,
@@ -4183,7 +4193,6 @@
    "src/pages/EmailCalendarTriggersPage.tsx",
    "src/pages/EnterpriseSSOPage.tsx",
    "src/pages/EvaluationsPage.tsx",
-   "src/pages/ForensicSnapshotsPage.tsx",
    "src/pages/FreezeWindowsPage.tsx",
    "src/pages/GameDayLivePage.tsx",
    "src/pages/GovernancePage.tsx",
