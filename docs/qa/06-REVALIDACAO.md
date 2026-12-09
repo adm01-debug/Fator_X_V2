@@ -1648,9 +1648,9 @@ manifesto. Medido hoje, o veredito muda de "falta republicar as 88 edges" para "
 ## 7. Reconferencia dos 28 achados de Alta marcados "AINDA_VALIDO" (2026-12-09)
 
 A secao 2 marca 28 achados de severidade Alta como **AINDA_VALIDO**, mas cada veredito foi escrito em
-24/11 e nunca foi reescrito depois que as etapas seguintes do `docs/qa/04-PLANO.md` corrigiram a maioria.
-Reconferido agora contra a `main`: **23 estao corrigidos**, **4 continuam abertos** e **1 e parcial**.
-A tabela da secao 2 fica como registro historico; **vale esta secao**.
+24/11 e nunca foi reescrito depois que as etapas seguintes do `docs/qa/04-PLANO.md` corrigiram quase
+todos. Reconferido agora contra a `main`: **27 estao corrigidos** e **1 esta parcial**. Nao ha achado de
+severidade Alta realmente aberto. A tabela da secao 2 fica como registro historico; **vale esta secao**.
 
 ### 7.1 Corrigidos, com a etapa citada no proprio codigo
 
@@ -1658,6 +1658,7 @@ A tabela da secao 2 fica como registro historico; **vale esta secao**.
 |---|---|---|
 | `COST-03` | 125 | `src/lib/llmPricing.ts:4` como fonte unica; testes `llm-pricing-sem-tabela-local.test.ts` e `pricing-tabela-unica.test.ts` |
 | `DATA-02` | 083 | `src/lib/agentService.ts:181`, `QuickCreateWizard.tsx:916`; teste `agent-save-workspace.test.ts` |
+| `ENV-01` | 059 | `scripts/ci/check-env-vars.mjs:3` |
 | `HK-GUARD-01` | 246 | `src/hooks/useGuardrails.ts:15` - tres estados, com `logger`; teste `use-guardrails.test.ts` |
 | `HK-LOOP-01` | 242 | `WorkflowCanvasTab.tsx:74`; teste `workflow-canvas-autosave-sem-laco.test.ts` |
 | `HK-OPT-01` | 193+239 | `agentBuilderStore.deleteAgent` le `error` e lanca antes de mexer na lista e na trilha; teste `agent-builder-store-delete.test.ts` |
@@ -1667,14 +1668,17 @@ A tabela da secao 2 fica como registro historico; **vale esta secao**.
 | `PERF-03` | 252+262 | migration `20261205010000_indices_compostos_alerts_telemetria.sql`; `scripts/ci/unbounded-select-ratchet.mjs` |
 | `RBAC-06` | 080 | migration `20261202210000_is_workspace_admin_fonte_unica.sql` |
 | `RBAC-07` | 081+082 | migrations `20261202220000_invite_valida_papel.sql` e `20261202230000_invite_resolve_usuario_por_email.sql` |
+| `SEC-04` | 031+045 | `supabase/functions/visual-search/index.ts` autentica com `authenticateRequest({ requireWorkspace: true })` **antes** do payload e checa `check_budget` antes de pagar a visao |
 | `SEC-05` | 011+037 | `supabase/functions/a2a-server/index.ts:270` |
+| `SEC-06` | 008+038 | `cron-executor` identifica o chamador (`identifyCaller`) e valida o destino: `isKnownEdgeFunction` no ramo de edge e `webhookTargetError` no ramo webhook (SSRF) |
 | `SRV-ERR-01` | 209-210 | teste `src/test/servicos-nao-engolem-erro.test.ts` |
+| `SRV-RACE-01` | - | `src/contexts/AuthContext.tsx`: `loading` so cai em `syncExternalAuth().finally(...)` no `onAuthStateChange`, e no `getSession` o `await syncExternalAuth()` vem antes do `setLoading(false)` |
 | `TEN-03` | 074-076 | `graph-execute/index.ts:150,197` |
 | `TEN-04` | - | `slack-alert-dispatcher/index.ts:18` |
 | `TEN-05` | 077 | migration `20261202200000_guard_plataforma_catalogo_global.sql` |
 | `UI-MOCK-01` | 130-131 | `IngestionLogsPanel.tsx:2`, `VectorSearchResults.tsx:2` |
 | `UI-STATE-01` | 223 | `src/components/shared/QueryErrorState.tsx:7`; teste `query-error-state.test.tsx` |
-| `ENV-01` | 059 | `scripts/ci/check-env-vars.mjs:3` |
+| `VIS-01` | - | nenhum workflow roda `--update-snapshots`: `grep -rn "update-snapshots" .github/workflows/` nao devolve nada, entao a baseline visual nao e regravada pelo CI |
 
 ### 7.2 Corrigidos, medido nesta rodada (o codigo nao cita o ID)
 
@@ -1685,16 +1689,12 @@ A tabela da secao 2 fica como registro historico; **vale esta secao**.
 | `INT-02` | `src/services/webhookTriggerService.ts` gera path e segredo com `crypto.getRandomValues` (etapa 069) - sem `Math.random` |
 | `RLS-TEST-01` | job `RLS Tests` existe e roda (`.github/workflows/ci.yml:158`). Divida que resta e outra: nao e *required* na branch protection |
 
-### 7.3 Ainda abertos (nenhuma alteracao desde 24/11)
+### 7.3 O unico que ficou
 
-| Achado | Por que continua | Residuo |
+| Achado | Estado | Residuo |
 |---|---|---|
-| `SEC-04` | `supabase/functions/visual-search/index.ts:141-150` nao autentica o chamador e encaminha para `semantic-search` com `Authorization: Bearer ${SERVICE_KEY}` (`service_role`) | autenticar o chamador e repassar o JWT do usuario, nao a `service_role` |
-| `SEC-06` | `cron-executor/index.ts:60-89` aceita `target_id` como URL arbitraria no ramo `webhook`, sem allowlist | validar `target_id` contra `webhook_endpoints` do workspace (allowlist) |
-| `SRV-RACE-01` | `AuthContext.tsx:37-53`: `setLoading(false)` roda **antes** de `syncExternalAuth()` terminar (`onAuthStateChange` e `getSession`, ambos sem `await`) | aguardar o sync antes de liberar `loading` |
-| `VIS-01` | `ci.yml:155-158` roda `--update-snapshots` antes dos testes visuais - regrava a baseline e o teste passa sempre | remover o passo (arquivo de workflow = regra 8, precisa de aprovacao) |
-| `DOC-01` | **PARCIAL**: o item de deploy do manifesto caiu (o script le `verify_jwt` por edge); as outras 9 linhas da tabela seguem abertas | atualizar tabela de comandos/documentacao por arquivo |
+| `DOC-01` | **PARCIAL** | o item de deploy do manifesto caiu (o script le `verify_jwt` por edge, PR #264); as outras 9 linhas da tabela de comandos/documentacao por arquivo seguem abertas |
 
-**O que isso muda:** o plano nao tem 28 dividas Altas esperando fix; tem **4 defeitos** a corrigir e **1**
-documento a atualizar. Contar a tabela da secao 2 como pendencia leva ao retrabalho de reimplementar o que
-ja existe com teste.
+**O que isso muda:** as 28 linhas de "AINDA_VALIDO" da secao 2 nao sao backlog. Sao achados fechados com
+codigo **e** teste (ou com medicao reproduzivel), mais um documento por atualizar. Tratar a tabela da
+secao 2 como pendencia leva ao retrabalho de reimplementar o que ja existe.
