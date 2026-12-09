@@ -2,26 +2,30 @@
  * Forensic Snapshots — trilha imutável de decisões de agentes com chain-hash
  * para auditoria forense (compliance SOC2/ISO27001).
  */
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from "lucide-react";
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from 'lucide-react';
 
-import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from '@/integrations/supabase/client';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type Snapshot = {
   id: string;
@@ -41,36 +45,40 @@ type Snapshot = {
 };
 
 function truncateHash(hash: string, chars = 8) {
-  if (!hash) return "—";
+  if (!hash) return '—';
   return `${hash.slice(0, chars)}…${hash.slice(-chars)}`;
 }
 
 export default function ForensicSnapshotsPage() {
-  const [executionFilter, setExecutionFilter] = useState("");
+  const [executionFilter, setExecutionFilter] = useState('');
   const [detail, setDetail] = useState<Snapshot | null>(null);
+  const [snapLimit, setSnapLimit] = useState(200);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["forensic_snapshots", executionFilter],
+    queryKey: ['forensic_snapshots', executionFilter, snapLimit],
     queryFn: async () => {
       let query = supabase
-        .from("forensic_snapshots")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
+        .from('forensic_snapshots')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .limit(snapLimit);
       if (executionFilter.trim()) {
-        query = query.ilike("execution_id", `%${executionFilter.trim()}%`);
+        query = query.ilike('execution_id', `%${executionFilter.trim()}%`);
       }
-      const { data, error } = await query;
+      const { data, error, count } = await query;
       if (error) throw error;
-      return (data ?? []) as Snapshot[];
+      return { rows: (data ?? []) as Snapshot[], total: count ?? 0 };
     },
   });
 
+  const snapshots = data?.rows ?? [];
+  const snapTotal = data?.total ?? 0;
+
   const chainStats = useMemo(() => {
-    if (!data || data.length === 0) return { total: 0, valid: 0, broken: 0 };
+    if (!data || data.rows.length === 0) return { total: 0, valid: 0, broken: 0 };
     // Agrupa por execution_id e valida se cada snapshot referencia previous_hash correto.
     const byExec = new Map<string, Snapshot[]>();
-    for (const snap of data) {
+    for (const snap of data.rows) {
       const list = byExec.get(snap.execution_id) ?? [];
       list.push(snap);
       byExec.set(snap.execution_id, list);
@@ -84,7 +92,7 @@ export default function ForensicSnapshotsPage() {
         else broken++;
       }
     }
-    return { total: data.length, valid, broken };
+    return { total: data.rows.length, valid, broken };
   }, [data]);
 
   return (
@@ -97,17 +105,23 @@ export default function ForensicSnapshotsPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-body-sm font-medium text-muted-foreground">Total registrado</CardTitle>
+            <CardTitle className="text-body-sm font-medium text-muted-foreground">
+              Total registrado
+            </CardTitle>
             <Fingerprint className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{chainStats.total}</p>
-            <p className="text-meta text-muted-foreground">nas últimas 200 decisões</p>
+            <p className="text-meta text-muted-foreground">
+              nas {chainStats.total} decisões mais recentes
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-body-sm font-medium text-muted-foreground">Elos válidos</CardTitle>
+            <CardTitle className="text-body-sm font-medium text-muted-foreground">
+              Elos válidos
+            </CardTitle>
             <ShieldCheck className="h-4 w-4 text-nexus-green" />
           </CardHeader>
           <CardContent>
@@ -117,11 +131,15 @@ export default function ForensicSnapshotsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-body-sm font-medium text-muted-foreground">Elos quebrados</CardTitle>
+            <CardTitle className="text-body-sm font-medium text-muted-foreground">
+              Elos quebrados
+            </CardTitle>
             <ShieldAlert className="h-4 w-4 text-nexus-red" />
           </CardHeader>
           <CardContent>
-            <p className={`text-3xl font-bold ${chainStats.broken > 0 ? "text-nexus-red" : "text-muted-foreground"}`}>
+            <p
+              className={`text-3xl font-bold ${chainStats.broken > 0 ? 'text-nexus-red' : 'text-muted-foreground'}`}
+            >
               {chainStats.broken}
             </p>
             <p className="text-meta text-muted-foreground">possível adulteração</p>
@@ -140,17 +158,17 @@ export default function ForensicSnapshotsPage() {
         </Alert>
       )}
 
-      {chainStats.total >= 200 && (
-        <Alert>
-          <Link2 className="h-4 w-4" />
-          <AlertTitle>Validação limitada às 200 decisões mais recentes</AlertTitle>
-          <AlertDescription>
-            Os elos válidos e quebrados são conferidos só nesta janela — snapshots mais
-            antigos não entram no cálculo. Para auditar uma execução específica, filtre
-            pelo <code>execution_id</code>: o filtro roda no banco, não sobre a janela.
-          </AlertDescription>
-        </Alert>
-      )}
+      <JanelaAviso
+        carregados={chainStats.total}
+        total={snapTotal}
+        passo={200}
+        onMais={() => setSnapLimit((l) => Math.min(l + 200, snapTotal))}
+        loading={isLoading}
+      >
+        Os elos válidos e quebrados são conferidos só nesta janela — {snapTotal - chainStats.total}{' '}
+        snapshots mais antigos não entram no cálculo. Para auditar uma execução específica, filtre
+        pelo <code>execution_id</code>: o filtro roda no banco, não sobre a janela.
+      </JanelaAviso>
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -174,7 +192,7 @@ export default function ForensicSnapshotsPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
-          ) : !data || data.length === 0 ? (
+          ) : snapshots.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Fingerprint className="h-10 w-10 text-muted-foreground mb-3" />
               <p className="text-body-sm text-muted-foreground">
@@ -195,17 +213,23 @@ export default function ForensicSnapshotsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.map((snap) => (
+                  {snapshots.map((snap) => (
                     <TableRow key={snap.id}>
                       <TableCell className="text-meta text-muted-foreground whitespace-nowrap">
-                        {format(new Date(snap.created_at), "dd/MM HH:mm:ss", { locale: ptBR })}
+                        {format(new Date(snap.created_at), 'dd/MM HH:mm:ss', { locale: ptBR })}
                       </TableCell>
-                      <TableCell className="font-mono text-meta">{truncateHash(snap.execution_id, 6)}</TableCell>
-                      <TableCell><Badge variant="outline">#{snap.step_index}</Badge></TableCell>
+                      <TableCell className="font-mono text-meta">
+                        {truncateHash(snap.execution_id, 6)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">#{snap.step_index}</Badge>
+                      </TableCell>
                       <TableCell>
                         <Badge variant="secondary">{snap.decision_type}</Badge>
                       </TableCell>
-                      <TableCell className="font-mono text-meta">{truncateHash(snap.chain_hash)}</TableCell>
+                      <TableCell className="font-mono text-meta">
+                        {truncateHash(snap.chain_hash)}
+                      </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm" onClick={() => setDetail(snap)}>
                           <Eye className="h-4 w-4" />
@@ -258,13 +282,15 @@ export default function ForensicSnapshotsPage() {
                 </div>
                 <div>
                   <p className="text-meta text-muted-foreground">Previous hash</p>
-                  <p className="font-mono text-meta break-all">{detail.previous_hash || "—"}</p>
+                  <p className="font-mono text-meta break-all">{detail.previous_hash || '—'}</p>
                 </div>
               </div>
 
               <div>
                 <p className="text-meta text-muted-foreground mb-1">Racional</p>
-                <p className="rounded-md border bg-muted/40 p-3 text-body-sm">{detail.decision_rationale}</p>
+                <p className="rounded-md border bg-muted/40 p-3 text-body-sm">
+                  {detail.decision_rationale}
+                </p>
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
