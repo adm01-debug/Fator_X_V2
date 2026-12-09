@@ -162,7 +162,7 @@ export default function ForensicSnapshotsPage() {
         carregados={chainStats.total}
         total={snapTotal}
         passo={200}
-        onMais={() => setSnapLimit((l) => l + 200)}
+        onMais={() => setSnapLimit((l) => Math.min(l + 200, snapTotal))}
         loading={isLoading}
       >
         Os elos válidos e quebrados são conferidos só nesta janela — {snapTotal - chainStats.total}{' '}
