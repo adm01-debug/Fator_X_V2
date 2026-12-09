@@ -113,6 +113,25 @@ Nas `DIVERGENTE` a `main` é a versão mais nova, não a branch. Conferido nos c
   `<scr<script>ipt>`; a branch não tinha.
 - `whatsapp-outbound`: diferença só de comentário.
 
+### Branches locais fora do prefixo `claude/*` ? 16 auditadas
+
+Ficaram no clone 16 branches de sessao de auditoria (`tmp381b`, `fix380`, `tmp-380c`, `tmpdep396-399`,
+`pr396-399`, `tmp-edge-rebase`, `orfaos2`, `fix381b`, `fix381c`). Mesmo metodo, mesmo resultado:
+
+| Veredito                           | Quantidade                 |
+| ---------------------------------- | -------------------------- |
+| Conteudo identico a `main` (`inc`) | 0 a 32 arquivos por branch |
+| `main` mais nova (`div`)           | 0 a 7 arquivos por branch  |
+| **Trabalho ausente**               | **0**                      |
+
+As `DIVERGENTE` sao a `main` mais nova: `package.json` com versoes _maiores_ (`@playwright/test` 1.65.2 vs
+1.65.1, `autoprefixer` 10.7.1 vs 10.7.0, `postcss` 8.5.34 vs 8.5.33), `scripts/lint-gate.mjs` com escopo
+de lint maior (`src supabase/functions scripts e2e tests` vs `src/`), `promptSanitizer`/`promptAutoFixers`
+com as regex de seguranca novas, `doc-parse`/`smolagent-runtime` com `removerTags` multi-passe,
+`deployment-manifest.json` com 88 edges e `edge-erro-e-sanitizacao.test.ts` com 52 linhas contra 32.
+
+Conclusao: nenhuma branch local — `claude/*` ou nao — guarda trabalho ausente da `main`.
+
 ## 5. PRs fechadas sem merge (39 `claude/*`) — auditoria por `refs/pull/N/head`
 
 O número da seção 2 (29) contava só as PRs com título `claude/*` naquele momento. O total real hoje é
