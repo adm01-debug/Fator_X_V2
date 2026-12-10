@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "049bfb92a3bb01c8c7e4a00f58136dd760287998",
+  "sha": "081061b5b869fa49ce31a02af5afd4dcdd9e7e00",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-10 14:50 UTC",
+  "generated_at": "2026-12-10 15:38 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412159
+  "code_lines": 412168
  },
  "version": "1.3.2",
- "facts_hash": "9aa0f4ac5d12a5af",
+ "facts_hash": "e1f71bc6c4a1aee8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -2370,7 +2370,7 @@
       "type": "UUID REFERENCES public.workspaces(id) ON DELETE CASCADE",
       "fk": "workspaces.id ON DELETE CASCADE",
       "generated": "",
-      "src": "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql"
+      "src": "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql"
      },
      {
       "name": "agent_id",
@@ -67986,7 +67986,7 @@
   {
    "module": "supabase/migrations",
    "files": 415,
-   "lines": 47444,
+   "lines": 47453,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -216168,7 +216168,7 @@
   },
   "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql": {
    "path": "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
-   "lines": 71,
+   "lines": 80,
    "uses_service_role": true
   },
   "supabase/migrations/20261204120000_platform_admins_semear_admins_reais.sql": {
@@ -216409,10 +216409,19 @@
   }
  },
  "git": {
-  "sha": "049bfb92a3bb01c8c7e4a00f58136dd760287998",
+  "sha": "081061b5b869fa49ce31a02af5afd4dcdd9e7e00",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "081061b",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)",
+    "files": [
+     "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql"
+    ]
+   },
    {
     "sha": "049bfb9",
     "date": "2026-12-10",
@@ -216734,15 +216743,6 @@
     "files": [
      "inventario/estado/edges.json"
     ]
-   },
-   {
-    "sha": "09bfbb7",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(ci): guards roda em PR que so toca inventario (#411)",
-    "files": [
-     ".github/workflows/guards.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -216769,10 +216769,6 @@
    [
     "scripts/components-orphans-baseline.json",
     3
-   ],
-   [
-    ".github/workflows/guards.yml",
-    2
    ],
    [
     "docs/agentes/github-ci.md",
@@ -216811,6 +216807,14 @@
     2
    ],
    [
+    "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
+    1
+   ],
+   [
+    ".github/workflows/guards.yml",
+    1
+   ],
+   [
     "supabase/deployment-manifest.json",
     1
    ],
@@ -216820,10 +216824,6 @@
    ],
    [
     "docs/agentes/banco.md",
-    1
-   ],
-   [
-    "docs/agentes/integracoes.md",
     1
    ]
   ]

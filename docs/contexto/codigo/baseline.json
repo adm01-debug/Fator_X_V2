@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "049bfb92a3bb01c8c7e4a00f58136dd760287998",
+  "commit": "081061b5b869fa49ce31a02af5afd4dcdd9e7e00",
   "branch": "main",
-  "data_commit": "2026-12-10T11:46:44-03:00",
+  "data_commit": "2026-12-10T12:27:16-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "081061b",
+    "data": "2026-12-10",
+    "assunto": "fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)"
+   },
    {
     "sha": "049bfb9",
     "data": "2026-12-10",
@@ -126,11 +131,6 @@
     "sha": "631f09f",
     "data": "2026-12-08",
     "assunto": "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)"
-   },
-   {
-    "sha": "2ad63f9",
-    "data": "2026-12-08",
-    "assunto": "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)"
    }
   ],
   "arquivos_mudados_7d": 826,
@@ -180,12 +180,12 @@
     "mudancas": 30
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/lib/validations",
     "mudancas": 25
    },
    {
-    "pasta": "src/lib/validations",
-    "mudancas": 25
+    "pasta": "package-lock.json",
+    "mudancas": 24
    },
    {
     "pasta": "src/lib/skills",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",

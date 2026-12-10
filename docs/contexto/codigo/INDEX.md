@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `049bfb92a3bb01c8c7e4a00f58136dd760287998` (2026-12-10T11:46:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `081061b5b869fa49ce31a02af5afd4dcdd9e7e00` (2026-12-10T12:27:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,15 +436,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17464 nós · 44472 arestas · 1494 comunidades · grafo do commit `049bfb92`
+- 17464 nós · 44472 arestas · 1494 comunidades · grafo do commit `081061b5`
 - comunidades maiores: App.tsx (336), badge.tsx (333), externalClient.ts (278), mod.ts (256), react (227), select.tsx (207), ref_node_fs (177), vitest (177), button.tsx (170), QuickCreateWizard.tsx (140), authenticateRequest (134), ai-provider.ts (125)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (64)
-- package-lock.json (25)
-- package.json (21)
+- package-lock.json (24)
+- package.json (20)
 - docs/migration/MATRIZ_EDGE_TABELA.md (19)
 - src/integrations/supabase/types.ts (18)
 - .github/workflows/guards.yml (13)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-10 `081061b` fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)
 - 2026-12-10 `049bfb9` ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)
 - 2026-12-10 `3f40089` chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)
 - 2026-12-09 `c201415` fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `d0586f7` fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)
 - 2026-12-08 `0f675b2` feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)
 - 2026-12-08 `5c1d695` fix(paginas): janela visivel e paginacao no orcamento e nas sessoes de agente (#425)
-- 2026-12-08 `464e36a` fix(testes): tira o teste da janela de traces do limite de 20s (#426)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
