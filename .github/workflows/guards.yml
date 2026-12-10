@@ -19,6 +19,11 @@ on:
     paths:
       - 'src/**'
       - 'supabase/functions/**'
+      # `supabase/migrations/**`: cinco dos checks obrigatorios da main (Guards,
+      # Ratchets, Testes dos proprios guards, Segredos no bundle, Artefatos gerados)
+      # vivem neste arquivo. Sem este padrao, PR que so mexe em migration nasce
+      # travado em "Expected - Waiting for status to be reported".
+      - 'supabase/migrations/**'
       - 'scripts/**'
       - '.github/workflows/**'
       - 'package.json'
@@ -51,6 +56,7 @@ on:
     paths:
       - 'src/**'
       - 'supabase/functions/**'
+      - 'supabase/migrations/**'
       - 'scripts/**'
       - '.github/workflows/**'
       - 'docs/**'
