@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c201415625b4719898066af0a8998d5bd6e16072",
+  "commit": "049bfb92a3bb01c8c7e4a00f58136dd760287998",
   "branch": "main",
-  "data_commit": "2026-12-09T18:10:35-03:00",
+  "data_commit": "2026-12-10T11:46:44-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "049bfb9",
+    "data": "2026-12-10",
+    "assunto": "ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)"
+   },
+   {
+    "sha": "3f40089",
+    "data": "2026-12-10",
+    "assunto": "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)"
+   },
    {
     "sha": "c201415",
     "data": "2026-12-09",
@@ -121,19 +131,9 @@
     "sha": "2ad63f9",
     "data": "2026-12-08",
     "assunto": "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)"
-   },
-   {
-    "sha": "6b34daa",
-    "data": "2026-12-08",
-    "assunto": "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)"
-   },
-   {
-    "sha": "40da414",
-    "data": "2026-12-08",
-    "assunto": "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)"
    }
   ],
-  "arquivos_mudados_7d": 828,
+  "arquivos_mudados_7d": 826,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 66
+    "mudancas": 64
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 66
+    "mudancas": 64
    },
    {
     "arquivo": "package-lock.json",
@@ -218,12 +218,12 @@
     "mudancas": 18
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": ".github/workflows/guards.yml",
     "mudancas": 13
    },
    {
-    "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 12
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -258,15 +258,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/rag-embed-v2/index.ts",
     "mudancas": 7
    },
    {
@@ -290,11 +282,19 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/agent-conversational-builder/index.ts",
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 6
    },
    {
     "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rag-embed-v2/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rag-ingest/index.ts",
     "mudancas": 6
    }
   ],

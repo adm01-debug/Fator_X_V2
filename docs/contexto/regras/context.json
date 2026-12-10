@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c201415625b4719898066af0a8998d5bd6e16072",
+  "sha": "049bfb92a3bb01c8c7e4a00f58136dd760287998",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-09 21:13 UTC",
+  "generated_at": "2026-12-10 14:50 UTC",
   "files_total": 2356,
   "code_files": 2100,
   "code_lines": 412159
@@ -216409,10 +216409,28 @@
   }
  },
  "git": {
-  "sha": "c201415625b4719898066af0a8998d5bd6e16072",
+  "sha": "049bfb92a3bb01c8c7e4a00f58136dd760287998",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "049bfb9",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)",
+    "files": [
+     ".github/workflows/guards.yml"
+    ]
+   },
+   {
+    "sha": "3f40089",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)",
+    "files": [
+     "docs/agentes/github-ci.md"
+    ]
+   },
    {
     "sha": "c201415",
     "date": "2026-12-09",
@@ -216725,25 +216743,6 @@
     "files": [
      ".github/workflows/guards.yml"
     ]
-   },
-   {
-    "sha": "f6a1c4f",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix(security): não devolver mensagem crua do provedor em whatsapp-outbound (#409)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/whatsapp-outbound/index.ts"
-    ]
-   },
-   {
-    "sha": "ea1b7ae",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump actions/github-script from 8 to 9 (#395)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -216772,7 +216771,11 @@
     3
    ],
    [
-    "supabase/deployment-manifest.json",
+    ".github/workflows/guards.yml",
+    2
+   ],
+   [
+    "docs/agentes/github-ci.md",
     2
    ],
    [
@@ -216808,6 +216811,10 @@
     2
    ],
    [
+    "supabase/deployment-manifest.json",
+    1
+   ],
+   [
     "supabase/functions/bitrix24-webhook/index.ts",
     1
    ],
@@ -216816,15 +216823,7 @@
     1
    ],
    [
-    "docs/agentes/github-ci.md",
-    1
-   ],
-   [
     "docs/agentes/integracoes.md",
-    1
-   ],
-   [
-    "docs/agentes/mapa-repo.md",
     1
    ]
   ]

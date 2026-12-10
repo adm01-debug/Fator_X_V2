@@ -1,7 +1,7 @@
-# Graph Report - Fator_X_V2  (2026-12-09)
+# Graph Report - Fator_X_V2  (2026-12-10)
 
 ## Corpus Check
-- 2278 files · ~2,159,483 words
+- 2278 files · ~2,160,006 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 10, .toml 5, .css 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c2014156`
+- Built from commit: `049bfb92`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -3606,7 +3606,7 @@ Nodes (5): Checklist ao reportar deploy, Deploy (Vercel, Lovable e edge function
 
 ### Community 565 - "GitHub (perímetro, CI, workflows) — referência para agentes"
 Cohesion: 0.33
-Nodes (5): Escrita no GitHub, GitHub (perímetro, CI, workflows) — referência para agentes, Guards que você pode rodar antes da PR, Perímetro do GitHub — estado canônico (medido 2026-11-08), Workflows (`.github/workflows/`)
+Nodes (5): Escrita no GitHub, GitHub (perímetro, CI, workflows) — referência para agentes, Guards que você pode rodar antes da PR, Perímetro do GitHub — estado canônico (tudo abaixo remedido em **09/12/2026**), Workflows (`.github/workflows/`) — **15 arquivos**
 
 ### Community 566 - "Integrações com terceiros — referência para agentes"
 Cohesion: 0.33
