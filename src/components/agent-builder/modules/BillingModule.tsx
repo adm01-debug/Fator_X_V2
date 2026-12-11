@@ -28,6 +28,16 @@ const COST_CATEGORIES = [
   { key: 'storage', label: '💾 Storage', color: 'hsl(var(--nexus-purple))' },
 ];
 
+// Classes Tailwind estaticas por cor: uma classe arbitraria montada via
+// interpolacao de variavel nao e resolvivel pelo scanner do Tailwind e
+// quebra o build com minificadores mais estritos (lightningcss/vite 8+).
+const SUMMARY_CARD_COLOR_CLASS: Record<string, string> = {
+  'nexus-blue': 'text-[hsl(var(--nexus-blue))]',
+  'nexus-green': 'text-[hsl(var(--nexus-green))]',
+  'nexus-yellow': 'text-[hsl(var(--nexus-yellow))]',
+  'nexus-purple': 'text-[hsl(var(--nexus-purple))]',
+};
+
 export function BillingModule() {
   const { agent, updateAgent } = useAgentBuilderStore();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
@@ -141,7 +151,7 @@ export function BillingModule() {
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-meta text-muted-foreground">{c.label}</p>
-            <p className={`text-2xl font-bold text-[hsl(var(--${c.color}))]`}>{c.value}</p>
+            <p className={`text-2xl font-bold ${SUMMARY_CARD_COLOR_CLASS[c.color]}`}>{c.value}</p>
           </div>
         ))}
       </div>
