@@ -83,81 +83,108 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
-        // Estratégia de chunking granular — reduz o bundle inicial (LCP/TTI):
-        //   • React/Router/Query/Supabase carregam em toda rota → chunks fixos.
-        //   • Bibliotecas pesadas de rotas específicas (reactflow, tiptap, recharts,
-        //     dagre, jspdf, react-day-picker) vão em chunks próprios e só chegam ao
-        //     cliente quando a página que as usa é acessada.
-        //   • Todo o restante dos @radix-ui agrupa em `vendor-radix` para maximizar
-        //     hit-rate de cache entre releases (evita chunks minúsculos).
-        manualChunks(id) {
-          // Módulos virtuais do próprio Vite (`\0vite/preload-helper.js`,
-          // `commonjsHelpers.js`): não são pacotes e não têm árvore de
-          // dependência, então sem nome o Rollup os junta no chunk
-          // compartilhado de maior consumo — foi assim que o helper de
-          // preload acabou dentro de `vendor-pdf` e a entrada passou a
-          // baixar 618 KB de jspdf só para fazer um import dinâmico.
-          if (id.includes('vite/preload-helper') || id.includes('vite/modulepreload-polyfill'))
-            return 'vendor-boot';
-          if (!id.includes('node_modules')) return undefined;
-
-          if (id.includes('react-router')) return 'vendor-router';
-          if (
-            id.match(/node_modules\/(react|react-dom|scheduler|react-is)\//) ||
-            id.includes('use-sync-external-store')
-          )
-            return 'vendor-react';
-          if (id.includes('@tanstack/')) return 'vendor-query';
-          if (id.includes('@supabase/') || id.includes('@lovable.dev/cloud-auth-js'))
-            return 'vendor-supabase';
-
-          // `/graphlib/` (não `graphlib` solto): o nome também aparece em
-          // outros pacotes; com barra só casa o diretório do pacote.
-          if (
-            id.includes('reactflow') ||
-            id.includes('@reactflow') ||
-            id.includes('/dagre/') ||
-            id.includes('/graphlib/')
-          )
-            return 'vendor-flow';
-          // `prosemirror-*` é o motor do tiptap e `linkifyjs` o plugin de link:
-          // nenhum dos dois tem "@tiptap" no caminho, então ficavam no vendor.
-          if (
-            id.includes('@tiptap') ||
-            id.includes('/lowlight/') ||
-            id.includes('/highlight.js/') ||
-            id.includes('/prosemirror-') ||
-            id.includes('/linkifyjs/')
-          )
-            return 'vendor-editor';
-          if (id.includes('/recharts/') || id.includes('/d3-') || id.includes('/decimal.js-light/'))
-            return 'vendor-charts';
-          // Com barra: `includes('jspdf')` casava o caminho virtual
-          // `\0vite/preload-helper.js`, que carrega o `__vitePreload` — daí o
-          // helper ir parar no chunk de PDF e a entrada importá-lo.
-          if (id.includes('/jspdf/') || id.includes('/html2canvas/') || id.includes('/canvg/'))
-            return 'vendor-pdf';
-          if (id.includes('react-day-picker') || id.includes('date-fns')) return 'vendor-date';
-          if (id.includes('framer-motion')) return 'vendor-motion';
-          if (id.includes('lucide-react')) return 'vendor-icons';
-          // `vaul` e `cmdk` são wrappers de Radix: pondo os dois aqui, a aresta
-          // `vendor → vendor-radix` (que gerava "Circular chunk") desaparece.
-          if (
-            id.includes('@radix-ui') ||
-            id.includes('/@floating-ui/') ||
-            id.includes('/aria-hidden/') ||
-            id.includes('/react-remove-scroll') ||
-            id.includes('/vaul/') ||
-            id.includes('/cmdk/')
-          )
-            return 'vendor-radix';
-          if (id.includes('@sentry')) return 'vendor-sentry';
-
-          // `undefined` = "decida você, Rollup". Um nome fixo aqui poria no
-          // primeiro paint toda dependência não classificada — inclusive as
-          // alcançadas só por `import()` dinâmico (pdfjs, mammoth) — anulando
-          // o code-splitting.
-          return undefined;
+        // Estrategia de chunking granular -> reduz o bundle inicial (LCP/TTI):
+        //   - React/Router/Query/Supabase carregam em toda rota -> chunks fixos.
+        //   - Bibliotecas pesadas de rotas especificas (reactflow, tiptap, recharts,
+        //     dagre, jspdf, react-day-picker) vao em chunks proprios e so chegam ao
+        //     cliente quando a pagina que as usa e acessada.
+        //   - Todo o restante dos @radix-ui agrupa em `vendor-radix` para maximizar
+        //     hit-rate de cache entre releases (evita chunks minusculos).
+        //
+        // Vite 8 usa Rolldown como bundler: a forma-funcao do `manualChunks` legado e
+        // aceita mas NAO aplicada (react-dom foi parar em `vendor-charts`, 186 KB
+        // gzip, e `vendor-react` ficou com 0,2 KB). A API suportada e
+        // `codeSplitting.groups`, com `test` por modulo e `priority` explicita (maior
+        // vence e remove o modulo dos demais grupos), reproduzindo a precedencia.
+        codeSplitting: {
+          groups: [
+            // Modulos virtuais do proprio Vite (\0vite/preload-helper.js,
+            // modulepreload-polyfill): o id comeca com \0, entao a comparacao e por
+            // substring - regex ancorada em inicio/barra nao casa. Sem grupo, o
+            // helper de preload cai em `vendor-pdf` e a entrada importa o jspdf
+            // inteiro (225 KB gzip) em toda rota so para resolver um import dinamico.
+            {
+              name: 'vendor-boot',
+              priority: 1000,
+              test: (id: string) =>
+                id.includes('vite/preload-helper') || id.includes('modulepreload-polyfill'),
+            },
+            { name: 'vendor-router', priority: 950, test: 'react-router' },
+            {
+              name: 'vendor-react',
+              priority: 900,
+              test: (id: string) =>
+                /node_modules[\\/](react|react-dom|scheduler|react-is)[\\/]/.test(id) ||
+                id.includes('use-sync-external-store'),
+            },
+            { name: 'vendor-query', priority: 850, test: '@tanstack/' },
+            {
+              name: 'vendor-supabase',
+              priority: 800,
+              test: (id: string) =>
+                id.includes('@supabase/') || id.includes('@lovable.dev/cloud-auth-js'),
+            },
+            // `[\\/]graphlib[\\/]` (nao `graphlib` solto): o nome tambem aparece em
+            // outros pacotes; com barra so casa o diretorio do pacote.
+            {
+              name: 'vendor-flow',
+              priority: 750,
+              test: (id: string) =>
+                id.includes('reactflow') ||
+                id.includes('@reactflow') ||
+                id.includes('/dagre/') ||
+                id.includes('/graphlib/'),
+            },
+            // `prosemirror-*` e o motor do tiptap e `linkifyjs` o plugin de link:
+            // nenhum tem "@tiptap" no caminho, entao ficavam no vendor.
+            {
+              name: 'vendor-editor',
+              priority: 700,
+              test: (id: string) =>
+                id.includes('@tiptap') ||
+                id.includes('/lowlight/') ||
+                id.includes('/highlight.js/') ||
+                id.includes('/prosemirror-') ||
+                id.includes('/linkifyjs/'),
+            },
+            {
+              name: 'vendor-charts',
+              priority: 650,
+              test: (id: string) =>
+                id.includes('/recharts/') ||
+                id.includes('/d3-') ||
+                id.includes('/decimal.js-light/'),
+            },
+            // Com barra: `includes('jspdf')` casava o caminho virtual do preload
+            // helper e fazia a entrada baixar o chunk de PDF.
+            {
+              name: 'vendor-pdf',
+              priority: 600,
+              test: (id: string) =>
+                id.includes('/jspdf/') || id.includes('/html2canvas/') || id.includes('/canvg/'),
+            },
+            {
+              name: 'vendor-date',
+              priority: 550,
+              test: (id: string) => id.includes('react-day-picker') || id.includes('date-fns'),
+            },
+            { name: 'vendor-motion', priority: 500, test: 'framer-motion' },
+            { name: 'vendor-icons', priority: 450, test: 'lucide-react' },
+            // `vaul` e `cmdk` sao wrappers de Radix: pondo os dois aqui, a aresta
+            // `vendor -> vendor-radix` (que gerava "Circular chunk") desaparece.
+            {
+              name: 'vendor-radix',
+              priority: 400,
+              test: (id: string) =>
+                id.includes('@radix-ui') ||
+                id.includes('/@floating-ui/') ||
+                id.includes('/aria-hidden/') ||
+                id.includes('/react-remove-scroll') ||
+                id.includes('/vaul/') ||
+                id.includes('/cmdk/'),
+            },
+            { name: 'vendor-sentry', priority: 350, test: '@sentry' },
+          ],
         },
       },
     },
