@@ -1,5 +1,9 @@
 name: release-drafter
 
+concurrency:
+  group: release-drafter-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   push:
     branches:
