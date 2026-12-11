@@ -7,11 +7,26 @@
  *  - Autofix (output) preservando modificadores (hover:, dark:, md:) e opacidade (/40)
  *  - Cobertura em Literal (className="...") e TemplateElement (cn(`...`))
  *  - Ausência de falsos positivos em classes já corretas
+ *
+ * As fixtures com classes cruas ficam em `eslint-plugins/fixtures/` porque o
+ * passo de guardrails do CI força `nexus-design/*` como erro dentro de `src/`.
  */
 import { describe } from 'vitest';
 import { RuleTester } from 'eslint';
-// @ts-expect-error — plugin JS sem tipos
+// @ts-expect-error - plugin JS sem tipos
 import nexusDesign from '../../eslint-plugins/nexus-design.js';
+import {
+  colorInvalidBasic,
+  colorInvalidTemplate,
+  colorValidBasic,
+  colorValidNoFalsePositive,
+  colorValidTemplate,
+  typographyInvalidBasic,
+  typographyInvalidTemplate,
+  typographyValidBasic,
+  typographyValidNoFalsePositive,
+  typographyValidTemplate,
+} from '../../eslint-plugins/fixtures/nexus-design-eslint-cases';
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -25,101 +40,34 @@ const typoRule = nexusDesign.rules['no-adhoc-typography'];
 
 describe('nexus-design/no-hardcoded-colors', () => {
   ruleTester.run('no-hardcoded-colors', colorRule, {
-    valid: [
-      { code: 'const x = "bg-nexus-blue text-nexus-red";' },
-      { code: 'const x = "bg-primary text-foreground";' },
-      { code: 'const x = "flex items-center gap-2";' },
-    ],
-    invalid: [
-      {
-        code: 'const x = "bg-red-500 text-blue-600";',
-        output: 'const x = "bg-nexus-red text-nexus-blue";',
-        errors: 2,
-      },
-      {
-        code: 'const x = "hover:bg-green-500 dark:text-yellow-600";',
-        output: 'const x = "hover:bg-nexus-green dark:text-nexus-yellow";',
-        errors: 2,
-      },
-      {
-        code: 'const x = "border-purple-500/40";',
-        output: 'const x = "border-nexus-purple/40";',
-        errors: 1,
-      },
-      {
-        code: 'const x = "md:group-hover:from-rose-500";',
-        output: 'const x = "md:group-hover:from-nexus-rose";',
-        errors: 1,
-      },
-      {
-        code: 'const x = "ring-cyan-500 fill-emerald-600 stroke-amber-700";',
-        output: 'const x = "ring-nexus-cyan fill-nexus-emerald stroke-nexus-amber";',
-        errors: 3,
-      },
-    ],
+    valid: colorValidBasic,
+    invalid: colorInvalidBasic,
   });
 
   ruleTester.run('no-hardcoded-colors', colorRule, {
-    valid: [{ code: 'const x = `bg-nexus-blue`;' }],
-    invalid: [
-      {
-        code: 'const x = `bg-red-500 ${cond} text-blue-600`;',
-        output: 'const x = `bg-nexus-red ${cond} text-nexus-blue`;',
-        errors: 2,
-      },
-    ],
+    valid: colorValidTemplate,
+    invalid: colorInvalidTemplate,
   });
 
   ruleTester.run('no-hardcoded-colors', colorRule, {
-    valid: [
-      { code: 'const x = "bg-nexus-red hover:bg-nexus-blue";' },
-      { code: 'const x = "text-red";' }, // sem dígito → não é utilitário Tailwind alvo
-    ],
+    valid: colorValidNoFalsePositive,
     invalid: [],
   });
 });
 
 describe('nexus-design/no-adhoc-typography', () => {
   ruleTester.run('no-adhoc-typography', typoRule, {
-    valid: [
-      { code: 'const x = "text-meta text-body-sm text-body text-title-sm";' },
-      { code: 'const x = "text-hero text-numeric";' },
-    ],
-    invalid: [
-      {
-        code: 'const x = "text-xs text-sm text-base text-lg";',
-        output: 'const x = "text-meta text-body-sm text-body text-title-sm";',
-        errors: 4,
-      },
-      {
-        code: 'const x = "text-xs text-xs";',
-        output: 'const x = "text-meta text-meta";',
-        errors: 2,
-      },
-      {
-        code: 'const x = "md:text-sm hover:text-base";',
-        output: 'const x = "md:text-body-sm hover:text-body";',
-        errors: 2,
-      },
-    ],
+    valid: typographyValidBasic,
+    invalid: typographyInvalidBasic,
   });
 
   ruleTester.run('no-adhoc-typography', typoRule, {
-    valid: [{ code: 'const x = `text-body`;' }],
-    invalid: [
-      {
-        code: 'const x = `text-xs ${v} text-lg`;',
-        output: 'const x = `text-meta ${v} text-title-sm`;',
-        errors: 2,
-      },
-    ],
+    valid: typographyValidTemplate,
+    invalid: typographyInvalidTemplate,
   });
 
   ruleTester.run('no-adhoc-typography', typoRule, {
-    valid: [
-      { code: 'const x = "text-body text-meta text-title-lg";' },
-      { code: 'const x = "text-muted-foreground";' },
-    ],
+    valid: typographyValidNoFalsePositive,
     invalid: [],
   });
 });
