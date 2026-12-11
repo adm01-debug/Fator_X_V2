@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `43b93e3b83` · branch `main` · 2026-12-11 10:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e27b83eaa1` · branch `main` · 2026-12-11 14:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4919,6 +4919,7 @@ _nenhum item encontrado_
 | para validação e coerção antes de persistir em localStorage. | `src/lib/validations/researchConfig.ts` |
 | na validação de payloads vindos da Edge Function `skill-harvester`. | `src/lib/validations/skillImport.ts` |
 | ', 'MCP deve usar HTTPS') | `src/lib/validations/skillImport.ts` |
+| da janela e a regra deixar de disparar sem avisar ninguem. | `src/pages/AgentAlertsPage.tsx` |
 | no debugger, step into/out diferem de over apenas no agrupamento de tools consecutivas. | `src/pages/AgentDebuggerPage.tsx` |
 | Garante que o preset padrão é aplicado apenas uma vez por abertura — evita | `src/pages/AgentDetailPage.tsx` |
 | Validação pré-restore — sempre revalida quando muda a origem, os campos | `src/pages/AgentDetailPage.tsx` |
@@ -4952,5 +4953,4 @@ _nenhum item encontrado_
 | achata 1 nível apenas | `src/services/basesService.ts` |
 | Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes). | `src/services/billingService.ts` |
 | Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
-| * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
-| … +312 linhas — lista completa em `context.json` | |
+| … +313 linhas — lista completa em `context.json` | |

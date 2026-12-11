@@ -8216,7 +8216,7 @@
     "AgentAlertsPage"
    ],
    "export_default": "AgentAlertsPage",
-   "linhas": 257,
+   "linhas": 270,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -8841,7 +8841,7 @@
     "CostOptimizerPage"
    ],
    "export_default": "CostOptimizerPage",
-   "linhas": 370,
+   "linhas": 395,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

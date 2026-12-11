@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "43b93e3b837fdb61d8b86ed5e86d905a09763d04",
+  "commit": "e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a",
   "branch": "main",
-  "data_commit": "2026-12-11T07:51:26-03:00",
+  "data_commit": "2026-12-11T10:55:03-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "e27b83e",
+    "data": "2026-12-11",
+    "assunto": "fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)"
+   },
+   {
+    "sha": "dc467f7",
+    "data": "2026-12-11",
+    "assunto": "chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)"
+   },
    {
     "sha": "43b93e3",
     "data": "2026-12-11",
@@ -121,19 +131,9 @@
     "sha": "24632ec",
     "data": "2026-12-08",
     "assunto": "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)"
-   },
-   {
-    "sha": "455aec9",
-    "data": "2026-12-08",
-    "assunto": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)"
-   },
-   {
-    "sha": "9c807f0",
-    "data": "2026-12-08",
-    "assunto": "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)"
    }
   ],
-  "arquivos_mudados_7d": 639,
+  "arquivos_mudados_7d": 640,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -223,10 +223,6 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 12
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 11
    },
    {
@@ -234,16 +230,20 @@
     "mudancas": 11
    },
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 10
    },
    {
-    "arquivo": ".github/workflows/edge-deploy.yml",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
+    "arquivo": ".github/workflows/edge-deploy.yml",
+    "mudancas": 8
    },
    {
     "arquivo": "AGENTS.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2350,
   "arquivos_codigo": 1683,
-  "linhas_codigo": 364507,
+  "linhas_codigo": 364545,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -548,7 +548,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 56249
+   "linhas": 56287
   },
   "src/security.test.ts": {
    "arquivos": 1,

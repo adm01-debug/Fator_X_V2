@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "43b93e3b837fdb61d8b86ed5e86d905a09763d04",
+  "sha": "e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-11 10:56 UTC",
+  "generated_at": "2026-12-11 14:05 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412236
+  "code_lines": 412274
  },
  "version": "1.3.2",
- "facts_hash": "345d941d255538fd",
+ "facts_hash": "ff5d4e77f09f37f4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66962,7 +66962,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 56249,
+   "lines": 56287,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -81977,6 +81977,10 @@
    {
     "file": "src/lib/validations/skillImport.ts",
     "text": "', 'MCP deve usar HTTPS')"
+   },
+   {
+    "file": "src/pages/AgentAlertsPage.tsx",
+    "text": "da janela e a regra deixar de disparar sem avisar ninguem."
    },
    {
     "file": "src/pages/AgentDebuggerPage.tsx",
@@ -179920,7 +179924,7 @@
   },
   "src/pages/AgentAlertsPage.tsx": {
    "path": "src/pages/AgentAlertsPage.tsx",
-   "lines": 257,
+   "lines": 270,
    "exports": [
     "function AgentAlertsPage"
    ],
@@ -179930,6 +179934,9 @@
     "Não foi possível carregar as regras",
     "Não foi possível remover a regra",
     "Não foi possível salvar a regra"
+   ],
+   "rule_comments": [
+    "da janela e a regra deixar de disparar sem avisar ninguem."
    ]
   },
   "src/pages/AgentArenaPage.tsx": {
@@ -181284,7 +181291,7 @@
   },
   "src/pages/CostOptimizerPage.tsx": {
    "path": "src/pages/CostOptimizerPage.tsx",
-   "lines": 370,
+   "lines": 395,
    "exports": [
     "function CostOptimizerPage"
    ],
@@ -216468,10 +216475,29 @@
   }
  },
  "git": {
-  "sha": "43b93e3b837fdb61d8b86ed5e86d905a09763d04",
+  "sha": "e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "e27b83e",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)",
+    "files": [
+     "src/pages/AgentAlertsPage.tsx",
+     "src/pages/CostOptimizerPage.tsx"
+    ]
+   },
+   {
+    "sha": "dc467f7",
+    "date": "2026-12-11",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "43b93e3",
     "date": "2026-12-11",
@@ -216772,33 +216798,6 @@
      "src/test/entity-resolution-logs-paginacao.test.tsx",
      "src/test/graph-executions-paginacao.test.tsx"
     ]
-   },
-   {
-    "sha": "c7fa1ab",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)",
-    "files": [
-     "docs/qa/06-ORFAOS-UI.md",
-     "scripts/components-orphans-baseline.json",
-     "scripts/components-orphans.d.mts",
-     "scripts/components-orphans.mjs",
-     "src/test/architecture-components-orphans.test.ts"
-    ]
-   },
-   {
-    "sha": "0541966",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore(guards): mede e trava componentes de UI sem consumidor (#415)",
-    "files": [
-     "docs/qa/06-ORFAOS-UI.md",
-     "scripts/automation.config.json",
-     "scripts/components-orphans-baseline.json",
-     "scripts/components-orphans.d.mts",
-     "scripts/components-orphans.mjs",
-     "src/test/architecture-components-orphans.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216816,14 +216815,6 @@
    ],
    [
     ".impeccable/hook.cache.json",
-    3
-   ],
-   [
-    "docs/qa/06-ORFAOS-UI.md",
-    3
-   ],
-   [
-    "scripts/components-orphans-baseline.json",
     3
    ],
    [
@@ -216851,16 +216842,16 @@
     2
    ],
    [
-    "scripts/components-orphans.d.mts",
-    2
+    "src/pages/AgentAlertsPage.tsx",
+    1
    ],
    [
-    "scripts/components-orphans.mjs",
-    2
+    "src/pages/CostOptimizerPage.tsx",
+    1
    ],
    [
-    "src/test/architecture-components-orphans.test.ts",
-    2
+    "package-lock.json",
+    1
    ],
    [
     "src/components/security/AuditLogSection.tsx",
@@ -216880,6 +216871,14 @@
    ],
    [
     "docs/RUNBOOK.md",
+    1
+   ],
+   [
+    "index.html",
+    1
+   ],
+   [
+    "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `43b93e3b837fdb61d8b86ed5e86d905a09763d04` (2026-12-11T07:51:26-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a` (2026-12-11T10:55:03-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2350 |
 | arquivos_codigo | 1683 |
-| linhas_codigo | 364507 |
+| linhas_codigo | 364545 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17465 nós · 44478 arestas · 1502 comunidades · grafo do commit `43b93e3b`
-- comunidades maiores: input.tsx (328), sonner (315), react (271), getCorsHeaders (215), externalClient.ts (182), AssetInventoryPage.tsx (171), authenticateRequest (159), ref_node_fs (157), App.tsx (155), KnowledgePage.tsx (135), templateSkillLinkService.ts (126), llm-gateway/index.ts (122)
+- 17465 nós · 44481 arestas · 1473 comunidades · grafo do commit `e27b83ea`
+- comunidades maiores: input.tsx (329), sonner (315), react (270), getCorsHeaders (229), externalClient.ts (198), AssetInventoryPage.tsx (171), cn (171), ref_node_fs (166), App.tsx (155), KnowledgePage.tsx (135), fetchWithTimeout (127), ai-provider.ts (123)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -448,12 +448,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - src/integrations/supabase/types.ts (18)
 - docs/qa/05-PROGRESSO.md (15)
-- .github/workflows/guards.yml (12)
-- .github/workflows/ci.yml (11)
+- .github/workflows/guards.yml (11)
 - supabase/functions/llm-gateway/index.ts (11)
+- .github/workflows/ci.yml (10)
 - src/App.tsx (10)
-- .github/workflows/edge-deploy.yml (9)
 - scripts/automation.config.json (9)
+- .github/workflows/edge-deploy.yml (8)
 - AGENTS.md (8)
 - docs/agentes/deploy.md (7)
 - src/components/layout/AppSidebar.tsx (7)
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-11 `e27b83e` fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)
+- 2026-12-11 `dc467f7` chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)
 - 2026-12-11 `43b93e3` fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)
 - 2026-12-11 `4ccd2f0` chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)
 - 2026-12-10 `65b41fe` fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `e9183fb` docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)
 - 2026-12-09 `9f54455` docs: equipe Vercel passa a promo-brindes-2027 (#434)
 - 2026-12-09 `dabaee7` docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)
-- 2026-12-09 `dbcf034` docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)
-- 2026-12-09 `049afca` docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
