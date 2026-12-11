@@ -112,7 +112,7 @@ function reportMatches(context, node, raw, regex, buildReplacement, message) {
         start: context.getSourceCode().getLocFromIndex(start),
         end: context.getSourceCode().getLocFromIndex(end),
       },
-      message: message(m, replacement),
+      ...message(m, replacement),
       fix(fixer) {
         return fixer.replaceTextRange([start, end], replacement);
       },
