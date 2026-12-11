@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "598caadcb23d81be217a2fbab55ed1665585816a",
+  "commit": "378d5e304869d89f4e1ac76802f52efc6d237b61",
   "branch": "main",
-  "data_commit": "2026-12-11T11:52:24-03:00",
+  "data_commit": "2026-12-11T12:56:13-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "378d5e3",
+    "data": "2026-12-11",
+    "assunto": "infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch"
+   },
    {
     "sha": "598caad",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "5c1d695",
     "data": "2026-12-08",
     "assunto": "fix(paginas): janela visivel e paginacao no orcamento e nas sessoes de agente (#425)"
-   },
-   {
-    "sha": "464e36a",
-    "data": "2026-12-08",
-    "assunto": "fix(testes): tira o teste da janela de traces do limite de 20s (#426)"
    }
   ],
-  "arquivos_mudados_7d": 640,
+  "arquivos_mudados_7d": 641,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -188,12 +188,12 @@
     "mudancas": 24
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/components/automation",
     "mudancas": 23
    },
    {
-    "pasta": "src/components/automation",
-    "mudancas": 23
+    "pasta": "package-lock.json",
+    "mudancas": 22
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,14 +203,14 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 19
+    "mudancas": 22
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 18
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 18
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 276
+    "commits": 277
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 23
+    "commits": 22
    },
    {
     "autor": "github-actions[bot]",

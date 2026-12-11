@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "598caadcb23d81be217a2fbab55ed1665585816a",
+  "sha": "378d5e304869d89f4e1ac76802f52efc6d237b61",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-11 15:13 UTC",
+  "generated_at": "2026-12-11 16:14 UTC",
   "files_total": 2356,
   "code_files": 2100,
   "code_lines": 412284
@@ -216475,10 +216475,20 @@
   }
  },
  "git": {
-  "sha": "598caadcb23d81be217a2fbab55ed1665585816a",
+  "sha": "378d5e304869d89f4e1ac76802f52efc6d237b61",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "378d5e3",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch",
+    "files": [
+     ".github/workflows/codeql.yml",
+     ".github/workflows/release-drafter.yml"
+    ]
+   },
    {
     "sha": "598caad",
     "date": "2026-12-11",
@@ -216783,16 +216793,6 @@
     "files": [
      "docs/qa/07-AUDITORIA-DESCARTADO.md"
     ]
-   },
-   {
-    "sha": "73846b3",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)",
-    "files": [
-     "src/components/agent-builder/modules/BrainModule.tsx",
-     "src/test/pricing-tabela-unica.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216833,6 +216833,14 @@
     2
    ],
    [
+    ".github/workflows/codeql.yml",
+    1
+   ],
+   [
+    ".github/workflows/release-drafter.yml",
+    1
+   ],
+   [
     "src/components/agent-builder/modules/BillingModule.tsx",
     1
    ],
@@ -216866,14 +216874,6 @@
    ],
    [
     "docs/RUNBOOK.md",
-    1
-   ],
-   [
-    "index.html",
-    1
-   ],
-   [
-    "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
     1
    ]
   ]
