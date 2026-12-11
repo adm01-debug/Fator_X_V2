@@ -7,6 +7,10 @@ Resumo no `AGENTS.md`. Tudo abaixo foi medido em 2026-11-08 pelos MCPs de Vercel
 documentado no RUNBOOK como alternativa histórica, mas não é para onde este arquivo aponta o agente por
 padrão — reative a Vercel antes de considerar o Lovable.
 
+`index.html` declara o canônico, `og:url`, `twitter:url` e o `url` do JSON-LD como
+`https://fator-x-v2.vercel.app` (corrigido em 11/12/2026; antes apontavam para `superagent-lab.lovable.app`,
+que é cópia atrasada).
+
 ## Dois caminhos de publicação
 
 | Caminho                                         | Como                                                                           | Estado medido                                                                                                                                                                           |
