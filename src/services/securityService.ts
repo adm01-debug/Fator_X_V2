@@ -193,6 +193,25 @@ export async function getAuditLog(options?: { userId?: string; limit?: number })
   }
 }
 
+/**
+ * Uma página da trilha de auditoria, com o total real.
+ * A consulta antiga cortava em `limit` e escondia o resto: quem investigava via
+ * só o recorte mais recente sem saber que havia mais eventos atrás.
+ */
+export async function getAuditLogPage(options?: { userId?: string; limit?: number; offset?: number }) {
+  const limit = options?.limit || 25;
+  const offset = options?.offset || 0;
+  let query = supabaseExternal
+    .from('audit_log_safe')
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (options?.userId) query = query.eq('user_id', options.userId);
+  const { data, count, error } = await query;
+  if (error) throw error;
+  return { rows: (data ?? []) as Array<Record<string, unknown>>, total: count ?? 0 };
+}
+
 export async function invokeGuardrailsCheck(text: string) {
   return invokeTracedFunction(
     'guardrails-engine',

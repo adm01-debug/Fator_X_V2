@@ -188,6 +188,26 @@ describe('securityService', () => {
     });
   });
 
+  describe('getAuditLogPage', () => {
+    it('devolve a página pedida com o total real', async () => {
+      ext.setTableResult('audit_log_safe', { data: [{ id: 'a1' }], count: 137, error: null });
+      const { getAuditLogPage } = await import('@/services/securityService');
+
+      const pagina = await getAuditLogPage({ limit: 25, offset: 50 });
+
+      expect(pagina.total).toBe(137);
+      expect(pagina.rows).toHaveLength(1);
+      expect(ext.calls.range).toHaveBeenCalledWith(50, 74);
+    });
+
+    it('propaga o erro em vez de fingir trilha vazia', async () => {
+      ext.setTableResult('audit_log_safe', { data: null, error: { message: 'denied' } });
+      const { getAuditLogPage } = await import('@/services/securityService');
+
+      await expect(getAuditLogPage()).rejects.toBeTruthy();
+    });
+  });
+
   describe('guardrail policies', () => {
     it('toggle atualiza is_enabled do id certo', async () => {
       const { toggleGuardrailPolicy } = await import('@/services/securityService');
