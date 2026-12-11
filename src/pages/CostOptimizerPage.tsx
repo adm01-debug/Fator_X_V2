@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import { getWorkspaceId } from "@/lib/agentService";
 import { budgetService } from "@/services/budgetService";
 import {
   listAlerts,
+  countActiveAlerts,
   runDetectionNow,
   recomputeBaselines,
   acknowledgeAlert,
@@ -66,6 +68,13 @@ export default function CostOptimizerPage() {
     queryFn: () => listAlerts({ limit: 50 }),
   });
 
+  // Card e "Alertas abertos" nao podem depender do corte em 50: countActiveAlerts
+  // conta no banco (count exact, head only), sem puxar as linhas.
+  const activeAlertsCountQuery = useQuery({
+    queryKey: ["cost_optimizer_active_alerts_count"],
+    queryFn: () => countActiveAlerts(),
+  });
+
   const agentsQuery = useQuery({
     queryKey: ["cost_optimizer_agents"],
     queryFn: () => fetchAgentDailyMetrics({ days: 30 }),
@@ -83,6 +92,7 @@ export default function CostOptimizerPage() {
           : "Auditoria concluída: nenhuma anomalia de custo encontrada",
       );
       queryClient.invalidateQueries({ queryKey: ["cost_optimizer_alerts"] });
+      queryClient.invalidateQueries({ queryKey: ["cost_optimizer_active_alerts_count"] });
     },
     onError: (e: Error) => toast.error(`Auditoria falhou: ${e.message}`),
   });
@@ -92,6 +102,7 @@ export default function CostOptimizerPage() {
     onSuccess: () => {
       toast.success("Alerta reconhecido");
       queryClient.invalidateQueries({ queryKey: ["cost_optimizer_alerts"] });
+      queryClient.invalidateQueries({ queryKey: ["cost_optimizer_active_alerts_count"] });
     },
     onError: (e: Error) => toast.error(`Não foi possível reconhecer: ${e.message}`),
   });
@@ -104,6 +115,11 @@ export default function CostOptimizerPage() {
     () => (alertsQuery.data ?? []).filter(a => !a.acknowledged_at),
     [alertsQuery.data],
   );
+
+  const activeAlertsCount = activeAlertsCountQuery.data ?? openAlerts.length;
+  // Os 50 mais recentes podem nao cobrir todos os alertas ativos; se o total
+  // no banco exceder o que foi listado, o card esta mostrando um recorte.
+  const alertsTruncated = activeAlertsCount > openAlerts.length;
 
   const byAgent = useMemo(() => {
     const map = new Map<string, { name: string; cost: number; executions: number; errors: number }>();
@@ -134,6 +150,7 @@ export default function CostOptimizerPage() {
     spendQuery.refetch();
     budgetQuery.refetch();
     alertsQuery.refetch();
+    activeAlertsCountQuery.refetch();
     agentsQuery.refetch();
   };
 
@@ -196,7 +213,7 @@ export default function CostOptimizerPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FinOpsMetricCard label="Gasto mensal" value={loading ? "..." : fmtUsd(monthlySpend)} icon={Wallet} subLabel="Mês corrente (get_current_spend)" />
         <FinOpsMetricCard label="Gasto diário" value={loading ? "..." : fmtUsd(dailySpend)} icon={ArrowDown} subLabel="Dia corrente" color="text-nexus-emerald" />
-        <FinOpsMetricCard label="Alertas abertos" value={loading ? "..." : String(openAlerts.length)} icon={Zap} subLabel="Cost alerts não reconhecidos" color={openAlerts.length > 0 ? "text-nexus-rose" : "text-foreground"} />
+        <FinOpsMetricCard label="Alertas abertos" value={loading ? "..." : String(activeAlertsCount)} icon={Zap} subLabel="Cost alerts não reconhecidos" color={activeAlertsCount > 0 ? "text-nexus-rose" : "text-foreground"} />
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
@@ -211,9 +228,17 @@ export default function CostOptimizerPage() {
                   Geradas por detect_cost_anomalies sobre cost_baselines
                 </CardDescription>
               </div>
-              <Badge variant="outline" className="border-border/60">{openAlerts.length} abertos</Badge>
+              <Badge variant="outline" className="border-border/60">{activeAlertsCount} abertos</Badge>
             </CardHeader>
             <CardContent className="p-0">
+              {alertsTruncated && (
+                <p className="px-8 pt-4 text-meta text-muted-foreground">
+                  Mostrando os {openAlerts.length} mais recentes de {activeAlertsCount} alertas abertos.{" "}
+                  <Link to="/observability/cost-anomalies" className="underline underline-offset-2 hover:text-foreground">
+                    Ver todos
+                  </Link>
+                </p>
+              )}
               {alertsQuery.isLoading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
               ) : openAlerts.length === 0 ? (

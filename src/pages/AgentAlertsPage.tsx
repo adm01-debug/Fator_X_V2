@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Bell, Plus, Sparkles } from 'lucide-react';
+import { Bell, Plus, Sparkles, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,8 +46,15 @@ export default function AgentAlertsPage() {
     staleTime: 30_000,
   });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  const traces = ((traceData as { traces?: AgentTraceRow[] }).traces ?? []) as AgentTraceRow[];
+  const traces = useMemo(
+    () => ((traceData as { traces?: AgentTraceRow[] }).traces ?? []) as AgentTraceRow[],
+    [traceData],
+  );
+  const tracesTotal = (traceData as { total?: number }).total ?? traces.length;
+  // Avaliacao de regras usa so os 500 traces mais recentes das ultimas 24h;
+  // para um agente de alto volume isso pode deixar de fora eventos antigos
+  // da janela e a regra deixar de disparar sem avisar ninguem.
+  const tracesTruncated = tracesTotal > traces.length;
 
   const [rules, setRules] = useState<AlertRule[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -209,6 +216,12 @@ export default function AgentAlertsPage() {
             </Badge>
           </div>
         </CardContent>
+        {tracesTruncated && (
+          <CardContent className="pt-0 pb-4 flex items-center gap-2 text-meta text-nexus-amber">
+            <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            Avaliando apenas os {traces.length} eventos mais recentes de {tracesTotal} nas últimas 24h — regras podem não disparar para eventos fora dessa janela.
+          </CardContent>
+        )}
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
