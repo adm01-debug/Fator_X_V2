@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `51d88875b15bcbf116a11811d1e6aa380e27e718` (2026-12-10T18:43:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `43b93e3b837fdb61d8b86ed5e86d905a09763d04` (2026-12-11T07:51:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2350 |
 | arquivos_codigo | 1683 |
-| linhas_codigo | 364439 |
+| linhas_codigo | 364507 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,18 +436,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17464 nós · 44472 arestas · 1494 comunidades · grafo do commit `51d88875`
-- comunidades maiores: App.tsx (336), badge.tsx (333), externalClient.ts (278), mod.ts (256), react (227), select.tsx (207), ref_node_fs (177), vitest (177), button.tsx (170), QuickCreateWizard.tsx (140), authenticateRequest (134), ai-provider.ts (125)
+- 17465 nós · 44478 arestas · 1502 comunidades · grafo do commit `43b93e3b`
+- comunidades maiores: input.tsx (328), sonner (315), react (271), getCorsHeaders (215), externalClient.ts (182), AssetInventoryPage.tsx (171), authenticateRequest (159), ref_node_fs (157), App.tsx (155), KnowledgePage.tsx (135), templateSkillLinkService.ts (126), llm-gateway/index.ts (122)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (64)
+- supabase/deployment-manifest.json (62)
 - package-lock.json (24)
 - package.json (20)
-- docs/migration/MATRIZ_EDGE_TABELA.md (19)
+- docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - src/integrations/supabase/types.ts (18)
-- docs/qa/05-PROGRESSO.md (13)
+- docs/qa/05-PROGRESSO.md (15)
 - .github/workflows/guards.yml (12)
 - .github/workflows/ci.yml (11)
 - supabase/functions/llm-gateway/index.ts (11)
@@ -455,8 +455,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/edge-deploy.yml (9)
 - scripts/automation.config.json (9)
 - AGENTS.md (8)
+- docs/agentes/deploy.md (7)
 - src/components/layout/AppSidebar.tsx (7)
-- src/contexts/AuthContext.tsx (7)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -575,7 +575,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/ONBOARDING.md` — 🚀 Onboarding — Nexus Agents Studio (33 linhas)
 - `docs/QA-BASELINE-2026-07-15.md` — QA Baseline — 2026-07-15 (Fase 1 completa) (24 linhas)
 - `docs/QA-SIM-2026-07-21.md` — QA Simulação Exaustiva — 2026-07-21 (77 linhas)
-- `docs/RUNBOOK.md` — Nexus Agents Studio — Runbook Operacional (1193 linhas)
+- `docs/RUNBOOK.md` — Nexus Agents Studio — Runbook Operacional (1195 linhas)
 - `docs/SIMULACAO-CENARIOS-2026-07-22.md` — Simulação de Cenários — Slack Integration (2026-07-22) (51 linhas)
 - `docs/SIMULACAO-CENARIOS-FASE6.md` — 🧪 Simulação Fase 6 — 200 cenários auditados (84 linhas)
 - `docs/SIMULACAO-CENARIOS-FASE7.md` — 🧪 Simulação Fase 7 — 120 cenários pós-10/10 (63 linhas)
@@ -589,6 +589,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-11 `43b93e3` fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)
+- 2026-12-11 `4ccd2f0` chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)
+- 2026-12-10 `65b41fe` fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)
+- 2026-12-10 `84e7203` fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)
+- 2026-12-10 `28f722e` fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)
 - 2026-12-10 `51d8887` docs(deploy): registra o deploy de produção de 10/12 medido (#441)
 - 2026-12-10 `081061b` fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)
 - 2026-12-10 `049bfb9` ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)
@@ -599,11 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `dabaee7` docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)
 - 2026-12-09 `dbcf034` docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)
 - 2026-12-09 `049afca` docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)
-- 2026-12-09 `be717c1` docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)
-- 2026-12-08 `d6e7f12` docs(auditoria): fecha a varredura das 27 branches locais (#430)
-- 2026-12-08 `13e84c5` fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)
-- 2026-12-08 `d0586f7` fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)
-- 2026-12-08 `0f675b2` feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

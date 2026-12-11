@@ -8701,6 +8701,7 @@
     "deleteGuardrailPolicy",
     "getActiveSessions",
     "getAuditLog",
+    "getAuditLogPage",
     "getAuthSession",
     "getAuthUser",
     "getGuardrailsEngineConfig",
@@ -8720,7 +8721,7 @@
     "toggleGuardrailPolicy"
    ],
    "export_default": null,
-   "linhas": 547,
+   "linhas": 566,
    "tabelas": [
     "api_keys",
     "audit_log",

@@ -508,8 +508,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
+    "src/components/security/AuditLogSection.tsx",
     "src/components/shared/PaginationControls.tsx",
     "src/pages/BudgetsPage.tsx",
     "src/pages/EntityResolutionLogsPage.tsx",

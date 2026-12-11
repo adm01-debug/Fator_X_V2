@@ -2481,9 +2481,11 @@
    "src/services/accountLockoutService.ts"
   ],
   "src/components/security/AuditLogSection.tsx": [
+   "src/components/shared/PaginationControls.tsx",
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/hooks/use-paginated-query.ts",
    "src/services/securityService.ts",
    "src/types/dbRow.ts"
   ],

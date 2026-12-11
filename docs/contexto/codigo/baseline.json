@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "51d88875b15bcbf116a11811d1e6aa380e27e718",
+  "commit": "43b93e3b837fdb61d8b86ed5e86d905a09763d04",
   "branch": "main",
-  "data_commit": "2026-12-10T18:43:14-03:00",
+  "data_commit": "2026-12-11T07:51:26-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "43b93e3",
+    "data": "2026-12-11",
+    "assunto": "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)"
+   },
+   {
+    "sha": "4ccd2f0",
+    "data": "2026-12-11",
+    "assunto": "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)"
+   },
+   {
+    "sha": "65b41fe",
+    "data": "2026-12-10",
+    "assunto": "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)"
+   },
+   {
+    "sha": "84e7203",
+    "data": "2026-12-10",
+    "assunto": "fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)"
+   },
+   {
+    "sha": "28f722e",
+    "data": "2026-12-10",
+    "assunto": "fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)"
+   },
    {
     "sha": "51d8887",
     "data": "2026-12-10",
@@ -106,34 +131,9 @@
     "sha": "9c807f0",
     "data": "2026-12-08",
     "assunto": "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)"
-   },
-   {
-    "sha": "891dc02",
-    "data": "2026-12-08",
-    "assunto": "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)"
-   },
-   {
-    "sha": "73846b3",
-    "data": "2026-12-08",
-    "assunto": "fix(precos): seletor de modelo do agente le o preco da fonte unica (#421)"
-   },
-   {
-    "sha": "25c7460",
-    "data": "2026-12-08",
-    "assunto": "feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)"
-   },
-   {
-    "sha": "c7fa1ab",
-    "data": "2026-12-08",
-    "assunto": "chore(guards): mede codigo morto fora da UI e trava o baseline exato (#418)"
-   },
-   {
-    "sha": "0541966",
-    "data": "2026-12-08",
-    "assunto": "chore(guards): mede e trava componentes de UI sem consumidor (#415)"
    }
   ],
-  "arquivos_mudados_7d": 799,
+  "arquivos_mudados_7d": 639,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 64
+    "mudancas": 62
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "src/components/skills",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 64
+    "mudancas": 62
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -250,6 +250,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "docs/agentes/deploy.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 7
    },
@@ -258,15 +262,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": ".env.example",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/agentes/deploy.md",
     "mudancas": 6
    },
    {
@@ -286,6 +282,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/services/securityService.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 6
    },
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/rag-embed-v2/index.ts",
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 6
    }
   ],
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2350,
   "arquivos_codigo": 1683,
-  "linhas_codigo": 364439,
+  "linhas_codigo": 364507,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -512,7 +512,7 @@
   },
   "src/components": {
    "arquivos": 562,
-   "linhas": 108862
+   "linhas": 108891
   },
   "src/config": {
    "arquivos": 10,
@@ -556,7 +556,7 @@
   },
   "src/services": {
    "arquivos": 177,
-   "linhas": 35977
+   "linhas": 35996
   },
   "src/stores": {
    "arquivos": 12,
@@ -564,7 +564,7 @@
   },
   "src/test": {
    "arquivos": 358,
-   "linhas": 45296
+   "linhas": 45316
   },
   "src/tests": {
    "arquivos": 2,

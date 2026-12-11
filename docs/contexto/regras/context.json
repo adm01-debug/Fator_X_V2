@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "51d88875b15bcbf116a11811d1e6aa380e27e718",
+  "sha": "43b93e3b837fdb61d8b86ed5e86d905a09763d04",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-11 00:00 UTC",
+  "generated_at": "2026-12-11 10:56 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412168
+  "code_lines": 412236
  },
  "version": "1.3.2",
- "facts_hash": "e1f71bc6c4a1aee8",
+ "facts_hash": "345d941d255538fd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -60533,7 +60533,7 @@
      "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
-    "deps_count": 64
+    "deps_count": 66
    },
    {
     "path": "",
@@ -66298,7 +66298,7 @@
   {
    "module": "src/components",
    "files": 562,
-   "lines": 108862,
+   "lines": 108891,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67152,7 +67152,7 @@
   {
    "module": "src/services",
    "files": 177,
-   "lines": 35977,
+   "lines": 35996,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67543,7 +67543,7 @@
   {
    "module": "src/test",
    "files": 358,
-   "lines": 45296,
+   "lines": 45316,
    "tables": [
     "chunks",
     "documents",
@@ -78211,6 +78211,10 @@
     "msg": "Formato inválido"
    },
    {
+    "file": "src/components/security/AuditLogSection.tsx",
+    "msg": "Falha ao exportar a trilha: ${(e as Error).message}"
+   },
+   {
     "file": "src/components/security/GuardrailPolicies.tsx",
     "msg": "Digite um texto para testar"
    },
@@ -81283,6 +81287,10 @@
     "text": "Check permission"
    },
    {
+    "file": "src/components/security/AuditLogSection.tsx",
+    "text": "O export não pode continuar herdando o recorte da tela: a trilha de auditoria"
+   },
+   {
     "file": "src/components/security/SecurityEventsPanel.tsx",
     "text": "* Fonte: tabela escrita apenas pelo service_role (hoje só `lgpd-manager`, que"
    },
@@ -82305,6 +82313,10 @@
    {
     "file": "src/services/securityService.ts",
     "text": "pode significar \"sem eventos\" ou \"sem permissão\": quem chama deve dizer qual."
+   },
+   {
+    "file": "src/services/securityService.ts",
+    "text": "A consulta antiga cortava em `limit` e escondia o resto: quem investigava via"
    },
    {
     "file": "src/services/settingsService.ts",
@@ -95558,6 +95570,16 @@
     "file": "src/components/openclaw/OpenclawWhatsappSetup.tsx",
     "name": "PAIRING_TIMEOUT_MS",
     "value": "90"
+   },
+   {
+    "file": "src/components/security/AuditLogSection.tsx",
+    "name": "PAGE_SIZE",
+    "value": "25"
+   },
+   {
+    "file": "src/components/security/AuditLogSection.tsx",
+    "name": "EXPORT_LIMIT",
+    "value": "5000"
    },
    {
     "file": "src/components/shared/CommandPalette.tsx",
@@ -122256,6 +122278,18 @@
    {
     "file": "src/test/security-service.test.ts",
     "name": "devolve lista vazia quando a consulta falha"
+   },
+   {
+    "file": "src/test/security-service.test.ts",
+    "name": "getAuditLogPage"
+   },
+   {
+    "file": "src/test/security-service.test.ts",
+    "name": "devolve a página pedida com o total real"
+   },
+   {
+    "file": "src/test/security-service.test.ts",
+    "name": "propaga o erro em vez de fingir trilha vazia"
    },
    {
     "file": "src/test/security-service.test.ts",
@@ -170330,9 +170364,25 @@
   },
   "src/components/security/AuditLogSection.tsx": {
    "path": "src/components/security/AuditLogSection.tsx",
-   "lines": 92,
+   "lines": 121,
    "exports": [
     "function AuditLogSection"
+   ],
+   "errors": [
+    "Falha ao exportar a trilha: ${(e as Error).message}"
+   ],
+   "params": [
+    {
+     "name": "PAGE_SIZE",
+     "value": "25"
+    },
+    {
+     "name": "EXPORT_LIMIT",
+     "value": "5000"
+    }
+   ],
+   "rule_comments": [
+    "O export não pode continuar herdando o recorte da tela: a trilha de auditoria"
    ]
   },
   "src/components/security/ComplianceFrameworks.tsx": {
@@ -193092,7 +193142,7 @@
   },
   "src/services/securityService.ts": {
    "path": "src/services/securityService.ts",
-   "lines": 547,
+   "lines": 566,
    "exports": [
     "function listApiKeys",
     "function logSecurityEvent",
@@ -193103,6 +193153,7 @@
     "function getSecurityAlerts",
     "function resolveSecurityAlert",
     "function getAuditLog",
+    "function getAuditLogPage",
     "function invokeGuardrailsCheck",
     "function getAuthSession",
     "function getAuthUser",
@@ -193147,6 +193198,10 @@
     {
      "table": "security_alerts",
      "op": "update"
+    },
+    {
+     "table": "audit_log_safe",
+     "op": "select"
     },
     {
      "table": "audit_log_safe",
@@ -193255,7 +193310,8 @@
     "* A tabela so aceita escrita por service_role, entao o front nao pode fazer",
     "operacao de negocio que a originou, mas tambem nunca fica silenciosa.",
     "A RLS libera a leitura apenas para admin do workspace, então lista vazia",
-    "pode significar \"sem eventos\" ou \"sem permissão\": quem chama deve dizer qual."
+    "pode significar \"sem eventos\" ou \"sem permissão\": quem chama deve dizer qual.",
+    "A consulta antiga cortava em `limit` e escondia o resto: quem investigava via"
    ],
    "doc": "Nexus Agents Studio — Security Service API keys, security events, audit trail, guardrails, sessions, posture.",
    "pagination": [
@@ -201469,7 +201525,7 @@
   },
   "src/test/security-service.test.ts": {
    "path": "src/test/security-service.test.ts",
-   "lines": 292,
+   "lines": 312,
    "is_test": true,
    "rule_comments": [
     "`supabase` apenas para auth. Ambos são mockados com chaves distintas para",
@@ -201496,6 +201552,9 @@
     "getAuditLog",
     "filtra por usuário quando informado e usa limite padrão de 100",
     "devolve lista vazia quando a consulta falha",
+    "getAuditLogPage",
+    "devolve a página pedida com o total real",
+    "propaga o erro em vez de fingir trilha vazia",
     "guardrail policies",
     "toggle atualiza is_enabled do id certo",
     "installGuardrailPreset preserva rastreabilidade do preset no config",
@@ -216409,10 +216468,59 @@
   }
  },
  "git": {
-  "sha": "51d88875b15bcbf116a11811d1e6aa380e27e718",
+  "sha": "43b93e3b837fdb61d8b86ed5e86d905a09763d04",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "43b93e3",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)",
+    "files": [
+     "src/components/security/AuditLogSection.tsx",
+     "src/services/securityService.ts",
+     "src/test/security-service.test.ts"
+    ]
+   },
+   {
+    "sha": "4ccd2f0",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)",
+    "files": [
+     "bundle-budget.json",
+     "docs/RUNBOOK.md"
+    ]
+   },
+   {
+    "sha": "65b41fe",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)",
+    "files": [
+     "docs/agentes/deploy.md",
+     "index.html"
+    ]
+   },
+   {
+    "sha": "84e7203",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "28f722e",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "51d8887",
     "date": "2026-12-10",
@@ -216691,68 +216799,12 @@
      "scripts/components-orphans.mjs",
      "src/test/architecture-components-orphans.test.ts"
     ]
-   },
-   {
-    "sha": "631f09f",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)",
-    "files": [
-     "src/services/datahubService.ts",
-     "src/test/invoke-with-retry.test.ts"
-    ]
-   },
-   {
-    "sha": "2ad63f9",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(datahub): valida CNPJ no cadastro de cliente, fornecedor e transportadora (#416)",
-    "files": [
-     "src/components/datahub/CreateRecordDialog.tsx",
-     "src/test/datahub-create-record-cnpj.test.tsx"
-    ]
-   },
-   {
-    "sha": "6b34daa",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(webhooks): pagina eventos de webhook com PaginationControls (#414)",
-    "files": [
-     "src/pages/WebhookEventsPage.tsx",
-     "src/test/webhook-events-page-pagination.test.tsx"
-    ]
-   },
-   {
-    "sha": "40da414",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(a2ui): finaliza GenerativeUI com form, chart e list e liga ao chat (#413)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/shared/GenerativeUI.tsx",
-     "src/components/shared/StreamingChat.tsx",
-     "src/lib/a2ui.ts",
-     "src/test/generative-ui-widgets-jsonl.test.tsx"
-    ]
-   },
-   {
-    "sha": "a895d68",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "test(edge): resgata guard de sanitizacao e erro 5xx da PR #406 (#412)",
-    "files": [
-     "src/test/edge-erro-e-sanitizacao.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/agentes/deploy.md",
-    4
-   ],
-   [
-    ".impeccable/hook.cache.json",
-    4
+    5
    ],
    [
     "docs/qa/06-REVALIDACAO.md",
@@ -216760,6 +216812,10 @@
    ],
    [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    3
+   ],
+   [
+    ".impeccable/hook.cache.json",
     3
    ],
    [
@@ -216771,6 +216827,10 @@
     3
    ],
    [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
     "docs/agentes/github-ci.md",
     2
    ],
@@ -216780,10 +216840,6 @@
    ],
    [
     "src/pages/ForensicSnapshotsPage.tsx",
-    2
-   ],
-   [
-    "src/pages/WebhookEventsPage.tsx",
     2
    ],
    [
@@ -216807,23 +216863,23 @@
     2
    ],
    [
-    "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql",
+    "src/components/security/AuditLogSection.tsx",
     1
    ],
    [
-    ".github/workflows/guards.yml",
+    "src/services/securityService.ts",
     1
    ],
    [
-    "supabase/deployment-manifest.json",
+    "src/test/security-service.test.ts",
     1
    ],
    [
-    "supabase/functions/bitrix24-webhook/index.ts",
+    "bundle-budget.json",
     1
    ],
    [
-    "docs/agentes/banco.md",
+    "docs/RUNBOOK.md",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51d88875b1` · branch `main` · 2026-12-11 00:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `43b93e3b83` · branch `main` · 2026-12-11 10:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3141,6 +3141,8 @@ _nenhum item encontrado_
 | `PENDING_INTERVAL_MS` | `2000` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
 | `CONNECTED_INTERVAL_MS` | `30` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
 | `PAIRING_TIMEOUT_MS` | `90` | `src/components/openclaw/OpenclawWhatsappSetup.tsx` |
+| `PAGE_SIZE` | `25` | `src/components/security/AuditLogSection.tsx` |
+| `EXPORT_LIMIT` | `5000` | `src/components/security/AuditLogSection.tsx` |
 | `MAX_RECENT` | `5` | `src/components/shared/CommandPalette.tsx` |
 | `MAX_RETRIES` | `3` | `src/components/shared/ErrorBoundary.tsx` |
 | `POLL_INTERVAL_MS` | `30` | `src/components/shared/SystemHealthBanner.tsx` |
@@ -3396,9 +3398,7 @@ _nenhum item encontrado_
 | `OCR_MODEL` | `'ibm-granite/granite-vision-3.3-2b'` | `supabase/functions/doc-ocr/index.ts` |
 | `OCR_TIMEOUT_MS` | `30000` | `supabase/functions/doc-ocr/index.ts` |
 | `MAX_BYTES` | `20` | `supabase/functions/doc-parse/index.ts` |
-| `OCR_MIN_TEXT_PER_PAGE` | `40` | `supabase/functions/doc-parse/index.ts` |
-| `OCR_CONCURRENCY` | `3` | `supabase/functions/doc-parse/index.ts` |
-| … +60 linhas — lista completa em `context.json` | | |
+| … +62 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4092,6 +4092,7 @@ _nenhum item encontrado_
 | Falha ao remover | `src/components/security/AccessControlPanel.tsx` |
 | Falha no diagnóstico | `src/components/security/AccessControlPanel.tsx` |
 | Formato inválido | `src/components/security/AccessControlPanel.tsx` |
+| Falha ao exportar a trilha: ${(e as Error).message} | `src/components/security/AuditLogSection.tsx` |
 | Digite um texto para testar | `src/components/security/GuardrailPolicies.tsx` |
 | Nome é obrigatório | `src/components/security/GuardrailPolicies.tsx` |
 | Violação detectada no simulador | `src/components/security/GuardrailsSimulator.tsx` |
@@ -4116,8 +4117,7 @@ _nenhum item encontrado_
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| Nenhuma skill registrada — hidrate do banco primeiro | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +616 linhas — lista completa em `context.json` | |
+| … +617 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4157,7 +4157,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4056 testes em 381 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4059 testes em 381 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4174,9 +4174,9 @@ _nenhum item encontrado_
 | `src/test/skill-reclassification-review.test.ts` | 35 | mapReviewRow — fronteira com o banco · normaliza numéricos que o PostgREST devolve como string · descarta a linha quando o departamento proposto saiu da taxonomia · trata departamento de origem desconhecido como  … |
 | `src/test/curation-feed.test.ts` | 34 | buildCurationFeed — cenários determinísticos · rotula o dia atual como  · rotula o dia anterior como  · usa data absoluta para dias mais antigos … |
 | `src/test/middleware-pipeline.test.ts` | 34 | MiddlewarePipeline — basic operations · list() returns empty for new pipeline · use() adds middleware and sorts by priority · remove() deletes middleware by name … |
+| `src/test/security-service.test.ts` | 34 | securityService · listApiKeys · nunca seleciona a coluna key_hash (vazamento de credencial) · propaga erro em vez de mascarar como lista vazia … |
 | `src/test/retry-engine.test.ts` | 32 | retryEngineService — defaults and presets · DEFAULT_RETRY_POLICY has sensible defaults · RETRY_PRESETS contains named configurations · DEFAULT_CIRCUIT_CONFIG has thresholds … |
 | `src/test/skill-description-enrichment.test.ts` | 32 | fold · remove acentos, pontuação e caixa · é idempotente para qualquer entrada gerada · isDescriptionEmpty … |
-| `src/test/security-service.test.ts` | 31 | securityService · listApiKeys · nunca seleciona a coluna key_hash (vazamento de credencial) · propaga erro em vez de mascarar como lista vazia … |
 | `src/test/services.test.ts` | 30 | Service Layer · knowledgeService · exports listKnowledgeBases · exports deleteKnowledgeBase … |
 | `src/test/skill-demand-department-filter.test.ts` | 30 | normalizeDepartmentFilter · aceita a taxonomia canônica e os dois sentinelas · normaliza caixa e espaços sem perder o alvo · degrada entradas hostis para all em vez de lançar … |
 | `src/test/whatsapp-webhook.test.ts` | 30 | whatsappWebhookService — catálogo · exposes documented event types · exposes 4 supported providers · every provider has tokenEnv … |
@@ -4746,6 +4746,7 @@ _nenhum item encontrado_
 | * Required permission(s) — checked via RBAC */ | `src/components/rbac/ProtectedRoute.tsx` |
 | * Required minimum role level */ | `src/components/rbac/ProtectedRoute.tsx` |
 | Check permission | `src/components/rbac/ProtectedRoute.tsx` |
+| O export não pode continuar herdando o recorte da tela: a trilha de auditoria | `src/components/security/AuditLogSection.tsx` |
 | * Fonte: tabela escrita apenas pelo service_role (hoje só `lgpd-manager`, que | `src/components/security/SecurityEventsPanel.tsx` |
 | eventos" ou "sem permissão" — o painel diz qual dos dois. | `src/components/security/SecurityEventsPanel.tsx` |
 | (insecure contexts, permission policy, focus issues, restrictive iframes). | `src/components/shared/ManualCopyDialog.tsx` |
@@ -4952,5 +4953,4 @@ _nenhum item encontrado_
 | Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes). | `src/services/billingService.ts` |
 | Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
 | * Contexto da mudança: até aqui o histórico vivia apenas em | `src/services/chatThreadService.ts` |
-| Hoje escrevemos apenas o caminho linear (cada mensagem aponta | `src/services/chatThreadService.ts` |
-| … +310 linhas — lista completa em `context.json` | |
+| … +312 linhas — lista completa em `context.json` | |

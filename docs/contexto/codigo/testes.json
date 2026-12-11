@@ -2687,11 +2687,11 @@
   {
    "arquivo": "src/test/security-service.test.ts",
    "tipo": "unit",
-   "linhas": 292,
+   "linhas": 312,
    "testa": [
     "src/services/securityService.ts"
    ],
-   "casos": 21
+   "casos": 23
   },
   {
    "arquivo": "src/test/segredo-workspace-servidor.test.ts",

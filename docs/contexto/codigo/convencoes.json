@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "docs(deploy): registra o deploy de produção de 10/12 medido (#441)",
-   "fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)",
-   "ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)",
-   "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)",
-   "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)"
+   "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)",
+   "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)",
+   "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)",
+   "fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)",
+   "fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
