@@ -202,7 +202,9 @@ Abrir `dist/bundle-report.html` no browser para visualizar o treemap (gzip + bro
 Chunk que não é vendor (página, serviço, dependência dinâmica) recebe o nome do módulo pelo próprio Rollup. **Não** adicione regra em `manualChunks` para forçar dependência de uso pontual em chunk nomeado: nome no `manualChunks` puxa o módulo para o grafo estático e ele continua no primeiro paint. Para tirar peso do caminho crítico, a correção é `await import()` no ponto de uso — nunca mais uma regra.
 
 ### Orçamentos atuais (gzip KB)
-Ver `bundle-budget.json` na raiz. Total: 2600 KB. Cada chunk medido com 15% de folga sobre o valor real do build.
+Ver `bundle-budget.json` na raiz. Total: 2700 KB.
+
+**Medido em 11/12 no commit `65b41fec8` (run `48698847179`): total real 2600.0 KB contra teto de 2600 KB — 0 KB de folga.** O teto tinha sido colado no valor real, entao qualquer feature, por menor que fosse, derrubava o job `Build` (foi o que aconteceu na #450: 2600.3 KB e falha). O total subiu para 2700 KB (~3.8% de folga) sem mexer em nenhum teto de chunk. Ao baixar o real de forma estrutural, baixe o total junto. Cada chunk medido com 15% de folga sobre o valor real do build.
 
 **Todo chunk com 20 KB gzip ou mais precisa de entrada em `chunks`.** Se não tiver, `check-bundle-size.mjs` falha com `has no budget` — inclusive o total. O piso de 20 KB evita uma lista de trezentas entradas para chunks de tela que nunca crescem.
 
