@@ -52,11 +52,7 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      "src/pages/TypographyDocsPage.tsx",
-      "src/index.css",
-      "src/test/nexus-design-eslint.test.ts",
-    ],
+    files: ["src/pages/TypographyDocsPage.tsx", "src/index.css"],
     rules: {
       "nexus-design/no-adhoc-typography": "off",
       "nexus-design/no-hardcoded-colors": "off",
