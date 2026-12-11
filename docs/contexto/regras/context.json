@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a",
+  "sha": "598caadcb23d81be217a2fbab55ed1665585816a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-11 14:05 UTC",
+  "generated_at": "2026-12-11 15:13 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412274
+  "code_lines": 412284
  },
  "version": "1.3.2",
- "facts_hash": "ff5d4e77f09f37f4",
+ "facts_hash": "9bc86c2be4171097",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66298,7 +66298,7 @@
   {
    "module": "src/components",
    "files": 562,
-   "lines": 108891,
+   "lines": 108901,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -164116,7 +164116,7 @@
   },
   "src/components/agent-builder/modules/BillingModule.tsx": {
    "path": "src/components/agent-builder/modules/BillingModule.tsx",
-   "lines": 546,
+   "lines": 556,
    "exports": [
     "function BillingModule"
    ],
@@ -216475,10 +216475,19 @@
   }
  },
  "git": {
-  "sha": "e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a",
+  "sha": "598caadcb23d81be217a2fbab55ed1665585816a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "598caad",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)",
+    "files": [
+     "src/components/agent-builder/modules/BillingModule.tsx"
+    ]
+   },
    {
     "sha": "e27b83e",
     "date": "2026-12-11",
@@ -216784,20 +216793,6 @@
      "src/components/agent-builder/modules/BrainModule.tsx",
      "src/test/pricing-tabela-unica.test.ts"
     ]
-   },
-   {
-    "sha": "25c7460",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(paginação): liga o usePaginatedQuery nas listagens que cortavam em limit (#420)",
-    "files": [
-     "src/hooks/use-paginated-query.ts",
-     "src/pages/EntityResolutionLogsPage.tsx",
-     "src/pages/ForensicSnapshotsPage.tsx",
-     "src/pages/GraphExecutionsPage.tsx",
-     "src/test/entity-resolution-logs-paginacao.test.tsx",
-     "src/test/graph-executions-paginacao.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -216830,16 +216825,16 @@
     2
    ],
    [
-    "src/pages/ForensicSnapshotsPage.tsx",
-    2
-   ],
-   [
     "src/pages/AgentSessionsPage.tsx",
     2
    ],
    [
     "src/test/traces-e-workflows-janela.test.tsx",
     2
+   ],
+   [
+    "src/components/agent-builder/modules/BillingModule.tsx",
+    1
    ],
    [
     "src/pages/AgentAlertsPage.tsx",

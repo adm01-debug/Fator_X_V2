@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a` (2026-12-11T10:55:03-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `598caadcb23d81be217a2fbab55ed1665585816a` (2026-12-11T11:52:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2350 |
 | arquivos_codigo | 1683 |
-| linhas_codigo | 364545 |
+| linhas_codigo | 364555 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,15 +436,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17465 nós · 44481 arestas · 1473 comunidades · grafo do commit `e27b83ea`
-- comunidades maiores: input.tsx (329), sonner (315), react (270), getCorsHeaders (229), externalClient.ts (198), AssetInventoryPage.tsx (171), cn (171), ref_node_fs (166), App.tsx (155), KnowledgePage.tsx (135), fetchWithTimeout (127), ai-provider.ts (123)
+- 17466 nós · 44482 arestas · 1514 comunidades · grafo do commit `598caadc`
+- comunidades maiores: lucide-react (353), sonner (289), getCorsHeaders (218), react (214), ref_node_fs (177), client.ts (173), button.tsx (157), App.tsx (154), authenticateRequest (141), ai-provider.ts (117), ref_node_url (117), cn (112)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (62)
-- package-lock.json (24)
-- package.json (20)
+- package-lock.json (23)
+- package.json (19)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - src/integrations/supabase/types.ts (18)
 - docs/qa/05-PROGRESSO.md (15)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-11 `598caad` fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)
 - 2026-12-11 `e27b83e` fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)
 - 2026-12-11 `dc467f7` chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)
 - 2026-12-11 `43b93e3` fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `c201415` fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)
 - 2026-12-09 `e9183fb` docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)
 - 2026-12-09 `9f54455` docs: equipe Vercel passa a promo-brindes-2027 (#434)
-- 2026-12-09 `dabaee7` docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

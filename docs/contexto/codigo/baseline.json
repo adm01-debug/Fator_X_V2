@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e27b83eaa1d2cb03db0e82b9a0955c37d1d6af1a",
+  "commit": "598caadcb23d81be217a2fbab55ed1665585816a",
   "branch": "main",
-  "data_commit": "2026-12-11T10:55:03-03:00",
+  "data_commit": "2026-12-11T11:52:24-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "598caad",
+    "data": "2026-12-11",
+    "assunto": "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)"
+   },
    {
     "sha": "e27b83e",
     "data": "2026-12-11",
@@ -126,11 +131,6 @@
     "sha": "464e36a",
     "data": "2026-12-08",
     "assunto": "fix(testes): tira o teste da janela de traces do limite de 20s (#426)"
-   },
-   {
-    "sha": "24632ec",
-    "data": "2026-12-08",
-    "assunto": "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)"
    }
   ],
   "arquivos_mudados_7d": 640,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -184,12 +184,12 @@
     "mudancas": 25
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/lib/skills",
     "mudancas": 24
    },
    {
-    "pasta": "src/lib/skills",
-    "mudancas": 24
+    "pasta": "package-lock.json",
+    "mudancas": 23
    },
    {
     "pasta": "src/components/automation",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 275
+    "commits": 276
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 24
+    "commits": 23
    },
    {
     "autor": "github-actions[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2350,
   "arquivos_codigo": 1683,
-  "linhas_codigo": 364545,
+  "linhas_codigo": 364555,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -512,7 +512,7 @@
   },
   "src/components": {
    "arquivos": 562,
-   "linhas": 108891
+   "linhas": 108901
   },
   "src/config": {
    "arquivos": 10,

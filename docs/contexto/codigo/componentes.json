@@ -236,7 +236,7 @@
     "BillingModule"
    ],
    "export_default": null,
-   "linhas": 546,
+   "linhas": 556,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore",

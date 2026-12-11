@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)",
    "fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)",
    "chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)",
    "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)",
-   "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)",
-   "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)"
+   "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
