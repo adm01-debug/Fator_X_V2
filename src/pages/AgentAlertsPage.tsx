@@ -46,8 +46,10 @@ export default function AgentAlertsPage() {
     staleTime: 30_000,
   });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  const traces = ((traceData as { traces?: AgentTraceRow[] }).traces ?? []) as AgentTraceRow[];
+  const traces = useMemo(
+    () => ((traceData as { traces?: AgentTraceRow[] }).traces ?? []) as AgentTraceRow[],
+    [traceData],
+  );
   const tracesTotal = (traceData as { total?: number }).total ?? traces.length;
   // Avaliacao de regras usa so os 500 traces mais recentes das ultimas 24h;
   // para um agente de alto volume isso pode deixar de fora eventos antigos
