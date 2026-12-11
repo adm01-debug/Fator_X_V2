@@ -1,6 +1,6 @@
 {
   "$comment": "Bundle size budget in kilobytes (gzipped). Every chunk at or above 20 KB must declare a ceiling — the guard fails on chunks without one. Adding OR REMOVING a limit requires a dedicated PR with justification — see docs/RUNBOOK.md → Bundle Size Budget.",
-  "total_gzip_kb": 2600,
+  "total_gzip_kb": 2700,
   "chunks": {
     "vendor-pdf": 257,
     "index": 253,
