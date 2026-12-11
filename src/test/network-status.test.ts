@@ -59,7 +59,7 @@ describe("useNetworkStatus", () => {
 
   it("shows error toast on offline event", () => {
     renderHook(() => useNetworkStatus());
-    const offlineHandler = addListenerSpy.mock.calls.find(c => c[0] === "offline")?.[1] as EventListener;
+    const offlineHandler = addListenerSpy.mock.calls.find((c: Parameters<typeof window.addEventListener>) => c[0] === "offline")?.[1] as EventListener;
     offlineHandler(new Event("offline"));
     expect(toast.error).toHaveBeenCalledWith(
       "Sem conexão com a internet",
@@ -69,7 +69,7 @@ describe("useNetworkStatus", () => {
 
   it("dismisses offline toast and shows success on online event", () => {
     renderHook(() => useNetworkStatus());
-    const onlineHandler = addListenerSpy.mock.calls.find(c => c[0] === "online")?.[1] as EventListener;
+    const onlineHandler = addListenerSpy.mock.calls.find((c: Parameters<typeof window.addEventListener>) => c[0] === "online")?.[1] as EventListener;
     onlineHandler(new Event("online"));
     expect(toast.dismiss).toHaveBeenCalledWith("network-offline");
     expect(toast.success).toHaveBeenCalledWith(
