@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(deploy): registra o deploy de produção de 10/12 medido (#441)",
    "fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)",
    "ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)",
    "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)",
-   "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)",
-   "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)"
+   "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

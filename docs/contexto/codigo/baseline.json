@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "081061b5b869fa49ce31a02af5afd4dcdd9e7e00",
+  "commit": "51d88875b15bcbf116a11811d1e6aa380e27e718",
   "branch": "main",
-  "data_commit": "2026-12-10T12:27:16-03:00",
+  "data_commit": "2026-12-10T18:43:14-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "51d8887",
+    "data": "2026-12-10",
+    "assunto": "docs(deploy): registra o deploy de produção de 10/12 medido (#441)"
+   },
    {
     "sha": "081061b",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "0541966",
     "data": "2026-12-08",
     "assunto": "chore(guards): mede e trava componentes de UI sem consumidor (#415)"
-   },
-   {
-    "sha": "631f09f",
-    "data": "2026-12-08",
-    "assunto": "fix(datahub): repete leituras da edge em erro transitório de cold start (#417)"
    }
   ],
-  "arquivos_mudados_7d": 826,
+  "arquivos_mudados_7d": 799,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -218,12 +218,12 @@
     "mudancas": 18
    },
    {
-    "arquivo": ".github/workflows/guards.yml",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 13
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "arquivo": ".github/workflows/guards.yml",
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -266,6 +266,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/agentes/deploy.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/hooks/use2FA.ts",
     "mudancas": 6
    },
@@ -292,20 +296,16 @@
    {
     "arquivo": "supabase/functions/rag-embed-v2/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/rag-ingest/index.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 274
+    "commits": 275
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 25
+    "commits": 24
    },
    {
     "autor": "github-actions[bot]",
