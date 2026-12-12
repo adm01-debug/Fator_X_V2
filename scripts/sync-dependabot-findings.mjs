@@ -77,6 +77,17 @@ function readAlerts() {
   return JSON.parse(raw);
 }
 
+// O GitHub chama a faixa intermediaria de `moderate`; a tabela `vulnerability_findings`
+// usa `medium` (CHECK de `20260418125950`). Sem a traducao, a linha inteira era recusada
+// pelo banco e o lote de alertas moderados nunca chegava na tela.
+const SEVERIDADE_DA_TABELA = {
+  low: 'low',
+  medium: 'medium',
+  moderate: 'medium',
+  high: 'high',
+  critical: 'critical',
+};
+
 /** Converte um alerta do Dependabot na linha de `vulnerability_findings`. */
 export function mapearAlerta(alerta) {
   const adv = alerta.security_advisory ?? {};
@@ -86,7 +97,7 @@ export function mapearAlerta(alerta) {
     cve_id: adv.cve_id || adv.ghsa_id || `dependabot-${alerta.number}`,
     package_name: pkg.name ?? null,
     package_version: vuln.vulnerable_version_range ?? null,
-    severity: adv.severity ?? null,
+    severity: SEVERIDADE_DA_TABELA[adv.severity] ?? null,
     cvss_score:
       adv.cvss?.score ??
       adv.cvss_severities?.cvss_v3?.score ??
