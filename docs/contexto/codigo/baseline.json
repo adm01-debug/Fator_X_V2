@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aa0925b197ab5d2d72debe5601cd8a717ebfc86b",
+  "commit": "22571a05c86c37455e5e70e692c9d2c8e35c9754",
   "branch": "main",
-  "data_commit": "2026-12-12T15:10:54-03:00",
+  "data_commit": "2026-12-12T15:51:38-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "22571a0",
+    "data": "2026-12-12",
+    "assunto": "infra(ci): destravar o migrations-deploy com db push --db-url (#465)"
+   },
    {
     "sha": "aa0925b",
     "data": "2026-12-12",
@@ -126,11 +131,6 @@
     "sha": "e9183fb",
     "data": "2026-12-09",
     "assunto": "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)"
-   },
-   {
-    "sha": "9f54455",
-    "data": "2026-12-09",
-    "assunto": "docs: equipe Vercel passa a promo-brindes-2027 (#434)"
    }
   ],
   "arquivos_mudados_7d": 652,

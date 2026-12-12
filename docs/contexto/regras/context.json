@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "aa0925b197ab5d2d72debe5601cd8a717ebfc86b",
+  "sha": "22571a05c86c37455e5e70e692c9d2c8e35c9754",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 18:20 UTC",
+  "generated_at": "2026-12-12 19:10 UTC",
   "files_total": 2359,
   "code_files": 2103,
   "code_lines": 412616
@@ -216491,10 +216491,19 @@
   }
  },
  "git": {
-  "sha": "aa0925b197ab5d2d72debe5601cd8a717ebfc86b",
+  "sha": "22571a05c86c37455e5e70e692c9d2c8e35c9754",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "22571a0",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "infra(ci): destravar o migrations-deploy com db push --db-url (#465)",
+    "files": [
+     ".github/workflows/migrations-deploy.yml"
+    ]
+   },
    {
     "sha": "aa0925b",
     "date": "2026-12-12",
@@ -216790,15 +216799,6 @@
     "files": [
      "docs/qa/07-AUDITORIA-DESCARTADO.md"
     ]
-   },
-   {
-    "sha": "d6e7f12",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): fecha a varredura das 27 branches locais (#430)",
-    "files": [
-     "docs/qa/07-AUDITORIA-DESCARTADO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216835,8 +216835,8 @@
     2
    ],
    [
-    "docs/qa/07-AUDITORIA-DESCARTADO.md",
-    2
+    ".github/workflows/migrations-deploy.yml",
+    1
    ],
    [
     ".github/workflows/ci.yml",
