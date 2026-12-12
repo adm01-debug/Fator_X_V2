@@ -1,5 +1,11 @@
 # Auditoria 09 — execução do plano `docs/qa/04-PLANO.md` contra o HEAD
 
+> **Retrato histórico — 2026-11-28, HEAD `f58e5b0`.** Os status desta auditoria foram medidos antes da
+> execução do plano `docs/qa/04-PLANO.md`. O estado atual de cada etapa está em
+> `docs/qa/05-PROGRESSO.md` (317 etapas marcadas; só a 002 — rotação de credencial — segue aberta por
+> depender do dono). Não reimplemente o que aparece como NÃO FEITA aqui sem conferir o código: boa parte
+> foi fechada depois desta medição.
+
 - HEAD auditado: `f58e5b0` (#229), 2026-11-28. Clone raso (50 commits): o commit de referência `d912348` **não existe** no clone, então a comparação foi feita só pelo código atual, sem diff.
 - Somente leitura. Nada foi executado contra banco, GitHub ou edges. Prova de banco usada: `docs/banco/estado-verificado.md` (sonda de 2026-11-27).
 - **Achado estrutural:** o plano se chama "300 etapas", mas o arquivo só tem **62 etapas numeradas (todas da Onda 1)** e mais **10 itens de backlog** "deslocados" (`docs/qa/04-PLANO.md:4566-5284`). Ondas 2 em diante **não existem no arquivo**. `05-PROGRESSO.md` lista só 001–062, todas `[ ]`.
