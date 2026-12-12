@@ -164,6 +164,9 @@ export async function getUserPermissions(
     .select('id')
     .eq('key', userRole.role_key)
     .single();
+  // Sem o `throw`, um erro na consulta de `roles` (rede, RLS, chave inexistente)
+  // virava roleId '' e o usuario ficava SEM nenhuma permissao, em silencio.
+  if (roleResult.error) throw roleResult.error;
   const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
 
   const { data, error } = await supabaseExternal
@@ -178,10 +181,11 @@ export async function getUserPermissions(
   );
   if (permIds.length === 0) return new Set();
 
-  const { data: perms } = await supabaseExternal
+  const { data: perms, error: permsError } = await supabaseExternal
     .from('permissions')
     .select('key')
     .in('id', permIds);
+  if (permsError) throw permsError;
   const permissions = new Set<PermissionKey>();
   ((perms ?? []) as Array<{ key: string | null }>).forEach((p) => {
     if (p.key) permissions.add(String(p.key) as PermissionKey);
