@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `41cd0af8170d9abaa1bcb266bf0dcac683b17017` (2026-12-12T01:01:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c76827e433e0b07321c44acaac99e3a4daec3d36` (2026-12-12T08:57:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,7 +436,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17479 nós · 44496 arestas · 1516 comunidades · grafo do commit `41cd0af8`
+- 17479 nós · 44496 arestas · 1516 comunidades · grafo do commit `c76827e4`
 - comunidades maiores: badge.tsx (316), sonner (295), button.tsx (235), vitest (228), getCorsHeaders (220), ref_node_fs (189), App.tsx (172), lucide-react (156), externalClient.ts (146), tabs.tsx (140), react (140), SkillClassificationEfficacyCard.tsx (130)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -448,13 +448,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - src/integrations/supabase/types.ts (18)
 - docs/qa/05-PROGRESSO.md (15)
-- .github/workflows/guards.yml (11)
+- .github/workflows/guards.yml (12)
 - supabase/functions/llm-gateway/index.ts (11)
 - .github/workflows/ci.yml (10)
 - src/App.tsx (10)
 - scripts/automation.config.json (9)
-- .github/workflows/edge-deploy.yml (8)
 - AGENTS.md (8)
+- .github/workflows/edge-deploy.yml (7)
 - docs/agentes/deploy.md (7)
 - src/components/layout/AppSidebar.tsx (7)
 
@@ -525,8 +525,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CHANGELOG.md` — Changelog (190 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Contributor Covenant v2.1 (64 linhas)
-- `CONTRIBUTING.md` — Guia de Contribuição — Nexus / Agent Studio (53 linhas)
-- `COVERAGE-REPORT.md` — 📊 Coverage Report — Nexus Agents Studio / FATOR X (101 linhas)
+- `CONTRIBUTING.md` — Guia de Contribuição — Nexus / Agent Studio (55 linhas)
+- `COVERAGE-REPORT.md` — 📊 Coverage Report — Nexus Agents Studio / FATOR X (103 linhas)
 - `DESIGN.md` — 🎨 DESIGN.md — Nexus Agents Studio / FATOR X (516 linhas)
 - `ESTADO-ATUAL.md` — ESTADO ATUAL DO SISTEMA — Fator X V2 / Nexus Agents Studio (488 linhas)
 - `FUNCIONALIDADES-DO-SISTEMA.md` — 🚀 Nexus Agents Studio — Funcionalidades do Sistema (712 linhas)
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-12 `c76827e` infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)
+- 2026-12-12 `969f7bb` chore(docs): corrigir thresholds de cobertura obsoletos (#460)
 - 2026-12-12 `41cd0af` chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)
 - 2026-12-11 `9d4f2a3` docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)
 - 2026-12-11 `6728420` chore: upgrade vite 5->8 e vitest 3->5 (#456)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `84e7203` fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)
 - 2026-12-10 `28f722e` fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)
 - 2026-12-10 `51d8887` docs(deploy): registra o deploy de produção de 10/12 medido (#441)
-- 2026-12-10 `081061b` fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)
-- 2026-12-10 `049bfb9` ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

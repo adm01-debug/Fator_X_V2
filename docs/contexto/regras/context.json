@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "41cd0af8170d9abaa1bcb266bf0dcac683b17017",
+  "sha": "c76827e433e0b07321c44acaac99e3a4daec3d36",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 04:07 UTC",
+  "generated_at": "2026-12-12 12:16 UTC",
   "files_total": 2357,
   "code_files": 2101,
   "code_lines": 412350
@@ -216453,10 +216453,31 @@
   }
  },
  "git": {
-  "sha": "41cd0af8170d9abaa1bcb266bf0dcac683b17017",
+  "sha": "c76827e433e0b07321c44acaac99e3a4daec3d36",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c76827e",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)",
+    "files": [
+     ".github/workflows/guards.yml"
+    ]
+   },
+   {
+    "sha": "969f7bb",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(docs): corrigir thresholds de cobertura obsoletos (#460)",
+    "files": [
+     "CONTRIBUTING.md",
+     "COVERAGE-REPORT.md",
+     "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
+     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md"
+    ]
+   },
    {
     "sha": "41cd0af",
     "date": "2026-12-12",
@@ -216754,33 +216775,6 @@
      "src/pages/BudgetsPage.tsx",
      "src/test/paginacao-orcamento-sessoes.test.tsx"
     ]
-   },
-   {
-    "sha": "464e36a",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(testes): tira o teste da janela de traces do limite de 20s (#426)",
-    "files": [
-     "src/test/traces-e-workflows-janela.test.tsx"
-    ]
-   },
-   {
-    "sha": "24632ec",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(sandbox): monta o painel de sandbox por agente que ficou sem tela (#419)",
-    "files": [
-     "docs/qa/06-ORFAOS-UI.md",
-     "scripts/components-orphans-baseline.json",
-     "src/components/agents/detail/AgentSandboxTab.tsx",
-     "src/components/workflows/SandboxExecutionPanel.tsx",
-     "src/components/workflows/sandbox/sandboxTypes.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/AgentDetailPage.tsx",
-     "src/services/agentSandboxConfigService.ts",
-     "src/test/agent-sandbox-tab.test.tsx",
-     "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -216799,6 +216793,10 @@
    [
     ".impeccable/hook.cache.json",
     3
+   ],
+   [
+    ".github/workflows/guards.yml",
+    2
    ],
    [
     "package.json",
@@ -216825,6 +216823,22 @@
     2
    ],
    [
+    "CONTRIBUTING.md",
+    1
+   ],
+   [
+    "COVERAGE-REPORT.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
+    1
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
+    1
+   ],
+   [
     "docs/AUDITORIA_NEXUS_10-10.md",
     1
    ],
@@ -216842,26 +216856,6 @@
    ],
    [
     "eslint-plugins/nexus-design.js",
-    1
-   ],
-   [
-    "src/test/bitrix24-oauth-state-assinado.test.ts",
-    1
-   ],
-   [
-    "src/test/network-status.test.ts",
-    1
-   ],
-   [
-    "src/test/nexus-design-eslint.test.ts",
-    1
-   ],
-   [
-    "src/test/setup.ts",
-    1
-   ],
-   [
-    "vite.config.ts",
     1
    ]
   ]

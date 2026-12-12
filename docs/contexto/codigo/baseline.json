@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "41cd0af8170d9abaa1bcb266bf0dcac683b17017",
+  "commit": "c76827e433e0b07321c44acaac99e3a4daec3d36",
   "branch": "main",
-  "data_commit": "2026-12-12T01:01:18-03:00",
+  "data_commit": "2026-12-12T08:57:16-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c76827e",
+    "data": "2026-12-12",
+    "assunto": "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)"
+   },
+   {
+    "sha": "969f7bb",
+    "data": "2026-12-12",
+    "assunto": "chore(docs): corrigir thresholds de cobertura obsoletos (#460)"
+   },
    {
     "sha": "41cd0af",
     "data": "2026-12-12",
@@ -121,19 +131,9 @@
     "sha": "be717c1",
     "data": "2026-12-09",
     "assunto": "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)"
-   },
-   {
-    "sha": "d6e7f12",
-    "data": "2026-12-08",
-    "assunto": "docs(auditoria): fecha a varredura das 27 branches locais (#430)"
-   },
-   {
-    "sha": "13e84c5",
-    "data": "2026-12-08",
-    "assunto": "fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)"
    }
   ],
-  "arquivos_mudados_7d": 645,
+  "arquivos_mudados_7d": 649,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -242,12 +242,12 @@
     "mudancas": 9
    },
    {
-    "arquivo": ".github/workflows/edge-deploy.yml",
+    "arquivo": "AGENTS.md",
     "mudancas": 8
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 8
+    "arquivo": ".github/workflows/edge-deploy.yml",
+    "mudancas": 7
    },
    {
     "arquivo": "docs/agentes/deploy.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 280
+    "commits": 281
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 19
+    "commits": 18
    },
    {
     "autor": "github-actions[bot]",

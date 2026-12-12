@@ -682,12 +682,12 @@
   {
    "arquivo": "CONTRIBUTING.md",
    "titulo": "Guia de Contribuição — Nexus / Agent Studio",
-   "linhas": 53
+   "linhas": 55
   },
   {
    "arquivo": "COVERAGE-REPORT.md",
    "titulo": "📊 Coverage Report — Nexus Agents Studio / FATOR X",
-   "linhas": 101
+   "linhas": 103
   },
   {
    "arquivo": "DESIGN.md",

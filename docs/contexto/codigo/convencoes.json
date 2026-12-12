@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)",
+   "chore(docs): corrigir thresholds de cobertura obsoletos (#460)",
    "chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)",
    "docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)",
-   "chore: upgrade vite 5->8 e vitest 3->5 (#456)",
-   "infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch",
-   "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)"
+   "chore: upgrade vite 5->8 e vitest 3->5 (#456)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
