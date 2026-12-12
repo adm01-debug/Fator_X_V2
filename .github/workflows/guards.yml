@@ -51,6 +51,10 @@ on:
       # gerada por essa rotina toca apenas `inventario/` e nasce impossível de mergear:
       # os jobs deste arquivo nunca são criados e o ruleset exige os quatro.
       - 'inventario/**'
+      # Markdown na raiz (README, CONTRIBUTING, SECURITY, COVERAGE-REPORT, ...) nao casa com
+      # nenhum padrao acima: a PR nasce sem os required checks deste arquivo e fica
+      # permanentemente em "Expected - Waiting for status to be reported".
+      - '*.md'
   push:
     branches: [main]
     paths:
@@ -67,6 +71,7 @@ on:
       - 'vitest.config.ts'
       - 'postcss.config.js'
       - 'tailwind.config.ts'
+      - '*.md'
   workflow_dispatch:
 
 concurrency:
