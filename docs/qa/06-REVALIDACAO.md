@@ -1718,3 +1718,38 @@ efeito de comportamento.
 O que resta de divida **nao** esta na tabela da secao 2: esta em `docs/qa/05-PROGRESSO.md` como etapas 002
 (rotacionar `service_role`) e 004 (visibilidade do repo), ambas decisao do dono, mais o `RLS Tests` que
 roda mas nao e *required* na branch protection.
+
+---
+
+## 8. Remedicao medida em 12/12/2026: as 88 edges autenticam
+
+O residuo 2 do `SEC-02` (secao 1.2) dizia que **20 edges** nao estabeleciam quem chamou. Remedido neste
+commit por varredura de arquivo, nao por leitura de PR:
+
+| Medida | Valor | Como foi medido |
+|---|---|---|
+| pastas de edge com `index.ts` | **88** | `ls supabase/functions/*/index.ts` |
+| edges com gate de identidade ou verificacao de segredo/assinatura | **88** | varredura por `identifyCaller`, `authenticateRequest`, `auth.getUser`, `requireAuth`, `hmacSha256Hex`, `constantTimeEqual`, `verifySlackSignature`, `verify_cron_token`/`CRON_SECRET`, `WEBHOOK_SECRET`, `SIGNING_SECRET`, `x-hub-signature`, `x-signature` |
+| edges sem nenhum desses mecanismos | **0** | mesma varredura |
+
+As quatro que a secao 1.2 dava como "passaram a autenticar" (`bitrix24-oauth`, `kb-analyze-gaps`,
+`rag-embed-backfill`, `slack-agent-notify`) continuam cobertas, e as 20 restantes tambem: as que tem dois
+chamadores legitimos (`queue-worker`, `cron-executor`, `rag-embed-backfill`, `slack-rag-sync`,
+`synthetic-runner`) usam o gate unico `supabase/functions/_shared/callerIdentity.ts` (`x-cron-secret`
+conferido contra `public.verify_cron_token`, ou `authenticateRequest`); as demais usam
+`authenticateRequest` de `_shared/auth.ts`.
+
+**O que esta medicao NAO prova** (e por isso o achado nao fecha inteiro):
+
+1. **Producao continua com o `verify_jwt` antigo.** O gate de codigo protege, mas o gateway so passa a
+   exigir JWT quando cada function for republicada. Confirmar com `GET` sem `Authorization` esperando
+   `401` numa edge com `verify_jwt: true` no manifesto. Precisa de `SUPABASE_ACCESS_TOKEN`, que nao existe
+   no runner hoje.
+2. **Nenhum teste automatizado assegura o comportamento de `scripts/deploy-edge-functions.sh`.** O guard
+   `node scripts/edge-deploy/generate-manifest.mjs --check` valida manifesto ? pastas, nao o script. Testar
+   o script exigiria stub de `npx supabase functions deploy`; optei por nao refatorar o script so para isso
+   - o custo (reescrever o loop de deploy) supera o ganho de um guard que o manifesto ja cobre por outro
+   angulo.
+3. **`RLS Tests` continua rodando sem ser _required_** (`RLS-TEST-01` da secao 2): e ajuste de branch
+   protection, nao de codigo.
+
