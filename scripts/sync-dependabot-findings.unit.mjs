@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { filtrarNovos, mapearAlerta, validarAmbiente } from './sync-dependabot-findings.mjs';
+import {
+  calcularResolvidos,
+  emLotes,
+  filtrarNovos,
+  mapearAlerta,
+  validarAmbiente,
+} from './sync-dependabot-findings.mjs';
 
 const alerta = {
   number: 42,
@@ -77,4 +83,31 @@ test('validarAmbiente aponta exatamente o que falta', () => {
   assert.deepEqual(validarAmbiente({ GITHUB_REPOSITORY: 'o/r', SUPABASE_URL: 'https://x' }), [
     'SUPABASE_SERVICE_ROLE_KEY',
   ]);
+});
+
+test('calcularResolvidos fecha o que o GitHub nao lista mais como aberto', () => {
+  const existentes = [
+    { id: 'a', metadata: { source: 'dependabot', alert_number: 1 } },
+    { id: 'b', metadata: { source: 'dependabot', alert_number: 2 } },
+    { id: 'c', metadata: { source: 'dependabot', alert_number: 3 } },
+  ];
+  // 1 e 3 continuam abertos no GitHub; 2 foi fechado.
+  assert.deepEqual(calcularResolvidos(existentes, [1, 3]), ['b']);
+  assert.deepEqual(calcularResolvidos(existentes, [1, 2, 3]), []);
+});
+
+test('calcularResolvidos nao mexe em achado de outra fonte nem sem numero de alerta', () => {
+  const existentes = [
+    { id: 'a', metadata: { source: 'snyk', alert_number: 9 } },
+    { id: 'b', metadata: { source: 'dependabot' } },
+    { id: 'c', metadata: null },
+    { id: 'd', metadata: { alert_number: 9 } },
+  ];
+  assert.deepEqual(calcularResolvidos(existentes, []), ['d']);
+});
+
+test('emLotes divide em blocos do tamanho pedido', () => {
+  const ids = Array.from({ length: 5 }, (_, i) => `id-${i}`);
+  assert.deepEqual(emLotes(ids, 2), [['id-0', 'id-1'], ['id-2', 'id-3'], ['id-4']]);
+  assert.deepEqual(emLotes([], 10), []);
 });

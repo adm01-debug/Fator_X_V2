@@ -126,7 +126,39 @@ export function filtrarNovos(linhas, cveIdsExistentes) {
   });
 }
 
+/** Status que a tabela aceita como "ainda aberto" (CHECK de 20260418125950). */
 const STATUS_ABERTOS = 'in.(open,acknowledged,accepted_risk)';
+
+/**
+ * Ids de findings do Dependabot que o GitHub nao lista mais como abertos.
+ *
+ * O job so sabia inserir: alerta fechado no GitHub continuava `open` na tela para
+ * sempre. Medido em 12/12 na tabela real: 166 linhas `open` para 18 CVE distintos e
+ * 0 alerta aberto no GitHub -- a tela /security/vulnerabilities mostrava 166
+ * vulnerabilidades inexistentes. Um achado sem `alert_number` (outra fonte) nunca
+ * entra aqui: quem o fecha e o scanner que o criou.
+ */
+export function calcularResolvidos(existentesAbertos, numerosAbertos) {
+  const abertos = new Set(numerosAbertos);
+  return (existentesAbertos ?? [])
+    .filter((linha) => {
+      const meta = linha?.metadata ?? {};
+      if (meta.source && meta.source !== 'dependabot') return false;
+      const numero = meta.alert_number;
+      if (typeof numero !== 'number') return false;
+      return !abertos.has(numero);
+    })
+    .map((linha) => linha.id);
+}
+
+/** Ids em lotes, para nao estourar o limite de tamanho de URL do PostgREST. */
+export function emLotes(itens, tamanho = 80) {
+  const lotes = [];
+  for (let i = 0; i < (itens ?? []).length; i += tamanho) {
+    lotes.push(itens.slice(i, i + tamanho));
+  }
+  return lotes;
+}
 
 async function main() {
   const faltando = validarAmbiente();
@@ -203,6 +235,22 @@ async function main() {
       })),
     ),
   });
+
+  const numerosAbertos = linhas.map((linha) => linha.metadata.alert_number);
+  const existentesAbertos = await restRequest(
+    `vulnerability_findings?select=id,metadata&workspace_id=eq.${workspaceId}&status=${STATUS_ABERTOS}`,
+  );
+  const resolvidos = calcularResolvidos(existentesAbertos, numerosAbertos);
+  for (const lote of emLotes(resolvidos)) {
+    await restRequest(`vulnerability_findings?id=in.(${lote.join(',')})`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'fixed', resolved_at: new Date().toISOString() }),
+    });
+  }
+  if (resolvidos.length > 0) {
+    console.log(`Findings marcados como fixed (alerta fechado no GitHub): ${resolvidos.length}`);
+  }
 
   const atual = await restRequest(
     `vulnerability_findings?select=status&workspace_id=eq.${workspaceId}`,
