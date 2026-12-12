@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `78170f22657a9dfa07795dc86c91653b5039d6b5` (2026-12-12T12:32:20-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aa0925b197ab5d2d72debe5601cd8a717ebfc86b` (2026-12-12T15:10:54-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,21 +436,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17490 nós · 44522 arestas · 1502 comunidades · grafo do commit `78170f22`
+- 17490 nós · 44522 arestas · 1502 comunidades · grafo do commit `aa0925b1`
 - comunidades maiores: Button (318), App.tsx (283), badge.tsx (281), react (256), mod.ts (239), lucide-react (182), ref_node_fs (158), QuickCreateWizard.tsx (158), templateSkillLinkService.ts (148), vitest (135), 12. `_shared/` — 30 arquivos, papel e quem REALMENTE usa (125), cn (122)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (62)
+- supabase/deployment-manifest.json (61)
 - package-lock.json (22)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - package.json (18)
 - src/integrations/supabase/types.ts (17)
 - docs/qa/05-PROGRESSO.md (16)
 - .github/workflows/guards.yml (13)
+- .github/workflows/ci.yml (11)
 - supabase/functions/llm-gateway/index.ts (11)
-- .github/workflows/ci.yml (10)
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
 - AGENTS.md (8)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-12 `aa0925b` infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)
 - 2026-12-12 `78170f2` fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)
 - 2026-12-12 `57276c3` chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)
 - 2026-12-12 `5491fd7` fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `dc467f7` chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)
 - 2026-12-11 `43b93e3` fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)
 - 2026-12-11 `4ccd2f0` chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)
-- 2026-12-10 `65b41fe` fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

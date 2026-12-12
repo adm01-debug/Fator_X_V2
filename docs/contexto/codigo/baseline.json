@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "78170f22657a9dfa07795dc86c91653b5039d6b5",
+  "commit": "aa0925b197ab5d2d72debe5601cd8a717ebfc86b",
   "branch": "main",
-  "data_commit": "2026-12-12T12:32:20-03:00",
+  "data_commit": "2026-12-12T15:10:54-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "aa0925b",
+    "data": "2026-12-12",
+    "assunto": "infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)"
+   },
    {
     "sha": "78170f2",
     "data": "2026-12-12",
@@ -126,11 +131,6 @@
     "sha": "9f54455",
     "data": "2026-12-09",
     "assunto": "docs: equipe Vercel passa a promo-brindes-2027 (#434)"
-   },
-   {
-    "sha": "dabaee7",
-    "data": "2026-12-09",
-    "assunto": "docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)"
    }
   ],
   "arquivos_mudados_7d": 652,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "arquivo": "package-lock.json",
@@ -226,12 +226,12 @@
     "mudancas": 13
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 11
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/automation.config.json",

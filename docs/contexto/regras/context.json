@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "78170f22657a9dfa07795dc86c91653b5039d6b5",
+  "sha": "aa0925b197ab5d2d72debe5601cd8a717ebfc86b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 15:34 UTC",
+  "generated_at": "2026-12-12 18:20 UTC",
   "files_total": 2359,
   "code_files": 2103,
   "code_lines": 412616
@@ -216491,10 +216491,19 @@
   }
  },
  "git": {
-  "sha": "78170f22657a9dfa07795dc86c91653b5039d6b5",
+  "sha": "aa0925b197ab5d2d72debe5601cd8a717ebfc86b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "aa0925b",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "78170f2",
     "date": "2026-12-12",
@@ -216790,21 +216799,6 @@
     "files": [
      "docs/qa/07-AUDITORIA-DESCARTADO.md"
     ]
-   },
-   {
-    "sha": "13e84c5",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/deployments/WhatsAppInboxPanel.tsx",
-     "src/components/metrics/RandomRecallMetricsCard.tsx",
-     "src/components/security/OpenclawEventsPanel.tsx",
-     "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-     "src/components/super-cerebro/notebook/SourcesPanel.tsx",
-     "src/test/totais-reais-paineis.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -216845,6 +216839,10 @@
     2
    ],
    [
+    ".github/workflows/ci.yml",
+    1
+   ],
+   [
     "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
     1
    ],
@@ -216882,10 +216880,6 @@
    ],
    [
     "docs/AUDITORIA_NEXUS_10-10.md",
-    1
-   ],
-   [
-    "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md",
     1
    ]
   ]
