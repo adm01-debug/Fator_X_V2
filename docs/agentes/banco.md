@@ -103,3 +103,37 @@ reabrindo, e não "aproveite para corrigir" sem pedido:
 
 O risco **aberto** que esta seção não resolve é outro: a chave de serviço exposta no histórico público
 do Git (etapa 002 do `docs/qa/04-PLANO.md`, decisão do dono).
+
+## Conexão direta ao Postgres — pooler, não `db.<ref>`
+
+Medido em 2026-12-12. Vale para qualquer script, workflow ou agente que precise falar SQL direto.
+
+- `db.qdlnzopxrlsoljcrcmzv.supabase.co` **não publica registro A**: a consulta DNS tipo `A` (DoH,
+  `cloudflare-dns.com`) volta `Status: 0` **sem** seção `Answer` — só existe `AAAA`. A "Direct
+  connection" do painel é IPv6-only e **não funciona** em runner do GitHub (IPv4) nem em WSL sem rota
+  IPv6. Não gaste tempo tentando.
+- Use o pooler, que tem IPv4 e hospeda o projeto:
+
+  | | Session pooler | Transaction pooler |
+  |---|---|---|
+  | host | `aws-1-us-west-2.pooler.supabase.com` | idem |
+  | porta | `5432` | `6543` |
+  | usuário | `postgres.qdlnzopxrlsoljcrcmzv` | idem |
+  | uso | migrations/DDL, sessão longa | app, queries curtas |
+
+  O session pooler (5432) é o que serve `supabase db push`.
+- Como o host foi confirmado, por dois caminhos independentes: (a) handshake do protocolo Postgres nos
+  18 data centers do Supabase — só `aws-1-us-west-2` responde `SCRAM-SHA-256`, todos os outros devolvem
+  `ENOTFOUND tenant/user postgres.<ref> not found`; (b) o backup
+  `Fator_X_V2_funcoes_2026-12-01/config_painel/config_database_pooler.json` registra o mesmo host.
+- `.github/workflows/migrations-deploy.yml` aplica migration com
+  `supabase db push --db-url "$SUPABASE_DB_URL"`. O secret `SUPABASE_DB_URL` deve ser a URI do
+  **session pooler**, nunca a conexão direta.
+- A Management API (`https://api.supabase.com/v1/projects/<ref>`) responde **403** com o token `sbp_`
+  que está na pasta de credenciais: não dá para descobrir configuração de banco por lá.
+- **As senhas de banco em disco estão mortas** (medido em 2026-12-12): a senha da URI em
+  `Fator_X_V2.txt`, a linha "Senha Postgree" do mesmo arquivo e a `connectionString` do
+  `config_database_pooler.json` de 01/12 **todas** retornam `FATAL: password authentication failed`
+  (testadas em `postgres` e `postgres.<ref>`, com e sem URL-decode). A senha foi rotacionada depois de
+  01/12/2026. Enquanto o dono não resetar no painel e reescrever as cópias, nenhum agente consegue
+  abrir conexão direta — não perca tempo testando as cópias.
