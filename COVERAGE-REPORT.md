@@ -4,6 +4,8 @@
 **Foto anterior:** 2026-04-08 (baseline de 6.33% lines)
 **Tool:** vitest 3.2.4 + @vitest/coverage-v8
 
+> **Retrato historico.** Este relatorio descreve o estado de 2026-04-09. Os thresholds vigentes hoje estao em `vitest.config.ts` (42% lines / 39% functions / 36% branches / 40% statements, re-baselinados na migracao ao vitest 5); a meta de 80% por servico segue na WAVE 3 do backlog. Nao use os numeros abaixo como estado atual.
+
 ---
 
 ## 🎯 Mudança de estado desde 08/04
