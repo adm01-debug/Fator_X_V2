@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "378d5e304869d89f4e1ac76802f52efc6d237b61",
+  "commit": "67284201b008b7efe57fcc6ef5916d467396a915",
   "branch": "main",
-  "data_commit": "2026-12-11T12:56:13-03:00",
+  "data_commit": "2026-12-11T21:50:08-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6728420",
+    "data": "2026-12-11",
+    "assunto": "chore: upgrade vite 5->8 e vitest 3->5 (#456)"
+   },
    {
     "sha": "378d5e3",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "0f675b2",
     "data": "2026-12-08",
     "assunto": "feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)"
-   },
-   {
-    "sha": "5c1d695",
-    "data": "2026-12-08",
-    "assunto": "fix(paginas): janela visivel e paginacao no orcamento e nas sessoes de agente (#425)"
    }
   ],
-  "arquivos_mudados_7d": 641,
+  "arquivos_mudados_7d": 643,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 22
+    "commits": 21
    },
    {
     "autor": "github-actions[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2350,
-  "arquivos_codigo": 1683,
-  "linhas_codigo": 364555,
+  "arquivos_total": 2351,
+  "arquivos_codigo": 1684,
+  "linhas_codigo": 364621,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 415,
   "cron_jobs": 42,
-  "testes": 424,
+  "testes": 425,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 154
@@ -365,6 +365,10 @@
   "e2e/visual.spec.ts": {
    "arquivos": 1,
    "linhas": 64
+  },
+  "eslint-plugins/fixtures": {
+   "arquivos": 1,
+   "linhas": 99
   },
   "eslint-plugins/nexus-design.js": {
    "arquivos": 1,
@@ -564,7 +568,7 @@
   },
   "src/test": {
    "arquivos": 358,
-   "linhas": 45316
+   "linhas": 45250
   },
   "src/tests": {
    "arquivos": 2,
@@ -596,11 +600,11 @@
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 166
+   "linhas": 193
   },
   "vitest.config.ts": {
    "arquivos": 1,
-   "linhas": 47
+   "linhas": 53
   },
   "vitest.rls.config.ts": {
    "arquivos": 1,

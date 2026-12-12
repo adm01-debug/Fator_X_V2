@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "378d5e304869d89f4e1ac76802f52efc6d237b61",
+  "sha": "67284201b008b7efe57fcc6ef5916d467396a915",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-11 16:14 UTC",
-  "files_total": 2356,
-  "code_files": 2100,
-  "code_lines": 412284
+  "generated_at": "2026-12-12 00:54 UTC",
+  "files_total": 2357,
+  "code_files": 2101,
+  "code_lines": 412350
  },
  "version": "1.3.2",
- "facts_hash": "9bc86c2be4171097",
+ "facts_hash": "442ae20d7e02a462",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -87,12 +87,12 @@
     "in": "package.json"
    },
    "vite": {
-    "version": "^5.4.19",
+    "version": "^8.4.2",
     "role": "Bundler Vite",
     "in": "package.json"
    },
    "vitest": {
-    "version": "^3.2.7",
+    "version": "^5.1.2",
     "role": "Testes Vitest",
     "in": "package.json"
    }
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 830,
+   ".ts": 831,
    ".tsx": 759,
    ".sql": 418,
    ".mjs": 81,
@@ -65945,7 +65945,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 559,
+   "lines": 592,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -66026,15 +66026,20 @@
   },
   {
    "module": "eslint-plugins",
-   "files": 1,
-   "lines": 375,
+   "files": 2,
+   "lines": 474,
    "tables": [],
-   "exports": [],
-   "docs": [],
+   "exports": [
+    "nexus-design-eslint-cases.ts: ValidCase, InvalidCase, colorValidBasic, colorInvalidBasic, colorValidTemplate, colorInvalidTemplate"
+   ],
+   "docs": [
+    "nexus-design-eslint-cases.ts: Fixtures dos testes do plugin ESLint local `nexus-design`. Vivem fora de `src/` de propósito: o passo de guardrails do CI força as regras `nexus-design/*` como erro em `src/`, e estas fixtures contêm de propósito as classes Tailwind cruas que as regras devem autofixar. Este diretório também é ignora …"
+   ],
    "deps": [],
    "imports_modules": [],
    "file_list": [
-    "eslint-plugins/nexus-design.js"
+    "eslint-plugins/nexus-design.js",
+    "eslint-plugins/fixtures/nexus-design-eslint-cases.ts"
    ]
   },
   {
@@ -67543,7 +67548,7 @@
   {
    "module": "src/test",
    "files": 358,
-   "lines": 45316,
+   "lines": 45250,
    "tables": [
     "chunks",
     "documents",
@@ -119529,47 +119534,11 @@
    },
    {
     "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "mapeia cores diretas em className"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "cobre template literals usados em cn()"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "não confunde tokens nexus-* nem palavras contendo cores"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
     "name": "nexus-design/no-adhoc-typography"
    },
    {
     "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "mapeia tamanhos ad-hoc para tokens semânticos"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "funciona em template literals"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "não altera classes já semânticas nem sufixos parecidos"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
     "name": "nexus-design/no-dead-button"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "reporta botao sem handler nem destino"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "aceita cliques reais e gatilhos que injetam o handler"
-   },
-   {
-    "file": "src/test/nexus-design-eslint.test.ts",
-    "name": "nao sobe por wrapper generico (botao dentro de card continua morto)"
    },
    {
     "file": "src/test/nlp-pipeline-service.test.ts",
@@ -160052,7 +160021,7 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 166,
+   "lines": 193,
    "exports": [
     "const SECURITY_HEADERS",
     "default defineConfig"
@@ -160064,7 +160033,7 @@
   },
   "vitest.config.ts": {
    "path": "vitest.config.ts",
-   "lines": 47,
+   "lines": 53,
    "exports": [
     "default defineConfig"
    ],
@@ -160337,6 +160306,25 @@
     "* Componentes que apenas repassam o filho sem capturar o clique. */",
     "* @type {import('eslint').Rule.RuleModule} */"
    ]
+  },
+  "eslint-plugins/fixtures/nexus-design-eslint-cases.ts": {
+   "path": "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
+   "lines": 99,
+   "exports": [
+    "type ValidCase",
+    "type InvalidCase",
+    "const colorValidBasic",
+    "const colorInvalidBasic",
+    "const colorValidTemplate",
+    "const colorInvalidTemplate",
+    "const colorValidNoFalsePositive",
+    "const typographyValidBasic",
+    "const typographyInvalidBasic",
+    "const typographyValidTemplate",
+    "const typographyInvalidTemplate",
+    "const typographyValidNoFalsePositive"
+   ],
+   "doc": "Fixtures dos testes do plugin ESLint local `nexus-design`. Vivem fora de `src/` de propósito: o passo de guardrails do CI força as regras `nexus-design/*` como erro em `src/`, e estas fixtures contêm de propósito as classes Tailwind cruas que as regras devem autofixar. Este diretório também é ignora …"
   },
   "public/sw.js": {
    "path": "public/sw.js",
@@ -197420,7 +197408,7 @@
   },
   "src/test/bitrix24-oauth-state-assinado.test.ts": {
    "path": "src/test/bitrix24-oauth-state-assinado.test.ts",
-   "lines": 125,
+   "lines": 130,
    "is_test": true,
    "params": [
     {
@@ -200024,7 +200012,7 @@
   },
   "src/test/network-status.test.ts": {
    "path": "src/test/network-status.test.ts",
-   "lines": 81,
+   "lines": 89,
    "is_test": true,
    "tests": [
     "useNetworkStatus",
@@ -200038,7 +200026,7 @@
   },
   "src/test/nexus-design-eslint.test.ts": {
    "path": "src/test/nexus-design-eslint.test.ts",
-   "lines": 210,
+   "lines": 131,
    "is_test": true,
    "navigates": [
     "/x"
@@ -200046,20 +200034,10 @@
    "rule_comments": [
     "Parser com JSX num RuleTester separado: os testes de classe acima usam apenas"
    ],
-   "doc": "Testes unitários do plugin ESLint local `nexus-design`. Cobre: - no-hardcoded-colors: mapeamento de cores Tailwind cruas → tokens nexus-* - no-adhoc-typography: mapeamento de tamanhos ad-hoc → escala semântica - Autofix (output) preservando modificadores (hover:, dark:, md:) e opacidade (/40) - Cobe …",
    "tests": [
     "nexus-design/no-hardcoded-colors",
-    "mapeia cores diretas em className",
-    "cobre template literals usados em cn()",
-    "não confunde tokens nexus-* nem palavras contendo cores",
     "nexus-design/no-adhoc-typography",
-    "mapeia tamanhos ad-hoc para tokens semânticos",
-    "funciona em template literals",
-    "não altera classes já semânticas nem sufixos parecidos",
-    "nexus-design/no-dead-button",
-    "reporta botao sem handler nem destino",
-    "aceita cliques reais e gatilhos que injetam o handler",
-    "nao sobe por wrapper generico (botao dentro de card continua morto)"
+    "nexus-design/no-dead-button"
    ]
   },
   "src/test/nlp-pipeline-service.test.ts": {
@@ -216475,10 +216453,30 @@
   }
  },
  "git": {
-  "sha": "378d5e304869d89f4e1ac76802f52efc6d237b61",
+  "sha": "67284201b008b7efe57fcc6ef5916d467396a915",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "6728420",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore: upgrade vite 5->8 e vitest 3->5 (#456)",
+    "files": [
+     "bundle-budget.json",
+     "docs/qa/01-INVENTARIO.md",
+     "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
+     "eslint-plugins/nexus-design.js",
+     "package-lock.json",
+     "package.json",
+     "src/test/bitrix24-oauth-state-assinado.test.ts",
+     "src/test/network-status.test.ts",
+     "src/test/nexus-design-eslint.test.ts",
+     "src/test/setup.ts",
+     "vite.config.ts",
+     "vitest.config.ts"
+    ]
+   },
    {
     "sha": "378d5e3",
     "date": "2026-12-11",
@@ -216784,15 +216782,6 @@
      "src/pages/TracesTimelinePage.tsx",
      "src/test/traces-e-workflows-janela.test.tsx"
     ]
-   },
-   {
-    "sha": "891dc02",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "docs(qa): prova de que nenhum trabalho parcial foi descartado (#423)",
-    "files": [
-     "docs/qa/07-AUDITORIA-DESCARTADO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216805,12 +216794,16 @@
     3
    ],
    [
-    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    ".impeccable/hook.cache.json",
     3
    ],
    [
-    ".impeccable/hook.cache.json",
-    3
+    "bundle-budget.json",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -216825,6 +216818,10 @@
     2
    ],
    [
+    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    2
+   ],
+   [
     "src/pages/AgentSessionsPage.tsx",
     2
    ],
@@ -216833,47 +216830,39 @@
     2
    ],
    [
-    ".github/workflows/codeql.yml",
+    "docs/qa/01-INVENTARIO.md",
     1
    ],
    [
-    ".github/workflows/release-drafter.yml",
+    "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
     1
    ],
    [
-    "src/components/agent-builder/modules/BillingModule.tsx",
+    "eslint-plugins/nexus-design.js",
     1
    ],
    [
-    "src/pages/AgentAlertsPage.tsx",
+    "package.json",
     1
    ],
    [
-    "src/pages/CostOptimizerPage.tsx",
+    "src/test/bitrix24-oauth-state-assinado.test.ts",
     1
    ],
    [
-    "package-lock.json",
+    "src/test/network-status.test.ts",
     1
    ],
    [
-    "src/components/security/AuditLogSection.tsx",
+    "src/test/nexus-design-eslint.test.ts",
     1
    ],
    [
-    "src/services/securityService.ts",
+    "src/test/setup.ts",
     1
    ],
    [
-    "src/test/security-service.test.ts",
-    1
-   ],
-   [
-    "bundle-budget.json",
-    1
-   ],
-   [
-    "docs/RUNBOOK.md",
+    "vite.config.ts",
     1
    ]
   ]

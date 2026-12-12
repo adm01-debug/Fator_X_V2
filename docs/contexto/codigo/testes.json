@@ -5,12 +5,12 @@
   "vitest",
   "playwright"
  ],
- "total": 424,
+ "total": 425,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 407
+  "unit": 408
  },
  "onde_ficam": [
   {
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 39
+   "arquivos": 40
   },
   {
    "padrao": "e2e/",
@@ -111,6 +111,13 @@
     "playwright-fixture.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
+   "tipo": "unit",
+   "linhas": 99,
+   "testa": [],
+   "casos": 0
   },
   {
    "arquivo": "scripts/ai-context/gerar.unit.mjs",
@@ -931,7 +938,7 @@
   {
    "arquivo": "src/test/bitrix24-oauth-state-assinado.test.ts",
    "tipo": "unit",
-   "linhas": 125,
+   "linhas": 130,
    "testa": [],
    "casos": 8
   },
@@ -2047,7 +2054,7 @@
   {
    "arquivo": "src/test/network-status.test.ts",
    "tipo": "unit",
-   "linhas": 81,
+   "linhas": 89,
    "testa": [
     "src/hooks/use-network-status.ts"
    ],
@@ -2056,11 +2063,11 @@
   {
    "arquivo": "src/test/nexus-design-eslint.test.ts",
    "tipo": "unit",
-   "linhas": 210,
+   "linhas": 131,
    "testa": [
     "eslint-plugins/nexus-design.js"
    ],
-   "casos": 9
+   "casos": 0
   },
   {
    "arquivo": "src/test/nlp-pipeline-service.test.ts",
