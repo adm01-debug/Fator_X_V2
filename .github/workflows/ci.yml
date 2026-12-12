@@ -235,9 +235,13 @@ jobs:
   e2e-tests:
     name: E2E Tests
     runs-on: ubuntu-latest
-    needs: unit-tests
+    needs: [unit-tests, detect-changes]
     # Etapa 107: roda também em push na main — o check exigido precisa existir no push,
-    # senão a PR é validada com E2E e a main publica sem ele.
+    # senão a PR é validada com E2E e a main publica sem ele. `detect-changes` devolve
+    # `docs_only=false` em push, então a invariante da 107 continua valendo.
+    # PR que só toca `docs/**` ou `*.md` não tem UI para exercitar: o Playwright sobe o
+    # app inteiro e o run fica 30 min na fila para exercitar markdown.
+    if: needs.detect-changes.outputs.docs_only != 'true'
     timeout-minutes: 30
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
