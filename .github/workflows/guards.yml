@@ -119,8 +119,8 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - name: node --test em scripts/ci e scripts/edge-deploy
-        run: node --test scripts/ci/*.unit.mjs scripts/edge-deploy/*.unit.mjs
+      - name: node --test em scripts/ci, scripts/edge-deploy e sincronizador de vulnerabilidades
+        run: node --test scripts/ci/*.unit.mjs scripts/edge-deploy/*.unit.mjs scripts/sync-dependabot-findings.unit.mjs
 
   ratchets:
     name: Ratchets (lint, typecheck, implicit-any, a11y, math-random, adr-006)
