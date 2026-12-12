@@ -6,6 +6,24 @@
 > **Commits:** 570 | **Arquivos TS/TSX:** 211 | **Linhas de código:** 26.534
 > **Último commit:** `395e714` — "Conect external DBs with proxy"
 > **Analisado por:** Claude Opus 4.6
+>
+> **ATENÇÃO — documento histórico, superado.** Este snapshot é de **03/04/2026** e descreve o
+> repositório antigo `fator-x-super-agentes-de-ia` (570 commits, 211 arquivos TS/TSX, 26 migrations).
+> O repositório atual mede **139 páginas, 88 edge functions, 416 migrations, 530 componentes**.
+> A seção **17 "O que ainda falta"** foi remedida em **12/12/2026** e **não descreve pendências reais**:
+> todos os 17 itens apontados como "não implementado" existem hoje no código.
+>
+> | Item da seção 17 | Onde está hoje |
+> |---|---|
+> | Super Cérebro (8 abas), Knowledge Graph, Entity Resolution, Gap Analysis | `src/pages/SuperCerebroPage.tsx`, `KnowledgeGraphPage.tsx`, `EntityResolutionLogsPage.tsx`, `supabase/functions/cerebro-brain`, `graph-execute`, `kb-analyze-gaps` |
+> | RAG Quality Panel / Knowledge Graph Health | `src/components/metrics/KnowledgeGraphHealthCard.tsx`, `src/components/super-cerebro/KnowledgeGraphTab.tsx` |
+> | PWA | `public/manifest.webmanifest`, `public/sw.js` |
+> | Protocolo A2A (Agent Cards) | `src/components/integrations/A2APanel.tsx`, `src/components/agents/A2ARegistry.tsx` |
+> | Canary Deploy + Rollback | `src/pages/CanaryDeploymentsPage.tsx` |
+> | RBAC granular por agente, Approval workflows, Deep Research | `src/services/rbacService.ts`, `src/components/workflows/*`, `src/pages/SuperCerebroPage.tsx` |
+>
+> Use este arquivo apenas como fotografia do estado em 04/2026. Para o estado atual e as pendências
+> reais, a fonte é `docs/qa/05-PROGRESSO.md` (317 itens concluídos, 1 aberto).
 
 ---
 
