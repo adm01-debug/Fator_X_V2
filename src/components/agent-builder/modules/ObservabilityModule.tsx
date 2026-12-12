@@ -376,7 +376,12 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: tests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
