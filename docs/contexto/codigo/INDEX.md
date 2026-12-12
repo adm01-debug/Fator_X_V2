@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `22571a05c86c37455e5e70e692c9d2c8e35c9754` (2026-12-12T15:51:38-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4011072176b34fbfbbd52c5c49c952d054409767` (2026-12-12T20:41:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17490 nós · 44522 arestas · 1502 comunidades · grafo do commit `22571a05`
-- comunidades maiores: Button (318), App.tsx (283), badge.tsx (281), react (256), mod.ts (239), lucide-react (182), ref_node_fs (158), QuickCreateWizard.tsx (158), templateSkillLinkService.ts (148), vitest (135), 12. `_shared/` — 30 arquivos, papel e quem REALMENTE usa (125), cn (122)
+- 17491 nós · 44523 arestas · 1534 comunidades · grafo do commit `40110721`
+- comunidades maiores: react (294), badge.tsx (284), CardContent (242), lucide-react (230), getCorsHeaders (210), ref_node_fs (152), mod.ts (150), authenticateRequest (149), App.tsx (148), vitest (147), fromTable (146), SuperCerebroPage.tsx (130)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -446,8 +446,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (22)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - package.json (18)
+- docs/qa/05-PROGRESSO.md (17)
 - src/integrations/supabase/types.ts (17)
-- docs/qa/05-PROGRESSO.md (16)
 - .github/workflows/guards.yml (13)
 - .github/workflows/ci.yml (11)
 - supabase/functions/llm-gateway/index.ts (11)
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-12 `4011072` docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)
+- 2026-12-12 `25a35c1` docs(banco): registrar o host do pooler e a conexao direta inviavel (#467)
 - 2026-12-12 `22571a0` infra(ci): destravar o migrations-deploy com db push --db-url (#465)
 - 2026-12-12 `aa0925b` infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)
 - 2026-12-12 `78170f2` fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `378d5e3` infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch
 - 2026-12-11 `598caad` fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)
 - 2026-12-11 `e27b83e` fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)
-- 2026-12-11 `dc467f7` chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)
-- 2026-12-11 `43b93e3` fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

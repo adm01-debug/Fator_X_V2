@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "22571a05c86c37455e5e70e692c9d2c8e35c9754",
+  "commit": "4011072176b34fbfbbd52c5c49c952d054409767",
   "branch": "main",
-  "data_commit": "2026-12-12T15:51:38-03:00",
+  "data_commit": "2026-12-12T20:41:26-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4011072",
+    "data": "2026-12-12",
+    "assunto": "docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)"
+   },
+   {
+    "sha": "25a35c1",
+    "data": "2026-12-12",
+    "assunto": "docs(banco): registrar o host do pooler e a conexao direta inviavel (#467)"
+   },
    {
     "sha": "22571a0",
     "data": "2026-12-12",
@@ -121,16 +131,6 @@
     "sha": "3f40089",
     "data": "2026-12-10",
     "assunto": "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)"
-   },
-   {
-    "sha": "c201415",
-    "data": "2026-12-09",
-    "assunto": "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)"
-   },
-   {
-    "sha": "e9183fb",
-    "data": "2026-12-09",
-    "assunto": "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)"
    }
   ],
   "arquivos_mudados_7d": 652,
@@ -214,12 +214,12 @@
     "mudancas": 18
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 17
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 17
    },
    {
     "arquivo": ".github/workflows/guards.yml",

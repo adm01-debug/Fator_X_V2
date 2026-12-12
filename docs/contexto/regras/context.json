@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "22571a05c86c37455e5e70e692c9d2c8e35c9754",
+  "sha": "4011072176b34fbfbbd52c5c49c952d054409767",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 19:10 UTC",
+  "generated_at": "2026-12-12 23:54 UTC",
   "files_total": 2359,
   "code_files": 2103,
   "code_lines": 412616
@@ -216491,10 +216491,28 @@
   }
  },
  "git": {
-  "sha": "22571a05c86c37455e5e70e692c9d2c8e35c9754",
+  "sha": "4011072176b34fbfbbd52c5c49c952d054409767",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "4011072",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "25a35c1",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(banco): registrar o host do pooler e a conexao direta inviavel (#467)",
+    "files": [
+     "docs/agentes/banco.md"
+    ]
+   },
    {
     "sha": "22571a0",
     "date": "2026-12-12",
@@ -216780,35 +216798,16 @@
     "files": [
      "docs/qa/06-REVALIDACAO.md"
     ]
-   },
-   {
-    "sha": "049afca",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)",
-    "files": [
-     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
-     "docs/qa/06-REVALIDACAO.md"
-    ]
-   },
-   {
-    "sha": "be717c1",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)",
-    "files": [
-     "docs/qa/07-AUDITORIA-DESCARTADO.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/agentes/deploy.md",
+    "docs/qa/05-PROGRESSO.md",
     4
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    3
+    "docs/agentes/deploy.md",
+    4
    ],
    [
     ".github/workflows/guards.yml",
@@ -216819,8 +216818,8 @@
     3
    ],
    [
-    "docs/qa/06-REVALIDACAO.md",
-    3
+    "docs/agentes/banco.md",
+    2
    ],
    [
     "package.json",
@@ -216832,6 +216831,10 @@
    ],
    [
     "docs/agentes/github-ci.md",
+    2
+   ],
+   [
+    "docs/qa/06-REVALIDACAO.md",
     2
    ],
    [
@@ -216876,10 +216879,6 @@
    ],
    [
     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
-    1
-   ],
-   [
-    "docs/AUDITORIA_NEXUS_10-10.md",
     1
    ]
   ]
