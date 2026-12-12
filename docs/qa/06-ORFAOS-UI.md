@@ -3,8 +3,9 @@
 Fonte: `scripts/components-orphans.mjs` (medidor) + `scripts/components-orphans-baseline.json` (baseline)
 + `src/test/architecture-components-orphans.test.ts` (guard). Medido em 08/12/2026.
 
-**Grau 1: 21 arquivos / 2.411 linhas.** Grau 2 (cadeia de codigo morto): 0. (Era 22 / 2.921 antes de
-`SandboxExecutionPanel` ser montado — ver abaixo.)
+**Grau 1: 15 arquivos / 1.386 linhas.** Grau 2 (cadeia de codigo morto): 0. (Era 21 / 2.411; as 6
+`duplicata superada` foram removidas em 12/12/2026 ? ver Limpeza no fim. Antes disso era 22 / 2.921,
+com `SandboxExecutionPanel` sem tela.)
 
 O numero anterior em circulacao era **3.741 linhas**, de uma varredura manual que casava so
 `from '...'`. Ela dava por orfao todo `lazy(() => import('@/pages/X'))` e todo import por string —
@@ -19,12 +20,12 @@ como consumidor (componente que so o teste importa nao chegou ao produto).
 |---|---:|---|---|
 | `components/ui/*` (13) | 1.400 | manter — scaffold shadcn | primitivos gerados pelo CLI; remover quebra a proxima tela criada por `npx shadcn add` |
 | `pages/Index.tsx` | 6 | resto de scaffolding | `<Navigate to="/" replace />` — redireciona para a propria rota; nunca foi rota |
-| `super-cerebro/tabs/HealthTab.tsx` | 142 | duplicata superada | sucessor `KnowledgeHealthTab.tsx`, e as contagens reais (chunks, KBs, agentes) ja aparecem em `OverviewTab.tsx:166-168`; 3 das 6 metricas sao constantes hardcoded (`score: 65`, `issues: 12`, `total: 50`) — mesmo defeito que removeu `RealtimeVectorCharts.tsx` |
-| `super-cerebro/tabs/SandboxTab.tsx` | 166 | duplicata superada | sucessor `BrainSandboxTab.tsx` (5 modos de contexto, custo, tamanho de contexto, "rodar todos") |
-| `super-cerebro/CerebroTabNav.tsx` | 58 | duplicata superada | `SuperCerebroPage.tsx:6` importa `Tabs` do shadcn e mantem estado de aba |
-| `workflows/WorkflowScheduler.tsx` | 96 | duplicata superada | `workflows/WorkflowSchedulerTab.tsx`: 3 ocorrencias de `cronLabels` em cada, mesma logica |
-| `agents/wizard/WizardStepComponents.tsx` | 498 | duplicata superada | `agents/wizard/QuickCreateWizard.tsx` + `agents/wizard/quickSteps/` |
-| `agents/detail/SLOPanel.tsx` | 65 | duplicata superada | `InteractiveSLOPanel.tsx` faz `computeSLO` + health inline (`:63-70`) + `SLOViolationTimeline`, montado em `AgentRichMetrics.tsx`. `buildSLOTargets` (`agentMetricsHelpers.ts:97`) fica sem consumidor por isso |
+| `super-cerebro/tabs/HealthTab.tsx` | 142 | duplicata superada, removido 12/12/2026 | sucessor `KnowledgeHealthTab.tsx`, e as contagens reais (chunks, KBs, agentes) ja aparecem em `OverviewTab.tsx:166-168`; 3 das 6 metricas sao constantes hardcoded (`score: 65`, `issues: 12`, `total: 50`) — mesmo defeito que removeu `RealtimeVectorCharts.tsx` |
+| `super-cerebro/tabs/SandboxTab.tsx` | 166 | duplicata superada, removido 12/12/2026 | sucessor `BrainSandboxTab.tsx` (5 modos de contexto, custo, tamanho de contexto, "rodar todos") |
+| `super-cerebro/CerebroTabNav.tsx` | 58 | duplicata superada, removido 12/12/2026 | `SuperCerebroPage.tsx:6` importa `Tabs` do shadcn e mantem estado de aba |
+| `workflows/WorkflowScheduler.tsx` | 96 | duplicata superada, removido 12/12/2026 | `workflows/WorkflowSchedulerTab.tsx`: 3 ocorrencias de `cronLabels` em cada, mesma logica |
+| `agents/wizard/WizardStepComponents.tsx` | 498 | duplicata superada, removido 12/12/2026 | `agents/wizard/QuickCreateWizard.tsx` + `agents/wizard/quickSteps/` |
+| `agents/detail/SLOPanel.tsx` | 65 | duplicata superada, removido 12/12/2026 | `InteractiveSLOPanel.tsx` faz `computeSLO` + health inline (`:63-70`) + `SLOViolationTimeline`, montado em `AgentRichMetrics.tsx`. `buildSLOTargets` (`agentMetricsHelpers.ts:97`) fica sem consumidor por isso |
 | `shared/LoadingSpinner.tsx` | 35 | primitivo generico | sem consumidor, mas e spinner reutilizavel com `aria-label`; manter |
 | `workflows/SandboxExecutionPanel.tsx` | 510 | **montado** (era o unico sem tela) | limites de execucao por agente; agora tem tabela (`agent_sandbox_configs`, migration `20261208010000`), service, wrapper `agents/detail/AgentSandboxTab.tsx` montado em `AgentDetailPage.tsx` e execucao pelo `code-interpreter-execute` (historico em `code_executions`) |
 
@@ -51,3 +52,19 @@ O mesmo medidor roda em `src/hooks`, `src/lib`, `src/utils`, `src/config` e `src
 | `config/huggingface-models.ts` | 32 | manter — catalogo de referencia | tabela de 13 modelos com custo por 1M (tier, contexto, capabilities); `BrainModule.tsx:16` tem lista propria (`id`/`title`) que nao usa esses campos. Nao ha UI parcial esperando por ele |
 | `services/skillsSimulationService.ts` | 8 | manter — barril legado | `export *` de `@/lib/skills/skillsSimulation`, que tem consumidor real (`SkillSimulationPanel.tsx:23`); o docstring diz "para os consumidores que ja importavam daqui", e hoje nenhum importa. Remover seria churn |
 
+## Limpeza de 12/12/2026
+
+As 6 duplicatas superadas abaixo foram apagadas por nao terem consumidor nem teste que as importe, com o
+sucessor vivo montado no produto. Nenhuma funcionalidade sai: cada linha de cada arquivo tem equivalente no
+sucessor, e o baseline (`grau1`) foi apertado de 21 para 15 no mesmo commit.
+
+| Removido | Linhas | Sucessor vivo no produto |
+|---|---:|---|
+| `super-cerebro/tabs/HealthTab.tsx` | 142 | `KnowledgeHealthTab.tsx` (aba montada em `SuperCerebroPage.tsx`) |
+| `super-cerebro/tabs/SandboxTab.tsx` | 166 | `BrainSandboxTab.tsx` |
+| `super-cerebro/CerebroTabNav.tsx` | 58 | `Tabs` do shadcn + estado de aba em `SuperCerebroPage.tsx:6` |
+| `workflows/WorkflowScheduler.tsx` | 96 | `WorkflowSchedulerTab.tsx`, montado em `WorkflowsPage.tsx:277` |
+| `agents/wizard/WizardStepComponents.tsx` | 498 | `QuickCreateWizard.tsx` + `quickSteps/`; Passo Memoria/RAG/Deploy existem em `MemoryModule`/`RAGModule`/`DeployModule` de `AgentBuilder.tsx` |
+| `agents/detail/SLOPanel.tsx` | 65 | `InteractiveSLOPanel.tsx` + `SLOViolationTimeline`, montados em `AgentRichMetrics.tsx` |
+
+`hooks/useRetryAction.ts` continua mantido pela razao registrada na tabela acima.
