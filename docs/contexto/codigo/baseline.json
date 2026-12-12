@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "67284201b008b7efe57fcc6ef5916d467396a915",
+  "commit": "41cd0af8170d9abaa1bcb266bf0dcac683b17017",
   "branch": "main",
-  "data_commit": "2026-12-11T21:50:08-03:00",
+  "data_commit": "2026-12-12T01:01:18-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "41cd0af",
+    "data": "2026-12-12",
+    "assunto": "chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)"
+   },
+   {
+    "sha": "9d4f2a3",
+    "data": "2026-12-11",
+    "assunto": "docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)"
+   },
    {
     "sha": "6728420",
     "data": "2026-12-11",
@@ -121,19 +131,9 @@
     "sha": "13e84c5",
     "data": "2026-12-08",
     "assunto": "fix(paineis): WhatsApp, fontes, busca, recall e OpenClaw mostram totais reais (#429)"
-   },
-   {
-    "sha": "d0586f7",
-    "data": "2026-12-08",
-    "assunto": "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)"
-   },
-   {
-    "sha": "0f675b2",
-    "data": "2026-12-08",
-    "assunto": "feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)"
    }
   ],
-  "arquivos_mudados_7d": 643,
+  "arquivos_mudados_7d": 645,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -188,12 +188,12 @@
     "mudancas": 24
    },
    {
-    "pasta": "src/components/automation",
+    "pasta": "package-lock.json",
     "mudancas": 23
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 22
+    "pasta": "src/components/automation",
+    "mudancas": 23
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,14 +203,14 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
-   },
-   {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 18
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
+    "mudancas": 19
+   },
+   {
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 18
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 280
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 21
+    "commits": 19
    },
    {
     "autor": "github-actions[bot]",

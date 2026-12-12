@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "67284201b008b7efe57fcc6ef5916d467396a915",
+  "sha": "41cd0af8170d9abaa1bcb266bf0dcac683b17017",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 00:54 UTC",
+  "generated_at": "2026-12-12 04:07 UTC",
   "files_total": 2357,
   "code_files": 2101,
   "code_lines": 412350
@@ -216453,10 +216453,30 @@
   }
  },
  "git": {
-  "sha": "67284201b008b7efe57fcc6ef5916d467396a915",
+  "sha": "41cd0af8170d9abaa1bcb266bf0dcac683b17017",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "41cd0af",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "9d4f2a3",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)",
+    "files": [
+     "docs/AUDITORIA_NEXUS_10-10.md",
+     "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md"
+    ]
+   },
    {
     "sha": "6728420",
     "date": "2026-12-11",
@@ -216761,33 +216781,16 @@
      "src/test/agent-sandbox-tab.test.tsx",
      "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
     ]
-   },
-   {
-    "sha": "455aec9",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#422)",
-    "files": [
-     "AGENTS.md",
-     "docs/agentes/deploy.md"
-    ]
-   },
-   {
-    "sha": "9c807f0",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(observabilidade): traces e workflows deixam de cortar em limit silencioso (#424)",
-    "files": [
-     "src/pages/AgentWorkflowsPage.tsx",
-     "src/pages/TracesTimelinePage.tsx",
-     "src/test/traces-e-workflows-janela.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/agentes/deploy.md",
-    5
+    4
+   ],
+   [
+    "package-lock.json",
+    3
    ],
    [
     "docs/qa/06-REVALIDACAO.md",
@@ -216798,11 +216801,11 @@
     3
    ],
    [
-    "bundle-budget.json",
+    "package.json",
     2
    ],
    [
-    "package-lock.json",
+    "bundle-budget.json",
     2
    ],
    [
@@ -216814,10 +216817,6 @@
     2
    ],
    [
-    "AGENTS.md",
-    2
-   ],
-   [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
     2
    ],
@@ -216826,8 +216825,12 @@
     2
    ],
    [
-    "src/test/traces-e-workflows-janela.test.tsx",
-    2
+    "docs/AUDITORIA_NEXUS_10-10.md",
+    1
+   ],
+   [
+    "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md",
+    1
    ],
    [
     "docs/qa/01-INVENTARIO.md",
@@ -216839,10 +216842,6 @@
    ],
    [
     "eslint-plugins/nexus-design.js",
-    1
-   ],
-   [
-    "package.json",
     1
    ],
    [

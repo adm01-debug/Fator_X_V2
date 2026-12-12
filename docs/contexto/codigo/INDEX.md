@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `67284201b008b7efe57fcc6ef5916d467396a915` (2026-12-11T21:50:08-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `41cd0af8170d9abaa1bcb266bf0dcac683b17017` (2026-12-12T01:01:18-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -436,16 +436,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17478 nós · 44495 arestas · 1538 comunidades · grafo do commit `67284201`
-- comunidades maiores: badge.tsx (333), vitest (273), lucide-react (227), sonner (220), getCorsHeaders (202), ref_node_fs (183), select.tsx (173), BCPPage.tsx (148), react (148), ref_node_url (142), authenticateRequest (135), tabs.tsx (130)
+- 17479 nós · 44496 arestas · 1516 comunidades · grafo do commit `41cd0af8`
+- comunidades maiores: badge.tsx (316), sonner (295), button.tsx (235), vitest (228), getCorsHeaders (220), ref_node_fs (189), App.tsx (172), lucide-react (156), externalClient.ts (146), tabs.tsx (140), react (140), SkillClassificationEfficacyCard.tsx (130)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (62)
-- package-lock.json (22)
+- package-lock.json (23)
+- package.json (19)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
-- package.json (18)
 - src/integrations/supabase/types.ts (18)
 - docs/qa/05-PROGRESSO.md (15)
 - .github/workflows/guards.yml (11)
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-12 `41cd0af` chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)
+- 2026-12-11 `9d4f2a3` docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)
 - 2026-12-11 `6728420` chore: upgrade vite 5->8 e vitest 3->5 (#456)
 - 2026-12-11 `378d5e3` infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch
 - 2026-12-11 `598caad` fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `51d8887` docs(deploy): registra o deploy de produção de 10/12 medido (#441)
 - 2026-12-10 `081061b` fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)
 - 2026-12-10 `049bfb9` ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)
-- 2026-12-10 `3f40089` chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)
-- 2026-12-09 `c201415` fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
