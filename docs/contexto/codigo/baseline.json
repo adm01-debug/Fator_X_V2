@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c76827e433e0b07321c44acaac99e3a4daec3d36",
+  "commit": "5491fd7c34e907df057418cb4fbdc911a3176da6",
   "branch": "main",
-  "data_commit": "2026-12-12T08:57:16-03:00",
+  "data_commit": "2026-12-12T10:20:54-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5491fd7",
+    "data": "2026-12-12",
+    "assunto": "fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459"
+   },
    {
     "sha": "c76827e",
     "data": "2026-12-12",
@@ -126,14 +131,9 @@
     "sha": "049afca",
     "data": "2026-12-09",
     "assunto": "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)"
-   },
-   {
-    "sha": "be717c1",
-    "data": "2026-12-09",
-    "assunto": "docs(auditoria): audita as 39 PRs fechadas e as 16 branches locais (#431)"
    }
   ],
-  "arquivos_mudados_7d": 649,
+  "arquivos_mudados_7d": 651,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -188,12 +188,12 @@
     "mudancas": 24
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/components/automation",
     "mudancas": 23
    },
    {
-    "pasta": "src/components/automation",
-    "mudancas": 23
+    "pasta": "package-lock.json",
+    "mudancas": 22
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,14 +203,14 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 19
+    "mudancas": 22
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 18
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 18
    },
    {
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -234,12 +234,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/App.tsx",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 10
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
+    "arquivo": "src/App.tsx",
+    "mudancas": 10
    },
    {
     "arquivo": "AGENTS.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2351,
-  "arquivos_codigo": 1684,
-  "linhas_codigo": 364621,
+  "arquivos_total": 2352,
+  "arquivos_codigo": 1685,
+  "linhas_codigo": 364856,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 415,
   "cron_jobs": 42,
-  "testes": 425,
+  "testes": 426,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 154
@@ -504,7 +504,11 @@
   },
   "scripts/sync-dependabot-findings.mjs": {
    "arquivos": 1,
-   "linhas": 147
+   "linhas": 268
+  },
+  "scripts/sync-dependabot-findings.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 114
   },
   "scripts/template-link-coverage.ts": {
    "arquivos": 1,
@@ -715,7 +719,7 @@
  ],
  "qualidade": {
   "any": 89,
-  "console_log": 162,
+  "console_log": 165,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 19,

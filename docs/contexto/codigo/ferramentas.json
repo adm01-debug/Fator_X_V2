@@ -6,7 +6,7 @@
    "TypeScript (1592)",
    "SQL (418)",
    "Markdown (154)",
-   "JavaScript (88)",
+   "JavaScript (89)",
    "JSON (33)",
    "YAML (21)",
    "Shell (10)",
@@ -621,7 +621,8 @@
    "npm_scripts": [],
    "secrets": [
     "DEPENDABOT_TOKEN",
-    "SUPABASE_ACCESS_TOKEN"
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
    ],
    "actions": [
     "actions/checkout",
@@ -1239,10 +1240,6 @@
     "arquivos": 4
    },
    {
-    "host": "api.supabase.com",
-    "arquivos": 4
-   },
-   {
     "host": "exemplo.com",
     "arquivos": 4
    },
@@ -1256,6 +1253,10 @@
    },
    {
     "host": "api-inference.huggingface.co",
+    "arquivos": 3
+   },
+   {
+    "host": "api.supabase.com",
     "arquivos": 3
    },
    {

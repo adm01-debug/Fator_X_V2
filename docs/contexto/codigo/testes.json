@@ -5,12 +5,12 @@
   "vitest",
   "playwright"
  ],
- "total": 425,
+ "total": 426,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 408
+  "unit": 409
  },
  "onde_ficam": [
   {
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 40
+   "arquivos": 41
   },
   {
    "padrao": "e2e/",
@@ -434,6 +434,15 @@
    "linhas": 878,
    "testa": [],
    "casos": 0
+  },
+  {
+   "arquivo": "scripts/sync-dependabot-findings.unit.mjs",
+   "tipo": "unit",
+   "linhas": 114,
+   "testa": [
+    "scripts/sync-dependabot-findings.mjs"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/components/agents/wizard/__tests__/promptVariantState.test.ts",
@@ -3887,6 +3896,7 @@
   "scripts/maintenance/lib.mjs": 1,
   "scripts/maintenance/run.mjs": 1,
   "scripts/services-dead-exports.mjs": 2,
+  "scripts/sync-dependabot-findings.mjs": 1,
   "src/components/agent-builder/modules/MemoryModule.tsx": 1,
   "src/components/agent-builder/modules/PromptABTestDialog.tsx": 1,
   "src/components/agent-builder/modules/RAGModule.tsx": 1,

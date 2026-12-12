@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c76827e433e0b07321c44acaac99e3a4daec3d36",
+  "sha": "5491fd7c34e907df057418cb4fbdc911a3176da6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 12:16 UTC",
-  "files_total": 2357,
-  "code_files": 2101,
-  "code_lines": 412350
+  "generated_at": "2026-12-12 13:31 UTC",
+  "files_total": 2358,
+  "code_files": 2102,
+  "code_lines": 412585
  },
  "version": "1.3.2",
- "facts_hash": "442ae20d7e02a462",
+ "facts_hash": "d24a1bf14685ca52",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -281,7 +281,7 @@
    ".ts": 831,
    ".tsx": 759,
    ".sql": 418,
-   ".mjs": 81,
+   ".mjs": 82,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -66059,8 +66059,8 @@
   },
   {
    "module": "scripts",
-   "files": 93,
-   "lines": 26197,
+   "files": 94,
+   "lines": 26432,
    "tables": [
     "a",
     "agents",
@@ -66095,6 +66095,7 @@
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
     "llm-price-table.mjs: LLM_PRICE_PER_1M",
     "services-dead-exports.mjs: medirExportsMortos",
+    "sync-dependabot-findings.mjs: validarAmbiente, mapearAlerta, filtrarNovos, calcularResolvidos, emLotes",
     "gerar.unit.mjs: AppRoutes, useContacts",
     "a11y-button-name-ratchet.mjs: readTagEnd, listSourceFiles, scanFile, scanAll, runRatchet, main",
     "a11y-button-name-ratchet.unit.mjs: IconButton, SearchSelect, TabsDemo, TabsDemo, IconButton, IconButton",
@@ -66127,8 +66128,7 @@
     "lib.mjs: MaintenanceError, fail, digest, exists, safeEnv, stopChildren",
     "run.mjs: parseArgs, networkPrefix, allowedSourceFiles, prettierCandidates, main",
     "generate.py: is_app_code, log, read_text, redact, rel, is_archived_sql",
-    "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
-    "test_generate.py: CurrentSqlSourcesTests"
+    "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main"
    ],
    "docs": [
     "automation.mjs: !/usr/bin/env node",
@@ -66199,6 +66199,7 @@
     "scripts/services-dead-exports.mjs",
     "scripts/services-dead-exports.unit.mjs",
     "scripts/sync-dependabot-findings.mjs",
+    "scripts/sync-dependabot-findings.unit.mjs",
     "scripts/template-link-coverage.ts",
     "scripts/ai-context/cenarios.mjs",
     "scripts/ai-context/gerar.mjs",
@@ -66258,8 +66259,7 @@
     "scripts/edge-deploy/manifest-lib.mjs",
     "scripts/edge-deploy/manifest.unit.mjs",
     "scripts/edge-validation/test-exaustivo.cjs",
-    "scripts/edge-validation/validacao-exaustiva.cjs",
-    "scripts/inventario/banco.sql"
+    "scripts/edge-validation/validacao-exaustiva.cjs"
    ]
   },
   {
@@ -72236,6 +72236,9 @@
     "src/lib/webVitals.ts",
     "src/test/painel-debug-so-em-dev.test.tsx"
    ],
+   "DRY_RUN": [
+    "scripts/sync-dependabot-findings.mjs"
+   ],
    "EMAIL_FROM": [
     "supabase/functions/notification-sender/index.ts"
    ],
@@ -72403,9 +72406,6 @@
     "src/lib/webVitals.ts",
     "src/main.tsx"
    ],
-   "PROJECT_REF": [
-    "scripts/sync-dependabot-findings.mjs"
-   ],
    "PY": [
     "scripts/ai-context/cenarios.mjs"
    ],
@@ -72463,8 +72463,7 @@
    "SUPABASE_ACCESS_TOKEN": [
     "scripts/ci/check-remote-deploy.mjs",
     "scripts/inventario/gerar-banco.mjs",
-    "scripts/supabase_snapshot/snapshot.py",
-    "scripts/sync-dependabot-findings.mjs"
+    "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_ANON_KEY": [
     "e2e/helpers/auth-fixtures.ts",
@@ -72505,6 +72504,7 @@
    "SUPABASE_SERVICE_ROLE_KEY": [
     "e2e/helpers/auth-fixtures.ts",
     "scripts/ci/conta-usuarios-rls.mjs",
+    "scripts/sync-dependabot-findings.mjs",
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/_shared/breakerEvents.ts",
     "supabase/functions/_shared/otel.ts",
@@ -72532,6 +72532,7 @@
     "e2e/helpers/auth-fixtures.ts",
     "scripts/ai-context/cenarios.mjs",
     "scripts/ci/conta-usuarios-rls.mjs",
+    "scripts/sync-dependabot-findings.mjs",
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/_shared/breakerEvents.ts",
     "supabase/functions/_shared/cors.ts",
@@ -77141,7 +77142,7 @@
    },
    {
     "file": "scripts/sync-dependabot-findings.mjs",
-    "msg": "Management API ${res.status}: ${text.slice(0, 800)}"
+    "msg": "PostgREST ${res.status} em ${path}: ${text.slice(0, 800)}"
    },
    {
     "file": "scripts/ai-context/cenarios.mjs",
@@ -150042,6 +150043,8 @@
    "scripts/inventario/gerar-banco.mjs",
    "scripts/regras_negocio/generate.py",
    "scripts/supabase_snapshot/snapshot.py",
+   "scripts/sync-dependabot-findings.mjs",
+   "scripts/sync-dependabot-findings.unit.mjs",
    "src/components/crm/CadenceRunsPanel.tsx",
    "src/components/security/RedTeamingPanel.tsx",
    "src/components/security/SecurityEventsPanel.tsx",
@@ -160657,22 +160660,52 @@
   },
   "scripts/sync-dependabot-findings.mjs": {
    "path": "scripts/sync-dependabot-findings.mjs",
-   "lines": 147,
+   "lines": 268,
+   "exports": [
+    "function validarAmbiente",
+    "function mapearAlerta",
+    "function filtrarNovos",
+    "function calcularResolvidos",
+    "function emLotes"
+   ],
    "env": [
+    "DRY_RUN",
     "GITHUB_REPOSITORY",
-    "PROJECT_REF",
-    "SUPABASE_ACCESS_TOKEN"
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
    ],
    "errors": [
-    "Management API ${res.status}: ${text.slice(0, 800)}"
+    "PostgREST ${res.status} em ${path}: ${text.slice(0, 800)}"
    ],
    "params": [
     {
-     "name": "API",
-     "value": "\"https://api.supabase.com/v1/projects\""
+     "name": "STATUS_ABERTOS",
+     "value": "'in.(open,acknowledged,accepted_risk)'"
     }
    ],
-   "doc": "!/usr/bin/env node"
+   "rule_comments": [
+    "nao pode duplicar a mesma CVE todos os dias); alerta marcado como `fixed`",
+    "* Ids em lotes, para nao estourar o limite de tamanho de URL do PostgREST. */"
+   ],
+   "doc": "!/usr/bin/env node",
+   "calc_fns": [
+    {
+     "name": "validarAmbiente",
+     "params": "env = process.env",
+     "body": "const faltando = []; if (!env.GITHUB_REPOSITORY) faltando.push('GITHUB_REPOSITORY'); if (env.DRY_RUN !== '1') { if (!env.SUPABASE_URL) faltando.push('SUPABASE_URL'); if (!env.SUPABASE_SERVICE_ROLE_KEY) faltando.push('SUPABASE_SERVICE_ROLE_KEY'); } return faltando;"
+    },
+    {
+     "name": "calcularResolvidos",
+     "params": "existentesAbertos, numerosAbertos",
+     "body": "const abertos = new Set(numerosAbertos); return (existentesAbertos ?? []) .filter((linha) => { const meta = linha?.metadata ?? {}; if (meta.source && meta.source !== 'dependabot') return false; const numero = meta.alert_number; if (typeof numero !== 'number') return false; return !abertos.has(numero); }) .map((linha) => linha.id);"
+    }
+   ],
+   "uses_service_role": true
+  },
+  "scripts/sync-dependabot-findings.unit.mjs": {
+   "path": "scripts/sync-dependabot-findings.unit.mjs",
+   "lines": 114,
+   "uses_service_role": true
   },
   "scripts/template-link-coverage.ts": {
    "path": "scripts/template-link-coverage.ts",
@@ -216453,10 +216486,23 @@
   }
  },
  "git": {
-  "sha": "c76827e433e0b07321c44acaac99e3a4daec3d36",
+  "sha": "5491fd7c34e907df057418cb4fbdc911a3176da6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "5491fd7",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459)",
+    "files": [
+     ".github/workflows/guards.yml",
+     ".github/workflows/sync-vulnerabilities.yml",
+     "scripts/automation.config.json",
+     "scripts/sync-dependabot-findings.mjs",
+     "scripts/sync-dependabot-findings.unit.mjs"
+    ]
+   },
    {
     "sha": "c76827e",
     "date": "2026-12-12",
@@ -216764,23 +216810,16 @@
      "src/pages/SystemJobsPage.tsx",
      "src/test/janela-aviso.test.tsx"
     ]
-   },
-   {
-    "sha": "5c1d695",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(paginas): janela visivel e paginacao no orcamento e nas sessoes de agente (#425)",
-    "files": [
-     "src/pages/AgentSessionsPage.tsx",
-     "src/pages/BudgetsPage.tsx",
-     "src/test/paginacao-orcamento-sessoes.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/agentes/deploy.md",
     4
+   ],
+   [
+    ".github/workflows/guards.yml",
+    3
    ],
    [
     "package-lock.json",
@@ -216793,10 +216832,6 @@
    [
     ".impeccable/hook.cache.json",
     3
-   ],
-   [
-    ".github/workflows/guards.yml",
-    2
    ],
    [
     "package.json",
@@ -216819,8 +216854,20 @@
     2
    ],
    [
-    "src/pages/AgentSessionsPage.tsx",
-    2
+    ".github/workflows/sync-vulnerabilities.yml",
+    1
+   ],
+   [
+    "scripts/automation.config.json",
+    1
+   ],
+   [
+    "scripts/sync-dependabot-findings.mjs",
+    1
+   ],
+   [
+    "scripts/sync-dependabot-findings.unit.mjs",
+    1
    ],
    [
     "CONTRIBUTING.md",
@@ -216844,18 +216891,6 @@
    ],
    [
     "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md",
-    1
-   ],
-   [
-    "docs/qa/01-INVENTARIO.md",
-    1
-   ],
-   [
-    "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
-    1
-   ],
-   [
-    "eslint-plugins/nexus-design.js",
     1
    ]
   ]

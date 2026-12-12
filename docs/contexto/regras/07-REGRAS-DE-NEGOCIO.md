@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c76827e433` · branch `main` · 2026-12-12 12:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5491fd7c34` · branch `main` · 2026-12-12 13:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3823,7 +3823,7 @@ _nenhum item encontrado_
 | Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)} | `scripts/db-drift-check.mjs` |
 | PRICES_PER_1M nao encontrado em ai-provider.ts | `scripts/llm-price-table.mjs` |
 | nenhum preco extraido de PRICES_PER_1M | `scripts/llm-price-table.mjs` |
-| Management API ${res.status}: ${text.slice(0, 800)} | `scripts/sync-dependabot-findings.mjs` |
+| PostgREST ${res.status} em ${path}: ${text.slice(0, 800)} | `scripts/sync-dependabot-findings.mjs` |
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
 | Argumento desconhecido: ${arg} | `scripts/ci/a11y-button-name-ratchet.mjs` |
 | Valor ausente para ${arg}. | `scripts/ci/a11y-button-name-ratchet.mjs` |

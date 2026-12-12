@@ -693,11 +693,12 @@
   {
    "arquivo": "scripts/sync-dependabot-findings.mjs",
    "descricao": "* Sincroniza os alertas abertos do Dependabot para `vulnerability_findings`.",
-   "linhas": 147,
+   "linhas": 268,
    "env": [
+    "DRY_RUN",
     "GITHUB_REPOSITORY",
-    "PROJECT_REF",
-    "SUPABASE_ACCESS_TOKEN"
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
    ],
    "npm_scripts": [],
    "workflows": [
