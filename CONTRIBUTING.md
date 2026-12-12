@@ -39,6 +39,8 @@ Rebase em `develop` antes de abrir PR. Merge via **squash** com mensagem no padr
 
 Cobertura mínima de merge: **80% em `src/services` e `src/lib`**.
 
+O gate automático hoje é global: `vitest.config.ts` exige 42% lines, 39% functions, 36% branches e 40% statements. Os 80% por domínio são a meta de qualidade, não um limite que o CI reprova.
+
 ## 🔒 Reportando vulnerabilidades
 
 Não abra issue pública. Siga o processo descrito em [`SECURITY.md`](./SECURITY.md).

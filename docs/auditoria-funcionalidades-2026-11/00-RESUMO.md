@@ -1,5 +1,11 @@
 # Auditoria de funcionalidades planejadas × código real — resumo
 
+> **Retrato histórico — 2026-11-28, HEAD `f58e5b0`.** Os status desta auditoria foram medidos antes da
+> execução do plano `docs/qa/04-PLANO.md`. O estado atual de cada etapa está em
+> `docs/qa/05-PROGRESSO.md` (317 etapas marcadas; só a 002 — rotação de credencial — segue aberta por
+> depender do dono). Não reimplemente o que aparece como NÃO FEITA aqui sem conferir o código: boa parte
+> foi fechada depois desta medição.
+
 **Data:** 2026-11-28 · **Base:** `main` `f58e5b0` · **Método:** leitura estática do código (somente leitura).
 
 Foram extraídas dos documentos do repositório todas as funcionalidades, módulos e funções prometidas ou
