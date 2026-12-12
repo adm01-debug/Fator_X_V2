@@ -71,6 +71,16 @@ on:
       - 'vitest.config.ts'
       - 'postcss.config.js'
       - 'tailwind.config.ts'
+      # Mesmos padroes do gatilho de pull_request. Sem eles, um merge na main que toque
+      # apenas nestes arquivos (PR de Dependabot que mexe so em package*.json, PR de
+      # configuracao do TypeScript, ajuste do bundle-budget, rotina de inventario) nao
+      # roda os guards depois do merge: a regressao entra na main sem nenhuma validacao.
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - 'eslint.config.js'
+      - 'bundle-budget.json'
+      - 'inventario/**'
       - '*.md'
   workflow_dispatch:
 
