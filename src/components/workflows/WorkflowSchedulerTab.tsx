@@ -127,6 +127,10 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
         </div>
       </div>
 
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
+
       {schedules.length > 0 && (
         <div className="space-y-2">
           {schedules.map((s: CronSchedule) => {
@@ -136,9 +140,6 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             return (
               <div key={String(s.id)} className="nexus-card flex items-center gap-3">
 
-              {erroConsulta && (
-                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-              )}
                 <Calendar className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium text-foreground">{String(s.name || wf?.name || 'Workflow')}</p>
@@ -154,7 +155,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
         </div>
       )}
 
-      {schedules.length === 0 && (
+      {schedules.length === 0 && !erroConsulta && (
         <div className="text-center py-8 text-body-sm text-muted-foreground">Nenhum agendamento configurado.</div>
       )}
     </div>
