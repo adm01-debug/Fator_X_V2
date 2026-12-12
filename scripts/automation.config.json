@@ -30,7 +30,7 @@
       "files": ["scripts/sync-dependabot-findings.mjs"],
       "manual": ["node", "scripts/sync-dependabot-findings.mjs"],
       "triggers": ["manual"],
-      "reason": "Executado pelo workflow agendado .github/workflows/sync-vulnerabilities.yml (cron diario) e por dispatch manual. Depende de SUPABASE_ACCESS_TOKEN e GH_TOKEN, que so existem no runner."
+      "reason": "Executado pelo workflow agendado .github/workflows/sync-vulnerabilities.yml (cron diario) e por dispatch manual. Depende de SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e GH_TOKEN, que so existem no runner."
     },
     {
       "id": "core",
