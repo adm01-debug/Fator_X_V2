@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5491fd7c34e907df057418cb4fbdc911a3176da6",
+  "sha": "78170f22657a9dfa07795dc86c91653b5039d6b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 13:31 UTC",
-  "files_total": 2358,
-  "code_files": 2102,
-  "code_lines": 412585
+  "generated_at": "2026-12-12 15:34 UTC",
+  "files_total": 2359,
+  "code_files": 2103,
+  "code_lines": 412616
  },
  "version": "1.3.2",
- "facts_hash": "d24a1bf14685ca52",
+ "facts_hash": "27d16846b4eae48c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 831,
    ".tsx": 759,
-   ".sql": 418,
+   ".sql": 419,
    ".mjs": 82,
    ".js": 5,
    ".py": 5,
@@ -16500,10 +16500,10 @@
      },
      {
       "name": "agent_id",
-      "type": "string | null",
+      "type": "UUID",
       "fk": "",
       "generated": "",
-      "src": "src/integrations/supabase/types.ts"
+      "src": "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql"
      },
      {
       "name": "created_at",
@@ -51461,6 +51461,7 @@
    "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
    "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+   "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -67990,8 +67991,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 415,
-   "lines": 47453,
+   "files": 416,
+   "lines": 47484,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -216319,6 +216320,10 @@
    "lines": 79,
    "uses_service_role": true
   },
+  "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql": {
+   "path": "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
+   "lines": 31
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -216486,10 +216491,28 @@
   }
  },
  "git": {
-  "sha": "5491fd7c34e907df057418cb4fbdc911a3176da6",
+  "sha": "78170f22657a9dfa07795dc86c91653b5039d6b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "78170f2",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)",
+    "files": [
+     "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql"
+    ]
+   },
+   {
+    "sha": "57276c3",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "5491fd7",
     "date": "2026-12-12",
@@ -216782,40 +216805,16 @@
      "src/components/super-cerebro/notebook/SourcesPanel.tsx",
      "src/test/totais-reais-paineis.test.tsx"
     ]
-   },
-   {
-    "sha": "d0586f7",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(janela): fim do corte silencioso em idempotencia, bloqueios e snapshots forenses (#428)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/pages/ForensicSnapshotsPage.tsx",
-     "src/pages/WebhookEventsPage.tsx",
-     "src/test/janela-snapshots-forenses.test.tsx"
-    ]
-   },
-   {
-    "sha": "0f675b2",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(paginas): aviso de janela nos totais de LLM, jobs, A2A e replay (#427)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/shared/JanelaAviso.tsx",
-     "src/pages/A2APanelPage.tsx",
-     "src/pages/AgentSessionsPage.tsx",
-     "src/pages/LlmCostByCallerPage.tsx",
-     "src/pages/ReplayForkPage.tsx",
-     "src/pages/SystemJobsPage.tsx",
-     "src/test/janela-aviso.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/agentes/deploy.md",
     4
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    3
    ],
    [
     ".github/workflows/guards.yml",
@@ -216830,19 +216829,11 @@
     3
    ],
    [
-    ".impeccable/hook.cache.json",
-    3
-   ],
-   [
     "package.json",
     2
    ],
    [
     "bundle-budget.json",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
     2
    ],
    [
@@ -216852,6 +216843,10 @@
    [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
     2
+   ],
+   [
+    "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
+    1
    ],
    [
     ".github/workflows/sync-vulnerabilities.yml",

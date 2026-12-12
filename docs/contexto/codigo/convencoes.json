@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)",
+   "chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)",
    "fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459)",
    "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)",
-   "chore(docs): corrigir thresholds de cobertura obsoletos (#460)",
-   "chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)",
-   "docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)"
+   "chore(docs): corrigir thresholds de cobertura obsoletos (#460)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

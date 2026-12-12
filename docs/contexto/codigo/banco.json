@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 415,
+ "migrations": 416,
  "seeds": [],
  "avisos": [
   "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -38361,12 +38361,26 @@
      "default": null,
      "ref": null
     },
+    "agent_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "component_id": {
      "tipo": "uuid",
      "nn": false,
      "pk": false,
      "default": null,
      "ref": "sbom_components"
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
     },
     "cve_id": {
      "tipo": "text",
@@ -38377,6 +38391,13 @@
     },
     "cvss_score": {
      "tipo": "numeric(3,1)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "description": {
+     "tipo": "text",
      "nn": false,
      "pk": false,
      "default": null,
@@ -38403,7 +38424,28 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "metadata": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
     "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "package_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "package_version": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -38431,9 +38473,23 @@
      "default": null,
      "ref": null
     },
+    "sbom_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "severity": {
      "tipo": "text",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sla_deadline": {
+     "tipo": "timestamptz",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -38457,6 +38513,27 @@
      "nn": false,
      "pk": false,
      "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "version": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": "1",
      "ref": null
     },
     "workspace_id": {
@@ -38542,19 +38619,7 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "agent_id",
-     "created_at",
-     "description",
-     "metadata",
-     "package_name",
-     "package_version",
-     "sbom_id",
-     "sla_deadline",
-     "updated_at",
-     "user_id",
-     "version"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 1,
    "usada_em_edges": [],

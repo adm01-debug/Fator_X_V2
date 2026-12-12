@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5491fd7c34e907df057418cb4fbdc911a3176da6",
+  "commit": "78170f22657a9dfa07795dc86c91653b5039d6b5",
   "branch": "main",
-  "data_commit": "2026-12-12T10:20:54-03:00",
+  "data_commit": "2026-12-12T12:32:20-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "78170f2",
+    "data": "2026-12-12",
+    "assunto": "fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)"
+   },
+   {
+    "sha": "57276c3",
+    "data": "2026-12-12",
+    "assunto": "chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)"
+   },
    {
     "sha": "5491fd7",
     "data": "2026-12-12",
@@ -121,19 +131,9 @@
     "sha": "dabaee7",
     "data": "2026-12-09",
     "assunto": "docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)"
-   },
-   {
-    "sha": "dbcf034",
-    "data": "2026-12-09",
-    "assunto": "docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)"
-   },
-   {
-    "sha": "049afca",
-    "data": "2026-12-09",
-    "assunto": "docs(qa): fecha a revalidacao dos debitos e do verify_jwt das edges (#432)"
    }
   ],
-  "arquivos_mudados_7d": 651,
+  "arquivos_mudados_7d": 652,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2352,
+  "arquivos_total": 2353,
   "arquivos_codigo": 1685,
   "linhas_codigo": 364856,
   "rotas": 150,
@@ -326,7 +326,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 295,
-  "migrations": 415,
+  "migrations": 416,
   "cron_jobs": 42,
   "testes": 426,
   "workflows": 15,
@@ -1049,7 +1049,6 @@
    "vendor_documents",
    "vendors",
    "voice_sessions",
-   "vulnerability_findings",
    "webhook_delivery_logs",
    "whatsapp_webhook_events",
    "workflow_checkpoints",

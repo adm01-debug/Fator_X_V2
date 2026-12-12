@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5491fd7c34e907df057418cb4fbdc911a3176da6` (2026-12-12T10:20:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `78170f22657a9dfa07795dc86c91653b5039d6b5` (2026-12-12T12:32:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1592), SQL (418), Markdown (154), JavaScript (89), JSON (33), YAML (21), Shell (10), Python (5)
+- linguagens: TypeScript (1592), SQL (419), Markdown (154), JavaScript (89), JSON (33), YAML (21), Shell (10), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2352 |
+| arquivos_total | 2353 |
 | arquivos_codigo | 1685 |
 | linhas_codigo | 364856 |
 | rotas | 150 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 76 |
 | edge_functions | 88 |
 | tabelas | 295 |
-| migrations | 415 |
+| migrations | 416 |
 | cron_jobs | 42 |
 | testes | 426 |
 | workflows | 15 |
@@ -426,7 +426,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 2 — ex.: agent_traces_v2_2026_12, agent_traces_v2_2027_01
 - tabelas_usadas_sem_definicao: 0
-- tabelas_com_drift_migration_vs_types: 198 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
+- tabelas_com_drift_migration_vs_types: 197 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
 - rpcs_sem_definicao: 1 — ex.: exec_sql
 - componentes_orfaos: 19 — ex.: src/components/agents/detail/SLOPanel.tsx, src/components/agents/wizard/WizardStepComponents.tsx, src/components/shared/LoadingSpinner.tsx
 - componentes_com_nome_duplicado: 5 — ex.: CommandPalette, EmptyState, SliderField
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17487 nós · 44518 arestas · 1522 comunidades · grafo do commit `5491fd7c`
-- comunidades maiores: sonner (288), card.tsx (239), agentTypes.ts (232), react (231), badge.tsx (225), getCorsHeaders (219), App.tsx (179), Onda 4 — Funcionalidades incompletas (142), ref_node_fs (136), agentService.ts (133), BCPPage.tsx (127), fetchWithTimeout (124)
+- 17490 nós · 44522 arestas · 1502 comunidades · grafo do commit `78170f22`
+- comunidades maiores: Button (318), App.tsx (283), badge.tsx (281), react (256), mod.ts (239), lucide-react (182), ref_node_fs (158), QuickCreateWizard.tsx (158), templateSkillLinkService.ts (148), vitest (135), 12. `_shared/` — 30 arquivos, papel e quem REALMENTE usa (125), cn (122)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), useCerebroStore (src/stores/cerebroStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -446,8 +446,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (22)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - package.json (18)
-- src/integrations/supabase/types.ts (18)
-- docs/qa/05-PROGRESSO.md (15)
+- src/integrations/supabase/types.ts (17)
+- docs/qa/05-PROGRESSO.md (16)
 - .github/workflows/guards.yml (13)
 - supabase/functions/llm-gateway/index.ts (11)
 - .github/workflows/ci.yml (10)
@@ -589,6 +589,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-12 `78170f2` fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)
+- 2026-12-12 `57276c3` chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)
 - 2026-12-12 `5491fd7` fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459
 - 2026-12-12 `c76827e` infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)
 - 2026-12-12 `969f7bb` chore(docs): corrigir thresholds de cobertura obsoletos (#460)
@@ -602,8 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `43b93e3` fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)
 - 2026-12-11 `4ccd2f0` chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)
 - 2026-12-10 `65b41fe` fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)
-- 2026-12-10 `84e7203` fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)
-- 2026-12-10 `28f722e` fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
