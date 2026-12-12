@@ -353,7 +353,7 @@
 ## 🏗️ Stack Técnico
 
 ```
-Frontend:  React 18 + TypeScript + Vite 5 + Tailwind + Shadcn/UI + Zustand
+Frontend:  React 18 + TypeScript + Vite 8 (Rolldown) + Tailwind + Shadcn/UI + Zustand
 Backend:   Supabase (PostgreSQL + Edge Functions Deno + RLS)
 AI:        Lovable AI Gateway (Gemini 2.5/3.x, GPT-5.x)
 Auth:      Supabase Auth + 2FA TOTP + HIBP + Google OAuth

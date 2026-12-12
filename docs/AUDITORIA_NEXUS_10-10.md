@@ -12,7 +12,7 @@
 | Item | Valor |
 |------|-------|
 | Repositório | `dev-server` (Lovable workspace, branch `main`) |
-| Stack Frontend | React 18 + Vite 5 + TypeScript 5 (strict) + Tailwind v3 + shadcn/ui |
+| Stack Frontend | React 18 + Vite 8 (Rolldown) + TypeScript 5 (strict) + Tailwind v3 + shadcn/ui |
 | Stack Backend | Supabase Cloud (Postgres 15) + 66 Edge Functions (Deno) |
 | Integrações | Lovable AI Gateway, Bitrix24, n8n, OpenAI/Anthropic/Google via Gateway, MCP, A2A, Sentry |
 | Ambientes | Test (sandbox preview) + Live (publicação) |
