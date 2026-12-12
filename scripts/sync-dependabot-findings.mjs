@@ -170,11 +170,6 @@ async function main() {
   const alertas = readAlerts();
   console.log(`Alertas abertos no GitHub: ${alertas.length}`);
 
-  if (alertas.length === 0) {
-    console.log('Nada a sincronizar.');
-    return;
-  }
-
   const linhas = alertas.map(mapearAlerta);
 
   if (dryRun) {
@@ -203,38 +198,40 @@ async function main() {
   const novos = filtrarNovos(linhas, new Set(existentes.map((e) => e.cve_id)));
   console.log(`Novos para gravar: ${novos.length} de ${linhas.length}`);
 
+  // A reconciliacao roda mesmo quando nao ha nada para inserir: e exatamente o caso
+  // "todos os alertas foram corrigidos", em que a tela precisa parar de mostrar
+  // findings que o GitHub ja fechou.
   if (novos.length === 0) {
     console.log('Todos os alertas abertos ja estao registrados.');
-    return;
-  }
-
-  const [snapshot] = await restRequest('sbom_snapshots?select=id', {
-    method: 'POST',
-    headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({
-      workspace_id: workspaceId,
-      name: `Dependabot ${new Date().toISOString().slice(0, 10)}`,
-      format: 'cyclonedx',
-      source: 'dependabot',
-      total_components: novos.length,
-      generated_by: ownerId,
-    }),
-  });
-  console.log(`Snapshot ${snapshot.id} criado (workspace ${workspaceId})`);
-
-  await restRequest('vulnerability_findings', {
-    method: 'POST',
-    headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify(
-      novos.map((linha) => ({
-        ...linha,
+  } else {
+    const [snapshot] = await restRequest('sbom_snapshots?select=id', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
         workspace_id: workspaceId,
-        snapshot_id: snapshot.id,
-        status: 'open',
-        discovered_at: new Date().toISOString(),
-      })),
-    ),
-  });
+        name: `Dependabot ${new Date().toISOString().slice(0, 10)}`,
+        format: 'cyclonedx',
+        source: 'dependabot',
+        total_components: novos.length,
+        generated_by: ownerId,
+      }),
+    });
+    console.log(`Snapshot ${snapshot.id} criado (workspace ${workspaceId})`);
+
+    await restRequest('vulnerability_findings', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(
+        novos.map((linha) => ({
+          ...linha,
+          workspace_id: workspaceId,
+          snapshot_id: snapshot.id,
+          status: 'open',
+          discovered_at: new Date().toISOString(),
+        })),
+      ),
+    });
+  }
 
   const numerosAbertos = linhas.map((linha) => linha.metadata.alert_number);
   const existentesAbertos = await restRequest(
