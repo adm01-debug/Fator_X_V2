@@ -20,22 +20,22 @@
 
 ### Front (Next.js)
 
-- 141 páginas em `src/pages` (linha de base histórica `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md` = 40 — o produto cresceu ~3.5x).
+- 139 paginas em `src/pages` (medido em 12/12/2026; linha de base histórica `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md` = 40 — o produto cresceu ~3.5x).
 - Tipos TipTap alinhados (PR #74).
 
 ### Edge functions
 
-- 87 edge functions deployáveis em `supabase/functions`.
+- 88 edge functions deployaveis em `supabase/functions` (medido em 12/12/2026).
 - Pipeline de deploy funcional; integrações com llm-gateway (fallback DeepSeek/OpenRouter).
 
 ### Banco de dados (Supabase)
 
-- 225 tabelas; 329 migrations no repo = 329 aplicadas no banco (drift 0, `last_v=20260905140000`).
+- 225 tabelas (numero de 05/09/2026, **nao remedido**: sem credencial de banco valida em 12/12/2026); **416** migrations no repo (medido em 12/12/2026). A identidade "416 no repo = 416 aplicadas" **nao pode ser afirmada** com o `last_v=20260905140000` que consta aqui: esse valor e de 05/09 e e anterior a 87 migrations do proprio repo.
 - RLS: 218 tabelas com RLS habilitado; 20 sem policy (deny-by-default por grants `anon`/`authenticated` explícitos — decisão do dono se client-exposed).
 
 ### Workflows/integrações
 
-- 7 workflows em `.github/workflows`.
+- 15 workflows em `.github/workflows` (medido em 12/12/2026; o numero 7 era de antes das ondas de CI).
 - Integrações Slack, Vercel (alias `fator-x-v2.vercel.app` → HTTP 200), Supabase.
 
 ## 3. Estado dos itens de prontidão
