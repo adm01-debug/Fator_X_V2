@@ -17,8 +17,12 @@ on:
         options: ['true', 'false']
       confirm:
         description: 'Para aplicar de verdade, digite: APLICAR'
-        required: true
-        default: ''
+        # required:false + default utilizavel. Com required:true e default
+        # vazio o GitHub recusa o dispatch sem -f confirm=... (HTTP 422
+        # "Required input 'confirm' not provided"), entao nem a simulacao
+        # (dry_run=true, que nao exige confirmacao) podia ser disparada.
+        required: false
+        default: 'NAO'
         type: string
 
 permissions:
@@ -34,7 +38,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      # `supabase link` e `supabase migration list` falam com api.supabase.com
+      # (Management API) e dependem do SUPABASE_ACCESS_TOKEN. Esse token nao
+      # tem privilegio de admin no projeto: toda chamada responde 403 ("Your
+      # account does not have the necessary privileges to access this
+      # endpoint") e o job morria antes de aplicar qualquer migration -- foi o
+      # que aconteceu no run 48993925247, com a migration 20261212090000
+      # pendente. `db push --db-url` conecta direto no Postgres (string de
+      # conexao do pooler) e nao usa Management API.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       PROJECT_REF: qdlnzopxrlsoljcrcmzv
     steps:
       - uses: actions/checkout@v7.0.1
@@ -47,8 +59,8 @@ jobs:
 
       - name: Guarda de autorizacao
         run: |
-          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
-            echo "::error::SUPABASE_ACCESS_TOKEN ausente - sem ele nao da para falar com o Supabase."
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Secreto SUPABASE_DB_URL ausente. Cadastre a string de conexao do banco em Settings > Secrets and variables > Actions: Supabase > Project Settings > Database > Connection string > Session pooler (porta 5432, usuario postgres.<ref>, com a senha do banco). Nao use a aba Direct connection: db.<ref>.supabase.co so publica registro AAAA (IPv6) e os runners do GitHub sao IPv4-only. Sem ela o db push nao consegue conectar (o SUPABASE_ACCESS_TOKEN nao tem privilegio de admin e responde 403)."
             exit 1
           fi
           if [ "${{ inputs.dry_run }}" = "false" ] && [ "${{ inputs.confirm }}" != "APLICAR" ]; then
@@ -56,15 +68,12 @@ jobs:
             exit 1
           fi
 
-      - name: Link do projeto
-        run: npx --yes supabase@2 link --project-ref "$PROJECT_REF"
-
       - name: Migrations pendentes
-        run: npx --yes supabase@2 migration list
+        run: npx --yes supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --dry-run
 
       - name: Aplicar
         if: ${{ inputs.dry_run == 'false' }}
-        run: npx --yes supabase@2 db push --project-ref "$PROJECT_REF" --include-all --yes
+        run: npx --yes supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --yes
 
       # dry_run=true e simulacao. Sem este aviso o job terminava verde e dava
       # a impressao de que a migration tinha sido aplicada -- foi assim que
