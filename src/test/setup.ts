@@ -1,6 +1,6 @@
-import "@testing-library/jest-dom";
-import { afterEach, vi } from "vitest";
-import { cleanup } from "@testing-library/react";
+import '@testing-library/jest-dom/vitest';
+import { afterEach, vi } from 'vitest';
+import { cleanup } from '@testing-library/react';
 
 // Global per-test hygiene (QA fix — system-testing-qa):
 //  - cleanup(): unmount every rendered tree so repeated render() calls don't
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-Object.defineProperty(window, "matchMedia", {
+Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({
     matches: false,
@@ -29,6 +29,6 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 // jsdom does not implement scrollIntoView; some Radix/cmdk components call it.
-if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
+if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }

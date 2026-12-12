@@ -51,7 +51,12 @@ async function verify(token: string): Promise<Record<string, unknown> | null> {
   const [bodyPart, sigPart] = token.split('.');
   if (!bodyPart || !sigPart) return null;
   const bodyBytes = b64urlDecode(bodyPart);
-  const valid = await crypto.subtle.verify('HMAC', await key(), b64urlDecode(sigPart), bodyBytes);
+  const valid = await crypto.subtle.verify(
+    'HMAC',
+    await key(),
+    b64urlDecode(sigPart) as unknown as BufferSource,
+    bodyBytes as unknown as BufferSource,
+  );
   if (!valid) return null;
   const parsed = JSON.parse(new TextDecoder().decode(bodyBytes));
   if (!parsed?.workspace_id || typeof parsed.exp !== 'number') return null;
