@@ -46,6 +46,21 @@ test('alerta sem severidade conhecida nao vira linha invalida silenciosa', () =>
   assert.equal(mapearAlerta(semSeveridade).severity, null);
 });
 
+test('severidade do GitHub e traduzida para o vocabulario da tabela', () => {
+  const moderada = structuredClone(alerta);
+  moderada.security_advisory.severity = 'moderate';
+  assert.equal(mapearAlerta(moderada).severity, 'medium');
+  const alta = structuredClone(alerta);
+  alta.security_advisory.severity = 'high';
+  assert.equal(mapearAlerta(alta).severity, 'high');
+  const critica = structuredClone(alerta);
+  critica.security_advisory.severity = 'critical';
+  assert.equal(mapearAlerta(critica).severity, 'critical');
+  const desconhecida = structuredClone(alerta);
+  desconhecida.security_advisory.severity = 'unknown';
+  assert.equal(mapearAlerta(desconhecida).severity, null);
+});
+
 test('filtrarNovos remove CVE ja registrada e duplicata do proprio payload', () => {
   const linhas = [mapearAlerta(alerta), mapearAlerta({ ...alerta, number: 43 })];
   assert.equal(filtrarNovos(linhas, new Set()).length, 1);
