@@ -60,7 +60,7 @@ jobs:
       - name: Guarda de autorizacao
         run: |
           if [ -z "${SUPABASE_DB_URL:-}" ]; then
-            echo "::error::Secreto SUPABASE_DB_URL ausente. Cadastre a string de conexao do banco (Supabase > Project Settings > Database > Connection string > URI, com a senha do banco) em Settings > Secrets and variables > Actions. Sem ela o db push nao consegue conectar (o SUPABASE_ACCESS_TOKEN nao tem privilegio de admin e responde 403)."
+            echo "::error::Secreto SUPABASE_DB_URL ausente. Cadastre a string de conexao do banco em Settings > Secrets and variables > Actions: Supabase > Project Settings > Database > Connection string > Session pooler (porta 5432, usuario postgres.<ref>, com a senha do banco). Nao use a aba Direct connection: db.<ref>.supabase.co so publica registro AAAA (IPv6) e os runners do GitHub sao IPv4-only. Sem ela o db push nao consegue conectar (o SUPABASE_ACCESS_TOKEN nao tem privilegio de admin e responde 403)."
             exit 1
           fi
           if [ "${{ inputs.dry_run }}" = "false" ] && [ "${{ inputs.confirm }}" != "APLICAR" ]; then
