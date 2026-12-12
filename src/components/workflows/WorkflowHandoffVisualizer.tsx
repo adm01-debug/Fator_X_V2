@@ -15,7 +15,7 @@ export function WorkflowHandoffVisualizer() {
   const recarregar = refetch;
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
-  if (handoffs.length === 0) return <div className="text-center py-12 text-body-sm text-muted-foreground">Nenhuma transferência entre agentes registrada.</div>;
+  if (handoffs.length === 0 && !erroConsulta) return <div className="text-center py-12 text-body-sm text-muted-foreground">Nenhuma transferência entre agentes registrada.</div>;
 
   const statusColors: Record<string, string> = {
     pending: 'text-nexus-amber border-nexus-amber/20 bg-nexus-amber/5',
@@ -40,15 +40,16 @@ export function WorkflowHandoffVisualizer() {
         </Badge>
       </div>
 
+      {erroConsulta && (
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      )}
+
       <div className="grid gap-4">
         {handoffs.map((handoff: HandoffRecord) => {
           const h = handoff;
           return (
             <Card key={h.id} className="nexus-card border-border/40 hover:border-primary/30 transition-all overflow-hidden">
 
-            {erroConsulta && (
-              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-            )}
               <CardContent className="p-0">
                 <div className="flex flex-col md:flex-row items-stretch">
                   {/* Source */}
