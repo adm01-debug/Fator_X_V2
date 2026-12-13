@@ -845,4 +845,20 @@ laudo de branches de 05/12 continua válido; esta passagem acrescenta a prova po
 | 002 | Rotacionar `service_role` e a senha do banco de produção | exige o dono: a senha é dele, e a rotação derruba quem usa a credencial atual |
 | 004 | Visibilidade do repositório e proteções de segredo | passo 2 já executado em 10/12; o restante é decisão de produto (repositório público) |
 
+## Varredura de trabalho parcial em 2026-12-13 (o que o codigo acusa e nao esta no plano)
+
+Depois de fechar as 300 etapas, resta varrer o que o proprio codigo declara como incompleto. Foram achadas
+quatro declaracoes explicitas de "falta algo aqui", cada uma com o motivo tecnico e o dono da decisao:
+
+| Declaracao no codigo | O que falta de verdade | Bloqueio |
+|---|---|---|
+| `src/pages/SLODashboard.tsx:2328-2335` ? botao `Tool failures` desabilitado, `title` diz "requer extensao do RPC get_slo_summary" | `agent_traces` **nao tem** coluna de ferramenta: `20260330000001_schema_baseline.sql:27` mais os `ALTER TABLE ... ADD COLUMN` (agent_id, session_id, model, provider, cost_usd, guardrails_triggered, pii_detected, injection_detected, faithfulness_score, latency_breakdown) e nenhuma `tool_*`. `20260417194852_...sql:30` agrega so `level`/`latency_ms`/`cost_usd`/`tokens_used` | exige instrumentar a chamada de ferramenta no `llm-gateway` **e** coluna nova (DDL) |
+| `docs/pendencias/_ordem.md` item 17 ? view `edge_function_slo` | Nenhuma tabela de invocacao/latencia de edge existe: 0 refs a `edge_invocations`/`edge_metrics` em `supabase/` e `src/`. O dashboard que leria isso ja existe (`SLODashboard`), mas le `get_slo_summary` de `agent_traces` | exige tabela de telemetria de edge (DDL) |
+| `src/pages/SLODashboard.tsx:128` e `:2368-2374` ? tipos de falha "aproximados por bucket" | O RPC devolve agregado por hora; nao ha trace individual na resposta | mesma causa da primeira linha |
+| Portabilidade LGPD | Export sai em JSON (`src/components/lgpd/PrivacyRightsPanel.tsx:53` chama `exportMyData()`, `src/services/lgpdService.ts:58-65` chama `lgpd-manager` `export_data`) e **nao em ZIP**; `grep zip` em `src/components/lgpd` e `src/services/lgpd*` = 0 | decisao de produto: JSON atende a portabilidade da LGPD art. 18, ZIP era o formato escrito no plano |
+
+**Conclusao desta varredura:** os tres primeiros itens sao a **mesma** pendencia estrutural (telemetria por
+trace e por invocacao de edge) e dependem de DDL; o item 4 e decisao de produto. Nenhum deles e codigo de
+aplicacao esquecido ? o que sobrou do trabalho dos agentes anteriores neste repositorio e credencial,
+decisao e migration, nao componente pela metade.
 As demais 298 etapas têm marcação `[x]` neste arquivo, incluindo as 303–305 que nasceram depois do plano original. Ou seja: **não existe etapa de plano pendente que o agente possa executar sozinho**. O que ainda falta no projeto é credencial e decisão, não código.
