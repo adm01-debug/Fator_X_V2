@@ -782,6 +782,15 @@ do GitHub. As **4 restantes** eram do alerta 25, que não consta em nenhum dos t
 Dependabot) → `fixed` com `notes` explicando e `resolved_at` nulo, porque a data de correção é desconhecida.
 Estado final medido: **166 `fixed`, 0 `open`** (`content-range: */0` em `status=eq.open`).
 
-A correção **permanente** está na PR #459 (`filtrarNovos` para não duplicar, tradução `moderate→medium` que
-o `CHECK` de severidade recusava, e `calcularResolvidos` para fechar findings cujo alerta saiu de `open`),
-aguardando merge por tocar `.github/workflows/**`.
+A correção **permanente** foi mergeada em 12/12/2026: **#459** (`026c79ee7` — `filtrarNovos` para não
+duplicar, tradução `moderate→medium` que o `CHECK` de severidade recusava, e `calcularResolvidos` para
+fechar findings cujo alerta saiu de `open`) e **#461** (`18eb00fca` — a tela passou a contar o estado real).
+A migration que completa as colunas de `vulnerability_findings` veio na **#463** (`99968634c`) e o deploy de
+migrations na **#465** (`22571a05c`).
+
+**Falta a medição pós-merge.** Os segredos do sincronizador (`DEPENDABOT_TOKEN`,
+`SUPABASE_SERVICE_ROLE_KEY`) só existem no runner, então ninguém consegue prever o resultado de fora.
+A prova é conferir que `status=eq.open` volta `content-range: */0` com os `fixed` crescendo por data real.
+Esse run acontece sozinho: `.github/workflows/sync-vulnerabilities.yml` é agendado (`cron: 17 5 * * *`,
+05:17 UTC = 02:17 BRT); `workflow_dispatch` só antecipa. Enquanto o primeiro run pós-merge não terminar,
+o número desta seção é o da reconciliação manual, não o do sincronizador.
