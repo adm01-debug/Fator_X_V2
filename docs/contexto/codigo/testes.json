@@ -2488,11 +2488,11 @@
   {
    "arquivo": "src/test/rbac-service.test.ts",
    "tipo": "unit",
-   "linhas": 38,
+   "linhas": 112,
    "testa": [
     "src/services/rbacService.ts"
    ],
-   "casos": 7
+   "casos": 11
   },
   {
    "arquivo": "src/test/real-time-cost-stream.test.tsx",

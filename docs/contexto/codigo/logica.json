@@ -8295,7 +8295,7 @@
     "removeRole"
    ],
    "export_default": null,
-   "linhas": 252,
+   "linhas": 256,
    "tabelas": [
     "permissions",
     "role_permissions",

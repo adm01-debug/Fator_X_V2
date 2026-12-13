@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `37d5af9515` · branch `main` · 2026-12-13 09:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fca9e0d109` · branch `main` · 2026-12-13 14:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4155,7 +4155,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4052 testes em 381 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4057 testes em 381 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4248,6 +4248,7 @@ _nenhum item encontrado_
 | `src/test/credential-vault.test.ts` | 13 | credentialVaultService - credenciais no Vault do servidor · devolve uma referencia do Vault e nao o segredo · faz round-trip de credencial aninhada · usa a RPC do servidor em vez de cifrar no navegador … |
 | `src/test/datahub-service.test.ts` | 13 | datahubService — guard de sessão e envelope · queryEntity aborta sem sessão e NÃO dispara requisição alguma · getEntityDetail também aborta sem sessão · queryEntity envia Bearer da sessão e o envelope de ação esperado … |
 | `src/test/rag-pipeline-service.test.ts` | 13 | ragPipelineService — invokers · embedTexts envia provider, dimensão e task de retrieval · rerankDocuments envia top_k e modelo · erros de embed e rerank viram exceção rotulada … |
+| `src/test/rbac-service.test.ts` | 13 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
 | `src/test/signedUrlCache-cobertura.test.ts` | 13 | getCachedSignedUrl · busca no Storage e devolve a URL na primeira chamada · serve do cache na segunda chamada sem tocar o Storage · coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao … |
 | `src/test/skill-demand-department-provenance.test.ts` | 13 | normalizeDepartmentConfidence · aceita numeric vindo como string do PostgREST · degrada valores inválidos para 0 em vez de propagar NaN · satura fora da faixa [0,1] … |
 | `src/test/skill-demand.test.ts` | 13 | classifyDemand · particiona o eixo numérico sem sobreposição · degrada entradas inválidas para zero · buildSkillDemandRows — 400 cenários simulados … |
@@ -4318,7 +4319,6 @@ _nenhum item encontrado_
 | `src/test/llm-pricing-sem-tabela-local.test.ts` | 8 | etapa 125 — preco da IA tem fonte unica · nao exporta mais a tabela de precos local · catálogo nao carrega preco nenhum (preco vem de model_pricing) · modelo desconhecido devolve null em vez de inventar outro modelo … |
 | `src/test/metric-card.test.tsx` | 8 | MetricCard · renders title and value · renders string value · renders subtitle when provided … |
 | `src/test/rbac-route-permissions.test.tsx` | 8 | RBAC -- mapa rota -> permissao · o App.tsx continua tendo as 150 rotas de referencia · cada rota guardada exige exatamente a permissao do mapa (e vice-versa) · rota sem guarda so passa se estiver na lista consciente … |
-| `src/test/rbac-service.test.ts` | 8 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
 | `src/test/registro-a2a-status.test.tsx` | 8 | A2ARegistry — erro e vazio deixam de parecer  · mostra o erro da consulta, com botão de tentar de novo · lista vazia diz que é vazia, e explica qual status aparece · com agente, lista o agente … |
 | `src/test/sanitize-documento.test.ts` | 8 | sanitização de documento convertido (etapa 295) · preserva a imagem embutida que o mammoth gera (data: em img/src) · data: em href é removido (vetor de navegação, não de imagem) · bloqueia <%s> (o perfil genérico liberava) … |
 | `src/test/searchDsl.test.ts` | 8 | searchDsl · faz match por termo livre insensível a acento · filtra por tag · nega filtros com prefixo - … |
@@ -4951,4 +4951,4 @@ _nenhum item encontrado_
 | achata 1 nível apenas | `src/services/basesService.ts` |
 | Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes). | `src/services/billingService.ts` |
 | Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
-| … +313 linhas — lista completa em `context.json` | |
+| … +314 linhas — lista completa em `context.json` | |

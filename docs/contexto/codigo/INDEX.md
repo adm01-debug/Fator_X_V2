@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `37d5af95158e33cc89a5025280d4585e38570695` (2026-12-13T05:39:48-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fca9e0d109f4fc6621d6f77b0c9e6a1221257c48` (2026-12-13T11:33:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2347 |
 | arquivos_codigo | 1679 |
-| linhas_codigo | 363963 |
+| linhas_codigo | 364041 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,13 +436,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17470 nós · 44450 arestas · 1532 comunidades · grafo do commit `37d5af95`
+- 17470 nós · 44453 arestas · 1533 comunidades · grafo do commit `fca9e0d1`
 - comunidades maiores: card.tsx (274), select.tsx (253), getCorsHeaders (230), react (216), badge.tsx (198), authenticateRequest (168), App.tsx (168), Button (159), ref_node_fs (153), cn (145), VendorsPage.tsx (128), fetchWithTimeout (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (60)
+- supabase/deployment-manifest.json (59)
 - package-lock.json (22)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
 - docs/qa/05-PROGRESSO.md (18)
@@ -452,7 +452,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/ci.yml (11)
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
-- supabase/functions/llm-gateway/index.ts (10)
+- supabase/functions/llm-gateway/index.ts (9)
 - AGENTS.md (8)
 - docs/agentes/deploy.md (7)
 - src/components/layout/AppSidebar.tsx (7)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-13 `fca9e0d` fix(rbac): propagar erro de consulta em getUserPermissions (#474)
 - 2026-12-13 `37d5af9` fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)
 - 2026-12-13 `ac6d68b` fix(ui): mostrar o aviso de erro da consulta uma vez, fora do laco (#471)
 - 2026-12-13 `cc9550f` chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `5491fd7` fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459
 - 2026-12-12 `c76827e` infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)
 - 2026-12-12 `969f7bb` chore(docs): corrigir thresholds de cobertura obsoletos (#460)
-- 2026-12-12 `41cd0af` chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

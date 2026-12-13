@@ -4,11 +4,11 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "37d5af95158e33cc89a5025280d4585e38570695",
+ "commit_do_grafo": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
  "grafo_atual": true,
  "nos": 17470,
- "arestas": 44450,
- "comunidades_total": 1532,
+ "arestas": 44453,
+ "comunidades_total": 1533,
  "relacoes": {
   "calls": 5009,
   "cites": 27,
@@ -16,8 +16,8 @@
   "defines": 13,
   "dynamic_import": 287,
   "extends": 5,
-  "imports": 11413,
-  "imports_from": 8893,
+  "imports": 11415,
+  "imports_from": 8894,
   "indexes": 672,
   "indirect_call": 219,
   "inherits": 24,
@@ -29,7 +29,7 @@
   "triggers": 129
  },
  "origem": {
-  "EXTRACTED": 41810,
+  "EXTRACTED": 41813,
   "INFERRED": 2640
  },
  "comunidades": [
@@ -795,7 +795,7 @@
   {
    "id": 47,
    "nome": "useAuth",
-   "nos": 60,
+   "nos": 59,
    "callables": 16,
    "arquivos": 12,
    "exemplos_arquivos": [
@@ -1035,6 +1035,23 @@
   },
   {
    "id": 62,
+   "nome": "useRBAC",
+   "nos": 51,
+   "callables": 23,
+   "arquivos": 15,
+   "exemplos_arquivos": [
+    "docs/adr/007-papel-fonte-unica.md",
+    "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md",
+    "docs/qa/01-INVENTARIO.md",
+    "docs/qa/03-ACHADOS.md",
+    "docs/qa/04-PLANO.md",
+    "docs/qa/06-REVALIDACAO.md",
+    "src/components/dialogs/InviteMemberDialog.tsx",
+    "src/components/rbac/AccessControl.tsx"
+   ]
+  },
+  {
+   "id": 63,
    "nome": "3) IMPLEMENTADO (verificado no código)",
    "nos": 51,
    "callables": 34,
@@ -1051,7 +1068,7 @@
    ]
   },
   {
-   "id": 63,
+   "id": 64,
    "nome": "smart-model-router/index.ts",
    "nos": 51,
    "callables": 9,
@@ -1067,7 +1084,7 @@
    ]
   },
   {
-   "id": 64,
+   "id": 65,
    "nome": "observability.ts",
    "nos": 51,
    "callables": 34,
@@ -1084,7 +1101,7 @@
    ]
   },
   {
-   "id": 65,
+   "id": 66,
    "nome": "ref_node_url",
    "nos": 51,
    "callables": 22,
@@ -1101,7 +1118,7 @@
    ]
   },
   {
-   "id": 66,
+   "id": 67,
    "nome": "🤖 Agentes a Implementar — Fator X / Promo Brindes",
    "nos": 49,
    "callables": 0,
@@ -1111,7 +1128,7 @@
    ]
   },
   {
-   "id": 67,
+   "id": 68,
    "nome": "🔍 FASE 1 — ANÁLISE DAS 22 DIMENSÕES",
    "nos": 49,
    "callables": 16,
@@ -1128,7 +1145,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 69,
    "nome": "20260405220001_automation_services.sql",
    "nos": 49,
    "callables": 0,
@@ -1138,7 +1155,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 70,
    "nome": "🕳️ Funcionalidades sem Interface Visual Completa",
    "nos": 48,
    "callables": 0,
@@ -1151,7 +1168,7 @@
    ]
   },
   {
-   "id": 70,
+   "id": 71,
    "nome": "CAUSA RAIZ E — \"a operação falha e o sistema diz que deu certo\"",
    "nos": 48,
    "callables": 8,
@@ -1168,7 +1185,7 @@
    ]
   },
   {
-   "id": 71,
+   "id": 72,
    "nome": "12. Banco de dados (migrations, RLS, índices, funções, cron, storage)",
    "nos": 48,
    "callables": 0,
@@ -1178,7 +1195,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 73,
    "nome": "tracing.ts",
    "nos": 48,
    "callables": 41,
@@ -1194,7 +1211,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 74,
    "nome": "AgentVersioningPage.tsx",
    "nos": 48,
    "callables": 37,
@@ -1211,7 +1228,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 75,
    "nome": "🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades",
    "nos": 47,
    "callables": 8,
@@ -1228,7 +1245,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 76,
    "nome": "agentChangelog.ts",
    "nos": 47,
    "callables": 38,
@@ -1245,30 +1262,13 @@
    ]
   },
   {
-   "id": 76,
+   "id": 77,
    "nome": "snapshot.py",
    "nos": 46,
    "callables": 34,
    "arquivos": 1,
    "exemplos_arquivos": [
     "scripts/supabase_snapshot/snapshot.py"
-   ]
-  },
-  {
-   "id": 77,
-   "nome": "useRBAC",
-   "nos": 46,
-   "callables": 16,
-   "arquivos": 15,
-   "exemplos_arquivos": [
-    "docs/adr/005-rbac-client-side.md",
-    "docs/adr/007-papel-fonte-unica.md",
-    "docs/auditoria-funcionalidades-2026-11/07-seguranca-compliance.md",
-    "docs/qa/01-INVENTARIO.md",
-    "docs/qa/03-ACHADOS.md",
-    "docs/qa/04-PLANO.md",
-    "docs/qa/06-REVALIDACAO.md",
-    "src/components/dialogs/InviteMemberDialog.tsx"
    ]
   },
   {
@@ -2211,9 +2211,9 @@
   "docs/adr/002-a2a-protocol.md": "adr/README.md",
   "docs/adr/003-edge-functions-architecture.md": "adr/README.md",
   "docs/adr/004-dynamic-table-access.md": "fromTable",
-  "docs/adr/005-rbac-client-side.md": "useRBAC",
+  "docs/adr/005-rbac-client-side.md": "ADR-005: Client-Side RBAC with Server-Side RLS",
   "docs/adr/006-dual-client-architecture.md": "adr/README.md",
-  "docs/adr/007-papel-fonte-unica.md": "adr/README.md",
+  "docs/adr/007-papel-fonte-unica.md": "teamsService.ts",
   "docs/adr/008-marketplace-em-simulacao.md": "ADR-008 — O marketplace vende em simulação e declara isso na tela",
   "docs/adr/009-middleware-pipeline-desligado.md": "ADR-009 — O `middlewarePipelineService` fica desligado, com o código preservado",
   "docs/adr/README.md": "adr/README.md",
@@ -2740,9 +2740,9 @@
   "src/components/orchestration/NodeConfigPanel.tsx": "select.tsx",
   "src/components/prompts/CreateExperimentDialog.tsx": "react",
   "src/components/prompts/PromptDiff.tsx": "select.tsx",
-  "src/components/rbac/AccessControl.tsx": "rbacService.ts",
+  "src/components/rbac/AccessControl.tsx": "useRBAC",
   "src/components/rbac/DangerousActionDialog.tsx": "select.tsx",
-  "src/components/rbac/ProtectedRoute.tsx": "rbacService.ts",
+  "src/components/rbac/ProtectedRoute.tsx": "useRBAC",
   "src/components/rbac/index.ts": "Button",
   "src/components/replay/ForkHistoryPanel.tsx": "logger.ts",
   "src/components/replay/StateDiff.tsx": "Auditoria do descartado — prova de que nenhum trabalho parcial foi perdido",
@@ -3034,7 +3034,7 @@
   "src/hooks/useOpenclawTemplates.ts": "externalClient.ts",
   "src/hooks/usePasswordBreachCheck.ts": "🔍 FASE 1 — ANÁLISE DAS 22 DIMENSÕES",
   "src/hooks/usePrefersReducedMotion.ts": "StepQuickPrompt.tsx",
-  "src/hooks/useRBAC.ts": "rbacService.ts",
+  "src/hooks/useRBAC.ts": "useRBAC",
   "src/hooks/useRetryAction.ts": "automation-services.test.ts",
   "src/hooks/useSLOAlerts.ts": "useSLOAlerts.ts",
   "src/hooks/useSlackConfig.ts": "useSlackConfig.ts",
@@ -3136,7 +3136,7 @@
   "src/lib/validations/authSchemas.ts": "authSchemas.ts",
   "src/lib/validations/brazilianDocuments.ts": "brazilianDocuments.ts",
   "src/lib/validations/contradictionSuggestions.ts": "ContradictionWordDiff.tsx",
-  "src/lib/validations/dialogSchemas.ts": "dialogSchemas.ts",
+  "src/lib/validations/dialogSchemas.ts": "teamsService.ts",
   "src/lib/validations/guardrailPolicy.ts": "guardrailPolicy.ts",
   "src/lib/validations/promptContradictions.ts": "quickAgentSchema.ts",
   "src/lib/validations/promptSanitizer.ts": "promptSanitizer.ts",
@@ -3241,7 +3241,7 @@
   "src/pages/PentestFindingsPage.tsx": "pentestService.ts",
   "src/pages/PentestPage.tsx": "VendorsPage.tsx",
   "src/pages/PerformancePage.tsx": "card.tsx",
-  "src/pages/PermissionsPage.tsx": "rbacService.ts",
+  "src/pages/PermissionsPage.tsx": "listPermissions",
   "src/pages/PostmortemEditorPage.tsx": "postmortemService.ts",
   "src/pages/PostmortemsPage.tsx": "AgentEvalsPage.tsx",
   "src/pages/PromptABTestPage.tsx": "card.tsx",
@@ -3254,8 +3254,8 @@
   "src/pages/ReplayForkPage.tsx": "react",
   "src/pages/ResetPasswordPage.tsx": "App.tsx",
   "src/pages/RiskRegisterPage.tsx": "VendorsPage.tsx",
-  "src/pages/RolePermissionsPage.tsx": "rbacService.ts",
-  "src/pages/RolesPage.tsx": "rbacService.ts",
+  "src/pages/RolePermissionsPage.tsx": "listPermissions",
+  "src/pages/RolesPage.tsx": "listPermissions",
   "src/pages/RoutingConfigPage.tsx": "getWorkspaceId",
   "src/pages/SBOMPage.tsx": "sbomService.ts",
   "src/pages/SLODashboard.tsx": "SLODashboard.tsx",
@@ -3406,7 +3406,7 @@
   "src/services/queueManagerService.ts": "queueManagerService.ts",
   "src/services/quickTypeTemplateMap.ts": "quick-type-template-map.test.ts",
   "src/services/ragPipelineService.ts": "supabaseMock.ts",
-  "src/services/rbacService.ts": "rbacService.ts",
+  "src/services/rbacService.ts": "App.tsx",
   "src/services/relatedNotesService.ts": "NotebookNote",
   "src/services/replayForkService.ts": "logger.ts",
   "src/services/restorePresetsService.ts": "ExecutionTimeline.tsx",
@@ -3575,7 +3575,7 @@
   "src/test/delete-agent-confere-erro.test.ts": "useAgentBuilderStore",
   "src/test/deployments-service.test.ts": "services.test.ts",
   "src/test/design-improvements.test.tsx": "design-improvements.test.tsx",
-  "src/test/dialog-validations.test.ts": "dialogSchemas.ts",
+  "src/test/dialog-validations.test.ts": "teamsService.ts",
   "src/test/document-ingestion-service.test.ts": "document-ingestion-service.test.ts",
   "src/test/document-title.test.ts": "AppLayout.tsx",
   "src/test/draft-store-skills.test.ts": "contextTiersService.ts",
@@ -3699,7 +3699,7 @@
   "src/test/rate-limit-compartilhado.test.ts": "ref_node_fs",
   "src/test/rate-limiter.test.ts": "vitest",
   "src/test/rbac-route-permissions.test.tsx": "ref_node_fs",
-  "src/test/rbac-service.test.ts": "rbacService.ts",
+  "src/test/rbac-service.test.ts": "useRBAC",
   "src/test/real-time-cost-stream.test.tsx": "vitest",
   "src/test/realtime-alerts-mounter.test.tsx": "vitest",
   "src/test/registro-a2a-status.test.tsx": "@testing-library/user-event",
@@ -3782,7 +3782,7 @@
   "src/test/streaming.test.ts": "useStreamingResponse.ts",
   "src/test/sugestao-ferramenta-real.test.tsx": "ref_path",
   "src/test/supabase-mock-simulation.test.ts": "supabaseMock.ts",
-  "src/test/team-atribuir-papel.test.ts": "useRBAC",
+  "src/test/team-atribuir-papel.test.ts": "teamsService.ts",
   "src/test/teams-members-full.test.ts": "teamsService.ts",
   "src/test/template-canvas-preview.test.tsx": "TemplateCanvasPreview.tsx",
   "src/test/template-department-coverage.test.ts": "templateSkillRegistry.ts",

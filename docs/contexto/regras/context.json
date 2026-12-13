@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "37d5af95158e33cc89a5025280d4585e38570695",
+  "sha": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 09:08 UTC",
+  "generated_at": "2026-12-13 14:41 UTC",
   "files_total": 2353,
   "code_files": 2097,
-  "code_lines": 411723
+  "code_lines": 411801
  },
  "version": "1.3.2",
- "facts_hash": "683f9146ea0d7d28",
+ "facts_hash": "a45154f1aafa4bd6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67158,7 +67158,7 @@
   {
    "module": "src/services",
    "files": 177,
-   "lines": 35996,
+   "lines": 36000,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67549,7 +67549,7 @@
   {
    "module": "src/test",
    "files": 358,
-   "lines": 45339,
+   "lines": 45413,
    "tables": [
     "chunks",
     "documents",
@@ -82296,6 +82296,10 @@
    {
     "file": "src/services/quickTypeTemplateMap.ts",
     "text": "- Todo id listado aqui DEVE existir em `AGENT_TEMPLATES` (há teste guardando);"
+   },
+   {
+    "file": "src/services/rbacService.ts",
+    "text": "virava roleId '' e o usuario ficava SEM nenhuma permissao, em silencio."
    },
    {
     "file": "src/services/rbacService.ts",
@@ -121223,6 +121227,26 @@
    {
     "file": "src/test/rbac-service.test.ts",
     "name": "returns false for empty permission set"
+   },
+   {
+    "file": "src/test/rbac-service.test.ts",
+    "name": "RBAC getUserPermissions -- erro de consulta nao vira "
+   },
+   {
+    "file": "src/test/rbac-service.test.ts",
+    "name": "caminho feliz continua devolvendo as permissoes do papel"
+   },
+   {
+    "file": "src/test/rbac-service.test.ts",
+    "name": "usuario sem papel devolve conjunto vazio sem consultar roles"
+   },
+   {
+    "file": "src/test/rbac-service.test.ts",
+    "name": "erro ao ler roles propaga em vez de zerar as permissoes"
+   },
+   {
+    "file": "src/test/rbac-service.test.ts",
+    "name": "erro ao ler permissions propaga em vez de devolver conjunto vazio"
    },
    {
     "file": "src/test/real-time-cost-stream.test.tsx",
@@ -192280,7 +192304,7 @@
   },
   "src/services/rbacService.ts": {
    "path": "src/services/rbacService.ts",
-   "lines": 252,
+   "lines": 256,
    "exports": [
     "interface Role",
     "interface Permission",
@@ -192378,6 +192402,7 @@
     }
    ],
    "rule_comments": [
+    "virava roleId '' e o usuario ficava SEM nenhuma permissao, em silencio.",
     "â•â•â• Permission Check (client-side) â•â•â•"
    ],
    "doc": "â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• Nexus Agents Studio â€” RBAC Service â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â …"
@@ -200824,8 +200849,11 @@
   },
   "src/test/rbac-service.test.ts": {
    "path": "src/test/rbac-service.test.ts",
-   "lines": 38,
+   "lines": 112,
    "is_test": true,
+   "rule_comments": [
+    "encontrava nada. Nos dois casos a tela mostrava \"sem permissao\" -- indistinguivel de"
+   ],
    "tests": [
     "RBAC hasPermission",
     "returns true for single permission the user has",
@@ -200834,7 +200862,12 @@
     "returns false when user has NONE of multiple permissions",
     "returns true when user has ALL of multiple permissions",
     "returns false when user is missing one of ALL required",
-    "returns false for empty permission set"
+    "returns false for empty permission set",
+    "RBAC getUserPermissions -- erro de consulta nao vira ",
+    "caminho feliz continua devolvendo as permissoes do papel",
+    "usuario sem papel devolve conjunto vazio sem consultar roles",
+    "erro ao ler roles propaga em vez de zerar as permissoes",
+    "erro ao ler permissions propaga em vez de devolver conjunto vazio"
    ]
   },
   "src/test/real-time-cost-stream.test.tsx": {
@@ -216291,10 +216324,20 @@
   }
  },
  "git": {
-  "sha": "37d5af95158e33cc89a5025280d4585e38570695",
+  "sha": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "fca9e0d",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(rbac): propagar erro de consulta em getUserPermissions (#474)",
+    "files": [
+     "src/services/rbacService.ts",
+     "src/test/rbac-service.test.ts"
+    ]
+   },
    {
     "sha": "37d5af9",
     "date": "2026-12-13",
@@ -216596,15 +216639,6 @@
     "files": [
      ".github/workflows/guards.yml"
     ]
-   },
-   {
-    "sha": "3f40089",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)",
-    "files": [
-     "docs/agentes/github-ci.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216631,6 +216665,14 @@
    [
     "docs/agentes/deploy.md",
     2
+   ],
+   [
+    "src/services/rbacService.ts",
+    1
+   ],
+   [
+    "src/test/rbac-service.test.ts",
+    1
    ],
    [
     "supabase/functions/_shared/edge-contract_test.ts",
@@ -216678,14 +216720,6 @@
    ],
    [
     "src/components/agents/wizard/WizardStepComponents.tsx",
-    1
-   ],
-   [
-    "src/components/super-cerebro/CerebroTabNav.tsx",
-    1
-   ],
-   [
-    "src/components/super-cerebro/tabs/HealthTab.tsx",
     1
    ]
   ]

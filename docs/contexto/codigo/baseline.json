@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "37d5af95158e33cc89a5025280d4585e38570695",
+  "commit": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
   "branch": "main",
-  "data_commit": "2026-12-13T05:39:48-03:00",
+  "data_commit": "2026-12-13T11:33:21-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "fca9e0d",
+    "data": "2026-12-13",
+    "assunto": "fix(rbac): propagar erro de consulta em getUserPermissions (#474)"
+   },
    {
     "sha": "37d5af9",
     "data": "2026-12-13",
@@ -126,14 +131,9 @@
     "sha": "65b41fe",
     "data": "2026-12-10",
     "assunto": "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)"
-   },
-   {
-    "sha": "84e7203",
-    "data": "2026-12-10",
-    "assunto": "fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)"
    }
   ],
-  "arquivos_mudados_7d": 252,
+  "arquivos_mudados_7d": 254,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 59
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 56
+    "mudancas": 54
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 59
    },
    {
     "arquivo": "package-lock.json",
@@ -239,7 +239,7 @@
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "AGENTS.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2347,
   "arquivos_codigo": 1679,
-  "linhas_codigo": 363963,
+  "linhas_codigo": 364041,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -564,7 +564,7 @@
   },
   "src/services": {
    "arquivos": 177,
-   "linhas": 35996
+   "linhas": 36000
   },
   "src/stores": {
    "arquivos": 12,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 358,
-   "linhas": 45339
+   "linhas": 45413
   },
   "src/tests": {
    "arquivos": 2,
