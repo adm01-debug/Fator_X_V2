@@ -73,4 +73,4 @@ dois marcados como **aberto** e o que precisa do dono.
 
 ## Regra 8 (PR aberta + chamar dono, sem merge)
 - Exfil-001/002 (migration), Int-002 (config.toml/infra), Tbl-001/002/003 (DDL banco prod).
-- Deletar branches `master`/`contexto` (proven relíquias, 0 diff) — deleção precisa de palavra final.
+- **Corrigido em 2026-12-13:** a branch `master` nao existe mais no remoto. A branch `contexto` **não** e relíquia e **não** deve ser apagada: e a prova gerada pelo workflow `.github/workflows/contexto.yml` ("Contexto para agentes de IA (10 min)"), que publica `docs/contexto/{codigo,supabase,regras}` nela e diz explicitamente "nunca abra PR dela" (`contexto.yml:21-25`). O HEAD atual e de 2026-12-12 (`0000a8a23`, "2 fonte(s) regerada(s) @ main 4011072"), com 2.395 arquivos de artefato que não existem na `main`. Apagar a branch quebra o pipeline de contexto dos agentes. A afirmação antiga de "0 diff" era sobre `master`, não sobre `contexto`.
