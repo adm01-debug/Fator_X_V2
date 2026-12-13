@@ -67,6 +67,37 @@ Medido por `scripts/components-orphans.mjs`: 21 arquivos de UI (2.411 linhas) e 
 (440 linhas), todos com veredito em `06-ORFAOS-UI.md`. O unico que representava funcionalidade nao
 entregue era `SandboxExecutionPanel.tsx` (510 linhas, sem tabela de configuracao). Foi ligado de ponta a ponta (tela, service e migration) na PR #419, o que derruba o baseline para 21.
 
+### 7.6 Rodada 03/12 - as 9 PRs abertas e o unico gate que trava por 1 linha
+
+Estado medido em 13/12/2026: 9 PRs abertas, todas do mesmo dono (`adm01-debug`) e todas com trabalho
+real (nenhuma e experimento descartavel). 7 estao `BEHIND` (rebase pendente em `main`) e 2 estao
+`BLOCKED` (#485, #486) por checks em fila. Nenhuma foi fechada nem precisa ser: sao o trabalho em
+andamento legitimo, nao residuo.
+
+| PR | Tipo | O que entrega |
+|---|---|---|
+| #473 | RLS | escopo de workspace e autoria nas policies `member_insert`/`member_update` |
+| #477 | DB | agenda `purge_telemetry` e purga `webhook_events` com 90 dias |
+| #480 | LLM gateway | guardrail desligado por falta de `HF_API_TOKEN` deixa de ser invisivel |
+| #481 | Telemetria | schema, instrumentacao e UI de falha por ferramenta + SLO de edge |
+| #482 | Observabilidade | le trace de `data.spans`, deriva ferramentas, tokens e custo |
+| #483 | docs | registra que Build/E2E/RLS falham por conta travada na cobranca |
+| #484 | Super Cerebro | fatos institucionais medidos pelo DataHub |
+| #485 | wizard | preco real e janela de contexto no card de modelo |
+| #486 | docs | esta auditoria |
+
+**#484 - trabalho de agente incompleto por uma linha (diagnostico, nao descarte).** A PR ligou
+`src/config/auto-facts.ts` na UI (`components/super-cerebro/AutoFactsTab.tsx`,
+`services/autoFactsService.ts`, gatilho em `pages/SuperCerebroPage.tsx`) e atualizou o veredito em
+`docs/qa/06-ORFAOS-UI.md`, mas **nao baixou** o contador `naoUi.grau1` de
+`scripts/components-orphans-baseline.json`. O gate `src/test/architecture-components-orphans.test.ts`
+e um ratchet: ele falha quando a medicao ve **menos** orfaos que o baseline
+(`Baseline diz 6, a medicao viu 5`). Falha de contador, nao de codigo - o arquivo ligado nao voltou a
+ser orfao. Correcao exigida pelo proprio teste ("Aperte
+`scripts/components-orphans-baseline.json`"): `naoUi.grau1` de `6` para `5` e remover
+`src/config/auto-facts.ts` de `naoUi.grau1Arquivos`. Uma linha removida, um numero alterado. Sem isso
+a PR fica vermelha no `Unit Tests` para sempre, mesmo com rebase.
+
 ## Conclusao (secoes 1-3)
 
 Nenhum trabalho parcial ficou para tras. O que continua descartado e o que deve continuar:
@@ -271,8 +302,12 @@ Nenhum trabalho parcial de agente ficou fora da `main` nos documentos de `docs/`
 fato e trabalho **em andamento** (as 8 PRs abertas) e trabalho **nao iniciado por decisao de
 produto** (`docs/AGENTES-A-IMPLEMENTAR.md`), nao codigo abandonado.
 
-## Conclusao final
+Nenhum trabalho de agente ficou fora da `main`. As PRs **fechadas** sem merge foram auditadas uma a
+uma (secao 7.3): 0 linhas de codigo ausentes - a unica que parecia perda (#406) foi superada por uma
+correcao melhor ja na `main`. As branches remotas tambem: das 1.307, apenas as 9 que sustentam PRs
+abertas tem conteudo proprio (secao 7.4 e 7.6). Os itens descartados ao longo do projeto eram
+workflows de teste de CI (regra 8), sem efeito no produto.
 
-Nenhum trabalho de agente ficou fora da `main`: 0 PRs abertas, 0 branches locais com conteúdo ausente,
-0 PRs fechadas sem merge com código ausente. Os únicos itens "perdidos" eram workflows de teste de CI
-(regra 8), sem efeito no produto.
+O que resta **nao e perda, e fila**: 9 PRs abertas com trabalho real, 7 delas apenas `BEHIND` (rebase em
+`main`) e 2 com checks em fila por conta travada na cobranca (#483). A unica que trava por motivo
+tecnico proprio e a #484, e o motivo e um contador de baseline - uma linha (secao 7.6).
