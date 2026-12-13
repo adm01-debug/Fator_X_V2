@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4011072176` · branch `main` · 2026-12-12 23:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3dcdda65ce` · branch `main` · 2026-12-13 05:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1291,7 +1291,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `accepted_risk` | compara | `src/services/pentestService.ts` |
 | `status` | `acknowledged` | compara | `src/pages/VulnerabilitiesPage.tsx` |
 | `status` | `acting` | escreve | `supabase/functions/smolagent-runtime/index.ts` |
-| `status` | `active` | compara, escreve, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/automation/CredentialVaultPanel.tsx`<br>`src/components/automation/WebhookManagerPanel.tsx`<br>`src/components/crm/CadencesPanel.tsx`<br>… +32 |
+| `status` | `active` | compara, escreve, filtra | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx`<br>`src/components/automation/CredentialVaultPanel.tsx`<br>`src/components/automation/WebhookManagerPanel.tsx`<br>`src/components/crm/CadencesPanel.tsx`<br>… +31 |
 | `status` | `added` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`src/components/agents/versioning/VersionComparePanel.tsx` |
 | `status` | `aguardando_retry` | compara | `src/components/skills/SkillReclassifyDialog.tsx` |
 | `status` | `all` | compara | `src/services/crmService.ts`<br>`src/services/skillHarvestService.ts` |
@@ -1334,7 +1334,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `ended` | compara, escreve | `src/pages/VoiceAgentsPage.tsx`<br>`supabase/functions/voice-session/index.ts` |
 | `status` | `err` | escreve | `src/components/integrations/Bitrix24ApiTester.tsx` |
 | `status` | `erro` | compara | `src/lib/skills/observability.ts` |
-| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +21 |
+| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +20 |
 | `status` | `executando` | compara | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | `status` | `expired` | compara, escreve | `src/components/automation/CredentialVaultPanel.tsx`<br>`src/pages/FreezeWindowsPage.tsx`<br>`src/services/credentialVaultService.ts` |
 | `status` | `fail` | compara, escreve | `src/services/evaluationsService.ts` |
@@ -1374,7 +1374,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
 | `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
 | `status` | `partial` | compara | `src/components/oracle/ResearchHistoryPanel.tsx`<br>`src/components/security/ComplianceFrameworks.tsx`<br>`src/services/batchProcessorService.ts` |
-| … +128 linhas — lista completa em `context.json` | | | |
+| … +127 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3032,8 +3032,6 @@ _nenhum item encontrado_
 | `const soc2 = Math.min(100, Math.round(postureScore * 0.8) + (hasLogs ? 15 : 0));` | `src/components/security/ComplianceFrameworks.tsx` |
 | `* Threshold saudável < 1% acumulado e < 10/min. Refresh a cada 60s.` | `src/components/security/RollbackRateCard.tsx` |
 | `L0 (100 tokens) filtra relevância · L1 (2K) planeja · L2 detalha somente o essencial. Economia média: ~80% de tokens.` | `src/components/super-cerebro/ContextTiersTab.tsx` |
-| `issues: Math.round((docCount \|\| 0) * 0.03),` | `src/components/super-cerebro/tabs/HealthTab.tsx` |
-| `issues: Math.round((docCount \|\| 0) * 0.15),` | `src/components/super-cerebro/tabs/HealthTab.tsx` |
 | `const barHeight = Math.max(2, v * h * 0.9);` | `src/components/voice/VoiceWaveform.tsx` |
 | `// Dados inúteis (RFM 100% Hibernating)` | `src/config/datahub-blacklist.ts` |
 | `* - Contatos via company_phones, NÃO contacts (97% não tem contacts)` | `src/config/datahub-entities.ts` |
@@ -4117,7 +4115,7 @@ _nenhum item encontrado_
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +617 linhas — lista completa em `context.json` | |
+| … +616 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

@@ -6,7 +6,7 @@
    "src/pages (138)"
   ],
   "componentes": [
-   "src/components (523)",
+   "src/components (517)",
    "src/pages (139)",
    "src/App.tsx (1)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (666)"
+  ".tsx (660)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)",
+   "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)",
    "docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)",
    "docs(banco): registrar o host do pooler e a conexao direta inviavel (#467)",
-   "infra(ci): destravar o migrations-deploy com db push --db-url (#465)",
-   "infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)",
-   "fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)"
+   "infra(ci): destravar o migrations-deploy com db push --db-url (#465)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

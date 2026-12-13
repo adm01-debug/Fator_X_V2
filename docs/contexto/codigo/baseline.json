@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4011072176b34fbfbbd52c5c49c952d054409767",
+  "commit": "3dcdda65cea389240823a5733e8fffd6bc6aa667",
   "branch": "main",
-  "data_commit": "2026-12-12T20:41:26-03:00",
+  "data_commit": "2026-12-13T02:13:22-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3dcdda6",
+    "data": "2026-12-13",
+    "assunto": "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)"
+   },
+   {
+    "sha": "6cea975",
+    "data": "2026-12-12",
+    "assunto": "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)"
+   },
    {
     "sha": "4011072",
     "data": "2026-12-12",
@@ -121,23 +131,13 @@
     "sha": "081061b",
     "data": "2026-12-10",
     "assunto": "fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)"
-   },
-   {
-    "sha": "049bfb9",
-    "data": "2026-12-10",
-    "assunto": "ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)"
-   },
-   {
-    "sha": "3f40089",
-    "data": "2026-12-10",
-    "assunto": "chore(docs): github-ci.md com protecao, workflows e jobs medidos (#438)"
    }
   ],
-  "arquivos_mudados_7d": 652,
+  "arquivos_mudados_7d": 245,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
-    "mudancas": 141
+    "mudancas": 143
    },
    {
     "pasta": "src/components/agent-builder",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 76
+    "mudancas": 79
    },
    {
     "pasta": "src/components/shared",
@@ -172,11 +172,11 @@
     "mudancas": 32
    },
    {
-    "pasta": "src/components/datahub",
-    "mudancas": 30
+    "pasta": "src/components/workflows",
+    "mudancas": 31
    },
    {
-    "pasta": "src/components/workflows",
+    "pasta": "src/components/datahub",
     "mudancas": 30
    },
    {
@@ -314,15 +314,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2353,
-  "arquivos_codigo": 1685,
-  "linhas_codigo": 364856,
+  "arquivos_total": 2347,
+  "arquivos_codigo": 1679,
+  "linhas_codigo": 363831,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 120,
+  "itens_menu": 112,
   "modulos": 73,
-  "componentes": 666,
+  "componentes": 660,
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 295,
@@ -519,8 +519,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 562,
-   "linhas": 108901
+   "arquivos": 556,
+   "linhas": 107876
   },
   "src/config": {
    "arquivos": 10,
@@ -844,15 +844,7 @@
  "alertas": {
   "rotas_sem_arquivo": [],
   "componentes_ambiguos": [],
-  "menu_sem_destino": [
-   "Coleções -> collections",
-   "Especialistas -> experts",
-   "Fatos -> facts",
-   "Grafo Temporal -> graph",
-   "Sandbox -> sandbox",
-   "Saúde -> health",
-   "Visão Geral -> overview"
-  ],
+  "menu_sem_destino": [],
   "edges_orfas": [
    "bitrix24-api",
    "bitrix24-oauth",
@@ -1067,12 +1059,7 @@
    "exec_sql"
   ],
   "componentes_orfaos": [
-   "src/components/agents/detail/SLOPanel.tsx",
-   "src/components/agents/wizard/WizardStepComponents.tsx",
    "src/components/shared/LoadingSpinner.tsx",
-   "src/components/super-cerebro/CerebroTabNav.tsx",
-   "src/components/super-cerebro/tabs/HealthTab.tsx",
-   "src/components/super-cerebro/tabs/SandboxTab.tsx",
    "src/components/ui/accordion.tsx",
    "src/components/ui/avatar.tsx",
    "src/components/ui/breadcrumb.tsx",
@@ -1084,8 +1071,7 @@
    "src/components/ui/menubar.tsx",
    "src/components/ui/navigation-menu.tsx",
    "src/components/ui/pagination.tsx",
-   "src/components/ui/resizable.tsx",
-   "src/components/workflows/WorkflowScheduler.tsx"
+   "src/components/ui/resizable.tsx"
   ],
   "componentes_com_nome_duplicado": [
    "CommandPalette",

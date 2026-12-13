@@ -835,9 +835,6 @@
    "src/components/agents/detail/restoreDiffHelpers.ts",
    "src/components/ui/popover.tsx"
   ],
-  "src/components/agents/detail/SLOPanel.tsx": [
-   "src/components/agents/detail/agentMetricsHelpers.ts"
-  ],
   "src/components/agents/detail/SLOViolationTimeline.tsx": [
    "src/components/agents/detail/agentMetricsHelpers.ts",
    "src/components/ui/tooltip.tsx"
@@ -1100,14 +1097,6 @@
   ],
   "src/components/agents/wizard/RestoreFeedbackBanner.tsx": [
    "src/components/agents/wizard/draftStore.ts"
-  ],
-  "src/components/agents/wizard/WizardStepComponents.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/switch.tsx",
-   "src/components/ui/textarea.tsx",
-   "src/types/dbRow.ts"
   ],
   "src/components/agents/wizard/draftStore.ts": [
    "src/components/agents/wizard/DraftRecoveryBanner.tsx",
@@ -3134,9 +3123,6 @@
    "src/components/ui/textarea.tsx",
    "src/services/cerebroService.ts"
   ],
-  "src/components/super-cerebro/CerebroTabNav.tsx": [
-   "src/stores/cerebroStore.ts"
-  ],
   "src/components/super-cerebro/CitationDialog.tsx": [
    "src/components/super-cerebro/DocumentViewerDialog.tsx",
    "src/components/ui/badge.tsx",
@@ -3583,14 +3569,6 @@
    "src/integrations/supabase/externalClient.ts",
    "src/stores/cerebroStore.ts"
   ],
-  "src/components/super-cerebro/tabs/HealthTab.tsx": [
-   "src/lib/logger.ts",
-   "src/services/knowledgeService.ts"
-  ],
-  "src/components/super-cerebro/tabs/SandboxTab.tsx": [
-   "src/lib/logger.ts",
-   "src/services/cerebroService.ts"
-  ],
   "src/components/system/PartitionHealthCard.tsx": [
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -3857,15 +3835,6 @@
    "src/components/ui/button.tsx",
    "src/components/workflows/WorkflowTimeTravelPanel.tsx",
    "src/services/workflowsService.ts"
-  ],
-  "src/components/workflows/WorkflowScheduler.tsx": [
-   "src/components/shared/InfoHint.tsx",
-   "src/components/shared/QueryErrorState.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/switch.tsx",
-   "src/services/cronSchedulerService.ts"
   ],
   "src/components/workflows/WorkflowSchedulerTab.tsx": [
    "src/components/shared/InfoHint.tsx",

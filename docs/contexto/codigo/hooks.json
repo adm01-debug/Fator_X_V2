@@ -1848,9 +1848,8 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 27,
+   "usado_por": 26,
    "usado_por_arquivos": [
-    "src/components/super-cerebro/CerebroTabNav.tsx",
     "src/components/super-cerebro/CitationDialog.tsx",
     "src/components/super-cerebro/DocumentUploadTab.tsx",
     "src/components/super-cerebro/NotebookSelector.tsx",

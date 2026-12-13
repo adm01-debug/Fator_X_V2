@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4011072176` · branch `main` · 2026-12-12 23:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3dcdda65ce` · branch `main` · 2026-12-13 05:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -325,11 +325,11 @@ _nenhum item encontrado_
 | status | valor `only-a` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/traces/CompareTracesSheet.tsx`<br>`escreve:src/components/agents/traces/CompareTracesSheet.tsx` |
 | status | valor `only-b` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/traces/CompareTracesSheet.tsx` |
 | status | valor `kept` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`compara:src/components/agents/versioning/VersionComparePanel.tsx` |
-| status | valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/datahub/DataHubSyncTab.tsx`<br>`escreve:src/components/agents/wizard/WizardStepComponents.tsx` |
 | status | valor `others` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`escreve:src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx` |
 | status | valor `processed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/automation/WebhookManagerPanel.tsx`<br>`escreve:supabase/functions/webhook-receiver/index.ts` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/billing/RealTimeCostStream.tsx` |
 | status | valor `hibernated` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/datahub/ConnectionCard.tsx`<br>`compara:src/pages/DataHubPage.tsx`<br>`escreve:src/components/datahub/ConnectionCard.tsx` |
+| status | valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/datahub/DataHubSyncTab.tsx` |
 | status | valor `Passou` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
 | status | valor `Ok` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
 | status | valor `err` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/integrations/Bitrix24ApiTester.tsx` |

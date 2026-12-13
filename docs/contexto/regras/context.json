@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4011072176b34fbfbbd52c5c49c952d054409767",
+  "sha": "3dcdda65cea389240823a5733e8fffd6bc6aa667",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-12 23:54 UTC",
-  "files_total": 2359,
-  "code_files": 2103,
-  "code_lines": 412616
+  "generated_at": "2026-12-13 05:21 UTC",
+  "files_total": 2353,
+  "code_files": 2097,
+  "code_lines": 411591
  },
  "version": "1.3.2",
- "facts_hash": "27d16846b4eae48c",
+ "facts_hash": "ac3bb51b208b52df",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 831,
-   ".tsx": 759,
+   ".tsx": 753,
    ".sql": 419,
    ".mjs": 82,
    ".js": 5,
@@ -65307,7 +65307,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 562,
+  "components_count": 556,
   "hooks": [
    {
     "name": "useContacts",
@@ -66303,8 +66303,8 @@
   },
   {
    "module": "src/components",
-   "files": 562,
-   "lines": 108901,
+   "files": 556,
+   "lines": 107876,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -78644,10 +78644,6 @@
    {
     "file": "src/components/workflows/WorkflowCanvasTab.tsx",
     "msg": "Nome é obrigatório"
-   },
-   {
-    "file": "src/components/workflows/WorkflowScheduler.tsx",
-    "msg": "Selecione um workflow"
    },
    {
     "file": "src/components/workflows/WorkflowSchedulerTab.tsx",
@@ -98147,30 +98143,6 @@
     "kind": "escreve"
    },
    {
-    "file": "src/components/agents/wizard/WizardStepComponents.tsx",
-    "field": "status",
-    "value": "synced",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/agents/wizard/WizardStepComponents.tsx",
-    "field": "status",
-    "value": "synced",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/agents/wizard/WizardStepComponents.tsx",
-    "field": "status",
-    "value": "syncing",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/agents/wizard/WizardStepComponents.tsx",
-    "field": "status",
-    "value": "synced",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx",
     "field": "status",
     "value": "thin",
@@ -100355,42 +100327,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/tools/mockup/MockupTab.tsx",
     "field": "status",
     "value": "ok",
@@ -100574,12 +100510,6 @@
     "file": "src/components/workflows/WorkflowRunsHistory.tsx",
     "field": "status",
     "value": "failed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/workflows/WorkflowScheduler.tsx",
-    "field": "status",
-    "value": "active",
     "kind": "compara"
    },
    {
@@ -111915,14 +111845,6 @@
    {
     "file": "src/components/super-cerebro/ContextTiersTab.tsx",
     "line": "L0 (100 tokens) filtra relevância · L1 (2K) planeja · L2 detalha somente o essencial. Economia média: ~80% de tokens."
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/HealthTab.tsx",
-    "line": "issues: Math.round((docCount || 0) * 0.03),"
-   },
-   {
-    "file": "src/components/super-cerebro/tabs/HealthTab.tsx",
-    "line": "issues: Math.round((docCount || 0) * 0.15),"
    },
    {
     "file": "src/components/voice/VoiceWaveform.tsx",
@@ -144374,7 +144296,6 @@
       "compara:src/components/automation/CronSchedulerPanel.tsx",
       "compara:src/components/oracle/OracleComparisonPanel.tsx",
       "compara:src/components/oracle/ResearchHistoryPanel.tsx",
-      "compara:src/components/super-cerebro/tabs/SandboxTab.tsx",
       "compara:src/components/workflows/WorkflowCanvas.tsx",
       "compara:src/hooks/useTracesData.ts",
       "compara:src/services/agentTestSimulationService.ts",
@@ -144386,7 +144307,6 @@
       "escreve:src/components/agents/wizard/QuickCreateWizard.tsx",
       "escreve:src/components/oracle/OracleComparisonPanel.tsx",
       "escreve:src/components/rbac/DangerousActionDialog.tsx",
-      "escreve:src/components/super-cerebro/tabs/SandboxTab.tsx",
       "escreve:src/services/agentTestSimulationService.ts",
       "escreve:src/services/executionHistoryService.ts",
       "escreve:src/types/agentTypes.ts",
@@ -144496,7 +144416,6 @@
       "compara:src/components/knowledge/RagVersionControl.tsx",
       "compara:src/components/shared/CommandPalette.tsx",
       "compara:src/components/workflows/WorkflowListTab.tsx",
-      "compara:src/components/workflows/WorkflowScheduler.tsx",
       "compara:src/components/workflows/WorkflowSchedulerTab.tsx",
       "compara:src/pages/AgentSessionsPage.tsx",
       "compara:src/pages/AgentWorkflowsPage.tsx",
@@ -144547,7 +144466,6 @@
       "compara:src/components/oracle/ResearchHistoryPanel.tsx",
       "compara:src/components/settings/MCPServersPanel.tsx",
       "compara:src/components/super-cerebro/DocumentUploadTab.tsx",
-      "compara:src/components/super-cerebro/tabs/SandboxTab.tsx",
       "compara:src/components/tools/mockup/MockupTab.tsx",
       "compara:src/components/workflows/WorkflowCanvas.tsx",
       "compara:src/lib/skills/observability.ts",
@@ -144560,7 +144478,6 @@
       "compara:src/services/documentIngestionService.ts",
       "compara:src/services/knowledgeService.ts",
       "compara:src/services/llmGatewayService.ts",
-      "escreve:src/components/super-cerebro/tabs/SandboxTab.tsx",
       "escreve:src/services/documentIngestionService.ts",
       "escreve:supabase/functions/datahub-query/index.ts",
       "escreve:supabase/functions/doc-parse/index.ts",
@@ -144811,14 +144728,6 @@
      "modified": [
       "compara:src/components/agents/versioning/GuardrailsDiffPanel.tsx"
      ],
-     "synced": [
-      "compara:src/components/agents/wizard/WizardStepComponents.tsx",
-      "escreve:src/components/agents/wizard/WizardStepComponents.tsx"
-     ],
-     "syncing": [
-      "compara:src/components/datahub/DataHubSyncTab.tsx",
-      "escreve:src/components/agents/wizard/WizardStepComponents.tsx"
-     ],
      "thin": [
       "compara:src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx",
       "compara:src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx",
@@ -144928,6 +144837,9 @@
       "compara:src/components/datahub/ConnectionCard.tsx",
       "compara:src/pages/DataHubPage.tsx",
       "escreve:src/components/datahub/ConnectionCard.tsx"
+     ],
+     "syncing": [
+      "compara:src/components/datahub/DataHubSyncTab.tsx"
      ],
      "Passou": [
       "escreve:src/components/deployments/DeploymentWizard.tsx"
@@ -158545,14 +158457,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/datahub/DataHubSyncTab.tsx",
-     "escreve:src/components/agents/wizard/WizardStepComponents.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `others` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx",
@@ -158581,6 +158485,13 @@
      "compara:src/components/datahub/ConnectionCard.tsx",
      "compara:src/pages/DataHubPage.tsx",
      "escreve:src/components/datahub/ConnectionCard.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/datahub/DataHubSyncTab.tsx"
     ]
    },
    {
@@ -165371,13 +165282,6 @@
     "function RiskExplainPopover"
    ]
   },
-  "src/components/agents/detail/SLOPanel.tsx": {
-   "path": "src/components/agents/detail/SLOPanel.tsx",
-   "lines": 65,
-   "exports": [
-    "function SLOPanel"
-   ]
-  },
   "src/components/agents/detail/SLOViolationTimeline.tsx": {
    "path": "src/components/agents/detail/SLOViolationTimeline.tsx",
    "lines": 225,
@@ -166360,43 +166264,6 @@
    ],
    "temporal": [
     "window.setTimeout(() => setCopied(false), 1800);"
-   ]
-  },
-  "src/components/agents/wizard/WizardStepComponents.tsx": {
-   "path": "src/components/agents/wizard/WizardStepComponents.tsx",
-   "lines": 498,
-   "exports": [
-    "const MODELS",
-    "function StepIdentity",
-    "function StepType",
-    "function StepModel",
-    "function StepPrompt",
-    "function StepTools",
-    "function StepMemory",
-    "function StepKnowledge",
-    "function StepDeploy"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "synced",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "synced",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "syncing",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "synced",
-     "kind": "compara"
-    }
    ]
   },
   "src/components/agents/wizard/draftStore.ts": {
@@ -172133,14 +172000,6 @@
     "function BrainSandboxTab"
    ]
   },
-  "src/components/super-cerebro/CerebroTabNav.tsx": {
-   "path": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "lines": 58,
-   "exports": [
-    "function CerebroTabNav"
-   ],
-   "doc": "Super Cérebro v2 — 8-Tab Navigation The Enterprise Memory Layer that no competitor has."
-  },
   "src/components/super-cerebro/CitationDialog.tsx": {
    "path": "src/components/super-cerebro/CitationDialog.tsx",
    "lines": 282,
@@ -173071,58 +172930,6 @@
     "1"
    ]
   },
-  "src/components/super-cerebro/tabs/HealthTab.tsx": {
-   "path": "src/components/super-cerebro/tabs/HealthTab.tsx",
-   "lines": 142,
-   "exports": [
-    "function HealthTab"
-   ],
-   "doc": "Super Cérebro — Knowledge Health Decay Detection, Gap Analysis, Entity Resolution",
-   "percents": [
-    "issues: Math.round((docCount || 0) * 0.03),",
-    "issues: Math.round((docCount || 0) * 0.15),"
-   ]
-  },
-  "src/components/super-cerebro/tabs/SandboxTab.tsx": {
-   "path": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-   "lines": 166,
-   "exports": [
-    "function SandboxTab"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "compara"
-    }
-   ],
-   "doc": "Super Cérebro — Brain Sandbox Test the brain with questions before connecting to agents."
-  },
   "src/components/system/PartitionHealthCard.tsx": {
    "path": "src/components/system/PartitionHealthCard.tsx",
    "lines": 149,
@@ -173766,23 +173573,6 @@
     {
      "field": "status",
      "value": "failed",
-     "kind": "compara"
-    }
-   ]
-  },
-  "src/components/workflows/WorkflowScheduler.tsx": {
-   "path": "src/components/workflows/WorkflowScheduler.tsx",
-   "lines": 96,
-   "exports": [
-    "function WorkflowScheduler"
-   ],
-   "errors": [
-    "Selecione um workflow"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
      "kind": "compara"
     }
    ]
@@ -216491,10 +216281,37 @@
   }
  },
  "git": {
-  "sha": "4011072176b34fbfbbd52c5c49c952d054409767",
+  "sha": "3dcdda65cea389240823a5733e8fffd6bc6aa667",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3dcdda6",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)",
+    "files": [
+     "docs/qa/06-ORFAOS-UI.md",
+     "scripts/components-orphans-baseline.json",
+     "src/components/agents/detail/SLOPanel.tsx",
+     "src/components/agents/wizard/WizardStepComponents.tsx",
+     "src/components/super-cerebro/CerebroTabNav.tsx",
+     "src/components/super-cerebro/tabs/HealthTab.tsx",
+     "src/components/super-cerebro/tabs/SandboxTab.tsx",
+     "src/components/workflows/WorkflowScheduler.tsx"
+    ]
+   },
+   {
+    "sha": "6cea975",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)",
+    "files": [
+     "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md",
+     "docs/prod-readiness.md",
+     "docs/qa/06-REVALIDACAO.md"
+    ]
+   },
    {
     "sha": "4011072",
     "date": "2026-12-12",
@@ -216780,24 +216597,6 @@
      "AGENTS.md",
      "docs/agentes/deploy.md"
     ]
-   },
-   {
-    "sha": "dabaee7",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(qa): aviso na secao 2 impede que a tabela de 24/11 seja lida como backlog (#435)",
-    "files": [
-     "docs/qa/06-REVALIDACAO.md"
-    ]
-   },
-   {
-    "sha": "dbcf034",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(qa): reconfere os 28 achados de Alta - 28 corrigidos (#433)",
-    "files": [
-     "docs/qa/06-REVALIDACAO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216834,51 +216633,51 @@
     2
    ],
    [
+    "docs/qa/06-ORFAOS-UI.md",
+    1
+   ],
+   [
+    "scripts/components-orphans-baseline.json",
+    1
+   ],
+   [
+    "src/components/agents/detail/SLOPanel.tsx",
+    1
+   ],
+   [
+    "src/components/agents/wizard/WizardStepComponents.tsx",
+    1
+   ],
+   [
+    "src/components/super-cerebro/CerebroTabNav.tsx",
+    1
+   ],
+   [
+    "src/components/super-cerebro/tabs/HealthTab.tsx",
+    1
+   ],
+   [
+    "src/components/super-cerebro/tabs/SandboxTab.tsx",
+    1
+   ],
+   [
+    "src/components/workflows/WorkflowScheduler.tsx",
+    1
+   ],
+   [
+    "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md",
+    1
+   ],
+   [
+    "docs/prod-readiness.md",
+    1
+   ],
+   [
     "docs/qa/06-REVALIDACAO.md",
-    2
+    1
    ],
    [
     ".github/workflows/migrations-deploy.yml",
-    1
-   ],
-   [
-    ".github/workflows/ci.yml",
-    1
-   ],
-   [
-    "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
-    1
-   ],
-   [
-    ".github/workflows/sync-vulnerabilities.yml",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
-    1
-   ],
-   [
-    "scripts/sync-dependabot-findings.mjs",
-    1
-   ],
-   [
-    "scripts/sync-dependabot-findings.unit.mjs",
-    1
-   ],
-   [
-    "CONTRIBUTING.md",
-    1
-   ],
-   [
-    "COVERAGE-REPORT.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
-    1
-   ],
-   [
-    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
     1
    ]
   ]

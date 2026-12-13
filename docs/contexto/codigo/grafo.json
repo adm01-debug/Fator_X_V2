@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1259,
- "arestas": 5550,
+ "nos": 1253,
+ "arestas": 5531,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 424
+   "importado_por": 423
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 358
+   "importado_por": 357
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
@@ -22,11 +22,11 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 194
+   "importado_por": 193
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 181
+   "importado_por": 179
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -34,11 +34,11 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 139
+   "importado_por": 137
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 138
+   "importado_por": 137
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 109
+   "importado_por": 108
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/types/dbRow.ts",
-   "importado_por": 64
+   "importado_por": 63
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -78,11 +78,11 @@
   },
   {
    "arquivo": "src/components/shared/QueryErrorState.tsx",
-   "importado_por": 56
+   "importado_por": 55
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 52
+   "importado_por": 50
   },
   {
    "arquivo": "src/lib/agentService.ts",
@@ -137,15 +137,15 @@
    "importado_por": 27
   },
   {
-   "arquivo": "src/stores/cerebroStore.ts",
-   "importado_por": 27
-  },
-  {
    "arquivo": "src/types/agentTypes.ts",
    "importado_por": 27
   },
   {
    "arquivo": "src/hooks/useCurrentWorkspace.ts",
+   "importado_por": 26
+  },
+  {
+   "arquivo": "src/stores/cerebroStore.ts",
    "importado_por": 26
   },
   {
@@ -187,13 +187,8 @@
  "orfaos": [
   "playwright-fixture.ts",
   "public/sw.js",
-  "src/components/agents/detail/SLOPanel.tsx",
-  "src/components/agents/wizard/WizardStepComponents.tsx",
   "src/components/automation/index.ts",
   "src/components/shared/LoadingSpinner.tsx",
-  "src/components/super-cerebro/CerebroTabNav.tsx",
-  "src/components/super-cerebro/tabs/HealthTab.tsx",
-  "src/components/super-cerebro/tabs/SandboxTab.tsx",
   "src/components/ui/accordion.tsx",
   "src/components/ui/aspect-ratio.tsx",
   "src/components/ui/avatar.tsx",
@@ -208,7 +203,6 @@
   "src/components/ui/pagination.tsx",
   "src/components/ui/resizable.tsx",
   "src/components/ui/use-toast.ts",
-  "src/components/workflows/WorkflowScheduler.tsx",
   "src/config/auto-facts.ts",
   "src/config/env.ts",
   "src/config/huggingface-models.ts",

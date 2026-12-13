@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1592)",
+   "TypeScript (1586)",
    "SQL (419)",
    "Markdown (154)",
    "JavaScript (89)",
@@ -819,7 +819,7 @@
   {
    "arquivo": "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md",
    "titulo": "🔍 CHECKLIST EXAUSTIVO — O QUE O LOVABLE DEVE TER CRIADO",
-   "linhas": 841
+   "linhas": 859
   },
   {
    "arquivo": "docs/CONTRIBUTING.md",

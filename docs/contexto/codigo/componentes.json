@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 666,
- "orfaos": 19,
+ "total": 660,
+ "orfaos": 13,
  "nomes_duplicados": {
   "CommandPalette": [
    "src/components/shared/CommandPalette.tsx",
@@ -1253,20 +1253,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/agents/detail/SLOPanel.tsx",
-   "exports": [
-    "SLOPanel"
-   ],
-   "export_default": null,
-   "linhas": 65,
-   "dominio": "components/agents",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/agents/detail/SLOViolationTimeline.tsx",
    "exports": [
     "SLOViolationTimeline",
@@ -2149,29 +2135,6 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/agents/wizard/WizardStepComponents.tsx",
-   "exports": [
-    "AGENT_TYPES",
-    "MODELS",
-    "StepDeploy",
-    "StepIdentity",
-    "StepKnowledge",
-    "StepMemory",
-    "StepModel",
-    "StepPrompt",
-    "StepTools",
-    "StepType"
-   ],
-   "export_default": null,
-   "linhas": 498,
-   "dominio": "components/agents",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/auth/AuthBrandingPanel.tsx",
@@ -5084,7 +5047,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 17,
+   "usado_por": 16,
    "orfao": false
   },
   {
@@ -5310,7 +5273,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 55,
+   "usado_por": 54,
    "orfao": false
   },
   {
@@ -6020,23 +5983,6 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "exports": [
-    "CEREBRO_TABS",
-    "CerebroTabNav"
-   ],
-   "export_default": "CerebroTabNav",
-   "linhas": 58,
-   "dominio": "components/super-cerebro",
-   "hooks_locais": [
-    "useCerebroStore"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/super-cerebro/CitationDialog.tsx",
@@ -6909,34 +6855,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/super-cerebro/tabs/HealthTab.tsx",
-   "exports": [
-    "HealthTab"
-   ],
-   "export_default": null,
-   "linhas": 142,
-   "dominio": "components/super-cerebro",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
-   "arquivo": "src/components/super-cerebro/tabs/SandboxTab.tsx",
-   "exports": [
-    "SandboxTab"
-   ],
-   "export_default": null,
-   "linhas": 166,
-   "dominio": "components/super-cerebro",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/super-cerebro/TemporalGraphTab.tsx",
    "exports": [
     "TemporalGraphTab"
@@ -7148,7 +7066,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 357,
+   "usado_por": 356,
    "orfao": false
   },
   {
@@ -7183,7 +7101,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 422,
+   "usado_por": 421,
    "orfao": false
   },
   {
@@ -7442,7 +7360,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 194,
+   "usado_por": 193,
    "orfao": false
   },
   {
@@ -7456,7 +7374,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 139,
+   "usado_por": 137,
    "orfao": false
   },
   {
@@ -7625,7 +7543,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 137,
+   "usado_por": 136,
    "orfao": false
   },
   {
@@ -7757,7 +7675,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 52,
+   "usado_por": 50,
    "orfao": false
   },
   {
@@ -7810,7 +7728,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 109,
+   "usado_por": 108,
    "orfao": false
   },
   {
@@ -8071,20 +7989,6 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/workflows/WorkflowScheduler.tsx",
-   "exports": [
-    "WorkflowScheduler"
-   ],
-   "export_default": null,
-   "linhas": 96,
-   "dominio": "components/workflows",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/workflows/WorkflowSchedulerTab.tsx",

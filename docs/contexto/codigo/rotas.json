@@ -5,7 +5,7 @@
   "urls": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 120,
+  "itens_menu": 112,
   "lazy": 160
  },
  "urls": [
@@ -9245,15 +9245,6 @@
    "resolve_para": "src/pages/BrowserAgentPage.tsx"
   },
   {
-   "rotulo": "Busca Unificada",
-   "destino": "search",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": "src/pages/SearchPage.tsx"
-  },
-  {
    "rotulo": "Canary Deploys",
    "destino": "/canary",
    "grupo": null,
@@ -9279,15 +9270,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/CodeInterpreterPage.tsx"
-  },
-  {
-   "rotulo": "Coleções",
-   "destino": "collections",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
   },
   {
    "rotulo": "Coleta de Skills",
@@ -9479,15 +9461,6 @@
    "resolve_para": "src/pages/TeamPage.tsx"
   },
   {
-   "rotulo": "Especialistas",
-   "destino": "experts",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
-  },
-  {
    "rotulo": "Eval de Agente",
    "destino": "/agent-evals",
    "grupo": null,
@@ -9522,15 +9495,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/AgentExperimentsPage.tsx"
-  },
-  {
-   "rotulo": "Fatos",
-   "destino": "facts",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
   },
   {
    "rotulo": "Faturamento",
@@ -9612,15 +9576,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/LGPDGovernancePage.tsx"
-  },
-  {
-   "rotulo": "Grafo Temporal",
-   "destino": "graph",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
   },
   {
    "rotulo": "Implantações",
@@ -9956,24 +9911,6 @@
    "resolve_para": "src/pages/OpenclawDeployPage.tsx"
   },
   {
-   "rotulo": "Sandbox",
-   "destino": "sandbox",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
-  },
-  {
-   "rotulo": "Saúde",
-   "destino": "health",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
-  },
-  {
    "rotulo": "SBOM",
    "destino": "/security/sbom",
    "grupo": null,
@@ -10134,15 +10071,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/TracesTimelinePage.tsx"
-  },
-  {
-   "rotulo": "Visão Geral",
-   "destino": "overview",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/super-cerebro/CerebroTabNav.tsx",
-   "resolve_para": null
   },
   {
    "rotulo": "Vision Agents",
