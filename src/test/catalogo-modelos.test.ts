@@ -3,17 +3,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MODELS, formatContextWindow, formatInputPer1M } from '@/components/agents/wizard/wizardConstants';
 import { QUICK_AGENT_TEMPLATES } from '@/data/quickAgentTemplates';
+import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
 
-const AI_PROVIDER_PATH = resolve(process.cwd(), 'supabase/functions/_shared/ai-provider.ts');
-
-/** Le a tabela unica de preco das edges sem importar Deno no jsdom. */
+/**
+ * Tabela de preco do front. E gerada de `_shared/ai-provider.ts` por
+ * `node scripts/llm-price-table.mjs`, entao continua sendo a mesma fonte unica;
+ * `pricing-tabela-unica.test.ts` garante que a copia nao divirja.
+ */
 function edgePrices(): Record<string, number> {
-  const src = readFileSync(AI_PROVIDER_PATH, 'utf8');
-  const start = src.indexOf('const PRICES_PER_1M');
-  if (start < 0) throw new Error('PRICES_PER_1M nao encontrada em ai-provider.ts');
-  const block = src.slice(start, src.indexOf('};', start));
   const prices: Record<string, number> = {};
-  for (const m of block.matchAll(/'([^']+)':\s*\[\s*([\d.]+)\s*,/g)) prices[m[1]] = Number(m[2]);
+  for (const [id, [entrada]] of Object.entries(LLM_PRICE_PER_1M)) prices[id] = entrada;
   return prices;
 }
 
