@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
+  "commit": "4e991b588cc46ba740719e162664336631280a03",
   "branch": "main",
-  "data_commit": "2026-12-13T11:33:21-03:00",
+  "data_commit": "2026-12-13T14:45:05-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "4e991b5",
+    "data": "2026-12-13",
+    "assunto": "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)"
+   },
+   {
+    "sha": "9480565",
+    "data": "2026-12-13",
+    "assunto": "docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)"
+   },
    {
     "sha": "fca9e0d",
     "data": "2026-12-13",
@@ -121,16 +131,6 @@
     "sha": "43b93e3",
     "data": "2026-12-11",
     "assunto": "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)"
-   },
-   {
-    "sha": "4ccd2f0",
-    "data": "2026-12-11",
-    "assunto": "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)"
-   },
-   {
-    "sha": "65b41fe",
-    "data": "2026-12-10",
-    "assunto": "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)"
    }
   ],
   "arquivos_mudados_7d": 254,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 59
+    "mudancas": 57
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,18 +199,18 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 59
+    "mudancas": 57
    },
    {
     "arquivo": "package-lock.json",
     "mudancas": 22
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 18
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 19
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 18
    },
    {
@@ -262,6 +262,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/qa/06-REVALIDACAO.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/hooks/use2FA.ts",
     "mudancas": 6
    },
@@ -290,12 +294,8 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/rag-embed-v2/index.ts",
-    "mudancas": 6
+    "arquivo": ".env.example",
+    "mudancas": 5
    }
   ],
   "autores_30d": [

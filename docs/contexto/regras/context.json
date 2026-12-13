@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
+  "sha": "4e991b588cc46ba740719e162664336631280a03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 14:41 UTC",
+  "generated_at": "2026-12-13 17:45 UTC",
   "files_total": 2353,
   "code_files": 2097,
   "code_lines": 411801
@@ -216324,10 +216324,32 @@
   }
  },
  "git": {
-  "sha": "fca9e0d109f4fc6621d6f77b0c9e6a1221257c48",
+  "sha": "4e991b588cc46ba740719e162664336631280a03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "4e991b5",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)",
+    "files": [
+     "src/components/agent-builder/modules/GuardrailsModule.tsx"
+    ]
+   },
+   {
+    "sha": "9480565",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)",
+    "files": [
+     "docs/AUDITORIA-BACKEND-SENIOR.md",
+     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
+     "docs/pendencias/_ordem.md",
+     "docs/qa/05-PROGRESSO.md",
+     "docs/qa/06-REVALIDACAO.md"
+    ]
+   },
    {
     "sha": "fca9e0d",
     "date": "2026-12-13",
@@ -216621,38 +216643,36 @@
     "files": [
      "docs/agentes/deploy.md"
     ]
-   },
-   {
-    "sha": "081061b",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(migration): cria documents.workspace_id no replay antes de rag_embed_pending_chunks (#439)",
-    "files": [
-     "supabase/migrations/20261204030000_rag_embed_backfill_escopo_por_workspace.sql"
-    ]
-   },
-   {
-    "sha": "049bfb9",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "ci(guards): PR que so mexe em migration passa a rodar os checks obrigatorios (#440)",
-    "files": [
-     ".github/workflows/guards.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    5
-   ],
-   [
-    ".github/workflows/guards.yml",
-    3
+    6
    ],
    [
     "package-lock.json",
     3
+   ],
+   [
+    "docs/AUDITORIA-BACKEND-SENIOR.md",
+    2
+   ],
+   [
+    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
+    2
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    2
+   ],
+   [
+    "docs/qa/06-REVALIDACAO.md",
+    2
+   ],
+   [
+    ".github/workflows/guards.yml",
+    2
    ],
    [
     "package.json",
@@ -216665,6 +216685,10 @@
    [
     "docs/agentes/deploy.md",
     2
+   ],
+   [
+    "src/components/agent-builder/modules/GuardrailsModule.tsx",
+    1
    ],
    [
     "src/services/rbacService.ts",
@@ -216695,31 +216719,11 @@
     1
    ],
    [
-    "docs/AUDITORIA-BACKEND-SENIOR.md",
-    1
-   ],
-   [
     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
     1
    ],
    [
-    "docs/pendencias/_ordem.md",
-    1
-   ],
-   [
     "docs/qa/06-ORFAOS-UI.md",
-    1
-   ],
-   [
-    "scripts/components-orphans-baseline.json",
-    1
-   ],
-   [
-    "src/components/agents/detail/SLOPanel.tsx",
-    1
-   ],
-   [
-    "src/components/agents/wizard/WizardStepComponents.tsx",
     1
    ]
   ]
