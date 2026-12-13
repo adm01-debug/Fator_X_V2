@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cc9550f58a` · branch `main` · 2026-12-13 07:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ac6d68b1b7` · branch `main` · 2026-12-13 08:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4155,7 +4155,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4050 testes em 381 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4052 testes em 381 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4395,6 +4395,7 @@ _nenhum item encontrado_
 | `src/test/oracle-service.test.ts` | 6 | oracleService exports · module exports the documented public surface · oracleService types · exports exactly 3 functions … |
 | `src/test/platform-admins-semeio-owner.test.ts` | 6 | platform_admins — semeio · a tabela nasce sem policy, então o semeio tem de ser por migration · o semeio insere quem é owner de workspace · o usuário semeado existe em auth.users … |
 | `src/test/pricing-tabela-unica.test.ts` | 6 | etapa 123 — uma unica tabela de preco nas edges · so  · o front nao tem a quarta tabela de preco (otel-genai) · a tabela gerada do front bate com a fonte unica (rode  … |
+| `src/test/query-error-state-guard.test.ts` | 6 | toda tela com useQuery lê o estado de erro da consulta · a varredura encontra o universo esperado de componentes · não há tela lendo apenas os dados da consulta · a lista de órfãos continua existindo no código … |
 | `src/test/rag-embed-workspace-authz.test.ts` | 6 | rag-embed-backfill — escopo por workspace · existe a migration que cria as RPCs de pendência · as RPCs só devolvem linhas de quem é membro do workspace · a edge recusa workspace_id que não é o do chamador … |
 | `src/test/real-time-cost-stream.test.tsx` | 6 | RealTimeCostStream · renders header, totals and waiting state on mount · starts with CONECTANDO badge before subscribe callback fires · pause button toggles label between Pausar and Retomar … |
 | `src/test/rerank-workspace-determinista.test.ts` | 6 | rerank — workspace resolvido num só lugar · ${fn}: não resolve workspace por conta própria · ${fn}: exige workspace no helper, em vez de degradar calado · ${fn}: mantém a ordem autenticar -> rate limit -> validar corpo … |
@@ -4458,7 +4459,6 @@ _nenhum item encontrado_
 | `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
 | `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
 | `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
-| `src/components/security/SecurityMonitoringPanel.test.tsx` | 4 | SecurityMonitoringPanel · should render the monitoring central header · should show the loading state initially · recarrega com o filtro novo ao trocar de aba (sem closure obsoleta) |
 | … +81 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

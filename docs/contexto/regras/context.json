@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cc9550f58aa8f54e3a8a55b5fc2043eb518d2d6e",
+  "sha": "ac6d68b1b7d9db6ecaa3afe2f480c54557002c90",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 07:15 UTC",
+  "generated_at": "2026-12-13 08:04 UTC",
   "files_total": 2353,
   "code_files": 2097,
-  "code_lines": 411591
+  "code_lines": 411682
  },
  "version": "1.3.2",
- "facts_hash": "ac3bb51b208b52df",
+ "facts_hash": "49df8d639d7c1a74",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66304,7 +66304,7 @@
   {
    "module": "src/components",
    "files": 556,
-   "lines": 107876,
+   "lines": 107878,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67549,7 +67549,7 @@
   {
    "module": "src/test",
    "files": 358,
-   "lines": 45250,
+   "lines": 45339,
    "tables": [
     "chunks",
     "documents",
@@ -120749,6 +120749,14 @@
     "name": "a lista de órfãos continua existindo no código"
    },
    {
+    "file": "src/test/query-error-state-guard.test.ts",
+    "name": "o aviso de erro da consulta aparece uma vez, fora do la?o"
+   },
+   {
+    "file": "src/test/query-error-state-guard.test.ts",
+    "name": "nenhum <QueryErrorState> est? dentro de um "
+   },
+   {
     "file": "src/test/query-error-state.test.tsx",
     "name": "QueryErrorState"
    },
@@ -173522,7 +173530,7 @@
   },
   "src/components/workflows/WorkflowHandoffVisualizer.tsx": {
    "path": "src/components/workflows/WorkflowHandoffVisualizer.tsx",
-   "lines": 111,
+   "lines": 112,
    "exports": [
     "function WorkflowHandoffVisualizer"
    ],
@@ -173579,7 +173587,7 @@
   },
   "src/components/workflows/WorkflowSchedulerTab.tsx": {
    "path": "src/components/workflows/WorkflowSchedulerTab.tsx",
-   "lines": 163,
+   "lines": 164,
    "exports": [
     "function WorkflowSchedulerTab"
    ],
@@ -200559,7 +200567,7 @@
   },
   "src/test/query-error-state-guard.test.ts": {
    "path": "src/test/query-error-state-guard.test.ts",
-   "lines": 127,
+   "lines": 216,
    "is_test": true,
    "params": [
     {
@@ -200574,7 +200582,9 @@
     "toda tela com useQuery lê o estado de erro da consulta",
     "a varredura encontra o universo esperado de componentes",
     "não há tela lendo apenas os dados da consulta",
-    "a lista de órfãos continua existindo no código"
+    "a lista de órfãos continua existindo no código",
+    "o aviso de erro da consulta aparece uma vez, fora do la?o",
+    "nenhum <QueryErrorState> est? dentro de um "
    ]
   },
   "src/test/query-error-state.test.tsx": {
@@ -216281,10 +216291,21 @@
   }
  },
  "git": {
-  "sha": "cc9550f58aa8f54e3a8a55b5fc2043eb518d2d6e",
+  "sha": "ac6d68b1b7d9db6ecaa3afe2f480c54557002c90",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "ac6d68b",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(ui): mostrar o aviso de erro da consulta uma vez, fora do laco (#471)",
+    "files": [
+     "src/components/workflows/WorkflowHandoffVisualizer.tsx",
+     "src/components/workflows/WorkflowSchedulerTab.tsx",
+     "src/test/query-error-state-guard.test.ts"
+    ]
+   },
    {
     "sha": "cc9550f",
     "date": "2026-12-13",
@@ -216585,21 +216606,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/bitrix24-webhook/index.ts"
     ]
-   },
-   {
-    "sha": "e9183fb",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(agentes): os 6 documentos de instrucao passam a citar o codigo e o banco de hoje (#436)",
-    "files": [
-     "docs/agentes/banco.md",
-     "docs/agentes/deploy.md",
-     "docs/agentes/github-ci.md",
-     "docs/agentes/integracoes.md",
-     "docs/agentes/mapa-repo.md",
-     "docs/agentes/performance-consultas.md",
-     "docs/agentes/regras-dominio.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216616,14 +216622,6 @@
     3
    ],
    [
-    "docs/agentes/deploy.md",
-    3
-   ],
-   [
-    "docs/agentes/banco.md",
-    2
-   ],
-   [
     "package.json",
     2
    ],
@@ -216632,8 +216630,20 @@
     2
    ],
    [
-    "docs/agentes/github-ci.md",
+    "docs/agentes/deploy.md",
     2
+   ],
+   [
+    "src/components/workflows/WorkflowHandoffVisualizer.tsx",
+    1
+   ],
+   [
+    "src/components/workflows/WorkflowSchedulerTab.tsx",
+    1
+   ],
+   [
+    "src/test/query-error-state-guard.test.ts",
+    1
    ],
    [
     ".env.example",
@@ -216677,10 +216687,6 @@
    ],
    [
     "src/components/super-cerebro/tabs/SandboxTab.tsx",
-    1
-   ],
-   [
-    "src/components/workflows/WorkflowScheduler.tsx",
     1
    ]
   ]

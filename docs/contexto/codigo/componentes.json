@@ -7954,7 +7954,7 @@
     "WorkflowHandoffVisualizer"
    ],
    "export_default": null,
-   "linhas": 111,
+   "linhas": 112,
    "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],
@@ -7996,7 +7996,7 @@
     "WorkflowSchedulerTab"
    ],
    "export_default": null,
-   "linhas": 163,
+   "linhas": 164,
    "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],

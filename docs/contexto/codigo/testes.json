@@ -2389,9 +2389,9 @@
   {
    "arquivo": "src/test/query-error-state-guard.test.ts",
    "tipo": "unit",
-   "linhas": 127,
+   "linhas": 216,
    "testa": [],
-   "casos": 10
+   "casos": 14
   },
   {
    "arquivo": "src/test/query-error-state.test.tsx",

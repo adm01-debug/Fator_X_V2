@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cc9550f58aa8f54e3a8a55b5fc2043eb518d2d6e",
+  "commit": "ac6d68b1b7d9db6ecaa3afe2f480c54557002c90",
   "branch": "main",
-  "data_commit": "2026-12-13T03:50:13-03:00",
+  "data_commit": "2026-12-13T04:48:34-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "ac6d68b",
+    "data": "2026-12-13",
+    "assunto": "fix(ui): mostrar o aviso de erro da consulta uma vez, fora do laco (#471)"
+   },
    {
     "sha": "cc9550f",
     "data": "2026-12-13",
@@ -126,14 +131,9 @@
     "sha": "28f722e",
     "data": "2026-12-10",
     "assunto": "fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)"
-   },
-   {
-    "sha": "51d8887",
-    "data": "2026-12-10",
-    "assunto": "docs(deploy): registra o deploy de produção de 10/12 medido (#441)"
    }
   ],
-  "arquivos_mudados_7d": 248,
+  "arquivos_mudados_7d": 251,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -168,12 +168,12 @@
     "mudancas": 35
    },
    {
-    "pasta": "src/components/skills",
-    "mudancas": 32
+    "pasta": "src/components/workflows",
+    "mudancas": 33
    },
    {
-    "pasta": "src/components/workflows",
-    "mudancas": 31
+    "pasta": "src/components/skills",
+    "mudancas": 32
    },
    {
     "pasta": "src/components/datahub",
@@ -246,10 +246,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": ".env.example",
-    "mudancas": 7
-   },
-   {
     "arquivo": ".github/workflows/edge-deploy.yml",
     "mudancas": 7
    },
@@ -264,6 +260,10 @@
    {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 7
+   },
+   {
+    "arquivo": ".env.example",
+    "mudancas": 6
    },
    {
     "arquivo": "src/hooks/use2FA.ts",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2347,
   "arquivos_codigo": 1679,
-  "linhas_codigo": 363831,
+  "linhas_codigo": 363922,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -520,7 +520,7 @@
   },
   "src/components": {
    "arquivos": 556,
-   "linhas": 107876
+   "linhas": 107878
   },
   "src/config": {
    "arquivos": 10,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 358,
-   "linhas": 45250
+   "linhas": 45339
   },
   "src/tests": {
    "arquivos": 2,
