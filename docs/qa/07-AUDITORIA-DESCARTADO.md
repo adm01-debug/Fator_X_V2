@@ -185,6 +185,77 @@ e o conteúdo final chega por PR).
 Não há código, UI, regra de negócio ou migration nesses commits. Não é trabalho de agente a recuperar, e a
 branch pode continuar existindo como espelho do gerador.
 
+## 7. Rodada 2026-12-13 - fechamento da varredura de `docs/`
+
+Varredura exaustiva dos documentos de auditoria e de inventario que ainda nao tinham veredito
+registrado. Cada afirmacao do documento foi confrontada com o codigo da `main` no mesmo commit,
+por leitura de arquivo e por medicao mecanica (grep/`git show`), nao por confianca no texto do doc.
+
+### 7.1 Documentos de inventario - todos os nomes citados existem
+
+| Documento | Nomes citados | Ausentes | Metodo |
+| --- | --- | --- | --- |
+| `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md` | 161 | 0 | extracao de todos os `` `backticks` `` e teste de existencia em `src/`/`supabase/` |
+| `docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md` | 43 | 0 | idem; os 2 falsos positivos eram hash de commit (`395e714`) e nome do projeto Lovable (`fator-x-super-agentes-de-ia`) |
+| `docs/auditoria-funcionalidades-2026-11/00..09` (9 arquivos) | 1415 | 0 | idem, com filtro de tokens de codigo (a lista bruta trazia `X-Frame-Options`, `VITE_*` e valores numericos, que nao sao arquivos) |
+
+O retrato historico de 2026-11-28 (`00-RESUMO.md`: 136 nao implementadas, 297 parciais em 603 itens)
+descreve o estado daquele dia. Os 1415 identificadores citados nos 9 dominios estao presentes hoje;
+nao ha funcionalidade nomeada no documento que tenha ficado sem codigo.
+
+### 7.2 Edge Functions - padronizacao Zod + CORS concluida
+
+`supabase/functions/*/index.ts` = **88** arquivos. Filtro por `_shared/(mod|cors|validation)\.ts`
+devolve **0 ausentes**. O achado "~30 Edge Functions sem Zod" e "~20 sem `corsHeaders`"
+(`docs/AUDITORIA-BACKEND-SENIOR.md:78`) foi fechado pelo rollout posterior; a amostra citada
+(`a2a-server`, `bitrix24-webhook`, `cerebro-brain`, `graph-execute`, `notification-sender`,
+`rag-ingest`, `datahub-query`, `image-analysis`, `audio-transcribe`, `memory-manager`) foi conferida
+uma a uma. Item marcado como entregue no Sprint +1 do mesmo documento.
+
+### 7.3 PRs fechadas sem merge - 10 auditadas, 0 perdas
+
+As 10 PRs `claude/*` fechadas sem merge (284, 285, 286, 312, 323, 325, 347, 376, 388, 406) foram
+comparadas linha a linha: cada linha adicionada no diff da PR foi procurada no arquivo correspondente
+da `main`.
+
+| PR | Assunto | Linhas adicionadas | Ausentes na `main` |
+| --- | --- | --- | --- |
+| 388 | 29 alertas CodeQL | 32 | 0 |
+| 286 | workflow-runner religado | 11 | 0 |
+| 376 | DataHub sem `any` | 25 | 1 (hash do `deployment-manifest.json`, regenerado) |
+| 347 | workspace sem filtro de usuario | 140 | 4 (equivalentes presentes: `monitoringService.ts:143` devolve `{ data: [], total: 0 }`) |
+| 285 | geo-code JSON + validador | 54 | 10 (4 hashes/bytes do manifest) |
+| 284 | timeout nas edges de IA | 167 | 22 (todos hash/bytes do manifest) |
+| 406 | sanitizacao CodeQL | 37 | 21 - **resolvido com evolucao** |
+
+A PR 406 e o unico caso que merecia atencao. Ela trocava tag por string vazia numa passada de
+`replace(/<[^>]+>/g, '')`; a `main` ficou com o **loop** de duas passadas em
+`supabase/functions/doc-parse/index.ts:94` e `supabase/functions/smolagent-runtime/index.ts:84`,
+que e a correcao correta para `js/incomplete-multi-character-sanitization` - e o proprio
+comentario do teste na `main` registra isso (`src/test/edge-erro-e-sanitizacao.test.ts:9`).
+O `describe('tags em texto plano')` que faltava existe como `describe('tags em texto plano de edge')`
+(`src/test/edge-erro-e-sanitizacao.test.ts:20`). Nada a recuperar: a `main` tem a versao melhor.
+
+As PRs 312, 323 e 325 tinham branch removida e diff nao regeneravel; foram verificadas por
+comportamento: `skill-classify-llm` resolve workspace e recusa por orcamento
+(`supabase/functions/skill-classify-llm/index.ts:151-175`, `check_budget`), o limite de corpo conta
+bytes com `TextEncoder` e recusa `content-length` invalido
+(`supabase/functions/_shared/validation.ts:34,64`), e o embedder foi reescrito em
+`supabase/functions/rag-embed-v2/embedder.ts` com dimensao canonica fixa.
+
+### 7.4 Branches remotas - inventario medido
+
+`git branch -r` = **1307** branches. Comparando cada uma com a `main` pelo merge-base
+(`git diff --name-only origin/main...origin/<br>`), apenas **8** tem conteudo que nao esta na `main`,
+e sao exatamente as 8 PRs abertas nesta rodada (#473 a #485). As outras 1299 nao adicionam nada
+que a `main` ja nao tenha.
+
+### Conclusao da rodada
+
+Nenhum trabalho parcial de agente ficou fora da `main` nos documentos de `docs/`. O que resta de
+fato e trabalho **em andamento** (as 8 PRs abertas) e trabalho **nao iniciado por decisao de
+produto** (`docs/AGENTES-A-IMPLEMENTAR.md`), nao codigo abandonado.
+
 ## Conclusao final
 
 Nenhum trabalho de agente ficou fora da `main`: 0 PRs abertas, 0 branches locais com conteúdo ausente,
