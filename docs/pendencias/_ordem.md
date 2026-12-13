@@ -65,7 +65,7 @@ dois marcados como **aberto** e o que precisa do dono.
 ## P4 — Backlog técnico
 15. Retenção 90d em `agent_traces`/`webhook_events` (D3).
 16. `model_pricing` com `effective_from/to`.
-17. View `edge_function_slo` + dashboard.
+17. View `edge_function_slo` + dashboard. **Schema criado na PR #481** (`supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql`): `agent_traces.tool_name/tool_success/tool_latency_ms`, `public.edge_invocations`, a view `edge_function_slo` (`security_invoker`), os RPCs `get_tool_failure_summary`/`get_edge_slo_summary` e a retencao de 90 dias. Migration aplicada em Postgres 17 de teste com `ON_ERROR_STOP` (ver corpo da PR). Falta a instrumentacao (`datahub-mcp-server` escrevendo `tool_*` e as edges escrevendo `edge_invocations`) e habilitar o botao em `SLODashboard.tsx:2328` -- os dois dependem da DDL aplicada em producao.
 18. Reintroduzir CSP via header HTTP.
 19. Eliminar 525 warnings `any`.
 20. Portabilidade LGPD (export ZIP).
