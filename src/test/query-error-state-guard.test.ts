@@ -124,3 +124,92 @@ describe('toda tela com useQuery lê o estado de erro da consulta', () => {
     expect(TRATA_ERRO.test(semLogs(soLog + '\nreturn <QueryErrorState error={e} />;'))).toBe(true);
   });
 });
+
+/**
+ * Posi??o do aviso de erro: dentro de `.map` o aviso deixa de ser um aviso e
+ * vira um selo repetido por linha. Em `WorkflowSchedulerTab` e
+ * `WorkflowHandoffVisualizer` o `<QueryErrorState>` nasceu dentro do la??o e,
+ * com a lista vazia (que ? o estado normal de uma consulta que falhou), nunca
+ * aparecia ? `WorkflowHandoffVisualizer` ainda retornava antes, mostrando
+ * "Nenhuma transfer?ncia registrada" para uma falha de rede.
+ *
+ * A varredura reconstr?i a profundidade de `([{` a partir do `.map(` mais
+ * pr?ximo acima do `<QueryErrorState>`: profundidade > 0 na linha do aviso
+ * significa que ele est? dentro do la?o.
+ */
+function dentroDeMap(linhas: string[], linhaQes: number): number {
+  let abertura = -1;
+  for (let i = linhaQes - 1; i >= 0; i--) {
+    if (/\.map\s*\(/.test(linhas[i])) {
+      abertura = i;
+      break;
+    }
+  }
+  if (abertura < 0) return -1;
+
+  // Fecha o par?nteses do `.map` contando s? par?nteses: contar `{[` d? falso
+  // positivo em JSX com texto livre e em `Object.entries(x).map(([k, v]) => ...)`.
+  const texto = linhas.slice(abertura).join('\n');
+  const chaves = texto.search(/\.map\s*\(/);
+  const abre = texto.indexOf('(', chaves);
+  if (abre < 0) return -1;
+  let prof = 0;
+  for (let j = abre; j < texto.length; j++) {
+    if (texto[j] === '(') prof++;
+    else if (texto[j] === ')') {
+      prof--;
+      if (prof === 0) {
+        const fimLinha = abertura + texto.slice(0, j).split('\n').length - 1;
+        return fimLinha > linhaQes ? abertura + 1 : -1;
+      }
+    }
+  }
+  return -1;
+}
+
+describe('o aviso de erro da consulta aparece uma vez, fora do la?o', () => {
+  it('nenhum <QueryErrorState> est? dentro de um `.map`', () => {
+    const ofensores: string[] = [];
+    for (const arquivo of collectTsxFiles(COMPONENTS_DIR)) {
+      const linhas = readFileSync(arquivo, 'utf-8').split(/\r?\n/);
+      linhas.forEach((linha, i) => {
+        if (!/<QueryErrorState\b/.test(linha) || /^\s*(?:import|\/\/|\*)/.test(linha)) return;
+        const mapa = dentroDeMap(linhas, i);
+        if (mapa > 0) {
+          ofensores.push(
+            `${arquivo.replace(process.cwd(), '').replace(/\\/g, '/')}:${i + 1} (map na linha ${mapa})`,
+          );
+        }
+      });
+    }
+    expect(
+      ofensores,
+      'O aviso de erro deve ficar acima da lista: dentro do la?o ele some quando a lista est? vazia e repete por linha quando n?o est?.',
+    ).toEqual([]);
+
+    // PROVA POSITIVA: o detector reconhece um aviso dentro de um la?o.
+    const dentro = [
+      'return (',
+      '  <div>',
+      '    {itens.map((item) => (',
+      '      <div key={item.id}>',
+      '        <QueryErrorState error={erro} onRetry={recarregar} />',
+      '      </div>',
+      '    ))}',
+      '  </div>',
+      ');',
+    ];
+    expect(dentroDeMap(dentro, 4)).toBe(3);
+
+    // PROVA NEGATIVA: aviso acima do la?o n?o ? ofensor.
+    const fora = [
+      'return (',
+      '  <div>',
+      '    <QueryErrorState error={erro} onRetry={recarregar} />',
+      '    {itens.map((item) => <div key={item.id} />)}',
+      '  </div>',
+      ');',
+    ];
+    expect(dentroDeMap(fora, 2)).toBe(-1);
+  });
+});
