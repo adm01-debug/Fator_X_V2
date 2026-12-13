@@ -49,6 +49,17 @@ const STATUS_CONFIG: Record<string, { icon: React.ReactNode; label: string; clas
     label: 'Timeout',
     className: 'text-nexus-amber bg-nexus-amber/10',
   },
+  running: {
+    icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
+    label: 'Em execução',
+    className: 'text-nexus-blue bg-nexus-blue/10',
+  },
+  // trace_events pode nao ter `status` em `data` (ex.: linha de alerta de custo)
+  unknown: {
+    icon: <AlertTriangle className="h-3.5 w-3.5" />,
+    label: 'Sem status',
+    className: 'text-muted-foreground bg-muted/20',
+  },
 };
 
 export function ObservabilityModule() {
@@ -72,9 +83,13 @@ export function ObservabilityModule() {
 
   const avgLatency = tracesData.avgLatency;
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
-  const successRate = Math.round(
-    (traces.filter((t) => t.status === 'success').length / traces.length) * 100,
-  );
+  const successRate =
+    traces.length > 0
+      ? Math.round(
+          (traces.filter((t) => t.status === 'success').length / traces.length) *
+            100,
+        )
+      : 0;
 
   return (
     <div className="space-y-10">
@@ -277,7 +292,7 @@ export function ObservabilityModule() {
                       <div className="flex items-center justify-between text-meta mb-1">
                         <span className="font-medium text-foreground">{tc.tool}</span>
                         <span className={tc.success ? 'text-nexus-emerald' : 'text-destructive'}>
-                          {tc.success ? '✓' : '✗'} {tc.latency_ms}ms
+                          {tc.success ? 'OK' : 'Falha'} · {tc.latency_ms}ms
                         </span>
                       </div>
                       <p className="text-meta text-muted-foreground">
@@ -341,7 +356,7 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Status:{' '}
-                <strong className="text-foreground">{STATUS_CONFIG[selected.status].label}</strong>
+                <strong className="text-foreground">{STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}</strong>
               </span>
             </div>
           </div>
