@@ -216,15 +216,15 @@ Escala: 1 (baixa) — 5 (crítica).
 - [x] Índice `idx_agents_updated_at_desc` (D1). - indice existe (`supabase/migrations/20260331215314_3e45a841-28d6-419f-a95a-01b7d78bc44d.sql:27`)
 
 ### Sprint +2 (média prioridade)
-- [~] Job de retenção 90d em `agent_traces` e `webhook_events` (D3). - parcial: `prune_traces_retention` (`20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql:46`) apaga partições de `agent_traces` e `trace_events_v2`; `webhook_events` não está na lista
+- [x] Job de retenção 90d em `agent_traces` e `webhook_events` (D3). - `prune_traces_retention` (`20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql:46`) cobre as partições de `agent_traces`/`trace_events_v2`; `webhook_events` (row-level, não particionada) ganhou `DELETE ... interval '90 days'` e o cron `purge-telemetry-daily` na migration `20261213100000_retencao_webhook_events.sql` (PR #477).
 - [x] `model_pricing` com `effective_from/to` (versionamento de preços). - `supabase/migrations/20261202000000_pricing_com_vigencia.sql`
 - [ ] View `edge_function_slo` + dashboard. - bloqueado: nao existe tabela de telemetria de edge no repo
-- [ ] Reintroduzir CSP via cabeçalho HTTP.
+- [x] Reintroduzir CSP via cabeçalho HTTP. - `vercel.json:16` (`Content-Security-Policy` em `headers`) + `SECURITY_HEADERS` em `vite.config.ts`.
 
 ### Sprint +3 (backlog técnico)
-- [ ] Eliminar 525 warnings de `any` (por módulo).
-- [x] Endpoint de portabilidade LGPD (export ZIP por usuário). - exportacao JSON por usuario entregue em `src/components/lgpd/PrivacyRightsPanel.tsx:53`
-- [ ] Trigger de consistência `oncall_schedule.workspace_id` (S7).
+- [ ] Eliminar os warnings de `any` (por módulo). - medido em 13/12/2026: **106** ocorrências de `@typescript-eslint/no-explicit-any` na baseline do CI (`scripts/ci/eslint-baseline.json`, 206 problemas no total), não 525.
+- [~] Endpoint de portabilidade LGPD (export ZIP por usuário). - entrega **JSON** por usuário (`src/components/lgpd/PrivacyRightsPanel.tsx:53`, `src/services/lgpdService.ts`); ZIP não existe no código. Falta a decisão de produto: JSON basta como portabilidade ou o requisito é arquivo compactado?
+- [x] Trigger de consistência `oncall_schedule.workspace_id` (S7). - `trg_validate_oncall_workspace` (`BEFORE INSERT OR UPDATE ON public.oncall_schedule`, `20261126230000_recuperar_funcoes_e_triggers.sql:5692-5694`) chamando `public.validate_oncall_workspace_consistency()` (`:2853`).
 
 ---
 
