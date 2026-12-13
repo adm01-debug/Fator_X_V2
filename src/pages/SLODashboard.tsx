@@ -26,7 +26,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ManualCopyDialog } from '@/components/shared/ManualCopyDialog';
-import { fetchSLOSummary, type SLOSummary } from '@/lib/slo/sloService';
+import {
+  fetchEdgeSloSummary,
+  fetchSLOSummary,
+  fetchToolFailureSummary,
+  type SLOSummary,
+  type SLOToolFailureSummary,
+  type SLOEdgeSummary,
+} from '@/lib/slo/sloService';
 import {
   SLO_TARGETS,
   errorBudgetStatus,
@@ -304,6 +311,12 @@ export default function SLODashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [summary, setSummary] = useState<SLOSummary | null>(null);
+  // Falhas por ferramenta (`agent_traces` com `event = 'tool.call'`). Vem de RPC
+  // separada porque o `get_slo_summary` agrega por bucket e nao tem granularidade
+  // de ferramenta; `null` = ainda carregando, `disponivel=false` = nada instrumentado.
+  const [toolFailures, setToolFailures] = useState<SLOToolFailureSummary | null>(null);
+  // SLO por edge function (`edge_invocations`): taxa de erro e p95 de cada function.
+  const [edgeSlo, setEdgeSlo] = useState<SLOEdgeSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [windowHours, setWindowHours] = useState<number>(() =>
@@ -621,9 +634,19 @@ export default function SLODashboard() {
       try {
         // Fetch primary + comparison windows in parallel so the side-by-side
         // view updates atomically. If only one is selected, just await one.
-        const [data, cmpData] = await Promise.all([
+        const [data, cmpData, toolsData, edgeData] = await Promise.all([
           fetchSLOSummary(windowHours),
           compareHours > 0 ? fetchSLOSummary(compareHours) : Promise.resolve(null),
+          // Telemetria de ferramenta nao derruba o painel: se a RPC faltar (ambiente
+          // sem a migration) o resumo principal continua carregando normalmente.
+          fetchToolFailureSummary(windowHours).catch((err) => {
+            logger.warn('Tool failure summary unavailable', err);
+            return null;
+          }),
+          fetchEdgeSloSummary(windowHours).catch((err) => {
+            logger.warn('Edge SLO summary unavailable', err);
+            return null;
+          }),
         ]);
         if (!isMountedRef.current) return;
         // Stale response — a newer request was kicked off after this one.
@@ -642,6 +665,8 @@ export default function SLODashboard() {
         }));
         setSummary(data);
         setCompareSummary(cmpData);
+        setToolFailures(toolsData);
+        setEdgeSlo(edgeData);
         setLastRefreshAt(new Date());
         // Successful commit clears any aggregated error state — the user can
         // see things are healthy again without us posting a "recovered" toast.
@@ -2325,14 +2350,32 @@ export default function SLODashboard() {
                         </button>
                       );
                     })}
-                    <button
-                      type="button"
-                      disabled
-                      title="Granularidade de falhas de ferramentas requer extensão do RPC get_slo_summary — em breve."
-                      className="px-2.5 py-1 text-meta rounded-full border border-dashed border-border text-muted-foreground/60 cursor-not-allowed"
+                    {/* Falhas por ferramenta: agora vem medida de verdade
+                      (`get_tool_failure_summary` sobre `agent_traces.event =
+                      'tool.call'`). Sem instrumentacao na janela mostramos isso
+                      em vez de esconder o numero. */}
+                    <span
+                      title={
+                        toolFailures?.disponivel
+                          ? `Top ferramentas com falha: ${
+                              toolFailures.por_ferramenta
+                                .filter((t) => t.falhas > 0)
+                                .slice(0, 3)
+                                .map((t) => `${t.tool_name} ${t.falhas}/${t.chamadas}`)
+                                .join(', ') || 'nenhuma falha registrada'
+                            }`
+                          : 'Nenhuma chamada de ferramenta instrumentada nesta janela.'
+                      }
+                      className={`px-2.5 py-1 text-meta rounded-full border ${
+                        toolFailures?.disponivel && toolFailures.falhas > 0
+                          ? 'border-destructive/40 bg-destructive/10 text-destructive font-medium'
+                          : 'border-border bg-secondary/30 text-muted-foreground'
+                      }`}
                     >
-                      Tool failures (em breve)
-                    </button>
+                      {toolFailures?.disponivel
+                        ? `Tool failures · ${toolFailures.falhas}/${toolFailures.chamadas} (${toolFailures.taxa_erro_pct}%)`
+                        : 'Tool failures · sem instrumentação na janela'}
+                    </span>
                     {/* Reset — só aparece quando algo está fora do default
                       (todos os modos ativos), evitando ruído visual quando
                       já está no estado padrão. */}
@@ -2440,6 +2483,30 @@ export default function SLODashboard() {
                   </details>
                 </CardHeader>
                 <CardContent>
+                  {/* SLO por edge function: so aparece quando existe invocacao
+                    instrumentada na janela, para nao poluir a tela em ambientes
+                    sem telemetria. */}
+                  {edgeSlo?.disponivel && (
+                    <div className="mb-3 rounded-md border border-border bg-secondary/20 px-3 py-2 text-meta">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">
+                          Edge functions · {edgeSlo.invocacoes} invocações /{' '}
+                          {edgeSlo.taxa_erro_pct}% erro
+                        </span>
+                        <span className="text-muted-foreground">
+                          p95 por função abaixo
+                        </span>
+                      </div>
+                      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                        {edgeSlo.por_funcao.slice(0, 6).map((f) => (
+                          <li key={f.function_name} className="text-muted-foreground">
+                            <span className="font-mono text-foreground">{f.function_name}</span>{' '}
+                            {f.invocacoes}× · {f.taxa_erro_pct}% erro · p95 {f.p95_ms}ms
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {chartData.length === 0 ? (
                     <div className="h-64 flex items-center justify-center text-body-sm text-muted-foreground">
                       Sem dados temporais para esta janela
