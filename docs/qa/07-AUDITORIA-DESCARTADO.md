@@ -250,6 +250,21 @@ bytes com `TextEncoder` e recusa `content-length` invalido
 e sao exatamente as 8 PRs abertas nesta rodada (#473 a #485). As outras 1299 nao adicionam nada
 que a `main` ja nao tenha.
 
+### 7.5 Varredura global de `docs/` - 117 arquivos
+
+O verificador de 7.1 foi generalizado para **todos** os 117 arquivos de `docs/`, nao so os de
+inventario: extracao de cada identificador entre backticks (9.155 unicos, apos descartar flags de
+CLI, hashes de commit e constantes) e teste de existencia em `src/`, `supabase/migrations`,
+`supabase/functions` ou em outro documento. Resultado: **0 ausentes**.
+
+O mesmo padrao foi aplicado aos 11 arquivos de `docs/auditoria-estado-2026-08/` (2.306
+identificadores) e a `docs/pendencias/`: 0 ausentes. As pendencias `exfil-001`, `int-002..005`,
+`tbl-001..003` estao com status **RESOLVIDA** medido em 02/12/2026. A unica pendente de codigo e
+`int-001` (`workspace_secrets.key_value`), classificada pelo proprio documento como **decisao de
+dono**: exige escolher onde vive a chave de criptografia, DDL em producao e migrar 13 arquivos de
+uma vez. Exposicao medida: 0 linhas na tabela. Nao e trabalho parcial de agente - e decisao de
+arquitetura aberta.
+
 ### Conclusao da rodada
 
 Nenhum trabalho parcial de agente ficou fora da `main` nos documentos de `docs/`. O que resta de
