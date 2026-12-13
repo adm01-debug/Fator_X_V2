@@ -289,4 +289,4 @@ Deno.serve(handlerComTelemetria('agent-workflow-runner', async (req) => {
       headers: corsHeaders,
     });
   }
-});
+}));
