@@ -212,6 +212,25 @@ positivo (import quebrado, comentario, teste).
 | `pages/MultiTenancyPage.tsx` | substituido | `App.tsx:1167` redireciona `/multi-tenancy` para `/team`; a tela ficticia saiu em `63929d89d` (#274) |
 | `supabase/functions/migrate-helper/index.ts` | mantido fora | segredo hardcoded, `CORS *` e acao `credentials`; decisao de 08/12 mantida |
 
+### Fora de `src/` - workflows e migrations dos mesmos arquivos
+
+A varredura foi estendida a **todas** as 517 refs `refs/arquivo/*` (396 commits distintos), comparando a arvore
+inteira contra a `main` e ignorando `docs/`. Os unicos caminhos de codigo que existem apenas nos arquivos sao os
+25 da tabela acima mais 8 workflows e 2 migrations:
+
+| Arquivo | Veredito | Evidencia |
+|---|---|---|
+| `.github/workflows/aplicar-migracoes.yml` (190 l.) | superado | titulo "Aplicar migracoes em producao (uso unico)", dispara so em push do proprio arquivo; a `main` tem `migrations-deploy.yml` (`workflow_dispatch` + `migration list` + `db push` no log) |
+| `.github/workflows/aplicar-e-medir.yml` (393 l.) | descartado | "Aplicar migracoes e medir drift (uso unico)"; o trabalho virou migration versionada |
+| `.github/workflows/sonda-sql.yml` (47 l.), `sonda-sql2.yml` (43 l.), `sonda-fix.yml` (45 l.) | descartado | "Sonda SQL / estado real (uso unico)": interrogar o banco em run unico; `schema-probe.yml` cobre isso de forma permanente |
+| `.github/workflows/diagnostico-drift.yml` (378 l.) | descartado | "Diagnostico de drift e reaplicacao da migracao 02 (uso unico)" |
+| `.github/workflows/probe-ci.yml` (10 l.) | descartado | unico passo e `echo "probe ok"` - teste de fila de CI, nao funcionalidade |
+| `.github/workflows/ci-copy.yml` (322 l.) | descartado | copia da CI completa ("Nexus CI"); a `main` tem `ci.yml` como fonte unica |
+| `supabase/migrations/20260332000001_fix_stub_schemas.sql` | incorporado | virou `supabase/migrations/20260401000003_fix_stub_schemas.sql`; diff mostra a `main` com 5 linhas a mais (`CREATE UNIQUE INDEX roles_key_unique`) |
+| `supabase/migrations/20260332000002_consolidated_schema_fixes.sql` (643 l.) | incorporado | virou `20260401000004_consolidated_schema_fixes.sql`; a `main` soma `CREATE EXTENSION vector WITH SCHEMA extensions` e usa `extensions.vector(1536)` |
+
+Os 8 workflows sao material de CI (regra 8): nada foi reaberto nem reaplicado sem decisao do dono.
+
 ### Trabalho parcial que a foto guardava
 
 `config/auto-facts.ts` (65 l.) era o unico trabalho parcial real: catalogo de fatos institucionais sem
