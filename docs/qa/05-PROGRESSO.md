@@ -835,3 +835,14 @@ Das 29 de código:
 
 **Conclusão: zero trabalho perdido entre as 57 PRs fechadas sem merge.** Nada foi apagado nesta auditoria e o
 laudo de branches de 05/12 continua válido; esta passagem acrescenta a prova por bytes das fechadas.
+
+## Cobertura do plano: 298 de 300 etapas (medido em 2026-12-13)
+
+`docs/qa/04-PLANO.md` tem exatamente 300 cabeçalhos `### Etapa NNN`. Cruzando os números com as linhas `- [x] **NNN**` deste arquivo, restam **duas** etapas sem marcação:
+
+| Etapa | Assunto | Por que não foi executada |
+|---|---|---|
+| 002 | Rotacionar `service_role` e a senha do banco de produção | exige o dono: a senha é dele, e a rotação derruba quem usa a credencial atual |
+| 004 | Visibilidade do repositório e proteções de segredo | passo 2 já executado em 10/12; o restante é decisão de produto (repositório público) |
+
+As demais 298 etapas têm marcação `[x]` neste arquivo, incluindo as 303–305 que nasceram depois do plano original. Ou seja: **não existe etapa de plano pendente que o agente possa executar sozinho**. O que ainda falta no projeto é credencial e decisão, não código.
