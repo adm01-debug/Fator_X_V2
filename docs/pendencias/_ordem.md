@@ -23,11 +23,11 @@ dois marcados como **aberto** e o que precisa do dono.
 | `is_published` no forum (P3) | **fechado** | `20261126130000_forum_safe_views_is_published.sql`; o servico le `forum_threads_safe` (`knowledgeManagementService.ts:328`). |
 | `workspace_id` em `agent_memories_v2` (P3) | **fechado** | `20260724000005_rls_knowledge_graph.sql:100-112` adiciona a coluna e o indice `idx_agent_memories_v2_workspace`. |
 | Indice em `agents(updated_at)` (P3) | **fechado** | `20260331215314_...sql:26-27` cria `idx_agents_updated_at` (`updated_at DESC`); `idx_agents_user_updated` cobre o filtro por usuario. |
-| Retencao 90d `agent_traces`/`webhook_events` (P4) | **fechado** | `20261129002000_agendar_retencao_traces.sql`. |
+| Retencao 90d `agent_traces`/`webhook_events` (P4) | **corrigido em PR #477** | `20261129002000_agendar_retencao_traces.sql` cobre so as particoes de `agent_traces`; `webhook_events` (row-level) nao tinha rotina e `internal.purge_telemetry` nunca era agendada. `20261213100000_retencao_webhook_events.sql` adiciona o expurgo de 90d e agenda `purge-telemetry-daily`. |
 | `model_pricing` com vigencia (P4) | **fechado** | `20261202000000_pricing_com_vigencia.sql`. |
 | CSP por cabecalho (P4) | **fechado** | `vercel.json:16`. |
 | Portabilidade LGPD (P4) | **fechado** | `src/components/lgpd/PrivacyRightsPanel.tsx` chama `exportMyData()` e baixa JSON; usado em `LGPDGovernancePage`. |
-| Guardrails fail-open (P4) | **fechado** | provider `hermes`/`openrouter` em `llm-gateway/index.ts:659-728` e `.env.example:33-40`. |
+| Guardrails fail-open (P4) | **aberto** | `llm-gateway/index.ts:128-130`: sem `HF_API_TOKEN` o detector devolve `label: 'skipped'` sem log nem alerta (item 21 da lista abaixo). O trecho de provider `hermes`/`openrouter` (`:659-728`) nao fecha este item. |
 | View `edge_function_slo` + dashboard (P4) | **aberto, bloqueado** | Nenhuma tabela de invocacao/latencia de edge existe no repo (0 refs a `edge_invocations`/`edge_metrics` em `supabase/` e `src/`). A view so pode ser escrita depois de criar a tabela de telemetria e instrumentar as edges; o dashboard ja existe e le `get_slo_summary`. |
 | 525 warnings de `any` (P4) | **aberto, incremental** | Baseline de `eslint-baseline.json` e o ratchet do `Guards` congelam o numero atual. Reduzir exige PR por modulo; nao esta bloqueado por outro agente. |
 | Exfil/anonymous key + branches `master`/`contexto` | **regra 8, aguarda o dono** | Delecao de branch e decisao do dono. |
