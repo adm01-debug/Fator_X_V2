@@ -131,7 +131,7 @@ export function GuardrailsModule() {
         <SectionTitle
           icon="🔐"
           title="Policy Persistente (Backend)"
-          subtitle="Rails, thresholds e ações salvos por agente em guardrail_policies, e lidos pelo motor quando ele é chamado. A execução de agente ainda não passa pelo motor — ver etapa 177."
+          subtitle="Rails, thresholds e ações salvos por agente em guardrail_policies; o llm-gateway avalia essa policy no check_input antes de chamar o modelo e bloqueia a chamada quando o rail decide block."
         />
         <GuardrailsPolicyEditor agentId={agent.id} />
       </section>
