@@ -185,8 +185,50 @@ e o conteúdo final chega por PR).
 Não há código, UI, regra de negócio ou migration nesses commits. Não é trabalho de agente a recuperar, e a
 branch pode continuar existindo como espelho do gerador.
 
+## 7. Reauditoria de 13/12/2026 - foto de sessao de 29/11
+
+A foto `refs/arquivo/copilot-20261129/session-state/b5ae7c81-888b-4e35-877b-94a65cf98d26/files/fatorx/completo`
+(`d5bce03cf`) tem 25 arquivos de `src/`, `supabase/functions/` e `config/` que nao estao na `main`. A existencia
+na `main` foi provada com `git show origin/main:<path>` - a unica prova valida, porque `grep` pelo nome da falso
+positivo (import quebrado, comentario, teste).
+
+| Arquivo da foto | Veredito | Evidencia na `main` |
+|---|---|---|
+| `components/agents/AgentCardGrid.tsx` | substituido | `pages/AgentsPage.tsx:519-521` monta `<AgentCard>` com `onClone={handleClone}`, `onAutoTag` e `onExport` - as mesmas 3 props do grid (`AgentCardGrid.tsx:19-21`) |
+| `components/agents/detail/SLOPanel.tsx` (64 l.) | substituido | `components/agents/detail/InteractiveSLOPanel.tsx` consome o mesmo `agentMetricsHelpers.sloHealth` do arquivo antigo |
+| `components/agents/wizard/WizardStepComponents.tsx` | substituido | passos reais em `CreateAgentWizard.tsx` e `agents/wizard/quickSteps/StepQuickIdentity|Type|Model|Prompt|Skills.tsx`; `MODELS` virou `agents/wizard/wizardConstants.ts:36` |
+| `components/datahub/DataHubStats.tsx` | absorvido | `pages/DataHubPage.tsx:232,246` monta os mesmos cards (Conexoes Ativas, Cross-DB Joins) a partir de `entityCount`/`crossDbCount` (`:154`) |
+| `components/datahub/RecordFieldRenderers.tsx` (460 l.) | evoluido e renomeado | `components/datahub/RecordSubComponents.tsx` (473 l.) exporta os mesmos simbolos - `FieldValue:43`, `EmptySecondary:150`, `PhoneList:154`, `EmailList:171`, `AddressCard:188`, `VendorCard:206`, `SupplierScoreCard:226`, `MessagesTimeline:256`, `GenericSecondaryCard:283`, `CrossDbResults:315`, `GroupMembers:370`, `SECONDARY_RENDERERS:437`, `SECONDARY_LABELS:449` - e soma `NON_EDITABLE:29` e `supabaseExternal`; consumido por `RecordDetail.tsx:10-11` |
+| `components/layout/AuthGuard.tsx` (13 l.) | evoluido | `components/rbac/ProtectedRoute.tsx` repete `useAuth` + `loading`/`user` + `Navigate` e soma `useRBAC`, `permission` e `redirectTo`; montado em `src/App.tsx` |
+| `components/sandbox/Sandbox{Config,Execute,Output,Security}Tab.tsx` | absorvido | `SandboxExecutionPanel.tsx:135-155` tem as 4 abas; `AgentSandboxTab.tsx` monta o painel |
+| `components/shared/BudgetEventsMounter.tsx`, `CostAnomalyAlertsMounter.tsx`, `IncidentRunsMounter.tsx`, `SyntheticAlertsMounter.tsx` | absorvido | `components/shared/RealtimeAlertsMounter.tsx` escuta as 4 tabelas (`budget_events`, `cost_alerts`, `incident_runs`, `synthetic_results`), com teste `src/test/realtime-alerts-mounter.test.tsx` |
+| `components/shared/CitationRenderer.tsx` | absorvido | `super-cerebro/CitedMarkdown.tsx` + `CitationDialog.tsx` + `lib/citationValidation.ts` (testado); montados em `SearchTab.tsx` e `notebook/AiStudio.tsx` |
+| `components/shared/DashboardSkeleton.tsx` | descartado (cosmetico) | unico sem sucessor; `ChartCardSkeleton` usava `Math.random()`, que o ratchet `math-random` proibe, e nao tinha consumidor |
+| `components/super-cerebro/CerebroTabNav.tsx`, `tabs/HealthTab.tsx`, `tabs/SandboxTab.tsx` | substituido | `pages/SuperCerebroPage.tsx:170-240` lista as abas reais, com `KnowledgeHealthTab` e `BrainSandboxTab` |
+| `components/workflows/WorkflowScheduler.tsx` (88 l.) | substituido | `components/workflows/WorkflowSchedulerTab.tsx`, montado em `pages/WorkflowsPage.tsx:275` (aba `schedule`) |
+| `pages/AutomationsPage.tsx` | duplicata superada | porta unica e `pages/AutomationCenterPage.tsx:15,63` com `<AutomationRulesPanel />` (hook vivo `hooks/useAutomationRules.ts:42`); travado por `src/test/automacao-uma-porta-de-entrada.test.tsx` |
+| `pages/DisasterRecoveryPage.tsx` | substituido | `App.tsx:1474` redireciona `/disaster-recovery` para `/observability/dr-drills` (`DRDrillsPage.tsx`) |
+| `pages/FederatedLearningPage.tsx` | substituido | `App.tsx:1164-1167` redireciona `/federated-learning` para `/fine-tuning` (`FineTuningPage.tsx`) |
+| `pages/MultiTenancyPage.tsx` | substituido | `App.tsx:1167` redireciona `/multi-tenancy` para `/team`; a tela ficticia saiu em `63929d89d` (#274) |
+| `supabase/functions/migrate-helper/index.ts` | mantido fora | segredo hardcoded, `CORS *` e acao `credentials`; decisao de 08/12 mantida |
+
+### Trabalho parcial que a foto guardava
+
+`config/auto-facts.ts` (65 l.) era o unico trabalho parcial real: catalogo de fatos institucionais sem
+consumidor. A auditoria de 08/12 o classificou como "manter - depende de fonte que nao existe", mas a fonte
+existe: `supabase/functions/datahub-query/index.ts:503` (acao `query_entity`) devolve `{data,total,...}` por
+entidade e `src/services/datahubService.ts:65` expoe `queryEntity`, e `ENTITY_MAPPINGS` (`:103`) cobre as
+entidades dos fatos. Concluido nesta rodada: aba "Fatos" em `components/super-cerebro/AutoFactsTab.tsx`,
+resolucao injetavel em `services/autoFactsService.ts`, gatilho em `pages/SuperCerebroPage.tsx` e teste
+`src/test/fatos-institucionais.test.ts` (6 casos).
+
+Balanco: 25 arquivos ausentes, 24 com sucessor provado ou descarte justificado, 1 trabalho parcial concluido.
+Nenhuma tela, botao, funcao ou regra de negocio perdida.
+
 ## Conclusao final
 
 Nenhum trabalho de agente ficou fora da `main`: 0 PRs abertas, 0 branches locais com conteúdo ausente,
 0 PRs fechadas sem merge com código ausente. Os únicos itens "perdidos" eram workflows de teste de CI
 (regra 8), sem efeito no produto.
+
+Nota de 13/12/2026: a reauditoria da foto de 29/11 (secao 7) achou um trabalho parcial real - `config/auto-facts.ts` - que foi concluido, nao descartado. O resto da conclusao segue valido.
