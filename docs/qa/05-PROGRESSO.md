@@ -862,3 +862,25 @@ trace e por invocacao de edge) e dependem de DDL; o item 4 e decisao de produto.
 aplicacao esquecido ? o que sobrou do trabalho dos agentes anteriores neste repositorio e credencial,
 decisao e migration, nao componente pela metade.
 As demais 298 etapas têm marcação `[x]` neste arquivo, incluindo as 303–305 que nasceram depois do plano original. Ou seja: **não existe etapa de plano pendente que o agente possa executar sozinho**. O que ainda falta no projeto é credencial e decisão, não código.
+
+## Bloqueio de CI medido em 2026-12-13 (conta travada por cobranca)
+
+Medido na API do GitHub em 2026-12-13 17:00 UTC: os tres jobs restantes de toda PR deste repositorio
+(`Build`, `E2E Tests`, `RLS Tests`) sao abortados antes de comecar, com a anotacao
+
+    The job was not started because your account is locked due to a billing issue.
+
+Sintomas que provam que a causa e a conta, e nao o codigo de qualquer PR:
+
+- `steps` vazio e `runner_name` vazio nos tres jobs — nada executou, nenhum log foi gerado
+  (`gh api repos/.../actions/jobs/<id>` e `.../jobs/<id>/logs` devolvem `BlobNotFound`);
+- o mesmo trio falha, no mesmo minuto, em **sete** branches diferentes (#479, #480, #482, #481, #469, #473, #477);
+- os jobs que rodaram antes do travamento (`Lint & Typecheck`, `Unit Tests`, `Edge Function Contract Tests`,
+  `DB Drift Check`, `Escopo do diff`) terminam verdes.
+
+Efeito: `Build`, `E2E Tests` e `RLS Tests` sao checks obrigatorios, entao **nenhuma PR consegue mergear neste
+estado**, independente de codigo. `gh run rerun --failed` nao resolve enquanto a conta estiver travada.
+
+Dono da decisao: o dono da conta `adm01-debug` — elevar o limite de gasto do GitHub Actions ou esperar a
+cota voltar. Quando a conta voltar, basta `gh run rerun --failed` nas runs travadas; nenhuma branch precisa
+ser rebasada de novo.
