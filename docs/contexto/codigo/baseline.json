@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4e991b588cc46ba740719e162664336631280a03",
+  "commit": "bd6298629bf061320047ee9e78140773bc426ef6",
   "branch": "main",
-  "data_commit": "2026-12-13T14:45:05-03:00",
+  "data_commit": "2026-12-13T16:29:01-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "bd62986",
+    "data": "2026-12-13",
+    "assunto": "infra(ci): pular E2E quando a PR so toca documentacao (#469)"
+   },
    {
     "sha": "4e991b5",
     "data": "2026-12-13",
@@ -126,14 +131,9 @@
     "sha": "dc467f7",
     "data": "2026-12-11",
     "assunto": "chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)"
-   },
-   {
-    "sha": "43b93e3",
-    "data": "2026-12-11",
-    "assunto": "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)"
    }
   ],
-  "arquivos_mudados_7d": 254,
+  "arquivos_mudados_7d": 246,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/automation.config.json",

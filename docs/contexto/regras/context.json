@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "4e991b588cc46ba740719e162664336631280a03",
+  "sha": "bd6298629bf061320047ee9e78140773bc426ef6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 17:45 UTC",
+  "generated_at": "2026-12-13 19:30 UTC",
   "files_total": 2353,
   "code_files": 2097,
   "code_lines": 411801
@@ -216324,10 +216324,19 @@
   }
  },
  "git": {
-  "sha": "4e991b588cc46ba740719e162664336631280a03",
+  "sha": "bd6298629bf061320047ee9e78140773bc426ef6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "bd62986",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "infra(ci): pular E2E quando a PR so toca documentacao (#469)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "4e991b5",
     "date": "2026-12-13",
@@ -216634,15 +216643,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "51d8887",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs(deploy): registra o deploy de produção de 10/12 medido (#441)",
-    "files": [
-     "docs/agentes/deploy.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216653,6 +216653,10 @@
    [
     "package-lock.json",
     3
+   ],
+   [
+    ".github/workflows/ci.yml",
+    2
    ],
    [
     "docs/AUDITORIA-BACKEND-SENIOR.md",
@@ -216680,10 +216684,6 @@
    ],
    [
     "bundle-budget.json",
-    2
-   ],
-   [
-    "docs/agentes/deploy.md",
     2
    ],
    [
