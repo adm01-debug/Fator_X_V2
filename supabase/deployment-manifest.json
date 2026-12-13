@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 88,
-    "source_file_count": 133,
+    "source_file_count": 134,
     "verify_jwt_true": 77,
     "verify_jwt_false": 11
   },
@@ -67,6 +67,11 @@
       "path": "supabase/functions/_shared/crmNormalize.ts",
       "bytes": 7987,
       "sha256": "ca821fc36a78996b7e50126a9ce997517bf68ef2bfb798967995893fa33abf43"
+    },
+    {
+      "path": "supabase/functions/_shared/edgeTelemetry.ts",
+      "bytes": 2845,
+      "sha256": "854fa14ae10314c76c0a89b31392c39f8f40366b7c50bb9cf1cf2ef370f079e8"
     },
     {
       "path": "supabase/functions/_shared/hf-config.ts",
@@ -185,8 +190,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 11227,
-      "sha256": "b7bb27c7cf1756e659ec3287872ccb8afca95e2e142f6ee1c06a912063bcbe7b"
+      "bytes": 11341,
+      "sha256": "8b1e1842825d2f2fa37f1356ceaa989e60e9f3bbdf10a67aacd5356d9bde8fb9"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -270,8 +275,8 @@
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
-      "bytes": 13219,
-      "sha256": "addd416fd90fc395519ea2f24065cfd0da3063135ac2b9e564a7ade729302e38"
+      "bytes": 13320,
+      "sha256": "9d9a3eac54ee964d58c44db4b9e4afed26f72bb82c73526f726f8c2bfe8793d1"
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
@@ -345,8 +350,8 @@
     },
     {
       "path": "supabase/functions/hf-autotrain/index.ts",
-      "bytes": 19388,
-      "sha256": "f2e5d9e72c25f08aaecd192e9d8dcc6c89ed6cd51bedbe8c6b17286459ca04f5"
+      "bytes": 19483,
+      "sha256": "018dd75f2668470ed86d3a728b8b320eb7e0e610fa2f9c2aea2903b548fefa69"
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
@@ -375,8 +380,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 71484,
-      "sha256": "df0404de4468ea488c70b20cfb72c6ed8635190956aca0963745ed422cce38eb"
+      "bytes": 71578,
+      "sha256": "7eec4b695fb98c4f10639970ee760d6b5a9ecd7ab3f2f379edcf28d757989fff"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -605,8 +610,8 @@
     },
     {
       "path": "supabase/functions/smolagent-runtime/index.ts",
-      "bytes": 31231,
-      "sha256": "134a2ff88efc4ac4f910befb1d844b7f30ff0e540982161846c94c6ac1acf001"
+      "bytes": 33993,
+      "sha256": "1f5ccd6321c79c316f84004e3cf30170605299f6f420a30b77d058ed51746d69"
     },
     {
       "path": "supabase/functions/synthetic-runner/index.ts",
@@ -757,12 +762,13 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5c9e7bea34cbb5d7b9908c47745647f5c71b55f50cd6193a2f4f4201cdbd15a1",
+      "source_sha256": "c3944c38458ff35d3425527c67cab261d3202fc242f21e83077c6128686f21a8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/chaos.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1175,11 +1181,12 @@
       "name": "datahub-mcp-server",
       "entrypoint": "supabase/functions/datahub-mcp-server/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5583945b2a84994b1c6b0b8aa6f80e3159a93a3f587c0f8546b85e0012042bcc",
+      "source_sha256": "43ca68c07094811c724e21e653a32b44b40ea1e1fd3d8266b78c4c5d3e76cd9c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1517,11 +1524,12 @@
       "name": "hf-autotrain",
       "entrypoint": "supabase/functions/hf-autotrain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ae971fccf0bf1da303110c091dcce5104c03c02ba91beb4e0a67db5d9a5c82ba",
+      "source_sha256": "0b96d02cb64a5c3d35ba3bac4558d3e3f1de40b5962a0666ef2cead17d5e6387",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1661,7 +1669,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c8134b66f41ab6df00abc02df34c6c980242a7451a3c9ce9c9cd6a35aabc9766",
+      "source_sha256": "f1626b84a8fb204315c43a9a701ee94c408b29ac8558d6692076e86d7a2eb13f",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1670,6 +1678,7 @@
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/hf-config.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2498,11 +2507,12 @@
       "name": "smolagent-runtime",
       "entrypoint": "supabase/functions/smolagent-runtime/index.ts",
       "verify_jwt": true,
-      "source_sha256": "e5f8afe5c000726f8d0d834694e1a2ef8c61212f6f38bdd741acb629285989ec",
+      "source_sha256": "226f5151ee5b07233110f97c63b8996ec853c4ea3e4aaee96cfe497acb511cf4",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2860,5 +2870,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "2aa5248e12c6f641a8bd33e1c01b83ed4e1a71ce3d43ef2e8d0ae7682d2f90e5"
 }
