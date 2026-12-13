@@ -89,6 +89,33 @@ Dois dos quatro debitos abaixo foram fechados por migration que ja esta aplicada
 
 ---
 
+## Componentes órfãos ? verificação byte a byte em 2026-12-13
+
+Varredura: nome do arquivo não aparece em nenhum outro `.ts`/`.tsx` de `src/`. 15 resultados.
+9 são primitivos shadcn (`accordion`, `aspect-ratio`, `carousel`, `context-menu`, `input-otp`,
+`menubar`, `navigation-menu`, `resizable`, `ui/*`) e ficam: são biblioteca, não feature.
+Os 6 restantes foram lidos um a um. **Nenhum é funcionalidade removida** ? cada um é uma iteração
+anterior substituída por versão mais completa, ou feature de camada de dados que não existe neste projeto.
+
+| Arquivo | Linhas | Veredito | Evidência |
+|---|---|---|---|
+| `src/components/super-cerebro/CerebroTabNav.tsx` | ? | **iteração anterior.** Nav de 9 abas com emoji, substituída por 22 `TabsTrigger` inline na página. As 2 abas que só existem no nav (`facts`, `collections`) nunca tiveram componente: não há `FactsTab.tsx` nem `CollectionsTab.tsx` em `src/components/super-cerebro/` | `SuperCerebroPage.tsx:170-191`; 0 imports de `CerebroTabNav` |
+| `src/components/super-cerebro/tabs/HealthTab.tsx` | 141 | **iteração anterior.** Versão mais pobre de saúde do cérebro | substituída por `KnowledgeHealthTab.tsx` (179 linhas), renderizada em `SuperCerebroPage.tsx:237` |
+| `src/components/super-cerebro/tabs/SandboxTab.tsx` | 165 | **iteração anterior.** Versão mais pobre do sandbox | substituída por `BrainSandboxTab.tsx` (205 linhas), renderizada em `SuperCerebroPage.tsx:240` |
+| `src/components/agents/wizard/WizardStepComponents.tsx` | 497 | **iteração anterior.** Wizard de 7 passos (Identity, Type, Model, Prompt, Tools, Memory, Knowledge, Deploy) sem validação, sem diagnóstico de prompt e sem passo de skills | wizard vivo = `QuickCreateWizard.tsx:28-32` ? `quickSteps/StepQuickIdentity|Type|Model|Prompt|Skills` + diagnósticos/variantes/preflight (19 componentes em `quickSteps/`), usado por `CreateAgentWizard.tsx` |
+| `src/hooks/useRetryAction.ts` | 114 | **nunca ligado.** Hook genérico que embrulha `executeWithRetry`/`executeWithCircuitBreaker` com toast; o serviço já tem painel próprio em produção | `RetryEnginePanel.tsx:3` (?Wires retryEngineService into MonitoringPage?) | 
+| `src/config/auto-facts.ts` | 64 | **bloqueado por camada de dados.** "Fatos institucionais" derivados de `config_regras_negocio` (banco externo `bancodadosclientes`), que não existe neste projeto | `grep -n config_regras_negocio src/**/*.{ts,tsx}` = só o próprio `auto-facts.ts:3,20`; 0 consumidores |
+| `src/config/huggingface-models.ts` + `src/types/hfTypes.ts` | ? | **bloqueado por schema.** Tipos de RAGAS, `embedding_configs`, `nlp_extractions`, `guardrail_ml_logs`, `model_pricing_v2`: nenhuma dessas 5 tabelas está em `src/integrations/supabase/types.ts` e não há migration que as crie | 0 hits de cada tabela em `supabase/migrations/` e em `types.ts`; 0 consumidores dos 2 arquivos |
+| `src/integrations/supabase/types.extended.ts` | ? | **obsoleto pelo critério do próprio arquivo** (comentário: fica redundante depois de `supabase gen types`): `agent_memories` e `alert_rules` já estão em `types.ts` | `grep -c agent_memories types.ts` = 1; idem `alert_rules` |
+
+Conclusão de perda: **zero regressão**. As 4 iterações anteriores são subconjuntos das versões vivas
+(Health e Sandbox têm menos linhas e menos serviços; o wizard antigo não tem validação). `auto-facts` e
+`huggingface-models`/`hfTypes` são trabalho de agente anterior para features cuja camada de dados nunca
+foi construída (M01-M42 de HF e os fatos do MES externo) ? implementar exige DDL e decisão de produto,
+não é "ligar botão".
+
+---
+
 ## Regra de manutencao deste documento
 
 Nao atualizar por leitura de codigo isolada. Cada afirmacao de "sem UI" precisa citar a pagina que

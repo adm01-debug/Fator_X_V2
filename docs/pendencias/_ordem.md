@@ -3,6 +3,43 @@
 > Regra de prioridade: impacto no negócio → risco → custo. Cada item vira 1 branch/1 PR (exceto agrupamentos sinalizados). Itens de DDL/CI/infra seguem a regra 8 (PR aberta + chamar dono, sem merge).
 > Unidades de trabalho detalhadas: `docs/pendencias/` (arquivos `<ID>-<slug>.md`).
 
+## Estado verificado em 2026-12-13
+
+Reauditoria item a item contra o codigo e as migrations na `main` (`4011072176`). Nenhum item abaixo
+depende de agente anterior: todos foram remediados por migrations ou por commits posteriores, exceto os
+dois marcados como **aberto** e o que precisa do dono.
+
+| Item | Estado | Evidencia |
+|---|---|---|
+| Exfil-001 / Exfil-002 (P0) | **fechado** | `20261120162913_fix_exfil_trigger_urls.sql` recria `internal.dispatch_security_alert_to_slack()` (`:6`) e `public.trg_openclaw_whatsapp_autoreply()` (`:55`) com a URL do projeto e reagenda `slack-dlq-retry` (`:102-104`). As 3 ocorrencias restantes de `fqdohnmgmt...` sao texto historico de 20260722* — nao reexecutam. Os 3 triggers `trg_slack_*_updated` so chamam `update_updated_at_column()`. |
+| Int-001 (P1) | **fechado** | `llm-gateway/index.ts:601`, `bitrix24-oauth/index.ts:184,198`, `bitrix24-api/index.ts:17`, `crm-bitrix-sync/index.ts:74` leem `encrypted_value`; os comentarios citam o proprio INT-001. |
+| Int-002 (P1) | **fechado** | `supabase/config.toml:21` tem `[functions.bitrix24-webhook]`. |
+| Int-003 (P1) | **fechado** | `notification-sender/index.ts:214` (Resend), `:243` (Evolution) e `:274` (Slack) fazem HTTP real com `withRetry` + `fetchWithTimeout` e devolvem `success:false` com erro; `success:true` restante e so `in_app`/canal nao suportado. |
+| Int-004 (P1) | **fechado** | `src/services/whatsappOutboundService.ts` nao chama mais `api.twilio.com` nem `graph.facebook.com`. |
+| Int-005 (P1) | **fechado** | `.env.example:49-58` documenta os 4 segredos Bitrix reais (`CLIENT_ID`, `CLIENT_SECRET`, `DOMAIN`, `APP_TOKEN`) e explica que `BITRIX24_WEBHOOK_TOKEN` nao e lida por nenhuma linha. |
+| Tbl-001 / Tbl-002 (P2) | **fechado** | `webhook_events` e `game_day_events` tem DDL em migrations (6 e 2 arquivos). Existencia em producao nao medivel nesta sessao: credencial do banco esta morta (item 002 do `qa/05-PROGRESSO.md`). |
+| Tbl-003 (P2) | **fechado** | `get_masked_secrets`, `get_synthetic_summary`, `register_risk`, `register_vendor`, `check_budget`, `start_game_day`, `detect_cost_anomalies` todos definidos em migrations. Mesma ressalva de producao do item acima. |
+| Zod + CORS nas 5 edges (P3) | **fechado** | `bitrix24-webhook` (13 refs CORS, 1 Zod), `notification-sender` (8/1), `rag-ingest` (`handleCorsPreflight` + Zod), `cerebro-brain` (`handleCorsPreflight:89` + `parseBody:112`), `graph-execute` (10/1). |
+| `is_published` no forum (P3) | **fechado** | `20261126130000_forum_safe_views_is_published.sql`; o servico le `forum_threads_safe` (`knowledgeManagementService.ts:328`). |
+| `workspace_id` em `agent_memories_v2` (P3) | **fechado** | `20260724000005_rls_knowledge_graph.sql:100-112` adiciona a coluna e o indice `idx_agent_memories_v2_workspace`. |
+| Indice em `agents(updated_at)` (P3) | **fechado** | `20260331215314_...sql:26-27` cria `idx_agents_updated_at` (`updated_at DESC`); `idx_agents_user_updated` cobre o filtro por usuario. |
+| Retencao 90d `agent_traces`/`webhook_events` (P4) | **fechado** | `20261129002000_agendar_retencao_traces.sql`. |
+| `model_pricing` com vigencia (P4) | **fechado** | `20261202000000_pricing_com_vigencia.sql`. |
+| CSP por cabecalho (P4) | **fechado** | `vercel.json:16`. |
+| Portabilidade LGPD (P4) | **fechado** | `src/components/lgpd/PrivacyRightsPanel.tsx` chama `exportMyData()` e baixa JSON; usado em `LGPDGovernancePage`. |
+| Guardrails fail-open (P4) | **fechado** | provider `hermes`/`openrouter` em `llm-gateway/index.ts:659-728` e `.env.example:33-40`. |
+| View `edge_function_slo` + dashboard (P4) | **aberto, bloqueado** | Nenhuma tabela de invocacao/latencia de edge existe no repo (0 refs a `edge_invocations`/`edge_metrics` em `supabase/` e `src/`). A view so pode ser escrita depois de criar a tabela de telemetria e instrumentar as edges; o dashboard ja existe e le `get_slo_summary`. |
+| 525 warnings de `any` (P4) | **aberto, incremental** | Baseline de `eslint-baseline.json` e o ratchet do `Guards` congelam o numero atual. Reduzir exige PR por modulo; nao esta bloqueado por outro agente. |
+| Exfil/anonymous key + branches `master`/`contexto` | **regra 8, aguarda o dono** | Delecao de branch e decisao do dono. |
+| Rotacao de `service_role`/senha do banco | **regra 8, aguarda o dono** | Item 002 do `docs/qa/05-PROGRESSO.md`; e o mesmo bloqueio da senha morta que impede o `SUPABASE_DB_URL`. |
+
+### Corrigido nesta passagem
+
+- `.env.example:43` documentava `TWILIO_AUTH_TOKEN`, mas a unica leitura e `WHATSAPP_TWILIO_AUTH_TOKEN`
+  (`whatsapp-webhook/index.ts:279`). Quem configurava pelo exemplo deixava a validacao de assinatura do
+  Twilio com token vazio — `validateSignature` devolve `false` sem token (`:281`), entao o webhook Twilio
+  rejeitava todo payload. Nome alinhado ao codigo.
+
 ## P0 — Exfiltração de dados / bug crítico em produção
 1. **Exfil-001: migrations apontam para Supabase alheio** — `20260722112903_...sql:132`, `20260721155600_...sql:65`, `20260722115149_...sql:4` hardcodam `https://fqdohnmgmtaycfwsioik.supabase.co/functions/v1/*` (slack-alert-dispatcher, whatsapp-router). Alertas/WhatsApp do sistema postam para infra de terceiro. Corrigir para URL do projeto real. ⚠️ Regra 8 (DDL/migration) — PR + chamar dono.
 2. **Exfil-002: JWT anon de projeto terceiro hardcoded** — `20260722112903_...sql:133` grava anon_key de `fqdohnmgmt...` em tabela. Corrigir na mesma migration do item 1 (uma PR).
@@ -36,4 +73,4 @@
 
 ## Regra 8 (PR aberta + chamar dono, sem merge)
 - Exfil-001/002 (migration), Int-002 (config.toml/infra), Tbl-001/002/003 (DDL banco prod).
-- Deletar branches `master`/`contexto` (proven relíquias, 0 diff) — deleção precisa de palavra final.
+- **Corrigido em 2026-12-13:** a branch `master` nao existe mais no remoto. A branch `contexto` **não** e relíquia e **não** deve ser apagada: e a prova gerada pelo workflow `.github/workflows/contexto.yml` ("Contexto para agentes de IA (10 min)"), que publica `docs/contexto/{codigo,supabase,regras}` nela e diz explicitamente "nunca abra PR dela" (`contexto.yml:21-25`). O HEAD atual e de 2026-12-12 (`0000a8a23`, "2 fonte(s) regerada(s) @ main 4011072"), com 2.395 arquivos de artefato que não existem na `main`. Apagar a branch quebra o pipeline de contexto dos agentes. A afirmação antiga de "0 diff" era sobre `master`, não sobre `contexto`.

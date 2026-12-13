@@ -211,19 +211,19 @@ Escala: 1 (baixa) — 5 (crítica).
 
 ### Sprint +1 (alta prioridade)
 - [ ] Adicionar Zod + CORS às **30 Edge Functions** listadas (começar por `bitrix24-webhook`, `notification-sender`, `rag-ingest`, `cerebro-brain`, `graph-execute`).
-- [ ] Filtro `is_published` no fórum (S5).
-- [ ] Denormalizar `workspace_id` em `agent_memories_v2` (D2).
-- [ ] Índice `idx_agents_updated_at_desc` (D1).
+- [x] Filtro `is_published` no fórum (S5). - entregue em `supabase/migrations/20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql`
+- [x] Denormalizar `workspace_id` em `agent_memories_v2` (D2). - coluna `workspace_id` ja existe (`src/integrations/supabase/types.ts:715`)
+- [x] Índice `idx_agents_updated_at_desc` (D1). - indice existe (`supabase/migrations/20260331215314_3e45a841-28d6-419f-a95a-01b7d78bc44d.sql:27`)
 
 ### Sprint +2 (média prioridade)
-- [ ] Job de retenção 90d em `agent_traces` e `webhook_events` (D3).
-- [ ] `model_pricing` com `effective_from/to` (versionamento de preços).
-- [ ] View `edge_function_slo` + dashboard.
+- [~] Job de retenção 90d em `agent_traces` e `webhook_events` (D3). - parcial: `prune_traces_retention` (`20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql:46`) apaga partições de `agent_traces` e `trace_events_v2`; `webhook_events` não está na lista
+- [x] `model_pricing` com `effective_from/to` (versionamento de preços). - `supabase/migrations/20261202000000_pricing_com_vigencia.sql`
+- [ ] View `edge_function_slo` + dashboard. - bloqueado: nao existe tabela de telemetria de edge no repo
 - [ ] Reintroduzir CSP via cabeçalho HTTP.
 
 ### Sprint +3 (backlog técnico)
 - [ ] Eliminar 525 warnings de `any` (por módulo).
-- [ ] Endpoint de portabilidade LGPD (export ZIP por usuário).
+- [x] Endpoint de portabilidade LGPD (export ZIP por usuário). - exportacao JSON por usuario entregue em `src/components/lgpd/PrivacyRightsPanel.tsx:53`
 - [ ] Trigger de consistência `oncall_schedule.workspace_id` (S7).
 
 ---
