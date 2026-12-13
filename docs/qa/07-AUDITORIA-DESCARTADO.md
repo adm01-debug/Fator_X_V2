@@ -98,6 +98,12 @@ ser orfao. Correcao exigida pelo proprio teste ("Aperte
 `src/config/auto-facts.ts` de `naoUi.grau1Arquivos`. Uma linha removida, um numero alterado. Sem isso
 a PR fica vermelha no `Unit Tests` para sempre, mesmo com rebase.
 
+**Aplicado em 13/12 na propria branch:** `naoUi.grau1` 6 -> 5 e `src/config/auto-facts.ts` removido de
+`naoUi.grau1Arquivos` (commit `94ca2a023`), com a branch atualizada pela `main` (`6bca4a664`). Provas:
+`npx vitest run src/test/architecture-components-orphans.test.ts src/test/fatos-institucionais.test.ts`
+= **10 de 10 aprovados**, medicao `grau1=5 itens=5` igual ao baseline. A contagem de orfaos nao-UI caiu
+de 6 para 5 sem nenhum arquivo apagado - so o `auto-facts.ts` passou a ter consumidor de producao.
+
 ## Conclusao (secoes 1-3)
 
 Nenhum trabalho parcial ficou para tras. O que continua descartado e o que deve continuar:
