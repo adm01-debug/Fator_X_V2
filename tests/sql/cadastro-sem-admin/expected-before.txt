@@ -1,0 +1,15 @@
+caso | resultado
+cadastro: workspaces proprios | 1
+cadastro: papeis em workspace_members | admin
+cadastro: papeis em user_roles | workspace_admin
+cadastro: admin de algum workspace | true
+novo: cria workspace pela API | ok:1
+novo: entra como admin no W1 | negado
+novo: convida a si mesmo como admin no W1 | negado
+editor: convida o novo no W1 | negado
+admin: convida o novo (papel padrao) | viewer
+novo convidado: admin do W1 | false
+novo convidado: se promove a admin | ok:0
+editor: promove o novo a admin | ok:0
+admin: promove o novo a admin | ok:1
+admin existente: admin do W1 | true
