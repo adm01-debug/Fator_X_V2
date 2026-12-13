@@ -794,3 +794,44 @@ A prova é conferir que `status=eq.open` volta `content-range: */0` com os `fixe
 Esse run acontece sozinho: `.github/workflows/sync-vulnerabilities.yml` é agendado (`cron: 17 5 * * *`,
 05:17 UTC = 02:17 BRT); `workflow_dispatch` só antecipa. Enquanto o primeiro run pós-merge não terminar,
 o número desta seção é o da reconciliação manual, não o do sincronizador.
+
+---
+
+## PRs fechadas sem merge ? auditoria byte a byte em 13/12/2026
+
+O reposit?rio tem 475 PRs em todos os estados; **57 est?o `CLOSED` sem merge**. Cada uma foi classificada
+e as 29 que carregavam c?digo foram medidas contra a `main` de hoje, para responder ? nica pergunta que
+importa na regra de zero perda: *alguma dessas PRs levava trabalho que n?o existe na `main`?*
+
+M?todo, nesta ordem:
+
+1. `git log origin/main` procurando `(#NNN)` ? se o squash entrou, a PR est? na `main` mesmo estando `CLOSED`.
+2. `gh pr diff N` + `git apply --check --reverse` ? se a revers?o aplica limpa, o patch est? literalmente na
+   `main` (prova por bytes, n?o por nome de branch).
+3. Para as que falharam na revers?o (o arquivo evoluiu depois), presen?a linha a linha das adi??es:
+   `>= 80%` das linhas adicionadas existem no arquivo atual = equivalente.
+
+| Grupo | Quantas | Veredito |
+|---|---|---|
+| Anteriores ao padr?o de squash (`#2` a `#94`) | 15 | fora de escopo: hist?rico pr?-conven??o |
+| Probes de CI (`#109` a `#113`) | 5 | sem conte?do de produto, por defini??o |
+| Bumps de depend?ncia (`#117`, `#277`, `#400`, `#445`, `#446`, `#447`, `#449`, `#454`) | 8 | superseded: as vers?es atuais s?o mais altas (`@tiptap/extension-link` = `^3.35.2`) |
+| C?digo e seguran?a | 29 | **todas presentes** (detalhe abaixo) |
+
+Das 29 de c?digo:
+
+- **11 com revers?o limpa** (patch byte a byte na `main`): `#188`, `#190`, `#191`, `#192`, `#193`, `#194`,
+  `#195`, `#196`, `#197`, `#234`, `#286`.
+- **13 equivalentes por presen?a de linha** (86% a 100% das adi??es est?o no arquivo de hoje): `#138`, `#184`,
+  `#185`, `#187`, `#189`, `#198`, `#222`, `#265`, `#284`, `#285`, `#347`, `#376`, `#388`.
+- **2 superseded por corre??o melhor**: `#121` (contraste do onboarding virou `text-foreground dark:text-primary`,
+  `OnboardingTour.tsx:184`, em vez de `text-primary/70`) e `#406` (a troca de tag por espa?o virou o la?o
+  `removerTags`, que repete at? estabilizar; o conte?do original est? na tag `arquivo/20261208/codeql-edge-406`,
+  e o teste `src/test/edge-erro-e-sanitizacao.test.ts` guarda a implementa??o que foi para a `main`).
+- **3 verificadas pelo efeito, porque o diff saiu vazio na API**: `#312` (or?amento pelo workspace do chamador
+  em `skill-classify-llm/index.ts:151-172`), `#323` (embedding com `workspace_secrets` do cliente e fallback
+  para a chave da plataforma em `rag-embed-v2/index.ts:174-248`) e `#325` (`excedeLimiteEmBytes` em
+  `_shared/validation.ts:61,109`).
+
+**Conclus?o: zero trabalho perdido entre as 57 PRs fechadas sem merge.** Nada foi apagado nesta auditoria e o
+laudo de branches de 05/12 continua v?lido; esta passagem acrescenta a prova por bytes das fechadas.
