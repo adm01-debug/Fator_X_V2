@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3dcdda65cea389240823a5733e8fffd6bc6aa667` (2026-12-13T02:13:22-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cc9550f58aa8f54e3a8a55b5fc2043eb518d2d6e` (2026-12-13T03:50:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -410,7 +410,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Sentry, Supabase, react-query, zod
 - hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, api.anthropic.com, exemplo.com, huggingface.co, qdlnzopxrlsoljcrcmzv.supabase.co, api-inference.huggingface.co, api.supabase.com, app.promobrindes.com.br, generativelanguage.googleapis.com, nexus.promobrindes.com.br, slack.com, ai.gateway.lovable.dev, api.cohere.ai
 - webhooks recebidos: bitrix24-webhook, cron-executor, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-dlq-retry, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
-- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, TWILIO_AUTH_TOKEN, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
+- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
 - papéis no código: user (63), system (43), button (41), status (33), alert (18), assistant (15), group (11), radio (9), radiogroup (9), tab (7), tablist (7), admin (6), listbox (6), option (6), dialog (5), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17462 nós · 44435 arestas · 1515 comunidades · grafo do commit `3dcdda65`
-- comunidades maiores: badge.tsx (300), lucide-react (263), mod.ts (238), react (234), vitest (209), externalClient.ts (203), ChangeManagementPage.tsx (144), authenticateRequest (132), App.tsx (130), cn (128), useAuth (120), ai-provider.ts (119)
+- 17467 nós · 44447 arestas · 1511 comunidades · grafo do commit `cc9550f5`
+- comunidades maiores: badge.tsx (340), Button (254), button.tsx (234), getCorsHeaders (213), react (180), App.tsx (177), ref_node_fs (162), vitest (151), VendorsPage.tsx (143), fetchWithTimeout (128), authenticateRequest (127), ref_path (119)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -445,8 +445,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/deployment-manifest.json (61)
 - package-lock.json (22)
 - docs/migration/MATRIZ_EDGE_TABELA.md (18)
+- docs/qa/05-PROGRESSO.md (18)
 - package.json (18)
-- docs/qa/05-PROGRESSO.md (17)
 - src/integrations/supabase/types.ts (17)
 - .github/workflows/guards.yml (13)
 - .github/workflows/ci.yml (11)
@@ -454,9 +454,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
 - AGENTS.md (8)
+- .env.example (7)
 - .github/workflows/edge-deploy.yml (7)
 - docs/agentes/deploy.md (7)
-- src/components/layout/AppSidebar.tsx (7)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -567,7 +567,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/FASE8-OBSERVABILIDADE-PROFUNDA.md` — Fase 8 — Observabilidade Profunda e Auto-Drenagem (42 linhas)
 - `docs/FASE8-TEST-REPORT.md` — 📊 Relatório de Testes — Fase 8 (Observabilidade Profunda) (78 linhas)
 - `docs/FASE9-PERF-TUNING.md` — Fase 9 — Perf Tuning e Alerting Automático de Queries Lentas (55 linhas)
-- `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md` — 🕳️ Funcionalidades sem Interface Visual Completa — V2 (322 linhas)
+- `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md` — 🕳️ Funcionalidades sem Interface Visual Completa — V2 (349 linhas)
 - `docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL.md` — 🕳️ Funcionalidades sem Interface Visual Completa (194 linhas)
 - `docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md` — 🚀 Nexus Agents Studio — Análise Exaustiva de Funcionalidades (366 linhas)
 - `docs/GAP-ANALYSIS-CLASSE-MUNDIAL-2026.md` — 🌍 Análise de Gaps — Classe Mundial vs Nexus Agents Studio (433 linhas)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-13 `cc9550f` chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)
 - 2026-12-13 `3dcdda6` chore(ui): remover 6 duplicatas superadas sem consumidor (#470)
 - 2026-12-12 `6cea975` docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)
 - 2026-12-12 `4011072` docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `41cd0af` chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)
 - 2026-12-11 `9d4f2a3` docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)
 - 2026-12-11 `6728420` chore: upgrade vite 5->8 e vitest 3->5 (#456)
-- 2026-12-11 `378d5e3` infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3dcdda65cea389240823a5733e8fffd6bc6aa667",
+  "sha": "cc9550f58aa8f54e3a8a55b5fc2043eb518d2d6e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 05:21 UTC",
+  "generated_at": "2026-12-13 07:15 UTC",
   "files_total": 2353,
   "code_files": 2097,
   "code_lines": 411591
@@ -216281,10 +216281,23 @@
   }
  },
  "git": {
-  "sha": "3dcdda65cea389240823a5733e8fffd6bc6aa667",
+  "sha": "cc9550f58aa8f54e3a8a55b5fc2043eb518d2d6e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "cc9550f",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)",
+    "files": [
+     ".env.example",
+     "docs/AUDITORIA-BACKEND-SENIOR.md",
+     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
+     "docs/pendencias/_ordem.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "3dcdda6",
     "date": "2026-12-13",
@@ -216587,26 +216600,12 @@
      "docs/agentes/performance-consultas.md",
      "docs/agentes/regras-dominio.md"
     ]
-   },
-   {
-    "sha": "9f54455",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs: equipe Vercel passa a promo-brindes-2027 (#434)",
-    "files": [
-     "AGENTS.md",
-     "docs/agentes/deploy.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    4
-   ],
-   [
-    "docs/agentes/deploy.md",
-    4
+    5
    ],
    [
     ".github/workflows/guards.yml",
@@ -216614,6 +216613,10 @@
    ],
    [
     "package-lock.json",
+    3
+   ],
+   [
+    "docs/agentes/deploy.md",
     3
    ],
    [
@@ -216631,6 +216634,22 @@
    [
     "docs/agentes/github-ci.md",
     2
+   ],
+   [
+    ".env.example",
+    1
+   ],
+   [
+    "docs/AUDITORIA-BACKEND-SENIOR.md",
+    1
+   ],
+   [
+    "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
+    1
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    1
    ],
    [
     "docs/qa/06-ORFAOS-UI.md",
@@ -216662,22 +216681,6 @@
    ],
    [
     "src/components/workflows/WorkflowScheduler.tsx",
-    1
-   ],
-   [
-    "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md",
-    1
-   ],
-   [
-    "docs/prod-readiness.md",
-    1
-   ],
-   [
-    "docs/qa/06-REVALIDACAO.md",
-    1
-   ],
-   [
-    ".github/workflows/migrations-deploy.yml",
     1
    ]
   ]
