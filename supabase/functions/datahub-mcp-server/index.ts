@@ -14,6 +14,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
@@ -321,7 +322,7 @@ function handleMCPRequest(
 }
 
 // ═══ HTTP Server ═══
-serve(async (req) => {
+serveComTelemetria('datahub-mcp-server', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const cors = getCorsHeaders(req);

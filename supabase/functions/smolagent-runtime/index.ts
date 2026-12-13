@@ -1,5 +1,6 @@
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -64,6 +65,10 @@ interface AgentStep {
   action_input: Record<string, unknown>;
   observation: string;
   timestamp: number;
+  /** Duracao da execucao da ferramenta (0 quando a acao nao executou nada). */
+  latency_ms?: number;
+  /** false quando a ferramenta estourou, nao existe ou nao devolveu resposta valida. */
+  tool_success?: boolean;
 }
 
 // O HTML de busca vem escapado. Decodificar depois de remover as tags pode recriar
@@ -615,6 +620,8 @@ async function runAgent(
 
       const tool = tools.find((t) => t.name === toolName);
       let observation: string;
+      let toolSuccess = true;
+      const toolStart = Date.now();
 
       if (tool) {
         try {
@@ -623,11 +630,14 @@ async function runAgent(
             observation = observation.substring(0, 3000) + '\n... [truncated]';
           }
         } catch (e) {
+          toolSuccess = false;
           observation = `Error executing ${toolName}: ${(e as Error).message}`;
         }
       } else {
+        toolSuccess = false;
         observation = `Tool "${toolName}" not found. Available tools: ${tools.map((t) => t.name).join(', ')}`;
       }
+      const toolLatencyMs = Date.now() - toolStart;
 
       onEvent?.({ type: 'TOOL_CALL_END', data: { name: toolName, result: observation } });
 
@@ -638,6 +648,8 @@ async function runAgent(
         action_input: toolInput,
         observation,
         timestamp: Date.now(),
+        latency_ms: toolLatencyMs,
+        tool_success: toolSuccess,
       });
 
       messages.push({ role: 'assistant', content: response });
@@ -699,7 +711,57 @@ async function runAgent(
 
 // ═══ MAIN HANDLER ═══
 
-serve(async (req) => {
+/**
+ * Grava uma linha de `agent_traces` por ferramenta executada (`event = 'tool.call'`),
+ * com `tool_name`/`tool_success`/`tool_latency_ms`.
+ *
+ * Sem isso a tabela so guarda um resumo por run (`smolagent_run`) e as telas de SLO
+ * nao separam falha de ferramenta de falha de modelo: os filtros "Tool failures"
+ * existiam na UI mas nunca recebiam dado. Best-effort - telemetria nunca derruba o run.
+ */
+async function registrarFerramentasExecutadas(
+  supabase: SupabaseClient,
+  userId: string,
+  agentId: string,
+  steps: AgentStep[],
+): Promise<void> {
+  const chamadas = steps.filter((s) => s.action !== 'final_answer' && s.action !== 'none');
+  if (chamadas.length === 0) return;
+  try {
+    const { data: member } = await supabase
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .limit(1)
+      .single();
+    const workspaceId = (member as { workspace_id?: string | null } | null)?.workspace_id;
+    if (!workspaceId) return;
+
+    const rows = chamadas.map((s) => ({
+      agent_id: agentId,
+      user_id: userId,
+      workspace_id: workspaceId,
+      event: 'tool.call',
+      level: s.tool_success === false ? 'error' : 'info',
+      latency_ms: s.latency_ms ?? 0,
+      tool_name: s.action,
+      tool_success: s.tool_success !== false,
+      tool_latency_ms: s.latency_ms ?? 0,
+      input: s.action_input,
+      output: { observation: s.observation.substring(0, 2000) },
+      metadata: { runtime: 'smolagent-runtime', step: s.step },
+    }));
+    const { error } = await supabase.from('agent_traces').insert(rows);
+    if (error) console.warn('[smolagent] falha ao registrar tool.call:', error.message);
+  } catch (err) {
+    console.warn(
+      '[smolagent] telemetria de ferramenta falhou:',
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
+serveComTelemetria('smolagent-runtime', async (req) => {
   jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -841,6 +903,13 @@ serve(async (req) => {
           .catch(() => {});
       }
 
+      await registrarFerramentasExecutadas(
+        supabase,
+        user.id,
+        (agent_id as string) || '00000000-0000-0000-0000-000000000000',
+        result.steps,
+      );
+
       return jsonResponse({
         answer: result.answer,
         steps: result.steps,
@@ -875,6 +944,13 @@ serve(async (req) => {
 
       const startTime = Date.now();
       const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
+
+      await registrarFerramentasExecutadas(
+        supabase,
+        user.id,
+        '00000000-0000-0000-0000-000000000000',
+        result.steps,
+      );
 
       return jsonResponse({
         answer: result.answer,
