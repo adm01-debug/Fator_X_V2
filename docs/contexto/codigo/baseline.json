@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ac6d68b1b7d9db6ecaa3afe2f480c54557002c90",
+  "commit": "37d5af95158e33cc89a5025280d4585e38570695",
   "branch": "main",
-  "data_commit": "2026-12-13T04:48:34-03:00",
+  "data_commit": "2026-12-13T05:39:48-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "37d5af9",
+    "data": "2026-12-13",
+    "assunto": "fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)"
+   },
    {
     "sha": "ac6d68b",
     "data": "2026-12-13",
@@ -126,14 +131,9 @@
     "sha": "84e7203",
     "data": "2026-12-10",
     "assunto": "fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)"
-   },
-   {
-    "sha": "28f722e",
-    "data": "2026-12-10",
-    "assunto": "fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)"
    }
   ],
-  "arquivos_mudados_7d": 251,
+  "arquivos_mudados_7d": 252,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 60
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 60
    },
    {
     "arquivo": "package-lock.json",
@@ -230,10 +230,6 @@
     "mudancas": 11
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 11
-   },
-   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 10
    },
@@ -242,12 +238,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 8
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 10
    },
    {
-    "arquivo": ".github/workflows/edge-deploy.yml",
-    "mudancas": 7
+    "arquivo": "AGENTS.md",
+    "mudancas": 8
    },
    {
     "arquivo": "docs/agentes/deploy.md",
@@ -262,7 +258,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".env.example",
+    "arquivo": ".github/workflows/edge-deploy.yml",
     "mudancas": 6
    },
    {
@@ -296,6 +292,10 @@
    {
     "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rag-embed-v2/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2347,
   "arquivos_codigo": 1679,
-  "linhas_codigo": 363922,
+  "linhas_codigo": 363963,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37600
+   "linhas": 37641
   },
   "tailwind.config.ts": {
    "arquivos": 1,

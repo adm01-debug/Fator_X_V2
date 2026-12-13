@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)",
    "fix(ui): mostrar o aviso de erro da consulta uma vez, fora do laco (#471)",
    "chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)",
    "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)",
-   "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)",
-   "docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)"
+   "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ac6d68b1b7d9db6ecaa3afe2f480c54557002c90",
+  "sha": "37d5af95158e33cc89a5025280d4585e38570695",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 08:04 UTC",
+  "generated_at": "2026-12-13 09:08 UTC",
   "files_total": 2353,
   "code_files": 2097,
-  "code_lines": 411682
+  "code_lines": 411723
  },
  "version": "1.3.2",
- "facts_hash": "49df8d639d7c1a74",
+ "facts_hash": "683f9146ea0d7d28",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -67745,7 +67745,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37600,
+   "lines": 37641,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -204589,7 +204589,7 @@
   },
   "supabase/functions/_shared/edge-contract_test.ts": {
    "path": "supabase/functions/_shared/edge-contract_test.ts",
-   "lines": 299,
+   "lines": 340,
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL",
@@ -216291,10 +216291,19 @@
   }
  },
  "git": {
-  "sha": "ac6d68b1b7d9db6ecaa3afe2f480c54557002c90",
+  "sha": "37d5af95158e33cc89a5025280d4585e38570695",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "37d5af9",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)",
+    "files": [
+     "supabase/functions/_shared/edge-contract_test.ts"
+    ]
+   },
    {
     "sha": "ac6d68b",
     "date": "2026-12-13",
@@ -216596,16 +216605,6 @@
     "files": [
      "docs/agentes/github-ci.md"
     ]
-   },
-   {
-    "sha": "c201415",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(bitrix24-webhook): comentario diz que assinatura invalida devolve 401 (#437)",
-    "files": [
-     "supabase/deployment-manifest.json",
-     "supabase/functions/bitrix24-webhook/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -216632,6 +216631,10 @@
    [
     "docs/agentes/deploy.md",
     2
+   ],
+   [
+    "supabase/functions/_shared/edge-contract_test.ts",
+    1
    ],
    [
     "src/components/workflows/WorkflowHandoffVisualizer.tsx",
@@ -216683,10 +216686,6 @@
    ],
    [
     "src/components/super-cerebro/tabs/HealthTab.tsx",
-    1
-   ],
-   [
-    "src/components/super-cerebro/tabs/SandboxTab.tsx",
     1
    ]
   ]
