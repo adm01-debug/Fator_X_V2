@@ -14,7 +14,7 @@ dois marcados como **aberto** e o que precisa do dono.
 | Exfil-001 / Exfil-002 (P0) | **fechado** | `20261120162913_fix_exfil_trigger_urls.sql` recria `internal.dispatch_security_alert_to_slack()` (`:6`) e `public.trg_openclaw_whatsapp_autoreply()` (`:55`) com a URL do projeto e reagenda `slack-dlq-retry` (`:102-104`). As 3 ocorrencias restantes de `fqdohnmgmt...` sao texto historico de 20260722* — nao reexecutam. Os 3 triggers `trg_slack_*_updated` so chamam `update_updated_at_column()`. |
 | Int-001 (P1) | **fechado** | `llm-gateway/index.ts:601`, `bitrix24-oauth/index.ts:184,198`, `bitrix24-api/index.ts:17`, `crm-bitrix-sync/index.ts:74` leem `encrypted_value`; os comentarios citam o proprio INT-001. |
 | Int-002 (P1) | **fechado** | `supabase/config.toml:21` tem `[functions.bitrix24-webhook]`. |
-| Int-003 (P1) | **fechado** | `notification-sender/index.ts:214` (Resend), `:243` (Evolution) e `:274` (Slack) fazem HTTP real com `withRetry` + `fetchWithTimeout` e devolvem `success:false` com erro; `success:true` restante e so `in_app`/canal nao suportado. |
+| Int-003 (P1) | **fechado** | `notification-sender/index.ts:214` (Resend), `:243` (Evolution) e `:274` (Slack) fazem HTTP real com `withRetry` + `fetchWithTimeout` e devolvem `success:false` com erro. O `success:true` de `:139` (canal nao suportado) e inalcancavel: `:15` declara `z.enum(['email','whatsapp','slack','in_app','webhook'])` e os 5 `case` de `:123-137` cobrem o enum inteiro. |
 | Int-004 (P1) | **fechado** | `src/services/whatsappOutboundService.ts` nao chama mais `api.twilio.com` nem `graph.facebook.com`. |
 | Int-005 (P1) | **fechado** | `.env.example:49-58` documenta os 4 segredos Bitrix reais (`CLIENT_ID`, `CLIENT_SECRET`, `DOMAIN`, `APP_TOKEN`) e explica que `BITRIX24_WEBHOOK_TOKEN` nao e lida por nenhuma linha. |
 | Tbl-001 / Tbl-002 (P2) | **fechado** | `webhook_events` e `game_day_events` tem DDL em migrations (6 e 2 arquivos). Existencia em producao nao medivel nesta sessao: credencial do banco esta morta (item 002 do `qa/05-PROGRESSO.md`). |
@@ -23,11 +23,11 @@ dois marcados como **aberto** e o que precisa do dono.
 | `is_published` no forum (P3) | **fechado** | `20261126130000_forum_safe_views_is_published.sql`; o servico le `forum_threads_safe` (`knowledgeManagementService.ts:328`). |
 | `workspace_id` em `agent_memories_v2` (P3) | **fechado** | `20260724000005_rls_knowledge_graph.sql:100-112` adiciona a coluna e o indice `idx_agent_memories_v2_workspace`. |
 | Indice em `agents(updated_at)` (P3) | **fechado** | `20260331215314_...sql:26-27` cria `idx_agents_updated_at` (`updated_at DESC`); `idx_agents_user_updated` cobre o filtro por usuario. |
-| Retencao 90d `agent_traces`/`webhook_events` (P4) | **fechado** | `20261129002000_agendar_retencao_traces.sql`. |
+| Retencao 90d `agent_traces`/`webhook_events` (P4) | **corrigido em PR #477** | `20261129002000_agendar_retencao_traces.sql` cobre so as particoes de `agent_traces`; `webhook_events` (row-level) nao tinha rotina e `internal.purge_telemetry` nunca era agendada. `20261213100000_retencao_webhook_events.sql` adiciona o expurgo de 90d e agenda `purge-telemetry-daily`. |
 | `model_pricing` com vigencia (P4) | **fechado** | `20261202000000_pricing_com_vigencia.sql`. |
 | CSP por cabecalho (P4) | **fechado** | `vercel.json:16`. |
 | Portabilidade LGPD (P4) | **fechado** | `src/components/lgpd/PrivacyRightsPanel.tsx` chama `exportMyData()` e baixa JSON; usado em `LGPDGovernancePage`. |
-| Guardrails fail-open (P4) | **fechado** | provider `hermes`/`openrouter` em `llm-gateway/index.ts:659-728` e `.env.example:33-40`. |
+| Guardrails fail-open (P4) | **corrigido em PR #480** | `llm-gateway/index.ts` ganhou `reportDegradedGuardrail`/`degradedGuardrails`: os 4 pontos que pulavam o modelo calados (injection ML, PII ML, agentic, output toxicity) registram 1 `console.warn` por guardrail e o `degraded` volta na resposta como `guardrails_degraded`, junto de `guardrails_triggered`. A aplicacao da policy por workspace (`checkWorkspaceGuardrailPolicies`, `:281-317`) ja acontecia e grava trace `guardrail_block`. |
 | View `edge_function_slo` + dashboard (P4) | **aberto, bloqueado** | Nenhuma tabela de invocacao/latencia de edge existe no repo (0 refs a `edge_invocations`/`edge_metrics` em `supabase/` e `src/`). A view so pode ser escrita depois de criar a tabela de telemetria e instrumentar as edges; o dashboard ja existe e le `get_slo_summary`. |
 | 525 warnings de `any` (P4) | **aberto, incremental** | Baseline de `eslint-baseline.json` e o ratchet do `Guards` congelam o numero atual. Reduzir exige PR por modulo; nao esta bloqueado por outro agente. |
 | Exfil/anonymous key + branches `master`/`contexto` | **regra 8, aguarda o dono** | Delecao de branch e decisao do dono. |
@@ -69,7 +69,7 @@ dois marcados como **aberto** e o que precisa do dono.
 18. Reintroduzir CSP via header HTTP.
 19. Eliminar 525 warnings `any`.
 20. Portabilidade LGPD (export ZIP).
-21. Guardrails fail-open (sem `HF_API_TOKEN` executa sem guardrail e não avisa) — registro de alerta.
+21. Guardrails fail-open (sem `HF_API_TOKEN` executa sem guardrail e nao avisa) ? **corrigido em PR #480**: `reportDegradedGuardrail` emite `console.warn` com `guardrail`/`env` e a resposta do `llm-gateway` passa a trazer `guardrails_degraded`, entao o cliente e o log veem o modo degradado em vez de silencio.
 
 ## Regra 8 (PR aberta + chamar dono, sem merge)
 - Exfil-001/002 (migration), Int-002 (config.toml/infra), Tbl-001/002/003 (DDL banco prod).

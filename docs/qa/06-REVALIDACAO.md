@@ -949,18 +949,25 @@ src/hooks/useStreamingResponse.ts` mostra que ele só trocou os tipos do protoco
 **Resíduo:** atualizar a linha na etapa 223 (`:248-259`, não `:265-277`) antes de executar — senão o
 executor patcheia o lugar errado.
 
-#### HK-GUARD-01 — AINDA_VALIDO
+#### HK-GUARD-01 — CORRIGIDO
 
-**Evidência hoje:** `src/hooks/useGuardrails.ts` tem 35 linhas e os dois `fail open` estão intactos:
-`:14-15` — `} catch { return true; // Fail open` (em `validateInput`);
-`:27-28` — `} catch { return true;` (em `validateOutput`, sem nem o comentário).
-Nenhum `logger` é importado no arquivo (`:1-2` importa só `react` e `guardrailsMLService`) — confirmado o
-"sem log".
-**O que mudou desde 24/11:** nada mudou neste arquivo.
-**Severidade hoje:** mantém (Alta).
-**Resíduo:** a pergunta que o achado deixou aberta ("quais fluxos dependem só dele") continua **NÃO
-VERIFICADA** — eu não mapeei os consumidores de `useGuardrails` nesta revalidação, estava fora do escopo
-do veredito. O log na exceção é fix de 2 linhas e pode ir junto independentemente.
+**Evidência hoje:** o arquivo cresceu para 73 linhas e os dois `fail open` não existem mais:
+`:17-20` declara o terceiro estado `{ status: 'unavailable'; error: string }` no `GuardrailVerdict`;
+`:42-52` (dentro de `executar`) limpa `lastCheck`, registra
+`logger.error('Guardrail indisponível — não foi possível avaliar', { error, agent_id, mode, trecho })`
+e devolve `{ status: 'unavailable' }` em vez de `true`; `:1-2` importa `logger` de `@/lib/logger` — o
+"sem log" do achado original não existe.
+
+**Consumidor único mapeado (resíduo do achado original):**
+`src/components/agent-builder/modules/GuardrailsModule.tsx:51` consome o hook e `:108` trata
+`unavailable` (zera o resultado e mostra `toast.error`), então queda do serviço não é mais
+exibida como "Aprovado pelo ML".
+
+**O que mudou desde 24/11:** fix completo (hook + UI + log), com `src/test/use-guardrails.test.ts`.
+
+**Severidade hoje:** fechado.
+
+**Resíduo:** nenhum neste achado.
 
 #### HK-CACHE-01 — AINDA_VALIDO
 
