@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e81577a3ff` · branch `main` · 2026-12-14 02:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9fd6255d9f` · branch `main` · 2026-12-14 11:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1415,7 +1415,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Resolution | local \| incoming \| merge | `src/components/super-cerebro/notebook/ConflictResolver.tsx` |
 | AutocompleteMode | wikilink \| tag | `src/components/super-cerebro/notebook/EditorAutocomplete.tsx` |
 | SandboxRuntime | docker \| wasm \| local \| none | `src/components/workflows/sandbox/sandboxTypes.ts` |
-| KNOWLEDGE_DOMAINS | 'comercial', 'compras', 'logistica', 'rh', 'produtos', 'financeiro' | `src/config/auto-facts.ts` |
+| KNOWLEDGE_DOMAINS | 'comercial', 'compras', 'logistica', 'rh', 'produtos', 'financeiro', | `src/config/auto-facts.ts` |
 | HF_LLM_MODELS | { id: 'meta-llama/Llama-4-Scout-17B-16E-Instruct', label: 'Llama 4 Scout 17B', params: '17B MoE', }, { id: 'Qwen/Qwen3-30B-A3B', label: 'Qwen3 30B', params: '30B MoE' }, { id: 'mistralai/Mistral-Small-24B-Instruct-2501', label: 'Mistral Small 24B', params: '24B' }, { id: 'google/gemma-3-12b-it', lab … | `src/config/huggingface.ts` |
 | AUTO_CLASSIFY_CATEGORIES | 'comercial', 'suporte', 'produto', 'financeiro', 'logística', 'rh', 'técnico', 'criativo', | `src/config/huggingface.ts` |
 | WORKFLOW_TOOL_TYPES | 'hf_inference', 'webhook', 'edge_function', 'translation', 'qa_extractive', 'image_generation', | `src/config/huggingface.ts` |
@@ -4116,7 +4116,7 @@ _nenhum item encontrado_
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +617 linhas — lista completa em `context.json` | |
+| … +618 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4156,7 +4156,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4066 testes em 382 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4069 testes em 382 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4285,6 +4285,7 @@ _nenhum item encontrado_
 | `src/test/connector-registry.test.ts` | 10 | connectorRegistryService — BUILTIN_CONNECTORS · has at least 5 built-in connectors · all connectors have required fields · connectors have unique slugs … |
 | `src/test/document-ingestion-service.test.ts` | 10 | nenhum handler de rejeição vazio no arquivo · não há  · deleteIngestion · lança quando os chunks não podem ser apagados, preservando o registro da ingestão … |
 | `src/test/e2ee-service.test.ts` | 10 | e2eeService — encrypt/decrypt round-trip · cifra e decifra preservando o payload · cada cifragem produz IV/salt distintos · rejeita passphrase curta … |
+| `src/test/fatos-institucionais.test.ts` | 10 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · sem contagem em lote, usa a contagem real do DataHub entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/generative-ui-widgets-jsonl.test.tsx` | 10 | parseWidgets — contrato JSONL · extrai widgets de um bloco a2ui e remove o bloco do texto · ignora linha malformada sem perder os widgets válidos · texto sem bloco a2ui volta intacto e sem widgets … |
 | `src/test/geo-code-service.test.ts` | 10 | geoCodeService · geocodeAddress envia action=geocode com o endereço · reverseGeocode envia action=reverse com latitude/longitude numéricos · sem envelope data rejeita com mensagem legível … |
 | `src/test/notebooks-service.test.ts` | 10 | família notebook · notebooksService.listNotebooks · lança quando a contagem de documentos falha, em vez de mostrar  · notebooksService.createNotebook … |
@@ -4339,7 +4340,6 @@ _nenhum item encontrado_
 | `src/test/context-tiers-lotes.test.ts` | 7 | loadL1 / loadL2 — fatiamento do .in() · pede mais de 200 ids em lotes separados e devolve todos os itens · loadL1 não devolve conteúdo completo (o tier L2 é que carrega) · lista vazia ou com ids repetidos não gera requisição inútil … |
 | `src/test/draft-store-skills.test.ts` | 7 | draftStore — selectedSkillIds · persiste e recarrega os IDs selecionados · preserva a seleção existente quando o campo é omitido no upsert · sobrescreve com lista vazia quando explicitamente informado … |
 | `src/test/embedding-dimension-contract.test.ts` | 7 | contrato de dimensão de embeddings · o embedder declara 1536 como dimensão canônica · nenhum consumidor usa o nome de campo errado ( · os consumidores pedem exatamente a dimensão canônica … |
-| `src/test/fatos-institucionais.test.ts` | 7 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · usa a contagem real do DataHub, entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/frontmatter.test.ts` | 7 | frontmatter · returns empty state when no fence · parses scalars, booleans, numbers, null and inline lists · parses block lists … |
 | `src/test/guardrails-politica-bloqueia.test.ts` | 7 | 177 — política de guardrail bloqueia a chamada · o gateway consulta o engine com o agente da chamada · bloqueio do engine derruba a requisição (403), como o de agents.config · sem política salva, nada muda (used_defaults não bloqueia) … |
 | `src/test/harvest-checkpoint-bulk-purge.test.ts` | 7 | deleteStaleHarvestCheckpoints · corta exatamente no TTL de 24h usando updated_at < cutoff · devolve a quantidade removida · limpa o espelho local apenas das chaves efetivamente removidas … |

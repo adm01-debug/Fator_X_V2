@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e81577a3ff08bbd9c7cc838eda1e767510bfe926",
+  "sha": "9fd6255d9f737aa8ed999c78f03215b5840cc45a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-14 02:41 UTC",
+  "generated_at": "2026-12-14 11:08 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412292
+  "code_lines": 412465
  },
  "version": "1.3.2",
- "facts_hash": "14685322199d59a9",
+ "facts_hash": "fb3c71ab0473071c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66305,7 +66305,7 @@
   {
    "module": "src/components",
    "files": 557,
-   "lines": 108043,
+   "lines": 108056,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66504,7 +66504,7 @@
   {
    "module": "src/config",
    "files": 10,
-   "lines": 1685,
+   "lines": 1756,
    "tables": [],
    "exports": [
     "auto-facts.ts: AutoFactFromConfig, AutoFactCalculated, AUTO_FACTS_FROM_CONFIG, AUTO_FACTS_CALCULATED, KNOWLEDGE_DOMAINS, KnowledgeDomain",
@@ -67159,7 +67159,7 @@
   {
    "module": "src/services",
    "files": 178,
-   "lines": 36099,
+   "lines": 36127,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67550,7 +67550,7 @@
   {
    "module": "src/test",
    "files": 359,
-   "lines": 45518,
+   "lines": 45579,
    "tables": [
     "chunks",
     "documents",
@@ -75894,7 +75894,7 @@
    {
     "file": "src/config/auto-facts.ts",
     "name": "KNOWLEDGE_DOMAINS",
-    "values": "'comercial', 'compras', 'logistica', 'rh', 'produtos', 'financeiro'"
+    "values": "'comercial', 'compras', 'logistica', 'rh', 'produtos', 'financeiro',"
    },
    {
     "file": "src/config/huggingface.ts",
@@ -79898,6 +79898,10 @@
    {
     "file": "src/services/audioService.ts",
     "msg": "Supabase env vars não configuradas"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "msg": "Falha de conexão do DataHub com o banco desta entidade"
    },
    {
     "file": "src/services/autoFactsService.ts",
@@ -117556,7 +117560,7 @@
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
-    "name": "usa a contagem real do DataHub, entidade por entidade"
+    "name": "sem contagem em lote, usa a contagem real do DataHub entidade por entidade"
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
@@ -117565,6 +117569,18 @@
    {
     "file": "src/test/fatos-institucionais.test.ts",
     "name": "trata resposta sem total como indisponível"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "com a contagem em lote, não faz uma chamada por fato (o datahub-query aceita 5 por minuto)"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "zero do lote é reconfirmado na consulta individual, que mostra o erro real"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "-1 no lote é falha de conexão: indisponível sem nova chamada"
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
@@ -172107,7 +172123,7 @@
   },
   "src/components/super-cerebro/AutoFactsTab.tsx": {
    "path": "src/components/super-cerebro/AutoFactsTab.tsx",
-   "lines": 165,
+   "lines": 178,
    "exports": [
     "function AutoFactsTab"
    ],
@@ -173790,7 +173806,7 @@
   },
   "src/config/auto-facts.ts": {
    "path": "src/config/auto-facts.ts",
-   "lines": 66,
+   "lines": 137,
    "exports": [
     "interface AutoFactFromConfig",
     "interface AutoFactCalculated",
@@ -173802,7 +173818,7 @@
    "enums": [
     {
      "name": "KNOWLEDGE_DOMAINS",
-     "values": "'comercial', 'compras', 'logistica', 'rh', 'produtos', 'financeiro'"
+     "values": "'comercial', 'compras', 'logistica', 'rh', 'produtos', 'financeiro',"
     }
    ],
    "doc": "Fatos Institucionais auto-gerados para o Super Cérebro. Baseado nas 19 regras de config_regras_negocio + queries calculadas."
@@ -185408,7 +185424,7 @@
   },
   "src/services/autoFactsService.ts": {
    "path": "src/services/autoFactsService.ts",
-   "lines": 99,
+   "lines": 127,
    "exports": [
     "type FatoStatus",
     "interface FatoInstitucional",
@@ -185419,6 +185435,7 @@
     "function fatosAguardandoFonte"
    ],
    "errors": [
+    "Falha de conexão do DataHub com o banco desta entidade",
     "Resposta do DataHub sem contagem (total)"
    ],
    "enums": [
@@ -198958,17 +198975,21 @@
   },
   "src/test/fatos-institucionais.test.ts": {
    "path": "src/test/fatos-institucionais.test.ts",
-   "lines": 77,
+   "lines": 138,
    "is_test": true,
    "errors": [
-    "DataHub query failed: 401"
+    "DataHub query failed: 401",
+    "DataHub query failed: 500"
    ],
    "tests": [
     "fatos institucionais",
     "substitui {value} pelo número medido e mantém o template quando não há medição",
-    "usa a contagem real do DataHub, entidade por entidade",
+    "sem contagem em lote, usa a contagem real do DataHub entidade por entidade",
     "marca indisponível com o erro medido em vez de inventar número",
     "trata resposta sem total como indisponível",
+    "com a contagem em lote, não faz uma chamada por fato (o datahub-query aceita 5 por minuto)",
+    "zero do lote é reconfirmado na consulta individual, que mostra o erro real",
+    "-1 no lote é falha de conexão: indisponível sem nova chamada",
     "a aba está registrada no Super Cérebro",
     "não volta a apontar os fatos calculados para SQL livre"
    ]
@@ -216480,10 +216501,22 @@
   }
  },
  "git": {
-  "sha": "e81577a3ff08bbd9c7cc838eda1e767510bfe926",
+  "sha": "9fd6255d9f737aa8ed999c78f03215b5840cc45a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "9fd6255",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)",
+    "files": [
+     "src/components/super-cerebro/AutoFactsTab.tsx",
+     "src/config/auto-facts.ts",
+     "src/services/autoFactsService.ts",
+     "src/test/fatos-institucionais.test.ts"
+    ]
+   },
    {
     "sha": "e81577a",
     "date": "2026-12-13",
@@ -216800,16 +216833,6 @@
      "bundle-budget.json",
      "docs/RUNBOOK.md"
     ]
-   },
-   {
-    "sha": "65b41fe",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(seo): canonical, og:url, twitter:url e JSON-LD apontam para o host oficial (#444)",
-    "files": [
-     "docs/agentes/deploy.md",
-     "index.html"
-    ]
    }
   ],
   "hot_files": [
@@ -216828,6 +216851,22 @@
    [
     "package-lock.json",
     3
+   ],
+   [
+    "src/components/super-cerebro/AutoFactsTab.tsx",
+    2
+   ],
+   [
+    "src/config/auto-facts.ts",
+    2
+   ],
+   [
+    "src/services/autoFactsService.ts",
+    2
+   ],
+   [
+    "src/test/fatos-institucionais.test.ts",
+    2
    ],
    [
     ".github/workflows/ci.yml",
@@ -216875,22 +216914,6 @@
    ],
    [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
-    1
-   ],
-   [
-    "src/components/super-cerebro/AutoFactsTab.tsx",
-    1
-   ],
-   [
-    "src/config/auto-facts.ts",
-    1
-   ],
-   [
-    "src/pages/SuperCerebroPage.tsx",
-    1
-   ],
-   [
-    "src/services/autoFactsService.ts",
     1
    ]
   ]

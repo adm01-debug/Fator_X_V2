@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e81577a3ff08bbd9c7cc838eda1e767510bfe926` (2026-12-14T02:35:35Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9fd6255d9f737aa8ed999c78f03215b5840cc45a` (2026-12-14T08:06:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2350 |
 | arquivos_codigo | 1682 |
-| linhas_codigo | 364533 |
+| linhas_codigo | 364706 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,17 +436,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17491 nós · 44528 arestas · 1511 comunidades · grafo do commit `e81577a3`
-- comunidades maiores: Badge (295), react (295), badge.tsx (280), vitest (251), getCorsHeaders (224), sonner (224), ref_node_fs (193), authenticateRequest (163), lucide-react (131), @tanstack/react-query (128), fetchWithTimeout (124), ai-provider.ts (112)
+- 17493 nós · 44532 arestas · 1498 comunidades · grafo do commit `9fd6255d`
+- comunidades maiores: card.tsx (267), App.tsx (264), lucide-react (254), vitest (236), getCorsHeaders (222), select.tsx (206), ref_node_fs (195), react (192), Button (150), cn (149), externalClient.ts (139), ref_node_url (138)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (56)
+- supabase/deployment-manifest.json (55)
 - package-lock.json (22)
 - docs/qa/05-PROGRESSO.md (19)
 - package.json (18)
-- docs/migration/MATRIZ_EDGE_TABELA.md (17)
+- docs/migration/MATRIZ_EDGE_TABELA.md (16)
 - src/integrations/supabase/types.ts (16)
 - .github/workflows/guards.yml (13)
 - .github/workflows/ci.yml (12)
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-14 `9fd6255` fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)
 - 2026-12-14 `e81577a` chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)
 - 2026-12-14 `94619c6` feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)
 - 2026-12-13 `bd62986` infra(ci): pular E2E quando a PR so toca documentacao (#469)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `4011072` docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)
 - 2026-12-12 `25a35c1` docs(banco): registrar o host do pooler e a conexao direta inviavel (#467)
 - 2026-12-12 `22571a0` infra(ci): destravar o migrations-deploy com db push --db-url (#465)
-- 2026-12-12 `aa0925b` infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

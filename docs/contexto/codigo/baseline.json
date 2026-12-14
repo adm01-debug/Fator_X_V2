@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e81577a3ff08bbd9c7cc838eda1e767510bfe926",
+  "commit": "9fd6255d9f737aa8ed999c78f03215b5840cc45a",
   "branch": "main",
-  "data_commit": "2026-12-14T02:35:35Z",
+  "data_commit": "2026-12-14T08:06:50-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "9fd6255",
+    "data": "2026-12-14",
+    "assunto": "fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)"
+   },
    {
     "sha": "e81577a",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "378d5e3",
     "data": "2026-12-11",
     "assunto": "infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch"
-   },
-   {
-    "sha": "598caad",
-    "data": "2026-12-11",
-    "assunto": "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)"
    }
   ],
-  "arquivos_mudados_7d": 223,
+  "arquivos_mudados_7d": 150,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "pasta": "src/components/shared",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 56
+    "mudancas": 55
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 54
+    "mudancas": 53
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 56
+    "mudancas": 55
    },
    {
     "arquivo": "package-lock.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2350,
   "arquivos_codigo": 1682,
-  "linhas_codigo": 364533,
+  "linhas_codigo": 364706,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -520,11 +520,11 @@
   },
   "src/components": {
    "arquivos": 557,
-   "linhas": 108043
+   "linhas": 108056
   },
   "src/config": {
    "arquivos": 10,
-   "linhas": 1685
+   "linhas": 1756
   },
   "src/contexts": {
    "arquivos": 1,
@@ -564,7 +564,7 @@
   },
   "src/services": {
    "arquivos": 178,
-   "linhas": 36099
+   "linhas": 36127
   },
   "src/stores": {
    "arquivos": 12,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 359,
-   "linhas": 45518
+   "linhas": 45579
   },
   "src/tests": {
    "arquivos": 2,
