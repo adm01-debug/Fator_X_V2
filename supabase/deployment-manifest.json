@@ -185,8 +185,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 11227,
-      "sha256": "b7bb27c7cf1756e659ec3287872ccb8afca95e2e142f6ee1c06a912063bcbe7b"
+      "bytes": 11239,
+      "sha256": "c410e831d42ffea36757f66397da813bff8d67e0989be6f6c5de1a2258c0469d"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -200,8 +200,8 @@
     },
     {
       "path": "supabase/functions/bitrix24-api/index.ts",
-      "bytes": 3057,
-      "sha256": "58c824f281170c017cfc4d93ba89265d63d9048e94ccfaf0ca10bb3092f1598a"
+      "bytes": 3069,
+      "sha256": "97368a645eb49d25b3b0ddff7bf69b931c024c35fefb9d42f4bf3c14658d6621"
     },
     {
       "path": "supabase/functions/bitrix24-oauth/index.ts",
@@ -330,8 +330,8 @@
     },
     {
       "path": "supabase/functions/guardrails-engine/index.ts",
-      "bytes": 13293,
-      "sha256": "5d0d40eca51cc3c4d6ed88b4010d865635b1f965a972ece9875b587a9070f924"
+      "bytes": 13305,
+      "sha256": "a6a5bf8c67e6d771c28b26cb19faf3159822525be865df39e4573b6ac82547f6"
     },
     {
       "path": "supabase/functions/guardrails-ml/index.ts",
@@ -420,8 +420,8 @@
     },
     {
       "path": "supabase/functions/memory-manager/index.ts",
-      "bytes": 7281,
-      "sha256": "11e1d06f9f1f990fcfa6a1288f395294b9a4a9fb044134d57b9ee727d1f43449"
+      "bytes": 7293,
+      "sha256": "431cc01a87c58a5659d97df9a668f6f9f8d4f6f388586cc575cb96f5a34170c9"
     },
     {
       "path": "supabase/functions/memory-tools/index.ts",
@@ -757,7 +757,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5c9e7bea34cbb5d7b9908c47745647f5c71b55f50cd6193a2f4f4201cdbd15a1",
+      "source_sha256": "d29743280b63ad0c3e7ba4b79dd38ab0095415f93ce124674423525d40e0b0b2",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -832,7 +832,7 @@
       "name": "bitrix24-api",
       "entrypoint": "supabase/functions/bitrix24-api/index.ts",
       "verify_jwt": true,
-      "source_sha256": "7df6aec147db9436d17de7861e130a6f7158bd0c718c60a6c5ece7185820a4ad",
+      "source_sha256": "f5e9a08e5b90cca09a320b137119bdd58c163f8e7198fe304f86a7a76d3f344d",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1445,7 +1445,7 @@
       "name": "guardrails-engine",
       "entrypoint": "supabase/functions/guardrails-engine/index.ts",
       "verify_jwt": true,
-      "source_sha256": "65dcf14b8744243c63bb37f2f6822a6ebc9dcfd60b741731393742039f19dda7",
+      "source_sha256": "c165710ef987c99e24bd6cbb58a12e9126f9b9bcbebb68b1a98ec76c1c2b2429",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1699,7 +1699,7 @@
       "name": "memory-manager",
       "entrypoint": "supabase/functions/memory-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ee631e524f5a94456e85221c8e674ea66349ead821895064ea5dcfbf8f55b151",
+      "source_sha256": "f11c5c378aebfd0453db3598970892cbdce8f0fca213f9abd422769c8777982b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "376c908e8df84d6b732367a84f6bc7d3a37d5e00b3882fd9a7ca66ae1f349f19"
 }
