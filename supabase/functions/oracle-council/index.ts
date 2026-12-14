@@ -436,13 +436,12 @@ serve(async (req) => {
           latency_ms: result.latency_ms || 0,
           success: !result.error,
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      } catch (e: any) {
+      } catch (e: unknown) {
         return {
           index: idx,
           model: member.model,
           success: false,
-          content: e.message,
+          content: e instanceof Error ? e.message : String(e),
           // Presentes para o tipo do stage1 ser uniforme (o JSON nao muda: undefined e omitido).
           tokens: undefined,
           cost_usd: undefined,
