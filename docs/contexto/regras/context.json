@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2e093ade506ead75ea5c8932d94f22352598a1df",
+  "sha": "cf1516be4d1789a032a6cd211ef8200772ea2c72",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-14 14:39 UTC",
-  "files_total": 2358,
-  "code_files": 2102,
-  "code_lines": 412772
+  "generated_at": "2026-12-14 20:00 UTC",
+  "files_total": 2361,
+  "code_files": 2105,
+  "code_lines": 413061
  },
  "version": "1.3.2",
- "facts_hash": "d8e2a65ef8567582",
+ "facts_hash": "ab2e95d25d99c63e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 835,
    ".tsx": 754,
-   ".sql": 419,
+   ".sql": 422,
    ".mjs": 82,
    ".js": 5,
    ".py": 5,
@@ -44427,16 +44427,17 @@
     "args": "",
     "returns": "TABLE(table_name text, deleted_rows integer)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
+    "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_count integer; BEGIN DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'webhook_delivery_logs'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.security_events WHERE created_at < now() - interval '180 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'security_events'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'cron_schedule_executions'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.queue_items WHERE (status = 'completed' AND creat …",
+    "body": "DECLARE v_count integer; BEGIN DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'webhook_delivery_logs'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'webhook_events'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.security_events WHERE created_at < now() - interval '180 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'security_events'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days …",
     "raises": [],
     "tables": [
      "cron_schedule_executions",
      "queue_items",
      "security_events",
-     "webhook_delivery_logs"
+     "webhook_delivery_logs",
+     "webhook_events"
     ]
    },
    "template_skill_links_set_actor": {
@@ -50697,6 +50698,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "skill_registry_slug_key",
+    "table": "skill_registry",
+    "columns": "slug",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql"
    }
   ],
   "cron_jobs": [
@@ -50945,6 +50954,12 @@
     "schedule": "20 3 * * *",
     "body": "SELECT public.refresh_knowledge_graph_health();",
     "src": "supabase/migrations/20261129014000_agendar_refresh_grafo.sql"
+   },
+   {
+    "job": "purge-telemetry-daily",
+    "schedule": "20 3 * * *",
+    "body": "SELECT internal.purge_telemetry();",
+    "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
    }
   ],
   "views": {
@@ -51462,6 +51477,9 @@
    "supabase/migrations/20261207020000_documents_workspace_id_reconciliacao.sql",
    "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
    "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
+   "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
+   "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+   "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -57193,6 +57211,14 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.purge_telemetry",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
    }
   ],
   "raises": [
@@ -67992,8 +68018,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 416,
-   "lines": 47484,
+   "files": 419,
+   "lines": 47773,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -111804,6 +111830,34 @@
    {
     "file": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql",
     "line": "WHEN v_next < now() + interval '7 days' THEN 'pending_rotation'"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days';"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "OR (status = 'dead_letter' AND created_at < now() - interval '90 days');"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "OR (status = 'failed' AND created_at < now() - interval '30 days')"
+   },
+   {
+    "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "line": "WHERE (status = 'completed' AND created_at < now() - interval '7 days')"
    }
   ],
   "percents": [
@@ -139888,16 +139942,17 @@
     "args": "",
     "returns": "TABLE(table_name text, deleted_rows integer)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
+    "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_count integer; BEGIN DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'webhook_delivery_logs'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.security_events WHERE created_at < now() - interval '180 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'security_events'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'cron_schedule_executions'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.queue_items WHERE (status = 'completed' AND creat …",
+    "body": "DECLARE v_count integer; BEGIN DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'webhook_delivery_logs'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'webhook_events'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.security_events WHERE created_at < now() - interval '180 days'; GET DIAGNOSTICS v_count = ROW_COUNT; table_name := 'security_events'; deleted_rows := v_count; RETURN NEXT; DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days …",
     "raises": [],
     "tables": [
      "cron_schedule_executions",
      "queue_items",
      "security_events",
-     "webhook_delivery_logs"
+     "webhook_delivery_logs",
+     "webhook_events"
     ]
    },
    "template_skill_links_set_actor": {
@@ -156100,6 +156155,14 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.purge_telemetry",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
    }
   ],
   "guards": [
@@ -216448,6 +216511,27 @@
    "path": "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
    "lines": 31
   },
+  "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql": {
+   "path": "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
+   "lines": 93
+  },
+  "supabase/migrations/20261213100000_retencao_webhook_events.sql": {
+   "path": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+   "lines": 77,
+   "temporal": [
+    "DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days';",
+    "DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';",
+    "DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';",
+    "DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';",
+    "OR (status = 'dead_letter' AND created_at < now() - interval '90 days');",
+    "OR (status = 'failed' AND created_at < now() - interval '30 days')",
+    "WHERE (status = 'completed' AND created_at < now() - interval '7 days')"
+   ]
+  },
+  "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql": {
+   "path": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
+   "lines": 119
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -216615,10 +216699,21 @@
   }
  },
  "git": {
-  "sha": "2e093ade506ead75ea5c8932d94f22352598a1df",
+  "sha": "cf1516be4d1789a032a6cd211ef8200772ea2c72",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "cf1516b",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "infra(db): lote de 3 migrations liberadas (RLS de escopo, retencao com cron, catalogo curado) (#516)",
+    "files": [
+     "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
+     "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+     "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql"
+    ]
+   },
    {
     "sha": "2e093ad",
     "date": "2026-12-14",
@@ -216938,17 +217033,6 @@
     "files": [
      "package-lock.json"
     ]
-   },
-   {
-    "sha": "43b93e3",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): trilha de auditoria pagina e exporta alem das 50 primeiras (#450)",
-    "files": [
-     "src/components/security/AuditLogSection.tsx",
-     "src/services/securityService.ts",
-     "src/test/security-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -217013,23 +217097,23 @@
     2
    ],
    [
+    "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
+    1
+   ],
+   [
     "src/components/agent-builder/modules/ObservabilityModule.tsx",
     1
    ],
    [
     "src/hooks/useTracesData.ts",
-    1
-   ],
-   [
-    "src/lib/tracing/traceEventMapper.ts",
-    1
-   ],
-   [
-    "src/test/trace-event-mapper.test.ts",
-    1
-   ],
-   [
-    "scripts/components-orphans.d.mts",
     1
    ]
   ]

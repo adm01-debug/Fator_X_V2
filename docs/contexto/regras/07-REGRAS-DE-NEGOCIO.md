@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2e093ade50` · branch `main` · 2026-12-14 14:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf1516be4d` · branch `main` · 2026-12-14 20:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3700,6 +3700,11 @@ _nenhum item encontrado_
 | `WHEN 'critical' THEN interval '90 days'` | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `WHEN 'high' THEN interval '180 days'` | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `WHEN v_next < now() + interval '7 days' THEN 'pending_rotation'` | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
+| `DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
+| `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
+| `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
+| `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
+| … +3 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 416,
+ "migrations": 419,
  "seeds": [],
  "avisos": [
-  "458 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "459 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -1387,6 +1387,11 @@
    "nome": "purge-stale-harvest-checkpoints",
    "agenda": "17 * * * *",
    "migration": "20260728173157_f38e019d-7b41-4e45-b713-45fdd1057cbc.sql"
+  },
+  {
+   "nome": "purge-telemetry-daily",
+   "agenda": "20 3 * * *",
+   "migration": "20261213100000_retencao_webhook_events.sql"
   },
   {
    "nome": "purge-template-skill-links-daily",
@@ -33547,6 +33552,11 @@
      "nome": "idx_skill_registry_workspace",
      "colunas": "workspace_id",
      "unico": false
+    },
+    {
+     "nome": "skill_registry_slug_key",
+     "colunas": "slug",
+     "unico": true
     }
    ],
    "fks": [
