@@ -125,14 +125,15 @@ function readStoredWindowName(): string {
  * - `error`    → bucket has any traces with level=error
  * - `critical` → bucket P95 exceeds the P99 target (severe latency outliers)
  * - `latency`  → bucket P95 exceeds the P95 target
- * Tool-failure granularity isn't exposed by `get_slo_summary` yet, so we
- * deliberately omit it instead of showing a filter that does nothing.
+ * - `tool`     → bucket has traces with level=error AND event=tool.call
+ * Tool failures come from the per-bucket `tool_errors` already returned by
+ * `get_slo_summary`, so the filter has real data behind it.
  */
-type FailureMode = 'error' | 'critical' | 'latency';
-const ALL_FAILURE_MODES: readonly FailureMode[] = ['error', 'critical', 'latency'] as const;
+type FailureMode = 'error' | 'critical' | 'latency' | 'tool';
+const ALL_FAILURE_MODES: readonly FailureMode[] = ['error', 'critical', 'latency', 'tool'] as const;
 /**
  * Per-mode metadata. `swatchClass` paints the legend dot + strip cell;
- * we use distinct nexus-* tokens so the three modes are visually separable
+ * we use distinct nexus-* tokens so the modes are visually separable
  * even for users with mild color-vision deficiency:
  *   - error    → destructive red   (failures, top severity for "did it work?")
  *   - critical → nexus-rose        (severe latency outliers, P95 > P99 target)
@@ -165,6 +166,12 @@ const FAILURE_MODE_META: Record<
     description: 'P95 do bucket excede o alvo de P95',
     swatchClass: 'bg-nexus-amber',
     cssVar: 'hsl(var(--nexus-amber))',
+  },
+  tool: {
+    label: 'Falhas de ferramenta',
+    description: 'Buckets com erro em chamada de ferramenta (event=tool.call)',
+    swatchClass: 'bg-nexus-purple',
+    cssVar: 'hsl(var(--nexus-purple))',
   },
 };
 
@@ -751,9 +758,10 @@ export default function SLODashboard() {
    * failure mode. We expose the matched modes so the chart can color-tag them.
    */
   const classifyBucket = useCallback(
-    (p: { errors: number; p95_ms: number }): FailureMode[] => {
+    (p: { errors: number; p95_ms: number; tool_errors?: number }): FailureMode[] => {
       const matched: FailureMode[] = [];
       if (failureModes.has('error') && p.errors > 0) matched.push('error');
+      if (failureModes.has('tool') && (p.tool_errors ?? 0) > 0) matched.push('tool');
       if (failureModes.has('critical') && p.p95_ms > SLO_TARGETS.p99LatencyMs)
         matched.push('critical');
       if (failureModes.has('latency') && p.p95_ms > SLO_TARGETS.p95LatencyMs)
@@ -789,13 +797,14 @@ export default function SLODashboard() {
 
   /**
    * Per-mode violation counts (independent of the active filter set) so the
-   * breakdown table always shows all three modes side by side. A single bucket
+   * breakdown table always shows every mode side by side. A single bucket
    * can count toward multiple modes (e.g. an error bucket that's also slow).
    */
   const countByMode = useCallback((series: SLOSummary['timeseries'] | undefined) => {
-    const acc: Record<FailureMode, number> = { error: 0, critical: 0, latency: 0 };
+    const acc: Record<FailureMode, number> = { error: 0, critical: 0, latency: 0, tool: 0 };
     for (const p of series ?? []) {
       if (p.errors > 0) acc.error += 1;
+      if ((p.tool_errors ?? 0) > 0) acc.tool += 1;
       if (p.p95_ms > SLO_TARGETS.p99LatencyMs) acc.critical += 1;
       if (p.p95_ms > SLO_TARGETS.p95LatencyMs) acc.latency += 1;
     }
@@ -2325,14 +2334,6 @@ export default function SLODashboard() {
                         </button>
                       );
                     })}
-                    <button
-                      type="button"
-                      disabled
-                      title="Granularidade de falhas de ferramentas requer extensão do RPC get_slo_summary — em breve."
-                      className="px-2.5 py-1 text-meta rounded-full border border-dashed border-border text-muted-foreground/60 cursor-not-allowed"
-                    >
-                      Tool failures (em breve)
-                    </button>
                     {/* Reset — só aparece quando algo está fora do default
                       (todos os modos ativos), evitando ruído visual quando
                       já está no estado padrão. */}
@@ -2352,8 +2353,8 @@ export default function SLODashboard() {
                   </div>
                   {/* Data-fidelity disclosure — explica que parte das classificações
                     é aproximada a partir do P95 agregado por bucket (não temos
-                    granularidade por trace ainda) e que Tool failures depende
-                    de extensão do RPC. Em <details> para não poluir o cabeçalho. */}
+                    granularidade por trace ainda) e quais modos são exatos.
+                    Em <details> para não poluir o cabeçalho. */}
                   <details className="mt-3 text-meta rounded-md border border-nexus-amber/30 bg-nexus-amber/5 group">
                     <summary className="flex items-center gap-2 px-3 py-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-ring rounded-md">
                       <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber shrink-0" />
@@ -2411,14 +2412,22 @@ export default function SLODashboard() {
                         </li>
                         <li className="flex items-start gap-2">
                           <span
-                            className="inline-block h-2 w-2 rounded-full mt-1 shrink-0 border border-dashed border-muted-foreground/60"
+                            className={`inline-block h-2 w-2 rounded-full mt-1 shrink-0 ${FAILURE_MODE_META.tool.swatchClass}`}
                             aria-hidden="true"
                           />
                           <span>
-                            <span className="font-medium text-foreground">Tool failures</span> —
-                            requer suporte do backend. O RPC ainda não separa erros de ferramenta
-                            dos erros gerais; quando disponível, este filtro será habilitado
-                            automaticamente.
+                            <span className="font-medium text-foreground">
+                              Falhas de ferramenta
+                            </span>{' '}
+                            — exato. Conta buckets com pelo menos 1 trace{' '}
+                            <code className="text-foreground font-mono text-meta bg-secondary/50 px-1 rounded">
+                              level=error
+                            </code>{' '}
+                            em chamada de ferramenta (
+                            <code className="text-foreground font-mono text-meta bg-secondary/50 px-1 rounded">
+                              event=tool.call
+                            </code>
+                            ).
                           </span>
                         </li>
                       </ul>
