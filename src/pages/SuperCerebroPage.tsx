@@ -20,6 +20,7 @@ import { OverviewTab } from "@/components/super-cerebro/OverviewTab";
 import { SearchTab } from "@/components/super-cerebro/SearchTab";
 import { DocumentUploadTab } from "@/components/super-cerebro/DocumentUploadTab";
 import { KnowledgeAreasTab } from "@/components/super-cerebro/KnowledgeAreasTab";
+import { AutoFactsTab } from "@/components/super-cerebro/AutoFactsTab";
 import { KnowledgeGraphTab } from "@/components/super-cerebro/KnowledgeGraphTab";
 import { KnowledgeHealthTab } from "@/components/super-cerebro/KnowledgeHealthTab";
 import { AutoExtractionTab } from "@/components/super-cerebro/AutoExtractionTab";
@@ -181,6 +182,7 @@ export default function SuperCerebroPage() {
           <TabsTrigger value="upload" className="text-meta gap-1.5"><Upload className="h-3.5 w-3.5" /> Upload</TabsTrigger>
           <TabsTrigger value="tiers" className="text-meta gap-1.5"><Layers className="h-3.5 w-3.5" /> Context Tiers</TabsTrigger>
           <TabsTrigger value="knowledge" className="text-meta gap-1.5"><BookOpen className="h-3.5 w-3.5" /> Áreas</TabsTrigger>
+          <TabsTrigger value="facts" className="text-meta gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Fatos</TabsTrigger>
           <TabsTrigger value="graph" className="text-meta gap-1.5"><Network className="h-3.5 w-3.5" /> Knowledge Graph</TabsTrigger>
           <TabsTrigger value="temporal" className="text-meta gap-1.5"><Clock className="h-3.5 w-3.5" /> Temporal</TabsTrigger>
           <TabsTrigger value="resolution" className="text-meta gap-1.5"><GitMerge className="h-3.5 w-3.5" /> Entity Resolution</TabsTrigger>
@@ -230,6 +232,7 @@ export default function SuperCerebroPage() {
         <TabsContent value="upload" className="animate-in fade-in-50 duration-500"><DocumentUploadTab /></TabsContent>
         <TabsContent value="tiers" className="animate-in fade-in-50 duration-500"><ContextTiersTab /></TabsContent>
         <TabsContent value="knowledge" className="animate-in fade-in-50 duration-500"><KnowledgeAreasTab /></TabsContent>
+        <TabsContent value="facts" className="animate-in fade-in-50 duration-500"><AutoFactsTab /></TabsContent>
         <TabsContent value="graph" className="animate-in fade-in-50 duration-500"><KnowledgeGraphTab /></TabsContent>
         <TabsContent value="temporal" className="animate-in fade-in-50 duration-500"><TemporalGraphTab /></TabsContent>
         <TabsContent value="resolution" className="animate-in fade-in-50 duration-500"><EntityResolutionTab /></TabsContent>
