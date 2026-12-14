@@ -14,6 +14,14 @@ const SmolagentBodySchema = z
   .object({
     action: z.string().min(1).max(120),
     stream: z.boolean().optional(),
+    // Declarados aqui para o handler nao receber `unknown` do `.passthrough()`.
+    // `max_steps` usa coerce para seguir aceitando "5" como antes; `tool_names`
+    // fica `unknown` porque o codigo ja valida no uso.
+    task: z.string().optional(),
+    model: z.string().optional(),
+    max_steps: z.coerce.number().optional(),
+    agent_id: z.string().optional(),
+    tool_names: z.unknown().optional(),
   })
   .passthrough();
 
@@ -732,7 +740,7 @@ serve(async (req) => {
         400,
       );
     }
-    const body = parsedBody.data as Record<string, unknown> & { action: string; stream?: boolean };
+    const body = parsedBody.data;
     const { action, stream } = body;
 
     const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };
@@ -814,7 +822,7 @@ serve(async (req) => {
         .limit(1)
         .single();
       if (member?.workspace_id) {
-        await supabase
+        const { error: traceError } = await supabase
           .from('agent_traces')
           .insert({
             agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
@@ -837,8 +845,10 @@ serve(async (req) => {
                 ),
               ],
             },
-          })
-          .catch(() => {});
+          });
+        if (traceError) {
+          console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
+        }
       }
 
       return jsonResponse({
