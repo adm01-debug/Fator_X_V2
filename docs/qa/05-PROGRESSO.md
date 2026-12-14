@@ -862,3 +862,49 @@ trace e por invocacao de edge) e dependem de DDL; o item 4 e decisao de produto.
 aplicacao esquecido ? o que sobrou do trabalho dos agentes anteriores neste repositorio e credencial,
 decisao e migration, nao componente pela metade.
 As demais 298 etapas têm marcação `[x]` neste arquivo, incluindo as 303–305 que nasceram depois do plano original. Ou seja: **não existe etapa de plano pendente que o agente possa executar sozinho**. O que ainda falta no projeto é credencial e decisão, não código.
+
+## Diagnostico real da fila de CI (medido em 2026-12-14, corrige a hipotese anterior)
+
+A hipotese de "conta travada por cobranca", registrada aqui em 2026-12-13, foi **refutada por medicao** e esta
+substituida por este diagnostico.
+
+O que descarta cobranca:
+
+- `adm01-debug/Fator_X_V2` e repositorio **publico**: minutos de Actions sao gratuitos e ilimitados, e nao ha
+  limite de gasto a estourar;
+- a conta `adm01-debug` e **User**, nao organizacao, e o status do GitHub estava `Actions: operational`;
+- no mesmo periodo, **300 jobs iniciaram** e concluiram com sucesso (amostra de 100 runs), inclusive
+  `Lint & Typecheck`, `Security Audit`, `DB Drift Check`, `OpenAPI Sync`, `Dependency Review` e CodeQL.
+
+O que tambem foi descartado:
+
+- **rotulo do runner**: jobs em `ubuntu-latest` e em `ubuntu-24.04` esperam igualmente; a tese anterior de que
+  `ubuntu-latest` nao provisionava runner caiu quando o CodeQL da propria branch que trocava o rotulo rodou e
+  passou;
+- **cache/environment/self-hosted**: nenhum environment com deploy pendente, cache em 7,3 GB, zero runners
+  self-hosted.
+
+Causa medida: **`strict: true` na protecao da `main` somada a dezenas de PRs abertas**. Cada merge marca todas
+as outras como `BEHIND`, o que re-executa os **14 contextos obrigatorios** em cada uma. Vazao real medida do
+repositorio: `~2,25 jobs/min` (135/h). Consequencias medidas:
+
+| Medicao | Valor |
+| --- | --- |
+| `update_release_draft` (`ubuntu-latest`) | esperou **39 min 22 s** na fila e executou em **5 s** |
+| `Lint & Typecheck` (`ubuntu-latest`) | esperou **43 min** e executou 2 min |
+| jobs iniciados na janela medida | 300, com pico de 174 no minuto do push simultaneo das 13 PRs |
+| jobs que nao comecaram nenhum step | 0 em 30 runs (as "falhas sem log" eram `cancelled` por cancelamento manual) |
+
+Segundo bloqueio, independente de codigo: o check nao obrigatorio **`Supabase Preview`** e cancelado com
+`Maximum number of concurrent branches reached` -- e cota de branches de preview do projeto Supabase, nao erro
+de migration.
+
+### Mitigacao aplicada
+
+1. **Consolidar em vez de multiplicar**: os 13 fixes de edges viraram a PR #515 e as 3 migrations liberadas
+   viraram a PR #516, com os commits preservados por `cherry-pick -x` e as branches originais mantidas no
+   remoto. Cada merge deixa de re-executar 14 checks em 13 PRs.
+2. **Cancelar apenas runs de workflows nao obrigatorios** (`Automacao local`, `CodeQL`, `release-drafter`,
+   `Dependency Review`) enquanto a fila estiver acima de ~20 runs, preservando `Guards` e `Nexus CI`.
+3. **Deixar o auto-merge serializar**: com `strict`, o proprio GitHub atualiza a branch e re-executa os checks
+   de cada PR, na ordem em que os merges acontecem.
