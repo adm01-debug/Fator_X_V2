@@ -74,6 +74,7 @@ interface KnowledgeGraphEdge {
   target: string;
   label: string;
   type: string;
+  strength?: number;
 }
 
 interface HealthItem {
