@@ -21,6 +21,13 @@ const BodySchema = z.object({
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
+
+  function json(data: unknown, status = 200) {
+    return new Response(JSON.stringify(data), {
+      status,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const identifier = getRateLimitIdentifier(req);
@@ -128,10 +135,3 @@ Deno.serve(async (req) => {
     return json({ status: 'failed', error: msg }, 500);
   }
 });
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
