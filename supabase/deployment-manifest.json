@@ -350,8 +350,8 @@
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
-      "bytes": 3990,
-      "sha256": "2c51f28c637247b2aa792b239963a20bd09bc6656c422b4ca1ea1698e9fd3760"
+      "bytes": 5942,
+      "sha256": "6b615887da8f3e8a5c5b9e68acb6cdf424763bf77a65430eb1d0af8b3c7d92e7"
     },
     {
       "path": "supabase/functions/incident-orchestrator/index.ts",
@@ -1541,7 +1541,7 @@
       "name": "image-analysis",
       "entrypoint": "supabase/functions/image-analysis/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ebfa4df91a95ca6e2e5e72a39d286498eb6bf19b5de9802cb4e7d4d610b71731",
+      "source_sha256": "2493797db84ee707b6601fcc61b44893ede79982f002802729fd17e16f3735cf",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "e75c7e67adf51b872118e36ecbda689f4a16b40af34572bf1890b678ba34f455"
 }
