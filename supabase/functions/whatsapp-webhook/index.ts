@@ -597,6 +597,7 @@ serve(async (req) => {
       audit.routing_error = `No openclaw_whatsapp_instances row for agent ${agentId}`;
       await writeAudit(client, audit);
       return jsonResponse(
+        req,
         {
           ok: false,
           routed_to: agentId,
@@ -637,6 +638,7 @@ serve(async (req) => {
       audit.routing_error = `agent_chat_failed: ${err instanceof Error ? err.message : String(err)}`;
       await writeAudit(client, audit);
       return jsonResponse(
+        req,
         { ok: false, routed_to: agentId, error: 'agent_chat_failed', trace_id: traceId },
         502,
       );
@@ -647,6 +649,7 @@ serve(async (req) => {
       audit.routing_error = 'agent_returned_empty_reply';
       await writeAudit(client, audit);
       return jsonResponse(
+        req,
         { ok: false, routed_to: agentId, error: 'empty_reply', trace_id: traceId },
         502,
       );
@@ -702,12 +705,14 @@ serve(async (req) => {
           .eq('id', (outbound as { id: string }).id);
       }
       return jsonResponse(
+        req,
         { ok: false, routed_to: agentId, error: 'send_failed', trace_id: traceId },
         502,
       );
     }
 
     return jsonResponse(
+      req,
       { ok: true, routed_to: agentId, provider, replied: true, trace_id: traceId },
       200,
     );
