@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `94619c6acc851236239db9cb7379d8abfa80cb9f` (2026-12-14T01:05:10Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e81577a3ff08bbd9c7cc838eda1e767510bfe926` (2026-12-14T02:35:35Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2350 |
 | arquivos_codigo | 1682 |
-| linhas_codigo | 364386 |
+| linhas_codigo | 364533 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -436,8 +436,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17489 nós · 44522 arestas · 1545 comunidades · grafo do commit `94619c6a`
-- comunidades maiores: lucide-react (334), input.tsx (314), getCorsHeaders (219), Button (182), Badge (175), App.tsx (173), authenticateRequest (166), react (160), ref_node_fs (155), BCPPage.tsx (129), fromTable (121), ref_node_url (117)
+- 17491 nós · 44528 arestas · 1511 comunidades · grafo do commit `e81577a3`
+- comunidades maiores: Badge (295), react (295), badge.tsx (280), vitest (251), getCorsHeaders (224), sonner (224), ref_node_fs (193), authenticateRequest (163), lucide-react (131), @tanstack/react-query (128), fetchWithTimeout (124), ai-provider.ts (112)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-14 `e81577a` chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)
 - 2026-12-14 `94619c6` feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)
 - 2026-12-13 `bd62986` infra(ci): pular E2E quando a PR so toca documentacao (#469)
 - 2026-12-13 `4e991b5` fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)
@@ -603,7 +604,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `25a35c1` docs(banco): registrar o host do pooler e a conexao direta inviavel (#467)
 - 2026-12-12 `22571a0` infra(ci): destravar o migrations-deploy com db push --db-url (#465)
 - 2026-12-12 `aa0925b` infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)
-- 2026-12-12 `78170f2` fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `94619c6acc` · branch `main` · 2026-12-14 01:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e81577a3ff` · branch `main` · 2026-12-14 02:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4156,7 +4156,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4064 testes em 382 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4066 testes em 382 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4310,6 +4310,7 @@ _nenhum item encontrado_
 | `src/test/template-skill-registry.test.ts` | 9 | templateSkillRegistry · converte todos os templates para o formato do registry · resolve o id original do template a partir do id virtual · mapeia cada template para um departamento conhecido … |
 | `e2e/navigation.spec.ts` | 8 | Navigation & Routing · auth page renders login form · protected routes redirect unauthenticated users · 404 page renders for unknown routes … |
 | `src/test/approval-service.test.ts` | 8 | approvalService · listPendingApprovals · propaga o erro do banco em vez de devolver lista vazia · devolve as execuções aguardando aprovação … |
+| `src/test/architecture-components-orphans.test.ts` | 8 | architecture — componente sem consumidor nao cresce · a medicao viu candidatos (se der zero, o guard virou decoracao) · orfaos de grau 1 ficam exatamente no baseline · nenhum componente e orfao por transicao (cadeia de codigo morto) … |
 | `src/test/auth-context-identidade.test.tsx` | 8 | AuthContext — estabilidade de identidade do value · re-render do provider sem mudar estado entrega o MESMO objeto · as acoes sao as mesmas referencias entre renders · o value MUDA quando o estado de auth muda — memoizar nao pode congelar … |
 | `src/test/browser-sessions-service.test.ts` | 8 | browserAgentService · runAgent invokes browser-agent-run with full input · runAgent throws on edge function error · cancelSession passes session_id … |
 | `src/test/curated-skills.test.ts` | 8 | curatedSkills · não possui slugs duplicados · usa slugs kebab-case prefixados com nexus- · referencia apenas departamentos da taxonomia canônica … |
@@ -4370,7 +4371,6 @@ _nenhum item encontrado_
 | `src/test/agent-builder-store-delete.test.ts` | 6 | agentBuilderStore.deleteAgent — estado so muda quando o banco aceitou (etapa 239) · UPDATE recusado: lanca, mantem o agente na lista e nao audita exclusao · UPDATE aceito: tira da lista, avisa o cache e audita com o nome do agente · agentsService.archiveAgent — UPDATE sem linha afetada vira erro (nao  … |
 | `src/test/agent-builder-versao-e-autosave.test.ts` | 6 | etapa 240 — a versão vem do banco · parte da versão do banco, não da memória, ao incrementar · falha de leitura da versão interrompe o save em vez de pular o conflito · etapa 241 — o autosave não grava o agente errado … |
 | `src/test/animated-counter.test.tsx` | 6 | AnimatedCounter · renders initial value · renders with prefix and suffix · renders with decimals … |
-| `src/test/architecture-components-orphans.test.ts` | 6 | architecture — componente sem consumidor nao cresce · a medicao viu candidatos (se der zero, o guard virou decoracao) · orfaos de grau 1 ficam exatamente no baseline · nenhum componente e orfao por transicao (cadeia de codigo morto) … |
 | `src/test/architecture-edge-callers.test.ts` | 6 | architecture — toda edge function tem chamador provado no repositório · encontra as functions no disco · nenhuma function fica órfã (as três do EDGE-DEAD-01 incluídas) · as três do EDGE-DEAD-01 continuam tendo chamador … |
 | `src/test/auth-context-signin.test.tsx` | 6 | signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts) · consulta o guard e registra sucesso sem bloquear o login · guarda indisponível não impede login válido · falha de autenticação é preservada e registrada como insucesso … |
 | `src/test/automacao-uma-porta-de-entrada.test.tsx` | 6 | automação com uma porta de entrada (etapa 288) · /automations redireciona para /automation · as regras aparecem numa aba do Centro de Automacao · o painel manteve as acoes que a pagina tinha … |

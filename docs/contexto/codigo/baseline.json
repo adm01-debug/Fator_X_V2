@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "94619c6acc851236239db9cb7379d8abfa80cb9f",
+  "commit": "e81577a3ff08bbd9c7cc838eda1e767510bfe926",
   "branch": "main",
-  "data_commit": "2026-12-14T01:05:10Z",
+  "data_commit": "2026-12-14T02:35:35Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "e81577a",
+    "data": "2026-12-14",
+    "assunto": "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)"
+   },
    {
     "sha": "94619c6",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "598caad",
     "data": "2026-12-11",
     "assunto": "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)"
-   },
-   {
-    "sha": "e27b83e",
-    "data": "2026-12-11",
-    "assunto": "fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)"
    }
   ],
-  "arquivos_mudados_7d": 225,
+  "arquivos_mudados_7d": 223,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -258,11 +258,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/edge-deploy.yml",
+    "arquivo": "docs/qa/06-ORFAOS-UI.md",
     "mudancas": 6
    },
    {
     "arquivo": "docs/qa/06-REVALIDACAO.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "scripts/components-orphans-baseline.json",
     "mudancas": 6
    },
    {
@@ -292,10 +296,6 @@
    {
     "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": ".env.example",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2350,
   "arquivos_codigo": 1682,
-  "linhas_codigo": 364386,
+  "linhas_codigo": 364533,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -424,11 +424,11 @@
   },
   "scripts/components-orphans.d.mts": {
    "arquivos": 1,
-   "linhas": 17
+   "linhas": 18
   },
   "scripts/components-orphans.mjs": {
    "arquivos": 1,
-   "linhas": 140
+   "linhas": 258
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 359,
-   "linhas": 45490
+   "linhas": 45518
   },
   "src/tests": {
    "arquivos": 2,

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)",
    "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)",
    "infra(ci): pular E2E quando a PR so toca documentacao (#469)",
    "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)",
-   "docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)",
-   "fix(rbac): propagar erro de consulta em getUserPermissions (#474)"
+   "docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

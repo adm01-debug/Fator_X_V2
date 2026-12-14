@@ -363,7 +363,7 @@
   {
    "arquivo": "scripts/components-orphans.mjs",
    "descricao": "* Mede componentes/paginas de UI sem NENHUM consumidor em src/.",
-   "linhas": 140,
+   "linhas": 258,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

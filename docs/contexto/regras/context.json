@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "94619c6acc851236239db9cb7379d8abfa80cb9f",
+  "sha": "e81577a3ff08bbd9c7cc838eda1e767510bfe926",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-14 01:08 UTC",
+  "generated_at": "2026-12-14 02:41 UTC",
   "files_total": 2356,
   "code_files": 2100,
-  "code_lines": 412146
+  "code_lines": 412292
  },
  "version": "1.3.2",
- "facts_hash": "9888a27a928265ed",
+ "facts_hash": "14685322199d59a9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66062,7 +66062,7 @@
   {
    "module": "scripts",
    "files": 94,
-   "lines": 26432,
+   "lines": 26550,
    "tables": [
     "a",
     "agents",
@@ -66093,7 +66093,7 @@
    "exports": [
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "check-bundle-size.mjs: SEM_ORCAMENTO_MIN_KB, nomeDoChunk, avaliarTamanhos",
-    "components-orphans.mjs: medirOrfaosEm, DIRS_NAO_UI, medirComponentesOrfaos, medirOrfaosNaoUi",
+    "components-orphans.mjs: medirOrfaosEm, DIRS_NAO_UI, medirComponentesOrfaos, medirOrfaosNaoUi, medirInalcancaveis",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
     "llm-price-table.mjs: LLM_PRICE_PER_1M",
     "services-dead-exports.mjs: medirExportsMortos",
@@ -67550,7 +67550,7 @@
   {
    "module": "src/test",
    "files": 359,
-   "lines": 45490,
+   "lines": 45518,
    "tables": [
     "chunks",
     "documents",
@@ -113577,6 +113577,14 @@
    {
     "file": "src/test/architecture-components-orphans.test.ts",
     "name": "orfaos de hooks/lib/utils/config/services ficam exatamente no baseline"
+   },
+   {
+    "file": "src/test/architecture-components-orphans.test.ts",
+    "name": "architecture — arquivo inalcancavel a partir de src/main.tsx nao cresce"
+   },
+   {
+    "file": "src/test/architecture-components-orphans.test.ts",
+    "name": "a lista de inalcancaveis e exatamente a do baseline"
    },
    {
     "file": "src/test/architecture-dual-client.test.ts",
@@ -160500,12 +160508,13 @@
   },
   "scripts/components-orphans.mjs": {
    "path": "scripts/components-orphans.mjs",
-   "lines": 140,
+   "lines": 258,
    "exports": [
     "function medirOrfaosEm",
     "const DIRS_NAO_UI",
     "function medirComponentesOrfaos",
-    "function medirOrfaosNaoUi"
+    "function medirOrfaosNaoUi",
+    "function medirInalcancaveis"
    ]
   },
   "scripts/db-drift-check.mjs": {
@@ -197020,7 +197029,7 @@
   },
   "src/test/architecture-components-orphans.test.ts": {
    "path": "src/test/architecture-components-orphans.test.ts",
-   "lines": 90,
+   "lines": 118,
    "is_test": true,
    "rule_comments": [
     "* Guard: componente/pagina sem consumidor nao pode CRESCER."
@@ -197031,7 +197040,9 @@
     "orfaos de grau 1 ficam exatamente no baseline",
     "nenhum componente e orfao por transicao (cadeia de codigo morto)",
     "architecture — codigo morto fora da UI tambem nao cresce",
-    "orfaos de hooks/lib/utils/config/services ficam exatamente no baseline"
+    "orfaos de hooks/lib/utils/config/services ficam exatamente no baseline",
+    "architecture — arquivo inalcancavel a partir de src/main.tsx nao cresce",
+    "a lista de inalcancaveis e exatamente a do baseline"
    ]
   },
   "src/test/architecture-dual-client.test.ts": {
@@ -216469,10 +216480,23 @@
   }
  },
  "git": {
-  "sha": "94619c6acc851236239db9cb7379d8abfa80cb9f",
+  "sha": "e81577a3ff08bbd9c7cc838eda1e767510bfe926",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "e81577a",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)",
+    "files": [
+     "docs/qa/06-ORFAOS-UI.md",
+     "scripts/components-orphans-baseline.json",
+     "scripts/components-orphans.d.mts",
+     "scripts/components-orphans.mjs",
+     "src/test/architecture-components-orphans.test.ts"
+    ]
+   },
    {
     "sha": "94619c6",
     "date": "2026-12-13",
@@ -216786,33 +216810,24 @@
      "docs/agentes/deploy.md",
      "index.html"
     ]
-   },
-   {
-    "sha": "84e7203",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(docs): etapa 004 registra as protecoes de segredo ligadas em 10/12 (#443)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    5
+    4
+   ],
+   [
+    "docs/qa/06-ORFAOS-UI.md",
+    3
+   ],
+   [
+    "scripts/components-orphans-baseline.json",
+    3
    ],
    [
     "package-lock.json",
     3
-   ],
-   [
-    "docs/qa/06-ORFAOS-UI.md",
-    2
-   ],
-   [
-    "scripts/components-orphans-baseline.json",
-    2
    ],
    [
     ".github/workflows/ci.yml",
@@ -216847,6 +216862,18 @@
     2
    ],
    [
+    "scripts/components-orphans.d.mts",
+    1
+   ],
+   [
+    "scripts/components-orphans.mjs",
+    1
+   ],
+   [
+    "src/test/architecture-components-orphans.test.ts",
+    1
+   ],
+   [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
     1
    ],
@@ -216864,18 +216891,6 @@
    ],
    [
     "src/services/autoFactsService.ts",
-    1
-   ],
-   [
-    "src/test/fatos-institucionais.test.ts",
-    1
-   ],
-   [
-    "src/components/agent-builder/modules/GuardrailsModule.tsx",
-    1
-   ],
-   [
-    "src/services/rbacService.ts",
     1
    ]
   ]
