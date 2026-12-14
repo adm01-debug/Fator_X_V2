@@ -6,7 +6,7 @@
 // Retry: chunks em 'pending' OU 'failed' com embed_attempts < 5 são reprocessados;
 // cada falha incrementa embed_attempts e grava o erro — sem reinício automático de
 // contagem (dead-letter em embed_attempts >= 5, evita loop infinito sem provedor).
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
   handleCorsPreflight,
