@@ -210,8 +210,8 @@
     },
     {
       "path": "supabase/functions/bitrix24-webhook/index.ts",
-      "bytes": 15797,
-      "sha256": "4f87c3c81fa15cf2af08b331ac513ac849505935279a379a52424b5dff50e9e5"
+      "bytes": 15764,
+      "sha256": "fa04c6693b59aba440d70f5b3463c0db63e44c159652f41465a0ab9189d2345a"
     },
     {
       "path": "supabase/functions/browser-agent-run/index.ts",
@@ -605,8 +605,8 @@
     },
     {
       "path": "supabase/functions/smolagent-runtime/index.ts",
-      "bytes": 31231,
-      "sha256": "134a2ff88efc4ac4f910befb1d844b7f30ff0e540982161846c94c6ac1acf001"
+      "bytes": 31704,
+      "sha256": "d2580b6532461d7d3ae721f87b3b04f40624612124a8a5430cee67d00a6db8ff"
     },
     {
       "path": "supabase/functions/synthetic-runner/index.ts",
@@ -880,7 +880,7 @@
       "name": "bitrix24-webhook",
       "entrypoint": "supabase/functions/bitrix24-webhook/index.ts",
       "verify_jwt": false,
-      "source_sha256": "0d14117fc4c7e3ab19effce9ecfee956ef9e6a2250f60d3ff92465762916bf08",
+      "source_sha256": "d0a80da14d7b1bfe631b8f62c6c0f682bf595e7f546676d8b50980c200c6a8b3",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2498,7 +2498,7 @@
       "name": "smolagent-runtime",
       "entrypoint": "supabase/functions/smolagent-runtime/index.ts",
       "verify_jwt": true,
-      "source_sha256": "e5f8afe5c000726f8d0d834694e1a2ef8c61212f6f38bdd741acb629285989ec",
+      "source_sha256": "4d6c5d757c3a31b79a14a40dfb466f67efc7220b9fd6525584bf00e6853efe3c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "970252479e06e43ba019cee1a6d16cc6bcd3fb25f716e2c16353dc6ce164da26"
 }
