@@ -145,8 +145,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const parsed = await parseBody(req, RequestSchema);
-    if (!parsed.success)
-      return errorResponse(req, 'Payload inválido', 400, { details: parsed.error });
+    if (parsed.error) return parsed.error;
     const body = parsed.data;
 
     const mode = resolveMode();
