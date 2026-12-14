@@ -28,7 +28,7 @@ concurrency:
 jobs:
   atualizar-base:
     name: Atualizar base de PRs dependabot
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Atualizar base das PRs dependabot atrás da main

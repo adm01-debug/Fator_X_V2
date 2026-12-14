@@ -101,14 +101,14 @@ jobs:
   # contexto e fica travada em "Expected — Waiting for status to be reported".
   guards:
     name: Guards
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - run: echo "Os guards rodam nos jobs abaixo, que dependem dos caminhos filtrados no gatilho."
 
   testes-dos-guards:
     name: Testes dos próprios guards
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -124,7 +124,7 @@ jobs:
 
   ratchets:
     name: Ratchets (lint, typecheck, implicit-any, a11y, math-random, adr-006)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7.0.1
@@ -152,7 +152,7 @@ jobs:
 
   segredos:
     name: Segredos no bundle e nos artefatos de E2E
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
@@ -191,7 +191,7 @@ jobs:
 
   artefatos-gerados:
     name: Artefatos gerados em dia (matriz e manifesto de edges)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -209,7 +209,7 @@ jobs:
 
   achados-herdados:
     name: Achados herdados (informativo)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Dívida que já existia na main antes destes guards. NÃO bloqueia: serve para o número
     # ser visível e cair. Medido em 2026-11-09: 52 leituras de VITE_SUPABASE_* em src/, 8

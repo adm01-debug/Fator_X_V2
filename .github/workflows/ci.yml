@@ -21,7 +21,7 @@ on:
 jobs:
   detect-changes:
     name: Escopo do diff
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.diff.outputs.docs_only }}
@@ -52,7 +52,7 @@ jobs:
 
   security-audit:
     name: Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -73,7 +73,7 @@ jobs:
 
   db-drift-check:
     name: DB Drift Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # PR do dependabot recebe secret source "Dependabot", que nao tem os secrets do
     # repo: o job reprovaria por falta de DB_MCP_URL em toda PR de bump, sem que
     # nada do diff toque banco. Bump de dependencia nao muda migration nem RLS.
@@ -96,7 +96,7 @@ jobs:
 
   lint-and-typecheck:
     name: Lint & Typecheck
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
@@ -142,7 +142,7 @@ jobs:
 
   unit-tests:
     name: Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [lint-and-typecheck, security-audit]
     # A suíte completa roda em ~45s localmente. O teto de 15min transforma um
     # eventual hang (worker travado, timer falso vazando entre suítes) em falha
@@ -187,7 +187,7 @@ jobs:
   # RLS_TESTS_REQUIRED=1 (etapa 093): sem credencial o job falha em vez de sair verde.
   rls-tests:
     name: RLS Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: unit-tests
     # Etapa 095: rodar em PR tambem, senao o check obrigatorio nunca reporta
     # sucesso na PR e todo merge fica bloqueado. O risco de escrever em producao
@@ -234,7 +234,7 @@ jobs:
 
   e2e-tests:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [unit-tests, detect-changes]
     # Etapa 107: roda também em push na main — o check exigido precisa existir no push,
     # senão a PR é validada com E2E e a main publica sem ele. `detect-changes` devolve
@@ -292,7 +292,7 @@ jobs:
 
   edge-contracts:
     name: Edge Function Contract Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: lint-and-typecheck
     timeout-minutes: 10
     env:
@@ -314,7 +314,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: unit-tests
     timeout-minutes: 15
     env:
@@ -340,7 +340,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse CI (${{ matrix.profile }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [build, detect-changes]
     if: needs.detect-changes.outputs.docs_only != 'true'
     strategy:
@@ -373,7 +373,7 @@ jobs:
 
   load-test:
     name: Load Test (k6 — llm-gateway)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [build, detect-changes]
     if: needs.detect-changes.outputs.docs_only != 'true'
     timeout-minutes: 20
@@ -404,7 +404,7 @@ jobs:
 
   openapi-sync:
     name: OpenAPI Sync
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -428,7 +428,7 @@ jobs:
 
   notify-failure:
     name: Notify Slack on Failure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs:
       [
         security-audit,
@@ -490,7 +490,7 @@ jobs:
 
   resolve-ci-failure:
     name: Close CI failure issue
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Espelha a lista de `needs` do notify-failure (inclusive ele, que é `always()`-like por ser
     # condicional): só roda quando os demais terminaram e nenhum deles falhou/cancelou.
     needs:
