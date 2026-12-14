@@ -23,13 +23,18 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   medirComponentesOrfaos,
+  medirInalcancaveis,
   medirOrfaosNaoUi,
 } from '../../scripts/components-orphans.mjs';
 
 const RAIZ = resolve(__dirname, '../..');
 const BASELINE = JSON.parse(
   readFileSync(resolve(RAIZ, 'scripts/components-orphans-baseline.json'), 'utf-8'),
-) as { grau1: number; naoUi: { grau1: number } };
+) as {
+  grau1: number;
+  naoUi: { grau1: number };
+  alcancabilidade: { total: number; arquivos: string[] };
+};
 
 type Medicao = ReturnType<typeof medirComponentesOrfaos>;
 
@@ -52,10 +57,10 @@ describe('architecture — componente sem consumidor nao cresce', () => {
       medicao.grau1.length,
       medicao.grau1.length > BASELINE.grau1
         ? `Componentes sem consumidor subiram de ${BASELINE.grau1} para ${medicao.grau1.length}. ` +
-          `Novos: ${nomes.slice(BASELINE.grau1).join(', ')}. Use o componente onde foi criado, ` +
-          `ou remova-o. Baixar o baseline e o caminho; subir nao.`
+            `Novos: ${nomes.slice(BASELINE.grau1).join(', ')}. Use o componente onde foi criado, ` +
+            `ou remova-o. Baixar o baseline e o caminho; subir nao.`
         : `Baseline diz ${BASELINE.grau1}, a medicao viu ${medicao.grau1.length} (${nomes.join(', ')}). ` +
-          `Aperte scripts/components-orphans-baseline.json.`,
+            `Aperte scripts/components-orphans-baseline.json.`,
     ).toBe(BASELINE.grau1);
   });
 
@@ -80,10 +85,33 @@ describe('architecture — codigo morto fora da UI tambem nao cresce', () => {
       naoUi.grau1.length,
       naoUi.grau1.length > BASELINE.naoUi.grau1
         ? `Arquivos sem consumidor fora da UI subiram de ${BASELINE.naoUi.grau1} para ` +
-          `${naoUi.grau1.length}. Novos: ${nomes.slice(BASELINE.naoUi.grau1).join(', ')}. ` +
-          `Use o arquivo onde ele foi criado, ou remova-o.`
+            `${naoUi.grau1.length}. Novos: ${nomes.slice(BASELINE.naoUi.grau1).join(', ')}. ` +
+            `Use o arquivo onde ele foi criado, ou remova-o.`
         : `Baseline diz ${BASELINE.naoUi.grau1}, a medicao viu ${naoUi.grau1.length} ` +
-          `(${nomes.join(', ')}). Aperte scripts/components-orphans-baseline.json.`,
+            `(${nomes.join(', ')}). Aperte scripts/components-orphans-baseline.json.`,
     ).toBe(BASELINE.naoUi.grau1);
+  });
+});
+
+describe('architecture — arquivo inalcancavel a partir de src/main.tsx nao cresce', () => {
+  let inalcancaveis: string[];
+
+  // Monta o programa TypeScript inteiro (tsconfig.app.json); leva dezenas de segundos.
+  beforeAll(() => {
+    inalcancaveis = medirInalcancaveis(RAIZ);
+  }, 300_000);
+
+  it('a lista de inalcancaveis e exatamente a do baseline', () => {
+    const esperado = BASELINE.alcancabilidade.arquivos;
+    const novos = inalcancaveis.filter((a) => !esperado.includes(a));
+    const sairam = esperado.filter((a) => !inalcancaveis.includes(a));
+    expect(
+      inalcancaveis,
+      novos.length
+        ? `Arquivo(s) que nenhum caminho a partir de src/main.tsx alcanca: ${novos.join(', ')}. ` +
+            `Ligue o arquivo onde ele deveria ser usado, ou remova-o. Subir o baseline nao e caminho.`
+        : `Sairam da lista: ${sairam.join(', ')}. Aperte scripts/components-orphans-baseline.json.`,
+    ).toEqual(esperado);
+    expect(inalcancaveis.length).toBe(BASELINE.alcancabilidade.total);
   });
 });
