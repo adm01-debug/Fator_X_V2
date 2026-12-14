@@ -18,6 +18,27 @@ const ImageInput = z.object({
   message: 'Either image_base64 or image_url is required',
 });
 
+/** Texto enviado ao LLM de visao; `categories` vira o vocabulario fechado da resposta. */
+function visionPrompt(prompt: string | undefined, categories: string[] | undefined): string {
+  const base = prompt || 'Analyze this image in detail.';
+  if (!categories || categories.length === 0) return base;
+  return `${base}\n\nRespond with exactly one of these categories: ${categories.join(', ')}.`;
+}
+
+/**
+ * Filtra o resultado do classificador de imagem pelos rotulos pedidos pelo cliente.
+ * HF devolve `[{ label, score }]`; sem `categories` o resultado passa intacto.
+ */
+function restrictToCategories(labels: unknown, categories: string[] | undefined): unknown {
+  if (!categories || categories.length === 0 || !Array.isArray(labels)) return labels;
+  const wanted = new Set(categories.map((c) => c.trim().toLowerCase()));
+  const kept = labels.filter((item) => {
+    const label = (item as { label?: unknown }).label;
+    return typeof label === 'string' && wanted.has(label.trim().toLowerCase());
+  });
+  return kept;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -32,7 +53,7 @@ serve(async (req) => {
 
     const parsed = await parseBody(req, ImageInput);
     if (parsed.error) return parsed.error;
-    const { action, image_base64, image_url, prompt, _categories } = parsed.data;
+    const { action, image_base64, image_url, prompt, categories } = parsed.data;
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
@@ -52,25 +73,33 @@ serve(async (req) => {
 
     // Route to appropriate HF model based on action
     let result: unknown;
-    
+    let modelUsed: string;
+
     switch (action) {
       case 'nsfw_check': {
+        modelUsed = 'Falconsai/nsfw_image_detection';
         const resp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/Falconsai/nsfw_image_detection', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}` },
           body: imageBytes,
         });
+        if (!resp.ok) return errorResponse(req, `HuggingFace recusou a chamada (${resp.status})`, 502);
         result = await resp.json();
         break;
       }
       case 'classify': {
         const model = 'google/vit-base-patch16-224';
+        modelUsed = model;
         const resp = await fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${model}`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}` },
           body: imageBytes,
         });
-        result = await resp.json();
+        if (!resp.ok) return errorResponse(req, `HuggingFace recusou a chamada (${resp.status})`, 502);
+        const labels = await resp.json();
+        // `categories` restringe o vocabulario: sem ele a classificacao devolve o
+        // topo do ImageNet inteiro; com ele so os rotulos pedidos sobrevivem.
+        result = restrictToCategories(labels, categories);
         break;
       }
       default: {
@@ -81,19 +110,21 @@ serve(async (req) => {
           body: JSON.stringify({
             model: 'ibm-granite/granite-vision-3.3-2b',
             messages: [{ role: 'user', content: [
-              { type: 'text', text: prompt || 'Analyze this image in detail.' },
+              { type: 'text', text: visionPrompt(prompt, categories) },
               { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || btoa(String.fromCharCode(...imageBytes))}` } },
             ]}],
             max_tokens: 2048,
           }),
         });
+        modelUsed = 'ibm-granite/granite-vision-3.3-2b';
+        if (!resp.ok) return errorResponse(req, `HuggingFace recusou a chamada (${resp.status})`, 502);
         const data = await resp.json();
         result = { analysis: (data as Record<string, Array<Record<string, Record<string, string>>>>).choices?.[0]?.message?.content };
         break;
       }
     }
 
-    return jsonResponse(req, { action, result, model_used: action });
+    return jsonResponse(req, { action, result, model_used: modelUsed });
 
   } catch (error: unknown) {
     console.error('image-analysis error:', error);
