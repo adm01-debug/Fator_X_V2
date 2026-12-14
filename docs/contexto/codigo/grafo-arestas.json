@@ -3116,6 +3116,14 @@
    "src/services/cerebroService.ts",
    "src/services/memoryService.ts"
   ],
+  "src/components/super-cerebro/AutoFactsTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/lib/logger.ts",
+   "src/services/autoFactsService.ts"
+  ],
   "src/components/super-cerebro/BrainSandboxTab.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -6018,6 +6026,7 @@
    "src/components/shared/InfoHint.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/super-cerebro/AutoExtractionTab.tsx",
+   "src/components/super-cerebro/AutoFactsTab.tsx",
    "src/components/super-cerebro/BrainSandboxTab.tsx",
    "src/components/super-cerebro/CommandPalette.tsx",
    "src/components/super-cerebro/ContextTiersTab.tsx",
@@ -6385,6 +6394,10 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
+  ],
+  "src/services/autoFactsService.ts": [
+   "src/config/auto-facts.ts",
+   "src/services/datahubService.ts"
   ],
   "src/services/automationTemplateService.ts": [
    "src/integrations/supabase/client.ts",

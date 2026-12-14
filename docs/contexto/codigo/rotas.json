@@ -1853,6 +1853,8 @@
    "edges": [
     "cerebro-brain",
     "cerebro-query",
+    "datahub-mcp-server",
+    "datahub-query",
     "doc-parse",
     "doc-rechunk",
     "memory-manager",
@@ -1874,7 +1876,7 @@
     "option",
     "workspace_admin"
    ],
-   "arquivos_puxados": 150
+   "arquivos_puxados": 155
   },
   {
    "protegida": true,

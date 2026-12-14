@@ -6,7 +6,7 @@
    "src/pages (138)"
   ],
   "componentes": [
-   "src/components (517)",
+   "src/components (518)",
    "src/pages (139)",
    "src/App.tsx (1)"
   ],
@@ -16,12 +16,12 @@
    "src/services (9)"
   ],
   "servicos_logica": [
-   "src/services (176)",
+   "src/services (177)",
    "src/lib (96)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (365)",
+   "co-localizado (*.test) (366)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (660)"
+  ".tsx (661)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)",
    "infra(ci): pular E2E quando a PR so toca documentacao (#469)",
    "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)",
    "docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)",
-   "fix(rbac): propagar erro de consulta em getUserPermissions (#474)",
-   "fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)"
+   "fix(rbac): propagar erro de consulta em getUserPermissions (#474)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

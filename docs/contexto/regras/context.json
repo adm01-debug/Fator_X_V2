@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bd6298629bf061320047ee9e78140773bc426ef6",
+  "sha": "94619c6acc851236239db9cb7379d8abfa80cb9f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-13 19:30 UTC",
-  "files_total": 2353,
-  "code_files": 2097,
-  "code_lines": 411801
+  "generated_at": "2026-12-14 01:08 UTC",
+  "files_total": 2356,
+  "code_files": 2100,
+  "code_lines": 412146
  },
  "version": "1.3.2",
- "facts_hash": "a45154f1aafa4bd6",
+ "facts_hash": "9888a27a928265ed",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,8 +278,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 831,
-   ".tsx": 753,
+   ".ts": 833,
+   ".tsx": 754,
    ".sql": 419,
    ".mjs": 82,
    ".js": 5,
@@ -60763,6 +60763,7 @@
     "invokes_transitive": [
      "cerebro-brain",
      "cerebro-query",
+     "datahub-mcp-server",
      "doc-parse",
      "doc-rechunk",
      "memory-manager",
@@ -60778,7 +60779,7 @@
      "log_audit_entry",
      "record_auth_attempt"
     ],
-    "deps_count": 145
+    "deps_count": 150
    },
    {
     "path": "",
@@ -65307,7 +65308,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 556,
+  "components_count": 557,
   "hooks": [
    {
     "name": "useContacts",
@@ -66303,8 +66304,8 @@
   },
   {
    "module": "src/components",
-   "files": 556,
-   "lines": 107878,
+   "files": 557,
+   "lines": 108043,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66503,7 +66504,7 @@
   {
    "module": "src/config",
    "files": 10,
-   "lines": 1684,
+   "lines": 1685,
    "tables": [],
    "exports": [
     "auto-facts.ts: AutoFactFromConfig, AutoFactCalculated, AUTO_FACTS_FROM_CONFIG, AUTO_FACTS_CALCULATED, KNOWLEDGE_DOMAINS, KnowledgeDomain",
@@ -66968,7 +66969,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 56287,
+   "lines": 56290,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67157,8 +67158,8 @@
   },
   {
    "module": "src/services",
-   "files": 177,
-   "lines": 36000,
+   "files": 178,
+   "lines": 36099,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67365,6 +67366,7 @@
     "assetInventoryService.ts: AssetType, AssetEnvironment, AssetClassification, AssetStatus, Asset, AssetAudit",
     "audioService.ts: TranscribeAction, TranscribeFormat, TranscribeOptions, TranscribeResult, transcribeAudio, fileToBase64",
     "auditLogService.ts: AuditAction, AuditStatus, AuditLogEntry, LogAuditInput, logAudit, listAuditEntries",
+    "autoFactsService.ts: FatoStatus, FatoInstitucional, FatoAguardandoFonte, ROTULOS_DOMINIO, resolverFato, consultarFatosInstitucionais",
     "automationTemplateService.ts: TemplateCategory, TemplateDifficulty, AutomationStep, AutomationTemplate, InstalledTemplate, listTemplates",
     "basesService.ts: Scalar, CellValue, Operator, FilterRule, SortDir, BaseView",
     "batchProcessorService.ts: createBatchJob, startBatchJob, pauseBatchJob, resumeBatchJob, cancelBatchJob, reportBatchResults",
@@ -67379,8 +67381,7 @@
     "changeManagementService.ts: ChangeType, ChangeRiskLevel, ChangeStatus, ChangeDecision, ChangeRequest, ChangeApproval",
     "chaosService.ts: ChaosTarget, ChaosFaultType, ChaosExperiment, CreateChaosInput, listChaosExperiments, listActiveChaosExperiments",
     "chatThreadService.ts: MESSAGE_PAGE_SIZE, ChatThread, getOrCreateThread, fetchMessages, AppendMessageInput, appendMessage",
-    "citationTelemetryService.ts: CitationTelemetryContext, CitationTelemetryHandle, logCitationOpen, logCitationClose, markCitationDocumentOpened",
-    "codeInterpreterService.ts: CodeRuntime, CodeExecution, CodeStreamEvent, codeInterpreterService"
+    "citationTelemetryService.ts: CitationTelemetryContext, CitationTelemetryHandle, logCitationOpen, logCitationClose, markCitationDocumentOpened"
    ],
    "docs": [
     "accessControlService.ts: Nexus — IP Restriction + Geo-Blocking Service Manages allowed IPs/CIDRs and country whitelists per workspace, plus reads the access_blocked_log audit trail.",
@@ -67431,6 +67432,7 @@
     "src/services/assetInventoryService.ts",
     "src/services/audioService.ts",
     "src/services/auditLogService.ts",
+    "src/services/autoFactsService.ts",
     "src/services/automationTemplateService.ts",
     "src/services/basesService.ts",
     "src/services/batchProcessorService.ts",
@@ -67485,8 +67487,7 @@
     "src/services/irPlaybookService.ts",
     "src/services/kanbanService.ts",
     "src/services/knowledgeDecayService.ts",
-    "src/services/knowledgeManagementService.ts",
-    "src/services/knowledgeService.ts"
+    "src/services/knowledgeManagementService.ts"
    ]
   },
   {
@@ -67548,8 +67549,8 @@
   },
   {
    "module": "src/test",
-   "files": 358,
-   "lines": 45413,
+   "files": 359,
+   "lines": 45490,
    "tables": [
     "chunks",
     "documents",
@@ -76371,6 +76372,11 @@
     "values": "success | failed | denied"
    },
    {
+    "file": "src/services/autoFactsService.ts",
+    "name": "FatoStatus",
+    "values": "ok | indisponivel"
+   },
+   {
     "file": "src/services/automationTemplateService.ts",
     "name": "TemplateCategory",
     "values": "vendas | compras | logistica | financeiro | arte | atendimento | rh | marketing | integracao | monitoramento"
@@ -79894,6 +79900,10 @@
     "msg": "Supabase env vars não configuradas"
    },
    {
+    "file": "src/services/autoFactsService.ts",
+    "msg": "Resposta do DataHub sem contagem (total)"
+   },
+   {
     "file": "src/services/budgetService.ts",
     "msg": "Não autenticado"
    },
@@ -82100,6 +82110,10 @@
    {
     "file": "src/services/auditLogService.ts",
     "text": "* Every destructive action wrapped in <DangerousActionDialog> MUST call"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "text": "* Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados"
    },
    {
     "file": "src/services/automationTemplateService.ts",
@@ -100103,6 +100117,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/super-cerebro/AutoFactsTab.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/super-cerebro/AutoFactsTab.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/super-cerebro/DocumentChunkingDialog.tsx",
     "field": "status",
     "value": "noop",
@@ -104108,6 +104134,18 @@
     "file": "src/services/auditLogService.ts",
     "field": "status",
     "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "field": "status",
+    "value": "indisponivel",
     "kind": "escreve"
    },
    {
@@ -117499,6 +117537,34 @@
    {
     "file": "src/test/extended-services.test.ts",
     "name": "generateTiers produces L0 and L1"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "fatos institucionais"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "substitui {value} pelo número medido e mantém o template quando não há medição"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "usa a contagem real do DataHub, entidade por entidade"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "marca indisponível com o erro medido em vez de inventar número"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "trata resposta sem total como indisponível"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "a aba está registrada no Super Cérebro"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "não volta a apontar os fatos calculados para SQL livre"
    },
    {
     "file": "src/test/fine-tuning-jobs.test.ts",
@@ -144782,6 +144848,7 @@
       "compara:src/components/integrations/Bitrix24ApiTester.tsx",
       "compara:src/components/monitoring/SpanTreeView.tsx",
       "compara:src/components/openclaw/OpenclawStatusBadge.tsx",
+      "compara:src/components/super-cerebro/AutoFactsTab.tsx",
       "compara:src/components/tools/mockup/MockupTab.tsx",
       "compara:src/lib/promptSectionLocator.ts",
       "compara:src/pages/BudgetsPage.tsx",
@@ -144791,6 +144858,7 @@
       "escreve:src/lib/tracing.ts",
       "escreve:src/pages/ComputerUsePage.tsx",
       "escreve:src/pages/TracesTimelinePage.tsx",
+      "escreve:src/services/autoFactsService.ts",
       "escreve:src/services/billingService.ts",
       "escreve:src/services/productMockupService.ts",
       "escreve:supabase/functions/_shared/otel.ts",
@@ -145250,6 +145318,9 @@
      "awaiting_approval": [
       "escreve:supabase/functions/workflow-engine-v2/index.ts",
       "filtra:src/services/approvalService.ts"
+     ],
+     "indisponivel": [
+      "escreve:src/services/autoFactsService.ts"
      ],
      "installed": [
       "escreve:src/services/automationTemplateService.ts"
@@ -172025,6 +172096,26 @@
     "Não foi possível ler a área de transferência"
    ]
   },
+  "src/components/super-cerebro/AutoFactsTab.tsx": {
+   "path": "src/components/super-cerebro/AutoFactsTab.tsx",
+   "lines": 165,
+   "exports": [
+    "function AutoFactsTab"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    }
+   ],
+   "doc": "Nexus — Fatos Institucionais (Super Cérebro) Fecha o trabalho parcial de `src/config/auto-facts.ts`, que existia sem consumidor desde a foto de 29/11. Cada fato calculado vem da contagem real da entidade no DataHub; entidade que falha aparece como \"indisponível\" com o erro medido, nunca com número i …"
+  },
   "src/components/super-cerebro/BrainSandboxTab.tsx": {
    "path": "src/components/super-cerebro/BrainSandboxTab.tsx",
    "lines": 206,
@@ -173690,7 +173781,7 @@
   },
   "src/config/auto-facts.ts": {
    "path": "src/config/auto-facts.ts",
-   "lines": 65,
+   "lines": 66,
    "exports": [
     "interface AutoFactFromConfig",
     "interface AutoFactCalculated",
@@ -183312,7 +183403,7 @@
   },
   "src/pages/SuperCerebroPage.tsx": {
    "path": "src/pages/SuperCerebroPage.tsx",
-   "lines": 246,
+   "lines": 249,
    "exports": [
     "function SuperCerebroPage"
    ],
@@ -185305,6 +185396,43 @@
     "* Every destructive action wrapped in <DangerousActionDialog> MUST call"
    ],
    "doc": "Nexus Agents Studio — Audit Log Service Writes sensitive/destructive actions to the audit_log table so admins can review who did what, when, and why. Every destructive action wrapped in <DangerousActionDialog> MUST call logAudit() after successful execution (or with `status: 'failed'` on error) — th …"
+  },
+  "src/services/autoFactsService.ts": {
+   "path": "src/services/autoFactsService.ts",
+   "lines": 99,
+   "exports": [
+    "type FatoStatus",
+    "interface FatoInstitucional",
+    "interface FatoAguardandoFonte",
+    "const ROTULOS_DOMINIO",
+    "function resolverFato",
+    "function consultarFatosInstitucionais",
+    "function fatosAguardandoFonte"
+   ],
+   "errors": [
+    "Resposta do DataHub sem contagem (total)"
+   ],
+   "enums": [
+    {
+     "name": "FatoStatus",
+     "values": "ok | indisponivel"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "indisponivel",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "* Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados"
+   ]
   },
   "src/services/automationTemplateService.ts": {
    "path": "src/services/automationTemplateService.ts",
@@ -198815,6 +198943,23 @@
     "contextTiersService",
     "exports tiered context functions",
     "generateTiers produces L0 and L1"
+   ]
+  },
+  "src/test/fatos-institucionais.test.ts": {
+   "path": "src/test/fatos-institucionais.test.ts",
+   "lines": 77,
+   "is_test": true,
+   "errors": [
+    "DataHub query failed: 401"
+   ],
+   "tests": [
+    "fatos institucionais",
+    "substitui {value} pelo número medido e mantém o template quando não há medição",
+    "usa a contagem real do DataHub, entidade por entidade",
+    "marca indisponível com o erro medido em vez de inventar número",
+    "trata resposta sem total como indisponível",
+    "a aba está registrada no Super Cérebro",
+    "não volta a apontar os fatos calculados para SQL livre"
    ]
   },
   "src/test/fine-tuning-jobs.test.ts": {
@@ -216324,10 +216469,26 @@
   }
  },
  "git": {
-  "sha": "bd6298629bf061320047ee9e78140773bc426ef6",
+  "sha": "94619c6acc851236239db9cb7379d8abfa80cb9f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "94619c6",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)",
+    "files": [
+     "docs/qa/06-ORFAOS-UI.md",
+     "docs/qa/07-AUDITORIA-DESCARTADO.md",
+     "scripts/components-orphans-baseline.json",
+     "src/components/super-cerebro/AutoFactsTab.tsx",
+     "src/config/auto-facts.ts",
+     "src/pages/SuperCerebroPage.tsx",
+     "src/services/autoFactsService.ts",
+     "src/test/fatos-institucionais.test.ts"
+    ]
+   },
    {
     "sha": "bd62986",
     "date": "2026-12-13",
@@ -216634,25 +216795,24 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "28f722e",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(docs): etapa 090 cumprida - host oficial responde ao publico (#442)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    6
+    5
    ],
    [
     "package-lock.json",
     3
+   ],
+   [
+    "docs/qa/06-ORFAOS-UI.md",
+    2
+   ],
+   [
+    "scripts/components-orphans-baseline.json",
+    2
    ],
    [
     ".github/workflows/ci.yml",
@@ -216687,43 +216847,35 @@
     2
    ],
    [
+    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    1
+   ],
+   [
+    "src/components/super-cerebro/AutoFactsTab.tsx",
+    1
+   ],
+   [
+    "src/config/auto-facts.ts",
+    1
+   ],
+   [
+    "src/pages/SuperCerebroPage.tsx",
+    1
+   ],
+   [
+    "src/services/autoFactsService.ts",
+    1
+   ],
+   [
+    "src/test/fatos-institucionais.test.ts",
+    1
+   ],
+   [
     "src/components/agent-builder/modules/GuardrailsModule.tsx",
     1
    ],
    [
     "src/services/rbacService.ts",
-    1
-   ],
-   [
-    "src/test/rbac-service.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/edge-contract_test.ts",
-    1
-   ],
-   [
-    "src/components/workflows/WorkflowHandoffVisualizer.tsx",
-    1
-   ],
-   [
-    "src/components/workflows/WorkflowSchedulerTab.tsx",
-    1
-   ],
-   [
-    "src/test/query-error-state-guard.test.ts",
-    1
-   ],
-   [
-    ".env.example",
-    1
-   ],
-   [
-    "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
-    1
-   ],
-   [
-    "docs/qa/06-ORFAOS-UI.md",
     1
    ]
   ]

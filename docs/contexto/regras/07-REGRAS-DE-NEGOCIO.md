@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bd6298629b` · branch `main` · 2026-12-13 19:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `94619c6acc` · branch `main` · 2026-12-14 01:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1353,6 +1353,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `in_remediation` | compara | `src/pages/PentestFindingsPage.tsx` |
 | `status` | `inactive` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/traces/AgentContextPanel.tsx` |
 | `status` | `indexed` | escreve, filtra | `supabase/functions/doc-parse/index.ts`<br>`supabase/functions/rag-ingest/index.ts` |
+| `status` | `indisponivel` | escreve | `src/services/autoFactsService.ts` |
 | `status` | `installed` | escreve | `src/services/automationTemplateService.ts` |
 | `status` | `kept` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`src/components/agents/versioning/VersionComparePanel.tsx` |
 | `status` | `loading` | compara | `src/pages/AgentTracesPage.tsx` |
@@ -1365,7 +1366,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `noop` | compara, escreve | `src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`supabase/functions/doc-rechunk/index.ts` |
 | `status` | `number` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `offboarded` | compara | `src/pages/VendorsPage.tsx`<br>`src/services/vendorRiskService.ts`<br>`supabase/migrations/20260418140149_8c99b7b5-9e49-4a90-ac85-77c1f5136dbb.sql`<br>`supabase/migrations/20260905140000_security_hotfix_validation.sql` |
-| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +19 |
+| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +21 |
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +8 |
@@ -1373,8 +1374,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `overdue` | compara | `src/services/secretsRotationService.ts`<br>`supabase/migrations/20260418130622_50bc8bdd-4752-4321-b754-607b67617c40.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 | `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
 | `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
-| `status` | `partial` | compara | `src/components/oracle/ResearchHistoryPanel.tsx`<br>`src/components/security/ComplianceFrameworks.tsx`<br>`src/services/batchProcessorService.ts` |
-| … +127 linhas — lista completa em `context.json` | | | |
+| … +128 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1511,6 +1511,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | TTSLanguage | pt \| en \| es | `src/services/audioService.ts` |
 | AuditAction | delete \| bulk_delete \| update \| create \| revoke \| rotate \| export \| import \| deploy \| undeploy \| promote \| role_change \| permission_grant \| permission_revoke \| credential_access \| data_erasure \| settings_change | `src/services/auditLogService.ts` |
 | AuditStatus | success \| failed \| denied | `src/services/auditLogService.ts` |
+| FatoStatus | ok \| indisponivel | `src/services/autoFactsService.ts` |
 | TemplateCategory | vendas \| compras \| logistica \| financeiro \| arte \| atendimento \| rh \| marketing \| integracao \| monitoramento | `src/services/automationTemplateService.ts` |
 | TemplateDifficulty | beginner \| intermediate \| advanced | `src/services/automationTemplateService.ts` |
 | Operator | eq \| ne \| contains \| in \| gt \| lt \| gte \| lte \| exists \| not_exists | `src/services/basesService.ts` |
@@ -4115,7 +4116,7 @@ _nenhum item encontrado_
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
 | Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +616 linhas — lista completa em `context.json` | |
+| … +617 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4155,7 +4156,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4057 testes em 381 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4064 testes em 382 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4337,6 +4338,7 @@ _nenhum item encontrado_
 | `src/test/context-tiers-lotes.test.ts` | 7 | loadL1 / loadL2 — fatiamento do .in() · pede mais de 200 ids em lotes separados e devolve todos os itens · loadL1 não devolve conteúdo completo (o tier L2 é que carrega) · lista vazia ou com ids repetidos não gera requisição inútil … |
 | `src/test/draft-store-skills.test.ts` | 7 | draftStore — selectedSkillIds · persiste e recarrega os IDs selecionados · preserva a seleção existente quando o campo é omitido no upsert · sobrescreve com lista vazia quando explicitamente informado … |
 | `src/test/embedding-dimension-contract.test.ts` | 7 | contrato de dimensão de embeddings · o embedder declara 1536 como dimensão canônica · nenhum consumidor usa o nome de campo errado ( · os consumidores pedem exatamente a dimensão canônica … |
+| `src/test/fatos-institucionais.test.ts` | 7 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · usa a contagem real do DataHub, entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/frontmatter.test.ts` | 7 | frontmatter · returns empty state when no fence · parses scalars, booleans, numbers, null and inline lists · parses block lists … |
 | `src/test/guardrails-politica-bloqueia.test.ts` | 7 | 177 — política de guardrail bloqueia a chamada · o gateway consulta o engine com o agente da chamada · bloqueio do engine derruba a requisição (403), como o de agents.config · sem política salva, nada muda (used_defaults não bloqueia) … |
 | `src/test/harvest-checkpoint-bulk-purge.test.ts` | 7 | deleteStaleHarvestCheckpoints · corta exatamente no TTL de 24h usando updated_at < cutoff · devolve a quantidade removida · limpa o espelho local apenas das chaves efetivamente removidas … |
@@ -4458,8 +4460,7 @@ _nenhum item encontrado_
 | `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
 | `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
 | `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
-| `tests/e2e/security-audits.spec.ts` | 5 | Security & Stability Audit · should load the dashboard for an authenticated user · should protect administrative pages from unauthorized access · should verify security monitoring panel presence on security page … |
-| … +81 linhas — lista completa em `context.json` | | |
+| … +82 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4947,8 +4948,8 @@ _nenhum item encontrado_
 | FKs); a lista `draft, testing, production, archived, deprecated` existe apenas | `src/services/agentsService.ts` |
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
+| * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
 | * Pre-built automation recipes covering common business scenarios. | `src/services/automationTemplateService.ts` |
 | achata 1 nível apenas | `src/services/basesService.ts` |
 | Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes). | `src/services/billingService.ts` |
-| Apenas faixas vigentes: preco encerrado nao deve cobrar chamada nova. | `src/services/billingService.ts` |
-| … +314 linhas — lista completa em `context.json` | |
+| … +315 linhas — lista completa em `context.json` | |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 660,
+ "total": 661,
  "orfaos": 13,
  "nomes_duplicados": {
   "CommandPalette": [
@@ -5971,6 +5971,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/super-cerebro/AutoFactsTab.tsx",
+   "exports": [
+    "AutoFactsTab"
+   ],
+   "export_default": null,
+   "linhas": 165,
+   "dominio": "components/super-cerebro",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/super-cerebro/BrainSandboxTab.tsx",
    "exports": [
     "BrainSandboxTab"
@@ -7066,7 +7080,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 356,
+   "usado_por": 357,
    "orfao": false
   },
   {
@@ -7101,7 +7115,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 421,
+   "usado_por": 422,
    "orfao": false
   },
   {
@@ -7135,7 +7149,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 205,
+   "usado_por": 206,
    "orfao": false
   },
   {
@@ -7633,7 +7647,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 57,
+   "usado_por": 58,
    "orfao": false
   },
   {
@@ -9956,7 +9970,7 @@
     "SuperCerebroPage"
    ],
    "export_default": "SuperCerebroPage",
-   "linhas": 246,
+   "linhas": 249,
    "dominio": "pages",
    "hooks_locais": [
     "useCerebroStore",
