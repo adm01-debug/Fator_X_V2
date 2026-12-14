@@ -863,24 +863,48 @@ aplicacao esquecido ? o que sobrou do trabalho dos agentes anteriores neste repo
 decisao e migration, nao componente pela metade.
 As demais 298 etapas têm marcação `[x]` neste arquivo, incluindo as 303–305 que nasceram depois do plano original. Ou seja: **não existe etapa de plano pendente que o agente possa executar sozinho**. O que ainda falta no projeto é credencial e decisão, não código.
 
-## Bloqueio de CI medido em 2026-12-13 (conta travada por cobranca)
+## Diagnostico real da fila de CI (medido em 2026-12-14, corrige a hipotese anterior)
 
-Medido na API do GitHub em 2026-12-13 17:00 UTC: os tres jobs restantes de toda PR deste repositorio
-(`Build`, `E2E Tests`, `RLS Tests`) sao abortados antes de comecar, com a anotacao
+A hipotese de "conta travada por cobranca", registrada aqui em 2026-12-13, foi **refutada por medicao** e esta
+substituida por este diagnostico.
 
-    The job was not started because your account is locked due to a billing issue.
+O que descarta cobranca:
 
-Sintomas que provam que a causa e a conta, e nao o codigo de qualquer PR:
+- `adm01-debug/Fator_X_V2` e repositorio **publico**: minutos de Actions sao gratuitos e ilimitados, e nao ha
+  limite de gasto a estourar;
+- a conta `adm01-debug` e **User**, nao organizacao, e o status do GitHub estava `Actions: operational`;
+- no mesmo periodo, **300 jobs iniciaram** e concluiram com sucesso (amostra de 100 runs), inclusive
+  `Lint & Typecheck`, `Security Audit`, `DB Drift Check`, `OpenAPI Sync`, `Dependency Review` e CodeQL.
 
-- `steps` vazio e `runner_name` vazio nos tres jobs — nada executou, nenhum log foi gerado
-  (`gh api repos/.../actions/jobs/<id>` e `.../jobs/<id>/logs` devolvem `BlobNotFound`);
-- o mesmo trio falha, no mesmo minuto, em **sete** branches diferentes (#479, #480, #482, #481, #469, #473, #477);
-- os jobs que rodaram antes do travamento (`Lint & Typecheck`, `Unit Tests`, `Edge Function Contract Tests`,
-  `DB Drift Check`, `Escopo do diff`) terminam verdes.
+O que tambem foi descartado:
 
-Efeito: `Build`, `E2E Tests` e `RLS Tests` sao checks obrigatorios, entao **nenhuma PR consegue mergear neste
-estado**, independente de codigo. `gh run rerun --failed` nao resolve enquanto a conta estiver travada.
+- **rotulo do runner**: jobs em `ubuntu-latest` e em `ubuntu-24.04` esperam igualmente; a tese anterior de que
+  `ubuntu-latest` nao provisionava runner caiu quando o CodeQL da propria branch que trocava o rotulo rodou e
+  passou;
+- **cache/environment/self-hosted**: nenhum environment com deploy pendente, cache em 7,3 GB, zero runners
+  self-hosted.
 
-Dono da decisao: o dono da conta `adm01-debug` — elevar o limite de gasto do GitHub Actions ou esperar a
-cota voltar. Quando a conta voltar, basta `gh run rerun --failed` nas runs travadas; nenhuma branch precisa
-ser rebasada de novo.
+Causa medida: **`strict: true` na protecao da `main` somada a dezenas de PRs abertas**. Cada merge marca todas
+as outras como `BEHIND`, o que re-executa os **14 contextos obrigatorios** em cada uma. Vazao real medida do
+repositorio: `~2,25 jobs/min` (135/h). Consequencias medidas:
+
+| Medicao | Valor |
+| --- | --- |
+| `update_release_draft` (`ubuntu-latest`) | esperou **39 min 22 s** na fila e executou em **5 s** |
+| `Lint & Typecheck` (`ubuntu-latest`) | esperou **43 min** e executou 2 min |
+| jobs iniciados na janela medida | 300, com pico de 174 no minuto do push simultaneo das 13 PRs |
+| jobs que nao comecaram nenhum step | 0 em 30 runs (as "falhas sem log" eram `cancelled` por cancelamento manual) |
+
+Segundo bloqueio, independente de codigo: o check nao obrigatorio **`Supabase Preview`** e cancelado com
+`Maximum number of concurrent branches reached` -- e cota de branches de preview do projeto Supabase, nao erro
+de migration.
+
+### Mitigacao aplicada
+
+1. **Consolidar em vez de multiplicar**: os 13 fixes de edges viraram a PR #515 e as 3 migrations liberadas
+   viraram a PR #516, com os commits preservados por `cherry-pick -x` e as branches originais mantidas no
+   remoto. Cada merge deixa de re-executar 14 checks em 13 PRs.
+2. **Cancelar apenas runs de workflows nao obrigatorios** (`Automacao local`, `CodeQL`, `release-drafter`,
+   `Dependency Review`) enquanto a fila estiver acima de ~20 runs, preservando `Guards` e `Nexus CI`.
+3. **Deixar o auto-merge serializar**: com `strict`, o proprio GitHub atualiza a branch e re-executa os checks
+   de cada PR, na ordem em que os merges acontecem.
