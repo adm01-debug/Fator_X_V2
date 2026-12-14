@@ -57,7 +57,8 @@ export function AutoFactsTab() {
               <Database className="h-4 w-4 text-primary" /> Fatos institucionais
             </CardTitle>
             <p className="text-meta text-muted-foreground mt-1">
-              Contagens lidas do DataHub por entidade. Fato sem resposta fica marcado como indisponível.
+              Contagens lidas do DataHub em uma consulta só. Fato sem resposta fica marcado como
+              indisponível.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => void carregar()} disabled={carregando}>
@@ -67,7 +68,11 @@ export function AutoFactsTab() {
         </CardHeader>
         <CardContent className="space-y-4">
           {carregando && fatos.length === 0 && (
-            <div className="space-y-2" aria-busy="true" aria-label="Carregando fatos institucionais">
+            <div
+              className="space-y-2"
+              aria-busy="true"
+              aria-label="Carregando fatos institucionais"
+            >
               {Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} className="h-10 w-full" />
               ))}
@@ -111,11 +116,17 @@ export function AutoFactsTab() {
                           )}
                         </div>
                         {fato.status === 'ok' ? (
-                          <Badge variant="outline" className="text-meta shrink-0 gap-1 border-nexus-emerald/40 text-nexus-emerald">
+                          <Badge
+                            variant="outline"
+                            className="text-meta shrink-0 gap-1 border-nexus-emerald/40 text-nexus-emerald"
+                          >
                             <CheckCircle2 className="h-3 w-3" /> medido
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-meta shrink-0 gap-1 border-nexus-amber/40 text-nexus-amber">
+                          <Badge
+                            variant="outline"
+                            className="text-meta shrink-0 gap-1 border-nexus-amber/40 text-nexus-amber"
+                          >
                             <AlertTriangle className="h-3 w-3" /> indisponível
                           </Badge>
                         )}
@@ -127,9 +138,11 @@ export function AutoFactsTab() {
             </div>
           )}
 
-          <p className="text-meta text-muted-foreground">
-            {disponiveis} de {fatos.length} fatos medidos nesta consulta.
-          </p>
+          {fatos.length > 0 && (
+            <p className="text-meta text-muted-foreground">
+              {disponiveis} de {fatos.length} fatos medidos nesta consulta.
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -138,8 +151,8 @@ export function AutoFactsTab() {
           <CardHeader>
             <CardTitle className="text-title-sm">Aguardando fonte: config_regras_negocio</CardTitle>
             <p className="text-meta text-muted-foreground">
-              {pendentes.length} fatos dependem da tabela de regras de negócio, que o DataHub ainda não expõe.
-              Ficam aqui para não se perderem, sem valor inventado.
+              {pendentes.length} fatos dependem da tabela de regras de negócio, que o DataHub ainda
+              não expõe. Ficam aqui para não se perderem, sem valor inventado.
             </p>
           </CardHeader>
           <CardContent>
