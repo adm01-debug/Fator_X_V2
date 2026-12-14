@@ -134,8 +134,9 @@ Deno.serve(async (req: Request) => {
     // Autorização (etapa 077): o catálogo de skills é global, então o guard é de PLATAFORMA.
     // Fonte única: is_platform_admin(uuid) cobre platform_admins e o role_key homônimo
     // em user_roles (migration 20261202200000, aplicada em produção).
-    const { data: isAdmin, error: adminErr } = await admin
-      .rpc('is_platform_admin', { _user_id: auth.user.id });
+    const { data: isAdmin, error: adminErr } = await admin.rpc('is_platform_admin', {
+      _user_id: auth.user.id,
+    });
     if (adminErr) {
       console.error('guard de plataforma falhou:', adminErr.message);
       return errorResponse(req, 'Falha ao validar permissões', 500);
@@ -145,8 +146,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const parsed = await parseBody(req, RequestSchema);
-    if (!parsed.success)
-      return errorResponse(req, 'Payload inválido', 400, { details: parsed.error });
+    if (parsed.error) return parsed.error;
     const body = parsed.data;
 
     const mode = resolveMode();
