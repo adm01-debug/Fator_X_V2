@@ -81,7 +81,8 @@ serve(async (req) => {
         const resp = await fetchWithTimeout('https://router.huggingface.co/hf-inference/models/Falconsai/nsfw_image_detection', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}` },
-          body: imageBytes,
+          // deno/TS: `Uint8Array<ArrayBufferLike>` nao esta em `BodyInit`; o runtime aceita.
+          body: imageBytes as unknown as BodyInit,
         });
         if (!resp.ok) return errorResponse(req, `HuggingFace recusou a chamada (${resp.status})`, 502);
         result = await resp.json();
@@ -93,7 +94,8 @@ serve(async (req) => {
         const resp = await fetchWithTimeout(`https://router.huggingface.co/hf-inference/models/${model}`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}` },
-          body: imageBytes,
+          // deno/TS: `Uint8Array<ArrayBufferLike>` nao esta em `BodyInit`; o runtime aceita.
+          body: imageBytes as unknown as BodyInit,
         });
         if (!resp.ok) return errorResponse(req, `HuggingFace recusou a chamada (${resp.status})`, 502);
         const labels = await resp.json();
