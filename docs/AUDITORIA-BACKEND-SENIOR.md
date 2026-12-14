@@ -210,7 +210,7 @@ Escala: 1 (baixa) — 5 (crítica).
 - [x] Mover `pg_net` para schema `extensions`.
 
 ### Sprint +1 (alta prioridade)
-- [ ] Adicionar Zod + CORS às **30 Edge Functions** listadas (começar por `bitrix24-webhook`, `notification-sender`, `rag-ingest`, `cerebro-brain`, `graph-execute`).
+- [x] Adicionar Zod + CORS as **30 Edge Functions** listadas (comecar por `bitrix24-webhook`, `notification-sender`, `rag-ingest`, `cerebro-brain`, `graph-execute`). - entregue pelo rollout posterior: **88 de 88** edges importam `_shared/(mod|cors|validation)`; `bitrix24-webhook` valida com `z` de `_shared/mod.ts` (`supabase/functions/bitrix24-webhook/index.ts:47`) e responde com `getCorsHeaders` de `_shared/cors.ts` (`:38`). Medicao em 2026-12-13: `grep -LE "_shared/(mod|cors|validation)" supabase/functions/*/index.ts` devolve lista vazia.
 - [x] Filtro `is_published` no fórum (S5). - entregue em `supabase/migrations/20260711144656_374ce40c-5f54-4b86-8568-64aaaf7153b0.sql`
 - [x] Denormalizar `workspace_id` em `agent_memories_v2` (D2). - coluna `workspace_id` ja existe (`src/integrations/supabase/types.ts:715`)
 - [x] Índice `idx_agents_updated_at_desc` (D1). - indice existe (`supabase/migrations/20260331215314_3e45a841-28d6-419f-a95a-01b7d78bc44d.sql:27`)
