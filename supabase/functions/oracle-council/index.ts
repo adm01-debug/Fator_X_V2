@@ -231,9 +231,9 @@ serve(async (req) => {
                   model: member.model,
                   success: false,
                   content: 'Erro persistente após failover',
-                // Presentes para o tipo do stage1 ser uniforme (undefined some no JSON).
-                tokens: undefined,
-                cost_usd: undefined,
+                  // Presentes para o tipo do stage1 ser uniforme (undefined some no JSON).
+                  tokens: undefined,
+                  cost_usd: undefined,
                 };
               }
             }
@@ -380,10 +380,8 @@ serve(async (req) => {
             degraded,
             metrics: {
               total_latency_ms: Date.now() - totalStartTime,
-              total_cost_usd:
-                stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) + synthCost,
-              total_tokens:
-                stage1.reduce((s, r) => s + (r.tokens?.total || 0), 0) + synthTokens,
+              total_cost_usd: stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) + synthCost,
+              total_tokens: stage1.reduce((s, r) => s + (r.tokens?.total || 0), 0) + synthTokens,
               models_used: successfulResponses.length,
               models_failed: members.length - successfulResponses.length,
             },
@@ -436,13 +434,12 @@ serve(async (req) => {
           latency_ms: result.latency_ms || 0,
           success: !result.error,
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      } catch (e: any) {
+      } catch (e: unknown) {
         return {
           index: idx,
           model: member.model,
           success: false,
-          content: e.message,
+          content: e instanceof Error ? e.message : String(e),
           // Presentes para o tipo do stage1 ser uniforme (o JSON nao muda: undefined e omitido).
           tokens: undefined,
           cost_usd: undefined,
@@ -494,8 +491,7 @@ serve(async (req) => {
         metrics: {
           total_latency_ms: Date.now() - totalStartTime,
           total_cost_usd:
-            stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) +
-            (synthesisResult.cost_usd ?? 0),
+            stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) + (synthesisResult.cost_usd ?? 0),
           models_used: successfulResponses.length,
           models_failed: members.length - successfulResponses.length,
         },
