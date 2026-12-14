@@ -19,7 +19,7 @@ import { loadHfConfig, envDisabled } from '../_shared/hf-config.ts';
 // ═══ Input Schema (Zod) ═══
 const RerankInput = z.object({
   query: z.string().min(1).max(2000),
-  chunks: z.array(z.record(z.unknown())).min(1).max(200),
+  chunks: z.array(z.record(z.string(), z.unknown())).min(1).max(200),
   top_k: z.number().int().min(1).max(50).default(5),
   knowledge_base_id: z.string().uuid().optional(),
 });
@@ -96,7 +96,7 @@ serve(async (req) => {
               chunk: chunks[r.index as number],
               relevance_score: r.relevance_score as number,
             }));
-            if (reranked.length > 0) usedMethod = 'cohere';
+            if (reranked && reranked.length > 0) usedMethod = 'cohere';
           }
         }
       }
