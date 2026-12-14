@@ -78,6 +78,8 @@ export interface ClassifyEntry {
 export async function classifyImage(opts: {
   imageBase64?: string;
   imageUrl?: string;
+  /** Vocabulario fechado: quando presente, so esses rotulos voltam. */
+  categories?: string[];
 }): Promise<ClassifyEntry[]> {
   const data = await invokeVision({ ...opts, action: 'classify' });
   const raw = data.result;
