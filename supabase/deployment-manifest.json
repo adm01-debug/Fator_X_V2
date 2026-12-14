@@ -231,7 +231,7 @@
     {
       "path": "supabase/functions/cerebro-query/index.ts",
       "bytes": 11469,
-      "sha256": "58234910bd4ce33817ad9293b7ed5c9e11dbc58d51ee3104e9ce8faf6cae1b7a"
+      "sha256": "a5f38eec08c9196906f58553f49d52a18a876681b90b5c77023d3cd9e24b40f3"
     },
     {
       "path": "supabase/functions/code-interpreter-execute/index.ts",
@@ -977,7 +977,7 @@
       "name": "cerebro-query",
       "entrypoint": "supabase/functions/cerebro-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d03eb2227729bd8e4a0160209e8e1837b3665b83c3cd3eaa92ca6fb259c73e71",
+      "source_sha256": "36d561b534c03623b00c4e7c523ec50bfe3dcae97f894467722a8832d85944c6",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "8eec18c014fcd204bee37ed1bba4ecabdb82676d790dbf390e1e2e45905acf18"
 }
