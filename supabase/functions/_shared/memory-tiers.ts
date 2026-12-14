@@ -8,7 +8,7 @@
  * Uso típico: quando o retrieval do RAG injeta uma memória no prompt, chame touchMemory
  * fire-and-forget. Para random-recall, cheque a flag `random_recall_enabled` do agente.
  */
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 export type MemoryTier = "core" | "active" | "warm" | "cold" | "archive";
 
