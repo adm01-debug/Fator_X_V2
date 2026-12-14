@@ -555,8 +555,8 @@
     },
     {
       "path": "supabase/functions/skill-harvester/index.ts",
-      "bytes": 21112,
-      "sha256": "0d8b74046f753c16a557f87c2a5b8a671640c1525fa444259a763bbfe92e1c03"
+      "bytes": 20787,
+      "sha256": "3a5fe343911a5a26eb3a22bdf24de8e9d5b3f95aaf25feef3a5bdbc7a4ac6698"
     },
     {
       "path": "supabase/functions/skill-harvester/lib.ts",
@@ -2265,7 +2265,7 @@
       "name": "skill-harvester",
       "entrypoint": "supabase/functions/skill-harvester/index.ts",
       "verify_jwt": true,
-      "source_sha256": "01a6664eee434d9985136e9d184f2a1851024c28f564a5d4cb2c8e7ed7654251",
+      "source_sha256": "50b775598e33c7634774645b5e7e595034322a30e3b8f83633b856e81d34d1b5",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "595cceb8b837ec7c2b2418408021672888e90b9ca2266a42cf6f54f3dd2358fe"
 }
