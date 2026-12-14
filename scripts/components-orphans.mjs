@@ -21,6 +21,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, basename, extname } from 'node:path';
+import { createRequire } from 'node:module';
 
 const DIRS_CANDIDATOS = ['src/components', 'src/pages'];
 const EXT_CANDIDATOS = new Set(['.ts', '.tsx']);
@@ -136,4 +137,121 @@ export function medirComponentesOrfaos(raiz) {
 /** @param {string} raiz */
 export function medirOrfaosNaoUi(raiz) {
   return medirOrfaosEm(raiz, DIRS_NAO_UI);
+}
+
+/**
+ * Alcancabilidade real a partir de src/main.tsx (a unica entrada do index.html).
+ *
+ * O medidor por string acima nao enxerga tres casos, e foi por eles que 12 arquivos
+ * escaparam do guard (varredura de 14/12/2026):
+ *   1. barrel: `export { X } from './X'` em um index.ts contava como uso de X mesmo
+ *      quando ninguem importava X pelo barrel;
+ *   2. homonimo: `@/hooks/use-toast` "consumia" `components/ui/use-toast.ts`;
+ *   3. pastas fora de DIRS_CANDIDATOS/DIRS_NAO_UI (src/data, src/types, src/stores,
+ *      src/integrations) e os proprios barrels, que ninguem importa pelo nome do arquivo.
+ *
+ * Aqui quem resolve e o compilador do TypeScript (tsconfig.app.json, alias `@/`):
+ * import nomeado vai ate o arquivo que DECLARA o simbolo, entao re-export nao e uso;
+ * import namespace, side-effect e `import()` marcam o modulo inteiro (e, se ele for
+ * barrel puro, tudo que ele re-exporta). Teste nunca e entrada.
+ *
+ * @param {string} raiz
+ * @returns {string[]} arquivos de producao de src/ inalcancaveis a partir de src/main.tsx
+ */
+export function medirInalcancaveis(raiz) {
+  const ts = createRequire(join(raiz, 'package.json'))('typescript');
+  const cfgArq = join(raiz, 'tsconfig.app.json');
+  const cfg = ts.parseJsonConfigFileContent(ts.readConfigFile(cfgArq, ts.sys.readFile).config, ts.sys, raiz);
+  const programa = ts.createProgram({ rootNames: cfg.fileNames, options: { ...cfg.options, noEmit: true } });
+  const checker = programa.getTypeChecker();
+  const rel = (f) => relative(raiz, f).split('\\').join('/');
+  const fontes = new Map(
+    programa
+      .getSourceFiles()
+      .filter((sf) => rel(sf.fileName).startsWith('src/'))
+      .map((sf) => [sf.fileName, sf]),
+  );
+  const resolver = (spec, de) => {
+    const f = ts.resolveModuleName(spec, de, cfg.options, ts.sys).resolvedModule?.resolvedFileName;
+    return f && fontes.has(f) ? f : null;
+  };
+  const barrelPuro = (sf) =>
+    sf.statements.length > 0 && sf.statements.every((s) => ts.isExportDeclaration(s) && s.moduleSpecifier);
+  const reexportados = (arq, vistos = new Set()) => {
+    if (vistos.has(arq)) return [];
+    vistos.add(arq);
+    const saida = [];
+    for (const s of fontes.get(arq).statements) {
+      if (!ts.isExportDeclaration(s) || !s.moduleSpecifier) continue;
+      const alvo = resolver(s.moduleSpecifier.text, arq);
+      if (!alvo) continue;
+      saida.push(alvo);
+      if (barrelPuro(fontes.get(alvo))) saida.push(...reexportados(alvo, vistos));
+    }
+    return saida;
+  };
+  const declarados = (simbolo) => {
+    if (!simbolo) return [];
+    let s = simbolo;
+    if (s.flags & ts.SymbolFlags.Alias) {
+      try {
+        s = checker.getAliasedSymbol(s);
+      } catch {
+        return [];
+      }
+    }
+    return (s.declarations ?? []).map((d) => d.getSourceFile().fileName).filter((f) => fontes.has(f));
+  };
+
+  const alcancados = new Set();
+  const fila = [];
+  const marcar = (f) => {
+    if (f && !alcancados.has(f)) {
+      alcancados.add(f);
+      fila.push(f);
+    }
+  };
+  marcar(join(raiz, 'src/main.tsx'));
+  while (fila.length) {
+    const arq = fila.shift();
+    const visitar = (no) => {
+      if (ts.isImportDeclaration(no) && ts.isStringLiteral(no.moduleSpecifier)) {
+        const alvo = resolver(no.moduleSpecifier.text, arq);
+        if (!alvo) return;
+        marcar(alvo);
+        const clausula = no.importClause;
+        const inteiro = !clausula || (clausula.namedBindings && ts.isNamespaceImport(clausula.namedBindings));
+        if (inteiro) {
+          if (barrelPuro(fontes.get(alvo))) reexportados(alvo).forEach(marcar);
+          return;
+        }
+        const nomes = [];
+        if (clausula.name) nomes.push(clausula.name);
+        if (clausula.namedBindings && ts.isNamedImports(clausula.namedBindings))
+          for (const el of clausula.namedBindings.elements) nomes.push(el.name);
+        for (const n of nomes) declarados(checker.getSymbolAtLocation(n)).forEach(marcar);
+        return;
+      }
+      if (ts.isExportDeclaration(no)) return; // re-export nao e uso
+      if (
+        ts.isCallExpression(no) &&
+        no.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        no.arguments[0] &&
+        ts.isStringLiteralLike(no.arguments[0])
+      ) {
+        const alvo = resolver(no.arguments[0].text, arq);
+        if (alvo) {
+          marcar(alvo);
+          if (barrelPuro(fontes.get(alvo))) reexportados(alvo).forEach(marcar);
+        }
+      }
+      ts.forEachChild(no, visitar);
+    };
+    ts.forEachChild(fontes.get(arq), visitar);
+  }
+
+  return [...fontes.keys()]
+    .filter((f) => !alcancados.has(f) && !ehTeste(f) && !/\.stories\.[jt]sx?$/.test(f) && !f.endsWith('.d.ts'))
+    .map(rel)
+    .sort();
 }
