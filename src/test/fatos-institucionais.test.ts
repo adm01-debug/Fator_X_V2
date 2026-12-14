@@ -23,12 +23,16 @@ describe('fatos institucionais', () => {
     expect(resolverFato('Temos {value} clientes ativos', null)).not.toMatch(/\{value\}/);
   });
 
-  it('usa a contagem real do DataHub, entidade por entidade', async () => {
+  it('sem contagem em lote, usa a contagem real do DataHub entidade por entidade', async () => {
     const consultadas: string[] = [];
-    const fatos = await consultarFatosInstitucionais(undefined, async (entity) => {
-      consultadas.push(entity);
-      return { total: entity === 'cliente' ? 7 : 3 };
-    });
+    const fatos = await consultarFatosInstitucionais(
+      undefined,
+      async (entity) => {
+        consultadas.push(entity);
+        return { total: entity === 'cliente' ? 7 : 3 };
+      },
+      async () => ({}),
+    );
 
     expect(consultadas).toEqual(AUTO_FACTS_CALCULATED.map((d) => d.entity));
     expect(fatos.every((f) => f.status === 'ok')).toBe(true);
@@ -42,6 +46,7 @@ describe('fatos institucionais', () => {
       async () => {
         throw new Error('DataHub query failed: 401');
       },
+      async () => ({}),
     );
     expect(fatos[0].status).toBe('indisponivel');
     expect(fatos[0].valor).toBeNull();
@@ -53,14 +58,70 @@ describe('fatos institucionais', () => {
     const fatos = await consultarFatosInstitucionais(
       [{ entity: 'cliente', fact: 'Temos {value} clientes', domain: 'comercial' }],
       async () => ({}),
+      async () => ({}),
     );
     expect(fatos[0].status).toBe('indisponivel');
     expect(fatos[0].erro).toContain('total');
   });
 
+  it('com a contagem em lote, não faz uma chamada por fato (o datahub-query aceita 5 por minuto)', async () => {
+    const consultadas: string[] = [];
+    const lote = Object.fromEntries(AUTO_FACTS_CALCULATED.map((d, i) => [d.entity, i + 10]));
+    const fatos = await consultarFatosInstitucionais(
+      undefined,
+      async (entity) => {
+        consultadas.push(entity);
+        return { total: 1 };
+      },
+      async () => ({ entities: lote }),
+    );
+    expect(AUTO_FACTS_CALCULATED.length).toBeGreaterThan(5);
+    expect(consultadas).toEqual([]);
+    expect(fatos.every((f) => f.status === 'ok')).toBe(true);
+    expect(fatos[0].valor).toBe(10);
+  });
+
+  it('zero do lote é reconfirmado na consulta individual, que mostra o erro real', async () => {
+    const consultadas: string[] = [];
+    const fatos = await consultarFatosInstitucionais(
+      [
+        { entity: 'cliente', fact: 'Temos {value} clientes', domain: 'comercial' },
+        { entity: 'produto', fact: 'Temos {value} produtos', domain: 'produtos' },
+      ],
+      async (entity) => {
+        consultadas.push(entity);
+        if (entity === 'produto') throw new Error('DataHub query failed: 500');
+        return { total: 0 };
+      },
+      async () => ({ entities: { cliente: 0, produto: 0 } }),
+    );
+    expect(consultadas).toEqual(['cliente', 'produto']);
+    expect(fatos[0].status).toBe('ok');
+    expect(fatos[0].valor).toBe(0);
+    expect(fatos[1].status).toBe('indisponivel');
+    expect(fatos[1].erro).toContain('500');
+  });
+
+  it('-1 no lote é falha de conexão: indisponível sem nova chamada', async () => {
+    const consultadas: string[] = [];
+    const fatos = await consultarFatosInstitucionais(
+      [{ entity: 'colaborador', fact: 'Temos {value} colaboradores', domain: 'rh' }],
+      async (entity) => {
+        consultadas.push(entity);
+        return { total: 5 };
+      },
+      async () => ({ entities: { colaborador: -1 } }),
+    );
+    expect(consultadas).toEqual([]);
+    expect(fatos[0].status).toBe('indisponivel');
+    expect(fatos[0].erro).toMatch(/conexão/);
+  });
+
   it('a aba está registrada no Super Cérebro', () => {
     const pagina = readFileSync(resolve(raiz, 'pages/SuperCerebroPage.tsx'), 'utf8');
-    expect(pagina).toContain("import { AutoFactsTab } from \"@/components/super-cerebro/AutoFactsTab\";");
+    expect(pagina).toContain(
+      'import { AutoFactsTab } from "@/components/super-cerebro/AutoFactsTab";',
+    );
     expect(pagina).toContain('<TabsTrigger value="facts"');
     expect(pagina).toContain('<TabsContent value="facts"');
     expect(pagina).toContain('<AutoFactsTab />');
