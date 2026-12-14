@@ -11,7 +11,7 @@ import { withRetry } from "../_shared/retry.ts";
 
 const BitrixAPIInput = z.object({
   method: z.string().min(1).max(200),
-  params: z.record(z.unknown()).optional().default({}),
+  params: z.record(z.string(), z.unknown()).optional().default({}),
 });
 
 // Int-001 do `docs/pendencias/_ordem.md`: a coluna `key_value` foi removida por
