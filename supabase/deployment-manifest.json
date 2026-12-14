@@ -425,8 +425,8 @@
     },
     {
       "path": "supabase/functions/memory-tools/index.ts",
-      "bytes": 9222,
-      "sha256": "857dd45073d96beaa12a287ab78966911e63ed276821c8be7a8463feefd2e817"
+      "bytes": 8879,
+      "sha256": "f260eff3b9552d4db246e7eac4d9ea896dbc27e00bde2a515843e2cd7bde5831"
     },
     {
       "path": "supabase/functions/nlp-pipeline/index.ts",
@@ -470,8 +470,8 @@
     },
     {
       "path": "supabase/functions/product-mockup/index.ts",
-      "bytes": 11487,
-      "sha256": "5146b386f44fe28b66a6a5d38d30cb45a39c0928a64caeb1c8b8286de41d7c87"
+      "bytes": 11931,
+      "sha256": "9bcf6fa32376df4b203c57e1502bfb54877d9cff87add183130c8b2eabd90509"
     },
     {
       "path": "supabase/functions/queue-worker/index.ts",
@@ -1723,7 +1723,7 @@
       "name": "memory-tools",
       "entrypoint": "supabase/functions/memory-tools/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5df6db9e5e095f5be2e40fcf1309bf5d05cf1ec36a6c8f24d36ae5dac9223de4",
+      "source_sha256": "32ac6a3b76f030edd584a4994df115ef577bf876853a8c71e246ff63562e4542",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1942,7 +1942,7 @@
       "name": "product-mockup",
       "entrypoint": "supabase/functions/product-mockup/index.ts",
       "verify_jwt": true,
-      "source_sha256": "abc0fdf299148e784e7b28c256100e99955db4809edeed07004a006a5a6fbfab",
+      "source_sha256": "4f3e2f04653932fa3bacfba8b1c97b26a07b6ad89aacb57ed399a9dd5f72ece7",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "4cfb2d1572fa2a2811c0ab259136fee1cf921b9c92e3c4657cb7b049cf2a207e"
 }
