@@ -76,7 +76,7 @@ serve(async (req) => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return errorResponse('Unauthorized', 401, req);
+    if (!user) return errorResponse(req, 'Unauthorized', 401);
 
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.oracle);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
@@ -103,9 +103,9 @@ serve(async (req) => {
     const parsedBody = CerebroBodySchema.safeParse(rawBody);
     if (!parsedBody.success) {
       return errorResponse(
+        req,
         'Payload inválido: ' + JSON.stringify(parsedBody.error.flatten().fieldErrors),
         400,
-        req,
       );
     }
     const {
@@ -308,6 +308,7 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
 
     const result = await resp.json();
     return jsonResponse(
+      req,
       {
         response: result.content || result.error,
         citations,
@@ -316,12 +317,11 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
         tokens: result.tokens,
         cost_usd: result.cost_usd,
       },
-      req,
     );
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error('cerebro-query error:', error);
-    return errorResponse('Internal server error', 500, req);
+    return errorResponse(req, 'Internal server error', 500);
   }
 });
