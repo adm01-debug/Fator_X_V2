@@ -8,6 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { mapTraceEvent } from '@/lib/tracing/traceEventMapper';
 
 interface ExecutionTrace {
   id: string;
@@ -15,12 +16,21 @@ interface ExecutionTrace {
   session_id: string;
   user_input: string;
   final_output: string;
+  context_retrieved: { source: string; chunk: string; score: number }[];
+  memories_used: { type: string; content: string }[];
   total_tokens: number;
   total_cost: number;
   latency_ms: number;
   status: string;
-  tool_calls: Record<string, unknown>[];
+  tool_calls: {
+    tool: string;
+    input: unknown;
+    output: unknown;
+    latency_ms: number;
+    success: boolean;
+  }[];
   guardrails_triggered: Record<string, unknown>[];
+  error_details?: string;
   created_at: string;
 }
 
@@ -69,20 +79,12 @@ export function useTracesData(
 
         if (error) throw error;
 
-        const traces = (data ?? []).map((t: Record<string, unknown>) => ({
-          id: String(t.id),
-          agent_id: String(t.agent_id || ''),
-          session_id: String(t.session_id || ''),
-          user_input: String(t.input_data || t.user_input || ''),
-          final_output: String(t.output_data || t.final_output || ''),
-          total_tokens: Number(t.total_tokens || t.token_count || 0),
-          total_cost: Number(t.cost_usd || t.total_cost || 0),
-          latency_ms: Number(t.duration_ms || t.latency_ms || 0),
-          status: String(t.status || 'success'),
-          tool_calls: Array.isArray(t.tool_calls) ? t.tool_calls : [],
-          guardrails_triggered: Array.isArray(t.guardrails_triggered) ? t.guardrails_triggered : [],
-          created_at: String(t.created_at),
-        })) as ExecutionTrace[];
+        // trace_events so tem id/session_trace_id/event_type/data/created_at: os
+        // campos do trace vivem dentro de `data` (shape gravado por
+        // exportToSupabase). O mapper concentra essa traducao e tem teste proprio.
+        const traces = (data ?? []).map((row: Record<string, unknown>) =>
+          mapTraceEvent(row),
+        ) as ExecutionTrace[];
 
         const successful = traces.filter((t) => t.status === 'success');
         const avgLatency =
