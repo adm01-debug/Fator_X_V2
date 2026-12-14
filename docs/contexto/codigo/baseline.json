@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf1516be4d1789a032a6cd211ef8200772ea2c72",
+  "commit": "d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c",
   "branch": "main",
-  "data_commit": "2026-12-14T19:53:41Z",
+  "data_commit": "2026-12-14T21:12:04Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d9b4e57",
+    "data": "2026-12-14",
+    "assunto": "docs(qa): fecha a varredura de docs com medicao mecanica (#486)"
+   },
    {
     "sha": "cf1516b",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "41cd0af",
     "data": "2026-12-12",
     "assunto": "chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)"
-   },
-   {
-    "sha": "9d4f2a3",
-    "data": "2026-12-11",
-    "assunto": "docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)"
    }
   ],
   "arquivos_mudados_7d": 133,
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 21
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",

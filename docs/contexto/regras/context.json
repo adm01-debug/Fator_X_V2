@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "cf1516be4d1789a032a6cd211ef8200772ea2c72",
+  "sha": "d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-14 20:00 UTC",
+  "generated_at": "2026-12-14 21:25 UTC",
   "files_total": 2361,
   "code_files": 2105,
   "code_lines": 413061
@@ -216699,10 +216699,20 @@
   }
  },
  "git": {
-  "sha": "cf1516be4d1789a032a6cd211ef8200772ea2c72",
+  "sha": "d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "d9b4e57",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(qa): fecha a varredura de docs com medicao mecanica (#486)",
+    "files": [
+     "docs/AUDITORIA-BACKEND-SENIOR.md",
+     "docs/qa/07-AUDITORIA-DESCARTADO.md"
+    ]
+   },
    {
     "sha": "cf1516b",
     "date": "2026-12-14",
@@ -217024,21 +217034,16 @@
      "src/pages/AgentAlertsPage.tsx",
      "src/pages/CostOptimizerPage.tsx"
     ]
-   },
-   {
-    "sha": "dc467f7",
-    "date": "2026-12-11",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump minimatch de 11.0.8 para 11.0.12 (#448)",
-    "files": [
-     "package-lock.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     4
+   ],
+   [
+    "docs/AUDITORIA-BACKEND-SENIOR.md",
+    3
    ],
    [
     "docs/qa/06-ORFAOS-UI.md",
@@ -217049,8 +217054,8 @@
     3
    ],
    [
-    "package-lock.json",
-    3
+    "docs/qa/07-AUDITORIA-DESCARTADO.md",
+    2
    ],
    [
     "src/components/super-cerebro/AutoFactsTab.tsx",
@@ -217073,10 +217078,6 @@
     2
    ],
    [
-    "docs/AUDITORIA-BACKEND-SENIOR.md",
-    2
-   ],
-   [
     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
     2
    ],
@@ -217090,6 +217091,10 @@
    ],
    [
     ".github/workflows/guards.yml",
+    2
+   ],
+   [
+    "package-lock.json",
     2
    ],
    [
@@ -217110,10 +217115,6 @@
    ],
    [
     "src/components/agent-builder/modules/ObservabilityModule.tsx",
-    1
-   ],
-   [
-    "src/hooks/useTracesData.ts",
     1
    ]
   ]

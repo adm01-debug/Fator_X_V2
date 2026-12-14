@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf1516be4d1789a032a6cd211ef8200772ea2c72` (2026-12-14T19:53:41Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c` (2026-12-14T21:12:04Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -437,16 +437,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17511 nós · 44562 arestas · 1518 comunidades · grafo do commit `cf1516be`
-- comunidades maiores: lucide-react (387), react (287), mod.ts (252), button.tsx (182), ref_node_fs (169), SuperCerebroPage.tsx (164), react-router-dom (143), App.tsx (137), constantTimeEqual (133), llm-gateway/index.ts (132), authenticateRequest (131), templateSkillLinkService.ts (126)
+- 17519 nós · 44571 arestas · 1522 comunidades · grafo do commit `d9b4e579`
+- comunidades maiores: badge.tsx (412), Button (271), mod.ts (267), react (219), ref_node_fs (187), authenticateRequest (171), cn (151), App.tsx (134), BCPPage.tsx (121), lucide-react (119), lib/utils.ts (109), ref_node_url (107)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/deployment-manifest.json (54)
-- package-lock.json (22)
+- package-lock.json (21)
 - docs/qa/05-PROGRESSO.md (19)
-- package.json (18)
+- package.json (17)
 - docs/migration/MATRIZ_EDGE_TABELA.md (16)
 - src/integrations/supabase/types.ts (16)
 - .github/workflows/guards.yml (13)
@@ -590,6 +590,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-14 `d9b4e57` docs(qa): fecha a varredura de docs com medicao mecanica (#486)
 - 2026-12-14 `cf1516b` infra(db): lote de 3 migrations liberadas (RLS de escopo, retencao com cron, catalogo curado) (#516)
 - 2026-12-14 `2e093ad` fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)
 - 2026-12-14 `9fd6255` fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)
@@ -604,7 +605,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `cc9550f` chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)
 - 2026-12-13 `3dcdda6` chore(ui): remover 6 duplicatas superadas sem consumidor (#470)
 - 2026-12-12 `6cea975` docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)
-- 2026-12-12 `4011072` docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
