@@ -1362,7 +1362,7 @@
    "hooks_exportados": [
     "useTracesData"
    ],
-   "linhas": 124,
+   "linhas": 126,
    "dominio": "hooks",
    "tabelas": [
     "trace_events"

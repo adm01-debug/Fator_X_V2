@@ -17,11 +17,11 @@
   ],
   "servicos_logica": [
    "src/services (177)",
-   "src/lib (96)",
+   "src/lib (97)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (366)",
+   "co-localizado (*.test) (367)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)",
    "fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)",
    "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)",
    "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)",
-   "infra(ci): pular E2E quando a PR so toca documentacao (#469)",
-   "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)"
+   "infra(ci): pular E2E quando a PR so toca documentacao (#469)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9fd6255d9f737aa8ed999c78f03215b5840cc45a",
+  "sha": "2e093ade506ead75ea5c8932d94f22352598a1df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-14 11:08 UTC",
-  "files_total": 2356,
-  "code_files": 2100,
-  "code_lines": 412465
+  "generated_at": "2026-12-14 14:39 UTC",
+  "files_total": 2358,
+  "code_files": 2102,
+  "code_lines": 412772
  },
  "version": "1.3.2",
- "facts_hash": "fb3c71ab0473071c",
+ "facts_hash": "d8e2a65ef8567582",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 833,
+   ".ts": 835,
    ".tsx": 754,
    ".sql": 419,
    ".mjs": 82,
@@ -66305,7 +66305,7 @@
   {
    "module": "src/components",
    "files": 557,
-   "lines": 108056,
+   "lines": 108071,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66598,7 +66598,7 @@
   {
    "module": "src/hooks",
    "files": 45,
-   "lines": 4920,
+   "lines": 4922,
    "tables": [
     "agent_eval_datasets",
     "agent_eval_results",
@@ -66797,8 +66797,8 @@
   },
   {
    "module": "src/lib",
-   "files": 99,
-   "lines": 17424,
+   "files": 100,
+   "lines": 17570,
    "tables": [
     "agents",
     "documents",
@@ -67549,8 +67549,8 @@
   },
   {
    "module": "src/test",
-   "files": 359,
-   "lines": 45579,
+   "files": 360,
+   "lines": 45723,
    "tables": [
     "chunks",
     "documents",
@@ -76252,6 +76252,11 @@
     "values": "healthy | warning | breached"
    },
    {
+    "file": "src/lib/tracing/traceEventMapper.ts",
+    "name": "MappedTraceStatus",
+    "values": "success | error | running | unknown"
+   },
+   {
     "file": "src/lib/tracing/tracingTypes.ts",
     "name": "SpanKind",
     "values": "llm | tool | rag | guardrail | memory | agent | workflow | http | db | custom"
@@ -81854,6 +81859,10 @@
    {
     "file": "src/lib/skills/thresholdCalibration.ts",
     "text": "* Overrides sem data são ignorados — sem timestamp não há prazo a contar, e"
+   },
+   {
+    "file": "src/lib/tracing/traceEventMapper.ts",
+    "text": "* `trace_events` tem apenas `id`, `session_trace_id`, `event_type`,"
    },
    {
     "file": "src/lib/validations/agentSchema.ts",
@@ -101876,6 +101885,24 @@
     "file": "src/lib/skills/skillsSimulation.ts",
     "field": "status",
     "value": "pass",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/tracing/traceEventMapper.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/tracing/traceEventMapper.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/tracing/traceEventMapper.ts",
+    "field": "status",
+    "value": "error",
     "kind": "compara"
    },
    {
@@ -126367,6 +126394,38 @@
     "name": "declara que a lista e os filtros cobrem so a janela"
    },
    {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "mapTraceEvent"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "le o trace de dentro de data, nao da raiz da linha"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "normaliza status ok para success (valor que o STATUS_CONFIG do modulo conhece)"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "deriva chamadas de ferramenta dos spans kind=tool"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "marca ferramenta com erro como nao sucedida"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "soma tokens e custo dos spans (nao existem como coluna em trace_events)"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "nao quebra com linha de alerta de custo (sem spans nem status)"
+   },
+   {
+    "file": "src/test/trace-event-mapper.test.ts",
+    "name": "nao quebra quando data vem nulo"
+   },
+   {
     "file": "src/test/traces-e-workflows-janela.test.tsx",
     "name": "TracesTimelinePage - janela expansível"
    },
@@ -144592,6 +144651,7 @@
       "compara:src/components/workflows/WorkflowCanvas.tsx",
       "compara:src/lib/skills/observability.ts",
       "compara:src/lib/tracing.ts",
+      "compara:src/lib/tracing/traceEventMapper.ts",
       "compara:src/pages/AgentSessionsPage.tsx",
       "compara:src/pages/FineTuningPage.tsx",
       "compara:src/pages/MCPServersPage.tsx",
@@ -144875,11 +144935,13 @@
       "compara:src/components/super-cerebro/AutoFactsTab.tsx",
       "compara:src/components/tools/mockup/MockupTab.tsx",
       "compara:src/lib/promptSectionLocator.ts",
+      "compara:src/lib/tracing/traceEventMapper.ts",
       "compara:src/pages/BudgetsPage.tsx",
       "compara:src/pages/OpenclawDeployPage.tsx",
       "compara:src/pages/TracesTimelinePage.tsx",
       "escreve:src/components/integrations/Bitrix24ApiTester.tsx",
       "escreve:src/lib/tracing.ts",
+      "escreve:src/lib/tracing/traceEventMapper.ts",
       "escreve:src/pages/ComputerUsePage.tsx",
       "escreve:src/pages/TracesTimelinePage.tsx",
       "escreve:src/services/autoFactsService.ts",
@@ -164444,7 +164506,7 @@
   },
   "src/components/agent-builder/modules/ObservabilityModule.tsx": {
    "path": "src/components/agent-builder/modules/ObservabilityModule.tsx",
-   "lines": 549,
+   "lines": 564,
    "exports": [
     "function ObservabilityModule"
    ],
@@ -176198,7 +176260,7 @@
   },
   "src/hooks/useTracesData.ts": {
    "path": "src/hooks/useTracesData.ts",
-   "lines": 124,
+   "lines": 126,
    "exports": [
     "function useTracesData"
    ],
@@ -178991,6 +179053,43 @@
    "hooks": [
     "useDrilldownAuditLog"
    ]
+  },
+  "src/lib/tracing/traceEventMapper.ts": {
+   "path": "src/lib/tracing/traceEventMapper.ts",
+   "lines": 146,
+   "exports": [
+    "type MappedTraceStatus",
+    "interface TraceToolCall",
+    "interface TraceRecord",
+    "function mapTraceEvent"
+   ],
+   "enums": [
+    {
+     "name": "MappedTraceStatus",
+     "values": "success | error | running | unknown"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* `trace_events` tem apenas `id`, `session_trace_id`, `event_type`,"
+   ],
+   "doc": "Mapeia uma linha de `public.trace_events` para o formato que o ObservabilityModule renderiza. `trace_events` tem apenas `id`, `session_trace_id`, `event_type`, `data` (JSONB) e `created_at`. O trace de verdade vive em `data`, no shape gravado por `exportToSupabase` (tracingExporters.ts): tokens, cus …"
   },
   "src/lib/tracing/tracingExporters.ts": {
    "path": "src/lib/tracing/tracingExporters.ts",
@@ -203337,6 +203436,21 @@
     "declara que a lista e os filtros cobrem so a janela"
    ]
   },
+  "src/test/trace-event-mapper.test.ts": {
+   "path": "src/test/trace-event-mapper.test.ts",
+   "lines": 144,
+   "is_test": true,
+   "tests": [
+    "mapTraceEvent",
+    "le o trace de dentro de data, nao da raiz da linha",
+    "normaliza status ok para success (valor que o STATUS_CONFIG do modulo conhece)",
+    "deriva chamadas de ferramenta dos spans kind=tool",
+    "marca ferramenta com erro como nao sucedida",
+    "soma tokens e custo dos spans (nao existem como coluna em trace_events)",
+    "nao quebra com linha de alerta de custo (sem spans nem status)",
+    "nao quebra quando data vem nulo"
+   ]
+  },
   "src/test/traces-e-workflows-janela.test.tsx": {
    "path": "src/test/traces-e-workflows-janela.test.tsx",
    "lines": 179,
@@ -216501,10 +216615,22 @@
   }
  },
  "git": {
-  "sha": "9fd6255d9f737aa8ed999c78f03215b5840cc45a",
+  "sha": "2e093ade506ead75ea5c8932d94f22352598a1df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2e093ad",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)",
+    "files": [
+     "src/components/agent-builder/modules/ObservabilityModule.tsx",
+     "src/hooks/useTracesData.ts",
+     "src/lib/tracing/traceEventMapper.ts",
+     "src/test/trace-event-mapper.test.ts"
+    ]
+   },
    {
     "sha": "9fd6255",
     "date": "2026-12-14",
@@ -216823,16 +216949,6 @@
      "src/services/securityService.ts",
      "src/test/security-service.test.ts"
     ]
-   },
-   {
-    "sha": "4ccd2f0",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore(ci): folga no teto total do bundle (2600 -> 2700) (#451)",
-    "files": [
-     "bundle-budget.json",
-     "docs/RUNBOOK.md"
-    ]
    }
   ],
   "hot_files": [
@@ -216897,23 +217013,23 @@
     2
    ],
    [
-    "bundle-budget.json",
-    2
+    "src/components/agent-builder/modules/ObservabilityModule.tsx",
+    1
+   ],
+   [
+    "src/hooks/useTracesData.ts",
+    1
+   ],
+   [
+    "src/lib/tracing/traceEventMapper.ts",
+    1
+   ],
+   [
+    "src/test/trace-event-mapper.test.ts",
+    1
    ],
    [
     "scripts/components-orphans.d.mts",
-    1
-   ],
-   [
-    "scripts/components-orphans.mjs",
-    1
-   ],
-   [
-    "src/test/architecture-components-orphans.test.ts",
-    1
-   ],
-   [
-    "docs/qa/07-AUDITORIA-DESCARTADO.md",
     1
    ]
   ]

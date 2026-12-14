@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9fd6255d9f` · branch `main` · 2026-12-14 11:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2e093ade50` · branch `main` · 2026-12-14 14:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1334,7 +1334,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `ended` | compara, escreve | `src/pages/VoiceAgentsPage.tsx`<br>`supabase/functions/voice-session/index.ts` |
 | `status` | `err` | escreve | `src/components/integrations/Bitrix24ApiTester.tsx` |
 | `status` | `erro` | compara | `src/lib/skills/observability.ts` |
-| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +20 |
+| `status` | `error` | compara, escreve | `src/components/agent-builder/modules/DeployModule.tsx`<br>`src/components/agents/detail/ErrorAnalysisPanel.tsx`<br>`src/components/chat/ChatComposer.tsx`<br>`src/components/datahub/ConnectionCard.tsx`<br>`src/components/monitoring/SpanTreeView.tsx`<br>… +21 |
 | `status` | `executando` | compara | `src/components/skills/SkillDescriptionEnrichPanel.tsx` |
 | `status` | `expired` | compara, escreve | `src/components/automation/CredentialVaultPanel.tsx`<br>`src/pages/FreezeWindowsPage.tsx`<br>`src/services/credentialVaultService.ts` |
 | `status` | `fail` | compara, escreve | `src/services/evaluationsService.ts` |
@@ -1366,7 +1366,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `noop` | compara, escreve | `src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`supabase/functions/doc-rechunk/index.ts` |
 | `status` | `number` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `offboarded` | compara | `src/pages/VendorsPage.tsx`<br>`src/services/vendorRiskService.ts`<br>`supabase/migrations/20260418140149_8c99b7b5-9e49-4a90-ac85-77c1f5136dbb.sql`<br>`supabase/migrations/20260905140000_security_hotfix_validation.sql` |
-| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +21 |
+| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +22 |
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +8 |
@@ -1487,6 +1487,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | CalibrationScale | dominio \| plataforma | `src/lib/skills/thresholdCalibration.ts` |
 | CalibrationTimelineFilter | all \| overridden | `src/lib/skills/thresholdCalibration.ts` |
 | SLOStatus | healthy \| warning \| breached | `src/lib/slo/sloTargets.ts` |
+| MappedTraceStatus | success \| error \| running \| unknown | `src/lib/tracing/traceEventMapper.ts` |
 | SpanKind | llm \| tool \| rag \| guardrail \| memory \| agent \| workflow \| http \| db \| custom | `src/lib/tracing/tracingTypes.ts` |
 | SpanStatus | unset \| ok \| error | `src/lib/tracing/tracingTypes.ts` |
 | VersionIssueLevel | error \| warning | `src/lib/validations/agentVersionValidator.ts` |
@@ -4156,7 +4157,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4069 testes em 382 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4077 testes em 383 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4327,6 +4328,7 @@ _nenhum item encontrado_
 | `src/test/searchDsl.test.ts` | 8 | searchDsl · faz match por termo livre insensível a acento · filtra por tag · nega filtros com prefixo - … |
 | `src/test/skill-license-filter-persistence.test.ts` | 8 | normalizeLicenseFilter — totalidade sob payload persistido · preserva todos os modos válidos em suas variações textuais · degrada qualquer payload hostil para  · é idempotente: normalizar duas vezes não muda o resultado … |
 | `src/test/team-atribuir-papel.test.ts` | 8 | setMemberRole · grava o papel em user_roles (a tabela que decide acesso) e em workspace_members · aceita chave do catálogo que não está no tipo RoleKey (a FK é com roles(key)) · escreve user_roles antes de workspace_members … |
+| `src/test/trace-event-mapper.test.ts` | 8 | mapTraceEvent · le o trace de dentro de data, nao da raiz da linha · normaliza status ok para success (valor que o STATUS_CONFIG do modulo conhece) · deriva chamadas de ferramenta dos spans kind=tool … |
 | `src/test/voice-agents-service.test.ts` | 8 | voiceAgentService · startSession invokes voice-session with action=start · endSession throws when error returned · transcribeAudio base64-encodes blob and forwards … |
 | `src/test/wikilink.test.ts` | 8 | wikilink parser · extrai wikilinks simples · suporta alias e seção · identifica documentos e entidades … |
 | `src/test/workflow-tracer.test.ts` | 8 | executeWorkflow — tracer instrumentation · wraps execution in a trace named workflow.<name> · engine path creates exactly one engine_invoke span · engine path returns the steps_executed and cost from the engine … |
@@ -4459,8 +4461,7 @@ _nenhum item encontrado_
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
 | `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
 | `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
-| `src/test/workflow-steps-salvamento.test.ts` | 5 | saveWorkflow — falha nas etapas não pode virar sucesso · erro no delete das etapas antigas é propagado · erro no insert das novas etapas é propagado · sem etapas nenhuma, o insert não é chamado e o salvamento conclui … |
-| … +82 linhas — lista completa em `context.json` | | |
+| … +83 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4883,6 +4884,7 @@ _nenhum item encontrado_
 | * Prazo de revisão de um override antes de virar pendência de governança. */ | `src/lib/skills/thresholdCalibration.ts` |
 | * Overrides datados que passaram do prazo sem calibração posterior. */ | `src/lib/skills/thresholdCalibration.ts` |
 | * Overrides sem data são ignorados — sem timestamp não há prazo a contar, e | `src/lib/skills/thresholdCalibration.ts` |
+| * `trace_events` tem apenas `id`, `session_trace_id`, `event_type`, | `src/lib/tracing/traceEventMapper.ts` |
 | ═══ Agent Identity Validation ═══ | `src/lib/validations/agentSchema.ts` |
 | ═══ Brain Config Validation ═══ | `src/lib/validations/agentSchema.ts` |
 | ═══ Guardrails Validation ═══ | `src/lib/validations/agentSchema.ts` |
@@ -4951,5 +4953,4 @@ _nenhum item encontrado_
 | * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
 | * Pre-built automation recipes covering common business scenarios. | `src/services/automationTemplateService.ts` |
 | achata 1 nível apenas | `src/services/basesService.ts` |
-| Limite nulo/zero nao vira alerta: nada a dividir (mesmo comportamento de antes). | `src/services/billingService.ts` |
-| … +315 linhas — lista completa em `context.json` | |
+| … +316 linhas — lista completa em `context.json` | |

@@ -395,7 +395,7 @@
     "ObservabilityModule"
    ],
    "export_default": null,
-   "linhas": 549,
+   "linhas": 564,
    "dominio": "components/agent-builder",
    "hooks_locais": [
     "useAgentBuilderStore",

@@ -512,7 +512,7 @@
    "modulo": "components/agent-builder",
    "arquivos": 51,
    "testes": 0,
-   "linhas": 11581,
+   "linhas": 11596,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4492,7 +4492,7 @@
    "modulo": "hooks",
    "arquivos": 45,
    "testes": 0,
-   "linhas": 4920,
+   "linhas": 4922,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4825,6 +4825,7 @@
     "lib",
     "lib/ag-ui",
     "lib/slo",
+    "lib/tracing",
     "services",
     "types"
    ],
@@ -5767,9 +5768,9 @@
   },
   {
    "modulo": "lib/tracing",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 182,
+   "linhas": 328,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5807,6 +5808,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "hooks",
     "lib"
    ],
    "depende_de_modulos": [
@@ -7919,7 +7921,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 359,
+   "testes": 360,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

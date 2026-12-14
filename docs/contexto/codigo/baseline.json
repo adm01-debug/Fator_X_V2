@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9fd6255d9f737aa8ed999c78f03215b5840cc45a",
+  "commit": "2e093ade506ead75ea5c8932d94f22352598a1df",
   "branch": "main",
-  "data_commit": "2026-12-14T08:06:50-03:00",
+  "data_commit": "2026-12-14T14:38:01Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2e093ad",
+    "data": "2026-12-14",
+    "assunto": "fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)"
+   },
    {
     "sha": "9fd6255",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "6728420",
     "data": "2026-12-11",
     "assunto": "chore: upgrade vite 5->8 e vitest 3->5 (#456)"
-   },
-   {
-    "sha": "378d5e3",
-    "data": "2026-12-11",
-    "assunto": "infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch"
    }
   ],
-  "arquivos_mudados_7d": 150,
+  "arquivos_mudados_7d": 131,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "pasta": "src/components/super-cerebro",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 55
+    "mudancas": 54
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 55
+    "mudancas": 54
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2350,
-  "arquivos_codigo": 1682,
-  "linhas_codigo": 364706,
+  "arquivos_total": 2352,
+  "arquivos_codigo": 1684,
+  "linhas_codigo": 365013,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 416,
   "cron_jobs": 42,
-  "testes": 427,
+  "testes": 428,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 154
@@ -520,7 +520,7 @@
   },
   "src/components": {
    "arquivos": 557,
-   "linhas": 108056
+   "linhas": 108071
   },
   "src/config": {
    "arquivos": 10,
@@ -536,7 +536,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4920
+   "linhas": 4922
   },
   "src/i18n": {
    "arquivos": 2,
@@ -547,8 +547,8 @@
    "linhas": 18524
   },
   "src/lib": {
-   "arquivos": 99,
-   "linhas": 17424
+   "arquivos": 100,
+   "linhas": 17570
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -571,8 +571,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 359,
-   "linhas": 45579
+   "arquivos": 360,
+   "linhas": 45723
   },
   "src/tests": {
    "arquivos": 2,

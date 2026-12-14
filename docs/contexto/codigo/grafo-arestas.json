@@ -4044,7 +4044,8 @@
    "src/lib/logger.ts"
   ],
   "src/hooks/useTracesData.ts": [
-   "src/integrations/supabase/externalClient.ts"
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/tracing/traceEventMapper.ts"
   ],
   "src/i18n/I18nProvider.tsx": [
    "src/i18n/translations.ts",
@@ -4315,6 +4316,9 @@
    "src/lib/tracing/tracingExporters.ts",
    "src/lib/tracing/tracingTypes.ts",
    "src/types/dbRow.ts"
+  ],
+  "src/lib/tracing/traceEventMapper.ts": [
+   "src/lib/tracing/tracingTypes.ts"
   ],
   "src/lib/tracing/tracingExporters.ts": [
    "src/integrations/supabase/externalClient.ts",
