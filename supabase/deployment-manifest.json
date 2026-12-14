@@ -195,8 +195,8 @@
     },
     {
       "path": "supabase/functions/automation-pipeline/index.ts",
-      "bytes": 4721,
-      "sha256": "4f30552fda29443277af93fd3da303fec2f2b7984aaeb46253b9c5f5a217549d"
+      "bytes": 4733,
+      "sha256": "dca522b064c2eaf3389f71021051cc9d174097c8c705650fc29f079d1321cc62"
     },
     {
       "path": "supabase/functions/bitrix24-api/index.ts",
@@ -808,7 +808,7 @@
       "name": "automation-pipeline",
       "entrypoint": "supabase/functions/automation-pipeline/index.ts",
       "verify_jwt": true,
-      "source_sha256": "0852f82bdd236e25a470020065ad3442b9e10a4034bae47702b55c32453b4264",
+      "source_sha256": "ad3694429b16bd96a9546d6422d48e8e8e375d4a3df9c7213945ac296b7c3999",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e73bb60ae8d1bda60b652f544120b3a8911f67353e2643a6d9a83be67308a41c"
+  "manifest_sha256": "a34f09e10fd83f2a62a591c1ad3737999467e381b3a22f40e238126a98d5ed5d"
 }
