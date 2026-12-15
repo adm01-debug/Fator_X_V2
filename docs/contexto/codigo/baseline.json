@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8b30b02ee3aa676fcd69a7ca01cfc8f7a16fe2b1",
+  "commit": "937a1c4f511086678e2fa375e127c9d3f8b03237",
   "branch": "main",
-  "data_commit": "2026-12-15T14:35:34Z",
+  "data_commit": "2026-12-15T15:21:51Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "937a1c4",
+    "data": "2026-12-15",
+    "assunto": "fix(edges): resgatar desestruturação do LGPD e corrigir 2 ReferenceErrors (#537)"
+   },
    {
     "sha": "8b30b02",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "3dcdda6",
     "data": "2026-12-13",
     "assunto": "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)"
-   },
-   {
-    "sha": "6cea975",
-    "data": "2026-12-12",
-    "assunto": "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)"
    }
   ],
-  "arquivos_mudados_7d": 197,
+  "arquivos_mudados_7d": 200,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -239,7 +239,7 @@
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "AGENTS.md",
@@ -270,10 +270,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/pages/FineTuningPage.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/services/fineTuningService.ts",
     "mudancas": 6
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2386,
-  "arquivos_codigo": 1690,
-  "linhas_codigo": 365508,
+  "arquivos_total": 2387,
+  "arquivos_codigo": 1691,
+  "linhas_codigo": 365575,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 420,
   "cron_jobs": 43,
-  "testes": 432,
+  "testes": 433,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 177
@@ -571,8 +571,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 364,
-   "linhas": 45974
+   "arquivos": 365,
+   "linhas": 46039
   },
   "src/tests": {
    "arquivos": 2,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37750
+   "linhas": 37752
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -630,7 +630,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1833
+   "linhas": 1834
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 432,
+ "total": 433,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 415
+  "unit": 416
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 371
+   "arquivos": 372
   },
   {
    "padrao": "outro",
@@ -1466,6 +1466,13 @@
    "linhas": 77,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/edge-reference-errors.test.ts",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [],
+   "casos": 1
   },
   {
    "arquivo": "src/test/edge-runtime-contract.test.ts",

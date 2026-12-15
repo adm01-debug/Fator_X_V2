@@ -1418,7 +1418,7 @@
    "nome": "lgpd-manager",
    "entrada": "supabase/functions/lgpd-manager/index.ts",
    "arquivos": 1,
-   "linhas": 347,
+   "linhas": 348,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1453,7 +1453,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 10,
-   "linhas": 2321,
+   "linhas": 2322,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1513,6 +1513,7 @@
     "hf-config.ts",
     "mod.ts",
     "otel.ts",
+    "requireEnv.ts",
     "retry.ts"
    ],
    "chamada_pelo_front": [

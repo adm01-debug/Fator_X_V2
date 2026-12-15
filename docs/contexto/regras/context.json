@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8b30b02ee3aa676fcd69a7ca01cfc8f7a16fe2b1",
+  "sha": "937a1c4f511086678e2fa375e127c9d3f8b03237",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 14:40 UTC",
-  "files_total": 2392,
-  "code_files": 2112,
-  "code_lines": 413881
+  "generated_at": "2026-12-15 15:24 UTC",
+  "files_total": 2393,
+  "code_files": 2113,
+  "code_lines": 413948
  },
  "version": "1.3.2",
- "facts_hash": "5e151a7e23a71219",
+ "facts_hash": "19f1c4610e3d4cfc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 841,
+   ".ts": 842,
    ".tsx": 754,
    ".sql": 423,
    ".mjs": 82,
@@ -67628,8 +67628,8 @@
   },
   {
    "module": "src/test",
-   "files": 364,
-   "lines": 45974,
+   "files": 365,
+   "lines": 46039,
    "tables": [
     "chunks",
     "documents",
@@ -67825,7 +67825,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37750,
+   "lines": 37752,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -117289,6 +117289,10 @@
    {
     "file": "src/test/edge-rate-limit-guard.test.ts",
     "name": "as três mais caras não caíram para o preset light"
+   },
+   {
+    "file": "src/test/edge-reference-errors.test.ts",
+    "name": "edges: nomes não definidos"
    },
    {
     "file": "src/test/edge-runtime-contract.test.ts",
@@ -199199,6 +199203,23 @@
     "as três mais caras não caíram para o preset light"
    ]
   },
+  "src/test/edge-reference-errors.test.ts": {
+   "path": "src/test/edge-reference-errors.test.ts",
+   "lines": 65,
+   "is_test": true,
+   "params": [
+    {
+     "name": "EDGES",
+     "value": "'supabase/functions'"
+    }
+   ],
+   "temporal": [
+    "describe('edges: nomes não definidos', { timeout: 300_000 }, () => {"
+   ],
+   "tests": [
+    "edges: nomes não definidos"
+   ]
+  },
   "src/test/edge-runtime-contract.test.ts": {
    "path": "src/test/edge-runtime-contract.test.ts",
    "lines": 148,
@@ -209764,7 +209785,7 @@
   },
   "supabase/functions/lgpd-manager/index.ts": {
    "path": "supabase/functions/lgpd-manager/index.ts",
-   "lines": 347,
+   "lines": 348,
    "tables": [
     {
      "table": "workspace_members",
@@ -209925,7 +209946,7 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 1833,
+   "lines": 1834,
    "exports": [
     "function recordTrace",
     "function recordUsage"
@@ -217034,10 +217055,23 @@
   }
  },
  "git": {
-  "sha": "8b30b02ee3aa676fcd69a7ca01cfc8f7a16fe2b1",
+  "sha": "937a1c4f511086678e2fa375e127c9d3f8b03237",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "937a1c4",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(edges): resgatar desestruturação do LGPD e corrigir 2 ReferenceErrors (#537)",
+    "files": [
+     "src/test/edge-reference-errors.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/automation-pipeline/index.ts",
+     "supabase/functions/lgpd-manager/index.ts",
+     "supabase/functions/llm-gateway/index.ts"
+    ]
+   },
    {
     "sha": "8b30b02",
     "date": "2026-12-15",
@@ -217409,21 +217443,12 @@
     "files": [
      ".github/workflows/ci.yml"
     ]
-   },
-   {
-    "sha": "78170f2",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)",
-    "files": [
-     "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    5
+    6
    ],
    [
     "docs/qa/05-PROGRESSO.md",
@@ -217440,6 +217465,10 @@
    [
     "scripts/components-orphans-baseline.json",
     3
+   ],
+   [
+    "supabase/functions/automation-pipeline/index.ts",
+    2
    ],
    [
     "supabase/functions/whatsapp-outbound/index.ts",
@@ -217478,27 +217507,23 @@
     2
    ],
    [
+    "src/test/edge-reference-errors.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/lgpd-manager/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    1
+   ],
+   [
     "src/services/visionService.ts",
     1
    ],
    [
     "supabase/functions/image-analysis/index.ts",
-    1
-   ],
-   [
-    "src/test/edge-datahub-body-schema.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/datahub-query/index.ts",
-    1
-   ],
-   [
-    "src/test/edge-zod-record-arity.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/memory-tiers.ts",
     1
    ]
   ]

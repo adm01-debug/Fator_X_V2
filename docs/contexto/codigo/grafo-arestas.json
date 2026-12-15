@@ -7358,6 +7358,7 @@
    "supabase/functions/_shared/hf-config.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/otel.ts",
+   "supabase/functions/_shared/requireEnv.ts",
    "supabase/functions/llm-gateway/providers.ts"
   ],
   "supabase/functions/llm-gateway/providers.ts": [
