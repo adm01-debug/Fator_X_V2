@@ -34,6 +34,7 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const TestCase = z.object({
@@ -178,144 +179,146 @@ function clamp01(n: unknown): number {
 }
 
 // ═══ Server ═══
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('eval-engine-v2', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user, supabase } = auth;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, EvalInput);
-    if (parsed.error) return parsed.error;
-    const { workspace_id, agent_id, test_cases } = parsed.data;
+      const parsed = await parseBody(req, EvalInput);
+      if (parsed.error) return parsed.error;
+      const { workspace_id, agent_id, test_cases } = parsed.data;
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const authHeader = req.headers.get('authorization') ?? '';
+      const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+      const authHeader = req.headers.get('authorization') ?? '';
 
-    // Score each test case (try LLM, fall back to lexical)
-    const perCaseScores: RAGASScores[] = [];
-    for (const tc of test_cases) {
-      const llmScores = await evalLLM(tc, supabaseUrl, authHeader);
-      perCaseScores.push(llmScores ?? evalLexical(tc));
-    }
+      // Score each test case (try LLM, fall back to lexical)
+      const perCaseScores: RAGASScores[] = [];
+      for (const tc of test_cases) {
+        const llmScores = await evalLLM(tc, supabaseUrl, authHeader);
+        perCaseScores.push(llmScores ?? evalLexical(tc));
+      }
 
-    // Average all scores across test cases
-    const n = perCaseScores.length;
-    const avg: RAGASScores = {
-      faithfulness: 0,
-      answer_relevancy: 0,
-      context_precision: 0,
-      context_recall: 0,
-      answer_correctness: 0,
-    };
-    for (const s of perCaseScores) {
-      avg.faithfulness += s.faithfulness;
-      avg.answer_relevancy += s.answer_relevancy;
-      avg.context_precision += s.context_precision;
-      avg.context_recall += s.context_recall;
-      avg.answer_correctness += s.answer_correctness;
-    }
-    for (const k of Object.keys(avg) as (keyof RAGASScores)[]) {
-      avg[k] = Number((avg[k] / n).toFixed(3));
-    }
+      // Average all scores across test cases
+      const n = perCaseScores.length;
+      const avg: RAGASScores = {
+        faithfulness: 0,
+        answer_relevancy: 0,
+        context_precision: 0,
+        context_recall: 0,
+        answer_correctness: 0,
+      };
+      for (const s of perCaseScores) {
+        avg.faithfulness += s.faithfulness;
+        avg.answer_relevancy += s.answer_relevancy;
+        avg.context_precision += s.context_precision;
+        avg.context_recall += s.context_recall;
+        avg.answer_correctness += s.answer_correctness;
+      }
+      for (const k of Object.keys(avg) as (keyof RAGASScores)[]) {
+        avg[k] = Number((avg[k] / n).toFixed(3));
+      }
 
-    const overall_score = Number(
-      (
-        (avg.faithfulness +
-          avg.answer_relevancy +
-          avg.context_precision +
-          avg.context_recall +
-          avg.answer_correctness) /
-        5
-      ).toFixed(3),
-    );
-
-    // Etapa 097 do `docs/qa/04-PLANO.md` (SEC-10). Tres coisas estavam erradas aqui:
-    //
-    // 1. O comentario dizia "table may not exist yet". MEDIDO em producao em
-    //    02/12/2026: `public.eval_runs` EXISTE, com RLS ligada e 4 policies. O
-    //    comentario era falso e o `catch` vazio escondia erro real.
-    // 2. `supabase-js` NAO lança no erro de escrita: devolve `{ error }`. Como o
-    //    resultado nao era desestruturado, o erro era simplesmente descartado — o
-    //    `catch` nunca chegava a rodar. Recusa de RLS virava resposta 200 "avaliado",
-    //    sem linha gravada e sem log. Perda silenciosa.
-    // 3. O `workspace_id` vinha do corpo sem nenhuma checagem de pertencimento.
-    //    A RLS de INSERT (`eval_runs_member_insert`: `workspace_id IN
-    //    get_user_workspace_ids(auth.uid())`) ja barra o cruzamento, porque este
-    //    `supabase` e o client DO USUARIO — logo o cruzamento nao gravava mesmo antes.
-    //    Mas o chamador recebia 200 em vez de 403, e a defesa ficava inteira na policy:
-    //    bastava alguem trocar este client pelo de servico para o buraco abrir. A
-    //    checagem abaixo diz 403 na hora e nao depende da RLS para isso.
-    //
-    // O `workspace_id` do corpo e conferido contra a filiacao pelo proprio
-    // `authenticateRequest` (etapa 096: checagem de workspace virou padrao). Quando o
-    // corpo manda um workspace de que o usuario nao e membro, o helper ja responde 403
-    // e nao se chega aqui. O portao abaixo segue sendo a RLS de `eval_runs`.
-    let persisted = false;
-    if (workspace_id && agent_id) {
-      // O portão usa a MESMA definição que a RLS desta tabela usa, de proposito.
-      //
-      // A primeira versao disto chamava `validateWorkspaceMembership`, que olha so
-      // `workspace_members`. A policy `eval_runs_member_insert` usa
-      // `get_user_workspace_ids`, que e `workspace_members` UNION
-      // `workspaces.owner_id` (lido em producao em 02/12/2026). Ou seja, o portao era
-      // MAIS ESTREITO que a propria RLS: DONO de workspace sem linha de membership
-      // passava pela policy e tomava 403 aqui. Medido em producao: 6 workspaces com
-      // dono, 0 deles sem linha de membership — exposicao zero hoje, mas criar um
-      // workspace e ser dono dele sem virar membro e um estado normal, e a divergencia
-      // apareceria na primeira vez.
-      //
-      // Chamar a RPC resolve a classe, nao o caso: portao e policy nao podem mais
-      // divergir. A funcao e SECURITY DEFINER e só responde quando `auth.uid()` e o
-      // proprio `_user_id` (ou o chamador e service_role), entao perguntar pelo
-      // workspace de outra pessoa nao e possivel.
-      const { data: workspacesDoUsuario, error: wsErr } = await supabase.rpc(
-        'get_user_workspace_ids',
-        { _user_id: user.id },
+      const overall_score = Number(
+        (
+          (avg.faithfulness +
+            avg.answer_relevancy +
+            avg.context_precision +
+            avg.context_recall +
+            avg.answer_correctness) /
+          5
+        ).toFixed(3),
       );
-      if (wsErr) {
-        // Portao de autorizacao falha FECHADO, e com status distinto do 403 para nao
-        // dizer "nao e seu" quando a verdade e "nao consegui verificar".
-        console.error('eval-engine-v2: falha ao resolver workspaces do usuário', wsErr.message);
-        return errorResponse(req, 'Não foi possível verificar o workspace', 503);
-      }
-      const permitido = (workspacesDoUsuario as string[] | null)?.includes(workspace_id) ?? false;
-      if (!permitido) {
-        return errorResponse(req, 'Workspace não encontrado', 403);
-      }
-      const { error: evalErr } = await supabase.from('eval_runs').insert({
-        workspace_id,
-        agent_id,
-        metric_type: 'ragas',
-        scores: { ...avg, overall_score },
-        sample_count: n,
-        created_by: user.id,
-      });
-      if (evalErr) {
-        console.error('eval-engine-v2: falha ao gravar eval_runs', evalErr.message);
-      } else {
-        persisted = true;
-      }
-    }
 
-    return jsonResponse(req, {
-      // `persisted` existe para o chamador (e o teste) poderem distinguir "avaliei e
-      // gravei" de "avaliei e a gravacao falhou". Antes os dois casos eram o mesmo 200.
-      persisted,
-      ragas: {
-        ...avg,
-        overall_score,
-        sample_count: n,
-      },
-      version: 'eval-engine-v2.0',
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return errorResponse(req, message, 500);
-  }
-});
+      // Etapa 097 do `docs/qa/04-PLANO.md` (SEC-10). Tres coisas estavam erradas aqui:
+      //
+      // 1. O comentario dizia "table may not exist yet". MEDIDO em producao em
+      //    02/12/2026: `public.eval_runs` EXISTE, com RLS ligada e 4 policies. O
+      //    comentario era falso e o `catch` vazio escondia erro real.
+      // 2. `supabase-js` NAO lança no erro de escrita: devolve `{ error }`. Como o
+      //    resultado nao era desestruturado, o erro era simplesmente descartado — o
+      //    `catch` nunca chegava a rodar. Recusa de RLS virava resposta 200 "avaliado",
+      //    sem linha gravada e sem log. Perda silenciosa.
+      // 3. O `workspace_id` vinha do corpo sem nenhuma checagem de pertencimento.
+      //    A RLS de INSERT (`eval_runs_member_insert`: `workspace_id IN
+      //    get_user_workspace_ids(auth.uid())`) ja barra o cruzamento, porque este
+      //    `supabase` e o client DO USUARIO — logo o cruzamento nao gravava mesmo antes.
+      //    Mas o chamador recebia 200 em vez de 403, e a defesa ficava inteira na policy:
+      //    bastava alguem trocar este client pelo de servico para o buraco abrir. A
+      //    checagem abaixo diz 403 na hora e nao depende da RLS para isso.
+      //
+      // O `workspace_id` do corpo e conferido contra a filiacao pelo proprio
+      // `authenticateRequest` (etapa 096: checagem de workspace virou padrao). Quando o
+      // corpo manda um workspace de que o usuario nao e membro, o helper ja responde 403
+      // e nao se chega aqui. O portao abaixo segue sendo a RLS de `eval_runs`.
+      let persisted = false;
+      if (workspace_id && agent_id) {
+        // O portão usa a MESMA definição que a RLS desta tabela usa, de proposito.
+        //
+        // A primeira versao disto chamava `validateWorkspaceMembership`, que olha so
+        // `workspace_members`. A policy `eval_runs_member_insert` usa
+        // `get_user_workspace_ids`, que e `workspace_members` UNION
+        // `workspaces.owner_id` (lido em producao em 02/12/2026). Ou seja, o portao era
+        // MAIS ESTREITO que a propria RLS: DONO de workspace sem linha de membership
+        // passava pela policy e tomava 403 aqui. Medido em producao: 6 workspaces com
+        // dono, 0 deles sem linha de membership — exposicao zero hoje, mas criar um
+        // workspace e ser dono dele sem virar membro e um estado normal, e a divergencia
+        // apareceria na primeira vez.
+        //
+        // Chamar a RPC resolve a classe, nao o caso: portao e policy nao podem mais
+        // divergir. A funcao e SECURITY DEFINER e só responde quando `auth.uid()` e o
+        // proprio `_user_id` (ou o chamador e service_role), entao perguntar pelo
+        // workspace de outra pessoa nao e possivel.
+        const { data: workspacesDoUsuario, error: wsErr } = await supabase.rpc(
+          'get_user_workspace_ids',
+          { _user_id: user.id },
+        );
+        if (wsErr) {
+          // Portao de autorizacao falha FECHADO, e com status distinto do 403 para nao
+          // dizer "nao e seu" quando a verdade e "nao consegui verificar".
+          console.error('eval-engine-v2: falha ao resolver workspaces do usuário', wsErr.message);
+          return errorResponse(req, 'Não foi possível verificar o workspace', 503);
+        }
+        const permitido = (workspacesDoUsuario as string[] | null)?.includes(workspace_id) ?? false;
+        if (!permitido) {
+          return errorResponse(req, 'Workspace não encontrado', 403);
+        }
+        const { error: evalErr } = await supabase.from('eval_runs').insert({
+          workspace_id,
+          agent_id,
+          metric_type: 'ragas',
+          scores: { ...avg, overall_score },
+          sample_count: n,
+          created_by: user.id,
+        });
+        if (evalErr) {
+          console.error('eval-engine-v2: falha ao gravar eval_runs', evalErr.message);
+        } else {
+          persisted = true;
+        }
+      }
+
+      return jsonResponse(req, {
+        // `persisted` existe para o chamador (e o teste) poderem distinguir "avaliei e
+        // gravei" de "avaliei e a gravacao falhou". Antes os dois casos eram o mesmo 200.
+        persisted,
+        ragas: {
+          ...avg,
+          overall_score,
+          sample_count: n,
+        },
+        version: 'eval-engine-v2.0',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      return errorResponse(req, message, 500);
+    }
+  }),
+);

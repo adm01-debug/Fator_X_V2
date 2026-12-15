@@ -46,6 +46,7 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { upsertFromBitrix, logSyncActivity } from '../_shared/crmNormalize.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const Bitrix24PayloadSchema = z
   .object({
     event: z.string().max(120).optional(),
@@ -178,263 +179,265 @@ async function writeAudit(client: ReturnType<typeof createClient>, row: AuditRow
 }
 
 // ─── Main handler ───
-serve(async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-
-  const traceId = generateTraceId();
-  const startTime = Date.now();
-  let client: ReturnType<typeof createClient>;
-  try {
-    client = getServiceClient();
-  } catch (err) {
-    console.error('Service client init failed', err);
-    return new Response(JSON.stringify({ error: 'Server configuration error' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
-  // Bitrix24 sends form-urlencoded; some installations send JSON
-  const contentType = req.headers.get('content-type') ?? '';
-  let parsed: Record<string, unknown>;
-  try {
-    if (contentType.includes('application/json')) {
-      parsed = await req.json();
-    } else {
-      const text = await req.text();
-      parsed = parseFormBody(text);
+serve(
+  handlerComTelemetria('bitrix24-webhook', async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') {
+      return new Response(null, { headers: corsHeaders });
     }
-  } catch (err) {
-    console.error('Body parse failed', err);
-    return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
-      status: 400,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
-  const parsedZ = Bitrix24PayloadSchema.safeParse(parsed);
-  if (!parsedZ.success) {
-    return new Response(
-      JSON.stringify({ error: 'Payload inválido', details: parsedZ.error.flatten().fieldErrors }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    );
-  }
-  parsed = parsedZ.data as Record<string, unknown>;
-
-  const eventType = String(parsed.event ?? 'UNKNOWN');
-  const auth = (parsed.auth ?? {}) as Record<string, unknown>;
-  const domain = typeof auth.domain === 'string' ? auth.domain : undefined;
-  const data = (parsed.data ?? {}) as Record<string, unknown>;
-  const fields = (data.FIELDS ?? {}) as Record<string, unknown>;
-  const bitrixEventId =
-    typeof fields.ID === 'string' || typeof fields.ID === 'number' ? String(fields.ID) : null;
-
-  const rawBodyText = contentType.includes('application/json') ? JSON.stringify(parsed) : ''; // Placeholder as we already parsed
-  const signatureValid = await validateSignature(parsed, rawBodyText);
-
-  // Audit base — populated incrementally.
-  // `workspace_id` fica nulo até a assinatura ser validada: resolver o workspace
-  // é uma consulta a `workspace_secrets` e não pode rodar antes da autenticação.
-  // O domínio alegado não se perde — vai inteiro em `raw_payload`.
-  const audit: AuditRow = {
-    workspace_id: null,
-    event_type: eventType,
-    bitrix_event_id: bitrixEventId,
-    raw_payload: parsed,
-    signature_valid: signatureValid,
-    routed_agent_id: null,
-    routing_status: 'pending',
-    routing_error: null,
-    trace_id: traceId,
-    processed_at: new Date().toISOString(),
-  };
-
-  // ─── 1. Reject if signature invalid ───
-  if (!signatureValid) {
-    audit.routing_status = 'invalid_signature';
-    audit.routing_error = 'HMAC validation failed';
-    await writeAudit(client, audit);
-    console.warn('Bitrix24 webhook signature mismatch', { event: eventType, domain });
-    return new Response(
-      JSON.stringify({
-        error: 'Invalid signature',
-        trace_id: traceId,
-      }),
-      {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    );
-  }
-
-  // Só agora, com a assinatura conferida, o handler toca o banco.
-  const workspaceId = await resolveWorkspace(client, domain);
-  audit.workspace_id = workspaceId;
-
-  // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
-  // Etapa 110 do `docs/qa/04-PLANO.md` (WH-ORDER-01). Este bloco rodava ANTES da
-  // rejeicao por assinatura, e a diferenca entre as duas respostas era um oraculo:
-  // quem acertasse um dominio Bitrix registrado recebia 200 `deduped:true` para um
-  // `data[FIELDS][ID]` ja processado e 401 para um id novo — isto e, dava para
-  // enumerar quais eventos ja foram processados sem conhecer o token. Alem disso a
-  // consulta ao banco acontecia antes de autenticar, o que e vetor de carga.
-  // A ordem agora e: assinatura -> rejeita -> workspace -> dedupe -> processa.
-  if (bitrixEventId && workspaceId) {
-    const { data: existing } = await client
-      .from('bitrix24_webhook_events')
-      .select('id')
-      .eq('workspace_id', workspaceId)
-      .eq('event_type', eventType)
-      .eq('bitrix_event_id', bitrixEventId)
-      .maybeSingle();
-    if (existing) {
-      return new Response(JSON.stringify({ ok: true, deduped: true, trace_id: traceId }), {
-        status: 200,
+    if (req.method !== 'POST') {
+      return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+        status: 405,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-  }
 
-  // ─── 2. No workspace = no-op (still log) ───
-  if (!workspaceId) {
-    audit.routing_status = 'no_route';
-    audit.routing_error = `Domain "${domain ?? 'unknown'}" not registered in workspace_secrets`;
-    await writeAudit(client, audit);
-    return new Response(
-      JSON.stringify({
-        ok: true,
-        message: 'Logged but no workspace matched',
-        trace_id: traceId,
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    );
-  }
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-  // ─── 2.5. Espelhar no modelo canônico CRM (crm_deals/contacts/companies) ───
-  //   Falha aqui NÃO derruba o roteamento: o audit log continua sendo a fonte
-  //   de verdade bruta e a reconciliação em `crm-bitrix-sync` recupera o gap.
-  try {
-    const result = await upsertFromBitrix(client, {
-      workspaceId,
-      eventType,
-      fields,
-      traceId,
-      hydrated: false,
-    });
-    if (result) {
-      await logSyncActivity(client, { workspaceId, eventType, result, traceId });
-    }
-  } catch (err) {
-    console.error('CRM normalization failed', err);
-  }
-
-  // ─── 3. Look up routing target ───
-  let agentId: string | null = null;
-  try {
-    agentId = await findAgentRoute(client, workspaceId, eventType);
-  } catch (err) {
-    audit.routing_status = 'failed';
-    audit.routing_error = err instanceof Error ? err.message : String(err);
-    await writeAudit(client, audit);
-    return new Response(
-      JSON.stringify({
-        error: 'Routing lookup failed',
-        trace_id: traceId,
-      }),
-      {
+    const traceId = generateTraceId();
+    const startTime = Date.now();
+    let client: ReturnType<typeof createClient>;
+    try {
+      client = getServiceClient();
+    } catch (err) {
+      console.error('Service client init failed', err);
+      return new Response(JSON.stringify({ error: 'Server configuration error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    );
-  }
+      });
+    }
 
-  if (!agentId) {
-    audit.routing_status = 'no_route';
-    audit.routing_error = `No agent_routing_config for event ${eventType}`;
+    // Bitrix24 sends form-urlencoded; some installations send JSON
+    const contentType = req.headers.get('content-type') ?? '';
+    let parsed: Record<string, unknown>;
+    try {
+      if (contentType.includes('application/json')) {
+        parsed = await req.json();
+      } else {
+        const text = await req.text();
+        parsed = parseFormBody(text);
+      }
+    } catch (err) {
+      console.error('Body parse failed', err);
+      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const parsedZ = Bitrix24PayloadSchema.safeParse(parsed);
+    if (!parsedZ.success) {
+      return new Response(
+        JSON.stringify({ error: 'Payload inválido', details: parsedZ.error.flatten().fieldErrors }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+    parsed = parsedZ.data as Record<string, unknown>;
+
+    const eventType = String(parsed.event ?? 'UNKNOWN');
+    const auth = (parsed.auth ?? {}) as Record<string, unknown>;
+    const domain = typeof auth.domain === 'string' ? auth.domain : undefined;
+    const data = (parsed.data ?? {}) as Record<string, unknown>;
+    const fields = (data.FIELDS ?? {}) as Record<string, unknown>;
+    const bitrixEventId =
+      typeof fields.ID === 'string' || typeof fields.ID === 'number' ? String(fields.ID) : null;
+
+    const rawBodyText = contentType.includes('application/json') ? JSON.stringify(parsed) : ''; // Placeholder as we already parsed
+    const signatureValid = await validateSignature(parsed, rawBodyText);
+
+    // Audit base — populated incrementally.
+    // `workspace_id` fica nulo até a assinatura ser validada: resolver o workspace
+    // é uma consulta a `workspace_secrets` e não pode rodar antes da autenticação.
+    // O domínio alegado não se perde — vai inteiro em `raw_payload`.
+    const audit: AuditRow = {
+      workspace_id: null,
+      event_type: eventType,
+      bitrix_event_id: bitrixEventId,
+      raw_payload: parsed,
+      signature_valid: signatureValid,
+      routed_agent_id: null,
+      routing_status: 'pending',
+      routing_error: null,
+      trace_id: traceId,
+      processed_at: new Date().toISOString(),
+    };
+
+    // ─── 1. Reject if signature invalid ───
+    if (!signatureValid) {
+      audit.routing_status = 'invalid_signature';
+      audit.routing_error = 'HMAC validation failed';
+      await writeAudit(client, audit);
+      console.warn('Bitrix24 webhook signature mismatch', { event: eventType, domain });
+      return new Response(
+        JSON.stringify({
+          error: 'Invalid signature',
+          trace_id: traceId,
+        }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    // Só agora, com a assinatura conferida, o handler toca o banco.
+    const workspaceId = await resolveWorkspace(client, domain);
+    audit.workspace_id = workspaceId;
+
+    // ─── Dedupe: se já processamos este bitrix_event_id, retorna OK sem re-executar ───
+    // Etapa 110 do `docs/qa/04-PLANO.md` (WH-ORDER-01). Este bloco rodava ANTES da
+    // rejeicao por assinatura, e a diferenca entre as duas respostas era um oraculo:
+    // quem acertasse um dominio Bitrix registrado recebia 200 `deduped:true` para um
+    // `data[FIELDS][ID]` ja processado e 401 para um id novo — isto e, dava para
+    // enumerar quais eventos ja foram processados sem conhecer o token. Alem disso a
+    // consulta ao banco acontecia antes de autenticar, o que e vetor de carga.
+    // A ordem agora e: assinatura -> rejeita -> workspace -> dedupe -> processa.
+    if (bitrixEventId && workspaceId) {
+      const { data: existing } = await client
+        .from('bitrix24_webhook_events')
+        .select('id')
+        .eq('workspace_id', workspaceId)
+        .eq('event_type', eventType)
+        .eq('bitrix_event_id', bitrixEventId)
+        .maybeSingle();
+      if (existing) {
+        return new Response(JSON.stringify({ ok: true, deduped: true, trace_id: traceId }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // ─── 2. No workspace = no-op (still log) ───
+    if (!workspaceId) {
+      audit.routing_status = 'no_route';
+      audit.routing_error = `Domain "${domain ?? 'unknown'}" not registered in workspace_secrets`;
+      await writeAudit(client, audit);
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          message: 'Logged but no workspace matched',
+          trace_id: traceId,
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    // ─── 2.5. Espelhar no modelo canônico CRM (crm_deals/contacts/companies) ───
+    //   Falha aqui NÃO derruba o roteamento: o audit log continua sendo a fonte
+    //   de verdade bruta e a reconciliação em `crm-bitrix-sync` recupera o gap.
+    try {
+      const result = await upsertFromBitrix(client, {
+        workspaceId,
+        eventType,
+        fields,
+        traceId,
+        hydrated: false,
+      });
+      if (result) {
+        await logSyncActivity(client, { workspaceId, eventType, result, traceId });
+      }
+    } catch (err) {
+      console.error('CRM normalization failed', err);
+    }
+
+    // ─── 3. Look up routing target ───
+    let agentId: string | null = null;
+    try {
+      agentId = await findAgentRoute(client, workspaceId, eventType);
+    } catch (err) {
+      audit.routing_status = 'failed';
+      audit.routing_error = err instanceof Error ? err.message : String(err);
+      await writeAudit(client, audit);
+      return new Response(
+        JSON.stringify({
+          error: 'Routing lookup failed',
+          trace_id: traceId,
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    if (!agentId) {
+      audit.routing_status = 'no_route';
+      audit.routing_error = `No agent_routing_config for event ${eventType}`;
+      await writeAudit(client, audit);
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          message: `No agent configured for ${eventType}`,
+          trace_id: traceId,
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    // ─── 4. Dispatch (placeholder — integration with agent runtime is
+    //   the responsibility of the next layer; for now we just persist
+    //   the routing decision so a downstream worker can pick it up). ───
+    audit.routed_agent_id = agentId;
+    audit.routing_status = 'routed';
     await writeAudit(client, audit);
+
+    // Also create a trace_event entry so the new TracingPanel shows it
+    try {
+      await (client.from('trace_events').insert as unknown as (row: unknown) => Promise<unknown>)({
+        event_type: 'bitrix24_webhook',
+        data: {
+          trace_id: traceId,
+          agent_id: agentId,
+          workspace_id: workspaceId,
+          bitrix_event_id: bitrixEventId,
+          bitrix_event_type: eventType,
+          duration_ms: Date.now() - startTime,
+          status: 'ok',
+          spans: [
+            {
+              span_id: generateTraceId(),
+              parent_span_id: null,
+              trace_id: traceId,
+              name: `bitrix24.${eventType}`,
+              kind: 'http',
+              start_time: startTime,
+              end_time: Date.now(),
+              duration_ms: Date.now() - startTime,
+              status: 'ok',
+              attributes: {
+                'http.method': 'POST',
+                'bitrix24.domain': domain,
+                'bitrix24.event': eventType,
+                'bitrix24.event_id': bitrixEventId,
+              },
+              events: [],
+            },
+          ],
+        },
+      });
+    } catch (err) {
+      console.error('trace_events insert failed', err);
+    }
+
     return new Response(
       JSON.stringify({
         ok: true,
-        message: `No agent configured for ${eventType}`,
+        routed_to: agentId,
         trace_id: traceId,
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       },
     );
-  }
-
-  // ─── 4. Dispatch (placeholder — integration with agent runtime is
-  //   the responsibility of the next layer; for now we just persist
-  //   the routing decision so a downstream worker can pick it up). ───
-  audit.routed_agent_id = agentId;
-  audit.routing_status = 'routed';
-  await writeAudit(client, audit);
-
-  // Also create a trace_event entry so the new TracingPanel shows it
-  try {
-    await (client.from('trace_events').insert as unknown as (row: unknown) => Promise<unknown>)({
-      event_type: 'bitrix24_webhook',
-      data: {
-        trace_id: traceId,
-        agent_id: agentId,
-        workspace_id: workspaceId,
-        bitrix_event_id: bitrixEventId,
-        bitrix_event_type: eventType,
-        duration_ms: Date.now() - startTime,
-        status: 'ok',
-        spans: [
-          {
-            span_id: generateTraceId(),
-            parent_span_id: null,
-            trace_id: traceId,
-            name: `bitrix24.${eventType}`,
-            kind: 'http',
-            start_time: startTime,
-            end_time: Date.now(),
-            duration_ms: Date.now() - startTime,
-            status: 'ok',
-            attributes: {
-              'http.method': 'POST',
-              'bitrix24.domain': domain,
-              'bitrix24.event': eventType,
-              'bitrix24.event_id': bitrixEventId,
-            },
-            events: [],
-          },
-        ],
-      },
-    });
-  } catch (err) {
-    console.error('trace_events insert failed', err);
-  }
-
-  return new Response(
-    JSON.stringify({
-      ok: true,
-      routed_to: agentId,
-      trace_id: traceId,
-    }),
-    {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    },
-  );
-});
+  }),
+);

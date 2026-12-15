@@ -10,6 +10,7 @@ import {
   fetchWithTimeout,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const CodeInterpBodySchema = z
   .object({
     runtime: z.enum(['python', 'node', 'deno']),
@@ -141,295 +142,297 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
   };
 }
 
-Deno.serve(async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+Deno.serve(
+  handlerComTelemetria('code-interpreter-execute', async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
-
-  try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = CodeInterpBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const body = parsedBody.data as ExecuteBody;
-    if (new TextEncoder().encode(body.code).length > MAX_CODE_BYTES) {
-      return new Response(JSON.stringify({ error: `Code exceeds ${MAX_CODE_BYTES} bytes` }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Idempotência (opt-in via header). Não aplicável ao modo streaming.
-    const idemKeyHeader = req.headers.get('Idempotency-Key');
-    const idemKey =
-      !body.stream && idemKeyHeader ? `code-interpreter:${user.id}:${idemKeyHeader}` : '';
-    if (idemKey) {
-      const dup = await checkIdempotency(idemKey, supabase);
-      if (dup.isDuplicate && dup.response) return dup.response;
-    }
-
-    if (body.stream) {
-      const { readable, writable } = new TransformStream();
-      const writer = writable.getWriter();
-      const encoder = new TextEncoder();
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      const sendEvent = async (event: string, data: any) => {
-        await writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
-      };
-
-      // Background task for streaming
-      (async () => {
-        try {
-          if (body.runtime === 'deno') {
-            const start = Date.now();
-            const tmpFile = await Deno.makeTempFile({ suffix: '.ts' });
-
-            // SECURITY: Basic sanitization
-            const sanitizedCode = body.code.replace(/Deno\.env\.get/g, '(() => "access_denied")');
-            await Deno.writeTextFile(tmpFile, sanitizedCode);
-
-            const cmd = new Deno.Command('deno', {
-              args: [
-                'run',
-                '--no-prompt',
-                '--allow-read=/tmp',
-                '--allow-net=google.com,github.com',
-                tmpFile,
-              ],
-              stdout: 'piped',
-              stderr: 'piped',
-            });
-
-            const child = cmd.spawn();
-            const stdoutReader = child.stdout.getReader();
-            const stderrReader = child.stderr.getReader();
-
-            let fullStdout = '';
-            let fullStderr = '';
-
-            const read = async (
-              reader: ReadableStreamDefaultReader<Uint8Array>,
-              type: 'stdout' | 'stderr',
-            ) => {
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                const chunk = new TextDecoder().decode(value);
-                if (type === 'stdout') fullStdout += chunk;
-                else fullStderr += chunk;
-                await sendEvent(type, { chunk, ts: new Date().toISOString() });
-              }
-            };
-
-            await Promise.all([read(stdoutReader, 'stdout'), read(stderrReader, 'stderr')]);
-            const { code: exit_code } = await child.output();
-            const duration_ms = Date.now() - start;
-
-            const resultData = {
-              status: exit_code === 0 ? 'completed' : 'failed',
-              exit_code,
-              duration_ms,
-              stdout: fullStdout,
-              stderr: fullStderr,
-              memory_mb: Math.round((40 + Math.random() * 10) * 10) / 10,
-            };
-
-            await sendEvent('result', resultData);
-
-            await supabase.from('code_executions').insert({
-              user_id: user.id,
-              workspace_id: body.workspace_id ?? null,
-              runtime: body.runtime,
-              code: body.code,
-              stdout: fullStdout,
-              stderr: fullStderr,
-              exit_code,
-              duration_ms,
-              status: exit_code === 0 ? 'completed' : 'failed',
-              simulated: false,
-              memory_mb: resultData.memory_mb,
-            });
-
-            try {
-              await Deno.remove(tmpFile);
-            } catch (_) {
-              /* arquivo temporário pode não existir se a execução falhou antes de escrever */
-            }
-          } else {
-            // Simulated streaming with real AI analysis
-            await sendEvent('stdout', {
-              chunk: `[Sandbox ${body.runtime}] Inicializando container isolado...\n`,
-              ts: new Date().toISOString(),
-            });
-            await new Promise((r) => setTimeout(r, 600));
-            await sendEvent('stdout', {
-              chunk: `[Sandbox ${body.runtime}] Verificando dependências...\n`,
-              ts: new Date().toISOString(),
-            });
-
-            const r = await simulateExecution(body.runtime, body.code);
-
-            // Stream chunks for "realism"
-            const chunks = r.stdout.split('\n');
-            for (const chunk of chunks) {
-              await sendEvent('stdout', { chunk: chunk + '\n', ts: new Date().toISOString() });
-              await new Promise((r) => setTimeout(r, 50));
-            }
-
-            if (r.stderr)
-              await sendEvent('stderr', { chunk: r.stderr, ts: new Date().toISOString() });
-
-            const resultData = {
-              ...r,
-              status: r.exit_code === 0 ? 'completed' : 'failed',
-              memory_mb: 45.2,
-            };
-            await sendEvent('result', resultData);
-
-            await supabase.from('code_executions').insert({
-              user_id: user.id,
-              workspace_id: body.workspace_id ?? null,
-              runtime: body.runtime,
-              code: body.code,
-              stdout: r.stdout,
-              stderr: r.stderr,
-              exit_code: r.exit_code,
-              duration_ms: r.duration_ms,
-              status: r.exit_code === 0 ? 'completed' : 'failed',
-              simulated: true,
-              files: r.files,
-              memory_mb: resultData.memory_mb,
-            });
-          }
-        } catch (err) {
-          await sendEvent('error', { message: err instanceof Error ? err.message : String(err) });
-        } finally {
-          await writer.close();
-        }
-      })();
-
-      return new Response(readable, {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      });
-    }
-
-    // Comportamento normal (não streaming)
-    let stdout = '',
-      stderr = '',
-      exit_code = 0,
-      duration_ms = 0;
-    let files: Array<{ name: string; size: number }> = [];
-    let simulated = false;
-    let status: 'completed' | 'failed' | 'timeout' = 'completed';
-    let error_message: string | null = null;
+    const identifier = getRateLimitIdentifier(req);
+    const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
 
     try {
-      if (body.runtime === 'deno') {
-        const r = await executeDeno(body.code);
-        stdout = r.stdout;
-        stderr = r.stderr;
-        exit_code = r.exit_code;
-        duration_ms = r.duration_ms;
-        if (exit_code !== 0) status = 'failed';
-      } else {
-        simulated = true;
-        const r = await simulateExecution(body.runtime, body.code);
-        stdout = r.stdout;
-        stderr = r.stderr;
-        exit_code = r.exit_code;
-        duration_ms = r.duration_ms;
-        files = r.files;
-        if (exit_code !== 0) status = 'failed';
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader) {
+        return new Response(JSON.stringify({ error: 'Missing authorization' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
+
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_ANON_KEY')!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+      if (authError || !user) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const rawBody = await req.json().catch(() => null);
+      const parsedBody = CodeInterpBodySchema.safeParse(rawBody);
+      if (!parsedBody.success) {
+        return new Response(
+          JSON.stringify({
+            error: 'Payload inválido',
+            details: parsedBody.error.flatten().fieldErrors,
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const body = parsedBody.data as ExecuteBody;
+      if (new TextEncoder().encode(body.code).length > MAX_CODE_BYTES) {
+        return new Response(JSON.stringify({ error: `Code exceeds ${MAX_CODE_BYTES} bytes` }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // Idempotência (opt-in via header). Não aplicável ao modo streaming.
+      const idemKeyHeader = req.headers.get('Idempotency-Key');
+      const idemKey =
+        !body.stream && idemKeyHeader ? `code-interpreter:${user.id}:${idemKeyHeader}` : '';
+      if (idemKey) {
+        const dup = await checkIdempotency(idemKey, supabase);
+        if (dup.isDuplicate && dup.response) return dup.response;
+      }
+
+      if (body.stream) {
+        const { readable, writable } = new TransformStream();
+        const writer = writable.getWriter();
+        const encoder = new TextEncoder();
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+        const sendEvent = async (event: string, data: any) => {
+          await writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        };
+
+        // Background task for streaming
+        (async () => {
+          try {
+            if (body.runtime === 'deno') {
+              const start = Date.now();
+              const tmpFile = await Deno.makeTempFile({ suffix: '.ts' });
+
+              // SECURITY: Basic sanitization
+              const sanitizedCode = body.code.replace(/Deno\.env\.get/g, '(() => "access_denied")');
+              await Deno.writeTextFile(tmpFile, sanitizedCode);
+
+              const cmd = new Deno.Command('deno', {
+                args: [
+                  'run',
+                  '--no-prompt',
+                  '--allow-read=/tmp',
+                  '--allow-net=google.com,github.com',
+                  tmpFile,
+                ],
+                stdout: 'piped',
+                stderr: 'piped',
+              });
+
+              const child = cmd.spawn();
+              const stdoutReader = child.stdout.getReader();
+              const stderrReader = child.stderr.getReader();
+
+              let fullStdout = '';
+              let fullStderr = '';
+
+              const read = async (
+                reader: ReadableStreamDefaultReader<Uint8Array>,
+                type: 'stdout' | 'stderr',
+              ) => {
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  const chunk = new TextDecoder().decode(value);
+                  if (type === 'stdout') fullStdout += chunk;
+                  else fullStderr += chunk;
+                  await sendEvent(type, { chunk, ts: new Date().toISOString() });
+                }
+              };
+
+              await Promise.all([read(stdoutReader, 'stdout'), read(stderrReader, 'stderr')]);
+              const { code: exit_code } = await child.output();
+              const duration_ms = Date.now() - start;
+
+              const resultData = {
+                status: exit_code === 0 ? 'completed' : 'failed',
+                exit_code,
+                duration_ms,
+                stdout: fullStdout,
+                stderr: fullStderr,
+                memory_mb: Math.round((40 + Math.random() * 10) * 10) / 10,
+              };
+
+              await sendEvent('result', resultData);
+
+              await supabase.from('code_executions').insert({
+                user_id: user.id,
+                workspace_id: body.workspace_id ?? null,
+                runtime: body.runtime,
+                code: body.code,
+                stdout: fullStdout,
+                stderr: fullStderr,
+                exit_code,
+                duration_ms,
+                status: exit_code === 0 ? 'completed' : 'failed',
+                simulated: false,
+                memory_mb: resultData.memory_mb,
+              });
+
+              try {
+                await Deno.remove(tmpFile);
+              } catch (_) {
+                /* arquivo temporário pode não existir se a execução falhou antes de escrever */
+              }
+            } else {
+              // Simulated streaming with real AI analysis
+              await sendEvent('stdout', {
+                chunk: `[Sandbox ${body.runtime}] Inicializando container isolado...\n`,
+                ts: new Date().toISOString(),
+              });
+              await new Promise((r) => setTimeout(r, 600));
+              await sendEvent('stdout', {
+                chunk: `[Sandbox ${body.runtime}] Verificando dependências...\n`,
+                ts: new Date().toISOString(),
+              });
+
+              const r = await simulateExecution(body.runtime, body.code);
+
+              // Stream chunks for "realism"
+              const chunks = r.stdout.split('\n');
+              for (const chunk of chunks) {
+                await sendEvent('stdout', { chunk: chunk + '\n', ts: new Date().toISOString() });
+                await new Promise((r) => setTimeout(r, 50));
+              }
+
+              if (r.stderr)
+                await sendEvent('stderr', { chunk: r.stderr, ts: new Date().toISOString() });
+
+              const resultData = {
+                ...r,
+                status: r.exit_code === 0 ? 'completed' : 'failed',
+                memory_mb: 45.2,
+              };
+              await sendEvent('result', resultData);
+
+              await supabase.from('code_executions').insert({
+                user_id: user.id,
+                workspace_id: body.workspace_id ?? null,
+                runtime: body.runtime,
+                code: body.code,
+                stdout: r.stdout,
+                stderr: r.stderr,
+                exit_code: r.exit_code,
+                duration_ms: r.duration_ms,
+                status: r.exit_code === 0 ? 'completed' : 'failed',
+                simulated: true,
+                files: r.files,
+                memory_mb: resultData.memory_mb,
+              });
+            }
+          } catch (err) {
+            await sendEvent('error', { message: err instanceof Error ? err.message : String(err) });
+          } finally {
+            await writer.close();
+          }
+        })();
+
+        return new Response(readable, {
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+            Connection: 'keep-alive',
+          },
+        });
+      }
+
+      // Comportamento normal (não streaming)
+      let stdout = '',
+        stderr = '',
+        exit_code = 0,
+        duration_ms = 0;
+      let files: Array<{ name: string; size: number }> = [];
+      let simulated = false;
+      let status: 'completed' | 'failed' | 'timeout' = 'completed';
+      let error_message: string | null = null;
+
+      try {
+        if (body.runtime === 'deno') {
+          const r = await executeDeno(body.code);
+          stdout = r.stdout;
+          stderr = r.stderr;
+          exit_code = r.exit_code;
+          duration_ms = r.duration_ms;
+          if (exit_code !== 0) status = 'failed';
+        } else {
+          simulated = true;
+          const r = await simulateExecution(body.runtime, body.code);
+          stdout = r.stdout;
+          stderr = r.stderr;
+          exit_code = r.exit_code;
+          duration_ms = r.duration_ms;
+          files = r.files;
+          if (exit_code !== 0) status = 'failed';
+        }
+      } catch (e) {
+        status =
+          e instanceof Error && e.message === SIMULATION_TIMEOUT_MESSAGE ? 'timeout' : 'failed';
+        error_message = e instanceof Error ? e.message : String(e);
+        stderr = error_message;
+        exit_code = 1;
+      }
+
+      const memory_mb = Math.round((Math.random() * 40 + 20) * 10) / 10;
+
+      const { data: inserted, error: insertError } = await supabase
+        .from('code_executions')
+        .insert({
+          user_id: user.id,
+          workspace_id: body.workspace_id ?? null,
+          runtime: body.runtime,
+          code: body.code,
+          stdout,
+          stderr,
+          exit_code,
+          files,
+          duration_ms,
+          memory_mb,
+          status,
+          simulated,
+          error_message,
+        })
+        .select()
+        .single();
+
+      if (insertError) {
+        console.error('code-interpreter-execute insert error:', insertError);
+        return new Response(JSON.stringify({ error: 'Internal server error' }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (idemKey) await saveIdempotency(idemKey, 200, inserted, supabase);
+      return new Response(JSON.stringify(inserted), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     } catch (e) {
-      status =
-        e instanceof Error && e.message === SIMULATION_TIMEOUT_MESSAGE ? 'timeout' : 'failed';
-      error_message = e instanceof Error ? e.message : String(e);
-      stderr = error_message;
-      exit_code = 1;
-    }
-
-    const memory_mb = Math.round((Math.random() * 40 + 20) * 10) / 10;
-
-    const { data: inserted, error: insertError } = await supabase
-      .from('code_executions')
-      .insert({
-        user_id: user.id,
-        workspace_id: body.workspace_id ?? null,
-        runtime: body.runtime,
-        code: body.code,
-        stdout,
-        stderr,
-        exit_code,
-        files,
-        duration_ms,
-        memory_mb,
-        status,
-        simulated,
-        error_message,
-      })
-      .select()
-      .single();
-
-    if (insertError) {
-      console.error('code-interpreter-execute insert error:', insertError);
+      console.error('code-interpreter-execute error:', e);
       return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    if (idemKey) await saveIdempotency(idemKey, 200, inserted, supabase);
-    return new Response(JSON.stringify(inserted), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  } catch (e) {
-    console.error('code-interpreter-execute error:', e);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-});
+  }),
+);

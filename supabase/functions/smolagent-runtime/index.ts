@@ -9,6 +9,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SmolagentBodySchema = z
   .object({
@@ -70,9 +71,7 @@ interface AgentStep {
 // uma (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano desescapado, sem `<` e
 // sem `>`: o agente le conteudo, nunca marcacao.
 function textoPlano(texto: string): string {
-  return decodeHtmlEntities(texto)
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return decodeHtmlEntities(texto).replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Tira tags em passes sucessivos: remover uma tag pode RECRIAR outra (`<scr<script>ipt>`). */
@@ -699,124 +698,126 @@ async function runAgent(
 
 // ═══ MAIN HANDLER ═══
 
-serve(async (req) => {
-  jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('smolagent-runtime', async (req) => {
+    jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    const authHeader = req.headers.get('Authorization')!;
-    const supabaseUrl = requireEnv('SUPABASE_URL');
-    const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    try {
+      const authHeader = req.headers.get('Authorization')!;
+      const supabaseUrl = requireEnv('SUPABASE_URL');
+      const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
+      const supabase = createClient(supabaseUrl, supabaseKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
 
-    // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min).
-    // Estado em memoria do isolate ate as etapas 093-094; a autenticacao e o
-    // controle principal, este e o secundario.
-    const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
+      // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min).
+      // Estado em memoria do isolate ate as etapas 093-094; a autenticacao e o
+      // controle principal, este e o secundario.
+      const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.heavy);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
 
-    const hfToken = requireEnv('HF_API_TOKEN');
+      const hfToken = requireEnv('HF_API_TOKEN');
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = SmolagentBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body = parsedBody.data as Record<string, unknown> & { action: string; stream?: boolean };
-    const { action, stream } = body;
+      const rawBody = await req.json().catch(() => null);
+      const parsedBody = SmolagentBodySchema.safeParse(rawBody);
+      if (!parsedBody.success) {
+        return jsonResponse(
+          { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
+          400,
+        );
+      }
+      const body = parsedBody.data as Record<string, unknown> & {
+        action: string;
+        stream?: boolean;
+      };
+      const { action, stream } = body;
 
-    const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };
-    const allTools = buildToolRegistry(ctx);
+      const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };
+      const allTools = buildToolRegistry(ctx);
 
-    if (stream) {
-      const encoder = new TextEncoder();
-      const stream = new ReadableStream({
-        async start(controller) {
-          const emit = (event: { type: string; data: Record<string, unknown> }) => {
-            controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ ...event.data, type: event.type })}\n\n`),
-            );
-          };
+      if (stream) {
+        const encoder = new TextEncoder();
+        const stream = new ReadableStream({
+          async start(controller) {
+            const emit = (event: { type: string; data: Record<string, unknown> }) => {
+              controller.enqueue(
+                encoder.encode(`data: ${JSON.stringify({ ...event.data, type: event.type })}\n\n`),
+              );
+            };
 
-          try {
-            const { task, model: reqModel, max_steps } = body;
-            if (!task) {
-              emit({ type: 'RUN_ERROR', data: { error: 'task required' } });
+            try {
+              const { task, model: reqModel, max_steps } = body;
+              if (!task) {
+                emit({ type: 'RUN_ERROR', data: { error: 'task required' } });
+                controller.close();
+                return;
+              }
+
+              const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+              const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
+
+              await runAgent(task, allTools, ctx, model, maxSteps, (event) => {
+                emit(event);
+              });
+
+              controller.enqueue(encoder.encode('data: [DONE]\n\n'));
               controller.close();
-              return;
+            } catch (e) {
+              emit({ type: 'RUN_ERROR', data: { error: (e as Error).message } });
+              controller.close();
             }
+          },
+        });
 
-            const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
-            const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
+        return new Response(stream, {
+          headers: {
+            ...getCorsHeaders(req),
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+            Connection: 'keep-alive',
+          },
+        });
+      }
 
-            await runAgent(task, allTools, ctx, model, maxSteps, (event) => {
-              emit(event);
-            });
+      // ═══ ACTION: list_tools ═══
+      if (action === 'list_tools') {
+        return jsonResponse({
+          tools: allTools.map((t) => ({
+            name: t.name,
+            description: t.description,
+            parameters: t.parameters,
+          })),
+          total: allTools.length,
+        });
+      }
 
-            controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-            controller.close();
-          } catch (e) {
-            emit({ type: 'RUN_ERROR', data: { error: (e as Error).message } });
-            controller.close();
-          }
-        },
-      });
+      // ═══ ACTION: run — Execute a task ═══
+      if (action === 'run') {
+        const { task, model: reqModel, max_steps, agent_id } = body;
+        if (!task) return jsonResponse({ error: 'task required' }, 400);
 
-      return new Response(stream, {
-        headers: {
-          ...getCorsHeaders(req),
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      });
-    }
+        const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+        const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
 
-    // ═══ ACTION: list_tools ═══
-    if (action === 'list_tools') {
-      return jsonResponse({
-        tools: allTools.map((t) => ({
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        })),
-        total: allTools.length,
-      });
-    }
+        const startTime = Date.now();
+        const result = await runAgent(task, allTools, ctx, model, maxSteps);
+        const totalMs = Date.now() - startTime;
 
-    // ═══ ACTION: run — Execute a task ═══
-    if (action === 'run') {
-      const { task, model: reqModel, max_steps, agent_id } = body;
-      if (!task) return jsonResponse({ error: 'task required' }, 400);
-
-      const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
-      const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
-
-      const startTime = Date.now();
-      const result = await runAgent(task, allTools, ctx, model, maxSteps);
-      const totalMs = Date.now() - startTime;
-
-      // Store agent run in traces
-      const { data: member } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .single();
-      if (member?.workspace_id) {
-        const { error: traceError } = await supabase
-          .from('agent_traces')
-          .insert({
+        // Store agent run in traces
+        const { data: member } = await supabase
+          .from('workspace_members')
+          .select('workspace_id')
+          .eq('user_id', user.id)
+          .limit(1)
+          .single();
+        if (member?.workspace_id) {
+          const { error: traceError } = await supabase.from('agent_traces').insert({
             agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
             user_id: user.id,
             workspace_id: member.workspace_id,
@@ -838,61 +839,62 @@ serve(async (req) => {
               ],
             },
           });
-        if (traceError) {
-          console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
+          if (traceError) {
+            console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
+          }
         }
+
+        return jsonResponse({
+          answer: result.answer,
+          steps: result.steps,
+          total_steps: result.steps.length,
+          total_tokens: result.totalTokens,
+          total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
+          latency_ms: totalMs,
+          model,
+          runtime: 'smolagent-runtime',
+          tools_available: allTools.length,
+        });
       }
 
-      return jsonResponse({
-        answer: result.answer,
-        steps: result.steps,
-        total_steps: result.steps.length,
-        total_tokens: result.totalTokens,
-        total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
-        latency_ms: totalMs,
-        model,
-        runtime: 'smolagent-runtime',
-        tools_available: allTools.length,
-      });
-    }
+      // ═══ ACTION: run_with_tools — Execute with specific tools ═══
+      if (action === 'run_with_tools') {
+        const { task, tool_names, model: reqModel, max_steps } = body;
+        if (!task) return jsonResponse({ error: 'task required' }, 400);
 
-    // ═══ ACTION: run_with_tools — Execute with specific tools ═══
-    if (action === 'run_with_tools') {
-      const { task, tool_names, model: reqModel, max_steps } = body;
-      if (!task) return jsonResponse({ error: 'task required' }, 400);
+        const selectedTools = tool_names
+          ? allTools.filter((t) => (tool_names as string[]).includes(t.name))
+          : allTools;
 
-      const selectedTools = tool_names
-        ? allTools.filter((t) => (tool_names as string[]).includes(t.name))
-        : allTools;
+        if (selectedTools.length === 0) {
+          return jsonResponse(
+            { error: 'No valid tools selected', available: allTools.map((t) => t.name) },
+            400,
+          );
+        }
 
-      if (selectedTools.length === 0) {
-        return jsonResponse(
-          { error: 'No valid tools selected', available: allTools.map((t) => t.name) },
-          400,
-        );
+        const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+        const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
+
+        const startTime = Date.now();
+        const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
+
+        return jsonResponse({
+          answer: result.answer,
+          steps: result.steps,
+          total_steps: result.steps.length,
+          total_tokens: result.totalTokens,
+          total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
+          latency_ms: Date.now() - startTime,
+          model,
+          tools_used: selectedTools.map((t) => t.name),
+        });
       }
 
-      const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
-      const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
-
-      const startTime = Date.now();
-      const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
-
-      return jsonResponse({
-        answer: result.answer,
-        steps: result.steps,
-        total_steps: result.steps.length,
-        total_tokens: result.totalTokens,
-        total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
-        latency_ms: Date.now() - startTime,
-        model,
-        tools_used: selectedTools.map((t) => t.name),
-      });
+      return jsonResponse({ error: `Unknown action: ${action}` }, 400);
+    } catch (error: unknown) {
+      console.error('smolagent-runtime error:', error);
+      return jsonResponse({ error: 'Internal server error' }, 500);
     }
-
-    return jsonResponse({ error: `Unknown action: ${action}` }, 400);
-  } catch (error: unknown) {
-    console.error('smolagent-runtime error:', error);
-    return jsonResponse({ error: 'Internal server error' }, 500);
-  }
-});
+  }),
+);
