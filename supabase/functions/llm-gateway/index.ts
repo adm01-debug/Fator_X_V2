@@ -11,6 +11,7 @@ import {
   type LLMResult,
 } from './providers.ts';
 import { getCorsHeaders, handleCorsPreflight, parseBody, errorResponse } from '../_shared/mod.ts';
+import { requireEnv } from '../_shared/requireEnv.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
