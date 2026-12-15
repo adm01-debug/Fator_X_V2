@@ -3,7 +3,6 @@ import {
   avaliarCanary,
   descreverFaixa,
   faixaDoUsuario,
-  hashEstavel,
   metricasDaVersao,
   percentualInicial,
   separarVersoes,
