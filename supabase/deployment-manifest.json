@@ -231,7 +231,7 @@
     {
       "path": "supabase/functions/cerebro-query/index.ts",
       "bytes": 11469,
-      "sha256": "58234910bd4ce33817ad9293b7ed5c9e11dbc58d51ee3104e9ce8faf6cae1b7a"
+      "sha256": "f677a580ead6e742a6df85467e74e569fca0eea7339030a2efbabca02302c2c7"
     },
     {
       "path": "supabase/functions/code-interpreter-execute/index.ts",
@@ -665,8 +665,8 @@
     },
     {
       "path": "supabase/functions/whatsapp-webhook/index.ts",
-      "bytes": 27319,
-      "sha256": "f4cccdb7f7846af07fe0e6b1e3090d6818fd0db1b26cb426a8659e952399105a"
+      "bytes": 27387,
+      "sha256": "2d55291a634f49974b0bcb090304098a8242065e9917dc0e68f82c1cb413aaf6"
     },
     {
       "path": "supabase/functions/widget-proxy/index.ts",
@@ -977,7 +977,7 @@
       "name": "cerebro-query",
       "entrypoint": "supabase/functions/cerebro-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d03eb2227729bd8e4a0160209e8e1837b3665b83c3cd3eaa92ca6fb259c73e71",
+      "source_sha256": "1e3b88b287b8e3ea2fefd3addca4d8093e88ed740d62ace57116d05a58c809a0",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2790,7 +2790,7 @@
       "name": "whatsapp-webhook",
       "entrypoint": "supabase/functions/whatsapp-webhook/index.ts",
       "verify_jwt": false,
-      "source_sha256": "1f7de5f121b098464010b0ee58487280a72f3422a0f7b0175cd94cd606228e0c",
+      "source_sha256": "aed3171a4b5ab681e4f61721bac9a2dd8cc5e52d436ff57d0bdece0001b33504",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "0f48be661504d7322dc3b3b4f3dffe705972d0eaf0d480274ab23a8e96989c23"
+  "manifest_sha256": "9189fac1c4c49df90e0203735ba4d7155ff39dcaf9d5217119263d798f3ee5de"
 }
