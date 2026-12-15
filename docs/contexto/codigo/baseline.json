@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45c760a6619586aeb1e4b17f62ef48f8a813482a",
+  "commit": "dcaae23c99aeac49e28f0d1d29336e8179685319",
   "branch": "main",
-  "data_commit": "2026-12-15T00:37:43Z",
+  "data_commit": "2026-12-14T23:24:56-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "dcaae23",
+    "data": "2026-12-14",
+    "assunto": "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)"
+   },
    {
     "sha": "45c760a",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "5491fd7",
     "data": "2026-12-12",
     "assunto": "fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459"
-   },
-   {
-    "sha": "c76827e",
-    "data": "2026-12-12",
-    "assunto": "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)"
    }
   ],
-  "arquivos_mudados_7d": 138,
+  "arquivos_mudados_7d": 139,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -207,19 +207,19 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 16
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 16
+    "arquivo": "package.json",
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 283
+    "commits": 284
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 16
+    "commits": 15
    },
    {
     "autor": "github-actions[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2356,
+  "arquivos_total": 2357,
   "arquivos_codigo": 1685,
   "linhas_codigo": 365145,
   "rotas": 150,
@@ -326,7 +326,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 295,
-  "migrations": 419,
+  "migrations": 420,
   "cron_jobs": 43,
   "testes": 428,
   "workflows": 15,

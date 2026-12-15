@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45c760a661` · branch `main` · 2026-12-15 00:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dcaae23c99` · branch `main` · 2026-12-15 02:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -865,8 +865,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `set_my_consent` | consent_type obrigatorio | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 | `set_my_consent` | workspace fora do escopo do usuario | `supabase/migrations/20261129023000_consentimento_lgpd.sql` |
 | `verify_my_2fa_or_backup` | not authenticated | `supabase/migrations/20261129140000_verifica_2fa_com_backup.sql` |
-| `vault_create_credential` | credencial vazia | `supabase/migrations/20261129170000_credential_vault_servidor.sql` |
-| `vault_update_credential` | referencia de credencial invalida | `supabase/migrations/20261129170000_credential_vault_servidor.sql` |
 | `webhook_rotate_secret` | webhook % nao encontrado | `supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql` |
 | `webhook_rotate_secret` | sem permissao para rotacionar o segredo deste webhook | `supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql` |
 | `invite_workspace_member` | forbidden: only admins can invite members | `supabase/migrations/20261202230000_invite_resolve_usuario_por_email.sql` |
@@ -880,7 +878,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `reactivate_vendor` | vendor not found | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
 | `reactivate_vendor` | forbidden: workspace admin required | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
 | `reactivate_vendor` | vendor not suspended (status=%) | `supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql` |
-| `learn_agent_skill` | agent_id e skill_name são obrigatórios | `supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql` |
 | `acknowledge_vulnerability` | finding not found | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `acknowledge_vulnerability` | forbidden | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
 | `assess_vendor` | vendor not found | `supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql` |
@@ -916,6 +913,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `rotate_workspace_secret` | segredo inexistente | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `rotate_workspace_secret` | sem permissao para girar este segredo | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `agent_sandbox_config_workspace` | agente inexistente: % | `supabase/migrations/20261208010000_sandbox_config_por_agente.sql` |
+| `vault_create_credential` | vault_create_credential exige sessao autenticada | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `vault_create_credential` | credencial vazia | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `vault_update_credential` | referencia de credencial invalida | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `vault_update_credential` | sem permissao para alterar esta credencial | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `learn_agent_skill` | agent_id e skill_name sÃ£o obrigatÃ³rios | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `learn_agent_skill` | learn_agent_skill exige sessao autenticada | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `learn_agent_skill` | agente inexistente | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `learn_agent_skill` | agente fora do workspace do usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `learn_agent_skill` | agente sem workspace e de outro usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `create_api_key_bcrypt` | apenas admin do workspace pode emitir chave de API | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 
 ## E. Estados, máquinas de estado e transições
 

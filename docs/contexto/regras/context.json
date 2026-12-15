@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "45c760a6619586aeb1e4b17f62ef48f8a813482a",
+  "sha": "dcaae23c99aeac49e28f0d1d29336e8179685319",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 00:43 UTC",
-  "files_total": 2362,
-  "code_files": 2106,
-  "code_lines": 413193
+  "generated_at": "2026-12-15 02:42 UTC",
+  "files_total": 2363,
+  "code_files": 2107,
+  "code_lines": 413518
  },
  "version": "1.3.2",
- "facts_hash": "e8dadc1bee057a12",
+ "facts_hash": "937a86fd7a12903a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 836,
    ".tsx": 754,
-   ".sql": 422,
+   ".sql": 423,
    ".mjs": 82,
    ".js": 5,
    ".py": 5,
@@ -41654,13 +41654,15 @@
     "args": "p_query TEXT, p_collection_id UUID DEFAULT NULL, p_limit INTEGER DEFAULT 20",
     "returns": "TABLE (\n    chunk_id UUID,\n    document_id UUID,\n    collection_id UUID,\n    l0_abstract TEXT,\n    l1_overview TEXT,\n    l2_content TEXT,\n    token_count INTEGER,\n    relevance_score FLOAT\n)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN RETURN QUERY SELECT c.id AS chunk_id, c.document_id, c.knowledge_base_id AS collection_id, COALESCE(NULLIF(c.l0_abstract, ''), LEFT(c.content, 200)) AS l0_abstract, COALESCE(NULLIF(c.l1_overview, ''), LEFT(c.content, 2000)) AS l1_overview, c.content AS l2_content, COALESCE(c.token_count, 0) AS token_count, ts_rank(c.bm25_tsvector, plainto_tsquery('portuguese', p_query))::FLOAT AS relevance_score FROM public.chunks c WHERE c.is_active IS NOT FALSE AND (p_collection_id IS NULL OR c.knowledge_base_id = p_collection_id) AND c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query) ORDER BY relevance_score DESC LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 20), 200)); END;",
+    "body": "BEGIN RETURN QUERY SELECT c.id AS chunk_id, c.document_id, c.knowledge_base_id AS collection_id, COALESCE(NULLIF(c.l0_abstract, ''), LEFT(c.content, 200)) AS l0_abstract, COALESCE(NULLIF(c.l1_overview, ''), LEFT(c.content, 2000)) AS l1_overview, c.content AS l2_content, COALESCE(c.token_count, 0) AS token_count, ts_rank(c.bm25_tsvector, plainto_tsquery('portuguese', p_query))::FLOAT AS relevance_score FROM public.chunks c WHERE c.is_active IS NOT FALSE AND (p_collection_id IS NULL OR c.knowledge_base_id = p_collection_id) AND c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query) AND ( current_setting('request.jwt.claim.role', true) = 'service_role' OR EXISTS ( SELECT 1 FROM public.knowle …",
     "raises": [],
     "tables": [
-     "chunks"
+     "chunks",
+     "knowledge_bases",
+     "workspace_members"
     ]
    },
    "increment_skill_installs": {
@@ -44159,11 +44161,13 @@
     "args": "p_workspace_id UUID, p_name TEXT, p_scopes TEXT[] DEFAULT ARRAY['read','execute']::TEXT[], p_agent_id UUID DEFAULT NULL, p_created_by UUID DEFAULT NULL",
     "returns": "TABLE(key_id UUID, raw_key TEXT, key_hash TEXT, key_prefix TEXT)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_raw_key TEXT := 'nxs_' || encode(gen_random_bytes(32), 'hex'); v_hash TEXT; v_prefix TEXT; v_key_id UUID; BEGIN v_prefix := substr(replace(v_raw_key, '-', ''), 1, 8); v_hash := public.hash_api_key_bcrypt(v_raw_key); INSERT INTO public.api_keys ( workspace_id, name, key_hash, key_prefix, scopes, agent_id, is_active, created_by, key_method ) VALUES ( p_workspace_id, p_name, v_hash, v_prefix, p_scopes, p_agent_id, true, p_created_by, 'bcrypt' ) RETURNING id INTO v_key_id; RETURN QUERY SELECT v_key_id, v_raw_key, v_hash, v_prefix; END;",
-    "raises": [],
+    "body": "DECLARE v_raw_key TEXT := 'nxs_' || encode(gen_random_bytes(32), 'hex'); v_hash TEXT; v_prefix TEXT; v_key_id UUID; BEGIN IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN IF auth.uid() IS NULL OR NOT public.is_workspace_admin(auth.uid(), p_workspace_id) THEN RAISE EXCEPTION 'apenas admin do workspace pode emitir chave de API' USING ERRCODE = '42501'; END IF; p_created_by := auth.uid(); END IF; v_prefix := substr(replace(v_raw_key, '-', ''), 1, 8); v_hash := public.hash_api_key_bcrypt(v_raw_key); INSERT INTO public.api_keys ( workspace_id, name, key_hash, key_prefix, scopes, agent_id, is_active, created_by, key_method ) VALUES ( p_workspace_id, p_name, v …",
+    "raises": [
+     "apenas admin do workspace pode emitir chave de API"
+    ],
     "tables": [
      "api_keys",
      "v_key_id"
@@ -44913,11 +44917,12 @@
     "args": "_name text, _plaintext text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _id uuid; BEGIN IF _plaintext IS NULL OR length(_plaintext) = 0 THEN RAISE EXCEPTION 'credencial vazia'; END IF; _id := vault.create_secret(_plaintext, _name, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "body": "DECLARE _id uuid; BEGIN IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' AND auth.uid() IS NULL THEN RAISE EXCEPTION 'vault_create_credential exige sessao autenticada' USING ERRCODE = '42501'; END IF; IF _plaintext IS NULL OR length(_plaintext) = 0 THEN RAISE EXCEPTION 'credencial vazia'; END IF; _id := vault.create_secret(_plaintext, _name, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
     "raises": [
+     "vault_create_credential exige sessao autenticada",
      "credencial vazia"
     ],
     "tables": []
@@ -44926,13 +44931,14 @@
     "args": "_ref text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _id uuid; _out text; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RETURN NULL; END IF; _id := substring(_ref FROM 7)::uuid; SELECT ds.decrypted_secret INTO _out FROM vault.decrypted_secrets ds WHERE ds.id = _id; RETURN _out; END;",
+    "body": "DECLARE _id uuid; _out text; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RETURN NULL; END IF; IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN IF auth.uid() IS NULL THEN RETURN NULL; END IF; IF NOT EXISTS ( SELECT 1 FROM public.credential_vault AS cv WHERE cv.encrypted_data = _ref AND ( cv.created_by = auth.uid() OR public.is_workspace_admin(auth.uid(), cv.workspace_id) ) ) THEN RETURN NULL; END IF; END IF; _id := substring(_ref FROM 7)::uuid; SELECT ds.decrypted_secret INTO _out FROM vault.decrypted_secrets ds WHERE ds.id = _id; RETURN _out; END;",
     "raises": [],
     "tables": [
      "_out",
+     "credential_vault",
      "vault"
     ]
    },
@@ -44940,14 +44946,17 @@
     "args": "_ref text, _plaintext text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _id uuid; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RAISE EXCEPTION 'referencia de credencial invalida'; END IF; _id := substring(_ref FROM 7)::uuid; PERFORM vault.update_secret(_id, _plaintext, NULL, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "body": "DECLARE _id uuid; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RAISE EXCEPTION 'referencia de credencial invalida'; END IF; IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN IF auth.uid() IS NULL OR NOT EXISTS ( SELECT 1 FROM public.credential_vault AS cv WHERE cv.encrypted_data = _ref AND ( cv.created_by = auth.uid() OR public.is_workspace_admin(auth.uid(), cv.workspace_id) ) ) THEN RAISE EXCEPTION 'sem permissao para alterar esta credencial' USING ERRCODE = '42501'; END IF; END IF; _id := substring(_ref FROM 7)::uuid; PERFORM vault.update_secret(_id, _plaintext, NULL, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
     "raises": [
-     "referencia de credencial invalida"
+     "referencia de credencial invalida",
+     "sem permissao para alterar esta credencial"
     ],
-    "tables": []
+    "tables": [
+     "credential_vault"
+    ]
    },
    "chunks_fill_context_tiers": {
     "args": "",
@@ -45079,17 +45088,25 @@
     "args": "p_agent_id uuid, p_skill_name text, p_description text, p_pattern text, p_workspace_id uuid DEFAULT NULL, p_user_id uuid DEFAULT NULL, p_trace_id uuid DEFAULT NULL",
     "returns": "public.agent_skills",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_name text := btrim(coalesce(p_skill_name, '')); v_row public.agent_skills; BEGIN IF p_agent_id IS NULL OR v_name = '' THEN RAISE EXCEPTION 'agent_id e skill_name são obrigatórios' USING ERRCODE = '22023'; END IF; INSERT INTO public.agent_skills AS s ( agent_id, workspace_id, user_id, skill_name, description, pattern, success_count, failure_count, confidence, source_trace_id ) VALUES ( p_agent_id, p_workspace_id, p_user_id, left(v_name, 200), left(coalesce(p_description, ''), 2000), left(coalesce(p_pattern, ''), 4000), 1, 0, 0.6, p_trace_id ) ON CONFLICT (agent_id, skill_name) DO UPDATE SET success_count = coalesce(s.success_count, 0) + 1, confidence = (coalesce(s.success_count, 0) …",
+    "body": "DECLARE v_name text := btrim(coalesce(p_skill_name, '')); v_row public.agent_skills; v_workspace uuid; v_user uuid; v_agent_workspace uuid; v_agent_owner uuid; BEGIN IF p_agent_id IS NULL OR v_name = '' THEN RAISE EXCEPTION 'agent_id e skill_name sÃ£o obrigatÃ³rios' USING ERRCODE = '22023'; END IF; IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN v_workspace := p_workspace_id; v_user := p_user_id; ELSE IF auth.uid() IS NULL THEN RAISE EXCEPTION 'learn_agent_skill exige sessao autenticada' USING ERRCODE = '42501'; END IF; SELECT a.workspace_id, a.user_id INTO v_agent_workspace, v_agent_owner FROM public.agents AS a WHERE a.id = p_agent_id; IF NOT FOUND THEN RAISE EXCEP …",
     "raises": [
-     "agent_id e skill_name são obrigatórios"
+     "agent_id e skill_name sÃ£o obrigatÃ³rios",
+     "learn_agent_skill exige sessao autenticada",
+     "agente inexistente",
+     "agente fora do workspace do usuario",
+     "agente sem workspace e de outro usuario"
     ],
     "tables": [
      "SET",
      "agent_skills",
-     "v_row"
+     "agents",
+     "auth",
+     "v_agent_workspace",
+     "v_row",
+     "workspace_members"
     ]
    },
    "record_agent_skill_outcome": {
@@ -51480,6 +51497,7 @@
    "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
    "supabase/migrations/20261213100000_retencao_webhook_events.sql",
    "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
+   "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -57798,16 +57816,6 @@
     "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
    },
    {
-    "function": "vault_create_credential",
-    "msg": "credencial vazia",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
-   },
-   {
-    "function": "vault_update_credential",
-    "msg": "referencia de credencial invalida",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
-   },
-   {
     "function": "webhook_rotate_secret",
     "msg": "webhook % nao encontrado",
     "src": "supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql"
@@ -57871,11 +57879,6 @@
     "function": "reactivate_vendor",
     "msg": "vendor not suspended (status=%)",
     "src": "supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql"
-   },
-   {
-    "function": "learn_agent_skill",
-    "msg": "agent_id e skill_name são obrigatórios",
-    "src": "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql"
    },
    {
     "function": "acknowledge_vulnerability",
@@ -58051,6 +58054,56 @@
     "function": "agent_sandbox_config_workspace",
     "msg": "agente inexistente: %",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "function": "vault_create_credential",
+    "msg": "vault_create_credential exige sessao autenticada",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "vault_create_credential",
+    "msg": "credencial vazia",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "vault_update_credential",
+    "msg": "referencia de credencial invalida",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "vault_update_credential",
+    "msg": "sem permissao para alterar esta credencial",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agent_id e skill_name sÃ£o obrigatÃ³rios",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "learn_agent_skill exige sessao autenticada",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agente inexistente",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agente fora do workspace do usuario",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agente sem workspace e de outro usuario",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "create_api_key_bcrypt",
+    "msg": "apenas admin do workspace pode emitir chave de API",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
    }
   ],
   "seed": [],
@@ -68018,8 +68071,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 419,
-   "lines": 47773,
+   "files": 420,
+   "lines": 48098,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -137218,13 +137271,15 @@
     "args": "p_query TEXT, p_collection_id UUID DEFAULT NULL, p_limit INTEGER DEFAULT 20",
     "returns": "TABLE (\n    chunk_id UUID,\n    document_id UUID,\n    collection_id UUID,\n    l0_abstract TEXT,\n    l1_overview TEXT,\n    l2_content TEXT,\n    token_count INTEGER,\n    relevance_score FLOAT\n)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261130150000_context_l0_usa_colunas_reais.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN RETURN QUERY SELECT c.id AS chunk_id, c.document_id, c.knowledge_base_id AS collection_id, COALESCE(NULLIF(c.l0_abstract, ''), LEFT(c.content, 200)) AS l0_abstract, COALESCE(NULLIF(c.l1_overview, ''), LEFT(c.content, 2000)) AS l1_overview, c.content AS l2_content, COALESCE(c.token_count, 0) AS token_count, ts_rank(c.bm25_tsvector, plainto_tsquery('portuguese', p_query))::FLOAT AS relevance_score FROM public.chunks c WHERE c.is_active IS NOT FALSE AND (p_collection_id IS NULL OR c.knowledge_base_id = p_collection_id) AND c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query) ORDER BY relevance_score DESC LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 20), 200)); END;",
+    "body": "BEGIN RETURN QUERY SELECT c.id AS chunk_id, c.document_id, c.knowledge_base_id AS collection_id, COALESCE(NULLIF(c.l0_abstract, ''), LEFT(c.content, 200)) AS l0_abstract, COALESCE(NULLIF(c.l1_overview, ''), LEFT(c.content, 2000)) AS l1_overview, c.content AS l2_content, COALESCE(c.token_count, 0) AS token_count, ts_rank(c.bm25_tsvector, plainto_tsquery('portuguese', p_query))::FLOAT AS relevance_score FROM public.chunks c WHERE c.is_active IS NOT FALSE AND (p_collection_id IS NULL OR c.knowledge_base_id = p_collection_id) AND c.bm25_tsvector @@ plainto_tsquery('portuguese', p_query) AND ( current_setting('request.jwt.claim.role', true) = 'service_role' OR EXISTS ( SELECT 1 FROM public.knowle …",
     "raises": [],
     "tables": [
-     "chunks"
+     "chunks",
+     "knowledge_bases",
+     "workspace_members"
     ]
    },
    "increment_skill_installs": {
@@ -139723,11 +139778,13 @@
     "args": "p_workspace_id UUID, p_name TEXT, p_scopes TEXT[] DEFAULT ARRAY['read','execute']::TEXT[], p_agent_id UUID DEFAULT NULL, p_created_by UUID DEFAULT NULL",
     "returns": "TABLE(key_id UUID, raw_key TEXT, key_hash TEXT, key_prefix TEXT)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_raw_key TEXT := 'nxs_' || encode(gen_random_bytes(32), 'hex'); v_hash TEXT; v_prefix TEXT; v_key_id UUID; BEGIN v_prefix := substr(replace(v_raw_key, '-', ''), 1, 8); v_hash := public.hash_api_key_bcrypt(v_raw_key); INSERT INTO public.api_keys ( workspace_id, name, key_hash, key_prefix, scopes, agent_id, is_active, created_by, key_method ) VALUES ( p_workspace_id, p_name, v_hash, v_prefix, p_scopes, p_agent_id, true, p_created_by, 'bcrypt' ) RETURNING id INTO v_key_id; RETURN QUERY SELECT v_key_id, v_raw_key, v_hash, v_prefix; END;",
-    "raises": [],
+    "body": "DECLARE v_raw_key TEXT := 'nxs_' || encode(gen_random_bytes(32), 'hex'); v_hash TEXT; v_prefix TEXT; v_key_id UUID; BEGIN IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN IF auth.uid() IS NULL OR NOT public.is_workspace_admin(auth.uid(), p_workspace_id) THEN RAISE EXCEPTION 'apenas admin do workspace pode emitir chave de API' USING ERRCODE = '42501'; END IF; p_created_by := auth.uid(); END IF; v_prefix := substr(replace(v_raw_key, '-', ''), 1, 8); v_hash := public.hash_api_key_bcrypt(v_raw_key); INSERT INTO public.api_keys ( workspace_id, name, key_hash, key_prefix, scopes, agent_id, is_active, created_by, key_method ) VALUES ( p_workspace_id, p_name, v …",
+    "raises": [
+     "apenas admin do workspace pode emitir chave de API"
+    ],
     "tables": [
      "api_keys",
      "v_key_id"
@@ -140477,11 +140534,12 @@
     "args": "_name text, _plaintext text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _id uuid; BEGIN IF _plaintext IS NULL OR length(_plaintext) = 0 THEN RAISE EXCEPTION 'credencial vazia'; END IF; _id := vault.create_secret(_plaintext, _name, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "body": "DECLARE _id uuid; BEGIN IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' AND auth.uid() IS NULL THEN RAISE EXCEPTION 'vault_create_credential exige sessao autenticada' USING ERRCODE = '42501'; END IF; IF _plaintext IS NULL OR length(_plaintext) = 0 THEN RAISE EXCEPTION 'credencial vazia'; END IF; _id := vault.create_secret(_plaintext, _name, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
     "raises": [
+     "vault_create_credential exige sessao autenticada",
      "credencial vazia"
     ],
     "tables": []
@@ -140490,13 +140548,14 @@
     "args": "_ref text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _id uuid; _out text; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RETURN NULL; END IF; _id := substring(_ref FROM 7)::uuid; SELECT ds.decrypted_secret INTO _out FROM vault.decrypted_secrets ds WHERE ds.id = _id; RETURN _out; END;",
+    "body": "DECLARE _id uuid; _out text; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RETURN NULL; END IF; IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN IF auth.uid() IS NULL THEN RETURN NULL; END IF; IF NOT EXISTS ( SELECT 1 FROM public.credential_vault AS cv WHERE cv.encrypted_data = _ref AND ( cv.created_by = auth.uid() OR public.is_workspace_admin(auth.uid(), cv.workspace_id) ) ) THEN RETURN NULL; END IF; END IF; _id := substring(_ref FROM 7)::uuid; SELECT ds.decrypted_secret INTO _out FROM vault.decrypted_secrets ds WHERE ds.id = _id; RETURN _out; END;",
     "raises": [],
     "tables": [
      "_out",
+     "credential_vault",
      "vault"
     ]
    },
@@ -140504,14 +140563,17 @@
     "args": "_ref text, _plaintext text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _id uuid; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RAISE EXCEPTION 'referencia de credencial invalida'; END IF; _id := substring(_ref FROM 7)::uuid; PERFORM vault.update_secret(_id, _plaintext, NULL, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
+    "body": "DECLARE _id uuid; BEGIN IF _ref IS NULL OR _ref NOT LIKE 'vault:%' THEN RAISE EXCEPTION 'referencia de credencial invalida'; END IF; IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN IF auth.uid() IS NULL OR NOT EXISTS ( SELECT 1 FROM public.credential_vault AS cv WHERE cv.encrypted_data = _ref AND ( cv.created_by = auth.uid() OR public.is_workspace_admin(auth.uid(), cv.workspace_id) ) ) THEN RAISE EXCEPTION 'sem permissao para alterar esta credencial' USING ERRCODE = '42501'; END IF; END IF; _id := substring(_ref FROM 7)::uuid; PERFORM vault.update_secret(_id, _plaintext, NULL, 'credential_vault'); RETURN 'vault:' || _id::text; END;",
     "raises": [
-     "referencia de credencial invalida"
+     "referencia de credencial invalida",
+     "sem permissao para alterar esta credencial"
     ],
-    "tables": []
+    "tables": [
+     "credential_vault"
+    ]
    },
    "chunks_fill_context_tiers": {
     "args": "",
@@ -140643,17 +140705,25 @@
     "args": "p_agent_id uuid, p_skill_name text, p_description text, p_pattern text, p_workspace_id uuid DEFAULT NULL, p_user_id uuid DEFAULT NULL, p_trace_id uuid DEFAULT NULL",
     "returns": "public.agent_skills",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_name text := btrim(coalesce(p_skill_name, '')); v_row public.agent_skills; BEGIN IF p_agent_id IS NULL OR v_name = '' THEN RAISE EXCEPTION 'agent_id e skill_name são obrigatórios' USING ERRCODE = '22023'; END IF; INSERT INTO public.agent_skills AS s ( agent_id, workspace_id, user_id, skill_name, description, pattern, success_count, failure_count, confidence, source_trace_id ) VALUES ( p_agent_id, p_workspace_id, p_user_id, left(v_name, 200), left(coalesce(p_description, ''), 2000), left(coalesce(p_pattern, ''), 4000), 1, 0, 0.6, p_trace_id ) ON CONFLICT (agent_id, skill_name) DO UPDATE SET success_count = coalesce(s.success_count, 0) + 1, confidence = (coalesce(s.success_count, 0) …",
+    "body": "DECLARE v_name text := btrim(coalesce(p_skill_name, '')); v_row public.agent_skills; v_workspace uuid; v_user uuid; v_agent_workspace uuid; v_agent_owner uuid; BEGIN IF p_agent_id IS NULL OR v_name = '' THEN RAISE EXCEPTION 'agent_id e skill_name sÃ£o obrigatÃ³rios' USING ERRCODE = '22023'; END IF; IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN v_workspace := p_workspace_id; v_user := p_user_id; ELSE IF auth.uid() IS NULL THEN RAISE EXCEPTION 'learn_agent_skill exige sessao autenticada' USING ERRCODE = '42501'; END IF; SELECT a.workspace_id, a.user_id INTO v_agent_workspace, v_agent_owner FROM public.agents AS a WHERE a.id = p_agent_id; IF NOT FOUND THEN RAISE EXCEP …",
     "raises": [
-     "agent_id e skill_name são obrigatórios"
+     "agent_id e skill_name sÃ£o obrigatÃ³rios",
+     "learn_agent_skill exige sessao autenticada",
+     "agente inexistente",
+     "agente fora do workspace do usuario",
+     "agente sem workspace e de outro usuario"
     ],
     "tables": [
      "SET",
      "agent_skills",
-     "v_row"
+     "agents",
+     "auth",
+     "v_agent_workspace",
+     "v_row",
+     "workspace_members"
     ]
    },
    "record_agent_skill_outcome": {
@@ -141487,16 +141557,6 @@
     "src": "supabase/migrations/20261129140000_verifica_2fa_com_backup.sql"
    },
    {
-    "function": "vault_create_credential",
-    "msg": "credencial vazia",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
-   },
-   {
-    "function": "vault_update_credential",
-    "msg": "referencia de credencial invalida",
-    "src": "supabase/migrations/20261129170000_credential_vault_servidor.sql"
-   },
-   {
     "function": "webhook_rotate_secret",
     "msg": "webhook % nao encontrado",
     "src": "supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql"
@@ -141560,11 +141620,6 @@
     "function": "reactivate_vendor",
     "msg": "vendor not suspended (status=%)",
     "src": "supabase/migrations/20261202240000_suspender_e_reativar_fornecedor.sql"
-   },
-   {
-    "function": "learn_agent_skill",
-    "msg": "agent_id e skill_name são obrigatórios",
-    "src": "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql"
    },
    {
     "function": "acknowledge_vulnerability",
@@ -141740,6 +141795,56 @@
     "function": "agent_sandbox_config_workspace",
     "msg": "agente inexistente: %",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "function": "vault_create_credential",
+    "msg": "vault_create_credential exige sessao autenticada",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "vault_create_credential",
+    "msg": "credencial vazia",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "vault_update_credential",
+    "msg": "referencia de credencial invalida",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "vault_update_credential",
+    "msg": "sem permissao para alterar esta credencial",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agent_id e skill_name sÃ£o obrigatÃ³rios",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "learn_agent_skill exige sessao autenticada",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agente inexistente",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agente fora do workspace do usuario",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "learn_agent_skill",
+    "msg": "agente sem workspace e de outro usuario",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "create_api_key_bcrypt",
+    "msg": "apenas admin do workspace pode emitir chave de API",
+    "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
    }
   ],
   "db_generated": [
@@ -150480,6 +150585,7 @@
    "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
    "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+   "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -216620,6 +216726,11 @@
    "path": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
    "lines": 119
   },
+  "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql": {
+   "path": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+   "lines": 325,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -216787,10 +216898,19 @@
   }
  },
  "git": {
-  "sha": "45c760a6619586aeb1e4b17f62ef48f8a813482a",
+  "sha": "dcaae23c99aeac49e28f0d1d29336e8179685319",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "dcaae23",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)",
+    "files": [
+     "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+    ]
+   },
    {
     "sha": "45c760a",
     "date": "2026-12-14",
@@ -217116,16 +217236,6 @@
      "vite.config.ts",
      "vitest.config.ts"
     ]
-   },
-   {
-    "sha": "378d5e3",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "infra: concurrency em CI — cancela runs obsoletos do mesmo PR/branch",
-    "files": [
-     ".github/workflows/codeql.yml",
-     ".github/workflows/release-drafter.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -217194,6 +217304,10 @@
     2
    ],
    [
+    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+    1
+   ],
+   [
     "src/components/deployments/WhatsAppSendDialog.tsx",
     1
    ],
@@ -217203,10 +217317,6 @@
    ],
    [
     "src/services/whatsappOutboundService.ts",
-    1
-   ],
-   [
-    "src/test/whatsapp-outbound.test.ts",
     1
    ]
   ]
