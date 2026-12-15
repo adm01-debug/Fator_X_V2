@@ -485,7 +485,7 @@ BEGIN
   v_evento_id := COALESCE(p_evento->>'evento_id', p_evento->>'id');
   v_tipo      := COALESCE(p_evento->>'tipo', p_evento->>'event');
   v_payload   := COALESCE(p_evento->'payload', p_evento->'dados', '{}'::jsonb);
-  v_ref       := COALESCE(p_payload_id_placeholder := p_evento->>'referencia', p_evento->>'id');
+  v_ref       := COALESCE(p_evento->>'referencia', p_evento->>'id');
 
   IF v_evento_id IS NULL OR v_tipo IS NULL THEN
     RETURN jsonb_build_object('processado', false, 'motivo', 'evento sem id ou tipo');
@@ -749,7 +749,6 @@ REVOKE ALL ON public.ia_credito_saldo FROM anon;
 REVOKE ALL ON public.ia_credito_colaborador, public.ia_credito_regra,
   public.ia_credito_lancamento, public.ia_credito_pedido_extra,
   public.ia_credito_evento_processado FROM anon;
-GRANT SELECT ON public.ia_credito_saldo TO authenticated;
 GRANT SELECT ON public.ia_credito_colaborador, public.ia_credito_regra,
   public.ia_credito_lancamento, public.ia_credito_pedido_extra TO authenticated;
 REVOKE INSERT, UPDATE, DELETE ON public.ia_credito_colaborador, public.ia_credito_regra,
@@ -806,6 +805,20 @@ REVOKE ALL ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) FROM
 REVOKE ALL ON FUNCTION public.ia_credito_portao(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_creditos_meus() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_creditos_pedir_extra(bigint,text) FROM PUBLIC, anon;
+
+-- Explicitos (as politicas ja cobrem, mas o grant nao pode faltar nem sobrar).
+GRANT EXECUTE ON FUNCTION public.ia_creditos_meus() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_pedir_extra(bigint,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_painel() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_salvar_regra(jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_credito_portao(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_credito_lancar(text,text,bigint,text,text,text,uuid,text,numeric,date) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_credito_cota_do_colaborador(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_renovar_mensal(date) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_processar_evento(jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_processar_inbox(int) TO service_role;
+GRANT SELECT ON public.ia_credito_saldo TO service_role;
 
 -- 9. Cron (guardado: sem pg_cron nada acontece e nada quebra)
 DO $$
