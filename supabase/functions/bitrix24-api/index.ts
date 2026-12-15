@@ -1,13 +1,20 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import { withRetry } from '../_shared/retry.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BitrixAPIInput = z.object({
   method: z.string().min(1).max(200),
@@ -35,38 +42,43 @@ async function getValidToken(supabase: ReturnType<typeof createClient>, workspac
   return accessToken;
 }
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('bitrix24-api', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user, supabase, workspaceId } = auth;
-    if (!workspaceId) return errorResponse(req, 'Workspace não identificado', 400);
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user, supabase, workspaceId } = auth;
+      if (!workspaceId) return errorResponse(req, 'Workspace não identificado', 400);
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, BitrixAPIInput);
-    if (parsed.error) return parsed.error;
-    const { method, params } = parsed.data;
+      const parsed = await parseBody(req, BitrixAPIInput);
+      if (parsed.error) return parsed.error;
+      const { method, params } = parsed.data;
 
-    const token = await getValidToken(supabase as ReturnType<typeof createClient>, workspaceId);
-    const domain = Deno.env.get('BITRIX24_DOMAIN');
-    if (!domain) return errorResponse(req, 'BITRIX24_DOMAIN not configured', 503);
+      const token = await getValidToken(supabase as ReturnType<typeof createClient>, workspaceId);
+      const domain = Deno.env.get('BITRIX24_DOMAIN');
+      if (!domain) return errorResponse(req, 'BITRIX24_DOMAIN not configured', 503);
 
-    const resp = await withRetry(() => fetch(`https://${domain}/rest/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify(params),
-    }), { attempts: 3, baseMs: 300, capMs: 3000 });
+      const resp = await withRetry(
+        () =>
+          fetch(`https://${domain}/rest/${method}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify(params),
+          }),
+        { attempts: 3, baseMs: 300, capMs: 3000 },
+      );
 
-    const result = await resp.json();
-    return jsonResponse(req, result);
-
-  } catch (error) {
-    console.error('bitrix24-api error:', error);
-    return errorResponse(req, 'Internal server error', 500);
-  }
-});
+      const result = await resp.json();
+      return jsonResponse(req, result);
+    } catch (error) {
+      console.error('bitrix24-api error:', error);
+      return errorResponse(req, 'Internal server error', 500);
+    }
+  }),
+);
