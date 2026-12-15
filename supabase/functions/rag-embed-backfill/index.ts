@@ -18,6 +18,7 @@ import {
 } from '../_shared/mod.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BATCH_SIZE = 20;
 const MAX_ROWS = 200;
@@ -255,7 +256,7 @@ async function runWorkspaceScoped(ctx: {
   );
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('rag-embed-backfill', async (req) => {
   const cors = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -522,4 +523,4 @@ Deno.serve(async (req) => {
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

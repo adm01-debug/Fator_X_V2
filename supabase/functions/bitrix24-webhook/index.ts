@@ -46,6 +46,7 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { upsertFromBitrix, logSyncActivity } from '../_shared/crmNormalize.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const Bitrix24PayloadSchema = z
   .object({
     event: z.string().max(120).optional(),
@@ -178,7 +179,7 @@ async function writeAudit(client: ReturnType<typeof createClient>, row: AuditRow
 }
 
 // ─── Main handler ───
-serve(async (req) => {
+serve(handlerComTelemetria('bitrix24-webhook', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -437,4 +438,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     },
   );
-});
+}));

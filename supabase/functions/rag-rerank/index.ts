@@ -15,6 +15,7 @@ import {
 } from '../_shared/mod.ts';
 import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
 import { loadHfConfig, envDisabled } from '../_shared/hf-config.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema (Zod) ═══
 const RerankInput = z.object({
@@ -24,7 +25,7 @@ const RerankInput = z.object({
   knowledge_base_id: z.string().uuid().optional(),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('rag-rerank', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -172,4 +173,4 @@ serve(async (req) => {
     console.error('rag-rerank error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));
