@@ -185,13 +185,13 @@
     },
     {
       "path": "supabase/functions/agent-invoke/contrato.ts",
-      "bytes": 3040,
-      "sha256": "0c52157bfabf65760bf4eaf3f2cbb3688d6a48165bba2f4b22a2edc9c7d72356"
+      "bytes": 3741,
+      "sha256": "aeb0de7e642e38da6433f8ad1f41bdd37894245d45f0a9123ad6ddc6f2fb702c"
     },
     {
       "path": "supabase/functions/agent-invoke/index.ts",
-      "bytes": 11565,
-      "sha256": "10ae8c750bbfa5f750a833debdbd91583fbe237da14f5d521adccf4d8dc47180"
+      "bytes": 14061,
+      "sha256": "9ec3256d20fae106521b79682e90f20af344cf16003ce4400e11b58644be0051"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -235,8 +235,8 @@
     },
     {
       "path": "supabase/functions/cerebro-brain/index.ts",
-      "bytes": 25696,
-      "sha256": "fc4d9776a8957982a0172fe56944780586e94f1a8948fde77ccc98a3097bdad8"
+      "bytes": 31747,
+      "sha256": "5d0c024edada817eafffa99a3414843d6a8ac16ff63d04cee2bccb7c73f0ea8d"
     },
     {
       "path": "supabase/functions/cerebro-query/index.ts",
@@ -385,8 +385,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 71484,
-      "sha256": "df0404de4468ea488c70b20cfb72c6ed8635190956aca0963745ed422cce38eb"
+      "bytes": 72887,
+      "sha256": "66b18492a2360fb1c703125dd86c0820a806247746f6eb1f42b7d2c4437ec970"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -430,8 +430,8 @@
     },
     {
       "path": "supabase/functions/memory-manager/index.ts",
-      "bytes": 7281,
-      "sha256": "11e1d06f9f1f990fcfa6a1288f395294b9a4a9fb044134d57b9ee727d1f43449"
+      "bytes": 8705,
+      "sha256": "48a05a87bd36b2dd9e0d75339ded8297363e30f6e5bd8e28d703d8057b72fc25"
     },
     {
       "path": "supabase/functions/memory-tools/index.ts",
@@ -767,7 +767,7 @@
       "name": "agent-invoke",
       "entrypoint": "supabase/functions/agent-invoke/index.ts",
       "verify_jwt": true,
-      "source_sha256": "7e63e82fb9479115b9575c31571dc44898f249e2edaa9a6a6314ea177b320439",
+      "source_sha256": "21d7a3a084309a470c11770a1d41af0846d2b7e7f3b65122dfc2324089c2989c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -988,7 +988,7 @@
       "name": "cerebro-brain",
       "entrypoint": "supabase/functions/cerebro-brain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "bc1c8a6567658ffdf2969e5961af5f48233ae59d01a3c0d22ecafcd3af49842f",
+      "source_sha256": "291fb0fb3417130bda623a4c9a86057b36434ba201a0b20d252cf88d01aa2036",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1696,7 +1696,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c8134b66f41ab6df00abc02df34c6c980242a7451a3c9ce9c9cd6a35aabc9766",
+      "source_sha256": "038d3ab1ac2f4c102d480d6e10ac5a62f6d4a5d86b88d8c897e63372670fb750",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1734,7 +1734,7 @@
       "name": "memory-manager",
       "entrypoint": "supabase/functions/memory-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ee631e524f5a94456e85221c8e674ea66349ead821895064ea5dcfbf8f55b151",
+      "source_sha256": "4f7c9418523424c2576e698324d319b1e7e27c94ab980fcc95e0e85241222b91",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2895,5 +2895,5 @@
       ]
     }
   ],
-  "manifest_sha256": "4062fc0c813a1cbe05874f9394ac6bfee29c1f475fbffe25c179191a903ae18e"
+  "manifest_sha256": "637c6ebff0cf74ca1b0fac0d9afab1a5e3e8db51b31a6b4b90295e4715c51842"
 }
