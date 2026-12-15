@@ -15,12 +15,7 @@ import { rpcCall } from '@/lib/supabaseExtended';
 export const CARTEIRA_AUSENTE = 'carteira_ausente';
 
 export type LancamentoTipo =
-  | 'cota_mensal'
-  | 'consumo'
-  | 'pedido_extra'
-  | 'ajuste_manual'
-  | 'venda_credito'
-  | 'estorno';
+  'cota_mensal' | 'consumo' | 'pedido_extra' | 'ajuste_manual' | 'venda_credito' | 'estorno';
 
 export interface CreditoLancamento {
   tipo: LancamentoTipo;

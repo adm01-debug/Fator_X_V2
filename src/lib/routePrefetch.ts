@@ -111,9 +111,11 @@ export function prefetchIdleRoutes(): void {
   idleScheduled = true;
 
   const schedule =
-    (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
-      .requestIdleCallback ??
-    ((cb: () => void) => window.setTimeout(cb, 1500));
+    (
+      window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      }
+    ).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
 
   schedule(
     () => {

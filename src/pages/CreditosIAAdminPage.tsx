@@ -5,16 +5,16 @@
  * motivo obrigatorio, e o historico fica visivel. A cota efetiva de cada pessoa
  * e excecao por pessoa > cota do cargo > cota padrao.
  */
-import { useEffect, useMemo, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Check, Coins, Info, Loader2, Save, TriangleAlert, X } from "lucide-react";
-import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Check, Coins, Info, Loader2, Save, TriangleAlert, X } from 'lucide-react';
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import {
   Table,
   TableBody,
@@ -22,30 +22,33 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   creditosIAService,
   CARTEIRA_AUSENTE,
   type CreditoRegra,
-} from "@/services/creditosIAService";
+} from '@/services/creditosIAService';
 
 type Par = { chave: string; valor: string };
 
 function fmt(n: number | null | undefined): string {
-  return Number(n ?? 0).toLocaleString("pt-BR");
+  return Number(n ?? 0).toLocaleString('pt-BR');
 }
 
 function fmtData(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("pt-BR");
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR');
 }
 
 function pares(map: Record<string, number> | undefined): Par[] {
-  const entradas = Object.entries(map ?? {}).map(([chave, valor]) => ({ chave, valor: String(valor) }));
-  return entradas.length > 0 ? entradas : [{ chave: "", valor: "" }];
+  const entradas = Object.entries(map ?? {}).map(([chave, valor]) => ({
+    chave,
+    valor: String(valor),
+  }));
+  return entradas.length > 0 ? entradas : [{ chave: '', valor: '' }];
 }
 
 function paraMapa(pares: Par[]): Record<string, number> {
@@ -60,26 +63,26 @@ function paraMapa(pares: Par[]): Record<string, number> {
 
 const CAMPOS_VAZIOS = {
   carteira_ativa: false,
-  cota_mensal_padrao_tokens: "",
-  venda_x_reais: "",
-  venda_closer_tokens: "",
-  venda_sdr_tokens: "",
-  provedor: "",
-  modelo: "",
-  teto_acumulo_tokens: "",
+  cota_mensal_padrao_tokens: '',
+  venda_x_reais: '',
+  venda_closer_tokens: '',
+  venda_sdr_tokens: '',
+  provedor: '',
+  modelo: '',
+  teto_acumulo_tokens: '',
 };
 
 export default function CreditosIAAdminPage() {
   const qc = useQueryClient();
   const [campos, setCampos] = useState(CAMPOS_VAZIOS);
   const [cotasCargo, setCotasCargo] = useState<Par[]>(pares({}));
-  const [motivo, setMotivo] = useState("");
+  const [motivo, setMotivo] = useState('');
   const [excecaoAberta, setExcecaoAberta] = useState<string | null>(null);
-  const [excecaoTokens, setExcecaoTokens] = useState("");
+  const [excecaoTokens, setExcecaoTokens] = useState('');
   const [decisaoMotivo, setDecisaoMotivo] = useState<Record<string, string>>({});
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["creditos-ia-painel"],
+    queryKey: ['creditos-ia-painel'],
     queryFn: () => creditosIAService.painelAdmin(),
     retry: false,
   });
@@ -94,9 +97,10 @@ export default function CreditosIAAdminPage() {
       venda_x_reais: String(regra.venda_x_reais ?? 0),
       venda_closer_tokens: String(regra.venda_closer_tokens ?? 0),
       venda_sdr_tokens: String(regra.venda_sdr_tokens ?? 0),
-      provedor: regra.provedor ?? "",
-      modelo: regra.modelo ?? "",
-      teto_acumulo_tokens: regra.teto_acumulo_tokens === null ? "" : String(regra.teto_acumulo_tokens),
+      provedor: regra.provedor ?? '',
+      modelo: regra.modelo ?? '',
+      teto_acumulo_tokens:
+        regra.teto_acumulo_tokens === null ? '' : String(regra.teto_acumulo_tokens),
     });
     setCotasCargo(pares(regra.cota_por_cargo));
   }, [regra]);
@@ -104,10 +108,10 @@ export default function CreditosIAAdminPage() {
   const salvar = useMutation({
     mutationFn: (payload: Record<string, unknown>) => creditosIAService.salvarRegra(payload),
     onSuccess: () => {
-      toast.success("Regra salva");
-      setMotivo("");
-      qc.invalidateQueries({ queryKey: ["creditos-ia-painel"] });
-      qc.invalidateQueries({ queryKey: ["creditos-ia-meus"] });
+      toast.success('Regra salva');
+      setMotivo('');
+      qc.invalidateQueries({ queryKey: ['creditos-ia-painel'] });
+      qc.invalidateQueries({ queryKey: ['creditos-ia-meus'] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -116,21 +120,23 @@ export default function CreditosIAAdminPage() {
     mutationFn: (v: { id: string; aprovar: boolean }) =>
       creditosIAService.decidirPedido(v.id, v.aprovar, decisaoMotivo[v.id] ?? undefined),
     onSuccess: () => {
-      toast.success("Pedido decidido");
-      qc.invalidateQueries({ queryKey: ["creditos-ia-painel"] });
-      qc.invalidateQueries({ queryKey: ["creditos-ia-meus"] });
+      toast.success('Pedido decidido');
+      qc.invalidateQueries({ queryKey: ['creditos-ia-painel'] });
+      qc.invalidateQueries({ queryKey: ['creditos-ia-meus'] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const excecoes = useMemo(() => regra?.excecoes ?? {}, [regra]);
-  const pedidosPendentes = (data?.pedidos ?? []).filter((p) => p.situacao === "pendente");
-  const pedidosDecididos = (data?.pedidos ?? []).filter((p) => p.situacao === "aprovado" || p.situacao === "negado");
+  const pedidosPendentes = (data?.pedidos ?? []).filter((p) => p.situacao === 'pendente');
+  const pedidosDecididos = (data?.pedidos ?? []).filter(
+    (p) => p.situacao === 'aprovado' || p.situacao === 'negado',
+  );
   const indisponivel = error instanceof Error && error.message === CARTEIRA_AUSENTE;
 
   function montarRegra(extra?: Record<string, unknown>): Record<string, unknown> | null {
     if (motivo.trim().length < 3) {
-      toast.error("Descreva o motivo da mudança (vai para o histórico).");
+      toast.error('Descreva o motivo da mudança (vai para o histórico).');
       return null;
     }
     return {
@@ -152,15 +158,17 @@ export default function CreditosIAAdminPage() {
   function salvarExcecao(dpColaboradorId: string) {
     const tokens = Number(excecaoTokens);
     if (!(tokens > 0)) {
-      toast.error("Informe uma cota em tokens maior que zero.");
+      toast.error('Informe uma cota em tokens maior que zero.');
       return;
     }
-    const payload = montarRegra({ excecoes: { ...excecoes, [dpColaboradorId]: Math.trunc(tokens) } });
+    const payload = montarRegra({
+      excecoes: { ...excecoes, [dpColaboradorId]: Math.trunc(tokens) },
+    });
     if (payload) {
       salvar.mutate(payload, {
         onSuccess: () => {
           setExcecaoAberta(null);
-          setExcecaoTokens("");
+          setExcecaoTokens('');
         },
       });
     }
@@ -173,10 +181,12 @@ export default function CreditosIAAdminPage() {
           <Coins className="h-7 w-7 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Créditos de IA por cargo</h1>
+          <h1 className="text-2xl font-heading font-bold text-foreground">
+            Créditos de IA por cargo
+          </h1>
           <p className="text-body-sm text-muted-foreground">
-            Cotas pessoais em tokens, validade, crédito por venda e pedidos extras. O colaborador e o cargo vêm do
-            Departamento Pessoal.
+            Cotas pessoais em tokens, validade, crédito por venda e pedidos extras. O colaborador e
+            o cargo vêm do Departamento Pessoal.
           </p>
         </div>
       </div>
@@ -186,8 +196,8 @@ export default function CreditosIAAdminPage() {
       {indisponivel && (
         <Card>
           <CardContent className="flex items-center gap-3 py-8 text-body-sm text-muted-foreground">
-            <Info className="h-5 w-5" />
-            A carteira de créditos ainda não foi instalada no banco. Aplique a migration
+            <Info className="h-5 w-5" />A carteira de créditos ainda não foi instalada no banco.
+            Aplique a migration
             <code className="mx-1 rounded bg-muted px-1">20261215234500_ia_creditos_carteira</code>
             para liberar esta tela.
           </CardContent>
@@ -198,7 +208,7 @@ export default function CreditosIAAdminPage() {
         <Card className="border-destructive/40">
           <CardContent className="flex items-center gap-3 py-8 text-body-sm text-destructive">
             <TriangleAlert className="h-5 w-5" />
-            {error instanceof Error ? error.message : "Falha ao carregar o painel."}
+            {error instanceof Error ? error.message : 'Falha ao carregar o painel.'}
           </CardContent>
         </Card>
       )}
@@ -209,7 +219,8 @@ export default function CreditosIAAdminPage() {
             <CardHeader>
               <CardTitle className="text-title-sm">Regra vigente</CardTitle>
               <CardDescription>
-                Vigente desde {fmtData(regra?.criado_em)}. Salvar cria uma nova versão — o histórico nunca é apagado.
+                Vigente desde {fmtData(regra?.criado_em)}. Salvar cria uma nova versão — o histórico
+                nunca é apagado.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -234,7 +245,9 @@ export default function CreditosIAAdminPage() {
                     type="number"
                     min={0}
                     value={campos.cota_mensal_padrao_tokens}
-                    onChange={(e) => setCampos({ ...campos, cota_mensal_padrao_tokens: e.target.value })}
+                    onChange={(e) =>
+                      setCampos({ ...campos, cota_mensal_padrao_tokens: e.target.value })
+                    }
                   />
                 </div>
                 <div className="space-y-2">
@@ -312,7 +325,7 @@ export default function CreditosIAAdminPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setCotasCargo([...cotasCargo, { chave: "", valor: "" }])}
+                    onClick={() => setCotasCargo([...cotasCargo, { chave: '', valor: '' }])}
                   >
                     Adicionar cargo
                   </Button>
@@ -370,7 +383,11 @@ export default function CreditosIAAdminPage() {
                 }}
                 disabled={salvar.isPending}
               >
-                {salvar.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                {salvar.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="mr-2 h-4 w-4" />
+                )}
                 Salvar nova versão da regra
               </Button>
             </CardContent>
@@ -386,8 +403,8 @@ export default function CreditosIAAdminPage() {
             <CardContent>
               {(data.colaboradores ?? []).length === 0 ? (
                 <p className="py-6 text-center text-body-sm text-muted-foreground">
-                  Nenhum colaborador sincronizado ainda. O vínculo nasce do evento <code>colaborador.criado</code> do
-                  Departamento Pessoal.
+                  Nenhum colaborador sincronizado ainda. O vínculo nasce do evento{' '}
+                  <code>colaborador.criado</code> do Departamento Pessoal.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -408,15 +425,23 @@ export default function CreditosIAAdminPage() {
                         <TableRow key={c.dp_colaborador_id}>
                           <TableCell className="text-body-sm">
                             {c.email ?? c.dp_colaborador_id}
-                            {!c.ativo && <Badge variant="outline" className="ml-2">inativo</Badge>}
+                            {!c.ativo && (
+                              <Badge variant="outline" className="ml-2">
+                                inativo
+                              </Badge>
+                            )}
                           </TableCell>
-                          <TableCell className="text-body-sm">{c.cargo ?? "—"}</TableCell>
+                          <TableCell className="text-body-sm">{c.cargo ?? '—'}</TableCell>
                           <TableCell className="text-right text-body-sm">{fmt(c.cota)}</TableCell>
-                          <TableCell className="text-right text-body-sm font-medium">{fmt(c.saldo)}</TableCell>
-                          <TableCell className="text-right text-body-sm">{fmt(c.gasto_mes)}</TableCell>
+                          <TableCell className="text-right text-body-sm font-medium">
+                            {fmt(c.saldo)}
+                          </TableCell>
+                          <TableCell className="text-right text-body-sm">
+                            {fmt(c.gasto_mes)}
+                          </TableCell>
                           <TableCell>
-                            <Badge variant={c.vinculado ? "secondary" : "outline"}>
-                              {c.vinculado ? "com login" : "sem login"}
+                            <Badge variant={c.vinculado ? 'secondary' : 'outline'}>
+                              {c.vinculado ? 'com login' : 'sem login'}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
@@ -444,7 +469,7 @@ export default function CreditosIAAdminPage() {
                                   variant="ghost"
                                   onClick={() => {
                                     setExcecaoAberta(null);
-                                    setExcecaoTokens("");
+                                    setExcecaoTokens('');
                                   }}
                                   aria-label="Cancelar"
                                 >
@@ -457,10 +482,12 @@ export default function CreditosIAAdminPage() {
                                 variant="outline"
                                 onClick={() => {
                                   setExcecaoAberta(c.dp_colaborador_id);
-                                  setExcecaoTokens(String(excecoes[c.dp_colaborador_id] ?? ""));
+                                  setExcecaoTokens(String(excecoes[c.dp_colaborador_id] ?? ''));
                                 }}
                               >
-                                {excecoes[c.dp_colaborador_id] ? `Exceção: ${fmt(excecoes[c.dp_colaborador_id])}` : "Definir"}
+                                {excecoes[c.dp_colaborador_id]
+                                  ? `Exceção: ${fmt(excecoes[c.dp_colaborador_id])}`
+                                  : 'Definir'}
                               </Button>
                             )}
                           </TableCell>
@@ -477,12 +504,15 @@ export default function CreditosIAAdminPage() {
             <CardHeader>
               <CardTitle className="text-title-sm">Pedidos de crédito extra</CardTitle>
               <CardDescription>
-                {pedidosPendentes.length} pendente(s). A aprovação soma os tokens ao saldo imediatamente.
+                {pedidosPendentes.length} pendente(s). A aprovação soma os tokens ao saldo
+                imediatamente.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {pedidosPendentes.length === 0 && pedidosDecididos.length === 0 && (
-                <p className="py-6 text-center text-body-sm text-muted-foreground">Nenhum pedido registrado.</p>
+                <p className="py-6 text-center text-body-sm text-muted-foreground">
+                  Nenhum pedido registrado.
+                </p>
               )}
               {pedidosPendentes.map((p) => (
                 <div key={p.id ?? p.criado_em} className="space-y-3 rounded-lg border p-4">
@@ -492,7 +522,7 @@ export default function CreditosIAAdminPage() {
                         {p.email ?? p.dp_colaborador_id} pediu {fmt(p.tokens)} tokens
                       </p>
                       <p className="text-meta text-muted-foreground">
-                        {fmtData(p.criado_em)} · {p.motivo ?? "sem motivo informado"}
+                        {fmtData(p.criado_em)} · {p.motivo ?? 'sem motivo informado'}
                       </p>
                     </div>
                     <div className="flex gap-2">
@@ -517,8 +547,10 @@ export default function CreditosIAAdminPage() {
                   </div>
                   <Input
                     placeholder="Motivo da decisão (opcional, fica registrado)"
-                    value={decisaoMotivo[p.id ?? ""] ?? ""}
-                    onChange={(e) => setDecisaoMotivo({ ...decisaoMotivo, [p.id ?? ""]: e.target.value })}
+                    value={decisaoMotivo[p.id ?? ''] ?? ''}
+                    onChange={(e) =>
+                      setDecisaoMotivo({ ...decisaoMotivo, [p.id ?? '']: e.target.value })
+                    }
                   />
                 </div>
               ))}
@@ -526,15 +558,20 @@ export default function CreditosIAAdminPage() {
                 <div className="space-y-2 pt-2">
                   <p className="text-meta font-medium text-muted-foreground">Já decididos</p>
                   {pedidosDecididos.slice(0, 10).map((p) => (
-                    <div key={p.id ?? p.criado_em} className="flex items-center justify-between border-b py-2 last:border-b-0">
+                    <div
+                      key={p.id ?? p.criado_em}
+                      className="flex items-center justify-between border-b py-2 last:border-b-0"
+                    >
                       <span className="text-body-sm">
                         {p.email ?? p.dp_colaborador_id} · {fmt(p.tokens)} tokens
                       </span>
                       <div className="flex items-center gap-2">
-                        <Badge variant={p.situacao === "aprovado" ? "secondary" : "destructive"}>
-                          {p.situacao === "aprovado" ? "aprovado" : "negado"}
+                        <Badge variant={p.situacao === 'aprovado' ? 'secondary' : 'destructive'}>
+                          {p.situacao === 'aprovado' ? 'aprovado' : 'negado'}
                         </Badge>
-                        <span className="text-meta text-muted-foreground">{fmtData(p.decidido_em)}</span>
+                        <span className="text-meta text-muted-foreground">
+                          {fmtData(p.decidido_em)}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -546,24 +583,33 @@ export default function CreditosIAAdminPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-title-sm">Histórico de regras</CardTitle>
-              <CardDescription>Últimas 20 versões, da mais recente para a mais antiga.</CardDescription>
+              <CardDescription>
+                Últimas 20 versões, da mais recente para a mais antiga.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {(data.historico_regras ?? []).length === 0 ? (
-                <p className="py-6 text-center text-body-sm text-muted-foreground">Sem histórico.</p>
+                <p className="py-6 text-center text-body-sm text-muted-foreground">
+                  Sem histórico.
+                </p>
               ) : (
                 <div className="space-y-2">
                   {data.historico_regras.map((r) => (
-                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0">
+                    <div
+                      key={r.id}
+                      className="flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0"
+                    >
                       <div>
                         <p className="text-body-sm">
-                          Cota padrão {fmt(r.cota_mensal_padrao_tokens)} · closer {fmt(r.venda_closer_tokens)} · sdr{" "}
-                          {fmt(r.venda_sdr_tokens)}
+                          Cota padrão {fmt(r.cota_mensal_padrao_tokens)} · closer{' '}
+                          {fmt(r.venda_closer_tokens)} · sdr {fmt(r.venda_sdr_tokens)}
                         </p>
-                        <p className="text-meta text-muted-foreground">{r.motivo ?? "sem motivo"} · {fmtData(r.criado_em)}</p>
+                        <p className="text-meta text-muted-foreground">
+                          {r.motivo ?? 'sem motivo'} · {fmtData(r.criado_em)}
+                        </p>
                       </div>
-                      <Badge variant={r.carteira_ativa ? "secondary" : "outline"}>
-                        {r.carteira_ativa ? "ativa" : "desligada"}
+                      <Badge variant={r.carteira_ativa ? 'secondary' : 'outline'}>
+                        {r.carteira_ativa ? 'ativa' : 'desligada'}
                       </Badge>
                     </div>
                   ))}

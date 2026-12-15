@@ -5,16 +5,16 @@
  * com o Departamento Pessoal, a tela explica o porque em vez de mostrar zeros
  * enganosos — sem vinculo nao existe cota a aplicar e a IA segue liberada.
  */
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Coins, Info, Loader2, Plus, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
-import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Coins, Info, Loader2, Plus, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import {
   Table,
   TableBody,
@@ -22,37 +22,44 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
-import { creditosIAService, CARTEIRA_AUSENTE, type CreditoLancamento } from "@/services/creditosIAService";
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  creditosIAService,
+  CARTEIRA_AUSENTE,
+  type CreditoLancamento,
+} from '@/services/creditosIAService';
 
-const TIPO_LABEL: Record<CreditoLancamento["tipo"], { text: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  cota_mensal: { text: "Cota mensal", variant: "secondary" },
-  consumo: { text: "Consumo", variant: "outline" },
-  pedido_extra: { text: "Pedido extra", variant: "secondary" },
-  ajuste_manual: { text: "Ajuste manual", variant: "secondary" },
-  venda_credito: { text: "Crédito de venda", variant: "secondary" },
-  estorno: { text: "Estorno", variant: "destructive" },
+const TIPO_LABEL: Record<
+  CreditoLancamento['tipo'],
+  { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
+> = {
+  cota_mensal: { text: 'Cota mensal', variant: 'secondary' },
+  consumo: { text: 'Consumo', variant: 'outline' },
+  pedido_extra: { text: 'Pedido extra', variant: 'secondary' },
+  ajuste_manual: { text: 'Ajuste manual', variant: 'secondary' },
+  venda_credito: { text: 'Crédito de venda', variant: 'secondary' },
+  estorno: { text: 'Estorno', variant: 'destructive' },
 };
 
 function fmt(n: number | null | undefined): string {
-  return Number(n ?? 0).toLocaleString("pt-BR");
+  return Number(n ?? 0).toLocaleString('pt-BR');
 }
 
 function fmtData(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("pt-BR");
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR');
 }
 
 export default function CreditosIAMeusPage() {
   const qc = useQueryClient();
-  const [pedidoTokens, setPedidoTokens] = useState("");
-  const [pedidoMotivo, setPedidoMotivo] = useState("");
+  const [pedidoTokens, setPedidoTokens] = useState('');
+  const [pedidoMotivo, setPedidoMotivo] = useState('');
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["creditos-ia-meus"],
+    queryKey: ['creditos-ia-meus'],
     queryFn: () => creditosIAService.meuPainel(),
     refetchInterval: 60_000,
     retry: false,
@@ -61,10 +68,10 @@ export default function CreditosIAMeusPage() {
   const pedidoMutation = useMutation({
     mutationFn: () => creditosIAService.pedirExtra(Number(pedidoTokens), pedidoMotivo.trim()),
     onSuccess: () => {
-      toast.success("Pedido enviado ao Coordenador de TI");
-      setPedidoTokens("");
-      setPedidoMotivo("");
-      qc.invalidateQueries({ queryKey: ["creditos-ia-meus"] });
+      toast.success('Pedido enviado ao Coordenador de TI');
+      setPedidoTokens('');
+      setPedidoMotivo('');
+      qc.invalidateQueries({ queryKey: ['creditos-ia-meus'] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -87,12 +94,13 @@ export default function CreditosIAMeusPage() {
           <div>
             <h1 className="text-2xl font-heading font-bold text-foreground">Meus créditos de IA</h1>
             <p className="text-body-sm text-muted-foreground">
-              Saldo pessoal em tokens, consumo do mês e histórico. Renovação automática no primeiro dia do mês.
+              Saldo pessoal em tokens, consumo do mês e histórico. Renovação automática no primeiro
+              dia do mês.
             </p>
           </div>
         </div>
         <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
           Atualizar
         </Button>
       </div>
@@ -108,8 +116,8 @@ export default function CreditosIAMeusPage() {
       {indisponivel && (
         <Card>
           <CardContent className="flex items-center gap-3 py-8 text-body-sm text-muted-foreground">
-            <Info className="h-5 w-5" />
-            A carteira de créditos ainda não foi instalada neste ambiente. Enquanto isso, o uso de IA segue liberado.
+            <Info className="h-5 w-5" />A carteira de créditos ainda não foi instalada neste
+            ambiente. Enquanto isso, o uso de IA segue liberado.
           </CardContent>
         </Card>
       )}
@@ -118,7 +126,7 @@ export default function CreditosIAMeusPage() {
         <Card className="border-destructive/40">
           <CardContent className="flex items-center gap-3 py-8 text-body-sm text-destructive">
             <TriangleAlert className="h-5 w-5" />
-            {error instanceof Error ? error.message : "Falha ao carregar a carteira."}
+            {error instanceof Error ? error.message : 'Falha ao carregar a carteira.'}
           </CardContent>
         </Card>
       )}
@@ -128,9 +136,10 @@ export default function CreditosIAMeusPage() {
           <CardHeader>
             <CardTitle className="text-title-sm">Sem vínculo com o Departamento Pessoal</CardTitle>
             <CardDescription>
-              A carteira é pessoal e por cargo, então precisa do seu cadastro no DP para calcular a cota. Sem vínculo
-              não há limite a aplicar — o uso de IA continua liberado. Se você é colaborador da Promo Brindes, peça ao
-              Coordenador de TI para vincular o seu e-mail corporativo.
+              A carteira é pessoal e por cargo, então precisa do seu cadastro no DP para calcular a
+              cota. Sem vínculo não há limite a aplicar — o uso de IA continua liberado. Se você é
+              colaborador da Promo Brindes, peça ao Coordenador de TI para vincular o seu e-mail
+              corporativo.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -148,7 +157,9 @@ export default function CreditosIAMeusPage() {
                   <span className="text-3xl font-bold text-success">{fmt(data.saldo_tokens)}</span>
                   <span className="text-body-sm text-muted-foreground">tokens</span>
                 </div>
-                <p className="text-meta text-muted-foreground mt-1">Acumula entre meses até o teto da regra.</p>
+                <p className="text-meta text-muted-foreground mt-1">
+                  Acumula entre meses até o teto da regra.
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -161,7 +172,9 @@ export default function CreditosIAMeusPage() {
                   <span className="text-body-sm text-muted-foreground">/ {fmt(cota)}</span>
                 </div>
                 <Progress value={usoPct} className="h-2" />
-                <p className="text-meta text-muted-foreground">{usoPct.toFixed(1)}% da cota mensal</p>
+                <p className="text-meta text-muted-foreground">
+                  {usoPct.toFixed(1)}% da cota mensal
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -169,12 +182,12 @@ export default function CreditosIAMeusPage() {
                 <CardTitle className="text-body-sm font-medium">Renovação</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1">
-                <span className="text-2xl font-bold">{data.renovacao_em ?? "—"}</span>
+                <span className="text-2xl font-bold">{data.renovacao_em ?? '—'}</span>
                 <p className="text-meta text-muted-foreground">
-                  Cargo: {data.cargo ?? "não informado"} · {data.email_corporativo ?? "sem e-mail"}
+                  Cargo: {data.cargo ?? 'não informado'} · {data.email_corporativo ?? 'sem e-mail'}
                 </p>
                 <p className="text-meta text-muted-foreground">
-                  Modelo: {data.modelo ?? "padrão"} {data.provedor ? `(${data.provedor})` : ""}
+                  Modelo: {data.modelo ?? 'padrão'} {data.provedor ? `(${data.provedor})` : ''}
                 </p>
               </CardContent>
             </Card>
@@ -182,8 +195,8 @@ export default function CreditosIAMeusPage() {
 
           {!data.carteira_ativa && (
             <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3 text-body-sm text-warning">
-              <Info className="h-4 w-4 mt-0.5" />
-              A carteira está desligada pelo Coordenador de TI: o saldo é registrado, mas não bloqueia o uso de IA.
+              <Info className="h-4 w-4 mt-0.5" />A carteira está desligada pelo Coordenador de TI: o
+              saldo é registrado, mas não bloqueia o uso de IA.
             </div>
           )}
 
@@ -191,7 +204,9 @@ export default function CreditosIAMeusPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-title-sm">Consumo por sistema</CardTitle>
-                <CardDescription>Tokens gastos neste mês, por sistema que chamou a IA.</CardDescription>
+                <CardDescription>
+                  Tokens gastos neste mês, por sistema que chamou a IA.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 {porSistema.length === 0 ? (
@@ -201,7 +216,10 @@ export default function CreditosIAMeusPage() {
                 ) : (
                   <div className="space-y-2">
                     {porSistema.map(([sistema, total]) => (
-                      <div key={sistema} className="flex items-center justify-between border-b last:border-b-0 py-2">
+                      <div
+                        key={sistema}
+                        className="flex items-center justify-between border-b last:border-b-0 py-2"
+                      >
                         <span className="text-body-sm">{sistema}</span>
                         <span className="text-body-sm font-medium">{fmt(total)} tokens</span>
                       </div>
@@ -266,11 +284,15 @@ export default function CreditosIAMeusPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-title-sm">Extrato</CardTitle>
-              <CardDescription>Últimos 50 lançamentos. O razão é append-only: nada é editado nem apagado.</CardDescription>
+              <CardDescription>
+                Últimos 50 lançamentos. O razão é append-only: nada é editado nem apagado.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {extrato.length === 0 ? (
-                <p className="py-6 text-center text-body-sm text-muted-foreground">Sem lançamentos ainda.</p>
+                <p className="py-6 text-center text-body-sm text-muted-foreground">
+                  Sem lançamentos ainda.
+                </p>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
@@ -286,7 +308,10 @@ export default function CreditosIAMeusPage() {
                     </TableHeader>
                     <TableBody>
                       {extrato.map((lanc, i) => {
-                        const meta = TIPO_LABEL[lanc.tipo] ?? { text: lanc.tipo, variant: "outline" as const };
+                        const meta = TIPO_LABEL[lanc.tipo] ?? {
+                          text: lanc.tipo,
+                          variant: 'outline' as const,
+                        };
                         return (
                           <TableRow key={`${lanc.quando}-${i}`}>
                             <TableCell className="text-body-sm">{fmtData(lanc.quando)}</TableCell>
@@ -294,14 +319,14 @@ export default function CreditosIAMeusPage() {
                               <Badge variant={meta.variant}>{meta.text}</Badge>
                             </TableCell>
                             <TableCell
-                              className={`text-right font-medium ${lanc.tokens < 0 ? "text-destructive" : "text-success"}`}
+                              className={`text-right font-medium ${lanc.tokens < 0 ? 'text-destructive' : 'text-success'}`}
                             >
-                              {lanc.tokens > 0 ? "+" : ""}
+                              {lanc.tokens > 0 ? '+' : ''}
                               {fmt(lanc.tokens)}
                             </TableCell>
-                            <TableCell className="text-body-sm">{lanc.sistema ?? "—"}</TableCell>
-                            <TableCell className="text-body-sm">{lanc.funcao ?? "—"}</TableCell>
-                            <TableCell className="text-body-sm">{lanc.modelo ?? "—"}</TableCell>
+                            <TableCell className="text-body-sm">{lanc.sistema ?? '—'}</TableCell>
+                            <TableCell className="text-body-sm">{lanc.funcao ?? '—'}</TableCell>
+                            <TableCell className="text-body-sm">{lanc.modelo ?? '—'}</TableCell>
                           </TableRow>
                         );
                       })}
