@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8657f66d344bf88eafa1b41fdb910cc320d55beb` (2026-12-15T05:53:06Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9215e1c9d085a01a3b96a968154539a9d27aceaa` (2026-12-15T08:32:47Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -438,7 +438,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17779 nós · 44922 arestas · 1513 comunidades · grafo do commit `8657f66d`
+- 17779 nós · 44922 arestas · 1513 comunidades · grafo do commit `9215e1c9`
 - comunidades maiores: input.tsx (346), App.tsx (297), react (294), vitest (260), card.tsx (247), getCorsHeaders (228), ref_node_fs (179), externalClient.ts (178), ref_node_url (150), cn (136), constantTimeEqual (134), AgentBuilder.tsx (123)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-15 `9215e1c` chore: inventario do estado real [auto] (#531)
 - 2026-12-15 `8657f66` feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)
 - 2026-12-15 `8861d48` docs(auditoria): reconferência planejado × implementado de 14/12 (#491)
 - 2026-12-14 `dcaae23` fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `bd62986` infra(ci): pular E2E quando a PR so toca documentacao (#469)
 - 2026-12-13 `4e991b5` fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)
 - 2026-12-13 `9480565` docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)
-- 2026-12-13 `fca9e0d` fix(rbac): propagar erro de consulta em getUserPermissions (#474)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
