@@ -8,7 +8,17 @@ export const DATAHUB_WRITE_LOCKED_ENTITIES: Record<string, string> = {
   fornecedor: 'Singu',
   transportadora: 'Singu',
   produto: 'Promo Gifts',
+  colaborador: 'Departamento Pessoal',
+  conversa_whatsapp: 'Zapp',
 };
+
+/**
+ * Exclusão física não existe no DataHub, para nenhuma entidade — inclusive as que
+ * o Fator X é dono. Separado da trava de escrita porque aqui não há exceção: quem
+ * apaga um registro é o sistema dono do dado, nunca o DataHub.
+ */
+export const DATAHUB_DELETE_MESSAGE =
+  'O DataHub não exclui registros: a exclusão é feita no sistema dono do dado.';
 
 export function datahubWriteLockOwner(entityId: string | null | undefined): string | null {
   if (!entityId) return null;
