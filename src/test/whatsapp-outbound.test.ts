@@ -28,7 +28,9 @@ import {
   sendWhatsAppImage,
   sendWhatsAppDocument,
   sendWhatsAppTemplate,
+  sendWhatsAppToGroup,
 } from '@/services/whatsappOutboundService';
+import { classifyWhatsAppTarget, isGroupJid } from '@/lib/whatsappTarget';
 
 beforeEach(() => {
   mockInvoke.mockReset();
@@ -118,5 +120,27 @@ describe('whatsappOutboundService — sendWhatsAppMessage', () => {
     const result = await sendWhatsAppMessage({ to: '+55119', text: 'x' });
     expect(result.ok).toBe(false);
     expect(result.error).toContain('network down');
+  });
+});
+
+describe('destino de mensagem — contato x grupo de trabalho', () => {
+  it('classifica telefone e JID de grupo do Zapp', () => {
+    expect(classifyWhatsAppTarget('+5511999999999')).toBe('direct');
+    expect(classifyWhatsAppTarget('5511999999999-1234567890@g.us')).toBe('group');
+    expect(classifyWhatsAppTarget('5511999999999@s.whatsapp.net')).toBe('direct');
+    expect(isGroupJid('120363042123456789@g.us')).toBe(true);
+    expect(isGroupJid('+5511999999999')).toBe(false);
+  });
+
+  it('envia ao grupo de trabalho passando o JID cru para a edge', async () => {
+    mockInvoke.mockResolvedValue({
+      data: { ok: true, provider: 'evolution', message_id: 'evo-group-1' },
+      error: null,
+    });
+    const result = await sendWhatsAppToGroup('5511999999999-1234567890@g.us', 'reuniao as 9h');
+    expect(result.ok).toBe(true);
+    expect(mockInvoke).toHaveBeenCalledWith('whatsapp-outbound', {
+      body: { to: '5511999999999-1234567890@g.us', text: 'reuniao as 9h' },
+    });
   });
 });
