@@ -180,20 +180,29 @@ export function criarHandlerRecebedor(opts: {
 // -----------------------------------------------------------------------------
 // Sobre o supabase-js do sistema (service_role, só na edge)
 // -----------------------------------------------------------------------------
+export interface ErroRpc {
+  message: string;
+  code?: string;
+}
+
+export interface RespostaRpc<T = unknown> {
+  data: T | null;
+  error: ErroRpc | null;
+}
+
 export interface ClienteRpcEventos {
-  // deno-lint-ignore no-explicit-any
-  rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: any }>;
+  rpc<T = unknown>(fn: string, args: Record<string, unknown>): PromiseLike<RespostaRpc<T>>;
 }
 
 export function criarFilaSupabase(cliente: ClienteRpcEventos): FilaDeSaida {
   return {
     async reservarLote(limite) {
-      const { data, error } = await cliente.rpc('eventos_reservar_lote', { p_limite: limite });
+      const { data, error } = await cliente.rpc<EntregaReservada[]>('eventos_reservar_lote', { p_limite: limite });
       if (error) throw error;
       return (data ?? []) as EntregaReservada[];
     },
     async finalizar(evento_id, destino, ok, erro) {
-      const { data, error } = await cliente.rpc('eventos_finalizar', {
+      const { data, error } = await cliente.rpc<string>('eventos_finalizar', {
         p_evento_id: evento_id, p_destino: destino, p_ok: ok, p_erro: erro,
       });
       if (error) throw error;
@@ -205,7 +214,7 @@ export function criarFilaSupabase(cliente: ClienteRpcEventos): FilaDeSaida {
 export function criarCaixaSupabase(cliente: ClienteRpcEventos): CaixaDeEntrada {
   return {
     async receber(e) {
-      const { data, error } = await cliente.rpc('eventos_receber', {
+      const { data, error } = await cliente.rpc<boolean>('eventos_receber', {
         p_evento_id: e.evento_id, p_tipo: e.tipo, p_origem: e.origem,
         p_ocorrido_em: e.ocorrido_em ?? null, p_ids: e.ids, p_dados: e.dados,
       });
