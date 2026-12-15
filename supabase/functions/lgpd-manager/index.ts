@@ -12,6 +12,7 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const LGPDInput = z.object({
   action: z.enum([
@@ -33,7 +34,7 @@ const LGPDInput = z.object({
   legal_basis: z.string().optional(),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('lgpd-manager', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -344,4 +345,4 @@ serve(async (req) => {
     console.error('[lgpd-manager]', error);
     return errorResponse(req, 'Erro interno no gerenciador LGPD.', 500);
   }
-});
+}));

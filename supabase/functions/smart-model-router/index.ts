@@ -26,6 +26,7 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { FALLBACK_PRICE_PER_1M, aiCostUsd } from "../_shared/ai-provider.ts";
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const RouteInput = z.object({
@@ -152,7 +153,7 @@ function estimateCost(id: string, queryTokens: number): number {
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('smart-model-router', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -197,4 +198,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));
