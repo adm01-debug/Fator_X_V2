@@ -2295,8 +2295,6 @@ export default function SLODashboard() {
                         </button>
                       );
                     })}
-<<<<<<< HEAD
-=======
                     {/* Falhas por ferramenta: agora vem medida de verdade
                       (`get_tool_failure_summary` sobre `agent_traces.event =
                       'tool.call'`). Sem instrumentacao na janela mostramos isso
@@ -2323,7 +2321,6 @@ export default function SLODashboard() {
                         ? `Tool failures · ${toolFailures.falhas}/${toolFailures.chamadas} (${toolFailures.taxa_erro_pct}%)`
                         : 'Tool failures · sem instrumentação na janela'}
                     </span>
->>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
                     {/* Reset — só aparece quando algo está fora do default
                       (todos os modos ativos), evitando ruído visual quando
                       já está no estado padrão. */}

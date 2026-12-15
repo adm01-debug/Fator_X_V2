@@ -1,10 +1,6 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
-<<<<<<< HEAD
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-=======
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
->>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';
