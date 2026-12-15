@@ -275,8 +275,8 @@
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
-      "bytes": 52279,
-      "sha256": "aa4313811334d377000ed7fb0b545fe62727f3c162db972be1404d6d263c510b"
+      "bytes": 51830,
+      "sha256": "325a3c72e93cb74e2dfd2e10d5b1a1364653b1b5a353a6e6474bd335d6d54ba1"
     },
     {
       "path": "supabase/functions/doc-ocr/index.ts",
@@ -1199,7 +1199,7 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "e214468720af7ee7fbb5736da165e5be2441809423e2944eb20850bed7921f37",
+      "source_sha256": "0ccf59402f1fa70c7527a7945ac693f306f44d1a537de06bd68bffc2630e0191",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ba242d8c1381747e67e93a84b7f40426cb43058e737b4b618947c7d854486d2b"
+  "manifest_sha256": "ee1751015d6710c5c70c13e801777edf3db99c21ea92b2140a228ad8b9464941"
 }

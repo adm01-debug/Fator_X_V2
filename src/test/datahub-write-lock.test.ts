@@ -5,43 +5,59 @@
  * servidor (datahub-query) e na UI; aqui fica o contrato da lista que os dois usam,
  * para que um lado nao saia de sincronia com o outro.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from 'vitest';
 import {
   DATAHUB_WRITE_LOCKED_ENTITIES,
+  DATAHUB_DELETE_MESSAGE,
   datahubWriteLockOwner,
   datahubWriteLockMessage,
   isDatahubWriteLocked,
-} from "@/config/datahub-write-lock";
+} from '@/config/datahub-write-lock';
 
-describe("DataHub nao grava dado de outro sistema", () => {
-  it("trava cliente, fornecedor e transportadora no Singu", () => {
-    expect(datahubWriteLockOwner("cliente")).toBe("Singu");
-    expect(datahubWriteLockOwner("fornecedor")).toBe("Singu");
-    expect(datahubWriteLockOwner("transportadora")).toBe("Singu");
+describe('DataHub nao grava dado de outro sistema', () => {
+  it('trava cliente, fornecedor e transportadora no Singu', () => {
+    expect(datahubWriteLockOwner('cliente')).toBe('Singu');
+    expect(datahubWriteLockOwner('fornecedor')).toBe('Singu');
+    expect(datahubWriteLockOwner('transportadora')).toBe('Singu');
   });
 
-  it("trava produto no Promo Gifts", () => {
-    expect(datahubWriteLockOwner("produto")).toBe("Promo Gifts");
+  it('trava produto no Promo Gifts', () => {
+    expect(datahubWriteLockOwner('produto')).toBe('Promo Gifts');
   });
 
-  it("nao trava as entidades locais do Fator X", () => {
-    expect(isDatahubWriteLocked("colaborador")).toBe(false);
-    expect(isDatahubWriteLocked("conversa_whatsapp")).toBe(false);
+  it('nao trava as entidades locais do Fator X', () => {
     expect(datahubWriteLockOwner(undefined)).toBeNull();
-    expect(datahubWriteLockMessage(undefined)).toBe("");
+    expect(datahubWriteLockMessage(undefined)).toBe('');
   });
 
-  it("explica a trava nomeando o sistema dono", () => {
-    expect(datahubWriteLockMessage("produto")).toContain("Promo Gifts");
-    expect(datahubWriteLockMessage("cliente")).toContain("Singu");
+  it('trava colaborador no Departamento Pessoal e conversa no Zapp', () => {
+    expect(datahubWriteLockOwner('colaborador')).toBe('Departamento Pessoal');
+    expect(datahubWriteLockOwner('conversa_whatsapp')).toBe('Zapp');
+    expect(isDatahubWriteLocked('colaborador')).toBe(true);
+    expect(isDatahubWriteLocked('conversa_whatsapp')).toBe(true);
   });
 
-  it("o espelho do servidor lista exatamente as 4 entidades travadas", () => {
+  it('explica a trava nomeando o sistema dono', () => {
+    expect(datahubWriteLockMessage('produto')).toContain('Promo Gifts');
+    expect(datahubWriteLockMessage('cliente')).toContain('Singu');
+    expect(datahubWriteLockMessage('colaborador')).toContain('Departamento Pessoal');
+    expect(datahubWriteLockMessage('conversa_whatsapp')).toContain('Zapp');
+  });
+
+  it('o espelho do servidor lista exatamente as 6 entidades travadas', () => {
     expect(Object.keys(DATAHUB_WRITE_LOCKED_ENTITIES).sort()).toEqual([
-      "cliente",
-      "fornecedor",
-      "produto",
-      "transportadora",
+      'cliente',
+      'colaborador',
+      'conversa_whatsapp',
+      'fornecedor',
+      'produto',
+      'transportadora',
     ]);
+  });
+
+  it('a exclusao fisica nao existe em nenhuma entidade', () => {
+    // Regra do dono na TAREFA: nenhum delete fisico pelo DataHub. O texto e o
+    // mesmo que a UI mostra e que o edge devolve, por isso vive aqui.
+    expect(DATAHUB_DELETE_MESSAGE).toContain('não exclui registros');
   });
 });
