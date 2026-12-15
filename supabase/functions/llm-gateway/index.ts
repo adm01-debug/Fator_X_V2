@@ -1,5 +1,5 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   callLovable,
@@ -452,6 +452,29 @@ async function checkBudget(
   return { allowed: true };
 }
 
+// ═══ Versao do agente (metrica por versao) ═══
+/**
+ * Le `agents.version` para gravar em `agent_traces.metadata.version`. Falha
+ * aqui nao pode derrubar a chamada do modelo: devolve `null` e a trace segue
+ * sem versao (o canary mostra essas execucoes separadas).
+ */
+async function agentVersionOf(
+  supabase: SupabaseClient,
+  agentId: string | undefined,
+): Promise<number | null> {
+  if (!agentId) return null;
+  try {
+    const { data } = await supabase
+      .from('agents')
+      .select('version')
+      .eq('id', agentId)
+      .maybeSingle();
+    return typeof data?.version === 'number' ? data.version : null;
+  } catch {
+    return null;
+  }
+}
+
 // ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -475,6 +498,13 @@ export async function recordTrace(
     event: string;
     level: string;
     caller?: string;
+    /**
+     * Versao do prompt do agente no momento da chamada. Sem isso a trace fica
+     * sem como separar metricas por versao e o canary (`canaryService`) nao
+     * consegue comparar estavel x candidata — todas as execucoes caiam no mesmo
+     * balde. Resolvida em `agentVersionOf`.
+     */
+    agentVersion?: number | null;
   },
 ) {
   const caller = p.caller || 'external';
@@ -497,6 +527,7 @@ export async function recordTrace(
         completion_tokens: p.completionTokens,
         guardrails: p.guardrailsTriggered,
         caller,
+        version: p.agentVersion ?? null,
       },
     });
 
@@ -889,7 +920,7 @@ async function callWithFallback(
 }
 
 // ═══ Main Handler ═══
-serve(async (req) => {
+serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
@@ -952,6 +983,10 @@ serve(async (req) => {
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
+
+    // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
+    // request, para o canary separar metricas por versao.
+    const agentVersion = await agentVersionOf(supabase, agent_id);
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
@@ -1032,6 +1067,7 @@ serve(async (req) => {
         event: 'injection_block_ml',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -1067,6 +1103,7 @@ serve(async (req) => {
         event: 'injection_block',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -1124,6 +1161,7 @@ serve(async (req) => {
                 event: 'toxicity_block',
                 level: 'warning',
                 caller,
+                agentVersion,
               });
               return new Response(
                 JSON.stringify({
@@ -1295,6 +1333,7 @@ serve(async (req) => {
         event: 'guardrail_block',
         level: 'warning',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
@@ -1529,6 +1568,7 @@ serve(async (req) => {
                 event: 'llm_call_stream',
                 level: injection.detected ? 'warning' : 'info',
                 caller,
+                agentVersion,
               });
               recordUsage(supabase, {
                 workspaceId,
@@ -1646,6 +1686,7 @@ serve(async (req) => {
       event: 'llm_call',
       level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
       caller,
+      agentVersion,
     });
     recordUsage(supabase, {
       workspaceId,
