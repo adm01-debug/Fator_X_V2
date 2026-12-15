@@ -20,10 +20,11 @@ import {
   sendWhatsAppToGroup,
   sendWhatsAppImage,
   sendWhatsAppDocument,
+  sendWhatsAppTemplate,
 } from '@/services/whatsappOutboundService';
 import { toast } from 'sonner';
 
-type Conteudo = 'texto' | 'imagem' | 'documento';
+type Conteudo = 'texto' | 'imagem' | 'documento' | 'template';
 
 export function WhatsAppSendDialog() {
   const [open, setOpen] = useState(false);
@@ -33,12 +34,17 @@ export function WhatsAppSendDialog() {
   const [conteudo, setConteudo] = useState<Conteudo>('texto');
   const [mediaUrl, setMediaUrl] = useState('');
   const [filename, setFilename] = useState('');
+  const [templateName, setTemplateName] = useState('');
+  const [templateParams, setTemplateParams] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
   const textoValido = conteudo !== 'texto' || text.trim().length > 0;
   const mediaValida = conteudo === 'texto' || mediaUrl.trim().length > 0;
-  const podeEnviar = phone.trim().length > 0 && textoValido && mediaValida;
+  const templateValido = conteudo !== 'template' || templateName.trim().length > 0;
+  const podeEnviar =
+    phone.trim().length > 0 &&
+    (conteudo === 'template' ? templateValido : textoValido && mediaValida);
 
   const handleSend = async () => {
     if (!podeEnviar) return;
@@ -56,6 +62,15 @@ export function WhatsAppSendDialog() {
           filename.trim() || undefined,
           text.trim() || undefined,
         );
+      } else if (conteudo === 'template') {
+        result = await sendWhatsAppTemplate(
+          phone,
+          templateName.trim(),
+          templateParams
+            .split('\n')
+            .map((p) => p.trim())
+            .filter((p) => p.length > 0),
+        );
       } else {
         result = await sendWhatsAppMessage({ to: phone, text });
       }
@@ -71,6 +86,8 @@ export function WhatsAppSendDialog() {
         setText('');
         setMediaUrl('');
         setFilename('');
+        setTemplateName('');
+        setTemplateParams('');
         setConteudo('texto');
         setOpen(false);
       }, 1500);
@@ -134,7 +151,7 @@ export function WhatsAppSendDialog() {
 
           {mode === 'contact' && (
             <div className="flex gap-1.5" role="radiogroup" aria-label="Tipo de conteúdo">
-              {(['texto', 'imagem', 'documento'] as const).map((c) => (
+              {(['texto', 'imagem', 'documento', 'template'] as const).map((c) => (
                 <Button
                   key={c}
                   type="button"
@@ -204,29 +221,64 @@ export function WhatsAppSendDialog() {
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="whatsapp-message"
-              className="text-meta font-medium text-muted-foreground"
-            >
-              {conteudo === 'texto' ? 'Mensagem' : 'Legenda'}
-            </label>
-            <Textarea
-              id="whatsapp-message"
-              placeholder={
-                conteudo === 'texto' ? 'Digite sua mensagem...' : 'Legenda (opcional)'
-              }
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="text-body-sm min-h-[80px]"
-            />
-          </div>
+          {conteudo === 'template' && (
+            <>
+              <p className="text-meta text-muted-foreground">
+                Template aprovado só é entregue pelo provedor Meta. Nos demais provedores a edge
+                recusa o envio com <code>template_requer_meta</code>.
+              </p>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="whatsapp-template-name"
+                  className="text-meta font-medium text-muted-foreground"
+                >
+                  Nome do template aprovado
+                </label>
+                <Input
+                  id="whatsapp-template-name"
+                  placeholder="proposta_comercial_v1"
+                  value={templateName}
+                  onChange={(e) => setTemplateName(e.target.value)}
+                  className="text-body-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="whatsapp-template-params"
+                  className="text-meta font-medium text-muted-foreground"
+                >
+                  Variáveis do corpo (uma por linha, na ordem)
+                </label>
+                <Textarea
+                  id="whatsapp-template-params"
+                  placeholder={'Joaquim\nPromo Brindes\nproposta-2026.pdf'}
+                  value={templateParams}
+                  onChange={(e) => setTemplateParams(e.target.value)}
+                  className="text-body-sm min-h-[60px]"
+                />
+              </div>
+            </>
+          )}
 
-          <Button
-            className="w-full gap-2"
-            onClick={handleSend}
-            disabled={sending || !podeEnviar}
-          >
+          {conteudo !== 'template' && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="whatsapp-message"
+                className="text-meta font-medium text-muted-foreground"
+              >
+                {conteudo === 'texto' ? 'Mensagem' : 'Legenda'}
+              </label>
+              <Textarea
+                id="whatsapp-message"
+                placeholder={conteudo === 'texto' ? 'Digite sua mensagem...' : 'Legenda (opcional)'}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                className="text-body-sm min-h-[80px]"
+              />
+            </div>
+          )}
+
+          <Button className="w-full gap-2" onClick={handleSend} disabled={sending || !podeEnviar}>
             {sent ? (
               <CheckCircle2 className="h-4 w-4" />
             ) : sending ? (
