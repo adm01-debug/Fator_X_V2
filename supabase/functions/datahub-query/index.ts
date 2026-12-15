@@ -30,22 +30,6 @@ const DatahubBodySchema = z
       ])
       .or(z.string().min(1).max(80)),
     streaming: z.boolean().optional(),
-    entity: z.string().optional(),
-    search: z.string().optional(),
-    page: z.coerce.number().int().nonnegative().optional(),
-    page_size: z.coerce.number().int().positive().optional(),
-    record_id: z.union([z.string(), z.number()]).optional(),
-    record_ids: z.array(z.union([z.string(), z.number()])).optional(),
-    sort_column: z.string().optional(),
-    sort_direction: z.enum(['asc', 'desc']).optional(),
-    filters: z.array(z.record(z.string(), z.unknown())).optional(),
-    exclude_id: z.union([z.string(), z.number()]).optional(),
-    field: z.string().optional(),
-    value: z.unknown().optional(),
-    data: z.unknown().optional(),
-    question: z.string().optional(),
-    connection_id: z.string().optional(),
-    max_rows: z.coerce.number().int().positive().optional(),
     chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
   })
   .passthrough();
@@ -1377,11 +1361,13 @@ serve(async (req) => {
         if (chaves && chaves.length > 0) consulta = consulta.in('chave', chaves);
         const { data, error } = await consulta;
         if (error) {
-          console.error('datahub-query read_config:', error);
-          return new Response(JSON.stringify({ error: 'Internal server error' }), {
-            status: 502,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
+          return new Response(
+            JSON.stringify({ error: `Falha ao ler config_regras_negocio: ${error.message}` }),
+            {
+              status: 502,
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            },
+          );
         }
         const regras: Record<string, string> = {};
         const descricoes: Record<string, string> = {};
@@ -1399,8 +1385,8 @@ serve(async (req) => {
           { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
         );
       } catch (error) {
-        console.error('datahub-query read_config:', error);
-        return new Response(JSON.stringify({ error: 'Internal server error' }), {
+        const mensagem = error instanceof Error ? error.message : String(error);
+        return new Response(JSON.stringify({ error: mensagem }), {
           status: 503,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
