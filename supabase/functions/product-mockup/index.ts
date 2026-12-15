@@ -67,13 +67,14 @@ serve(async (req) => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+    if (!user) return jsonResponse(req, { error: 'Unauthorized' }, 401);
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     const rawBody = await req.json().catch(() => null);
     const parsedBody = MockupBodySchema.safeParse(rawBody);
     if (!parsedBody.success) {
       return jsonResponse(
+        req,
         { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
         400,
       );
@@ -85,7 +86,7 @@ serve(async (req) => {
     if (action === 'generate_mockup') {
       const { product_image_base64, logo_base64, background_prompt, product_name } = body;
       if (!product_image_base64)
-        return jsonResponse({ error: 'product_image_base64 required' }, 400);
+        return jsonResponse(req, { error: 'product_image_base64 required' }, 400);
 
       const steps: Array<{ step: string; status: string; details?: string }> = [];
 
@@ -149,7 +150,7 @@ serve(async (req) => {
             steps.push({ step: 'background_generation', status: 'ok', details: 'FLUX.1-schnell' });
             // Note: In production, composite product onto generated background
             // For now, return both images for frontend compositing
-            return jsonResponse({
+            return jsonResponse(req, {
               product_clean: cleanProductBase64,
               background_generated: bgBase64,
               logo_provided: !!logo_base64,
@@ -168,7 +169,7 @@ serve(async (req) => {
         }
       }
 
-      return jsonResponse({
+      return jsonResponse(req, {
         product_clean: cleanProductBase64,
         steps,
         cost_usd: 0,
@@ -178,7 +179,7 @@ serve(async (req) => {
     // ═══ ACTION: upscale — Enhance image resolution (#52) ═══
     if (action === 'upscale') {
       const { image_base64, scale } = body;
-      if (!image_base64) return jsonResponse({ error: 'image_base64 required' }, 400);
+      if (!image_base64) return jsonResponse(req, { error: 'image_base64 required' }, 400);
 
       // Use HF Inference API with upscaling model
       if (hfToken) {
@@ -196,7 +197,7 @@ serve(async (req) => {
           if (upResp.ok) {
             const resultBuffer = await upResp.arrayBuffer();
             const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
-            return jsonResponse({
+            return jsonResponse(req, {
               image_base64: resultBase64,
               scale: scale || 2,
               model: 'caidas/swin2SR-classical-sr-x2-64',
@@ -209,6 +210,7 @@ serve(async (req) => {
       }
 
       return jsonResponse(
+        req,
         {
           error: 'Upscaling failed. Model may require GPU endpoint.',
           suggestion:
@@ -222,7 +224,7 @@ serve(async (req) => {
     if (action === 'inpaint') {
       const { image_base64: inpImg, mask_base64, prompt: inpPrompt } = body;
       if (!inpImg || !mask_base64 || !inpPrompt) {
-        return jsonResponse({ error: 'image_base64, mask_base64, and prompt required' }, 400);
+        return jsonResponse(req, { error: 'image_base64, mask_base64, and prompt required' }, 400);
       }
 
       // Use LLM to describe what inpainting should do, then apply via FLUX
@@ -241,7 +243,7 @@ serve(async (req) => {
           if (genResp.ok) {
             const resultBuffer = await genResp.arrayBuffer();
             const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
-            return jsonResponse({
+            return jsonResponse(req, {
               image_base64: resultBase64,
               prompt: inpPrompt,
               model: 'FLUX.1-schnell',
@@ -254,13 +256,13 @@ serve(async (req) => {
         }
       }
 
-      return jsonResponse({ error: 'Inpainting requires GPU endpoint' }, 502);
+      return jsonResponse(req, { error: 'Inpainting requires GPU endpoint' }, 502);
     }
 
     // ═══ ACTION: segment — Segment object from image (#54) ═══
     if (action === 'segment') {
       const { image_base64: segImg } = body;
-      if (!segImg) return jsonResponse({ error: 'image_base64 required' }, 400);
+      if (!segImg) return jsonResponse(req, { error: 'image_base64 required' }, 400);
 
       if (hfToken) {
         try {
@@ -276,7 +278,7 @@ serve(async (req) => {
           );
           if (segResp.ok) {
             const segments = await segResp.json();
-            return jsonResponse({
+            return jsonResponse(req, {
               segments: Array.isArray(segments)
                 ? segments.map((s: Record<string, unknown>) => ({
                     label: s.label,
@@ -293,12 +295,12 @@ serve(async (req) => {
         }
       }
 
-      return jsonResponse({ error: 'Segmentation failed' }, 502);
+      return jsonResponse(req, { error: 'Segmentation failed' }, 502);
     }
 
-    return jsonResponse({ error: `Unknown action: ${action}` }, 400);
+    return jsonResponse(req, { error: `Unknown action: ${action}` }, 400);
   } catch (error: unknown) {
     console.error('product-mockup error:', error);
-    return jsonResponse({ error: 'Internal server error' }, 500);
+    return jsonResponse(req, { error: 'Internal server error' }, 500);
   }
 });

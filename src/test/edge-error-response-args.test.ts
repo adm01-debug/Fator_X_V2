@@ -48,7 +48,12 @@ describe('respostas JSON com req como primeiro argumento', () => {
       const src = readFileSync(arquivo, 'utf8');
       for (const m of src.matchAll(padrao)) {
         const primeiro = (m[1] ?? '').trim();
-        if (!/^req\b/.test(primeiro)) {
+        // `function jsonResponse(body: ...)` e a definicao local, nao uma chamada.
+        const inicioLinha = src.lastIndexOf('\n', m.index ?? 0) + 1;
+        const ehDefinicao = /(function|const|let|var)\s+$/.test(
+          src.slice(inicioLinha, m.index ?? 0),
+        );
+        if (!ehDefinicao && !/^req\b/.test(primeiro)) {
           const linha = src.slice(0, m.index ?? 0).split('\n').length;
           const edge = arquivo.split(/[\\/]/).slice(-2)[0];
           infratores.push(`${edge}/index.ts:${linha} -> ${funcao}(${primeiro}...`);

@@ -714,7 +714,7 @@ serve(async (req) => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+    if (!user) return jsonResponse(req, { error: 'Unauthorized' }, 401);
 
     // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min).
     // Estado em memoria do isolate ate as etapas 093-094; a autenticacao e o
@@ -728,6 +728,7 @@ serve(async (req) => {
     const parsedBody = SmolagentBodySchema.safeParse(rawBody);
     if (!parsedBody.success) {
       return jsonResponse(
+        req,
         { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
         400,
       );
@@ -784,7 +785,7 @@ serve(async (req) => {
 
     // ═══ ACTION: list_tools ═══
     if (action === 'list_tools') {
-      return jsonResponse({
+      return jsonResponse(req, {
         tools: allTools.map((t) => ({
           name: t.name,
           description: t.description,
@@ -797,7 +798,7 @@ serve(async (req) => {
     // ═══ ACTION: run — Execute a task ═══
     if (action === 'run') {
       const { task, model: reqModel, max_steps, agent_id } = body;
-      if (!task) return jsonResponse({ error: 'task required' }, 400);
+      if (!task) return jsonResponse(req, { error: 'task required' }, 400);
 
       const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
       const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
@@ -841,7 +842,7 @@ serve(async (req) => {
           .catch(() => {});
       }
 
-      return jsonResponse({
+      return jsonResponse(req, {
         answer: result.answer,
         steps: result.steps,
         total_steps: result.steps.length,
@@ -857,7 +858,7 @@ serve(async (req) => {
     // ═══ ACTION: run_with_tools — Execute with specific tools ═══
     if (action === 'run_with_tools') {
       const { task, tool_names, model: reqModel, max_steps } = body;
-      if (!task) return jsonResponse({ error: 'task required' }, 400);
+      if (!task) return jsonResponse(req, { error: 'task required' }, 400);
 
       const selectedTools = tool_names
         ? allTools.filter((t) => (tool_names as string[]).includes(t.name))
@@ -865,6 +866,7 @@ serve(async (req) => {
 
       if (selectedTools.length === 0) {
         return jsonResponse(
+          req,
           { error: 'No valid tools selected', available: allTools.map((t) => t.name) },
           400,
         );
@@ -876,7 +878,7 @@ serve(async (req) => {
       const startTime = Date.now();
       const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
 
-      return jsonResponse({
+      return jsonResponse(req, {
         answer: result.answer,
         steps: result.steps,
         total_steps: result.steps.length,
@@ -888,9 +890,9 @@ serve(async (req) => {
       });
     }
 
-    return jsonResponse({ error: `Unknown action: ${action}` }, 400);
+    return jsonResponse(req, { error: `Unknown action: ${action}` }, 400);
   } catch (error: unknown) {
     console.error('smolagent-runtime error:', error);
-    return jsonResponse({ error: 'Internal server error' }, 500);
+    return jsonResponse(req, { error: 'Internal server error' }, 500);
   }
 });
