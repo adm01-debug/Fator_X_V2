@@ -157,6 +157,25 @@ export async function listDatahubTables() {
   return data;
 }
 
+/**
+ * Regras de negocio (`config_regras_negocio`) da conexao `bancodadosclientes`.
+ * Fonte dos fatos institucionais do Super Cerebro: chave -> valor.
+ */
+export async function readConfigRegrasNegocio(
+  chaves?: string[],
+): Promise<{ regras: Record<string, string>; descricoes?: Record<string, string>; total: number }> {
+  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
+    body: { action: 'read_config', chaves },
+  });
+  if (error) throw error;
+  const bruto = (data ?? {}) as { regras?: Record<string, string>; descricoes?: Record<string, string> };
+  return {
+    regras: bruto.regras ?? {},
+    descricoes: bruto.descricoes,
+    total: Object.keys(bruto.regras ?? {}).length,
+  };
+}
+
 // ============================================================================
 // HEALTH METRICS (T09 — DataHub Health tab)
 // ============================================================================
