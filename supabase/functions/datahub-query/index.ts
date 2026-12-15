@@ -47,6 +47,14 @@ const DatahubBodySchema = z
     connection_id: z.string().optional(),
     max_rows: z.coerce.number().int().positive().optional(),
     chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
+    // Aba Query (execute_sql), aba Identity e aba Sync — campos que o front ja enviava.
+    sql: z.string().min(1).max(20000).optional(),
+    project_ref: z.string().min(1).max(64).optional(),
+    query: z.string().min(1).max(200).optional(),
+    query_type: z.enum(['auto', 'cnpj', 'cpf', 'email', 'phone', 'name']).optional(),
+    source_db: z.string().min(1).max(80).optional(),
+    source_table: z.string().min(1).max(80).optional(),
+    enabled: z.boolean().optional(),
   })
   .passthrough();
 
@@ -1238,6 +1246,102 @@ serve(async (req) => {
       );
     }
 
+    // ═══ ACTION: execute_sql — construtor de SQL da aba "Query" ═══
+    // A aba chamava esta acao desde sempre e levava 400.
+    //
+    // DUAS GUARDAS, porque SQL livre contra banco de outro sistema e o caminho mais
+    // curto para estrago:
+    //   1. So aceita UMA instrucao e ela tem de comecar com SELECT ou WITH. Nada de
+    //      `;` no meio, nada de DML/DDL. O DataHub, por decisao do dono, so ESPELHA.
+    //   2. Roda pela convencao `exec_sql` (SECURITY DEFINER) que ja existe na origem.
+    //      Se o projeto nao tem o helper, responde 501 com o motivo, em vez de erro cego.
+    //
+    // `project_ref` (o projeto escolhido na tela) e traduzido para a conexao pelo
+    // SUPABASE_URL de cada uma — comparar refs evita aceitar id inventado.
+    if (action === 'execute_sql') {
+      const sqlBruto = String((body as Record<string, unknown>).sql ?? '').trim().replace(/;\s*$/, '');
+      const refPedido = String((body as Record<string, unknown>).project_ref ?? '').trim();
+      if (!sqlBruto) {
+        return new Response(JSON.stringify({ error: 'sql é obrigatório' }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      // Guarda 1 — somente leitura, uma instrucao.
+      const semComentario = sqlBruto.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      if (/;/.test(semComentario)) {
+        return new Response(JSON.stringify({ error: 'Envie uma única instrução SQL' }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      if (!/^\s*(select|with)\b/i.test(semComentario)) {
+        return new Response(
+          JSON.stringify({
+            error:
+              'O Query Builder é somente leitura: use SELECT ou WITH. O DataHub espelha os cadastros, não altera a origem.',
+          }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Traduz project_ref -> conexao, comparando com o ref real de cada projeto.
+      let conexao: string | null = null;
+      for (const connId of Object.keys(CONNECTION_REGISTRY)) {
+        const reg = CONNECTION_REGISTRY[connId];
+        const url = Deno.env.get(reg.urlEnv) ?? '';
+        const ref = url.replace(/^https?:\/\//, '').split('.')[0];
+        if (ref && ref === refPedido) {
+          conexao = connId;
+          break;
+        }
+      }
+      if (!conexao) {
+        return new Response(
+          JSON.stringify({ error: `Projeto não configurado nesta edge: ${refPedido || '(vazio)'}` }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      }
+
+      const inicio = Date.now();
+      try {
+        const client = getExternalClient(conexao);
+        const { data, error } = await client.rpc('exec_sql', { sql: sqlBruto });
+        if (error) {
+          const semHelper = /could not find the function|does not exist/i.test(error.message);
+          return new Response(
+            JSON.stringify({
+              error: semHelper
+                ? 'O projeto escolhido não tem a função exec_sql (SECURITY DEFINER). Publique-a para habilitar o Query Builder.'
+                : error.message,
+              connection: conexao,
+            }),
+            {
+              status: semHelper ? 501 : 400,
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            },
+          );
+        }
+        const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
+        return new Response(
+          JSON.stringify({
+            rows,
+            columns: rows.length > 0 ? Object.keys(rows[0]) : [],
+            row_count: rows.length,
+            duration_ms: Date.now() - inicio,
+            connection: conexao,
+            somente_leitura: true,
+          }),
+          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      } catch (e) {
+        console.error('datahub-query execute_sql:', e);
+        return new Response(
+          JSON.stringify({ error: e instanceof Error ? e.message : 'Falha ao executar a consulta' }),
+          { status: 503, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      }
+    }
     // ═══ ACTION: list_rls_policies ═══
     // Reads pg_policies from each connected database via the
     // exec_sql RPC (assumes a SECURITY DEFINER function exists on each
