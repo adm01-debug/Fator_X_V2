@@ -1,0 +1,59 @@
+/**
+ * `errorResponse` de `_shared/cors.ts` tem a assinatura `(req, message, status)`.
+ *
+ * A PR #505 trouxe `cerebro-query` chamando `errorResponse('Unauthorized', 401, req)`:
+ * o `req` caia no lugar da mensagem e o `Request` no lugar de `status`. Medido em
+ * runtime (Node 24): `new Response(body, { status: <Request> })` lanca
+ * `RangeError: init["status"] must be in the range of 200 to 599`, entao quem
+ * mandava payload invalido recebia 500 no lugar de 400, perdendo a mensagem de
+ * validacao. O mesmo arquivo tinha mais dois pontos na ordem errada.
+ *
+ * Guard: em toda edge, cada chamada de `errorResponse(` precisa ter `req` como
+ * PRIMEIRO argumento. A regex cobre uma e varias linhas; `req!` e `req,` contam.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const RAIZ = resolve(__dirname, '../..');
+const EDGES = join(RAIZ, 'supabase', 'functions');
+
+function indices(nome: string): string[] {
+  try {
+    return readFileSync(join(EDGES, nome, 'index.ts'), 'utf8') ? [join(EDGES, nome, 'index.ts')] : [];
+  } catch {
+    return [];
+  }
+}
+
+function arquivosDeEdge(): string[] {
+  return readdirSync(EDGES)
+    .filter((d) => !d.startsWith('_') && !d.startsWith('.'))
+    .filter((d) => statSync(join(EDGES, d)).isDirectory())
+    .flatMap(indices);
+}
+
+describe('errorResponse(req, ...) em toda edge', () => {
+  it('nenhuma chamada tem a mensagem no lugar do Request', () => {
+    const infratores: string[] = [];
+    for (const arquivo of arquivosDeEdge()) {
+      const src = readFileSync(arquivo, 'utf8');
+      for (const m of src.matchAll(/errorResponse\(\s*([\s\S]{1,40}?)[,)]/g)) {
+        const primeiro = m[1].trim();
+        if (!/^req\b/.test(primeiro)) {
+          const linha = src.slice(0, m.index ?? 0).split('\n').length;
+          const edge = arquivo.split(/[\\/]/).slice(-2)[0];
+          infratores.push(`${edge}/index.ts:${linha} -> errorResponse(${primeiro}...`);
+        }
+      }
+    }
+    expect(infratores).toEqual([]);
+  });
+
+  it('cerebro-query foi corrigido nos tres pontos', () => {
+    const src = readFileSync(join(EDGES, 'cerebro-query', 'index.ts'), 'utf8');
+    expect(src).not.toMatch(/errorResponse\('Unauthorized', 401, req\)/);
+    expect(src).not.toMatch(/errorResponse\('Internal server error', 500, req\)/);
+    expect(src.match(/errorResponse\(\s*req,/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+  });
+});
