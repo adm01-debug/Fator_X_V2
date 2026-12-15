@@ -814,7 +814,7 @@ serve(async (req) => {
         .limit(1)
         .single();
       if (member?.workspace_id) {
-        await supabase
+        const { error: traceError } = await supabase
           .from('agent_traces')
           .insert({
             agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
@@ -838,6 +838,9 @@ serve(async (req) => {
               ],
             },
           });
+        if (traceError) {
+          console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
+        }
       }
 
       return jsonResponse({
