@@ -30,8 +30,32 @@ const DatahubBodySchema = z
       ])
       .or(z.string().min(1).max(80)),
     streaming: z.boolean().optional(),
+    entity: z.string().optional(),
+    search: z.string().optional(),
+    page: z.coerce.number().int().nonnegative().optional(),
+    page_size: z.coerce.number().int().positive().optional(),
+    record_id: z.union([z.string(), z.number()]).optional(),
+    record_ids: z.array(z.union([z.string(), z.number()])).optional(),
+    sort_column: z.string().optional(),
+    sort_direction: z.enum(['asc', 'desc']).optional(),
+    filters: z.array(z.record(z.string(), z.unknown())).optional(),
+    exclude_id: z.union([z.string(), z.number()]).optional(),
+    field: z.string().optional(),
+    value: z.unknown().optional(),
+    data: z.unknown().optional(),
+    question: z.string().optional(),
+    connection_id: z.string().optional(),
+    max_rows: z.coerce.number().int().positive().optional(),
+    chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
   })
   .passthrough();
+
+/**
+ * `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo.
+ * Nao entra em `ENTITY_MAPPINGS` porque nao e uma entidade do DataHub: e a fonte dos fatos
+ * institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura.
+ */
+const CONFIG_REGRA_TABLE = { connection: 'bancodadosclientes', table: 'config_regras_negocio' };
 
 const encoder = new TextEncoder();
 
@@ -335,7 +359,7 @@ serve(async (req) => {
         { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
       );
     }
-    const body = parsedBody.data as Record<string, unknown> & { action: string };
+    const body = parsedBody.data;
     const { action } = body;
 
     // ═══ ACTION: test_connections (Optimized with Streaming) ═══
@@ -513,7 +537,7 @@ serve(async (req) => {
         exclude_id,
       } = body;
 
-      const mapping = ENTITY_MAPPINGS[entity];
+      const mapping = entity ? ENTITY_MAPPINGS[entity] : undefined;
       if (!mapping)
         return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), {
           status: 400,
@@ -552,7 +576,9 @@ serve(async (req) => {
               if (sec.extra_filter) sq = applyStaticFilter(sq, sec.extra_filter);
               if (sec.limit) sq = sq.limit(sec.limit);
               const { data: secData } = await sq;
-              enriched[sec.table] = secData ?? [];
+              enriched[sec.table] = Array.isArray(secData)
+                ? (secData as unknown as Array<Record<string, unknown>>)
+                : [];
             } catch {
               enriched[sec.table] = [];
             }
@@ -707,7 +733,12 @@ serve(async (req) => {
     // ═══ ACTION: update_field ═══
     if (action === 'update_field') {
       const { entity, record_id: updateId, field, value } = body;
-      const mapping = ENTITY_MAPPINGS[entity];
+      if (!field)
+        return new Response(JSON.stringify({ error: 'Missing required: field' }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      const mapping = entity ? ENTITY_MAPPINGS[entity] : undefined;
       if (!mapping)
         return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), {
           status: 400,
@@ -735,12 +766,21 @@ serve(async (req) => {
       const prim = mapping.primary;
 
       // Parse value types
-      let parsedValue: string | number | boolean | null = value;
-      if (value === '' || value === null) parsedValue = null;
-      else if (value === 'true') parsedValue = true;
-      else if (value === 'false') parsedValue = false;
-      else if (/^\d+$/.test(value)) parsedValue = parseInt(value, 10);
-      else if (/^\d+\.\d+$/.test(value)) parsedValue = parseFloat(value);
+      let parsedValue: string | number | boolean | null = null;
+      if (value === null || value === undefined || value === '') parsedValue = null;
+      else if (typeof value === 'boolean' || typeof value === 'number') parsedValue = value;
+      else if (typeof value === 'string') {
+        if (value === 'true') parsedValue = true;
+        else if (value === 'false') parsedValue = false;
+        else if (/^\d+$/.test(value)) parsedValue = parseInt(value, 10);
+        else if (/^\d+\.\d+$/.test(value)) parsedValue = parseFloat(value);
+        else parsedValue = value;
+      } else {
+        return new Response(
+          JSON.stringify({ error: 'Invalid value: expected string, number, boolean or null' }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      }
 
       const { data: updated, error: updateError } = await client
         .from(prim.table)
@@ -809,12 +849,21 @@ serve(async (req) => {
       const client = getExternalClient(mapping.primary.connection);
       const prim = mapping.primary;
 
-      let parsedValue: string | number | boolean | null = value;
-      if (value === '' || value === null) parsedValue = null;
-      else if (value === 'true') parsedValue = true;
-      else if (value === 'false') parsedValue = false;
-      else if (/^\d+$/.test(value)) parsedValue = parseInt(value, 10);
-      else if (/^\d+\.\d+$/.test(value)) parsedValue = parseFloat(value);
+      let parsedValue: string | number | boolean | null = null;
+      if (value === null || value === undefined || value === '') parsedValue = null;
+      else if (typeof value === 'boolean' || typeof value === 'number') parsedValue = value;
+      else if (typeof value === 'string') {
+        if (value === 'true') parsedValue = true;
+        else if (value === 'false') parsedValue = false;
+        else if (/^\d+$/.test(value)) parsedValue = parseInt(value, 10);
+        else if (/^\d+\.\d+$/.test(value)) parsedValue = parseFloat(value);
+        else parsedValue = value;
+      } else {
+        return new Response(
+          JSON.stringify({ error: 'Invalid value: expected string, number, boolean or null' }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      }
 
       const updatePayload: Record<string, unknown> = { [field]: parsedValue };
 
@@ -866,17 +915,19 @@ serve(async (req) => {
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
 
+      const recordFields = recordData as Record<string, unknown>;
+
       // Block sensitive fields from being set
       if (mapping.sensitive_fields) {
         for (const sf of mapping.sensitive_fields) {
-          delete recordData[sf];
+          delete recordFields[sf];
         }
       }
 
       // Remove blocked system columns
       const blockedCols = ['id', 'created_at', 'updated_at', 'search_vector'];
       for (const col of blockedCols) {
-        delete recordData[col];
+        delete recordFields[col];
       }
 
       const client = getExternalClient(mapping.primary.connection);
@@ -884,7 +935,7 @@ serve(async (req) => {
 
       const { data: created, error: createError } = await client
         .from(prim.table)
-        .insert(recordData)
+        .insert(recordFields)
         .select('*')
         .single();
 
@@ -1314,6 +1365,49 @@ serve(async (req) => {
     }
 
     // ═══ ACTION: list_tables — List tables per connection ═══
+    // ═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══
+    if (action === 'read_config') {
+      const chaves = Array.isArray(body.chaves) ? (body.chaves as string[]) : null;
+      try {
+        const client = getExternalClient(CONFIG_REGRA_TABLE.connection);
+        let consulta = client
+          .from(CONFIG_REGRA_TABLE.table)
+          .select('chave, valor, descricao')
+          .order('chave');
+        if (chaves && chaves.length > 0) consulta = consulta.in('chave', chaves);
+        const { data, error } = await consulta;
+        if (error) {
+          console.error('datahub-query read_config:', error);
+          return new Response(JSON.stringify({ error: 'Internal server error' }), {
+            status: 502,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
+        const regras: Record<string, string> = {};
+        const descricoes: Record<string, string> = {};
+        for (const linha of (data ?? []) as { chave: string; valor: string; descricao?: string }[]) {
+          regras[linha.chave] = linha.valor;
+          if (linha.descricao) descricoes[linha.chave] = linha.descricao;
+        }
+        return new Response(
+          JSON.stringify({
+            regras,
+            descricoes,
+            total: Object.keys(regras).length,
+            fonte: `${CONFIG_REGRA_TABLE.connection}.${CONFIG_REGRA_TABLE.table}`,
+          }),
+          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      } catch (error) {
+        console.error('datahub-query read_config:', error);
+        return new Response(JSON.stringify({ error: 'Internal server error' }), {
+          status: 503,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // ═══ ACTION: list_tables ═══
     if (action === 'list_tables') {
       const tables: Record<string, string[]> = {};
       for (const [_connId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
@@ -1379,6 +1473,7 @@ serve(async (req) => {
           'health_check',
           'list_tables',
           'stats',
+          'read_config',
         ],
       }),
       { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
