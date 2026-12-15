@@ -52,7 +52,9 @@ verify_jwt = false
 [functions.slack-agent-notify]
 verify_jwt = false
 
-# Porta única de agentes por cargo (`docs/qa` + ESPEC §6): autentica na própria
-# função (X-API-Key do sistema de origem + JWT do colaborador), não pelo gateway.
+# Porta única de agentes por cargo (ESPEC §6): a identidade do colaborador é
+# obrigatória no contrato, então o portão do gateway continua fechado. A função
+# revalida por dentro (JWT + alinhamento com `colaborador` + X-API-Key de sistema)
+# porque `verify_jwt` só prova "tem JWT válido do projeto", não prova quem chama.
 [functions.agent-invoke]
-verify_jwt = false
+verify_jwt = true
