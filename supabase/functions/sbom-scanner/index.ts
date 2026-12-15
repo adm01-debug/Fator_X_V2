@@ -2,7 +2,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -10,6 +9,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const ScanRequestSchema = z.object({
   workspace_id: z.string().uuid(),
   snapshot_id: z.string().uuid(),

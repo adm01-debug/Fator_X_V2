@@ -11,13 +11,13 @@ import {
   errorResponse,
 } from '../_shared/cors.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MAX_ATTEMPTS = 5;
 

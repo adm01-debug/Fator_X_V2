@@ -30,13 +30,13 @@ import {
   z,
 } from '../_shared/mod.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   aiModel,
   registrarConsumoLlm,
   type AiUsage,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MODELO_LLM = aiModel('google/gemini-2.5-flash');
 

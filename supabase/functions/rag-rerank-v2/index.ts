@@ -22,7 +22,6 @@ import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -35,6 +34,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const RerankInput = z.object({

@@ -25,7 +25,6 @@ const JSONRPCRequestSchema = z.object({
   params: z.record(z.string(), z.unknown()).optional(),
 });
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   getCorsHeaders,
   checkRateLimit,
@@ -33,6 +32,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ MCP Protocol Types ═══
 interface JSONRPCRequest {

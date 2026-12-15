@@ -26,7 +26,6 @@ import {
 
 const MODELO_VISAO = 'google/gemini-2.5-flash';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -36,6 +35,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   authenticateRequest,
   createAdminClient,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Visão (LLM com imagem) e a busca semântica interna; somam 65 s, abaixo dos 150 s do Supabase.
 const VISION_TIMEOUT_MS = 45_000;
 const SEARCH_TIMEOUT_MS = 20_000;

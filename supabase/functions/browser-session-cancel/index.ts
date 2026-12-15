@@ -3,13 +3,13 @@ import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const Schema = z.object({ session_id: z.string().uuid() });
 
 Deno.serve(handlerComTelemetria('browser-session-cancel', async (req: Request) => {

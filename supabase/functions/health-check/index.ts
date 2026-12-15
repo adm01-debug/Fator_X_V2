@@ -1,6 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   getCorsHeaders,
   getRateLimitIdentifier,
@@ -9,6 +8,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   createRateLimitResponse,
   authenticateRequest,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 serve(handlerComTelemetria('health-check', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);

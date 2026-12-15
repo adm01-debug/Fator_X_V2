@@ -3,7 +3,6 @@ import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { AI_API_KEY_ENV } from '../_shared/ai-provider.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -11,6 +10,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const BodySchema = z.object({
   goal: z.string().min(3).max(2000),
   start_url: z.string().url(),

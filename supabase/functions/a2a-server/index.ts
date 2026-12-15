@@ -39,7 +39,6 @@ const A2ATaskSchema = z
   })
   .passthrough();
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -50,6 +49,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   RATE_LIMITS,
   authenticateRequest,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ A2A Types ═══
 interface AgentCard {

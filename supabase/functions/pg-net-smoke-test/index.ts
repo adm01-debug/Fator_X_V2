@@ -4,7 +4,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   checkRateLimit,
@@ -13,6 +12,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BodySchema = z.object({
   url: z.string().url().optional(),

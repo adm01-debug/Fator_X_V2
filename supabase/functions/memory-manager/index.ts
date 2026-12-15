@@ -9,7 +9,6 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -22,6 +21,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MemoryAction = z.object({
   action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']),

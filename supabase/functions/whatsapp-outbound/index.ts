@@ -14,7 +14,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   getCorsHeaders,
   jsonResponse,
@@ -53,6 +52,7 @@ const BodySchema = z.object({
 });
 
 export type WhatsAppProvider = 'twilio' | 'meta' | 'zapi' | 'evolution';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 interface ProviderSecrets {
   provider: WhatsAppProvider;

@@ -22,7 +22,6 @@ import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -31,6 +30,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Etapa 014 do docs/qa/04-PLANO.md, item 2: `user_id` SAIU do schema de proposito.
 // A function gravava em `access_blocked_log` com service_role o `user_id` que o
 // chamador mandasse — qualquer anonimo escrevia linha de bloqueio atribuida a

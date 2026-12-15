@@ -2,7 +2,6 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   getCorsHeaders,
   getRateLimitIdentifier,
@@ -10,6 +9,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   createRateLimitResponse,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const InputSchema = z
   .object({

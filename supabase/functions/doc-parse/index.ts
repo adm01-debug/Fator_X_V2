@@ -33,7 +33,6 @@ import {
 } from '../_shared/mod.ts';
 
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const OCR_MIN_TEXT_PER_PAGE = 40;
@@ -140,6 +139,7 @@ export type OcrPageEvent = {
   text_chars: number;
   error?: string;
 };
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 async function ocrPagePng(hfToken: string, pngBase64: string): Promise<string> {
   const resp = await fetch(

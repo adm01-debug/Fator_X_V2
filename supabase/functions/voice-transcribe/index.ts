@@ -11,13 +11,13 @@ import {
 
 const MODELO_TRANSCRICAO = 'google/gemini-2.5-flash';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const InputSchema = z.object({
   audio_base64: z.string().min(1).max(14_000_000, 'audio too large (max ~10MB)'),
   mime_type: z.string().min(3).max(64).default('audio/webm'),

@@ -1,7 +1,6 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -14,6 +13,7 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 // Etapa 178 do `docs/qa/04-PLANO.md` (D-04). O diálogo manda `agent_id` + `dataset_id` +

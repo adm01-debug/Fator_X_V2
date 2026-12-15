@@ -14,13 +14,13 @@ import {
   fetchWithTimeout,
 } from '../_shared/mod.ts';
 import {
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   FALLBACK_PRICE_PER_1M,
   aiCostUsd,
   aiModel,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
 const EvalRunnerBodySchema = z
   .object({
