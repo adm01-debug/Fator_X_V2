@@ -47,7 +47,7 @@ const GuardrailInput = z
     action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']),
     text: z.string().max(50000).optional(),
     agent_id: z.string().uuid().optional(),
-    context: z.record(z.string(), z.unknown()).optional(),
+    context: z.record(z.unknown()).optional(),
   })
   .strict();
 
