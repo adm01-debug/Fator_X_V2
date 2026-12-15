@@ -30,8 +30,16 @@ const DatahubBodySchema = z
       ])
       .or(z.string().min(1).max(80)),
     streaming: z.boolean().optional(),
+    chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
   })
   .passthrough();
+
+/**
+ * `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo.
+ * Nao entra em `ENTITY_MAPPINGS` porque nao e uma entidade do DataHub: e a fonte dos fatos
+ * institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura.
+ */
+const CONFIG_REGRA_TABLE = { connection: 'bancodadosclientes', table: 'config_regras_negocio' };
 
 const encoder = new TextEncoder();
 
@@ -1314,6 +1322,51 @@ serve(async (req) => {
     }
 
     // ═══ ACTION: list_tables — List tables per connection ═══
+    // ═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══
+    if (action === 'read_config') {
+      const chaves = Array.isArray(body.chaves) ? (body.chaves as string[]) : null;
+      try {
+        const client = getExternalClient(CONFIG_REGRA_TABLE.connection);
+        let consulta = client
+          .from(CONFIG_REGRA_TABLE.table)
+          .select('chave, valor, descricao')
+          .order('chave');
+        if (chaves && chaves.length > 0) consulta = consulta.in('chave', chaves);
+        const { data, error } = await consulta;
+        if (error) {
+          return new Response(
+            JSON.stringify({ error: `Falha ao ler config_regras_negocio: ${error.message}` }),
+            {
+              status: 502,
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            },
+          );
+        }
+        const regras: Record<string, string> = {};
+        const descricoes: Record<string, string> = {};
+        for (const linha of (data ?? []) as { chave: string; valor: string; descricao?: string }[]) {
+          regras[linha.chave] = linha.valor;
+          if (linha.descricao) descricoes[linha.chave] = linha.descricao;
+        }
+        return new Response(
+          JSON.stringify({
+            regras,
+            descricoes,
+            total: Object.keys(regras).length,
+            fonte: `${CONFIG_REGRA_TABLE.connection}.${CONFIG_REGRA_TABLE.table}`,
+          }),
+          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      } catch (error) {
+        const mensagem = error instanceof Error ? error.message : String(error);
+        return new Response(JSON.stringify({ error: mensagem }), {
+          status: 503,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // ═══ ACTION: list_tables ═══
     if (action === 'list_tables') {
       const tables: Record<string, string[]> = {};
       for (const [_connId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
@@ -1379,6 +1432,7 @@ serve(async (req) => {
           'health_check',
           'list_tables',
           'stats',
+          'read_config',
         ],
       }),
       { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
