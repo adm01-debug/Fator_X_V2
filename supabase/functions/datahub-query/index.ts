@@ -1364,6 +1364,294 @@ serve(async (req) => {
       }
     }
 
+    // ═══ ACTION: identity_resolution — a mesma pessoa/empresa em todos os bancos ═══
+    // A tela "Identity" do DataHub chamava esta acao desde sempre e levava 400.
+    // Busca so por campo indexavel de cada origem: CNPJ/CPF/e-mail/telefone vao ao campo
+    // correspondente; nome livre cai no display_column. Uma origem fora do ar nao derruba
+    // as outras — entra em `fontes_com_erro`.
+    if (action === 'identity_resolution') {
+      const consulta = String((body as Record<string, unknown>).query ?? '').trim();
+      const tipoInformado = String((body as Record<string, unknown>).query_type ?? 'auto');
+      if (!consulta) {
+        return new Response(JSON.stringify({ error: 'query é obrigatório' }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      const soDigitos = consulta.replace(/[^0-9]/g, '');
+      const tipo =
+        tipoInformado !== 'auto' && tipoInformado !== ''
+          ? tipoInformado
+          : /^\d{14}$/.test(soDigitos)
+            ? 'cnpj'
+            : /^\d{11}$/.test(soDigitos)
+              ? 'cpf'
+              : /@/.test(consulta)
+                ? 'email'
+                : /^\+?\d{10,15}$/.test(soDigitos)
+                  ? 'phone'
+                  : 'name';
+
+      // Origens e colunas onde cada tipo de chave pode aparecer.
+      const ORIGENS_IDENTIDADE = [
+        {
+          connection: 'bancodadosclientes',
+          tabelas: [
+            { table: 'companies', colunas: { name: 'razao_social', cnpj: 'cnpj' } },
+            { table: 'company_emails', colunas: { email: 'email' } },
+            { table: 'company_phones', colunas: { phone: 'phone' } },
+          ],
+        },
+        {
+          connection: 'supabase-fuchsia-kite',
+          tabelas: [
+            { table: 'companies', colunas: { name: 'nome', cnpj: 'cnpj' } },
+            { table: 'suppliers', colunas: { name: 'nome', cnpj: 'cnpj' } },
+          ],
+        },
+        {
+          connection: 'gestao_time_promo',
+          tabelas: [{ table: 'colaboradores', colunas: { name: 'nome', cpf: 'cpf', email: 'email' } }],
+        },
+      ];
+
+      const matches: Record<string, unknown>[] = [];
+      const fontesComErro: { connection: string; table: string; erro: string }[] = [];
+      let bancosPesquisados = 0;
+      const bancosVistos = new Set<string>();
+
+      for (const origem of ORIGENS_IDENTIDADE) {
+        let client: ReturnType<typeof getExternalClient>;
+        try {
+          client = getExternalClient(origem.connection);
+        } catch (e) {
+          for (const t of origem.tabelas)
+            fontesComErro.push({
+              connection: origem.connection,
+              table: t.table,
+              erro: e instanceof Error ? e.message : 'conexão indisponível',
+            });
+          continue;
+        }
+        bancosVistos.add(origem.connection);
+        for (const tabela of origem.tabelas) {
+          const coluna = (tabela.colunas as Record<string, string>)[tipo];
+          if (!coluna) continue;
+          // CNPJ/CPF/telefone: compara só dígitos quando a coluna guarda máscara.
+          const filtro =
+            tipo === 'cnpj' || tipo === 'cpf' || tipo === 'phone'
+              ? soDigitos
+              : tipo === 'email'
+                ? consulta.toLowerCase()
+                : consulta;
+          try {
+            const { data, error } = await client
+              .from(tabela.table)
+              .select('*')
+              .ilike(coluna, tipo === 'name' ? `%${filtro}%` : filtro)
+              .limit(25);
+            if (error) {
+              fontesComErro.push({
+                connection: origem.connection,
+                table: tabela.table,
+                erro: error.message,
+              });
+              continue;
+            }
+            for (const linha of (data ?? []) as Record<string, unknown>[]) {
+              const valorColuna = String(linha[coluna] ?? '');
+              matches.push({
+                source_db: origem.connection,
+                source_table: tabela.table,
+                source_id: String(linha.id ?? ''),
+                matched_value: valorColuna,
+                // Exato no campo-chave = 1.0; nome livre por trecho = 0.6.
+                confidence: tipo === 'name' ? 0.6 : 1,
+                fields: linha,
+              });
+            }
+          } catch (e) {
+            fontesComErro.push({
+              connection: origem.connection,
+              table: tabela.table,
+              erro: e instanceof Error ? e.message : 'falha na consulta',
+            });
+          }
+        }
+      }
+
+      bancosPesquisados = bancosVistos.size;
+      // Mais concreto primeiro: chave exata antes de nome por trecho.
+      matches.sort((a, b) => Number(b.confidence) - Number(a.confidence));
+
+      return new Response(
+        JSON.stringify({
+          query: consulta,
+          query_type: tipo,
+          matches,
+          total_matches: matches.length,
+          databases_searched: bancosPesquisados,
+          fontes_com_erro: fontesComErro,
+        }),
+        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
+    // â•â•â• ACTIONS: sync_status / toggle_sync / sync_to_cerebro â€” aba "Sync" â•â•â•
+    // A aba chamava as tres desde sempre e levava 400 (nenhuma existia na edge).
+    // A leitura usa a sessao do usuario (RLS de datahub_sync_state: select para
+    // authenticated). A escrita usa `service_role` porque so ela pode alterar a
+    // agenda, e porque a contagem de registros vem das origens externas.
+    if (action === 'sync_status') {
+      const { data: linhas, error: erroSync } = await supabase
+        .from('datahub_sync_state')
+        .select(
+          'source_db, source_table, records_total, records_synced, last_sync_at, status, enabled, next_sync_at, error',
+        )
+        .order('source_db')
+        .order('source_table');
+      if (erroSync) {
+        console.error('datahub-query sync_status:', erroSync);
+        return new Response(JSON.stringify({ error: 'Falha ao ler o estado de sincronizaÃ§Ã£o' }), {
+          status: 502,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      const statuses = (linhas ?? []) as Record<string, unknown>[];
+      const total = statuses.reduce((s, l) => s + Number(l.records_total ?? 0), 0);
+      const sincronizados = statuses.reduce((s, l) => s + Number(l.records_synced ?? 0), 0);
+      const ultimaExecucao = statuses.reduce<string | null>((maior, l) => {
+        const v = typeof l.last_sync_at === 'string' ? l.last_sync_at : null;
+        if (!v) return maior;
+        return !maior || v > maior ? v : maior;
+      }, null);
+      return new Response(
+        JSON.stringify({
+          configured_count: statuses.filter((l) => l.enabled === true).length,
+          total_records: total,
+          synced_records: sincronizados,
+          last_run_at: ultimaExecucao,
+          statuses,
+        }),
+        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
+
+    if (action === 'toggle_sync') {
+      const origem = String((body as Record<string, unknown>).source_db ?? '').trim();
+      const tabela = String((body as Record<string, unknown>).source_table ?? '').trim();
+      const habilitar = (body as Record<string, unknown>).enabled;
+      if (!origem || !tabela || typeof habilitar !== 'boolean') {
+        return new Response(
+          JSON.stringify({ error: 'source_db, source_table e enabled sÃ£o obrigatÃ³rios' }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        );
+      }
+      const admin = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+        auth: { persistSession: false },
+      });
+      const { data: atualizadas, error: erroToggle } = await admin
+        .from('datahub_sync_state')
+        .update({ enabled: habilitar })
+        .eq('source_db', origem)
+        .eq('source_table', tabela)
+        .select('source_db, source_table, enabled');
+      if (erroToggle) {
+        console.error('datahub-query toggle_sync:', erroToggle);
+        return new Response(JSON.stringify({ error: 'Falha ao alterar a sincronizaÃ§Ã£o' }), {
+          status: 502,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      if (!atualizadas || atualizadas.length === 0) {
+        return new Response(JSON.stringify({ error: 'Origem/tabela nÃ£o configurada' }), {
+          status: 404,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ ok: true, atualizadas }), {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'sync_to_cerebro') {
+      const admin = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+        auth: { persistSession: false },
+      });
+
+      // 1. Conta os registros de cada entidade na origem (ao vivo, via ENTITY_MAPPINGS)
+      //    e marca a linha como `syncing` com o total medido.
+      const alvos = Object.entries(ENTITY_MAPPINGS).map(([entidade, mapa]) => ({
+        entidade,
+        connection: mapa.primary.connection,
+        table: mapa.primary.table,
+        filter: mapa.primary.filter,
+      }));
+
+      const resumo: { entidade: string; total: number; erro?: string }[] = [];
+      for (const alvo of alvos) {
+        const linhaBase = {
+          source_db: alvo.connection,
+          source_table: alvo.table,
+          next_sync_at: null,
+        };
+        try {
+          const client = getExternalClient(alvo.connection);
+          let consulta = client
+            .from(alvo.table)
+            .select('*', { count: 'exact', head: true });
+          if (alvo.filter) consulta = consulta.or(alvo.filter);
+          const { count, error } = await consulta;
+          if (error) throw new Error(error.message);
+          const total = count ?? 0;
+          await admin.from('datahub_sync_state').upsert(
+            {
+              ...linhaBase,
+              records_total: total,
+              last_sync_at: new Date().toISOString(),
+              status: 'pending',
+              error: null,
+            },
+            { onConflict: 'source_db,source_table' },
+          );
+          resumo.push({ entidade: alvo.entidade, total });
+        } catch (e) {
+          const mensagem = e instanceof Error ? e.message : 'falha ao contar';
+          await admin.from('datahub_sync_state').upsert(
+            { ...linhaBase, status: 'failed', error: mensagem },
+            { onConflict: 'source_db,source_table' },
+          );
+          resumo.push({ entidade: alvo.entidade, total: 0, erro: mensagem });
+        }
+      }
+
+      // 2. Enfileira o trabalho real. A ingestao acontece no cron `sync-datahub-cerebro`
+      //    (uma passada por vez, com `enabled = true` e `next_sync_at` vencido), porque
+      //    copiar centenas de milhares de registros numa requisicao HTTP estoura o
+      //    tempo da edge.
+      const agora = new Date().toISOString();
+      const { error: erroFila } = await admin
+        .from('datahub_sync_state')
+        .update({ next_sync_at: agora })
+        .eq('enabled', true)
+        .neq('status', 'failed');
+      if (erroFila) {
+        console.error('datahub-query sync_to_cerebro:', erroFila);
+        return new Response(JSON.stringify({ error: 'Falha ao enfileirar a sincronizaÃ§Ã£o' }), {
+          status: 502,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          enfileiradas: resumo.length,
+          resumo,
+          mensagem: 'Contagem medida e sincronizaÃ§Ã£o enfileirada para o prÃ³ximo ciclo.',
+        }),
+        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
     // ═══ ACTION: list_tables — List tables per connection ═══
     // ═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══
     if (action === 'read_config') {
