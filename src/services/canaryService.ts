@@ -13,6 +13,19 @@ import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import type { VersaoPublicada } from "@/lib/canary/criterios";
 
 const JANELA_PADRAO_HORAS = 24;
+const EVENTOS_DE_EXECUCAO = [
+  "agent_response",
+  "llm_call",
+  "llm_call_stream",
+  "guardrail_block",
+  "injection_block",
+  "provider_not_configured",
+];
+const EVENTOS_DE_FALHA = new Set([
+  "guardrail_block",
+  "injection_block",
+  "provider_not_configured",
+]);
 const MAX_VERSOES = 12;
 const MAX_TRACES_POR_JANELA = 5000;
 
@@ -20,6 +33,7 @@ interface TraceLinha {
   created_at: string | null;
   latency_ms: number | null;
   level: string | null;
+  event: string | null;
   metadata: unknown;
 }
 
@@ -79,13 +93,16 @@ export async function metricasPorVersao(
   janelaHoras = JANELA_PADRAO_HORAS,
 ): Promise<{ versoes: VersaoPublicada[]; totalTraces: number; semVersao: number }> {
   const desde = new Date(Date.now() - janelaHoras * 3600_000).toISOString();
+  // `recordTrace` do llm-gateway grava os eventos abaixo; qualquer um deles conta
+  // como uma tentativa do agente naquela versao. Erro = guardrail bloqueou,
+  // provider fora do ar ou chamada marcada como error.
   const [versoes, tracesRes] = await Promise.all([
     listarVersoes(agentId),
     supabaseExternal
       .from("agent_traces")
-      .select("created_at, latency_ms, level, metadata")
+      .select("created_at, latency_ms, level, event, metadata")
       .eq("agent_id", agentId)
-      .eq("event", "agent_response")
+      .in("event", EVENTOS_DE_EXECUCAO)
       .gte("created_at", desde)
       .order("created_at", { ascending: false })
       .limit(MAX_TRACES_POR_JANELA),
@@ -107,7 +124,9 @@ export async function metricasPorVersao(
     const alvo =
       acumulado.get(versao) ?? { total: 0, erros: 0, latencias: [], csatSoma: 0, csatQtd: 0 };
     alvo.total += 1;
-    if (t.level === "error") alvo.erros += 1;
+    if (t.level === "error" || (t.level === "warning" && EVENTOS_DE_FALHA.has(String(t.event ?? "")))) {
+      alvo.erros += 1;
+    }
     if (typeof t.latency_ms === "number" && t.latency_ms >= 0) alvo.latencias.push(t.latency_ms);
     const csat = extrairCsat(t.metadata);
     if (csat !== null) {
