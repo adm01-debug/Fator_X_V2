@@ -1,5 +1,5 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   callLovable,
@@ -808,7 +808,7 @@ async function callWithFallback(
 }
 
 // ═══ Main Handler ═══
-serve(async (req) => {
+serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
