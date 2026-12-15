@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (370)",
+   "co-localizado (*.test) (371)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)",
    "fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)",
    "fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)",
    "chore: inventario do estado real [auto] (#531)",
-   "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)",
-   "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)"
+   "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

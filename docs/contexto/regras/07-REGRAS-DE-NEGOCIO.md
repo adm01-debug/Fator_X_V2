@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0ee175496e` · branch `main` · 2026-12-15 13:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `405d74ecf8` · branch `main` · 2026-12-15 14:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2013,7 +2013,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **DatahubBodySchema** (`supabase/functions/datahub-query/index.ts`, z.object):
   ```ts
-  { action: z .enum([ 'test_connections', 'list_entities', 'query', 'list_columns', 'count', 'search', 'fetch', 'fetch_related', 'get_stats', 'custom_query', 'schema', ]) .or(z.string().min(1).max(80)), streaming: z.boolean().optional(), }
+  { action: z .enum([ 'test_connections', 'list_entities', 'query', 'list_columns', 'count', 'search', 'fetch', 'fetch_related', 'get_stats', 'custom_query', 'schema', ]) .or(z.string().min(1).max(80)), streaming: z.boolean().optional(), entity: z.string().optional(), search: z.string().optional(), page: z.coerce.number().int().nonnegative().optional(), page_size: z.coerce.number().int().positive().optional(), record_id: z.union([z.string(), z.number()]).optional(), record_ids: z.array(z.union([z.string(), z.number()])).optional(), sort_column: z.string().optional(), sort_direction: z.enum(['asc', 'desc']).optional(), filters: z.array(z.record(z.string(), z.unknown())).optional(), exclude_id: z.union([z.string(), z.number()]).optional(), field: z.string().optional(), value: z.unknown().optio …
   ```
 - **OcrInput** (`supabase/functions/doc-ocr/index.ts`, z.object, encadeia refine):
   ```ts
@@ -4176,7 +4176,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4091 testes em 386 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4095 testes em 387 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4480,7 +4480,7 @@ _nenhum item encontrado_
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
 | `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
-| … +86 linhas — lista completa em `context.json` | | |
+| … +87 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
