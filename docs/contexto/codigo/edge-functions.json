@@ -2659,7 +2659,7 @@
    "nome": "smolagent-runtime",
    "entrada": "supabase/functions/smolagent-runtime/index.ts",
    "arquivos": 1,
-   "linhas": 897,
+   "linhas": 899,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

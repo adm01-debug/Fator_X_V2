@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e5359b03bd` · branch `main` · 2026-12-15 13:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0ee175496e` · branch `main` · 2026-12-15 13:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1924,7 +1924,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **WorkflowRunSchema** (`supabase/functions/agent-workflow-runner/index.ts`, z.object):
   ```ts
-  { workflow_id: z.string().uuid(), input: z .union([ z.record(z.unknown()), z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown()), ]) .optional(), }
+  { workflow_id: z.string().uuid(), input: z .union([ z.record(z.string(), z.unknown()), z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown()), ]) .optional(), }
   ```
 - **TranscribeInput** (`supabase/functions/audio-transcribe/index.ts`, z.object, encadeia refine):
   ```ts
@@ -1937,7 +1937,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **BitrixAPIInput** (`supabase/functions/bitrix24-api/index.ts`, z.object):
   ```ts
-  { method: z.string().min(1).max(200), params: z.record(z.unknown()).optional().default({}), }
+  { method: z.string().min(1).max(200), params: z.record(z.string(), z.unknown()).optional().default({}), }
   ```
 - **OAuthActionSchema** (`supabase/functions/bitrix24-oauth/index.ts`, z.enum):
   ```ts
@@ -2062,7 +2062,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **GuardrailInput** (`supabase/functions/guardrails-engine/index.ts`, z.object):
   ```ts
-  { action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']), text: z.string().max(50000).optional(), agent_id: z.string().uuid().optional(), context: z.record(z.unknown()).optional(), }
+  { action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']), text: z.string().max(50000).optional(), agent_id: z.string().uuid().optional(), context: z.record(z.string(), z.unknown()).optional(), }
   ```
 - **GuardrailInput** (`supabase/functions/guardrails-ml/index.ts`, z.object):
   ```ts
@@ -2095,7 +2095,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **MemoryAction** (`supabase/functions/memory-manager/index.ts`, z.object):
   ```ts
-  { action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.unknown()).optional(), }
+  { action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.string(), z.unknown()).optional(), }
   ```
 - **toolEnum** (`supabase/functions/memory-tools/index.ts`, z.enum):
   ```ts
@@ -2180,7 +2180,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **RerankInput** (`supabase/functions/rag-rerank/index.ts`, z.object):
   ```ts
-  { query: z.string().min(1).max(2000), chunks: z.array(z.record(z.unknown())).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), knowledge_base_id: z.string().uuid().optional(), }
+  { query: z.string().min(1).max(2000), chunks: z.array(z.record(z.string(), z.unknown())).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), knowledge_base_id: z.string().uuid().optional(), }
   ```
 - **RerankInput** (`supabase/functions/rag-rerank-v2/index.ts`, z.object):
   ```ts
@@ -4176,7 +4176,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4089 testes em 385 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4091 testes em 386 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4480,7 +4480,7 @@ _nenhum item encontrado_
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
 | `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
-| … +85 linhas — lista completa em `context.json` | | |
+| … +86 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 430,
+ "total": 431,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 413
+  "unit": 414
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 369
+   "arquivos": 370
   },
   {
    "padrao": "outro",
@@ -1483,6 +1483,13 @@
    "linhas": 64,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/edge-zod-record-arity.test.ts",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/embedding-dimension-contract.test.ts",

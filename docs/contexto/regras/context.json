@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e5359b03bd0566c0c074933866cee34fb1b63e4c",
+  "sha": "0ee175496e338e59a727e9fa1a86106995b3fbe1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 13:15 UTC",
-  "files_total": 2390,
-  "code_files": 2110,
-  "code_lines": 413720
+  "generated_at": "2026-12-15 13:55 UTC",
+  "files_total": 2391,
+  "code_files": 2111,
+  "code_lines": 413762
  },
  "version": "1.3.2",
- "facts_hash": "7810921a41290ee1",
+ "facts_hash": "9720df0fa64f41a3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 839,
+   ".ts": 840,
    ".tsx": 754,
    ".sql": 423,
    ".mjs": 82,
@@ -67628,8 +67628,8 @@
   },
   {
    "module": "src/test",
-   "files": 362,
-   "lines": 45893,
+   "files": 363,
+   "lines": 45933,
    "tables": [
     "chunks",
     "documents",
@@ -67825,7 +67825,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37672,
+   "lines": 37674,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -74766,7 +74766,7 @@
     "file": "supabase/functions/agent-workflow-runner/index.ts",
     "name": "WorkflowRunSchema",
     "kind": "object",
-    "body": "{ workflow_id: z.string().uuid(), input: z .union([ z.record(z.unknown()), z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown()), ]) .optional(), }",
+    "body": "{ workflow_id: z.string().uuid(), input: z .union([ z.record(z.string(), z.unknown()), z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown()), ]) .optional(), }",
     "refines": [],
     "chain": []
    },
@@ -74794,7 +74794,7 @@
     "file": "supabase/functions/bitrix24-api/index.ts",
     "name": "BitrixAPIInput",
     "kind": "object",
-    "body": "{ method: z.string().min(1).max(200), params: z.record(z.unknown()).optional().default({}), }",
+    "body": "{ method: z.string().min(1).max(200), params: z.record(z.string(), z.unknown()).optional().default({}), }",
     "refines": [],
     "chain": []
    },
@@ -75048,7 +75048,7 @@
     "file": "supabase/functions/guardrails-engine/index.ts",
     "name": "GuardrailInput",
     "kind": "object",
-    "body": "{ action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']), text: z.string().max(50000).optional(), agent_id: z.string().uuid().optional(), context: z.record(z.unknown()).optional(), }",
+    "body": "{ action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']), text: z.string().max(50000).optional(), agent_id: z.string().uuid().optional(), context: z.record(z.string(), z.unknown()).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -75116,7 +75116,7 @@
     "file": "supabase/functions/memory-manager/index.ts",
     "name": "MemoryAction",
     "kind": "object",
-    "body": "{ action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.unknown()).optional(), }",
+    "body": "{ action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.string(), z.unknown()).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -75290,7 +75290,7 @@
     "file": "supabase/functions/rag-rerank/index.ts",
     "name": "RerankInput",
     "kind": "object",
-    "body": "{ query: z.string().min(1).max(2000), chunks: z.array(z.record(z.unknown())).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), knowledge_base_id: z.string().uuid().optional(), }",
+    "body": "{ query: z.string().min(1).max(2000), chunks: z.array(z.record(z.string(), z.unknown())).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), knowledge_base_id: z.string().uuid().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -117369,6 +117369,14 @@
    {
     "file": "src/test/edge-symbol-guard.test.ts",
     "name": "não usa helper compartilhado sem import nem definição local"
+   },
+   {
+    "file": "src/test/edge-zod-record-arity.test.ts",
+    "name": "arity de z.record nas edges"
+   },
+   {
+    "file": "src/test/edge-zod-record-arity.test.ts",
+    "name": "nenhuma edge usa a forma de 1 argumento do zod 3"
    },
    {
     "file": "src/test/embedding-dimension-contract.test.ts",
@@ -199207,6 +199215,15 @@
     "não usa helper compartilhado sem import nem definição local"
    ]
   },
+  "src/test/edge-zod-record-arity.test.ts": {
+   "path": "src/test/edge-zod-record-arity.test.ts",
+   "lines": 40,
+   "is_test": true,
+   "tests": [
+    "arity de z.record nas edges",
+    "nenhuma edge usa a forma de 1 argumento do zod 3"
+   ]
+  },
   "src/test/embedding-dimension-contract.test.ts": {
    "path": "src/test/embedding-dimension-contract.test.ts",
    "lines": 91,
@@ -206433,7 +206450,7 @@
     {
      "name": "WorkflowRunSchema",
      "kind": "object",
-     "body": "{ workflow_id: z.string().uuid(), input: z .union([ z.record(z.unknown()), z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown()), ]) .optional(), }",
+     "body": "{ workflow_id: z.string().uuid(), input: z .union([ z.record(z.string(), z.unknown()), z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown()), ]) .optional(), }",
      "refines": [],
      "chain": []
     }
@@ -206641,7 +206658,7 @@
     {
      "name": "BitrixAPIInput",
      "kind": "object",
-     "body": "{ method: z.string().min(1).max(200), params: z.record(z.unknown()).optional().default({}), }",
+     "body": "{ method: z.string().min(1).max(200), params: z.record(z.string(), z.unknown()).optional().default({}), }",
      "refines": [],
      "chain": []
     }
@@ -209251,7 +209268,7 @@
     {
      "name": "GuardrailInput",
      "kind": "object",
-     "body": "{ action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']), text: z.string().max(50000).optional(), agent_id: z.string().uuid().optional(), context: z.record(z.unknown()).optional(), }",
+     "body": "{ action: z.enum(['check_input', 'check_output', 'check_full', 'get_config']), text: z.string().max(50000).optional(), agent_id: z.string().uuid().optional(), context: z.record(z.string(), z.unknown()).optional(), }",
      "refines": [],
      "chain": []
     }
@@ -210254,7 +210271,7 @@
     {
      "name": "MemoryAction",
      "kind": "object",
-     "body": "{ action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.unknown()).optional(), }",
+     "body": "{ action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.string(), z.unknown()).optional(), }",
      "refines": [],
      "chain": []
     }
@@ -211556,7 +211573,7 @@
     {
      "name": "RerankInput",
      "kind": "object",
-     "body": "{ query: z.string().min(1).max(2000), chunks: z.array(z.record(z.unknown())).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), knowledge_base_id: z.string().uuid().optional(), }",
+     "body": "{ query: z.string().min(1).max(2000), chunks: z.array(z.record(z.string(), z.unknown())).min(1).max(200), top_k: z.number().int().min(1).max(50).default(5), knowledge_base_id: z.string().uuid().optional(), }",
      "refines": [],
      "chain": []
     }
@@ -212712,7 +212729,7 @@
   },
   "supabase/functions/smolagent-runtime/index.ts": {
    "path": "supabase/functions/smolagent-runtime/index.ts",
-   "lines": 897,
+   "lines": 899,
    "tables": [
     {
      "table": "workspace_members",
@@ -216984,10 +217001,53 @@
   }
  },
  "git": {
-  "sha": "e5359b03bd0566c0c074933866cee34fb1b63e4c",
+  "sha": "0ee175496e338e59a727e9fa1a86106995b3fbe1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0ee1754",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)",
+    "files": [
+     "src/test/edge-zod-record-arity.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/memory-tiers.ts",
+     "supabase/functions/_shared/rate-limiter-db.ts",
+     "supabase/functions/_shared/workspaceSecrets.ts",
+     "supabase/functions/agent-eval-runner/index.ts",
+     "supabase/functions/agent-workflow-runner/index.ts",
+     "supabase/functions/automation-pipeline/index.ts",
+     "supabase/functions/bitrix24-api/index.ts",
+     "supabase/functions/browser-agent-run/index.ts",
+     "supabase/functions/browser-session-cancel/index.ts",
+     "supabase/functions/code-interpreter-execute/index.ts",
+     "supabase/functions/crm-bitrix-sync/index.ts",
+     "supabase/functions/dr-orchestrator/index.ts",
+     "supabase/functions/graph-execute/index.ts",
+     "supabase/functions/guardrails-engine/index.ts",
+     "supabase/functions/incident-orchestrator/index.ts",
+     "supabase/functions/kb-translate-article/index.ts",
+     "supabase/functions/memory-manager/index.ts",
+     "supabase/functions/notebook-podcast-generate/index.ts",
+     "supabase/functions/openclaw-proxy/index.ts",
+     "supabase/functions/openclaw-webhook/index.ts",
+     "supabase/functions/rag-embed-backfill/index.ts",
+     "supabase/functions/rag-rerank/index.ts",
+     "supabase/functions/sbom-scanner/index.ts",
+     "supabase/functions/semantic-search/index.ts",
+     "supabase/functions/slack-events-webhook/index.ts",
+     "supabase/functions/smolagent-runtime/index.ts",
+     "supabase/functions/synthetic-runner/index.ts",
+     "supabase/functions/validate-access/index.ts",
+     "supabase/functions/voice-session/index.ts",
+     "supabase/functions/voice-synthesize/index.ts",
+     "supabase/functions/voice-transcribe/index.ts",
+     "supabase/functions/whatsapp-outbound/index.ts",
+     "supabase/functions/whatsapp-router/index.ts"
+    ]
+   },
    {
     "sha": "e5359b0",
     "date": "2026-12-15",
@@ -217325,21 +217385,16 @@
      "scripts/sync-dependabot-findings.mjs",
      "scripts/sync-dependabot-findings.unit.mjs"
     ]
-   },
-   {
-    "sha": "c76827e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)",
-    "files": [
-     ".github/workflows/guards.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     5
+   ],
+   [
+    "supabase/deployment-manifest.json",
+    3
    ],
    [
     "docs/AUDITORIA-BACKEND-SENIOR.md",
@@ -217354,7 +217409,7 @@
     3
    ],
    [
-    "supabase/deployment-manifest.json",
+    "supabase/functions/whatsapp-outbound/index.ts",
     2
    ],
    [
@@ -217390,31 +217445,27 @@
     2
    ],
    [
-    ".github/workflows/guards.yml",
-    2
-   ],
-   [
-    "src/test/edge-error-response-args.test.ts",
+    "src/test/edge-zod-record-arity.test.ts",
     1
    ],
    [
-    "supabase/functions/cerebro-query/index.ts",
+    "supabase/functions/_shared/memory-tiers.ts",
     1
    ],
    [
-    "supabase/functions/whatsapp-webhook/index.ts",
+    "supabase/functions/_shared/rate-limiter-db.ts",
     1
    ],
    [
-    "inventario/estado/edges.json",
+    "supabase/functions/_shared/workspaceSecrets.ts",
     1
    ],
    [
-    "src/lib/slo/failureModes.ts",
+    "supabase/functions/agent-eval-runner/index.ts",
     1
    ],
    [
-    "src/pages/SLODashboard.tsx",
+    "supabase/functions/agent-workflow-runner/index.ts",
     1
    ]
   ]
