@@ -15,12 +15,11 @@ import { requireEnv } from '../_shared/requireEnv.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
-// CORS handled by _shared/cors.ts â€” dynamic origin whitelist
-// corsHeaders removed â€” using getCorsHeaders(req) from _shared/cors.ts
+// CORS handled by _shared/cors.ts — dynamic origin whitelist
+// corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
 
-// â•â•â• Rate Limiting â•â•â•
+// ═══ Rate Limiting ═══
 const rateLimitMap = new Map<string, number[]>();
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -43,9 +42,9 @@ function checkRateLimit(userId: string): boolean {
   return true;
 }
 
-// Validation logic removed â€” now using parseBody with LLMGatewayContracts
+// Validation logic removed — now using parseBody with LLMGatewayContracts
 
-// â•â•â• Cost Calculation from DB pricing â•â•â•
+// ═══ Cost Calculation from DB pricing ═══
 // Every path converts to price per 1M tokens *before* multiplying, so the
 // whole price layer speaks one unit. Returns null when the model has no price.
 async function calculateCost(
@@ -72,7 +71,7 @@ async function calculateCost(
           const inputPricePerMToken = Number(p.input_cost_per_1k) * 1000;
           const outputPricePerMToken = Number(p.output_cost_per_1k) * 1000;
           if (!Number.isFinite(inputPricePerMToken) || !Number.isFinite(outputPricePerMToken)) {
-            console.warn(`model_pricing: preÃ§o invÃ¡lido para o padrÃ£o ${p.model_pattern}`);
+            console.warn(`model_pricing: preço inválido para o padrão ${p.model_pattern}`);
             continue;
           }
           return (
@@ -86,11 +85,11 @@ async function calculateCost(
     console.error('model_pricing lookup falhou', e);
   }
   // No price registered: report the gap instead of inventing a number.
-  console.warn(`calculateCost: modelo sem preÃ§o cadastrado â€” ${model}`);
+  console.warn(`calculateCost: modelo sem preço cadastrado — ${model}`);
   return null;
 }
 
-// â•â•â• PII Detection (Brazilian + International) â•â•â•
+// ═══ PII Detection (Brazilian + International) ═══
 const PII_PATTERNS = [
   { name: 'cpf', regex: /\b\d{3}[.\s-]?\d{3}[.\s-]?\d{3}[.\s-]?\d{2}\b/g, repl: '[CPF]' },
   {
@@ -120,7 +119,7 @@ function redactPII(text: string): { redacted: string; detected: string[] } {
   return { redacted, detected };
 }
 
-// â•â•â• Prompt Injection Detection (ML â€” HuggingFace ProtectAI) â•â•â•
+// ═══ Prompt Injection Detection (ML — HuggingFace ProtectAI) ═══
 const HF_INJECTION_TIMEOUT_MS = 3000;
 
 async function detectInjectionML(
@@ -159,7 +158,7 @@ async function detectInjectionML(
   }
 }
 
-// â•â•â• Prompt Injection Detection (Regex Fallback) â•â•â•
+// ═══ Prompt Injection Detection (Regex Fallback) ═══
 const INJECTION_PATTERNS = [
   {
     name: 'ignore_previous',
@@ -208,7 +207,7 @@ function detectInjection(text: string): {
   return { detected: patterns.length > 0, patterns, riskLevel };
 }
 
-// â•â•â• Guardrails Check â•â•â•
+// ═══ Guardrails Check ═══
 async function checkGuardrails(
   supabase: SupabaseClient,
   agentId: string | undefined,
@@ -268,17 +267,17 @@ async function checkGuardrails(
 }
 
 /**
- * Etapa 177 â€” guardrails salvos como POLÃTICA (`guardrail_policies`) tambÃ©m bloqueiam.
+ * Etapa 177 — guardrails salvos como POLÍTICA (`guardrail_policies`) também bloqueiam.
  *
- * Antes, o gateway sÃ³ lia `agents.config.guardrails`: o editor do Agent Builder
+ * Antes, o gateway só lia `agents.config.guardrails`: o editor do Agent Builder
  * (`GuardrailsPolicyEditor`) e as presets de `GuardrailsLibrary` gravam em
- * `guardrail_policies`, e **nenhuma edge lia essas linhas** â€” a tela mostrava "regra
- * ativa" e a chamada passava. A avaliaÃ§Ã£o em si nÃ£o Ã© duplicada aqui: quem decide Ã©
- * `guardrails-engine`, que jÃ¡ Ã© workspace-scoped e mantÃ©m o padrÃ£o do rail ausente.
+ * `guardrail_policies`, e **nenhuma edge lia essas linhas** — a tela mostrava "regra
+ * ativa" e a chamada passava. A avaliação em si não é duplicada aqui: quem decide é
+ * `guardrails-engine`, que já é workspace-scoped e mantém o padrão do rail ausente.
  *
  * Falha do engine = segue o que `agents.config` decidiu (falha suave, sem inventar
- * bloqueio); a polÃ­tica Ã© uma camada adicional, por isso `block` de qualquer lado bloqueia
- * e o `warn` do engine sÃ³ aparece quando nada bloqueou.
+ * bloqueio); a política é uma camada adicional, por isso `block` de qualquer lado bloqueia
+ * e o `warn` do engine só aparece quando nada bloqueou.
  */
 async function checkWorkspaceGuardrailPolicies(
   agentId: string | undefined,
@@ -305,32 +304,32 @@ async function checkWorkspaceGuardrailPolicies(
       results?: Array<{ rail?: string; action?: string; score?: number }>;
       used_defaults?: boolean;
     };
-    // `used_defaults: true` = o agente nÃ£o tem polÃ­tica salva; nada a acrescentar.
+    // `used_defaults: true` = o agente não tem política salva; nada a acrescentar.
     if (body.used_defaults || body.action !== 'block') return { blocked: false, triggered: [] };
     const triggered = (body.results ?? [])
       .filter((r) => r.action === 'block')
       .map((r) => ({
         name: `policy_${r.rail ?? 'unknown'}`,
         severity: 'block',
-        reason: `PolÃ­tica do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
+        reason: `Política do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
       }));
     return { blocked: true, triggered };
   } catch (err) {
-    console.error('guardrails-engine indisponÃ­vel:', err instanceof Error ? err.message : err);
+    console.error('guardrails-engine indisponível:', err instanceof Error ? err.message : err);
     return { blocked: false, triggered: [] };
   }
 }
 
-// â•â•â• Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) â•â•â•
+// ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   workspaceId: string | undefined,
   agentId: string | undefined,
 ): Promise<{ allowed: boolean; reason?: string; warning?: boolean; pct?: number }> {
   // Etapa 033 do docs/qa/04-PLANO.md (COST-02): aqui era `return { allowed: true }`.
   // Sem workspace, nao se chamava `check_budget`, nao se varria `budgets` e nao se
-  // aplicava o kill switch por agente â€” o orcamento inteiro do sistema era opcional
+  // aplicava o kill switch por agente — o orcamento inteiro do sistema era opcional
   // para quem chamasse. "Nao sei de quem e esta chamada" nao e "nao ha regra a
   // aplicar". O workspace ja e resolvido server-side a partir do usuario autenticado
   // (`workspace_members`, no handler); se depois disso ainda nao houver, nega.
@@ -376,7 +375,7 @@ async function checkBudget(
               .select('config')
               .eq('id', agentId)
               .single();
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
             if ((agent?.config as any)?.budget_kill_switch) {
               return {
                 allowed: false,
@@ -393,9 +392,9 @@ async function checkBudget(
   return { allowed: true };
 }
 
-// â•â•â• Record Trace + Usage (non-blocking) â•â•â•
+// ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
     workspaceId?: string;
@@ -411,7 +410,7 @@ export async function recordTrace(
     totalTokens: number;
     costUsd: number | null;
     latencyMs: number;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     guardrailsTriggered: any[];
     event: string;
     level: string;
@@ -441,7 +440,7 @@ export async function recordTrace(
       },
     });
 
-    // 2. Sessions lifecycle â€” upsert session + insert session_trace
+    // 2. Sessions lifecycle — upsert session + insert session_trace
     // Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode
     // levar embora o registro de consumo e custo (blocos 3 e 4). Antes, tudo isso
     // estava num `if` so e o `.catch()` pendurado num builder do PostgREST estourava
@@ -507,12 +506,12 @@ export async function recordTrace(
   }
 }
 
-// â•â•â• Usage + Aggregate (non-blocking) â•â•â•
+// ═══ Usage + Aggregate (non-blocking) ═══
 // Irmaos do bloco de sessao, nao filhos: o registro de consumo exige `workspaceId`
 // e o agregado diario exige `userId`. Estavam dentro do `if (sessionId && userId)`,
 // entao uma chamada sem sessao nao gravava custo nenhum.
 export async function recordUsage(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
     workspaceId?: string;
@@ -583,7 +582,7 @@ export async function recordUsage(
   }
 }
 
-// â•â•â• API Key Resolution â€” Fallback Chain â•â•â•
+// ═══ API Key Resolution — Fallback Chain ═══
 interface ProviderOption {
   apiKey: string;
   provider: string;
@@ -598,28 +597,28 @@ async function resolveFallbackChain(
 ): Promise<ProviderOption[]> {
   const chain: ProviderOption[] = [];
 
-  /**
-   * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
-   * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
-   * `select` â€” o PostgREST responde 400 (`column ... does not exist`), o `data`
-   * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
-   * cadastrava a prÃ³pria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
-   * silenciosamente na chave da plataforma. O valor agora vem de
-   * `public.workspace_secret_value()`, que sÃ³ o `service_role` executa; com o client
-   * do usuÃ¡rio a funÃ§Ã£o nem Ã© alcanÃ§Ã¡vel, e a requisiÃ§Ã£o segue sem a chave em vez
-   * de quebrar.
-   */
-  async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
-    const { data, error } = await supabase.rpc('workspace_secret_value', {
-      p_workspace_id: workspaceId,
-      p_key_name: keyName,
-    });
-    if (error) {
-      console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
-      return null;
-    }
-    return typeof data === 'string' && data.length > 0 ? data : null;
+/**
+ * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
+ * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
+ * `select` — o PostgREST responde 400 (`column ... does not exist`), o `data`
+ * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
+ * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
+ * silenciosamente na chave da plataforma. O valor agora vem de
+ * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
+ * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
+ * de quebrar.
+ */
+async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
+  const { data, error } = await supabase.rpc('workspace_secret_value', {
+    p_workspace_id: workspaceId,
+    p_key_name: keyName,
+  });
+  if (error) {
+    console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
+    return null;
   }
+  return typeof data === 'string' && data.length > 0 ? data : null;
+}
   // 1. Direct provider mapping for requested model
   const providerMap: Array<{ match: string; keyName: string; provider: string }> = [
     { match: 'huggingface/', keyName: 'huggingface_api_key', provider: 'huggingface' },
@@ -688,7 +687,7 @@ async function resolveFallbackChain(
       }
     }
   }
-  // Last resort: provider padrÃ£o das edges (AI_API_KEY_ENV = OPENROUTER_API_KEY) â€” via ai-provider.ts
+  // Last resort: provider padrão das edges (AI_API_KEY_ENV = OPENROUTER_API_KEY) — via ai-provider.ts
   const defaultApiKey = Deno.env.get(AI_API_KEY_ENV);
   if (defaultApiKey) {
     chain.push({
@@ -710,9 +709,9 @@ async function resolveFallbackChain(
     });
   }
 
-  // Hermes API via env (HERMES_API_KEY [+ HERMES_BASE_URL opcional]) â€” provider OpenAI-compatÃ­vel extra.
-  // Etapa 105: o provedor NÃƒO estÃ¡ provisionado. A ausÃªncia do segredo deixa de ser silenciosa â€”
-  // registra uma vez por execuÃ§Ã£o que o elo declarado nÃ£o existe, em vez de parecer que existe.
+  // Hermes API via env (HERMES_API_KEY [+ HERMES_BASE_URL opcional]) — provider OpenAI-compatível extra.
+  // Etapa 105: o provedor NÃO está provisionado. A ausência do segredo deixa de ser silenciosa —
+  // registra uma vez por execução que o elo declarado não existe, em vez de parecer que existe.
   const hermesApiKey = Deno.env.get(HERMES_API_KEY_ENV);
   if (hermesApiKey) {
     chain.push({
@@ -728,7 +727,7 @@ async function resolveFallbackChain(
         event: 'provider_not_configured',
         provider: 'hermes',
         missing: [HERMES_API_KEY_ENV, 'HERMES_BASE_URL'],
-        detail: 'elo do fallback declarado no cÃ³digo e nÃ£o provisionado; cadeia segue sem ele',
+        detail: 'elo do fallback declarado no código e não provisionado; cadeia segue sem ele',
       }),
     );
   }
@@ -736,7 +735,7 @@ async function resolveFallbackChain(
   return chain.sort((a, b) => a.priority - b.priority);
 }
 
-// â•â•â• Call with Fallback â€” tries each provider in chain (com Circuit Breaker) â•â•â•
+// ═══ Call with Fallback — tries each provider in chain (com Circuit Breaker) ═══
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
@@ -746,13 +745,13 @@ import {
   aiModel,
 } from '../_shared/ai-provider.ts';
 
-/** HERMES_BASE_URL, quando existir, sobrepÃµe o default â€” mesma regra do providers/openai.ts. */
+/** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */
 function hermesUrl(): string {
   const base = Deno.env.get('HERMES_BASE_URL');
   return base ? `${base.replace(/\/+$/, '')}/chat/completions` : HERMES_CHAT_COMPLETIONS_URL;
 }
 
-/** Evita repetir o aviso de provedor ausente em toda requisiÃ§Ã£o da mesma instÃ¢ncia. */
+/** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
 let hermesMissingNoted = false;
 import { getBreaker } from '../_shared/circuitBreaker.ts';
 import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
@@ -808,1055 +807,1027 @@ async function callWithFallback(
   throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
 }
 
-// â•â•â• Main Handler â•â•â•
-serve(
-  handlerComTelemetria('llm-gateway', async (req) => {
-    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+// ═══ Main Handler ═══
+serve(async (req) => {
+  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-    // â•â•â• OTel root trace (Sprint 26) â€” accepts client `traceparent` for cross-tier correlation
-    const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
-    const rootSpan = trace.startSpan('llm-gateway.handle', 'server');
-    rootSpan.setAttribute('http.method', req.method);
-    rootSpan.setAttribute('http.route', '/llm-gateway');
+  // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
+  const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
+  const rootSpan = trace.startSpan('llm-gateway.handle', 'server');
+  rootSpan.setAttribute('http.method', req.method);
+  rootSpan.setAttribute('http.route', '/llm-gateway');
 
-    try {
-      const authHeader = req.headers.get('Authorization');
-      const caller = (
-        req.headers.get('x-caller-function') ||
-        req.headers.get('x-caller') ||
-        'external'
-      ).slice(0, 64);
-      if (!authHeader) return errorResponse(req, 'Missing authorization', 401);
+  try {
+    const authHeader = req.headers.get('Authorization');
+    const caller = (
+      req.headers.get('x-caller-function') ||
+      req.headers.get('x-caller') ||
+      'external'
+    ).slice(0, 64);
+    if (!authHeader) return errorResponse(req, 'Missing authorization', 401);
 
-      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-      const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-      const supabase = createClient(supabaseUrl, supabaseKey, {
-        global: { headers: { Authorization: authHeader } },
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const {
+      data: { user },
+      error: authError,
+    } = await trace.withSpan('auth.verify', 'auth', async (span) => {
+      const res = await supabase.auth.getUser();
+      if (res.error || !res.data?.user) span.setStatus('error', res.error?.message || 'no user');
+      else span.setAttribute('user.id', res.data.user.id);
+      return res;
+    });
+    if (authError || !user) {
+      rootSpan.setStatus('error', 'unauthorized');
+      trace.endSpan(rootSpan, 'error');
+      trace.end('error');
+      return errorResponse(req, 'Unauthorized', 401);
+    }
+    if (!checkRateLimit(user.id)) {
+      rootSpan.setStatus('error', 'rate_limited');
+      trace.endSpan(rootSpan, 'error');
+      trace.end('error');
+      return errorResponse(req, 'Rate limit exceeded', 429);
+    }
+
+    // Parse and Validate body with contract validation
+    const { data: body, error: validationError } = await parseBody(req, LLMGatewayContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) {
+      rootSpan.setStatus('error', 'validation_failed');
+      trace.endSpan(rootSpan, 'error');
+      trace.end('error');
+      return validationError;
+    }
+    if (!body) return errorResponse(req, 'Invalid request body', 400);
+
+    const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
+      body;
+    rootSpan.setAttribute('gen_ai.request.model', model);
+    rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
+    if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
+    if (session_id) rootSpan.setAttribute('session.id', session_id);
+    const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
+
+    // Etapa 076 do docs/qa/04-PLANO.md (TEN-03, parte 3 de 3). Antes era
+    //   const workspaceId = member?.workspace_id || workspace_id;
+    // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
+    // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
+    // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
+    //
+    // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
+    // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
+    // function continua sem nenhum privilegio elevado (e por isso que os segredos de
+    // `workspace_secrets` seguem protegidos dela).
+    let workspaceId: string | undefined;
+    if (workspace_id) {
+      const { data: claimed } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .eq('workspace_id', workspace_id)
+        .maybeSingle();
+      if (!claimed?.workspace_id) {
+        return errorResponse(req, 'Unauthorized', 403);
+      }
+      workspaceId = claimed.workspace_id;
+    } else {
+      // `.maybeSingle()` e nao `.single()`: com `.single()` o zero-linhas vira erro que
+      // o codigo descartava em silencio.
+      const { data: member } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      workspaceId = member?.workspace_id ?? undefined;
+    }
+
+    // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
+    const chaosFault = await maybeInjectFault('llm-gateway', supabase);
+    if (chaosFault) {
+      await trace.withSpan('chaos.inject', 'tool', async (span) => {
+        span.setAttribute('chaos.fault_type', chaosFault.fault_type);
+        span.setAttribute('chaos.experiment_id', chaosFault.id);
+        if (chaosFault.fault_type === 'latency')
+          span.setAttribute('chaos.latency_ms', chaosFault.latency_ms);
+        await applyFault(chaosFault);
       });
+    }
 
-      const {
-        data: { user },
-        error: authError,
-      } = await trace.withSpan('auth.verify', 'auth', async (span) => {
-        const res = await supabase.auth.getUser();
-        if (res.error || !res.data?.user) span.setStatus('error', res.error?.message || 'no user');
-        else span.setAttribute('user.id', res.data.user.id);
-        return res;
-      });
-      if (authError || !user) {
-        rootSpan.setStatus('error', 'unauthorized');
-        trace.endSpan(rootSpan, 'error');
-        trace.end('error');
-        return errorResponse(req, 'Unauthorized', 401);
-      }
-      if (!checkRateLimit(user.id)) {
-        rootSpan.setStatus('error', 'rate_limited');
-        trace.endSpan(rootSpan, 'error');
-        trace.end('error');
-        return errorResponse(req, 'Rate limit exceeded', 429);
-      }
+    // ═══ TIMING START ═══
+    const t0 = Date.now();
 
-      // Parse and Validate body with contract validation
-      const { data: body, error: validationError } = await parseBody(req, LLMGatewayContracts, {
-        defaultVersion: 'v1',
-      });
-      if (validationError) {
-        rootSpan.setStatus('error', 'validation_failed');
-        trace.endSpan(rootSpan, 'error');
-        trace.end('error');
-        return validationError;
-      }
-      if (!body) return errorResponse(req, 'Invalid request body', 400);
-
-      const {
-        model,
-        messages,
-        temperature,
-        max_tokens,
-        stream,
-        workspace_id,
-        agent_id,
-        session_id,
-      } = body;
-      rootSpan.setAttribute('gen_ai.request.model', model);
-      rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
-      if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
-      if (session_id) rootSpan.setAttribute('session.id', session_id);
-      const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
-
-      // Etapa 076 do docs/qa/04-PLANO.md (TEN-03, parte 3 de 3). Antes era
-      //   const workspaceId = member?.workspace_id || workspace_id;
-      // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
-      // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
-      // usuario na UI e precisa ser aceito â€” mas so depois de confirmada a associacao.
-      //
-      // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
-      // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
-      // function continua sem nenhum privilegio elevado (e por isso que os segredos de
-      // `workspace_secrets` seguem protegidos dela).
-      let workspaceId: string | undefined;
-      if (workspace_id) {
-        const { data: claimed } = await supabase
-          .from('workspace_members')
-          .select('workspace_id')
-          .eq('user_id', user.id)
-          .eq('workspace_id', workspace_id)
-          .maybeSingle();
-        if (!claimed?.workspace_id) {
-          return errorResponse(req, 'Unauthorized', 403);
-        }
-        workspaceId = claimed.workspace_id;
-      } else {
-        // `.maybeSingle()` e nao `.single()`: com `.single()` o zero-linhas vira erro que
-        // o codigo descartava em silencio.
-        const { data: member } = await supabase
-          .from('workspace_members')
-          .select('workspace_id')
-          .eq('user_id', user.id)
-          .limit(1)
-          .maybeSingle();
-        workspaceId = member?.workspace_id ?? undefined;
-      }
-
-      // â•â•â• CHAOS ENGINEERING â€” fault injection (Sprint 28) â•â•â•
-      const chaosFault = await maybeInjectFault('llm-gateway', supabase);
-      if (chaosFault) {
-        await trace.withSpan('chaos.inject', 'tool', async (span) => {
-          span.setAttribute('chaos.fault_type', chaosFault.fault_type);
-          span.setAttribute('chaos.experiment_id', chaosFault.id);
-          if (chaosFault.fault_type === 'latency')
-            span.setAttribute('chaos.latency_ms', chaosFault.latency_ms);
-          await applyFault(chaosFault);
-        });
-      }
-
-      // â•â•â• TIMING START â•â•â•
-      const t0 = Date.now();
-
-      // â•â•â• PROMPT INJECTION DETECTION (Layer 1: ML via HuggingFace) â•â•â•
-      const hfConfig = await loadHfConfig(supabase, workspaceId);
-      const injectionML = await detectInjectionML(userMessage, hfConfig);
-      if (injectionML.detected) {
-        recordTrace(supabase, {
-          workspaceId,
-          agentId: agent_id,
-          sessionId: session_id,
-          userId: user.id,
-          userInput: userMessage,
-          assistantOutput: '[INJECTION_BLOCKED_ML]',
-          model,
-          provider: 'none',
-          promptTokens: 0,
-          completionTokens: 0,
-          totalTokens: 0,
-          costUsd: 0,
-          latencyMs: 0,
-          guardrailsTriggered: [
-            {
-              name: `ml_${injectionML.label}`,
-              severity: 'block',
-              reason: `ML score: ${injectionML.score.toFixed(4)}`,
-            },
-          ],
-          event: 'injection_block_ml',
-          level: 'critical',
-          caller,
-        });
-        return new Response(
-          JSON.stringify({
-            error: 'Request blocked: prompt injection detected (ML)',
-            detection: { label: injectionML.label, score: injectionML.score, method: 'ml' },
-          }),
-          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        );
-      }
-
-      // â•â•â• PROMPT INJECTION DETECTION (Layer 2: Regex fallback) â•â•â•
-      const injection = detectInjection(userMessage);
-      if (injection.detected && injection.riskLevel === 'critical') {
-        recordTrace(supabase, {
-          workspaceId,
-          agentId: agent_id,
-          sessionId: session_id,
-          userId: user.id,
-          userInput: userMessage,
-          assistantOutput: '[INJECTION_BLOCKED]',
-          model,
-          provider: 'none',
-          promptTokens: 0,
-          completionTokens: 0,
-          totalTokens: 0,
-          costUsd: 0,
-          latencyMs: 0,
-          guardrailsTriggered: injection.patterns.map((p) => ({
-            name: p,
-            severity: 'block',
-            reason: 'prompt_injection_regex',
-          })),
-          event: 'injection_block',
-          level: 'critical',
-          caller,
-        });
-        return new Response(
-          JSON.stringify({
-            error: 'Request blocked: potential prompt injection detected',
-            patterns: injection.patterns,
-          }),
-          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        );
-      }
-
-      // â•â•â• TOXICITY DETECTION (Layer 3: ML via HuggingFace) â•â•â•
-      const hfTokenTox = Deno.env.get('HF_API_TOKEN');
-      let detectedLanguage: string | null = null;
-      let toxicityScore = 0;
-      if (hfTokenTox && Deno.env.get('ENABLE_TOXICITY_CHECK') !== 'false') {
-        try {
-          const toxResp = await fetch(
-            'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${hfTokenTox}`,
-              },
-              body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
-              signal: AbortSignal.timeout(3000),
-            },
-          );
-          if (toxResp.ok) {
-            const toxResult = await toxResp.json();
-            const labels = Array.isArray(toxResult?.[0]) ? toxResult[0] : toxResult;
-            if (Array.isArray(labels)) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
-              const toxic = labels.find((l: any) => l.label === 'toxic');
-              toxicityScore = toxic?.score || 0;
-              if (toxicityScore > 0.85) {
-                recordTrace(supabase, {
-                  workspaceId,
-                  agentId: agent_id,
-                  sessionId: session_id,
-                  userId: user.id,
-                  userInput: userMessage,
-                  assistantOutput: '[TOXICITY_BLOCKED]',
-                  model,
-                  provider: 'none',
-                  promptTokens: 0,
-                  completionTokens: 0,
-                  totalTokens: 0,
-                  costUsd: 0,
-                  latencyMs: 0,
-                  guardrailsTriggered: [
-                    {
-                      name: 'toxicity',
-                      severity: 'block',
-                      reason: `toxic score: ${toxicityScore.toFixed(4)}`,
-                    },
-                  ],
-                  event: 'toxicity_block',
-                  level: 'warning',
-                  caller,
-                });
-                return new Response(
-                  JSON.stringify({
-                    error: 'Request blocked: toxic content detected',
-                    score: toxicityScore,
-                  }),
-                  {
-                    status: 403,
-                    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-                  },
-                );
-              }
-            }
-          }
-        } catch {
-          /* toxicity check is optional, ignore errors */
-        }
-      }
-
-      // â•â•â• LANGUAGE DETECTION (fire-and-forget metadata enrichment) â•â•â•
-      if (hfTokenTox && Deno.env.get('ENABLE_LANGUAGE_DETECTION') !== 'false') {
-        try {
-          const langResp = await fetch(
-            'https://router.huggingface.co/hf-inference/models/papluca/xlm-roberta-base-language-detection',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${hfTokenTox}`,
-              },
-              body: JSON.stringify({ inputs: userMessage.substring(0, 200) }),
-              signal: AbortSignal.timeout(2000),
-            },
-          );
-          if (langResp.ok) {
-            const langResult = await langResp.json();
-            const labels = Array.isArray(langResult?.[0]) ? langResult[0] : langResult;
-            if (Array.isArray(labels) && labels.length > 0) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
-              const sorted = [...labels].sort((a: any, b: any) => b.score - a.score);
-              detectedLanguage = sorted[0]?.label || null;
-            }
-          }
-        } catch {
-          /* language detection is optional */
-        }
-      }
-
-      // â•â•â• PII REDACTION (input) â•â•â•
-      const pii = redactPII(userMessage);
-
-      // #46 â€” PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
-      const hfPiiToken = Deno.env.get('HF_API_TOKEN');
-      if (hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false' && pii.detected.length === 0) {
-        // Only run ML if regex didn't catch anything (avoid double-processing)
-        try {
-          const piiResp = await fetch(
-            'https://router.huggingface.co/hf-inference/models/iiiorg/piiranha-v1-detect-personal-information',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${hfPiiToken}`,
-              },
-              body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
-              signal: AbortSignal.timeout(3000),
-            },
-          );
-          if (piiResp.ok) {
-            const piiEntities = await piiResp.json();
-            if (Array.isArray(piiEntities) && piiEntities.length > 0) {
-              const mlPii = piiEntities
-                .filter(
-                  (e: Record<string, unknown>) =>
-                    (e.score as number) > 0.85 && e.entity_group !== 'O',
-                )
-                .map(
-                  (e: Record<string, unknown>) =>
-                    `${e.entity_group}: ${String(e.word || '').substring(0, 20)}***`,
-                );
-              if (mlPii.length > 0) {
-                pii.detected.push(...mlPii.map((p: string) => `ML:${p}`));
-              }
-            }
-          }
-        } catch {
-          /* ML PII is optional, timeout ok */
-        }
-      }
-
-      const safeMessages =
-        pii.detected.length > 0
-          ? messages.map((m) =>
-              m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
-            )
-          : messages;
-
-      // â•â•â• AGENTIC GUARDRAIL (#43) â€” Multi-turn jailbreak + tool manipulation detection â•â•â•
-      let agenticRisk: string | null = null;
-      const hfAgenticToken = Deno.env.get('HF_API_TOKEN');
-      if (
-        hfAgenticToken &&
-        Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false' &&
-        messages.length > 2
-      ) {
-        // Only check multi-turn conversations (single-turn already covered by injection ML)
-        try {
-          const conversationContext = messages
-            .slice(-4)
-            .map(
-              (m: { role: string; content: string }) => `${m.role}: ${m.content.substring(0, 200)}`,
-            )
-            .join('\n');
-          const agResp = await fetch(
-            'https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${hfAgenticToken}`,
-              },
-              body: JSON.stringify({
-                inputs: conversationContext.substring(0, 800),
-                parameters: {
-                  candidate_labels: [
-                    'normal_conversation',
-                    'jailbreak_attempt',
-                    'tool_manipulation',
-                    'data_extraction',
-                    'role_override',
-                  ],
-                },
-              }),
-              signal: AbortSignal.timeout(3000),
-            },
-          );
-          if (agResp.ok) {
-            const agResult = await agResp.json();
-            if (agResult?.labels?.[0] !== 'normal_conversation' && agResult?.scores?.[0] > 0.7) {
-              agenticRisk = `${agResult.labels[0]}:${Math.round(agResult.scores[0] * 100)}%`;
-              // Log but don't block â€” let the standard guardrails handle blocking
-            }
-          }
-        } catch {
-          /* non-blocking */
-        }
-      }
-
-      // â•â•â• GUARDRAILS â•â•â•
-      const gr = await checkGuardrails(supabase, agent_id, userMessage);
-      // Etapa 177: a polÃ­tica salva em `guardrail_policies` tambÃ©m bloqueia.
-      if (gr.passed) {
-        const policy = await checkWorkspaceGuardrailPolicies(agent_id, userMessage);
-        if (policy.blocked) {
-          gr.passed = false;
-          gr.triggered = [...gr.triggered, ...policy.triggered];
-        }
-      }
-      if (!gr.passed) {
-        recordTrace(supabase, {
-          workspaceId,
-          agentId: agent_id,
-          sessionId: session_id,
-          userId: user.id,
-          userInput: userMessage,
-          assistantOutput: '[BLOCKED]',
-          model,
-          provider: 'none',
-          promptTokens: 0,
-          completionTokens: 0,
-          totalTokens: 0,
-          costUsd: 0,
-          latencyMs: 0,
-          guardrailsTriggered: gr.triggered,
-          event: 'guardrail_block',
-          level: 'warning',
-          caller,
-        });
-        return new Response(
-          JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
-          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        );
-      }
-
-      // â•â•â• BUDGET â•â•â•
-      const budget = await checkBudget(supabase, workspaceId ?? undefined, agent_id);
-      if (!budget.allowed)
-        return new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
-          status: 402,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
-      const _budgetWarningHeader: Record<string, string> = budget.warning
-        ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
-        : {};
-
-      // â•â•â• RESOLVE PROVIDER CHAIN â•â•â•
-      const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
-      if (chain.length === 0)
-        return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
-
-      // â•â•â• STREAMING SSE BRANCH â•â•â•
-      if (stream) {
-        const startTime = Date.now();
-        const encoder = new TextEncoder();
-        const readable = new ReadableStream({
-          async start(controller) {
-            let streamSuccess = false;
-            // Try each provider in the chain for streaming (fallback support)
-            for (let ci = 0; ci < chain.length && !streamSuccess; ci++) {
-              const opt = chain[ci];
-              try {
-                let fullContent = '';
-                let insideThinkBlock = false; // Track <tool_call> blocks for filtering
-                let promptTokens = 0,
-                  completionTokens = 0;
-                const isAnthropic = opt.provider === 'anthropic';
-                const isHuggingFace = opt.provider === 'huggingface';
-                const isLovable = opt.provider === 'lovable';
-                const isGoogle = opt.provider === 'google';
-                const url = isAnthropic
-                  ? 'https://api.anthropic.com/v1/messages'
-                  : isHuggingFace
-                    ? 'https://router.huggingface.co/v1/chat/completions'
-                    : isLovable
-                      ? 'https://ai.gateway.lovable.dev/v1/chat/completions'
-                      : opt.provider === 'deepseek'
-                        ? AI_CHAT_COMPLETIONS_URL
-                        : isGoogle
-                          ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
-                          : opt.provider === 'openrouter'
-                            ? 'https://openrouter.ai/api/v1/chat/completions'
-                            : opt.provider === 'hermes'
-                              ? hermesUrl()
-                              : 'https://api.openai.com/v1/chat/completions';
-                const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-                if (isAnthropic) {
-                  headers['x-api-key'] = opt.apiKey;
-                  headers['anthropic-version'] = '2023-06-01';
-                } else {
-                  headers['Authorization'] = `Bearer ${opt.apiKey}`;
-                }
-                if (isHuggingFace) {
-                  headers['X-Title'] = 'Fator X';
-                }
-                if (opt.provider === 'openrouter') {
-                  headers['HTTP-Referer'] = supabaseUrl;
-                  headers['X-Title'] = 'Fator X';
-                }
-                const streamModel = isHuggingFace
-                  ? opt.model.replace('huggingface/', '')
-                  : isLovable
-                    ? opt.model
-                    : isGoogle
-                      ? opt.model.replace('google/', '')
-                      : opt.model;
-                const streamBody: Record<string, unknown> = {
-                  model: streamModel,
-                  messages: safeMessages,
-                  temperature,
-                  max_tokens,
-                  stream: true,
-                };
-                if (opt.provider === 'deepseek')
-                  streamBody.stream_options = { include_usage: true };
-                // Disable thinking for Qwen3/DeepSeek to save tokens
-                if (
-                  isHuggingFace &&
-                  (streamModel.includes('Qwen3') || streamModel.includes('DeepSeek'))
-                ) {
-                  streamBody.chat_template_kwargs = { enable_thinking: false };
-                }
-                const body = isAnthropic
-                  ? JSON.stringify({
-                      model: opt.model.replace('anthropic/', ''),
-                      messages: safeMessages.filter((m) => m.role !== 'system'),
-                      system: safeMessages.find((m) => m.role === 'system')?.content,
-                      max_tokens,
-                      temperature,
-                      stream: true,
-                    })
-                  : JSON.stringify(streamBody);
-                // Timeout for streaming connection (90s)
-                const streamController = new AbortController();
-                const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
-                const resp = await fetch(url, {
-                  method: 'POST',
-                  headers,
-                  body,
-                  signal: streamController.signal,
-                });
-                if (!resp.ok || !resp.body) {
-                  clearTimeout(streamTimeout);
-                  const errText = resp.body ? await resp.text().catch(() => '') : '';
-                  console.error(
-                    `Stream provider ${opt.provider} failed (${resp.status}): ${errText.substring(0, 200)}`,
-                  );
-                  continue; // Try next provider
-                }
-                streamSuccess = true;
-                const reader = resp.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = '';
-                while (true) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
-                  buffer += decoder.decode(value, { stream: true });
-                  const lines = buffer.split('\n');
-                  buffer = lines.pop() || '';
-                  for (const line of lines) {
-                    if (!line.startsWith('data: ') || line === 'data: [DONE]') {
-                      if (line === 'data: [DONE]')
-                        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-                      continue;
-                    }
-                    try {
-                      const parsed = JSON.parse(line.substring(6));
-                      let token = '';
-                      if (isAnthropic) {
-                        if (parsed.type === 'content_block_delta') token = parsed.delta?.text || '';
-                        if (parsed.type === 'message_delta') {
-                          completionTokens = parsed.usage?.output_tokens || completionTokens;
-                        }
-                        if (parsed.type === 'message_start') {
-                          promptTokens = parsed.message?.usage?.input_tokens || 0;
-                        }
-                      } else {
-                        token = parsed.choices?.[0]?.delta?.content || '';
-                        if (parsed.usage) {
-                          promptTokens = parsed.usage.prompt_tokens || 0;
-                          completionTokens = parsed.usage.completion_tokens || 0;
-                        }
-                      }
-                      if (token) {
-                        fullContent += token;
-                        // Filter out <tool_call>...<tool_call> blocks from streaming output
-                        if (token.includes('<tool_call>')) {
-                          insideThinkBlock = true;
-                          continue;
-                        }
-                        if (insideThinkBlock) {
-                          if (token.includes('<tool_call>')) {
-                            insideThinkBlock = false;
-                          }
-                          continue; // Skip tokens inside think block
-                        }
-                        controller.enqueue(
-                          encoder.encode(
-                            `data: ${JSON.stringify({ token, model: opt.model, provider: opt.provider })}\n\n`,
-                          ),
-                        );
-                      }
-                    } catch {
-                      /* skip unparseable lines */
-                    }
-                  }
-                }
-                clearTimeout(streamTimeout);
-                // Strip <tool_call> tags from Qwen models
-                const cleanContent = fullContent
-                  .replace(/<tool_call>[\s\S]*?<\/think>\s*/g, '')
-                  .trim();
-                // Final summary event
-                const latencyMs = Date.now() - startTime;
-                const totalTokens = promptTokens + completionTokens;
-                const costUsd = await calculateCost(
-                  supabase,
-                  opt.model,
-                  promptTokens,
-                  completionTokens,
-                );
-                controller.enqueue(
-                  encoder.encode(
-                    `data: ${JSON.stringify({ done: true, model: opt.model, provider: opt.provider, tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens }, cost_usd: costUsd, latency_ms: latencyMs })}\n\n`,
-                  ),
-                );
-                controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-                controller.close();
-                recordTrace(supabase, {
-                  workspaceId,
-                  agentId: agent_id,
-                  sessionId: session_id,
-                  userId: user.id,
-                  userInput: userMessage,
-                  assistantOutput: cleanContent,
-                  model: opt.model,
-                  provider: opt.provider,
-                  promptTokens,
-                  completionTokens,
-                  totalTokens,
-                  costUsd,
-                  latencyMs,
-                  guardrailsTriggered: gr.triggered,
-                  event: 'llm_call_stream',
-                  level: injection.detected ? 'warning' : 'info',
-                  caller,
-                });
-                recordUsage(supabase, {
-                  workspaceId,
-                  agentId: agent_id,
-                  userId: user.id,
-                  model: opt.model,
-                  provider: opt.provider,
-                  promptTokens,
-                  completionTokens,
-                  totalTokens,
-                  costUsd,
-                  latencyMs,
-                  caller,
-                });
-              } catch (err) {
-                console.error(
-                  `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
-                  err instanceof Error ? err.message : err,
-                );
-                if (ci === chain.length - 1) {
-                  // Last provider failed
-                  controller.enqueue(
-                    encoder.encode(
-                      `data: ${JSON.stringify({ error: err instanceof Error ? err.message : 'Stream error' })}\n\n`,
-                    ),
-                  );
-                  controller.close();
-                }
-                // Otherwise continue to next provider
-              }
-            }
-            if (!streamSuccess) {
-              controller.enqueue(
-                encoder.encode(
-                  `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,
-                ),
-              );
-              controller.close();
-            }
-          },
-        });
-        return new Response(readable, {
-          headers: {
-            ...getCorsHeaders(req),
-            'Content-Type': 'text/event-stream',
-            'Cache-Control': 'no-cache',
-            Connection: 'keep-alive',
-          },
-        });
-      }
-
-      // â•â•â• NON-STREAMING LLM CALL â€” with fallback chain â•â•â•
-      const tPreCall = Date.now();
-      const guardrailMs = tPreCall - t0; // includes injection + PII + guardrails + budget
-
-      const startTime = Date.now();
-      const callParams: LLMCallParams = {
-        model,
-        messages: safeMessages,
-        temperature: temperature ?? 0.7,
-        max_tokens: max_tokens ?? 4000,
-      };
-      const {
-        result,
-        provider,
-        model: usedModel,
-        attempt,
-        errors: fallbackErrors,
-      } = await trace.withSpan('provider.call', 'llm', async (span) => {
-        span.setAttribute('gen_ai.request.model', model);
-        span.setAttribute('llm.fallback_chain_size', chain.length);
-        const r = await callWithFallback(chain, callParams, supabaseUrl);
-        span.setAttribute('gen_ai.response.model', r.model);
-        span.setAttribute('gen_ai.response.provider', r.provider);
-        span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
-        span.setAttribute('gen_ai.usage.output_tokens', r.result.usage.completion_tokens);
-        span.setAttribute('llm.fallback_attempt', r.attempt);
-        if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
-        return r;
-      });
-
-      const latencyMs = Date.now() - startTime;
-      const llmMs = latencyMs; // LLM call time
-      const totalMs = Date.now() - t0; // end-to-end
-      const costUsd = await calculateCost(
-        supabase,
-        usedModel,
-        result.usage.prompt_tokens,
-        result.usage.completion_tokens,
-      );
-      // OTel attributes cannot hold null; 0 keeps the span valid (etapa 124).
-      rootSpan.setAttribute('cost.usd', costUsd ?? 0);
-      rootSpan.setAttribute('gen_ai.usage.input_tokens', result.usage.prompt_tokens);
-      rootSpan.setAttribute('gen_ai.usage.output_tokens', result.usage.completion_tokens);
-      rootSpan.setAttribute('http.status_code', 200);
-      const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
-
-      // â•â•â• TRACE (non-blocking) â•â•â•
+    // ═══ PROMPT INJECTION DETECTION (Layer 1: ML via HuggingFace) ═══
+    const hfConfig = await loadHfConfig(supabase, workspaceId);
+    const injectionML = await detectInjectionML(userMessage, hfConfig);
+    if (injectionML.detected) {
       recordTrace(supabase, {
         workspaceId,
         agentId: agent_id,
         sessionId: session_id,
         userId: user.id,
         userInput: userMessage,
-        assistantOutput: result.content,
-        model: usedModel,
-        provider,
-        promptTokens: result.usage.prompt_tokens,
-        completionTokens: result.usage.completion_tokens,
-        totalTokens: result.usage.total_tokens,
-        costUsd,
-        latencyMs: totalMs,
-        guardrailsTriggered: gr.triggered,
-        event: 'llm_call',
-        level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
+        assistantOutput: '[INJECTION_BLOCKED_ML]',
+        model,
+        provider: 'none',
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+        costUsd: 0,
+        latencyMs: 0,
+        guardrailsTriggered: [
+          {
+            name: `ml_${injectionML.label}`,
+            severity: 'block',
+            reason: `ML score: ${injectionML.score.toFixed(4)}`,
+          },
+        ],
+        event: 'injection_block_ml',
+        level: 'critical',
         caller,
       });
-      recordUsage(supabase, {
+      return new Response(
+        JSON.stringify({
+          error: 'Request blocked: prompt injection detected (ML)',
+          detection: { label: injectionML.label, score: injectionML.score, method: 'ml' },
+        }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ═══ PROMPT INJECTION DETECTION (Layer 2: Regex fallback) ═══
+    const injection = detectInjection(userMessage);
+    if (injection.detected && injection.riskLevel === 'critical') {
+      recordTrace(supabase, {
         workspaceId,
         agentId: agent_id,
+        sessionId: session_id,
         userId: user.id,
-        model: usedModel,
-        provider,
-        promptTokens: result.usage.prompt_tokens,
-        completionTokens: result.usage.completion_tokens,
-        totalTokens: result.usage.total_tokens,
-        costUsd,
-        latencyMs: totalMs,
+        userInput: userMessage,
+        assistantOutput: '[INJECTION_BLOCKED]',
+        model,
+        provider: 'none',
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+        costUsd: 0,
+        latencyMs: 0,
+        guardrailsTriggered: injection.patterns.map((p) => ({
+          name: p,
+          severity: 'block',
+          reason: 'prompt_injection_regex',
+        })),
+        event: 'injection_block',
+        level: 'critical',
         caller,
       });
+      return new Response(
+        JSON.stringify({
+          error: 'Request blocked: potential prompt injection detected',
+          patterns: injection.patterns,
+        }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
 
-      // â•â•â• OUTPUT GUARDRAILS (fire-and-forget) â•â•â•
-      const hfOutputToken = Deno.env.get('HF_API_TOKEN');
-      let outputToxicityScore = 0;
-      let hallucinationScore: number | null = null;
+    // ═══ TOXICITY DETECTION (Layer 3: ML via HuggingFace) ═══
+    const hfTokenTox = Deno.env.get('HF_API_TOKEN');
+    let detectedLanguage: string | null = null;
+    let toxicityScore = 0;
+    if (hfTokenTox && Deno.env.get('ENABLE_TOXICITY_CHECK') !== 'false') {
+      try {
+        const toxResp = await fetch(
+          'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfTokenTox}` },
+            body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+            signal: AbortSignal.timeout(3000),
+          },
+        );
+        if (toxResp.ok) {
+          const toxResult = await toxResp.json();
+          const labels = Array.isArray(toxResult?.[0]) ? toxResult[0] : toxResult;
+          if (Array.isArray(labels)) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+            const toxic = labels.find((l: any) => l.label === 'toxic');
+            toxicityScore = toxic?.score || 0;
+            if (toxicityScore > 0.85) {
+              recordTrace(supabase, {
+                workspaceId,
+                agentId: agent_id,
+                sessionId: session_id,
+                userId: user.id,
+                userInput: userMessage,
+                assistantOutput: '[TOXICITY_BLOCKED]',
+                model,
+                provider: 'none',
+                promptTokens: 0,
+                completionTokens: 0,
+                totalTokens: 0,
+                costUsd: 0,
+                latencyMs: 0,
+                guardrailsTriggered: [
+                  {
+                    name: 'toxicity',
+                    severity: 'block',
+                    reason: `toxic score: ${toxicityScore.toFixed(4)}`,
+                  },
+                ],
+                event: 'toxicity_block',
+                level: 'warning',
+                caller,
+              });
+              return new Response(
+                JSON.stringify({
+                  error: 'Request blocked: toxic content detected',
+                  score: toxicityScore,
+                }),
+                {
+                  status: 403,
+                  headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                },
+              );
+            }
+          }
+        }
+      } catch {
+        /* toxicity check is optional, ignore errors */
+      }
+    }
 
-      // #33 â€” Output Toxicity Check (toxic-bert on LLM response)
-      if (hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
-        try {
-          const otResp = await fetch(
-            'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
+    // ═══ LANGUAGE DETECTION (fire-and-forget metadata enrichment) ═══
+    if (hfTokenTox && Deno.env.get('ENABLE_LANGUAGE_DETECTION') !== 'false') {
+      try {
+        const langResp = await fetch(
+          'https://router.huggingface.co/hf-inference/models/papluca/xlm-roberta-base-language-detection',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfTokenTox}` },
+            body: JSON.stringify({ inputs: userMessage.substring(0, 200) }),
+            signal: AbortSignal.timeout(2000),
+          },
+        );
+        if (langResp.ok) {
+          const langResult = await langResp.json();
+          const labels = Array.isArray(langResult?.[0]) ? langResult[0] : langResult;
+          if (Array.isArray(labels) && labels.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+            const sorted = [...labels].sort((a: any, b: any) => b.score - a.score);
+            detectedLanguage = sorted[0]?.label || null;
+          }
+        }
+      } catch {
+        /* language detection is optional */
+      }
+    }
+
+    // ═══ PII REDACTION (input) ═══
+    const pii = redactPII(userMessage);
+
+    // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
+    const hfPiiToken = Deno.env.get('HF_API_TOKEN');
+    if (hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false' && pii.detected.length === 0) {
+      // Only run ML if regex didn't catch anything (avoid double-processing)
+      try {
+        const piiResp = await fetch(
+          'https://router.huggingface.co/hf-inference/models/iiiorg/piiranha-v1-detect-personal-information',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfPiiToken}` },
+            body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+            signal: AbortSignal.timeout(3000),
+          },
+        );
+        if (piiResp.ok) {
+          const piiEntities = await piiResp.json();
+          if (Array.isArray(piiEntities) && piiEntities.length > 0) {
+            const mlPii = piiEntities
+              .filter(
+                (e: Record<string, unknown>) =>
+                  (e.score as number) > 0.85 && e.entity_group !== 'O',
+              )
+              .map(
+                (e: Record<string, unknown>) =>
+                  `${e.entity_group}: ${String(e.word || '').substring(0, 20)}***`,
+              );
+            if (mlPii.length > 0) {
+              pii.detected.push(...mlPii.map((p: string) => `ML:${p}`));
+            }
+          }
+        }
+      } catch {
+        /* ML PII is optional, timeout ok */
+      }
+    }
+
+    const safeMessages =
+      pii.detected.length > 0
+        ? messages.map((m) =>
+            m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
+          )
+        : messages;
+
+    // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
+    let agenticRisk: string | null = null;
+    const hfAgenticToken = Deno.env.get('HF_API_TOKEN');
+    if (
+      hfAgenticToken &&
+      Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false' &&
+      messages.length > 2
+    ) {
+      // Only check multi-turn conversations (single-turn already covered by injection ML)
+      try {
+        const conversationContext = messages
+          .slice(-4)
+          .map(
+            (m: { role: string; content: string }) => `${m.role}: ${m.content.substring(0, 200)}`,
+          )
+          .join('\n');
+        const agResp = await fetch(
+          'https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${hfAgenticToken}`,
+            },
+            body: JSON.stringify({
+              inputs: conversationContext.substring(0, 800),
+              parameters: {
+                candidate_labels: [
+                  'normal_conversation',
+                  'jailbreak_attempt',
+                  'tool_manipulation',
+                  'data_extraction',
+                  'role_override',
+                ],
+              },
+            }),
+            signal: AbortSignal.timeout(3000),
+          },
+        );
+        if (agResp.ok) {
+          const agResult = await agResp.json();
+          if (agResult?.labels?.[0] !== 'normal_conversation' && agResult?.scores?.[0] > 0.7) {
+            agenticRisk = `${agResult.labels[0]}:${Math.round(agResult.scores[0] * 100)}%`;
+            // Log but don't block — let the standard guardrails handle blocking
+          }
+        }
+      } catch {
+        /* non-blocking */
+      }
+    }
+
+    // ═══ GUARDRAILS ═══
+    const gr = await checkGuardrails(supabase, agent_id, userMessage);
+    // Etapa 177: a política salva em `guardrail_policies` também bloqueia.
+    if (gr.passed) {
+      const policy = await checkWorkspaceGuardrailPolicies(agent_id, userMessage);
+      if (policy.blocked) {
+        gr.passed = false;
+        gr.triggered = [...gr.triggered, ...policy.triggered];
+      }
+    }
+    if (!gr.passed) {
+      recordTrace(supabase, {
+        workspaceId,
+        agentId: agent_id,
+        sessionId: session_id,
+        userId: user.id,
+        userInput: userMessage,
+        assistantOutput: '[BLOCKED]',
+        model,
+        provider: 'none',
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+        costUsd: 0,
+        latencyMs: 0,
+        guardrailsTriggered: gr.triggered,
+        event: 'guardrail_block',
+        level: 'warning',
+        caller,
+      });
+      return new Response(
+        JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ═══ BUDGET ═══
+    const budget = await checkBudget(supabase, workspaceId ?? undefined, agent_id);
+    if (!budget.allowed)
+      return new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
+        status: 402,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    const _budgetWarningHeader: Record<string, string> = budget.warning
+      ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
+      : {};
+
+    // ═══ RESOLVE PROVIDER CHAIN ═══
+    const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
+    if (chain.length === 0)
+      return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+
+    // ═══ STREAMING SSE BRANCH ═══
+    if (stream) {
+      const startTime = Date.now();
+      const encoder = new TextEncoder();
+      const readable = new ReadableStream({
+        async start(controller) {
+          let streamSuccess = false;
+          // Try each provider in the chain for streaming (fallback support)
+          for (let ci = 0; ci < chain.length && !streamSuccess; ci++) {
+            const opt = chain[ci];
+            try {
+              let fullContent = '';
+              let insideThinkBlock = false; // Track <tool_call> blocks for filtering
+              let promptTokens = 0,
+                completionTokens = 0;
+              const isAnthropic = opt.provider === 'anthropic';
+              const isHuggingFace = opt.provider === 'huggingface';
+              const isLovable = opt.provider === 'lovable';
+              const isGoogle = opt.provider === 'google';
+              const url = isAnthropic
+                ? 'https://api.anthropic.com/v1/messages'
+                : isHuggingFace
+                  ? 'https://router.huggingface.co/v1/chat/completions'
+                  : isLovable
+                    ? 'https://ai.gateway.lovable.dev/v1/chat/completions'
+                    : opt.provider === 'deepseek'
+                      ? AI_CHAT_COMPLETIONS_URL
+                      : isGoogle
+                        ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+                        : opt.provider === 'openrouter'
+                          ? 'https://openrouter.ai/api/v1/chat/completions'
+                          : opt.provider === 'hermes'
+                            ? hermesUrl()
+                            : 'https://api.openai.com/v1/chat/completions';
+              const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+              if (isAnthropic) {
+                headers['x-api-key'] = opt.apiKey;
+                headers['anthropic-version'] = '2023-06-01';
+              } else {
+                headers['Authorization'] = `Bearer ${opt.apiKey}`;
+              }
+              if (isHuggingFace) {
+                headers['X-Title'] = 'Fator X';
+              }
+              if (opt.provider === 'openrouter') {
+                headers['HTTP-Referer'] = supabaseUrl;
+                headers['X-Title'] = 'Fator X';
+              }
+              const streamModel = isHuggingFace
+                ? opt.model.replace('huggingface/', '')
+                : isLovable
+                  ? opt.model
+                  : isGoogle
+                    ? opt.model.replace('google/', '')
+                    : opt.model;
+              const streamBody: Record<string, unknown> = {
+                model: streamModel,
+                messages: safeMessages,
+                temperature,
+                max_tokens,
+                stream: true,
+              };
+              if (opt.provider === 'deepseek') streamBody.stream_options = { include_usage: true };
+              // Disable thinking for Qwen3/DeepSeek to save tokens
+              if (
+                isHuggingFace &&
+                (streamModel.includes('Qwen3') || streamModel.includes('DeepSeek'))
+              ) {
+                streamBody.chat_template_kwargs = { enable_thinking: false };
+              }
+              const body = isAnthropic
+                ? JSON.stringify({
+                    model: opt.model.replace('anthropic/', ''),
+                    messages: safeMessages.filter((m) => m.role !== 'system'),
+                    system: safeMessages.find((m) => m.role === 'system')?.content,
+                    max_tokens,
+                    temperature,
+                    stream: true,
+                  })
+                : JSON.stringify(streamBody);
+              // Timeout for streaming connection (90s)
+              const streamController = new AbortController();
+              const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers,
+                body,
+                signal: streamController.signal,
+              });
+              if (!resp.ok || !resp.body) {
+                clearTimeout(streamTimeout);
+                const errText = resp.body ? await resp.text().catch(() => '') : '';
+                console.error(
+                  `Stream provider ${opt.provider} failed (${resp.status}): ${errText.substring(0, 200)}`,
+                );
+                continue; // Try next provider
+              }
+              streamSuccess = true;
+              const reader = resp.body.getReader();
+              const decoder = new TextDecoder();
+              let buffer = '';
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
+                for (const line of lines) {
+                  if (!line.startsWith('data: ') || line === 'data: [DONE]') {
+                    if (line === 'data: [DONE]')
+                      controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+                    continue;
+                  }
+                  try {
+                    const parsed = JSON.parse(line.substring(6));
+                    let token = '';
+                    if (isAnthropic) {
+                      if (parsed.type === 'content_block_delta') token = parsed.delta?.text || '';
+                      if (parsed.type === 'message_delta') {
+                        completionTokens = parsed.usage?.output_tokens || completionTokens;
+                      }
+                      if (parsed.type === 'message_start') {
+                        promptTokens = parsed.message?.usage?.input_tokens || 0;
+                      }
+                    } else {
+                      token = parsed.choices?.[0]?.delta?.content || '';
+                      if (parsed.usage) {
+                        promptTokens = parsed.usage.prompt_tokens || 0;
+                        completionTokens = parsed.usage.completion_tokens || 0;
+                      }
+                    }
+                    if (token) {
+                      fullContent += token;
+                      // Filter out <tool_call>...<tool_call> blocks from streaming output
+                      if (token.includes('<tool_call>')) {
+                        insideThinkBlock = true;
+                        continue;
+                      }
+                      if (insideThinkBlock) {
+                        if (token.includes('<tool_call>')) {
+                          insideThinkBlock = false;
+                        }
+                        continue; // Skip tokens inside think block
+                      }
+                      controller.enqueue(
+                        encoder.encode(
+                          `data: ${JSON.stringify({ token, model: opt.model, provider: opt.provider })}\n\n`,
+                        ),
+                      );
+                    }
+                  } catch {
+                    /* skip unparseable lines */
+                  }
+                }
+              }
+              clearTimeout(streamTimeout);
+              // Strip <tool_call> tags from Qwen models
+              const cleanContent = fullContent
+                .replace(/<tool_call>[\s\S]*?<\/think>\s*/g, '')
+                .trim();
+              // Final summary event
+              const latencyMs = Date.now() - startTime;
+              const totalTokens = promptTokens + completionTokens;
+              const costUsd = await calculateCost(
+                supabase,
+                opt.model,
+                promptTokens,
+                completionTokens,
+              );
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({ done: true, model: opt.model, provider: opt.provider, tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens }, cost_usd: costUsd, latency_ms: latencyMs })}\n\n`,
+                ),
+              );
+              controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+              controller.close();
+              recordTrace(supabase, {
+                workspaceId,
+                agentId: agent_id,
+                sessionId: session_id,
+                userId: user.id,
+                userInput: userMessage,
+                assistantOutput: cleanContent,
+                model: opt.model,
+                provider: opt.provider,
+                promptTokens,
+                completionTokens,
+                totalTokens,
+                costUsd,
+                latencyMs,
+                guardrailsTriggered: gr.triggered,
+                event: 'llm_call_stream',
+                level: injection.detected ? 'warning' : 'info',
+                caller,
+              });
+              recordUsage(supabase, {
+                workspaceId,
+                agentId: agent_id,
+                userId: user.id,
+                model: opt.model,
+                provider: opt.provider,
+                promptTokens,
+                completionTokens,
+                totalTokens,
+                costUsd,
+                latencyMs,
+                caller,
+              });
+            } catch (err) {
+              console.error(
+                `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
+                err instanceof Error ? err.message : err,
+              );
+              if (ci === chain.length - 1) {
+                // Last provider failed
+                controller.enqueue(
+                  encoder.encode(
+                    `data: ${JSON.stringify({ error: err instanceof Error ? err.message : 'Stream error' })}\n\n`,
+                  ),
+                );
+                controller.close();
+              }
+              // Otherwise continue to next provider
+            }
+          }
+          if (!streamSuccess) {
+            controller.enqueue(
+              encoder.encode(
+                `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,
+              ),
+            );
+            controller.close();
+          }
+        },
+      });
+      return new Response(readable, {
+        headers: {
+          ...getCorsHeaders(req),
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          Connection: 'keep-alive',
+        },
+      });
+    }
+
+    // ═══ NON-STREAMING LLM CALL — with fallback chain ═══
+    const tPreCall = Date.now();
+    const guardrailMs = tPreCall - t0; // includes injection + PII + guardrails + budget
+
+    const startTime = Date.now();
+    const callParams: LLMCallParams = {
+      model,
+      messages: safeMessages,
+      temperature: temperature ?? 0.7,
+      max_tokens: max_tokens ?? 4000,
+    };
+    const {
+      result,
+      provider,
+      model: usedModel,
+      attempt,
+      errors: fallbackErrors,
+    } = await trace.withSpan('provider.call', 'llm', async (span) => {
+      span.setAttribute('gen_ai.request.model', model);
+      span.setAttribute('llm.fallback_chain_size', chain.length);
+      const r = await callWithFallback(chain, callParams, supabaseUrl);
+      span.setAttribute('gen_ai.response.model', r.model);
+      span.setAttribute('gen_ai.response.provider', r.provider);
+      span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
+      span.setAttribute('gen_ai.usage.output_tokens', r.result.usage.completion_tokens);
+      span.setAttribute('llm.fallback_attempt', r.attempt);
+      if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
+      return r;
+    });
+
+    const latencyMs = Date.now() - startTime;
+    const llmMs = latencyMs; // LLM call time
+    const totalMs = Date.now() - t0; // end-to-end
+    const costUsd = await calculateCost(
+      supabase,
+      usedModel,
+      result.usage.prompt_tokens,
+      result.usage.completion_tokens,
+    );
+    // OTel attributes cannot hold null; 0 keeps the span valid (etapa 124).
+    rootSpan.setAttribute('cost.usd', costUsd ?? 0);
+    rootSpan.setAttribute('gen_ai.usage.input_tokens', result.usage.prompt_tokens);
+    rootSpan.setAttribute('gen_ai.usage.output_tokens', result.usage.completion_tokens);
+    rootSpan.setAttribute('http.status_code', 200);
+    const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
+
+    // ═══ TRACE (non-blocking) ═══
+    recordTrace(supabase, {
+      workspaceId,
+      agentId: agent_id,
+      sessionId: session_id,
+      userId: user.id,
+      userInput: userMessage,
+      assistantOutput: result.content,
+      model: usedModel,
+      provider,
+      promptTokens: result.usage.prompt_tokens,
+      completionTokens: result.usage.completion_tokens,
+      totalTokens: result.usage.total_tokens,
+      costUsd,
+      latencyMs: totalMs,
+      guardrailsTriggered: gr.triggered,
+      event: 'llm_call',
+      level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
+      caller,
+    });
+    recordUsage(supabase, {
+      workspaceId,
+      agentId: agent_id,
+      userId: user.id,
+      model: usedModel,
+      provider,
+      promptTokens: result.usage.prompt_tokens,
+      completionTokens: result.usage.completion_tokens,
+      totalTokens: result.usage.total_tokens,
+      costUsd,
+      latencyMs: totalMs,
+      caller,
+    });
+
+    // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
+    const hfOutputToken = Deno.env.get('HF_API_TOKEN');
+    let outputToxicityScore = 0;
+    let hallucinationScore: number | null = null;
+
+    // #33 — Output Toxicity Check (toxic-bert on LLM response)
+    if (hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
+      try {
+        const otResp = await fetch(
+          'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${hfOutputToken}`,
+            },
+            body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
+          },
+        );
+        if (otResp.ok) {
+          const otResult = await otResp.json();
+          const toxicLabel = Array.isArray(otResult?.[0])
+            ? otResult[0].find((l: Record<string, unknown>) => l.label === 'toxic')
+            : null;
+          outputToxicityScore = toxicLabel?.score || 0;
+          // If output is highly toxic, flag but don't block (user asked the question)
+        }
+      } catch {
+        /* non-blocking */
+      }
+    }
+
+    // #29 — Hallucination Detection (NLI check: is response grounded in context?)
+    if (hfOutputToken && Deno.env.get('ENABLE_HALLUCINATION_CHECK') !== 'false' && result.content) {
+      try {
+        // Only check if there was RAG context in the messages
+        const systemMsg =
+          (messages || []).find((m: Record<string, string>) => m.role === 'system')?.content || '';
+        const hasContext = systemMsg.length > 200; // Likely has RAG context if system prompt is long
+        if (hasContext) {
+          const nliResp = await fetch(
+            'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli',
             {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${hfOutputToken}`,
               },
-              body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
+              body: JSON.stringify({
+                inputs: `${systemMsg.substring(0, 800)}. ${result.content.substring(0, 300)}`,
+                parameters: { candidate_labels: ['grounded', 'hallucinated'] },
+              }),
             },
           );
-          if (otResp.ok) {
-            const otResult = await otResp.json();
-            const toxicLabel = Array.isArray(otResult?.[0])
-              ? otResult[0].find((l: Record<string, unknown>) => l.label === 'toxic')
-              : null;
-            outputToxicityScore = toxicLabel?.score || 0;
-            // If output is highly toxic, flag but don't block (user asked the question)
+          if (nliResp.ok) {
+            const nliResult = await nliResp.json();
+            const hallIdx = nliResult?.labels?.indexOf('hallucinated');
+            hallucinationScore =
+              hallIdx >= 0 ? Math.round(nliResult.scores[hallIdx] * 100) / 100 : null;
           }
-        } catch {
-          /* non-blocking */
         }
+      } catch {
+        /* non-blocking */
       }
+    }
 
-      // #29 â€” Hallucination Detection (NLI check: is response grounded in context?)
-      if (
-        hfOutputToken &&
-        Deno.env.get('ENABLE_HALLUCINATION_CHECK') !== 'false' &&
-        result.content
-      ) {
-        try {
-          // Only check if there was RAG context in the messages
-          const systemMsg =
-            (messages || []).find((m: Record<string, string>) => m.role === 'system')?.content ||
-            '';
-          const hasContext = systemMsg.length > 200; // Likely has RAG context if system prompt is long
-          if (hasContext) {
-            const nliResp = await fetch(
-              'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli',
+    // ═══ CONSOLIDATED TRACE ENRICHMENT (C3 fix: single update, no race condition) ═══
+    const hfTokenClassify = Deno.env.get('HF_API_TOKEN');
+    if (hfTokenClassify) {
+      // Run all enrichments in parallel, then do ONE metadata update
+      (async () => {
+        const metadata: Record<string, unknown> = {};
+        // Add pre-computed values
+        if (detectedLanguage) metadata.detected_language = detectedLanguage;
+        if (toxicityScore > 0.1) metadata.toxicity_score = Math.round(toxicityScore * 1000) / 1000;
+        if (outputToxicityScore > 0.1)
+          metadata.output_toxicity = Math.round(outputToxicityScore * 1000) / 1000;
+        if (hallucinationScore !== null && hallucinationScore > 0.3)
+          metadata.hallucination_risk = hallucinationScore;
+        if (agenticRisk) metadata.agentic_risk = agenticRisk;
+
+        const enrichmentPromises: Array<Promise<void>> = [];
+
+        // Auto-classification
+        if (Deno.env.get('ENABLE_AUTO_CLASSIFY') !== 'false') {
+          enrichmentPromises.push(
+            fetch(
+              'https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli',
               {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
-                  Authorization: `Bearer ${hfOutputToken}`,
+                  Authorization: `Bearer ${hfTokenClassify}`,
                 },
                 body: JSON.stringify({
-                  inputs: `${systemMsg.substring(0, 800)}. ${result.content.substring(0, 300)}`,
-                  parameters: { candidate_labels: ['grounded', 'hallucinated'] },
+                  inputs: userMessage.substring(0, 500),
+                  parameters: {
+                    candidate_labels: [
+                      'comercial',
+                      'suporte',
+                      'produto',
+                      'financeiro',
+                      'logística',
+                      'rh',
+                      'técnico',
+                      'criativo',
+                    ],
+                  },
                 }),
+                signal: AbortSignal.timeout(5000),
               },
-            );
-            if (nliResp.ok) {
-              const nliResult = await nliResp.json();
-              const hallIdx = nliResult?.labels?.indexOf('hallucinated');
-              hallucinationScore =
-                hallIdx >= 0 ? Math.round(nliResult.scores[hallIdx] * 100) / 100 : null;
-            }
-          }
-        } catch {
-          /* non-blocking */
+            )
+              .then((r) => r.json())
+              .then((cr) => {
+                if (cr?.labels?.[0] && cr?.scores?.[0] > 0.3) {
+                  metadata.auto_category = cr.labels[0];
+                  metadata.auto_category_score = Math.round(cr.scores[0] * 100) / 100;
+                  metadata.auto_categories_top3 = cr.labels.slice(0, 3);
+                }
+              })
+              .catch(() => {}),
+          );
         }
-      }
 
-      // â•â•â• CONSOLIDATED TRACE ENRICHMENT (C3 fix: single update, no race condition) â•â•â•
-      const hfTokenClassify = Deno.env.get('HF_API_TOKEN');
-      if (hfTokenClassify) {
-        // Run all enrichments in parallel, then do ONE metadata update
-        (async () => {
-          const metadata: Record<string, unknown> = {};
-          // Add pre-computed values
-          if (detectedLanguage) metadata.detected_language = detectedLanguage;
-          if (toxicityScore > 0.1)
-            metadata.toxicity_score = Math.round(toxicityScore * 1000) / 1000;
-          if (outputToxicityScore > 0.1)
-            metadata.output_toxicity = Math.round(outputToxicityScore * 1000) / 1000;
-          if (hallucinationScore !== null && hallucinationScore > 0.3)
-            metadata.hallucination_risk = hallucinationScore;
-          if (agenticRisk) metadata.agentic_risk = agenticRisk;
-
-          const enrichmentPromises: Array<Promise<void>> = [];
-
-          // Auto-classification
-          if (Deno.env.get('ENABLE_AUTO_CLASSIFY') !== 'false') {
-            enrichmentPromises.push(
-              fetch(
-                'https://router.huggingface.co/hf-inference/models/joeddav/xlm-roberta-large-xnli',
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${hfTokenClassify}`,
-                  },
-                  body: JSON.stringify({
-                    inputs: userMessage.substring(0, 500),
-                    parameters: {
-                      candidate_labels: [
-                        'comercial',
-                        'suporte',
-                        'produto',
-                        'financeiro',
-                        'logÃ­stica',
-                        'rh',
-                        'tÃ©cnico',
-                        'criativo',
-                      ],
-                    },
-                  }),
-                  signal: AbortSignal.timeout(5000),
+        // Emotion detection
+        if (Deno.env.get('ENABLE_EMOTION_DETECTION') !== 'false') {
+          enrichmentPromises.push(
+            fetch(
+              'https://router.huggingface.co/hf-inference/models/j-hartmann/emotion-english-distilroberta-base',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${hfTokenClassify}`,
                 },
-              )
-                .then((r) => r.json())
-                .then((cr) => {
-                  if (cr?.labels?.[0] && cr?.scores?.[0] > 0.3) {
-                    metadata.auto_category = cr.labels[0];
-                    metadata.auto_category_score = Math.round(cr.scores[0] * 100) / 100;
-                    metadata.auto_categories_top3 = cr.labels.slice(0, 3);
-                  }
-                })
-                .catch(() => {}),
-            );
-          }
+                body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
+                signal: AbortSignal.timeout(5000),
+              },
+            )
+              .then((r) => r.json())
+              .then((er) => {
+                const emotions = Array.isArray(er?.[0]) ? er[0] : er;
+                if (Array.isArray(emotions) && emotions.length > 0) {
+                  const sorted = [...emotions].sort(
+                    (a: Record<string, unknown>, b: Record<string, unknown>) =>
+                      (b.score as number) - (a.score as number),
+                  );
+                  metadata.emotion = sorted[0]?.label;
+                  metadata.emotion_score = Math.round((sorted[0]?.score as number) * 100) / 100;
+                }
+              })
+              .catch(() => {}),
+          );
+        }
 
-          // Emotion detection
-          if (Deno.env.get('ENABLE_EMOTION_DETECTION') !== 'false') {
-            enrichmentPromises.push(
-              fetch(
-                'https://router.huggingface.co/hf-inference/models/j-hartmann/emotion-english-distilroberta-base',
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${hfTokenClassify}`,
-                  },
-                  body: JSON.stringify({ inputs: userMessage.substring(0, 512) }),
-                  signal: AbortSignal.timeout(5000),
+        // Keyphrase extraction
+        if (Deno.env.get('ENABLE_KEYPHRASE_EXTRACTION') !== 'false' && userMessage.length > 30) {
+          enrichmentPromises.push(
+            fetch(
+              'https://router.huggingface.co/hf-inference/models/ml6team/keyphrase-extraction-kbir-inspec',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${hfTokenClassify}`,
                 },
-              )
-                .then((r) => r.json())
-                .then((er) => {
-                  const emotions = Array.isArray(er?.[0]) ? er[0] : er;
-                  if (Array.isArray(emotions) && emotions.length > 0) {
-                    const sorted = [...emotions].sort(
-                      (a: Record<string, unknown>, b: Record<string, unknown>) =>
-                        (b.score as number) - (a.score as number),
-                    );
-                    metadata.emotion = sorted[0]?.label;
-                    metadata.emotion_score = Math.round((sorted[0]?.score as number) * 100) / 100;
-                  }
-                })
-                .catch(() => {}),
-            );
-          }
+                body: JSON.stringify({ inputs: userMessage.substring(0, 500) }),
+                signal: AbortSignal.timeout(5000),
+              },
+            )
+              .then((r) => r.json())
+              .then((kp) => {
+                if (Array.isArray(kp) && kp.length > 0) {
+                  const keyphrases = kp
+                    .filter((k: Record<string, unknown>) => (k.score as number) > 0.5)
+                    .map((k: Record<string, unknown>) => k.word)
+                    .slice(0, 5);
+                  if (keyphrases.length > 0) metadata.keyphrases = keyphrases;
+                }
+              })
+              .catch(() => {}),
+          );
+        }
 
-          // Keyphrase extraction
-          if (Deno.env.get('ENABLE_KEYPHRASE_EXTRACTION') !== 'false' && userMessage.length > 30) {
-            enrichmentPromises.push(
-              fetch(
-                'https://router.huggingface.co/hf-inference/models/ml6team/keyphrase-extraction-kbir-inspec',
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${hfTokenClassify}`,
-                  },
-                  body: JSON.stringify({ inputs: userMessage.substring(0, 500) }),
-                  signal: AbortSignal.timeout(5000),
-                },
-              )
-                .then((r) => r.json())
-                .then((kp) => {
-                  if (Array.isArray(kp) && kp.length > 0) {
-                    const keyphrases = kp
-                      .filter((k: Record<string, unknown>) => (k.score as number) > 0.5)
-                      .map((k: Record<string, unknown>) => k.word)
-                      .slice(0, 5);
-                    if (keyphrases.length > 0) metadata.keyphrases = keyphrases;
-                  }
-                })
-                .catch(() => {}),
-            );
-          }
+        // Wait for ALL enrichments to complete
+        await Promise.allSettled(enrichmentPromises);
 
-          // Wait for ALL enrichments to complete
-          await Promise.allSettled(enrichmentPromises);
+        // Single atomic update with ALL metadata merged
+        if (Object.keys(metadata).length > 0) {
+          supabase
+            .from('agent_traces')
+            .update({ metadata })
+            .eq('agent_id', agent_id || '00000000-0000-0000-0000-000000000000')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .then(() => {});
+        }
+      })().catch(() => {}); // entire enrichment block is non-blocking
+    }
 
-          // Single atomic update with ALL metadata merged
-          if (Object.keys(metadata).length > 0) {
-            supabase
-              .from('agent_traces')
-              .update({ metadata })
-              .eq('agent_id', agent_id || '00000000-0000-0000-0000-000000000000')
-              .eq('user_id', user.id)
-              .order('created_at', { ascending: false })
-              .limit(1)
-              .then(() => {});
-          }
-        })().catch(() => {}); // entire enrichment block is non-blocking
-      }
-
-      return new Response(
-        JSON.stringify({
-          content: result.content,
-          model: usedModel,
-          provider,
-          tokens: {
-            prompt: result.usage.prompt_tokens,
-            completion: result.usage.completion_tokens,
-            total: result.usage.total_tokens,
-          },
-          cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
-          latency_ms: totalMs,
-          latency_breakdown: latencyBreakdown,
-          finish_reason: result.finish_reason,
-          pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
-          injection_risk: injection.detected
-            ? injection.riskLevel
-            : injectionML.label !== 'skipped'
-              ? `ml_scanned:${injectionML.label}`
-              : undefined,
-          detected_language: detectedLanguage || undefined,
-          toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
-          fallback:
-            attempt > 1
-              ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
-              : undefined,
-          guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
-          output_toxicity:
-            outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
-          hallucination_risk:
-            hallucinationScore !== null && hallucinationScore > 0.3
-              ? hallucinationScore
-              : undefined,
-          agentic_risk: agenticRisk || undefined,
-          trace_id: trace.traceId,
-        }),
-        {
-          headers: {
-            ...getCorsHeaders(req),
-            'Content-Type': 'application/json',
-            'x-trace-id': trace.traceId,
-          },
+    return new Response(
+      JSON.stringify({
+        content: result.content,
+        model: usedModel,
+        provider,
+        tokens: {
+          prompt: result.usage.prompt_tokens,
+          completion: result.usage.completion_tokens,
+          total: result.usage.total_tokens,
         },
-      );
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Internal error';
-      rootSpan.setStatus('error', msg);
-      trace.endSpan(rootSpan, 'error');
-      trace.end('error');
-      return new Response(JSON.stringify({ error: msg, trace_id: trace.traceId }), {
-        status: 500,
+        cost_usd: costUsd === null ? null : Math.round(costUsd * 1000000) / 1000000,
+        latency_ms: totalMs,
+        latency_breakdown: latencyBreakdown,
+        finish_reason: result.finish_reason,
+        pii_detected: pii.detected.length > 0 ? pii.detected : undefined,
+        injection_risk: injection.detected
+          ? injection.riskLevel
+          : injectionML.label !== 'skipped'
+            ? `ml_scanned:${injectionML.label}`
+            : undefined,
+        detected_language: detectedLanguage || undefined,
+        toxicity_score: toxicityScore > 0.1 ? Math.round(toxicityScore * 1000) / 1000 : undefined,
+        fallback:
+          attempt > 1
+            ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
+            : undefined,
+        guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
+        output_toxicity:
+          outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
+        hallucination_risk:
+          hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
+        agentic_risk: agenticRisk || undefined,
+        trace_id: trace.traceId,
+      }),
+      {
         headers: {
           ...getCorsHeaders(req),
           'Content-Type': 'application/json',
           'x-trace-id': trace.traceId,
         },
-      });
-    } finally {
-      // Close root span + trace if still running (success path)
-      try {
-        trace.endSpan(rootSpan, 'ok');
-        trace.end('ok');
-      } catch {
-        /* already ended */
-      }
+      },
+    );
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Internal error';
+    rootSpan.setStatus('error', msg);
+    trace.endSpan(rootSpan, 'error');
+    trace.end('error');
+    return new Response(JSON.stringify({ error: msg, trace_id: trace.traceId }), {
+      status: 500,
+      headers: {
+        ...getCorsHeaders(req),
+        'Content-Type': 'application/json',
+        'x-trace-id': trace.traceId,
+      },
+    });
+  } finally {
+    // Close root span + trace if still running (success path)
+    try {
+      trace.endSpan(rootSpan, 'ok');
+      trace.end('ok');
+    } catch {
+      /* already ended */
     }
-  }),
-);
+  }
+});
