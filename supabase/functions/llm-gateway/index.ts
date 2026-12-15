@@ -391,6 +391,29 @@ async function checkBudget(
   return { allowed: true };
 }
 
+// ═══ Versao do agente (metrica por versao) ═══
+/**
+ * Le `agents.version` para gravar em `agent_traces.metadata.version`. Falha
+ * aqui nao pode derrubar a chamada do modelo: devolve `null` e a trace segue
+ * sem versao (o canary mostra essas execucoes separadas).
+ */
+async function agentVersionOf(
+  supabase: SupabaseClient,
+  agentId: string | undefined,
+): Promise<number | null> {
+  if (!agentId) return null;
+  try {
+    const { data } = await supabase
+      .from('agents')
+      .select('version')
+      .eq('id', agentId)
+      .maybeSingle();
+    return typeof data?.version === 'number' ? data.version : null;
+  } catch {
+    return null;
+  }
+}
+
 // ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -414,6 +437,13 @@ export async function recordTrace(
     event: string;
     level: string;
     caller?: string;
+    /**
+     * Versao do prompt do agente no momento da chamada. Sem isso a trace fica
+     * sem como separar metricas por versao e o canary (`canaryService`) nao
+     * consegue comparar estavel x candidata — todas as execucoes caiam no mesmo
+     * balde. Resolvida em `agentVersionOf`.
+     */
+    agentVersion?: number | null;
   },
 ) {
   const caller = p.caller || 'external';
@@ -436,6 +466,7 @@ export async function recordTrace(
         completion_tokens: p.completionTokens,
         guardrails: p.guardrailsTriggered,
         caller,
+        version: p.agentVersion ?? null,
       },
     });
 
@@ -950,6 +981,7 @@ serve(async (req) => {
         event: 'injection_block_ml',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -985,6 +1017,7 @@ serve(async (req) => {
         event: 'injection_block',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -1042,6 +1075,7 @@ serve(async (req) => {
                 event: 'toxicity_block',
                 level: 'warning',
                 caller,
+                agentVersion,
               });
               return new Response(
                 JSON.stringify({
@@ -1184,6 +1218,9 @@ serve(async (req) => {
       }
     }
 
+    // ═══ VERSAO DO AGENTE (metrica por versao no canary) ═══
+    const agentVersion = await agentVersionOf(supabase, agent_id);
+
     // ═══ GUARDRAILS ═══
     const gr = await checkGuardrails(supabase, agent_id, userMessage);
     // Etapa 177: a política salva em `guardrail_policies` também bloqueia.
@@ -1213,6 +1250,7 @@ serve(async (req) => {
         event: 'guardrail_block',
         level: 'warning',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
@@ -1433,6 +1471,7 @@ serve(async (req) => {
                 event: 'llm_call_stream',
                 level: injection.detected ? 'warning' : 'info',
                 caller,
+                agentVersion,
               });
               recordUsage(supabase, {
                 workspaceId,
@@ -1549,6 +1588,7 @@ serve(async (req) => {
       event: 'llm_call',
       level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
       caller,
+      agentVersion,
     });
     recordUsage(supabase, {
       workspaceId,
