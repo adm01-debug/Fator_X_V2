@@ -11,6 +11,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { tipoDeChave, vereditoDoSql } from './guardas.ts';
 
 const DatahubBodySchema = z
   .object({
@@ -1267,22 +1268,13 @@ serve(async (req) => {
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
       }
-      // Guarda 1 — somente leitura, uma instrucao.
-      const semComentario = sqlBruto.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-      if (/;/.test(semComentario)) {
-        return new Response(JSON.stringify({ error: 'Envie uma única instrução SQL' }), {
+      // Guarda 1 — somente leitura, uma instrucao (regra em `./guardas.ts`, testada).
+      const veredito = vereditoDoSql(sqlBruto);
+      if (!veredito.ok) {
+        return new Response(JSON.stringify({ error: veredito.motivo }), {
           status: 400,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
-      }
-      if (!/^\s*(select|with)\b/i.test(semComentario)) {
-        return new Response(
-          JSON.stringify({
-            error:
-              'O Query Builder é somente leitura: use SELECT ou WITH. O DataHub espelha os cadastros, não altera a origem.',
-          }),
-          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        );
       }
 
       // Traduz project_ref -> conexao, comparando com o ref real de cada projeto.
@@ -1483,18 +1475,7 @@ serve(async (req) => {
         });
       }
       const soDigitos = consulta.replace(/[^0-9]/g, '');
-      const tipo =
-        tipoInformado !== 'auto' && tipoInformado !== ''
-          ? tipoInformado
-          : /^\d{14}$/.test(soDigitos)
-            ? 'cnpj'
-            : /^\d{11}$/.test(soDigitos)
-              ? 'cpf'
-              : /@/.test(consulta)
-                ? 'email'
-                : /^\+?\d{10,15}$/.test(soDigitos)
-                  ? 'phone'
-                  : 'name';
+      const tipo = tipoDeChave(consulta, tipoInformado);
 
       // Origens e colunas onde cada tipo de chave pode aparecer.
       const ORIGENS_IDENTIDADE = [
