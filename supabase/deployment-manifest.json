@@ -195,8 +195,8 @@
     },
     {
       "path": "supabase/functions/automation-pipeline/index.ts",
-      "bytes": 4721,
-      "sha256": "8ee3956efc090873bf2bd0fddab5ef9544636313da9212fee0a72f6867ccc95f"
+      "bytes": 4778,
+      "sha256": "93fe23e2675c114e206c98db3a8f25d721a8284be814e2bae84b0456fdceadb7"
     },
     {
       "path": "supabase/functions/bitrix24-api/index.ts",
@@ -370,13 +370,13 @@
     },
     {
       "path": "supabase/functions/lgpd-manager/index.ts",
-      "bytes": 12079,
-      "sha256": "fa0269735c3e5b21c0ddd2ffb4f60926ce1c290ef5f72c72838de670296420b7"
+      "bytes": 12107,
+      "sha256": "f389e1fa1b3b24b34f64d97848f4703d7cade6ccad4400f71e6e1e0455be3be4"
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 71484,
-      "sha256": "df0404de4468ea488c70b20cfb72c6ed8635190956aca0963745ed422cce38eb"
+      "bytes": 71539,
+      "sha256": "bb2c31cc7fc9714d8bd19641f8ce9efac5eea2918e7d95654f22075a14d5ce72"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -808,7 +808,7 @@
       "name": "automation-pipeline",
       "entrypoint": "supabase/functions/automation-pipeline/index.ts",
       "verify_jwt": true,
-      "source_sha256": "df1a2d14664e456b2755c54aa0ff92c645bc6cdd8b899179913558bccf1724ab",
+      "source_sha256": "259ef9824648bf121f453a5e35b80f2dfb3ba8ea8989440fa738b0e9251ea6be",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1637,7 +1637,7 @@
       "name": "lgpd-manager",
       "entrypoint": "supabase/functions/lgpd-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d9d199039855a3e4cc52c2355d7ceec0219ccd895e666f9b3cfcf95a0f6271f1",
+      "source_sha256": "7d6b4fd46f2e8cf897e4777e73215746f61fe31204bec900ebea072911a1a0f8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1661,7 +1661,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "bde360399cbc274aafc61b694d7d1d0e3192c6ae52eb8bc2f784263feaa6ceeb",
+      "source_sha256": "21782798ef5e8d4ea6aabeb642998de9867613cb9365f3342135d71f1d9cbced",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "86c10f105ba80be08926b459e88290764501347f4dd6b51c402b530a13440a41"
+  "manifest_sha256": "44276558519d2396a6228e6ebec5149bd08480cec25e992d4022c8d2e6d293e5"
 }
