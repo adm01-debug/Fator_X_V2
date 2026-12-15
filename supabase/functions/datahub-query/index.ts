@@ -1361,13 +1361,11 @@ serve(async (req) => {
         if (chaves && chaves.length > 0) consulta = consulta.in('chave', chaves);
         const { data, error } = await consulta;
         if (error) {
-          return new Response(
-            JSON.stringify({ error: `Falha ao ler config_regras_negocio: ${error.message}` }),
-            {
-              status: 502,
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-            },
-          );
+          console.error('datahub-query read_config:', error);
+          return new Response(JSON.stringify({ error: 'Internal server error' }), {
+            status: 502,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
         }
         const regras: Record<string, string> = {};
         const descricoes: Record<string, string> = {};
@@ -1385,8 +1383,8 @@ serve(async (req) => {
           { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
         );
       } catch (error) {
-        const mensagem = error instanceof Error ? error.message : String(error);
-        return new Response(JSON.stringify({ error: mensagem }), {
+        console.error('datahub-query read_config:', error);
+        return new Response(JSON.stringify({ error: 'Internal server error' }), {
           status: 503,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
