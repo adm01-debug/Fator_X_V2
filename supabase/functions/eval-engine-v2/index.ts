@@ -34,6 +34,7 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const TestCase = z.object({
@@ -178,7 +179,7 @@ function clamp01(n: unknown): number {
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('eval-engine-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -318,4 +319,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));

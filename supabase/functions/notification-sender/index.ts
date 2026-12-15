@@ -9,6 +9,7 @@ import {
   createRateLimitResponse,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const InputSchema = z
   .object({
@@ -27,7 +28,7 @@ const InputSchema = z
   })
   .refine((d) => d.message || d.template_id, { message: 'message ou template_id é obrigatório' });
 
-serve(async (req) => {
+serve(handlerComTelemetria('notification-sender', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -192,7 +193,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));
 
 function renderTemplate(template: string, vars: Record<string, unknown>): string {
   return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (_match, path: string) => {

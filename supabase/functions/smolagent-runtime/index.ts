@@ -9,6 +9,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SmolagentBodySchema = z
   .object({
@@ -699,7 +700,7 @@ async function runAgent(
 
 // ═══ MAIN HANDLER ═══
 
-serve(async (req) => {
+serve(handlerComTelemetria('smolagent-runtime', async (req) => {
   jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -895,4 +896,4 @@ serve(async (req) => {
     console.error('smolagent-runtime error:', error);
     return jsonResponse({ error: 'Internal server error' }, 500);
   }
-});
+}));

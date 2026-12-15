@@ -37,6 +37,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
 // zod descartava a chave em silêncio — o pedido voltava 200 com os quatro rails
@@ -253,7 +254,7 @@ async function lerRegras(supabase: SupabaseClient, agentId?: string): Promise<Gu
   });
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('guardrails-engine', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -327,4 +328,4 @@ serve(async (req) => {
     console.error('guardrails-engine error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

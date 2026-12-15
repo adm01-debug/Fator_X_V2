@@ -8,6 +8,7 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { withRetry } from "../_shared/retry.ts";
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BitrixAPIInput = z.object({
   method: z.string().min(1).max(200),
@@ -35,7 +36,7 @@ async function getValidToken(supabase: ReturnType<typeof createClient>, workspac
   return accessToken;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('bitrix24-api', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -69,4 +70,4 @@ serve(async (req) => {
     console.error('bitrix24-api error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

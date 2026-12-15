@@ -11,6 +11,7 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const ForkRequestSchema = z.object({
   fork_id: z.string().uuid(),
 });
@@ -72,7 +73,7 @@ async function sha256(input: string): Promise<string> {
     .join('');
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('replay-fork-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -180,4 +181,4 @@ Deno.serve(async (req) => {
       },
     );
   }
-});
+}));

@@ -12,6 +12,7 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 type Action = {
   type: 'notify' | 'disable_chaos' | 'pause_agent' | 'switch_provider' | 'page_oncall';
   config?: Record<string, unknown>;
@@ -23,7 +24,7 @@ const InputSchema = z.object({
   triggered_by: z.string().max(120).optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('incident-orchestrator', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -183,4 +184,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

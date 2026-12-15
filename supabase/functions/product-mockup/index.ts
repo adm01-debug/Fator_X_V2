@@ -10,6 +10,7 @@ import {
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MockupBodySchema = z
   .object({
@@ -41,7 +42,7 @@ const _SPACES = {
 
 const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
 
-serve(async (req) => {
+serve(handlerComTelemetria('product-mockup', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Helper local: as 19 chamadas abaixo usam (data, status) e o jsonResponse
@@ -301,4 +302,4 @@ serve(async (req) => {
     console.error('product-mockup error:', error);
     return jsonResponse({ error: 'Internal server error' }, 500);
   }
-});
+}));
