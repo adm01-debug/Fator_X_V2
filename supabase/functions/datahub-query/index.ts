@@ -345,6 +345,8 @@ serve(async (req) => {
       fornecedor: 'Singu',
       transportadora: 'Singu',
       produto: 'Promo Gifts',
+      colaborador: 'Departamento Pessoal',
+      conversa_whatsapp: 'Zapp',
     };
     const WRITE_ACTIONS = new Set(['update_field', 'batch_update', 'create_record', 'delete_record']);
     const writeEntity = String(body.entity ?? '');
