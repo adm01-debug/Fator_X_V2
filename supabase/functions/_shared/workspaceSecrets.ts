@@ -10,7 +10,7 @@
 // e concedida apenas ao `service_role`. Este helper é o caminho único: edges que
 // precisam da chave chamam ele, e o contrato fica trancado por
 // `src/test/segredo-workspace-servidor.test.ts`.
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
 /** Valor do segredo, ou `null` quando o workspace não cadastrou / está vazio. */
 export async function workspaceSecret(

@@ -181,64 +181,6 @@ serve(async (req) => {
       return fail(req, 403, 'agente_nao_publicado', { status: agent.status });
     }
 
-    // ─── Base de conhecimento do agente (material da Promo) ───────
-    // Só entra o que o agente declara em `knowledge_base_ids` E for do
-    // workspace do agente — o filtro mora na função, não aqui. Falha de
-    // busca não derruba o atendimento: o agente responde sem material e o
-    // trace registra o motivo, porque responder "não sei" com base vazia é
-    // pior que responder com a base ausente identificada.
-    let regrasFixas: string[] = [];
-    let conhecimento = '';
-    let contextoConhecimento: Record<string, unknown> = {
-      bases_usadas: 0,
-      trechos: 0,
-      contexto_ausente: null,
-    };
-    try {
-      const { data: kctx, error: kErr } = await admin.rpc('agent_knowledge_context', {
-        p_agente: agent.id,
-        p_consulta: mensagem,
-        p_limite: 6,
-      });
-      if (kErr) {
-        console.error('[agent-invoke] agent_knowledge_context', kErr.message);
-        contextoConhecimento.contexto_ausente = 'falha_ao_consultar_base';
-      } else {
-        const linha = (Array.isArray(kctx) ? kctx[0] : kctx) as
-          | { bases_usadas?: number; trechos?: number; contexto?: string }
-          | undefined;
-        conhecimento = typeof linha?.contexto === 'string' ? linha.contexto : '';
-        contextoConhecimento = {
-          bases_usadas: linha?.bases_usadas ?? 0,
-          trechos: linha?.trechos ?? 0,
-          contexto_ausente: conhecimento ? null : 'sem_material_recuperado',
-        };
-      }
-    } catch (err) {
-      console.error(
-        '[agent-invoke] base de conhecimento falhou',
-        err instanceof Error ? err.message : err,
-      );
-      contextoConhecimento.contexto_ausente = 'falha_ao_consultar_base';
-    }
-
-    try {
-      const { data: agentRegras } = await admin
-        .from('agents')
-        .select('regras_fixas')
-        .eq('id', agent.id)
-        .limit(1);
-      const lista = agentRegras?.[0]?.regras_fixas as unknown;
-      if (Array.isArray(lista)) {
-        regrasFixas = lista.filter((r): r is string => typeof r === 'string');
-      }
-    } catch (err) {
-      console.error(
-        '[agent-invoke] regras fixas falharam',
-        err instanceof Error ? err.message : err,
-      );
-    }
-
     const config = (agent.config ?? {}) as Record<string, unknown>;
     const systemPrompt =
       typeof config.system_prompt === 'string' && config.system_prompt.trim().length > 0
@@ -255,8 +197,6 @@ serve(async (req) => {
       sistemaOrigem: sistema_origem,
       contextoTexto,
       mensagem,
-      regrasFixas,
-      conhecimento,
     });
 
     const gwResp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -320,7 +260,6 @@ serve(async (req) => {
         sistema_origem,
         colaborador,
         via_api_key: claims.valid,
-        ...contextoConhecimento,
       },
     });
     if (traceError) {
@@ -338,11 +277,6 @@ serve(async (req) => {
         sugestoes: [],
         acoes_propostas: [],
         capacidades: { ferramentas: false },
-        conhecimento: {
-          bases_usadas: contextoConhecimento.bases_usadas,
-          trechos: contextoConhecimento.trechos,
-          ausente: contextoConhecimento.contexto_ausente,
-        },
         custo: { usd: custoUsd, tokens: tokens.total ?? null },
         modelo: gw.model ?? null,
         provedor: gw.provider ?? null,

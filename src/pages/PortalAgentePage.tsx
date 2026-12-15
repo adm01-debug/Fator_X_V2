@@ -11,7 +11,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Bot, Copy, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { AssistenteAgent } from '@/components/assistant/AssistenteAgent';
-import { AgentKnowledgePanel } from '@/components/agent-builder/AgentKnowledgePanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -136,22 +135,6 @@ export default function PortalAgentePage() {
               </p>
             </Card>
           )}
-
-          <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-body-sm">O que este agente sabe</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {agenteAtual ? (
-                <AgentKnowledgePanel agentId={agenteAtual.id} />
-              ) : (
-                <p className="text-body-sm text-muted-foreground">
-                  Escolha um agente publicado para ver e editar a base de conhecimento e as regras
-                  fixas dele.
-                </p>
-              )}
-            </CardContent>
-          </Card>
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
