@@ -3,6 +3,7 @@ import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { AI_API_KEY_ENV } from '../_shared/ai-provider.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -200,7 +201,7 @@ Regras de Ouro:
   return JSON.parse(tc.function.arguments);
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(handlerComTelemetria('browser-agent-run', async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -366,4 +367,4 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

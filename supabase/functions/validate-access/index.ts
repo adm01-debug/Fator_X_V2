@@ -22,6 +22,7 @@ import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -72,7 +73,7 @@ function ipMatches(ip: string, rule: string): boolean {
   return (ipInt & mask) === (baseInt & mask);
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('validate-access', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -199,4 +200,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

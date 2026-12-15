@@ -22,6 +22,7 @@ import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -182,7 +183,7 @@ function rerankBM25(
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('rag-rerank-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -260,4 +261,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));

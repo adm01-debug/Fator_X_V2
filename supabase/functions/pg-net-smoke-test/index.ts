@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   checkRateLimit,
@@ -18,7 +19,7 @@ const BodySchema = z.object({
   timeout_ms: z.number().int().min(500).max(30_000).optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('pg-net-smoke-test', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
   const json = (body: unknown, status = 200) =>
@@ -133,4 +134,4 @@ Deno.serve(async (req) => {
   } catch (err) {
     return json({ error: err instanceof Error ? err.message : String(err) }, 500);
   }
-});
+}));

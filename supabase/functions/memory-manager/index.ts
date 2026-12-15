@@ -9,6 +9,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -35,7 +36,7 @@ const MemoryAction = z.object({
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('memory-manager', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -205,4 +206,4 @@ serve(async (req) => {
     console.error('memory-manager error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

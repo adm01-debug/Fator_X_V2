@@ -30,6 +30,7 @@ import {
 } from '../_shared/mod.ts';
 import { DEPARTMENT_HINT, isDepartment, SKILL_DEPARTMENTS } from './departments.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   aiModel,
@@ -333,7 +334,7 @@ async function chamarModelo(
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
@@ -490,4 +491,4 @@ Deno.serve(async (req) => {
       corsHeaders,
     );
   }
-});
+}));

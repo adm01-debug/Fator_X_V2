@@ -11,6 +11,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const DatahubBodySchema = z
   .object({
@@ -63,7 +64,7 @@ function sseEvent(event: string, data: unknown) {
   return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
-/* ── Connection registry ──────────────────────────────── */
+/* â”€â”€ Connection registry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 const CONNECTION_REGISTRY: Record<string, { urlEnv: string; keyEnv: string }> = {
   bancodadosclientes: {
@@ -90,7 +91,7 @@ function getExternalClient(connectionId: string) {
   return createClient(url, key);
 }
 
-/* ── Entity mappings ─────────────────────────────────── */
+/* â”€â”€ Entity mappings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 interface EntityMappingTable {
   connection: string;
@@ -236,9 +237,9 @@ const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
   },
 };
 
-/* ── Filter parser helper ────────────────────────────── */
+/* â”€â”€ Filter parser helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
-/** Só os métodos que o parser chama — tipar o builder do PostgREST nominalmente só empurraria o `any` para dentro. */
+/** SÃ³ os mÃ©todos que o parser chama â€” tipar o builder do PostgREST nominalmente sÃ³ empurraria o `any` para dentro. */
 interface FilterableQuery<Q> {
   eq(column: string, value: unknown): Q;
   neq(column: string, value: unknown): Q;
@@ -274,7 +275,7 @@ function applyStaticFilter<Q extends FilterableQuery<Q>>(query: Q, filterStr: st
   return query;
 }
 
-/* ── Dynamic filters from client ─────────────────────── */
+/* â”€â”€ Dynamic filters from client â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
   query: Q,
@@ -313,9 +314,9 @@ function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
   return query;
 }
 
-/* ── Main handler ────────────────────────────────────── */
+/* â”€â”€ Main handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
-serve(async (req) => {
+serve(handlerComTelemetria('datahub-query', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -353,7 +354,7 @@ serve(async (req) => {
     if (!parsedBody.success) {
       return new Response(
         JSON.stringify({
-          error: 'Payload inválido',
+          error: 'Payload invÃ¡lido',
           details: parsedBody.error.flatten().fieldErrors,
         }),
         { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
@@ -362,7 +363,7 @@ serve(async (req) => {
     const body = parsedBody.data;
     const { action } = body;
 
-    // ═══ ACTION: test_connections (Optimized with Streaming) ═══
+    // â•â•â• ACTION: test_connections (Optimized with Streaming) â•â•â•
     if (action === 'test_connections') {
       const isStreaming = body.streaming === true;
 
@@ -452,7 +453,7 @@ serve(async (req) => {
       });
     }
 
-    // ═══ ACTION: list_entities (Optimized with Streaming) ═══
+    // â•â•â• ACTION: list_entities (Optimized with Streaming) â•â•â•
     if (action === 'list_entities') {
       const isStreaming = body.streaming === true;
 
@@ -523,7 +524,7 @@ serve(async (req) => {
       });
     }
 
-    // ═══ ACTION: query_entity ═══
+    // â•â•â• ACTION: query_entity â•â•â•
     if (action === 'query_entity') {
       const {
         entity,
@@ -547,7 +548,7 @@ serve(async (req) => {
       const client = getExternalClient(mapping.primary.connection);
       const prim = mapping.primary;
 
-      // ─── Single record with enrichment ───
+      // â”€â”€â”€ Single record with enrichment â”€â”€â”€
       if (record_id) {
         const { data: record, error } = await client
           .from(prim.table)
@@ -614,7 +615,7 @@ serve(async (req) => {
           }
         }
 
-        // ─── Sentiment Analysis for WhatsApp conversations (HuggingFace, fire-and-forget enrichment) ───
+        // â”€â”€â”€ Sentiment Analysis for WhatsApp conversations (HuggingFace, fire-and-forget enrichment) â”€â”€â”€
         let sentiment: Record<string, unknown> | null = null;
         const hfToken = Deno.env.get('HF_API_TOKEN');
         if (entity === 'conversa_whatsapp' && hfToken && enriched['messages']?.length > 0) {
@@ -678,7 +679,7 @@ serve(async (req) => {
         );
       }
 
-      // ─── List query ───
+      // â”€â”€â”€ List query â”€â”€â”€
       let query = client.from(prim.table).select('*', { count: 'exact' });
 
       // Static entity filters
@@ -730,7 +731,7 @@ serve(async (req) => {
       );
     }
 
-    // ═══ ACTION: update_field ═══
+    // â•â•â• ACTION: update_field â•â•â•
     if (action === 'update_field') {
       const { entity, record_id: updateId, field, value } = body;
       if (!field)
@@ -808,7 +809,7 @@ serve(async (req) => {
       });
     }
 
-    // ═══ ACTION: batch_update ═══
+    // â•â•â• ACTION: batch_update â•â•â•
     if (action === 'batch_update') {
       const { entity, record_ids, field, value } = body;
       if (!entity || !Array.isArray(record_ids) || !record_ids.length || !field) {
@@ -898,7 +899,7 @@ serve(async (req) => {
       );
     }
 
-    // ═══ ACTION: create_record ═══
+    // â•â•â• ACTION: create_record â•â•â•
     if (action === 'create_record') {
       const { entity, data: recordData } = body;
       if (!entity || !recordData || typeof recordData !== 'object') {
@@ -946,7 +947,7 @@ serve(async (req) => {
       });
     }
 
-    // ═══ ACTION: delete_record ═══
+    // â•â•â• ACTION: delete_record â•â•â•
     if (action === 'delete_record') {
       const { entity, record_id: deleteId } = body;
       if (!entity || !deleteId) {
@@ -978,7 +979,7 @@ serve(async (req) => {
       });
     }
 
-    // ═══ ACTION: summarize_conversation — Summarize WhatsApp conversation ═══
+    // â•â•â• ACTION: summarize_conversation â€” Summarize WhatsApp conversation â•â•â•
     if (action === 'summarize_conversation') {
       const { entity, record_id: sumId } = body;
       if (!entity || !sumId)
@@ -1043,7 +1044,7 @@ serve(async (req) => {
             {
               role: 'system',
               content:
-                'Resuma esta conversa em 3-5 frases em português. Destaque: assunto principal, decisões tomadas, próximos passos, e tom geral (positivo/negativo/neutro).',
+                'Resuma esta conversa em 3-5 frases em portuguÃªs. Destaque: assunto principal, decisÃµes tomadas, prÃ³ximos passos, e tom geral (positivo/negativo/neutro).',
             },
             { role: 'user', content: convoText.substring(0, 4000) },
           ],
@@ -1055,7 +1056,7 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({
-          summary: sumResult.content || 'Não foi possível gerar resumo.',
+          summary: sumResult.content || 'NÃ£o foi possÃ­vel gerar resumo.',
           message_count: messages.length,
           model: 'mistralai/Mistral-Small-24B-Instruct-2501',
           tokens: sumResult.tokens,
@@ -1065,7 +1066,7 @@ serve(async (req) => {
       );
     }
 
-    // ═══ ACTION: natural_language_query — Text-to-SQL (#28) ═══
+    // â•â•â• ACTION: natural_language_query â€” Text-to-SQL (#28) â•â•â•
     if (action === 'natural_language_query') {
       const { question, connection_id, max_rows } = body;
       if (!question)
@@ -1090,8 +1091,8 @@ serve(async (req) => {
 
       const schemaContext =
         schemaHints.length > 0
-          ? `Tabelas disponíveis: ${schemaHints.join('; ')}`
-          : `Conexão: ${connId} (PostgreSQL)`;
+          ? `Tabelas disponÃ­veis: ${schemaHints.join('; ')}`
+          : `ConexÃ£o: ${connId} (PostgreSQL)`;
 
       // Generate SQL via LLM
       const sqlResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -1106,7 +1107,7 @@ serve(async (req) => {
           messages: [
             {
               role: 'system',
-              content: `Você é um especialista em PostgreSQL. Gere APENAS o SQL (sem explicação, sem markdown, sem backticks) para responder a pergunta do usuário.\n\n${schemaContext}\n\nRegras:\n- SELECT apenas, nunca INSERT/UPDATE/DELETE\n- LIMIT ${max_rows || 25} sempre\n- Use ILIKE para buscas de texto\n- Retorne apenas o SQL puro`,
+              content: `VocÃª Ã© um especialista em PostgreSQL. Gere APENAS o SQL (sem explicaÃ§Ã£o, sem markdown, sem backticks) para responder a pergunta do usuÃ¡rio.\n\n${schemaContext}\n\nRegras:\n- SELECT apenas, nunca INSERT/UPDATE/DELETE\n- LIMIT ${max_rows || 25} sempre\n- Use ILIKE para buscas de texto\n- Retorne apenas o SQL puro`,
             },
             { role: 'user', content: question },
           ],
@@ -1117,7 +1118,7 @@ serve(async (req) => {
       const sqlResult = await sqlResp.json();
       const generatedSql = (sqlResult.content || '').replace(/```sql\n?|```/g, '').trim();
 
-      // ═══ SQL SANITIZATION (C2 fix) ═══
+      // â•â•â• SQL SANITIZATION (C2 fix) â•â•â•
       const sqlUpper = generatedSql.toUpperCase();
       // Must start with SELECT
       if (!sqlUpper.startsWith('SELECT')) {
@@ -1151,7 +1152,7 @@ serve(async (req) => {
           connection: connId,
           schema_context: schemaContext,
           status: 'sql_generated',
-          note: 'SQL gerado para revisão. Execute via Supabase dashboard com read-only role.',
+          note: 'SQL gerado para revisÃ£o. Execute via Supabase dashboard com read-only role.',
           model: 'Qwen/Qwen3-30B-A3B',
           cost_usd: sqlResult.cost_usd || 0,
         }),
@@ -1159,7 +1160,7 @@ serve(async (req) => {
       );
     }
 
-    // ═══ ACTION: table_qa — Perguntas sobre tabelas (#37) ═══
+    // â•â•â• ACTION: table_qa â€” Perguntas sobre tabelas (#37) â•â•â•
     if (action === 'table_qa') {
       const { question: tqQuestion, entity: tqEntity, record_id: _tqRecordId } = body;
       if (!tqQuestion || !tqEntity)
@@ -1212,7 +1213,7 @@ serve(async (req) => {
             {
               role: 'system',
               content:
-                'Você responde perguntas baseado APENAS nos dados da tabela fornecida. Responda em português, de forma concisa e precisa. Se a resposta não está nos dados, diga isso.',
+                'VocÃª responde perguntas baseado APENAS nos dados da tabela fornecida. Responda em portuguÃªs, de forma concisa e precisa. Se a resposta nÃ£o estÃ¡ nos dados, diga isso.',
             },
             {
               role: 'user',
@@ -1227,7 +1228,7 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({
-          answer: tqResult.content || 'Não foi possível responder.',
+          answer: tqResult.content || 'NÃ£o foi possÃ­vel responder.',
           question: tqQuestion,
           entity: tqEntity,
           rows_analyzed: sampleData.length,
@@ -1238,7 +1239,7 @@ serve(async (req) => {
       );
     }
 
-    // ═══ ACTION: list_rls_policies ═══
+    // â•â•â• ACTION: list_rls_policies â•â•â•
     // Reads pg_policies from each connected database via the
     // exec_sql RPC (assumes a SECURITY DEFINER function exists on each
     // remote project). Returns the live RLS contract so the
@@ -1316,7 +1317,7 @@ serve(async (req) => {
       );
     }
 
-    // ═══ ACTION: health_check — Ping a specific project ═══
+    // â•â•â• ACTION: health_check â€” Ping a specific project â•â•â•
     if (action === 'health_check') {
       const { project_ref } = body as { project_ref?: string };
       // Find connection by matching known project refs
@@ -1364,8 +1365,8 @@ serve(async (req) => {
       }
     }
 
-    // ═══ ACTION: list_tables — List tables per connection ═══
-    // ═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══
+    // â•â•â• ACTION: list_tables â€” List tables per connection â•â•â•
+    // â•â•â• ACTION: read_config â€” regras de negocio (fonte dos fatos institucionais) â•â•â•
     if (action === 'read_config') {
       const chaves = Array.isArray(body.chaves) ? (body.chaves as string[]) : null;
       try {
@@ -1407,7 +1408,7 @@ serve(async (req) => {
       }
     }
 
-    // ═══ ACTION: list_tables ═══
+    // â•â•â• ACTION: list_tables â•â•â•
     if (action === 'list_tables') {
       const tables: Record<string, string[]> = {};
       for (const [_connId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
@@ -1426,7 +1427,7 @@ serve(async (req) => {
       });
     }
 
-    // ═══ ACTION: stats — Aggregate stats ═══
+    // â•â•â• ACTION: stats â€” Aggregate stats â•â•â•
     if (action === 'stats') {
       let totalRecords = 0;
       const tableSet = new Set<string>();
@@ -1485,4 +1486,4 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-});
+}));

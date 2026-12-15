@@ -14,6 +14,7 @@ import {
   fetchWithTimeout,
 } from '../_shared/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   FALLBACK_PRICE_PER_1M,
@@ -135,7 +136,7 @@ function estimateCost(model: string, tokensIn: number, tokensOut: number): numbe
   return (tokensIn / 1_000_000) * inP + (tokensOut / 1_000_000) * outP;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('agent-eval-runner', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -334,4 +335,4 @@ Deno.serve(async (req) => {
       status: 400,
     });
   }
-});
+}));

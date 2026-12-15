@@ -3,6 +3,7 @@ import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -14,7 +15,7 @@ const OrchestrateRequestSchema = z.object({
 });
 type OrchestrateRequest = z.infer<typeof OrchestrateRequestSchema>;
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('dr-orchestrator', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -206,4 +207,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

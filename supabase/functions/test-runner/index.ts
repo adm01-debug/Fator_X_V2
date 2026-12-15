@@ -1,6 +1,7 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -43,7 +44,7 @@ const TestRunInput = z
     path: ['test_cases'],
   });
 
-serve(async (req) => {
+serve(handlerComTelemetria('test-runner', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -189,4 +190,4 @@ serve(async (req) => {
     console.error('test-runner error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

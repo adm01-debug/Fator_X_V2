@@ -30,6 +30,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   aiModel,
@@ -300,7 +301,7 @@ async function classifyWithLlm(
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -465,4 +466,4 @@ Deno.serve(async (req) => {
     console.error('crm-enrich error', error);
     return errorResponse(req, 'Erro interno', 500);
   }
-});
+}));

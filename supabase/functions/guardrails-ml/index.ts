@@ -18,6 +18,7 @@
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
   authenticateRequest,
@@ -149,7 +150,7 @@ function detectSecrets(text: string): LayerResult {
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('guardrails-ml', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -192,4 +193,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));

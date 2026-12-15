@@ -3,6 +3,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   jsonResponse,
   errorResponse,
@@ -57,7 +58,7 @@ const bodySchema = z.object({
  * Memory Tools Edge Function — MemGPT/Letta pattern
  * Tools: memory_save, memory_search, memory_update, memory_forget, memory_compact
  */
-serve(async (req) => {
+serve(handlerComTelemetria('memory-tools', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
@@ -272,4 +273,4 @@ serve(async (req) => {
     console.error('memory-tools error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

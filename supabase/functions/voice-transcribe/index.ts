@@ -11,6 +11,7 @@ import {
 
 const MODELO_TRANSCRICAO = 'google/gemini-2.5-flash';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -23,7 +24,7 @@ const InputSchema = z.object({
   session_id: z.string().uuid().optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -159,4 +160,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

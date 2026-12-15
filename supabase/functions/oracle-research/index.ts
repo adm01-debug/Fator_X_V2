@@ -10,6 +10,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -91,7 +92,7 @@ function costOf(data: unknown): number {
   return typeof c === 'number' && Number.isFinite(c) ? c : 0;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('oracle-research', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Captured in outer scope so the catch block can persist failure telemetry.
@@ -175,7 +176,7 @@ serve(async (req) => {
     // e cai para busca textual+ebbinghaus se o embedding falhar.
     if (include_internal) {
       try {
-        // 1) Tenta gerar embedding da query em 1536 dimensões (compatível com agent_memories_v2.embedding).
+        // 1)) Tenta gerar embedding da query em 1536 dimensões (compatível com agent_memories_v2.embedding).
         let queryEmbedding: number[] | null = null;
         try {
           const embedResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {

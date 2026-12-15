@@ -14,6 +14,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   getCorsHeaders,
   jsonResponse,
@@ -303,7 +304,7 @@ async function sendViaEvolution(config: Record<string, string>, input: z.infer<t
   return sendResult(true, 'evolution', data.key?.id ?? null, data);
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
@@ -373,4 +374,4 @@ Deno.serve(async (req) => {
     const msg = err instanceof Error ? err.message : String(err);
     return errorResponse(req, msg, 502);
   }
-});
+}));

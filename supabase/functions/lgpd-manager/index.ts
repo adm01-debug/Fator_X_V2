@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -33,7 +34,7 @@ const LGPDInput = z.object({
   legal_basis: z.string().optional(),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('lgpd-manager', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -344,4 +345,4 @@ serve(async (req) => {
     console.error('[lgpd-manager]', error);
     return errorResponse(req, 'Erro interno no gerenciador LGPD.', 500);
   }
-});
+}));

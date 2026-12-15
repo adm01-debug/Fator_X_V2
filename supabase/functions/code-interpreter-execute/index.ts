@@ -10,6 +10,7 @@ import {
   fetchWithTimeout,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const CodeInterpBodySchema = z
   .object({
     runtime: z.enum(['python', 'node', 'deno']),
@@ -141,7 +142,7 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -432,4 +433,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -73,7 +74,7 @@ const WorkflowInput = z.object({
   resume_run_id: z.string().uuid().optional(),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Rate limiting (Etapa 14)
@@ -533,4 +534,4 @@ serve(async (req) => {
     console.error('workflow-engine-v2 error:', e);
     return jsonResponse(req, { error: 'Internal server error' }, 500);
   }
-});
+}));

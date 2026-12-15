@@ -11,6 +11,7 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   aiModel,
@@ -24,7 +25,7 @@ const InputSchema = z.object({
   agent_id: z.string().uuid().optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-synthesize', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -171,4 +172,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

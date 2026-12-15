@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
   authenticateRequest,
@@ -20,7 +21,7 @@ const OcrInput = z.object({
   message: 'Either image_base64 or image_url is required',
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('doc-ocr', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -117,4 +118,4 @@ serve(async (req) => {
     console.error('doc-ocr error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

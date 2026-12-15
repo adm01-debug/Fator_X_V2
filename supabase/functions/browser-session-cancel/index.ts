@@ -3,6 +3,7 @@ import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -11,7 +12,7 @@ import {
 } from '../_shared/mod.ts';
 const Schema = z.object({ session_id: z.string().uuid() });
 
-Deno.serve(async (req: Request) => {
+Deno.serve(handlerComTelemetria('browser-session-cancel', async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
@@ -61,4 +62,4 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

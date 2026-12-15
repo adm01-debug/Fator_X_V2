@@ -11,6 +11,7 @@ import {
   errorResponse,
 } from '../_shared/cors.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -24,7 +25,7 @@ const BodySchema = z.object({
   workspace_id: z.string().uuid(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('slack-dlq-discard', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
@@ -85,4 +86,4 @@ Deno.serve(async (req) => {
   }
 
   return jsonResponse(req, { discarded: updated?.length ?? 0 });
-});
+}));

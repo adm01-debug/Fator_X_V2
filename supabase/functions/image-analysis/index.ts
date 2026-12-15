@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
   authenticateRequest,
@@ -39,7 +40,7 @@ function restrictToCategories(labels: unknown, categories: string[] | undefined)
   return kept;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('image-analysis', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -132,4 +133,4 @@ serve(async (req) => {
     console.error('image-analysis error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

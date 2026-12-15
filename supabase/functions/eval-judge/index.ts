@@ -4,6 +4,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   getCorsHeaders,
   handleCorsPreflight,
   jsonResponse,
@@ -43,7 +44,7 @@ const bodySchema = z.object({
   mode: z.enum(['pointwise', 'pairwise', 'faithfulness', 'reward']).optional().default('pointwise'),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('eval-judge', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
@@ -305,4 +306,4 @@ serve(async (req) => {
     console.error('eval-judge error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

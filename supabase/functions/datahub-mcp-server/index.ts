@@ -25,6 +25,7 @@ const JSONRPCRequestSchema = z.object({
   params: z.record(z.string(), z.unknown()).optional(),
 });
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   handleCorsPreflight,
   getCorsHeaders,
   checkRateLimit,
@@ -321,7 +322,7 @@ function handleMCPRequest(
 }
 
 // ═══ HTTP Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('datahub-mcp-server', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const cors = getCorsHeaders(req);
@@ -401,4 +402,4 @@ serve(async (req) => {
       },
     );
   }
-});
+}));

@@ -26,6 +26,7 @@ import {
 
 const MODELO_VISAO = 'google/gemini-2.5-flash';
 import {
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -57,7 +58,7 @@ em uma base de conhecimento. Foque em:
 
 Retorne APENAS a descrição (1-3 frases), sem prefixos.`;
 
-serve(async (req) => {
+serve(handlerComTelemetria('visual-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -237,4 +238,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));
