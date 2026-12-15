@@ -126,6 +126,31 @@ export function WhatsAppSendDialog() {
             </Button>
           </div>
 
+          {mode === 'group' && (
+            <p className="text-meta text-muted-foreground">
+              Grupos de trabalho são entregues pelo Zapp Web V2 (provider Evolution). Texto apenas.
+            </p>
+          )}
+
+          {mode === 'contact' && (
+            <div className="flex gap-1.5" role="radiogroup" aria-label="Tipo de conteúdo">
+              {(['texto', 'imagem', 'documento'] as const).map((c) => (
+                <Button
+                  key={c}
+                  type="button"
+                  size="sm"
+                  role="radio"
+                  aria-checked={conteudo === c}
+                  variant={conteudo === c ? 'default' : 'outline'}
+                  className="text-meta capitalize"
+                  onClick={() => setConteudo(c)}
+                >
+                  {c}
+                </Button>
+              ))}
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label htmlFor="whatsapp-phone" className="text-meta font-medium text-muted-foreground">
               {mode === 'group' ? 'Grupo do Zapp (JID)' : 'Número (E.164)'}
@@ -139,16 +164,58 @@ export function WhatsAppSendDialog() {
             />
           </div>
 
+          {conteudo !== 'texto' && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="whatsapp-media"
+                className="text-meta font-medium text-muted-foreground"
+              >
+                {conteudo === 'imagem' ? 'URL pública da imagem' : 'URL pública do documento'}
+              </label>
+              <Input
+                id="whatsapp-media"
+                placeholder={
+                  conteudo === 'imagem'
+                    ? 'https://exemplo.com/foto.png'
+                    : 'https://exemplo.com/proposta.pdf'
+                }
+                value={mediaUrl}
+                onChange={(e) => setMediaUrl(e.target.value)}
+                className="text-body-sm"
+              />
+            </div>
+          )}
+
+          {conteudo === 'documento' && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="whatsapp-filename"
+                className="text-meta font-medium text-muted-foreground"
+              >
+                Nome exibido do arquivo
+              </label>
+              <Input
+                id="whatsapp-filename"
+                placeholder="proposta-comercial.pdf"
+                value={filename}
+                onChange={(e) => setFilename(e.target.value)}
+                className="text-body-sm"
+              />
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label
               htmlFor="whatsapp-message"
               className="text-meta font-medium text-muted-foreground"
             >
-              Mensagem
+              {conteudo === 'texto' ? 'Mensagem' : 'Legenda'}
             </label>
             <Textarea
               id="whatsapp-message"
-              placeholder="Digite sua mensagem..."
+              placeholder={
+                conteudo === 'texto' ? 'Digite sua mensagem...' : 'Legenda (opcional)'
+              }
               value={text}
               onChange={(e) => setText(e.target.value)}
               className="text-body-sm min-h-[80px]"
@@ -158,7 +225,7 @@ export function WhatsAppSendDialog() {
           <Button
             className="w-full gap-2"
             onClick={handleSend}
-            disabled={sending || !phone.trim() || !text.trim()}
+            disabled={sending || !podeEnviar}
           >
             {sent ? (
               <CheckCircle2 className="h-4 w-4" />
