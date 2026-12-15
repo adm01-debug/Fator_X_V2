@@ -13,6 +13,7 @@ import { Sparkles, Loader2, Cpu, Zap, Brain } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
+import { modeloCanonico } from '@/lib/llmModel';
 
 /**
  * Id do seletor → chave da fonte única de preço (`scripts/llm-price-table.mjs`, gerada de
@@ -181,6 +182,10 @@ export function BrainModule() {
     }
   };
 
+  // Id canonico: agente salvo com o id da API (claude-sonnet-4-6) casaria com
+  // nenhum item do grid abaixo e cairia no DeepSeek do gateway sem aviso.
+  const modeloAtual = modeloCanonico(agent.model);
+
   const modelStats = useMemo(() => {
     // Heurística de performance para visualização
     const intelligence =
@@ -249,7 +254,7 @@ export function BrainModule() {
         )}
         <SelectionGrid
           items={MODELS}
-          value={agent.model}
+          value={modeloAtual}
           onChange={(id) => updateAgent({ model: id as LLMModel })}
           columns={3}
         />
@@ -318,7 +323,7 @@ export function BrainModule() {
               label="Modelo de Fallback"
               value={agent.model_fallback}
               onChange={(v) => updateAgent({ model_fallback: v as LLMModel })}
-              options={FALLBACK_OPTIONS.filter((o) => o.value !== agent.model)}
+              options={FALLBACK_OPTIONS.filter((o) => o.value !== modeloAtual)}
               hint="Escolha um modelo diferente do principal."
             />
           </div>
