@@ -53,7 +53,11 @@ describe('respostas JSON com req como primeiro argumento', () => {
         const ehDefinicao = /(function|const|let|var)\s+$/.test(
           src.slice(inicioLinha, m.index ?? 0),
         );
-        if (!ehDefinicao && !/^req\b/.test(primeiro)) {
+        // Aceita `req` ou um identificador local (`body`, `data`, `...`);
+        // reprova literal — `{"erro": ...}`, string ou template.
+        const ehIdentificador = /^[A-Za-z_$][\w$]*(?![\w$])/.test(primeiro) && !primeiro.startsWith('req');
+        const pareceChamadaDeHandler = /^req\b/.test(primeiro);
+        if (!ehDefinicao && !pareceChamadaDeHandler && !ehIdentificador) {
           const linha = src.slice(0, m.index ?? 0).split('\n').length;
           const edge = arquivo.split(/[\\/]/).slice(-2)[0];
           infratores.push(`${edge}/index.ts:${linha} -> ${funcao}(${primeiro}...`);
