@@ -354,6 +354,34 @@ serve(async (req) => {
     const body = parsedBody.data;
     const { action } = body;
 
+    // Dado de cliente/fornecedor/transportadora e do Singu; dado de produto e do Promo Gifts.
+    // O DataHub consulta, mas nao grava: a escrita pertence ao sistema dono.
+    const WRITE_LOCKED_ENTITIES: Record<string, string> = {
+      cliente: 'Singu',
+      fornecedor: 'Singu',
+      transportadora: 'Singu',
+      produto: 'Promo Gifts',
+      colaborador: 'Departamento Pessoal',
+      conversa_whatsapp: 'Zapp',
+    };
+    const WRITE_ACTIONS = new Set([
+      'update_field',
+      'batch_update',
+      'create_record',
+      'delete_record',
+    ]);
+    const writeEntity = String(body.entity ?? '');
+    if (WRITE_ACTIONS.has(action) && WRITE_LOCKED_ENTITIES[writeEntity]) {
+      return new Response(
+        JSON.stringify({
+          error:
+            `Escrita bloqueada: ${writeEntity} pertence ao ${WRITE_LOCKED_ENTITIES[writeEntity]}. ` +
+            'O DataHub e somente leitura sobre esse dado; a alteracao deve ser feita no sistema dono.',
+        }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
+
     // ═══ ACTION: test_connections (Optimized with Streaming) ═══
     if (action === 'test_connections') {
       const isStreaming = body.streaming === true;
@@ -940,35 +968,17 @@ serve(async (req) => {
 
     // ═══ ACTION: delete_record ═══
     if (action === 'delete_record') {
-      const { entity, record_id: deleteId } = body;
-      if (!entity || !deleteId) {
-        return new Response(JSON.stringify({ error: 'Missing required: entity, record_id' }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
-      }
-
-      const mapping = ENTITY_MAPPINGS[entity];
-      if (!mapping)
-        return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
-
-      const client = getExternalClient(mapping.primary.connection);
-      const prim = mapping.primary;
-
-      const { error: deleteError } = await client
-        .from(prim.table)
-        .delete()
-        .eq(prim.id_column, deleteId);
-
-      if (deleteError) throw new Error(deleteError.message);
-
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      // Nenhuma entidade: o DataHub não é dono de nenhum dado, então não apaga
+      // registro físico em banco de ninguém.
+      return new Response(
+        JSON.stringify({
+          error: 'O DataHub nao exclui registros: a exclusao e feita no sistema dono do dado.',
+        }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
     }
+
+    // ═══ ACTION: delete_record — removido: o DataHub nao apaga dado de ninguem ═══
 
     // ═══ ACTION: summarize_conversation — Summarize WhatsApp conversation ═══
     if (action === 'summarize_conversation') {
@@ -1382,11 +1392,8 @@ serve(async (req) => {
       for (const [, mapping] of Object.entries(ENTITY_MAPPINGS)) {
         try {
           const client = getExternalClient(mapping.primary.connection);
-          let q = client
-            .from(mapping.primary.table)
-            .select('id', { count: 'exact', head: true });
-          if (mapping.primary.filter)
-            q = applyStaticFilter(q, mapping.primary.filter);
+          let q = client.from(mapping.primary.table).select('id', { count: 'exact', head: true });
+          if (mapping.primary.filter) q = applyStaticFilter(q, mapping.primary.filter);
           const { count } = await q;
           totalRecords += count ?? 0;
           tableSet.add(mapping.primary.table);
