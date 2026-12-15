@@ -25,6 +25,8 @@ describe('arity de z.record nas edges', () => {
       const usaShared = /from ['"]\.\.\/_shared\/mod\.ts['"]/.test(src);
       const usaZod4 = /zod@[4-9]\./.test(src);
       if (!usaShared && !usaZod4) continue;
+      // Edge que pina zod 3 no proprio import usa a aridade antiga legitimamente.
+      if (src.includes("zod@3.")) continue;
       const linhas = src.split('\n');
       linhas.forEach((l, i) => {
         if (/z\.record\(\s*z\.(unknown|any)\(\)\s*\)/.test(l)) {
