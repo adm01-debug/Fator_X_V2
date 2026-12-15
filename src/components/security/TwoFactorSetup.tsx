@@ -171,7 +171,7 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled?: () => void } = {}) {
       )}
 
       {!enabled && !setup && (
-        <Button onClick={startSetup} size="sm" className="gap-2" disabled={!!error}>
+        <Button onClick={startSetup} size="sm" variant="outline" className="gap-2 text-primary" disabled={!!error}>
           <ShieldCheck className="w-3 h-3" /> Ativar 2FA
         </Button>
       )}
