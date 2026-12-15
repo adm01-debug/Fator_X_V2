@@ -256,7 +256,7 @@ export function NotificationsDrawer() {
     return () => {
       supabaseExternal.removeChannel(channel);
     };
-  }, []);
+  }, [permitido]);
 
   // Zustand store notifications
   const storeNotifs = useNotificationStore((s) => s.notifications);
