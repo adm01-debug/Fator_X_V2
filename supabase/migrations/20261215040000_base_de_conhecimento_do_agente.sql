@@ -1,4 +1,4 @@
--- BASE DE CONHECIMENTO LIGADA AO AGENTE (TAREFA do coordenador, material de 20:38)
+﻿-- BASE DE CONHECIMENTO LIGADA AO AGENTE (TAREFA do coordenador, material de 20:38)
 --
 -- O que faltava, medido no catalogo do repositorio (nao em suposicao):
 --
@@ -7,21 +7,21 @@
 --     coluna que ligue um agente a uma base de conhecimento. `agent_memories`,
 --     `agent_memory_config` e `agent_events` sao memoria de execucao, nao base.
 --     Consequencia: a unica forma de ensinar um agente era `config.system_prompt`
---     (20261215120000_agente_por_cargo.sql) — um texto so, que nao versiona
+--     (20261215120000_agente_por_cargo.sql) â€” um texto so, que nao versiona
 --     trecho, nao e buscavel e nao se reindexa.
 --
 --   * `knowledge_bases.workspace_id` e anulavel
 --     (20261126234500_objetos_raiz_tipos_e_colunas.sql:1823). Base sem workspace
 --     nao aparece em policy nenhuma (todas filtram por workspace_members) e some
 --     do radar: ninguem le, ninguem administra. Para o material institucional
---     isso e proibido — a base e da Promo e tem de ter dono num workspace.
+--     isso e proibido â€” a base e da Promo e tem de ter dono num workspace.
 --
 -- Correcao:
---   1. `agents.knowledge_base_ids uuid[]` — quais bases entram no contexto;
---   2. `agents.regras_fixas text[]`      — regras que valem ACIMA do material
+--   1. `agents.knowledge_base_ids uuid[]` â€” quais bases entram no contexto;
+--   2. `agents.regras_fixas text[]`      â€” regras que valem ACIMA do material
 --      recuperado (a secao 0.2 do material do coordenador entra aqui, nao como
 --      chunk: regra nao se edita por busca);
---   3. `agent_knowledge_context(agente, consulta, limite)` — resolve nome ou
+--   3. `agent_knowledge_context(agente, consulta, limite)` â€” resolve nome ou
 --      uuid do agente, filtra as bases pelo workspace DO AGENTE e devolve o
 --      contexto montado, com contagem de bases e trechos para o trace.
 --      SECURITY DEFINER porque a edge chama com service_role (sem RLS por
@@ -42,9 +42,6 @@ COMMENT ON COLUMN public.agents.knowledge_base_ids IS
   'Bases de conhecimento (knowledge_bases.id) que entram no contexto deste agente. Vazio = sem base.';
 COMMENT ON COLUMN public.agents.regras_fixas IS
   'Regras que valem acima do material recuperado (ex.: o que o agente nunca faz). Entram no system prompt.';
-
-COMMENT ON FUNCTION public.agent_knowledge_context(TEXT, TEXT, INTEGER) IS
-  'Contexto de conhecimento do agente: bases declaradas em agents.knowledge_base_ids, conferidas contra o workspace do agente.';
 
 CREATE OR REPLACE FUNCTION public.agent_knowledge_context(
   p_agente   TEXT,
@@ -151,6 +148,9 @@ BEGIN
 END;
 $fn$;
 
+COMMENT ON FUNCTION public.agent_knowledge_context(TEXT, TEXT, INTEGER) IS
+  'Contexto de conhecimento do agente: bases declaradas em agents.knowledge_base_ids, conferidas contra o workspace do agente.';
+
 REVOKE ALL ON FUNCTION public.agent_knowledge_context(TEXT, TEXT, INTEGER) FROM PUBLIC;
 DO $$
 BEGIN
@@ -167,3 +167,4 @@ END
 $$;
 
 COMMIT;
+
