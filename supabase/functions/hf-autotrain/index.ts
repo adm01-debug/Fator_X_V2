@@ -3,7 +3,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders, handleCorsPreflight, errorResponse, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv } from "../_shared/mod.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 function hfJsonResponse(req: Request, data: unknown, status = 200) {
   const cors = getCorsHeaders(req);
@@ -50,7 +49,7 @@ async function repoHasModelFiles(repoId: string, hfToken: string): Promise<boole
   });
 }
 
-serve(handlerComTelemetria('hf-autotrain', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -287,4 +286,4 @@ serve(handlerComTelemetria('hf-autotrain', async (req) => {
     console.error('hf-autotrain error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

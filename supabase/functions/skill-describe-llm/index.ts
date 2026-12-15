@@ -235,201 +235,208 @@ function json(body: unknown, status: number, cors: Record<string, string>, extra
   });
 }
 
-Deno.serve(handlerComTelemetria('skill-describe-llm', async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-  if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
+Deno.serve(
+  handlerComTelemetria('skill-describe-llm', async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+    if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
 
-  try {
-    // verify_jwt = false é o padrão do deploy; a validação é feita aqui.
-    // Etapa 026 do `docs/qa/04-PLANO.md`: mesma correção da 025 — `getAuthUserId`
-    // não resolvia workspace, então qualquer conta logada gastava LLM. Paridade
-    // proposital com `skill-classify-llm`.
-    const auth = await authenticateRequest(req, { requireWorkspace: true });
-    if (auth.error) return auth.error;
-    const userId = auth.user?.id;
-    const workspaceId = auth.workspaceId;
-    if (!userId || !workspaceId) {
-      return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
-    }
-    // Etapa 126: cliente de serviço só para gravar consumo (a RLS de `usage_records`
-    // não dá INSERT ao usuário).
-    const supabaseAdmin = createClient(
-      requireEnv('SUPABASE_URL'),
-      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    );
+    try {
+      // verify_jwt = false é o padrão do deploy; a validação é feita aqui.
+      // Etapa 026 do `docs/qa/04-PLANO.md`: mesma correção da 025 — `getAuthUserId`
+      // não resolvia workspace, então qualquer conta logada gastava LLM. Paridade
+      // proposital com `skill-classify-llm`.
+      const auth = await authenticateRequest(req, { requireWorkspace: true });
+      if (auth.error) return auth.error;
+      const userId = auth.user?.id;
+      const workspaceId = auth.workspaceId;
+      if (!userId || !workspaceId) {
+        return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
+      }
+      // Etapa 126: cliente de serviço só para gravar consumo (a RLS de `usage_records`
+      // não dá INSERT ao usuário).
+      const supabaseAdmin = createClient(
+        requireEnv('SUPABASE_URL'),
+        requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+        { auth: { persistSession: false, autoRefreshToken: false } },
+      );
 
-    // Limite por usuário autenticado, não por IP: o identificador de IP
-    // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
-    const rate = checkRateLimit(getRateLimitIdentifier(req, userId), DESCRIBE_RATE_LIMIT);
-    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+      // Limite por usuário autenticado, não por IP: o identificador de IP
+      // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
+      const rate = checkRateLimit(getRateLimitIdentifier(req, userId), DESCRIBE_RATE_LIMIT);
+      if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-    const parsed = InputSchema.safeParse(await req.json().catch(() => null));
-    if (!parsed.success) {
-      return json({ error: 'Payload inválido', details: parsed.error.flatten() }, 400, corsHeaders);
-    }
-    const skill = parsed.data;
+      const parsed = InputSchema.safeParse(await req.json().catch(() => null));
+      if (!parsed.success) {
+        return json(
+          { error: 'Payload inválido', details: parsed.error.flatten() },
+          400,
+          corsHeaders,
+        );
+      }
+      const skill = parsed.data;
 
-    const nome = sanitize(skill.name, MAX_NAME);
-    const slug = sanitize(skill.slug ?? '', MAX_NAME);
-    const repo = sanitize(skill.source_repo ?? '', MAX_REPO);
-    const readme = sanitize(skill.readme_excerpt ?? '', MAX_README);
-    const tags = (skill.tags ?? [])
-      .map((t) => sanitize(t, MAX_TAG))
-      .filter((t) => t.length > 0)
-      .slice(0, MAX_TAGS);
+      const nome = sanitize(skill.name, MAX_NAME);
+      const slug = sanitize(skill.slug ?? '', MAX_NAME);
+      const repo = sanitize(skill.source_repo ?? '', MAX_REPO);
+      const readme = sanitize(skill.readme_excerpt ?? '', MAX_README);
+      const tags = (skill.tags ?? [])
+        .map((t) => sanitize(t, MAX_TAG))
+        .filter((t) => t.length > 0)
+        .slice(0, MAX_TAGS);
 
-    const vazio = (motivo: string) =>
-      json(
+      const vazio = (motivo: string) =>
+        json(
+          {
+            skill_id: skill.skill_id,
+            description: '',
+            confidence: 0,
+            model: aiModel(MODEL),
+            rationale: motivo,
+          },
+          200,
+          corsHeaders,
+        );
+
+      // Só nome, sem tags, sem repositório e sem README: o modelo não teria como
+      // descrever nada — só parafrasearia o nome. Gastar a chamada aqui produz um
+      // eco caro que a validação abaixo descartaria de qualquer forma.
+      if (readme.length < 30 && tags.length === 0 && repo.length === 0) {
+        return vazio('Sinal insuficiente: apenas o nome da skill.');
+      }
+
+      const userPrompt = [
+        '<skill>',
+        `nome: ${nome}`,
+        `slug: ${slug || '(nenhum)'}`,
+        `categoria: ${sanitize(skill.category ?? '', 60) || '(nenhuma)'}`,
+        `departamento: ${sanitize(skill.department ?? '', 40) || '(nenhum)'}`,
+        `tags: ${tags.length > 0 ? tags.join(', ') : '(nenhuma)'}`,
+        `repositorio: ${repo || '(nenhum)'}`,
+        `material: ${readme || '(nenhum)'}`,
+        '</skill>',
+      ].join('\n');
+
+      // Etapa 044 do docs/qa/04-PLANO.md (COST-01). Única chamada paga do
+      // arquivo; as demais ocorrências de aiModel(MODEL) só nomeiam o modelo na
+      // resposta e não gastam nada. Mesma forma da etapa 043 (skill-classify-llm):
+      // orçamento local, sem rotear pelo gateway, que não repassa tools/tool_choice.
+      const { data: orcamento } = await auth.supabaseAdmin!.rpc('check_budget', {
+        p_workspace_id: workspaceId,
+      });
+      if (orcamento && orcamento.configured && !orcamento.allowed) {
+        return json(
+          { error: 'Orçamento do workspace esgotado', reason: orcamento.reason },
+          402,
+          corsHeaders,
+        );
+      }
+
+      const resposta = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${requireEnv(AI_API_KEY_ENV)}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: aiModel(MODEL),
+          temperature: 0.2,
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: userPrompt },
+          ],
+          tools: [DESCRIBE_TOOL],
+          tool_choice: { type: 'function', function: { name: 'registrar_descricao' } },
+        }),
+      });
+
+      if (!resposta.ok) {
+        const corpo = await resposta.text();
+        console.error(`skill-describe-llm: gateway ${resposta.status}: ${corpo}`);
+        // Repassa o status original. A fila do cliente depende dele para decidir
+        // entre esperar (429/5xx) e desistir do lote inteiro (402).
+        const retryAfter = resposta.headers.get('Retry-After');
+        return json(
+          {
+            error:
+              resposta.status === 402 ? 'Créditos de IA esgotados.' : 'Falha no gateway de IA.',
+            status: resposta.status,
+            details: corpo.slice(0, 500),
+          },
+          resposta.status,
+          corsHeaders,
+          retryAfter ? { 'Retry-After': retryAfter } : undefined,
+        );
+      }
+
+      const payload = await resposta.json();
+      // Etapa 126: consumo da chamada paga vai para `usage_records`.
+      await registrarConsumoLlm(
+        supabaseAdmin,
+        { caller: 'skill-describe-llm', workspaceId, userId },
+        aiModel(MODEL),
+        payload?.usage,
+      );
+      const call = payload?.choices?.[0]?.message?.tool_calls?.[0];
+      if (!call?.function?.arguments) {
+        console.error(
+          'skill-describe-llm: resposta sem tool_call',
+          JSON.stringify(payload).slice(0, 500),
+        );
+        return json({ error: 'Resposta do modelo em formato inesperado.' }, 502, corsHeaders);
+      }
+
+      let veredito: {
+        suficiente?: unknown;
+        description?: unknown;
+        confidence?: unknown;
+        rationale?: unknown;
+      };
+      try {
+        veredito = JSON.parse(call.function.arguments);
+      } catch {
+        return json({ error: 'Argumentos do modelo não são JSON válido.' }, 502, corsHeaders);
+      }
+
+      const rationale =
+        typeof veredito.rationale === 'string' ? sanitize(veredito.rationale, 240) : '';
+      if (veredito.suficiente === false) return vazio(rationale || 'Material insuficiente.');
+
+      const texto =
+        typeof veredito.description === 'string'
+          ? sanitize(veredito.description, MAX_DESCRIPTION)
+          : '';
+      const conf =
+        typeof veredito.confidence === 'number' && Number.isFinite(veredito.confidence)
+          ? Math.min(1, Math.max(0, veredito.confidence))
+          : 0;
+
+      // Validação final no servidor. O modelo pode ignorar as regras do prompt;
+      // estas checagens não são negociáveis com ele.
+      if (texto.length < MIN_DESCRIPTION) return vazio('Descrição gerada curta demais.');
+      if (isPlaceholderDescription(texto))
+        return vazio('Descrição gerada é um marcador sem conteúdo.');
+      if (isEcho(texto, nome, slug)) return vazio('Descrição apenas repete o nome da skill.');
+
+      return json(
         {
           skill_id: skill.skill_id,
-          description: '',
-          confidence: 0,
+          description: texto,
+          confidence: Number(conf.toFixed(3)),
           model: aiModel(MODEL),
-          rationale: motivo,
+          sufficient: true,
+          rationale,
         },
         200,
         corsHeaders,
       );
-
-    // Só nome, sem tags, sem repositório e sem README: o modelo não teria como
-    // descrever nada — só parafrasearia o nome. Gastar a chamada aqui produz um
-    // eco caro que a validação abaixo descartaria de qualquer forma.
-    if (readme.length < 30 && tags.length === 0 && repo.length === 0) {
-      return vazio('Sinal insuficiente: apenas o nome da skill.');
-    }
-
-    const userPrompt = [
-      '<skill>',
-      `nome: ${nome}`,
-      `slug: ${slug || '(nenhum)'}`,
-      `categoria: ${sanitize(skill.category ?? '', 60) || '(nenhuma)'}`,
-      `departamento: ${sanitize(skill.department ?? '', 40) || '(nenhum)'}`,
-      `tags: ${tags.length > 0 ? tags.join(', ') : '(nenhuma)'}`,
-      `repositorio: ${repo || '(nenhum)'}`,
-      `material: ${readme || '(nenhum)'}`,
-      '</skill>',
-    ].join('\n');
-
-    // Etapa 044 do docs/qa/04-PLANO.md (COST-01). Única chamada paga do
-    // arquivo; as demais ocorrências de aiModel(MODEL) só nomeiam o modelo na
-    // resposta e não gastam nada. Mesma forma da etapa 043 (skill-classify-llm):
-    // orçamento local, sem rotear pelo gateway, que não repassa tools/tool_choice.
-    const { data: orcamento } = await auth.supabaseAdmin!.rpc('check_budget', {
-      p_workspace_id: workspaceId,
-    });
-    if (orcamento && orcamento.configured && !orcamento.allowed) {
+    } catch (err) {
+      console.error('skill-describe-llm falhou:', err);
       return json(
-        { error: 'Orçamento do workspace esgotado', reason: orcamento.reason },
-        402,
+        { error: err instanceof Error ? err.message : 'Erro inesperado' },
+        500,
         corsHeaders,
       );
     }
-
-    const resposta = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${requireEnv(AI_API_KEY_ENV)}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: aiModel(MODEL),
-        temperature: 0.2,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt },
-        ],
-        tools: [DESCRIBE_TOOL],
-        tool_choice: { type: 'function', function: { name: 'registrar_descricao' } },
-      }),
-    });
-
-    if (!resposta.ok) {
-      const corpo = await resposta.text();
-      console.error(`skill-describe-llm: gateway ${resposta.status}: ${corpo}`);
-      // Repassa o status original. A fila do cliente depende dele para decidir
-      // entre esperar (429/5xx) e desistir do lote inteiro (402).
-      const retryAfter = resposta.headers.get('Retry-After');
-      return json(
-        {
-          error: resposta.status === 402 ? 'Créditos de IA esgotados.' : 'Falha no gateway de IA.',
-          status: resposta.status,
-          details: corpo.slice(0, 500),
-        },
-        resposta.status,
-        corsHeaders,
-        retryAfter ? { 'Retry-After': retryAfter } : undefined,
-      );
-    }
-
-    const payload = await resposta.json();
-    // Etapa 126: consumo da chamada paga vai para `usage_records`.
-    await registrarConsumoLlm(
-      supabaseAdmin,
-      { caller: 'skill-describe-llm', workspaceId, userId },
-      aiModel(MODEL),
-      payload?.usage,
-    );
-    const call = payload?.choices?.[0]?.message?.tool_calls?.[0];
-    if (!call?.function?.arguments) {
-      console.error(
-        'skill-describe-llm: resposta sem tool_call',
-        JSON.stringify(payload).slice(0, 500),
-      );
-      return json({ error: 'Resposta do modelo em formato inesperado.' }, 502, corsHeaders);
-    }
-
-    let veredito: {
-      suficiente?: unknown;
-      description?: unknown;
-      confidence?: unknown;
-      rationale?: unknown;
-    };
-    try {
-      veredito = JSON.parse(call.function.arguments);
-    } catch {
-      return json({ error: 'Argumentos do modelo não são JSON válido.' }, 502, corsHeaders);
-    }
-
-    const rationale =
-      typeof veredito.rationale === 'string' ? sanitize(veredito.rationale, 240) : '';
-    if (veredito.suficiente === false) return vazio(rationale || 'Material insuficiente.');
-
-    const texto =
-      typeof veredito.description === 'string'
-        ? sanitize(veredito.description, MAX_DESCRIPTION)
-        : '';
-    const conf =
-      typeof veredito.confidence === 'number' && Number.isFinite(veredito.confidence)
-        ? Math.min(1, Math.max(0, veredito.confidence))
-        : 0;
-
-    // Validação final no servidor. O modelo pode ignorar as regras do prompt;
-    // estas checagens não são negociáveis com ele.
-    if (texto.length < MIN_DESCRIPTION) return vazio('Descrição gerada curta demais.');
-    if (isPlaceholderDescription(texto))
-      return vazio('Descrição gerada é um marcador sem conteúdo.');
-    if (isEcho(texto, nome, slug)) return vazio('Descrição apenas repete o nome da skill.');
-
-    return json(
-      {
-        skill_id: skill.skill_id,
-        description: texto,
-        confidence: Number(conf.toFixed(3)),
-        model: aiModel(MODEL),
-        sufficient: true,
-        rationale,
-      },
-      200,
-      corsHeaders,
-    );
-  } catch (err) {
-    console.error('skill-describe-llm falhou:', err);
-    return json(
-      { error: err instanceof Error ? err.message : 'Erro inesperado' },
-      500,
-      corsHeaders,
-    );
-  }
-}));
+  }),
+);

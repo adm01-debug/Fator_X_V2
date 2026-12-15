@@ -42,76 +42,80 @@ const DEFAULT_PRICING = {
 
 const USD_TO_BRL = 5.8;
 
-serve(handlerComTelemetria('cost-calculator', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('cost-calculator', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-  // Etapa 027 do docs/qa/04-PLANO.md: nao havia checagem de identidade, e a
-  // `service_role` entra aqui escondida atras de `createAdminClient()` (grep por
-  // SUPABASE_SERVICE_ROLE_KEY neste arquivo nao acha nada — a chave esta em
-  // `_shared/auth.ts:55-64`). Chamador unico: a UI.
-  const auth = await authenticateRequest(req, { requireWorkspace: true });
-  if (auth.error) return auth.error;
+    // Etapa 027 do docs/qa/04-PLANO.md: nao havia checagem de identidade, e a
+    // `service_role` entra aqui escondida atras de `createAdminClient()` (grep por
+    // SUPABASE_SERVICE_ROLE_KEY neste arquivo nao acha nada — a chave esta em
+    // `_shared/auth.ts:55-64`). Chamador unico: a UI.
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
 
-  try {
-    const parsed = await parseBody(req, CostRequestSchema);
-    if (parsed.error) return parsed.error;
+    try {
+      const parsed = await parseBody(req, CostRequestSchema);
+      if (parsed.error) return parsed.error;
 
-    const { model, inputTokens, outputTokens } = parsed.data;
+      const { model, inputTokens, outputTokens } = parsed.data;
 
-    const supabaseAdmin = createAdminClient();
-    const { data: pricingList } = await supabaseAdmin
-      .from('model_pricing')
-      .select(
-        'model_pattern, input_cost_per_1k, output_cost_per_1k, avg_latency_ms, context_window, label',
-      )
-      .is('effective_to', null);
+      const supabaseAdmin = createAdminClient();
+      const { data: pricingList } = await supabaseAdmin
+        .from('model_pricing')
+        .select(
+          'model_pattern, input_cost_per_1k, output_cost_per_1k, avg_latency_ms, context_window, label',
+        )
+        .is('effective_to', null);
 
-    let pricing = { ...DEFAULT_PRICING };
+      let pricing = { ...DEFAULT_PRICING };
 
-    if (pricingList) {
-      // Sort by pattern length DESC to match most specific pattern first
-      const sorted = [...pricingList].sort(
-        (a, b) => b.model_pattern.length - a.model_pattern.length,
-      );
-      const match = sorted.find((p) => model.toLowerCase().includes(p.model_pattern.toLowerCase()));
+      if (pricingList) {
+        // Sort by pattern length DESC to match most specific pattern first
+        const sorted = [...pricingList].sort(
+          (a, b) => b.model_pattern.length - a.model_pattern.length,
+        );
+        const match = sorted.find((p) =>
+          model.toLowerCase().includes(p.model_pattern.toLowerCase()),
+        );
 
-      if (match) {
-        pricing = {
-          input_cost_per_1k: Number(match.input_cost_per_1k),
-          output_cost_per_1k: Number(match.output_cost_per_1k),
-          provider: model.split('/')[0] || 'unknown',
-          avg_latency_ms: Number(match.avg_latency_ms || 1000),
-          context_window: Number(match.context_window || 128000),
-          label: match.label || model,
-        };
+        if (match) {
+          pricing = {
+            input_cost_per_1k: Number(match.input_cost_per_1k),
+            output_cost_per_1k: Number(match.output_cost_per_1k),
+            provider: model.split('/')[0] || 'unknown',
+            avg_latency_ms: Number(match.avg_latency_ms || 1000),
+            context_window: Number(match.context_window || 128000),
+            label: match.label || model,
+          };
+        }
       }
+
+      const inputCost = (inputTokens / 1000) * pricing.input_cost_per_1k;
+      const outputCost = (outputTokens / 1000) * pricing.output_cost_per_1k;
+      const costUsd = inputCost + outputCost;
+      const estLatencyMs = pricing.avg_latency_ms + Math.floor(outputTokens / 50) * 10;
+
+      return jsonResponse(req, {
+        costUsd,
+        costBrl: costUsd * USD_TO_BRL,
+        estLatencyMs,
+        modelLabel: pricing.label,
+        contextWindow: pricing.context_window,
+        model,
+        provider: pricing.provider,
+
+        tokens: inputTokens + outputTokens,
+        breakdown: {
+          inputCost,
+          outputCost,
+        },
+      });
+    } catch (err) {
+      console.error('[cost-calculator] falhou:', err instanceof Error ? err.message : String(err));
+      return errorResponse(req, 'Calculo de custo indisponivel', 500);
     }
-
-    const inputCost = (inputTokens / 1000) * pricing.input_cost_per_1k;
-    const outputCost = (outputTokens / 1000) * pricing.output_cost_per_1k;
-    const costUsd = inputCost + outputCost;
-    const estLatencyMs = pricing.avg_latency_ms + Math.floor(outputTokens / 50) * 10;
-
-    return jsonResponse(req, {
-      costUsd,
-      costBrl: costUsd * USD_TO_BRL,
-      estLatencyMs,
-      modelLabel: pricing.label,
-      contextWindow: pricing.context_window,
-      model,
-      provider: pricing.provider,
-
-      tokens: inputTokens + outputTokens,
-      breakdown: {
-        inputCost,
-        outputCost,
-      },
-    });
-  } catch (err) {
-    console.error('[cost-calculator] falhou:', err instanceof Error ? err.message : String(err));
-    return errorResponse(req, 'Calculo de custo indisponivel', 500);
-  }
-}));
+  }),
+);

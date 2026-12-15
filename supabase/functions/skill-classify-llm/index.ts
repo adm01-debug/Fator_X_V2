@@ -334,161 +334,172 @@ async function chamarModelo(
   }
 }
 
-Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-  if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
+Deno.serve(
+  handlerComTelemetria('skill-classify-llm', async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+    if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
 
-  try {
-    // verify_jwt = false é o padrão do deploy; a validação é feita aqui.
-    // Etapa 025 do `docs/qa/04-PLANO.md`: `getAuthUserId` só dizia "é um usuário
-    // logado", não "pertence a algum workspace". `authenticateRequest` resolve a
-    // filiação e devolve o `workspaceId`; sem ele, qualquer conta logada consumia
-    // crédito de LLM. A identidade continua vindo do token, nunca do corpo.
-    const auth = await authenticateRequest(req, { requireWorkspace: true });
-    if (auth.error) return auth.error;
-    const userId = auth.user?.id;
-    const workspaceId = auth.workspaceId;
-    if (!userId || !workspaceId) {
-      return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
-    }
-    // Etapa 126: contexto de gravação de consumo repassado a `chamarModelo`.
-    const consumo = {
-      supabase: createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
-        auth: { persistSession: false, autoRefreshToken: false },
-      }),
-      workspaceId,
-      userId,
-    };
+    try {
+      // verify_jwt = false é o padrão do deploy; a validação é feita aqui.
+      // Etapa 025 do `docs/qa/04-PLANO.md`: `getAuthUserId` só dizia "é um usuário
+      // logado", não "pertence a algum workspace". `authenticateRequest` resolve a
+      // filiação e devolve o `workspaceId`; sem ele, qualquer conta logada consumia
+      // crédito de LLM. A identidade continua vindo do token, nunca do corpo.
+      const auth = await authenticateRequest(req, { requireWorkspace: true });
+      if (auth.error) return auth.error;
+      const userId = auth.user?.id;
+      const workspaceId = auth.workspaceId;
+      if (!userId || !workspaceId) {
+        return json({ error: 'Usuário sem workspace' }, 403, corsHeaders);
+      }
+      // Etapa 126: contexto de gravação de consumo repassado a `chamarModelo`.
+      const consumo = {
+        supabase: createClient(
+          requireEnv('SUPABASE_URL'),
+          requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+          {
+            auth: { persistSession: false, autoRefreshToken: false },
+          },
+        ),
+        workspaceId,
+        userId,
+      };
 
-    // Limite por usuário autenticado, não por IP: o identificador de IP
-    // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
-    const rate = checkRateLimit(getRateLimitIdentifier(req, userId), CLASSIFY_RATE_LIMIT);
-    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+      // Limite por usuário autenticado, não por IP: o identificador de IP
+      // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
+      const rate = checkRateLimit(getRateLimitIdentifier(req, userId), CLASSIFY_RATE_LIMIT);
+      if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-    // Orcamento antes da chamada paga. Nao roteia pelo llm-gateway porque a
-    // chamada usa `tools`/`tool_choice` e o gateway nao repassa `tools`: o
-    // veredito voltaria em texto livre e o parser quebraria em silencio.
-    const budget = await checkWorkspaceBudget(req, userId);
-    if (!budget.allowed) {
-      return json(
-        { error: 'Orçamento do workspace esgotado', reason: budget.reason ?? 'budget_exceeded' },
-        402,
-        corsHeaders,
-      );
-    }
-
-    const corpo = await req.json().catch(() => null);
-
-    if (
-      corpo &&
-      typeof corpo === 'object' &&
-      (corpo as { mode?: unknown }).mode === 'tool_suggestion'
-    ) {
-      const pedido = ToolSuggestionInputSchema.safeParse(corpo);
-      if (!pedido.success) {
+      // Orcamento antes da chamada paga. Nao roteia pelo llm-gateway porque a
+      // chamada usa `tools`/`tool_choice` e o gateway nao repassa `tools`: o
+      // veredito voltaria em texto livre e o parser quebraria em silencio.
+      const budget = await checkWorkspaceBudget(req, userId);
+      if (!budget.allowed) {
         return json(
-          { error: 'Payload inválido', details: pedido.error.flatten() },
+          { error: 'Orçamento do workspace esgotado', reason: budget.reason ?? 'budget_exceeded' },
+          402,
+          corsHeaders,
+        );
+      }
+
+      const corpo = await req.json().catch(() => null);
+
+      if (
+        corpo &&
+        typeof corpo === 'object' &&
+        (corpo as { mode?: unknown }).mode === 'tool_suggestion'
+      ) {
+        const pedido = ToolSuggestionInputSchema.safeParse(corpo);
+        if (!pedido.success) {
+          return json(
+            { error: 'Payload inválido', details: pedido.error.flatten() },
+            400,
+            corsHeaders,
+          );
+        }
+        const missao = sanitize(pedido.data.mission, 2000);
+        const existentes = pedido.data.existing_tools
+          .map((t) => sanitize(t, MAX_NAME))
+          .filter((t) => t.length > 0);
+        const sugestao = (await chamarModelo(
+          SUGGESTION_SYSTEM_PROMPT,
+          [
+            '<missao>',
+            missao,
+            '</missao>',
+            '<existentes>',
+            existentes.join(', ') || '(nenhuma)',
+            '</existentes>',
+          ].join('\n'),
+          SUGGEST_TOOL,
+          'sugerir_ferramentas',
+          corsHeaders,
+          consumo,
+        )) as unknown;
+        if (sugestao instanceof Response) return sugestao;
+        const tools = normalizarSugestoes(sugestao).filter(
+          (t) => !existentes.some((e) => e.toLowerCase() === t.name.toLowerCase()),
+        );
+        return json({ tools }, 200, corsHeaders);
+      }
+
+      const parsed = InputSchema.safeParse(corpo);
+      if (!parsed.success) {
+        return json(
+          { error: 'Payload inválido', details: parsed.error.flatten() },
           400,
           corsHeaders,
         );
       }
-      const missao = sanitize(pedido.data.mission, 2000);
-      const existentes = pedido.data.existing_tools
-        .map((t) => sanitize(t, MAX_NAME))
-        .filter((t) => t.length > 0);
-      const sugestao = (await chamarModelo(
-        SUGGESTION_SYSTEM_PROMPT,
-        [
-          '<missao>',
-          missao,
-          '</missao>',
-          '<existentes>',
-          existentes.join(', ') || '(nenhuma)',
-          '</existentes>',
-        ].join('\n'),
-        SUGGEST_TOOL,
-        'sugerir_ferramentas',
+      const skill = parsed.data;
+
+      const nome = sanitize(skill.name, MAX_NAME);
+      const descricao = sanitize(skill.description ?? '', MAX_DESCRIPTION);
+      const tags = (skill.tags ?? [])
+        .map((t) => sanitize(t, MAX_TAG))
+        .filter((t) => t.length > 0)
+        .slice(0, MAX_TAGS);
+
+      // Sem sinal textual não há o que classificar; gastar uma chamada de LLM
+      // aqui só produziria um palpite caro sobre um slug.
+      if (nome.length === 0 && descricao.length === 0 && tags.length === 0) {
+        return json(
+          {
+            skill_id: skill.skill_id,
+            department: null,
+            confidence: 0,
+            rationale: 'Sem texto para classificar.',
+          },
+          200,
+          corsHeaders,
+        );
+      }
+
+      const userPrompt = [
+        '<skill>',
+        `nome: ${nome}`,
+        `descricao: ${descricao || '(vazia)'}`,
+        `tags: ${tags.length > 0 ? tags.join(', ') : '(nenhuma)'}`,
+        '</skill>',
+      ].join('\n');
+
+      const veredito = (await chamarModelo(
+        SYSTEM_PROMPT,
+        userPrompt,
+        CLASSIFY_TOOL,
+        'classificar_departamento',
         corsHeaders,
         consumo,
-      )) as unknown;
-      if (sugestao instanceof Response) return sugestao;
-      const tools = normalizarSugestoes(sugestao).filter(
-        (t) => !existentes.some((e) => e.toLowerCase() === t.name.toLowerCase()),
-      );
-      return json({ tools }, 200, corsHeaders);
-    }
+      )) as { department?: unknown; confidence?: unknown; rationale?: unknown } | Response;
+      if (veredito instanceof Response) return veredito;
 
-    const parsed = InputSchema.safeParse(corpo);
-    if (!parsed.success) {
-      return json({ error: 'Payload inválido', details: parsed.error.flatten() }, 400, corsHeaders);
-    }
-    const skill = parsed.data;
+      // Validação final contra a taxonomia. "indefinido" e qualquer alucinação
+      // colapsam no mesmo resultado honesto: sem departamento.
+      const dep = isDepartment(veredito.department) ? veredito.department : null;
+      const conf =
+        typeof veredito.confidence === 'number' && Number.isFinite(veredito.confidence)
+          ? Math.min(1, Math.max(0, veredito.confidence))
+          : 0;
 
-    const nome = sanitize(skill.name, MAX_NAME);
-    const descricao = sanitize(skill.description ?? '', MAX_DESCRIPTION);
-    const tags = (skill.tags ?? [])
-      .map((t) => sanitize(t, MAX_TAG))
-      .filter((t) => t.length > 0)
-      .slice(0, MAX_TAGS);
-
-    // Sem sinal textual não há o que classificar; gastar uma chamada de LLM
-    // aqui só produziria um palpite caro sobre um slug.
-    if (nome.length === 0 && descricao.length === 0 && tags.length === 0) {
       return json(
         {
           skill_id: skill.skill_id,
-          department: null,
-          confidence: 0,
-          rationale: 'Sem texto para classificar.',
+          department: dep,
+          confidence: dep ? Number(conf.toFixed(3)) : 0,
+          rationale:
+            typeof veredito.rationale === 'string' ? sanitize(veredito.rationale, 240) : '',
         },
         200,
         corsHeaders,
       );
+    } catch (err) {
+      console.error('skill-classify-llm falhou:', err);
+      return json(
+        { error: err instanceof Error ? err.message : 'Erro inesperado' },
+        500,
+        corsHeaders,
+      );
     }
-
-    const userPrompt = [
-      '<skill>',
-      `nome: ${nome}`,
-      `descricao: ${descricao || '(vazia)'}`,
-      `tags: ${tags.length > 0 ? tags.join(', ') : '(nenhuma)'}`,
-      '</skill>',
-    ].join('\n');
-
-    const veredito = (await chamarModelo(
-      SYSTEM_PROMPT,
-      userPrompt,
-      CLASSIFY_TOOL,
-      'classificar_departamento',
-      corsHeaders,
-      consumo,
-    )) as { department?: unknown; confidence?: unknown; rationale?: unknown } | Response;
-    if (veredito instanceof Response) return veredito;
-
-    // Validação final contra a taxonomia. "indefinido" e qualquer alucinação
-    // colapsam no mesmo resultado honesto: sem departamento.
-    const dep = isDepartment(veredito.department) ? veredito.department : null;
-    const conf =
-      typeof veredito.confidence === 'number' && Number.isFinite(veredito.confidence)
-        ? Math.min(1, Math.max(0, veredito.confidence))
-        : 0;
-
-    return json(
-      {
-        skill_id: skill.skill_id,
-        department: dep,
-        confidence: dep ? Number(conf.toFixed(3)) : 0,
-        rationale: typeof veredito.rationale === 'string' ? sanitize(veredito.rationale, 240) : '',
-      },
-      200,
-      corsHeaders,
-    );
-  } catch (err) {
-    console.error('skill-classify-llm falhou:', err);
-    return json(
-      { error: err instanceof Error ? err.message : 'Erro inesperado' },
-      500,
-      corsHeaders,
-    );
-  }
-}));
+  }),
+);

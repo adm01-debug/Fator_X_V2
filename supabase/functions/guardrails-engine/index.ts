@@ -254,78 +254,80 @@ async function lerRegras(supabase: SupabaseClient, agentId?: string): Promise<Gu
   });
 }
 
-serve(handlerComTelemetria('guardrails-engine', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('guardrails-engine', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user, supabase } = auth;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, GuardrailInput);
-    if (parsed.error) return parsed.error;
-    const { action, text, agent_id } = parsed.data;
+      const parsed = await parseBody(req, GuardrailInput);
+      if (parsed.error) return parsed.error;
+      const { action, text, agent_id } = parsed.data;
 
-    if (action === 'get_config') {
-      // Etapa 176: `get_config` devolvia so catalogo estatico — e mentia em duas
-      // listas. Rails rodam em `input`/`output` (ver RAIL_LAYERS do front);
-      // `dialog` e `runtime` foram previstos no cabecalho do arquivo e nunca
-      // implementados. Ficaram so os dois razoes honestos, e a policy efetiva
-      // (a salva, ou os defaults) vai em `effective_rules` — separado do
-      // `catalog`, que e so o vocabulario.
-      const regrasEfetivas = await lerRegras(supabase, agent_id);
+      if (action === 'get_config') {
+        // Etapa 176: `get_config` devolvia so catalogo estatico — e mentia em duas
+        // listas. Rails rodam em `input`/`output` (ver RAIL_LAYERS do front);
+        // `dialog` e `runtime` foram previstos no cabecalho do arquivo e nunca
+        // implementados. Ficaram so os dois razoes honestos, e a policy efetiva
+        // (a salva, ou os defaults) vai em `effective_rules` — separado do
+        // `catalog`, que e so o vocabulario.
+        const regrasEfetivas = await lerRegras(supabase, agent_id);
+        return jsonResponse(req, {
+          effective_rules: regrasEfetivas,
+          catalog: {
+            rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
+            layers: ['input', 'output'],
+            actions: ['block', 'warn', 'log_only'],
+          },
+          used_defaults: !agent_id || regrasEfetivas === DEFAULT_RULES,
+        });
+      }
+
+      if (!text) return errorResponse(req, 'text required', 400);
+
+      const regras = await lerRegras(supabase, agent_id);
+      const ligadas = regras.filter((r) => r.enabled);
+
+      const results: RailResult[] = [];
+
+      if (action === 'check_input' || action === 'check_full') {
+        for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'input')) {
+          results.push(decidir(regra, text));
+        }
+      }
+
+      if (action === 'check_output' || action === 'check_full') {
+        for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'output')) {
+          results.push(decidir(regra, text));
+        }
+      }
+
+      const blocked = results.filter((r) => r.action === 'block');
+      const warnings = results.filter((r) => r.action === 'warn');
+      // `log_only` não escala a decisão: é o que "só registrar" significa.
+      const logged = results.filter((r) => r.action === 'log_only');
+      const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
+
       return jsonResponse(req, {
-        effective_rules: regrasEfetivas,
-        catalog: {
-          rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
-          layers: ['input', 'output'],
-          actions: ['block', 'warn', 'log_only'],
-        },
-        used_defaults: !agent_id || regrasEfetivas === DEFAULT_RULES,
+        action: overallAction,
+        results,
+        blocked: blocked.length,
+        warnings: warnings.length,
+        logged: logged.length,
+        passed: results.filter((r) => r.action === 'allow').length,
+        /** `false` quando a policy do agente foi lida do banco. */
+        used_defaults: !agent_id || regras === DEFAULT_RULES,
       });
+    } catch (error) {
+      console.error('guardrails-engine error:', error);
+      return errorResponse(req, 'Internal server error', 500);
     }
-
-    if (!text) return errorResponse(req, 'text required', 400);
-
-    const regras = await lerRegras(supabase, agent_id);
-    const ligadas = regras.filter((r) => r.enabled);
-
-    const results: RailResult[] = [];
-
-    if (action === 'check_input' || action === 'check_full') {
-      for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'input')) {
-        results.push(decidir(regra, text));
-      }
-    }
-
-    if (action === 'check_output' || action === 'check_full') {
-      for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'output')) {
-        results.push(decidir(regra, text));
-      }
-    }
-
-    const blocked = results.filter((r) => r.action === 'block');
-    const warnings = results.filter((r) => r.action === 'warn');
-    // `log_only` não escala a decisão: é o que "só registrar" significa.
-    const logged = results.filter((r) => r.action === 'log_only');
-    const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
-
-    return jsonResponse(req, {
-      action: overallAction,
-      results,
-      blocked: blocked.length,
-      warnings: warnings.length,
-      logged: logged.length,
-      passed: results.filter((r) => r.action === 'allow').length,
-      /** `false` quando a policy do agente foi lida do banco. */
-      used_defaults: !agent_id || regras === DEFAULT_RULES,
-    });
-  } catch (error) {
-    console.error('guardrails-engine error:', error);
-    return errorResponse(req, 'Internal server error', 500);
-  }
-}));
+  }),
+);

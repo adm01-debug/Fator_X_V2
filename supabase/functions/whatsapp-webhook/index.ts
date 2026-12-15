@@ -407,363 +407,373 @@ async function writeAudit(client: SupabaseClient, row: AuditRow): Promise<void> 
 }
 
 // ─── Main handler ───
-serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
-  if (req.method === 'OPTIONS') {
-    return handleCorsPreflight(req);
-  }
-
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
-
-  // Meta verification GET handshake
-  if (req.method === 'GET') {
-    const url = new URL(req.url);
-    const mode = url.searchParams.get('hub.mode');
-    const token = url.searchParams.get('hub.verify_token');
-    const challenge = url.searchParams.get('hub.challenge');
-    if (mode === 'subscribe' && challenge) {
-      const expected = requireEnv('WHATSAPP_META_VERIFY_TOKEN');
-      if (token === expected) {
-        return new Response(challenge, {
-          status: 200,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'text/plain' },
-        });
-      }
+serve(
+  handlerComTelemetria('whatsapp-webhook', async (req) => {
+    if (req.method === 'OPTIONS') {
+      return handleCorsPreflight(req);
     }
-    return errorResponse(req, 'Forbidden', 403);
-  }
 
-  if (req.method !== 'POST') {
-    return errorResponse(req, 'Method not allowed', 405);
-  }
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
+    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
-  const traceId = generateTraceId();
-  const startTime = Date.now();
-  let client;
-  try {
-    client = createAdminClient();
-  } catch (err) {
-    console.error('Service client init failed', err);
-    return errorResponse(req, 'Server configuration error', 500);
-  }
+    // Meta verification GET handshake
+    if (req.method === 'GET') {
+      const url = new URL(req.url);
+      const mode = url.searchParams.get('hub.mode');
+      const token = url.searchParams.get('hub.verify_token');
+      const challenge = url.searchParams.get('hub.challenge');
+      if (mode === 'subscribe' && challenge) {
+        const expected = requireEnv('WHATSAPP_META_VERIFY_TOKEN');
+        if (token === expected) {
+          return new Response(challenge, {
+            status: 200,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'text/plain' },
+          });
+        }
+      }
+      return errorResponse(req, 'Forbidden', 403);
+    }
 
-  // Parse body with contract validation
-  const {
-    data: parsed,
-    error: validationError,
-    rawBody,
-  } = await parseBody(req, WhatsAppWebhookContracts, {
-    returnRawBody: true,
-    defaultVersion: 'v1',
-  });
+    if (req.method !== 'POST') {
+      return errorResponse(req, 'Method not allowed', 405);
+    }
 
-  if (validationError) {
-    return validationError;
-  }
+    const traceId = generateTraceId();
+    const startTime = Date.now();
+    let client;
+    try {
+      client = createAdminClient();
+    } catch (err) {
+      console.error('Service client init failed', err);
+      return errorResponse(req, 'Server configuration error', 500);
+    }
 
-  if (!parsed || !rawBody) {
-    return errorResponse(req, 'Invalid request body', 400);
-  }
-
-  const provider = detectProvider(req.headers, parsed);
-  const event = normalizeEvent(provider, parsed);
-  const signatureValid = await validateSignature(provider, rawBody, req.headers, req.url);
-  const workspaceId = await resolveWorkspace(client, event.to_phone);
-
-  const audit: AuditRow = {
-    workspace_id: workspaceId,
-    event_type: event.event_type,
-    provider,
-    message_id: event.message_id,
-    from_phone: event.from_phone,
-    to_phone: event.to_phone,
-    body_preview: event.body_preview,
-    raw_payload: parsed,
-    signature_valid: signatureValid,
-    routed_agent_id: null,
-    routing_status: 'pending',
-    routing_error: null,
-    trace_id: traceId,
-    processed_at: new Date().toISOString(),
-  };
-
-  if (!signatureValid) {
-    audit.routing_status = 'invalid_signature';
-    audit.routing_error = 'HMAC validation failed';
-    await writeAudit(client, audit);
-    return jsonResponse(req, { error: 'Invalid signature', trace_id: traceId }, 401);
-  }
-
-  // Replay protection: reject events with stale provider timestamps.
-  const providerTsMs = extractProviderTimestampMs(provider, req.headers, parsed);
-  if (providerTsMs !== null && Math.abs(Date.now() - providerTsMs) > REPLAY_WINDOW_MS) {
-    audit.routing_status = 'stale_event';
-    audit.routing_error = `Timestamp outside replay window (${REPLAY_WINDOW_MS}ms)`;
-    await writeAudit(client, audit);
-    return jsonResponse(req, { error: 'Stale event', trace_id: traceId }, 401);
-  }
-
-  // Dedupe: silently ack duplicates so providers stop retrying.
-  if (await isReplay(client, provider, event.message_id)) {
-    return jsonResponse(req, { ok: true, deduped: true, trace_id: traceId }, 200);
-  }
-
-  // Fallback nonce-hash: quando o provedor não entrega message_id.
-  let nonceHash: string | null = null;
-  if (!event.message_id) {
-    const { replay, hash } = await isNonceReplay(
-      client,
-      provider,
-      event.from_phone,
-      providerTsMs,
+    // Parse body with contract validation
+    const {
+      data: parsed,
+      error: validationError,
       rawBody,
-    );
-    if (replay) {
-      return jsonResponse(req, { ok: true, deduped: true, via: 'nonce', trace_id: traceId }, 200);
-    }
-    nonceHash = hash;
-    // fire-and-forget: registra o nonce para futuras janelas de 5 min
-    recordNonce(client, hash, provider);
-  }
-  void nonceHash;
-
-  if (!workspaceId) {
-    audit.routing_status = 'no_route';
-    audit.routing_error = `Phone "${event.to_phone ?? 'unknown'}" not registered in workspace_secrets`;
-    await writeAudit(client, audit);
-    return new Response(
-      JSON.stringify({ ok: true, message: 'Logged but no workspace matched', trace_id: traceId }),
-      {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      },
-    );
-  }
-
-  let agentId: string | null = null;
-  try {
-    agentId = await findAgentRoute(client, workspaceId, event.event_type);
-  } catch (err) {
-    audit.routing_status = 'failed';
-    audit.routing_error = err instanceof Error ? err.message : String(err);
-    await writeAudit(client, audit);
-    return new Response(JSON.stringify({ error: 'Routing lookup failed', trace_id: traceId }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    } = await parseBody(req, WhatsAppWebhookContracts, {
+      returnRawBody: true,
+      defaultVersion: 'v1',
     });
-  }
 
-  if (!agentId) {
-    audit.routing_status = 'no_route';
-    audit.routing_error = `No agent_routing_config for event ${event.event_type}`;
-    await writeAudit(client, audit);
-    return new Response(
-      JSON.stringify({ ok: true, message: `No agent for ${event.event_type}`, trace_id: traceId }),
-      {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      },
-    );
-  }
-
-  audit.routed_agent_id = agentId;
-  audit.routing_status = 'routed';
-  await writeAudit(client, audit);
-
-  // ---------------------------------------------------------------------
-  // Entrega real ao agente (auditoria 2026-12-01)
-  //
-  // Antes esta edge parava em `routing_status = 'routed'` e devolvia ok:true.
-  // O cliente mandava a mensagem, recebia {ok:true} e o agente NUNCA era
-  // acionado -- nenhuma resposta chegava ao usuario. O caminho completo ja
-  // existia no `whatsapp-router` (openclaw-proxy action=chat -> whatsapp.send);
-  // aqui ele e replicado para os providers que postam direto neste webhook.
-  // ---------------------------------------------------------------------
-  const deliverText = event.body_full ?? event.body_preview ?? '';
-  const isInboundText = event.event_type.startsWith('message.') && !event.event_type.includes('status');
-
-  if (isInboundText && deliverText && event.from_phone) {
-    const { data: instance } = await client
-      .from('openclaw_whatsapp_instances')
-      .select('id, instance_name, workspace_id')
-      .eq('workspace_id', workspaceId)
-      .eq('agent_id', agentId)
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const instanceName = (instance as { instance_name?: string } | null)?.instance_name;
-
-    if (!instanceName) {
-      audit.routing_status = 'failed';
-      audit.routing_error = `No openclaw_whatsapp_instances row for agent ${agentId}`;
-      await writeAudit(client, audit);
-      return jsonResponse(
-        req,
-        {
-          ok: false,
-          routed_to: agentId,
-          error: 'instancia_whatsapp_nao_configurada',
-          hint: 'Cadastre a instância em Integrações > WhatsApp antes de receber mensagens.',
-          trace_id: traceId,
-        },
-        422,
-      );
+    if (validationError) {
+      return validationError;
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const authHeader = { Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' };
-
-    let replyText = '';
-    try {
-      const chatResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
-        method: 'POST',
-        headers: authHeader,
-        body: JSON.stringify({
-          action: 'chat',
-          payload: {
-            agent_id: agentId,
-            message: deliverText,
-            context: { remote_phone: event.from_phone },
-          },
-        }),
-      });
-      const chatJson = (await chatResp.json().catch(() => ({}))) as Record<string, unknown>;
-      const data = chatJson.data as Record<string, unknown> | undefined;
-      replyText = String(data?.reply ?? chatJson.reply ?? '').trim();
-      if (!chatResp.ok) {
-        throw new Error(`openclaw-proxy chat ${chatResp.status}`);
-      }
-    } catch (err) {
-      audit.routing_status = 'failed';
-      audit.routing_error = `agent_chat_failed: ${err instanceof Error ? err.message : String(err)}`;
-      await writeAudit(client, audit);
-      return jsonResponse(
-        req,
-        { ok: false, routed_to: agentId, error: 'agent_chat_failed', trace_id: traceId },
-        502,
-      );
+    if (!parsed || !rawBody) {
+      return errorResponse(req, 'Invalid request body', 400);
     }
 
-    if (!replyText) {
-      audit.routing_status = 'failed';
-      audit.routing_error = 'agent_returned_empty_reply';
+    const provider = detectProvider(req.headers, parsed);
+    const event = normalizeEvent(provider, parsed);
+    const signatureValid = await validateSignature(provider, rawBody, req.headers, req.url);
+    const workspaceId = await resolveWorkspace(client, event.to_phone);
+
+    const audit: AuditRow = {
+      workspace_id: workspaceId,
+      event_type: event.event_type,
+      provider,
+      message_id: event.message_id,
+      from_phone: event.from_phone,
+      to_phone: event.to_phone,
+      body_preview: event.body_preview,
+      raw_payload: parsed,
+      signature_valid: signatureValid,
+      routed_agent_id: null,
+      routing_status: 'pending',
+      routing_error: null,
+      trace_id: traceId,
+      processed_at: new Date().toISOString(),
+    };
+
+    if (!signatureValid) {
+      audit.routing_status = 'invalid_signature';
+      audit.routing_error = 'HMAC validation failed';
       await writeAudit(client, audit);
-      return jsonResponse(
-        req,
-        { ok: false, routed_to: agentId, error: 'empty_reply', trace_id: traceId },
-        502,
-      );
+      return jsonResponse(req, { error: 'Invalid signature', trace_id: traceId }, 401);
     }
 
-    // Persiste outbound antes de enviar (mesmo padrao do whatsapp-router).
-    const { data: outbound } = await client
-      .from('openclaw_whatsapp_messages')
-      .insert({
-        workspace_id: workspaceId,
-        instance_id: (instance as { id?: string } | null)?.id ?? null,
-        agent_id: agentId,
-        remote_phone: event.from_phone,
-        direction: 'outbound',
-        body: replyText,
-        status: 'sending',
-        metadata: { source: 'whatsapp-webhook', trace_id: traceId },
-      })
-      .select('id')
-      .maybeSingle();
-
-    try {
-      const sendResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
-        method: 'POST',
-        headers: {
-          ...authHeader,
-          'Idempotency-Key': `wa-send-${(outbound as { id?: string } | null)?.id ?? event.message_id ?? traceId}`,
-        },
-        body: JSON.stringify({
-          action: 'whatsapp.send',
-          payload: {
-            instance_name: instanceName,
-            to: event.from_phone,
-            body: replyText,
-          },
-        }),
-      });
-      if (!sendResp.ok) throw new Error(`whatsapp.send ${sendResp.status}`);
-      if (outbound) {
-        await client
-          .from('openclaw_whatsapp_messages')
-          .update({ status: 'sent' })
-          .eq('id', (outbound as { id: string }).id);
-      }
-    } catch (err) {
-      audit.routing_status = 'failed';
-      audit.routing_error = `send_failed: ${err instanceof Error ? err.message : String(err)}`;
+    // Replay protection: reject events with stale provider timestamps.
+    const providerTsMs = extractProviderTimestampMs(provider, req.headers, parsed);
+    if (providerTsMs !== null && Math.abs(Date.now() - providerTsMs) > REPLAY_WINDOW_MS) {
+      audit.routing_status = 'stale_event';
+      audit.routing_error = `Timestamp outside replay window (${REPLAY_WINDOW_MS}ms)`;
       await writeAudit(client, audit);
-      if (outbound) {
-        await client
-          .from('openclaw_whatsapp_messages')
-          .update({ status: 'failed' })
-          .eq('id', (outbound as { id: string }).id);
-      }
-      return jsonResponse(
-        req,
-        { ok: false, routed_to: agentId, error: 'send_failed', trace_id: traceId },
-        502,
-      );
+      return jsonResponse(req, { error: 'Stale event', trace_id: traceId }, 401);
     }
 
-    return jsonResponse(
-      req,
-      { ok: true, routed_to: agentId, provider, replied: true, trace_id: traceId },
-      200,
-    );
-  }
+    // Dedupe: silently ack duplicates so providers stop retrying.
+    if (await isReplay(client, provider, event.message_id)) {
+      return jsonResponse(req, { ok: true, deduped: true, trace_id: traceId }, 200);
+    }
 
-  // Emit trace_event for MonitoringPage
-  try {
-    await (client.from('trace_events').insert as unknown as (row: unknown) => Promise<unknown>)({
-      event_type: 'whatsapp_webhook',
-      data: {
-        trace_id: traceId,
-        agent_id: agentId,
-        workspace_id: workspaceId,
+    // Fallback nonce-hash: quando o provedor não entrega message_id.
+    let nonceHash: string | null = null;
+    if (!event.message_id) {
+      const { replay, hash } = await isNonceReplay(
+        client,
         provider,
-        whatsapp_event_type: event.event_type,
-        whatsapp_message_id: event.message_id,
-        from_phone: event.from_phone,
-        duration_ms: Date.now() - startTime,
-        status: 'ok',
-        spans: [
-          {
-            span_id: generateTraceId(),
-            parent_span_id: null,
-            trace_id: traceId,
-            name: `whatsapp.${event.event_type}`,
-            kind: 'http',
-            start_time: startTime,
-            end_time: Date.now(),
-            duration_ms: Date.now() - startTime,
-            status: 'ok',
-            attributes: {
-              'http.method': 'POST',
-              'whatsapp.provider': provider,
-              'whatsapp.event': event.event_type,
-              'whatsapp.message_id': event.message_id,
-              'whatsapp.from': event.from_phone,
-            },
-            events: [],
-          },
-        ],
-      },
-    });
-  } catch (err) {
-    console.error('trace_events insert failed', err);
-  }
+        event.from_phone,
+        providerTsMs,
+        rawBody,
+      );
+      if (replay) {
+        return jsonResponse(req, { ok: true, deduped: true, via: 'nonce', trace_id: traceId }, 200);
+      }
+      nonceHash = hash;
+      // fire-and-forget: registra o nonce para futuras janelas de 5 min
+      recordNonce(client, hash, provider);
+    }
+    void nonceHash;
 
-  return new Response(
-    JSON.stringify({ ok: true, routed_to: agentId, provider, trace_id: traceId }),
-    {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    },
-  );
-}));
+    if (!workspaceId) {
+      audit.routing_status = 'no_route';
+      audit.routing_error = `Phone "${event.to_phone ?? 'unknown'}" not registered in workspace_secrets`;
+      await writeAudit(client, audit);
+      return new Response(
+        JSON.stringify({ ok: true, message: 'Logged but no workspace matched', trace_id: traceId }),
+        {
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    let agentId: string | null = null;
+    try {
+      agentId = await findAgentRoute(client, workspaceId, event.event_type);
+    } catch (err) {
+      audit.routing_status = 'failed';
+      audit.routing_error = err instanceof Error ? err.message : String(err);
+      await writeAudit(client, audit);
+      return new Response(JSON.stringify({ error: 'Routing lookup failed', trace_id: traceId }), {
+        status: 500,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!agentId) {
+      audit.routing_status = 'no_route';
+      audit.routing_error = `No agent_routing_config for event ${event.event_type}`;
+      await writeAudit(client, audit);
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          message: `No agent for ${event.event_type}`,
+          trace_id: traceId,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    audit.routed_agent_id = agentId;
+    audit.routing_status = 'routed';
+    await writeAudit(client, audit);
+
+    // ---------------------------------------------------------------------
+    // Entrega real ao agente (auditoria 2026-12-01)
+    //
+    // Antes esta edge parava em `routing_status = 'routed'` e devolvia ok:true.
+    // O cliente mandava a mensagem, recebia {ok:true} e o agente NUNCA era
+    // acionado -- nenhuma resposta chegava ao usuario. O caminho completo ja
+    // existia no `whatsapp-router` (openclaw-proxy action=chat -> whatsapp.send);
+    // aqui ele e replicado para os providers que postam direto neste webhook.
+    // ---------------------------------------------------------------------
+    const deliverText = event.body_full ?? event.body_preview ?? '';
+    const isInboundText =
+      event.event_type.startsWith('message.') && !event.event_type.includes('status');
+
+    if (isInboundText && deliverText && event.from_phone) {
+      const { data: instance } = await client
+        .from('openclaw_whatsapp_instances')
+        .select('id, instance_name, workspace_id')
+        .eq('workspace_id', workspaceId)
+        .eq('agent_id', agentId)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const instanceName = (instance as { instance_name?: string } | null)?.instance_name;
+
+      if (!instanceName) {
+        audit.routing_status = 'failed';
+        audit.routing_error = `No openclaw_whatsapp_instances row for agent ${agentId}`;
+        await writeAudit(client, audit);
+        return jsonResponse(
+          req,
+          {
+            ok: false,
+            routed_to: agentId,
+            error: 'instancia_whatsapp_nao_configurada',
+            hint: 'Cadastre a instância em Integrações > WhatsApp antes de receber mensagens.',
+            trace_id: traceId,
+          },
+          422,
+        );
+      }
+
+      const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+      const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+      const authHeader = {
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+      };
+
+      let replyText = '';
+      try {
+        const chatResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+          method: 'POST',
+          headers: authHeader,
+          body: JSON.stringify({
+            action: 'chat',
+            payload: {
+              agent_id: agentId,
+              message: deliverText,
+              context: { remote_phone: event.from_phone },
+            },
+          }),
+        });
+        const chatJson = (await chatResp.json().catch(() => ({}))) as Record<string, unknown>;
+        const data = chatJson.data as Record<string, unknown> | undefined;
+        replyText = String(data?.reply ?? chatJson.reply ?? '').trim();
+        if (!chatResp.ok) {
+          throw new Error(`openclaw-proxy chat ${chatResp.status}`);
+        }
+      } catch (err) {
+        audit.routing_status = 'failed';
+        audit.routing_error = `agent_chat_failed: ${err instanceof Error ? err.message : String(err)}`;
+        await writeAudit(client, audit);
+        return jsonResponse(
+          req,
+          { ok: false, routed_to: agentId, error: 'agent_chat_failed', trace_id: traceId },
+          502,
+        );
+      }
+
+      if (!replyText) {
+        audit.routing_status = 'failed';
+        audit.routing_error = 'agent_returned_empty_reply';
+        await writeAudit(client, audit);
+        return jsonResponse(
+          req,
+          { ok: false, routed_to: agentId, error: 'empty_reply', trace_id: traceId },
+          502,
+        );
+      }
+
+      // Persiste outbound antes de enviar (mesmo padrao do whatsapp-router).
+      const { data: outbound } = await client
+        .from('openclaw_whatsapp_messages')
+        .insert({
+          workspace_id: workspaceId,
+          instance_id: (instance as { id?: string } | null)?.id ?? null,
+          agent_id: agentId,
+          remote_phone: event.from_phone,
+          direction: 'outbound',
+          body: replyText,
+          status: 'sending',
+          metadata: { source: 'whatsapp-webhook', trace_id: traceId },
+        })
+        .select('id')
+        .maybeSingle();
+
+      try {
+        const sendResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+          method: 'POST',
+          headers: {
+            ...authHeader,
+            'Idempotency-Key': `wa-send-${(outbound as { id?: string } | null)?.id ?? event.message_id ?? traceId}`,
+          },
+          body: JSON.stringify({
+            action: 'whatsapp.send',
+            payload: {
+              instance_name: instanceName,
+              to: event.from_phone,
+              body: replyText,
+            },
+          }),
+        });
+        if (!sendResp.ok) throw new Error(`whatsapp.send ${sendResp.status}`);
+        if (outbound) {
+          await client
+            .from('openclaw_whatsapp_messages')
+            .update({ status: 'sent' })
+            .eq('id', (outbound as { id: string }).id);
+        }
+      } catch (err) {
+        audit.routing_status = 'failed';
+        audit.routing_error = `send_failed: ${err instanceof Error ? err.message : String(err)}`;
+        await writeAudit(client, audit);
+        if (outbound) {
+          await client
+            .from('openclaw_whatsapp_messages')
+            .update({ status: 'failed' })
+            .eq('id', (outbound as { id: string }).id);
+        }
+        return jsonResponse(
+          req,
+          { ok: false, routed_to: agentId, error: 'send_failed', trace_id: traceId },
+          502,
+        );
+      }
+
+      return jsonResponse(
+        req,
+        { ok: true, routed_to: agentId, provider, replied: true, trace_id: traceId },
+        200,
+      );
+    }
+
+    // Emit trace_event for MonitoringPage
+    try {
+      await (client.from('trace_events').insert as unknown as (row: unknown) => Promise<unknown>)({
+        event_type: 'whatsapp_webhook',
+        data: {
+          trace_id: traceId,
+          agent_id: agentId,
+          workspace_id: workspaceId,
+          provider,
+          whatsapp_event_type: event.event_type,
+          whatsapp_message_id: event.message_id,
+          from_phone: event.from_phone,
+          duration_ms: Date.now() - startTime,
+          status: 'ok',
+          spans: [
+            {
+              span_id: generateTraceId(),
+              parent_span_id: null,
+              trace_id: traceId,
+              name: `whatsapp.${event.event_type}`,
+              kind: 'http',
+              start_time: startTime,
+              end_time: Date.now(),
+              duration_ms: Date.now() - startTime,
+              status: 'ok',
+              attributes: {
+                'http.method': 'POST',
+                'whatsapp.provider': provider,
+                'whatsapp.event': event.event_type,
+                'whatsapp.message_id': event.message_id,
+                'whatsapp.from': event.from_phone,
+              },
+              events: [],
+            },
+          ],
+        },
+      });
+    } catch (err) {
+      console.error('trace_events insert failed', err);
+    }
+
+    return new Response(
+      JSON.stringify({ ok: true, routed_to: agentId, provider, trace_id: traceId }),
+      {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      },
+    );
+  }),
+);

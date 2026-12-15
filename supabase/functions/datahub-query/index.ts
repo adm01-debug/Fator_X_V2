@@ -11,7 +11,6 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const DatahubBodySchema = z
   .object({
@@ -64,7 +63,7 @@ function sseEvent(event: string, data: unknown) {
   return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
-/* â”€â”€ Connection registry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Connection registry ──────────────────────────────── */
 
 const CONNECTION_REGISTRY: Record<string, { urlEnv: string; keyEnv: string }> = {
   bancodadosclientes: {
@@ -91,7 +90,7 @@ function getExternalClient(connectionId: string) {
   return createClient(url, key);
 }
 
-/* â”€â”€ Entity mappings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Entity mappings ─────────────────────────────────── */
 
 interface EntityMappingTable {
   connection: string;
@@ -237,9 +236,9 @@ const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
   },
 };
 
-/* â”€â”€ Filter parser helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Filter parser helper ────────────────────────────── */
 
-/** SÃ³ os mÃ©todos que o parser chama â€” tipar o builder do PostgREST nominalmente sÃ³ empurraria o `any` para dentro. */
+/** Só os métodos que o parser chama — tipar o builder do PostgREST nominalmente só empurraria o `any` para dentro. */
 interface FilterableQuery<Q> {
   eq(column: string, value: unknown): Q;
   neq(column: string, value: unknown): Q;
@@ -275,7 +274,7 @@ function applyStaticFilter<Q extends FilterableQuery<Q>>(query: Q, filterStr: st
   return query;
 }
 
-/* â”€â”€ Dynamic filters from client â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Dynamic filters from client ─────────────────────── */
 
 function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
   query: Q,
@@ -314,9 +313,9 @@ function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
   return query;
 }
 
-/* â”€â”€ Main handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Main handler ────────────────────────────────────── */
 
-serve(handlerComTelemetria('datahub-query', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -354,7 +353,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
     if (!parsedBody.success) {
       return new Response(
         JSON.stringify({
-          error: 'Payload invÃ¡lido',
+          error: 'Payload inválido',
           details: parsedBody.error.flatten().fieldErrors,
         }),
         { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
@@ -363,7 +362,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
     const body = parsedBody.data;
     const { action } = body;
 
-    // â•â•â• ACTION: test_connections (Optimized with Streaming) â•â•â•
+    // ═══ ACTION: test_connections (Optimized with Streaming) ═══
     if (action === 'test_connections') {
       const isStreaming = body.streaming === true;
 
@@ -453,7 +452,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       });
     }
 
-    // â•â•â• ACTION: list_entities (Optimized with Streaming) â•â•â•
+    // ═══ ACTION: list_entities (Optimized with Streaming) ═══
     if (action === 'list_entities') {
       const isStreaming = body.streaming === true;
 
@@ -524,7 +523,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       });
     }
 
-    // â•â•â• ACTION: query_entity â•â•â•
+    // ═══ ACTION: query_entity ═══
     if (action === 'query_entity') {
       const {
         entity,
@@ -548,7 +547,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       const client = getExternalClient(mapping.primary.connection);
       const prim = mapping.primary;
 
-      // â”€â”€â”€ Single record with enrichment â”€â”€â”€
+      // ─── Single record with enrichment ───
       if (record_id) {
         const { data: record, error } = await client
           .from(prim.table)
@@ -615,7 +614,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
           }
         }
 
-        // â”€â”€â”€ Sentiment Analysis for WhatsApp conversations (HuggingFace, fire-and-forget enrichment) â”€â”€â”€
+        // ─── Sentiment Analysis for WhatsApp conversations (HuggingFace, fire-and-forget enrichment) ───
         let sentiment: Record<string, unknown> | null = null;
         const hfToken = Deno.env.get('HF_API_TOKEN');
         if (entity === 'conversa_whatsapp' && hfToken && enriched['messages']?.length > 0) {
@@ -679,7 +678,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
         );
       }
 
-      // â”€â”€â”€ List query â”€â”€â”€
+      // ─── List query ───
       let query = client.from(prim.table).select('*', { count: 'exact' });
 
       // Static entity filters
@@ -731,7 +730,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       );
     }
 
-    // â•â•â• ACTION: update_field â•â•â•
+    // ═══ ACTION: update_field ═══
     if (action === 'update_field') {
       const { entity, record_id: updateId, field, value } = body;
       if (!field)
@@ -809,7 +808,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       });
     }
 
-    // â•â•â• ACTION: batch_update â•â•â•
+    // ═══ ACTION: batch_update ═══
     if (action === 'batch_update') {
       const { entity, record_ids, field, value } = body;
       if (!entity || !Array.isArray(record_ids) || !record_ids.length || !field) {
@@ -899,7 +898,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       );
     }
 
-    // â•â•â• ACTION: create_record â•â•â•
+    // ═══ ACTION: create_record ═══
     if (action === 'create_record') {
       const { entity, data: recordData } = body;
       if (!entity || !recordData || typeof recordData !== 'object') {
@@ -947,7 +946,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       });
     }
 
-    // â•â•â• ACTION: delete_record â•â•â•
+    // ═══ ACTION: delete_record ═══
     if (action === 'delete_record') {
       const { entity, record_id: deleteId } = body;
       if (!entity || !deleteId) {
@@ -979,7 +978,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       });
     }
 
-    // â•â•â• ACTION: summarize_conversation â€” Summarize WhatsApp conversation â•â•â•
+    // ═══ ACTION: summarize_conversation — Summarize WhatsApp conversation ═══
     if (action === 'summarize_conversation') {
       const { entity, record_id: sumId } = body;
       if (!entity || !sumId)
@@ -1044,7 +1043,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
             {
               role: 'system',
               content:
-                'Resuma esta conversa em 3-5 frases em portuguÃªs. Destaque: assunto principal, decisÃµes tomadas, prÃ³ximos passos, e tom geral (positivo/negativo/neutro).',
+                'Resuma esta conversa em 3-5 frases em português. Destaque: assunto principal, decisões tomadas, próximos passos, e tom geral (positivo/negativo/neutro).',
             },
             { role: 'user', content: convoText.substring(0, 4000) },
           ],
@@ -1056,7 +1055,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
 
       return new Response(
         JSON.stringify({
-          summary: sumResult.content || 'NÃ£o foi possÃ­vel gerar resumo.',
+          summary: sumResult.content || 'Não foi possível gerar resumo.',
           message_count: messages.length,
           model: 'mistralai/Mistral-Small-24B-Instruct-2501',
           tokens: sumResult.tokens,
@@ -1066,7 +1065,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       );
     }
 
-    // â•â•â• ACTION: natural_language_query â€” Text-to-SQL (#28) â•â•â•
+    // ═══ ACTION: natural_language_query — Text-to-SQL (#28) ═══
     if (action === 'natural_language_query') {
       const { question, connection_id, max_rows } = body;
       if (!question)
@@ -1091,8 +1090,8 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
 
       const schemaContext =
         schemaHints.length > 0
-          ? `Tabelas disponÃ­veis: ${schemaHints.join('; ')}`
-          : `ConexÃ£o: ${connId} (PostgreSQL)`;
+          ? `Tabelas disponíveis: ${schemaHints.join('; ')}`
+          : `Conexão: ${connId} (PostgreSQL)`;
 
       // Generate SQL via LLM
       const sqlResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -1107,7 +1106,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
           messages: [
             {
               role: 'system',
-              content: `VocÃª Ã© um especialista em PostgreSQL. Gere APENAS o SQL (sem explicaÃ§Ã£o, sem markdown, sem backticks) para responder a pergunta do usuÃ¡rio.\n\n${schemaContext}\n\nRegras:\n- SELECT apenas, nunca INSERT/UPDATE/DELETE\n- LIMIT ${max_rows || 25} sempre\n- Use ILIKE para buscas de texto\n- Retorne apenas o SQL puro`,
+              content: `Você é um especialista em PostgreSQL. Gere APENAS o SQL (sem explicação, sem markdown, sem backticks) para responder a pergunta do usuário.\n\n${schemaContext}\n\nRegras:\n- SELECT apenas, nunca INSERT/UPDATE/DELETE\n- LIMIT ${max_rows || 25} sempre\n- Use ILIKE para buscas de texto\n- Retorne apenas o SQL puro`,
             },
             { role: 'user', content: question },
           ],
@@ -1118,7 +1117,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       const sqlResult = await sqlResp.json();
       const generatedSql = (sqlResult.content || '').replace(/```sql\n?|```/g, '').trim();
 
-      // â•â•â• SQL SANITIZATION (C2 fix) â•â•â•
+      // ═══ SQL SANITIZATION (C2 fix) ═══
       const sqlUpper = generatedSql.toUpperCase();
       // Must start with SELECT
       if (!sqlUpper.startsWith('SELECT')) {
@@ -1152,7 +1151,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
           connection: connId,
           schema_context: schemaContext,
           status: 'sql_generated',
-          note: 'SQL gerado para revisÃ£o. Execute via Supabase dashboard com read-only role.',
+          note: 'SQL gerado para revisão. Execute via Supabase dashboard com read-only role.',
           model: 'Qwen/Qwen3-30B-A3B',
           cost_usd: sqlResult.cost_usd || 0,
         }),
@@ -1160,7 +1159,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       );
     }
 
-    // â•â•â• ACTION: table_qa â€” Perguntas sobre tabelas (#37) â•â•â•
+    // ═══ ACTION: table_qa — Perguntas sobre tabelas (#37) ═══
     if (action === 'table_qa') {
       const { question: tqQuestion, entity: tqEntity, record_id: _tqRecordId } = body;
       if (!tqQuestion || !tqEntity)
@@ -1213,7 +1212,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
             {
               role: 'system',
               content:
-                'VocÃª responde perguntas baseado APENAS nos dados da tabela fornecida. Responda em portuguÃªs, de forma concisa e precisa. Se a resposta nÃ£o estÃ¡ nos dados, diga isso.',
+                'Você responde perguntas baseado APENAS nos dados da tabela fornecida. Responda em português, de forma concisa e precisa. Se a resposta não está nos dados, diga isso.',
             },
             {
               role: 'user',
@@ -1228,7 +1227,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
 
       return new Response(
         JSON.stringify({
-          answer: tqResult.content || 'NÃ£o foi possÃ­vel responder.',
+          answer: tqResult.content || 'Não foi possível responder.',
           question: tqQuestion,
           entity: tqEntity,
           rows_analyzed: sampleData.length,
@@ -1239,7 +1238,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       );
     }
 
-    // â•â•â• ACTION: list_rls_policies â•â•â•
+    // ═══ ACTION: list_rls_policies ═══
     // Reads pg_policies from each connected database via the
     // exec_sql RPC (assumes a SECURITY DEFINER function exists on each
     // remote project). Returns the live RLS contract so the
@@ -1317,7 +1316,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       );
     }
 
-    // â•â•â• ACTION: health_check â€” Ping a specific project â•â•â•
+    // ═══ ACTION: health_check — Ping a specific project ═══
     if (action === 'health_check') {
       const { project_ref } = body as { project_ref?: string };
       // Find connection by matching known project refs
@@ -1365,8 +1364,8 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       }
     }
 
-    // â•â•â• ACTION: list_tables â€” List tables per connection â•â•â•
-    // â•â•â• ACTION: read_config â€” regras de negocio (fonte dos fatos institucionais) â•â•â•
+    // ═══ ACTION: list_tables — List tables per connection ═══
+    // ═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══
     if (action === 'read_config') {
       const chaves = Array.isArray(body.chaves) ? (body.chaves as string[]) : null;
       try {
@@ -1408,7 +1407,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       }
     }
 
-    // â•â•â• ACTION: list_tables â•â•â•
+    // ═══ ACTION: list_tables ═══
     if (action === 'list_tables') {
       const tables: Record<string, string[]> = {};
       for (const [_connId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
@@ -1427,7 +1426,7 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       });
     }
 
-    // â•â•â• ACTION: stats â€” Aggregate stats â•â•â•
+    // ═══ ACTION: stats — Aggregate stats ═══
     if (action === 'stats') {
       let totalRecords = 0;
       const tableSet = new Set<string>();
@@ -1486,4 +1485,4 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-}));
+});

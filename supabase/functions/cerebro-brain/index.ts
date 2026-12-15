@@ -11,7 +11,6 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { parseBody, z } from '../_shared/validation.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 
@@ -86,7 +85,7 @@ interface HealthItem {
   [key: string]: unknown;
 }
 
-serve(handlerComTelemetria('cerebro-brain', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
@@ -715,4 +714,4 @@ serve(handlerComTelemetria('cerebro-brain', async (req) => {
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
     );
   }
-}));
+});

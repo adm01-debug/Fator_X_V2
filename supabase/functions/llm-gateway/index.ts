@@ -15,12 +15,11 @@ import { requireEnv } from '../_shared/requireEnv.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
-// CORS handled by _shared/cors.ts â€” dynamic origin whitelist
-// corsHeaders removed â€” using getCorsHeaders(req) from _shared/cors.ts
+// CORS handled by _shared/cors.ts — dynamic origin whitelist
+// corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
 
-// â•â•â• Rate Limiting â•â•â•
+// ═══ Rate Limiting ═══
 const rateLimitMap = new Map<string, number[]>();
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -43,9 +42,9 @@ function checkRateLimit(userId: string): boolean {
   return true;
 }
 
-// Validation logic removed â€” now using parseBody with LLMGatewayContracts
+// Validation logic removed — now using parseBody with LLMGatewayContracts
 
-// â•â•â• Cost Calculation from DB pricing â•â•â•
+// ═══ Cost Calculation from DB pricing ═══
 // Every path converts to price per 1M tokens *before* multiplying, so the
 // whole price layer speaks one unit. Returns null when the model has no price.
 async function calculateCost(
@@ -72,7 +71,7 @@ async function calculateCost(
           const inputPricePerMToken = Number(p.input_cost_per_1k) * 1000;
           const outputPricePerMToken = Number(p.output_cost_per_1k) * 1000;
           if (!Number.isFinite(inputPricePerMToken) || !Number.isFinite(outputPricePerMToken)) {
-            console.warn(`model_pricing: preÃ§o invÃ¡lido para o padrÃ£o ${p.model_pattern}`);
+            console.warn(`model_pricing: preço inválido para o padrão ${p.model_pattern}`);
             continue;
           }
           return (
@@ -86,11 +85,11 @@ async function calculateCost(
     console.error('model_pricing lookup falhou', e);
   }
   // No price registered: report the gap instead of inventing a number.
-  console.warn(`calculateCost: modelo sem preÃ§o cadastrado â€” ${model}`);
+  console.warn(`calculateCost: modelo sem preço cadastrado — ${model}`);
   return null;
 }
 
-// â•â•â• PII Detection (Brazilian + International) â•â•â•
+// ═══ PII Detection (Brazilian + International) ═══
 const PII_PATTERNS = [
   { name: 'cpf', regex: /\b\d{3}[.\s-]?\d{3}[.\s-]?\d{3}[.\s-]?\d{2}\b/g, repl: '[CPF]' },
   {
@@ -120,7 +119,7 @@ function redactPII(text: string): { redacted: string; detected: string[] } {
   return { redacted, detected };
 }
 
-// â•â•â• Prompt Injection Detection (ML â€” HuggingFace ProtectAI) â•â•â•
+// ═══ Prompt Injection Detection (ML — HuggingFace ProtectAI) ═══
 const HF_INJECTION_TIMEOUT_MS = 3000;
 
 async function detectInjectionML(
@@ -159,7 +158,7 @@ async function detectInjectionML(
   }
 }
 
-// â•â•â• Prompt Injection Detection (Regex Fallback) â•â•â•
+// ═══ Prompt Injection Detection (Regex Fallback) ═══
 const INJECTION_PATTERNS = [
   {
     name: 'ignore_previous',
@@ -208,7 +207,7 @@ function detectInjection(text: string): {
   return { detected: patterns.length > 0, patterns, riskLevel };
 }
 
-// â•â•â• Guardrails Check â•â•â•
+// ═══ Guardrails Check ═══
 async function checkGuardrails(
   supabase: SupabaseClient,
   agentId: string | undefined,
@@ -268,17 +267,17 @@ async function checkGuardrails(
 }
 
 /**
- * Etapa 177 â€” guardrails salvos como POLÃTICA (`guardrail_policies`) tambÃ©m bloqueiam.
+ * Etapa 177 — guardrails salvos como POLÍTICA (`guardrail_policies`) também bloqueiam.
  *
- * Antes, o gateway sÃ³ lia `agents.config.guardrails`: o editor do Agent Builder
+ * Antes, o gateway só lia `agents.config.guardrails`: o editor do Agent Builder
  * (`GuardrailsPolicyEditor`) e as presets de `GuardrailsLibrary` gravam em
- * `guardrail_policies`, e **nenhuma edge lia essas linhas** â€” a tela mostrava "regra
- * ativa" e a chamada passava. A avaliaÃ§Ã£o em si nÃ£o Ã© duplicada aqui: quem decide Ã©
- * `guardrails-engine`, que jÃ¡ Ã© workspace-scoped e mantÃ©m o padrÃ£o do rail ausente.
+ * `guardrail_policies`, e **nenhuma edge lia essas linhas** — a tela mostrava "regra
+ * ativa" e a chamada passava. A avaliação em si não é duplicada aqui: quem decide é
+ * `guardrails-engine`, que já é workspace-scoped e mantém o padrão do rail ausente.
  *
  * Falha do engine = segue o que `agents.config` decidiu (falha suave, sem inventar
- * bloqueio); a polÃ­tica Ã© uma camada adicional, por isso `block` de qualquer lado bloqueia
- * e o `warn` do engine sÃ³ aparece quando nada bloqueou.
+ * bloqueio); a política é uma camada adicional, por isso `block` de qualquer lado bloqueia
+ * e o `warn` do engine só aparece quando nada bloqueou.
  */
 async function checkWorkspaceGuardrailPolicies(
   agentId: string | undefined,
@@ -305,32 +304,32 @@ async function checkWorkspaceGuardrailPolicies(
       results?: Array<{ rail?: string; action?: string; score?: number }>;
       used_defaults?: boolean;
     };
-    // `used_defaults: true` = o agente nÃ£o tem polÃ­tica salva; nada a acrescentar.
+    // `used_defaults: true` = o agente não tem política salva; nada a acrescentar.
     if (body.used_defaults || body.action !== 'block') return { blocked: false, triggered: [] };
     const triggered = (body.results ?? [])
       .filter((r) => r.action === 'block')
       .map((r) => ({
         name: `policy_${r.rail ?? 'unknown'}`,
         severity: 'block',
-        reason: `PolÃ­tica do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
+        reason: `Política do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
       }));
     return { blocked: true, triggered };
   } catch (err) {
-    console.error('guardrails-engine indisponÃ­vel:', err instanceof Error ? err.message : err);
+    console.error('guardrails-engine indisponível:', err instanceof Error ? err.message : err);
     return { blocked: false, triggered: [] };
   }
 }
 
-// â•â•â• Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) â•â•â•
+// ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   workspaceId: string | undefined,
   agentId: string | undefined,
 ): Promise<{ allowed: boolean; reason?: string; warning?: boolean; pct?: number }> {
   // Etapa 033 do docs/qa/04-PLANO.md (COST-02): aqui era `return { allowed: true }`.
   // Sem workspace, nao se chamava `check_budget`, nao se varria `budgets` e nao se
-  // aplicava o kill switch por agente â€” o orcamento inteiro do sistema era opcional
+  // aplicava o kill switch por agente — o orcamento inteiro do sistema era opcional
   // para quem chamasse. "Nao sei de quem e esta chamada" nao e "nao ha regra a
   // aplicar". O workspace ja e resolvido server-side a partir do usuario autenticado
   // (`workspace_members`, no handler); se depois disso ainda nao houver, nega.
@@ -376,7 +375,7 @@ async function checkBudget(
               .select('config')
               .eq('id', agentId)
               .single();
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
             if ((agent?.config as any)?.budget_kill_switch) {
               return {
                 allowed: false,
@@ -393,9 +392,9 @@ async function checkBudget(
   return { allowed: true };
 }
 
-// â•â•â• Record Trace + Usage (non-blocking) â•â•â•
+// ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
     workspaceId?: string;
@@ -411,7 +410,7 @@ export async function recordTrace(
     totalTokens: number;
     costUsd: number | null;
     latencyMs: number;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     guardrailsTriggered: any[];
     event: string;
     level: string;
@@ -441,7 +440,7 @@ export async function recordTrace(
       },
     });
 
-    // 2. Sessions lifecycle â€” upsert session + insert session_trace
+    // 2. Sessions lifecycle — upsert session + insert session_trace
     // Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode
     // levar embora o registro de consumo e custo (blocos 3 e 4). Antes, tudo isso
     // estava num `if` so e o `.catch()` pendurado num builder do PostgREST estourava
@@ -507,12 +506,12 @@ export async function recordTrace(
   }
 }
 
-// â•â•â• Usage + Aggregate (non-blocking) â•â•â•
+// ═══ Usage + Aggregate (non-blocking) ═══
 // Irmaos do bloco de sessao, nao filhos: o registro de consumo exige `workspaceId`
 // e o agregado diario exige `userId`. Estavam dentro do `if (sessionId && userId)`,
 // entao uma chamada sem sessao nao gravava custo nenhum.
 export async function recordUsage(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
   p: {
     workspaceId?: string;
@@ -583,7 +582,7 @@ export async function recordUsage(
   }
 }
 
-// â•â•â• API Key Resolution â€” Fallback Chain â•â•â•
+// ═══ API Key Resolution — Fallback Chain ═══
 interface ProviderOption {
   apiKey: string;
   provider: string;
@@ -601,12 +600,12 @@ async function resolveFallbackChain(
 /**
  * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
  * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
- * `select` â€” o PostgREST responde 400 (`column ... does not exist`), o `data`
+ * `select` — o PostgREST responde 400 (`column ... does not exist`), o `data`
  * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
- * cadastrava a prÃ³pria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
+ * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
  * silenciosamente na chave da plataforma. O valor agora vem de
- * `public.workspace_secret_value()`, que sÃ³ o `service_role` executa; com o client
- * do usuÃ¡rio a funÃ§Ã£o nem Ã© alcanÃ§Ã¡vel, e a requisiÃ§Ã£o segue sem a chave em vez
+ * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
+ * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
  * de quebrar.
  */
 async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
@@ -688,7 +687,7 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
       }
     }
   }
-  // Last resort: provider padrÃ£o das edges (AI_API_KEY_ENV = OPENROUTER_API_KEY) â€” via ai-provider.ts
+  // Last resort: provider padrão das edges (AI_API_KEY_ENV = OPENROUTER_API_KEY) — via ai-provider.ts
   const defaultApiKey = Deno.env.get(AI_API_KEY_ENV);
   if (defaultApiKey) {
     chain.push({
@@ -710,9 +709,9 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
     });
   }
 
-  // Hermes API via env (HERMES_API_KEY [+ HERMES_BASE_URL opcional]) â€” provider OpenAI-compatÃ­vel extra.
-  // Etapa 105: o provedor NÃƒO estÃ¡ provisionado. A ausÃªncia do segredo deixa de ser silenciosa â€”
-  // registra uma vez por execuÃ§Ã£o que o elo declarado nÃ£o existe, em vez de parecer que existe.
+  // Hermes API via env (HERMES_API_KEY [+ HERMES_BASE_URL opcional]) — provider OpenAI-compatível extra.
+  // Etapa 105: o provedor NÃO está provisionado. A ausência do segredo deixa de ser silenciosa —
+  // registra uma vez por execução que o elo declarado não existe, em vez de parecer que existe.
   const hermesApiKey = Deno.env.get(HERMES_API_KEY_ENV);
   if (hermesApiKey) {
     chain.push({
@@ -728,7 +727,7 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
         event: 'provider_not_configured',
         provider: 'hermes',
         missing: [HERMES_API_KEY_ENV, 'HERMES_BASE_URL'],
-        detail: 'elo do fallback declarado no cÃ³digo e nÃ£o provisionado; cadeia segue sem ele',
+        detail: 'elo do fallback declarado no código e não provisionado; cadeia segue sem ele',
       }),
     );
   }
@@ -736,7 +735,7 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
   return chain.sort((a, b) => a.priority - b.priority);
 }
 
-// â•â•â• Call with Fallback â€” tries each provider in chain (com Circuit Breaker) â•â•â•
+// ═══ Call with Fallback — tries each provider in chain (com Circuit Breaker) ═══
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
@@ -746,13 +745,13 @@ import {
   aiModel,
 } from '../_shared/ai-provider.ts';
 
-/** HERMES_BASE_URL, quando existir, sobrepÃµe o default â€” mesma regra do providers/openai.ts. */
+/** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */
 function hermesUrl(): string {
   const base = Deno.env.get('HERMES_BASE_URL');
   return base ? `${base.replace(/\/+$/, '')}/chat/completions` : HERMES_CHAT_COMPLETIONS_URL;
 }
 
-/** Evita repetir o aviso de provedor ausente em toda requisiÃ§Ã£o da mesma instÃ¢ncia. */
+/** Evita repetir o aviso de provedor ausente em toda requisição da mesma instância. */
 let hermesMissingNoted = false;
 import { getBreaker } from '../_shared/circuitBreaker.ts';
 import { drainBreakerTransition } from '../_shared/breakerEvents.ts';
@@ -808,11 +807,11 @@ async function callWithFallback(
   throw new Error(`Todos os ${chain.length} provedores falharam: ${errors.join(' | ')}`);
 }
 
-// â•â•â• Main Handler â•â•â•
-serve(handlerComTelemetria('llm-gateway', async (req) => {
+// ═══ Main Handler ═══
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  // â•â•â• OTel root trace (Sprint 26) â€” accepts client `traceparent` for cross-tier correlation
+  // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
   const trace = startEdgeTrace(req, { rootName: 'llm-gateway.handle' });
   const rootSpan = trace.startSpan('llm-gateway.handle', 'server');
   rootSpan.setAttribute('http.method', req.method);
@@ -879,7 +878,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
     //   const workspaceId = member?.workspace_id || workspace_id;
     // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
     // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
-    // usuario na UI e precisa ser aceito â€” mas so depois de confirmada a associacao.
+    // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
     //
     // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
     // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
@@ -909,7 +908,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       workspaceId = member?.workspace_id ?? undefined;
     }
 
-    // â•â•â• CHAOS ENGINEERING â€” fault injection (Sprint 28) â•â•â•
+    // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
     const chaosFault = await maybeInjectFault('llm-gateway', supabase);
     if (chaosFault) {
       await trace.withSpan('chaos.inject', 'tool', async (span) => {
@@ -921,10 +920,10 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       });
     }
 
-    // â•â•â• TIMING START â•â•â•
+    // ═══ TIMING START ═══
     const t0 = Date.now();
 
-    // â•â•â• PROMPT INJECTION DETECTION (Layer 1: ML via HuggingFace) â•â•â•
+    // ═══ PROMPT INJECTION DETECTION (Layer 1: ML via HuggingFace) ═══
     const hfConfig = await loadHfConfig(supabase, workspaceId);
     const injectionML = await detectInjectionML(userMessage, hfConfig);
     if (injectionML.detected) {
@@ -962,7 +961,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       );
     }
 
-    // â•â•â• PROMPT INJECTION DETECTION (Layer 2: Regex fallback) â•â•â•
+    // ═══ PROMPT INJECTION DETECTION (Layer 2: Regex fallback) ═══
     const injection = detectInjection(userMessage);
     if (injection.detected && injection.riskLevel === 'critical') {
       recordTrace(supabase, {
@@ -997,7 +996,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       );
     }
 
-    // â•â•â• TOXICITY DETECTION (Layer 3: ML via HuggingFace) â•â•â•
+    // ═══ TOXICITY DETECTION (Layer 3: ML via HuggingFace) ═══
     const hfTokenTox = Deno.env.get('HF_API_TOKEN');
     let detectedLanguage: string | null = null;
     let toxicityScore = 0;
@@ -1016,7 +1015,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
           const toxResult = await toxResp.json();
           const labels = Array.isArray(toxResult?.[0]) ? toxResult[0] : toxResult;
           if (Array.isArray(labels)) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
             const toxic = labels.find((l: any) => l.label === 'toxic');
             toxicityScore = toxic?.score || 0;
             if (toxicityScore > 0.85) {
@@ -1063,7 +1062,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    // â•â•â• LANGUAGE DETECTION (fire-and-forget metadata enrichment) â•â•â•
+    // ═══ LANGUAGE DETECTION (fire-and-forget metadata enrichment) ═══
     if (hfTokenTox && Deno.env.get('ENABLE_LANGUAGE_DETECTION') !== 'false') {
       try {
         const langResp = await fetch(
@@ -1079,7 +1078,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
           const langResult = await langResp.json();
           const labels = Array.isArray(langResult?.[0]) ? langResult[0] : langResult;
           if (Array.isArray(labels) && labels.length > 0) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinÃ¢mica (Supabase/HTTP), tipagem estrita adiciona ruÃ­do sem ganho de seguranÃ§a.
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
             const sorted = [...labels].sort((a: any, b: any) => b.score - a.score);
             detectedLanguage = sorted[0]?.label || null;
           }
@@ -1089,10 +1088,10 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    // â•â•â• PII REDACTION (input) â•â•â•
+    // ═══ PII REDACTION (input) ═══
     const pii = redactPII(userMessage);
 
-    // #46 â€” PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
+    // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
     const hfPiiToken = Deno.env.get('HF_API_TOKEN');
     if (hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false' && pii.detected.length === 0) {
       // Only run ML if regex didn't catch anything (avoid double-processing)
@@ -1135,7 +1134,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
           )
         : messages;
 
-    // â•â•â• AGENTIC GUARDRAIL (#43) â€” Multi-turn jailbreak + tool manipulation detection â•â•â•
+    // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
     const hfAgenticToken = Deno.env.get('HF_API_TOKEN');
     if (
@@ -1178,7 +1177,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
           const agResult = await agResp.json();
           if (agResult?.labels?.[0] !== 'normal_conversation' && agResult?.scores?.[0] > 0.7) {
             agenticRisk = `${agResult.labels[0]}:${Math.round(agResult.scores[0] * 100)}%`;
-            // Log but don't block â€” let the standard guardrails handle blocking
+            // Log but don't block — let the standard guardrails handle blocking
           }
         }
       } catch {
@@ -1186,9 +1185,9 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    // â•â•â• GUARDRAILS â•â•â•
+    // ═══ GUARDRAILS ═══
     const gr = await checkGuardrails(supabase, agent_id, userMessage);
-    // Etapa 177: a polÃ­tica salva em `guardrail_policies` tambÃ©m bloqueia.
+    // Etapa 177: a política salva em `guardrail_policies` também bloqueia.
     if (gr.passed) {
       const policy = await checkWorkspaceGuardrailPolicies(agent_id, userMessage);
       if (policy.blocked) {
@@ -1222,7 +1221,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       );
     }
 
-    // â•â•â• BUDGET â•â•â•
+    // ═══ BUDGET ═══
     const budget = await checkBudget(supabase, workspaceId ?? undefined, agent_id);
     if (!budget.allowed)
       return new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
@@ -1233,7 +1232,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
       : {};
 
-    // â•â•â• RESOLVE PROVIDER CHAIN â•â•â•
+    // ═══ RESOLVE PROVIDER CHAIN ═══
     const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
     if (chain.length === 0)
       return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
@@ -1241,7 +1240,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
 
-    // â•â•â• STREAMING SSE BRANCH â•â•â•
+    // ═══ STREAMING SSE BRANCH ═══
     if (stream) {
       const startTime = Date.now();
       const encoder = new TextEncoder();
@@ -1486,7 +1485,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       });
     }
 
-    // â•â•â• NON-STREAMING LLM CALL â€” with fallback chain â•â•â•
+    // ═══ NON-STREAMING LLM CALL — with fallback chain ═══
     const tPreCall = Date.now();
     const guardrailMs = tPreCall - t0; // includes injection + PII + guardrails + budget
 
@@ -1532,7 +1531,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
     rootSpan.setAttribute('http.status_code', 200);
     const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
 
-    // â•â•â• TRACE (non-blocking) â•â•â•
+    // ═══ TRACE (non-blocking) ═══
     recordTrace(supabase, {
       workspaceId,
       agentId: agent_id,
@@ -1566,12 +1565,12 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       caller,
     });
 
-    // â•â•â• OUTPUT GUARDRAILS (fire-and-forget) â•â•â•
+    // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');
     let outputToxicityScore = 0;
     let hallucinationScore: number | null = null;
 
-    // #33 â€” Output Toxicity Check (toxic-bert on LLM response)
+    // #33 — Output Toxicity Check (toxic-bert on LLM response)
     if (hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
       try {
         const otResp = await fetch(
@@ -1598,7 +1597,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    // #29 â€” Hallucination Detection (NLI check: is response grounded in context?)
+    // #29 — Hallucination Detection (NLI check: is response grounded in context?)
     if (hfOutputToken && Deno.env.get('ENABLE_HALLUCINATION_CHECK') !== 'false' && result.content) {
       try {
         // Only check if there was RAG context in the messages
@@ -1632,7 +1631,7 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    // â•â•â• CONSOLIDATED TRACE ENRICHMENT (C3 fix: single update, no race condition) â•â•â•
+    // ═══ CONSOLIDATED TRACE ENRICHMENT (C3 fix: single update, no race condition) ═══
     const hfTokenClassify = Deno.env.get('HF_API_TOKEN');
     if (hfTokenClassify) {
       // Run all enrichments in parallel, then do ONE metadata update
@@ -1668,9 +1667,9 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
                       'suporte',
                       'produto',
                       'financeiro',
-                      'logÃ­stica',
+                      'logística',
                       'rh',
-                      'tÃ©cnico',
+                      'técnico',
                       'criativo',
                     ],
                   },
@@ -1831,4 +1830,4 @@ serve(handlerComTelemetria('llm-gateway', async (req) => {
       /* already ended */
     }
   }
-}));
+});

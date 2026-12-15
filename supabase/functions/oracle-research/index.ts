@@ -92,397 +92,411 @@ function costOf(data: unknown): number {
   return typeof c === 'number' && Number.isFinite(c) ? c : 0;
 }
 
-serve(handlerComTelemetria('oracle-research', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('oracle-research', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  // Captured in outer scope so the catch block can persist failure telemetry.
-  let supabaseForCatch: ReturnType<typeof authenticateRequest> extends Promise<infer T>
-    ? T extends { supabase: infer S }
-      ? S
-      : null
-    : null = null as never;
-  let queryForCatch = '';
-  let userIdForCatch = '';
-  let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
-  let strategyForCatch: 'broad' | 'balanced' | 'focused' = 'balanced';
-  const failureStartTime = Date.now();
+    // Captured in outer scope so the catch block can persist failure telemetry.
+    let supabaseForCatch: ReturnType<typeof authenticateRequest> extends Promise<infer T>
+      ? T extends { supabase: infer S }
+        ? S
+        : null
+      : null = null as never;
+    let queryForCatch = '';
+    let userIdForCatch = '';
+    let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
+    let strategyForCatch: 'broad' | 'balanced' | 'focused' = 'balanced';
+    const failureStartTime = Date.now();
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user, supabase } = auth;
-    supabaseForCatch = supabase;
-    userIdForCatch = user.id;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user, supabase } = auth;
+      supabaseForCatch = supabase;
+      userIdForCatch = user.id;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.oracle);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-    // Etapa 116: teto de custo real, contado no Postgres para todos os isolates.
-    const sharedCheck = await checkRateLimitShared(supabase, identifier, RATE_LIMITS.oracle);
-    if (!sharedCheck.allowed) {
-      // `rateCheck` é local e acabou de passar; quem negou foi o contador no
-      // banco, então a resposta carrega o retry do próprio limite compartilhado.
-      return createRateLimitResponse(
-        {
-          allowed: false,
-          remaining: 0,
-          resetAt: Date.now() + RATE_LIMITS.oracle.windowMs,
-          limit: RATE_LIMITS.oracle.maxRequests,
-          retryAfterMs: RATE_LIMITS.oracle.windowMs,
-        },
-        getCorsHeaders(req),
-      );
-    }
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.oracle);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      // Etapa 116: teto de custo real, contado no Postgres para todos os isolates.
+      const sharedCheck = await checkRateLimitShared(supabase, identifier, RATE_LIMITS.oracle);
+      if (!sharedCheck.allowed) {
+        // `rateCheck` é local e acabou de passar; quem negou foi o contador no
+        // banco, então a resposta carrega o retry do próprio limite compartilhado.
+        return createRateLimitResponse(
+          {
+            allowed: false,
+            remaining: 0,
+            resetAt: Date.now() + RATE_LIMITS.oracle.windowMs,
+            limit: RATE_LIMITS.oracle.maxRequests,
+            retryAfterMs: RATE_LIMITS.oracle.windowMs,
+          },
+          getCorsHeaders(req),
+        );
+      }
 
-    const parsed = await parseBody(req, ResearchInput);
-    if (parsed.error) return parsed.error;
-    const {
-      query,
-      max_iterations,
-      queries_per_iteration,
-      strategy,
-      depth,
-      synthesis_model,
-      include_internal,
-      stop_on_no_gaps,
-      language,
-      limits,
-    } = parsed.data;
-    queryForCatch = query;
-    depthForCatch = depth;
-    strategyForCatch = strategy;
+      const parsed = await parseBody(req, ResearchInput);
+      if (parsed.error) return parsed.error;
+      const {
+        query,
+        max_iterations,
+        queries_per_iteration,
+        strategy,
+        depth,
+        synthesis_model,
+        include_internal,
+        stop_on_no_gaps,
+        language,
+        limits,
+      } = parsed.data;
+      queryForCatch = query;
+      depthForCatch = depth;
+      strategyForCatch = strategy;
 
-    const maxTokensBudget = limits.max_tokens ?? 60_000;
-    const maxSources = limits.max_sources ?? 20;
-    const maxLatencyMs = limits.max_latency_ms ?? 180_000;
-    const maxCostUsd = limits.max_cost_usd ?? 2.0;
-    const tuning = STRATEGY_TUNING[strategy];
+      const maxTokensBudget = limits.max_tokens ?? 60_000;
+      const maxSources = limits.max_sources ?? 20;
+      const maxLatencyMs = limits.max_latency_ms ?? 180_000;
+      const maxCostUsd = limits.max_cost_usd ?? 2.0;
+      const tuning = STRATEGY_TUNING[strategy];
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const authHeader = req.headers.get('Authorization')!;
-    const startTime = Date.now();
-    const steps: ResearchStep[] = [];
-    let allFindings = '';
-    const allSources: string[] = [];
-    let totalTokens = 0;
-    let totalCost = 0;
-    let stoppedReason:
-      'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' =
-      'completed';
+      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+      const authHeader = req.headers.get('Authorization')!;
+      const startTime = Date.now();
+      const steps: ResearchStep[] = [];
+      let allFindings = '';
+      const allSources: string[] = [];
+      let totalTokens = 0;
+      let totalCost = 0;
+      let stoppedReason:
+        | 'completed'
+        | 'no_gaps'
+        | 'budget_tokens'
+        | 'budget_time'
+        | 'budget_sources'
+        | 'budget_cost' = 'completed';
 
-    // Optional internal RAG seeding (agent_memories) when include_internal=true.
-    // Autograph v2: tenta busca híbrida vetorial (0.5*cosine + 0.3*text + 0.2*ebbinghaus)
-    // e cai para busca textual+ebbinghaus se o embedding falhar.
-    if (include_internal) {
-      try {
-        // 1)) Tenta gerar embedding da query em 1536 dimensões (compatível com agent_memories_v2.embedding).
-        let queryEmbedding: number[] | null = null;
+      // Optional internal RAG seeding (agent_memories) when include_internal=true.
+      // Autograph v2: tenta busca híbrida vetorial (0.5*cosine + 0.3*text + 0.2*ebbinghaus)
+      // e cai para busca textual+ebbinghaus se o embedding falhar.
+      if (include_internal) {
         try {
-          const embedResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: authHeader,
-              apikey: anonKey,
-            },
-            body: JSON.stringify({
-              texts: [query],
-              dimension: 1536,
-              task: 'retrieval.query',
-            }),
-            timeoutMs: 5_000,
-          });
-          if (embedResp.ok) {
-            const embedData = (await embedResp.json()) as { embeddings?: number[][] };
-            const first = embedData.embeddings?.[0];
-            if (
-              Array.isArray(first) &&
-              first.length === 1536 &&
-              first.every((n) => Number.isFinite(n))
-            ) {
-              queryEmbedding = first;
+          // 1)) Tenta gerar embedding da query em 1536 dimensões (compatível com agent_memories_v2.embedding).
+          let queryEmbedding: number[] | null = null;
+          try {
+            const embedResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: authHeader,
+                apikey: anonKey,
+              },
+              body: JSON.stringify({
+                texts: [query],
+                dimension: 1536,
+                task: 'retrieval.query',
+              }),
+              timeoutMs: 5_000,
+            });
+            if (embedResp.ok) {
+              const embedData = (await embedResp.json()) as { embeddings?: number[][] };
+              const first = embedData.embeddings?.[0];
+              if (
+                Array.isArray(first) &&
+                first.length === 1536 &&
+                first.every((n) => Number.isFinite(n))
+              ) {
+                queryEmbedding = first;
+              }
+            }
+          } catch {
+            /* embedding is best-effort */
+          }
+
+          // 2) Preferência: overload 5-arg com pgvector. Fallback: overload 4-arg textual.
+          let memories: unknown = null;
+          if (queryEmbedding) {
+            const { data, error } = await supabase.rpc('hybrid_memory_search', {
+              p_agent_id: null,
+              p_query: query,
+              p_query_embedding: queryEmbedding as unknown as string,
+              p_limit: 3,
+              p_tiers: ['core', 'active', 'warm'],
+            });
+            if (!error) memories = data;
+          }
+          if (!memories) {
+            const { data } = await supabase.rpc('hybrid_memory_search', {
+              p_agent_id: null,
+              p_query: query,
+              p_limit: 3,
+              p_tiers: ['core', 'active', 'warm'],
+            });
+            memories = data;
+          }
+
+          if (Array.isArray(memories) && memories.length > 0) {
+            const rows = memories as Array<{
+              id: string;
+              content: string;
+              memory_tier: string;
+              hybrid_score: number;
+            }>;
+            allFindings += `\n\n--- Internal Knowledge ---\n${rows.map((m) => m.content).join('\n')}`;
+            for (const m of rows) {
+              supabase.rpc('touch_memory', { p_id: m.id }).then(
+                () => undefined,
+                () => undefined,
+              );
             }
           }
         } catch {
-          /* embedding is best-effort */
+          /* internal search optional */
+        }
+      }
+
+      // ═══ Research Loop ═══
+      let currentQuery = query;
+      for (let i = 0; i < max_iterations; i++) {
+        const iterStart = Date.now();
+
+        // Budget guards
+        if (Date.now() - startTime > maxLatencyMs) {
+          stoppedReason = 'budget_time';
+          break;
+        }
+        if (totalTokens > maxTokensBudget) {
+          stoppedReason = 'budget_tokens';
+          break;
+        }
+        if (allSources.length > maxSources) {
+          stoppedReason = 'budget_sources';
+          break;
+        }
+        if (totalCost > maxCostUsd) {
+          stoppedReason = 'budget_cost';
+          break;
         }
 
-        // 2) Preferência: overload 5-arg com pgvector. Fallback: overload 4-arg textual.
-        let memories: unknown = null;
-        if (queryEmbedding) {
-          const { data, error } = await supabase.rpc('hybrid_memory_search', {
-            p_agent_id: null,
-            p_query: query,
-            p_query_embedding: queryEmbedding as unknown as string,
-            p_limit: 3,
-            p_tiers: ['core', 'active', 'warm'],
-          });
-          if (!error) memories = data;
-        }
-        if (!memories) {
-          const { data } = await supabase.rpc('hybrid_memory_search', {
-            p_agent_id: null,
-            p_query: query,
-            p_limit: 3,
-            p_tiers: ['core', 'active', 'warm'],
-          });
-          memories = data;
-        }
+        // Step 1: Plan search queries with strategy-aware prompt
+        const planResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: anonKey,
+          },
+          body: JSON.stringify({
+            model: 'claude-haiku-4-5-20251001',
+            messages: [
+              {
+                role: 'system',
+                content: `You are a research planner using a "${strategy}" strategy: ${tuning.description} Generate exactly ${queries_per_iteration} specific search queries to fill knowledge gaps. Return ONLY a JSON array of strings. Language: ${language}`,
+              },
+              {
+                role: 'user',
+                content: `Main query: "${currentQuery}"\n\nPrevious findings:\n${allFindings.slice(-2000) || 'None yet'}\n\nGenerate ${queries_per_iteration} search queries:`,
+              },
+            ],
+            temperature: tuning.planTemp,
+            max_tokens: 500,
+          }),
+        });
+        const planData = await planResp.json();
+        totalTokens += tokensOf(planData);
+        totalCost += costOf(planData);
 
-        if (Array.isArray(memories) && memories.length > 0) {
-          const rows = memories as Array<{
-            id: string;
-            content: string;
-            memory_tier: string;
-            hybrid_score: number;
-          }>;
-          allFindings += `\n\n--- Internal Knowledge ---\n${rows.map((m) => m.content).join('\n')}`;
-          for (const m of rows) {
-            supabase.rpc('touch_memory', { p_id: m.id }).then(
-              () => undefined,
-              () => undefined,
-            );
-          }
-        }
-      } catch {
-        /* internal search optional */
-      }
-    }
-
-    // ═══ Research Loop ═══
-    let currentQuery = query;
-    for (let i = 0; i < max_iterations; i++) {
-      const iterStart = Date.now();
-
-      // Budget guards
-      if (Date.now() - startTime > maxLatencyMs) {
-        stoppedReason = 'budget_time';
-        break;
-      }
-      if (totalTokens > maxTokensBudget) {
-        stoppedReason = 'budget_tokens';
-        break;
-      }
-      if (allSources.length > maxSources) {
-        stoppedReason = 'budget_sources';
-        break;
-      }
-      if (totalCost > maxCostUsd) {
-        stoppedReason = 'budget_cost';
-        break;
-      }
-
-      // Step 1: Plan search queries with strategy-aware prompt
-      const planResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
-        body: JSON.stringify({
-          model: 'claude-haiku-4-5-20251001',
-          messages: [
-            {
-              role: 'system',
-              content: `You are a research planner using a "${strategy}" strategy: ${tuning.description} Generate exactly ${queries_per_iteration} specific search queries to fill knowledge gaps. Return ONLY a JSON array of strings. Language: ${language}`,
-            },
-            {
-              role: 'user',
-              content: `Main query: "${currentQuery}"\n\nPrevious findings:\n${allFindings.slice(-2000) || 'None yet'}\n\nGenerate ${queries_per_iteration} search queries:`,
-            },
-          ],
-          temperature: tuning.planTemp,
-          max_tokens: 500,
-        }),
-      });
-      const planData = await planResp.json();
-      totalTokens += tokensOf(planData);
-      totalCost += costOf(planData);
-
-      let searchQueries: string[];
-      try {
-        const content = String((planData as Record<string, string>).content || '[]');
-        searchQueries = JSON.parse(content.replace(/```json\n?|```/g, '').trim());
-      } catch {
-        searchQueries = [currentQuery];
-      }
-      searchQueries = searchQueries.slice(0, queries_per_iteration);
-
-      // Step 2: Search (DuckDuckGo) — cap by max_sources remaining
-      const searchResults: string[] = [];
-      for (const sq of searchQueries) {
-        if (allSources.length >= maxSources) break;
+        let searchQueries: string[];
         try {
-          const searchResp = await fetchWithTimeout(
-            `https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`,
-          );
-          const searchData = await searchResp.json();
-          const abstract = String((searchData as Record<string, string>).Abstract || '');
-          const relatedTopics = (
-            (searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || []
-          )
-            .slice(0, 3)
-            .map((t) => t.Text || '')
-            .filter(Boolean);
-
-          if (abstract) searchResults.push(abstract);
-          searchResults.push(...relatedTopics);
-          const url = String((searchData as Record<string, string>).AbstractURL || sq);
-          if (url && !allSources.includes(url)) allSources.push(url);
+          const content = String((planData as Record<string, string>).content || '[]');
+          searchQueries = JSON.parse(content.replace(/```json\n?|```/g, '').trim());
         } catch {
-          /* skip failed searches */
+          searchQueries = [currentQuery];
         }
+        searchQueries = searchQueries.slice(0, queries_per_iteration);
+
+        // Step 2: Search (DuckDuckGo) — cap by max_sources remaining
+        const searchResults: string[] = [];
+        for (const sq of searchQueries) {
+          if (allSources.length >= maxSources) break;
+          try {
+            const searchResp = await fetchWithTimeout(
+              `https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`,
+            );
+            const searchData = await searchResp.json();
+            const abstract = String((searchData as Record<string, string>).Abstract || '');
+            const relatedTopics = (
+              (searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || []
+            )
+              .slice(0, 3)
+              .map((t) => t.Text || '')
+              .filter(Boolean);
+
+            if (abstract) searchResults.push(abstract);
+            searchResults.push(...relatedTopics);
+            const url = String((searchData as Record<string, string>).AbstractURL || sq);
+            if (url && !allSources.includes(url)) allSources.push(url);
+          } catch {
+            /* skip failed searches */
+          }
+        }
+
+        // Step 3: Analyze + identify gaps
+        const analyzeResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+            apikey: anonKey,
+          },
+          body: JSON.stringify({
+            model: depth === 'deep' ? synthesis_model : 'claude-haiku-4-5-20251001',
+            messages: [
+              {
+                role: 'system',
+                content: `Analyze search results for the research query using a "${strategy}" strategy. Summarize key findings. Identify up to 3 remaining gaps (empty array if none). Language: ${language}. Return JSON: {"findings": "...", "gaps": ["..."]}`,
+              },
+              {
+                role: 'user',
+                content: `Query: "${query}"\nSearch results:\n${searchResults.join('\n\n').slice(0, 3000)}`,
+              },
+            ],
+            temperature: tuning.temp,
+            max_tokens: 1500,
+          }),
+        });
+        const analyzeData = await analyzeResp.json();
+        totalTokens += tokensOf(analyzeData);
+        totalCost += costOf(analyzeData);
+
+        let findings = '';
+        let gaps: string[] = [];
+        try {
+          const content = String((analyzeData as Record<string, string>).content || '{}');
+          const parsedAnalysis = JSON.parse(content.replace(/```json\n?|```/g, '').trim());
+          findings = parsedAnalysis.findings || content;
+          gaps = Array.isArray(parsedAnalysis.gaps) ? parsedAnalysis.gaps : [];
+        } catch {
+          findings = String((analyzeData as Record<string, string>).content || '');
+        }
+
+        allFindings += `\n\n--- Iteration ${i + 1} ---\n${findings}`;
+
+        steps.push({
+          iteration: i + 1,
+          action: 'search_and_analyze',
+          query: searchQueries.join(' | '),
+          findings,
+          sources: allSources.slice(-5),
+          gaps_identified: gaps,
+          timestamp: Date.now() - iterStart,
+        });
+
+        if (depth === 'quick') break;
+        if (stop_on_no_gaps && gaps.length === 0) {
+          stoppedReason = 'no_gaps';
+          break;
+        }
+        currentQuery = gaps[0] ?? currentQuery;
       }
 
-      // Step 3: Analyze + identify gaps
-      const analyzeResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+      // ═══ Final Synthesis ═══
+      const synthesisResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
         body: JSON.stringify({
-          model: depth === 'deep' ? synthesis_model : 'claude-haiku-4-5-20251001',
+          model: synthesis_model,
           messages: [
             {
               role: 'system',
-              content: `Analyze search results for the research query using a "${strategy}" strategy. Summarize key findings. Identify up to 3 remaining gaps (empty array if none). Language: ${language}. Return JSON: {"findings": "...", "gaps": ["..."]}`,
+              content: `You are an expert researcher. Synthesize all findings into a comprehensive, well-structured report in ${language === 'pt' ? 'Portuguese' : language === 'es' ? 'Spanish' : 'English'}. Use a "${strategy}" tone. Include sections with headers. Cite sources where possible. Be thorough and analytical.`,
             },
             {
               role: 'user',
-              content: `Query: "${query}"\nSearch results:\n${searchResults.join('\n\n').slice(0, 3000)}`,
+              content: `Research query: "${query}"\n\nAll findings from ${steps.length} iterations:\n${allFindings}\n\nSources found: ${[...new Set(allSources)].join(', ')}\n\nWrite a comprehensive report:`,
             },
           ],
-          temperature: tuning.temp,
-          max_tokens: 1500,
+          temperature: Math.min(0.6, tuning.temp + 0.1),
+          max_tokens: 8000,
         }),
       });
-      const analyzeData = await analyzeResp.json();
-      totalTokens += tokensOf(analyzeData);
-      totalCost += costOf(analyzeData);
+      const synthesisData = await synthesisResp.json();
+      totalTokens += tokensOf(synthesisData);
+      totalCost += costOf(synthesisData);
 
-      let findings = '';
-      let gaps: string[] = [];
-      try {
-        const content = String((analyzeData as Record<string, string>).content || '{}');
-        const parsedAnalysis = JSON.parse(content.replace(/```json\n?|```/g, '').trim());
-        findings = parsedAnalysis.findings || content;
-        gaps = Array.isArray(parsedAnalysis.gaps) ? parsedAnalysis.gaps : [];
-      } catch {
-        findings = String((analyzeData as Record<string, string>).content || '');
-      }
+      const report = String(
+        (synthesisData as Record<string, string>).content || 'Report generation failed',
+      );
+      const totalLatency = Date.now() - startTime;
 
-      allFindings += `\n\n--- Iteration ${i + 1} ---\n${findings}`;
-
-      steps.push({
-        iteration: i + 1,
-        action: 'search_and_analyze',
-        query: searchQueries.join(' | '),
-        findings,
-        sources: allSources.slice(-5),
-        gaps_identified: gaps,
-        timestamp: Date.now() - iterStart,
+      // Persist (both success and stopped-by-budget)
+      await supabase.from('oracle_history').insert({
+        user_id: user.id,
+        query,
+        mode: 'deep_research',
+        preset_id: 'deep_research',
+        results: {
+          report,
+          steps,
+          sources: [...new Set(allSources)],
+          stopped_reason: stoppedReason,
+          strategy,
+          depth,
+          budgets: {
+            max_tokens: maxTokensBudget,
+            max_sources: maxSources,
+            max_latency_sec: Math.round(maxLatencyMs / 1000),
+            max_cost_usd: maxCostUsd,
+          },
+        },
+        total_tokens: totalTokens,
+        total_cost_usd: totalCost,
+        total_latency_ms: totalLatency,
       });
 
-      if (depth === 'quick') break;
-      if (stop_on_no_gaps && gaps.length === 0) {
-        stoppedReason = 'no_gaps';
-        break;
-      }
-      currentQuery = gaps[0] ?? currentQuery;
-    }
-
-    // ═══ Final Synthesis ═══
-    const synthesisResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
-      body: JSON.stringify({
-        model: synthesis_model,
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert researcher. Synthesize all findings into a comprehensive, well-structured report in ${language === 'pt' ? 'Portuguese' : language === 'es' ? 'Spanish' : 'English'}. Use a "${strategy}" tone. Include sections with headers. Cite sources where possible. Be thorough and analytical.`,
-          },
-          {
-            role: 'user',
-            content: `Research query: "${query}"\n\nAll findings from ${steps.length} iterations:\n${allFindings}\n\nSources found: ${[...new Set(allSources)].join(', ')}\n\nWrite a comprehensive report:`,
-          },
-        ],
-        temperature: Math.min(0.6, tuning.temp + 0.1),
-        max_tokens: 8000,
-      }),
-    });
-    const synthesisData = await synthesisResp.json();
-    totalTokens += tokensOf(synthesisData);
-    totalCost += costOf(synthesisData);
-
-    const report = String(
-      (synthesisData as Record<string, string>).content || 'Report generation failed',
-    );
-    const totalLatency = Date.now() - startTime;
-
-    // Persist (both success and stopped-by-budget)
-    await supabase.from('oracle_history').insert({
-      user_id: user.id,
-      query,
-      mode: 'deep_research',
-      preset_id: 'deep_research',
-      results: {
+      return jsonResponse(req, {
         report,
-        steps,
+        iterations: steps.length,
         sources: [...new Set(allSources)],
-        stopped_reason: stoppedReason,
-        strategy,
+        total_tokens: totalTokens,
+        latency_ms: totalLatency,
         depth,
-        budgets: {
-          max_tokens: maxTokensBudget,
-          max_sources: maxSources,
-          max_latency_sec: Math.round(maxLatencyMs / 1000),
-          max_cost_usd: maxCostUsd,
-        },
-      },
-      total_tokens: totalTokens,
-      total_cost_usd: totalCost,
-      total_latency_ms: totalLatency,
-    });
-
-    return jsonResponse(req, {
-      report,
-      iterations: steps.length,
-      sources: [...new Set(allSources)],
-      total_tokens: totalTokens,
-      latency_ms: totalLatency,
-      depth,
-      strategy,
-      stopped_reason: stoppedReason,
-      budgets: { maxTokensBudget, maxSources, maxLatencyMs, maxCostUsd },
-      steps,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Research failed';
-    // Persist failure so it appears in ResearchHistoryPanel with status "Falha".
-    try {
-      if (supabaseForCatch && queryForCatch && userIdForCatch) {
-        await (
-          supabaseForCatch as unknown as {
-            from: (t: string) => { insert: (r: Record<string, unknown>) => Promise<unknown> };
-          }
-        )
-          .from('oracle_history')
-          .insert({
-            user_id: userIdForCatch,
-            query: queryForCatch,
-            mode: 'deep_research',
-            preset_id: 'deep_research',
-            results: {
-              error: message,
-              strategy: strategyForCatch,
-              depth: depthForCatch,
-              failed_at: new Date().toISOString(),
-            },
-            total_tokens: 0,
-            total_cost_usd: 0,
-            total_latency_ms: Date.now() - failureStartTime,
-          });
+        strategy,
+        stopped_reason: stoppedReason,
+        budgets: { maxTokensBudget, maxSources, maxLatencyMs, maxCostUsd },
+        steps,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Research failed';
+      // Persist failure so it appears in ResearchHistoryPanel with status "Falha".
+      try {
+        if (supabaseForCatch && queryForCatch && userIdForCatch) {
+          await (
+            supabaseForCatch as unknown as {
+              from: (t: string) => { insert: (r: Record<string, unknown>) => Promise<unknown> };
+            }
+          )
+            .from('oracle_history')
+            .insert({
+              user_id: userIdForCatch,
+              query: queryForCatch,
+              mode: 'deep_research',
+              preset_id: 'deep_research',
+              results: {
+                error: message,
+                strategy: strategyForCatch,
+                depth: depthForCatch,
+                failed_at: new Date().toISOString(),
+              },
+              total_tokens: 0,
+              total_cost_usd: 0,
+              total_latency_ms: Date.now() - failureStartTime,
+            });
+        }
+      } catch {
+        /* best-effort; do not mask original error */
       }
-    } catch {
-      /* best-effort; do not mask original error */
+      return errorResponse(req, message, 500);
     }
-    return errorResponse(req, message, 500);
-  }
-});
+  }),
+);

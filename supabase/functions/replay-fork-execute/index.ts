@@ -73,112 +73,111 @@ async function sha256(input: string): Promise<string> {
     .join('');
 }
 
-Deno.serve(handlerComTelemetria('replay-fork-execute', async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(
+  handlerComTelemetria('replay-fork-execute', async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
-  try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    try {
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader) {
+        return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+        global: { headers: { Authorization: authHeader } },
       });
-    }
 
-    const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: authHeader } },
-    });
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        return new Response(JSON.stringify({ error: 'Invalid token' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: 'Invalid token' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+      const rawBody = await req.json().catch(() => null);
+      const parsedBody = ForkRequestSchema.safeParse(rawBody);
+      if (!parsedBody.success) {
+        return new Response(
+          JSON.stringify({
+            error: 'Payload inválido',
+            details: parsedBody.error.flatten().fieldErrors,
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const body: ForkRequest = parsedBody.data;
+      if (!body.fork_id) {
+        return new Response(JSON.stringify({ error: 'fork_id required' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = ForkRequestSchema.safeParse(rawBody);
-    if (!parsedBody.success) {
+      // Load the fork record
+      const { data: fork, error: forkErr } = await supabase
+        .from('replay_forks')
+        .select('*')
+        .eq('id', body.fork_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (forkErr || !fork) {
+        return new Response(JSON.stringify({ error: 'Fork not found' }), {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // Mark running
+      await supabase.from('replay_forks').update({ status: 'running' }).eq('id', fork.id);
+
+      const baseSnapshot = (fork.state_snapshot as Snapshot[]) ?? [];
+      const seed = fork.deterministic_seed ?? crypto.randomUUID();
+
+      const result = await runForkedExecution(baseSnapshot, fork.override_input, seed);
+
+      const newExecutionId = `fork-${fork.id.slice(0, 8)}-${Date.now()}`;
+
+      await supabase
+        .from('replay_forks')
+        .update({
+          status: 'completed',
+          new_execution_id: newExecutionId,
+          total_steps: baseSnapshot.length + result.steps.length,
+          duration_ms: result.duration_ms,
+          cost_usd: result.cost_usd,
+          result: { steps: result.steps, summary: `${result.steps.length} new steps` },
+          completed_at: new Date().toISOString(),
+        })
+        .eq('id', fork.id);
+
       return new Response(
         JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
+          success: true,
+          new_execution_id: newExecutionId,
+          total_steps: baseSnapshot.length + result.steps.length,
+          cost_usd: result.cost_usd,
+          duration_ms: result.duration_ms,
         }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
-    }
-    const body: ForkRequest = parsedBody.data;
-    if (!body.fork_id) {
-      return new Response(JSON.stringify({ error: 'fork_id required' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Load the fork record
-    const { data: fork, error: forkErr } = await supabase
-      .from('replay_forks')
-      .select('*')
-      .eq('id', body.fork_id)
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (forkErr || !fork) {
-      return new Response(JSON.stringify({ error: 'Fork not found' }), {
-        status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Mark running
-    await supabase.from('replay_forks').update({ status: 'running' }).eq('id', fork.id);
-
-    const baseSnapshot = (fork.state_snapshot as Snapshot[]) ?? [];
-    const seed = fork.deterministic_seed ?? crypto.randomUUID();
-
-    const result = await runForkedExecution(baseSnapshot, fork.override_input, seed);
-
-    const newExecutionId = `fork-${fork.id.slice(0, 8)}-${Date.now()}`;
-
-    await supabase
-      .from('replay_forks')
-      .update({
-        status: 'completed',
-        new_execution_id: newExecutionId,
-        total_steps: baseSnapshot.length + result.steps.length,
-        duration_ms: result.duration_ms,
-        cost_usd: result.cost_usd,
-        result: { steps: result.steps, summary: `${result.steps.length} new steps` },
-        completed_at: new Date().toISOString(),
-      })
-      .eq('id', fork.id);
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        new_execution_id: newExecutionId,
-        total_steps: baseSnapshot.length + result.steps.length,
-        cost_usd: result.cost_usd,
-        duration_ms: result.duration_ms,
-      }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
-  } catch (err) {
-    console.error('[replay-fork-execute]', err);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      {
+    } catch (err) {
+      console.error('[replay-fork-execute]', err);
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    );
-  }
-}));
+      });
+    }
+  }),
+);

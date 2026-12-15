@@ -12,7 +12,6 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const OAuthActionSchema = z.enum(['authorize', 'callback', 'status']);
 const OAuthQuerySchema = z.object({
@@ -94,7 +93,7 @@ async function verifyState(
   }
 }
 
-serve(handlerComTelemetria('bitrix24-oauth', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
@@ -247,4 +246,4 @@ serve(handlerComTelemetria('bitrix24-oauth', async (req) => {
     console.error('bitrix24-oauth error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

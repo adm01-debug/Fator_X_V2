@@ -65,8 +65,9 @@ export function handlerComTelemetria(
       throw err;
     } finally {
       const gravacao = gravarInvocacao(functionName, statusCode, Date.now() - inicio, errorMessage);
-      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } })
-        .EdgeRuntime;
+      const runtime = (
+        globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+      ).EdgeRuntime;
       if (runtime?.waitUntil) runtime.waitUntil(gravacao);
       else await gravacao;
     }

@@ -97,98 +97,103 @@ function widgetScript(agentId: string, chatUrl: string): string {
 })();`;
 }
 
-serve(handlerComTelemetria('widget-proxy', async (req) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: WIDGET_CORS });
+serve(
+  handlerComTelemetria('widget-proxy', async (req) => {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: WIDGET_CORS });
 
-  const url = new URL(req.url);
-  const path = url.pathname.replace(/^.*?\/widget-proxy\/?/, '/');
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/^.*?\/widget-proxy\/?/, '/');
 
-  // Script do widget
-  const jsMatch = req.method === 'GET' ? path.match(/^\/widget\/([0-9a-fA-F-]{36})\.js$/) : null;
-  if (jsMatch && UUID_RE.test(jsMatch[1])) {
-    const base = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
-    const chatUrl = `${base}/functions/v1/widget-proxy/chat`;
-    return new Response(widgetScript(jsMatch[1].toLowerCase(), chatUrl), {
-      headers: {
-        ...WIDGET_CORS,
-        'Content-Type': 'application/javascript; charset=utf-8',
-        'Cache-Control': 'public, max-age=300',
-      },
-    });
-  }
+    // Script do widget
+    const jsMatch = req.method === 'GET' ? path.match(/^\/widget\/([0-9a-fA-F-]{36})\.js$/) : null;
+    if (jsMatch && UUID_RE.test(jsMatch[1])) {
+      const base = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
+      const chatUrl = `${base}/functions/v1/widget-proxy/chat`;
+      return new Response(widgetScript(jsMatch[1].toLowerCase(), chatUrl), {
+        headers: {
+          ...WIDGET_CORS,
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+        },
+      });
+    }
 
-  // Chat
-  if (req.method === 'POST' && path === '/chat') {
-    const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, WIDGET_CORS);
+    // Chat
+    if (req.method === 'POST' && path === '/chat') {
+      const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, WIDGET_CORS);
 
-    try {
-      const parsed = ChatInputSchema.safeParse(await req.json().catch(() => null));
-      if (!parsed.success) return json({ error: 'Payload inválido' }, 400);
-      const { message, agent_id } = parsed.data;
-      const sessionId = parsed.data.session_id ?? crypto.randomUUID();
+      try {
+        const parsed = ChatInputSchema.safeParse(await req.json().catch(() => null));
+        if (!parsed.success) return json({ error: 'Payload inválido' }, 400);
+        const { message, agent_id } = parsed.data;
+        const sessionId = parsed.data.session_id ?? crypto.randomUUID();
 
-      const admin = createAdminClient();
-      const { data: agent } = await admin
-        .from('agents')
-        .select('id, name, status, model, config, workspace_id')
-        .eq('id', agent_id)
-        .maybeSingle();
-      if (!agent) return json({ error: 'Agente não encontrado' }, 404);
+        const admin = createAdminClient();
+        const { data: agent } = await admin
+          .from('agents')
+          .select('id, name, status, model, config, workspace_id')
+          .eq('id', agent_id)
+          .maybeSingle();
+        if (!agent) return json({ error: 'Agente não encontrado' }, 404);
 
-      let allowed = PUBLIC_STATUSES.has(String(agent.status));
-      if (!allowed) {
-        const key = await validateApiKey(req);
-        allowed =
-          key.valid &&
-          key.workspaceId === agent.workspace_id &&
-          (!key.agentId || key.agentId === agent.id);
-      }
-      if (!allowed) {
-        const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-        if (token) {
-          const { data: u } = await admin.auth.getUser(token);
-          if (u?.user && agent.workspace_id) {
-            allowed = await validateWorkspaceMembership(admin, u.user.id, agent.workspace_id);
+        let allowed = PUBLIC_STATUSES.has(String(agent.status));
+        if (!allowed) {
+          const key = await validateApiKey(req);
+          allowed =
+            key.valid &&
+            key.workspaceId === agent.workspace_id &&
+            (!key.agentId || key.agentId === agent.id);
+        }
+        if (!allowed) {
+          const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+          if (token) {
+            const { data: u } = await admin.auth.getUser(token);
+            if (u?.user && agent.workspace_id) {
+              allowed = await validateWorkspaceMembership(admin, u.user.id, agent.workspace_id);
+            }
           }
         }
+        if (!allowed) return json({ error: 'Agente não publicado' }, 403);
+
+        const aiKey = Deno.env.get(AI_API_KEY_ENV);
+        if (!aiKey) return json({ error: 'IA não configurada' }, 503);
+
+        const config = (agent.config ?? {}) as Record<string, unknown>;
+        const systemPrompt =
+          typeof config.system_prompt === 'string' && config.system_prompt
+            ? config.system_prompt
+            : `Você é ${agent.name ?? 'um assistente'}. Responda em português, de forma clara e objetiva.`;
+
+        const resp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+          method: 'POST',
+          timeoutMs: 60_000,
+          headers: { Authorization: `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: aiModel(agent.model),
+            max_tokens: 1024,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: message },
+            ],
+          }),
+        });
+        if (!resp.ok) {
+          console.error('widget-proxy ai error:', resp.status, (await resp.text()).slice(0, 300));
+          return json({ error: 'Falha ao gerar resposta' }, 502);
+        }
+        const data = await resp.json();
+        const answer = data?.choices?.[0]?.message?.content;
+        return json({
+          response: typeof answer === 'string' && answer ? answer : 'Sem resposta',
+          session_id: sessionId,
+        });
+      } catch (error) {
+        console.error('widget-proxy error:', error);
+        return json({ error: 'Chat failed' }, 500);
       }
-      if (!allowed) return json({ error: 'Agente não publicado' }, 403);
-
-      const aiKey = Deno.env.get(AI_API_KEY_ENV);
-      if (!aiKey) return json({ error: 'IA não configurada' }, 503);
-
-      const config = (agent.config ?? {}) as Record<string, unknown>;
-      const systemPrompt =
-        typeof config.system_prompt === 'string' && config.system_prompt
-          ? config.system_prompt
-          : `Você é ${agent.name ?? 'um assistente'}. Responda em português, de forma clara e objetiva.`;
-
-      const resp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
-        method: 'POST',
-        timeoutMs: 60_000,
-        headers: { Authorization: `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: aiModel(agent.model),
-          max_tokens: 1024,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: message },
-          ],
-        }),
-      });
-      if (!resp.ok) {
-        console.error('widget-proxy ai error:', resp.status, (await resp.text()).slice(0, 300));
-        return json({ error: 'Falha ao gerar resposta' }, 502);
-      }
-      const data = await resp.json();
-      const answer = data?.choices?.[0]?.message?.content;
-      return json({ response: typeof answer === 'string' && answer ? answer : 'Sem resposta', session_id: sessionId });
-    } catch (error) {
-      console.error('widget-proxy error:', error);
-      return json({ error: 'Chat failed' }, 500);
     }
-  }
 
-  return json({ error: 'Not found' }, 404);
-}));
+    return json({ error: 'Not found' }, 404);
+  }),
+);

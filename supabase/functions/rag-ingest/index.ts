@@ -38,219 +38,230 @@ function chunkText(text: string, chunkSize = 1000, overlap = 200): string[] {
   return chunks;
 }
 
-serve(handlerComTelemetria('rag-ingest', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('rag-ingest', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  const isStream = req.headers.get('accept') === 'text/event-stream';
+    const isStream = req.headers.get('accept') === 'text/event-stream';
 
-  try {
-    const authHeader = req.headers.get('Authorization')!;
-    const supabaseUrl = requireEnv('SUPABASE_URL');
-    const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    try {
+      const authHeader = req.headers.get('Authorization')!;
+      const supabaseUrl = requireEnv('SUPABASE_URL');
+      const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
+      const supabase = createClient(supabaseUrl, supabaseKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) throw new Error('Unauthorized');
-    const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error('Unauthorized');
+      const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = IngestBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        req,
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body: IngestRequest = parsedBody.data;
-    const { document_id, content, chunk_size = 1000, chunk_overlap = 200 } = body;
+      const rawBody = await req.json().catch(() => null);
+      const parsedBody = IngestBodySchema.safeParse(rawBody);
+      if (!parsedBody.success) {
+        return jsonResponse(
+          req,
+          { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
+          400,
+        );
+      }
+      const body: IngestRequest = parsedBody.data;
+      const { document_id, content, chunk_size = 1000, chunk_overlap = 200 } = body;
 
-    if (isStream) {
-      const { readable, writable } = new TransformStream();
-      const writer = writable.getWriter();
-      const encoder = new TextEncoder();
+      if (isStream) {
+        const { readable, writable } = new TransformStream();
+        const writer = writable.getWriter();
+        const encoder = new TextEncoder();
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+        const send = async (type: string, data: any) => {
+          await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
+        };
+
+        (async () => {
+          try {
+            await send('status', { message: 'Iniciando ingestão neural...', stage: 'start' });
+            await supabase.from('documents').update({ status: 'processing' }).eq('id', document_id);
+
+            const chunks = chunkText(content, chunk_size, chunk_overlap);
+            await send('status', {
+              message: `Texto segmentado em ${chunks.length} chunks`,
+              stage: 'chunking',
+              count: chunks.length,
+            });
+
+            const { data: memberData } = await supabase
+              .from('workspace_members')
+              .select('workspace_id')
+              .eq('user_id', user.id)
+              .limit(1)
+              .single();
+            // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+            const openaiKey = await workspaceSecret(
+              supabase,
+              memberData?.workspace_id,
+              'openai_api_key',
+            );
+
+            const chunkRows = chunks.map((c, i) => ({
+              document_id,
+              content: c,
+              chunk_index: i,
+              embedding_status: 'pending',
+              token_count: Math.ceil(c.length / 4),
+            }));
+
+            const { data: insertedChunks } = await supabase
+              .from('chunks')
+              .insert(chunkRows)
+              .select('id');
+            await send('status', {
+              message: 'Chunks salvos no banco de dados',
+              stage: 'db_insert',
+            });
+
+            let failedChunks = 0;
+            if (insertedChunks && insertedChunks.length > 0) {
+              const embedModel = 'text-embedding-3-small';
+              const embedUrl = openaiKey ? 'https://api.openai.com/v1/embeddings' : null;
+
+              // Sem chave OpenAI no workspace, usa o embedder canonico do projeto
+              // (rag-embed-v2). Antes o bloco inteiro era pulado e o documento
+              // ainda era marcado como 'indexed' sem nenhum vetor: chunks pendentes
+              // para sempre e busca RAG sem resultado.
+              const embedOne = async (
+                text: string,
+              ): Promise<{ embedding: number[] | null; model: string }> => {
+                if (embedUrl) {
+                  const { withRetry, fetchWithTimeout } = await import('../_shared/retry.ts');
+                  const resp = await withRetry(
+                    () =>
+                      fetchWithTimeout(embedUrl, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${openaiKey}`,
+                        },
+                        body: JSON.stringify({ model: embedModel, input: text }),
+                        timeoutMs: 20_000,
+                      }),
+                    { attempts: 3, baseMs: 500, capMs: 5_000 },
+                  );
+                  const res = await resp.json();
+                  return { embedding: res.data?.[0]?.embedding ?? null, model: embedModel };
+                }
+                const projectRef = new URL(Deno.env.get('SUPABASE_URL') ?? '').hostname.split(
+                  '.',
+                )[0];
+                const res = await fetch(
+                  `https://${projectRef}.supabase.co/functions/v1/rag-embed-v2`,
+                  {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: req.headers.get('Authorization') ?? '',
+                    },
+                    body: JSON.stringify({ texts: [text], dimension: CANONICAL_DIM }),
+                    signal: AbortSignal.timeout(20_000),
+                  },
+                );
+                if (!res.ok) throw new Error(`embedder ${res.status}`);
+                const data = await res.json();
+                // Vetor de hash e deterministico mas semanticamente vazio: persistir
+                // seria pior que falhar, pois a busca devolveria resultados errados.
+                if (data?.degraded === true) throw new Error('embedder em modo degradado (hash)');
+                return {
+                  embedding: data.embeddings?.[0] ?? null,
+                  model: String(data.model ?? 'unknown'),
+                };
+              };
+
+              for (let i = 0; i < insertedChunks.length; i++) {
+                let embedding: number[] | null = null;
+                let usedModel = embedModel;
+                try {
+                  const r = await embedOne(chunks[i]);
+                  embedding = r.embedding;
+                  usedModel = r.model;
+                } catch {
+                  embedding = null;
+                }
+                if (embedding) {
+                  // Grava o vetor junto com a provenance do modelo: sem o vetor,
+                  // `match_documents` nunca teria dados para buscar.
+                  await supabase
+                    .from('chunks')
+                    .update({
+                      embedding_status: 'done',
+                      embedding: embedding,
+                      embedding_model: usedModel,
+                      embedded_at: new Date().toISOString(),
+                    })
+                    .eq('id', insertedChunks[i].id);
+                } else {
+                  failedChunks++;
+                  await supabase
+                    .from('chunks')
+                    .update({ embedding_status: 'failed' })
+                    .eq('id', insertedChunks[i].id);
+                }
+                await send('progress', {
+                  current: i + 1,
+                  total: chunks.length,
+                  percentage: Math.round(((i + 1) / chunks.length) * 100),
+                });
+              }
+            }
+
+            // 'indexed' so quando todos os chunks tem vetor. Antes o documento era
+            // marcado como indexado mesmo sem nenhum embedding gravado.
+            const allEmbedded = !!insertedChunks && insertedChunks.length > 0 && failedChunks === 0;
+            await supabase
+              .from('documents')
+              .update({ status: allEmbedded ? 'indexed' : 'failed', size_bytes: content.length })
+              .eq('id', document_id);
+            await send('status', {
+              message: allEmbedded
+                ? 'Indexacao concluida com sucesso!'
+                : 'Chunks salvos, mas parte ficou sem embedding; o backfill reprocessa.',
+              stage: 'complete',
+              embedded: allEmbedded,
+            });
+            await writer.close();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+          } catch (err: any) {
+            await send('error', err.message);
+            await writer.close();
+          }
+        })();
+
+        return new Response(readable, {
+          headers: {
+            ...getCorsHeaders(req),
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+          },
+        });
+      }
+
+      // Sync fallback
+      const chunks = chunkText(content, chunk_size, chunk_overlap);
+      await supabase
+        .from('chunks')
+        .insert(chunks.map((c, i) => ({ document_id, content: c, chunk_index: i })));
+      await supabase.from('documents').update({ status: 'indexed' }).eq('id', document_id);
+      return jsonResponse(req, { status: 'ok', chunks: chunks.length });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      const send = async (type: string, data: any) => {
-        await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
-      };
-
-      (async () => {
-        try {
-          await send('status', { message: 'Iniciando ingestão neural...', stage: 'start' });
-          await supabase.from('documents').update({ status: 'processing' }).eq('id', document_id);
-
-          const chunks = chunkText(content, chunk_size, chunk_overlap);
-          await send('status', {
-            message: `Texto segmentado em ${chunks.length} chunks`,
-            stage: 'chunking',
-            count: chunks.length,
-          });
-
-          const { data: memberData } = await supabase
-            .from('workspace_members')
-            .select('workspace_id')
-            .eq('user_id', user.id)
-            .limit(1)
-            .single();
-          // INT-001: valor só pela função do servidor (`key_value` não existe mais).
-          const openaiKey = await workspaceSecret(supabase, memberData?.workspace_id, 'openai_api_key');
-
-          const chunkRows = chunks.map((c, i) => ({
-            document_id,
-            content: c,
-            chunk_index: i,
-            embedding_status: 'pending',
-            token_count: Math.ceil(c.length / 4),
-          }));
-
-          const { data: insertedChunks } = await supabase
-            .from('chunks')
-            .insert(chunkRows)
-            .select('id');
-          await send('status', { message: 'Chunks salvos no banco de dados', stage: 'db_insert' });
-
-          let failedChunks = 0;
-          if (insertedChunks && insertedChunks.length > 0) {
-            const embedModel = 'text-embedding-3-small';
-            const embedUrl = openaiKey ? 'https://api.openai.com/v1/embeddings' : null;
-
-            // Sem chave OpenAI no workspace, usa o embedder canonico do projeto
-            // (rag-embed-v2). Antes o bloco inteiro era pulado e o documento
-            // ainda era marcado como 'indexed' sem nenhum vetor: chunks pendentes
-            // para sempre e busca RAG sem resultado.
-            const embedOne = async (
-              text: string,
-            ): Promise<{ embedding: number[] | null; model: string }> => {
-              if (embedUrl) {
-                const { withRetry, fetchWithTimeout } = await import('../_shared/retry.ts');
-                const resp = await withRetry(
-                  () =>
-                    fetchWithTimeout(embedUrl, {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${openaiKey}`,
-                      },
-                      body: JSON.stringify({ model: embedModel, input: text }),
-                      timeoutMs: 20_000,
-                    }),
-                  { attempts: 3, baseMs: 500, capMs: 5_000 },
-                );
-                const res = await resp.json();
-                return { embedding: res.data?.[0]?.embedding ?? null, model: embedModel };
-              }
-              const projectRef = new URL(Deno.env.get('SUPABASE_URL') ?? '').hostname.split('.')[0];
-              const res = await fetch(
-                `https://${projectRef}.supabase.co/functions/v1/rag-embed-v2`,
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: req.headers.get('Authorization') ?? '',
-                  },
-                  body: JSON.stringify({ texts: [text], dimension: CANONICAL_DIM }),
-                  signal: AbortSignal.timeout(20_000),
-                },
-              );
-              if (!res.ok) throw new Error(`embedder ${res.status}`);
-              const data = await res.json();
-              // Vetor de hash e deterministico mas semanticamente vazio: persistir
-              // seria pior que falhar, pois a busca devolveria resultados errados.
-              if (data?.degraded === true) throw new Error('embedder em modo degradado (hash)');
-              return {
-                embedding: data.embeddings?.[0] ?? null,
-                model: String(data.model ?? 'unknown'),
-              };
-            };
-
-            for (let i = 0; i < insertedChunks.length; i++) {
-              let embedding: number[] | null = null;
-              let usedModel = embedModel;
-              try {
-                const r = await embedOne(chunks[i]);
-                embedding = r.embedding;
-                usedModel = r.model;
-              } catch {
-                embedding = null;
-              }
-              if (embedding) {
-                // Grava o vetor junto com a provenance do modelo: sem o vetor,
-                // `match_documents` nunca teria dados para buscar.
-                await supabase
-                  .from('chunks')
-                  .update({
-                    embedding_status: 'done',
-                    embedding: embedding,
-                    embedding_model: usedModel,
-                    embedded_at: new Date().toISOString(),
-                  })
-                  .eq('id', insertedChunks[i].id);
-              } else {
-                failedChunks++;
-                await supabase
-                  .from('chunks')
-                  .update({ embedding_status: 'failed' })
-                  .eq('id', insertedChunks[i].id);
-              }
-              await send('progress', {
-                current: i + 1,
-                total: chunks.length,
-                percentage: Math.round(((i + 1) / chunks.length) * 100),
-              });
-            }
-          }
-
-          // 'indexed' so quando todos os chunks tem vetor. Antes o documento era
-          // marcado como indexado mesmo sem nenhum embedding gravado.
-          const allEmbedded = !!insertedChunks && insertedChunks.length > 0 && failedChunks === 0;
-          await supabase
-            .from('documents')
-            .update({ status: allEmbedded ? 'indexed' : 'failed', size_bytes: content.length })
-            .eq('id', document_id);
-          await send('status', {
-            message: allEmbedded
-              ? 'Indexacao concluida com sucesso!'
-              : 'Chunks salvos, mas parte ficou sem embedding; o backfill reprocessa.',
-            stage: 'complete',
-            embedded: allEmbedded,
-          });
-          await writer.close();
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        } catch (err: any) {
-          await send('error', err.message);
-          await writer.close();
-        }
-      })();
-
-      return new Response(readable, {
-        headers: {
-          ...getCorsHeaders(req),
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-        },
+    } catch (error: any) {
+      console.error('rag-ingest error:', error);
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
+        status: 500,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
-
-    // Sync fallback
-    const chunks = chunkText(content, chunk_size, chunk_overlap);
-    await supabase
-      .from('chunks')
-      .insert(chunks.map((c, i) => ({ document_id, content: c, chunk_index: i })));
-    await supabase.from('documents').update({ status: 'indexed' }).eq('id', document_id);
-    return jsonResponse(req, { status: 'ok', chunks: chunks.length });
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  } catch (error: any) {
-    console.error('rag-ingest error:', error);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    });
-  }
-}));
+  }),
+);

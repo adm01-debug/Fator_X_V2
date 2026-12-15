@@ -45,32 +45,33 @@ const Input = z.object({
   chunk_strategy: z.enum(['fixed', 'paragraph', 'sentence']).optional(),
 });
 
-serve(handlerComTelemetria('doc-rechunk', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  const cors = getCorsHeaders(req);
+serve(
+  handlerComTelemetria('doc-rechunk', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    const cors = getCorsHeaders(req);
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user } = auth;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user } = auth;
 
-    const rate = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+      const rate = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+      if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, Input);
-    if (parsed.error) return parsed.error;
-    const body = parsed.data;
+      const parsed = await parseBody(req, Input);
+      if (parsed.error) return parsed.error;
+      const body = parsed.data;
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
 
-    // Ownership check via workspace membership
-    const { data: doc, error: docErr } = await supabase
-      .from('documents')
-      .select(
-        `
+      // Ownership check via workspace membership
+      const { data: doc, error: docErr } = await supabase
+        .from('documents')
+        .select(
+          `
         id, title, chunk_size, chunk_overlap, chunk_strategy, chunk_version,
         parsed_text, source_url, mime_type, collection_id, metadata,
         collections!inner (
@@ -81,165 +82,166 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
           )
         )
       `,
-      )
-      .eq('id', body.document_id)
-      .maybeSingle();
+        )
+        .eq('id', body.document_id)
+        .maybeSingle();
 
-    if (docErr || !doc) return errorResponse(req, 'Documento não encontrado', 404);
+      if (docErr || !doc) return errorResponse(req, 'Documento não encontrado', 404);
 
-    // Verify user has access to the workspace
-    const wsId = (doc as { collections?: { knowledge_bases?: { workspace_id?: string } } })
-      .collections?.knowledge_bases?.workspace_id;
-    if (!wsId) return errorResponse(req, 'Documento sem workspace', 403);
+      // Verify user has access to the workspace
+      const wsId = (doc as { collections?: { knowledge_bases?: { workspace_id?: string } } })
+        .collections?.knowledge_bases?.workspace_id;
+      if (!wsId) return errorResponse(req, 'Documento sem workspace', 403);
 
-    const { data: membership } = await supabase
-      .from('workspace_members')
-      .select('user_id')
-      .eq('workspace_id', wsId)
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
+      const { data: membership } = await supabase
+        .from('workspace_members')
+        .select('user_id')
+        .eq('workspace_id', wsId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
 
-    if (!doc.parsed_text || doc.parsed_text.length < 20) {
-      return errorResponse(
-        req,
-        'Documento sem texto parseado salvo. Reenvie o arquivo para poder re-chunkar.',
-        409,
-      );
-    }
+      if (!doc.parsed_text || doc.parsed_text.length < 20) {
+        return errorResponse(
+          req,
+          'Documento sem texto parseado salvo. Reenvie o arquivo para poder re-chunkar.',
+          409,
+        );
+      }
 
-    const nextOpts = normalizeChunkOptions({
-      size: body.chunk_size ?? doc.chunk_size,
-      overlap: body.chunk_overlap ?? doc.chunk_overlap,
-      strategy: (body.chunk_strategy ?? doc.chunk_strategy) as 'fixed' | 'paragraph' | 'sentence',
-    });
+      const nextOpts = normalizeChunkOptions({
+        size: body.chunk_size ?? doc.chunk_size,
+        overlap: body.chunk_overlap ?? doc.chunk_overlap,
+        strategy: (body.chunk_strategy ?? doc.chunk_strategy) as 'fixed' | 'paragraph' | 'sentence',
+      });
 
-    // If nothing actually changes, short-circuit
-    if (
-      nextOpts.size === doc.chunk_size &&
-      nextOpts.overlap === doc.chunk_overlap &&
-      nextOpts.strategy === doc.chunk_strategy
-    ) {
+      // If nothing actually changes, short-circuit
+      if (
+        nextOpts.size === doc.chunk_size &&
+        nextOpts.overlap === doc.chunk_overlap &&
+        nextOpts.strategy === doc.chunk_strategy
+      ) {
+        return jsonResponse(req, {
+          status: 'noop',
+          message: 'Configurações idênticas às atuais — nada a fazer',
+          chunk_version: doc.chunk_version,
+        });
+      }
+
+      const nextVersion = (doc.chunk_version ?? 1) + 1;
+
+      // Archive current active chunks (keep row for historical citations)
+      const { error: archiveErr } = await supabase
+        .from('chunks')
+        .update({ is_active: false })
+        .eq('document_id', doc.id)
+        .eq('is_active', true);
+      if (archiveErr) {
+        console.error('doc-rechunk archive error:', archiveErr);
+        return errorResponse(req, 'Falha ao arquivar chunks anteriores', 500);
+      }
+
+      const newChunks = chunkText(doc.parsed_text, nextOpts);
+      if (newChunks.length === 0) {
+        return errorResponse(req, 'Rechunk gerou zero blocos — cheque estratégia/tamanho', 422);
+      }
+
+      const notebookName = (doc as { collections?: { name?: string } }).collections?.name ?? null;
+      const meta = (doc.metadata ?? {}) as Record<string, unknown>;
+
+      const rows = newChunks.map((content, i) => ({
+        document_id: doc.id,
+        content,
+        chunk_index: i,
+        embedding_status: 'pending',
+        token_count: Math.ceil(content.length / 4),
+        chunk_version: nextVersion,
+        is_active: true,
+        metadata: {
+          filename: meta.filename ?? doc.title,
+          extraction_method: meta.extraction_method ?? null,
+          collection_id: doc.collection_id,
+          notebook_name: notebookName,
+          chunk_strategy: nextOpts.strategy,
+          chunk_size: nextOpts.size,
+          chunk_overlap: nextOpts.overlap,
+          rechunked_at: new Date().toISOString(),
+        },
+      }));
+
+      const { error: insErr } = await supabase.from('chunks').insert(rows);
+      if (insErr) {
+        // rollback: reactivate previous
+        await supabase
+          .from('chunks')
+          .update({ is_active: true })
+          .eq('document_id', doc.id)
+          .eq('chunk_version', doc.chunk_version);
+        console.error('doc-rechunk insert error:', insErr);
+        return errorResponse(req, 'Falha ao inserir novos chunks', 500);
+      }
+
+      await supabase
+        .from('documents')
+        .update({
+          chunk_size: nextOpts.size,
+          chunk_overlap: nextOpts.overlap,
+          chunk_strategy: nextOpts.strategy,
+          chunk_version: nextVersion,
+          status: 'processing',
+        })
+        .eq('id', doc.id);
+
+      // Audit event (best-effort)
+      await supabase
+        .from('audit_events')
+        .insert({
+          user_id: user.id,
+          workspace_id: wsId,
+          event_type: 'document.rechunk',
+          resource_type: 'document',
+          resource_id: doc.id,
+          action: 'rechunk',
+          metadata: {
+            from: {
+              size: doc.chunk_size,
+              overlap: doc.chunk_overlap,
+              strategy: doc.chunk_strategy,
+              version: doc.chunk_version,
+            },
+            to: { ...nextOpts, version: nextVersion },
+            chunks_created: rows.length,
+          },
+          // Auditoria é best-effort para não derrubar o rechunk, mas a falha
+          // precisa deixar rastro: um registro de auditoria perdido em silêncio
+          // é um buraco na trilha de conformidade que ninguém detecta.
+        })
+        .then(
+          () => {},
+          (e) => console.warn(`[audit] falha ao registrar document.rechunk: ${e?.message ?? e}`),
+        );
+
+      // Fire embeddings in background
+      supabase.functions
+        .invoke('rag-embed-backfill', {
+          body: { document_id: doc.id },
+        })
+        .catch(() => {});
+
       return jsonResponse(req, {
-        status: 'noop',
-        message: 'Configurações idênticas às atuais — nada a fazer',
-        chunk_version: doc.chunk_version,
+        status: 'ok',
+        document_id: doc.id,
+        chunk_version: nextVersion,
+        chunks_created: rows.length,
+        settings: nextOpts,
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error('[doc-rechunk] falhou:', msg);
+      return new Response(JSON.stringify({ error: 'Falha ao rechunkar o documento' }), {
+        status: 500,
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
-
-    const nextVersion = (doc.chunk_version ?? 1) + 1;
-
-    // Archive current active chunks (keep row for historical citations)
-    const { error: archiveErr } = await supabase
-      .from('chunks')
-      .update({ is_active: false })
-      .eq('document_id', doc.id)
-      .eq('is_active', true);
-    if (archiveErr) {
-      console.error('doc-rechunk archive error:', archiveErr);
-      return errorResponse(req, 'Falha ao arquivar chunks anteriores', 500);
-    }
-
-    const newChunks = chunkText(doc.parsed_text, nextOpts);
-    if (newChunks.length === 0) {
-      return errorResponse(req, 'Rechunk gerou zero blocos — cheque estratégia/tamanho', 422);
-    }
-
-    const notebookName = (doc as { collections?: { name?: string } }).collections?.name ?? null;
-    const meta = (doc.metadata ?? {}) as Record<string, unknown>;
-
-    const rows = newChunks.map((content, i) => ({
-      document_id: doc.id,
-      content,
-      chunk_index: i,
-      embedding_status: 'pending',
-      token_count: Math.ceil(content.length / 4),
-      chunk_version: nextVersion,
-      is_active: true,
-      metadata: {
-        filename: meta.filename ?? doc.title,
-        extraction_method: meta.extraction_method ?? null,
-        collection_id: doc.collection_id,
-        notebook_name: notebookName,
-        chunk_strategy: nextOpts.strategy,
-        chunk_size: nextOpts.size,
-        chunk_overlap: nextOpts.overlap,
-        rechunked_at: new Date().toISOString(),
-      },
-    }));
-
-    const { error: insErr } = await supabase.from('chunks').insert(rows);
-    if (insErr) {
-      // rollback: reactivate previous
-      await supabase
-        .from('chunks')
-        .update({ is_active: true })
-        .eq('document_id', doc.id)
-        .eq('chunk_version', doc.chunk_version);
-      console.error('doc-rechunk insert error:', insErr);
-      return errorResponse(req, 'Falha ao inserir novos chunks', 500);
-    }
-
-    await supabase
-      .from('documents')
-      .update({
-        chunk_size: nextOpts.size,
-        chunk_overlap: nextOpts.overlap,
-        chunk_strategy: nextOpts.strategy,
-        chunk_version: nextVersion,
-        status: 'processing',
-      })
-      .eq('id', doc.id);
-
-    // Audit event (best-effort)
-    await supabase
-      .from('audit_events')
-      .insert({
-        user_id: user.id,
-        workspace_id: wsId,
-        event_type: 'document.rechunk',
-        resource_type: 'document',
-        resource_id: doc.id,
-        action: 'rechunk',
-        metadata: {
-          from: {
-            size: doc.chunk_size,
-            overlap: doc.chunk_overlap,
-            strategy: doc.chunk_strategy,
-            version: doc.chunk_version,
-          },
-          to: { ...nextOpts, version: nextVersion },
-          chunks_created: rows.length,
-        },
-        // Auditoria é best-effort para não derrubar o rechunk, mas a falha
-        // precisa deixar rastro: um registro de auditoria perdido em silêncio
-        // é um buraco na trilha de conformidade que ninguém detecta.
-      })
-      .then(
-        () => {},
-        (e) => console.warn(`[audit] falha ao registrar document.rechunk: ${e?.message ?? e}`),
-      );
-
-    // Fire embeddings in background
-    supabase.functions
-      .invoke('rag-embed-backfill', {
-        body: { document_id: doc.id },
-      })
-      .catch(() => {});
-
-    return jsonResponse(req, {
-      status: 'ok',
-      document_id: doc.id,
-      chunk_version: nextVersion,
-      chunks_created: rows.length,
-      settings: nextOpts,
-    });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    console.error('[doc-rechunk] falhou:', msg);
-    return new Response(JSON.stringify({ error: 'Falha ao rechunkar o documento' }), {
-      status: 500,
-      headers: { ...cors, 'Content-Type': 'application/json' },
-    });
-  }
-}));
+  }),
+);

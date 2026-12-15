@@ -12,7 +12,6 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Zod Schemas ═══
 const toolEnum = z.enum([
@@ -58,7 +57,7 @@ const bodySchema = z.object({
  * Memory Tools Edge Function — MemGPT/Letta pattern
  * Tools: memory_save, memory_search, memory_update, memory_forget, memory_compact
  */
-serve(handlerComTelemetria('memory-tools', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
@@ -273,4 +272,4 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
     console.error('memory-tools error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

@@ -19,7 +19,6 @@ import {
   recordSkillUsageOutcome,
 } from '../_shared/skills.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   input: z
@@ -147,7 +146,7 @@ async function executeNode(
   }
 }
 
-Deno.serve(handlerComTelemetria('agent-workflow-runner', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -289,4 +288,4 @@ Deno.serve(handlerComTelemetria('agent-workflow-runner', async (req) => {
       headers: corsHeaders,
     });
   }
-}));
+});

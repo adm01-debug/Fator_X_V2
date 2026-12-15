@@ -304,74 +304,76 @@ async function sendViaEvolution(config: Record<string, string>, input: z.infer<t
   return sendResult(true, 'evolution', data.key?.id ?? null, data);
 }
 
-Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  const corsHeaders = getCorsHeaders(req);
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-  if (req.method !== 'POST') return jsonResponse(req, { error: 'method_not_allowed' }, 405);
+Deno.serve(
+  handlerComTelemetria('whatsapp-outbound', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    const corsHeaders = getCorsHeaders(req);
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+    if (req.method !== 'POST') return jsonResponse(req, { error: 'method_not_allowed' }, 405);
 
-  const auth = await authenticateRequest(req, { requireWorkspace: true });
-  if (auth.error) return auth.error;
-  if (!auth.workspaceId) return jsonResponse(req, { error: 'workspace_required' }, 403);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    if (!auth.workspaceId) return jsonResponse(req, { error: 'workspace_required' }, 403);
 
-  const raw = await req.json().catch(() => null);
-  const parsed = BodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return jsonResponse(
-      req,
-      { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors },
-      400,
-    );
-  }
-
-  try {
-    const supabase = createClient(
-      requireEnv('SUPABASE_URL'),
-      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-      { auth: { persistSession: false } },
-    );
-    const providerSecrets = await loadActiveProviderConfig(
-      supabase as unknown as SecretsLookup,
-      auth.workspaceId,
-    );
-
-    // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
-    // provedores nao entregam em JID de grupo e devolveriam erro opaco.
-    if (GROUP_JID_RE.test(parsed.data.to) && providerSecrets.provider !== 'evolution') {
+    const raw = await req.json().catch(() => null);
+    const parsed = BodySchema.safeParse(raw);
+    if (!parsed.success) {
       return jsonResponse(
         req,
-        {
-          error: 'grupo_requer_zapp',
-          message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
-        },
+        { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors },
         400,
       );
     }
 
-    let result;
-    switch (providerSecrets.provider) {
-      case 'twilio':
-        result = await sendViaTwilio(providerSecrets.config, parsed.data);
-        break;
-      case 'meta':
-        result = await sendViaMeta(providerSecrets.config, parsed.data);
-        break;
-      case 'zapi':
-        result = await sendViaZapi(providerSecrets.config, parsed.data);
-        break;
-      case 'evolution':
-        result = await sendViaEvolution(providerSecrets.config, parsed.data);
-        break;
-      default:
-        throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
+    try {
+      const supabase = createClient(
+        requireEnv('SUPABASE_URL'),
+        requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+        { auth: { persistSession: false } },
+      );
+      const providerSecrets = await loadActiveProviderConfig(
+        supabase as unknown as SecretsLookup,
+        auth.workspaceId,
+      );
+
+      // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
+      // provedores nao entregam em JID de grupo e devolveriam erro opaco.
+      if (GROUP_JID_RE.test(parsed.data.to) && providerSecrets.provider !== 'evolution') {
+        return jsonResponse(
+          req,
+          {
+            error: 'grupo_requer_zapp',
+            message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
+          },
+          400,
+        );
+      }
+
+      let result;
+      switch (providerSecrets.provider) {
+        case 'twilio':
+          result = await sendViaTwilio(providerSecrets.config, parsed.data);
+          break;
+        case 'meta':
+          result = await sendViaMeta(providerSecrets.config, parsed.data);
+          break;
+        case 'zapi':
+          result = await sendViaZapi(providerSecrets.config, parsed.data);
+          break;
+        case 'evolution':
+          result = await sendViaEvolution(providerSecrets.config, parsed.data);
+          break;
+        default:
+          throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
+      }
+      return jsonResponse(req, result, result.ok ? 200 : 502);
+    } catch (err) {
+      // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
+      // com 5xx troca por texto generico e deixa o detalhe somente no log.
+      const msg = err instanceof Error ? err.message : String(err);
+      return errorResponse(req, msg, 502);
     }
-    return jsonResponse(req, result, result.ok ? 200 : 502);
-  } catch (err) {
-    // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
-    // com 5xx troca por texto generico e deixa o detalhe somente no log.
-    const msg = err instanceof Error ? err.message : String(err);
-    return errorResponse(req, msg, 502);
-  }
-}));
+  }),
+);

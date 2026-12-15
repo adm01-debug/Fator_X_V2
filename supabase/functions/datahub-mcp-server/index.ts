@@ -32,7 +32,6 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ MCP Protocol Types ═══
 interface JSONRPCRequest {
@@ -322,7 +321,7 @@ function handleMCPRequest(
 }
 
 // ═══ HTTP Server ═══
-serve(handlerComTelemetria('datahub-mcp-server', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const cors = getCorsHeaders(req);
@@ -402,4 +401,4 @@ serve(handlerComTelemetria('datahub-mcp-server', async (req) => {
       },
     );
   }
-}));
+});

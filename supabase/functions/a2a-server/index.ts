@@ -239,85 +239,87 @@ async function processTask(
 }
 
 // ═══ HTTP Server ═══
-serve(handlerComTelemetria('a2a-server', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('a2a-server', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  const url = new URL(req.url);
-  const path = url.pathname.replace(/^\/a2a-server\/?/, '/').replace(/\/+$/, '') || '/';
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!supabaseUrl || !supabaseKey) {
-    return errorResponse(req, 'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY', 500);
-  }
-
-  // Rate limiting
-  const identifier = getRateLimitIdentifier(req);
-  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-
-  try {
-    // ═══ Agent Card Discovery ═══
-    if (
-      req.method === 'GET' &&
-      (path === '/.well-known/agent.json' || path === '/agent.json' || path === '/')
-    ) {
-      const agentId = url.searchParams.get('agent_id') || undefined;
-      const card = await getAgentCard(supabaseUrl, supabaseKey, agentId);
-      return jsonResponse(req, card);
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/^\/a2a-server\/?/, '/').replace(/\/+$/, '') || '/';
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseUrl || !supabaseKey) {
+      return errorResponse(req, 'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY', 500);
     }
 
-    // ═══ Send Task ═══
-    if (req.method === 'POST' && (path === '/tasks/send' || path === '/tasks' || path === '/')) {
-      // Etapas 011 e 037 do docs/qa/04-PLANO.md (SEC-05). A linha
-      //   const authHeader = req.headers.get('Authorization') || `Bearer ${anonKey}`
-      // tratava AUSENCIA de credencial como credencial `anon` valida, e esse header
-      // fabricado era repassado a `processTask`, que executa agente e chama outras
-      // functions. Descoberta e execucao sao coisas diferentes: o GET do Agent Card
-      // continua sem exigir login (e o endpoint de discovery do protocolo A2A), mas
-      // EXECUTAR tarefa exige usuario de verdade — e o header propagado passa a ser o
-      // dele, nao um inventado.
-      const auth = await authenticateRequest(req);
-      if (auth.error) return auth.error;
+    // Rate limiting
+    const identifier = getRateLimitIdentifier(req);
+    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-      const rawTask = await req.json().catch(() => null);
-      const parsedTask = A2ATaskSchema.safeParse(rawTask);
-      if (!parsedTask.success) {
-        return errorResponse(
-          req,
-          'Payload inválido: ' + JSON.stringify(parsedTask.error.flatten().fieldErrors),
-          400,
+    try {
+      // ═══ Agent Card Discovery ═══
+      if (
+        req.method === 'GET' &&
+        (path === '/.well-known/agent.json' || path === '/agent.json' || path === '/')
+      ) {
+        const agentId = url.searchParams.get('agent_id') || undefined;
+        const card = await getAgentCard(supabaseUrl, supabaseKey, agentId);
+        return jsonResponse(req, card);
+      }
+
+      // ═══ Send Task ═══
+      if (req.method === 'POST' && (path === '/tasks/send' || path === '/tasks' || path === '/')) {
+        // Etapas 011 e 037 do docs/qa/04-PLANO.md (SEC-05). A linha
+        //   const authHeader = req.headers.get('Authorization') || `Bearer ${anonKey}`
+        // tratava AUSENCIA de credencial como credencial `anon` valida, e esse header
+        // fabricado era repassado a `processTask`, que executa agente e chama outras
+        // functions. Descoberta e execucao sao coisas diferentes: o GET do Agent Card
+        // continua sem exigir login (e o endpoint de discovery do protocolo A2A), mas
+        // EXECUTAR tarefa exige usuario de verdade — e o header propagado passa a ser o
+        // dele, nao um inventado.
+        const auth = await authenticateRequest(req);
+        if (auth.error) return auth.error;
+
+        const rawTask = await req.json().catch(() => null);
+        const parsedTask = A2ATaskSchema.safeParse(rawTask);
+        if (!parsedTask.success) {
+          return errorResponse(
+            req,
+            'Payload inválido: ' + JSON.stringify(parsedTask.error.flatten().fieldErrors),
+            400,
+          );
+        }
+        const body = parsedTask.data as Record<string, unknown>;
+        const message = body.message as Record<string, unknown>;
+        const textPart = (message?.parts as Array<Record<string, string>>)?.find(
+          (p) => p.type === 'text',
         );
+
+        if (!textPart?.text) {
+          return errorResponse(req, 'Mensagem com parte texto obrigatória', 400);
+        }
+
+        const authHeader = req.headers.get('Authorization')!;
+        const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? supabaseKey;
+        const result = await processTask(
+          {
+            message: textPart.text,
+            agentId: (body.skill_id as string) || (body.agent_id as string) || undefined,
+            sessionId: (body.session_id as string) || undefined,
+          },
+          supabaseUrl,
+          supabaseKey,
+          authHeader,
+          anonKey,
+        );
+
+        return jsonResponse(req, { id: result.id, result });
       }
-      const body = parsedTask.data as Record<string, unknown>;
-      const message = body.message as Record<string, unknown>;
-      const textPart = (message?.parts as Array<Record<string, string>>)?.find(
-        (p) => p.type === 'text',
-      );
 
-      if (!textPart?.text) {
-        return errorResponse(req, 'Mensagem com parte texto obrigatória', 400);
-      }
-
-      const authHeader = req.headers.get('Authorization')!;
-      const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? supabaseKey;
-      const result = await processTask(
-        {
-          message: textPart.text,
-          agentId: (body.skill_id as string) || (body.agent_id as string) || undefined,
-          sessionId: (body.session_id as string) || undefined,
-        },
-        supabaseUrl,
-        supabaseKey,
-        authHeader,
-        anonKey,
-      );
-
-      return jsonResponse(req, { id: result.id, result });
+      return errorResponse(req, 'Not found. Available: GET /agent.json, POST /tasks/send', 404);
+    } catch (error) {
+      console.error('a2a-server error:', error);
+      return errorResponse(req, 'Internal server error', 500);
     }
-
-    return errorResponse(req, 'Not found. Available: GET /agent.json, POST /tasks/send', 404);
-  } catch (error) {
-    console.error('a2a-server error:', error);
-    return errorResponse(req, 'Internal server error', 500);
-  }
-}));
+  }),
+);
