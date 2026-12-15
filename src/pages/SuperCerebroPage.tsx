@@ -34,6 +34,7 @@ import { NotebooksTab } from "@/components/super-cerebro/NotebooksTab";
 import { NotebookSelector } from "@/components/super-cerebro/NotebookSelector";
 import { NotebookWorkspace } from "@/components/super-cerebro/notebook/NotebookWorkspace";
 import { CanvasWorkspace } from "@/components/super-cerebro/notebook/CanvasWorkspace";
+import { FerramentasInternas } from "@/components/super-cerebro/FerramentasInternas";
 import { CommandPalette } from "@/components/super-cerebro/CommandPalette";
 import type { CommandItem } from "@/lib/commands";
 import { useCerebroStore } from "@/stores/cerebroStore";
@@ -242,6 +243,9 @@ export default function SuperCerebroPage() {
         <TabsContent value="experts" className="animate-in fade-in-50 duration-500"><ExpertDiscoveryTab /></TabsContent>
         <TabsContent value="sandbox" className="animate-in fade-in-50 duration-500"><BrainSandboxTab /></TabsContent>
       </Tabs>
+      <div className="mt-6">
+        <FerramentasInternas />
+      </div>
       <CommandPalette commands={commands} />
     </div>
   );
