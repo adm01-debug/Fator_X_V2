@@ -18,6 +18,7 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SignedUrlCacheDebugPanel } from '@/components/debug/SignedUrlCacheDebugPanel';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { TwoFactorChallengeGate } from '@/components/security/TwoFactorChallengeGate';
+import { SecondFactorRequiredGate } from '@/components/security/SecondFactorRequiredGate';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProtectedRoute } from '@/components/rbac/ProtectedRoute';
 import type { ReactNode } from 'react';
@@ -234,6 +235,7 @@ const App = () => {
               {import.meta.env.DEV && <SignedUrlCacheDebugPanel />}
               <BrowserRouter>
                 <TwoFactorChallengeGate />
+                <SecondFactorRequiredGate />
                 <Routes>
                   <Route
                     path="/auth"
