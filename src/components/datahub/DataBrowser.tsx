@@ -30,6 +30,7 @@ import {
   Keyboard,
   Trash2,
   Database,
+  Lock,
 } from 'lucide-react';
 import { DataBrowserFilters, type ActiveFilter } from './DataBrowserFilters';
 import { DataBrowserTable } from './DataBrowserTable';
@@ -44,6 +45,7 @@ import {
 import { RecordDetail } from './RecordDetail';
 import { BulkEditDialog } from './BulkEditDialog';
 import { CreateRecordDialog } from './CreateRecordDialog';
+import { isDatahubWriteLocked, datahubWriteLockMessage } from '@/config/datahub-write-lock';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -90,6 +92,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const writeLocked = isDatahubWriteLocked(entityId);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -222,6 +225,10 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
 
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
+    if (isDatahubWriteLocked(entityId)) {
+      toast.error(datahubWriteLockMessage(entityId));
+      return;
+    }
     try {
       let deleted = 0;
       for (const id of selectedIds) {
@@ -286,12 +293,23 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
           <Badge variant="secondary" className="text-meta">
             {total.toLocaleString()} registros
           </Badge>
+          {writeLocked && (
+            <Badge
+              variant="outline"
+              className="text-meta gap-1"
+              title={datahubWriteLockMessage(entityId)}
+            >
+              <Lock className="h-3 w-3" /> Somente leitura
+            </Badge>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Button
             size="sm"
             className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground"
             onClick={() => setCreateOpen(true)}
+            disabled={writeLocked}
+            title={writeLocked ? datahubWriteLockMessage(entityId) : undefined}
           >
             <Plus className="h-3.5 w-3.5" /> Novo {mapping?.name}
           </Button>
@@ -302,6 +320,8 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 variant="default"
                 className="gap-1.5 text-meta"
                 onClick={() => setBulkEditOpen(true)}
+                disabled={writeLocked}
+                title={writeLocked ? datahubWriteLockMessage(entityId) : undefined}
               >
                 <Pencil className="h-3.5 w-3.5" />
                 Editar {selectedIds.size}
@@ -311,6 +331,8 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 variant="destructive"
                 className="gap-1.5 text-meta"
                 onClick={() => setConfirmDeleteOpen(true)}
+                disabled={writeLocked}
+                title={writeLocked ? datahubWriteLockMessage(entityId) : undefined}
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Excluir {selectedIds.size}
