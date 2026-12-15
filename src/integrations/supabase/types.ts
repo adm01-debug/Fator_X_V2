@@ -17881,6 +17881,10 @@ export type Database = {
           token_count: number
         }[]
       }
+      set_role_permission: {
+        Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
+        Returns: undefined
+      }
       set_my_consent: {
         Args: {
           p_consent_type: string
