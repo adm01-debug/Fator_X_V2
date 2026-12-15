@@ -485,8 +485,9 @@ serve(async (req) => {
               const formatted = Object.entries(grouped)
                 .map(([type, names]) => `**${type}:** ${[...names].join(', ')}`)
                 .join('\n');
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-              const confiaveis = nerEntities.filter((e: any) => e.score > 0.5);
+              const confiaveis = nerEntities
+                .filter((e: { score?: number }) => (e.score ?? 0) > 0.5)
+                .map((e) => e as { word: string; entity_group?: string; score?: number });
               const gravacao = await gravarEntidadesExtraidas(
                 supabase,
                 user.id,

@@ -235,8 +235,8 @@
     },
     {
       "path": "supabase/functions/cerebro-brain/index.ts",
-      "bytes": 31747,
-      "sha256": "5d0c024edada817eafffa99a3414843d6a8ac16ff63d04cee2bccb7c73f0ea8d"
+      "bytes": 31682,
+      "sha256": "1e514c6fb7bc750989612fdc6fe95f621f89af90306b1f54a7e980472860b7f4"
     },
     {
       "path": "supabase/functions/cerebro-query/index.ts",
@@ -988,7 +988,7 @@
       "name": "cerebro-brain",
       "entrypoint": "supabase/functions/cerebro-brain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f8729de9bf41d10f82604b829c366085ef7430c93a209a2737504adf56bac4e5",
+      "source_sha256": "7d77826ef88a94ebc5b100ba302c948a4765503ae927731545db353b05b8f5ef",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2895,5 +2895,5 @@
       ]
     }
   ],
-  "manifest_sha256": "95d199c6ae81c3179094a49a9fa956eb81a87da4b67fe8ddc98dc2e3c91bea9e"
+  "manifest_sha256": "845098528828bf03f84b5184655211abf23c956894d9ba87d7bfe6ade24c87cd"
 }
