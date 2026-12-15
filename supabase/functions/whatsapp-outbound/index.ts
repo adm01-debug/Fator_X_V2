@@ -351,6 +351,19 @@ Deno.serve(
         );
       }
 
+      // Template aprovado so e entregue pelo Meta. Nos demais provedores o
+      // templateName era aceito e ignorado, e o contato recebia mensagem vazia.
+      if (parsed.data.templateName && providerSecrets.provider !== 'meta') {
+        return jsonResponse(
+          req,
+          {
+            error: 'template_requer_meta',
+            message: 'Template aprovado so e entregue pelo provedor Meta.',
+          },
+          400,
+        );
+      }
+
       let result;
       switch (providerSecrets.provider) {
         case 'twilio':
