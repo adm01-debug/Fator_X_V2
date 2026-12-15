@@ -32,7 +32,7 @@ const MemoryAction = z.object({
   scope_id: z.string().optional(),
   importance: z.number().min(0).max(1).default(0.5),
   limit: z.number().int().min(1).max(100).default(10),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 serve(async (req) => {
