@@ -73,29 +73,17 @@ describe("DataHub — cadastro no Fator X segue valido com CNPJ", () => {
     invoke.mockResolvedValue({ data: null, error: null });
   });
 
-  it("colaborador (entidade local) envia sem passar por checagem de CNPJ", async () => {
-    renderDialog("colaborador", "Colaborador");
-    preencher("Ex: João da Silva", "João da Silva");
-    preencher("joao@empresa.com", "joao@empresa.com");
-
-    const botão = screen.getByRole("button", { name: /Criar Colaborador/i });
-    await waitFor(() => expect(botão).toBeEnabled());
-    fireEvent.click(botão);
-    await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
-    expect(invoke.mock.calls[0][0]).toBe("datahub-query");
-    expect(invoke.mock.calls[0][1].body.action).toBe("create_record");
-    expect(invoke.mock.calls[0][1].body.entity).toBe("colaborador");
-  });
-
-  it("colaborador exige os campos obrigatórios antes de ligar o botão", async () => {
-    renderDialog("colaborador", "Colaborador");
-    expect(screen.getByRole("button", { name: /Criar Colaborador/i })).toBeDisabled();
-
-    preencher("Ex: João da Silva", "João da Silva");
-    expect(screen.getByRole("button", { name: /Criar Colaborador/i })).toBeDisabled();
-    preencher("joao@empresa.com", "joao@empresa.com");
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Criar Colaborador/i })).toBeEnabled(),
-    );
+  it("colaborador e conversa sao somente leitura: o cadastro nao abre", async () => {
+    // A TAREFA do coordenador tirou as acoes de escrita dessas duas entidades:
+    // colaborador e do Departamento Pessoal; conversa e do Zapp.
+    for (const [entityId, entityName] of [
+      ["colaborador", "Colaborador"],
+      ["conversa_whatsapp", "Conversa WhatsApp"],
+    ]) {
+      const { unmount } = renderDialog(entityId, entityName);
+      expect(screen.getByRole("button", { name: new RegExp(`Criar ${entityName}`, "i") })).toBeDisabled();
+      unmount();
+    }
+    expect(invoke).not.toHaveBeenCalled();
   });
 });

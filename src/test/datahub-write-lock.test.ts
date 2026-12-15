@@ -26,7 +26,6 @@ describe("DataHub nao grava dado de outro sistema", () => {
   });
 
   it("nao trava as entidades locais do Fator X", () => {
-    expect(isDatahubWriteLocked("conversa_whatsapp")).toBe(false);
     expect(datahubWriteLockOwner(undefined)).toBeNull();
     expect(datahubWriteLockMessage(undefined)).toBe("");
   });
