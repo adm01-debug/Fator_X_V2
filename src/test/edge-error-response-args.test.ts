@@ -8,8 +8,13 @@
  * mandava payload invalido recebia 500 no lugar de 400, perdendo a mensagem de
  * validacao. O mesmo arquivo tinha mais dois pontos na ordem errada.
  *
- * Guard: em toda edge, cada chamada de `errorResponse(` precisa ter `req` como
- * PRIMEIRO argumento. A regex cobre uma e varias linhas; `req!` e `req,` contam.
+ * `jsonResponse` (`_shared/cors.ts`) segue a mesma ordem `(req, body, status)` e
+ * tinha o mesmo defeito em `whatsapp-webhook` (PR #506): cinco respostas sem o
+ * `req`, entao o corpo caia no lugar dele.
+ *
+ * Guard: em toda edge, cada chamada de `errorResponse(` e `jsonResponse(` precisa
+ * ter `req` como PRIMEIRO argumento. A regex cobre uma e varias linhas; `req!` e
+ * `req,` contam.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -33,17 +38,20 @@ function arquivosDeEdge(): string[] {
     .flatMap(indices);
 }
 
-describe('errorResponse(req, ...) em toda edge', () => {
-  it('nenhuma chamada tem a mensagem no lugar do Request', () => {
+const FUNCOES = ['errorResponse', 'jsonResponse'] as const;
+
+describe('respostas JSON com req como primeiro argumento', () => {
+  it.each(FUNCOES)('nenhuma chamada de %s tem o corpo no lugar do Request', (funcao) => {
     const infratores: string[] = [];
+    const padrao = new RegExp(`${funcao}\\(\\s*([\\s\\S]{1,40}?)[,)]`, 'g');
     for (const arquivo of arquivosDeEdge()) {
       const src = readFileSync(arquivo, 'utf8');
-      for (const m of src.matchAll(/errorResponse\(\s*([\s\S]{1,40}?)[,)]/g)) {
-        const primeiro = m[1].trim();
+      for (const m of src.matchAll(padrao)) {
+        const primeiro = (m[1] ?? '').trim();
         if (!/^req\b/.test(primeiro)) {
           const linha = src.slice(0, m.index ?? 0).split('\n').length;
           const edge = arquivo.split(/[\\/]/).slice(-2)[0];
-          infratores.push(`${edge}/index.ts:${linha} -> errorResponse(${primeiro}...`);
+          infratores.push(`${edge}/index.ts:${linha} -> ${funcao}(${primeiro}...`);
         }
       }
     }
