@@ -15,25 +15,50 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { MessageSquare, Send, Loader2, CheckCircle2 } from 'lucide-react';
-import { sendWhatsAppMessage, sendWhatsAppToGroup } from '@/services/whatsappOutboundService';
+import {
+  sendWhatsAppMessage,
+  sendWhatsAppToGroup,
+  sendWhatsAppImage,
+  sendWhatsAppDocument,
+} from '@/services/whatsappOutboundService';
 import { toast } from 'sonner';
+
+type Conteudo = 'texto' | 'imagem' | 'documento';
 
 export function WhatsAppSendDialog() {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [text, setText] = useState('');
   const [mode, setMode] = useState<'contact' | 'group'>('contact');
+  const [conteudo, setConteudo] = useState<Conteudo>('texto');
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [filename, setFilename] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const textoValido = conteudo !== 'texto' || text.trim().length > 0;
+  const mediaValida = conteudo === 'texto' || mediaUrl.trim().length > 0;
+  const podeEnviar = phone.trim().length > 0 && textoValido && mediaValida;
+
   const handleSend = async () => {
-    if (!phone.trim() || !text.trim()) return;
+    if (!podeEnviar) return;
     setSending(true);
     try {
-      const result =
-        mode === 'group'
-          ? await sendWhatsAppToGroup(phone.trim(), text)
-          : await sendWhatsAppMessage({ to: phone, text });
+      let result;
+      if (mode === 'group') {
+        result = await sendWhatsAppToGroup(phone.trim(), text);
+      } else if (conteudo === 'imagem') {
+        result = await sendWhatsAppImage(phone, mediaUrl.trim(), text.trim() || undefined);
+      } else if (conteudo === 'documento') {
+        result = await sendWhatsAppDocument(
+          phone,
+          mediaUrl.trim(),
+          filename.trim() || undefined,
+          text.trim() || undefined,
+        );
+      } else {
+        result = await sendWhatsAppMessage({ to: phone, text });
+      }
       if (!result.ok) {
         toast.error(`Erro: ${result.error ?? 'Falha ao enviar'}`);
         return;
@@ -44,6 +69,9 @@ export function WhatsAppSendDialog() {
         setSent(false);
         setPhone('');
         setText('');
+        setMediaUrl('');
+        setFilename('');
+        setConteudo('texto');
         setOpen(false);
       }, 1500);
     } catch (e) {
