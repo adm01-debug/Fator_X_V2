@@ -192,6 +192,11 @@ BEGIN
   IF p_tokens = 0 THEN
     RAISE EXCEPTION 'ia_credito_lancar: tokens zero nao entra no extrato';
   END IF;
+  -- Consumo sem competencia cai no mes corrente (o extrato e o gasto do mes
+  -- dependem disso). Renovacao e venda sempre dizem a competencia.
+  IF p_competencia IS NULL AND p_tipo = 'consumo' THEN
+    p_competencia := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date;
+  END IF;
 
   -- Serializa a cadeia de hash por colaborador (evita dois lacos concorrentes).
   PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_dp_colaborador_id));
@@ -220,6 +225,58 @@ BEGIN
   ) RETURNING id INTO v_id;
 
   RETURN v_id;
+END;
+$$;
+
+-- Consumo chamado pelo llm-gateway depois da resposta, quando ja se sabe o
+-- numero real de tokens. Recebe auth.users.id (o gateway so tem o usuario),
+-- resolve o colaborador e delega para `ia_credito_lancar` (idempotente por
+-- `p_referencia`, que o gateway preenche com o trace_id da requisicao).
+CREATE OR REPLACE FUNCTION public.ia_creditos_consumir(
+  p_user_id         uuid,
+  p_tokens          bigint,
+  p_referencia      text,
+  p_sistema_origem  text DEFAULT NULL,
+  p_funcao          text DEFAULT NULL,
+  p_agente_id       uuid DEFAULT NULL,
+  p_modelo          text DEFAULT NULL,
+  p_custo_usd       numeric DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_colab public.ia_credito_colaborador;
+  v_regra public.ia_credito_regra;
+  v_id    uuid;
+  v_saldo bigint;
+BEGIN
+  IF p_tokens IS NULL OR p_tokens <= 0 THEN
+    RAISE EXCEPTION 'ia_creditos_consumir: informe tokens positivos';
+  END IF;
+
+  SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
+  IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN
+    RETURN jsonb_build_object('aplicavel', false, 'motivo', 'carteira_desligada');
+  END IF;
+
+  SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = p_user_id AND ativo LIMIT 1;
+  IF v_colab.dp_colaborador_id IS NULL THEN
+    RETURN jsonb_build_object('aplicavel', false, 'motivo', 'sem_vinculo_dp');
+  END IF;
+
+  v_id := public.ia_credito_lancar(
+    v_colab.dp_colaborador_id, 'consumo', -p_tokens, p_referencia,
+    p_sistema_origem, p_funcao, p_agente_id, p_modelo, p_custo_usd, NULL
+  );
+
+  SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo
+   WHERE dp_colaborador_id = v_colab.dp_colaborador_id;
+
+  RETURN jsonb_build_object(
+    'aplicavel', true, 'lancamento_id', v_id,
+    'dp_colaborador_id', v_colab.dp_colaborador_id,
+    'saldo_tokens', COALESCE(v_saldo, 0)
+  );
 END;
 $$;
 
@@ -802,6 +859,7 @@ REVOKE ALL ON FUNCTION public.ia_credito_lancar(text,text,bigint,text,text,text,
 REVOKE ALL ON FUNCTION public.ia_creditos_renovar_mensal(date) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_creditos_processar_evento(jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_creditos_processar_inbox(int) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_creditos_painel() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_creditos_salvar_regra(jsonb) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) FROM PUBLIC, anon;
@@ -821,6 +879,7 @@ GRANT EXECUTE ON FUNCTION public.ia_credito_cota_do_colaborador(text) TO service
 GRANT EXECUTE ON FUNCTION public.ia_creditos_renovar_mensal(date) TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_creditos_processar_evento(jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_creditos_processar_inbox(int) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) TO service_role;
 GRANT SELECT ON public.ia_credito_saldo TO service_role;
 
 -- 9. Cron (guardado: sem pg_cron nada acontece e nada quebra)
