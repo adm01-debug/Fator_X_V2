@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { podeVerRota } from '@/components/layout/AppSidebar';
+import { podeVerRota } from '@/lib/navegacao/permissoesMenu';
 
 describe('Menu lateral respeita permissão (D1-R06, B1-I32)', () => {
   it('esconde a rota quando o usuário não tem a permissão exigida', () => {
