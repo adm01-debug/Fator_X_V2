@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dcaae23c99aeac49e28f0d1d29336e8179685319",
+  "commit": "8861d488dad364a48005798ef4432588023e1a71",
   "branch": "main",
-  "data_commit": "2026-12-14T23:24:56-03:00",
+  "data_commit": "2026-12-15T04:57:33Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8861d48",
+    "data": "2026-12-15",
+    "assunto": "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)"
+   },
    {
     "sha": "dcaae23",
     "data": "2026-12-14",
@@ -126,14 +131,9 @@
     "sha": "57276c3",
     "data": "2026-12-12",
     "assunto": "chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)"
-   },
-   {
-    "sha": "5491fd7",
-    "data": "2026-12-12",
-    "assunto": "fix(seguranca): sincronizar vulnerabilidades pela API REST do Supabase (destrava a tela /security/vulnerabilities) (#459"
    }
   ],
-  "arquivos_mudados_7d": 139,
+  "arquivos_mudados_7d": 163,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 55
+    "mudancas": 54
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -192,14 +192,14 @@
     "mudancas": 23
    },
    {
-    "pasta": "src/components/knowledge",
+    "pasta": "docs/auditoria-2026-12-14/detalhe",
     "mudancas": 21
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 55
+    "mudancas": 54
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -210,12 +210,12 @@
     "mudancas": 18
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 16
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 15
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 284
+    "commits": 285
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 15
+    "commits": 14
    },
    {
     "autor": "github-actions[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2357,
+  "arquivos_total": 2381,
   "arquivos_codigo": 1685,
   "linhas_codigo": 365145,
   "rotas": 150,
@@ -331,7 +331,7 @@
   "testes": 428,
   "workflows": 15,
   "scripts": 63,
-  "docs_md": 154
+  "docs_md": 177
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {

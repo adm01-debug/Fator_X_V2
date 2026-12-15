@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "dcaae23c99aeac49e28f0d1d29336e8179685319",
+  "sha": "8861d488dad364a48005798ef4432588023e1a71",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 02:42 UTC",
-  "files_total": 2363,
+  "generated_at": "2026-12-15 05:25 UTC",
+  "files_total": 2387,
   "code_files": 2107,
   "code_lines": 413518
  },
@@ -216898,10 +216898,42 @@
   }
  },
  "git": {
-  "sha": "dcaae23c99aeac49e28f0d1d29336e8179685319",
+  "sha": "8861d488dad364a48005798ef4432588023e1a71",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8861d48",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)",
+    "files": [
+     "docs/auditoria-2026-12-14/00-RESUMO.md",
+     "docs/auditoria-2026-12-14/detalhe/A1.md",
+     "docs/auditoria-2026-12-14/detalhe/A2.md",
+     "docs/auditoria-2026-12-14/detalhe/A3.md",
+     "docs/auditoria-2026-12-14/detalhe/A4.md",
+     "docs/auditoria-2026-12-14/detalhe/B1.md",
+     "docs/auditoria-2026-12-14/detalhe/B2.md",
+     "docs/auditoria-2026-12-14/detalhe/B3a.md",
+     "docs/auditoria-2026-12-14/detalhe/B3b.md",
+     "docs/auditoria-2026-12-14/detalhe/C1.md",
+     "docs/auditoria-2026-12-14/detalhe/D1.md",
+     "docs/auditoria-2026-12-14/detalhe/E01.md",
+     "docs/auditoria-2026-12-14/detalhe/E02.md",
+     "docs/auditoria-2026-12-14/detalhe/E03.md",
+     "docs/auditoria-2026-12-14/detalhe/E04.md",
+     "docs/auditoria-2026-12-14/detalhe/E05.md",
+     "docs/auditoria-2026-12-14/detalhe/F1.md",
+     "docs/auditoria-2026-12-14/detalhe/G1.md",
+     "docs/auditoria-2026-12-14/detalhe/H1.md",
+     "docs/auditoria-2026-12-14/detalhe/L801.md",
+     "docs/auditoria-2026-12-14/detalhe/L80203.md",
+     "docs/auditoria-2026-12-14/detalhe/L804.md",
+     "docs/auditoria-2026-12-14/itens.csv",
+     "docs/auditoria-2026-12-14/orfaos-src.md"
+    ]
+   },
    {
     "sha": "dcaae23",
     "date": "2026-12-14",
@@ -217216,26 +217248,6 @@
      "docs/AUDITORIA_NEXUS_10-10.md",
      "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md"
     ]
-   },
-   {
-    "sha": "6728420",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore: upgrade vite 5->8 e vitest 3->5 (#456)",
-    "files": [
-     "bundle-budget.json",
-     "docs/qa/01-INVENTARIO.md",
-     "eslint-plugins/fixtures/nexus-design-eslint-cases.ts",
-     "eslint-plugins/nexus-design.js",
-     "package-lock.json",
-     "package.json",
-     "src/test/bitrix24-oauth-state-assinado.test.ts",
-     "src/test/network-status.test.ts",
-     "src/test/nexus-design-eslint.test.ts",
-     "src/test/setup.ts",
-     "vite.config.ts",
-     "vitest.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -217296,27 +217308,27 @@
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
-    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+    "docs/auditoria-2026-12-14/00-RESUMO.md",
     1
    ],
    [
-    "src/components/deployments/WhatsAppSendDialog.tsx",
+    "docs/auditoria-2026-12-14/detalhe/A1.md",
     1
    ],
    [
-    "src/lib/whatsappTarget.ts",
+    "docs/auditoria-2026-12-14/detalhe/A2.md",
     1
    ],
    [
-    "src/services/whatsappOutboundService.ts",
+    "docs/auditoria-2026-12-14/detalhe/A3.md",
+    1
+   ],
+   [
+    "docs/auditoria-2026-12-14/detalhe/A4.md",
+    1
+   ],
+   [
+    "docs/auditoria-2026-12-14/detalhe/B1.md",
     1
    ]
   ]

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)",
    "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)",
    "feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)",
    "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)",
-   "docs(qa): fecha a varredura de docs com medicao mecanica (#486)",
-   "infra(db): lote de 3 migrations liberadas (RLS de escopo, retencao com cron, catalogo curado) (#516)"
+   "docs(qa): fecha a varredura de docs com medicao mecanica (#486)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
