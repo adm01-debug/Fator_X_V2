@@ -34,6 +34,7 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const RerankInput = z.object({
@@ -182,82 +183,84 @@ function rerankBM25(
 }
 
 // ═══ Server ═══
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('rag-rerank-v2', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    const auth = await authenticateRequest(req, { requireWorkspace: true });
-    if (auth.error) return auth.error;
-    const { user, supabase, workspaceId } = auth;
+    try {
+      const auth = await authenticateRequest(req, { requireWorkspace: true });
+      if (auth.error) return auth.error;
+      const { user, supabase, workspaceId } = auth;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, RerankInput);
-    if (parsed.error) return parsed.error;
-    const { query, documents, top_k, model } = parsed.data;
+      const parsed = await parseBody(req, RerankInput);
+      if (parsed.error) return parsed.error;
+      const { query, documents, top_k, model } = parsed.data;
 
-    // ═══ Workspace ═══
-    // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10). Aqui havia
-    //   .from('workspace_members').select('workspace_id').eq('user_id', user.id).limit(1)
-    // SEM `order()`. Para quem participa de mais de um workspace, a chave lida logo
-    // abaixo — e portanto a conta cobrada pelo rerank — era a do workspace que o
-    // Postgres devolvesse primeiro, e isso pode mudar entre dois pedidos identicos.
-    // E quando saia `undefined`, as camadas de rerank eram puladas e a resposta vinha
-    // `original_order`: degradava em silencio, sem dizer que nao reordenou nada.
-    //
-    // A resolucao passa a ser UMA, no helper, com `requireWorkspace` ligado: workspace
-    // ausente vira 403 com motivo, em vez de resultado pior calado. Medido em producao
-    // em 02/12/2026: 0 usuarios sem linha em `workspace_members`, entao o 403 nao
-    // tira funcionalidade de ninguem hoje.
-    const wsId = workspaceId ?? undefined;
+      // ═══ Workspace ═══
+      // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10). Aqui havia
+      //   .from('workspace_members').select('workspace_id').eq('user_id', user.id).limit(1)
+      // SEM `order()`. Para quem participa de mais de um workspace, a chave lida logo
+      // abaixo — e portanto a conta cobrada pelo rerank — era a do workspace que o
+      // Postgres devolvesse primeiro, e isso pode mudar entre dois pedidos identicos.
+      // E quando saia `undefined`, as camadas de rerank eram puladas e a resposta vinha
+      // `original_order`: degradava em silencio, sem dizer que nao reordenou nada.
+      //
+      // A resolucao passa a ser UMA, no helper, com `requireWorkspace` ligado: workspace
+      // ausente vira 403 com motivo, em vez de resultado pior calado. Medido em producao
+      // em 02/12/2026: 0 usuarios sem linha em `workspace_members`, entao o 403 nao
+      // tira funcionalidade de ninguem hoje.
+      const wsId = workspaceId ?? undefined;
 
-    let cohereKey: string | undefined;
-    let hfKey: string | undefined;
-    if (wsId) {
-      // INT-001: valor só pela função do servidor (`key_value` não existe mais).
-      const keys = await workspaceSecrets(supabase, wsId, [
-        'cohere_api_key',
-        'huggingface_api_key',
-      ] as const);
-      cohereKey = keys.cohere_api_key;
-      hfKey = keys.huggingface_api_key;
+      let cohereKey: string | undefined;
+      let hfKey: string | undefined;
+      if (wsId) {
+        // INT-001: valor só pela função do servidor (`key_value` não existe mais).
+        const keys = await workspaceSecrets(supabase, wsId, [
+          'cohere_api_key',
+          'huggingface_api_key',
+        ] as const);
+        cohereKey = keys.cohere_api_key;
+        hfKey = keys.huggingface_api_key;
+      }
+      cohereKey ??= Deno.env.get('COHERE_API_KEY') ?? undefined;
+      hfKey ??= Deno.env.get('HUGGINGFACE_API_KEY') ?? undefined;
+
+      let results: Array<{ id: string; content: string; relevance_score: number }> | null = null;
+      let usedMethod = 'bm25_fallback';
+
+      // 1. Try Cohere
+      if (cohereKey) {
+        results = await rerankWithCohere(query, documents, top_k, cohereKey);
+        if (results) usedMethod = 'cohere:rerank-v3.5';
+      }
+
+      // 2. Try HuggingFace
+      if (!results && hfKey) {
+        const hfModel = HF_RERANKER_MAP[model] ?? HF_RERANKER_MAP['bge-reranker-v2-m3'];
+        results = await rerankWithHF(query, documents, top_k, hfModel, hfKey);
+        if (results) usedMethod = `hf:${hfModel}`;
+      }
+
+      // 3. BM25 fallback
+      if (!results) {
+        results = rerankBM25(query, documents, top_k);
+        usedMethod = 'bm25_fallback';
+      }
+
+      return jsonResponse(req, {
+        results,
+        total_candidates: documents.length,
+        top_k,
+        method_used: usedMethod,
+        version: 'rag-rerank-v2.0',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      return errorResponse(req, message, 500);
     }
-    cohereKey ??= Deno.env.get('COHERE_API_KEY') ?? undefined;
-    hfKey ??= Deno.env.get('HUGGINGFACE_API_KEY') ?? undefined;
-
-    let results: Array<{ id: string; content: string; relevance_score: number }> | null = null;
-    let usedMethod = 'bm25_fallback';
-
-    // 1. Try Cohere
-    if (cohereKey) {
-      results = await rerankWithCohere(query, documents, top_k, cohereKey);
-      if (results) usedMethod = 'cohere:rerank-v3.5';
-    }
-
-    // 2. Try HuggingFace
-    if (!results && hfKey) {
-      const hfModel = HF_RERANKER_MAP[model] ?? HF_RERANKER_MAP['bge-reranker-v2-m3'];
-      results = await rerankWithHF(query, documents, top_k, hfModel, hfKey);
-      if (results) usedMethod = `hf:${hfModel}`;
-    }
-
-    // 3. BM25 fallback
-    if (!results) {
-      results = rerankBM25(query, documents, top_k);
-      usedMethod = 'bm25_fallback';
-    }
-
-    return jsonResponse(req, {
-      results,
-      total_candidates: documents.length,
-      top_k,
-      method_used: usedMethod,
-      version: 'rag-rerank-v2.0',
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return errorResponse(req, message, 500);
-  }
-});
+  }),
+);

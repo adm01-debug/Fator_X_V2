@@ -12,6 +12,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { withRetry } from '../_shared/retry.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const TTS_MODELS: Record<string, string> = {
   pt: 'facebook/mms-tts-por',
@@ -25,65 +26,67 @@ const TTSInput = z.object({
   language: z.enum(['pt', 'en', 'es']).default('pt'),
 });
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user } = auth;
-
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-
-    const parsed = await parseBody(req, TTSInput);
-    if (parsed.error) return parsed.error;
-    const { text, language } = parsed.data;
-
-    const hfToken = Deno.env.get('HF_API_TOKEN');
-    if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
-
-    const model = TTS_MODELS[language];
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), TTS_TIMEOUT_MS);
+serve(
+  handlerComTelemetria('text-to-speech', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
     try {
-      const resp = await withRetry(
-        () =>
-          fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${hfToken}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ inputs: text }),
-            signal: controller.signal,
-          }),
-        { attempts: 2, baseMs: 400, capMs: 3000, signal: controller.signal },
-      );
-      clearTimeout(timeout);
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user } = auth;
 
-      if (!resp.ok) {
-        const errText = await resp.text();
-        return errorResponse(req, `TTS API error: ${errText}`, resp.status);
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+
+      const parsed = await parseBody(req, TTSInput);
+      if (parsed.error) return parsed.error;
+      const { text, language } = parsed.data;
+
+      const hfToken = Deno.env.get('HF_API_TOKEN');
+      if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
+
+      const model = TTS_MODELS[language];
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), TTS_TIMEOUT_MS);
+
+      try {
+        const resp = await withRetry(
+          () =>
+            fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${hfToken}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ inputs: text }),
+              signal: controller.signal,
+            }),
+          { attempts: 2, baseMs: 400, capMs: 3000, signal: controller.signal },
+        );
+        clearTimeout(timeout);
+
+        if (!resp.ok) {
+          const errText = await resp.text();
+          return errorResponse(req, `TTS API error: ${errText}`, resp.status);
+        }
+
+        const audioBuffer = await resp.arrayBuffer();
+        const cors = getCorsHeaders(req);
+
+        return new Response(audioBuffer, {
+          headers: {
+            ...cors,
+            'Content-Type': 'audio/wav',
+            'Content-Length': String(audioBuffer.byteLength),
+          },
+        });
+      } finally {
+        clearTimeout(timeout);
       }
-
-      const audioBuffer = await resp.arrayBuffer();
-      const cors = getCorsHeaders(req);
-
-      return new Response(audioBuffer, {
-        headers: {
-          ...cors,
-          'Content-Type': 'audio/wav',
-          'Content-Length': String(audioBuffer.byteLength),
-        },
-      });
-    } finally {
-      clearTimeout(timeout);
+    } catch (error: unknown) {
+      console.error('text-to-speech error:', error);
+      return errorResponse(req, 'Internal server error', 500);
     }
-  } catch (error: unknown) {
-    console.error('text-to-speech error:', error);
-    return errorResponse(req, 'Internal server error', 500);
-  }
-});
+  }),
+);
