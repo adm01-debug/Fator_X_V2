@@ -54,12 +54,14 @@ BEGIN
   END IF;
 
   -- `audit_log_v2` é particionada por mês; a partição corrente entra pela data.
-  INSERT INTO public.audit_log_v2 (user_id, action, entity_type, entity_id, metadata)
+  -- `resource_type` é NOT NULL na trilha; omiti-lo aborta a RPC inteira.
+  INSERT INTO public.audit_log_v2 (user_id, action, entity_type, entity_id, resource_type, metadata)
   VALUES (
     v_actor,
     CASE WHEN p_granted THEN 'role_permission.grant' ELSE 'role_permission.revoke' END,
     'role_permissions',
     p_role_id::text,
+    'role_permissions',
     jsonb_build_object('workspace_id', v_workspace, 'permission_id', p_permission_id)
   );
 END;

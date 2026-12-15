@@ -38,10 +38,13 @@ BEGIN
     row_id := (to_jsonb(NEW))->>'id';
   END IF;
 
-  INSERT INTO public.audit_log_v2 (user_id, action, entity_type, entity_id, metadata)
+  -- `resource_type` é NOT NULL na trilha: sem ele o INSERT quebra a auditoria em vez
+  -- de gravá-la, e o trigger derruba a transação da tabela auditada.
+  INSERT INTO public.audit_log_v2 (user_id, action, entity_type, entity_id, resource_type, metadata)
   VALUES (
     auth.uid(),
     TG_OP || '.' || TG_TABLE_NAME,
+    TG_TABLE_NAME,
     TG_TABLE_NAME,
     row_id,
     jsonb_build_object(
