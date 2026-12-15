@@ -46,6 +46,12 @@ describe('respostas JSON com req como primeiro argumento', () => {
     const padrao = new RegExp(`${funcao}\\(\\s*([\\s\\S]{1,40}?)[,)]`, 'g');
     for (const arquivo of arquivosDeEdge()) {
       const src = readFileSync(arquivo, 'utf8');
+      // Wrapper local `const jsonResponse = (data, status) => ...` ja resolve o
+      // CORS por conta propria: nesse arquivo a funcao nao e a do `_shared`.
+      const temWrapperLocal = new RegExp(
+        `(function|const|let|var)\\s+${funcao}\\s*[=(]\\s*(\\([^)]*\\)|[A-Za-z_$][\\w$]*)\\s*(:|=>)`,
+      ).test(src);
+      if (temWrapperLocal) continue;
       for (const m of src.matchAll(padrao)) {
         const primeiro = (m[1] ?? '').trim();
         // `function jsonResponse(body: ...)` e a definicao local, nao uma chamada.
@@ -55,9 +61,10 @@ describe('respostas JSON com req como primeiro argumento', () => {
         );
         // Aceita `req` ou um identificador local (`body`, `data`, `...`);
         // reprova literal — `{"erro": ...}`, string ou template.
-        const ehIdentificador = /^[A-Za-z_$][\w$]*(?![\w$])/.test(primeiro) && !primeiro.startsWith('req');
-        const pareceChamadaDeHandler = /^req\b/.test(primeiro);
-        if (!ehDefinicao && !pareceChamadaDeHandler && !ehIdentificador) {
+        // Aceita `req` e tambem wrapper local (`const jsonResponse = (data) => ...`),
+        // que resolve o CORS por conta propria. Reprova literal no primeiro slot.
+        const ehIdentificador = /^[A-Za-z_$][\w$]*(?![\w$])/.test(primeiro);
+        if (!ehDefinicao && !ehIdentificador) {
           const linha = src.slice(0, m.index ?? 0).split('\n').length;
           const edge = arquivo.split(/[\\/]/).slice(-2)[0];
           infratores.push(`${edge}/index.ts:${linha} -> ${funcao}(${primeiro}...`);
