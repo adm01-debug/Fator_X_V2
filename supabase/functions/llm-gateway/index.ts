@@ -901,6 +901,10 @@ serve(async (req) => {
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
+
+    // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
+    // request, para o canary separar metricas por versao.
+    const agentVersion = await agentVersionOf(supabase, agent_id);
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
@@ -1217,9 +1221,6 @@ serve(async (req) => {
         /* non-blocking */
       }
     }
-
-    // ═══ VERSAO DO AGENTE (metrica por versao no canary) ═══
-    const agentVersion = await agentVersionOf(supabase, agent_id);
 
     // ═══ GUARDRAILS ═══
     const gr = await checkGuardrails(supabase, agent_id, userMessage);
