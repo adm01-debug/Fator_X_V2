@@ -9,7 +9,7 @@
  * essas condições, ignora silenciosamente. Também aceita `X-Router-Token`
  * quando `WHATSAPP_ROUTER_TOKEN` estiver configurada (defense-in-depth).
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { handleCorsPreflight, getCorsHeaders } from '../_shared/cors.ts';
 import { constantTimeEqual } from '../_shared/security.ts';
 import { repairAlternation, type ChatTurn } from '../_shared/alternation.ts';

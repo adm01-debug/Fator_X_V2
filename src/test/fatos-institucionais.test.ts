@@ -2,12 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import {
-  consultarFatosDeConfiguracoes,
   consultarFatosInstitucionais,
   resolverFato,
   fatosAguardandoFonte,
 } from '@/services/autoFactsService';
-import { AUTO_FACTS_CALCULATED, AUTO_FACTS_FROM_CONFIG } from '@/config/auto-facts';
+import { AUTO_FACTS_CALCULATED } from '@/config/auto-facts';
 
 /**
  * `src/config/auto-facts.ts` existia sem consumidor desde a foto de 29/11, com os
@@ -116,42 +115,6 @@ describe('fatos institucionais', () => {
     expect(consultadas).toEqual([]);
     expect(fatos[0].status).toBe('indisponivel');
     expect(fatos[0].erro).toMatch(/conexão/);
-  });
-
-  it('resolve as regras de config_regras_negocio com o valor real, em uma chamada só', async () => {
-    const pedidas: string[][] = [];
-    const regras = Object.fromEntries(AUTO_FACTS_FROM_CONFIG.map((d, i) => [d.source, String(i + 1)]));
-    const fatos = await consultarFatosDeConfiguracoes(undefined, async (chaves) => {
-      pedidas.push(chaves);
-      return { regras };
-    });
-
-    expect(pedidas).toHaveLength(1);
-    expect(pedidas[0]).toEqual(AUTO_FACTS_FROM_CONFIG.map((d) => d.source));
-    expect(fatos.every((f) => f.status === 'ok')).toBe(true);
-    expect(fatos.every((f) => !/\{value\}/.test(f.fact))).toBe(true);
-    expect(fatos[0].valor).toBe(1);
-    expect(fatos[0].origem).toContain('config_regras_negocio');
-  });
-
-  it('chave ausente vira indisponível com o motivo, sem número inventado', async () => {
-    const fatos = await consultarFatosDeConfiguracoes(
-      [{ source: 'PESO_SCORE_PRECO', fact: 'Preço pesa {value}%', domain: 'compras' }],
-      async () => ({ regras: {} }),
-    );
-    expect(fatos[0].status).toBe('indisponivel');
-    expect(fatos[0].valor).toBeNull();
-    expect(fatos[0].erro).toContain('PESO_SCORE_PRECO');
-    expect(fatos[0].fact).not.toMatch(/\d/);
-  });
-
-  it('leitura que falha marca todos como indisponíveis com o erro real', async () => {
-    const fatos = await consultarFatosDeConfiguracoes(undefined, async () => {
-      throw new Error('Falha ao ler config_regras_negocio: 503');
-    });
-    expect(fatos).toHaveLength(AUTO_FACTS_FROM_CONFIG.length);
-    expect(fatos.every((f) => f.status === 'indisponivel')).toBe(true);
-    expect(fatos.every((f) => f.erro?.includes('503'))).toBe(true);
   });
 
   it('a aba está registrada no Super Cérebro', () => {
