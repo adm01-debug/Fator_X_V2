@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8861d488da` · branch `main` · 2026-12-15 05:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8657f66d34` · branch `main` · 2026-12-15 05:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1494,6 +1494,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | SimStatus | pass \| gap | `src/lib/skills/skillsSimulation.ts` |
 | CalibrationScale | dominio \| plataforma | `src/lib/skills/thresholdCalibration.ts` |
 | CalibrationTimelineFilter | all \| overridden | `src/lib/skills/thresholdCalibration.ts` |
+| FailureMode | error \| critical \| latency \| tool | `src/lib/slo/failureModes.ts` |
 | SLOStatus | healthy \| warning \| breached | `src/lib/slo/sloTargets.ts` |
 | MappedTraceStatus | success \| error \| running \| unknown | `src/lib/tracing/traceEventMapper.ts` |
 | SpanKind | llm \| tool \| rag \| guardrail \| memory \| agent \| workflow \| http \| db \| custom | `src/lib/tracing/tracingTypes.ts` |
@@ -4175,7 +4176,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4080 testes em 383 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4086 testes em 384 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4427,6 +4428,7 @@ _nenhum item encontrado_
 | `src/test/skill-classifier-parity.test.ts` | 6 | paridade classificador app ↔ harvester (Deno) · os léxicos das duas implementações são idênticos, departamento a departamento · as stopwords de plataforma são idênticas · a procedência gravada no staging reflete o tier que produziu o rótulo … |
 | `src/test/skill-describe-llm-orcamento.test.ts` | 6 | skill-describe-llm — orçamento antes da chamada paga · confere o orçamento do workspace com check_budget · recusa com 402 quando o orçamento está estourado · a conferência vem antes da chamada paga … |
 | `src/test/slack-dispatch-trigger-envia-segredo.test.ts` | 6 | etapa 073 — trigger de alerta fala com a porta de máquina · envia o segredo no header x-slack-dispatch-secret · não embute mais a chave anon no corpo da função · lê URL e segredo do vault, não de literal … |
+| `src/test/slo-failure-modes.test.ts` | 6 | modo de falha  · conta apenas buckets com falha de ferramenta · dispara quando o bucket tem tool_errors > 0 · nao dispara sem falha de ferramenta, mesmo com erro comum … |
 | `src/test/sugestao-ferramenta-real.test.tsx` | 6 | ToolSuggestions consulta a IA de verdade · mostra só o que a edge devolveu e informa as ferramentas existentes · lista vazia é resposta legítima, não vira ferramenta inventada · falha da edge aparece na tela em vez de sumir … |
 | `src/test/template-link-coverage.test.ts` | 6 | cobertura de vínculos template ↔ skill · gera ao menos um vínculo para todo template · nunca ultrapassa o teto de vínculos nem repete skills · é determinístico entre execuções … |
 | `src/test/template-skill-links.test.ts` | 6 | template ↔ skill links · vincula todos os templates a pelo menos uma skill · produz apenas vínculos fortes com o catálogo curado · nunca marca coletâneas como vínculo forte … |
@@ -4478,8 +4480,7 @@ _nenhum item encontrado_
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
 | `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
-| `src/test/workflow-nodes.test.ts` | 5 | Workflow Node Types · has 18 node types (12 original + 6 automation) · all node types have defaults · categories cover all nodes … |
-| … +83 linhas — lista completa em `context.json` | | |
+| … +84 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -17,11 +17,11 @@
   ],
   "servicos_logica": [
    "src/services (177)",
-   "src/lib (98)",
+   "src/lib (99)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (367)",
+   "co-localizado (*.test) (368)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)",
    "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)",
    "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)",
    "feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)",
-   "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)",
-   "docs(qa): fecha a varredura de docs com medicao mecanica (#486)"
+   "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

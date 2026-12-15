@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8861d488dad364a48005798ef4432588023e1a71",
+  "commit": "8657f66d344bf88eafa1b41fdb910cc320d55beb",
   "branch": "main",
-  "data_commit": "2026-12-15T04:57:33Z",
+  "data_commit": "2026-12-15T05:53:06Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8657f66",
+    "data": "2026-12-15",
+    "assunto": "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)"
+   },
    {
     "sha": "8861d48",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "78170f2",
     "data": "2026-12-12",
     "assunto": "fix(db): criar as 11 colunas de vulnerability_findings que so existiam em producao (#463)"
-   },
-   {
-    "sha": "57276c3",
-    "data": "2026-12-12",
-    "assunto": "chore(docs): registrar reconciliacao dos 166 findings do Dependabot (#462)"
    }
   ],
-  "arquivos_mudados_7d": 163,
+  "arquivos_mudados_7d": 166,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2381,
-  "arquivos_codigo": 1685,
-  "linhas_codigo": 365145,
+  "arquivos_total": 2383,
+  "arquivos_codigo": 1687,
+  "linhas_codigo": 365258,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 420,
   "cron_jobs": 43,
-  "testes": 428,
+  "testes": 429,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 177
@@ -547,8 +547,8 @@
    "linhas": 18524
   },
   "src/lib": {
-   "arquivos": 101,
-   "linhas": 17600
+   "arquivos": 102,
+   "linhas": 17699
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -556,7 +556,7 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 56290
+   "linhas": 56242
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -571,8 +571,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 360,
-   "linhas": 45747
+   "arquivos": 361,
+   "linhas": 45809
   },
   "src/tests": {
    "arquivos": 2,
@@ -622,7 +622,7 @@
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
-   "linhas": 2813
+   "linhas": 2765
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

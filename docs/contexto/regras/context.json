@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8861d488dad364a48005798ef4432588023e1a71",
+  "sha": "8657f66d344bf88eafa1b41fdb910cc320d55beb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 05:25 UTC",
-  "files_total": 2387,
-  "code_files": 2107,
-  "code_lines": 413518
+  "generated_at": "2026-12-15 05:56 UTC",
+  "files_total": 2389,
+  "code_files": 2109,
+  "code_lines": 413631
  },
  "version": "1.3.2",
- "facts_hash": "937a86fd7a12903a",
+ "facts_hash": "af53062a0b38cbee",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 836,
+   ".ts": 838,
    ".tsx": 754,
    ".sql": 423,
    ".mjs": 82,
@@ -60510,7 +60510,7 @@
     "rpc_transitive": [
      "get_slo_summary"
     ],
-    "deps_count": 31
+    "deps_count": 32
    },
    {
     "path": "",
@@ -66876,8 +66876,8 @@
   },
   {
    "module": "src/lib",
-   "files": 101,
-   "lines": 17600,
+   "files": 102,
+   "lines": 17699,
    "tables": [
     "agents",
     "documents",
@@ -67042,13 +67042,13 @@
     "src/lib/skills/skillsSimulation.ts",
     "src/lib/skills/thresholdCalibration.ts",
     "src/lib/slo/exportDrilldownPdf.ts",
-    "src/lib/slo/sloService.ts"
+    "src/lib/slo/failureModes.ts"
    ]
   },
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 56290,
+   "lines": 56242,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67628,8 +67628,8 @@
   },
   {
    "module": "src/test",
-   "files": 360,
-   "lines": 45747,
+   "files": 361,
+   "lines": 45809,
    "tables": [
     "chunks",
     "documents",
@@ -76341,6 +76341,11 @@
     "file": "src/lib/skills/thresholdCalibration.ts",
     "name": "CalibrationTimelineFilter",
     "values": "all | overridden"
+   },
+   {
+    "file": "src/lib/slo/failureModes.ts",
+    "name": "FailureMode",
+    "values": "error | critical | latency | tool"
    },
    {
     "file": "src/lib/slo/sloTargets.ts",
@@ -125452,6 +125457,30 @@
    {
     "file": "src/test/slack-upsert-chave-natural.test.ts",
     "name": "o erro da gravação continua propagando para o toast"
+   },
+   {
+    "file": "src/test/slo-failure-modes.test.ts",
+    "name": "modo de falha "
+   },
+   {
+    "file": "src/test/slo-failure-modes.test.ts",
+    "name": "conta apenas buckets com falha de ferramenta"
+   },
+   {
+    "file": "src/test/slo-failure-modes.test.ts",
+    "name": "dispara quando o bucket tem tool_errors > 0"
+   },
+   {
+    "file": "src/test/slo-failure-modes.test.ts",
+    "name": "nao dispara sem falha de ferramenta, mesmo com erro comum"
+   },
+   {
+    "file": "src/test/slo-failure-modes.test.ts",
+    "name": "tolera RPC antigo sem o campo tool_errors"
+   },
+   {
+    "file": "src/test/slo-failure-modes.test.ts",
+    "name": "respeita o filtro ativo quando os modos sao combinados"
    },
    {
     "file": "src/test/span-tree-view.test.tsx",
@@ -179232,6 +179261,23 @@
    ],
    "doc": "exportDrilldownPdf — Generates a shareable PDF report of the SLO drill-down (top 3 contributors per KPI) with absolute deep-links back into the app. Pure client-side via jsPDF. No autoTable plugin needed — we render rows by hand to keep the bundle lean and the layout precise."
   },
+  "src/lib/slo/failureModes.ts": {
+   "path": "src/lib/slo/failureModes.ts",
+   "lines": 99,
+   "exports": [
+    "type FailureMode",
+    "const ALL_FAILURE_MODES",
+    "const FAILURE_MODE_META",
+    "function classifyBucket",
+    "function countByMode"
+   ],
+   "enums": [
+    {
+     "name": "FailureMode",
+     "values": "error | critical | latency | tool"
+    }
+   ]
+  },
   "src/lib/slo/sloService.ts": {
    "path": "src/lib/slo/sloService.ts",
    "lines": 63,
@@ -183440,7 +183486,7 @@
   },
   "src/pages/SLODashboard.tsx": {
    "path": "src/pages/SLODashboard.tsx",
-   "lines": 2813,
+   "lines": 2765,
    "exports": [
     "function SLODashboard"
    ],
@@ -203150,6 +203196,20 @@
     "o erro da gravação continua propagando para o toast"
    ]
   },
+  "src/test/slo-failure-modes.test.ts": {
+   "path": "src/test/slo-failure-modes.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "doc": "Guarda do filtro \"Falhas de ferramenta\" do SLO Dashboard. O botão ficou desabilitado por meses (\"Tool failures (em breve)\") porque se acreditava que o RPC não separava erros de ferramenta. Ele separa: cada ponto da série já traz `tool_errors`. Este teste prende o comportamento agora que o modo é rea …",
+   "tests": [
+    "modo de falha ",
+    "conta apenas buckets com falha de ferramenta",
+    "dispara quando o bucket tem tool_errors > 0",
+    "nao dispara sem falha de ferramenta, mesmo com erro comum",
+    "tolera RPC antigo sem o campo tool_errors",
+    "respeita o filtro ativo quando os modos sao combinados"
+   ]
+  },
   "src/test/span-tree-view.test.tsx": {
    "path": "src/test/span-tree-view.test.tsx",
    "lines": 99,
@@ -216898,10 +216958,21 @@
   }
  },
  "git": {
-  "sha": "8861d488dad364a48005798ef4432588023e1a71",
+  "sha": "8657f66d344bf88eafa1b41fdb910cc320d55beb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "8657f66",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)",
+    "files": [
+     "src/lib/slo/failureModes.ts",
+     "src/pages/SLODashboard.tsx",
+     "src/test/slo-failure-modes.test.ts"
+    ]
+   },
    {
     "sha": "8861d48",
     "date": "2026-12-15",
@@ -217238,16 +217309,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "9d4f2a3",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "docs: corrigir versao do Vite nas referencias de stack (5 -> 8/Rolldown) (#457)",
-    "files": [
-     "docs/AUDITORIA_NEXUS_10-10.md",
-     "docs/FUNCIONALIDADES-SISTEMA-COMPLETO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -217308,6 +217369,18 @@
     2
    ],
    [
+    "src/lib/slo/failureModes.ts",
+    1
+   ],
+   [
+    "src/pages/SLODashboard.tsx",
+    1
+   ],
+   [
+    "src/test/slo-failure-modes.test.ts",
+    1
+   ],
+   [
     "docs/auditoria-2026-12-14/00-RESUMO.md",
     1
    ],
@@ -217317,18 +217390,6 @@
    ],
    [
     "docs/auditoria-2026-12-14/detalhe/A2.md",
-    1
-   ],
-   [
-    "docs/auditoria-2026-12-14/detalhe/A3.md",
-    1
-   ],
-   [
-    "docs/auditoria-2026-12-14/detalhe/A4.md",
-    1
-   ],
-   [
-    "docs/auditoria-2026-12-14/detalhe/B1.md",
     1
    ]
   ]

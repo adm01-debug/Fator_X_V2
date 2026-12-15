@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 310,
+ "total": 311,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
-  "lib": 98,
+  "lib": 99,
   "python": 3,
   "services": 177,
   "stores": 12
@@ -3097,6 +3097,33 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/slo/failureModes.ts",
+   "camada": "lib",
+   "exports": [
+    "ALL_FAILURE_MODES",
+    "FAILURE_MODE_META",
+    "FailureMode",
+    "classifyBucket",
+    "countByMode"
+   ],
+   "export_default": null,
+   "linhas": 99,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/slo/sloService.ts",
    "camada": "lib",
    "exports": [
@@ -3117,12 +3144,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "hooks",
+    "lib/slo",
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -3149,12 +3177,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "hooks",
+    "lib/slo",
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

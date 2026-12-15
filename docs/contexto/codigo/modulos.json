@@ -5723,9 +5723,9 @@
   },
   {
    "modulo": "lib/slo",
-   "arquivos": 4,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 610,
+   "linhas": 709,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5948,7 +5948,7 @@
    "modulo": "pages",
    "arquivos": 139,
    "testes": 0,
-   "linhas": 56290,
+   "linhas": 56242,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -7923,7 +7923,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 360,
+   "testes": 361,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 428,
+ "total": 429,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 411
+  "unit": 412
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 367
+   "arquivos": 368
   },
   {
    "padrao": "outro",
@@ -3202,6 +3202,17 @@
    "casos": 8
   },
   {
+   "arquivo": "src/test/slo-failure-modes.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/lib/slo/failureModes.ts",
+    "src/lib/slo/sloService.ts",
+    "src/lib/slo/sloTargets.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/span-tree-view.test.tsx",
    "tipo": "unit",
    "linhas": 99,
@@ -4050,6 +4061,9 @@
   "src/lib/skills/queueFailureSummary.ts": 1,
   "src/lib/skills/skillDemand.ts": 8,
   "src/lib/skills/thresholdCalibration.ts": 9,
+  "src/lib/slo/failureModes.ts": 1,
+  "src/lib/slo/sloService.ts": 1,
+  "src/lib/slo/sloTargets.ts": 1,
   "src/lib/sourceIdsSync.ts": 1,
   "src/lib/supabaseExtended.ts": 1,
   "src/lib/templateEngine.ts": 1,

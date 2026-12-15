@@ -9938,7 +9938,7 @@
     "SLODashboard"
    ],
    "export_default": "SLODashboard",
-   "linhas": 2813,
+   "linhas": 2765,
    "dominio": "pages",
    "hooks_locais": [
     "useDrilldownAuditLog"

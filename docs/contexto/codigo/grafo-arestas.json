@@ -4304,6 +4304,10 @@
    "src/services/skillbookAuditService.ts",
    "src/services/skillsRegistryService.ts"
   ],
+  "src/lib/slo/failureModes.ts": [
+   "src/lib/slo/sloService.ts",
+   "src/lib/slo/sloTargets.ts"
+  ],
   "src/lib/slo/sloService.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -5815,6 +5819,7 @@
    "src/components/ui/skeleton.tsx",
    "src/lib/logger.ts",
    "src/lib/slo/exportDrilldownPdf.ts",
+   "src/lib/slo/failureModes.ts",
    "src/lib/slo/sloService.ts",
    "src/lib/slo/sloTargets.ts",
    "src/lib/slo/useDrilldownAuditLog.ts"
