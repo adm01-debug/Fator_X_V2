@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c",
+  "sha": "45c760a6619586aeb1e4b17f62ef48f8a813482a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-14 21:25 UTC",
-  "files_total": 2361,
-  "code_files": 2105,
-  "code_lines": 413061
+  "generated_at": "2026-12-15 00:43 UTC",
+  "files_total": 2362,
+  "code_files": 2106,
+  "code_lines": 413193
  },
  "version": "1.3.2",
- "facts_hash": "ab2e95d25d99c63e",
+ "facts_hash": "e8dadc1bee057a12",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 835,
+   ".ts": 836,
    ".tsx": 754,
    ".sql": 422,
    ".mjs": 82,
@@ -59376,7 +59376,7 @@
      "record_auth_attempt",
      "registrar_evento_seguranca"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "",
@@ -66331,7 +66331,7 @@
   {
    "module": "src/components",
    "files": 557,
-   "lines": 108071,
+   "lines": 108104,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66823,8 +66823,8 @@
   },
   {
    "module": "src/lib",
-   "files": 100,
-   "lines": 17570,
+   "files": 101,
+   "lines": 17600,
    "tables": [
     "agents",
     "documents",
@@ -66958,6 +66958,7 @@
     "src/lib/tracing.ts",
     "src/lib/utils.ts",
     "src/lib/webVitals.ts",
+    "src/lib/whatsappTarget.ts",
     "src/lib/wikilink.ts",
     "src/lib/__tests__/citationValidation.test.ts",
     "src/lib/ag-ui/index.ts",
@@ -66988,8 +66989,7 @@
     "src/lib/skills/skillsSimulation.ts",
     "src/lib/skills/thresholdCalibration.ts",
     "src/lib/slo/exportDrilldownPdf.ts",
-    "src/lib/slo/sloService.ts",
-    "src/lib/slo/sloTargets.ts"
+    "src/lib/slo/sloService.ts"
    ]
   },
   {
@@ -67185,7 +67185,7 @@
   {
    "module": "src/services",
    "files": 178,
-   "lines": 36127,
+   "lines": 36146,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67576,7 +67576,7 @@
   {
    "module": "src/test",
    "files": 360,
-   "lines": 45723,
+   "lines": 45747,
    "tables": [
     "chunks",
     "documents",
@@ -67772,7 +67772,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37641,
+   "lines": 37667,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -75447,9 +75447,21 @@
    },
    {
     "file": "supabase/functions/whatsapp-outbound/index.ts",
+    "name": "WhatsAppTargetSchema",
+    "kind": "string",
+    "body": "",
+    "refines": [
+     "Destino invalido: use +5511999999999 ou <id>@g.us"
+    ],
+    "chain": [
+     "refine"
+    ]
+   },
+   {
+    "file": "supabase/functions/whatsapp-outbound/index.ts",
     "name": "BodySchema",
     "kind": "object",
-    "body": "{ to: z.string().min(1).max(32), text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }",
+    "body": "{ to: WhatsAppTargetSchema, text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -76106,6 +76118,11 @@
     "file": "src/lib/searchDsl.ts",
     "name": "Comparator",
     "values": "= | != | > | >= | < | <="
+   },
+   {
+    "file": "src/lib/whatsappTarget.ts",
+    "name": "WhatsAppTargetKind",
+    "values": "direct | group"
    },
    {
     "file": "src/lib/wikilink.ts",
@@ -78053,6 +78070,10 @@
    {
     "file": "src/components/deployments/WhatsAppSendDialog.tsx",
     "msg": "Erro: ${e instanceof Error ? e.message : "
+   },
+   {
+    "file": "src/components/deployments/WhatsAppSendDialog.tsx",
+    "msg": "Erro: ${result.error ?? "
    },
    {
     "file": "src/components/dialogs/CreateEvaluationDialog.tsx",
@@ -81663,6 +81684,10 @@
     "text": "de tipagem jamais deve decidir em qual banco a query cai."
    },
    {
+    "file": "src/lib/whatsappTarget.ts",
+    "text": "que aceita telefone e JID e e a autoridade unica de validacao do formato."
+   },
+   {
     "file": "src/lib/wikilink.ts",
     "text": "* Substitui `[[…]]` por HTML/Markdown clicável. `resolve(label,type)` deve"
    },
@@ -82581,6 +82606,10 @@
    {
     "file": "src/services/whatsappOutboundService.ts",
     "text": "- O service apenas autentica (JWT do usuário), envia o destino/conteúdo"
+   },
+   {
+    "file": "src/services/whatsappOutboundService.ts",
+    "text": "A validacao do destino e da edge (autoridade unica). Aqui so classificamos"
    },
    {
     "file": "src/services/workflowsService.ts",
@@ -127208,6 +127237,18 @@
     "name": "returns ok:false on edge invocation transport error"
    },
    {
+    "file": "src/test/whatsapp-outbound.test.ts",
+    "name": "destino de mensagem — contato x grupo de trabalho"
+   },
+   {
+    "file": "src/test/whatsapp-outbound.test.ts",
+    "name": "classifica telefone e JID de grupo do Zapp"
+   },
+   {
+    "file": "src/test/whatsapp-outbound.test.ts",
+    "name": "envia ao grupo de trabalho passando o JID cru para a edge"
+   },
+   {
     "file": "src/test/whatsapp-webhook.test.ts",
     "name": "whatsappWebhookService — catálogo"
    },
@@ -128684,6 +128725,10 @@
     "call": "sendWhatsAppMessage"
    },
    {
+    "file": "src/components/deployments/WhatsAppSendDialog.tsx",
+    "call": "sendWhatsAppToGroup"
+   },
+   {
     "file": "src/components/metrics/EmbeddingCoverageCard.tsx",
     "call": "invoke("
    },
@@ -129054,6 +129099,10 @@
    {
     "file": "src/services/whatsappOutboundService.ts",
     "call": "sendWhatsAppTemplate"
+   },
+   {
+    "file": "src/services/whatsappOutboundService.ts",
+    "call": "sendWhatsAppToGroup"
    },
    {
     "file": "src/services/workflowsService.ts",
@@ -169043,19 +169092,21 @@
   },
   "src/components/deployments/WhatsAppSendDialog.tsx": {
    "path": "src/components/deployments/WhatsAppSendDialog.tsx",
-   "lines": 116,
+   "lines": 149,
    "exports": [
     "function WhatsAppSendDialog"
    ],
    "errors": [
-    "Erro: ${e instanceof Error ? e.message : "
+    "Erro: ${e instanceof Error ? e.message : ",
+    "Erro: ${result.error ?? "
    ],
    "doc": "WhatsAppSendDialog — Send outbound WhatsApp messages from deployments. Uses whatsappOutboundService for multi-provider support.",
    "temporal": [
     "setTimeout(() => { setSent(false); setPhone(''); setText(''); setOpen(false); }, 1500);"
    ],
    "side_effects": [
-    "sendWhatsAppMessage"
+    "sendWhatsAppMessage",
+    "sendWhatsAppToGroup"
    ]
   },
   "src/components/dialogs/CreateEvaluationDialog.tsx": {
@@ -177689,6 +177740,25 @@
      "kind": "escreve"
     }
    ]
+  },
+  "src/lib/whatsappTarget.ts": {
+   "path": "src/lib/whatsappTarget.ts",
+   "lines": 30,
+   "exports": [
+    "type WhatsAppTargetKind",
+    "function isGroupJid",
+    "function classifyWhatsAppTarget"
+   ],
+   "enums": [
+    {
+     "name": "WhatsAppTargetKind",
+     "values": "direct | group"
+    }
+   ],
+   "rule_comments": [
+    "que aceita telefone e JID e e a autoridade unica de validacao do formato."
+   ],
+   "doc": "Destino de mensagem WhatsApp (Zapp Web V2). Contato = telefone (E.164 sem formatacao) ou JID direto. Grupo de trabalho = JID de grupo do Zapp: `<id>@g.us`. O destinatario vai cru para a edge `whatsapp-outbound` (provider Evolution), que aceita telefone e JID e e a autoridade unica de validacao do fo …"
   },
   "src/lib/wikilink.ts": {
    "path": "src/lib/wikilink.ts",
@@ -195369,7 +195439,7 @@
   },
   "src/services/whatsappOutboundService.ts": {
    "path": "src/services/whatsappOutboundService.ts",
-   "lines": 125,
+   "lines": 144,
    "exports": [
     "type WhatsAppProvider",
     "interface WhatsAppMessageInput",
@@ -195377,6 +195447,7 @@
     "function sendWhatsAppMessage",
     "function sendWhatsAppImage",
     "function sendWhatsAppDocument",
+    "function sendWhatsAppToGroup",
     "function sendWhatsAppTemplate"
    ],
    "invokes": [
@@ -195389,14 +195460,16 @@
     }
    ],
    "rule_comments": [
-    "- O service apenas autentica (JWT do usuário), envia o destino/conteúdo"
+    "- O service apenas autentica (JWT do usuário), envia o destino/conteúdo",
+    "A validacao do destino e da edge (autoridade unica). Aqui so classificamos"
    ],
    "side_effects": [
     "invoke(",
     "sendWhatsAppDocument",
     "sendWhatsAppImage",
     "sendWhatsAppMessage",
-    "sendWhatsAppTemplate"
+    "sendWhatsAppTemplate",
+    "sendWhatsAppToGroup"
    ]
   },
   "src/services/whatsappWebhookService.ts": {
@@ -203877,7 +203950,7 @@
   },
   "src/test/whatsapp-outbound.test.ts": {
    "path": "src/test/whatsapp-outbound.test.ts",
-   "lines": 123,
+   "lines": 147,
    "is_test": true,
    "doc": "whatsappOutboundService tests (sprint #4 + Int-004) Tests the public sendMessage entry point. Since Int-004 the service delegates to the `whatsapp-outbound` edge function (server-side), so these tests mock supabase.functions.invoke and verify request shaping and result mapping — the provider dispatc …",
    "tests": [
@@ -203887,13 +203960,17 @@
     "sends a document message",
     "sends a template message with positional params",
     "returns ok:false result from the edge on provider error",
-    "returns ok:false on edge invocation transport error"
+    "returns ok:false on edge invocation transport error",
+    "destino de mensagem — contato x grupo de trabalho",
+    "classifica telefone e JID de grupo do Zapp",
+    "envia ao grupo de trabalho passando o JID cru para a edge"
    ],
    "side_effects": [
     "sendWhatsAppDocument",
     "sendWhatsAppImage",
     "sendWhatsAppMessage",
-    "sendWhatsAppTemplate"
+    "sendWhatsAppTemplate",
+    "sendWhatsAppToGroup"
    ]
   },
   "src/test/whatsapp-webhook.test.ts": {
@@ -213447,7 +213524,7 @@
   },
   "supabase/functions/whatsapp-outbound/index.ts": {
    "path": "supabase/functions/whatsapp-outbound/index.ts",
-   "lines": 351,
+   "lines": 377,
    "exports": [
     "type WhatsAppProvider"
    ],
@@ -213481,9 +213558,20 @@
    ],
    "zod": [
     {
+     "name": "WhatsAppTargetSchema",
+     "kind": "string",
+     "body": "",
+     "refines": [
+      "Destino invalido: use +5511999999999 ou <id>@g.us"
+     ],
+     "chain": [
+      "refine"
+     ]
+    },
+    {
      "name": "BodySchema",
      "kind": "object",
-     "body": "{ to: z.string().min(1).max(32), text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }",
+     "body": "{ to: WhatsAppTargetSchema, text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }",
      "refines": [],
      "chain": []
     }
@@ -216699,10 +216787,33 @@
   }
  },
  "git": {
-  "sha": "d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c",
+  "sha": "45c760a6619586aeb1e4b17f62ef48f8a813482a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "45c760a",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)",
+    "files": [
+     "src/components/deployments/WhatsAppSendDialog.tsx",
+     "src/lib/whatsappTarget.ts",
+     "src/services/whatsappOutboundService.ts",
+     "src/test/whatsapp-outbound.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/whatsapp-outbound/index.ts"
+    ]
+   },
+   {
+    "sha": "1f26b52",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "d9b4e57",
     "date": "2026-12-14",
@@ -217015,31 +217126,12 @@
      ".github/workflows/codeql.yml",
      ".github/workflows/release-drafter.yml"
     ]
-   },
-   {
-    "sha": "598caad",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix: remover classe Tailwind dinamica em BillingModule (bloqueava vite 8)",
-    "files": [
-     "src/components/agent-builder/modules/BillingModule.tsx"
-    ]
-   },
-   {
-    "sha": "e27b83e",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(cost,alerts): para de cortar lista sem avisar em CostOptimizerPage e AgentAlertsPage (#453)",
-    "files": [
-     "src/pages/AgentAlertsPage.tsx",
-     "src/pages/CostOptimizerPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    4
+    5
    ],
    [
     "docs/AUDITORIA-BACKEND-SENIOR.md",
@@ -217102,19 +217194,19 @@
     2
    ],
    [
-    "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
+    "src/components/deployments/WhatsAppSendDialog.tsx",
     1
    ],
    [
-    "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+    "src/lib/whatsappTarget.ts",
     1
    ],
    [
-    "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
+    "src/services/whatsappOutboundService.ts",
     1
    ],
    [
-    "src/components/agent-builder/modules/ObservabilityModule.tsx",
+    "src/test/whatsapp-outbound.test.ts",
     1
    ]
   ]

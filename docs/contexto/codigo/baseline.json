@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d9b4e579c201b3bb06413b4a1bbc2def6d42ce7c",
+  "commit": "45c760a6619586aeb1e4b17f62ef48f8a813482a",
   "branch": "main",
-  "data_commit": "2026-12-14T21:12:04Z",
+  "data_commit": "2026-12-15T00:37:43Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "45c760a",
+    "data": "2026-12-15",
+    "assunto": "feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)"
+   },
+   {
+    "sha": "1f26b52",
+    "data": "2026-12-14",
+    "assunto": "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)"
+   },
    {
     "sha": "d9b4e57",
     "data": "2026-12-14",
@@ -121,19 +131,9 @@
     "sha": "c76827e",
     "data": "2026-12-12",
     "assunto": "infra(ci): guards.yml dispara em markdown da raiz e no push alinhado ao PR (#461)"
-   },
-   {
-    "sha": "969f7bb",
-    "data": "2026-12-12",
-    "assunto": "chore(docs): corrigir thresholds de cobertura obsoletos (#460)"
-   },
-   {
-    "sha": "41cd0af",
-    "data": "2026-12-12",
-    "assunto": "chore(deps): fechar os 2 alertas Dependabot restantes (glob/rimraf e postcss-selector-parser) (#458)"
    }
   ],
-  "arquivos_mudados_7d": 133,
+  "arquivos_mudados_7d": 138,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 54
+    "mudancas": 55
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -192,29 +192,29 @@
     "mudancas": 23
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/components/knowledge",
     "mudancas": 21
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 54
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 55
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 20
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 19
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 17
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 16
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "arquivo": "package.json",
     "mudancas": 16
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 283
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 18
+    "commits": 16
    },
    {
     "autor": "github-actions[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2355,
-  "arquivos_codigo": 1684,
-  "linhas_codigo": 365013,
+  "arquivos_total": 2356,
+  "arquivos_codigo": 1685,
+  "linhas_codigo": 365145,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -520,7 +520,7 @@
   },
   "src/components": {
    "arquivos": 557,
-   "linhas": 108071
+   "linhas": 108104
   },
   "src/config": {
    "arquivos": 10,
@@ -547,8 +547,8 @@
    "linhas": 18524
   },
   "src/lib": {
-   "arquivos": 100,
-   "linhas": 17570
+   "arquivos": 101,
+   "linhas": 17600
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -564,7 +564,7 @@
   },
   "src/services": {
    "arquivos": 178,
-   "linhas": 36127
+   "linhas": 36146
   },
   "src/stores": {
    "arquivos": 12,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 360,
-   "linhas": 45723
+   "linhas": 45747
   },
   "src/tests": {
    "arquivos": 2,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37641
+   "linhas": 37667
   },
   "tailwind.config.ts": {
    "arquivos": 1,

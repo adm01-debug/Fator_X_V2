@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d9b4e579c2` · branch `main` · 2026-12-14 21:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45c760a661` · branch `main` · 2026-12-15 00:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1453,6 +1453,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | SynthesisModel | claude-sonnet-4-6 \| claude-opus-4-8 \| gpt-5-large \| gemini-2-5-pro | `src/lib/researchConfig.ts` |
 | Language | pt \| en \| es | `src/lib/researchConfig.ts` |
 | Comparator | = \| != \| > \| >= \| < \| <= | `src/lib/searchDsl.ts` |
+| WhatsAppTargetKind | direct \| group | `src/lib/whatsappTarget.ts` |
 | WikilinkTargetType | note \| document \| entity \| tag | `src/lib/wikilink.ts` |
 | MemoryTier | core \| active \| warm \| cold \| archive | `src/lib/memory/tiers.ts` |
 | LicenseFilter | all \| native \| permissive \| copyleft \| unlicensed | `src/lib/skills/attribution.ts` |
@@ -2272,9 +2273,14 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { audio_base64: z.string().min(1).max(14_000_000, 'audio too large (max ~10MB)'), mime_type: z.string().min(3).max(64).default('audio/webm'), session_id: z.string().uuid().optional(), }
   ```
+- **WhatsAppTargetSchema** (`supabase/functions/whatsapp-outbound/index.ts`, z.string, encadeia refine):
+  ```ts
+  
+  ```
+  - Regras cruzadas (refine): “Destino invalido: use +5511999999999 ou <id>@g.us”
 - **BodySchema** (`supabase/functions/whatsapp-outbound/index.ts`, z.object):
   ```ts
-  { to: z.string().min(1).max(32), text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }
+  { to: WhatsAppTargetSchema, text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }
   ```
 - **BodySchema** (`supabase/functions/whatsapp-router/index.ts`, z.object):
   ```ts
@@ -4047,6 +4053,7 @@ _nenhum item encontrado_
 | Informe o agent_id | `src/components/deployments/WebWidgetPanel.tsx` |
 | agent_id e mensagem são obrigatórios | `src/components/deployments/WebWidgetPanel.tsx` |
 | Erro: ${e instanceof Error ? e.message :  | `src/components/deployments/WhatsAppSendDialog.tsx` |
+| Erro: ${result.error ??  | `src/components/deployments/WhatsAppSendDialog.tsx` |
 | Avaliação criada mas execução falhou: ${runErr instanceof Error ? runErr.message :  | `src/components/dialogs/CreateEvaluationDialog.tsx` |
 | Avaliação criada mas judge falhou: ${judgeErr instanceof Error ? judgeErr.message :  | `src/components/dialogs/CreateEvaluationDialog.tsx` |
 | Não autenticado | `src/components/dialogs/CreatePromptDialog.tsx` |
@@ -4121,8 +4128,7 @@ _nenhum item encontrado_
 | Não foi possível descartar | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| Falha ao hidratar: ${(e as Error).message} | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +618 linhas — lista completa em `context.json` | |
+| … +619 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4162,7 +4168,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4077 testes em 383 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4080 testes em 383 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4297,6 +4303,7 @@ _nenhum item encontrado_
 | `src/test/notebooks-service.test.ts` | 10 | família notebook · notebooksService.listNotebooks · lança quando a contagem de documentos falha, em vez de mostrar  · notebooksService.createNotebook … |
 | `src/test/rate-limit-compartilhado.test.ts` | 10 | check_rate_limit_shared · conta e registra na mesma instrução · é SECURITY DEFINER com search_path fixo e não aberta a anon · a tabela tem RLS e limpeza por idade … |
 | `src/test/skill-departments-parity.test.ts` | 10 | paridade taxonomia frontend x espelho Deno · o espelho declara exatamente os mesmos departamentos · o espelho do classificador LLM lista os mesmos departamentos, na mesma ordem · todo departamento tem uma dica semântica no prompt do classificador … |
+| `src/test/whatsapp-outbound.test.ts` | 10 | whatsappOutboundService — sendWhatsAppMessage · delegates to the whatsapp-outbound edge and returns its result · sends an image message with caption · sends a document message … |
 | `supabase/functions/rag-embed-v2/index.test.ts` | 10 | dimensão canônica espelha as colunas vector(1536) · hashEmbed devolve exatamente a dimensão pedida · hashEmbed é determinístico e normalizado em L2 · hashEmbed nunca produz NaN/Infinity … |
 | `e2e/agent-builder.spec.ts` | 9 | Agent Builder (unauthenticated) · redirects to auth when not logged in · Landing Page · renders the landing page … |
 | `e2e/auth.spec.ts` | 9 | Auth Page · has no critical/serious a11y violations on initial render · renders login form with all required elements · shows validation errors for empty fields … |
@@ -4370,7 +4377,6 @@ _nenhum item encontrado_
 | `src/test/test-runner-dataset-e-persistencia.test.ts` | 7 | etapas 178-181 — avaliação com dataset executa e é persistida · 178: o schema aceita dataset_id e evaluation_run_id · 178: test_cases deixou de ser obrigatório, mas o refine exige um dos dois · 178: dataset é lido de test_cases com o client do chamador, e o teto de 50 vale … |
 | `src/test/upload-sem-upsert.test.ts` | 7 | upload de documento — sem upsert · o upload não pede upsert · o caminho do objeto continua incluindo o id da ingestão (nunca colide) · a retentativa não reenvia o arquivo … |
 | `src/test/webhook-headers.test.ts` | 7 | pickSafeHeaders · nunca deixa passar o valor de um cabeçalho de credencial ou assinatura · mantém o cabeçalho diagnóstico com o valor, porque é ele que serve para depurar · preserva x-forwarded-for e x-real-ip — a checagem de IP do receiver depende deles … |
-| `src/test/whatsapp-outbound.test.ts` | 7 | whatsappOutboundService — sendWhatsAppMessage · delegates to the whatsapp-outbound edge and returns its result · sends an image message with caption · sends a document message … |
 | `src/test/workflow-checkpoint.test.ts` | 7 | workflowCheckpointService — types · WorkflowExecution interface has expected shape · WorkflowCheckpoint interface has expected shape · CheckpointCreateInput allows optional fields … |
 | `supabase/functions/geo-code/geo.test.ts` | 7 | mapboxGeocode: normaliza endereço completo · mapboxReverse: inverte coordenadas · mapboxGeocode: sem resultados lança erro · mapboxGeocode: erro HTTP lança … |
 | `e2e/auth-flows.spec.ts` | 6 | Auth Flows (synthetic user) · login válido redireciona para área autenticada · login inválido mantém usuário em /auth com mensagem de erro · rota protegida sem auth redireciona para /auth … |
@@ -4519,6 +4525,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/datahub/RecordDetail.tsx` |
 | `invoke(` | `src/components/datahub/RecordSubComponents.tsx` |
 | `sendWhatsAppMessage` | `src/components/deployments/WhatsAppSendDialog.tsx` |
+| `sendWhatsAppToGroup` | `src/components/deployments/WhatsAppSendDialog.tsx` |
 | `invoke(` | `src/components/metrics/EmbeddingCoverageCard.tsx` |
 | `notify` | `src/components/skills/composer/ExecutionBuilder.tsx` |
 | `notify_on` | `src/components/slack/SlackAgentNotificationsPanel.tsx` |
@@ -4612,6 +4619,7 @@ _nenhum item encontrado_
 | `sendWhatsAppImage` | `src/services/whatsappOutboundService.ts` |
 | `sendWhatsAppMessage` | `src/services/whatsappOutboundService.ts` |
 | `sendWhatsAppTemplate` | `src/services/whatsappOutboundService.ts` |
+| `sendWhatsAppToGroup` | `src/services/whatsappOutboundService.ts` |
 | `invoke(` | `src/services/workflowsService.ts` |
 | `slack.com` | `src/services/presets/connectorPresets.ts` |
 | `notify` | `src/services/types/retryEngineTypes.ts` |
@@ -4833,6 +4841,7 @@ _nenhum item encontrado_
 | - Aceita apenas UUIDs válidos (v4-ish, mas tolerante). | `src/lib/sourceIdsSync.ts` |
 | - `supabase` (client local) ....... APENAS autenticação. | `src/lib/supabaseExtended.ts` |
 | de tipagem jamais deve decidir em qual banco a query cai. | `src/lib/supabaseExtended.ts` |
+| que aceita telefone e JID e e a autoridade unica de validacao do formato. | `src/lib/whatsappTarget.ts` |
 | * Substitui `[[…]]` por HTML/Markdown clicável. `resolve(label,type)` deve | `src/lib/wikilink.ts` |
 | $/i, 'Somente letras, dígitos e "_"; comece com letra'), | `src/lib/skillComposer/skillDraft.ts` |
 | $/i, 'Somente letras, dígitos e "_"; comece com letra'), | `src/lib/skillComposer/skillDraft.ts` |
@@ -4957,5 +4966,4 @@ _nenhum item encontrado_
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
 | * Pre-built automation recipes covering common business scenarios. | `src/services/automationTemplateService.ts` |
-| achata 1 nível apenas | `src/services/basesService.ts` |
-| … +316 linhas — lista completa em `context.json` | |
+| … +318 linhas — lista completa em `context.json` | |

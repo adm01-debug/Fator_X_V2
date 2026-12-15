@@ -3059,9 +3059,11 @@
    "flags": [],
    "papeis": [
     "alert",
+    "radio",
+    "radiogroup",
     "status"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,

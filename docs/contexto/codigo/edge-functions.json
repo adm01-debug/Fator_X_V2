@@ -3001,7 +3001,7 @@
    "nome": "whatsapp-outbound",
    "entrada": "supabase/functions/whatsapp-outbound/index.ts",
    "arquivos": 1,
-   "linhas": 351,
+   "linhas": 377,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

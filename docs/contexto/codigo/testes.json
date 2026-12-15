@@ -3630,11 +3630,12 @@
   {
    "arquivo": "src/test/whatsapp-outbound.test.ts",
    "tipo": "unit",
-   "linhas": 123,
+   "linhas": 147,
    "testa": [
+    "src/lib/whatsappTarget.ts",
     "src/services/whatsappOutboundService.ts"
    ],
-   "casos": 6
+   "casos": 8
   },
   {
    "arquivo": "src/test/whatsapp-webhook.test.ts",
@@ -4063,6 +4064,7 @@
   "src/lib/validations/promptSanitizer.ts": 1,
   "src/lib/validations/quickAgentSchema.ts": 2,
   "src/lib/validations/researchConfig.ts": 1,
+  "src/lib/whatsappTarget.ts": 1,
   "src/lib/widget/escapeEmbed.ts": 1,
   "src/lib/wikilink.ts": 1,
   "src/pages/AgentInstalledSkillsPage.tsx": 1,

@@ -7051,7 +7051,8 @@
   "src/services/whatsappOutboundService.ts": [
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts",
-   "src/lib/tracing.ts"
+   "src/lib/tracing.ts",
+   "src/lib/whatsappTarget.ts"
   ],
   "src/services/whatsappWebhookService.ts": [
    "src/integrations/supabase/externalClient.ts",

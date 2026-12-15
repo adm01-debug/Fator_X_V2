@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 309,
+ "total": 310,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
-  "lib": 97,
+  "lib": 98,
   "python": 3,
   "services": 177,
   "stores": 12
@@ -3907,6 +3907,31 @@
    "usado_por": 1,
    "usado_por_modulos": [],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/whatsappTarget.ts",
+   "camada": "lib",
+   "exports": [
+    "WhatsAppTargetKind",
+    "classifyWhatsAppTarget",
+    "isGroupJid"
+   ],
+   "export_default": null,
+   "linhas": 30,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "services"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -10361,10 +10386,11 @@
     "sendWhatsAppDocument",
     "sendWhatsAppImage",
     "sendWhatsAppMessage",
-    "sendWhatsAppTemplate"
+    "sendWhatsAppTemplate",
+    "sendWhatsAppToGroup"
    ],
    "export_default": null,
-   "linhas": 125,
+   "linhas": 144,
    "tabelas": [],
    "rpcs": [],
    "edges": [
