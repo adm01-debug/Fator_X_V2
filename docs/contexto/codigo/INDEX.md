@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `405d74ecf8aaed2b45ba687f3ec2cc64f7e837f2` (2026-12-15T14:15:33Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8b30b02ee3aa676fcd69a7ca01cfc8f7a16fe2b1` (2026-12-15T14:35:34Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2386 |
 | arquivos_codigo | 1690 |
-| linhas_codigo | 365473 |
+| linhas_codigo | 365508 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17789 nós · 44940 arestas · 1532 comunidades · grafo do commit `405d74ec`
-- comunidades maiores: badge.tsx (334), sonner (293), getCorsHeaders (231), button.tsx (219), PageHeader.tsx (189), react (176), ref_node_fs (165), App.tsx (153), templateSkillLinkService.ts (141), .from (130), llm-gateway/index.ts (115), vitest (115)
+- 17791 nós · 44942 arestas · 1573 comunidades · grafo do commit `8b30b02e`
+- comunidades maiores: input.tsx (324), App.tsx (301), lucide-react (291), react (274), getCorsHeaders (219), vitest (202), authenticateRequest (155), ref_node_url (117), ai-provider.ts (112), @testing-library/react (112), ref_path (110), cn (106)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (57)
+- supabase/deployment-manifest.json (58)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (17)
 - src/integrations/supabase/types.ts (16)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-15 `8b30b02` fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)
 - 2026-12-15 `405d74e` fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)
 - 2026-12-15 `0ee1754` fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)
 - 2026-12-15 `e5359b0` fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `2e093ad` fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)
 - 2026-12-14 `9fd6255` fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)
 - 2026-12-14 `e81577a` chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)
-- 2026-12-14 `94619c6` feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

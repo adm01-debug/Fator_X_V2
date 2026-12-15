@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "405d74ecf8aaed2b45ba687f3ec2cc64f7e837f2",
+  "commit": "8b30b02ee3aa676fcd69a7ca01cfc8f7a16fe2b1",
   "branch": "main",
-  "data_commit": "2026-12-15T14:15:33Z",
+  "data_commit": "2026-12-15T14:35:34Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8b30b02",
+    "data": "2026-12-15",
+    "assunto": "fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)"
+   },
    {
     "sha": "405d74e",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "6cea975",
     "data": "2026-12-12",
     "assunto": "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)"
-   },
-   {
-    "sha": "4011072",
-    "data": "2026-12-12",
-    "assunto": "docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)"
    }
   ],
-  "arquivos_mudados_7d": 199,
+  "arquivos_mudados_7d": 197,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -270,10 +270,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/hooks/use2FA.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/pages/FineTuningPage.tsx",
     "mudancas": 6
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2386,
   "arquivos_codigo": 1690,
-  "linhas_codigo": 365473,
+  "linhas_codigo": 365508,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -564,7 +564,7 @@
   },
   "src/services": {
    "arquivos": 178,
-   "linhas": 36146
+   "linhas": 36148
   },
   "src/stores": {
    "arquivos": 12,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37717
+   "linhas": 37750
   },
   "tailwind.config.ts": {
    "arquivos": 1,

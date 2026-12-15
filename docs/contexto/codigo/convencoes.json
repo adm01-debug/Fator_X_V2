@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)",
    "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)",
    "fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)",
    "fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)",
-   "chore: inventario do estado real [auto] (#531)",
-   "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)"
+   "chore: inventario do estado real [auto] (#531)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

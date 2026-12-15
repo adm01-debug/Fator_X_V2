@@ -1275,7 +1275,7 @@
    "nome": "image-analysis",
    "entrada": "supabase/functions/image-analysis/index.ts",
    "arquivos": 1,
-   "linhas": 103,
+   "linhas": 136,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
