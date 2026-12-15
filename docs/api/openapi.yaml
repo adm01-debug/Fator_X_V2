@@ -326,6 +326,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /eventos-inbox:
+    post:
+      summary: Eventos Inbox
+      description: Execution of the eventos-inbox agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /geo-code:
     post:
       summary: Geo Code

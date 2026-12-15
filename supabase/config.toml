@@ -1,5 +1,14 @@
 project_id = "qdlnzopxrlsoljcrcmzv"
 
+# Recebedor da malha de eventos (kit promo-tarefas / RB-004). Quem chama e outro
+# sistema (DP, Finance), que nao tem JWT do Fator X: a autenticacao e a assinatura
+# HMAC em `x-webhook-signature` com o segredo promovido em
+# PROMO_EVENTOS_WEBHOOK_SECRETS — sem segredo a edge e fail-closed (500 e nada
+# gravado). Sem esta entrada o deploy sobe com `verify_jwt = true` e todo evento
+# do DP leva 401, o mesmo erro que derrubou o cron-executor-tick na etapa 032.
+[functions.eventos-inbox]
+verify_jwt = false
+
 [functions.openclaw-webhook]
 verify_jwt = false
 
