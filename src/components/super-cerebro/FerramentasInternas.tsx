@@ -22,7 +22,7 @@ interface FerramentaInterna {
   Icone: typeof ShieldCheck;
 }
 
-export const FERRAMENTAS_INTERNAS: FerramentaInterna[] = [
+const FERRAMENTAS_INTERNAS: FerramentaInterna[] = [
   {
     rota: '/super-cerebro/e2ee-simulacao',
     titulo: 'Criptografia ponta a ponta (simulação)',
