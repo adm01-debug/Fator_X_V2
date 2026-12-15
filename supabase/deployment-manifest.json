@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "f0cb5055e6bacec6c28e2d083b63c6ece91dd90f5484f3cf7fb3fe27987ff6b8"
+    "sha256": "b34cea1b8f935b174c8165f27874fb8388abcf247730d46cf5f1fc79c044dadd"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 133,
+    "function_count": 89,
+    "source_file_count": 137,
     "verify_jwt_true": 77,
-    "verify_jwt_false": 11
+    "verify_jwt_false": 12
   },
   "source_files": [
     {
@@ -97,6 +97,21 @@
       "path": "supabase/functions/_shared/otel.ts",
       "bytes": 12079,
       "sha256": "07a0573237e642fe5abcbe336a18616b240ad6b11f3de5c1ee5d49bdd211c728"
+    },
+    {
+      "path": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+      "bytes": 3363,
+      "sha256": "7d6f137b24bdb3f774d93ba8d795fa14da749cb7ada74460592a2c6ec9285a1e"
+    },
+    {
+      "path": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+      "bytes": 8185,
+      "sha256": "1b9b2e285c1646a72da177fd0a454a84cc291f02f9b40dc24518577b52106609"
+    },
+    {
+      "path": "supabase/functions/_shared/promo-tarefas/http.ts",
+      "bytes": 1608,
+      "sha256": "944827b420e6cf206d53eefd53f222f1499c619b2f42dcb671ecd0e59b7dc835"
     },
     {
       "path": "supabase/functions/_shared/rate-limiter-db.ts",
@@ -307,6 +322,11 @@
       "path": "supabase/functions/eval-judge/index.ts",
       "bytes": 12352,
       "sha256": "2ff3396b0746b7f06412cce1b597bb58713788c7d8ac348081f9a69878c6ec90"
+    },
+    {
+      "path": "supabase/functions/eventos-inbox/index.ts",
+      "bytes": 1834,
+      "sha256": "248e34661a85b2c895a4777f961829160fce0daa4a2390fb4953366e79133689"
     },
     {
       "path": "supabase/functions/geo-code/geo.ts",
@@ -1364,6 +1384,18 @@
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/_shared/workspaceSecrets.ts",
         "supabase/functions/eval-judge/index.ts"
+      ]
+    },
+    {
+      "name": "eventos-inbox",
+      "entrypoint": "supabase/functions/eventos-inbox/index.ts",
+      "verify_jwt": false,
+      "source_sha256": "3ac224003d0f76f451fa898a5c9b4c2fa9cebddb9e21ede58fb2b38924b785ff",
+      "source_files": [
+        "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+        "supabase/functions/_shared/promo-tarefas/eventos.ts",
+        "supabase/functions/_shared/promo-tarefas/http.ts",
+        "supabase/functions/eventos-inbox/index.ts"
       ]
     },
     {
@@ -2860,5 +2892,5 @@
       ]
     }
   ],
-  "manifest_sha256": "0f48be661504d7322dc3b3b4f3dffe705972d0eaf0d480274ab23a8e96989c23"
+  "manifest_sha256": "f538a3eed43c7fcd8157c4596b4fd37631a174a174b053364e7c192e12f002bf"
 }
