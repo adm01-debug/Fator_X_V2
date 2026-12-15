@@ -15,7 +15,7 @@ import {
   type ExperimentStats,
   type PromptExperiment,
 } from "@/services/promptExperimentService";
-import { useWorkspace } from "@/hooks/useWorkspace";
+import { useWorkspaceId } from "@/hooks/use-data";
 
 /**
  * A tela tinha duas variantes fixas no codigo (1247 e 1183 runs, conversao
@@ -43,7 +43,8 @@ function rotuloDaMetrica(metrica: ExperimentStats["metric"]): string {
 }
 
 export default function PromptABTestPage() {
-  const { workspace, loading: carregandoWorkspace } = useWorkspace();
+  const { data: workspaceId, isLoading: carregandoWorkspace } = useWorkspaceId();
+  const workspace = workspaceId ? { id: workspaceId } : null;
   const [experimentos, setExperimentos] = useState<PromptExperiment[]>([]);
   const [experimentoId, setExperimentoId] = useState<string>("");
   const [stats, setStats] = useState<ExperimentStats | null>(null);
@@ -127,7 +128,6 @@ export default function PromptABTestPage() {
     }
   };
 
-  const vencedor = stats?.winner_candidate ?? null;
   const rodando = experimento?.status === "running";
   const totalRuns = stats ? stats.variant_a.runs + stats.variant_b.runs : 0;
   const podePromover =
