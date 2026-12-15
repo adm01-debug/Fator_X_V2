@@ -3071,7 +3071,7 @@
    "nome": "whatsapp-webhook",
    "entrada": "supabase/functions/whatsapp-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 764,
+   "linhas": 769,
    "verify_jwt": false,
    "metodos": [
     "GET",

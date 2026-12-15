@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9215e1c9d085a01a3b96a968154539a9d27aceaa",
+  "commit": "e5359b03bd0566c0c074933866cee34fb1b63e4c",
   "branch": "main",
-  "data_commit": "2026-12-15T08:32:47Z",
+  "data_commit": "2026-12-15T13:15:14Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "e5359b0",
+    "data": "2026-12-15",
+    "assunto": "fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)"
+   },
    {
     "sha": "9215e1c",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "22571a0",
     "data": "2026-12-12",
     "assunto": "infra(ci): destravar o migrations-deploy com db push --db-url (#465)"
-   },
-   {
-    "sha": "aa0925b",
-    "data": "2026-12-12",
-    "assunto": "infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)"
    }
   ],
-  "arquivos_mudados_7d": 167,
+  "arquivos_mudados_7d": 164,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 54
+    "mudancas": 55
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 54
+    "mudancas": 55
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -223,11 +223,11 @@
    },
    {
     "arquivo": ".github/workflows/guards.yml",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 284
+    "commits": 285
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 14
+    "commits": 13
    },
    {
     "autor": "github-actions[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2383,
-  "arquivos_codigo": 1687,
-  "linhas_codigo": 365258,
+  "arquivos_total": 2384,
+  "arquivos_codigo": 1688,
+  "linhas_codigo": 365347,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 420,
   "cron_jobs": 43,
-  "testes": 429,
+  "testes": 430,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 177
@@ -571,8 +571,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 361,
-   "linhas": 45809
+   "arquivos": 362,
+   "linhas": 45893
   },
   "src/tests": {
    "arquivos": 2,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37667
+   "linhas": 37672
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9215e1c9d085a01a3b96a968154539a9d27aceaa",
+  "sha": "e5359b03bd0566c0c074933866cee34fb1b63e4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 09:42 UTC",
-  "files_total": 2389,
-  "code_files": 2109,
-  "code_lines": 413631
+  "generated_at": "2026-12-15 13:15 UTC",
+  "files_total": 2390,
+  "code_files": 2110,
+  "code_lines": 413720
  },
  "version": "1.3.2",
- "facts_hash": "af53062a0b38cbee",
+ "facts_hash": "7810921a41290ee1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 838,
+   ".ts": 839,
    ".tsx": 754,
    ".sql": 423,
    ".mjs": 82,
@@ -67628,8 +67628,8 @@
   },
   {
    "module": "src/test",
-   "files": 361,
-   "lines": 45809,
+   "files": 362,
+   "lines": 45893,
    "tables": [
     "chunks",
     "documents",
@@ -67825,7 +67825,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37667,
+   "lines": 37672,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -117241,6 +117241,18 @@
    {
     "file": "src/test/edge-erro-e-sanitizacao.test.ts",
     "name": "errorResponse troca a mensagem por texto generico em 5xx"
+   },
+   {
+    "file": "src/test/edge-error-response-args.test.ts",
+    "name": "respostas JSON com req como primeiro argumento"
+   },
+   {
+    "file": "src/test/edge-error-response-args.test.ts",
+    "name": "nenhuma chamada de %s tem o corpo no lugar do Request"
+   },
+   {
+    "file": "src/test/edge-error-response-args.test.ts",
+    "name": "cerebro-query foi corrigido nos tres pontos"
    },
    {
     "file": "src/test/edge-rate-limit-guard.test.ts",
@@ -199115,6 +199127,20 @@
     "errorResponse troca a mensagem por texto generico em 5xx"
    ]
   },
+  "src/test/edge-error-response-args.test.ts": {
+   "path": "src/test/edge-error-response-args.test.ts",
+   "lines": 84,
+   "is_test": true,
+   "rule_comments": [
+    "`RangeError: init[\"status\"] must be in the range of 200 to 599`, entao quem",
+    "validacao. O mesmo arquivo tinha mais dois pontos na ordem errada."
+   ],
+   "tests": [
+    "respostas JSON com req como primeiro argumento",
+    "nenhuma chamada de %s tem o corpo no lugar do Request",
+    "cerebro-query foi corrigido nos tres pontos"
+   ]
+  },
   "src/test/edge-rate-limit-guard.test.ts": {
    "path": "src/test/edge-rate-limit-guard.test.ts",
    "lines": 77,
@@ -213907,7 +213933,7 @@
   },
   "supabase/functions/whatsapp-webhook/index.ts": {
    "path": "supabase/functions/whatsapp-webhook/index.ts",
-   "lines": 764,
+   "lines": 769,
    "tables": [
     {
      "table": "whatsapp_webhook_events",
@@ -216958,10 +216984,22 @@
   }
  },
  "git": {
-  "sha": "9215e1c9d085a01a3b96a968154539a9d27aceaa",
+  "sha": "e5359b03bd0566c0c074933866cee34fb1b63e4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "e5359b0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)",
+    "files": [
+     "src/test/edge-error-response-args.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/cerebro-query/index.ts",
+     "supabase/functions/whatsapp-webhook/index.ts"
+    ]
+   },
    {
     "sha": "9215e1c",
     "date": "2026-12-15",
@@ -217296,18 +217334,6 @@
     "files": [
      ".github/workflows/guards.yml"
     ]
-   },
-   {
-    "sha": "969f7bb",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(docs): corrigir thresholds de cobertura obsoletos (#460)",
-    "files": [
-     "CONTRIBUTING.md",
-     "COVERAGE-REPORT.md",
-     "docs/auditoria-funcionalidades-2026-11/00-RESUMO.md",
-     "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md"
-    ]
    }
   ],
   "hot_files": [
@@ -217326,6 +217352,10 @@
    [
     "scripts/components-orphans-baseline.json",
     3
+   ],
+   [
+    "supabase/deployment-manifest.json",
+    2
    ],
    [
     "docs/qa/07-AUDITORIA-DESCARTADO.md",
@@ -217352,10 +217382,6 @@
     2
    ],
    [
-    "docs/auditoria-funcionalidades-2026-11/09-plano-qa.md",
-    2
-   ],
-   [
     "docs/pendencias/_ordem.md",
     2
    ],
@@ -217368,6 +217394,18 @@
     2
    ],
    [
+    "src/test/edge-error-response-args.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/cerebro-query/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/whatsapp-webhook/index.ts",
+    1
+   ],
+   [
     "inventario/estado/edges.json",
     1
    ],
@@ -217377,18 +217415,6 @@
    ],
    [
     "src/pages/SLODashboard.tsx",
-    1
-   ],
-   [
-    "src/test/slo-failure-modes.test.ts",
-    1
-   ],
-   [
-    "docs/auditoria-2026-12-14/00-RESUMO.md",
-    1
-   ],
-   [
-    "docs/auditoria-2026-12-14/detalhe/A1.md",
     1
    ]
   ]
