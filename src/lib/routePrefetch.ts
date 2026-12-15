@@ -41,6 +41,8 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   '/billing': () => import('@/pages/BillingPage'),
   '/settings': () => import('@/pages/SettingsPage'),
   '/settings/budget': () => import('@/pages/BudgetSettingsPage'),
+  '/creditos-ia': () => import('@/pages/CreditosIAMeusPage'),
+  '/settings/creditos-ia': () => import('@/pages/CreditosIAAdminPage'),
   '/ai-studio': () => import('@/pages/AIStudioPage'),
   '/fine-tuning': () => import('@/pages/FineTuningPage'),
   '/smolagent': () => import('@/pages/SmolagentPage'),
