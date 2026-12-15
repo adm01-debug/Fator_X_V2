@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (1598)",
    "SQL (423)",
-   "Markdown (177)",
+   "Markdown (178)",
    "JavaScript (89)",
    "JSON (33)",
    "YAML (21)",
@@ -992,11 +992,11 @@
    "arquivos_md": 14
   },
   {
-   "pasta": "docs/auditoria-estado-2026-08",
-   "arquivos_md": 11
+   "pasta": "docs/qa",
+   "arquivos_md": 12
   },
   {
-   "pasta": "docs/qa",
+   "pasta": "docs/auditoria-estado-2026-08",
    "arquivos_md": 11
   },
   {
