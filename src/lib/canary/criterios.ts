@@ -45,9 +45,9 @@ export interface VereditoCanary {
 }
 
 export const DESCRICAO_CRITERIOS = [
-  "Error rate do canary acima de 2x o da versao estavel (minimo de 5% de diferenca)",
-  "p95 do canary acima de 1.5x o da versao estavel (minimo de 200ms de diferenca)",
-  "CSAT do canary 10 pontos abaixo da versao estavel",
+  "Error rate do canary acima de 2x o da versão estável (mínimo de 5 p.p. de diferença)",
+  "p95 do canary acima de 1.5x o da versão estável (mínimo de 200ms de diferença)",
+  "CSAT do canary 10 pontos abaixo da versão estável",
 ] as const;
 
 export const MINIMO_DE_EXECUCOES = 20;
@@ -76,9 +76,9 @@ export function faixaDoUsuario(chave: string | null | undefined, percentual: num
 }
 
 export function descreverFaixa(faixa: FaixaDeAmostra): string {
-  if (faixa === "canary") return "Voce esta vendo a versao canary.";
-  if (faixa === "estavel") return "Voce esta vendo a versao estavel.";
-  return "Nao ha versao recebendo trafego.";
+  if (faixa === "canary") return "Você está vendo a versão canary.";
+  if (faixa === "estavel") return "Você está vendo a versão estável.";
+  return "Não há versão recebendo tráfego.";
 }
 
 function taxaDeErro(m: MetricasDeVersao): number {
@@ -102,7 +102,7 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
   criterios.push({
     chave: "erro",
     rotulo: "Error rate",
-    limite: "> 2x e +5 p.p. que o estavel",
+    limite: "> 2x e +5 p.p. que o estável",
     atual: `${arredondar(erroCanary)}% vs ${arredondar(erroEstavel)}%`,
     violado: violaErro,
   });
@@ -114,8 +114,8 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
     canary.p95_ms > Math.max(estavel.p95_ms * 1.5, estavel.p95_ms + 200);
   criterios.push({
     chave: "latencia",
-    rotulo: "Latencia p95",
-    limite: "> 1.5x e +200ms que o estavel",
+    rotulo: "Latência p95",
+    limite: "> 1.5x e +200ms que o estável",
     atual: `${Math.round(canary.p95_ms)}ms vs ${Math.round(estavel.p95_ms)}ms`,
     violado: violaLatencia,
   });
@@ -134,25 +134,25 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
   if (canary.total < MINIMO_DE_EXECUCOES) {
     return {
       saudavel: false,
-      motivo: `Canary com ${canary.total} execucao(oes); minimo de ${MINIMO_DE_EXECUCOES} para decidir.`,
+      motivo: `Canary com ${canary.total} execução(ões); mínimo de ${MINIMO_DE_EXECUCOES} para decidir.`,
       criterios,
     };
   }
   if (estavel.total < MINIMO_DE_EXECUCOES) {
     return {
       saudavel: false,
-      motivo: `Versao estavel com ${estavel.total} execucao(oes); sem base de comparacao.`,
+      motivo: `Versão estável com ${estavel.total} execução(ões); sem base de comparação.`,
       criterios,
     };
   }
   if (violados.length > 0) {
     return {
       saudavel: false,
-      motivo: `Criterio violado: ${violados.map((c) => c.rotulo).join(", ")}.`,
+      motivo: `Critério violado: ${violados.map((c) => c.rotulo).join(", ")}.`,
       criterios,
     };
   }
-  return { saudavel: true, motivo: "Canary dentro dos criterios — liberado para promover.", criterios };
+  return { saudavel: true, motivo: "Canary dentro dos critérios — liberado para promover.", criterios };
 }
 
 /** Converte as linhas de `agent_versions` em metricas por versao. */
