@@ -26,8 +26,21 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 
+// Grupo de trabalho do Zapp: `5511999999999-1234567890@g.us` (passa de 32 chars).
+const GROUP_JID_RE = /^\d[\d-]*@g\.us$/;
+const DIRECT_JID_RE = /^\d+@(s\.whatsapp\.net|c\.us|lid)$/;
+const PHONE_RE = /^\+?\d{10,15}$/;
+
+const WhatsAppTargetSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine((v) => GROUP_JID_RE.test(v) || DIRECT_JID_RE.test(v) || PHONE_RE.test(v), {
+    message: 'Destino invalido: use +5511999999999 ou <id>@g.us',
+  });
+
 const BodySchema = z.object({
-  to: z.string().min(1).max(32),
+  to: WhatsAppTargetSchema,
   text: z.string().max(8000).optional(),
   imageUrl: z.string().url().optional(),
   documentUrl: z.string().url().optional(),
@@ -322,6 +335,19 @@ Deno.serve(async (req) => {
       supabase as unknown as SecretsLookup,
       auth.workspaceId,
     );
+
+    // Grupos de trabalho so existem no Zapp Web V2 (Evolution); os outros
+    // provedores nao entregam em JID de grupo e devolveriam erro opaco.
+    if (GROUP_JID_RE.test(parsed.data.to) && providerSecrets.provider !== 'evolution') {
+      return jsonResponse(
+        req,
+        {
+          error: 'grupo_requer_zapp',
+          message: 'Grupo de trabalho so e entregue pelo Zapp Web V2 (provider Evolution).',
+        },
+        400,
+      );
+    }
 
     let result;
     switch (providerSecrets.provider) {
