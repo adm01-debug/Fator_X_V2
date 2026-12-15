@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 88,
-    "source_file_count": 133,
+    "source_file_count": 134,
     "verify_jwt_true": 77,
     "verify_jwt_false": 11
   },
@@ -67,6 +67,11 @@
       "path": "supabase/functions/_shared/crmNormalize.ts",
       "bytes": 7987,
       "sha256": "ca821fc36a78996b7e50126a9ce997517bf68ef2bfb798967995893fa33abf43"
+    },
+    {
+      "path": "supabase/functions/_shared/edgeTelemetry.ts",
+      "bytes": 2845,
+      "sha256": "854fa14ae10314c76c0a89b31392c39f8f40366b7c50bb9cf1cf2ef370f079e8"
     },
     {
       "path": "supabase/functions/_shared/hf-config.ts",
@@ -185,8 +190,13 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
+<<<<<<< HEAD
       "bytes": 11239,
       "sha256": "bb1450120189cf30fcd20746290255c0b69bfde6a7cbba896ff6b3f6d5ae7002"
+=======
+      "bytes": 11342,
+      "sha256": "79524ff93d760b3362787a19f0a8cd01ff768616b15fe154ad8b38f42a5d0067"
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -270,8 +280,8 @@
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
-      "bytes": 13219,
-      "sha256": "addd416fd90fc395519ea2f24065cfd0da3063135ac2b9e564a7ade729302e38"
+      "bytes": 13250,
+      "sha256": "1b3ee319d503ba876204423dd5edb19a1974bfeeefb247d690c40c75243cb407"
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
@@ -345,8 +355,8 @@
     },
     {
       "path": "supabase/functions/hf-autotrain/index.ts",
-      "bytes": 19388,
-      "sha256": "f2e5d9e72c25f08aaecd192e9d8dcc6c89ed6cd51bedbe8c6b17286459ca04f5"
+      "bytes": 19413,
+      "sha256": "ff037e418a05543a231d19e600e0d6aa53087fb8b544176efe281eb505bfac93"
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
@@ -375,8 +385,13 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
+<<<<<<< HEAD
       "bytes": 71539,
       "sha256": "bb2c31cc7fc9714d8bd19641f8ce9efac5eea2918e7d95654f22075a14d5ce72"
+=======
+      "bytes": 71508,
+      "sha256": "9edb666c3438d21109c5950d777c4460cc2827b94297604ab3dba712c09a93a8"
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -605,8 +620,13 @@
     },
     {
       "path": "supabase/functions/smolagent-runtime/index.ts",
+<<<<<<< HEAD
       "bytes": 31363,
       "sha256": "19bd4aac7bfbdeb05ec23fb499921c1bca7acc86bc3d5e2d67af3da7ea79ebc0"
+=======
+      "bytes": 33923,
+      "sha256": "77452fe92cfca5d2ab51a2e30c5705c0c4498de02184d85e84f278bc9fbc0ea5"
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
     },
     {
       "path": "supabase/functions/synthetic-runner/index.ts",
@@ -757,12 +777,17 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "2c1b49094a3bc4083c84277d69a148298208124e2d8f4692a8859654afc7c7d7",
+=======
+      "source_sha256": "f848db24992743f5ff321ed0753816152e4548fecadbdcecb47a91d8109141a8",
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/chaos.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1175,11 +1200,16 @@
       "name": "datahub-mcp-server",
       "entrypoint": "supabase/functions/datahub-mcp-server/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "92e0e83bf43d663ac06268adb9807e905f855439d9025fa2275526cbbf11d2db",
+=======
+      "source_sha256": "e203dd689e165421b8d6911e508b77617d9324c25a1de823e89565d377d68874",
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1517,11 +1547,16 @@
       "name": "hf-autotrain",
       "entrypoint": "supabase/functions/hf-autotrain/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "bfb345e8d0227a1c53c0fe38053429fddb4e1783731e8d8ca0896d943f57ece3",
+=======
+      "source_sha256": "b13f25cc9718989e6bbdf405db723d8b059d3e5b4f2291fdc5ea47d801e053fb",
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1661,7 +1696,11 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "21782798ef5e8d4ea6aabeb642998de9867613cb9365f3342135d71f1d9cbced",
+=======
+      "source_sha256": "ee64689eafe49beeca11e6c6c594a23c28861f778baf4e5e8025e47050460e78",
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1670,6 +1709,7 @@
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/hf-config.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -2498,11 +2538,16 @@
       "name": "smolagent-runtime",
       "entrypoint": "supabase/functions/smolagent-runtime/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "5861c7016be27461a29504c060508225cf065bf49242cc67deaaf6332f574aca",
+=======
+      "source_sha256": "b0762214e812541ce66a473f91573c262d08c9cf60d7715511fcc4ef615ec421",
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2860,5 +2905,9 @@
       ]
     }
   ],
+<<<<<<< HEAD
   "manifest_sha256": "7985e9a02811d6998c775531481ffa97aa9565ab4b27c32ab656d8cc5b156738"
+=======
+  "manifest_sha256": "c1f776ad39ce245f91c181972023442035d45c6011c9e62f27ab7be0e7eabb1a"
+>>>>>>> origin/claude/feat-telemetria-tool-edge-261213-1100
 }
