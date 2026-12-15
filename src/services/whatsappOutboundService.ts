@@ -18,11 +18,13 @@
 import { logger } from '@/lib/logger';
 import { withTrace } from '@/lib/tracing';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { classifyWhatsAppTarget } from '@/lib/whatsappTarget';
 
 export type WhatsAppProvider = 'twilio' | 'meta' | 'zapi' | 'evolution';
 
 export interface WhatsAppMessageInput {
-  to: string; // E.164 phone number
+  // Contato: E.164 (+5511999999999) ou JID direto. Grupo de trabalho: <id>@g.us
+  to: string;
   text?: string; // Plain text body
   imageUrl?: string; // Public URL to image
   documentUrl?: string; // Public URL to document
@@ -56,9 +58,15 @@ async function invokeOutbound(input: WhatsAppMessageInput): Promise<WhatsAppSend
 export async function sendWhatsAppMessage(
   input: WhatsAppMessageInput,
 ): Promise<WhatsAppSendResult> {
+  // A validacao do destino e da edge (autoridade unica). Aqui so classificamos
+  // para o span e para deixar claro quando o envio e para grupo de trabalho.
+  const targetKind = classifyWhatsAppTarget(input.to) ?? 'unknown';
+
   return withTrace('whatsapp.outbound.send', async (_addSpan, ctx) => {
     return ctx.withSpan('whatsapp.outbound.dispatch', 'tool', async (span) => {
       span.setAttribute('whatsapp.to', input.to);
+      span.setAttribute('whatsapp.target_kind', targetKind);
+      span.setAttribute('whatsapp.is_group', targetKind === 'group');
       span.setAttribute('whatsapp.has_text', !!input.text);
       span.setAttribute('whatsapp.has_image', !!input.imageUrl);
       span.setAttribute('whatsapp.has_document', !!input.documentUrl);
@@ -104,6 +112,17 @@ export async function sendWhatsAppDocument(
   caption?: string,
 ): Promise<WhatsAppSendResult> {
   return sendWhatsAppMessage({ to, documentUrl, documentFilename: filename, caption });
+}
+
+/**
+ * Enviar em grupo de trabalho do Zapp Web V2 (`<id>@g.us`).
+ * So o provider Evolution entrega em grupo; os demais sao recusados na edge.
+ */
+export async function sendWhatsAppToGroup(
+  groupJid: string,
+  text: string,
+): Promise<WhatsAppSendResult> {
+  return sendWhatsAppMessage({ to: groupJid, text });
 }
 
 /**
