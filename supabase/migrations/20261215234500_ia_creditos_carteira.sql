@@ -139,6 +139,18 @@ CREATE TABLE IF NOT EXISTS public.ia_credito_evento_processado (
 );
 -- 7. Funcoes
 
+-- Quem pode ver/consumir a carteira de p_user_id: o proprio colaborador
+-- (auth.uid()) ou o service_role (llm-gateway e demais edges). O gateway roda
+-- com o token do usuario, entao o grant e para `authenticated` e a checagem
+-- aqui e que impede um usuario de mexer na carteira de outro.
+CREATE OR REPLACE FUNCTION public.ia_credito_autorizado(p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE
+AS $$
+  SELECT p_user_id IS NOT NULL
+     AND (p_user_id = auth.uid() OR COALESCE(auth.role(), '') = 'service_role');
+$$;
+
 -- Cota do colaborador: excecao por pessoa > cota do cargo > cota padrao.
 CREATE OR REPLACE FUNCTION public.ia_credito_cota_do_colaborador(p_dp_colaborador_id text)
 RETURNS bigint
@@ -250,6 +262,11 @@ DECLARE
   v_id    uuid;
   v_saldo bigint;
 BEGIN
+  IF NOT public.ia_credito_autorizado(p_user_id) THEN
+    RAISE EXCEPTION 'ia_creditos_consumir: sem permissao para a carteira de outro colaborador'
+      USING ERRCODE = '42501';
+  END IF;
+
   IF p_tokens IS NULL OR p_tokens <= 0 THEN
     RAISE EXCEPTION 'ia_creditos_consumir: informe tokens positivos';
   END IF;
@@ -292,6 +309,11 @@ DECLARE
   v_saldo  bigint;
   v_renova date;
 BEGIN
+  IF NOT public.ia_credito_autorizado(p_user_id) THEN
+    RAISE EXCEPTION 'ia_credito_portao: sem permissao para a carteira de outro colaborador'
+      USING ERRCODE = '42501';
+  END IF;
+
   SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
   IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN
     RETURN jsonb_build_object('aplicavel', false, 'autorizado', true, 'motivo', 'carteira_desligada');
@@ -860,6 +882,7 @@ REVOKE ALL ON FUNCTION public.ia_creditos_renovar_mensal(date) FROM PUBLIC, anon
 REVOKE ALL ON FUNCTION public.ia_creditos_processar_evento(jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_creditos_processar_inbox(int) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ia_credito_autorizado(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_creditos_painel() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_creditos_salvar_regra(jsonb) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) FROM PUBLIC, anon;
@@ -873,7 +896,9 @@ GRANT EXECUTE ON FUNCTION public.ia_creditos_pedir_extra(bigint,text) TO authent
 GRANT EXECUTE ON FUNCTION public.ia_creditos_painel() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ia_creditos_salvar_regra(jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.ia_credito_portao(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ia_credito_portao(uuid) TO service_role, authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) TO service_role, authenticated;
+GRANT EXECUTE ON FUNCTION public.ia_credito_autorizado(uuid) TO service_role, authenticated;
 GRANT EXECUTE ON FUNCTION public.ia_credito_lancar(text,text,bigint,text,text,text,uuid,text,numeric,date) TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_credito_cota_do_colaborador(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.ia_creditos_renovar_mensal(date) TO service_role;
