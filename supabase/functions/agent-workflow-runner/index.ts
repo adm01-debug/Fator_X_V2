@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';

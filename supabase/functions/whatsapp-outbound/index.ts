@@ -11,7 +11,7 @@
  *    (workspace_id resolvido server-side via workspace_members).
  *  - Nenhum token de provedor sai da edge.
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
   handleCorsPreflight,
