@@ -76,6 +76,9 @@ WHERE NOT EXISTS (SELECT 1 FROM public.ia_credito_regra);
 
 -- 3. Razao (extrato) — so acrescimo
 CREATE TABLE IF NOT EXISTS public.ia_credito_lancamento (
+  -- ordem de insercao deterministica: `criado_em` pode empatar dentro de uma
+  -- mesma transacao e a cadeia de hash precisa de ordem estavel.
+  seq               bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   dp_colaborador_id text NOT NULL
                     REFERENCES public.ia_credito_colaborador(dp_colaborador_id) ON DELETE RESTRICT,
@@ -201,7 +204,7 @@ BEGIN
 
   SELECT hash INTO v_anterior FROM public.ia_credito_lancamento
    WHERE dp_colaborador_id = p_dp_colaborador_id
-   ORDER BY criado_em DESC, id DESC LIMIT 1;
+   ORDER BY seq DESC LIMIT 1;
 
   v_hash := encode(extensions.digest(
     coalesce(v_anterior,'') || '|' || p_dp_colaborador_id || '|' || p_tipo || '|' ||
@@ -300,7 +303,7 @@ BEGIN
     ) AS x
     FROM public.ia_credito_lancamento
     WHERE dp_colaborador_id = v_colab.dp_colaborador_id
-    ORDER BY criado_em DESC LIMIT 50
+    ORDER BY seq DESC LIMIT 50
   ) t;
 
   SELECT COALESCE(jsonb_object_agg(COALESCE(sistema_origem,'(sem sistema)'), total), '{}'::jsonb) INTO v_por_sistema FROM (
