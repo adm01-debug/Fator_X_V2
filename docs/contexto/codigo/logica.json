@@ -4875,12 +4875,13 @@
     "FatoInstitucional",
     "FatoStatus",
     "ROTULOS_DOMINIO",
+    "consultarFatosDeConfiguracoes",
     "consultarFatosInstitucionais",
     "fatosAguardandoFonte",
     "resolverFato"
    ],
    "export_default": null,
-   "linhas": 127,
+   "linhas": 183,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6039,11 +6040,12 @@
     "listDatahubEntities",
     "listDatahubTables",
     "queryEntity",
+    "readConfigRegrasNegocio",
     "streamInvoke",
     "testDatahubConnections"
    ],
    "export_default": null,
-   "linhas": 334,
+   "linhas": 353,
    "tabelas": [],
    "rpcs": [],
    "edges": [

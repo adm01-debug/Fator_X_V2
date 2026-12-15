@@ -1593,13 +1593,13 @@
   {
    "arquivo": "src/test/fatos-institucionais.test.ts",
    "tipo": "unit",
-   "linhas": 138,
+   "linhas": 175,
    "testa": [
     "src/components/super-cerebro/AutoFactsTab.tsx",
     "src/config/auto-facts.ts",
     "src/services/autoFactsService.ts"
    ],
-   "casos": 9
+   "casos": 13
   },
   {
    "arquivo": "src/test/fine-tuning-jobs.test.ts",

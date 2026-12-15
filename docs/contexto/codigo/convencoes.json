@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(super-cerebro): fatos institucionais passam a ler o valor real de config_regras_negocio (#540)",
    "fix(a11y): botao de ativar 2FA para de usar texto branco sobre o primario claro (#539)",
    "fix(edges): resgatar desestruturação do LGPD e corrigir 2 ReferenceErrors (#537)",
    "fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)",
-   "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)",
-   "fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)"
+   "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

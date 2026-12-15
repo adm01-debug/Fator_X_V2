@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6a2a83e6d35a21defe779b3f68e4d8a8ca4e82e9",
+  "sha": "2a4cb3efd4be4a6f5a90e091b784aaaa1aa9d028",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 18:50 UTC",
+  "generated_at": "2026-12-15 19:58 UTC",
   "files_total": 2393,
   "code_files": 2113,
-  "code_lines": 413948
+  "code_lines": 414122
  },
  "version": "1.3.2",
- "facts_hash": "19f1c4610e3d4cfc",
+ "facts_hash": "7f27f6d9e86ffac9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -66384,7 +66384,7 @@
   {
    "module": "src/components",
    "files": 557,
-   "lines": 108104,
+   "lines": 108114,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67238,7 +67238,7 @@
   {
    "module": "src/services",
    "files": 178,
-   "lines": 36148,
+   "lines": 36223,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67629,7 +67629,7 @@
   {
    "module": "src/test",
    "files": 365,
-   "lines": 46039,
+   "lines": 46076,
    "tables": [
     "chunks",
     "documents",
@@ -67825,7 +67825,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37752,
+   "lines": 37804,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -73628,7 +73628,7 @@
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
-    "count": 18
+    "count": 19
    },
    {
     "file": "supabase/functions/dr-orchestrator/index.ts",
@@ -82238,6 +82238,10 @@
     "text": "* Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados"
    },
    {
+    "file": "src/services/autoFactsService.ts",
+    "text": "da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves."
+   },
+   {
     "file": "src/services/automationTemplateService.ts",
     "text": "* Pre-built automation recipes covering common business scenarios."
    },
@@ -82332,6 +82336,10 @@
    {
     "file": "src/services/crmService.ts",
     "text": "* O webhook entrega apenas o ID da entidade, criando registros \"casca\""
+   },
+   {
+    "file": "src/services/datahubService.ts",
+    "text": "* Regras de negocio (`config_regras_negocio`) da conexao `bancodadosclientes`."
    },
    {
     "file": "src/services/documentIngestionService.ts",
@@ -83071,11 +83079,23 @@
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
+    "text": "* `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo."
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
+    "text": "institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura."
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
     "text": "Must start with SELECT"
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
     "text": "').limit(20);"
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
+    "text": "═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══"
    },
    {
     "file": "supabase/functions/doc-parse/index.ts",
@@ -104293,6 +104313,18 @@
     "kind": "escreve"
    },
    {
+    "file": "src/services/autoFactsService.ts",
+    "field": "status",
+    "value": "indisponivel",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
     "file": "src/services/automationTemplateService.ts",
     "field": "type",
     "value": "trigger",
@@ -117789,6 +117821,18 @@
    {
     "file": "src/test/fatos-institucionais.test.ts",
     "name": "-1 no lote é falha de conexão: indisponível sem nova chamada"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "resolve as regras de config_regras_negocio com o valor real, em uma chamada só"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "chave ausente vira indisponível com o motivo, sem número inventado"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "leitura que falha marca todos como indisponíveis com o erro real"
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
@@ -160159,7 +160203,7 @@
    },
    {
     "kind": "dinâmico",
-    "msg": "18 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "msg": "19 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/datahub-query/index.ts"
     ]
@@ -172474,7 +172518,7 @@
   },
   "src/components/super-cerebro/AutoFactsTab.tsx": {
    "path": "src/components/super-cerebro/AutoFactsTab.tsx",
-   "lines": 178,
+   "lines": 188,
    "exports": [
     "function AutoFactsTab"
    ],
@@ -185848,7 +185892,7 @@
   },
   "src/services/autoFactsService.ts": {
    "path": "src/services/autoFactsService.ts",
-   "lines": 127,
+   "lines": 183,
    "exports": [
     "type FatoStatus",
     "interface FatoInstitucional",
@@ -185856,7 +185900,8 @@
     "const ROTULOS_DOMINIO",
     "function resolverFato",
     "function consultarFatosInstitucionais",
-    "function fatosAguardandoFonte"
+    "function fatosAguardandoFonte",
+    "function consultarFatosDeConfiguracoes"
    ],
    "errors": [
     "Falha de conexão do DataHub com o banco desta entidade",
@@ -185878,10 +185923,21 @@
      "field": "status",
      "value": "indisponivel",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "indisponivel",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
     }
    ],
    "rule_comments": [
-    "* Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados"
+    "* Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados",
+    "da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves."
    ]
   },
   "src/services/automationTemplateService.ts": {
@@ -188472,7 +188528,7 @@
   },
   "src/services/datahubService.ts": {
    "path": "src/services/datahubService.ts",
-   "lines": 334,
+   "lines": 353,
    "exports": [
     "function streamInvoke",
     "function queryEntity",
@@ -188481,6 +188537,7 @@
     "function testDatahubConnections",
     "function listDatahubEntities",
     "function listDatahubTables",
+    "function readConfigRegrasNegocio",
     "interface DatahubProjectHealth",
     "interface DatahubHealthReport",
     "interface RlsPolicy",
@@ -188509,6 +188566,9 @@
      "value": "healthy",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "* Regras de negocio (`config_regras_negocio`) da conexao `bancodadosclientes`."
    ],
    "doc": "Nexus Agents Studio — DataHub Service Cross-database queries, entity browser, MCP exposure.",
    "side_effects": [
@@ -199459,11 +199519,12 @@
   },
   "src/test/fatos-institucionais.test.ts": {
    "path": "src/test/fatos-institucionais.test.ts",
-   "lines": 138,
+   "lines": 175,
    "is_test": true,
    "errors": [
     "DataHub query failed: 401",
-    "DataHub query failed: 500"
+    "DataHub query failed: 500",
+    "Falha ao ler config_regras_negocio: 503"
    ],
    "tests": [
     "fatos institucionais",
@@ -199474,6 +199535,9 @@
     "com a contagem em lote, não faz uma chamada por fato (o datahub-query aceita 5 por minuto)",
     "zero do lote é reconfirmado na consulta individual, que mostra o erro real",
     "-1 no lote é falha de conexão: indisponível sem nova chamada",
+    "resolve as regras de config_regras_negocio com o valor real, em uma chamada só",
+    "chave ausente vira indisponível com o motivo, sem número inventado",
+    "leitura que falha marca todos como indisponíveis com o erro real",
     "a aba está registrada no Super Cérebro",
     "não volta a apontar os fatos calculados para SQL livre"
    ]
@@ -208202,8 +208266,8 @@
   },
   "supabase/functions/datahub-query/index.ts": {
    "path": "supabase/functions/datahub-query/index.ts",
-   "lines": 1437,
-   "dyn_from": 18,
+   "lines": 1489,
+   "dyn_from": 19,
    "rpc": [
     "exec_sql"
    ],
@@ -208281,8 +208345,11 @@
     }
    ],
    "rule_comments": [
+    "* `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo.",
+    "institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura.",
     "Must start with SELECT",
-    "').limit(20);"
+    "').limit(20);",
+    "═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══"
    ],
    "side_effects": [
     "enqueue("
@@ -217055,10 +217122,24 @@
   }
  },
  "git": {
-  "sha": "6a2a83e6d35a21defe779b3f68e4d8a8ca4e82e9",
+  "sha": "2a4cb3efd4be4a6f5a90e091b784aaaa1aa9d028",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2a4cb3e",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(super-cerebro): fatos institucionais passam a ler o valor real de config_regras_negocio (#540)",
+    "files": [
+     "src/components/super-cerebro/AutoFactsTab.tsx",
+     "src/services/autoFactsService.ts",
+     "src/services/datahubService.ts",
+     "src/test/fatos-institucionais.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/datahub-query/index.ts"
+    ]
+   },
    {
     "sha": "6a2a83e",
     "date": "2026-12-15",
@@ -217434,25 +217515,28 @@
     "files": [
      "docs/agentes/banco.md"
     ]
-   },
-   {
-    "sha": "22571a0",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "infra(ci): destravar o migrations-deploy com db push --db-url (#465)",
-    "files": [
-     ".github/workflows/migrations-deploy.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    6
+    7
    ],
    [
     "docs/qa/05-PROGRESSO.md",
     4
+   ],
+   [
+    "src/components/super-cerebro/AutoFactsTab.tsx",
+    3
+   ],
+   [
+    "src/services/autoFactsService.ts",
+    3
+   ],
+   [
+    "src/test/fatos-institucionais.test.ts",
+    3
    ],
    [
     "docs/AUDITORIA-BACKEND-SENIOR.md",
@@ -217467,6 +217551,10 @@
     3
    ],
    [
+    "supabase/functions/datahub-query/index.ts",
+    2
+   ],
+   [
     "supabase/functions/automation-pipeline/index.ts",
     2
    ],
@@ -217479,19 +217567,7 @@
     2
    ],
    [
-    "src/components/super-cerebro/AutoFactsTab.tsx",
-    2
-   ],
-   [
     "src/config/auto-facts.ts",
-    2
-   ],
-   [
-    "src/services/autoFactsService.ts",
-    2
-   ],
-   [
-    "src/test/fatos-institucionais.test.ts",
     2
    ],
    [
@@ -217501,6 +217577,10 @@
    [
     "docs/qa/06-REVALIDACAO.md",
     2
+   ],
+   [
+    "src/services/datahubService.ts",
+    1
    ],
    [
     "src/components/security/TwoFactorSetup.tsx",
@@ -217516,14 +217596,6 @@
    ],
    [
     "supabase/functions/llm-gateway/index.ts",
-    1
-   ],
-   [
-    "src/services/visionService.ts",
-    1
-   ],
-   [
-    "supabase/functions/image-analysis/index.ts",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a2a83e6d3` · branch `main` · 2026-12-15 18:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2a4cb3efd4` · branch `main` · 2026-12-15 19:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4176,7 +4176,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4096 testes em 388 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4099 testes em 388 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4268,6 +4268,7 @@ _nenhum item encontrado_
 | `src/test/chat-thread-service.test.ts` | 13 | chatThreadService — ordenação do histórico · mapeia attachments JSONB para a UI quando existem · deixa attachments undefined quando a coluna vem nula · devolve as mensagens em ordem cronológica ainda que o banco responda DESC … |
 | `src/test/credential-vault.test.ts` | 13 | credentialVaultService - credenciais no Vault do servidor · devolve uma referencia do Vault e nao o segredo · faz round-trip de credencial aninhada · usa a RPC do servidor em vez de cifrar no navegador … |
 | `src/test/datahub-service.test.ts` | 13 | datahubService — guard de sessão e envelope · queryEntity aborta sem sessão e NÃO dispara requisição alguma · getEntityDetail também aborta sem sessão · queryEntity envia Bearer da sessão e o envelope de ação esperado … |
+| `src/test/fatos-institucionais.test.ts` | 13 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · sem contagem em lote, usa a contagem real do DataHub entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/rag-pipeline-service.test.ts` | 13 | ragPipelineService — invokers · embedTexts envia provider, dimensão e task de retrieval · rerankDocuments envia top_k e modelo · erros de embed e rerank viram exceção rotulada … |
 | `src/test/rbac-service.test.ts` | 13 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
 | `src/test/signedUrlCache-cobertura.test.ts` | 13 | getCachedSignedUrl · busca no Storage e devolve a URL na primeira chamada · serve do cache na segunda chamada sem tocar o Storage · coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao … |
@@ -4305,7 +4306,6 @@ _nenhum item encontrado_
 | `src/test/connector-registry.test.ts` | 10 | connectorRegistryService — BUILTIN_CONNECTORS · has at least 5 built-in connectors · all connectors have required fields · connectors have unique slugs … |
 | `src/test/document-ingestion-service.test.ts` | 10 | nenhum handler de rejeição vazio no arquivo · não há  · deleteIngestion · lança quando os chunks não podem ser apagados, preservando o registro da ingestão … |
 | `src/test/e2ee-service.test.ts` | 10 | e2eeService — encrypt/decrypt round-trip · cifra e decifra preservando o payload · cada cifragem produz IV/salt distintos · rejeita passphrase curta … |
-| `src/test/fatos-institucionais.test.ts` | 10 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · sem contagem em lote, usa a contagem real do DataHub entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/generative-ui-widgets-jsonl.test.tsx` | 10 | parseWidgets — contrato JSONL · extrai widgets de um bloco a2ui e remove o bloco do texto · ignora linha malformada sem perder os widgets válidos · texto sem bloco a2ui volta intacto e sem widgets … |
 | `src/test/geo-code-service.test.ts` | 10 | geoCodeService · geocodeAddress envia action=geocode com o endereço · reverseGeocode envia action=reverse com latitude/longitude numéricos · sem envelope data rejeita com mensagem legível … |
 | `src/test/notebooks-service.test.ts` | 10 | família notebook · notebooksService.listNotebooks · lança quando a contagem de documentos falha, em vez de mostrar  · notebooksService.createNotebook … |
@@ -4973,5 +4973,5 @@ _nenhum item encontrado_
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
-| * Pre-built automation recipes covering common business scenarios. | `src/services/automationTemplateService.ts` |
-| … +318 linhas — lista completa em `context.json` | |
+| da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves. | `src/services/autoFactsService.ts` |
+| … +323 linhas — lista completa em `context.json` | |

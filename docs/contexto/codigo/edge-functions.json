@@ -795,7 +795,7 @@
    "nome": "datahub-query",
    "entrada": "supabase/functions/datahub-query/index.ts",
    "arquivos": 1,
-   "linhas": 1437,
+   "linhas": 1489,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a2a83e6d35a21defe779b3f68e4d8a8ca4e82e9",
+  "commit": "2a4cb3efd4be4a6f5a90e091b784aaaa1aa9d028",
   "branch": "main",
-  "data_commit": "2026-12-15T18:45:36Z",
+  "data_commit": "2026-12-15T19:54:13Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2a4cb3e",
+    "data": "2026-12-15",
+    "assunto": "feat(super-cerebro): fatos institucionais passam a ler o valor real de config_regras_negocio (#540)"
+   },
    {
     "sha": "6a2a83e",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "ac6d68b",
     "data": "2026-12-13",
     "assunto": "fix(ui): mostrar o aviso de erro da consulta uma vez, fora do laco (#471)"
-   },
-   {
-    "sha": "cc9550f",
-    "data": "2026-12-13",
-    "assunto": "chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)"
    }
   ],
-  "arquivos_mudados_7d": 201,
+  "arquivos_mudados_7d": 202,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "pasta": "src/components/shared",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
+    "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 6
    }
   ],
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 2387,
   "arquivos_codigo": 1691,
-  "linhas_codigo": 365575,
+  "linhas_codigo": 365749,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -520,7 +520,7 @@
   },
   "src/components": {
    "arquivos": 557,
-   "linhas": 108104
+   "linhas": 108114
   },
   "src/config": {
    "arquivos": 10,
@@ -564,7 +564,7 @@
   },
   "src/services": {
    "arquivos": 178,
-   "linhas": 36148
+   "linhas": 36223
   },
   "src/stores": {
    "arquivos": 12,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 365,
-   "linhas": 46039
+   "linhas": 46076
   },
   "src/tests": {
    "arquivos": 2,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 37752
+   "linhas": 37804
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -645,12 +645,12 @@
    "linhas": 1497
   },
   {
-   "arquivo": "src/services/templateSkillLinkService.ts",
-   "linhas": 1485
+   "arquivo": "supabase/functions/datahub-query/index.ts",
+   "linhas": 1489
   },
   {
-   "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1437
+   "arquivo": "src/services/templateSkillLinkService.ts",
+   "linhas": 1485
   },
   {
    "arquivo": "src/lib/skills/skillsSimulation.ts",
