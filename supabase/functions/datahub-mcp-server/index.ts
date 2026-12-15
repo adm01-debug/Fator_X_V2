@@ -32,7 +32,6 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ MCP Protocol Types ═══
 interface JSONRPCRequest {
@@ -322,87 +321,84 @@ function handleMCPRequest(
 }
 
 // ═══ HTTP Server ═══
-serve(
-  handlerComTelemetria('datahub-mcp-server', async (req) => {
-    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(async (req) => {
+  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-    const cors = getCorsHeaders(req);
+  const cors = getCorsHeaders(req);
 
-    // Require Authorization — MCP clients must present service_role key or user JWT
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(
-        JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' } }),
-        { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } },
-      );
-    }
-    const token = authHeader.slice(7);
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    let authorized = false;
-    if (token === serviceKey) {
-      authorized = true;
-    } else {
-      const { createClient: mkClient } =
-        await import('https://esm.sh/@supabase/supabase-js@2.49.4');
-      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-      const caller = mkClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: authHeader } },
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const {
-        data: { user },
-      } = await caller.auth.getUser();
-      if (user) authorized = true;
-    }
-    if (!authorized) {
-      return new Response(
-        JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' } }),
-        { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } },
-      );
-    }
+  // Require Authorization — MCP clients must present service_role key or user JWT
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader?.startsWith('Bearer ')) {
+    return new Response(
+      JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' } }),
+      { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } },
+    );
+  }
+  const token = authHeader.slice(7);
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  let authorized = false;
+  if (token === serviceKey) {
+    authorized = true;
+  } else {
+    const { createClient: mkClient } = await import('https://esm.sh/@supabase/supabase-js@2.49.4');
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const caller = mkClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const {
+      data: { user },
+    } = await caller.auth.getUser();
+    if (user) authorized = true;
+  }
+  if (!authorized) {
+    return new Response(
+      JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' } }),
+      { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } },
+    );
+  }
 
-    // Rate limiting
-    const identifier = getRateLimitIdentifier(req);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.datahub ?? RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, cors);
+  // Rate limiting
+  const identifier = getRateLimitIdentifier(req);
+  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.datahub ?? RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, cors);
 
-    try {
-      const rawBody = await req.json().catch(() => null);
-      const parsedBody = JSONRPCRequestSchema.safeParse(rawBody);
-      if (!parsedBody.success) {
-        return new Response(
-          JSON.stringify({
-            jsonrpc: '2.0',
-            error: {
-              code: -32600,
-              message: 'Payload inválido',
-              data: parsedBody.error.flatten().fieldErrors,
-            },
-          }),
-          { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
-        );
-      }
-      const body = parsedBody.data as JSONRPCRequest;
-      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-
-      const response = await handleMCPRequest(body, supabaseUrl, supabaseKey);
-
-      return new Response(JSON.stringify(response), {
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    } catch (error) {
+  try {
+    const rawBody = await req.json().catch(() => null);
+    const parsedBody = JSONRPCRequestSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
       return new Response(
         JSON.stringify({
           jsonrpc: '2.0',
-          error: { code: -32700, message: error instanceof Error ? error.message : 'Parse error' },
+          error: {
+            code: -32600,
+            message: 'Payload inválido',
+            data: parsedBody.error.flatten().fieldErrors,
+          },
         }),
-        {
-          status: 400,
-          headers: { ...cors, 'Content-Type': 'application/json' },
-        },
+        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
       );
     }
-  }),
-);
+    const body = parsedBody.data as JSONRPCRequest;
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    const response = await handleMCPRequest(body, supabaseUrl, supabaseKey);
+
+    return new Response(JSON.stringify(response), {
+      headers: { ...cors, 'Content-Type': 'application/json' },
+    });
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: { code: -32700, message: error instanceof Error ? error.message : 'Parse error' },
+      }),
+      {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      },
+    );
+  }
+});
