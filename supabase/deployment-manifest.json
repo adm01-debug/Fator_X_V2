@@ -4,12 +4,12 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "f0cb5055e6bacec6c28e2d083b63c6ece91dd90f5484f3cf7fb3fe27987ff6b8"
+    "sha256": "a5ba9ffedacf0ffdfe38a34b5b8c1d2c32428b5a0646d55f7145d5f81b1c01db"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 133,
-    "verify_jwt_true": 77,
+    "function_count": 89,
+    "source_file_count": 135,
+    "verify_jwt_true": 78,
     "verify_jwt_false": 11
   },
   "source_files": [
@@ -182,6 +182,16 @@
       "path": "supabase/functions/agent-eval-runner/index.ts",
       "bytes": 12527,
       "sha256": "2c4e97bc76a6c8095723583d64206aaa1cd654ac8830ea1874b9d7bd0612e14d"
+    },
+    {
+      "path": "supabase/functions/agent-invoke/contrato.ts",
+      "bytes": 3040,
+      "sha256": "0c52157bfabf65760bf4eaf3f2cbb3688d6a48165bba2f4b22a2edc9c7d72356"
+    },
+    {
+      "path": "supabase/functions/agent-invoke/index.ts",
+      "bytes": 11565,
+      "sha256": "10ae8c750bbfa5f750a833debdbd91583fbe237da14f5d521adccf4d8dc47180"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -751,6 +761,31 @@
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/agent-eval-runner/index.ts"
+      ]
+    },
+    {
+      "name": "agent-invoke",
+      "entrypoint": "supabase/functions/agent-invoke/index.ts",
+      "verify_jwt": true,
+      "source_sha256": "98d9cd501a6d3511eece6515e8ec9e784b2c24464d2235f3b6afefd1910d8fff",
+      "source_files": [
+        "supabase/functions/_shared/ai-provider.ts",
+        "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/json.ts",
+        "supabase/functions/_shared/mod.ts",
+        "supabase/functions/_shared/otel-edge.ts",
+        "supabase/functions/_shared/rate-limiter-db.ts",
+        "supabase/functions/_shared/rate-limiter.ts",
+        "supabase/functions/_shared/requireEnv.ts",
+        "supabase/functions/_shared/retry.ts",
+        "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/security.ts",
+        "supabase/functions/_shared/validation.ts",
+        "supabase/functions/_shared/webhookSender.ts",
+        "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/agent-invoke/contrato.ts",
+        "supabase/functions/agent-invoke/index.ts"
       ]
     },
     {
@@ -2860,5 +2895,5 @@
       ]
     }
   ],
-  "manifest_sha256": "7985e9a02811d6998c775531481ffa97aa9565ab4b27c32ab656d8cc5b156738"
+  "manifest_sha256": "2871aff598ec6baabc0d09d9d43656beb94904799ca901ef21739f5037b97041"
 }
