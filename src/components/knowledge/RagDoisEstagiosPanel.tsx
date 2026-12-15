@@ -33,6 +33,7 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
   const [buscando, setBuscando] = useState(false);
   const [trechos, setTrechos] = useState<TrechoReranked[]>([]);
   const [candidatos, setCandidatos] = useState<number | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
 
   const buscar = async () => {
     if (!pergunta.trim()) return;
@@ -43,6 +44,7 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
     setBuscando(true);
     setTrechos([]);
     setCandidatos(null);
+    setErro(null);
     try {
       const resposta = (await searchAndRerank(pergunta.trim(), knowledgeBaseId, 5)) as {
         results?: TrechoReranked[];
@@ -54,7 +56,9 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
       setCandidatos(typeof resposta?.total_candidates === 'number' ? resposta.total_candidates : null);
       if (!lista.length) toast.info('Nenhum trecho passou o limiar de similaridade.');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na busca em dois estágios');
+      const mensagem = e instanceof Error ? e.message : 'Falha na busca em dois estágios';
+      setErro(mensagem);
+      toast.error(mensagem);
     } finally {
       setBuscando(false);
     }
@@ -115,7 +119,13 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
           </ol>
         )}
 
-        {!buscando && trechos.length === 0 && (
+        {erro && (
+          <p role="alert" className="text-meta text-destructive">
+            Falha na busca em dois estágios: {erro}
+          </p>
+        )}
+
+        {!buscando && trechos.length === 0 && !erro && (
           <p className="text-meta text-muted-foreground">
             Sem resultado ainda. Selecione uma base com documentos ingeridos.
           </p>
