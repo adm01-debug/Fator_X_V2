@@ -28,6 +28,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ManualCopyDialog } from '@/components/shared/ManualCopyDialog';
 import { fetchSLOSummary, type SLOSummary } from '@/lib/slo/sloService';
 import {
+  ALL_FAILURE_MODES,
+  FAILURE_MODE_META,
+  classifyBucket as classifyBucketFor,
+  countByMode as countByModeFor,
+  type FailureMode,
+} from '@/lib/slo/failureModes';
+import {
   SLO_TARGETS,
   errorBudgetStatus,
   latencyStatus,
@@ -111,62 +118,6 @@ function sanitizeWindowName(raw: string | null): string {
   if (!raw) return '';
   return raw.replace(/\s+/g, ' ').trim().slice(0, WINDOW_NAME_MAX_LEN);
 }
-
-function readStoredWindowName(): string {
-  try {
-    return sanitizeWindowName(localStorage.getItem(WINDOW_NAME_STORAGE_KEY));
-  } catch {
-    return '';
-  }
-}
-
-/**
- * Failure modes that count toward "violations" in the timeline.
- * - `error`    → bucket has any traces with level=error
- * - `critical` → bucket P95 exceeds the P99 target (severe latency outliers)
- * - `latency`  → bucket P95 exceeds the P95 target
- * Tool-failure granularity isn't exposed by `get_slo_summary` yet, so we
- * deliberately omit it instead of showing a filter that does nothing.
- */
-type FailureMode = 'error' | 'critical' | 'latency';
-const ALL_FAILURE_MODES: readonly FailureMode[] = ['error', 'critical', 'latency'] as const;
-/**
- * Per-mode metadata. `swatchClass` paints the legend dot + strip cell;
- * we use distinct nexus-* tokens so the three modes are visually separable
- * even for users with mild color-vision deficiency:
- *   - error    → destructive red   (failures, top severity for "did it work?")
- *   - critical → nexus-rose        (severe latency outliers, P95 > P99 target)
- *   - latency  → nexus-amber       (warning band — slow but not catastrophic)
- */
-const FAILURE_MODE_META: Record<
-  FailureMode,
-  {
-    label: string;
-    description: string;
-    swatchClass: string;
-    /** Hex-equivalent token used inline (SVG/CSS gradients can't read Tailwind class). */
-    cssVar: string;
-  }
-> = {
-  error: {
-    label: 'Erros',
-    description: 'Buckets com pelo menos 1 trace com level=error',
-    swatchClass: 'bg-destructive',
-    cssVar: 'hsl(var(--destructive))',
-  },
-  critical: {
-    label: 'Crítico',
-    description: 'P95 do bucket excede o alvo de P99 (outliers severos)',
-    swatchClass: 'bg-nexus-rose',
-    cssVar: 'hsl(var(--nexus-rose))',
-  },
-  latency: {
-    label: 'Latência',
-    description: 'P95 do bucket excede o alvo de P95',
-    swatchClass: 'bg-nexus-amber',
-    cssVar: 'hsl(var(--nexus-amber))',
-  },
-};
 
 /** Human-readable label for a window in hours. */
 function windowLabel(hours: number): string {
@@ -751,15 +702,8 @@ export default function SLODashboard() {
    * failure mode. We expose the matched modes so the chart can color-tag them.
    */
   const classifyBucket = useCallback(
-    (p: { errors: number; p95_ms: number }): FailureMode[] => {
-      const matched: FailureMode[] = [];
-      if (failureModes.has('error') && p.errors > 0) matched.push('error');
-      if (failureModes.has('critical') && p.p95_ms > SLO_TARGETS.p99LatencyMs)
-        matched.push('critical');
-      if (failureModes.has('latency') && p.p95_ms > SLO_TARGETS.p95LatencyMs)
-        matched.push('latency');
-      return matched;
-    },
+    (p: { errors: number; p95_ms: number; tool_errors?: number | null }): FailureMode[] =>
+      classifyBucketFor(p, failureModes),
     [failureModes],
   );
 
@@ -776,6 +720,7 @@ export default function SLODashboard() {
       _bucket_hour: p.bucket_hour,
       _errors: p.errors,
       _total: p.total,
+      _tool_errors: p.tool_errors ?? 0,
     })) ?? [];
 
   // Total violation buckets under the current filter — surfaced in the
@@ -792,15 +737,7 @@ export default function SLODashboard() {
    * breakdown table always shows all three modes side by side. A single bucket
    * can count toward multiple modes (e.g. an error bucket that's also slow).
    */
-  const countByMode = useCallback((series: SLOSummary['timeseries'] | undefined) => {
-    const acc: Record<FailureMode, number> = { error: 0, critical: 0, latency: 0 };
-    for (const p of series ?? []) {
-      if (p.errors > 0) acc.error += 1;
-      if (p.p95_ms > SLO_TARGETS.p99LatencyMs) acc.critical += 1;
-      if (p.p95_ms > SLO_TARGETS.p95LatencyMs) acc.latency += 1;
-    }
-    return acc;
-  }, []);
+  const countByMode = countByModeFor;
   const modeCountsCurrent = countByMode(summary?.timeseries);
   const modeCountsCompare = compareSummary ? countByMode(compareSummary.timeseries) : null;
   const totalBucketsCurrent = summary?.timeseries.length ?? 0;
@@ -2325,14 +2262,6 @@ export default function SLODashboard() {
                         </button>
                       );
                     })}
-                    <button
-                      type="button"
-                      disabled
-                      title="Granularidade de falhas de ferramentas requer extensão do RPC get_slo_summary — em breve."
-                      className="px-2.5 py-1 text-meta rounded-full border border-dashed border-border text-muted-foreground/60 cursor-not-allowed"
-                    >
-                      Tool failures (em breve)
-                    </button>
                     {/* Reset — só aparece quando algo está fora do default
                       (todos os modos ativos), evitando ruído visual quando
                       já está no estado padrão. */}
@@ -2352,8 +2281,8 @@ export default function SLODashboard() {
                   </div>
                   {/* Data-fidelity disclosure — explica que parte das classificações
                     é aproximada a partir do P95 agregado por bucket (não temos
-                    granularidade por trace ainda) e que Tool failures depende
-                    de extensão do RPC. Em <details> para não poluir o cabeçalho. */}
+                    granularidade por trace ainda) e quais modos são exatos.
+                    Em <details> para não poluir o cabeçalho. */}
                   <details className="mt-3 text-meta rounded-md border border-nexus-amber/30 bg-nexus-amber/5 group">
                     <summary className="flex items-center gap-2 px-3 py-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-ring rounded-md">
                       <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber shrink-0" />
@@ -2411,14 +2340,22 @@ export default function SLODashboard() {
                         </li>
                         <li className="flex items-start gap-2">
                           <span
-                            className="inline-block h-2 w-2 rounded-full mt-1 shrink-0 border border-dashed border-muted-foreground/60"
+                            className={`inline-block h-2 w-2 rounded-full mt-1 shrink-0 ${FAILURE_MODE_META.tool.swatchClass}`}
                             aria-hidden="true"
                           />
                           <span>
-                            <span className="font-medium text-foreground">Tool failures</span> —
-                            requer suporte do backend. O RPC ainda não separa erros de ferramenta
-                            dos erros gerais; quando disponível, este filtro será habilitado
-                            automaticamente.
+                            <span className="font-medium text-foreground">
+                              Falhas de ferramenta
+                            </span>{' '}
+                            — exato. Conta buckets com pelo menos 1 trace{' '}
+                            <code className="text-foreground font-mono text-meta bg-secondary/50 px-1 rounded">
+                              level=error
+                            </code>{' '}
+                            em chamada de ferramenta (
+                            <code className="text-foreground font-mono text-meta bg-secondary/50 px-1 rounded">
+                              event=tool.call
+                            </code>
+                            ).
                           </span>
                         </li>
                       </ul>
@@ -2466,17 +2403,24 @@ export default function SLODashboard() {
                           const p95 = Number(d.p95) || 0;
                           const errors = Number(d._errors) || 0;
                           const total = Number(d._total) || 0;
+                          const toolErrors = Number(d._tool_errors) || 0;
                           // Evaluate ALL modes (independent of the active filter)
                           // so the tooltip explains the full classification.
                           const matched: FailureMode[] = [];
                           if (errors > 0) matched.push('error');
                           if (p95 > SLO_TARGETS.p99LatencyMs) matched.push('critical');
                           if (p95 > SLO_TARGETS.p95LatencyMs) matched.push('latency');
+                          if (toolErrors > 0) matched.push('tool');
                           const matchedRows = matched.length
                             ? matched.map((m) => ({
                                 color: FAILURE_MODE_META[m].cssVar,
                                 label: FAILURE_MODE_META[m].label,
-                                value: m === 'error' ? `${errors}/${total} traces` : `P95 ${p95}ms`,
+                                value:
+                                  m === 'error'
+                                    ? `${errors}/${total} traces`
+                                    : m === 'tool'
+                                      ? `${toolErrors} falha(s) de ferramenta`
+                                      : `P95 ${p95}ms`,
                               }))
                             : [{ label: 'Nenhum modo disparado', value: '—' }];
                           return [
