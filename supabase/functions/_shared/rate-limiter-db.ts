@@ -13,7 +13,7 @@
  * é pior que um limitador frouxo; o que não se aceita é perder o limite em
  * silêncio, e para isso cada falha é registrada.
  */
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { RATE_LIMITS, type RateLimitConfig } from './rate-limiter.ts';
 
 export interface SharedRateLimitResult {
