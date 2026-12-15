@@ -523,7 +523,7 @@ export function AppSidebar() {
                 Fator X Core v1.0
               </p>
               <button
-                onClick={() => setLocale(locale === 'pt-BR' ? 'en' : 'pt-BR')}
+                onClick={() => setLocale(locale === 'pt-BR' ? 'en-US' : 'pt-BR')}
                 className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
                 aria-label="Alternar idioma"
               >
