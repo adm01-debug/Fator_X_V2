@@ -153,6 +153,8 @@ const ChaosLabPage = lazy(() => import('./pages/ChaosLabPage'));
 const SyntheticMonitoringPage = lazy(() => import('./pages/SyntheticMonitoringPage'));
 const CostAnomaliesPage = lazy(() => import('./pages/CostAnomaliesPage'));
 const BudgetSettingsPage = lazy(() => import('./pages/BudgetSettingsPage'));
+const CreditosIAMeusPage = lazy(() => import('./pages/CreditosIAMeusPage'));
+const CreditosIAAdminPage = lazy(() => import('./pages/CreditosIAAdminPage'));
 const KnowledgeManagementPage = lazy(() => import('./pages/KnowledgeManagementPage'));
 const ArticleEditorPage = lazy(() => import('./pages/ArticleEditorPage'));
 const PublicHelpCenterPage = lazy(() => import('./pages/PublicHelpCenterPage'));
@@ -743,6 +745,26 @@ const App = () => {
                         <SafePage>
                           <ProtectedRoute permission="settings.billing">
                             <BudgetSettingsPage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/creditos-ia"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute>
+                            <CreditosIAMeusPage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/settings/creditos-ia"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="settings.billing">
+                            <CreditosIAAdminPage />
                           </ProtectedRoute>
                         </SafePage>
                       }
