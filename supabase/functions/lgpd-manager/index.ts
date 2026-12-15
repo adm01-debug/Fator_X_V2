@@ -47,7 +47,8 @@ serve(async (req) => {
 
     const parsed = await parseBody(req, LGPDInput);
     if (parsed.error) return parsed.error;
-    const { action, target_user_id, scope, consent_id, reason } = parsed.data;
+    const { action, target_user_id, scope, consent_id, reason, purpose, legal_basis } =
+      parsed.data;
 
     const targetId = target_user_id || user.id;
 
