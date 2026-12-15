@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "937a1c4f511086678e2fa375e127c9d3f8b03237",
+  "commit": "6a2a83e6d35a21defe779b3f68e4d8a8ca4e82e9",
   "branch": "main",
-  "data_commit": "2026-12-15T15:21:51Z",
+  "data_commit": "2026-12-15T18:45:36Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6a2a83e",
+    "data": "2026-12-15",
+    "assunto": "fix(a11y): botao de ativar 2FA para de usar texto branco sobre o primario claro (#539)"
+   },
    {
     "sha": "937a1c4",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "cc9550f",
     "data": "2026-12-13",
     "assunto": "chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)"
-   },
-   {
-    "sha": "3dcdda6",
-    "data": "2026-12-13",
-    "assunto": "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)"
    }
   ],
-  "arquivos_mudados_7d": 200,
+  "arquivos_mudados_7d": 201,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 59
+    "mudancas": 58
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "pasta": "src/components/workflows",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 59
+    "mudancas": 58
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -270,10 +270,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/services/fineTuningService.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/services/knowledgeManagementService.ts",
     "mudancas": 6
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 6
    }
   ],

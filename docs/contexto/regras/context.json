@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "937a1c4f511086678e2fa375e127c9d3f8b03237",
+  "sha": "6a2a83e6d35a21defe779b3f68e4d8a8ca4e82e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 15:24 UTC",
+  "generated_at": "2026-12-15 18:50 UTC",
   "files_total": 2393,
   "code_files": 2113,
   "code_lines": 413948
@@ -217055,10 +217055,19 @@
   }
  },
  "git": {
-  "sha": "937a1c4f511086678e2fa375e127c9d3f8b03237",
+  "sha": "6a2a83e6d35a21defe779b3f68e4d8a8ca4e82e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "6a2a83e",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): botao de ativar 2FA para de usar texto branco sobre o primario claro (#539)",
+    "files": [
+     "src/components/security/TwoFactorSetup.tsx"
+    ]
+   },
    {
     "sha": "937a1c4",
     "date": "2026-12-15",
@@ -217434,15 +217443,6 @@
     "files": [
      ".github/workflows/migrations-deploy.yml"
     ]
-   },
-   {
-    "sha": "aa0925b",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "infra(ci): pular Lighthouse e k6 quando a PR so toca documentacao (#464)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -217495,16 +217495,16 @@
     2
    ],
    [
-    ".github/workflows/ci.yml",
-    2
-   ],
-   [
     "docs/pendencias/_ordem.md",
     2
    ],
    [
     "docs/qa/06-REVALIDACAO.md",
     2
+   ],
+   [
+    "src/components/security/TwoFactorSetup.tsx",
+    1
    ],
    [
     "src/test/edge-reference-errors.test.ts",
