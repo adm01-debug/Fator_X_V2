@@ -38,7 +38,7 @@ function fmt(n: number | null | undefined): string {
   return Number(n ?? 0).toLocaleString("pt-BR");
 }
 
-function data(iso: string | null | undefined): string {
+function fmtData(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("pt-BR");
@@ -210,7 +210,7 @@ export default function CreditosIAAdminPage() {
             <CardHeader>
               <CardTitle className="text-title-sm">Regra vigente</CardTitle>
               <CardDescription>
-                Vigente desde {data(regra?.criado_em)}. Salvar cria uma nova versão — o histórico nunca é apagado.
+                Vigente desde {fmtData(regra?.criado_em)}. Salvar cria uma nova versão — o histórico nunca é apagado.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -493,7 +493,7 @@ export default function CreditosIAAdminPage() {
                         {p.email ?? p.dp_colaborador_id} pediu {fmt(p.tokens)} tokens
                       </p>
                       <p className="text-meta text-muted-foreground">
-                        {data(p.criado_em)} · {p.motivo ?? "sem motivo informado"}
+                        {fmtData(p.criado_em)} · {p.motivo ?? "sem motivo informado"}
                       </p>
                     </div>
                     <div className="flex gap-2">
@@ -535,7 +535,7 @@ export default function CreditosIAAdminPage() {
                         <Badge variant={p.situacao === "aprovado" ? "secondary" : "destructive"}>
                           {p.situacao === "aprovado" ? "aprovado" : "negado"}
                         </Badge>
-                        <span className="text-meta text-muted-foreground">{data(p.decidido_em)}</span>
+                        <span className="text-meta text-muted-foreground">{fmtData(p.decidido_em)}</span>
                       </div>
                     </div>
                   ))}
@@ -561,7 +561,7 @@ export default function CreditosIAAdminPage() {
                           Cota padrão {fmt(r.cota_mensal_padrao_tokens)} · closer {fmt(r.venda_closer_tokens)} · sdr{" "}
                           {fmt(r.venda_sdr_tokens)}
                         </p>
-                        <p className="text-meta text-muted-foreground">{r.motivo ?? "sem motivo"} · {data(r.criado_em)}</p>
+                        <p className="text-meta text-muted-foreground">{r.motivo ?? "sem motivo"} · {fmtData(r.criado_em)}</p>
                       </div>
                       <Badge variant={r.carteira_ativa ? "secondary" : "outline"}>
                         {r.carteira_ativa ? "ativa" : "desligada"}
