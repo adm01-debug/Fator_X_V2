@@ -10,6 +10,7 @@ import {
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const BodySchema = z.object({
   goal: z.string().min(3).max(2000),
   start_url: z.string().url(),
@@ -200,7 +201,7 @@ Regras de Ouro:
   return JSON.parse(tc.function.arguments);
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(handlerComTelemetria('browser-agent-run', async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -366,4 +367,4 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

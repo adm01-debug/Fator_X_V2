@@ -139,6 +139,7 @@ export type OcrPageEvent = {
   text_chars: number;
   error?: string;
 };
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 async function ocrPagePng(hfToken: string, pngBase64: string): Promise<string> {
   const resp = await fetch(
@@ -225,7 +226,7 @@ async function runOcrPages(
   return out;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('doc-parse', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const cors = getCorsHeaders(req);
 
@@ -693,4 +694,4 @@ serve(async (req) => {
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

@@ -35,6 +35,7 @@ import {
 } from '../_shared/mod.ts';
 import { mapboxGeocode, mapboxReverse, googleGeocode, googleReverse } from './geo.ts';
 import type { GeoResult } from './geo.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SCHEMA = z
   .object({
@@ -45,7 +46,7 @@ const SCHEMA = z
     workspace_id: z.string().uuid().optional(),
   })
   .strict();
-serve(async (req) => {
+serve(handlerComTelemetria('geo-code', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -191,4 +192,4 @@ serve(async (req) => {
       headers: jsonHeaders,
     });
   }
-});
+}));

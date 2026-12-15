@@ -10,6 +10,7 @@ import {
   createAdminClient,
 } from '../_shared/mod.ts';
 import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
 // 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.
@@ -53,7 +54,7 @@ REGRAS:
 5. Sempre use a ferramenta "patch_agent" para aplicar mudanças — nunca peça pro usuário copiar JSON.
 6. Seja conciso: respostas de 1-3 frases.`;
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -175,4 +176,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));
