@@ -1,25 +1,33 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import { withRetry } from '../_shared/retry.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
 
-const TranscribeInput = z.object({
-  action: z.enum(['transcribe', 'translate']).default('transcribe'),
-  audio_base64: z.string().min(100).optional(),
-  audio_url: z.string().url().optional(),
-  language: z.string().min(2).max(5).default('pt'),
-  format: z.enum(['text', 'srt', 'vtt', 'json']).default('text'),
-}).refine(d => d.audio_base64 || d.audio_url, {
-  message: 'Either audio_base64 or audio_url is required',
-});
+const TranscribeInput = z
+  .object({
+    action: z.enum(['transcribe', 'translate']).default('transcribe'),
+    audio_base64: z.string().min(100).optional(),
+    audio_url: z.string().url().optional(),
+    language: z.string().min(2).max(5).default('pt'),
+    format: z.enum(['text', 'srt', 'vtt', 'json']).default('text'),
+  })
+  .refine((d) => d.audio_base64 || d.audio_url, {
+    message: 'Either audio_base64 or audio_url is required',
+  });
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -63,15 +71,19 @@ serve(async (req) => {
 
     try {
       const hfUrl = `https://router.huggingface.co/hf-inference/models/${WHISPER_MODEL}`;
-      const resp = await withRetry(() => fetch(hfUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${hfToken}`,
-          'Content-Type': 'audio/wav',
-        },
-        body: audioBytes,
-        signal: controller.signal,
-      }), { attempts: 2, baseMs: 500, capMs: 4000, signal: controller.signal });
+      const resp = await withRetry(
+        () =>
+          fetch(hfUrl, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${hfToken}`,
+              'Content-Type': 'audio/wav',
+            },
+            body: audioBytes,
+            signal: controller.signal,
+          }),
+        { attempts: 2, baseMs: 500, capMs: 4000, signal: controller.signal },
+      );
       clearTimeout(timeout);
 
       if (!resp.ok) {
@@ -93,7 +105,6 @@ serve(async (req) => {
     } finally {
       clearTimeout(timeout);
     }
-
   } catch (error: unknown) {
     console.error('audio-transcribe error:', error);
     return errorResponse(req, 'Internal server error', 500);

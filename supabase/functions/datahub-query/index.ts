@@ -1385,7 +1385,11 @@ serve(async (req) => {
         }
         const regras: Record<string, string> = {};
         const descricoes: Record<string, string> = {};
-        for (const linha of (data ?? []) as { chave: string; valor: string; descricao?: string }[]) {
+        for (const linha of (data ?? []) as {
+          chave: string;
+          valor: string;
+          descricao?: string;
+        }[]) {
           regras[linha.chave] = linha.valor;
           if (linha.descricao) descricoes[linha.chave] = linha.descricao;
         }
@@ -1433,11 +1437,8 @@ serve(async (req) => {
       for (const [, mapping] of Object.entries(ENTITY_MAPPINGS)) {
         try {
           const client = getExternalClient(mapping.primary.connection);
-          let q = client
-            .from(mapping.primary.table)
-            .select('id', { count: 'exact', head: true });
-          if (mapping.primary.filter)
-            q = applyStaticFilter(q, mapping.primary.filter);
+          let q = client.from(mapping.primary.table).select('id', { count: 'exact', head: true });
+          if (mapping.primary.filter) q = applyStaticFilter(q, mapping.primary.filter);
           const { count } = await q;
           totalRecords += count ?? 0;
           tableSet.add(mapping.primary.table);

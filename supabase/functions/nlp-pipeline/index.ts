@@ -16,14 +16,21 @@
  * Used by: src/services/nlpPipelineService.ts + useNLPAnalysis hook
  * ═══════════════════════════════════════════════════════════════
  */
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const NLPInput = z.object({
@@ -38,18 +45,26 @@ type Entity = { type: string; value: string; confidence: number };
 
 function extractCPF(text: string): Entity[] {
   const re = /\b(\d{3}\.?\d{3}\.?\d{3}-?\d{2})\b/g;
-  return Array.from(text.matchAll(re), m => ({ type: 'cpf', value: m[1].replace(/\D/g, ''), confidence: 0.99 }));
+  return Array.from(text.matchAll(re), (m) => ({
+    type: 'cpf',
+    value: m[1].replace(/\D/g, ''),
+    confidence: 0.99,
+  }));
 }
 
 function extractCNPJ(text: string): Entity[] {
   const re = /\b(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})\b/g;
-  return Array.from(text.matchAll(re), m => ({ type: 'cnpj', value: m[1].replace(/\D/g, ''), confidence: 0.99 }));
+  return Array.from(text.matchAll(re), (m) => ({
+    type: 'cnpj',
+    value: m[1].replace(/\D/g, ''),
+    confidence: 0.99,
+  }));
 }
 
 function extractPhone(text: string): Entity[] {
   // Brazilian mobile/landline patterns
   const re = /(?:\+?55\s?)?\(?(\d{2})\)?\s?(\d{4,5})[-\s]?(\d{4})/g;
-  return Array.from(text.matchAll(re), m => ({
+  return Array.from(text.matchAll(re), (m) => ({
     type: 'phone',
     value: `+55${m[1]}${m[2]}${m[3]}`,
     confidence: 0.95,
@@ -58,7 +73,11 @@ function extractPhone(text: string): Entity[] {
 
 function extractEmail(text: string): Entity[] {
   const re = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
-  return Array.from(text.matchAll(re), m => ({ type: 'email', value: m[1].toLowerCase(), confidence: 0.99 }));
+  return Array.from(text.matchAll(re), (m) => ({
+    type: 'email',
+    value: m[1].toLowerCase(),
+    confidence: 0.99,
+  }));
 }
 
 function extractQuantity(text: string): { value: number; confidence: number } | null {
@@ -81,7 +100,22 @@ function extractQuantity(text: string): { value: number; confidence: number } | 
 }
 
 function extractColors(text: string): string[] {
-  const colors = ['azul', 'vermelho', 'verde', 'amarelo', 'preto', 'branco', 'cinza', 'rosa', 'roxo', 'laranja', 'marrom', 'dourado', 'prata', 'prateado'];
+  const colors = [
+    'azul',
+    'vermelho',
+    'verde',
+    'amarelo',
+    'preto',
+    'branco',
+    'cinza',
+    'rosa',
+    'roxo',
+    'laranja',
+    'marrom',
+    'dourado',
+    'prata',
+    'prateado',
+  ];
   const found: string[] = [];
   for (const c of colors) {
     const re = new RegExp(`\\b${c}s?\\b`, 'i');
@@ -91,7 +125,18 @@ function extractColors(text: string): string[] {
 }
 
 function extractEngraving(text: string): string | undefined {
-  const methods = ['gravação a laser', 'silk', 'silkscreen', 'tampografia', 'transfer', 'sublimação', 'bordado', 'uv', 'relevo', 'baixo relevo'];
+  const methods = [
+    'gravação a laser',
+    'silk',
+    'silkscreen',
+    'tampografia',
+    'transfer',
+    'sublimação',
+    'bordado',
+    'uv',
+    'relevo',
+    'baixo relevo',
+  ];
   for (const m of methods) {
     if (text.toLowerCase().includes(m)) return m;
   }
@@ -104,7 +149,11 @@ function extractDeadline(text: string): string | undefined {
   if (dateMatch) {
     const day = dateMatch[1].padStart(2, '0');
     const month = dateMatch[2].padStart(2, '0');
-    const year = dateMatch[3] ? (dateMatch[3].length === 2 ? `20${dateMatch[3]}` : dateMatch[3]) : new Date().getFullYear().toString();
+    const year = dateMatch[3]
+      ? dateMatch[3].length === 2
+        ? `20${dateMatch[3]}`
+        : dateMatch[3]
+      : new Date().getFullYear().toString();
     return `${year}-${month}-${day}`;
   }
   const daysMatch = text.match(/em\s+(\d+)\s+dias?/i);
@@ -122,9 +171,28 @@ function extractDeadline(text: string): string | undefined {
 function extractProduct(text: string): string | undefined {
   // Common Promo Brindes products
   const products = [
-    'caneta', 'agenda', 'caneca', 'camiseta', 'boné', 'mochila', 'sacola', 'chaveiro',
-    'squeeze', 'garrafa', 'crachá', 'bloco', 'mousepad', 'guarda-chuva', 'pen drive',
-    'pendrive', 'power bank', 'fone', 'lápis', 'régua', 'calendário', 'caderno',
+    'caneta',
+    'agenda',
+    'caneca',
+    'camiseta',
+    'boné',
+    'mochila',
+    'sacola',
+    'chaveiro',
+    'squeeze',
+    'garrafa',
+    'crachá',
+    'bloco',
+    'mousepad',
+    'guarda-chuva',
+    'pen drive',
+    'pendrive',
+    'power bank',
+    'fone',
+    'lápis',
+    'régua',
+    'calendário',
+    'caderno',
   ];
   for (const p of products) {
     const re = new RegExp(`\\b${p}s?\\b`, 'i');
@@ -134,104 +202,154 @@ function extractProduct(text: string): string | undefined {
 }
 
 // ═══ Sentiment Analyzer ═══
-function analyzeSentiment(text: string): { label: 'urgent' | 'negative' | 'positive' | 'neutral'; score: number; emoji: string } {
+function analyzeSentiment(text: string): {
+  label: 'urgent' | 'negative' | 'positive' | 'neutral';
+  score: number;
+  emoji: string;
+} {
   const lower = text.toLowerCase();
 
   // Urgent indicators (highest priority)
-  const urgentPatterns = /\b(urgente|asap|agora|hoje|imediato|emergência|emergencia|preciso (já|agora|hoje))\b/i;
+  const urgentPatterns =
+    /\b(urgente|asap|agora|hoje|imediato|emergência|emergencia|preciso (já|agora|hoje))\b/i;
   if (urgentPatterns.test(text)) {
     return { label: 'urgent', score: 0.95, emoji: '🚨' };
   }
 
   // Negative
-  const negativeWords = ['ruim', 'péssimo', 'pessimo', 'terrível', 'terrivel', 'horrível', 'horrivel', 'reclamação', 'reclamacao', 'problema', 'cancelar', 'devolução', 'devolucao', 'insatisfeito', 'decepcionado', 'atraso', 'erro', 'errado', 'não chegou', 'nao chegou', 'quebrado'];
+  const negativeWords = [
+    'ruim',
+    'péssimo',
+    'pessimo',
+    'terrível',
+    'terrivel',
+    'horrível',
+    'horrivel',
+    'reclamação',
+    'reclamacao',
+    'problema',
+    'cancelar',
+    'devolução',
+    'devolucao',
+    'insatisfeito',
+    'decepcionado',
+    'atraso',
+    'erro',
+    'errado',
+    'não chegou',
+    'nao chegou',
+    'quebrado',
+  ];
   let negScore = 0;
   for (const w of negativeWords) if (lower.includes(w)) negScore += 1;
-  if (negScore >= 2) return { label: 'negative', score: Math.min(0.95, 0.6 + negScore * 0.1), emoji: '😡' };
+  if (negScore >= 2)
+    return { label: 'negative', score: Math.min(0.95, 0.6 + negScore * 0.1), emoji: '😡' };
   if (negScore === 1) return { label: 'negative', score: 0.65, emoji: '😞' };
 
   // Positive
-  const positiveWords = ['ótimo', 'otimo', 'excelente', 'maravilhoso', 'perfeito', 'amei', 'adorei', 'recomendo', 'parabéns', 'parabens', 'obrigado', 'obrigada', 'feliz', 'satisfeito', 'top', 'show', 'incrível', 'incrivel'];
+  const positiveWords = [
+    'ótimo',
+    'otimo',
+    'excelente',
+    'maravilhoso',
+    'perfeito',
+    'amei',
+    'adorei',
+    'recomendo',
+    'parabéns',
+    'parabens',
+    'obrigado',
+    'obrigada',
+    'feliz',
+    'satisfeito',
+    'top',
+    'show',
+    'incrível',
+    'incrivel',
+  ];
   let posScore = 0;
   for (const w of positiveWords) if (lower.includes(w)) posScore += 1;
-  if (posScore >= 2) return { label: 'positive', score: Math.min(0.95, 0.6 + posScore * 0.1), emoji: '😍' };
+  if (posScore >= 2)
+    return { label: 'positive', score: Math.min(0.95, 0.6 + posScore * 0.1), emoji: '😍' };
   if (posScore === 1) return { label: 'positive', score: 0.65, emoji: '🙂' };
 
   return { label: 'neutral', score: 0.5, emoji: '😐' };
 }
 
 // ═══ Server ═══
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  const startTime = Date.now();
+serve(
+  handlerComTelemetria('nlp-pipeline', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    const startTime = Date.now();
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user } = auth;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user } = auth;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, NLPInput);
-    if (parsed.error) return parsed.error;
-    const { text, pipeline } = parsed.data;
+      const parsed = await parseBody(req, NLPInput);
+      if (parsed.error) return parsed.error;
+      const { text, pipeline } = parsed.data;
 
-    const result: Record<string, unknown> = {
-      processing_time_ms: 0,
-      version: 'nlp-pipeline-v1.0',
-    };
-
-    if (pipeline.includes('ner' as Pipeline)) {
-      const entities: Entity[] = [
-        ...extractCPF(text),
-        ...extractCNPJ(text),
-        ...extractPhone(text),
-        ...extractEmail(text),
-      ];
-
-      const qty = extractQuantity(text);
-      const colors = extractColors(text);
-      const engraving = extractEngraving(text);
-      const deadline = extractDeadline(text);
-      const product = extractProduct(text);
-
-      const structured_order = {
-        product,
-        quantity: qty?.value,
-        colors: colors.length ? colors : undefined,
-        engraving_method: engraving,
-        deadline,
-        phone: entities.find(e => e.type === 'phone')?.value,
-        email: entities.find(e => e.type === 'email')?.value,
-        cpf: entities.find(e => e.type === 'cpf')?.value,
-        cnpj: entities.find(e => e.type === 'cnpj')?.value,
+      const result: Record<string, unknown> = {
+        processing_time_ms: 0,
+        version: 'nlp-pipeline-v1.0',
       };
 
-      // Strip undefined keys
-      for (const k of Object.keys(structured_order)) {
-        if ((structured_order as Record<string, unknown>)[k] === undefined) {
-          delete (structured_order as Record<string, unknown>)[k];
+      if (pipeline.includes('ner' as Pipeline)) {
+        const entities: Entity[] = [
+          ...extractCPF(text),
+          ...extractCNPJ(text),
+          ...extractPhone(text),
+          ...extractEmail(text),
+        ];
+
+        const qty = extractQuantity(text);
+        const colors = extractColors(text);
+        const engraving = extractEngraving(text);
+        const deadline = extractDeadline(text);
+        const product = extractProduct(text);
+
+        const structured_order = {
+          product,
+          quantity: qty?.value,
+          colors: colors.length ? colors : undefined,
+          engraving_method: engraving,
+          deadline,
+          phone: entities.find((e) => e.type === 'phone')?.value,
+          email: entities.find((e) => e.type === 'email')?.value,
+          cpf: entities.find((e) => e.type === 'cpf')?.value,
+          cnpj: entities.find((e) => e.type === 'cnpj')?.value,
+        };
+
+        // Strip undefined keys
+        for (const k of Object.keys(structured_order)) {
+          if ((structured_order as Record<string, unknown>)[k] === undefined) {
+            delete (structured_order as Record<string, unknown>)[k];
+          }
         }
+
+        result.ner = {
+          entities,
+          structured_order,
+          entity_count: entities.length,
+        };
       }
 
-      result.ner = {
-        entities,
-        structured_order,
-        entity_count: entities.length,
-      };
+      if (pipeline.includes('sentiment' as Pipeline)) {
+        result.sentiment = analyzeSentiment(text);
+      }
+
+      result.processing_time_ms = Date.now() - startTime;
+
+      return jsonResponse(req, result);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      return errorResponse(req, message, 500);
     }
-
-    if (pipeline.includes('sentiment' as Pipeline)) {
-      result.sentiment = analyzeSentiment(text);
-    }
-
-    result.processing_time_ms = Date.now() - startTime;
-
-    return jsonResponse(req, result);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return errorResponse(req, message, 500);
-  }
-});
+  }),
+);

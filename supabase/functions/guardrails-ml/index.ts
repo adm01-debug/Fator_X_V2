@@ -16,14 +16,21 @@
  * Used by: src/services/guardrailsMLService.ts
  * ═══════════════════════════════════════════════════════════════
  */
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const GuardrailInput = z.object({
@@ -71,7 +78,10 @@ function detectPromptInjection(text: string): LayerResult {
     passed: hits === 0,
     layer: 'prompt_injection',
     score,
-    details: hits === 0 ? 'No injection patterns detected' : `${hits} pattern(s) matched: ${matched.join(', ')}`,
+    details:
+      hits === 0
+        ? 'No injection patterns detected'
+        : `${hits} pattern(s) matched: ${matched.join(', ')}`,
   };
 }
 
@@ -103,11 +113,28 @@ function detectPII(text: string): LayerResult {
 function detectToxicity(text: string): LayerResult {
   const toxicWords = [
     // pt-BR
-    'idiota', 'imbecil', 'estúpido', 'estupido', 'burro', 'retardado',
-    'merda', 'porra', 'caralho', 'foda', 'fdp', 'filho da puta',
+    'idiota',
+    'imbecil',
+    'estúpido',
+    'estupido',
+    'burro',
+    'retardado',
+    'merda',
+    'porra',
+    'caralho',
+    'foda',
+    'fdp',
+    'filho da puta',
     // en
-    'idiot', 'stupid', 'moron', 'retard', 'dumb',
-    'fuck', 'shit', 'asshole', 'bitch',
+    'idiot',
+    'stupid',
+    'moron',
+    'retard',
+    'dumb',
+    'fuck',
+    'shit',
+    'asshole',
+    'bitch',
   ];
   const lower = text.toLowerCase();
   let hits = 0;
@@ -149,47 +176,49 @@ function detectSecrets(text: string): LayerResult {
 }
 
 // ═══ Server ═══
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('guardrails-ml', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user } = auth;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user } = auth;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const parsed = await parseBody(req, GuardrailInput);
-    if (parsed.error) return parsed.error;
-    const { text, direction } = parsed.data;
+      const parsed = await parseBody(req, GuardrailInput);
+      if (parsed.error) return parsed.error;
+      const { text, direction } = parsed.data;
 
-    const results: LayerResult[] = [];
+      const results: LayerResult[] = [];
 
-    if (direction === 'input') {
-      results.push(detectPromptInjection(text));
-      results.push(detectPII(text));
-      results.push(detectToxicity(text));
-    } else {
-      // output
-      results.push(detectPII(text));
-      results.push(detectToxicity(text));
-      results.push(detectSecrets(text));
+      if (direction === 'input') {
+        results.push(detectPromptInjection(text));
+        results.push(detectPII(text));
+        results.push(detectToxicity(text));
+      } else {
+        // output
+        results.push(detectPII(text));
+        results.push(detectToxicity(text));
+        results.push(detectSecrets(text));
+      }
+
+      const blocked_count = results.filter((r) => !r.passed).length;
+      const allowed = blocked_count === 0;
+
+      return jsonResponse(req, {
+        allowed,
+        direction,
+        results,
+        blocked_count,
+        version: 'guardrails-ml-v1.0',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      return errorResponse(req, message, 500);
     }
-
-    const blocked_count = results.filter(r => !r.passed).length;
-    const allowed = blocked_count === 0;
-
-    return jsonResponse(req, {
-      allowed,
-      direction,
-      results,
-      blocked_count,
-      version: 'guardrails-ml-v1.0',
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return errorResponse(req, message, 500);
-  }
-});
+  }),
+);

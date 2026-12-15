@@ -17,20 +17,30 @@
  * Pattern: complexity scoring + cost-aware routing
  * ═══════════════════════════════════════════════════════════════
  */
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   getCorsHeaders,
-  handleCorsPreflight, jsonResponse, errorResponse,
+  handleCorsPreflight,
+  jsonResponse,
+  errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
-  parseBody, z,
-} from "../_shared/mod.ts";
-import { FALLBACK_PRICE_PER_1M, aiCostUsd } from "../_shared/ai-provider.ts";
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  parseBody,
+  z,
+} from '../_shared/mod.ts';
+import { FALLBACK_PRICE_PER_1M, aiCostUsd } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const RouteInput = z.object({
   query: z.string().min(1).max(20_000),
-  preferred_provider: z.enum(['anthropic', 'openai', 'google', 'openrouter', 'auto']).optional().default('auto'),
+  preferred_provider: z
+    .enum(['anthropic', 'openai', 'google', 'openrouter', 'auto'])
+    .optional()
+    .default('auto'),
   budget_tier: z.enum(['economy', 'balanced', 'premium']).optional().default('balanced'),
   task_hint: z.enum(['chat', 'code', 'reasoning', 'extraction', 'creative']).optional(),
 });
@@ -49,15 +59,57 @@ type ModelInfo = {
 
 const MODELS: ModelInfo[] = [
   // NANO tier — high volume, low cost
-  { id: 'claude-haiku-4-5-20251001',     tier: 'nano',  provider: 'anthropic',  context_window: 200_000, strengths: ['chat', 'extraction', 'classification'] },
-  { id: 'gpt-4o-mini',                   tier: 'nano',  provider: 'openai',     context_window: 128_000, strengths: ['chat', 'extraction'] },
-  { id: 'gemini-2.0-flash',              tier: 'nano',  provider: 'google',     context_window: 1_000_000, strengths: ['chat', 'long_context'] },
+  {
+    id: 'claude-haiku-4-5-20251001',
+    tier: 'nano',
+    provider: 'anthropic',
+    context_window: 200_000,
+    strengths: ['chat', 'extraction', 'classification'],
+  },
+  {
+    id: 'gpt-4o-mini',
+    tier: 'nano',
+    provider: 'openai',
+    context_window: 128_000,
+    strengths: ['chat', 'extraction'],
+  },
+  {
+    id: 'gemini-2.0-flash',
+    tier: 'nano',
+    provider: 'google',
+    context_window: 1_000_000,
+    strengths: ['chat', 'long_context'],
+  },
   // SMALL tier — workhorse
-  { id: 'claude-sonnet-4-6',             tier: 'small', provider: 'anthropic',  context_window: 200_000, strengths: ['chat', 'code', 'reasoning', 'extraction'] },
-  { id: 'gpt-4o',                        tier: 'small', provider: 'openai',     context_window: 128_000, strengths: ['chat', 'code'] },
+  {
+    id: 'claude-sonnet-4-6',
+    tier: 'small',
+    provider: 'anthropic',
+    context_window: 200_000,
+    strengths: ['chat', 'code', 'reasoning', 'extraction'],
+  },
+  {
+    id: 'gpt-4o',
+    tier: 'small',
+    provider: 'openai',
+    context_window: 128_000,
+    strengths: ['chat', 'code'],
+  },
   // LARGE tier — top reasoning
-  { id: 'claude-opus-4-6',               tier: 'large', provider: 'anthropic',  context_window: 200_000, strengths: ['reasoning', 'code', 'creative'] },
-  { id: 'gemini-2.5-pro',                tier: 'large', provider: 'google',     context_window: 2_000_000, strengths: ['reasoning', 'long_context'] },
+  {
+    id: 'claude-opus-4-6',
+    tier: 'large',
+    provider: 'anthropic',
+    context_window: 200_000,
+    strengths: ['reasoning', 'code', 'creative'],
+  },
+  {
+    id: 'gemini-2.5-pro',
+    tier: 'large',
+    provider: 'google',
+    context_window: 2_000_000,
+    strengths: ['reasoning', 'long_context'],
+  },
 ];
 
 /** Preço de entrada (USD por 1M tokens) do modelo; o chute único do repositório quando desconhecido. */
@@ -73,24 +125,52 @@ function analyzeComplexity(query: string, taskHint?: string): Complexity {
   let score = 0;
 
   const wordCount = query.trim().split(/\s+/).length;
-  if (wordCount > 200) { score += 3; factors.push('long_query'); }
-  else if (wordCount > 50) { score += 1; factors.push('medium_query'); }
+  if (wordCount > 200) {
+    score += 3;
+    factors.push('long_query');
+  } else if (wordCount > 50) {
+    score += 1;
+    factors.push('medium_query');
+  }
 
-  const reasoningKeywords = /\b(why|because|reason|analyze|compare|evaluate|por que|porque|análise|comparar|avaliar|raciocin|deduzir|inferir)\b/i;
-  if (reasoningKeywords.test(query)) { score += 2; factors.push('reasoning_required'); }
+  const reasoningKeywords =
+    /\b(why|because|reason|analyze|compare|evaluate|por que|porque|análise|comparar|avaliar|raciocin|deduzir|inferir)\b/i;
+  if (reasoningKeywords.test(query)) {
+    score += 2;
+    factors.push('reasoning_required');
+  }
 
-  const codeKeywords = /\b(function|class|def|var|const|let|return|import|SELECT|INSERT|UPDATE|DELETE)\b/;
-  if (codeKeywords.test(query) || query.includes('```')) { score += 2; factors.push('code_present'); }
+  const codeKeywords =
+    /\b(function|class|def|var|const|let|return|import|SELECT|INSERT|UPDATE|DELETE)\b/;
+  if (codeKeywords.test(query) || query.includes('```')) {
+    score += 2;
+    factors.push('code_present');
+  }
 
   const multiStep = /\b(step|first|then|after|next|finally|primeiro|depois|então|por fim)\b/i;
-  if (multiStep.test(query)) { score += 1; factors.push('multi_step'); }
+  if (multiStep.test(query)) {
+    score += 1;
+    factors.push('multi_step');
+  }
 
   const mathHeavy = /[\d+\-*/=<>≤≥∑∫]{3,}/;
-  if (mathHeavy.test(query)) { score += 2; factors.push('math_heavy'); }
+  if (mathHeavy.test(query)) {
+    score += 2;
+    factors.push('math_heavy');
+  }
 
-  if (taskHint === 'reasoning' || taskHint === 'code') { score += 2; factors.push(`hint_${taskHint}`); }
-  if (taskHint === 'creative') { score += 1; factors.push('hint_creative'); }
-  if (taskHint === 'chat' || taskHint === 'extraction') { score = Math.max(0, score - 1); factors.push(`hint_${taskHint}`); }
+  if (taskHint === 'reasoning' || taskHint === 'code') {
+    score += 2;
+    factors.push(`hint_${taskHint}`);
+  }
+  if (taskHint === 'creative') {
+    score += 1;
+    factors.push('hint_creative');
+  }
+  if (taskHint === 'chat' || taskHint === 'extraction') {
+    score = Math.max(0, score - 1);
+    factors.push(`hint_${taskHint}`);
+  }
 
   let level: Complexity['level'];
   if (score <= 1) level = 'low';
@@ -104,7 +184,7 @@ function analyzeComplexity(query: string, taskHint?: string): Complexity {
 function pickModel(
   complexity: Complexity,
   preferredProvider: string,
-  budgetTier: string
+  budgetTier: string,
 ): { recommended: ModelInfo; alternatives: ModelInfo[] } {
   // Determine target tier from complexity and budget
   let targetTier: 'nano' | 'small' | 'large';
@@ -120,11 +200,11 @@ function pickModel(
   }
 
   // Filter models by target tier
-  let candidates = MODELS.filter(m => m.tier === targetTier);
+  let candidates = MODELS.filter((m) => m.tier === targetTier);
 
   // Apply provider preference
   if (preferredProvider !== 'auto') {
-    const preferred = candidates.filter(m => m.provider === preferredProvider);
+    const preferred = candidates.filter((m) => m.provider === preferredProvider);
     if (preferred.length > 0) candidates = preferred;
   }
 
@@ -136,7 +216,9 @@ function pickModel(
   const alternatives: ModelInfo[] = [];
   for (const tier of ['nano', 'small', 'large'] as const) {
     if (tier === recommended.tier) continue;
-    const altList = MODELS.filter(m => m.tier === tier).sort((a, b) => inputPricePer1M(a.id) - inputPricePer1M(b.id));
+    const altList = MODELS.filter((m) => m.tier === tier).sort(
+      (a, b) => inputPricePer1M(a.id) - inputPricePer1M(b.id),
+    );
     if (altList[0]) alternatives.push(altList[0]);
   }
 
@@ -146,55 +228,59 @@ function pickModel(
 function estimateCost(id: string, queryTokens: number): number {
   // Assume avg response is ~500 tokens
   const expectedOutput = 500;
-  return aiCostUsd(id, queryTokens, expectedOutput) ??
+  return (
+    aiCostUsd(id, queryTokens, expectedOutput) ??
     (queryTokens / 1_000_000) * FALLBACK_PRICE_PER_1M[0] +
-      (expectedOutput / 1_000_000) * FALLBACK_PRICE_PER_1M[1];
+      (expectedOutput / 1_000_000) * FALLBACK_PRICE_PER_1M[1]
+  );
 }
 
 // ═══ Server ═══
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+serve(
+  handlerComTelemetria('smart-model-router', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  try {
-    // Auth
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user } = auth;
+    try {
+      // Auth
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user } = auth;
 
-    // Rate limit
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      // Rate limit
+      const identifier = getRateLimitIdentifier(req, user.id);
+      const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+      if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    // Validate
-    const parsed = await parseBody(req, RouteInput);
-    if (parsed.error) return parsed.error;
-    const { query, preferred_provider, budget_tier, task_hint } = parsed.data;
+      // Validate
+      const parsed = await parseBody(req, RouteInput);
+      if (parsed.error) return parsed.error;
+      const { query, preferred_provider, budget_tier, task_hint } = parsed.data;
 
-    // Analyze
-    const complexity = analyzeComplexity(query, task_hint);
-    const { recommended, alternatives } = pickModel(complexity, preferred_provider, budget_tier);
+      // Analyze
+      const complexity = analyzeComplexity(query, task_hint);
+      const { recommended, alternatives } = pickModel(complexity, preferred_provider, budget_tier);
 
-    // Rough token count (~4 chars per token)
-    const queryTokens = Math.ceil(query.length / 4);
-    const estimatedCost = estimateCost(recommended.id, queryTokens);
+      // Rough token count (~4 chars per token)
+      const queryTokens = Math.ceil(query.length / 4);
+      const estimatedCost = estimateCost(recommended.id, queryTokens);
 
-    return jsonResponse(req, {
-      recommended_model: recommended.id,
-      tier: recommended.tier,
-      provider: recommended.provider,
-      estimated_cost_per_query: Number(estimatedCost.toFixed(6)),
-      complexity,
-      alternatives: alternatives.map(m => ({
-        model: m.id,
-        tier: m.tier,
-        provider: m.provider,
-        cost: Number(estimateCost(m.id, queryTokens).toFixed(6)),
-      })),
-      version: 'smart-model-router-v1.0',
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return errorResponse(req, message, 500);
-  }
-});
+      return jsonResponse(req, {
+        recommended_model: recommended.id,
+        tier: recommended.tier,
+        provider: recommended.provider,
+        estimated_cost_per_query: Number(estimatedCost.toFixed(6)),
+        complexity,
+        alternatives: alternatives.map((m) => ({
+          model: m.id,
+          tier: m.tier,
+          provider: m.provider,
+          cost: Number(estimateCost(m.id, queryTokens).toFixed(6)),
+        })),
+        version: 'smart-model-router-v1.0',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      return errorResponse(req, message, 500);
+    }
+  }),
+);

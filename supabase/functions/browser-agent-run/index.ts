@@ -10,6 +10,7 @@ import {
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const BodySchema = z.object({
   goal: z.string().min(3).max(2000),
   start_url: z.string().url(),
@@ -200,170 +201,172 @@ Regras de Ouro:
   return JSON.parse(tc.function.arguments);
 }
 
-Deno.serve(async (req: Request) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+Deno.serve(
+  handlerComTelemetria('browser-agent-run', async (req: Request) => {
+    const corsHeaders = getCorsHeaders(req);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
-
-  try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData, error: userErr } = await supabase.auth.getUser(
-      authHeader.replace('Bearer ', ''),
-    );
-    if (userErr || !userData?.user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const userId = userData.user.id;
-
-    const parsed = BodySchema.safeParse(await req.json());
-    if (!parsed.success) {
-      return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const { goal, start_url, agent_id, workspace_id, max_steps } = parsed.data;
-
-    const apiKey = requireEnv(AI_API_KEY_ENV);
-
-    // Create session
-    const { data: session, error: sessErr } = await supabase
-      .from('browser_sessions')
-      .insert({
-        user_id: userId,
-        workspace_id: workspace_id ?? null,
-        agent_id: agent_id ?? null,
-        goal,
-        start_url,
-        max_steps,
-        status: 'running',
-      })
-      .select()
-      .single();
-    if (sessErr || !session) throw new Error(sessErr?.message ?? 'Failed to create session');
-
-    // Run loop
-    let currentUrl = start_url;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-    const steps: any[] = [];
-    let finalResult: string | null = null;
-    let status: 'completed' | 'failed' | 'cancelled' = 'failed';
-    let errorMessage: string | null = null;
+    const identifier = getRateLimitIdentifier(req);
+    const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
 
     try {
-      for (let i = 0; i < max_steps; i++) {
-        // Check cancellation
-        const { data: live } = await supabase
-          .from('browser_sessions')
-          .select('status')
-          .eq('id', session.id)
-          .single();
-        if (live?.status === 'cancelled') {
-          status = 'cancelled';
-          break;
-        }
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
-        const dom = await fetchAndSimplify(currentUrl);
-        const decision = await decideAction(goal, steps, dom, apiKey);
+      const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: userData, error: userErr } = await supabase.auth.getUser(
+        authHeader.replace('Bearer ', ''),
+      );
+      if (userErr || !userData?.user) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const userId = userData.user.id;
 
-        const step = {
-          step_index: i,
-          url: currentUrl,
-          action: decision.action,
-          args: { idx: decision.idx, text: decision.text, result: decision.result },
-          reasoning: decision.reasoning,
-          ts: new Date().toISOString(),
-        };
-        steps.push(step);
+      const parsed = BodySchema.safeParse(await req.json());
+      if (!parsed.success) {
+        return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const { goal, start_url, agent_id, workspace_id, max_steps } = parsed.data;
 
-        if (decision.action === 'done') {
-          finalResult = decision.result ?? 'Concluído';
-          status = 'completed';
-          break;
-        } else if (decision.action === 'extract') {
-          finalResult = (finalResult ? finalResult + '\n' : '') + (decision.result ?? '');
-        } else if (decision.action === 'navigate') {
-          if (decision.text) currentUrl = decision.text;
-        } else if (decision.action === 'click') {
-          const el = dom.elements.find((e) => e.idx === decision.idx);
-          if (el?.href) {
-            try {
-              currentUrl = new URL(el.href, currentUrl).toString();
-            } catch {
-              /* ignore */
-            }
+      const apiKey = requireEnv(AI_API_KEY_ENV);
+
+      // Create session
+      const { data: session, error: sessErr } = await supabase
+        .from('browser_sessions')
+        .insert({
+          user_id: userId,
+          workspace_id: workspace_id ?? null,
+          agent_id: agent_id ?? null,
+          goal,
+          start_url,
+          max_steps,
+          status: 'running',
+        })
+        .select()
+        .single();
+      if (sessErr || !session) throw new Error(sessErr?.message ?? 'Failed to create session');
+
+      // Run loop
+      let currentUrl = start_url;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+      const steps: any[] = [];
+      let finalResult: string | null = null;
+      let status: 'completed' | 'failed' | 'cancelled' = 'failed';
+      let errorMessage: string | null = null;
+
+      try {
+        for (let i = 0; i < max_steps; i++) {
+          // Check cancellation
+          const { data: live } = await supabase
+            .from('browser_sessions')
+            .select('status')
+            .eq('id', session.id)
+            .single();
+          if (live?.status === 'cancelled') {
+            status = 'cancelled';
+            break;
           }
-        } else if (decision.action === 'type') {
-          // Stateless: only logged, real form submit not supported in DOM-only mode
+
+          const dom = await fetchAndSimplify(currentUrl);
+          const decision = await decideAction(goal, steps, dom, apiKey);
+
+          const step = {
+            step_index: i,
+            url: currentUrl,
+            action: decision.action,
+            args: { idx: decision.idx, text: decision.text, result: decision.result },
+            reasoning: decision.reasoning,
+            ts: new Date().toISOString(),
+          };
+          steps.push(step);
+
+          if (decision.action === 'done') {
+            finalResult = decision.result ?? 'Concluído';
+            status = 'completed';
+            break;
+          } else if (decision.action === 'extract') {
+            finalResult = (finalResult ? finalResult + '\n' : '') + (decision.result ?? '');
+          } else if (decision.action === 'navigate') {
+            if (decision.text) currentUrl = decision.text;
+          } else if (decision.action === 'click') {
+            const el = dom.elements.find((e) => e.idx === decision.idx);
+            if (el?.href) {
+              try {
+                currentUrl = new URL(el.href, currentUrl).toString();
+              } catch {
+                /* ignore */
+              }
+            }
+          } else if (decision.action === 'type') {
+            // Stateless: only logged, real form submit not supported in DOM-only mode
+          }
+
+          // Persist progress
+          await supabase
+            .from('browser_sessions')
+            .update({
+              steps,
+              steps_count: steps.length,
+            })
+            .eq('id', session.id);
         }
 
-        // Persist progress
-        await supabase
-          .from('browser_sessions')
-          .update({
-            steps,
-            steps_count: steps.length,
-          })
-          .eq('id', session.id);
+        if (status !== 'completed' && status !== 'cancelled') {
+          status = steps.some((s) => s.action === 'extract') ? 'completed' : 'failed';
+          if (!finalResult) errorMessage = 'max_steps reached without done()';
+        }
+      } catch (loopErr) {
+        errorMessage = loopErr instanceof Error ? loopErr.message : String(loopErr);
+        status = 'failed';
       }
 
-      if (status !== 'completed' && status !== 'cancelled') {
-        status = steps.some((s) => s.action === 'extract') ? 'completed' : 'failed';
-        if (!finalResult) errorMessage = 'max_steps reached without done()';
-      }
-    } catch (loopErr) {
-      errorMessage = loopErr instanceof Error ? loopErr.message : String(loopErr);
-      status = 'failed';
+      const costCents = Math.ceil(steps.length * 0.5); // ~0.5¢ per step
+      await supabase
+        .from('browser_sessions')
+        .update({
+          status,
+          steps,
+          steps_count: steps.length,
+          final_result: finalResult,
+          error_message: errorMessage,
+          cost_cents: costCents,
+          ended_at: new Date().toISOString(),
+        })
+        .eq('id', session.id);
+
+      return new Response(
+        JSON.stringify({
+          session_id: session.id,
+          status,
+          steps_count: steps.length,
+          final_result: finalResult,
+          error: errorMessage,
+          cost_cents: costCents,
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    } catch (e) {
+      console.error('browser-agent-run error:', e);
+      const msg = e instanceof Error ? e.message : 'Unknown error';
+      const status = msg === 'RATE_LIMIT' ? 429 : msg === 'PAYMENT_REQUIRED' ? 402 : 500;
+      return new Response(JSON.stringify({ error: msg }), {
+        status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
-
-    const costCents = Math.ceil(steps.length * 0.5); // ~0.5¢ per step
-    await supabase
-      .from('browser_sessions')
-      .update({
-        status,
-        steps,
-        steps_count: steps.length,
-        final_result: finalResult,
-        error_message: errorMessage,
-        cost_cents: costCents,
-        ended_at: new Date().toISOString(),
-      })
-      .eq('id', session.id);
-
-    return new Response(
-      JSON.stringify({
-        session_id: session.id,
-        status,
-        steps_count: steps.length,
-        final_result: finalResult,
-        error: errorMessage,
-        cost_cents: costCents,
-      }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
-  } catch (e) {
-    console.error('browser-agent-run error:', e);
-    const msg = e instanceof Error ? e.message : 'Unknown error';
-    const status = msg === 'RATE_LIMIT' ? 429 : msg === 'PAYMENT_REQUIRED' ? 402 : 500;
-    return new Response(JSON.stringify({ error: msg }), {
-      status,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-});
+  }),
+);

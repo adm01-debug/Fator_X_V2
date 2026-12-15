@@ -45,7 +45,11 @@ Deno.serve(async (req) => {
     const rawBody = await req.json().catch(() => null);
     const parsed = BodySchema.safeParse(rawBody);
     if (!parsed.success)
-      return json(req, { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }, 400);
+      return json(
+        req,
+        { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors },
+        400,
+      );
     const body = parsed.data;
 
     const { data: rule, error: ruleErr } = await admin
