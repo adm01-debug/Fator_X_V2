@@ -234,11 +234,36 @@ function ImageAnalysisTab() {
 }
 
 function ProductMockupTab() {
-  const { data, loading, invoke } = useEdgeFunction();
+  const { data, loading, enviar, erro } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('generate_mockup');
   const [prompt, setPrompt] = useState('');
-  const handleProcess = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('product-mockup', { action, image_url: imageUrl, ...(prompt && { prompt }) }); };
+  const [nome, setNome] = useState('');
+  const [camposExtras, setCamposExtras] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
+  const handleProcess = async () => {
+    if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; }
+    if (action === 'inpaint' && (!prompt.trim() || !camposExtras.trim())) {
+      toast.error('Inpaint precisa do prompt e da máscara (PNG em base64 ou URL)');
+      return;
+    }
+    if (action === 'extract_fields' && !camposExtras.trim()) {
+      toast.error('Informe os campos separados por vírgula');
+      return;
+    }
+    setAviso(null);
+    try {
+      const { base64 } = await baixarComoBase64(imageUrl);
+      if (action === 'inpaint') {
+        const mascara = await baixarComoBase64(camposExtras);
+        await enviar({ fn: 'product-mockup', body: { action, image_base64: base64, mask_base64: mascara.base64, prompt: prompt.trim() } });
+        return;
+      }
+      await enviar(pedidoMockup(action, base64, { prompt: prompt.trim() || undefined, nome: nome.trim() || undefined }));
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Falha ao carregar a imagem');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -246,10 +271,13 @@ function ProductMockupTab() {
         <div className="space-y-4">
           <div className="space-y-2"><Label>URL da Imagem</Label><Input placeholder="https://example.com/product.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} /></div>
           <div className="space-y-2"><Label>Ação</Label><Select value={action} onValueChange={setAction}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="generate_mockup">🎨 Mockup</SelectItem><SelectItem value="upscale">🔍 Upscale</SelectItem><SelectItem value="inpaint">✏️ Inpaint</SelectItem><SelectItem value="segment">✂️ Segmentar</SelectItem></SelectContent></Select></div>
+          {action === 'generate_mockup' && <div className="space-y-2"><Label>Nome do produto (opcional)</Label><Input placeholder="Caneca personalizada" value={nome} onChange={e => setNome(e.target.value)} /></div>}
           {(action === 'generate_mockup' || action === 'inpaint') && <div className="space-y-2"><Label>Prompt</Label><Textarea placeholder="Descrição do cenário..." value={prompt} onChange={e => setPrompt(e.target.value)} rows={3} /></div>}
-          <Button onClick={handleProcess} disabled={loading} className="w-full">{loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <PackageOpen className="h-4 w-4 mr-2" />}Processar</Button>
+          {action === 'inpaint' && <div className="space-y-2"><Label>Máscara (URL do PNG)</Label><Input placeholder="https://example.com/mask.png" value={camposExtras} onChange={e => setCamposExtras(e.target.value)} /></div>}
+          <Button onClick={() => void handleProcess()} disabled={loading} className="w-full">{loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <PackageOpen className="h-4 w-4 mr-2" />}Processar</Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] flex flex-col items-center justify-center">
+          {(aviso || erro) && <p role="alert" className="text-body-sm text-destructive mb-2">{aviso || erro}</p>}
           {loading && <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />}
           {data?.image_base64 && !loading && (<div className="space-y-3 w-full"><img src={`data:image/png;base64,${data.image_base64}`} alt="Resultado" className="rounded max-w-full mx-auto" /><Button variant="outline" size="sm" className="w-full" onClick={() => { const l = document.createElement('a'); l.href = `data:image/png;base64,${data.image_base64}`; l.download = 'mockup.png'; l.click(); }}><Download className="h-3.5 w-3.5 mr-1" /> Download</Button></div>)}
           {data && !data.image_base64 && !loading && <pre className="text-meta whitespace-pre-wrap">{JSON.stringify(data, null, 2)}</pre>}
