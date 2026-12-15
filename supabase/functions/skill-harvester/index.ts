@@ -127,7 +127,7 @@ Deno.serve(async (req: Request) => {
     if (auth.error) return auth.error;
 
     const rate = await checkRateLimit(getRateLimitIdentifier(req, auth.user.id), RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(req, rate);
+    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
     const admin = createAdminClient();
 
@@ -150,8 +150,7 @@ Deno.serve(async (req: Request) => {
     if (!isAdmin) return errorResponse(req, 'Acesso restrito a administradores da plataforma', 403);
 
     const parsed = await parseBody(req, RequestSchema);
-    if (!parsed.success)
-      return errorResponse(req, 'Payload inválido', 400, { details: parsed.error });
+    if (parsed.error) return parsed.error;
     const body = parsed.data;
 
     const mode = resolveMode();
