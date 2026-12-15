@@ -14,7 +14,7 @@
  *  - Paginado: o Bitrix devolve 50 itens por página via cursor `next`.
  *  - Limitado: `maxPages` evita varredura infinita e estouro de tempo da função.
  */
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -68,7 +68,7 @@ const SELECT_FIELDS: Record<string, string[]> = {
 };
 
 async function getAccessToken(
-  admin: SupabaseClient,
+  admin: ReturnType<typeof createClient>,
   workspaceId: string,
 ): Promise<string> {
   // Int-001 do `docs/pendencias/_ordem.md`: `key_value` foi removida por

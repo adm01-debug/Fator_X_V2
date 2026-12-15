@@ -1,5 +1,5 @@
 // Eval Suite runner — executa dataset contra agente + LLM-as-judge
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { z } from '../_shared/mod.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 

@@ -11,7 +11,7 @@
  *   "data": { ... }
  * }
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { handleCorsPreflight, getCorsHeaders } from '../_shared/cors.ts';
 import { verifyHmacSignature } from '../_shared/security.ts';
 import {

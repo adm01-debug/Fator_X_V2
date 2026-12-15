@@ -1,5 +1,5 @@
 // Multi-Agent Graph Executor (LangGraph-style BFS)
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout, withRetry } from '../_shared/retry.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
