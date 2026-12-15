@@ -336,9 +336,15 @@ type CarteiraCredito = {
   renovacao_em?: string;
 };
 
+type SupabaseComRpc = {
+  rpc: (
+    fn: string,
+    args?: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+};
+
 async function checkCarteiraCredito(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP).
-  supabase: any,
+  supabase: SupabaseComRpc,
   userId: string | undefined,
 ): Promise<{ allowed: boolean; reason?: string; carteira?: CarteiraCredito }> {
   if (!userId) return { allowed: true };
