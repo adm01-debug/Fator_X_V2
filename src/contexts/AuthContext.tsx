@@ -192,11 +192,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }, []);
 
-  /**
-   * Depois de ativar o 2FA na tela obrigatoria, a sessao atual ainda e a de
-   * senha so. Recarrega a pagina para o estado de auth voltar limpo.
-   */
-
   const resetPassword = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
