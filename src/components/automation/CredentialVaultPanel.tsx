@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useRBAC } from '@/hooks/useRBAC';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -84,6 +85,11 @@ function templateDoItem(item: Item): string {
 }
 
 export function CredentialVaultPanel() {
+  // O cofre grava pela função `vault_create_credential`, que exige administrador
+  // do workspace (etapa P17b). Membro comum lê o painel e não cria nada; o botão
+  // fica desligado com o motivo à vista, em vez de falhar depois do formulário.
+  const { isAdmin } = useRBAC();
+
   const [credentials, setCredentials] = useState<Item[]>([]);
   const [stats, setStats] = useState<VaultStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -245,7 +251,12 @@ export function CredentialVaultPanel() {
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-3">
             <p className="text-body-sm text-muted-foreground">Templates de Credencial</p>
-            <Button size="sm" onClick={() => abrirCriacao()}>
+            <Button
+              size="sm"
+              onClick={() => abrirCriacao()}
+              disabled={!isAdmin}
+              title={isAdmin ? undefined : 'Só administrador do workspace cria credencial'}
+            >
               <Plus size={14} className="mr-1" /> Nova credencial
             </Button>
           </div>
@@ -255,6 +266,7 @@ export function CredentialVaultPanel() {
                 key={key}
                 type="button"
                 onClick={() => abrirCriacao(key)}
+                disabled={!isAdmin}
                 className="text-left p-3 rounded-lg bg-background border border-border hover:border-nexus-purple/50"
                 aria-label={`Criar credencial a partir do template ${tpl.label}`}
               >
@@ -370,7 +382,8 @@ export function CredentialVaultPanel() {
                   variant="ghost"
                   className="text-destructive"
                   aria-label={`Excluir ${c.name}`}
-                  disabled={ocupado === c.id}
+                  disabled={ocupado === c.id || !isAdmin}
+                  title={isAdmin ? undefined : 'Só administrador do workspace exclui credencial'}
                   onClick={() => excluir(c)}
                 >
                   <Trash2 size={14} />
