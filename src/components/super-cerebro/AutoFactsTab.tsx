@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle, CheckCircle2, Database, RefreshCw } from 'lucide-react';
 import {
+  consultarFatosDeConfiguracoes,
   consultarFatosInstitucionais,
   fatosAguardandoFonte,
   ROTULOS_DOMINIO,
@@ -24,6 +25,7 @@ const DOMINIOS = ['comercial', 'compras', 'logistica', 'rh', 'produtos', 'financ
 
 export function AutoFactsTab() {
   const [fatos, setFatos] = useState<FatoInstitucional[]>([]);
+  const [fatosConfig, setFatosConfig] = useState<FatoInstitucional[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
 
@@ -31,8 +33,15 @@ export function AutoFactsTab() {
     setCarregando(true);
     setErroGeral(null);
     try {
-      const resultado = await consultarFatosInstitucionais();
-      setFatos(resultado);
+      const [calculados, configuracoes] = await Promise.all([
+        consultarFatosInstitucionais(),
+        consultarFatosDeConfiguracoes().catch((error) => {
+          logger.error('Falha ao ler config_regras_negocio', error);
+          return [] as FatoInstitucional[];
+        }),
+      ]);
+      setFatos(calculados);
+      setFatosConfig(configuracoes);
     } catch (error) {
       setErroGeral(error instanceof Error ? error.message : String(error));
       logger.error('Falha ao carregar fatos institucionais', error);
@@ -45,8 +54,9 @@ export function AutoFactsTab() {
     void carregar();
   }, [carregar]);
 
-  const disponiveis = fatos.filter((f) => f.status === 'ok').length;
-  const pendentes = fatosAguardandoFonte();
+  const todos = [...fatos, ...fatosConfig];
+  const disponiveis = todos.filter((f) => f.status === 'ok').length;
+  const pendentes = fatosConfig.length === 0 ? fatosAguardandoFonte() : [];
 
   return (
     <div className="space-y-4">
@@ -57,8 +67,8 @@ export function AutoFactsTab() {
               <Database className="h-4 w-4 text-primary" /> Fatos institucionais
             </CardTitle>
             <p className="text-meta text-muted-foreground mt-1">
-              Contagens lidas do DataHub em uma consulta só. Fato sem resposta fica marcado como
-              indisponível.
+              Contagens lidas do DataHub e regras lidas de config_regras_negocio, uma consulta
+              cada. Fato sem resposta fica marcado como indisponível com o motivo medido.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => void carregar()} disabled={carregando}>
@@ -67,7 +77,7 @@ export function AutoFactsTab() {
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          {carregando && fatos.length === 0 && (
+          {carregando && todos.length === 0 && (
             <div
               className="space-y-2"
               aria-busy="true"
@@ -89,14 +99,14 @@ export function AutoFactsTab() {
             </div>
           )}
 
-          {!carregando && fatos.length === 0 && !erroGeral && (
+          {!carregando && todos.length === 0 && !erroGeral && (
             <p className="text-meta text-muted-foreground">Nenhum fato calculado configurado.</p>
           )}
 
-          {fatos.length > 0 && (
+          {todos.length > 0 && (
             <div className="space-y-5">
               {DOMINIOS.map((dominio) => {
-                const doDominio = fatos.filter((f) => f.domain === dominio);
+                const doDominio = todos.filter((f) => f.domain === dominio);
                 if (doDominio.length === 0) return null;
                 return (
                   <div key={dominio} className="space-y-2">
@@ -138,9 +148,9 @@ export function AutoFactsTab() {
             </div>
           )}
 
-          {fatos.length > 0 && (
+          {todos.length > 0 && (
             <p className="text-meta text-muted-foreground">
-              {disponiveis} de {fatos.length} fatos medidos nesta consulta.
+              {disponiveis} de {todos.length} fatos medidos nesta consulta.
             </p>
           )}
         </CardContent>
@@ -151,8 +161,8 @@ export function AutoFactsTab() {
           <CardHeader>
             <CardTitle className="text-title-sm">Aguardando fonte: config_regras_negocio</CardTitle>
             <p className="text-meta text-muted-foreground">
-              {pendentes.length} fatos dependem da tabela de regras de negócio, que o DataHub ainda
-              não expõe. Ficam aqui para não se perderem, sem valor inventado.
+              {pendentes.length} fatos dependem da tabela de regras de negócio e a leitura falhou
+              nesta consulta. Ficam aqui para não se perderem, sem valor inventado.
             </p>
           </CardHeader>
           <CardContent>
