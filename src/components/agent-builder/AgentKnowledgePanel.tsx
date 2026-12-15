@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Loader2, Plus, Search, ShieldAlert, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -113,7 +114,13 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {carregando ? (
+          {basesQuery.isError ? (
+            <QueryErrorState
+              error={basesQuery.error}
+              onRetry={() => void basesQuery.refetch()}
+              title="Não foi possível carregar as bases de conhecimento"
+            />
+          ) : carregando ? (
             <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" /> Carregando bases...
             </div>
@@ -269,3 +276,4 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
 }
 
 export default AgentKnowledgePanel;
+
