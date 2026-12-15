@@ -837,8 +837,7 @@ serve(async (req) => {
                 ),
               ],
             },
-          })
-          .catch(() => {});
+          });
       }
 
       return jsonResponse({

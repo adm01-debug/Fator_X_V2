@@ -23,7 +23,7 @@ const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   input: z
     .union([
-      z.record(z.unknown()),
+      z.record(z.string(), z.unknown()),
       z.string(),
       z.number(),
       z.boolean(),
