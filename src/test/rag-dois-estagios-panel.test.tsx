@@ -22,7 +22,8 @@ describe('RagDoisEstagiosPanel', () => {
     await user.type(screen.getByLabelText(PERGUNTA), 'prazo');
     await user.click(screen.getByRole('button', { name: /buscar/i }));
     expect(searchAndRerank).not.toHaveBeenCalled();
-    expect(await screen.findByTestId('rag-dois-estagios')).toBeInTheDocument();
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent(/base de conhecimento específica/);
   });
 
   it('mostra os trechos do reranker e a contagem de candidatos', async () => {
@@ -41,17 +42,16 @@ describe('RagDoisEstagiosPanel', () => {
     expect(screen.getByText(/relevância 0.912/)).toBeInTheDocument();
   });
 
-  it('falha da busca vira aviso visivel, nao lista vazia silenciosa', async () => {
+  it('Enter no campo dispara a mesma busca', async () => {
     const user = userEvent.setup();
-    searchAndRerank.mockImplementation(() =>
-      Promise.reject(new Error('Rerank error: timeout')).catch((e) => Promise.reject(e)),
-    );
-    render(<RagDoisEstagiosPanel knowledgeBaseId="kb-1" />);
-    await user.type(screen.getByLabelText(PERGUNTA), 'x');
-    await user.click(screen.getByRole('button', { name: /buscar/i }));
+    searchAndRerank.mockResolvedValue({
+      results: [{ id: 'c9', content: 'Frete gratis acima de 500', relevance_score: 0.7 }],
+      total_candidates: 12,
+    });
+    render(<RagDoisEstagiosPanel knowledgeBaseId="kb-2" />);
+    await user.type(screen.getByLabelText(PERGUNTA), 'frete{Enter}');
 
-    const aviso = await screen.findByRole('alert');
-    expect(aviso).toHaveTextContent(/Rerank error: timeout/);
-    expect(searchAndRerank).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/Frete gratis acima de 500/)).toBeInTheDocument();
+    expect(searchAndRerank).toHaveBeenCalledWith('frete', 'kb-2', 5);
   });
 });

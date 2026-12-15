@@ -38,7 +38,9 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
   const buscar = async () => {
     if (!pergunta.trim()) return;
     if (!knowledgeBaseId) {
-      toast.error('Selecione uma base de conhecimento.');
+      const mensagem = 'Escolha uma base de conhecimento específica para buscar em dois estágios.';
+      setErro(mensagem);
+      toast.error(mensagem);
       return;
     }
     setBuscando(true);
