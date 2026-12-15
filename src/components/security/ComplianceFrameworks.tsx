@@ -5,8 +5,8 @@ import { getSecurityPosture, listGuardrailPolicies, getAuditLog } from "@/servic
 
 /**
  * Etapa 291 do `docs/qa/04-PLANO.md`: a versao anterior somava heuristicas ao
- * placar de postura (`postureScore + 10` para LGPD, `* 0.8 + 15` para SOC 2…)
- * e imprimia um percentual com cara de auditoria. SOC 2 e ISO 27001 sao
+ * placar de postura (dez pontos para LGPD, oitenta por cento mais quinze para
+ * SOC 2) e imprimia o resultado com cara de auditoria. SOC 2 e ISO 27001 sao
  * atestacoes emitidas por auditor externo e nao existe nenhuma no repositorio —
  * mostrar "62%" ao lado de "SOC 2" alega conformidade que ninguem verificou.
  * Agora cada framework exibe os controles que o proprio sistema mede, e os que
