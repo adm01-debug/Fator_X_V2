@@ -4,12 +4,12 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "f0cb5055e6bacec6c28e2d083b63c6ece91dd90f5484f3cf7fb3fe27987ff6b8"
+    "sha256": "a5ba9ffedacf0ffdfe38a34b5b8c1d2c32428b5a0646d55f7145d5f81b1c01db"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 133,
-    "verify_jwt_true": 77,
+    "function_count": 89,
+    "source_file_count": 135,
+    "verify_jwt_true": 78,
     "verify_jwt_false": 11
   },
   "source_files": [
@@ -184,6 +184,16 @@
       "sha256": "2c4e97bc76a6c8095723583d64206aaa1cd654ac8830ea1874b9d7bd0612e14d"
     },
     {
+      "path": "supabase/functions/agent-invoke/contrato.ts",
+      "bytes": 3040,
+      "sha256": "0c52157bfabf65760bf4eaf3f2cbb3688d6a48165bba2f4b22a2edc9c7d72356"
+    },
+    {
+      "path": "supabase/functions/agent-invoke/index.ts",
+      "bytes": 11565,
+      "sha256": "10ae8c750bbfa5f750a833debdbd91583fbe237da14f5d521adccf4d8dc47180"
+    },
+    {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
       "bytes": 11239,
       "sha256": "bb1450120189cf30fcd20746290255c0b69bfde6a7cbba896ff6b3f6d5ae7002"
@@ -225,8 +235,8 @@
     },
     {
       "path": "supabase/functions/cerebro-brain/index.ts",
-      "bytes": 25696,
-      "sha256": "fc4d9776a8957982a0172fe56944780586e94f1a8948fde77ccc98a3097bdad8"
+      "bytes": 31747,
+      "sha256": "5d0c024edada817eafffa99a3414843d6a8ac16ff63d04cee2bccb7c73f0ea8d"
     },
     {
       "path": "supabase/functions/cerebro-query/index.ts",
@@ -375,8 +385,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 71539,
-      "sha256": "bb2c31cc7fc9714d8bd19641f8ce9efac5eea2918e7d95654f22075a14d5ce72"
+      "bytes": 72942,
+      "sha256": "60e905a93a21d351fca3409989eba08a1efceb94ea8ce008e1ef8dcbd121fa86"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -420,8 +430,8 @@
     },
     {
       "path": "supabase/functions/memory-manager/index.ts",
-      "bytes": 7293,
-      "sha256": "431cc01a87c58a5659d97df9a668f6f9f8d4f6f388586cc575cb96f5a34170c9"
+      "bytes": 8717,
+      "sha256": "c23526583bcbca8d084fcbc8ed044dd1f336b303c2801fa27f67f9cbdb9d2d26"
     },
     {
       "path": "supabase/functions/memory-tools/index.ts",
@@ -754,6 +764,31 @@
       ]
     },
     {
+      "name": "agent-invoke",
+      "entrypoint": "supabase/functions/agent-invoke/index.ts",
+      "verify_jwt": true,
+      "source_sha256": "98d9cd501a6d3511eece6515e8ec9e784b2c24464d2235f3b6afefd1910d8fff",
+      "source_files": [
+        "supabase/functions/_shared/ai-provider.ts",
+        "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/json.ts",
+        "supabase/functions/_shared/mod.ts",
+        "supabase/functions/_shared/otel-edge.ts",
+        "supabase/functions/_shared/rate-limiter-db.ts",
+        "supabase/functions/_shared/rate-limiter.ts",
+        "supabase/functions/_shared/requireEnv.ts",
+        "supabase/functions/_shared/retry.ts",
+        "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/security.ts",
+        "supabase/functions/_shared/validation.ts",
+        "supabase/functions/_shared/webhookSender.ts",
+        "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/agent-invoke/contrato.ts",
+        "supabase/functions/agent-invoke/index.ts"
+      ]
+    },
+    {
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
@@ -953,7 +988,7 @@
       "name": "cerebro-brain",
       "entrypoint": "supabase/functions/cerebro-brain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "eaadbc1d7eb1cc935ad6119411b858a87e582ce21c1eaad18a992a42acaab237",
+      "source_sha256": "f8729de9bf41d10f82604b829c366085ef7430c93a209a2737504adf56bac4e5",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1661,7 +1696,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "21782798ef5e8d4ea6aabeb642998de9867613cb9365f3342135d71f1d9cbced",
+      "source_sha256": "0fda18fbd20b539ba3d38b4ba935718eaa2d8438f6b27a64e9f509c0892f5382",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1699,7 +1734,7 @@
       "name": "memory-manager",
       "entrypoint": "supabase/functions/memory-manager/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d0082d2994bb7e4d98d2241530c049ce5e06649890e5c8c1b5b5df13c7951f97",
+      "source_sha256": "022bf58f9b0da0bced15743d095d34d1c2bd32633d9c48339dc065cc9299274b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2895,5 @@
       ]
     }
   ],
-  "manifest_sha256": "7985e9a02811d6998c775531481ffa97aa9565ab4b27c32ab656d8cc5b156738"
+  "manifest_sha256": "95d199c6ae81c3179094a49a9fa956eb81a87da4b67fe8ddc98dc2e3c91bea9e"
 }
