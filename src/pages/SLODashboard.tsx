@@ -119,6 +119,14 @@ function sanitizeWindowName(raw: string | null): string {
   return raw.replace(/\s+/g, ' ').trim().slice(0, WINDOW_NAME_MAX_LEN);
 }
 
+function readStoredWindowName(): string {
+  try {
+    return sanitizeWindowName(localStorage.getItem(WINDOW_NAME_STORAGE_KEY));
+  } catch {
+    return '';
+  }
+}
+
 /** Human-readable label for a window in hours. */
 function windowLabel(hours: number): string {
   if (hours === 1) return '1h';
