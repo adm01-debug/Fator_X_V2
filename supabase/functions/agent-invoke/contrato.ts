@@ -4,7 +4,7 @@
  * Fica separado do `index.ts` para poder ser testado sem subir servidor
  * HTTP: montagem do prompt, normalização de identidade e o schema do corpo.
  */
-import { z } from '../_shared/mod.ts';
+import { z } from '../_shared/validation.ts';
 
 /** Status em que o agente pode atender fora do estúdio (igual ao widget público). */
 export const PUBLIC_STATUSES = new Set(['production', 'monitoring']);
@@ -32,7 +32,7 @@ export const SCHEMA = z
       .regex(/^[a-z0-9][a-z0-9._-]*$/, 'sistema_origem deve ser um slug (ex.: zapp-web)'),
     // Contexto é dado, não instrução: só escalares, para não aceitar estrutura
     // arbitrária que o modelo possa confundir com comandos.
-    contexto: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+    contexto: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
     mensagem: z.string().min(1).max(4000),
   })
   .strict();

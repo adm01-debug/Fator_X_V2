@@ -51,3 +51,8 @@ verify_jwt = false
 # gateway devolve 401 e a notificacao de agente nunca chega ao Slack.
 [functions.slack-agent-notify]
 verify_jwt = false
+
+# Porta única de agentes por cargo (`docs/qa` + ESPEC §6): autentica na própria
+# função (X-API-Key do sistema de origem + JWT do colaborador), não pelo gateway.
+[functions.agent-invoke]
+verify_jwt = false
