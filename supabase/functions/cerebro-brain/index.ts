@@ -29,7 +29,18 @@ const VALID_ACTIONS = [
 ] as const;
 type CerebroAction = (typeof VALID_ACTIONS)[number];
 
-const VALID_EXTRACT_TYPES = ['entities', 'facts', 'rules', 'contacts'] as const;
+// Espelha os tipos oferecidos em AutoExtractionTab.tsx: os quatro primeiros eram os únicos
+// aceitos e a tela mandava mais quatro, que o schema recusava com 400.
+const VALID_EXTRACT_TYPES = [
+  'entities',
+  'facts',
+  'rules',
+  'contacts',
+  'dates',
+  'monetary',
+  'tasks',
+  'risks',
+] as const;
 const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'no_context'] as const;
 
 // Discriminated union por action: garante shape correto de cada payload.
@@ -74,6 +85,8 @@ interface KnowledgeGraphEdge {
   target: string;
   label: string;
   type: string;
+  /** Só nas arestas de `knowledge_links`, que carregam força da relação (linha do grafo). */
+  strength?: number | null;
 }
 
 interface HealthItem {
@@ -84,6 +97,14 @@ interface HealthItem {
   freshness: string;
   [key: string]: unknown;
 }
+
+/** Marcadores do BERT-NER em português, para o grafo não guardar 'PER'/'ORG' como tipo. */
+const TYPE_LABELS: Record<string, string> = {
+  PER: 'Pessoa',
+  ORG: 'Organização',
+  LOC: 'Local',
+  MISC: 'Outros',
+};
 
 interface EntidadeExtraida {
   name: string;
@@ -99,13 +120,15 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
   const saida: EntidadeExtraida[] = [];
   const vistos = new Set<string>();
   const empurrar = (name: unknown, type: unknown) => {
-    const nome = typeof name === 'string' ? name.replace(/^#+/, '').trim() : '';
+    const nome =
+      typeof name === 'string' ? name.replace(/^#+/, '').replace(/^[*\-\s]+/, '').trim() : '';
     if (nome.length < 2 || nome.length > 120) return;
     const chave = nome.toLowerCase();
     if (vistos.has(chave)) return;
     vistos.add(chave);
-    const tipo = typeof type === 'string' && type.trim() ? type.trim() : 'geral';
-    saida.push({ name: nome, entity_type: tipo.slice(0, 60) });
+    const cru = typeof type === 'string' ? type.trim() : '';
+    const tipo = TYPE_LABELS[cru] ?? cru;
+    saida.push({ name: nome, entity_type: (tipo || 'geral').slice(0, 60) });
   };
 
   if (Array.isArray(raw)) {
@@ -113,7 +136,11 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
       if (typeof item === 'string') empurrar(item, null);
       else if (item && typeof item === 'object') {
         const o = item as Record<string, unknown>;
-        empurrar(o.name ?? o.nome ?? o.word ?? o.text ?? o.label, o.entity_type ?? o.type ?? o.tipo);
+        const marcador = typeof o.entity_group === 'string' ? o.entity_group : (o.entity ?? o.type);
+        empurrar(
+          o.word ?? o.name ?? o.nome ?? o.text ?? o.label,
+          marcador ?? o.entity_type ?? o.tipo,
+        );
       }
     }
     return saida;
@@ -498,6 +525,10 @@ serve(async (req) => {
           'Extraia todas as regras de negócio, políticas e procedimentos do texto. Retorne como lista de regras claras.',
         contacts:
           'Extraia todos os contatos (telefones, emails, endereços, nomes) do texto. Retorne de forma estruturada.',
+        dates: 'Extraia todas as datas e prazos do texto, com o que cada um se refere.',
+        monetary: 'Extraia todos os valores monetários do texto, com a que despesa ou receita se referem.',
+        tasks: 'Extraia todas as tarefas e ações do texto, com responsável e prazo quando houver.',
+        risks: 'Extraia todos os riscos, bloqueios e impedimentos do texto, com o impacto de cada um.',
       };
 
       const prompt = extractPrompts[extract_type] || extractPrompts.entities;
