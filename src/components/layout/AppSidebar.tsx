@@ -171,6 +171,23 @@ export function podeVerRota(
   return can(exigida);
 }
 
+/**
+ * Enquanto as permissões não chegaram (ou se a consulta falhou), mostra o menu
+ * inteiro: rota protegida já tem próprio guarda, e esconder tudo por falta de
+ * dado seria pior do que mostrar um link a mais.
+ */
+export function filtrarMenuVisivel<
+  T extends { key: string; items: Array<{ url: string }> },
+>(
+  secoes: T[],
+  permissoes: { loading: boolean; erro: boolean; can: (p: PermissionKey | PermissionKey[]) => boolean },
+): T[] {
+  if (permissoes.loading || permissoes.erro) return secoes;
+  return secoes
+    .map((secao) => ({ ...secao, items: secao.items.filter((i) => podeVerRota(i.url, permissoes.can)) }))
+    .filter((secao) => secao.items.length > 0);
+}
+
 const navSections = [
   {
     label: 'Geral',
@@ -401,14 +418,13 @@ export function AppSidebar() {
     '/agents': agentCount,
   };
 
-  const { can } = useRBAC();
+  const rbac = useRBAC();
   // Grupo sem nenhum link visível não aparece (antes o usuário via tudo e levava 403).
-  const secoesVisiveis = navSections
-    .map((section) => ({
-      ...section,
-      items: section.items.filter((item) => podeVerRota(item.url, can)),
-    }))
-    .filter((section) => section.items.length > 0);
+  const secoesVisiveis = filtrarMenuVisivel(navSections, {
+    loading: rbac.loading,
+    erro: Boolean(rbac.error),
+    can: rbac.can,
+  });
 
   return (
     <Sidebar
