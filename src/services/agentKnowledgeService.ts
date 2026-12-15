@@ -57,7 +57,10 @@ export async function salvarConhecimentoDoAgente(
   agentId: string,
   entrada: Partial<ConhecimentoDoAgente>,
 ): Promise<ConhecimentoDoAgente> {
-  const patch: Record<string, unknown> = {};
+  const patch: {
+    knowledge_base_ids?: string[];
+    regras_fixas?: string[];
+  } = {};
   if (entrada.knowledge_base_ids !== undefined) {
     patch.knowledge_base_ids = Array.from(new Set(entrada.knowledge_base_ids));
   }

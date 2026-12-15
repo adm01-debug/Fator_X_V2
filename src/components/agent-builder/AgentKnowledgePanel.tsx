@@ -104,7 +104,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2 text-body">
             <BookOpen className="h-4 w-4" /> Base de conhecimento
           </CardTitle>
           <CardDescription>
@@ -114,11 +114,11 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
         </CardHeader>
         <CardContent className="space-y-3">
           {carregando ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" /> Carregando bases...
             </div>
           ) : (basesQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-body-sm text-muted-foreground">
               Nenhuma base de conhecimento neste workspace. Crie uma em Conhecimento → Bases.
             </p>
           ) : (
@@ -144,7 +144,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
                       </Badge>
                     </div>
                     {base.description ? (
-                      <p className="line-clamp-2 text-xs text-muted-foreground">{base.description}</p>
+                      <p className="line-clamp-2 text-meta text-muted-foreground">{base.description}</p>
                     ) : null}
                   </div>
                 </label>
@@ -156,7 +156,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2 text-body">
             <ShieldAlert className="h-4 w-4" /> Regras acima de tudo
           </CardTitle>
           <CardDescription>
@@ -166,7 +166,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
         </CardHeader>
         <CardContent className="space-y-3">
           {regras.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-body-sm text-muted-foreground">
               Nenhuma regra fixa. O agente responde só com as regras gerais da porta.
             </p>
           ) : (
@@ -175,7 +175,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
                 {regras.map((regra, indice) => (
                   <li
                     key={`${indice}-${regra.slice(0, 12)}`}
-                    className="flex items-start gap-2 rounded-md bg-muted/50 p-2 text-sm"
+                    className="flex items-start gap-2 rounded-md bg-muted/50 p-2 text-body-sm"
                   >
                     <span className="flex-1">{regra}</span>
                     <Button
@@ -209,7 +209,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2 text-body">
             <Search className="h-4 w-4" /> Testar o que o agente recebe
           </CardTitle>
           <CardDescription>
@@ -234,14 +234,14 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
           </div>
           {resultado ? (
             <div className="space-y-2">
-              <div className="flex flex-wrap gap-2 text-xs">
+              <div className="flex flex-wrap gap-2 text-meta">
                 <Badge variant="secondary">{resultado.bases_usadas} base(s)</Badge>
                 <Badge variant={resultado.trechos > 0 ? 'default' : 'destructive'}>
                   {resultado.trechos} trecho(s)
                 </Badge>
               </div>
               <ScrollArea className="max-h-56 rounded-md border p-3">
-                <pre className="whitespace-pre-wrap text-xs text-muted-foreground">
+                <pre className="whitespace-pre-wrap text-meta text-muted-foreground">
                   {resultado.contexto || 'Nenhum trecho recuperado para esta pergunta.'}
                 </pre>
               </ScrollArea>
@@ -251,7 +251,7 @@ export function AgentKnowledgePanel({ agentId }: AgentKnowledgePanelProps) {
       </Card>
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-muted-foreground">
           {selecionadas.length === 0
             ? 'O agente está sem base: ele responde só com o prompt e as regras.'
             : `${selecionadas.length} base(s) ligada(s): ${selecionadas

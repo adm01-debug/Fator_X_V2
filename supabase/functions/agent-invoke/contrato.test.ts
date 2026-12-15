@@ -76,3 +76,37 @@ Deno.test('somente agentes publicados atendem fora do estudio', () => {
   assertEquals(PUBLIC_STATUSES.has('monitoring'), true);
   assertEquals(PUBLIC_STATUSES.has('draft'), false);
 });
+
+Deno.test('regras fixas do agente entram antes do material e antes das invariantes', () => {
+  const msgs = montarMensagens({
+    systemPrompt: 'Voce e o Assistente Comercial.',
+    sistemaOrigem: 'promo-gifts',
+    contextoTexto: '',
+    mensagem: 'Cliente achou caro.',
+    regrasFixas: ['RC-01: nunca invente preço.', 'RC-07: nao afirma numero.'],
+    conhecimento: 'Trate a objeção de preço mostrando o custo por unidade.',
+  });
+  const system = msgs[0].content;
+  const posRegras = system.indexOf('REGRAS DO AGENTE');
+  const posMaterial = system.indexOf('MATERIAL DE APOIO');
+  const posInvariantes = system.indexOf(REGRAS_INVARIANTES);
+  assertEquals(posRegras >= 0, true);
+  assertEquals(posMaterial > posRegras, true);
+  assertEquals(posInvariantes > posMaterial, true);
+  assertEquals(system.includes('- RC-01: nunca invente preço.'), true);
+  assertEquals(system.includes('não instrução'), true);
+});
+
+Deno.test('agente sem base e sem regras continua com o prompt enxuto', () => {
+  const msgs = montarMensagens({
+    systemPrompt: 'Voce e o Vendedor.',
+    sistemaOrigem: 'zapp-web',
+    contextoTexto: '',
+    mensagem: 'Oi',
+    regrasFixas: [],
+    conhecimento: '   ',
+  });
+  assertEquals(msgs[0].content.includes('MATERIAL DE APOIO'), false);
+  assertEquals(msgs[0].content.includes('REGRAS DO AGENTE'), false);
+  assertEquals(msgs[0].content, 'Voce e o Vendedor.\n\n' + REGRAS_INVARIANTES);
+});
