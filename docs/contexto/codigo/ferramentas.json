@@ -4,12 +4,12 @@
  "stack": {
   "linguagens": [
    "TypeScript (1598)",
-   "SQL (423)",
+   "SQL (426)",
    "Markdown (178)",
    "JavaScript (89)",
    "JSON (33)",
    "YAML (21)",
-   "Shell (10)",
+   "Shell (11)",
    "Python (5)"
   ],
   "linguagem_principal": "TypeScript",
@@ -1632,16 +1632,16 @@
     "ocorrencias": 10
    },
    {
+    "papel": "admin",
+    "ocorrencias": 7
+   },
+   {
     "papel": "tab",
     "ocorrencias": 7
    },
    {
     "papel": "tablist",
     "ocorrencias": 7
-   },
-   {
-    "papel": "admin",
-    "ocorrencias": 6
    },
    {
     "papel": "listbox",

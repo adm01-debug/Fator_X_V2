@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "83627844abd92c7723ec73faa8b5e2e33124550f",
+  "commit": "7a820b016b0c5e962f3f3869f1a97d18b7ca505d",
   "branch": "main",
-  "data_commit": "2026-12-15T21:07:49Z",
+  "data_commit": "2026-12-15T22:27:41Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7a820b0",
+    "data": "2026-12-15",
+    "assunto": "fix(db): cadastro novo deixa de virar admin do proprio workspace (#487)"
+   },
    {
     "sha": "8362784",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "fca9e0d",
     "data": "2026-12-13",
     "assunto": "fix(rbac): propagar erro de consulta em getUserPermissions (#474)"
-   },
-   {
-    "sha": "37d5af9",
-    "data": "2026-12-13",
-    "assunto": "fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)"
    }
   ],
-  "arquivos_mudados_7d": 196,
+  "arquivos_mudados_7d": 193,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2388,
+  "arquivos_total": 2394,
   "arquivos_codigo": 1691,
-  "linhas_codigo": 365749,
+  "linhas_codigo": 365759,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 76,
   "edge_functions": 88,
   "tabelas": 295,
-  "migrations": 420,
+  "migrations": 421,
   "cron_jobs": 43,
   "testes": 433,
   "workflows": 15,
@@ -600,7 +600,7 @@
   },
   "tests/rls": {
    "arquivos": 2,
-   "linhas": 307
+   "linhas": 317
   },
   "vite.config.ts": {
    "arquivos": 1,

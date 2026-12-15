@@ -3912,7 +3912,7 @@
   {
    "arquivo": "tests/rls/personas.test.ts",
    "tipo": "unit",
-   "linhas": 177,
+   "linhas": 187,
    "testa": [],
    "casos": 8
   },

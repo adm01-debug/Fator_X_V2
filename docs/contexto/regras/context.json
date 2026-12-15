@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "83627844abd92c7723ec73faa8b5e2e33124550f",
+  "sha": "7a820b016b0c5e962f3f3869f1a97d18b7ca505d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 21:25 UTC",
-  "files_total": 2394,
-  "code_files": 2113,
-  "code_lines": 414122
+  "generated_at": "2026-12-15 22:33 UTC",
+  "files_total": 2400,
+  "code_files": 2116,
+  "code_lines": 414492
  },
  "version": "1.3.2",
- "facts_hash": "7f27f6d9e86ffac9",
+ "facts_hash": "705d2c192b32c731",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "languages": {
    ".ts": 842,
    ".tsx": 754,
-   ".sql": 423,
+   ".sql": 426,
    ".mjs": 82,
    ".js": 5,
    ".py": 5,
@@ -40315,6 +40315,16 @@
     "using": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
     "check": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "workspaces_insert_so_plataforma",
+    "table": "workspaces",
+    "cmd": "INSERT",
+    "roles": "anon, authenticated",
+    "mode": "restrictive",
+    "using": "",
+    "check": "false",
+    "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql"
    }
   ],
   "triggers": [
@@ -41422,16 +41432,12 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql",
+    "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE new_workspace_id UUID; BEGIN INSERT INTO public.workspaces (name, owner_id) VALUES (COALESCE(NEW.raw_user_meta_data->>'full_name', 'Meu Workspace'), NEW.id) RETURNING id INTO new_workspace_id; INSERT INTO public.workspace_members (workspace_id, user_id, role, email, name) VALUES (new_workspace_id, NEW.id, 'admin', NEW.email, NEW.raw_user_meta_data->>'full_name'); RETURN NEW; END;",
+    "body": "BEGIN RETURN NEW; END;",
     "raises": [],
-    "tables": [
-     "new_workspace_id",
-     "workspace_members",
-     "workspaces"
-    ]
+    "tables": []
    },
    "update_updated_at_column": {
     "args": "",
@@ -51496,6 +51502,7 @@
    "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
    "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
    "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+   "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
    "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
    "src/integrations/supabase/types.ts"
@@ -68071,8 +68078,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 420,
-   "lines": 48098,
+   "files": 421,
+   "lines": 48148,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -68163,8 +68170,8 @@
   },
   {
    "module": "tests",
-   "files": 4,
-   "lines": 472,
+   "files": 6,
+   "lines": 792,
    "tables": [
     "agents",
     "api_keys",
@@ -68191,7 +68198,9 @@
     "tests/e2e/security-audits.spec.ts",
     "tests/load/llm-gateway.k6.js",
     "tests/rls/personas.test.ts",
-    "tests/rls/setup.ts"
+    "tests/rls/setup.ts",
+    "tests/sql/cadastro-sem-admin/cases.sql",
+    "tests/sql/cadastro-sem-admin/fixture.sql"
    ]
   }
  ],
@@ -70857,6 +70866,9 @@
     ],
     "update": [
      "src/services/teamsService.ts"
+    ],
+    "insert": [
+     "tests/rls/personas.test.ts"
     ]
    },
    "workspace_members_safe": {
@@ -70902,6 +70914,9 @@
     ],
     "ref": [
      "src/services/workspaceContextService.ts"
+    ],
+    "insert": [
+     "tests/rls/personas.test.ts"
     ]
    },
    "x": {
@@ -136045,6 +136060,16 @@
     "using": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
     "check": "public.is_workspace_admin((SELECT auth.uid()), workspace_id)",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "workspaces_insert_so_plataforma",
+    "table": "workspaces",
+    "cmd": "INSERT",
+    "roles": "anon, authenticated",
+    "mode": "restrictive",
+    "using": "",
+    "check": "false",
+    "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql"
    }
   ],
   "db_triggers": [
@@ -137152,16 +137177,12 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260331110311_3797381e-c108-42ff-89c9-504475392c66.sql",
+    "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE new_workspace_id UUID; BEGIN INSERT INTO public.workspaces (name, owner_id) VALUES (COALESCE(NEW.raw_user_meta_data->>'full_name', 'Meu Workspace'), NEW.id) RETURNING id INTO new_workspace_id; INSERT INTO public.workspace_members (workspace_id, user_id, role, email, name) VALUES (new_workspace_id, NEW.id, 'admin', NEW.email, NEW.raw_user_meta_data->>'full_name'); RETURN NEW; END;",
+    "body": "BEGIN RETURN NEW; END;",
     "raises": [],
-    "tables": [
-     "new_workspace_id",
-     "workspace_members",
-     "workspaces"
-    ]
+    "tables": []
    },
    "update_updated_at_column": {
     "args": "",
@@ -150322,7 +150343,8 @@
      "authenticated: owner_id = auth.uid() OR id IN (SELECT public.get_user_workspace_ids(auth.uid()))"
     ],
     "INSERT": [
-     "authenticated: owner_id = auth.uid()"
+     "authenticated: owner_id = auth.uid()",
+     "anon, authenticated: false"
     ],
     "UPDATE": [
      "authenticated: owner_id = auth.uid()"
@@ -150698,10 +150720,12 @@
    "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
    "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+   "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
+   "tests/sql/cadastro-sem-admin/fixture.sql",
    "vitest.rls.config.ts"
   ],
   "security_definer_fns": [
@@ -216946,6 +216970,11 @@
     "WHERE (status = 'completed' AND created_at < now() - interval '7 days')"
    ]
   },
+  "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql": {
+   "path": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
+   "lines": 50,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql": {
    "path": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
    "lines": 119
@@ -216988,12 +217017,20 @@
   },
   "tests/rls/personas.test.ts": {
    "path": "tests/rls/personas.test.ts",
-   "lines": 177,
+   "lines": 187,
    "is_test": true,
    "tables": [
     {
      "table": "workspaces",
      "op": "select"
+    },
+    {
+     "table": "workspaces",
+     "op": "insert,select"
+    },
+    {
+     "table": "workspace_members",
+     "op": "insert"
     },
     {
      "table": "agents",
@@ -217119,13 +217156,37 @@
     "a FALHAR: um verificador que nao verificou nada nao pode reportar"
    ],
    "uses_service_role": true
+  },
+  "tests/sql/cadastro-sem-admin/cases.sql": {
+   "path": "tests/sql/cadastro-sem-admin/cases.sql",
+   "lines": 99
+  },
+  "tests/sql/cadastro-sem-admin/fixture.sql": {
+   "path": "tests/sql/cadastro-sem-admin/fixture.sql",
+   "lines": 211,
+   "uses_service_role": true
   }
  },
  "git": {
-  "sha": "83627844abd92c7723ec73faa8b5e2e33124550f",
+  "sha": "7a820b016b0c5e962f3f3869f1a97d18b7ca505d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "7a820b0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(db): cadastro novo deixa de virar admin do proprio workspace (#487)",
+    "files": [
+     "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
+     "tests/rls/personas.test.ts",
+     "tests/sql/cadastro-sem-admin/cases.sql",
+     "tests/sql/cadastro-sem-admin/expected-after.txt",
+     "tests/sql/cadastro-sem-admin/expected-before.txt",
+     "tests/sql/cadastro-sem-admin/fixture.sql",
+     "tests/sql/cadastro-sem-admin/run.sh"
+    ]
+   },
    {
     "sha": "8362784",
     "date": "2026-12-15",
@@ -217506,25 +217567,12 @@
      "docs/prod-readiness.md",
      "docs/qa/06-REVALIDACAO.md"
     ]
-   },
-   {
-    "sha": "4011072",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs(qa): corrigir o estado das PRs do Dependabot no progresso (#468)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
     7
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
-    4
    ],
    [
     "src/components/super-cerebro/AutoFactsTab.tsx",
@@ -217536,6 +217584,10 @@
    ],
    [
     "src/test/fatos-institucionais.test.ts",
+    3
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
     3
    ],
    [
@@ -217579,23 +217631,23 @@
     2
    ],
    [
-    "docs/qa/10-ORFAOS-EXPORTS.md",
+    "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
     1
    ],
    [
-    "src/services/datahubService.ts",
+    "tests/rls/personas.test.ts",
     1
    ],
    [
-    "src/components/security/TwoFactorSetup.tsx",
+    "tests/sql/cadastro-sem-admin/cases.sql",
     1
    ],
    [
-    "src/test/edge-reference-errors.test.ts",
+    "tests/sql/cadastro-sem-admin/expected-after.txt",
     1
    ],
    [
-    "supabase/functions/lgpd-manager/index.ts",
+    "tests/sql/cadastro-sem-admin/expected-before.txt",
     1
    ]
   ]

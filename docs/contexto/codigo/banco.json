@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 420,
+ "migrations": 421,
  "seeds": [],
  "avisos": [
   "459 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -41240,6 +41240,12 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "workspaces_insert_so_plataforma",
+     "comando": "insert",
+     "para": "anon, authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
