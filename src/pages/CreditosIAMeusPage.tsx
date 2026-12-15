@@ -40,7 +40,7 @@ function fmt(n: number | null | undefined): string {
   return Number(n ?? 0).toLocaleString("pt-BR");
 }
 
-function data(iso: string | null | undefined): string {
+function fmtData(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("pt-BR");
@@ -289,7 +289,7 @@ export default function CreditosIAMeusPage() {
                         const meta = TIPO_LABEL[lanc.tipo] ?? { text: lanc.tipo, variant: "outline" as const };
                         return (
                           <TableRow key={`${lanc.quando}-${i}`}>
-                            <TableCell className="text-body-sm">{data(lanc.quando)}</TableCell>
+                            <TableCell className="text-body-sm">{fmtData(lanc.quando)}</TableCell>
                             <TableCell>
                               <Badge variant={meta.variant}>{meta.text}</Badge>
                             </TableCell>

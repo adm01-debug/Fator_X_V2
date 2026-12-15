@@ -10,7 +10,7 @@
  * PostgREST responde PGRST202: a UI mostra "recurso indisponivel" em vez de
  * erro, porque nesse estado o llm-gateway tambem segue sem carteira.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { rpcCall } from '@/lib/supabaseExtended';
 
 export const CARTEIRA_AUSENTE = 'carteira_ausente';
 
@@ -63,6 +63,7 @@ export interface CreditoRegra {
   modelo: string | null;
   teto_acumulo_tokens: number | null;
   criado_em: string;
+  motivo?: string | null;
 }
 
 export interface PainelColaborador {
@@ -111,7 +112,7 @@ function traduzErro(error: { code?: string; message?: string }): Error {
 }
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args ?? {});
+  const { data, error } = await rpcCall(fn, args ?? {});
   if (error) {
     if (ehAusente(error)) throw new Error(CARTEIRA_AUSENTE);
     throw traduzErro(error);

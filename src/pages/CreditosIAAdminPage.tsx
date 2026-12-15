@@ -29,7 +29,6 @@ import {
   creditosIAService,
   CARTEIRA_AUSENTE,
   type CreditoRegra,
-  type PainelCreditos,
 } from "@/services/creditosIAService";
 
 type Par = { chave: string; valor: string };
