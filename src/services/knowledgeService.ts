@@ -170,6 +170,7 @@ export type {
 } from './types/knowledgeTypes';
 import type { RerankResponse, DocOcrOptions, DocOcrResult } from './types/knowledgeTypes';
 import type { DbRow } from '@/types/dbRow';
+import { loadIngestionConfig } from '@/lib/ingestionConfig';
 
 /**
  * Rerank chunks using the rag-rerank edge function.
@@ -410,9 +411,10 @@ export async function createDocumentWithIngest(
 
   let ingestResult = null;
   if (content?.trim()) {
+    const ing = loadIngestionConfig();
     ingestResult = await invokeTracedFunction(
       'rag-ingest',
-      { document_id: data.id, content: content.trim(), chunk_size: 1000, chunk_overlap: 200 },
+      { document_id: data.id, content: content.trim(), chunk_size: ing.chunkSize, chunk_overlap: ing.chunkOverlap },
       { spanKind: 'rag' },
     );
   }

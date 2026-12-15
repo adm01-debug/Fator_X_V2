@@ -1,16 +1,21 @@
 /**
  * Role Permissions Page — mostra exatamente quais permissões uma função possui,
  * agrupadas por módulo. Acessada via /rbac/roles/:roleKey
+ *
+ * Etapa D1-B05: a lista também é editável. Antes a tela só exibia e o catálogo
+ * ficava travado; agora cada linha concede/retira pela função `set_role_permission`
+ * do banco, que exige administrador e audita a mudança.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fromTable } from "@/lib/supabaseExtended";
-import { listPermissions, type Permission, type Role } from "@/services/rbacService";
+import { listPermissions, setRolePermission, type Permission, type Role } from "@/services/rbacService";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { useRBAC } from "@/hooks/useRBAC";
 import { toast } from "sonner";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -27,6 +32,10 @@ export default function RolePermissionsPage() {
   const [allPerms, setAllPerms] = useState<Permission[]>([]);
   const [granted, setGranted] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const { isAdmin } = useRBAC();
+  // Só administrador pode gravar: espelha a checagem que a função do banco faz.
+  const canEdit = isAdmin;
 
   useEffect(() => {
     if (!roleKey) return;
@@ -55,11 +64,48 @@ export default function RolePermissionsPage() {
     })();
   }, [roleKey]);
 
-  const grouped = allPerms.reduce<Record<string, Permission[]>>((acc, p) => {
+  const reloadGranted = useCallback(async (roleId: string) => {
+    const { data: rps } = await fromTable("role_permissions")
+      .select("permission_id")
+      .eq("role_id", roleId);
+    setGranted(new Set(((rps ?? []) as Array<Record<string, unknown>>).map((rp) => String(rp.permission_id))));
+  }, []);
+
+  const toggle = useCallback(
+    async (permission: Permission) => {
+      if (!role) return;
+      const next = !granted.has(permission.id);
+      setSavingId(permission.id);
+      // Otimista: a lista responde na hora e volta atrás se o banco recusar.
+      setGranted((prev) => {
+        const copy = new Set(prev);
+        if (next) copy.add(permission.id);
+        else copy.delete(permission.id);
+        return copy;
+      });
+      try {
+        await setRolePermission(role.id, permission.id, next);
+        await reloadGranted(role.id);
+        toast.success(next ? "Permissão concedida" : "Permissão retirada", {
+          description: permission.key,
+        });
+      } catch (e) {
+        await reloadGranted(role.id);
+        toast.error("Falha ao gravar permissão", {
+          description: e instanceof Error ? e.message : String(e),
+        });
+      } finally {
+        setSavingId(null);
+      }
+    },
+    [role, granted, reloadGranted],
+  );
+
+  const grouped = useMemo(() => allPerms.reduce<Record<string, Permission[]>>((acc, p) => {
     if (!acc[p.module]) acc[p.module] = [];
     acc[p.module].push(p);
     return acc;
-  }, {});
+  }, {}), [allPerms]);
 
   if (loading) {
     return (
@@ -115,11 +161,20 @@ export default function RolePermissionsPage() {
               {perms.map((p) => {
                 const has = granted.has(p.id);
                 return (
-                  <div
+                  <button
                     key={p.id}
-                    className={`flex items-start gap-2 p-2.5 rounded-lg ${has ? "bg-secondary/40" : "bg-secondary/10 opacity-50"}`}
+                    type="button"
+                    onClick={() => void toggle(p)}
+                    disabled={!canEdit || savingId === p.id}
+                    aria-pressed={has}
+                    title={canEdit ? (has ? "Retirar permissão" : "Conceder permissão") : "Só administrador pode alterar"}
+                    className={`flex items-start gap-2 p-2.5 rounded-lg text-left w-full transition-colors ${
+                      has ? "bg-secondary/40" : "bg-secondary/10 opacity-50"
+                    } ${canEdit ? "hover:border-primary/40 border border-transparent" : "cursor-not-allowed"}`}
                   >
-                    {has ? (
+                    {savingId === p.id ? (
+                      <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0 mt-0.5" />
+                    ) : has ? (
                       <CheckCircle2 className="w-4 h-4 text-nexus-emerald shrink-0 mt-0.5" />
                     ) : (
                       <XCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
@@ -133,7 +188,7 @@ export default function RolePermissionsPage() {
                         {p.category}
                       </Badge>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
