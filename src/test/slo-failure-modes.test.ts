@@ -1,9 +1,10 @@
 /**
- * Guarda do filtro "Ferramentas" do SLO Dashboard.
+ * Guarda do filtro "Falhas de ferramenta" do SLO Dashboard.
  *
- * O botão ficou desabilitado por meses ("Tool failures (em breve)") porque o
- * RPC não separava erros de ferramenta. O RPC já devolve `tool_errors`; este
- * teste prende o comportamento agora que o modo é real.
+ * O botão ficou desabilitado por meses ("Tool failures (em breve)") porque se
+ * acreditava que o RPC não separava erros de ferramenta. Ele separa: cada ponto
+ * da série já traz `tool_errors`. Este teste prende o comportamento agora que o
+ * modo é real.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -28,7 +29,7 @@ const bucket = (over: Partial<SLOTimeseriesPoint> = {}): SLOTimeseriesPoint => (
 });
 
 describe('modo de falha "tool"', () => {
-  it('conta apenas Buckets com falha de ferramenta', () => {
+  it('conta apenas buckets com falha de ferramenta', () => {
     const counts = countByMode([
       bucket({ tool_errors: 2 }),
       bucket({ tool_errors: 0 }),
@@ -54,7 +55,7 @@ describe('modo de falha "tool"', () => {
 
   it('respeita o filtro ativo quando os modos sao combinados', () => {
     const b = bucket({ errors: 1, tool_errors: 1, p95_ms: SLO_TARGETS.p99LatencyMs + 1 });
-    expect(classifyBucket(b, all)).toEqual(['error', 'critical', 'latency', 'tool']);
-    expect(classifyBucket(b, only('tool', 'latency'))).toEqual(['latency', 'tool']);
+    expect(classifyBucket(b, all)).toEqual(['error', 'tool', 'critical', 'latency']);
+    expect(classifyBucket(b, only('tool', 'latency'))).toEqual(['tool', 'latency']);
   });
 });

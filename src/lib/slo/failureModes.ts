@@ -27,8 +27,8 @@ export const ALL_FAILURE_MODES: readonly FailureMode[] = [
 
 /**
  * Metadados por modo. `swatchClass` pinta o ponto da legenda e a célula da
- * faixa; usamos tokens nexus-* distintos para os quatro modos ficarem
- * separáveis mesmo com deficiência de visão de cores.
+ * faixa; usamos tokens nexus-* distintos para os modos ficarem separáveis
+ * mesmo com deficiência de visão de cores.
  */
 export const FAILURE_MODE_META: Record<
   FailureMode,
@@ -59,10 +59,10 @@ export const FAILURE_MODE_META: Record<
     cssVar: 'hsl(var(--nexus-amber))',
   },
   tool: {
-    label: 'Ferramentas',
-    description: 'Buckets com pelo menos 1 falha de ferramenta (event=tool.call, level=error)',
-    swatchClass: 'bg-nexus-teal',
-    cssVar: 'hsl(var(--nexus-teal))',
+    label: 'Falhas de ferramenta',
+    description: 'Buckets com erro em chamada de ferramenta (event=tool.call)',
+    swatchClass: 'bg-nexus-purple',
+    cssVar: 'hsl(var(--nexus-purple))',
   },
 };
 
@@ -73,16 +73,16 @@ export function classifyBucket(
 ): FailureMode[] {
   const matched: FailureMode[] = [];
   if (modes.has('error') && p.errors > 0) matched.push('error');
+  if (modes.has('tool') && (p.tool_errors ?? 0) > 0) matched.push('tool');
   if (modes.has('critical') && p.p95_ms > SLO_TARGETS.p99LatencyMs) matched.push('critical');
   if (modes.has('latency') && p.p95_ms > SLO_TARGETS.p95LatencyMs) matched.push('latency');
-  if (modes.has('tool') && (p.tool_errors ?? 0) > 0) matched.push('tool');
   return matched;
 }
 
 /**
  * Contagem por modo, independente do filtro ativo, para a tabela de
- * detalhamento mostrar sempre os quatro lado a lado. Um bucket pode contar em
- * mais de um modo (ex.: bucket com erro que também está lento).
+ * detalhamento mostrar sempre todos lado a lado. Um bucket pode contar em mais
+ * de um modo (ex.: bucket com erro que também está lento).
  */
 export function countByMode(
   series: SLOTimeseriesPoint[] | undefined,
@@ -90,9 +90,9 @@ export function countByMode(
   const acc: Record<FailureMode, number> = { error: 0, critical: 0, latency: 0, tool: 0 };
   for (const p of series ?? []) {
     if (p.errors > 0) acc.error += 1;
+    if ((p.tool_errors ?? 0) > 0) acc.tool += 1;
     if (p.p95_ms > SLO_TARGETS.p99LatencyMs) acc.critical += 1;
     if (p.p95_ms > SLO_TARGETS.p95LatencyMs) acc.latency += 1;
-    if ((p.tool_errors ?? 0) > 0) acc.tool += 1;
   }
   return acc;
 }
