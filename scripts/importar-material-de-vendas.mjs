@@ -71,11 +71,17 @@ if (atual.corpo.join('\n').trim()) secoes.push(atual);
 
 // Seções que descrevem o próprio material ou o processo de validação não
 // ensinam nada ao assistente e só gastam contexto: ficam fora.
-const RUIDO = /^(introdu[çc][ãa]o|como ler as marca[çc][õo]es|fontes lidas|refer[êe]ncias)/i;
+const RUIDO = /^(introdu[çc][ãa]o|como ler as marca[çc][õo]es|\d+\.\s*fontes|\d+\.\s*refer[êe]ncias)/i;
+
+// A seção 11 é a lista de pontos que o dono ainda vai confirmar: ela não vira
+// material do agente (responderia com número não confirmado). O que ela
+// determina, o assistente já obedece pela regra fixa RC-07 da migration
+// 20261215050000.
+const PENDENTE = /^11\./;
 
 const selecionadas = secaoFiltro
   ? secoes.filter((s) => new RegExp(secaoFiltro, 'i').test(s.titulo))
-  : secoes.filter((s) => !RUIDO.test(s.titulo));
+  : secoes.filter((s) => !RUIDO.test(s.titulo) && !PENDENTE.test(s.titulo));
 
 const plano = selecionadas
   .map((s) => ({
