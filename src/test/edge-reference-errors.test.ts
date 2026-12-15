@@ -53,7 +53,8 @@ describe('edges: nomes não definidos', { timeout: 300_000 }, () => {
     const saidas = await Promise.all(edges().map((edge) => verificar(edge).then((s) => ({ edge, s }))));
     const falhas: string[] = [];
     for (const { edge, s } of saidas) {
-      const limpo = s.replace(/\x1b\[[0-9;]*m/g, '');
+      const ansi = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
+      const limpo = s.replace(ansi, '');
       for (const linha of limpo.split('\n')) {
         if (CRITICOS.test(linha.trim())) falhas.push(`${edge}: ${linha.trim()}`);
       }
