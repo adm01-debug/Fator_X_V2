@@ -1376,11 +1376,13 @@ export type Database = {
           created_at: string | null
           id: string
           is_template: boolean | null
+          knowledge_base_ids: string[]
           mission: string | null
           model: string | null
           name: string
           persona: string | null
           reasoning: string | null
+          regras_fixas: string[]
           status: string | null
           tags: string[] | null
           template_category: string | null
@@ -1397,11 +1399,13 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_template?: boolean | null
+          knowledge_base_ids?: string[]
           mission?: string | null
           model?: string | null
           name?: string
           persona?: string | null
           reasoning?: string | null
+          regras_fixas?: string[]
           status?: string | null
           tags?: string[] | null
           template_category?: string | null
@@ -1417,11 +1421,13 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_template?: boolean | null
+          knowledge_base_ids?: string[]
           mission?: string | null
           model?: string | null
           name?: string
           persona?: string | null
           reasoning?: string | null
+          regras_fixas?: string[]
           status?: string | null
           tags?: string[] | null
           template_category?: string | null
@@ -16731,6 +16737,16 @@ export type Database = {
       }
     }
     Functions: {
+      agent_knowledge_context: {
+        Args: { p_agente: string; p_consulta: string; p_limite?: number }
+        Returns: {
+          agente_id: string
+          bases_usadas: number
+          contexto: string
+          trechos: number
+          workspace_id: string
+        }[]
+      }
       accept_workspace_invitation: {
         Args: { p_member_id: string }
         Returns: undefined
