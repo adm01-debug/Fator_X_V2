@@ -14,6 +14,7 @@ import { getCorsHeaders, handleCorsPreflight, parseBody, errorResponse } from '.
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
+import { requireEnv } from '../_shared/requireEnv.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 // corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
