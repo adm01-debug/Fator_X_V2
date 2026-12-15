@@ -262,7 +262,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
           >
             <Plus className="h-3.5 w-3.5" /> Novo {mapping?.name}
           </Button>
-          {selectedRecords.size > 0 && (
+          {selectedRecords.length > 0 && (
             <>
               <Button
                 size="sm"
@@ -399,11 +399,14 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             data={data}
             columns={columns}
             displayCol={displayCol}
-            selectedIds={selectedRecords}
+            selectedIds={new Set<string>()}
             allSelected={allSelected}
             sortColumn={sortColumn}
             sortDirection={sortDirection}
             entityId={entityId}
+            onToggleSelectAll={() => {
+              toast.info('A seleção múltipla saiu: o DataHub não altera nem exclui em lote.');
+            }}
             onToggleSelect={() => {
               toast.info('A seleção múltipla saiu: o DataHub não altera nem exclui em lote.');
             }}

@@ -8,6 +8,7 @@
 import { describe, it, expect } from "vitest";
 import {
   DATAHUB_WRITE_LOCKED_ENTITIES,
+  DATAHUB_DELETE_MESSAGE,
   datahubWriteLockOwner,
   datahubWriteLockMessage,
   isDatahubWriteLocked,
@@ -25,23 +26,39 @@ describe("DataHub nao grava dado de outro sistema", () => {
   });
 
   it("nao trava as entidades locais do Fator X", () => {
-    expect(isDatahubWriteLocked("colaborador")).toBe(false);
     expect(isDatahubWriteLocked("conversa_whatsapp")).toBe(false);
     expect(datahubWriteLockOwner(undefined)).toBeNull();
     expect(datahubWriteLockMessage(undefined)).toBe("");
   });
 
+  it("trava colaborador no Departamento Pessoal e conversa no Zapp", () => {
+    expect(datahubWriteLockOwner("colaborador")).toBe("Departamento Pessoal");
+    expect(datahubWriteLockOwner("conversa_whatsapp")).toBe("Zapp");
+    expect(isDatahubWriteLocked("colaborador")).toBe(true);
+    expect(isDatahubWriteLocked("conversa_whatsapp")).toBe(true);
+  });
+
   it("explica a trava nomeando o sistema dono", () => {
     expect(datahubWriteLockMessage("produto")).toContain("Promo Gifts");
     expect(datahubWriteLockMessage("cliente")).toContain("Singu");
+    expect(datahubWriteLockMessage("colaborador")).toContain("Departamento Pessoal");
+    expect(datahubWriteLockMessage("conversa_whatsapp")).toContain("Zapp");
   });
 
-  it("o espelho do servidor lista exatamente as 4 entidades travadas", () => {
+  it("o espelho do servidor lista exatamente as 6 entidades travadas", () => {
     expect(Object.keys(DATAHUB_WRITE_LOCKED_ENTITIES).sort()).toEqual([
       "cliente",
+      "colaborador",
+      "conversa_whatsapp",
       "fornecedor",
       "produto",
       "transportadora",
     ]);
+  });
+
+  it("a exclusao fisica nao existe em nenhuma entidade", () => {
+    // Regra do dono na TAREFA: nenhum delete fisico pelo DataHub. O texto e o
+    // mesmo que a UI mostra e que o edge devolve, por isso vive aqui.
+    expect(DATAHUB_DELETE_MESSAGE).toContain("não exclui registros");
   });
 });
