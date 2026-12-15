@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -33,7 +34,20 @@ export function IngestionConfigPanel() {
             <p className="text-meta text-muted-foreground">Configure os parâmetros de ingestão neural</p>
           </div>
         </div>
-        <Badge variant="outline" className="text-meta border-primary/20 text-primary">v2.4 (Active)</Badge>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-meta"
+            onClick={() => {
+              saveIngestionConfig(config);
+              toast.success('Parâmetros de ingestão salvos para os próximos documentos.');
+            }}
+          >
+            Salvar e usar
+          </Button>
+          <Badge variant="outline" className="text-meta border-primary/20 text-primary">v2.4 (Active)</Badge>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

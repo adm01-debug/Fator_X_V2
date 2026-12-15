@@ -1,7 +1,7 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -83,6 +83,130 @@ interface HealthItem {
   daysSinceUpdate: number;
   freshness: string;
   [key: string]: unknown;
+}
+
+interface EntidadeExtraida {
+  name: string;
+  entity_type: string;
+}
+
+/**
+ * Converte o retorno do extrator (LISTA do NER, texto do LLM ou objeto por tipo) em
+ * entidades graváveis no grafo. Devolve lista vazia quando o formato é inesperado:
+ * melhor não gravar nada do que gravar lixo em `knowledge_entities`.
+ */
+function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
+  const saida: EntidadeExtraida[] = [];
+  const vistos = new Set<string>();
+  const empurrar = (name: unknown, type: unknown) => {
+    const nome = typeof name === 'string' ? name.replace(/^#+/, '').trim() : '';
+    if (nome.length < 2 || nome.length > 120) return;
+    const chave = nome.toLowerCase();
+    if (vistos.has(chave)) return;
+    vistos.add(chave);
+    const tipo = typeof type === 'string' && type.trim() ? type.trim() : 'geral';
+    saida.push({ name: nome, entity_type: tipo.slice(0, 60) });
+  };
+
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item === 'string') empurrar(item, null);
+      else if (item && typeof item === 'object') {
+        const o = item as Record<string, unknown>;
+        empurrar(o.name ?? o.nome ?? o.word ?? o.text ?? o.label, o.entity_type ?? o.type ?? o.tipo);
+      }
+    }
+    return saida;
+  }
+
+  if (raw && typeof raw === 'object') {
+    for (const [tipo, valores] of Object.entries(raw as Record<string, unknown>)) {
+      if (!Array.isArray(valores)) continue;
+      for (const v of valores) {
+        if (typeof v === 'string') empurrar(v, tipo);
+        else if (v && typeof v === 'object') {
+          const o = v as Record<string, unknown>;
+          empurrar(o.name ?? o.nome ?? o.word ?? o.text ?? o.label, o.entity_type ?? o.type ?? tipo);
+        }
+      }
+    }
+    return saida;
+  }
+
+  // Texto livre do LLM: só extrai pares "**Tipo:** nome" / "Tipo: nome, nome".
+  if (typeof raw === 'string') {
+    const linhas = raw.split(/\r?\n/);
+    for (const linha of linhas) {
+      const m = linha.match(/^\s*\**(\p{L}[\p{L} /-]{1,40})\**\s*:\s*(.+)$/u);
+      if (!m) continue;
+      for (const nome of m[2].split(/,|;|\s+e\s+/)) empurrar(nome, m[1]);
+    }
+  }
+  return saida;
+}
+
+type SupaClient = SupabaseClient;
+
+/** Upsert no grafo, contando novas e atualizadas, sem derrubar a resposta em caso de RLS. */
+async function gravarEntidadesExtraidas(
+  supabase: SupaClient,
+  userId: string,
+  workspaceId: string | null,
+  texto: string,
+  extractType: string,
+  bruto: unknown,
+): Promise<{ novas: number; atualizadas: number }> {
+  const entidades = entidadesDoExtrator(bruto).slice(0, 50);
+  if (!entidades.length) return { novas: 0, atualizadas: 0 };
+
+  const { data: existentes, error: erroLeitura } = await supabase
+    .from('knowledge_entities')
+    .select('id, name, properties')
+    .in(
+      'name',
+      entidades.map((e) => e.name),
+    );
+  if (erroLeitura) {
+    console.error('knowledge_entities: leitura falhou', erroLeitura.message);
+    return { novas: 0, atualizadas: 0 };
+  }
+
+  const porNome = new Map((existentes ?? []).map((e) => [String(e.name).toLowerCase(), e]));
+  const agora = new Date().toISOString();
+  let novas = 0;
+  let atualizadas = 0;
+
+  for (const e of entidades) {
+    const atual = porNome.get(e.name.toLowerCase());
+    if (atual) {
+      const props = (atual.properties ?? {}) as Record<string, unknown>;
+      const mencoes = Number(props.mencoes ?? 1) + 1;
+      const { error } = await supabase
+        .from('knowledge_entities')
+        .update({
+          last_seen_at: agora,
+          updated_at: agora,
+          properties: { ...props, mencoes, ultima_extracao: extractType },
+        })
+        .eq('id', atual.id);
+      if (error) console.error('knowledge_entities: update falhou', error.message);
+      else atualizadas += 1;
+      continue;
+    }
+    const { error } = await supabase.from('knowledge_entities').insert({
+      name: e.name,
+      entity_type: e.entity_type,
+      properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
+      metadata: { fonte: 'auto_extract' },
+      user_id: userId,
+      workspace_id: workspaceId,
+      last_seen_at: agora,
+      updated_at: agora,
+    });
+    if (error) console.error('knowledge_entities: insert falhou', error.message);
+    else novas += 1;
+  }
+  return { novas, atualizadas };
 }
 
 serve(async (req) => {
@@ -334,14 +458,24 @@ serve(async (req) => {
               const formatted = Object.entries(grouped)
                 .map(([type, names]) => `**${type}:** ${[...names].join(', ')}`)
                 .join('\n');
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+              const confiaveis = nerEntities.filter((e: any) => e.score > 0.5);
+              const gravacao = await gravarEntidadesExtraidas(
+                supabase,
+                user.id,
+                _workspaceId ?? null,
+                text,
+                extract_type,
+                confiaveis,
+              );
               return new Response(
                 JSON.stringify({
                   extracted: formatted || 'Nenhuma entidade encontrada',
                   type: extract_type,
                   method: 'hf_ner',
                   model: 'dslim/bert-base-NER',
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-                  entities_raw: nerEntities.filter((e: any) => e.score > 0.5),
+                  entities_raw: confiaveis,
+                  graph: gravacao,
                   tokens: { total: 0 },
                   cost_usd: 0,
                 }),
@@ -390,6 +524,14 @@ serve(async (req) => {
         }),
       });
       const result = await resp.json();
+      const gravacao = await gravarEntidadesExtraidas(
+        supabase,
+        user.id,
+        _workspaceId ?? null,
+        text,
+        extract_type,
+        result.content ?? null,
+      );
 
       return new Response(
         JSON.stringify({
@@ -397,6 +539,7 @@ serve(async (req) => {
           type: extract_type,
           method: 'llm',
           model: 'google/gemini-2.5-flash',
+          graph: gravacao,
           tokens: result.tokens,
           cost_usd: result.cost_usd,
         }),
