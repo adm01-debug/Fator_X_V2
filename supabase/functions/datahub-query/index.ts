@@ -30,22 +30,6 @@ const DatahubBodySchema = z
       ])
       .or(z.string().min(1).max(80)),
     streaming: z.boolean().optional(),
-    entity: z.string().optional(),
-    search: z.string().optional(),
-    page: z.coerce.number().int().nonnegative().optional(),
-    page_size: z.coerce.number().int().positive().optional(),
-    record_id: z.union([z.string(), z.number()]).optional(),
-    record_ids: z.array(z.union([z.string(), z.number()])).optional(),
-    sort_column: z.string().optional(),
-    sort_direction: z.enum(['asc', 'desc']).optional(),
-    filters: z.array(z.record(z.string(), z.unknown())).optional(),
-    exclude_id: z.union([z.string(), z.number()]).optional(),
-    field: z.string().optional(),
-    value: z.unknown().optional(),
-    data: z.unknown().optional(),
-    question: z.string().optional(),
-    connection_id: z.string().optional(),
-    max_rows: z.coerce.number().int().positive().optional(),
     chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
   })
   .passthrough();
