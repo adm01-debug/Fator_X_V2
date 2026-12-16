@@ -216,7 +216,7 @@
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
       "bytes": 11354,
-      "sha256": "d9ec57f4d76437fb4452e349692f1d550483bbcc4797ae02b6932192a6be09cd"
+      "sha256": "e2d3cb09217cc4df06a137bca5d4633dee5e4849f176792e302be05c9f92816c"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -595,8 +595,8 @@
     },
     {
       "path": "supabase/functions/skill-harvester/index.ts",
-      "bytes": 21060,
-      "sha256": "c66ff0f87a6b72395ee80ab6c25a153dc9a7cca38bd928fe1876f1945008fe97"
+      "bytes": 20787,
+      "sha256": "3a5fe343911a5a26eb3a22bdf24de8e9d5b3f95aaf25feef3a5bdbc7a4ac6698"
     },
     {
       "path": "supabase/functions/skill-harvester/lib.ts",
@@ -822,7 +822,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "f53a47e1f753a0fe5523e383f37382bfe4233f08396be6a470cdab658bc36f8d",
+      "source_sha256": "cbc124513082b964d8d63248f4a8fb46a2e4a604669c0e8f508d89dce98df260",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2362,7 +2362,7 @@
       "name": "skill-harvester",
       "entrypoint": "supabase/functions/skill-harvester/index.ts",
       "verify_jwt": true,
-      "source_sha256": "580831d965bdd591fa27f1c99f3c920b637c3b8ec3a4eb545d4626c71198fad3",
+      "source_sha256": "75845e1e5c0ab28063406f170e5fec3087eea884cb9d58c62ad82087151cd752",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2958,5 +2958,5 @@
       ]
     }
   ],
-  "manifest_sha256": "4a743b84ae6d98d07adeafd880a45832d9143b8c4a7d66a76cfa3feb13099fc5"
+  "manifest_sha256": "ff6ad5e023167fad21774f897023dca7afdf6f5d4c0910b86296841b5f5fe57e"
 }
