@@ -18,6 +18,7 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SignedUrlCacheDebugPanel } from '@/components/debug/SignedUrlCacheDebugPanel';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { TwoFactorChallengeGate } from '@/components/security/TwoFactorChallengeGate';
+import { SecondFactorRequiredGate } from '@/components/security/SecondFactorRequiredGate';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ProtectedRoute } from '@/components/rbac/ProtectedRoute';
 import type { ReactNode } from 'react';
@@ -26,6 +27,7 @@ import type { ReactNode } from 'react';
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const AgentsPage = lazy(() => import('./pages/AgentsPage'));
 const AgentDetailPage = lazy(() => import('./pages/AgentDetailPage'));
+const PortalAgentePage = lazy(() => import('./pages/PortalAgentePage'));
 const AgentVersioningPage = lazy(() => import('./pages/AgentVersioningPage'));
 const AgentTracesPage = lazy(() => import('./pages/AgentTracesPage'));
 const AgentAlertsPage = lazy(() => import('./pages/AgentAlertsPage'));
@@ -234,6 +236,7 @@ const App = () => {
               {import.meta.env.DEV && <SignedUrlCacheDebugPanel />}
               <BrowserRouter>
                 <TwoFactorChallengeGate />
+                <SecondFactorRequiredGate />
                 <Routes>
                   <Route
                     path="/auth"
@@ -376,6 +379,14 @@ const App = () => {
                       element={
                         <SafePage>
                           <ChatWithAgentPage />
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/portal/agente"
+                      element={
+                        <SafePage>
+                          <PortalAgentePage />
                         </SafePage>
                       }
                     />
