@@ -110,8 +110,20 @@ export function buildSLOTargets(slo: SLOMetrics): SLOTarget[] {
       unit: '%',
       inverted: true,
     },
-    { label: 'Latência p95', value: slo.p95, target: DEFAULT_SLO_TARGETS.p95, unit: 'ms', inverted: true },
-    { label: 'Latência p99', value: slo.p99, target: DEFAULT_SLO_TARGETS.p99, unit: 'ms', inverted: true },
+    {
+      label: 'Latência p95',
+      value: slo.p95,
+      target: DEFAULT_SLO_TARGETS.p95,
+      unit: 'ms',
+      inverted: true,
+    },
+    {
+      label: 'Latência p99',
+      value: slo.p99,
+      target: DEFAULT_SLO_TARGETS.p99,
+      unit: 'ms',
+      inverted: true,
+    },
   ];
 }
 

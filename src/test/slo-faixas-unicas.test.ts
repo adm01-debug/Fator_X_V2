@@ -19,12 +19,12 @@ describe('sloHealth: fronteira de disponibilidade', () => {
   });
 
   it('0.99 do alvo ainda e atencao, nao critico', () => {
-    expect(sloHealth({ ...alvo, value: 98.01 })).toBe('warning');
-    expect(sloHealth({ ...alvo, value: 98.5 })).toBe('warning');
+    expect(sloHealth({ ...alvo, value: alvo.target * 0.99 })).toBe('warning');
+    expect(sloHealth({ ...alvo, value: alvo.target - 0.5 })).toBe('warning');
   });
 
   it('abaixo de 0.99 do alvo e critico', () => {
-    expect(sloHealth({ ...alvo, value: 98.0 })).toBe('critical');
+    expect(sloHealth({ ...alvo, value: alvo.target * 0.99 - 0.01 })).toBe('critical');
     expect(sloHealth({ ...alvo, value: 90 })).toBe('critical');
   });
 

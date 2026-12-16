@@ -8,7 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SLO_TARGETS } from '@/hooks/useAgentSLOTargets';
-import { buildSLOTargets, sloHealth, type SLOMetrics } from '@/components/agents/detail/agentMetricsHelpers';
+import {
+  buildSLOTargets,
+  sloHealth,
+  type SLOMetrics,
+} from '@/components/agents/detail/agentMetricsHelpers';
 
 function metrics(over: Partial<SLOMetrics> = {}): SLOMetrics {
   return {
