@@ -2,6 +2,7 @@
  * Helpers de agregação para a página de detalhes do agente.
  * Calcula percentis, séries diárias e SLOs a partir de traces + usage existentes.
  */
+import { DEFAULT_SLO_TARGETS } from '@/hooks/useAgentSLOTargets';
 import type { AgentTrace, AgentUsage } from '@/services/agentsService';
 
 export function percentile(values: number[], p: number): number {
@@ -96,10 +97,10 @@ export interface SLOTarget {
 
 export function buildSLOTargets(slo: SLOMetrics): SLOTarget[] {
   return [
-    { label: 'Disponibilidade', value: slo.successRate, target: 99.5, unit: '%' },
-    { label: 'Taxa de erro', value: slo.errorRate, target: 1, unit: '%', inverted: true },
-    { label: 'Latência p95', value: slo.p95, target: 2000, unit: 'ms', inverted: true },
-    { label: 'Latência p99', value: slo.p99, target: 5000, unit: 'ms', inverted: true },
+    { label: 'Disponibilidade', value: slo.successRate, target: DEFAULT_SLO_TARGETS.availability, unit: '%' },
+    { label: 'Taxa de erro', value: slo.errorRate, target: DEFAULT_SLO_TARGETS.errorBudget, unit: '%', inverted: true },
+    { label: 'Latência p95', value: slo.p95, target: DEFAULT_SLO_TARGETS.p95, unit: 'ms', inverted: true },
+    { label: 'Latência p99', value: slo.p99, target: DEFAULT_SLO_TARGETS.p99, unit: 'ms', inverted: true },
   ];
 }
 

@@ -18,6 +18,7 @@ import {
   computeSLO,
   filterTracesByWindow,
   formatNumber,
+  sloHealth,
   type SLOMetrics,
   type DailyPoint,
 } from './agentMetricsHelpers';
@@ -61,9 +62,7 @@ const STATUS = {
 
 function latencyStatus(value: number, target: number): Status {
   if (value === 0) return 'healthy';
-  if (value <= target) return 'healthy';
-  if (value <= target * 1.5) return 'warning';
-  return 'critical';
+  return sloHealth({ label: 'latência', value, target, unit: 'ms', inverted: true });
 }
 
 function availabilityStatus(value: number, target: number): Status {
