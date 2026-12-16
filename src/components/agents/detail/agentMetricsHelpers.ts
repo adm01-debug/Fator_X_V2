@@ -110,7 +110,9 @@ export function sloHealth(t: SLOTarget): 'healthy' | 'warning' | 'critical' {
     return 'critical';
   }
   if (t.value >= t.target) return 'healthy';
-  if (t.value >= t.target * 0.95) return 'warning';
+  // 0.99 e o limiar que as telas de SLO ja exibiam (painel interativo e PDF).
+  // Estava 0.95 aqui, entao o mesmo numero virava 'critical' na tela e nao no helper.
+  if (t.value >= t.target * 0.99) return 'warning';
   return 'critical';
 }
 

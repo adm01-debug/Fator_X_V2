@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import type { SLOMetrics, ViolationDay, DailyPoint } from './agentMetricsHelpers';
+import { sloHealth } from './agentMetricsHelpers';
 import type { SLOTargetsConfig } from '@/hooks/useAgentSLOTargets';
 
 export interface SLOReportInput {
@@ -28,12 +29,6 @@ function statusColor(status: 'healthy' | 'warning' | 'critical') {
   if (status === 'critical') return COLORS.red;
   if (status === 'warning') return COLORS.amber;
   return COLORS.emerald;
-}
-
-function latencyStatus(value: number, target: number): 'healthy' | 'warning' | 'critical' {
-  if (value === 0 || value <= target) return 'healthy';
-  if (value <= target * 1.5) return 'warning';
-  return 'critical';
 }
 
 function fmtNum(n: number): string {
@@ -111,14 +106,13 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   const cardH = 56;
   const cards = [
     { label: 'Latência p50', value: `${fmtNum(Math.round(input.slo.p50))}ms`, target: `alvo ${fmtNum(input.targets.p50)}ms`,
-      status: latencyStatus(input.slo.p50, input.targets.p50) },
+      status: sloHealth({ label: 'p50', value: input.slo.p50, target: input.targets.p50, unit: 'ms', inverted: true }) },
     { label: 'Latência p95', value: `${fmtNum(Math.round(input.slo.p95))}ms`, target: `alvo ${fmtNum(input.targets.p95)}ms`,
-      status: latencyStatus(input.slo.p95, input.targets.p95) },
+      status: sloHealth({ label: 'p95', value: input.slo.p95, target: input.targets.p95, unit: 'ms', inverted: true }) },
     { label: 'Latência p99', value: `${fmtNum(Math.round(input.slo.p99))}ms`, target: `alvo ${fmtNum(input.targets.p99)}ms`,
-      status: latencyStatus(input.slo.p99, input.targets.p99) },
+      status: sloHealth({ label: 'p99', value: input.slo.p99, target: input.targets.p99, unit: 'ms', inverted: true }) },
     { label: 'Disponibilidade', value: `${input.slo.successRate.toFixed(2)}%`, target: `alvo ${input.targets.availability.toFixed(1)}%`,
-      status: input.slo.successRate >= input.targets.availability ? 'healthy'
-        : input.slo.successRate >= input.targets.availability * 0.99 ? 'warning' : 'critical' },
+      status: sloHealth({ label: 'disponibilidade', value: input.slo.successRate, target: input.targets.availability, unit: '%' }) },
   ] as const;
 
   cards.forEach((c, i) => {
