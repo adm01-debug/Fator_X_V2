@@ -68,11 +68,11 @@ describe('sloHealth define as faixas de status usadas pelo painel', () => {
     expect(sloHealth({ ...base, value: 3001 })).toBe('critical');
   });
 
-  it('valor normal (maior e melhor): no alvo, ate 95% dele e abaixo', () => {
+  it('valor normal (maior e melhor): no alvo, ate 99% dele e abaixo', () => {
     const base = { label: 'disponibilidade', unit: '%', target: 99 };
     expect(sloHealth({ ...base, value: 99 })).toBe('healthy');
     expect(sloHealth({ ...base, value: 98.9 })).toBe('warning');
-    expect(sloHealth({ ...base, value: 94.05 })).toBe('warning');
-    expect(sloHealth({ ...base, value: 94.04 })).toBe('critical');
+    expect(sloHealth({ ...base, value: 98.01 })).toBe('warning');
+    expect(sloHealth({ ...base, value: 97.99 })).toBe('critical');
   });
 });
