@@ -7,24 +7,23 @@
  * e "Critico" no PDF do mesmo agente.
  */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SLO_TARGETS } from '@/hooks/useAgentSLOTargets';
 import { sloHealth } from '@/components/agents/detail/agentMetricsHelpers';
 
-const alvo = { label: 'disponibilidade', target: DEFAULT_SLO_TARGETS.availability, unit: '%' };
+const alvo = { label: 'disponibilidade', target: 99, unit: '%' };
 
 describe('sloHealth: fronteira de disponibilidade', () => {
   it('acima ou igual ao alvo e saudavel', () => {
-    expect(sloHealth({ ...alvo, value: alvo.target })).toBe('healthy');
-    expect(sloHealth({ ...alvo, value: alvo.target + 0.5 })).toBe('healthy');
+    expect(sloHealth({ ...alvo, value: 99 })).toBe('healthy');
+    expect(sloHealth({ ...alvo, value: 99.9 })).toBe('healthy');
   });
 
   it('0.99 do alvo ainda e atencao, nao critico', () => {
-    expect(sloHealth({ ...alvo, value: alvo.target * 0.99 })).toBe('warning');
-    expect(sloHealth({ ...alvo, value: alvo.target - 0.5 })).toBe('warning');
+    expect(sloHealth({ ...alvo, value: 98.01 })).toBe('warning');
+    expect(sloHealth({ ...alvo, value: 98.5 })).toBe('warning');
   });
 
   it('abaixo de 0.99 do alvo e critico', () => {
-    expect(sloHealth({ ...alvo, value: alvo.target * 0.99 - 0.01 })).toBe('critical');
+    expect(sloHealth({ ...alvo, value: 98.0 })).toBe('critical');
     expect(sloHealth({ ...alvo, value: 90 })).toBe('critical');
   });
 
