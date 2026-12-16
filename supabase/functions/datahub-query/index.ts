@@ -362,6 +362,35 @@ serve(async (req) => {
     const body = parsedBody.data;
     const { action } = body;
 
+    // Dado de cliente/fornecedor/transportadora e do Singu; dado de produto e do Promo Gifts.
+    // O DataHub consulta, mas nao grava: a escrita pertence ao sistema dono.
+    // Espelho de src/config/datahub-write-lock.ts, que aplica a mesma trava na tela.
+    const WRITE_LOCKED_ENTITIES: Record<string, string> = {
+      cliente: 'Singu',
+      fornecedor: 'Singu',
+      transportadora: 'Singu',
+      produto: 'Promo Gifts',
+      colaborador: 'Departamento Pessoal',
+      conversa_whatsapp: 'Zapp',
+    };
+    const WRITE_ACTIONS = new Set([
+      'update_field',
+      'batch_update',
+      'create_record',
+      'delete_record',
+    ]);
+    const writeEntity = String(body.entity ?? '');
+    if (WRITE_ACTIONS.has(action) && WRITE_LOCKED_ENTITIES[writeEntity]) {
+      return new Response(
+        JSON.stringify({
+          error:
+            `Escrita bloqueada: ${writeEntity} pertence ao ${WRITE_LOCKED_ENTITIES[writeEntity]}. ` +
+            'O DataHub e somente leitura sobre esse dado; a alteracao deve ser feita no sistema dono.',
+        }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
+    }
+
     // ═══ ACTION: test_connections (Optimized with Streaming) ═══
     if (action === 'test_connections') {
       const isStreaming = body.streaming === true;
