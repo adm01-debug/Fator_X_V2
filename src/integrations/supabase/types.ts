@@ -1039,6 +1039,9 @@ export type Database = {
           output: Json | null
           session_id: string | null
           tokens_used: number | null
+          tool_latency_ms: number | null
+          tool_name: string | null
+          tool_success: boolean | null
           updated_at: string | null
           user_id: string | null
           version: number | null
@@ -1058,6 +1061,9 @@ export type Database = {
           output?: Json | null
           session_id?: string | null
           tokens_used?: number | null
+          tool_latency_ms?: number | null
+          tool_name?: string | null
+          tool_success?: boolean | null
           updated_at?: string | null
           user_id?: string | null
           version?: number | null
@@ -1076,6 +1082,9 @@ export type Database = {
           output?: Json | null
           session_id?: string | null
           tokens_used?: number | null
+          tool_latency_ms?: number | null
+          tool_name?: string | null
+          tool_success?: boolean | null
           updated_at?: string | null
           user_id?: string | null
           version?: number | null
@@ -6813,6 +6822,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      edge_invocations: {
+        Row: {
+          agent_id: string | null
+          created_at: string
+          error_message: string | null
+          function_name: string
+          id: number
+          latency_ms: number | null
+          ok: boolean
+          status_code: number | null
+          trace_id: string | null
+          user_id: string | null
+          workspace_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          function_name: string
+          id?: number
+          latency_ms?: number | null
+          ok?: boolean
+          status_code?: number | null
+          trace_id?: string | null
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          function_name?: string
+          id?: number
+          latency_ms?: number | null
+          ok?: boolean
+          status_code?: number | null
+          trace_id?: string | null
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: []
       }
       entity_resolution_logs: {
         Row: {
@@ -16158,6 +16210,20 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      edge_function_slo: {
+        Row: {
+          function_name: string | null
+          invocacoes: number | null
+          falhas: number | null
+          taxa_erro_pct: number | null
+          p50_ms: number | null
+          p95_ms: number | null
+          p99_ms: number | null
+          ultima_invocacao: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       forum_posts_public: {
         Row: {
           author_name: string | null
@@ -17309,7 +17375,9 @@ export type Database = {
           total: number
         }[]
       }
+      get_edge_slo_summary: { Args: { p_window_hours?: number }; Returns: Json }
       get_slo_summary: { Args: { p_window_hours?: number }; Returns: Json }
+      get_tool_failure_summary: { Args: { p_window_hours?: number }; Returns: Json }
       get_slow_query_alerts_history: {
         Args: { _days?: number }
         Returns: {
@@ -17880,6 +17948,10 @@ export type Database = {
           relevance_score: number
           token_count: number
         }[]
+      }
+      set_role_permission: {
+        Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
+        Returns: undefined
       }
       set_my_consent: {
         Args: {
