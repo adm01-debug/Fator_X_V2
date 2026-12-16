@@ -20,6 +20,14 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null; needs2fa?: boolean }>;
   pending2fa: boolean;
   clearPending2fa: () => Promise<void>;
+  /**
+   * Segundo fator obrigatorio pendente para um administrador (etapa 11§1.A L290).
+   * Enquanto nao nulo, o `SecondFactorRequiredGate` mantem o app bloqueado e o
+   * `signIn` recusa a sessao. Nulo quando nada foi checado ou quando o admin ja
+   * tem o fator ativo.
+   */
+  pendingMfaSetup: { isAdmin: boolean; email: string } | null;
+  completePendingMfaSetup: () => void;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;
@@ -31,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const [pending2fa, setPending2fa] = useState(false);
+  const [pendingMfaSetup, setPendingMfaSetup] = useState<{ isAdmin: boolean; email: string } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -142,8 +151,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: null, needs2fa: true };
       }
 
+      // Etapa 11§1.A L290: ate aqui o admin sem segundo fator entrava normal e o
+      // fato so ia para o log. `is_mfa_valid_for_role()` e a autoridade (mesma
+      // regra usada nas policies); se ela reprova, a sessao nao e liberada.
       if (roleData?.role_key === 'workspace_admin') {
-        logger.warn('Admin sem segundo fator ativo', { userId: data.user.id });
+        const { data: mfaValido, error: mfaErr } = await supabase.rpc('is_mfa_valid_for_role');
+        if (!mfaErr && mfaValido === false) {
+          setPendingMfaSetup({ isAdmin: true, email: data.user.email ?? email });
+          return { error: null };
+        }
+        if (mfaErr) {
+          // Falha de leitura nao vira liberacao silenciosa: sem saber se o fator
+          // esta ativo, o admin tambem fica na tela de ativacao.
+          logger.warn('is_mfa_valid_for_role falhou', { error: mfaErr.message });
+          setPendingMfaSetup({ isAdmin: true, email: data.user.email ?? email });
+        }
       }
     }
 
@@ -152,7 +174,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     setPending2fa(false);
+    setPendingMfaSetup(null);
     await supabase.auth.signOut();
+  }, []);
+
+  /**
+   * Chamado quando o 2FA acabou de ser ativado: libera o admin que estava preso
+   * na tela de ativacao obrigatoria.
+   */
+  const completePendingMfaSetup = useCallback(() => {
+    setPendingMfaSetup(null);
   }, []);
 
   // Chamado quando o usuario desiste do desafio: encerra a sessao parcial.
@@ -188,6 +219,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       pending2fa,
       clearPending2fa,
+      pendingMfaSetup,
+      completePendingMfaSetup,
     }),
     [
       user,
@@ -200,6 +233,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       pending2fa,
       clearPending2fa,
+      pendingMfaSetup,
+      completePendingMfaSetup,
     ],
   );
 
@@ -218,6 +253,8 @@ const FALLBACK_AUTH: AuthContextType = {
   signIn: async () => ({ error: new Error('AuthProvider not mounted') }),
   pending2fa: false,
   clearPending2fa: async () => {},
+  pendingMfaSetup: null,
+  completePendingMfaSetup: () => {},
   signOut: async () => {},
   resetPassword: async () => ({ error: new Error('AuthProvider not mounted') }),
   updatePassword: async () => ({ error: new Error('AuthProvider not mounted') }),

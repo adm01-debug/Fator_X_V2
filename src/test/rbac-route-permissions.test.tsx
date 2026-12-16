@@ -2,7 +2,7 @@
  * Etapa 119 do `docs/qa/04-PLANO.md` (RBAC-01, RBAC-02) -- o mapa rota -> permissao,
  * congelado.
  *
- * `src/App.tsx` tem 150 rotas e o guard foi copiado de rota em rota; nada no
+ * `src/App.tsx` tem 151 rotas e o guard foi copiado de rota em rota; nada no
  * repositorio registrava qual permissao cada tela DEVERIA exigir. Sem esse registro,
  * qualquer ajuste de RBAC e uma mudanca sem referencia: ninguem consegue revisar se o
  * novo mapa esta certo, nem detectar que a proxima rota nasceu sem guarda.
@@ -158,6 +158,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/openclaw/templates',
   '/oracle',
   '/orchestration',
+  '/portal/agente',
   '/prompts',
   '/prompts/:id',
   '/prompts/experiments',
@@ -262,11 +263,12 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
-  it('o App.tsx continua tendo as 152 rotas de referencia', () => {
+  it('o App.tsx continua tendo as 153 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    // 152 = 150 ate a etapa anterior + `/creditos-ia` (carteira do colaborador,
-    // so exige sessao) e `/settings/creditos-ia` (painel do Coordenador de TI).
-    expect(rotas.length).toBe(152);
+    // 153 = 150 da etapa 119 + `/portal/agente` (porta unica de agentes por cargo)
+    // + `/creditos-ia` (carteira do colaborador) e `/settings/creditos-ia`
+    // (painel do Coordenador de TI).
+    expect(rotas.length).toBe(153);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {
