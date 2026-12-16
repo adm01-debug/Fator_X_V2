@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import type { SLOMetrics, ViolationDay, DailyPoint } from './agentMetricsHelpers';
+import { sloHealth } from './agentMetricsHelpers';
 import type { SLOTargetsConfig } from '@/hooks/useAgentSLOTargets';
 
 export interface SLOReportInput {
@@ -9,7 +10,11 @@ export interface SLOReportInput {
   generatedAt: Date;
   slo: SLOMetrics;
   targets: SLOTargetsConfig;
-  burn: { consumedPct: number; daysToExhaustion: number | null; status: 'healthy' | 'warning' | 'critical' };
+  burn: {
+    consumedPct: number;
+    daysToExhaustion: number | null;
+    status: 'healthy' | 'warning' | 'critical';
+  };
   timeline: ViolationDay[];
   daily: DailyPoint[];
 }
@@ -28,12 +33,6 @@ function statusColor(status: 'healthy' | 'warning' | 'critical') {
   if (status === 'critical') return COLORS.red;
   if (status === 'warning') return COLORS.amber;
   return COLORS.emerald;
-}
-
-function latencyStatus(value: number, target: number): 'healthy' | 'warning' | 'critical' {
-  if (value === 0 || value <= target) return 'healthy';
-  if (value <= target * 1.5) return 'warning';
-  return 'critical';
 }
 
 function fmtNum(n: number): string {
@@ -72,9 +71,12 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   setColor(COLORS.muted);
-  doc.text(`Agente: ${input.agentName}`, M, y); y += 13;
-  doc.text(`Janela: ${input.windowLabel} · ${fmtNum(input.windowTraces)} traces`, M, y); y += 13;
-  doc.text(`Gerado em: ${fmtDateTime(input.generatedAt)}`, M, y); y += 16;
+  doc.text(`Agente: ${input.agentName}`, M, y);
+  y += 13;
+  doc.text(`Janela: ${input.windowLabel} · ${fmtNum(input.windowTraces)} traces`, M, y);
+  y += 13;
+  doc.text(`Gerado em: ${fmtDateTime(input.generatedAt)}`, M, y);
+  y += 16;
 
   setDraw(COLORS.rule);
   doc.line(M, y, pageW - M, y);
@@ -84,7 +86,8 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   setColor(COLORS.text);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('Metas atuais', M, y); y += 14;
+  doc.text('Metas atuais', M, y);
+  y += 14;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -96,7 +99,10 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
     `Disponibilidade ≥ ${input.targets.availability.toFixed(1)}%`,
     `Error budget ≤ ${input.targets.errorBudget.toFixed(1)}%`,
   ];
-  metas.forEach((m) => { doc.text(`• ${m}`, M + 8, y); y += 13; });
+  metas.forEach((m) => {
+    doc.text(`• ${m}`, M + 8, y);
+    y += 13;
+  });
   y += 8;
 
   // Section: Resultados na janela
@@ -104,21 +110,60 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   setColor(COLORS.text);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('Resultados observados', M, y); y += 16;
+  doc.text('Resultados observados', M, y);
+  y += 16;
 
   // Cards: 2 columns x 2 rows
   const cardW = (pageW - M * 2 - 12) / 2;
   const cardH = 56;
   const cards = [
-    { label: 'Latência p50', value: `${fmtNum(Math.round(input.slo.p50))}ms`, target: `alvo ${fmtNum(input.targets.p50)}ms`,
-      status: latencyStatus(input.slo.p50, input.targets.p50) },
-    { label: 'Latência p95', value: `${fmtNum(Math.round(input.slo.p95))}ms`, target: `alvo ${fmtNum(input.targets.p95)}ms`,
-      status: latencyStatus(input.slo.p95, input.targets.p95) },
-    { label: 'Latência p99', value: `${fmtNum(Math.round(input.slo.p99))}ms`, target: `alvo ${fmtNum(input.targets.p99)}ms`,
-      status: latencyStatus(input.slo.p99, input.targets.p99) },
-    { label: 'Disponibilidade', value: `${input.slo.successRate.toFixed(2)}%`, target: `alvo ${input.targets.availability.toFixed(1)}%`,
-      status: input.slo.successRate >= input.targets.availability ? 'healthy'
-        : input.slo.successRate >= input.targets.availability * 0.99 ? 'warning' : 'critical' },
+    {
+      label: 'Latência p50',
+      value: `${fmtNum(Math.round(input.slo.p50))}ms`,
+      target: `alvo ${fmtNum(input.targets.p50)}ms`,
+      status: sloHealth({
+        label: 'p50',
+        value: input.slo.p50,
+        target: input.targets.p50,
+        unit: 'ms',
+        inverted: true,
+      }),
+    },
+    {
+      label: 'Latência p95',
+      value: `${fmtNum(Math.round(input.slo.p95))}ms`,
+      target: `alvo ${fmtNum(input.targets.p95)}ms`,
+      status: sloHealth({
+        label: 'p95',
+        value: input.slo.p95,
+        target: input.targets.p95,
+        unit: 'ms',
+        inverted: true,
+      }),
+    },
+    {
+      label: 'Latência p99',
+      value: `${fmtNum(Math.round(input.slo.p99))}ms`,
+      target: `alvo ${fmtNum(input.targets.p99)}ms`,
+      status: sloHealth({
+        label: 'p99',
+        value: input.slo.p99,
+        target: input.targets.p99,
+        unit: 'ms',
+        inverted: true,
+      }),
+    },
+    {
+      label: 'Disponibilidade',
+      value: `${input.slo.successRate.toFixed(2)}%`,
+      target: `alvo ${input.targets.availability.toFixed(1)}%`,
+      status: sloHealth({
+        label: 'disponibilidade',
+        value: input.slo.successRate,
+        target: input.targets.availability,
+        unit: '%',
+      }),
+    },
   ] as const;
 
   cards.forEach((c, i) => {
@@ -149,15 +194,18 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   setColor(COLORS.text);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('Error budget burn', M, y); y += 16;
+  doc.text('Error budget burn', M, y);
+  y += 16;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   setColor(COLORS.muted);
   doc.text(
     `Consumido: ${input.burn.consumedPct.toFixed(0)}% do budget · taxa de erro ${input.slo.errorRate.toFixed(2)}% / meta ${input.targets.errorBudget.toFixed(1)}%`,
-    M, y,
-  ); y += 14;
+    M,
+    y,
+  );
+  y += 14;
 
   // Burn bar
   const barW = pageW - M * 2;
@@ -172,24 +220,28 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   setColor(COLORS.muted);
   doc.setFontSize(9);
   const exhaust = input.burn.daysToExhaustion;
-  const exhaustText = exhaust === null
-    ? 'Sem dados suficientes para previsão de exaustão.'
-    : exhaust <= 0
-    ? 'Budget já esgotado neste período.'
-    : `Em ritmo atual, exaustão em ~${exhaust} dia${exhaust !== 1 ? 's' : ''}.`;
-  doc.text(exhaustText, M, y); y += 18;
+  const exhaustText =
+    exhaust === null
+      ? 'Sem dados suficientes para previsão de exaustão.'
+      : exhaust <= 0
+        ? 'Budget já esgotado neste período.'
+        : `Em ritmo atual, exaustão em ~${exhaust} dia${exhaust !== 1 ? 's' : ''}.`;
+  doc.text(exhaustText, M, y);
+  y += 18;
 
   // Section: Piores períodos da timeline
   ensureSpace(90);
   setColor(COLORS.text);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('Piores períodos da timeline', M, y); y += 14;
+  doc.text('Piores períodos da timeline', M, y);
+  y += 14;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   setColor(COLORS.muted);
-  doc.text('Top 5 buckets ordenados por severidade (p99 + erros pesam mais).', M, y); y += 14;
+  doc.text('Top 5 buckets ordenados por severidade (p99 + erros pesam mais).', M, y);
+  y += 14;
 
   const ranked = [...input.timeline]
     .map((d) => ({
@@ -220,15 +272,18 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
     cols.forEach((c) => doc.text(c.h, c.x, y));
     y += 4;
     setDraw(COLORS.rule);
-    doc.line(M, y, pageW - M, y); y += 12;
+    doc.line(M, y, pageW - M, y);
+    y += 12;
 
     doc.setFont('helvetica', 'normal');
     ranked.forEach((d) => {
       ensureSpace(16);
       const status: 'healthy' | 'warning' | 'critical' =
-        d.errors > 0 || d.p99Violations > 0 ? 'critical'
-        : d.p95Violations > 0 ? 'warning'
-        : 'healthy';
+        d.errors > 0 || d.p99Violations > 0
+          ? 'critical'
+          : d.p95Violations > 0
+            ? 'warning'
+            : 'healthy';
       setColor(COLORS.text);
       doc.text(d.label, cols[0].x, y);
       doc.text(fmtNum(d.total), cols[1].x, y);
@@ -250,7 +305,8 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   setColor(COLORS.text);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('Distribuição de traces', M, y); y += 14;
+  doc.text('Distribuição de traces', M, y);
+  y += 14;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -259,7 +315,12 @@ export function generateSLOReportPdf(input: SLOReportInput): jsPDF {
   const successPct = total > 0 ? (input.slo.successCount / total) * 100 : 0;
   const warnPct = total > 0 ? (input.slo.warningCount / total) * 100 : 0;
   const errPct = total > 0 ? (input.slo.errorCount / total) * 100 : 0;
-  doc.text(`Total: ${fmtNum(total)} traces · sucesso ${fmtNum(input.slo.successCount)} (${successPct.toFixed(1)}%) · avisos ${fmtNum(input.slo.warningCount)} (${warnPct.toFixed(1)}%) · erros ${fmtNum(input.slo.errorCount)} (${errPct.toFixed(1)}%)`, M, y, { maxWidth: pageW - M * 2 });
+  doc.text(
+    `Total: ${fmtNum(total)} traces · sucesso ${fmtNum(input.slo.successCount)} (${successPct.toFixed(1)}%) · avisos ${fmtNum(input.slo.warningCount)} (${warnPct.toFixed(1)}%) · erros ${fmtNum(input.slo.errorCount)} (${errPct.toFixed(1)}%)`,
+    M,
+    y,
+    { maxWidth: pageW - M * 2 },
+  );
   y += 24;
 
   // Footer
