@@ -44,6 +44,7 @@ import {
   successRateStatus,
   type SLOStatus,
 } from '@/lib/slo/sloTargets';
+import { ALL_FAILURE_MODES, FAILURE_MODE_META, type FailureMode } from '@/lib/slo/failureModes';
 import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
@@ -126,61 +127,6 @@ function readStoredWindowName(): string {
     return '';
   }
 }
-
-/**
- * Failure modes that count toward "violations" in the timeline.
- * - `error`    → bucket has any traces with level=error
- * - `critical` → bucket P95 exceeds the P99 target (severe latency outliers)
- * - `latency`  → bucket P95 exceeds the P95 target
- * - `tool`     → bucket has traces with level=error AND event=tool.call
- * Tool failures come from the per-bucket `tool_errors` already returned by
- * `get_slo_summary`, so the filter has real data behind it.
- */
-type FailureMode = 'error' | 'critical' | 'latency' | 'tool';
-const ALL_FAILURE_MODES: readonly FailureMode[] = ['error', 'critical', 'latency', 'tool'] as const;
-/**
- * Per-mode metadata. `swatchClass` paints the legend dot + strip cell;
- * we use distinct nexus-* tokens so the modes are visually separable
- * even for users with mild color-vision deficiency:
- *   - error    → destructive red   (failures, top severity for "did it work?")
- *   - critical → nexus-rose        (severe latency outliers, P95 > P99 target)
- *   - latency  → nexus-amber       (warning band — slow but not catastrophic)
- */
-const FAILURE_MODE_META: Record<
-  FailureMode,
-  {
-    label: string;
-    description: string;
-    swatchClass: string;
-    /** Hex-equivalent token used inline (SVG/CSS gradients can't read Tailwind class). */
-    cssVar: string;
-  }
-> = {
-  error: {
-    label: 'Erros',
-    description: 'Buckets com pelo menos 1 trace com level=error',
-    swatchClass: 'bg-destructive',
-    cssVar: 'hsl(var(--destructive))',
-  },
-  critical: {
-    label: 'Crítico',
-    description: 'P95 do bucket excede o alvo de P99 (outliers severos)',
-    swatchClass: 'bg-nexus-rose',
-    cssVar: 'hsl(var(--nexus-rose))',
-  },
-  latency: {
-    label: 'Latência',
-    description: 'P95 do bucket excede o alvo de P95',
-    swatchClass: 'bg-nexus-amber',
-    cssVar: 'hsl(var(--nexus-amber))',
-  },
-  tool: {
-    label: 'Falhas de ferramenta',
-    description: 'Buckets com erro em chamada de ferramenta (event=tool.call)',
-    swatchClass: 'bg-nexus-purple',
-    cssVar: 'hsl(var(--nexus-purple))',
-  },
-};
 
 /** Human-readable label for a window in hours. */
 function windowLabel(hours: number): string {
@@ -2507,12 +2453,10 @@ export default function SLODashboard() {
                     <div className="mb-3 rounded-md border border-border bg-secondary/20 px-3 py-2 text-meta">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-foreground">
-                          Edge functions · {edgeSlo.invocacoes} invocações /{' '}
-                          {edgeSlo.taxa_erro_pct}% erro
+                          Edge functions · {edgeSlo.invocacoes} invocações / {edgeSlo.taxa_erro_pct}
+                          % erro
                         </span>
-                        <span className="text-muted-foreground">
-                          p95 por função abaixo
-                        </span>
+                        <span className="text-muted-foreground">p95 por função abaixo</span>
                       </div>
                       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                         {edgeSlo.por_funcao.slice(0, 6).map((f) => (
