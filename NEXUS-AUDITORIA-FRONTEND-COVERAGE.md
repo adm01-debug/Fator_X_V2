@@ -1,91 +1,77 @@
-# 🔍 AUDITORIA: COBERTURA FRONTEND vs BACKEND
-### Nexus Agents Studio — 05/04/2026
+# Cobertura frontend × backend — Nexus Agents Studio
 
----
+**Medido em 17/12/2026** por alcance de import a partir de `src/App.tsx`
+(1.048 módulos). A medição é reproduzível e roda em CI:
 
-## 📊 RESUMO EXECUTIVO
+```bash
+node scripts/ci/check-ui-coverage.mjs
+```
 
-| Dimensão | Coberto | Total | % |
-|----------|---------|-------|---|
-| Edge Functions com frontend | 15 | 27 | **56%** |
-| Services consumidos pelas páginas | 1 | 13 | **8%** |
-| Hooks novos consumidos | 3 | 4 | **75%** |
-| Stores novos consumidos | 2 | 5 | **40%** |
-| Componentes novos usados | 4 | 6 | **67%** |
-| Libs de infraestrutura consumidas | 1 | 7 | **14%** |
+> Este documento é um retrato. A regra que vale está no guard
+> `scripts/ci/check-ui-coverage.mjs` e na sua baseline
+> `scripts/ci/ui-coverage-baseline.json`: objeto de backend novo sem nenhum
+> módulo alcançável que o cite **reprova o PR**. Documento envelhece em
+> silêncio; guard não.
 
-**Diagnóstico:** O BACKEND está sólido (27 Edge Functions, 13 services, 43 migrations). Porém o FRONTEND consome diretamente via `supabase.from()` e `fetch()` em cada página, IGNORANDO a camada de services criada como abstração. Além disso, 12 Edge Functions não têm nenhuma UI.
+## O que foi medido
 
----
+Um objeto conta como "com tela" quando algum módulo alcançável a partir de
+`src/App.tsx` cita o nome dele (`'tabela'` em `from()`, `'rpc'` em `rpc()`,
+`/nome` no caminho da edge). Arquivos de teste ficam de fora de propósito:
+teste citar um objeto não dá tela a ninguém. Arquivo existir em `src/` também
+não basta — se nenhuma rota chega nele, o usuário não alcança.
 
-## ❌ FUNCIONALIDADES SEM TELA (12 Edge Functions)
+| Dimensão | Com tela | Total | % |
+|----------|----------|-------|---|
+| Edge functions | 84 | 88 | 95% |
+| Tabelas (`types.ts`) | 228 | 268 | 85% |
+| Views | 20 | 24 | 83% |
+| RPCs | 106 | 138 | 77% |
+| **Total** | **438** | **518** | **85%** |
 
-### Severidade ALTA — 6 funcionalidades core sem UI
+Os 80 restantes estão todos registrados na baseline com motivo específico, e
+**nenhum** é capacidade de produto sem tela (`max_gaps_conhecidos: 0`). A
+composição deles: 36 partições de `audit_log` (a tela lê a tabela-pai), 4
+tabelas `*_old` de migração, ~20 helpers SQL de policy e trigger que só o
+Postgres chama, ~16 RPCs chamadas por edge function alcançável (a tela chega
+pela edge, não pela RPC) e 4 webhooks de entrada, que por definição não têm
+tela: `openclaw-webhook`, `slack-agent-notify`, `slack-events-webhook`,
+`whatsapp-router`.
 
-| # | Edge Function | O que faz | Tela necessária |
-|---|---------------|-----------|-----------------|
-| 1 | guardrails-engine | 4 camadas de proteção | Painel de Guardrails no Agent Builder |
-| 2 | oracle-research | Deep Research iterativo | Botão "Deep Research" na OraclePage |
-| 3 | a2a-server | Agent Cards + Task routing | Painel A2A nos Deployments |
-| 4 | bitrix24-oauth | OAuth Bitrix24 | Botão "Conectar Bitrix24" em Settings |
-| 5 | bitrix24-api | Proxy API Bitrix24 | Testar chamadas na ToolsPage |
-| 6 | datahub-mcp-server | DataHub como MCP server | Aba "MCP Server" no DataHubPage |
+## O que mudou desde a auditoria de 05/04/2026
 
-### Severidade MÉDIA — 6 features sem UI dedicada
+A versão anterior deste arquivo media 27 edge functions e apontava 12 sem UI.
+Hoje são 88 edges, e **as 12 têm tela** (medido acima, uma a uma):
+`guardrails-engine`, `oracle-research`, `a2a-server`, `bitrix24-oauth`,
+`bitrix24-api`, `datahub-mcp-server`, `doc-ocr`, `image-analysis`,
+`product-mockup`, `smolagent-runtime`, `test-runner`, `hf-autotrain`.
 
-| # | Edge Function | Melhoria |
-|---|---------------|----------|
-| 7 | doc-ocr | Botão "OCR" na KnowledgePage |
-| 8 | image-analysis | Preview de imagem no Agent Builder |
-| 9 | product-mockup | Tela de geração de mockup |
-| 10 | smolagent-runtime | Playground interativo expandido |
-| 11 | test-runner | Painel de batch testing |
-| 12 | hf-autotrain | Wizard de fine-tuning completo |
+Ela também dizia que 12 de 13 services não eram consumidos. Hoje são 166
+services e 164 alcançáveis; os dois fora do alcance são
+`skillsSimulationService.ts` e um `.test.ts` (que não é service).
 
----
+## Limite desta medição
 
-## ❌ SERVICES NÃO CONSUMIDOS (12/13)
+Alcance de import prova que a tela **cita** o objeto. Não prova que a leitura
+funciona no banco oficial `qdlnzopxrlsoljcrcmzv` — migration registrada não é
+migration aplicada (`ESTADO-ATUAL.md` §3). Por isso toda tela ligada direto a
+objeto de banco usa `src/components/shared/EstadoObjetoBanco.tsx`, que separa
+quatro estados: carregando, **objeto ausente** (`42P01`/`PGRST205`), **sem
+permissão** (`42501`, RLS ou grant) e vazio de verdade. Tela que mostra
+"nenhum registro" quando a tabela não existe faz drift passar por sistema
+saudável.
 
-As 32 páginas fazem `supabase.from('tabela').select()` DIRETO em vez de usar os services.
+## Como registrar uma exceção
 
-| Service | Página | Problema |
-|---------|--------|----------|
-| billingService | BillingPage | Usa supabase direto |
-| cerebroService | SuperCerebroPage | Tabs usam fetch direto |
-| datahubService | DataHubPage | Usa supabase direto |
-| deploymentsService | DeploymentsPage | Usa supabase direto |
-| evaluationsService | EvaluationsPage | Usa supabase direto |
-| knowledgeService | KnowledgePage | Usa supabase + fetch |
-| memoryService | MemoryPage | Usa supabase direto |
-| monitoringService | MonitoringPage | 12 chamadas supabase direto! |
-| oracleService | OraclePage | Usa oracleStore direto |
-| securityService | SecurityPage (30L!) | Página é placeholder |
-| teamsService | TeamPage | Usa supabase direto |
-| workflowsService | WorkflowsPage | 11 chamadas supabase direto! |
+Objeto que legitimamente não deve ter tela entra na baseline com tipo e
+motivo (motivo genérico é recusado pelo guard):
 
----
+```json
+"table:audit_log_2026_01": {
+  "tipo": "por_desenho",
+  "motivo": "partição de audit_log; a tela lê a tabela-pai em src/pages/AuditPage.tsx"
+}
+```
 
-## ❌ INFRA INACESSÍVEL AO USUÁRIO
-
-| Módulo | Onde deveria estar | Status |
-|--------|-------------------|--------|
-| NexusMCPClient | Settings → "MCP Servers" | Sem UI |
-| NexusTracer | Monitoring → "Tracing" | Sem UI |
-| useI18n | Sidebar + seletor de idioma | Sem UI |
-| useNotificationStore | Header → sino | Sem UI |
-| useUIStore | Sidebar/modais | Não integrado |
-| useDatahubStore | DataHubPage | Não integrado |
-| AccessControl | Botões de ação | Não wrappando botões |
-
----
-
-## 🎯 PLANO PARA 100% COVERAGE (3 Sprints)
-
-### Sprint 1 — Wiring Services (maior impacto)
-Migrar páginas para usar services em vez de supabase direto.
-
-### Sprint 2 — UIs para Edge Functions órfãs
-GuardrailsPanel, DeepResearchUI, Bitrix24Connect, MCPManager, A2AConfig, SecurityDashboard
-
-### Sprint 3 — Infra Connectivity
-useI18n no sidebar, NotificationCenter, AccessControl em botões, Tracer no Monitoring
+`tipo` aceita `por_desenho` (nunca terá tela) ou `gap_conhecido` (deveria ter,
+ainda não tem). O teto de `gap_conhecido` é ratchet: só pode cair. Hoje é 0.

@@ -13,6 +13,7 @@ import { CreateEvaluationDialog } from "@/components/dialogs/CreateEvaluationDia
 import { EvaluationDatasetsPanel } from "@/components/evaluations/EvaluationDatasetsPanel";
 import { RAGASMetricsPanel } from "@/components/evaluations/RAGASMetricsPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MetricSamplesPanel } from '@/components/evaluations/MetricSamplesPanel';
 
 export default function EvaluationsPage() {
   const { data: evaluations = [], isLoading, refetch } = useQuery({
@@ -37,6 +38,7 @@ export default function EvaluationsPage() {
           <TabsTrigger value="runs">Execuções</TabsTrigger>
           <TabsTrigger value="ragas">📊 RAGAS</TabsTrigger>
           <TabsTrigger value="datasets">Datasets & Test Cases</TabsTrigger>
+          <TabsTrigger value="metricas">Amostras por métrica</TabsTrigger>
         </TabsList>
 
         <TabsContent value="runs">
@@ -64,6 +66,10 @@ export default function EvaluationsPage() {
         <TabsContent value="datasets">
           <EvaluationDatasetsPanel />
         </TabsContent>
+        <TabsContent value="metricas">
+          <MetricSamplesPanel />
+        </TabsContent>
+
       </Tabs>
     </div>
   );
