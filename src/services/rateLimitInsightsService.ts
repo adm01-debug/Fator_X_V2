@@ -10,10 +10,15 @@
  * - `auth_attempts`      — tentativas de login, com acerto/erro e exigência de captcha;
  * - `rate_limit_logs`    — estouros por endpoint, com janela e teto aplicados;
  * - `rate_limit_entries` — contadores vivos (só volume, usado para dizer se a limpeza está em dia);
- * - `security_config`    — chaves de configuração que governam os limites.
  *
- * `rate_limit_entries` e `security_config` **não** têm `workspace_id`: são
- * globais. As outras três são escopadas e dependem de RLS.
+ * `rate_limit_entries` **não** tem `workspace_id`: é global. As outras três são
+ * escopadas e dependem de RLS.
+ *
+ * `security_config` ficou de fora: existe em produção sem nenhum `CREATE TABLE`
+ * em `supabase/migrations/` (drift, `ESTADO-ATUAL.md` §3), e
+ * `src/test/architecture-dynamic-tables.test.ts` proíbe `.from()` literal em
+ * objeto sem DDL versionado. A saída é a migration que falta, que é DDL em
+ * produção e precisa do dono.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import {
@@ -62,11 +67,6 @@ export interface EstouroLimite {
   created_at: string | null;
 }
 
-export interface ChaveSeguranca {
-  config_key: string;
-  config_value: unknown;
-  updated_at: string;
-}
 
 async function ler<T>(
   objeto: string,
@@ -129,20 +129,6 @@ export function listarEstourosLimite(
     if (apenasBloqueados) q = q.eq('was_blocked', true);
     return q;
   });
-}
-
-/**
- * Chaves de configuração que governam os limites. Tabela global, sem
- * `workspace_id`: a leitura depende de grant/RLS no papel do usuário.
- */
-export function listarConfigSeguranca(): Promise<Leitura<ChaveSeguranca>> {
-  return ler<ChaveSeguranca>('security_config', () =>
-    supabaseExternal
-      .from('security_config')
-      .select('config_key, config_value, updated_at')
-      .order('config_key', { ascending: true })
-      .limit(PAGINA),
-  );
 }
 
 export interface VolumeContadores {

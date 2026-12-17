@@ -21,21 +21,28 @@ Um objeto conta como "com tela" quando algum módulo alcançável a partir de
 teste citar um objeto não dá tela a ninguém. Arquivo existir em `src/` também
 não basta — se nenhuma rota chega nele, o usuário não alcança.
 
-| Dimensão | Com tela | Total | % |
-|----------|----------|-------|---|
-| Edge functions | 84 | 88 | 95% |
-| Tabelas (`types.ts`) | 228 | 268 | 85% |
-| Views | 20 | 24 | 83% |
-| RPCs | 106 | 138 | 77% |
-| **Total** | **438** | **518** | **85%** |
+| Dimensão | Com tela | Total |
+|----------|----------|-------|
+| Edge functions | 84 | 88 |
+| Tabelas (`types.ts`) | 225 | 268 |
+| Views | 16 | 24 |
+| RPCs | 102 | 138 |
+| **Total** | **427** | **518** |
 
-Os 80 restantes estão todos registrados na baseline com motivo específico, e
-**nenhum** é capacidade de produto sem tela (`max_gaps_conhecidos: 0`). A
-composição deles: 36 partições de `audit_log` (a tela lê a tabela-pai), 4
-tabelas `*_old` de migração, ~20 helpers SQL de policy e trigger que só o
-Postgres chama, ~16 RPCs chamadas por edge function alcançável (a tela chega
-pela edge, não pela RPC) e 4 webhooks de entrada, que por definição não têm
-tela: `openclaw-webhook`, `slack-agent-notify`, `slack-events-webhook`,
+Comentário não conta como tela: o guard apaga bloco `/** … */` e linha de
+comentário antes de procurar o nome, senão bastava citar a tabela num cabeçalho
+para ela passar por coberta (11 objetos passavam assim até 17/12/2026).
+
+Os 91 restantes estão registrados na baseline com motivo específico. Só **um** é
+capacidade de produto sem tela (`max_gaps_conhecidos: 1`): `security_config`,
+que existe em produção sem nenhum `CREATE TABLE` em `supabase/migrations/` — e
+`src/test/architecture-dynamic-tables.test.ts` proíbe `.from()` literal em
+objeto sem DDL versionado, então a tela só pode existir depois da migration que
+falta. Os outros 90: 36 partições de `audit_log` (a tela lê a tabela-pai), 4
+tabelas `*_old` de migração, helpers SQL de policy e trigger que só o Postgres
+chama, RPCs e views cujo conteúdo chega à tela por outro caminho (edge ou RPC
+que as encapsula) e 4 webhooks de entrada, que por definição não têm tela:
+`openclaw-webhook`, `slack-agent-notify`, `slack-events-webhook`,
 `whatsapp-router`.
 
 ## O que mudou desde a auditoria de 05/04/2026

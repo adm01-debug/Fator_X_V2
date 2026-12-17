@@ -66,6 +66,14 @@ export const ROTINAS_MANUTENCAO: readonly RotinaManutencao[] = [
     apagaDado: true,
   },
   {
+    rpc: 'lgpd_check_sar_deadlines',
+    titulo: 'Checar prazos das solicitações do titular',
+    efeito:
+      'Verifica solicitações em andamento a 2 dias ou menos do prazo legal e dispara o alerta de cada uma.',
+    grupo: 'retencao',
+    apagaDado: false,
+  },
+  {
     rpc: 'lgpd_send_review_reminders',
     titulo: 'Enviar lembretes de revisão LGPD',
     efeito: 'Notifica os responsáveis por revisões de dado pessoal vencidas.',

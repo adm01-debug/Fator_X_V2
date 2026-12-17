@@ -15,12 +15,12 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
+import { mensagemErro } from '@/lib/postgrestAvailability';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
   contarContadoresRateLimit,
   formatarJanela,
   listarBloqueiosIp,
-  listarConfigSeguranca,
   listarEstourosLimite,
   listarTentativasLogin,
 } from '@/services/rateLimitInsightsService';
@@ -297,72 +297,45 @@ function EstourosLimite({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+/**
+ * Contadores vivos de rate limit. A leitura de `security_config` saiu daqui de
+ * propósito: a tabela existe em produção sem nenhum `CREATE TABLE` em
+ * `supabase/migrations/` (drift, `ESTADO-ATUAL.md` §3), e o guard
+ * `src/test/architecture-dynamic-tables.test.ts` proíbe `.from()` literal em
+ * objeto sem DDL versionado. A saída é a migration que falta, que é DDL em
+ * produção e precisa do dono — não afrouxar o guard.
+ */
 function ConfigEContadores() {
-  const config = useQuery({
-    queryKey: ['rl-config'],
-    queryFn: listarConfigSeguranca,
-    retry: false,
-  });
   const contadores = useQuery({
     queryKey: ['rl-entries'],
     queryFn: contarContadoresRateLimit,
     retry: false,
   });
-
-  const linhas = config.data?.linhas ?? [];
-  const temDado = config.data?.disponibilidade === 'ok' && linhas.length > 0;
+  const { error } = contadores;
 
   return (
     <div className="nexus-card">
       <Cabecalho
         icone={<Settings2 className="h-4 w-4 text-nexus-cyan" />}
-        titulo="Configuração e contadores"
-        contagem={temDado ? linhas.length : undefined}
-        recarregando={config.isFetching || contadores.isFetching}
+        titulo="Contadores vivos"
+        recarregando={contadores.isFetching}
         aoRecarregar={() => {
-          void config.refetch();
           void contadores.refetch();
         }}
-        rotuloBotao="Recarregar configuração de segurança"
+        rotuloBotao="Recarregar contadores de rate limit"
       />
 
-      <p className={cn('text-meta text-muted-foreground mb-2')}>
-        {contadores.data?.disponibilidade === 'ok'
-          ? `rate_limit_entries: ${contadores.data.total} contador(es) vivo(s). Volume alto indica cleanup_rate_limit_entries parado.`
-          : contadores.data?.disponibilidade === 'ausente'
-            ? 'rate_limit_entries não existe no banco apontado.'
-            : contadores.data?.disponibilidade === 'sem_permissao'
-              ? 'Sem permissão para contar rate_limit_entries.'
-              : 'Contando os contadores vivos…'}
+      <p className={cn('text-meta text-muted-foreground')}>
+        {error
+          ? `Falha ao contar rate_limit_entries: ${mensagemErro(error)}`
+          : contadores.data?.disponibilidade === 'ok'
+            ? `rate_limit_entries: ${contadores.data.total} contador(es) vivo(s). Volume alto indica cleanup_rate_limit_entries parado.`
+            : contadores.data?.disponibilidade === 'ausente'
+              ? 'rate_limit_entries não existe no banco apontado.'
+              : contadores.data?.disponibilidade === 'sem_permissao'
+                ? 'Sem permissão para contar rate_limit_entries.'
+                : 'Contando os contadores vivos…'}
       </p>
-
-      <EstadoObjetoBanco
-        objeto={config.data?.objeto ?? 'security_config'}
-        carregando={config.isLoading}
-        erro={config.error}
-        disponibilidade={config.data?.disponibilidade}
-        vazio={config.data?.disponibilidade === 'ok' && linhas.length === 0}
-        acao="ler a configuração de segurança"
-        textoVazio="Nenhuma chave de configuração de segurança registrada."
-      />
-
-      {temDado && (
-        <ul className="divide-y divide-border">
-          {linhas.map((c) => (
-            <li key={c.config_key} className="flex flex-wrap items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <p className="text-body-sm font-medium text-foreground truncate">{c.config_key}</p>
-                <p className="text-meta text-muted-foreground break-all">
-                  {JSON.stringify(c.config_value)}
-                </p>
-              </div>
-              <span className="text-meta text-muted-foreground shrink-0">
-                {quando(c.updated_at)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

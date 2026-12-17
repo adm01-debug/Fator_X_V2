@@ -135,11 +135,31 @@ export function edgeFunctions(dir = FUNCTIONS_DIR) {
 }
 
 /**
+ * Remove comentário de bloco e linha de comentário do texto.
+ *
+ * Sem isso o guard aceita documentação como tela: basta escrever o nome da
+ * tabela entre crases num cabeçalho `/** ... *\u002F` para o objeto contar como
+ * coberto. Só tira o que é inequivocamente comentário — bloco `/* ... *\u002F` e
+ * linha que começa com `//` ou `*` — porque cortar a partir de um `//` no meio
+ * da linha apagaria `https://` dentro de string e sumiria com chamada real.
+ */
+export function semComentarios(texto) {
+  return texto
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .split('\n')
+    .filter((linha) => {
+      const t = linha.trim();
+      return !t.startsWith('//') && !t.startsWith('*');
+    })
+    .join('\n');
+}
+
+/**
  * Objetos citados em pelo menos um dos textos alcançáveis.
  * Edge entra também por caminho (`/nome`, do `fetch` para `/functions/v1/<nome>`).
  */
 export function objetosCitados(textos, objetos) {
-  const blob = textos.join('\n');
+  const blob = textos.map(semComentarios).join('\n');
   const citados = new Set();
   for (const { tipo, nome } of objetos) {
     const comAspas =

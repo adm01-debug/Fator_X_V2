@@ -51,8 +51,11 @@ export function SemanticRelationsPanel() {
     [entidades.data],
   );
 
+  const { error } = relacoes;
   const linhas = relacoes.data?.linhas ?? [];
   const temDado = relacoes.data?.disponibilidade === 'ok' && linhas.length > 0;
+  // Falha ao resolver nomes não esconde as arestas: a lista cai para id curto.
+  const nomesIndisponiveis = entidades.isError || entidades.data?.disponibilidade === 'ausente';
 
   return (
     <div className="nexus-card">
@@ -92,7 +95,7 @@ export function SemanticRelationsPanel() {
       <EstadoObjetoBanco
         objeto={relacoes.data?.objeto ?? 'knowledge_relations'}
         carregando={!workspaceId || relacoes.isLoading}
-        erro={relacoes.error}
+        erro={error}
         disponibilidade={relacoes.data?.disponibilidade}
         vazio={relacoes.data?.disponibilidade === 'ok' && linhas.length === 0}
         acao="ler as relações"
@@ -102,6 +105,13 @@ export function SemanticRelationsPanel() {
             : 'Nenhuma relação entre entidades registrada. A extração semântica alimenta esta lista.'
         }
       />
+
+      {temDado && nomesIndisponiveis && (
+        <p className="text-meta text-muted-foreground mb-2">
+          Não foi possível ler <code className="text-meta">knowledge_entities</code>: as arestas
+          aparecem com o id curto no lugar do nome.
+        </p>
+      )}
 
       {temDado && (
         <ul className="divide-y divide-border">
