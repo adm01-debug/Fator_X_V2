@@ -325,6 +325,10 @@
       "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base audit_log (tela na aba Audit Trail de /security). Candidata a DROP — precisa do dono.",
       "tipo": "por_desenho"
     },
+    "view:knowledge_graph_health_v": {
+      "tipo": "por_desenho",
+      "motivo": "mesmo conteudo da MV knowledge_graph_health, que a tela le pela RPC get_knowledge_graph_health em src/components/metrics/KnowledgeGraphHealthCard.tsx (usada em /knowledge-graph e /agent-metrics); a view so repete a MV escopada por workspace_members"
+    },
     "view:trace_events_v": {
       "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base trace_events (tela em /traces e /observability). Candidata a DROP — precisa do dono.",
       "tipo": "por_desenho"

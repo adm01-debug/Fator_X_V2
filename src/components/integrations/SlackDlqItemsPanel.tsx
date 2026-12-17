@@ -1,5 +1,5 @@
 /**
- * SlackDlqPanel — primeira tela da dead letter queue do Slack
+ * SlackDlqItemsPanel — primeira tela da dead letter queue do Slack
  * (`slack_dispatch_dlq`), tabela declarada no schema e que nenhuma página lia
  * (medido em 17/12/2026).
  *
@@ -7,6 +7,12 @@
  * com o erro e a próxima tentativa, e ninguém via. A tela não reenvia — quem
  * reenvia é o worker, pelo `next_retry_at`; aqui o operador vê a fila e tira
  * dela o que não deve voltar.
+ *
+ * Convive com `src/components/slack/SlackDlqPanel.tsx`, que ja existia e mostra
+ * os contadores agregados da view `slack_dlq_stats` com botoes de reprocessar e
+ * descartar em lote. Este aqui lista os itens da tabela `slack_dlq` um a um —
+ * qual mensagem parou, com que erro e em qual tentativa — e resolve item
+ * isolado. Nomes distintos de proposito: o anterior nao mostra item nenhum.
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -27,7 +33,7 @@ function quando(iso: string | null): string {
   return new Date(iso).toLocaleString('pt-BR');
 }
 
-export function SlackDlqPanel() {
+export function SlackDlqItemsPanel() {
   const { data: workspaceId } = useWorkspaceId();
   const [apenasPendentes, setApenasPendentes] = useState(true);
   const [resolvendo, setResolvendo] = useState<string | null>(null);

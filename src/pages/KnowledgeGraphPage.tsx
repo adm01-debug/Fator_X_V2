@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Network, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
-import { KnowledgeGraphHealthCard } from '@/components/knowledge/KnowledgeGraphHealthCard';
+import { KnowledgeGraphHealthCard } from '@/components/metrics/KnowledgeGraphHealthCard';
 import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { useQuery } from '@tanstack/react-query';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
 
@@ -45,6 +46,7 @@ const TYPE_LABELS: Record<string, string> = {
  * knowledge_entities e knowledge_relations.
  */
 export default function KnowledgeGraphPage() {
+  const { workspaceId } = useCurrentWorkspace();
   const [filter, setFilter] = useState('');
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
@@ -112,7 +114,7 @@ export default function KnowledgeGraphPage() {
         </p>
       </header>
 
-      <KnowledgeGraphHealthCard />
+      <KnowledgeGraphHealthCard workspaceId={workspaceId} />
 
       <SemanticRelationsPanel />
 

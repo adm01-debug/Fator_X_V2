@@ -1,7 +1,7 @@
 /**
- * Cobre as três leituras abertas em 17/12/2026 para objetos que o schema
- * declarava sem nenhuma tela: `slo_metrics_hourly`, `knowledge_graph_health_v`
- * e `get_workspace_daily_usage_v2`.
+ * Cobre as duas leituras abertas em 17/12/2026 para objetos que o schema
+ * declarava sem nenhuma tela: `slo_metrics_hourly` e
+ * `get_workspace_daily_usage_v2`.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -50,10 +50,8 @@ import {
   MAX_BUCKETS,
   type BucketHorario,
 } from '@/services/sloHourlyService';
-import { faixaSaude, lerSaudeGrafo } from '@/services/knowledgeGraphHealthService';
 import { getUsoDiario } from '@/services/billingService';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
-import { KnowledgeGraphHealthCard } from '@/components/knowledge/KnowledgeGraphHealthCard';
 import { DailyUsagePanel } from '@/components/billing/DailyUsagePanel';
 
 function responder(data: unknown, error: unknown = null) {
@@ -140,35 +138,6 @@ describe('sloHourlyService', () => {
   });
 });
 
-describe('knowledgeGraphHealthService', () => {
-  it('lê a view escopada por workspace', async () => {
-    responder({ total_score: 91, coverage_score: 88, computed_at: '2026-12-17T00:00:00Z' });
-
-    const r = await lerSaudeGrafo(WS);
-
-    expect(mocks.from).toHaveBeenCalledWith('knowledge_graph_health_v');
-    expect(mocks.builder.eq).toHaveBeenCalledWith('workspace_id', WS);
-    expect(r.disponibilidade).toBe('ok');
-    expect(r.saude?.total_score).toBe(91);
-  });
-
-  it('view existente sem cálculo devolve saude null, não erro', async () => {
-    responder(null);
-    const r = await lerSaudeGrafo(WS);
-    expect(r).toEqual({ objeto: 'knowledge_graph_health_v', disponibilidade: 'ok', saude: null });
-  });
-
-  it('faixaSaude corta em 80 e 50', () => {
-    expect(faixaSaude(100)).toBe('boa');
-    expect(faixaSaude(80)).toBe('boa');
-    expect(faixaSaude(79)).toBe('atencao');
-    expect(faixaSaude(50)).toBe('atencao');
-    expect(faixaSaude(49)).toBe('ruim');
-    expect(faixaSaude(null)).toBe('sem_dado');
-    expect(faixaSaude(Number.NaN)).toBe('sem_dado');
-  });
-});
-
 describe('getUsoDiario', () => {
   it('chama a RPC com workspace e janela', async () => {
     mocks.rpc.mockResolvedValue({
@@ -218,35 +187,6 @@ describe('telas', () => {
 
     expect(await screen.findByText(/não existe no banco/)).toBeInTheDocument();
     expect(screen.getByText('slo_metrics_hourly')).toBeInTheDocument();
-  });
-
-  it('KnowledgeGraphHealthCard mostra as cinco dimensões', async () => {
-    responder({
-      total_score: 72,
-      coverage_score: 80,
-      freshness_score: 60,
-      dedup_score: 95,
-      orphans_score: 40,
-      broken_links_score: 85,
-      computed_at: '2026-12-17T00:00:00Z',
-    });
-
-    renderizar(<KnowledgeGraphHealthCard />);
-
-    expect(await screen.findByText('72 · atenção')).toBeInTheDocument();
-    for (const rotulo of ['Cobertura', 'Frescor', 'Deduplicação', 'Órfãos', 'Links quebrados']) {
-      expect(screen.getByText(rotulo)).toBeInTheDocument();
-    }
-  });
-
-  it('KnowledgeGraphHealthCard sem cálculo aponta a rotina que gera o número', async () => {
-    responder(null);
-
-    renderizar(<KnowledgeGraphHealthCard />);
-
-    expect(
-      await screen.findByText(/Recalcular saúde do grafo de conhecimento/),
-    ).toBeInTheDocument();
   });
 
   it('DailyUsagePanel mostra o total e o dia de pico', async () => {

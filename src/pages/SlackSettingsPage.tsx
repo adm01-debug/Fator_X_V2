@@ -40,7 +40,7 @@ import {
 } from "@/hooks/useSlackConfig";
 import { SlackAgentNotificationsPanel } from "@/components/slack/SlackAgentNotificationsPanel";
 import { SlackRagSourcesPanel } from "@/components/slack/SlackRagSourcesPanel";
-import { SlackDlqPanel } from '@/components/integrations/SlackDlqPanel';
+import { SlackDlqItemsPanel } from '@/components/integrations/SlackDlqItemsPanel';
 import { SlackBotBindingPanel } from "@/components/slack/SlackBotBindingPanel";
 import { SlackHealthCard } from "@/components/slack/SlackHealthCard";
 import { SlackOnboardingWizard } from "@/components/slack/SlackOnboardingWizard";
@@ -259,7 +259,7 @@ export default function SlackSettingsPage() {
         </TabsContent>
 
         <TabsContent value="dlq" className="space-y-4 mt-6">
-          <SlackDlqPanel />
+          <SlackDlqItemsPanel />
         </TabsContent>
       </Tabs>
 

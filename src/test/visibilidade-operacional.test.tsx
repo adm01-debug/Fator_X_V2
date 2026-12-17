@@ -70,7 +70,7 @@ import {
   listarBloqueiosIp,
   listarTentativasLogin,
 } from '@/services/rateLimitInsightsService';
-import { SlackDlqPanel } from '@/components/integrations/SlackDlqPanel';
+import { SlackDlqItemsPanel } from '@/components/integrations/SlackDlqItemsPanel';
 import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import { WebhookDeliveriesPanel } from '@/components/webhooks/WebhookDeliveriesPanel';
 
@@ -240,7 +240,7 @@ describe('rateLimitInsightsService', () => {
 });
 
 describe('telas', () => {
-  it('SlackDlqPanel mostra o item parado com erro e tentativas', async () => {
+  it('SlackDlqItemsPanel mostra o item parado com erro e tentativas', async () => {
     responder([
       {
         id: 'd1',
@@ -253,27 +253,27 @@ describe('telas', () => {
       },
     ]);
 
-    renderizar(<SlackDlqPanel />);
+    renderizar(<SlackDlqItemsPanel />);
 
     expect(await screen.findByText(/Alerta abcdef12/)).toBeInTheDocument();
     expect(screen.getByText(/channel_not_found/)).toBeInTheDocument();
     expect(screen.getByText('3 tentativas')).toBeInTheDocument();
   });
 
-  it('SlackDlqPanel diz quando a tabela não existe, em vez de "nenhum envio"', async () => {
+  it('SlackDlqItemsPanel diz quando a tabela não existe, em vez de "nenhum envio"', async () => {
     responder(null, { code: '42P01' });
 
-    renderizar(<SlackDlqPanel />);
+    renderizar(<SlackDlqItemsPanel />);
 
     expect(await screen.findByText(/não existe no banco/)).toBeInTheDocument();
     expect(screen.getByText('slack_dispatch_dlq')).toBeInTheDocument();
     expect(screen.queryByText(/Nenhum envio pendente/)).not.toBeInTheDocument();
   });
 
-  it('SlackDlqPanel diz quando a RLS não libera', async () => {
+  it('SlackDlqItemsPanel diz quando a RLS não libera', async () => {
     responder(null, { code: '42501' });
 
-    renderizar(<SlackDlqPanel />);
+    renderizar(<SlackDlqItemsPanel />);
 
     expect(await screen.findByText(/a RLS ou o grant do papel atual não libera/)).toBeInTheDocument();
   });
