@@ -53,12 +53,12 @@ export async function lerSerieHoraria(
     .select(
       'bucket_hour, agent_id, total_traces, error_count, success_rate, p50_latency_ms, p95_latency_ms, p99_latency_ms, total_tokens, total_cost_usd',
     )
-    .gte('bucket_hour', desde);
-  if (agentId) q = q.eq('agent_id', agentId);
-
-  const { data, error } = await q
+    .gte('bucket_hour', desde)
     .order('bucket_hour', { ascending: false })
     .limit(MAX_BUCKETS);
+  if (agentId) q = q.eq('agent_id', agentId);
+
+  const { data, error } = await q;
 
   const disponibilidade = classificarErro(error);
   if (disponibilidade === null) throw error;

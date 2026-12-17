@@ -62,10 +62,12 @@ export async function listarDlqSlack(
   let q = supabaseExternal
     .from(objeto)
     .select('id, alert_id, attempts, error, next_retry_at, resolved_at, created_at')
-    .eq('workspace_id', workspaceId);
+    .eq('workspace_id', workspaceId)
+    .order('next_retry_at', { ascending: true })
+    .limit(PAGINA);
   if (apenasPendentes) q = q.is('resolved_at', null);
 
-  const { data, error } = await q.order('next_retry_at', { ascending: true }).limit(PAGINA);
+  const { data, error } = await q;
 
   const disponibilidade = classificarErro(error);
   if (disponibilidade === null) throw error;
@@ -100,10 +102,12 @@ export async function listarEntregasWebhook(
     .select(
       'id, webhook_endpoint_id, event, status, status_code, attempts, duration_ms, error_message, delivered_at, created_at',
     )
-    .eq('workspace_id', workspaceId);
+    .eq('workspace_id', workspaceId)
+    .order('created_at', { ascending: false })
+    .limit(PAGINA);
   if (apenasFalhas) q = q.is('delivered_at', null);
 
-  const { data, error } = await q.order('created_at', { ascending: false }).limit(PAGINA);
+  const { data, error } = await q;
 
   const disponibilidade = classificarErro(error);
   if (disponibilidade === null) throw error;

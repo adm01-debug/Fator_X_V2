@@ -66,16 +66,25 @@ export function listarPassosExecucao(
   runId?: string,
 ): Promise<Leitura<PassoDeExecucao>> {
   return ler<PassoDeExecucao>('workflow_step_runs', () => {
-    const q = supabaseExternal
+    if (runId) {
+      return supabaseExternal
+        .from('workflow_step_runs')
+        .select(
+          'id, workflow_run_id, workflow_step_id, step_order, status, latency_ms, tokens_used, cost_usd, error, started_at, completed_at',
+        )
+        .eq('workspace_id', workspaceId)
+        .eq('workflow_run_id', runId)
+        .order('step_order', { ascending: true })
+        .limit(PAGINA);
+    }
+    return supabaseExternal
       .from('workflow_step_runs')
       .select(
         'id, workflow_run_id, workflow_step_id, step_order, status, latency_ms, tokens_used, cost_usd, error, started_at, completed_at',
       )
-      .eq('workspace_id', workspaceId);
-    if (runId) {
-      return q.eq('workflow_run_id', runId).order('step_order', { ascending: true }).limit(PAGINA);
-    }
-    return q.order('started_at', { ascending: false }).limit(PAGINA);
+      .eq('workspace_id', workspaceId)
+      .order('started_at', { ascending: false })
+      .limit(PAGINA);
   });
 }
 
@@ -112,9 +121,11 @@ export function listarRelacoesSemanticas(
     let q = supabaseExternal
       .from('knowledge_relations')
       .select('id, relation_type, source_id, target_id, strength, created_at')
-      .eq('workspace_id', workspaceId);
+      .eq('workspace_id', workspaceId)
+      .order('strength', { ascending: false, nullsFirst: false })
+      .limit(PAGINA);
     if (tipo) q = q.eq('relation_type', tipo);
-    return q.order('strength', { ascending: false, nullsFirst: false }).limit(PAGINA);
+    return q;
   });
 }
 

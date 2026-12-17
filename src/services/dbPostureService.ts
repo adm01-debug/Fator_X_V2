@@ -88,6 +88,11 @@ function texto(valor: unknown): string {
   return typeof valor === 'string' ? valor : String(valor ?? '');
 }
 
+/** `comment` do catálogo: texto, ou `null` quando a função não tem comentário. */
+function textoOuNulo(valor: unknown): string | null {
+  return typeof valor === 'string' && valor.length > 0 ? valor : null;
+}
+
 function booleano(valor: unknown): boolean {
   return valor === true;
 }
@@ -126,7 +131,7 @@ export async function lerFuncoesExpostas(
     schema: texto(row.schema),
     has_search_path: booleano(row.has_search_path),
     needs_review: booleano(row.needs_review),
-    comment: row.comment ?? null,
+    comment: textoOuNulo(row.comment),
   }));
   return { objeto, disponibilidade: 'ok', linhas };
 }

@@ -21,7 +21,8 @@ const mocks = vi.hoisted(() => {
   for (const m of metodos) builder[m] = vi.fn(() => builder);
   (builder as { then: unknown }).then = (resolve: (v: unknown) => unknown) =>
     Promise.resolve({ ...terminal }).then(resolve);
-  return { from: vi.fn(() => builder), rpc: vi.fn(), builder, terminal, metodos };
+  const from = vi.fn((_tabela: string) => builder);
+  return { from, rpc: vi.fn(), builder, terminal, metodos };
 });
 
 vi.mock('@/integrations/supabase/externalClient', () => ({

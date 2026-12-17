@@ -89,9 +89,11 @@ export function listarBloqueiosIp(
       .select(
         'id, ip_address, action, attempt_count, is_blocked, blocked_until, first_attempt_at, last_attempt_at',
       )
-      .eq('workspace_id', workspaceId);
+      .eq('workspace_id', workspaceId)
+      .order('last_attempt_at', { ascending: false })
+      .limit(PAGINA);
     if (apenasBloqueados) q = q.eq('is_blocked', true);
-    return q.order('last_attempt_at', { ascending: false }).limit(PAGINA);
+    return q;
   });
 }
 
@@ -103,9 +105,11 @@ export function listarTentativasLogin(
     let q = supabaseExternal
       .from('auth_attempts')
       .select('id, email, ip_address, success, requires_captcha, created_at')
-      .eq('workspace_id', workspaceId);
+      .eq('workspace_id', workspaceId)
+      .order('created_at', { ascending: false })
+      .limit(PAGINA);
     if (apenasFalhas) q = q.eq('success', false);
-    return q.order('created_at', { ascending: false }).limit(PAGINA);
+    return q;
   });
 }
 
@@ -119,9 +123,11 @@ export function listarEstourosLimite(
       .select(
         'id, endpoint, limit_name, identifier, request_count, max_requests, window_ms, was_blocked, ip_address, created_at',
       )
-      .eq('workspace_id', workspaceId);
+      .eq('workspace_id', workspaceId)
+      .order('created_at', { ascending: false })
+      .limit(PAGINA);
     if (apenasBloqueados) q = q.eq('was_blocked', true);
-    return q.order('created_at', { ascending: false }).limit(PAGINA);
+    return q;
   });
 }
 
