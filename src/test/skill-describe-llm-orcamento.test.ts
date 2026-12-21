@@ -56,7 +56,8 @@ describe('skill-describe-llm — orçamento antes da chamada paga', () => {
     // objeto de resposta (`model:`) ou na gravação de consumo (etapa 126), não
     // de um corpo de requisição.
     const ocorrencias = [...fonte.matchAll(/aiModel\(MODEL\)/g)];
-    expect(ocorrencias).toHaveLength(4);
+    // A chamada paga usa `AI_CHAT_DEFAULTS`; sobram duas respostas e a gravação de consumo.
+    expect(ocorrencias).toHaveLength(3);
     const semCorpo = fonte
       .replace(/model:\s*aiModel\(MODEL\)\s*,/g, '')
       .replace(/registrarConsumoLlm\([^)]*\)*[\s\S]*?\);/g, '');
