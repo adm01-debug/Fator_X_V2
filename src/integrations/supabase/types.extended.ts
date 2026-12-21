@@ -66,7 +66,7 @@ export interface DeployConnection {
   id: string;
   agent_id: string | null;
   workspace_id: string | null;
-  channel: 'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'bitrix24' | 'telegram' | 'discord';
+  channel: 'api' | 'whatsapp' | 'web_chat' | 'slack' | 'email' | 'telegram' | 'discord';
   status: 'active' | 'inactive' | 'error' | 'configuring';
   config: Record<string, unknown>;
   webhook_url: string | null;
