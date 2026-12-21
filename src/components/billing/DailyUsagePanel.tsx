@@ -29,7 +29,10 @@ const JANELAS = [
 ] as const;
 
 function dia(iso: string): string {
-  return new Date(iso).toLocaleDateString('pt-BR');
+  // `usage_date` vem como 'AAAA-MM-DD' (so a data, sem hora); `new Date(string)` seria
+  // meia-noite UTC e no Brasil cairia no dia anterior. Monta a data local campo a campo.
+  const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return new Date(a, (m ?? 1) - 1, d ?? 1).toLocaleDateString('pt-BR');
 }
 
 export function DailyUsagePanel() {
@@ -108,7 +111,7 @@ export function DailyUsagePanel() {
             <span>{tokens} tokens</span>
             {pico && (
               <span className="text-foreground">
-                pico: {dia(pico.usage_date)} · US$ {pico.total_cost_usd.toFixed(4)}
+                {`pico: ${dia(pico.usage_date)} — US$ ${pico.total_cost_usd.toFixed(4)}`}
               </span>
             )}
           </div>
