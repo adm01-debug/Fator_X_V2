@@ -32,6 +32,7 @@ import { DEPARTMENT_HINT, isDepartment, SKILL_DEPARTMENTS } from './departments.
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
@@ -280,7 +281,7 @@ async function chamarModelo(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODELO,
+      ...AI_CHAT_DEFAULTS,
       temperature: 0,
       messages: [
         { role: 'system', content: systemPrompt },
