@@ -226,7 +226,7 @@
     {
       "path": "supabase/functions/automation-pipeline/index.ts",
       "bytes": 4733,
-      "sha256": "dca522b064c2eaf3389f71021051cc9d174097c8c705650fc29f079d1321cc62"
+      "sha256": "b7337a51c450c348bb3a4f5bb3824b6dbbab0cf3659e2c02191ca27cbc2bf64d"
     },
     {
       "path": "supabase/functions/bitrix24-api/index.ts",
@@ -520,8 +520,8 @@
     },
     {
       "path": "supabase/functions/rag-embed-backfill/index.ts",
-      "bytes": 20154,
-      "sha256": "bf6a1f923807a6a85fb0e4e4b0d42dd293aa43042b7c4049536aa5d6874d5743"
+      "bytes": 20143,
+      "sha256": "959fd242b55a5031cbcf3c3e55d40d708298944db825b453953a491b8108c6a4"
     },
     {
       "path": "supabase/functions/rag-embed-v2/embedder.ts",
@@ -869,7 +869,7 @@
       "name": "automation-pipeline",
       "entrypoint": "supabase/functions/automation-pipeline/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a136f1e53cfdbf46cfa033f970d8a9e9557c0d1c3500bd9970996c8e4f0de654",
+      "source_sha256": "7eaade6b54a7d623d47f0db6ac8968bd47654732dd57551181df42b290fecdef",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2107,7 +2107,7 @@
       "name": "rag-embed-backfill",
       "entrypoint": "supabase/functions/rag-embed-backfill/index.ts",
       "verify_jwt": false,
-      "source_sha256": "c51834226682effad39dca5f00826774e9ed5701a850247759bd1e469ebd87ca",
+      "source_sha256": "b9b5ecc78b87abcd27d286f55d1ac9084f37ffcb9e031b4959e08d6ca878712e",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2952,5 +2952,5 @@
       ]
     }
   ],
-  "manifest_sha256": "4bd7a75086f221d680d30e4fa8398b7c305f53bee50be1d2129b4a2ae403daa1"
+  "manifest_sha256": "f7dee6c83a3c9eff9004f9590f14e0520b7cfcc6205adc79431ee19dee0e49cd"
 }

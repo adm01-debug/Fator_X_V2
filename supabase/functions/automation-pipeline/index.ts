@@ -2,7 +2,7 @@
  * automation-pipeline — executa uma regra de automação (módulo #16)
  * Suporta: disc_analysis, eq_analysis, bias_analysis, full_pipeline, notify, webhook
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { z } from '../_shared/mod.ts';
 import {
