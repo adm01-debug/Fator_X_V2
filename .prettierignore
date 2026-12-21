@@ -19,3 +19,4 @@ docs/contexto
 inventario/estado
 docs/migration/MATRIZ_EDGE_TABELA.md
 supabase/deployment-manifest.json
+src/lib/llm-price-table.generated.ts

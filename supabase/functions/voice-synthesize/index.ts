@@ -13,6 +13,7 @@ import {
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
@@ -95,7 +96,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODELO_SINTESE,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: 'system', content: agentPersona },
           ...history,
