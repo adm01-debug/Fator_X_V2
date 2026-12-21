@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8e24f84582` · branch `main` · 2026-12-21 22:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `92de9583ee` · branch `main` · 2026-12-21 23:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1155,6 +1155,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `default` | escreve | `src/components/orchestration/GraphCanvas.tsx`<br>`src/components/super-cerebro/notebook/CanvasEditor.tsx` |
 | `type` | `delay` | escreve | `src/services/automationTemplateService.ts` |
 | `type` | `disable_chaos` | compara | `supabase/functions/incident-orchestrator/index.ts` |
+| `type` | `disabled` | escreve | `supabase/functions/_shared/ai-provider.ts` |
 | `type` | `disc` | escreve | `supabase/functions/automation-pipeline/index.ts` |
 | `type` | `doc` | escreve | `src/pages/KnowledgeManagementPage.tsx` |
 | `type` | `document` | escreve | `supabase/functions/global-search/index.ts`<br>`supabase/functions/whatsapp-outbound/index.ts` |
@@ -1380,8 +1381,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +9 |
 | `status` | `others` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx` |
-| `status` | `overdue` | compara | `src/services/secretsRotationService.ts`<br>`supabase/migrations/20260418130622_50bc8bdd-4752-4321-b754-607b67617c40.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| … +130 linhas — lista completa em `context.json` | | | |
+| … +131 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1916,7 +1916,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **BuilderBodySchema** (`supabase/functions/agent-conversational-builder/index.ts`, z.object):
   ```ts
-  { messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }
+  { messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z .union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]) .optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }
   ```
 - **EvalRunnerBodySchema** (`supabase/functions/agent-eval-runner/index.ts`, z.object):
   ```ts
@@ -3376,6 +3376,7 @@ _nenhum item encontrado_
 | `WORKFLOW_STEPS_CAP` | `500` | `src/services/workflowsService.ts` |
 | `MAX_TENTATIVAS_AUTOMATICAS` | `1` | `src/stores/oracleStore.ts` |
 | `CITATIONS_SENTINEL` | `"\n\u241E"` | `src/types/cerebroCitations.ts` |
+| `AI_CHAT_MODEL` | `'deepseek-flash'` | `supabase/functions/_shared/ai-provider.ts` |
 | `FAULT_CACHE_TTL_MS` | `5` | `supabase/functions/_shared/chaos.ts` |
 | `PROJETO_DE_PRODUCAO` | `'qdlnzopxrlsoljcrcmzv'` | `supabase/functions/_shared/cors.ts` |
 | `ALLOWED_METHODS` | `'GET, POST, PUT, PATCH, DELETE, OPTIONS'` | `supabase/functions/_shared/cors.ts` |
@@ -3411,7 +3412,6 @@ _nenhum item encontrado_
 | `MAX_ATTEMPTS` | `5` | `supabase/functions/crm-cadence-runner/index.ts` |
 | `OCR_MODEL` | `'ibm-granite/granite-vision-3.3-2b'` | `supabase/functions/doc-ocr/index.ts` |
 | `OCR_TIMEOUT_MS` | `30000` | `supabase/functions/doc-ocr/index.ts` |
-| `MAX_BYTES` | `20` | `supabase/functions/doc-parse/index.ts` |
 | … +62 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
@@ -4176,7 +4176,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4099 testes em 388 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4108 testes em 389 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4322,6 +4322,7 @@ _nenhum item encontrado_
 | `src/test/harvest-checkpoint-list.test.ts` | 9 | listHarvestCheckpoints · calcula a idade em horas e mapeia os campos do banco · mantém como válido o checkpoint exatamente no limite do TTL (24h) · marca como stale o checkpoint que ultrapassou o TTL … |
 | `src/test/harvest-checkpoint-purge.test.ts` | 9 | purgeStaleLocalCheckpoints · mantém checkpoints dentro do TTL de 24h · remove checkpoints vencidos · trata a fronteira exata de 24h como ainda válida … |
 | `src/test/notes-service.test.ts` | 9 | notesService · syncNoteLinks · lança quando a gravação das etiquetas é recusada, em vez de perder as tags · lança quando o delete das arestas antigas falha, em vez de duplicar a rede … |
+| `src/test/provedor-ia-deepseek.test.ts` | 9 | provedor de IA das edges: DeepSeek Flash · trava endereço, chave, modelo e raciocínio desligado · modelo salvo no agente (%s) vira deepseek-flash · o gateway envia Flash sem raciocínio mesmo se receber um modelo Pro … |
 | `src/test/realtime-alerts-mounter.test.tsx` | 9 | RealtimeAlertsMounter (etapa 271) · abre um canal unico com os quatro handlers · preserva o filtro de falha do synthetic check · toast do synthetic check falho … |
 | `src/test/research-config-schema.test.ts` | 9 | researchConfigSchema — happy path · aceita um draft válido · coage strings numéricas via z.coerce · researchConfigSchema — ranges e mensagens PT-BR … |
 | `src/test/rotulos-aninhados-radix.test.tsx` | 9 | rótulos sobre controles Radix associados por htmlFor (etapa 299) · %s não tem mais supressão de a11y de arquivo inteiro · %s: todo <label> de texto declara htmlFor · RestorePresetMenu liga o rótulo ao id do useId … |
@@ -4479,8 +4480,7 @@ _nenhum item encontrado_
 | `src/test/traces-e-workflows-janela.test.tsx` | 5 | TracesTimelinePage - janela expansível · pede a contagem exata e avisa quando a janela é menor que o total · não mostra o aviso quando a janela cobre todo o histórico · AgentWorkflowsPage - última execução por workflow … |
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
-| `src/test/webhook-receiver-lista-branca.test.ts` | 5 | webhook-receiver — lista branca de auth_type · verifica exatamente os três auth_type com segredo · o ramo final nega sempre, sem consultar is_public · o ramo final devolve 401 e diz qual auth_type recusou … |
-| … +88 linhas — lista completa em `context.json` | | |
+| … +89 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

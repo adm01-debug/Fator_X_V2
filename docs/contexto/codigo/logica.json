@@ -1490,7 +1490,7 @@
     "LLM_PRICE_PER_1M"
    ],
    "export_default": null,
-   "linhas": 35,
+   "linhas": 36,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

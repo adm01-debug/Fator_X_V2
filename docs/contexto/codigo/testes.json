@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 433,
+ "total": 434,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 416
+  "unit": 417
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 372
+   "arquivos": 373
   },
   {
    "padrao": "outro",
@@ -2376,7 +2376,7 @@
   {
    "arquivo": "src/test/pricing-tabela-unica.test.ts",
    "tipo": "unit",
-   "linhas": 172,
+   "linhas": 174,
    "testa": [
     "src/lib/llm-price-table.generated.ts"
    ],
@@ -2415,6 +2415,15 @@
    "linhas": 61,
    "testa": [],
    "casos": 4
+  },
+  {
+   "arquivo": "src/test/provedor-ia-deepseek.test.ts",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "supabase/functions/_shared/ai-provider.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/test/public-help-center-error.test.tsx",
@@ -2947,7 +2956,7 @@
   {
    "arquivo": "src/test/skill-describe-llm-orcamento.test.ts",
    "tipo": "unit",
-   "linhas": 66,
+   "linhas": 67,
    "testa": [],
    "casos": 5
   },
@@ -4226,6 +4235,7 @@
   "src/types/agentTypes.ts": 3,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
+  "supabase/functions/_shared/ai-provider.ts": 1,
   "supabase/functions/_shared/alternation.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
   "supabase/functions/_shared/scheduleTarget.ts": 1,

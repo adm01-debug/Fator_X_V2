@@ -99,7 +99,7 @@
    "nome": "agent-conversational-builder",
    "entrada": "supabase/functions/agent-conversational-builder/index.ts",
    "arquivos": 1,
-   "linhas": 179,
+   "linhas": 185,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -128,7 +128,7 @@
    "nome": "agent-eval-runner",
    "entrada": "supabase/functions/agent-eval-runner/index.ts",
    "arquivos": 1,
-   "linhas": 338,
+   "linhas": 339,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -162,7 +162,7 @@
    "nome": "agent-workflow-runner",
    "entrada": "supabase/functions/agent-workflow-runner/index.ts",
    "arquivos": 1,
-   "linhas": 506,
+   "linhas": 520,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -370,7 +370,7 @@
    "nome": "browser-agent-run",
    "entrada": "supabase/functions/browser-agent-run/index.ts",
    "arquivos": 1,
-   "linhas": 370,
+   "linhas": 374,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -382,9 +382,7 @@
    "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
     "mod.ts",
@@ -523,7 +521,7 @@
    "nome": "code-interpreter-execute",
    "entrada": "supabase/functions/code-interpreter-execute/index.ts",
    "arquivos": 1,
-   "linhas": 436,
+   "linhas": 440,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -698,7 +696,7 @@
    "nome": "crm-enrich",
    "entrada": "supabase/functions/crm-enrich/index.ts",
    "arquivos": 1,
-   "linhas": 469,
+   "linhas": 470,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1096,7 +1094,7 @@
    "nome": "global-search",
    "entrada": "supabase/functions/global-search/index.ts",
    "arquivos": 1,
-   "linhas": 387,
+   "linhas": 391,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1131,7 +1129,7 @@
    "nome": "graph-execute",
    "entrada": "supabase/functions/graph-execute/index.ts",
    "arquivos": 1,
-   "linhas": 333,
+   "linhas": 337,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1386,7 +1384,7 @@
    "nome": "kb-translate-article",
    "entrada": "supabase/functions/kb-translate-article/index.ts",
    "arquivos": 1,
-   "linhas": 181,
+   "linhas": 178,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1407,7 +1405,6 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
-    "ai-provider.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1458,7 +1455,7 @@
    "nome": "llm-gateway",
    "entrada": "supabase/functions/llm-gateway/index.ts",
    "arquivos": 10,
-   "linhas": 2322,
+   "linhas": 2321,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1492,7 +1489,6 @@
     "ENABLE_TOXICITY_CHECK",
     "HERMES_BASE_URL",
     "HF_API_TOKEN",
-    "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -1638,7 +1634,7 @@
    "nome": "notebook-podcast-generate",
    "entrada": "supabase/functions/notebook-podcast-generate/index.ts",
    "arquivos": 1,
-   "linhas": 338,
+   "linhas": 344,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1655,9 +1651,7 @@
    "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "openrouter.ai"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
     "mod.ts"
@@ -2297,7 +2291,7 @@
    "nome": "skill-classify-llm",
    "entrada": "supabase/functions/skill-classify-llm/index.ts",
    "arquivos": 2,
-   "linhas": 543,
+   "linhas": 544,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2330,7 +2324,7 @@
    "nome": "skill-describe-llm",
    "entrada": "supabase/functions/skill-describe-llm/index.ts",
    "arquivos": 1,
-   "linhas": 435,
+   "linhas": 436,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2846,7 +2840,7 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 241,
+   "linhas": 242,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2910,7 +2904,7 @@
    "nome": "voice-synthesize",
    "entrada": "supabase/functions/voice-synthesize/index.ts",
    "arquivos": 1,
-   "linhas": 175,
+   "linhas": 176,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2942,7 +2936,7 @@
    "nome": "voice-transcribe",
    "entrada": "supabase/functions/voice-transcribe/index.ts",
    "arquivos": 1,
-   "linhas": 163,
+   "linhas": 165,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3126,7 +3120,7 @@
    "nome": "widget-proxy",
    "entrada": "supabase/functions/widget-proxy/index.ts",
    "arquivos": 1,
-   "linhas": 194,
+   "linhas": 201,
    "verify_jwt": false,
    "metodos": [
     "GET",

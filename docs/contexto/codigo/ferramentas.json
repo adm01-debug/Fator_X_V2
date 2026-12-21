@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1598)",
+   "TypeScript (1599)",
    "SQL (426)",
    "Markdown (178)",
    "JavaScript (89)",
@@ -1040,13 +1040,12 @@
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
    "BITRIX24_DOMAIN",
+   "DEEPSEEK_API_KEY",
    "HERMES_API_KEY",
    "HERMES_BASE_URL",
    "HUGGINGFACE_API_KEY",
    "OPENAI_API_KEY",
    "OPENROUTER_API_KEY",
-   "OPENROUTER_MODEL",
-   "OPENROUTER_MODEL_PRO",
    "SLACK_BOT_TOKEN",
    "SLACK_SIGNING_SECRET",
    "VITE_APP_ENV",
@@ -1072,6 +1071,7 @@
    "DEV",
    "ENVIRONMENT",
    "MODE",
+   "OPENROUTER_API_KEY",
    "PROD",
    "RLS_TESTS_REQUIRED",
    "SLACK_DISPATCH_SECRET",
@@ -1116,8 +1116,6 @@
    "OPENCLAW_URL",
    "OPENCLAW_WEBHOOK_SECRET",
    "OPENROUTER_API_KEY",
-   "OPENROUTER_MODEL",
-   "OPENROUTER_MODEL_PRO",
    "RESEND_API_KEY",
    "SB_FUNCTION_NAME",
    "SLACK_ALERT_WEBHOOK_URL",
@@ -1234,7 +1232,7 @@
    },
    {
     "host": "openrouter.ai",
-    "arquivos": 10
+    "arquivos": 8
    },
    {
     "host": "api.openai.com",
@@ -1286,6 +1284,10 @@
    },
    {
     "host": "api.cohere.ai",
+    "arquivos": 2
+   },
+   {
+    "host": "api.deepseek.com",
     "arquivos": 2
    },
    {
@@ -1536,6 +1538,7 @@
    "BITRIX24_CLIENT_SECRET",
    "BITRIX24_STATE_SECRET",
    "COHERE_API_KEY",
+   "DEEPSEEK_API_KEY",
    "GITHUB_API_KEY",
    "GITHUB_TOKEN",
    "GOOGLE_MAPS_API_KEY",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8e24f84582d743b9b82f0abba3db9d710bfc04dd",
+  "sha": "92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-21 22:24 UTC",
-  "files_total": 2402,
-  "code_files": 2116,
-  "code_lines": 414719
+  "generated_at": "2026-12-21 23:32 UTC",
+  "files_total": 2403,
+  "code_files": 2117,
+  "code_lines": 414917
  },
  "version": "1.3.2",
- "facts_hash": "b712053266c0bb1a",
+ "facts_hash": "c8dd9339ffbcb5d1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 842,
+   ".ts": 843,
    ".tsx": 754,
    ".sql": 426,
    ".mjs": 82,
@@ -61372,7 +61372,7 @@
     "invokes": [],
     "doc": "Agent Conversational Builder — chat-to-agent via Lovable AI",
     "errors": [
-     "OPENROUTER_API_KEY not configured"
+     "${AI_API_KEY_ENV} not configured"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -61754,8 +61754,8 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "AI gateway error ${response.status}: ${txt}",
-     "OPENROUTER_API_KEY not configured"
+     "${AI_API_KEY_ENV} not configured",
+     "AI gateway error ${response.status}: ${txt}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -62561,7 +62561,6 @@
      "ENABLE_TOXICITY_CHECK",
      "HERMES_BASE_URL",
      "HF_API_TOKEN",
-     "OPENROUTER_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
@@ -66887,7 +66886,7 @@
   {
    "module": "src/lib",
    "files": 102,
-   "lines": 17699,
+   "lines": 17700,
    "tables": [
     "agents",
     "documents",
@@ -67638,8 +67637,8 @@
   },
   {
    "module": "src/test",
-   "files": 365,
-   "lines": 46076,
+   "files": 366,
+   "lines": 46216,
    "tables": [
     "chunks",
     "documents",
@@ -67835,7 +67834,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 38018,
+   "lines": 38075,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67941,7 +67940,7 @@
     "workspaces"
    ],
    "exports": [
-    "ai-provider.ts: AI_CHAT_COMPLETIONS_URL, HERMES_CHAT_COMPLETIONS_URL, HERMES_API_KEY_ENV, AI_API_KEY_ENV, aiModel, FALLBACK_PRICE_PER_1M",
+    "ai-provider.ts: AI_CHAT_COMPLETIONS_URL, AI_API_KEY_ENV, AI_CHAT_MODEL, AI_CHAT_DEFAULTS, OPENROUTER_BASE_URL, OPENROUTER_API_KEY_ENV",
     "alternation.ts: ChatRole, ChatTurn, RepairOptions, repairAlternation",
     "auth.ts: AuthResult, AuthError, AuthResponse, createSupabaseClients, createAdminClient, authenticateRequest",
     "breakerEvents.ts: drainBreakerTransition",
@@ -72481,14 +72480,8 @@
     "supabase/functions/openclaw-webhook/index.ts"
    ],
    "OPENROUTER_API_KEY": [
-    "supabase/functions/llm-gateway/index.ts",
+    "src/test/provedor-ia-deepseek.test.ts",
     "supabase/functions/rag-embed-v2/index.ts"
-   ],
-   "OPENROUTER_MODEL": [
-    "supabase/functions/_shared/ai-provider.ts"
-   ],
-   "OPENROUTER_MODEL_PRO": [
-    "supabase/functions/_shared/ai-provider.ts"
    ],
    "PATH": [
     "scripts/ci/inventario-repo.unit.mjs",
@@ -74776,7 +74769,7 @@
     "file": "supabase/functions/agent-conversational-builder/index.ts",
     "name": "BuilderBodySchema",
     "kind": "object",
-    "body": "{ messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }",
+    "body": "{ messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z .union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]) .optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -80621,7 +80614,7 @@
    },
    {
     "file": "supabase/functions/agent-conversational-builder/index.ts",
-    "msg": "OPENROUTER_API_KEY not configured"
+    "msg": "${AI_API_KEY_ENV} not configured"
    },
    {
     "file": "supabase/functions/agent-eval-runner/index.ts",
@@ -80685,11 +80678,11 @@
    },
    {
     "file": "supabase/functions/code-interpreter-execute/index.ts",
-    "msg": "AI gateway error ${response.status}: ${txt}"
+    "msg": "${AI_API_KEY_ENV} not configured"
    },
    {
     "file": "supabase/functions/code-interpreter-execute/index.ts",
-    "msg": "OPENROUTER_API_KEY not configured"
+    "msg": "AI gateway error ${response.status}: ${txt}"
    },
    {
     "file": "supabase/functions/crm-bitrix-sync/index.ts",
@@ -96874,6 +96867,11 @@
     "value": "\"\\n\\u241E\""
    },
    {
+    "file": "supabase/functions/_shared/ai-provider.ts",
+    "name": "AI_CHAT_MODEL",
+    "value": "'deepseek-flash'"
+   },
+   {
     "file": "supabase/functions/_shared/chaos.ts",
     "name": "FAULT_CACHE_TTL_MS",
     "value": "5"
@@ -97320,11 +97318,6 @@
    },
    {
     "file": "supabase/functions/visual-search/index.ts",
-    "name": "MODELO_VISAO",
-    "value": "'google/gemini-2.5-flash'"
-   },
-   {
-    "file": "supabase/functions/visual-search/index.ts",
     "name": "VISION_TIMEOUT_MS",
     "value": "45"
    },
@@ -97336,7 +97329,7 @@
    {
     "file": "supabase/functions/voice-transcribe/index.ts",
     "name": "MODELO_TRANSCRICAO",
-    "value": "'google/gemini-2.5-flash'"
+    "value": "'google/gemini-3-flash-preview'"
    },
    {
     "file": "supabase/functions/whatsapp-router/index.ts",
@@ -106322,6 +106315,12 @@
     "file": "src/types/agentTypes.ts",
     "field": "role",
     "value": "admin",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/ai-provider.ts",
+    "field": "type",
+    "value": "disabled",
     "kind": "escreve"
    },
    {
@@ -121159,6 +121158,42 @@
    {
     "file": "src/test/prompt-resumo-sem-falsa-ia.test.tsx",
     "name": "a heurística de verdade continua lá, com os três fatos verificáveis"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "provedor de IA das edges: DeepSeek Flash"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "trava endereço, chave, modelo e raciocínio desligado"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "modelo salvo no agente (%s) vira deepseek-flash"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "o gateway envia Flash sem raciocínio mesmo se receber um modelo Pro"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "o streaming do gateway aplica os mesmos campos"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "o gateway não usa a chave da plataforma na OpenRouter"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "toda chamada ao DeepSeek usa AI_CHAT_DEFAULTS"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "a OpenRouter só aparece onde o DeepSeek não atende ou a chave é do workspace"
+   },
+   {
+    "file": "src/test/provedor-ia-deepseek.test.ts",
+    "name": "o consumo registra o provedor e o custo do modelo que rodou"
    },
    {
     "file": "src/test/public-help-center-error.test.tsx",
@@ -144745,6 +144780,9 @@
      ],
      "crm": [
       "escreve:src/types/agentTypes.ts"
+     ],
+     "disabled": [
+      "escreve:supabase/functions/_shared/ai-provider.ts"
      ],
      "unknown_type": [
       "escreve:supabase/functions/_shared/edge-contract_test.ts"
@@ -177380,7 +177418,7 @@
   },
   "src/lib/llm-price-table.generated.ts": {
    "path": "src/lib/llm-price-table.generated.ts",
-   "lines": 35,
+   "lines": 36,
    "exports": [
     "const LLM_PRICE_PER_1M"
    ],
@@ -201309,7 +201347,7 @@
   },
   "src/test/pricing-tabela-unica.test.ts": {
    "path": "src/test/pricing-tabela-unica.test.ts",
-   "lines": 172,
+   "lines": 174,
    "is_test": true,
    "params": [
     {
@@ -201433,6 +201471,26 @@
     "não há elogio constante colado no resumo",
     "não há espera artificial para parecer chamada de rede",
     "a heurística de verdade continua lá, com os três fatos verificáveis"
+   ]
+  },
+  "src/test/provedor-ia-deepseek.test.ts": {
+   "path": "src/test/provedor-ia-deepseek.test.ts",
+   "lines": 137,
+   "is_test": true,
+   "env": [
+    "OPENROUTER_API_KEY"
+   ],
+   "doc": "O chat das edges vai ao DeepSeek, só no Flash e com o raciocínio desligado (decisão do dono: o Pro/reasoner é proibido por custo, e o raciocínio vem ligado e é cobrado como saída).",
+   "tests": [
+    "provedor de IA das edges: DeepSeek Flash",
+    "trava endereço, chave, modelo e raciocínio desligado",
+    "modelo salvo no agente (%s) vira deepseek-flash",
+    "o gateway envia Flash sem raciocínio mesmo se receber um modelo Pro",
+    "o streaming do gateway aplica os mesmos campos",
+    "o gateway não usa a chave da plataforma na OpenRouter",
+    "toda chamada ao DeepSeek usa AI_CHAT_DEFAULTS",
+    "a OpenRouter só aparece onde o DeepSeek não atende ou a chave é do workspace",
+    "o consumo registra o provedor e o custo do modelo que rodou"
    ]
   },
   "src/test/public-help-center-error.test.tsx": {
@@ -202785,7 +202843,7 @@
   },
   "src/test/skill-describe-llm-orcamento.test.ts": {
    "path": "src/test/skill-describe-llm-orcamento.test.ts",
-   "lines": 66,
+   "lines": 67,
    "is_test": true,
    "tests": [
     "skill-describe-llm — orçamento antes da chamada paga",
@@ -205082,12 +205140,16 @@
   },
   "supabase/functions/_shared/ai-provider.ts": {
    "path": "supabase/functions/_shared/ai-provider.ts",
-   "lines": 199,
+   "lines": 203,
    "exports": [
     "const AI_CHAT_COMPLETIONS_URL",
+    "const AI_API_KEY_ENV",
+    "const AI_CHAT_MODEL",
+    "const AI_CHAT_DEFAULTS",
+    "const OPENROUTER_BASE_URL",
+    "const OPENROUTER_API_KEY_ENV",
     "const HERMES_CHAT_COMPLETIONS_URL",
     "const HERMES_API_KEY_ENV",
-    "const AI_API_KEY_ENV",
     "function aiModel",
     "const FALLBACK_PRICE_PER_1M",
     "function aiCostUsd",
@@ -205102,9 +205164,18 @@
      "op": "insert"
     }
    ],
-   "env": [
-    "OPENROUTER_MODEL",
-    "OPENROUTER_MODEL_PRO"
+   "params": [
+    {
+     "name": "AI_CHAT_MODEL",
+     "value": "'deepseek-flash'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "disabled",
+     "kind": "escreve"
+    }
    ],
    "rule_comments": [
     "Nunca lança: consumo não pode derrubar a resposta do usuário."
@@ -206466,18 +206537,18 @@
   },
   "supabase/functions/agent-conversational-builder/index.ts": {
    "path": "supabase/functions/agent-conversational-builder/index.ts",
-   "lines": 179,
+   "lines": 185,
    "rpc": [
     "check_budget"
    ],
    "errors": [
-    "OPENROUTER_API_KEY not configured"
+    "${AI_API_KEY_ENV} not configured"
    ],
    "zod": [
     {
      "name": "BuilderBodySchema",
      "kind": "object",
-     "body": "{ messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }",
+     "body": "{ messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z .union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]) .optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }",
      "refines": [],
      "chain": []
     }
@@ -206558,7 +206629,7 @@
   },
   "supabase/functions/agent-eval-runner/index.ts": {
    "path": "supabase/functions/agent-eval-runner/index.ts",
-   "lines": 338,
+   "lines": 339,
    "tables": [
     {
      "table": "agent_eval_datasets",
@@ -206680,7 +206751,7 @@
   },
   "supabase/functions/agent-workflow-runner/index.ts": {
    "path": "supabase/functions/agent-workflow-runner/index.ts",
-   "lines": 506,
+   "lines": 520,
    "tables": [
     {
      "table": "crm_deals",
@@ -207155,7 +207226,7 @@
   },
   "supabase/functions/browser-agent-run/index.ts": {
    "path": "supabase/functions/browser-agent-run/index.ts",
-   "lines": 370,
+   "lines": 374,
    "tables": [
     {
      "table": "browser_sessions",
@@ -207825,7 +207896,7 @@
   },
   "supabase/functions/code-interpreter-execute/index.ts": {
    "path": "supabase/functions/code-interpreter-execute/index.ts",
-   "lines": 436,
+   "lines": 440,
    "tables": [
     {
      "table": "code_executions",
@@ -207845,8 +207916,8 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    "AI gateway error ${response.status}: ${txt}",
-    "OPENROUTER_API_KEY not configured"
+    "${AI_API_KEY_ENV} not configured",
+    "AI gateway error ${response.status}: ${txt}"
    ],
    "zod": [
     {
@@ -208215,7 +208286,7 @@
   },
   "supabase/functions/crm-enrich/index.ts": {
    "path": "supabase/functions/crm-enrich/index.ts",
-   "lines": 469,
+   "lines": 470,
    "tables": [
     {
      "table": "crm_companies",
@@ -209283,7 +209354,7 @@
   },
   "supabase/functions/global-search/index.ts": {
    "path": "supabase/functions/global-search/index.ts",
-   "lines": 387,
+   "lines": 391,
    "tables": [
     {
      "table": "agents",
@@ -209482,7 +209553,7 @@
   },
   "supabase/functions/graph-execute/index.ts": {
    "path": "supabase/functions/graph-execute/index.ts",
-   "lines": 333,
+   "lines": 337,
    "tables": [
     {
      "table": "agent_graphs",
@@ -209995,7 +210066,7 @@
   },
   "supabase/functions/kb-translate-article/index.ts": {
    "path": "supabase/functions/kb-translate-article/index.ts",
-   "lines": 181,
+   "lines": 178,
    "tables": [
     {
      "table": "kb_articles",
@@ -210219,7 +210290,7 @@
   },
   "supabase/functions/llm-gateway/index.ts": {
    "path": "supabase/functions/llm-gateway/index.ts",
-   "lines": 1834,
+   "lines": 1828,
    "exports": [
     "function recordTrace",
     "function recordUsage"
@@ -210360,7 +210431,6 @@
     "ENABLE_TOXICITY_CHECK",
     "HERMES_BASE_URL",
     "HF_API_TOKEN",
-    "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
@@ -210533,7 +210603,7 @@
   },
   "supabase/functions/llm-gateway/providers/openai.ts": {
    "path": "supabase/functions/llm-gateway/providers/openai.ts",
-   "lines": 48,
+   "lines": 53,
    "exports": [
     "function callOpenAICompatible"
    ],
@@ -210794,7 +210864,7 @@
   },
   "supabase/functions/notebook-podcast-generate/index.ts": {
    "path": "supabase/functions/notebook-podcast-generate/index.ts",
-   "lines": 338,
+   "lines": 344,
    "tables": [
     {
      "table": "collections",
@@ -212135,7 +212205,7 @@
   },
   "supabase/functions/skill-classify-llm/index.ts": {
    "path": "supabase/functions/skill-classify-llm/index.ts",
-   "lines": 494,
+   "lines": 495,
    "tables": [
     {
      "table": "workspace_members",
@@ -212278,7 +212348,7 @@
   },
   "supabase/functions/skill-describe-llm/index.ts": {
    "path": "supabase/functions/skill-describe-llm/index.ts",
-   "lines": 435,
+   "lines": 436,
    "exports": [
     "const MIN_DESCRIPTION",
     "const MAX_DESCRIPTION",
@@ -213756,7 +213826,7 @@
   },
   "supabase/functions/visual-search/index.ts": {
    "path": "supabase/functions/visual-search/index.ts",
-   "lines": 241,
+   "lines": 242,
    "tables": [
     {
      "table": "knowledge_bases",
@@ -213782,10 +213852,6 @@
     }
    ],
    "params": [
-    {
-     "name": "MODELO_VISAO",
-     "value": "'google/gemini-2.5-flash'"
-    },
     {
      "name": "VISION_TIMEOUT_MS",
      "value": "45"
@@ -213875,7 +213941,7 @@
   },
   "supabase/functions/voice-synthesize/index.ts": {
    "path": "supabase/functions/voice-synthesize/index.ts",
-   "lines": 175,
+   "lines": 176,
    "tables": [
     {
      "table": "agents",
@@ -213949,7 +214015,7 @@
   },
   "supabase/functions/voice-transcribe/index.ts": {
    "path": "supabase/functions/voice-transcribe/index.ts",
-   "lines": 163,
+   "lines": 165,
    "tables": [
     {
      "table": "voice_sessions",
@@ -213984,7 +214050,7 @@
    "params": [
     {
      "name": "MODELO_TRANSCRICAO",
-     "value": "'google/gemini-2.5-flash'"
+     "value": "'google/gemini-3-flash-preview'"
     }
    ],
    "status_values": [
@@ -214437,7 +214503,7 @@
   },
   "supabase/functions/widget-proxy/index.ts": {
    "path": "supabase/functions/widget-proxy/index.ts",
-   "lines": 194,
+   "lines": 201,
    "tables": [
     {
      "table": "agents",
@@ -217350,10 +217416,46 @@
   }
  },
  "git": {
-  "sha": "8e24f84582d743b9b82f0abba3db9d710bfc04dd",
+  "sha": "92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "92de958",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)",
+    "files": [
+     ".env.example",
+     ".prettierignore",
+     "docs/agentes/integracoes.md",
+     "src/lib/llm-price-table.generated.ts",
+     "src/test/consumo-llm-fora-do-gateway.test.ts",
+     "src/test/pricing-tabela-unica.test.ts",
+     "src/test/provedor-ia-deepseek.test.ts",
+     "src/test/skill-describe-llm-orcamento.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/ai-provider.ts",
+     "supabase/functions/agent-conversational-builder/index.ts",
+     "supabase/functions/agent-eval-runner/index.ts",
+     "supabase/functions/agent-workflow-runner/index.ts",
+     "supabase/functions/browser-agent-run/index.ts",
+     "supabase/functions/code-interpreter-execute/index.ts",
+     "supabase/functions/crm-enrich/index.ts",
+     "supabase/functions/global-search/index.ts",
+     "supabase/functions/graph-execute/index.ts",
+     "supabase/functions/kb-translate-article/index.ts",
+     "supabase/functions/llm-gateway/index.ts",
+     "supabase/functions/llm-gateway/providers/openai.ts",
+     "supabase/functions/notebook-podcast-generate/index.ts",
+     "supabase/functions/skill-classify-llm/index.ts",
+     "supabase/functions/skill-describe-llm/index.ts",
+     "supabase/functions/visual-search/index.ts",
+     "supabase/functions/voice-synthesize/index.ts",
+     "supabase/functions/voice-transcribe/index.ts",
+     "supabase/functions/widget-proxy/index.ts"
+    ]
+   },
    {
     "sha": "8e24f84",
     "date": "2026-12-21",
@@ -217739,21 +217841,16 @@
      "src/services/rbacService.ts",
      "src/test/rbac-service.test.ts"
     ]
-   },
-   {
-    "sha": "37d5af9",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(ci): contrato de edges tolera deploy sem env/secret sem afrouxar contrato (#475)",
-    "files": [
-     "supabase/functions/_shared/edge-contract_test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    8
+    9
+   ],
+   [
+    "supabase/functions/agent-workflow-runner/index.ts",
+    3
    ],
    [
     "src/components/super-cerebro/AutoFactsTab.tsx",
@@ -217768,11 +217865,43 @@
     3
    ],
    [
-    ".github/workflows/ci.yml",
+    "supabase/functions/agent-eval-runner/index.ts",
     2
    ],
    [
-    "supabase/functions/agent-workflow-runner/index.ts",
+    "supabase/functions/browser-agent-run/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/code-interpreter-execute/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/graph-execute/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/kb-translate-article/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/llm-gateway/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/notebook-podcast-generate/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/voice-synthesize/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/voice-transcribe/index.ts",
+    2
+   ],
+   [
+    ".github/workflows/ci.yml",
     2
    ],
    [
@@ -217794,42 +217923,6 @@
    [
     "docs/AUDITORIA-BACKEND-SENIOR.md",
     2
-   ],
-   [
-    "docs/qa/07-AUDITORIA-DESCARTADO.md",
-    2
-   ],
-   [
-    "src/config/auto-facts.ts",
-    2
-   ],
-   [
-    "docs/qa/06-ORFAOS-UI.md",
-    2
-   ],
-   [
-    "scripts/components-orphans-baseline.json",
-    2
-   ],
-   [
-    ".gitignore",
-    1
-   ],
-   [
-    "AGENTS.md",
-    1
-   ],
-   [
-    "docs/agentes/mapa-repo.md",
-    1
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "graphify-out/manifest.json",
-    1
    ]
   ]
  }

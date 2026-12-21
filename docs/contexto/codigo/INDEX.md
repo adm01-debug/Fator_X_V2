@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8e24f84582d743b9b82f0abba3db9d710bfc04dd` (2026-12-21T18:31:50-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc` (2026-12-21T23:30:39Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1598), SQL (426), Markdown (178), JavaScript (89), JSON (33), YAML (21), Shell (11), Python (5)
+- linguagens: TypeScript (1599), SQL (426), Markdown (178), JavaScript (89), JSON (33), YAML (21), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2394 |
-| arquivos_codigo | 1691 |
-| linhas_codigo | 365986 |
+| arquivos_total | 2395 |
+| arquivos_codigo | 1692 |
+| linhas_codigo | 366184 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 295 |
 | migrations | 421 |
 | cron_jobs | 43 |
-| testes | 433 |
+| testes | 434 |
 | workflows | 15 |
 | scripts | 63 |
 | docs_md | 178 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (518), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (177), src/lib (99), src/stores (12)
-- testes: co-localizado (*.test) (372), outro (41), e2e/ (9)
+- testes: co-localizado (*.test) (373), outro (41), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -412,7 +412,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Sentry, Supabase, react-query, zod
 - hosts mais citados: router.huggingface.co, openrouter.ai, api.openai.com, api.anthropic.com, exemplo.com, huggingface.co, qdlnzopxrlsoljcrcmzv.supabase.co, api-inference.huggingface.co, api.supabase.com, app.promobrindes.com.br, generativelanguage.googleapis.com, nexus.promobrindes.com.br, slack.com, ai.gateway.lovable.dev, api.cohere.ai
 - webhooks recebidos: bitrix24-webhook, cron-executor, openclaw-webhook, rag-embed-backfill, slack-agent-notify, slack-dlq-retry, slack-events-webhook, webhook-receiver, whatsapp-router, whatsapp-webhook, widget-proxy
-- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, COHERE_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
+- env de integração (só nomes): ANTHROPIC_API_KEY, BITRIX24_APP_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, COHERE_API_KEY, DEEPSEEK_API_KEY, GITHUB_API_KEY, GITHUB_TOKEN, GOOGLE_MAPS_API_KEY, HERMES_API_KEY, HF_API_TOKEN, HUGGINGFACE_API_KEY, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, OPENAI_API_KEY, OPENCLAW_API_TOKEN, OPENCLAW_WEBHOOK_SECRET, OPENROUTER_API_KEY, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_BOT_TOKEN, SLACK_DISPATCH_SECRET, SLACK_NOTIFY_SECRET, SLACK_SIGNING_SECRET, VITE_LANGFUSE_SECRET_KEY, VITE_SENTRY_DSN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_EVOLUTION_TOKEN, WHATSAPP_INSTANCE, WHATSAPP_META_APP_SECRET, WHATSAPP_TWILIO_AUTH_TOKEN, WHATSAPP_ZAPI_TOKEN
 
 ## Permissões / papéis
 - papéis no código: user (63), system (43), button (41), status (33), alert (18), assistant (15), group (11), radio (10), radiogroup (10), admin (7), tab (7), tablist (7), listbox (6), option (6), dialog (5), img (5), progressbar (5), region (4), agent (2), anon (2), combobox (2), editor (2), log (2), navigation (2), searchbox (2), service_role (2), textbox (2), agent_editor (1), alertdialog (1), article (1), ausente (1), authenticated (1), banner (1), finance (1), link (1), list (1), logistics (1), manager (1), menuitem (1), owner (1), presentation (1), purchasing (1), sales (1), separator (1), string (1), sup (1), superadmin (1), support (1), switch (1), tool (1), toolbar (1), viewer (1), workspace_admin (1)
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17840 nós · 45021 arestas · 1548 comunidades · grafo do commit `8e24f845`
-- comunidades maiores: badge.tsx (328), react (299), getCorsHeaders (225), SuperCerebroPage.tsx (194), button.tsx (193), App.tsx (180), ref_node_fs (169), authenticateRequest (154), externalClient.ts (146), agentTypes.ts (142), retry.ts (134), cn (117)
+- 17849 nós · 45048 arestas · 1561 comunidades · grafo do commit `92de9583`
+- comunidades maiores: lucide-react (364), button.tsx (284), App.tsx (249), vitest (219), getCorsHeaders (206), react (206), QuickCreateWizard.tsx (148), ref_path (144), cn (141), authenticateRequest (135), ref_node_url (131), externalClient.ts (128)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (60)
+- supabase/deployment-manifest.json (61)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (17)
 - docs/migration/MATRIZ_EDGE_TABELA.md (16)
@@ -452,13 +452,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (14)
 - .github/workflows/ci.yml (12)
 - .github/workflows/guards.yml (12)
+- supabase/functions/llm-gateway/index.ts (11)
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
-- supabase/functions/llm-gateway/index.ts (10)
 - AGENTS.md (9)
+- supabase/functions/agent-workflow-runner/index.ts (8)
 - docs/agentes/deploy.md (7)
 - src/components/layout/AppSidebar.tsx (7)
-- src/contexts/AuthContext.tsx (7)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-21 `92de958` feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)
 - 2026-12-21 `8e24f84` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)
 - 2026-12-21 `dd0d49e` infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)
 - 2026-12-21 `edf933c` feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `0ee1754` fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)
 - 2026-12-15 `e5359b0` fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)
 - 2026-12-15 `9215e1c` chore: inventario do estado real [auto] (#531)
-- 2026-12-15 `8657f66` feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

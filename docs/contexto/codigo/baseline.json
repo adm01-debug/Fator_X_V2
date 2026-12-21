@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8e24f84582d743b9b82f0abba3db9d710bfc04dd",
+  "commit": "92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc",
   "branch": "main",
-  "data_commit": "2026-12-21T18:31:50-03:00",
+  "data_commit": "2026-12-21T23:30:39Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "92de958",
+    "data": "2026-12-21",
+    "assunto": "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)"
+   },
    {
     "sha": "8e24f84",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "e81577a",
     "data": "2026-12-14",
     "assunto": "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)"
-   },
-   {
-    "sha": "94619c6",
-    "data": "2026-12-14",
-    "assunto": "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)"
    }
   ],
-  "arquivos_mudados_7d": 108,
+  "arquivos_mudados_7d": 125,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/components/ui",
@@ -192,14 +192,14 @@
     "mudancas": 23
    },
    {
-    "pasta": "docs/auditoria-2026-12-14/detalhe",
-    "mudancas": 21
+    "pasta": "supabase/functions/llm-gateway",
+    "mudancas": 22
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -230,6 +230,10 @@
     "mudancas": 12
    },
    {
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
+    "mudancas": 11
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 10
    },
@@ -238,12 +242,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 10
-   },
-   {
     "arquivo": "AGENTS.md",
     "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "docs/agentes/deploy.md",
@@ -258,8 +262,12 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": ".env.example",
+    "mudancas": 6
    },
    {
     "arquivo": "docs/qa/06-ORFAOS-UI.md",
@@ -278,10 +286,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 6
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "supabase/functions/datahub-query/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
     "mudancas": 6
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2394,
-  "arquivos_codigo": 1691,
-  "linhas_codigo": 365986,
+  "arquivos_total": 2395,
+  "arquivos_codigo": 1692,
+  "linhas_codigo": 366184,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 421,
   "cron_jobs": 43,
-  "testes": 433,
+  "testes": 434,
   "workflows": 15,
   "scripts": 63,
   "docs_md": 178
@@ -548,7 +548,7 @@
   },
   "src/lib": {
    "arquivos": 102,
-   "linhas": 17699
+   "linhas": 17700
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -571,8 +571,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 365,
-   "linhas": 46076
+   "arquivos": 366,
+   "linhas": 46216
   },
   "src/tests": {
    "arquivos": 2,
@@ -584,7 +584,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 38018
+   "linhas": 38075
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -630,7 +630,7 @@
   },
   {
    "arquivo": "supabase/functions/llm-gateway/index.ts",
-   "linhas": 1834
+   "linhas": 1828
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
