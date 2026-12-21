@@ -3,8 +3,8 @@
  *
  * Etapa 125 do `docs/qa/04-PLANO.md` (COST-03): **nao existe tabela de preco aqui**.
  * A tabela que existia (`LLM_PRICING`) precificava 10 modelos do Google/OpenAI/
- * Anthropic que o sistema nao chama — o padrao real e `deepseek/deepseek-chat-v3-0324`
- * via OpenRouter (`supabase/functions/_shared/ai-provider.ts:3`) — e devolvia numero
+ * Anthropic que o sistema nao chama — o padrao real e `deepseek-flash`
+ * no DeepSeek (`supabase/functions/_shared/ai-provider.ts`) — e devolvia numero
  * mesmo para modelo sem preco. A fonte e `model_pricing` no banco, lida por
  * `cost-calculator`/`llm-gateway`; o front usa o valor medido que eles devolvem.
  *

@@ -12,7 +12,6 @@ import {
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { aiModel } from '../_shared/ai-provider.ts';
 const InputSchema = z.object({
   article_id: z.string().uuid(),
   target_language: z.string().min(2).max(10),
@@ -129,7 +128,8 @@ Deno.serve(async (req) => {
           'x-caller-function': 'kb-translate-article',
         },
         body: JSON.stringify({
-          model: aiModel('google/gemini-2.5-flash'),
+          // Id que a chave própria da OpenRouter aceita; sem ela, o gateway envia DeepSeek Flash.
+          model: 'deepseek/deepseek-chat-v3-0324',
           messages: [
             {
               role: 'system',

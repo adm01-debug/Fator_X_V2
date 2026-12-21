@@ -9,7 +9,7 @@ import {
   authenticateRequest,
   createAdminClient,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-provider.ts';
 
 // Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
 // 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.
@@ -81,8 +81,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const OPENROUTER_API_KEY = Deno.env.get(AI_API_KEY_ENV);
-    if (!OPENROUTER_API_KEY) throw new Error('OPENROUTER_API_KEY not configured');
+    const apiKey = Deno.env.get(AI_API_KEY_ENV);
+    if (!apiKey) throw new Error(`${AI_API_KEY_ENV} not configured`);
 
     const rawBody = await req.json().catch(() => null);
     const parsedBody = BuilderBodySchema.safeParse(rawBody);
@@ -105,11 +105,11 @@ Deno.serve(async (req) => {
       timeoutMs: LLM_STREAM_TIMEOUT_MS,
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: aiModel('google/gemini-2.5-flash'),
+        ...AI_CHAT_DEFAULTS,
         messages: [{ role: 'system', content: SYSTEM_PROMPT + contextMsg }, ...messages],
         stream: true,
         tools: [

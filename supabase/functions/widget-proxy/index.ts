@@ -20,7 +20,7 @@ import {
   validateApiKey,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-provider.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 
 // Widget roda em domínio de cliente: CORS aberto, sem cookies/credenciais.
@@ -168,7 +168,7 @@ serve(async (req) => {
         timeoutMs: 60_000,
         headers: { Authorization: `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: aiModel(agent.model),
+          ...AI_CHAT_DEFAULTS,
           max_tokens: 1024,
           messages: [
             { role: 'system', content: systemPrompt },

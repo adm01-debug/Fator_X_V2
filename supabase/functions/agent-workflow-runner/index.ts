@@ -18,7 +18,7 @@ import {
   loadAgentSkills,
   recordSkillUsageOutcome,
 } from '../_shared/skills.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-provider.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   input: z
@@ -310,7 +310,6 @@ async function executeNode(
       const agentRow = agent as {
         config?: { system_prompt?: string } | null;
         name?: string | null;
-        model?: string | null;
       };
       const baseSystem = agentRow.config?.system_prompt || `Você é ${agentRow.name}.`;
       const messages = [
@@ -326,7 +325,7 @@ async function executeNode(
       const r = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
         method: 'POST',
         headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: aiModel(agentRow.model), messages }),
+        body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages }),
       });
       const j = await r.json();
       // Etapa 186: execução concluída com as skills no prompt → sucesso registrado.
