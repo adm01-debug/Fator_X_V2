@@ -6,6 +6,8 @@
  * para que um lado nao saia de sincronia com o outro.
  */
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   DATAHUB_WRITE_LOCKED_ENTITIES,
   DATAHUB_DELETE_MESSAGE,
