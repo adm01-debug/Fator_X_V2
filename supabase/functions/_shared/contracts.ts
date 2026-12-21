@@ -194,23 +194,3 @@ export const SlackEventsWebhookContracts = {
   }),
 };
 
-/**
- * Bitrix Webhook Error Response Contract
- *
- * Represents a structured error body returned by Bitrix24 REST API
- * endpoints when a request fails.
- */
-export const BitrixWebhookErrorResponseContract = z.object({
-  error: z.string(),
-  code: z.string().optional(),
-  message: z.string().optional(),
-  fields: z
-    .array(
-      z.object({
-        field: z.string(),
-        message: z.string(),
-        code: z.string().optional(),
-      }),
-    )
-    .optional(),
-});
