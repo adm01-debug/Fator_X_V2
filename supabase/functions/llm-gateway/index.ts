@@ -124,6 +124,29 @@ function redactPII(text: string): { redacted: string; detected: string[] } {
   return { redacted, detected };
 }
 
+// #21 — Guardrails fail-open: sem `HF_API_TOKEN` (ou com o controle desligado por env) a
+// detecção de injeção, o PII ML, o guardrail agêntico e a toxicidade da resposta voltavam sem
+// nenhum rastro — o chamador recebia a mesma resposta de um texto limpo. Agora cada controle
+// degradado avisa uma vez por isolate e o estado vai na resposta como `guardrails_degraded`.
+const DEGRADED_GUARDRAILS_WARNED = new Set<string>();
+
+function reportDegradedGuardrail(control: string, reason: string): void {
+  if (DEGRADED_GUARDRAILS_WARNED.has(control)) return;
+  DEGRADED_GUARDRAILS_WARNED.add(control);
+  console.warn(`guardrail degradado: ${control} desligado (${reason})`);
+}
+
+/** Controles de guardrail inertes por falta de `HF_API_TOKEN`. */
+function degradedGuardrails(): string[] {
+  if (Deno.env.get('HF_API_TOKEN')) return [];
+  const degradados: string[] = [];
+  if (!envDisabled('ENABLE_ML_INJECTION_CHECK')) degradados.push('injection_ml');
+  if (Deno.env.get('ENABLE_PII_ML') !== 'false') degradados.push('pii_ml');
+  if (Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false') degradados.push('agentic_guardrail');
+  if (Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false') degradados.push('output_toxicity');
+  return degradados;
+}
+
 // ═══ Prompt Injection Detection (ML — HuggingFace ProtectAI) ═══
 const HF_INJECTION_TIMEOUT_MS = 3000;
 
@@ -133,6 +156,7 @@ async function detectInjectionML(
 ): Promise<{ detected: boolean; label: string; score: number; method: 'ml' }> {
   const hfToken = Deno.env.get('HF_API_TOKEN');
   if (!hfToken || !config.enable_ml_injection || envDisabled('ENABLE_ML_INJECTION_CHECK')) {
+    if (!hfToken) reportDegradedGuardrail('injection_ml', 'HF_API_TOKEN ausente');
     return { detected: false, label: 'skipped', score: 0, method: 'ml' };
   }
   try {
@@ -1217,6 +1241,9 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     // #46 — PII Detection ML (Piiranha, 98.27% recall, 17 PII types)
     const hfPiiToken = Deno.env.get('HF_API_TOKEN');
+    if (!hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false') {
+      reportDegradedGuardrail('pii_ml', 'HF_API_TOKEN ausente (redacao por regex segue ativa)');
+    }
     if (hfPiiToken && Deno.env.get('ENABLE_PII_ML') !== 'false' && pii.detected.length === 0) {
       // Only run ML if regex didn't catch anything (avoid double-processing)
       try {
@@ -1261,6 +1288,13 @@ serveComTelemetria('llm-gateway', async (req) => {
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
     const hfAgenticToken = Deno.env.get('HF_API_TOKEN');
+    if (
+      !hfAgenticToken &&
+      Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false' &&
+      messages.length > 2
+    ) {
+      reportDegradedGuardrail('agentic_guardrail', 'HF_API_TOKEN ausente');
+    }
     if (
       hfAgenticToken &&
       Deno.env.get('ENABLE_AGENTIC_GUARDRAIL') !== 'false' &&
@@ -1711,6 +1745,9 @@ serveComTelemetria('llm-gateway', async (req) => {
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');
     let outputToxicityScore = 0;
+    if (!hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
+      reportDegradedGuardrail('output_toxicity', 'HF_API_TOKEN ausente');
+    }
     let hallucinationScore: number | null = null;
 
     // #33 — Output Toxicity Check (toxic-bert on LLM response)
@@ -1909,6 +1946,8 @@ serveComTelemetria('llm-gateway', async (req) => {
       })().catch(() => {}); // entire enrichment block is non-blocking
     }
 
+    const guardrailsDegraded = degradedGuardrails();
+
     return new Response(
       JSON.stringify({
         content: result.content,
@@ -1936,6 +1975,7 @@ serveComTelemetria('llm-gateway', async (req) => {
             ? { attempt, requested_model: model, used_model: usedModel, errors: fallbackErrors }
             : undefined,
         guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
+        guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
         output_toxicity:
           outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
         hallucination_risk:
