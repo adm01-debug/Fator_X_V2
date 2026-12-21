@@ -23,7 +23,6 @@
     "grau1": 4,
     "grau1Arquivos": [
       "src/config/huggingface-models.ts",
-      "src/config/huggingface.ts",
       "src/hooks/useRetryAction.ts",
       "src/services/skillsSimulationService.ts"
     ]
@@ -51,7 +50,6 @@
       "src/components/ui/resizable.tsx",
       "src/components/ui/use-toast.ts",
       "src/config/huggingface-models.ts",
-      "src/config/huggingface.ts",
       "src/data/curatedSkills.ts",
       "src/hooks/index.ts",
       "src/hooks/useRetryAction.ts",
