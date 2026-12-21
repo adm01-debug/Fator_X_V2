@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dd0d49e5824fffbdf2b8f8e564286ea2c5c85ca7",
+  "commit": "8e24f84582d743b9b82f0abba3db9d710bfc04dd",
   "branch": "main",
-  "data_commit": "2026-12-21T15:19:07-03:00",
+  "data_commit": "2026-12-21T18:31:50-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "8e24f84",
+    "data": "2026-12-21",
+    "assunto": "chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)"
+   },
    {
     "sha": "dd0d49e",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "94619c6",
     "data": "2026-12-14",
     "assunto": "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)"
-   },
-   {
-    "sha": "bd62986",
-    "data": "2026-12-13",
-    "assunto": "infra(ci): pular E2E quando a PR so toca documentacao (#469)"
    }
   ],
   "arquivos_mudados_7d": 108,
@@ -243,7 +243,7 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "docs/agentes/deploy.md",

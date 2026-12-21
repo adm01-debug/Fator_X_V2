@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dd0d49e5824fffbdf2b8f8e564286ea2c5c85ca7` (2026-12-21T15:19:07-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8e24f84582d743b9b82f0abba3db9d710bfc04dd` (2026-12-21T18:31:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -438,7 +438,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17840 nós · 45021 arestas · 1548 comunidades · grafo do commit `dd0d49e5`
+- 17840 nós · 45021 arestas · 1548 comunidades · grafo do commit `8e24f845`
 - comunidades maiores: badge.tsx (328), react (299), getCorsHeaders (225), SuperCerebroPage.tsx (194), button.tsx (193), App.tsx (180), ref_node_fs (169), authenticateRequest (154), externalClient.ts (146), agentTypes.ts (142), retry.ts (134), cn (117)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -455,7 +455,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/automation.config.json (10)
 - src/App.tsx (10)
 - supabase/functions/llm-gateway/index.ts (10)
-- AGENTS.md (8)
+- AGENTS.md (9)
 - docs/agentes/deploy.md (7)
 - src/components/layout/AppSidebar.tsx (7)
 - src/contexts/AuthContext.tsx (7)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-21 `8e24f84` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)
 - 2026-12-21 `dd0d49e` infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)
 - 2026-12-21 `edf933c` feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)
 - 2026-12-21 `a13ba66` fix(ci): declara datahub_sync_state no baseline de inquilino (#580)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `e5359b0` fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)
 - 2026-12-15 `9215e1c` chore: inventario do estado real [auto] (#531)
 - 2026-12-15 `8657f66` feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)
-- 2026-12-15 `8861d48` docs(auditoria): reconferência planejado × implementado de 14/12 (#491)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
