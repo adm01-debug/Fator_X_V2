@@ -96,7 +96,7 @@ serve(async (req) => {
               chunk: chunks[r.index as number],
               relevance_score: r.relevance_score as number,
             }));
-            if (reranked.length > 0) usedMethod = 'cohere';
+            if (reranked && reranked.length > 0) usedMethod = 'cohere';
           }
         }
       }

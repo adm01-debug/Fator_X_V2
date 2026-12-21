@@ -17556,6 +17556,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      is_platform_admin: { Args: { _user_id: string }; Returns: boolean }
       is_user_locked_out: { Args: { target_email: string }; Returns: boolean }
       is_workspace_admin:
         | { Args: { _user_id: string }; Returns: boolean }
