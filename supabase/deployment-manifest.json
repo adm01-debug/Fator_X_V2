@@ -175,8 +175,8 @@
     },
     {
       "path": "supabase/functions/agent-conversational-builder/index.ts",
-      "bytes": 7092,
-      "sha256": "3ccb263ddc6c2b807cf2e8f3360baadfb70a6cd00a8648af82ce7545ac89d794"
+      "bytes": 7129,
+      "sha256": "445644f8b7af59087bc121c41d356c4848b2377fe0bb4120f85c872211581939"
     },
     {
       "path": "supabase/functions/agent-eval-runner/index.ts",
@@ -185,8 +185,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 18727,
-      "sha256": "0be35291ee1c0db9a596fdbec42fb1f7fc1d0ed6e038440ebd3084564d022471"
+      "bytes": 18828,
+      "sha256": "3eac6ff5d45e47107fd62670bbd9847376120b3787614f958adfec778f45acca"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -365,8 +365,8 @@
     },
     {
       "path": "supabase/functions/kb-translate-article/index.ts",
-      "bytes": 7130,
-      "sha256": "6be69cb749949cbe27915c7f4c6f6e48ee888f489293841d8394a471cccd1a27"
+      "bytes": 7067,
+      "sha256": "6de3f8bd7011a24006af1b702680545919bd714c11b92baca62c3f77917c4994"
     },
     {
       "path": "supabase/functions/lgpd-manager/index.ts",
@@ -375,8 +375,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 71429,
-      "sha256": "308fc7851560052c80c4f2e696a25b7cef5145b0f013179b9f42772e815d5a4e"
+      "bytes": 71473,
+      "sha256": "71df3515466f9927f5dffc8b3910f92fd61416d256adfc9245603bf77637b470"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -670,8 +670,8 @@
     },
     {
       "path": "supabase/functions/widget-proxy/index.ts",
-      "bytes": 10049,
-      "sha256": "2498a715a204c84db3560d48959d04c7e4ca8df7c7c117a996a758e770db4ab3"
+      "bytes": 10079,
+      "sha256": "71a3cf7e1b83ea83df2116bb7a17318a91970687d3a1800fe160c0fa5a3cac0b"
     },
     {
       "path": "supabase/functions/workflow-engine-v2/index.ts",
@@ -708,7 +708,7 @@
       "name": "agent-conversational-builder",
       "entrypoint": "supabase/functions/agent-conversational-builder/index.ts",
       "verify_jwt": true,
-      "source_sha256": "73e39e2bbf0bc99f715d16ab79620613973ed91cac61ff9bf03a20cba5ea56a0",
+      "source_sha256": "9f3acc50b8d1df3ddc97db9d21ae7febde37d9ce8c973b097a9f9323db401bf0",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -757,7 +757,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "222a10ecd39e5c8f2e07e4145a14ff828e4250ae2ef3a752cafc03d8b37853e3",
+      "source_sha256": "2f905275ef2def9e57fc2e031de862e271dd7acf2fb78da56b476164d39ca5e5",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1613,7 +1613,7 @@
       "name": "kb-translate-article",
       "entrypoint": "supabase/functions/kb-translate-article/index.ts",
       "verify_jwt": true,
-      "source_sha256": "227b260fea7b9749058b951a66427410fe06103db2caddf46e4760841a42f359",
+      "source_sha256": "6ea258aa23731b8d8073a7331a427d5e3ba05717426e0c6264f35d28decc16ef",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1661,7 +1661,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "fa487f39fef4f21624414ece562c69335fac121df6af3cc8484153865c41e674",
+      "source_sha256": "552c9affc7a47cf6523e91862aea81f7c029359df67025ce42ace42f52ae197b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2815,7 +2815,7 @@
       "name": "widget-proxy",
       "entrypoint": "supabase/functions/widget-proxy/index.ts",
       "verify_jwt": false,
-      "source_sha256": "cf7318ff970e19e90629464da0bad2b699c9b7130514545d08a513c60cae74a0",
+      "source_sha256": "3d9d23b3929dcb4883a9a56ec33e0ac58891f2acac0aa1d941772647333c628f",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2860,5 +2860,5 @@
       ]
     }
   ],
-  "manifest_sha256": "0fbadc27e3894b1562f2b61de4db68d3a7e601e49460f8421c9fd87b10f141c4"
+  "manifest_sha256": "62c4dba0eef433da8f8635af3fc35bf221d4dbb51140f25977b5a52bf55f56e3"
 }

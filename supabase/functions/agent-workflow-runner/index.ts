@@ -18,7 +18,11 @@ import {
   loadAgentSkills,
   recordSkillUsageOutcome,
 } from '../_shared/skills.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   input: z
@@ -96,10 +100,7 @@ async function dispatchCrmEvent(payload: {
   }
 }
 
-function pickFields(
-  obj: Record<string, unknown>,
-  keys: string[],
-): Record<string, unknown> {
+function pickFields(obj: Record<string, unknown>, keys: string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const k of keys) if (obj[k] !== undefined) out[k] = obj[k];
   return out;
@@ -119,7 +120,9 @@ async function executeCrmAction(
   if (!workspace) return { error: 'workspace_id ausente para crm_action' };
 
   const fields: Record<string, unknown> = { ...(node.data?.fields ?? node.data?.params ?? {}) };
-  const lastInput = Object.values(ctx).filter((v) => v !== undefined).pop();
+  const lastInput = Object.values(ctx)
+    .filter((v) => v !== undefined)
+    .pop();
   if (lastInput && typeof lastInput === 'object' && !Array.isArray(lastInput)) {
     for (const [k, v] of Object.entries(lastInput as Record<string, unknown>)) {
       if (fields[k] === undefined && v !== undefined) fields[k] = v;
@@ -186,7 +189,8 @@ async function executeCrmAction(
             'expected_close_at',
             'external_ref',
           ]);
-    if (action === 'move_stage' && !row.stage_id) return { error: 'stage_id obrigatório para deal.move_stage' };
+    if (action === 'move_stage' && !row.stage_id)
+      return { error: 'stage_id obrigatório para deal.move_stage' };
     if (!Object.keys(row).length) return { error: `nenhum campo para ${operation}` };
     const { error } = await supa
       .from('crm_deals')
@@ -218,7 +222,14 @@ async function executeCrmAction(
 
   if (entity === 'contact' && action === 'create') {
     const row: Record<string, unknown> = {
-      ...pickFields(fields, ['full_name', 'email', 'phone', 'job_title', 'company_id', 'external_ref']),
+      ...pickFields(fields, [
+        'full_name',
+        'email',
+        'phone',
+        'job_title',
+        'company_id',
+        'external_ref',
+      ]),
       workspace_id: workspace,
     };
     if (!row.full_name && !row.email && !row.phone) {
@@ -244,7 +255,11 @@ async function executeCrmAction(
     if (!id) return { error: 'id obrigatório para contact.update' };
     const row = pickFields(fields, ['full_name', 'email', 'phone', 'job_title', 'company_id']);
     if (!Object.keys(row).length) return { error: 'nenhum campo para contact.update' };
-    const { error } = await supa.from('crm_contacts').update(row).eq('id', id).eq('workspace_id', workspace);
+    const { error } = await supa
+      .from('crm_contacts')
+      .update(row)
+      .eq('id', id)
+      .eq('workspace_id', workspace);
     if (error) return { error: error.message };
     await dispatchCrmEvent({
       workspace_id: workspace,

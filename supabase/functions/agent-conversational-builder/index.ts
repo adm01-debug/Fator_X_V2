@@ -9,7 +9,11 @@ import {
   authenticateRequest,
   createAdminClient,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
 
 // Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
 // 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.
@@ -22,7 +26,9 @@ const BuilderBodySchema = z
         z
           .object({
             role: z.enum(['system', 'user', 'assistant', 'tool']),
-            content: z.union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]).optional(),
+            content: z
+              .union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()])
+              .optional(),
           })
           .passthrough(),
       )

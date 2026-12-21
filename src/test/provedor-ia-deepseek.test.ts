@@ -13,7 +13,6 @@ import {
   aiModel,
   registrarConsumoLlm,
 } from '../../supabase/functions/_shared/ai-provider';
-import { callOpenAICompatible } from '../../supabase/functions/llm-gateway/providers/openai';
 
 const FUNCTIONS = join(process.cwd(), 'supabase/functions');
 const DEFAULTS = { model: 'deepseek-flash', thinking: { type: 'disabled' } };
@@ -57,6 +56,9 @@ describe('provedor de IA das edges: DeepSeek Flash', () => {
       Promise.resolve(new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }))),
     );
     vi.stubGlobal('fetch', fetchFalso);
+    // Caminho em variável: o módulo é Deno e não entra no typecheck do front.
+    const modulo = join(FUNCTIONS, 'llm-gateway/providers/openai.ts');
+    const { callOpenAICompatible } = await import(/* @vite-ignore */ modulo);
     await callOpenAICompatible(
       { model: 'deepseek-reasoner', messages: [], temperature: 0, max_tokens: 10 },
       'chave-de-teste',
