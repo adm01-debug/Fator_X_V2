@@ -128,37 +128,6 @@ export const ErrorResponseContract = z.object({
 });
 
 /**
- * Bitrix24 Webhook Contracts
- *
- * v1: loose / passthrough schema for legacy integrations that send
- *     arbitrary payloads from older Bitrix24 versions.
- * v2: strict typed schema aligned with the current Bitrix24 event format.
- */
-export const Bitrix24WebhookContracts = {
-  /** Legacy – accepts any extra keys via passthrough */
-  v1: z
-    .object({
-      event: z.string().max(120).optional(),
-      auth: z.record(z.string(), z.unknown()).optional(),
-      data: z.record(z.string(), z.unknown()).optional(),
-      ts: z.union([z.string(), z.number()]).optional(),
-    })
-    .passthrough(),
-  /** Strict – enforces required fields and known shape */
-  v2: z.object({
-    event: z.string().min(1).max(120),
-    auth: z.object({
-      domain: z.string(),
-      application_token: z.string(),
-    }),
-    data: z.object({
-      FIELDS: z.record(z.string(), z.unknown()).optional(),
-    }),
-    ts: z.union([z.string(), z.number()]).optional(),
-  }),
-};
-
-/**
  * Openclaw Webhook Contracts
  *
  * v1: permissive schema, all optional except `type`.

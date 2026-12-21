@@ -30,8 +30,7 @@ import { CadencesPanel } from '@/components/crm/CadencesPanel';
 import { CadenceRunsPanel } from '@/components/crm/CadenceRunsPanel';
 import { useDebounce } from '@/hooks/use-debounce';
 import { toast } from '@/hooks/use-toast';
-import { Search, Layers, RefreshCw, Gauge, Sparkles } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Search, Layers, Gauge, Sparkles } from 'lucide-react';
 import {
   listDeals,
   listStages,

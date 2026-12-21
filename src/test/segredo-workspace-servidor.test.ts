@@ -4,7 +4,7 @@
  * A migration `20260405225419` apagou `workspace_secrets.key_value`. O código não
  * acompanhou: o `select('key_value')` voltava 400 no PostgREST, o `data` ficava
  * nulo e a chave do workspace nunca entrava na cadeia de provedores — o cliente
- * pagava a chave da plataforma sem saber. No Bitrix era pior: `bitrix24-api` lia o
+ * pagava a chave da plataforma sem saber.
  * token sem filtrar `workspace_id`, então um cliente podia ser atendido com o
  * token de outro.
  *
@@ -24,10 +24,6 @@ const ler = (rel: string) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // contra o disco no último teste: edge nova que volte a pedir a coluna falha aqui.
 const EDGES_QUE_LEEM_SEGREDO = [
   'supabase/functions/llm-gateway/index.ts',
-  'supabase/functions/bitrix24-api/index.ts',
-  'supabase/functions/crm-bitrix-sync/index.ts',
-  'supabase/functions/bitrix24-oauth/index.ts',
-  'supabase/functions/bitrix24-webhook/index.ts',
   'supabase/functions/whatsapp-webhook/index.ts',
   'supabase/functions/whatsapp-outbound/index.ts',
   'supabase/functions/rag-embed-v2/index.ts',
@@ -67,12 +63,6 @@ describe('segredo de integração do workspace (INT-001)', () => {
       }
     }
     expect(infratores).toEqual([]);
-  });
-
-  it('bitrix24-api não busca token sem dizer de qual workspace', () => {
-    const fonte = ler('supabase/functions/bitrix24-api/index.ts');
-    expect(fonte).toMatch(/getValidToken\([^)]*workspaceId/);
-    expect(fonte).not.toMatch(/from\('workspace_secrets'\)[\s\S]{0,400}\.in\('key_name'/);
   });
 
   it('a migration cria a função e tira o acesso de anon e authenticated', () => {
