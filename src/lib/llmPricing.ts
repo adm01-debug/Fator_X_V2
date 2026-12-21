@@ -3,8 +3,8 @@
  *
  * Etapa 125 do `docs/qa/04-PLANO.md` (COST-03): **nao existe tabela de preco aqui**.
  * A tabela que existia (`LLM_PRICING`) precificava 10 modelos do Google/OpenAI/
- * Anthropic que o sistema nao chama — o padrao real e `deepseek-flash`
- * no DeepSeek (`supabase/functions/_shared/ai-provider.ts`) — e devolvia numero
+ * Anthropic que o sistema nao chama — o padrao real e `deepseek/deepseek-chat-v3-0324`
+ * via OpenRouter (`supabase/functions/_shared/ai-provider.ts:3`) — e devolvia numero
  * mesmo para modelo sem preco. A fonte e `model_pricing` no banco, lida por
  * `cost-calculator`/`llm-gateway`; o front usa o valor medido que eles devolvem.
  *
@@ -25,98 +25,18 @@ export interface ModelPrice {
 
 export const LLM_MODELS: ModelPrice[] = [
   // Google Gemini
-  {
-    model: 'google/gemini-2.5-flash',
-    label: 'Gemini 2.5 Flash',
-    provider: 'google',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 800,
-    context_window: 1_000_000,
-  },
-  {
-    model: 'google/gemini-2.5-flash-lite',
-    label: 'Gemini 2.5 Flash Lite',
-    provider: 'google',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 500,
-    context_window: 1_000_000,
-  },
-  {
-    model: 'google/gemini-2.5-pro',
-    label: 'Gemini 2.5 Pro',
-    provider: 'google',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 2200,
-    context_window: 2_000_000,
-  },
-  {
-    model: 'google/gemini-3-flash-preview',
-    label: 'Gemini 3 Flash',
-    provider: 'google',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 700,
-    context_window: 1_000_000,
-  },
-  {
-    model: 'google/gemini-3.1-pro-preview',
-    label: 'Gemini 3.1 Pro',
-    provider: 'google',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 2400,
-    context_window: 2_000_000,
-  },
+  { model: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash', provider: 'google', input_per_million: null, output_per_million: null, avg_latency_ms: 800, context_window: 1_000_000 },
+  { model: 'google/gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite', provider: 'google', input_per_million: null, output_per_million: null, avg_latency_ms: 500, context_window: 1_000_000 },
+  { model: 'google/gemini-2.5-pro', label: 'Gemini 2.5 Pro', provider: 'google', input_per_million: null, output_per_million: null, avg_latency_ms: 2200, context_window: 2_000_000 },
+  { model: 'google/gemini-3-flash-preview', label: 'Gemini 3 Flash', provider: 'google', input_per_million: null, output_per_million: null, avg_latency_ms: 700, context_window: 1_000_000 },
+  { model: 'google/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro', provider: 'google', input_per_million: null, output_per_million: null, avg_latency_ms: 2400, context_window: 2_000_000 },
   // OpenAI
-  {
-    model: 'openai/gpt-5',
-    label: 'GPT-5',
-    provider: 'openai',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 2800,
-    context_window: 400_000,
-  },
-  {
-    model: 'openai/gpt-5-mini',
-    label: 'GPT-5 Mini',
-    provider: 'openai',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 1200,
-    context_window: 200_000,
-  },
-  {
-    model: 'openai/gpt-5-nano',
-    label: 'GPT-5 Nano',
-    provider: 'openai',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 600,
-    context_window: 128_000,
-  },
-  {
-    model: 'openai/gpt-5.2',
-    label: 'GPT-5.2',
-    provider: 'openai',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 3000,
-    context_window: 400_000,
-  },
+  { model: 'openai/gpt-5', label: 'GPT-5', provider: 'openai', input_per_million: null, output_per_million: null, avg_latency_ms: 2800, context_window: 400_000 },
+  { model: 'openai/gpt-5-mini', label: 'GPT-5 Mini', provider: 'openai', input_per_million: null, output_per_million: null, avg_latency_ms: 1200, context_window: 200_000 },
+  { model: 'openai/gpt-5-nano', label: 'GPT-5 Nano', provider: 'openai', input_per_million: null, output_per_million: null, avg_latency_ms: 600, context_window: 128_000 },
+  { model: 'openai/gpt-5.2', label: 'GPT-5.2', provider: 'openai', input_per_million: null, output_per_million: null, avg_latency_ms: 3000, context_window: 400_000 },
   // Anthropic
-  {
-    model: 'anthropic/claude-3.7-sonnet',
-    label: 'Claude 3.7 Sonnet',
-    provider: 'anthropic',
-    input_per_million: null,
-    output_per_million: null,
-    avg_latency_ms: 1800,
-    context_window: 200_000,
-  },
+  { model: 'anthropic/claude-3.7-sonnet', label: 'Claude 3.7 Sonnet', provider: 'anthropic', input_per_million: null, output_per_million: null, avg_latency_ms: 1800, context_window: 200_000 },
 ];
 
 export function listModelPrices(): ModelPrice[] {
@@ -190,13 +110,9 @@ export async function listPricedModels(): Promise<Array<ModelPrice | PricedModel
 /**
  * Server-side cost calculation via Edge Function.
  */
-export async function calculateCostOnBackend(
-  model: string,
-  inputTokens: number,
-  outputTokens: number,
-) {
+export async function calculateCostOnBackend(model: string, inputTokens: number, outputTokens: number) {
   const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', {
-    body: { model, inputTokens, outputTokens },
+    body: { model, inputTokens, outputTokens }
   });
   if (error) throw error;
   return data;
@@ -208,3 +124,5 @@ export function estimateTokens(text: string): number {
   // Note: Standardize char/token ratio to 4 consistently across the platform
   return Math.ceil(text.length / 4);
 }
+
+
