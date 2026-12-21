@@ -107,9 +107,8 @@ function pickFields(
 
 async function executeCrmAction(
   node: WFNode,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  ctx: Record<string, any>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+  ctx: Record<string, unknown>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cliente Supabase gerado pelo SDK (Postgrest); a tipagem generica nao descreve a cadeia insert/update/select.
   supa: any,
   workspaceId: string | null,
 ): Promise<Record<string, unknown>> {
@@ -276,14 +275,12 @@ async function executeCrmAction(
 
 async function executeNode(
   node: WFNode,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  ctx: Record<string, any>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+  ctx: Record<string, unknown>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cliente Supabase gerado pelo SDK (Postgrest); a tipagem generica nao descreve a cadeia insert/update/select.
   supa: any,
   lovableKey: string,
   workspaceId: string | null,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-): Promise<any> {
+): Promise<unknown> {
   switch (node.type) {
     case 'crm_action':
       return executeCrmAction(node, ctx, supa, workspaceId);

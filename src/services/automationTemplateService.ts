@@ -283,7 +283,6 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'crm',
         operation: 'deal.get',
-        config: { include_items: true },
         config: {},
         on_error: 'retry',
       },
