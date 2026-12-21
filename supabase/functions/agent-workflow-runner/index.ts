@@ -105,12 +105,13 @@ function pickFields(
   return out;
 }
 
+// Mesmo tipo que as helpers de skills aceitam: cliente Supabase da borda, tipado dinamicamente.
+type SupaClient = Parameters<typeof loadAgentSkills>[0];
+
 async function executeCrmAction(
   node: WFNode,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  ctx: Record<string, any>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  supa: any,
+  ctx: Record<string, unknown>,
+  supa: SupaClient,
   workspaceId: string | null,
 ): Promise<Record<string, unknown>> {
   const operation = String(node.data?.operation || 'deal.create');
@@ -147,12 +148,14 @@ async function executeCrmAction(
     if (!row.title) return { error: 'title obrigatório para deal.create' };
     const { data, error } = await supa.from('crm_deals').insert(row).select('id').single();
     if (error) return { error: error.message };
+    if (!data) return { error: 'insert sem retorno de id' };
+    const createdId = String(data.id);
     await dispatchCrmEvent({
       workspace_id: workspace,
       event_type: 'deal.created',
       entity_type: 'deal',
-      entity_id: data.id,
-      dedupe_key: `workflow:${node.id}:${data.id}:created`,
+      entity_id: createdId,
+      dedupe_key: `workflow:${node.id}:${createdId}:created`,
       payload: {
         title: row.title,
         stage_id: row.stage_id ?? null,
@@ -161,7 +164,7 @@ async function executeCrmAction(
         currency: row.currency ?? 'BRL',
       },
     });
-    return { ok: true, entity: 'deal', id: data.id, operation };
+    return { ok: true, entity: 'deal', id: createdId, operation };
   }
 
   if (entity === 'deal' && (action === 'update' || action === 'move_stage')) {
@@ -223,15 +226,17 @@ async function executeCrmAction(
     }
     const { data, error } = await supa.from('crm_contacts').insert(row).select('id').single();
     if (error) return { error: error.message };
+    if (!data) return { error: 'insert sem retorno de id' };
+    const createdId = String(data.id);
     await dispatchCrmEvent({
       workspace_id: workspace,
       event_type: 'contact.created',
       entity_type: 'contact',
-      entity_id: data.id,
-      dedupe_key: `workflow:${node.id}:${data.id}:created`,
+      entity_id: createdId,
+      dedupe_key: `workflow:${node.id}:${createdId}:created`,
       payload: { full_name: row.full_name ?? null, email: row.email ?? null },
     });
-    return { ok: true, entity: 'contact', id: data.id, operation };
+    return { ok: true, entity: 'contact', id: createdId, operation };
   }
 
   if (entity === 'contact' && action === 'update') {
@@ -260,15 +265,17 @@ async function executeCrmAction(
     if (!row.name) return { error: 'name obrigatório para company.create' };
     const { data, error } = await supa.from('crm_companies').insert(row).select('id').single();
     if (error) return { error: error.message };
+    if (!data) return { error: 'insert sem retorno de id' };
+    const createdId = String(data.id);
     await dispatchCrmEvent({
       workspace_id: workspace,
       event_type: 'company.created',
       entity_type: 'company',
-      entity_id: data.id,
-      dedupe_key: `workflow:${node.id}:${data.id}:created`,
+      entity_id: createdId,
+      dedupe_key: `workflow:${node.id}:${createdId}:created`,
       payload: { name: row.name, domain: row.domain ?? null },
     });
-    return { ok: true, entity: 'company', id: data.id, operation };
+    return { ok: true, entity: 'company', id: createdId, operation };
   }
 
   return { error: `Operação CRM não suportada: ${operation}` };
@@ -276,14 +283,11 @@ async function executeCrmAction(
 
 async function executeNode(
   node: WFNode,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  ctx: Record<string, any>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  supa: any,
+  ctx: Record<string, unknown>,
+  supa: SupaClient,
   lovableKey: string,
   workspaceId: string | null,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-): Promise<any> {
+): Promise<unknown> {
   switch (node.type) {
     case 'crm_action':
       return executeCrmAction(node, ctx, supa, workspaceId);
@@ -303,7 +307,12 @@ async function executeNode(
       // Etapa 187: o que o agente aprendeu em execuções reais entra no prompt, depois
       // das skills instaladas pelo usuário (que têm precedência no teto de 25).
       const skillbook = await loadAgentSkillbook(supa, agentId);
-      const baseSystem = agent.config?.system_prompt || `Você é ${agent.name}.`;
+      const agentRow = agent as {
+        config?: { system_prompt?: string } | null;
+        name?: string | null;
+        model?: string | null;
+      };
+      const baseSystem = agentRow.config?.system_prompt || `Você é ${agentRow.name}.`;
       const messages = [
         {
           role: 'system',
@@ -317,7 +326,7 @@ async function executeNode(
       const r = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
         method: 'POST',
         headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: aiModel(agent.model), messages }),
+        body: JSON.stringify({ model: aiModel(agentRow.model), messages }),
       });
       const j = await r.json();
       // Etapa 186: execução concluída com as skills no prompt → sucesso registrado.
