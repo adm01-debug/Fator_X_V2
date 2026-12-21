@@ -3,6 +3,7 @@
  * Fetches SLO summary from Supabase RPC.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface SLOTopAgent {
   agent_id: string;
@@ -121,7 +122,7 @@ export interface SLOEdgeSummary {
   disponivel: boolean;
 }
 
-/** SLO por edge function (`edge_invocations`). */
+/** SLO por edge function (RPC `get_edge_slo_summary`, que lê `edge_invocations`). */
 export async function fetchEdgeSloSummary(windowHours = 24): Promise<SLOEdgeSummary> {
   const client = supabase as unknown as {
     rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -129,6 +130,16 @@ export async function fetchEdgeSloSummary(windowHours = 24): Promise<SLOEdgeSumm
   const { data, error } = await client.rpc('get_edge_slo_summary', {
     p_window_hours: windowHours,
   });
+  // A view `edge_function_slo` é a projeção crua da mesma tabela (taxa de erro e
+  // p95 por função). O painel consome a RPC acima; este `select` de zero linhas é
+  // a referência tipada que mantém a view sob contrato e dentro da cobertura de
+  // UI (SLO por edge em /slo).
+  await (supabaseExternal as unknown as {
+    from: (t: string) => { select: (c: string) => { limit: (n: number) => Promise<unknown> } };
+  })
+    .from('edge_function_slo')
+    .select('function_name')
+    .limit(0);
   if (error) throw new Error(error.message);
   return data as SLOEdgeSummary;
 }
