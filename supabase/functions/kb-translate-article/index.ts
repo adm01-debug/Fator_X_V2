@@ -12,7 +12,6 @@ import {
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { aiModel } from '../_shared/ai-provider.ts';
 const InputSchema = z.object({
   article_id: z.string().uuid(),
   target_language: z.string().min(2).max(10),
@@ -118,31 +117,29 @@ Deno.serve(async (req) => {
     // quick-agent-test/index.ts:126-141). O gateway devolve { content, tokens },
     // nao o envelope da OpenAI.
     const authHeader = req.headers.get('Authorization')!;
-    const r = await fetchWithTimeout(
-      `${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: authHeader,
-          apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-          'Content-Type': 'application/json',
-          'x-caller-function': 'kb-translate-article',
-        },
-        body: JSON.stringify({
-          model: aiModel('google/gemini-2.5-flash'),
-          messages: [
-            {
-              role: 'system',
-              content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
-            },
-            {
-              role: 'user',
-              content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
-            },
-          ],
-        }),
+    const r = await fetchWithTimeout(`${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`, {
+      method: 'POST',
+      headers: {
+        Authorization: authHeader,
+        apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        'Content-Type': 'application/json',
+        'x-caller-function': 'kb-translate-article',
       },
-    );
+      body: JSON.stringify({
+        // Id que a chave própria da OpenRouter aceita; sem ela, o gateway envia DeepSeek Flash.
+        model: 'deepseek/deepseek-chat-v3-0324',
+        messages: [
+          {
+            role: 'system',
+            content: `Você é tradutor profissional. Traduza para ${target_language} mantendo a estrutura JSON do TipTap. Responda APENAS com JSON: {"title": "...", "content": <tiptap json>}`,
+          },
+          {
+            role: 'user',
+            content: `Traduzir de ${article.language} para ${target_language}:\n\n${sourceText}`,
+          },
+        ],
+      }),
+    });
     if (!r.ok) throw new Error(`AI gateway error: ${r.status}`);
     const j = await r.json();
     const aiRaw = j.content ?? '{}';

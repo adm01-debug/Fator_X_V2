@@ -39,6 +39,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
@@ -333,7 +334,7 @@ Deno.serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: aiModel(MODEL),
+        ...AI_CHAT_DEFAULTS,
         temperature: 0.2,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },

@@ -32,6 +32,7 @@ import {
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
   type AiUsage,
@@ -259,7 +260,7 @@ async function classifyWithLlm(
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODELO_LLM,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'system',

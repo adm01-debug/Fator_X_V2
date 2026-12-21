@@ -9,7 +9,11 @@ import {
   getCorsHeaders,
   fetchWithTimeout,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
 const CodeInterpBodySchema = z
   .object({
     runtime: z.enum(['python', 'node', 'deno']),
@@ -86,7 +90,7 @@ async function simulateExecution(
 }> {
   const start = Date.now();
   const apiKey = Deno.env.get(AI_API_KEY_ENV);
-  if (!apiKey) throw new Error('OPENROUTER_API_KEY not configured');
+  if (!apiKey) throw new Error(`${AI_API_KEY_ENV} not configured`);
 
   const systemPrompt = `Você é um sandbox virtual de execução de ${runtime}. Analise o código estaticamente e retorne APENAS um JSON com os campos:
 {
@@ -114,7 +118,7 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: aiModel('google/gemini-2.5-flash'),
+      ...AI_CHAT_DEFAULTS,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: `Código ${runtime}:\n\`\`\`\n${code}\n\`\`\`` },

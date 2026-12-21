@@ -7,7 +7,7 @@
  *  1. Autentica usuário e valida membership no workspace do notebook.
  *  2. Coleta notas + snippets de documentos do notebook (limite 40 fontes).
  *  3. Calcula content_hash SHA-256 — se `?force=false` e já existe podcast ready com o mesmo hash, retorna cache.
- *  4. Cria row `status=generating`, chama OpenRouter para gerar roteiro PT-BR (~5min de leitura).
+ *  4. Cria row `status=generating`, chama o DeepSeek para gerar roteiro PT-BR (~5min de leitura).
  *  5. Chama OpenAI TTS (via OpenRouter /audio/speech) por parágrafo, concatena em MP3, faz upload no bucket `knowledge-uploads/podcasts/`.
  *  6. Atualiza row com `audio_url` + `duration_seconds` + `status=ready`.
  *  7. Suporta cancelamento cooperativo via `cancel_requested=true` entre chunks.
@@ -18,7 +18,7 @@
  *  - Rate limit: 1 geração em andamento por usuário/notebook (checa `status IN (queued,generating)`).
  *
  * Custo:
- *  - LLM ~ $0.02/podcast (Gemini 2.5 Flash).
+ *  - LLM < $0.01/podcast (DeepSeek Flash).
  *  - TTS ~ $0.15/podcast (5min * $0.03/min).
  */
 import 'https://deno.land/std@0.224.0/dotenv/load.ts';
@@ -33,7 +33,13 @@ import {
   requireEnv,
   fetchWithTimeout,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+  OPENROUTER_API_KEY_ENV,
+  OPENROUTER_BASE_URL,
+} from '../_shared/ai-provider.ts';
 
 // Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:
 // assim o podcast é marcado como `failed` com motivo claro em vez de ficar `generating`.
@@ -46,10 +52,10 @@ const BodySchema = z.object({
   force: z.boolean().default(false),
 });
 
-const OPENROUTER_AI_URL = 'https://openrouter.ai/api/v1';
 const SUPABASE_URL = requireEnv('SUPABASE_URL');
 const SERVICE_KEY = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
-const OPENROUTER_API_KEY = requireEnv(AI_API_KEY_ENV);
+const AI_API_KEY = requireEnv(AI_API_KEY_ENV); // roteiro
+const OPENROUTER_API_KEY = requireEnv(OPENROUTER_API_KEY_ENV); // voz (o DeepSeek não tem TTS em português)
 
 async function sha256(text: string): Promise<string> {
   const buf = new TextEncoder().encode(text);
@@ -212,15 +218,15 @@ Deno.serve(async (req) => {
 
   // 1. Gera roteiro
   try {
-    const scriptRes = await fetchWithTimeout(`${OPENROUTER_AI_URL}/chat/completions`, {
+    const scriptRes = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
       timeoutMs: SCRIPT_TIMEOUT_MS,
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${AI_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'system',
@@ -263,7 +269,7 @@ Deno.serve(async (req) => {
         if (backoffs[attempt] > 0) {
           await new Promise((r) => setTimeout(r, backoffs[attempt]));
         }
-        const res = await fetchWithTimeout(`${OPENROUTER_AI_URL}/audio/speech`, {
+        const res = await fetchWithTimeout(`${OPENROUTER_BASE_URL}/audio/speech`, {
           timeoutMs: Math.max(1_000, deadline - Date.now()),
           method: 'POST',
           headers: {
