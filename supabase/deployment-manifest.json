@@ -490,8 +490,8 @@
     },
     {
       "path": "supabase/functions/oracle-council/index.ts",
-      "bytes": 22214,
-      "sha256": "cbde3638cf5c87fd7f138abc8c2cfcc4bf029219f79fba91eb2eca70d1b87255"
+      "bytes": 22054,
+      "sha256": "93c6f1ad761718d6720d1e783be583d4f032d4d12f65bddcf3b0747bdda5cea8"
     },
     {
       "path": "supabase/functions/oracle-research/index.ts",
@@ -1961,7 +1961,7 @@
       "name": "oracle-council",
       "entrypoint": "supabase/functions/oracle-council/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5a216399a11bb511b4ed4f6bc8ccee765a4cda478108492008580141ea2e1360",
+      "source_sha256": "798efe24a42f9b1ad30ebb84bc1aed68bc888adbeb5e69030454fa03e246d501",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2952,5 +2952,5 @@
       ]
     }
   ],
-  "manifest_sha256": "6f35b924a416d2f46426345affa2919dda64dce5e2b92e14664b0df9f420774d"
+  "manifest_sha256": "bce55201c278d6af82dc51d9a6e6e3b9a32f1cfa1778b95d62376906ce7a493e"
 }
