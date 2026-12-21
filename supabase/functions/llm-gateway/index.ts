@@ -829,7 +829,8 @@ async function resolveFallbackChain(
       }
     }
   }
-  // Last resort: provider padrão das edges (AI_API_KEY_ENV = OPENROUTER_API_KEY) — via ai-provider.ts
+  // Last resort: provider padrão das edges (AI_API_KEY_ENV = DEEPSEEK_API_KEY) — via ai-provider.ts.
+  // Não há elo da OpenRouter com a chave da plataforma: ele mandaria o modelo pedido (inclusive os caros).
   const defaultApiKey = Deno.env.get(AI_API_KEY_ENV);
   if (defaultApiKey) {
     chain.push({
@@ -837,17 +838,6 @@ async function resolveFallbackChain(
       provider: 'deepseek',
       model: aiModel(requestedModel),
       priority: 4,
-    });
-  }
-
-  // OpenRouter via env (OPENROUTER_API_KEY) - ultimo recurso quando o workspace nao define chave
-  const openrouterApiKey = Deno.env.get('OPENROUTER_API_KEY');
-  if (openrouterApiKey) {
-    chain.push({
-      apiKey: openrouterApiKey,
-      provider: 'openrouter',
-      model: requestedModel,
-      priority: 5,
     });
   }
 
@@ -881,6 +871,7 @@ async function resolveFallbackChain(
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   HERMES_API_KEY_ENV,
   HERMES_CHAT_COMPLETIONS_URL,
   aiCostUsd,
@@ -1476,7 +1467,10 @@ serveComTelemetria('llm-gateway', async (req) => {
                 max_tokens,
                 stream: true,
               };
-              if (opt.provider === 'deepseek') streamBody.stream_options = { include_usage: true };
+              if (opt.provider === 'deepseek')
+                Object.assign(streamBody, AI_CHAT_DEFAULTS, {
+                  stream_options: { include_usage: true },
+                });
               // Disable thinking for Qwen3/DeepSeek to save tokens
               if (
                 isHuggingFace &&

@@ -69,11 +69,11 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
     expect(texto).toMatch(/return aiCostUsd\(/);
   });
 
-  it('`agent-eval-runner` nao tem tabela e passa o id ORIGINAL do modelo', () => {
+  it('`agent-eval-runner` nao tem tabela e precifica o modelo que rodou', () => {
     const texto = readFileSync(join(FUNCTIONS, 'agent-eval-runner/index.ts'), 'utf8');
     expect(texto).not.toMatch(/const pricing: Record/);
-    // A armadilha da etapa: normalizar antes de precificar converte gemini/gpt-5 em deepseek.
-    expect(texto).not.toMatch(/aiCostUsd\(\s*aiModel\(/);
+    // A chamada vai sempre ao DeepSeek Flash: a run grava e precifica esse modelo, nao o do cadastro.
+    expect(texto).toMatch(/const model = aiModel\(agent\.model\)/);
     expect(texto).toMatch(/aiCostUsd\(model,/);
     expect(texto).toMatch(/FALLBACK_PRICE_PER_1M/);
   });
@@ -117,6 +117,7 @@ describe('etapa 123 — uma unica tabela de preco nas edges', () => {
   it('a tabela unica cobre os modelos que os chamadores usam', async () => {
     const texto = readFileSync(join(RAIZ, TABELA_UNICA), 'utf8');
     for (const id of [
+      'deepseek-flash',
       'deepseek/deepseek-chat-v3-0324',
       'deepseek/deepseek-reasoner',
       'anthropic/claude-3.5-haiku',
