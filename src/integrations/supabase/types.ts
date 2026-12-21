@@ -5624,6 +5624,58 @@ export type Database = {
           },
         ]
       }
+      crm_events: {
+        Row: {
+          actor_id: string | null
+          dedupe_key: string | null
+          entity_id: string | null
+          entity_type: string
+          event_type: string
+          id: string
+          payload: Json
+          processed_at: string | null
+          received_at: string
+          routed_agent_id: string | null
+          routing_error: string | null
+          routing_status: string
+          trace_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          dedupe_key?: string | null
+          entity_id?: string | null
+          entity_type: string
+          event_type: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          received_at?: string
+          routed_agent_id?: string | null
+          routing_error?: string | null
+          routing_status?: string
+          trace_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          dedupe_key?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          event_type?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          received_at?: string
+          routed_agent_id?: string | null
+          routing_error?: string | null
+          routing_status?: string
+          trace_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       crm_icp_profiles: {
         Row: {
           agent_id: string | null
