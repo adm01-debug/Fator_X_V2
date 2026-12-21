@@ -49,6 +49,7 @@ import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
+import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import { toast } from 'sonner';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
@@ -1540,6 +1541,7 @@ export default function SLODashboard() {
                             {compareToolModes ? 'Comparando' : 'Comparar'}
                           </button>
 
+                          <SloHourlySeriesPanel />
                           <DrilldownAuditPanel entries={auditEntries} onClear={clearAudit} />
 
                           <Button
