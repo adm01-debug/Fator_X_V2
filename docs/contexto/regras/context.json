@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "edf933c74cd3d78f646697b21f6d1fc43ea936ac",
+  "sha": "dd0d49e5824fffbdf2b8f8e564286ea2c5c85ca7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-21 13:36 UTC",
+  "generated_at": "2026-12-21 18:32 UTC",
   "files_total": 2400,
   "code_files": 2116,
   "code_lines": 414719
@@ -217350,10 +217350,20 @@
   }
  },
  "git": {
-  "sha": "edf933c74cd3d78f646697b21f6d1fc43ea936ac",
+  "sha": "dd0d49e5824fffbdf2b8f8e564286ea2c5c85ca7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "dd0d49e",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)",
+    "files": [
+     ".github/workflows/ci.yml",
+     ".github/workflows/release-drafter.yml"
+    ]
+   },
    {
     "sha": "edf933c",
     "date": "2026-12-21",
@@ -217736,19 +217746,6 @@
      "src/components/workflows/WorkflowSchedulerTab.tsx",
      "src/test/query-error-state-guard.test.ts"
     ]
-   },
-   {
-    "sha": "cc9550f",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(docs): registrar o estado verificado do backlog priorizado e alinhar o nome do segredo Twilio (#476)",
-    "files": [
-     ".env.example",
-     "docs/AUDITORIA-BACKEND-SENIOR.md",
-     "docs/FUNCIONALIDADES-SEM-INTERFACE-VISUAL-V2.md",
-     "docs/pendencias/_ordem.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -217769,12 +217766,8 @@
     3
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    3
-   ],
-   [
-    "docs/AUDITORIA-BACKEND-SENIOR.md",
-    3
+    ".github/workflows/ci.yml",
+    2
    ],
    [
     "supabase/functions/agent-workflow-runner/index.ts",
@@ -217790,6 +217783,14 @@
    ],
    [
     "supabase/functions/whatsapp-outbound/index.ts",
+    2
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
+    "docs/AUDITORIA-BACKEND-SENIOR.md",
     2
    ],
    [
@@ -217809,8 +217810,8 @@
     2
    ],
    [
-    "docs/pendencias/_ordem.md",
-    2
+    ".github/workflows/release-drafter.yml",
+    1
    ],
    [
     "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -217826,10 +217827,6 @@
    ],
    [
     "src/services/presets/connectorPresets.ts",
-    1
-   ],
-   [
-    "src/services/webhookTriggerService.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "edf933c74cd3d78f646697b21f6d1fc43ea936ac",
+  "commit": "dd0d49e5824fffbdf2b8f8e564286ea2c5c85ca7",
   "branch": "main",
-  "data_commit": "2026-12-21T13:34:09Z",
+  "data_commit": "2026-12-21T15:19:07-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "dd0d49e",
+    "data": "2026-12-21",
+    "assunto": "infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)"
+   },
    {
     "sha": "edf933c",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "bd62986",
     "data": "2026-12-13",
     "assunto": "infra(ci): pular E2E quando a PR so toca documentacao (#469)"
-   },
-   {
-    "sha": "4e991b5",
-    "data": "2026-12-13",
-    "assunto": "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)"
    }
   ],
-  "arquivos_mudados_7d": 110,
+  "arquivos_mudados_7d": 108,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -222,12 +222,12 @@
     "mudancas": 14
    },
    {
-    "arquivo": ".github/workflows/guards.yml",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 12
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "arquivo": ".github/workflows/guards.yml",
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/automation.config.json",
