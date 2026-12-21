@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Check, Star } from 'lucide-react';
-import { MODELS } from '../wizardConstants';
+import { MODELS, formatContextWindow, formatInputPer1M } from '../wizardConstants';
 import { QUICK_AGENT_TEMPLATES, type QuickAgentType } from '@/data/quickAgentTemplates';
 import type { QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { useFieldHighlight, FIELD_HIGHLIGHT_CLS } from './useFieldHighlight';
@@ -34,6 +34,8 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
         {MODELS.map((m) => {
           const selected = form.model === m.id;
           const isRecommended = recommended === m.id;
+          const contextLabel = formatContextWindow(m.contextWindow);
+          const priceLabel = formatInputPer1M(m.inputPer1M);
           return (
             <button
               key={m.id}
@@ -54,6 +56,8 @@ export function StepQuickModel({ form, errors, update, highlightField }: Props) 
                 <span>Custo: <strong className="text-foreground">{m.cost}</strong></span>
                 <span>Velocidade: <strong className="text-foreground">{m.speed}</strong></span>
                 <span>Qualidade: <strong className="text-foreground">{m.quality}</strong></span>
+                {contextLabel && <span>Contexto: <strong className="text-foreground">{contextLabel}</strong></span>}
+                {priceLabel && <span>Entrada: <strong className="text-foreground">{priceLabel}</strong>/1M</span>}
               </div>
               {selected && <Check className="h-4 w-4 text-primary absolute top-3 right-3" />}
             </button>

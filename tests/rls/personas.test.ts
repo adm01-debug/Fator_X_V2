@@ -35,29 +35,19 @@ d('RLS Personas — cross-tenant isolation', () => {
     alice = await createTestUser('alice');
     bob = await createTestUser('bob');
 
-    // Desde 20261213210000_cadastro_novo_sem_admin o cadastro não cria workspace nem dá papel:
-    // o workspace da Alice é concedido pela plataforma (service_role), como faria um admin.
-    // Enquanto a migration não estiver aplicada, o gatilho antigo ainda cria um; reaproveita.
+    // Wait for handle_new_user trigger to provision Alice's workspace.
     const service = getServiceClient();
-    const { data: legacy } = await service
-      .from('workspaces')
-      .select('id')
-      .eq('owner_id', alice.id)
-      .maybeSingle();
-    if (legacy?.id) {
-      aliceWorkspaceId = legacy.id as string;
-    } else {
-      const { data: ws, error: wsError } = await service
+    for (let i = 0; i < 10; i++) {
+      const { data } = await service
         .from('workspaces')
-        .insert({ name: 'alice-ws', owner_id: alice.id })
         .select('id')
-        .single();
-      expect(wsError, `service cria o workspace da Alice: ${wsError?.message}`).toBeNull();
-      aliceWorkspaceId = (ws as { id: string }).id;
-      const { error: memberError } = await service
-        .from('workspace_members')
-        .insert({ workspace_id: aliceWorkspaceId, user_id: alice.id, role: 'admin' });
-      expect(memberError, `service vincula a Alice: ${memberError?.message}`).toBeNull();
+        .eq('owner_id', alice.id)
+        .maybeSingle();
+      if (data?.id) {
+        aliceWorkspaceId = data.id as string;
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 250));
     }
     expect(aliceWorkspaceId, 'Alice workspace must be provisioned').toBeTruthy();
 
