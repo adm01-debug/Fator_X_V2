@@ -17,7 +17,7 @@ const QRCodeSVG = lazy(() =>
   import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
 );
 
-export function TwoFactorSetup({ onEnabled }: { onEnabled?: () => void } = {}) {
+export function TwoFactorSetup() {
   const { enabled, loading, error, generateSecret, enable, disable } = use2FA();
   const [enforcement, setEnforcement] = useState<{
     isAdmin: boolean;
@@ -71,9 +71,6 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled?: () => void } = {}) {
       setSetup(null);
       setToken('');
       toast.success('2FA ativado com sucesso!');
-      // O bloqueio obrigatorio so pode cair depois dos codigos de recuperacao
-      // aparecerem: sao a unica saida se o aparelho for perdido.
-      if (codes.length > 0) onEnabled?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao ativar 2FA');
     } finally {

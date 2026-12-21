@@ -17,7 +17,6 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { runPgNetSmokeTest } from '@/services/pgNetSmokeService';
-import { MaintenanceRoutinesPanel } from '@/components/admin/MaintenanceRoutinesPanel';
 
 type RetentionRun = {
   id: string;
@@ -298,7 +297,6 @@ export default function SystemJobsPage() {
           <TabsTrigger value="automation">Automações</TabsTrigger>
           <TabsTrigger value="pgnet">pg_net</TabsTrigger>
           <TabsTrigger value="entity">Entidades</TabsTrigger>
-          <TabsTrigger value="rotinas">Rotinas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="cron">
@@ -622,10 +620,6 @@ export default function SystemJobsPage() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
-
-        <TabsContent value="rotinas">
-          <MaintenanceRoutinesPanel />
         </TabsContent>
       </Tabs>
     </div>

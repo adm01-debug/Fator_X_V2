@@ -64,8 +64,6 @@ function getServiceClient() {
   return createClient(url, key);
 }
 
-type ServiceClient = ReturnType<typeof getServiceClient>;
-
 // ─── Form-urlencoded parser with nested keys (data[FIELDS][ID]) ───
 function parseFormBody(body: string): Record<string, unknown> {
   const params = new URLSearchParams(body);
@@ -107,7 +105,7 @@ async function validateSignature(
 
 // ─── Resolve workspace from auth.domain or fall back to default ───
 async function resolveWorkspace(
-  client: ServiceClient,
+  client: ReturnType<typeof createClient>,
   domain?: string,
 ): Promise<string | null> {
   if (!domain) return null;
@@ -134,7 +132,7 @@ async function resolveWorkspace(
 
 // ─── Find routing target ───
 async function findAgentRoute(
-  client: ServiceClient,
+  client: ReturnType<typeof createClient>,
   workspaceId: string,
   eventType: string,
 ): Promise<string | null> {
@@ -171,10 +169,10 @@ interface AuditRow {
   processed_at: string;
 }
 
-async function writeAudit(client: ServiceClient, row: AuditRow): Promise<void> {
+async function writeAudit(client: ReturnType<typeof createClient>, row: AuditRow): Promise<void> {
   const { error } = await client
     .from('bitrix24_webhook_events')
-    .insert({ ...row });
+    .insert(row as Record<string, unknown>);
   if (error) {
     console.error('Audit write failed:', error.message);
   }
@@ -199,7 +197,7 @@ serve(handlerComTelemetria('bitrix24-webhook', async (req) => {
 
   const traceId = generateTraceId();
   const startTime = Date.now();
-  let client: ServiceClient;
+  let client: ReturnType<typeof createClient>;
   try {
     client = getServiceClient();
   } catch (err) {

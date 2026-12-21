@@ -14,10 +14,7 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
-<<<<<<< HEAD
-=======
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
->>>>>>> 752b8657c
 
 // Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
 // 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.

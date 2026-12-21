@@ -40,10 +40,7 @@ import {
   OPENROUTER_API_KEY_ENV,
   OPENROUTER_BASE_URL,
 } from '../_shared/ai-provider.ts';
-<<<<<<< HEAD
-=======
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
->>>>>>> 752b8657c
 
 // Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:
 // assim o podcast é marcado como `failed` com motivo claro em vez de ficar `generating`.

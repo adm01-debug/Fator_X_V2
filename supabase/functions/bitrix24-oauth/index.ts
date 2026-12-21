@@ -75,10 +75,7 @@ async function verifyState(
   if (!bodyPart || !sigPart) return null;
   try {
     const bodyBytes = b64urlDecode(bodyPart);
-    // Os `slice()` devolvem Uint8Array<ArrayBuffer> (e nao ArrayBufferLike), que e o
-    // BufferSource exigido pelo crypto.subtle; sem isso o TS recusa o mesmo valor
-    // que o Deno aceita em runtime.
-    const givenSig = b64urlDecode(sigPart).slice();
+    const givenSig = b64urlDecode(sigPart);
     const key = await crypto.subtle.importKey(
       'raw',
       new TextEncoder().encode(stateSecret(serviceKey)),
@@ -86,7 +83,7 @@ async function verifyState(
       false,
       ['verify'],
     );
-    const valid = await crypto.subtle.verify('HMAC', key, givenSig, bodyBytes.slice());
+    const valid = await crypto.subtle.verify('HMAC', key, givenSig, bodyBytes);
     if (!valid) return null;
     const parsed = JSON.parse(new TextDecoder().decode(bodyBytes)) as OAuthState;
     if (!parsed?.workspace_id || typeof parsed.exp !== 'number') return null;
@@ -134,7 +131,6 @@ serve(handlerComTelemetria('bitrix24-oauth', async (req) => {
       // workspace_id, nunca encontrava o token e a integracao nunca conectava.
       const auth = await authenticateRequest(req, { requireWorkspace: true });
       if (auth.error) return auth.error;
-      if (!auth.workspaceId) return errorResponse(req, 'Workspace nao identificado', 400);
       // Etapa 020: `state` assinado (HMAC-SHA256) e expirável — o callback só aceita
       // state emitido aqui, o que impede apontar a conexão para outro workspace.
       const state = await signState(

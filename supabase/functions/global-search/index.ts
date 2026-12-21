@@ -25,10 +25,7 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
-<<<<<<< HEAD
-=======
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
->>>>>>> 752b8657c
 // Re-rank semântico é opcional: se a IA não responder rápido, a busca volta só com o
 // ranking lexical em vez de prender a tela do usuário.
 const RERANK_TIMEOUT_MS = 8_000;

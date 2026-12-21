@@ -3,7 +3,6 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -258,7 +257,6 @@ export default function LGPDCompliancePage() {
               ))}
             </div>
           </div>
-          <DataDeletionRequestsPanel />
         </TabsContent>
 
         <TabsContent value="anonymize" className="space-y-4">

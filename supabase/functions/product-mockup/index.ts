@@ -15,16 +15,6 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const MockupBodySchema = z
   .object({
     action: z.string().min(1).max(80),
-    // Declarados aqui para o handler nao receber `unknown` do `.passthrough()` e
-    // passar lixo para o `atob()`. Todos opcionais: a obrigatoriedade e por acao.
-    product_image_base64: z.string().optional(),
-    logo_base64: z.string().optional(),
-    background_prompt: z.string().optional(),
-    product_name: z.string().optional(),
-    image_base64: z.string().optional(),
-    mask_base64: z.string().optional(),
-    prompt: z.string().optional(),
-    scale: z.unknown().optional(),
   })
   .passthrough();
 
@@ -89,7 +79,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
         400,
       );
     }
-    const body = parsedBody.data;
+    const body = parsedBody.data as Record<string, unknown> & { action: string };
     const { action } = body;
 
     // ═══ ACTION: generate_mockup — Full product mockup pipeline (#51) ═══

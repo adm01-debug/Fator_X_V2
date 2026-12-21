@@ -25,10 +25,7 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
-<<<<<<< HEAD
-=======
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
->>>>>>> 752b8657c
 const InputSchema = z.object({
   graph_id: z.string().uuid(),
   input: z.string().min(1).max(20000),

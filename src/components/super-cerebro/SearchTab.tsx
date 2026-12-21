@@ -26,7 +26,6 @@ import { CitedMarkdown } from './CitedMarkdown';
 import { splitCitationsSentinel, type CerebroCitation } from '@/types/cerebroCitations';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { useNotebooks } from '@/services/notebooksService';
-import { RagDoisEstagiosPanel } from '@/components/knowledge/RagDoisEstagiosPanel';
 import {
   searchNotebookChunks,
   type NotebookChunkHit,
@@ -581,9 +580,6 @@ export function SearchTab() {
             </p>
           </div>
         )}
-
-        {/* Estagio de rerank do pipeline v2, com a busca vetorial junto (antes so o teste isolado). */}
-        <RagDoisEstagiosPanel knowledgeBaseId={selectedKbId !== 'all' ? selectedKbId : undefined} />
       </div>
     </div>
   );

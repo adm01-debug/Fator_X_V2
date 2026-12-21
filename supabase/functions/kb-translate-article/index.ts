@@ -12,10 +12,7 @@ import {
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-<<<<<<< HEAD
-=======
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
->>>>>>> 752b8657c
 const InputSchema = z.object({
   article_id: z.string().uuid(),
   target_language: z.string().min(2).max(10),

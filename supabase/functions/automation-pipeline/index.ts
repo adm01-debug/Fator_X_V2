@@ -22,13 +22,6 @@ const BodySchema = z.object({
 
 Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
   const corsHeaders = getCorsHeaders(req);
-
-  function json(data: unknown, status = 200) {
-    return new Response(JSON.stringify(data), {
-      status,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const identifier = getRateLimitIdentifier(req);
@@ -38,7 +31,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
   const startedAt = Date.now();
   try {
     const auth = req.headers.get('Authorization');
-    if (!auth) return json({ error: 'unauthorized' }, 401);
+    if (!auth) return json(req, { error: 'unauthorized' }, 401);
 
     const supabaseUrl = requireEnv('SUPABASE_URL');
     const serviceKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
@@ -48,12 +41,12 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
     const admin = createClient(supabaseUrl, serviceKey);
 
     const { data: userData } = await userClient.auth.getUser();
-    if (!userData.user) return json({ error: 'unauthorized' }, 401);
+    if (!userData.user) return json(req, { error: 'unauthorized' }, 401);
 
     const rawBody = await req.json().catch(() => null);
     const parsed = BodySchema.safeParse(rawBody);
     if (!parsed.success)
-      return json({ error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }, 400);
+      return json(req, { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }, 400);
     const body = parsed.data;
 
     const { data: rule, error: ruleErr } = await admin
@@ -61,7 +54,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       .select('*')
       .eq('id', body.rule_id)
       .maybeSingle();
-    if (ruleErr || !rule) return json({ error: 'rule not found' }, 404);
+    if (ruleErr || !rule) return json(req, { error: 'rule not found' }, 404);
     if (!rule.is_active) {
       await admin.from('automation_logs').insert({
         rule_id: rule.id,
@@ -71,7 +64,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
         error_message: 'rule inactive',
         duration_ms: Date.now() - startedAt,
       });
-      return json({ status: 'skipped', reason: 'rule inactive' });
+      return json(req, { status: 'skipped', reason: 'rule inactive' });
     }
 
     let result: Record<string, unknown> = {};
@@ -130,9 +123,16 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       })
       .eq('id', rule.id);
 
-    return json({ status: 'success', result });
+    return json(req, { status: 'success', result });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'unknown error';
-    return json({ status: 'failed', error: msg }, 500);
+    return json(req, { status: 'failed', error: msg }, 500);
   }
 }));
+
+function json(req: Request, data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+  });
+}
