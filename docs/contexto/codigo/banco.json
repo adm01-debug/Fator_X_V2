@@ -13988,6 +13988,7 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
+    "agent-workflow-runner",
     "crm-cadence-runner",
     "crm-enrich"
    ],
@@ -14154,6 +14155,7 @@
    },
    "usada_no_front": 3,
    "usada_em_edges": [
+    "agent-workflow-runner",
     "crm-cadence-runner",
     "crm-enrich"
    ],
@@ -14424,6 +14426,7 @@
    },
    "usada_no_front": 3,
    "usada_em_edges": [
+    "agent-workflow-runner",
     "crm-cadence-runner"
    ],
    "triggers": [

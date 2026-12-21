@@ -8003,10 +8003,12 @@
     "BUILTIN_CONNECTORS"
    ],
    "export_default": null,
-   "linhas": 12,
+   "linhas": 13,
    "tabelas": [],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "crm-event-dispatch"
+   ],
    "env": [],
    "externos": [],
    "zod_schemas": 0,
@@ -10385,7 +10387,7 @@
     "verifyHmacSignature"
    ],
    "export_default": null,
-   "linhas": 432,
+   "linhas": 440,
    "tabelas": [
     "webhook_endpoints",
     "webhook_events"

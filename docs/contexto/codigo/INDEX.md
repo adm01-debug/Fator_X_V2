@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a13ba66560f79f54ef9bd8d49e58138d782e299f` (2026-12-21T09:56:17-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `edf933c74cd3d78f646697b21f6d1fc43ea936ac` (2026-12-21T13:34:09Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2394 |
 | arquivos_codigo | 1691 |
-| linhas_codigo | 365759 |
+| linhas_codigo | 365986 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -71,7 +71,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|---|---|---|---|---|
 | components/agent-builder | 0 | 0 | 51 | 32 | 15 | 33 |
 | components/agents | 0 | 0 | 102 | 18 | 3 | 18 |
-| components/automation | 0 | 0 | 15 | 10 | 29 | 75 |
+| components/automation | 0 | 0 | 15 | 10 | 30 | 75 |
 | components/charts | 0 | 0 | 12 | 1 | 0 | 0 |
 | components/chat | 0 | 0 | 11 | 1 | 0 | 0 |
 | components/crm | 0 | 0 | 13 | 3 | 3 | 19 |
@@ -94,13 +94,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | config | 0 | 0 | 10 | 0 | 0 | 0 |
 | data | 0 | 0 | 5 | 0 | 0 | 0 |
 | hooks | 0 | 0 | 45 | 69 | 14 | 50 |
-| lib | 0 | 0 | 50 | 67 | 58 | 152 |
+| lib | 0 | 0 | 50 | 67 | 59 | 152 |
 | lib/skills | 0 | 0 | 20 | 0 | 0 | 4 |
 | lib/slo | 0 | 0 | 5 | 1 | 0 | 0 |
 | lib/validations | 0 | 0 | 12 | 0 | 0 | 0 |
-| pages | 111 | 142 | 139 | 97 | 78 | 211 |
-| services | 0 | 0 | 157 | 30 | 61 | 179 |
-| services/presets | 0 | 0 | 5 | 0 | 0 | 0 |
+| pages | 111 | 142 | 139 | 97 | 79 | 211 |
+| services | 0 | 0 | 157 | 30 | 62 | 179 |
+| services/presets | 0 | 0 | 5 | 0 | 1 | 0 |
 | services/types | 0 | 0 | 15 | 0 | 0 | 0 |
 | stores | 0 | 0 | 10 | 2 | 1 | 12 |
 
@@ -277,7 +277,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `a2a-server` — tabelas: agents; chamada por 1 arquivo(s) do front
 - `agent-conversational-builder` — tabelas: -; chamada por 1 arquivo(s) do front
 - `agent-eval-runner` — tabelas: agent_eval_datasets, agent_eval_results, agent_eval_runs, agents, workspace_members; chamada por 1 arquivo(s) do front
-- `agent-workflow-runner` — tabelas: agent_workflow_runs, agent_workflows, agents; chamada por 1 arquivo(s) do front
+- `agent-workflow-runner` — tabelas: agent_workflow_runs, agent_workflows, agents, crm_companies, crm_contacts, crm_deals; chamada por 1 arquivo(s) do front
 - `audio-transcribe` — tabelas: -; chamada por 1 arquivo(s) do front
 - `automation-pipeline` — tabelas: automation_logs, automation_rules; chamada por 1 arquivo(s) do front
 - `bitrix24-api` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -425,7 +425,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes_ambiguos: 0
 - menu_sem_destino: 0
 - edges_orfas: 3 — ex.: bitrix24-api, bitrix24-oauth, oracle-research
-- edges_chamadas_sem_pasta: 0
+- edges_chamadas_sem_pasta: 1 — ex.: crm-event-dispatch
 - tabelas_sem_rls: 2 — ex.: agent_traces_v2_2026_12, agent_traces_v2_2027_01
 - tabelas_usadas_sem_definicao: 0
 - tabelas_com_drift_migration_vs_types: 197 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
@@ -438,17 +438,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17836 nós · 45012 arestas · 1532 comunidades · grafo do commit `a13ba665`
-- comunidades maiores: badge.tsx (318), sonner (267), lucide-react (228), vitest (216), getCorsHeaders (210), cn (206), agentTypes.ts (179), react (167), App.tsx (165), authenticateRequest (154), VendorsPage.tsx (149), ref_node_url (135)
+- 17840 nós · 45021 arestas · 1548 comunidades · grafo do commit `edf933c7`
+- comunidades maiores: badge.tsx (328), react (299), getCorsHeaders (225), SuperCerebroPage.tsx (194), button.tsx (193), App.tsx (180), ref_node_fs (169), authenticateRequest (154), externalClient.ts (146), agentTypes.ts (142), retry.ts (134), cn (117)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (59)
+- supabase/deployment-manifest.json (60)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (17)
+- docs/migration/MATRIZ_EDGE_TABELA.md (16)
 - src/integrations/supabase/types.ts (16)
-- docs/migration/MATRIZ_EDGE_TABELA.md (15)
 - package.json (14)
 - .github/workflows/guards.yml (12)
 - .github/workflows/ci.yml (11)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-21 `edf933c` feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)
 - 2026-12-21 `a13ba66` fix(ci): declara datahub_sync_state no baseline de inquilino (#580)
 - 2026-12-15 `7a820b0` fix(db): cadastro novo deixa de virar admin do proprio workspace (#487)
 - 2026-12-15 `8362784` docs(qa): inventario medido de exports sem consumidor fecha a lacuna do descartado (#520)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `8657f66` feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)
 - 2026-12-15 `8861d48` docs(auditoria): reconferência planejado × implementado de 14/12 (#491)
 - 2026-12-14 `dcaae23` fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)
-- 2026-12-15 `45c760a` feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

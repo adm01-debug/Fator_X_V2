@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a13ba66560` · branch `main` · 2026-12-21 13:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `edf933c74c` · branch `main` · 2026-12-21 13:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1148,6 +1148,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `cpf` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`supabase/functions/nlp-pipeline/index.ts` |
 | `type` | `critic` | escreve | `src/components/workflows/WorkflowCanvasTab.tsx` |
 | `type` | `crm` | escreve | `src/types/agentTypes.ts` |
+| `type` | `crm_action` | compara | `supabase/functions/agent-workflow-runner/index.ts` |
 | `type` | `custom` | compara, escreve | `src/data/guardrailPresets.ts`<br>`src/services/agentHandoffService.ts` |
 | `type` | `data` | escreve | `supabase/functions/a2a-server/index.ts` |
 | `type` | `decision` | escreve | `src/pages/AgentDebuggerPage.tsx` |
@@ -1364,6 +1365,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `installed` | escreve | `src/services/automationTemplateService.ts` |
 | `status` | `kept` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`src/components/agents/versioning/VersionComparePanel.tsx` |
 | `status` | `loading` | compara | `src/pages/AgentTracesPage.tsx` |
+| `status` | `lost` | compara | `supabase/functions/agent-workflow-runner/index.ts` |
 | `status` | `misconfigured` | escreve | `src/services/openclawDeployService.ts` |
 | `status` | `missing` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/lib/promptSectionLocator.ts` |
 | `status` | `modified` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx` |
@@ -1376,12 +1378,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +22 |
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
-| `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +8 |
+| `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +9 |
 | `status` | `others` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx` |
 | `status` | `overdue` | compara | `src/services/secretsRotationService.ts`<br>`supabase/migrations/20260418130622_50bc8bdd-4752-4321-b754-607b67617c40.sql`<br>`supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
-| `status` | `paid` | compara | `src/pages/CreatorPayoutsPage.tsx` |
-| `status` | `parsing` | escreve | `src/services/documentIngestionService.ts` |
-| … +128 linhas — lista completa em `context.json` | | | |
+| … +130 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -4183,7 +4183,7 @@ _nenhum item encontrado_
 | `src/test/design-improvements.test.tsx` | 80 | Round 1: Foundational Design Polish · #2 WCAG Contrast · CSS defines muted-foreground with adequate contrast values · #4 Typography Hierarchy … |
 | `src/test/llm-gateway-providers.test.ts` | 80 | normalizeOpenAIResponse · normaliza resposta completa OpenAI · resposta vazia sem choices · extrai mensagem de erro … |
 | `src/tests/automation-services.test.ts` | 80 | CronSchedulerService · parseCronExpression · deve parsear expressão a cada minuto · deve parsear expressão a cada 5 minutos … |
-| `src/tests/nexus-complete-test-suite.test.ts` | 74 | A. Exports Validation · cronSchedulerService: 10 presets + core functions · webhookTriggerService: 6 templates + HMAC + transform · retryEngineService: 6 presets + retry + circuit breaker … |
+| `src/tests/nexus-complete-test-suite.test.ts` | 74 | A. Exports Validation · cronSchedulerService: 10 presets + core functions · webhookTriggerService: 7 templates + HMAC + transform · retryEngineService: 6 presets + retry + circuit breaker … |
 | `src/test/template-skill-links-restore-all.test.ts` | 56 | groupRemovalsByTemplate · ignora vínculos ativos e agrupa apenas remoções · deduplica a mesma skill repetida em dias diferentes · descarta ids vazios ou só com espaços … |
 | `src/test/crm-scoring-service.test.ts` | 53 | normalizeTerm · remove acentos e caixa · apara espaços nas bordas · parseSizeBand … |
 | `src/test/validations.test.ts` | 49 | agentIdentitySchema · validates a correct identity · rejects short name · rejects short mission … |

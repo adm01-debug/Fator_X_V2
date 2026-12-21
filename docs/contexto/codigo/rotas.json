@@ -1578,6 +1578,7 @@
     "cerebro-brain",
     "cerebro-query",
     "cost-calculator",
+    "crm-event-dispatch",
     "cron-executor",
     "datahub-mcp-server",
     "datahub-query",

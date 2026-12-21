@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a13ba66560f79f54ef9bd8d49e58138d782e299f",
+  "sha": "edf933c74cd3d78f646697b21f6d1fc43ea936ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-21 13:23 UTC",
+  "generated_at": "2026-12-21 13:36 UTC",
   "files_total": 2400,
   "code_files": 2116,
-  "code_lines": 414492
+  "code_lines": 414719
  },
  "version": "1.3.2",
- "facts_hash": "705d2c192b32c731",
+ "facts_hash": "b712053266c0bb1a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -61428,6 +61428,9 @@
      "agent_workflows",
      "agents",
      "api_keys",
+     "crm_companies",
+     "crm_contacts",
+     "crm_deals",
      "openclaw_events",
      "spans",
      "traces",
@@ -61445,7 +61448,7 @@
     ],
     "side_effects": [],
     "webhook_events": [],
-    "idempotency": false
+    "idempotency": true
    },
    {
     "name": "audio-transcribe",
@@ -66391,7 +66394,7 @@
   {
    "module": "src/components",
    "files": 557,
-   "lines": 108114,
+   "lines": 108118,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -67245,7 +67248,7 @@
   {
    "module": "src/services",
    "files": 178,
-   "lines": 36223,
+   "lines": 36232,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67832,7 +67835,7 @@
   {
    "module": "supabase/functions",
    "files": 144,
-   "lines": 37804,
+   "lines": 38018,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -69085,11 +69088,13 @@
     "select": [
      "src/services/crmScoringService.ts",
      "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts",
      "supabase/functions/crm-cadence-runner/index.ts",
      "supabase/functions/crm-enrich/index.ts"
     ],
     "insert": [
-     "src/services/crmService.ts"
+     "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts"
     ],
     "update": [
      "src/services/crmService.ts",
@@ -69101,14 +69106,17 @@
      "src/services/crmCadenceService.ts",
      "src/services/crmScoringService.ts",
      "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts",
      "supabase/functions/crm-cadence-runner/index.ts",
      "supabase/functions/crm-enrich/index.ts"
     ],
     "insert": [
-     "src/services/crmService.ts"
+     "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts"
     ],
     "update": [
-     "src/services/crmService.ts"
+     "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts"
     ]
    },
    "crm_deals": {
@@ -69116,17 +69124,20 @@
      "src/services/crmCadenceService.ts",
      "src/services/crmScoringService.ts",
      "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts",
      "supabase/functions/crm-cadence-runner/index.ts"
     ],
     "update": [
      "src/services/crmScoringService.ts",
-     "src/services/crmService.ts"
+     "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts"
     ],
     "upsert": [
      "src/services/crmScoringService.ts"
     ],
     "insert": [
-     "src/services/crmService.ts"
+     "src/services/crmService.ts",
+     "supabase/functions/agent-workflow-runner/index.ts"
     ]
    },
    "crm_icp_profiles": {
@@ -105913,6 +105924,48 @@
    },
    {
     "file": "src/services/presets/connectorPresets.ts",
+    "field": "type",
+    "value": "action",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
+    "field": "status",
+    "value": "available",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
+    "field": "type",
+    "value": "action",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
+    "field": "type",
+    "value": "action",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
+    "field": "type",
+    "value": "action",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
+    "field": "type",
+    "value": "action",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
+    "field": "type",
+    "value": "action",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/presets/connectorPresets.ts",
     "field": "status",
     "value": "available",
     "kind": "escreve"
@@ -106687,6 +106740,12 @@
    },
    {
     "file": "supabase/functions/agent-workflow-runner/index.ts",
+    "field": "status",
+    "value": "open",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/agent-workflow-runner/index.ts",
     "field": "role",
     "value": "system",
     "kind": "escreve"
@@ -106720,6 +106779,30 @@
     "field": "status",
     "value": "queued",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/agent-workflow-runner/index.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/agent-workflow-runner/index.ts",
+    "field": "status",
+    "value": "lost",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/agent-workflow-runner/index.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/agent-workflow-runner/index.ts",
+    "field": "type",
+    "value": "crm_action",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/agent-workflow-runner/index.ts",
@@ -127655,7 +127738,7 @@
    },
    {
     "file": "src/test/workflow-nodes.test.ts",
-    "name": "has 18 node types (12 original + 6 automation)"
+    "name": "has 19 node types (12 original + 7 automation/CRM)"
    },
    {
     "file": "src/test/workflow-nodes.test.ts",
@@ -128255,7 +128338,7 @@
    },
    {
     "file": "src/tests/nexus-complete-test-suite.test.ts",
-    "name": "webhookTriggerService: 6 templates + HMAC + transform"
+    "name": "webhookTriggerService: 7 templates + HMAC + transform"
    },
    {
     "file": "src/tests/nexus-complete-test-suite.test.ts",
@@ -128275,7 +128358,7 @@
    },
    {
     "file": "src/tests/nexus-complete-test-suite.test.ts",
-    "name": "connectorRegistryService: 7 built-in connectors"
+    "name": "connectorRegistryService: 8 built-in connectors"
    },
    {
     "file": "src/tests/nexus-complete-test-suite.test.ts",
@@ -144699,6 +144782,9 @@
       "escreve:supabase/functions/skill-classify-llm/index.ts",
       "escreve:supabase/functions/skill-describe-llm/index.ts"
      ],
+     "crm_action": [
+      "compara:supabase/functions/agent-workflow-runner/index.ts"
+     ],
      "disc": [
       "escreve:supabase/functions/automation-pipeline/index.ts"
      ],
@@ -145352,6 +145438,7 @@
       "escreve:src/pages/PostmortemEditorPage.tsx",
       "escreve:src/pages/PostmortemsPage.tsx",
       "escreve:src/services/sbomService.ts",
+      "escreve:supabase/functions/agent-workflow-runner/index.ts",
       "filtra:src/services/crmCadenceService.ts",
       "filtra:src/services/crmScoringService.ts",
       "filtra:supabase/functions/kb-analyze-gaps/index.ts"
@@ -145772,7 +145859,8 @@
       "compara:src/services/skillHarvestService.ts"
      ],
      "won": [
-      "compara:src/services/crmService.ts"
+      "compara:src/services/crmService.ts",
+      "compara:supabase/functions/agent-workflow-runner/index.ts"
      ],
      "uploading": [
       "escreve:src/services/documentIngestionService.ts"
@@ -145824,6 +145912,9 @@
      ],
      "submitted": [
       "escreve:supabase/functions/a2a-server/index.ts"
+     ],
+     "lost": [
+      "compara:supabase/functions/agent-workflow-runner/index.ts"
      ],
      "sql_generated": [
       "escreve:supabase/functions/datahub-query/index.ts"
@@ -174178,7 +174269,7 @@
   },
   "src/components/workflows/nodes/index.ts": {
    "path": "src/components/workflows/nodes/index.ts",
-   "lines": 93,
+   "lines": 97,
    "exports": [
     "const NODE_TYPES",
     "type NodeType",
@@ -195621,7 +195712,7 @@
   },
   "src/services/webhookTriggerService.ts": {
    "path": "src/services/webhookTriggerService.ts",
-   "lines": 432,
+   "lines": 440,
    "exports": [
     "const __testing",
     "function verifyHmacSignature",
@@ -196180,11 +196271,46 @@
   },
   "src/services/presets/connectorPresets.ts": {
    "path": "src/services/presets/connectorPresets.ts",
-   "lines": 12,
+   "lines": 13,
    "exports": [
     "const BUILTIN_CONNECTORS"
    ],
    "status_values": [
+    {
+     "field": "type",
+     "value": "action",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "action",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "action",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "action",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "action",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "action",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "available",
+     "kind": "escreve"
+    },
     {
      "field": "type",
      "value": "action",
@@ -204425,7 +204551,7 @@
    "is_test": true,
    "tests": [
     "Workflow Node Types",
-    "has 18 node types (12 original + 6 automation)",
+    "has 19 node types (12 original + 7 automation/CRM)",
     "all node types have defaults",
     "categories cover all nodes",
     "each node has label, icon, and color"
@@ -204720,12 +204846,12 @@
    "tests": [
     "A. Exports Validation",
     "cronSchedulerService: 10 presets + core functions",
-    "webhookTriggerService: 6 templates + HMAC + transform",
+    "webhookTriggerService: 7 templates + HMAC + transform",
     "retryEngineService: 6 presets + retry + circuit breaker",
     "credentialVaultService: 10 templates + AES encrypt/decrypt",
     "notificationEngineService: 8 presets + template engine",
     "automationTemplateService: 6 built-in templates",
-    "connectorRegistryService: 7 built-in connectors",
+    "connectorRegistryService: 8 built-in connectors",
     "queueManagerService: 4 queue presets",
     "costCalculatorService: modelos + budget",
     "progressiveSkillLoader: skill management",
@@ -206554,8 +206680,28 @@
   },
   "supabase/functions/agent-workflow-runner/index.ts": {
    "path": "supabase/functions/agent-workflow-runner/index.ts",
-   "lines": 292,
+   "lines": 506,
    "tables": [
+    {
+     "table": "crm_deals",
+     "op": "insert,select"
+    },
+    {
+     "table": "crm_deals",
+     "op": "update"
+    },
+    {
+     "table": "crm_contacts",
+     "op": "insert,select"
+    },
+    {
+     "table": "crm_contacts",
+     "op": "update"
+    },
+    {
+     "table": "crm_companies",
+     "op": "insert,select"
+    },
     {
      "table": "agents",
      "op": "select"
@@ -206574,6 +206720,17 @@
     }
    ],
    "table_cols": {
+    "crm_deals": [
+     "id",
+     "workspace_id"
+    ],
+    "crm_contacts": [
+     "id",
+     "workspace_id"
+    ],
+    "crm_companies": [
+     "id"
+    ],
     "agents": [
      "id"
     ],
@@ -206598,6 +206755,11 @@
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "open",
+     "kind": "escreve"
+    },
     {
      "field": "role",
      "value": "system",
@@ -206627,6 +206789,26 @@
      "field": "status",
      "value": "queued",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "crm_action",
+     "kind": "compara"
     },
     {
      "field": "type",
@@ -217168,10 +217350,28 @@
   }
  },
  "git": {
-  "sha": "a13ba66560f79f54ef9bd8d49e58138d782e299f",
+  "sha": "edf933c74cd3d78f646697b21f6d1fc43ea936ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "edf933c",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)",
+    "files": [
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "src/components/workflows/nodes/index.ts",
+     "src/services/automationTemplateService.ts",
+     "src/services/presets/connectorPresets.ts",
+     "src/services/webhookTriggerService.ts",
+     "src/test/workflow-nodes.test.ts",
+     "src/tests/automation-services.test.ts",
+     "src/tests/nexus-complete-test-suite.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/agent-workflow-runner/index.ts"
+    ]
+   },
    {
     "sha": "a13ba66",
     "date": "2026-12-21",
@@ -217549,28 +217749,12 @@
      "docs/pendencias/_ordem.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "3dcdda6",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(ui): remover 6 duplicatas superadas sem consumidor (#470)",
-    "files": [
-     "docs/qa/06-ORFAOS-UI.md",
-     "scripts/components-orphans-baseline.json",
-     "src/components/agents/detail/SLOPanel.tsx",
-     "src/components/agents/wizard/WizardStepComponents.tsx",
-     "src/components/super-cerebro/CerebroTabNav.tsx",
-     "src/components/super-cerebro/tabs/HealthTab.tsx",
-     "src/components/super-cerebro/tabs/SandboxTab.tsx",
-     "src/components/workflows/WorkflowScheduler.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    7
+    8
    ],
    [
     "src/components/super-cerebro/AutoFactsTab.tsx",
@@ -217593,12 +217777,8 @@
     3
    ],
    [
-    "docs/qa/06-ORFAOS-UI.md",
-    3
-   ],
-   [
-    "scripts/components-orphans-baseline.json",
-    3
+    "supabase/functions/agent-workflow-runner/index.ts",
+    2
    ],
    [
     "supabase/functions/datahub-query/index.ts",
@@ -217621,31 +217801,35 @@
     2
    ],
    [
+    "docs/qa/06-ORFAOS-UI.md",
+    2
+   ],
+   [
+    "scripts/components-orphans-baseline.json",
+    2
+   ],
+   [
     "docs/pendencias/_ordem.md",
     2
    ],
    [
-    "scripts/ci/policy-tenant-baseline.json",
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
     1
    ],
    [
-    "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
+    "src/components/workflows/nodes/index.ts",
     1
    ],
    [
-    "tests/rls/personas.test.ts",
+    "src/services/automationTemplateService.ts",
     1
    ],
    [
-    "tests/sql/cadastro-sem-admin/cases.sql",
+    "src/services/presets/connectorPresets.ts",
     1
    ],
    [
-    "tests/sql/cadastro-sem-admin/expected-after.txt",
-    1
-   ],
-   [
-    "tests/sql/cadastro-sem-admin/expected-before.txt",
+    "src/services/webhookTriggerService.ts",
     1
    ]
   ]

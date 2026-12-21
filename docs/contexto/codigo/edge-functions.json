@@ -162,7 +162,7 @@
    "nome": "agent-workflow-runner",
    "entrada": "supabase/functions/agent-workflow-runner/index.ts",
    "arquivos": 1,
-   "linhas": 292,
+   "linhas": 506,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -170,12 +170,17 @@
    "tabelas": [
     "agent_workflow_runs",
     "agent_workflows",
-    "agents"
+    "agents",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals"
    ],
    "rpcs": [],
    "env": [],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "crm-event-dispatch"
+   ],
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
@@ -3194,5 +3199,7 @@
    "testes": 0
   }
  ],
- "chamadas_sem_pasta": []
+ "chamadas_sem_pasta": [
+  "crm-event-dispatch"
+ ]
 }
