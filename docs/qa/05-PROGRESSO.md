@@ -908,3 +908,25 @@ de migration.
    `Dependency Review`) enquanto a fila estiver acima de ~20 runs, preservando `Guards` e `Nexus CI`.
 3. **Deixar o auto-merge serializar**: com `strict`, o proprio GitHub atualiza a branch e re-executa os checks
    de cada PR, na ordem em que os merges acontecem.
+
+
+## Fechamento da auditoria de 22/12/2026 — etapa 298 conferida byte a byte
+
+Auditoria de todo o trabalho de agentes em 281 tags `arquivo/*` e nas branches remotas, ref a ref,
+comparando blob contra blob com `origin/main` e com a branch que junta o trabalho antigo (#582):
+**nenhum arquivo único remanescente**, exceto três — os de `src/components/sandbox/`, que este
+fechamento reaplica a partir da tag `arquivo/20261210/claude/chore-etapa-298-objetos-jsx-061208`.
+
+O que sobra desses três arquivos são **três objetos JSX vazios** (`{}` soltos dentro do `return`), a
+última parte da etapa 298 que não entrou na #386 nem na #390:
+
+| Arquivo | Objetos vazios | Onde |
+| --- | --- | --- |
+| `SandboxConfigTab.tsx` | 3 | antes do `<label>` de cada slider, do `<span>` de Runtime e do grupo de Limites |
+| `SandboxExecuteTab.tsx` | 1 | antes do `<span>` de "Linguagem:" |
+| `SandboxSecurityTab.tsx` | 1 | antes do `<label>` de "Domínios Permitidos" |
+
+O teste `sandbox-rotulos.test.tsx` já aponta só para o painel vivo (`SandboxExecutionPanel.tsx`), o que
+confirma o diagnóstico da #390: `src/components/sandbox/` é a versão anterior das mesmas abas e nenhuma
+tela renderiza. Os arquivos voltam **como na tag** (mesmo conteúdo, sem reescrever a a11y que a #298
+já havia corrigido lá), e o lint é quem decide se a pasta pode ficar no repositório.
