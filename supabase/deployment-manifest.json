@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "f0cb5055e6bacec6c28e2d083b63c6ece91dd90f5484f3cf7fb3fe27987ff6b8"
+    "sha256": "56bf6eb0f5ebbe8bab81f9da731d497d82b57f9ae0a95eec53acab153c769095"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 133,
-    "verify_jwt_true": 77,
-    "verify_jwt_false": 11
+    "function_count": 84,
+    "source_file_count": 128,
+    "verify_jwt_true": 74,
+    "verify_jwt_false": 10
   },
   "source_files": [
     {
@@ -62,11 +62,6 @@
       "path": "supabase/functions/_shared/cors.ts",
       "bytes": 11383,
       "sha256": "e6b77a519e3cf1adcfe698ec5b5182878d168dce66936da1829fc2aa47ddaeb3"
-    },
-    {
-      "path": "supabase/functions/_shared/crmNormalize.ts",
-      "bytes": 7987,
-      "sha256": "ca821fc36a78996b7e50126a9ce997517bf68ef2bfb798967995893fa33abf43"
     },
     {
       "path": "supabase/functions/_shared/hf-config.ts",
@@ -199,21 +194,6 @@
       "sha256": "93fe23e2675c114e206c98db3a8f25d721a8284be814e2bae84b0456fdceadb7"
     },
     {
-      "path": "supabase/functions/bitrix24-api/index.ts",
-      "bytes": 3069,
-      "sha256": "97368a645eb49d25b3b0ddff7bf69b931c024c35fefb9d42f4bf3c14658d6621"
-    },
-    {
-      "path": "supabase/functions/bitrix24-oauth/index.ts",
-      "bytes": 9874,
-      "sha256": "8d47718bde6f3ee8aab522fbaab653fa5fd3a2d17502b3bd5b66e50023adfa49"
-    },
-    {
-      "path": "supabase/functions/bitrix24-webhook/index.ts",
-      "bytes": 15797,
-      "sha256": "4f87c3c81fa15cf2af08b331ac513ac849505935279a379a52424b5dff50e9e5"
-    },
-    {
       "path": "supabase/functions/browser-agent-run/index.ts",
       "bytes": 12919,
       "sha256": "8e861c2b2f1db0c14a24bb109ac536fe83edb1508604e343763305a2790866a8"
@@ -247,11 +227,6 @@
       "path": "supabase/functions/cost-calculator/index.ts",
       "bytes": 4050,
       "sha256": "e74d13c61392ca950e70c412a7a8f8d6b1b173e782c18dd468009324902394d2"
-    },
-    {
-      "path": "supabase/functions/crm-bitrix-sync/index.ts",
-      "bytes": 7186,
-      "sha256": "f6cabef13ce5cf5029280aba26a6effbb182cdc6c9233dc3d8609f0c6feea26b"
     },
     {
       "path": "supabase/functions/crm-cadence-runner/index.ts",
@@ -829,79 +804,6 @@
       ]
     },
     {
-      "name": "bitrix24-api",
-      "entrypoint": "supabase/functions/bitrix24-api/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "da91bb701194a375224f03a29e25d4c2d7737653b123a2c033bb65171414b3c0",
-      "source_files": [
-        "supabase/functions/_shared/ai-provider.ts",
-        "supabase/functions/_shared/auth.ts",
-        "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/json.ts",
-        "supabase/functions/_shared/mod.ts",
-        "supabase/functions/_shared/otel-edge.ts",
-        "supabase/functions/_shared/rate-limiter-db.ts",
-        "supabase/functions/_shared/rate-limiter.ts",
-        "supabase/functions/_shared/requireEnv.ts",
-        "supabase/functions/_shared/retry.ts",
-        "supabase/functions/_shared/runtimeAlerts.ts",
-        "supabase/functions/_shared/security.ts",
-        "supabase/functions/_shared/validation.ts",
-        "supabase/functions/_shared/webhookSender.ts",
-        "supabase/functions/_shared/webhookSignature.ts",
-        "supabase/functions/bitrix24-api/index.ts"
-      ]
-    },
-    {
-      "name": "bitrix24-oauth",
-      "entrypoint": "supabase/functions/bitrix24-oauth/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "b7f5145e48c235ef184b0537e16c02fc648cbdd1bdb244c1e3dbe1bbd18f4bf9",
-      "source_files": [
-        "supabase/functions/_shared/ai-provider.ts",
-        "supabase/functions/_shared/auth.ts",
-        "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/json.ts",
-        "supabase/functions/_shared/mod.ts",
-        "supabase/functions/_shared/otel-edge.ts",
-        "supabase/functions/_shared/rate-limiter-db.ts",
-        "supabase/functions/_shared/rate-limiter.ts",
-        "supabase/functions/_shared/requireEnv.ts",
-        "supabase/functions/_shared/retry.ts",
-        "supabase/functions/_shared/runtimeAlerts.ts",
-        "supabase/functions/_shared/security.ts",
-        "supabase/functions/_shared/validation.ts",
-        "supabase/functions/_shared/webhookSender.ts",
-        "supabase/functions/_shared/webhookSignature.ts",
-        "supabase/functions/bitrix24-oauth/index.ts"
-      ]
-    },
-    {
-      "name": "bitrix24-webhook",
-      "entrypoint": "supabase/functions/bitrix24-webhook/index.ts",
-      "verify_jwt": false,
-      "source_sha256": "585a5b8cf2f73d267ddae87e7797281f06194bc61dd7641c19df4047df7f581f",
-      "source_files": [
-        "supabase/functions/_shared/ai-provider.ts",
-        "supabase/functions/_shared/auth.ts",
-        "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/crmNormalize.ts",
-        "supabase/functions/_shared/json.ts",
-        "supabase/functions/_shared/mod.ts",
-        "supabase/functions/_shared/otel-edge.ts",
-        "supabase/functions/_shared/rate-limiter-db.ts",
-        "supabase/functions/_shared/rate-limiter.ts",
-        "supabase/functions/_shared/requireEnv.ts",
-        "supabase/functions/_shared/retry.ts",
-        "supabase/functions/_shared/runtimeAlerts.ts",
-        "supabase/functions/_shared/security.ts",
-        "supabase/functions/_shared/validation.ts",
-        "supabase/functions/_shared/webhookSender.ts",
-        "supabase/functions/_shared/webhookSignature.ts",
-        "supabase/functions/bitrix24-webhook/index.ts"
-      ]
-    },
-    {
       "name": "browser-agent-run",
       "entrypoint": "supabase/functions/browser-agent-run/index.ts",
       "verify_jwt": true,
@@ -1068,31 +970,6 @@
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/cost-calculator/index.ts"
-      ]
-    },
-    {
-      "name": "crm-bitrix-sync",
-      "entrypoint": "supabase/functions/crm-bitrix-sync/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "c1d8f61f2bd8cd734c7c59323178d11753c655b56a53f023b245d43437558c87",
-      "source_files": [
-        "supabase/functions/_shared/ai-provider.ts",
-        "supabase/functions/_shared/auth.ts",
-        "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/crmNormalize.ts",
-        "supabase/functions/_shared/json.ts",
-        "supabase/functions/_shared/mod.ts",
-        "supabase/functions/_shared/otel-edge.ts",
-        "supabase/functions/_shared/rate-limiter-db.ts",
-        "supabase/functions/_shared/rate-limiter.ts",
-        "supabase/functions/_shared/requireEnv.ts",
-        "supabase/functions/_shared/retry.ts",
-        "supabase/functions/_shared/runtimeAlerts.ts",
-        "supabase/functions/_shared/security.ts",
-        "supabase/functions/_shared/validation.ts",
-        "supabase/functions/_shared/webhookSender.ts",
-        "supabase/functions/_shared/webhookSignature.ts",
-        "supabase/functions/crm-bitrix-sync/index.ts"
       ]
     },
     {
@@ -2860,5 +2737,5 @@
       ]
     }
   ],
-  "manifest_sha256": "0b080cd1187319191c452a4376a8fd5f3635b60ff049240c26060cb8f8deb78a"
+  "manifest_sha256": "431a90906ce96731694e915abea72b9e55e115d5e62de3c20a156a5b773e9d24"
 }

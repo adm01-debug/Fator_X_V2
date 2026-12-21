@@ -643,7 +643,7 @@ export default function ToolsPage() {
             </h4>
             <div className="space-y-3">
               {[
-                { label: 'Bitrix24_Sync', event: 'Webhook Received', time: '2m ago' },
+                { label: 'WhatsApp_Sync', event: 'Webhook Received', time: '2m ago' },
                 { label: 'Web_Search', event: 'Search Executed', time: '14m ago' },
                 { label: 'Email_Service', event: 'Quota Threshold', time: '1h ago' },
               ].map((ev, i) => (

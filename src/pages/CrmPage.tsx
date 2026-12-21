@@ -39,7 +39,6 @@ import {
   listCompanies,
   ensureDefaultPipeline,
   summarizeDeals,
-  syncFromBitrix24,
   enrichCompanies,
   type DealStatus,
   type CrmDeal,
@@ -107,23 +106,6 @@ export default function CrmPage() {
       }),
   });
 
-  const syncBitrix = useMutation({
-    mutationFn: () => syncFromBitrix24(),
-    onSuccess: (summary) => {
-      const total = Object.values(summary).reduce((acc, s) => acc + s.inserted + s.updated, 0);
-      toast({
-        title: 'Sincronização concluída',
-        description: `${total} registro(s) espelhados do Bitrix24.`,
-      });
-      queryClient.invalidateQueries({ queryKey: ['crm'] });
-    },
-    onError: (error: unknown) =>
-      toast({
-        title: 'Falha na sincronização',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
-  });
 
   const enrich = useMutation({
     mutationFn: () => enrichCompanies(),
@@ -202,21 +184,9 @@ export default function CrmPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Vendas"
-        description="Funil comercial nativo do Nexus — negócios, contatos e empresas espelhados do Bitrix24 e prontos para automação com agentes."
+        description="Funil comercial nativo do Nexus — negócios, contatos e empresas prontos para automação com agentes."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={() => syncBitrix.mutate()}
-              disabled={syncBitrix.isPending}
-              className="gap-2"
-            >
-              <RefreshCw
-                className={cn('h-4 w-4', syncBitrix.isPending && 'animate-spin')}
-                aria-hidden="true"
-              />
-              {syncBitrix.isPending ? 'Sincronizando…' : 'Sincronizar Bitrix24'}
-            </Button>
             <Button
               variant="outline"
               onClick={() => rescore.mutate()}
