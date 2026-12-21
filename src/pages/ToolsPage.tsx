@@ -61,9 +61,6 @@ import { getWorkspaceId } from '@/lib/agentService';
 
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
-import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
-import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
 import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
@@ -679,16 +676,9 @@ export default function ToolsPage() {
             </Badge>
           </div>
           <div className="space-y-6">
-            <AccessControl permission="integrations.write">
-              <Bitrix24Connect />
-            </AccessControl>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Bitrix24WebhookPanel />
               <WhatsAppWebhookPanel />
             </div>
-            <AccessControl permission="integrations.read">
-              <Bitrix24ApiTester />
-            </AccessControl>
           </div>
         </div>
 
