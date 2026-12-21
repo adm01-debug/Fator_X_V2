@@ -6,7 +6,7 @@
  *
  * Pipeline:
  *  1. Receive base64 image (data URL or raw b64) + optional hint
- *  2. Use Lovable AI Gateway (google/gemini-2.5-flash, multimodal)
+ *  2. Use o provedor de IA das edges (DeepSeek Flash, multimodal)
  *     to extract a rich textual description of the image
  *  3. Forward the description to /semantic-search to retrieve
  *     matching chunks/documents from the knowledge base
@@ -21,10 +21,11 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+  AI_CHAT_MODEL,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
 
-const MODELO_VISAO = 'google/gemini-2.5-flash';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -136,7 +137,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: MODELO_VISAO,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'user',
@@ -182,7 +183,7 @@ serve(async (req) => {
     await registrarConsumoLlm(
       admin,
       { caller: 'visual-search', workspaceId: auth.workspaceId, userId: auth.user?.id ?? null },
-      MODELO_VISAO,
+      AI_CHAT_MODEL,
       visionData?.usage,
     );
     const description = String(visionData?.choices?.[0]?.message?.content ?? '').trim();
