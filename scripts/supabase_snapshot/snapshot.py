@@ -894,22 +894,38 @@ DB_SECTIONS: list[Callable] = [
 def introspect_db(previous_db: dict | None) -> tuple[dict[str, Any], dict[str, Any]]:
     db: dict[str, Any] = {}
     stats: dict[str, Any] = {}
-    # prepare_threshold=None: compatível com pooler em transaction mode (sem prepared statements).
-    with psycopg.connect(DB_URL, connect_timeout=30, application_name="supabase-snapshot",
-                         prepare_threshold=None, autocommit=True) as conn:
-        conn.execute("SET default_transaction_read_only = on")
-        conn.execute("SET statement_timeout = '90s'")
-        conn.execute("SET lock_timeout = '5s'")
-        for fn in DB_SECTIONS:
-            data = fn(conn)
-            if getattr(fn, "volatile", False):
-                stats[fn.__name__] = data
-            elif data is None and previous_db and previous_db.get(fn.__name__) is not None:
-                db[fn.__name__] = previous_db[fn.__name__]
-                CARRIED.append(fn.__name__)
-                log(f"{fn.__name__}: reaproveitado da coleta anterior")
-            else:
-                db[fn.__name__] = data
+    try:
+        with psycopg.connect(DB_URL, connect_timeout=30, application_name="supabase-snapshot",
+                             prepare_threshold=None, autocommit=True) as conn:
+            conn.execute("SET default_transaction_read_only = on")
+            conn.execute("SET statement_timeout = '90s'")
+            conn.execute("SET lock_timeout = '5s'")
+            for fn in DB_SECTIONS:
+                data = fn(conn)
+                if getattr(fn, "volatile", False):
+                    stats[fn.__name__] = data
+                elif data is None and previous_db and previous_db.get(fn.__name__) is not None:
+                    db[fn.__name__] = previous_db[fn.__name__]
+                    CARRIED.append(fn.__name__)
+                    log(f"{fn.__name__}: reaproveitado da coleta anterior")
+                else:
+                    db[fn.__name__] = data
+    except psycopg.OperationalError as error:
+        # O runner do GitHub não tem IPv6: se o secret apontar para a conexão direta
+        # (db.<ref>.supabase.co, só AAAA) a conexão cai com "Network is unreachable".
+        message = str(error).splitlines()[0]
+        if "Network is unreachable" in message or "could not translate host name" in message:
+            message += (" — o SUPABASE_DB_URL parece ser a conexão DIRETA (IPv6). "
+                        "Use a string do Session pooler (Supabase > Project Settings > Database > Connection string > Session pooler).")
+        ERRORS.append(f"banco: {message}")
+        log(f"Banco indisponível: {message}")
+        return {}, {}
+    except psycopg.Error as error:
+        # Erro de sessão/permissão: cai no mesmo caminho de "banco indisponível",
+        # mantendo a coleta anterior em vez de derrubar o job inteiro.
+        ERRORS.append(f"banco: {str(error).splitlines()[0]}")
+        log(f"Banco indisponível: {str(error).splitlines()[0]}")
+        return {}, {}
     return db, stats
 
 
