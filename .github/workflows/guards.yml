@@ -149,6 +149,11 @@ jobs:
         run: node scripts/ci/adr006-ratchet.mjs
       - name: Consulta sem limite ratchet
         run: node scripts/ci/unbounded-select-ratchet.mjs
+      # Objeto de backend (tabela, view, RPC, edge) que nenhum modulo alcancavel a
+      # partir de src/App.tsx cita = funcionalidade que o usuario nao alcanca. A
+      # baseline exige tipo e motivo por objeto; o teto de gap_conhecido so cai.
+      - name: Cobertura de UI do backend ratchet
+        run: node scripts/ci/check-ui-coverage.mjs
 
   segredos:
     name: Segredos no bundle e nos artefatos de E2E

@@ -49,6 +49,7 @@ import {
   RATE_LIMITS,
   authenticateRequest,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ A2A Types ═══
 interface AgentCard {
@@ -238,7 +239,7 @@ async function processTask(
 }
 
 // ═══ HTTP Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('a2a-server', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const url = new URL(req.url);
@@ -319,4 +320,4 @@ serve(async (req) => {
     console.error('a2a-server error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

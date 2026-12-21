@@ -154,6 +154,9 @@ export async function deleteRoute(id: string): Promise<void> {
  */
 export const SOURCE_LABELS: Record<string, { label: string; icon: string; color: string }> = {
   bitrix24: { label: 'Bitrix24', icon: 'Building2', color: 'text-nexus-cyan' },
+  crm: { label: 'CRM nativo', icon: 'Zap', color: 'text-nexus-emerald' },
+  email: { label: 'E-mail', icon: 'Mail', color: 'text-nexus-amber' },
+  api: { label: 'API', icon: 'Globe', color: 'text-muted-foreground' },
   whatsapp: { label: 'WhatsApp', icon: 'MessageCircle', color: 'text-nexus-emerald' },
   gmail: { label: 'Gmail', icon: 'Mail', color: 'text-nexus-amber' },
   slack: { label: 'Slack', icon: 'Slack', color: 'text-primary' },

@@ -25,6 +25,18 @@ vi.mock("@/lib/agentService", () => ({
     }),
 }));
 
+// O menu passou a respeitar permissão (D1-R06): aqui o usuário é admin, ver todos os links.
+vi.mock("@/hooks/useRBAC", () => ({
+  useRBAC: () => ({
+    can: () => true,
+    isAdmin: true,
+    role: "workspace_admin",
+    permissions: new Set(),
+    loading: false,
+    error: null,
+  }),
+}));
+
 function renderSidebar(route = "/") {
   return render(
     <MemoryRouter initialEntries={[route]}>

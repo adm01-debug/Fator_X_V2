@@ -1,0 +1,47 @@
+/**
+ * Regras puras das ações novas do DataHub. Ficam fora do `index.ts` para poderem
+ * ser testadas sem rede nem sessão (`guardas.test.ts`).
+ */
+
+/**
+ * Ação `execute_sql` (aba Query): só aceita uma instrução e só de leitura.
+ *
+ * SQL livre contra o banco de outro sistema é o caminho mais curto para estrago:
+ * o DataHub, por decisão do dono, **só espelha** os cadastros. Comentários são
+ * removidos antes da checagem para `SELECT 1 -- nota` não virar falso negativo,
+ * e o `;` no meio é recusado para impedir empilhamento de instruções.
+ */
+export function vereditoDoSql(sqlBruto: string): { ok: boolean; motivo?: string } {
+  const sql = sqlBruto.trim().replace(/;\s*$/, '');
+  if (!sql) return { ok: false, motivo: 'sql é obrigatório' };
+  const semComentario = sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  if (/;/.test(semComentario)) return { ok: false, motivo: 'Envie uma única instrução SQL' };
+  if (!/^\s*(select|with)\b/i.test(semComentario)) {
+    return {
+      ok: false,
+      motivo:
+        'O Query Builder é somente leitura: use SELECT ou WITH. O DataHub espelha os cadastros, não altera a origem.',
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Ação `identity_resolution` (aba Identity): descobre o que o usuário digitou.
+ *
+ * Um CNPJ com máscara tem 14 dígitos e um CPF tem 11 — a contagem é feita só nos
+ * dígitos, senão `12.345.678/0001-95` cairia em "nome".
+ */
+export function tipoDeChave(
+  consulta: string,
+  informado = 'auto',
+): 'cnpj' | 'cpf' | 'email' | 'phone' | 'name' {
+  if (informado === 'cnpj' || informado === 'cpf' || informado === 'email') return informado;
+  if (informado === 'phone' || informado === 'name') return informado;
+  const so = consulta.replace(/[^0-9]/g, '');
+  if (/^\d{14}$/.test(so)) return 'cnpj';
+  if (/^\d{11}$/.test(so)) return 'cpf';
+  if (/@/.test(consulta)) return 'email';
+  if (/^\+?\d{10,15}$/.test(so)) return 'phone';
+  return 'name';
+}

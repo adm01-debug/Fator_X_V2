@@ -16,7 +16,7 @@ import { listApiKeys, createApiKey, revokeApiKey } from '@/services/securityServ
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Key, Plus, Trash2, Loader2, Copy, Shield, ShieldCheck, Lock, Fingerprint, Activity, Terminal } from 'lucide-react';
+import { Key, Plus, Trash2, Loader2, Copy, Shield, ShieldCheck, Lock, Fingerprint, Activity, Terminal, Database } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { toast } from 'sonner';
 import { RedTeamingPanel } from '@/components/security/RedTeamingPanel';
@@ -26,6 +26,8 @@ import { AccessControlPanel } from '@/components/security/AccessControlPanel';
 import { GuardrailsLibrary } from '@/components/security/GuardrailsLibrary';
 import { GuardrailsSimulator } from '@/components/security/GuardrailsSimulator';
 import { OpenclawEventsPanel } from '@/components/security/OpenclawEventsPanel';
+import { DbPosturePanel } from '@/components/security/DbPosturePanel';
+import { RateLimitInsightsPanel } from '@/components/security/RateLimitInsightsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
@@ -232,6 +234,7 @@ export default function SecurityPage() {
           <TabsTrigger value="compliance" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold">Compliance & Auditoria</TabsTrigger>
           <TabsTrigger value="threats" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"><Activity className="h-4 w-4" /> Red Teaming</TabsTrigger>
           <TabsTrigger value="audit" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold">Audit Trail</TabsTrigger>
+          <TabsTrigger value="db-posture" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"><Database className="h-4 w-4" /> Postura do Banco</TabsTrigger>
           <TabsTrigger value="openclaw" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"><Activity className="h-4 w-4" /> OpenClaw</TabsTrigger>
         </TabsList>
 
@@ -266,6 +269,7 @@ export default function SecurityPage() {
           <AccessControlPanel />
           <ApiKeysPanel />
           <AccountLockoutsPanel workspaceId={workspaceId} />
+          <RateLimitInsightsPanel />
           <SessionManagement />
         </TabsContent>
 
@@ -282,6 +286,10 @@ export default function SecurityPage() {
         <TabsContent value="audit" className="animate-in fade-in duration-500 space-y-8">
           <AuditLogSection />
           <SecurityEventsPanel />
+        </TabsContent>
+
+        <TabsContent value="db-posture" className="animate-in fade-in duration-500">
+          <DbPosturePanel />
         </TabsContent>
 
         <TabsContent value="openclaw" className="animate-in fade-in duration-500">

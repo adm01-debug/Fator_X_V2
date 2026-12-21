@@ -25,6 +25,7 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const InputSchema = z.object({
   graph_id: z.string().uuid(),
   input: z.string().min(1).max(20000),
@@ -94,7 +95,7 @@ async function chooseNextNode(
   return candidates.find((c) => c.node.id === cleaned)?.node.id ?? candidates[0].node.id;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -333,4 +334,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

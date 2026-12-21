@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { listPermissions, type Permission } from "@/services/rbacService";
 import { Search, Lock, Loader2 } from "lucide-react";
+import { AgentPermissionsPanel } from "@/components/rbac/AgentPermissionsPanel";
 import { toast } from "sonner";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -61,6 +62,8 @@ export default function PermissionsPage() {
         <strong> read</strong> (leitura), <strong>write</strong> (escrita), <strong>execute</strong> (execução),
         <strong> admin</strong> (administrativo), <strong>destructive</strong> (irreversível).
       </InfoHint>
+
+      <AgentPermissionsPanel />
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

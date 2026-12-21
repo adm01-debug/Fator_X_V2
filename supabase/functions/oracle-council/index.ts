@@ -10,6 +10,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const CouncilBodySchema = z.object({
   query: z.string().trim().min(3).max(10_000),
@@ -45,7 +46,7 @@ function oracleRateLimit(userId: string): boolean {
 
 // Input validation via CouncilBodySchema (Zod) declared no topo do arquivo.
 
-serve(async (req) => {
+serve(handlerComTelemetria('oracle-council', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -231,6 +232,9 @@ serve(async (req) => {
                   model: member.model,
                   success: false,
                   content: 'Erro persistente após failover',
+                // Presentes para o tipo do stage1 ser uniforme (undefined some no JSON).
+                tokens: undefined,
+                cost_usd: undefined,
                 };
               }
             }
@@ -274,6 +278,9 @@ serve(async (req) => {
                   model: members[i].model,
                   success: false,
                   content: `Falha inesperada: ${String((s as PromiseRejectedResult).reason).slice(0, 200)}`,
+                  // Presentes para o tipo do stage1 ser uniforme (undefined some no JSON).
+                  tokens: undefined,
+                  cost_usd: undefined,
                 },
           );
           const successfulResponses = stage1.filter((r) => r.success);
@@ -360,6 +367,8 @@ serve(async (req) => {
           });
           const synthesisResult = await synthesisResponse.json();
           const finalContent = synthesisResult.content || '';
+          const synthCost = synthesisResult.cost_usd ?? 0;
+          const synthTokens = synthesisResult.tokens?.total ?? 0;
 
           await sendUpdate('final', {
             final_response: finalContent,
@@ -373,10 +382,9 @@ serve(async (req) => {
             metrics: {
               total_latency_ms: Date.now() - totalStartTime,
               total_cost_usd:
-                stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) + (synthesisResult.cost_usd || 0),
+                stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) + synthCost,
               total_tokens:
-                stage1.reduce((s, r) => s + (r.tokens?.total || 0), 0) +
-                (synthesisResult.tokens?.total || 0),
+                stage1.reduce((s, r) => s + (r.tokens?.total || 0), 0) + synthTokens,
               models_used: successfulResponses.length,
               models_failed: members.length - successfulResponses.length,
             },
@@ -429,9 +437,16 @@ serve(async (req) => {
           latency_ms: result.latency_ms || 0,
           success: !result.error,
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      } catch (e: any) {
-        return { index: idx, model: member.model, success: false, content: e.message };
+      } catch (e) {
+        return {
+          index: idx,
+          model: member.model,
+          success: false,
+          content: e instanceof Error ? e.message : String(e),
+          // Presentes para o tipo do stage1 ser uniforme (o JSON nao muda: undefined e omitido).
+          tokens: undefined,
+          cost_usd: undefined,
+        };
       }
     });
 
@@ -444,6 +459,8 @@ serve(async (req) => {
             model: members[i].model,
             success: false,
             content: `Falha inesperada: ${String((s as PromiseRejectedResult).reason).slice(0, 200)}`,
+            tokens: undefined,
+            cost_usd: undefined,
           },
     );
     const successfulResponses = stage1.filter((r) => r.success);
@@ -477,7 +494,8 @@ serve(async (req) => {
         metrics: {
           total_latency_ms: Date.now() - totalStartTime,
           total_cost_usd:
-            stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) + (synthesisResult.cost_usd || 0),
+            stage1.reduce((s, r) => s + (r.cost_usd || 0), 0) +
+            (synthesisResult.cost_usd ?? 0),
           models_used: successfulResponses.length,
           models_failed: members.length - successfulResponses.length,
         },
@@ -491,4 +509,4 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-});
+}));
