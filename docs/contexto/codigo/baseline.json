@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7a820b016b0c5e962f3f3869f1a97d18b7ca505d",
+  "commit": "a13ba66560f79f54ef9bd8d49e58138d782e299f",
   "branch": "main",
-  "data_commit": "2026-12-15T22:27:41Z",
+  "data_commit": "2026-12-21T09:56:17-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "a13ba66",
+    "data": "2026-12-21",
+    "assunto": "fix(ci): declara datahub_sync_state no baseline de inquilino (#580)"
+   },
    {
     "sha": "7a820b0",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "9480565",
     "data": "2026-12-13",
     "assunto": "docs(auditoria): corrigir o estado real de 12 pendencias herdadas (#478)"
-   },
-   {
-    "sha": "fca9e0d",
-    "data": "2026-12-13",
-    "assunto": "fix(rbac): propagar erro de consulta em getUserPermissions (#474)"
    }
   ],
-  "arquivos_mudados_7d": 193,
+  "arquivos_mudados_7d": 102,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "7a820b016b0c5e962f3f3869f1a97d18b7ca505d",
+  "sha": "a13ba66560f79f54ef9bd8d49e58138d782e299f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-15 22:33 UTC",
+  "generated_at": "2026-12-21 13:23 UTC",
   "files_total": 2400,
   "code_files": 2116,
   "code_lines": 414492
@@ -217168,10 +217168,19 @@
   }
  },
  "git": {
-  "sha": "7a820b016b0c5e962f3f3869f1a97d18b7ca505d",
+  "sha": "a13ba66560f79f54ef9bd8d49e58138d782e299f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "a13ba66",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ci): declara datahub_sync_state no baseline de inquilino (#580)",
+    "files": [
+     "scripts/ci/policy-tenant-baseline.json"
+    ]
+   },
    {
     "sha": "7a820b0",
     "date": "2026-12-15",
@@ -217556,17 +217565,6 @@
      "src/components/super-cerebro/tabs/SandboxTab.tsx",
      "src/components/workflows/WorkflowScheduler.tsx"
     ]
-   },
-   {
-    "sha": "6cea975",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs(seguranca): registrar que as 88 edges autenticam e remedir o inventario (#472)",
-    "files": [
-     "docs/CHECKLIST-COMPLETO-LOVABLE-vs-CODIGO-REAL.md",
-     "docs/prod-readiness.md",
-     "docs/qa/06-REVALIDACAO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -217627,8 +217625,8 @@
     2
    ],
    [
-    "docs/qa/06-REVALIDACAO.md",
-    2
+    "scripts/ci/policy-tenant-baseline.json",
+    1
    ],
    [
     "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
