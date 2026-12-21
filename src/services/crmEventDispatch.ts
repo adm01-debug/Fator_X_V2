@@ -90,6 +90,9 @@ export async function emitCrmEvent(input: CrmEventInput): Promise<void> {
     const { error } = await supabaseExternal.functions.invoke('crm-event-dispatch', {
       body: { workspace_id, ...input, payload: input.payload ?? {} },
     });
+    // Disparo-e-esqueca deliberado: a falha do despacho e registrada e nunca
+    // pode derrubar a gravacao do registro de negocio que o originou.
+    // GUARD: best-effort por desenho (ver docstring emitCrmEvent).
     if (error) {
       logger.warn('emitCrmEvent failed', { error: error.message, event: input.event_type });
     }
@@ -110,7 +113,8 @@ export async function listCrmEventRoutes(): Promise<CrmRouteRow[]> {
     .select('*')
     .eq('workspace_id', wsId)
     .eq('source', 'crm')
-    .order('event_type', { ascending: true });
+    .order('event_type', { ascending: true })
+    .limit(200);
   if (error) {
     logger.error('listCrmEventRoutes failed', { error: error.message });
     throw error;

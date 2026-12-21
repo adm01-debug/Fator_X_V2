@@ -265,8 +265,8 @@
     },
     {
       "path": "supabase/functions/crm-event-dispatch/index.ts",
-      "bytes": 9397,
-      "sha256": "6aa9009d25b23ca54c145095444b8053aca17dc38dda0a122b14d1c173579119"
+      "bytes": 9624,
+      "sha256": "5fada2837d8389c3ac1e940d1712b5a1f326a410a37268a817aa055ccd43a414"
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -1154,7 +1154,7 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
-      "source_sha256": "9dc82fbaa38f38681928c795c1ac3ce6a03f0a8c56b82c69957e41bc2e860bc5",
+      "source_sha256": "5b4fe1fd80330916659cdfbf801c82a4fbe1f83505d3ce7c84a81c1072e3c12b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2889,5 +2889,5 @@
       ]
     }
   ],
-  "manifest_sha256": "9c266de6140c02af9d330020b8c51c9e8b35789398570f9b53315dc925a2b9e0"
+  "manifest_sha256": "dddff65e925ea3259a07af3332d013cd1c7c41b559b2ce46995a28020be51ff0"
 }

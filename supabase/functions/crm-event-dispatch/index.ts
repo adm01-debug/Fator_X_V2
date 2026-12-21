@@ -31,8 +31,14 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { requireEnv } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
+import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+  requireEnv,
+  z,
+} from '../_shared/mod.ts';
 
 const CrmEventSchema = z.object({
   workspace_id: z.string().uuid(),
@@ -124,6 +130,9 @@ serve(async (req) => {
     }
     actorId = userData.user.id;
   }
+
+  const rate = checkRateLimit(getRateLimitIdentifier(req, actorId), RATE_LIMITS.standard);
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   const client = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
