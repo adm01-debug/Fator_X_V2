@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 91,
-    "source_file_count": 141,
+    "source_file_count": 142,
     "verify_jwt_true": 79,
     "verify_jwt_false": 12
   },
@@ -309,9 +309,14 @@
       "sha256": "1b3ee319d503ba876204423dd5edb19a1974bfeeefb247d690c40c75243cb407"
     },
     {
+      "path": "supabase/functions/datahub-query/guardas.ts",
+      "bytes": 1971,
+      "sha256": "80e7b7e58091f2ccae6c60e2deae02e719ad15d4a2edddec17e5679feed32431"
+    },
+    {
       "path": "supabase/functions/datahub-query/index.ts",
-      "bytes": 56942,
-      "sha256": "c243fc784e093da4066fe48f24e34f6c5acee1bde4bdb99db6c4605db5d33174"
+      "bytes": 73206,
+      "sha256": "89429f6f52a73928f913d288111b0a519b9dfc3caada16728697132884ea4324"
     },
     {
       "path": "supabase/functions/doc-ocr/index.ts",
@@ -1290,7 +1295,7 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "54676e63c3c40f982b1f33216098e21c3077237550ec36483e0146da6c31da7a",
+      "source_sha256": "66f43aa742dd34e85dd96352f178a39ed70f7278582906c6bb9731b6e0e94ef8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1307,6 +1312,7 @@
         "supabase/functions/_shared/validation.ts",
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/datahub-query/guardas.ts",
         "supabase/functions/datahub-query/index.ts"
       ]
     },
@@ -2981,5 +2987,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ee866a359e8d1a5a828b722dbcb97df0e2ade4956ea4bd1c3b2c41755d69f184"
+  "manifest_sha256": "efb7b5327061bc09a40faeb7036c482ee79a3be14232cc88ffee0cbad619836d"
 }

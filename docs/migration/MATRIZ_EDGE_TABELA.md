@@ -33,7 +33,7 @@
 | `crm-event-dispatch` | `agent_routing_config`, `crm_events`, `trace_events`, `workspace_members` |
 | `cron-executor` | `cron_schedule_executions`, `cron_schedules` |
 | `datahub-mcp-server` | — |
-| `datahub-query` | — |
+| `datahub-query` | `datahub_sync_state` |
 | `doc-ocr` | — |
 | `doc-parse` | `audit_events`, `chunks`, `collections`, `document_ingestions`, `documents` |
 | `doc-rechunk` | `audit_events`, `chunks`, `documents`, `workspace_members` |
@@ -142,6 +142,7 @@
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
+| `datahub_sync_state` | `datahub-query` |
 | `document_ingestions` | `doc-parse`, `notebook-podcast-generate` |
 | `documents` | `cerebro-brain`, `doc-parse`, `doc-rechunk`, `global-search`, `rag-embed-backfill`, `rag-ingest`, `semantic-search` |
 | `dr_drills` | `dr-orchestrator` |
