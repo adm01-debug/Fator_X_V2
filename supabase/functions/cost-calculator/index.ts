@@ -14,6 +14,7 @@ import {
   authenticateRequest,
 } from '../_shared/mod.ts';
 import { FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 /**
  * Edge Function to calculate LLM costs based on centralized pricing.
@@ -41,7 +42,7 @@ const DEFAULT_PRICING = {
 
 const USD_TO_BRL = 5.8;
 
-serve(async (req) => {
+serve(handlerComTelemetria('cost-calculator', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
@@ -113,4 +114,4 @@ serve(async (req) => {
     console.error('[cost-calculator] falhou:', err instanceof Error ? err.message : String(err));
     return errorResponse(req, 'Calculo de custo indisponivel', 500);
   }
-});
+}));

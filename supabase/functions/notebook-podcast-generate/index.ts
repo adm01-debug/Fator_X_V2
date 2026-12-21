@@ -40,6 +40,7 @@ import {
   OPENROUTER_API_KEY_ENV,
   OPENROUTER_BASE_URL,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:
 // assim o podcast é marcado como `failed` com motivo claro em vez de ficar `generating`.
@@ -65,7 +66,7 @@ async function sha256(text: string): Promise<string> {
     .join('');
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('notebook-podcast-generate', async (req) => {
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
@@ -340,4 +341,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

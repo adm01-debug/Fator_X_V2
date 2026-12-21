@@ -12,6 +12,7 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { tipoDeChave, vereditoDoSql } from './guardas.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const DatahubBodySchema = z
   .object({
@@ -324,7 +325,7 @@ function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
 
 /* ── Main handler ────────────────────────────────────── */
 
-serve(async (req) => {
+serve(handlerComTelemetria('datahub-query', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -1869,4 +1870,4 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-});
+}));
