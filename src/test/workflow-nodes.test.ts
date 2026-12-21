@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { NODE_TYPES, NODE_CATEGORIES, NODE_DEFAULTS } from '@/components/workflows/nodes';
 
 describe('Workflow Node Types', () => {
-  it('has 18 node types (12 original + 6 automation)', () => {
-    expect(Object.keys(NODE_TYPES).length).toBe(18);
+  it('has 19 node types (12 original + 7 automation/CRM)', () => {
+    expect(Object.keys(NODE_TYPES).length).toBe(19);
   });
 
   it('all node types have defaults', () => {
