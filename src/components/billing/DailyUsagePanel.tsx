@@ -108,7 +108,7 @@ export function DailyUsagePanel() {
             <span>{tokens} tokens</span>
             {pico && (
               <span className="text-foreground">
-                pico: {dia(pico.usage_date)} · US$ {pico.total_cost_usd.toFixed(4)}
+                {`pico: ${dia(pico.usage_date)} — US$ ${pico.total_cost_usd.toFixed(4)}`}
               </span>
             )}
           </div>
