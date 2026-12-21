@@ -14,6 +14,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const CerebroBodySchema = z
   .object({
@@ -62,7 +63,7 @@ function snippet(text: string, max = 180): string {
   return clean.length <= max ? clean : clean.slice(0, max - 1) + '…';
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('cerebro-query', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -324,4 +325,4 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
     console.error('cerebro-query error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

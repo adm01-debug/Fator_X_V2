@@ -10,6 +10,7 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const CouncilBodySchema = z.object({
   query: z.string().trim().min(3).max(10_000),
@@ -45,7 +46,7 @@ function oracleRateLimit(userId: string): boolean {
 
 // Input validation via CouncilBodySchema (Zod) declared no topo do arquivo.
 
-serve(async (req) => {
+serve(handlerComTelemetria('oracle-council', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -491,4 +492,4 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-});
+}));
