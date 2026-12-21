@@ -200,7 +200,7 @@ jobs:
         run: |
           mkdir -p "$SNAPSHOT_DIR"
           if git fetch --quiet --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$CONTEXTO_BRANCH" 2>/dev/null; then
-            if ! ( git archive FETCH_HEAD -- "$SNAPSHOT_DIR" 2>/dev/null | tar -x ); then echo "::warning::branch existe mas sem $SNAPSHOT_DIR — recomeçando do zero"; fi
+            git archive FETCH_HEAD -- "$SNAPSHOT_DIR" 2>/dev/null | tar -x || echo "::warning::branch existe mas sem $SNAPSHOT_DIR — recomeçando do zero"
           else
             echo "Branch $CONTEXTO_BRANCH ainda não existe: primeira coleta."
           fi
