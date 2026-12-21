@@ -26,6 +26,7 @@ import {
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Widget roda em domínio de cliente: CORS aberto, sem cookies/credenciais.
 const WIDGET_CORS: Record<string, string> = {
@@ -100,7 +101,7 @@ function widgetScript(agentId: string, chatUrl: string): string {
 })();`;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('widget-proxy', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: WIDGET_CORS });
 
   const url = new URL(req.url);
@@ -197,4 +198,4 @@ serve(async (req) => {
   }
 
   return json({ error: 'Not found' }, 404);
-});
+}));
