@@ -263,12 +263,20 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
+<<<<<<< HEAD
   it('o App.tsx continua tendo as 153 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
     // 153 = 150 da etapa 119 + `/portal/agente` (porta unica de agentes por cargo)
     // + `/creditos-ia` (carteira do colaborador) e `/settings/creditos-ia`
     // (painel do Coordenador de TI).
     expect(rotas.length).toBe(153);
+=======
+  it('o App.tsx continua tendo as 152 rotas de referencia', () => {
+    // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
+    // 152 = 150 ate a etapa anterior + `/creditos-ia` (carteira do colaborador,
+    // so exige sessao) e `/settings/creditos-ia` (painel do Coordenador de TI).
+    expect(rotas.length).toBe(152);
+>>>>>>> claude/feat-ia-creditos-carteira-261214-2300
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {
