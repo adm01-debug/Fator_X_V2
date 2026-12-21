@@ -14,7 +14,10 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
+<<<<<<< HEAD
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+=======
+>>>>>>> origin/main
 const CodeInterpBodySchema = z
   .object({
     runtime: z.enum(['python', 'node', 'deno']),
