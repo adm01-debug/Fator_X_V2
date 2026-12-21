@@ -12,6 +12,7 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const OAuthActionSchema = z.enum(['authorize', 'callback', 'status']);
 const OAuthQuerySchema = z.object({
@@ -74,7 +75,10 @@ async function verifyState(
   if (!bodyPart || !sigPart) return null;
   try {
     const bodyBytes = b64urlDecode(bodyPart);
-    const givenSig = b64urlDecode(sigPart);
+    // Os `slice()` devolvem Uint8Array<ArrayBuffer> (e nao ArrayBufferLike), que e o
+    // BufferSource exigido pelo crypto.subtle; sem isso o TS recusa o mesmo valor
+    // que o Deno aceita em runtime.
+    const givenSig = b64urlDecode(sigPart).slice();
     const key = await crypto.subtle.importKey(
       'raw',
       new TextEncoder().encode(stateSecret(serviceKey)),
@@ -82,7 +86,7 @@ async function verifyState(
       false,
       ['verify'],
     );
-    const valid = await crypto.subtle.verify('HMAC', key, givenSig, bodyBytes);
+    const valid = await crypto.subtle.verify('HMAC', key, givenSig, bodyBytes.slice());
     if (!valid) return null;
     const parsed = JSON.parse(new TextDecoder().decode(bodyBytes)) as OAuthState;
     if (!parsed?.workspace_id || typeof parsed.exp !== 'number') return null;
@@ -93,7 +97,7 @@ async function verifyState(
   }
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('bitrix24-oauth', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
@@ -130,6 +134,7 @@ serve(async (req) => {
       // workspace_id, nunca encontrava o token e a integracao nunca conectava.
       const auth = await authenticateRequest(req, { requireWorkspace: true });
       if (auth.error) return auth.error;
+      if (!auth.workspaceId) return errorResponse(req, 'Workspace nao identificado', 400);
       // Etapa 020: `state` assinado (HMAC-SHA256) e expirável — o callback só aceita
       // state emitido aqui, o que impede apontar a conexão para outro workspace.
       const state = await signState(
@@ -246,4 +251,4 @@ serve(async (req) => {
     console.error('bitrix24-oauth error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

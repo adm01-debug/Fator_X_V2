@@ -14,6 +14,13 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import {
+  avisoPermitido,
+  carregarNotificacoes,
+  notificarMudanca,
+  observarNotificacoes,
+  type ChaveNotificacao,
+} from '@/lib/notifications/preferencias';
 
 interface Notification {
   id: string;
@@ -23,6 +30,30 @@ interface Notification {
   level: string;
   created_at: string;
   read: boolean;
+}
+
+/**
+ * Lê a matriz de notificações (Settings › Notificações) e mantém em dia.
+ * Sem isso a matriz era gravada e ignorada: o aviso chegava mesmo desligado.
+ */
+function usePreferenciasNotificacao() {
+  const [prefs, setPrefs] = useState<Record<ChaveNotificacao, boolean> | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    carregarNotificacoes().then((v) => {
+      if (vivo) setPrefs(v);
+    });
+    const parar = observarNotificacoes(setPrefs);
+    return () => {
+      vivo = false;
+      parar();
+    };
+  }, []);
+  const permitido = useCallback(
+    (evento: string) => avisoPermitido(evento, prefs),
+    [prefs],
+  );
+  return { prefs, permitido, atualizar: notificarMudanca };
 }
 
 const alertIcons: Record<string, typeof XCircle> = {
@@ -45,6 +76,7 @@ const alertColors: Record<string, string> = {
 };
 
 export function NotificationsDrawer() {
+  const { permitido } = usePreferenciasNotificacao();
   const [open, setOpen] = useState(false);
   const [realtimeNotifs, setRealtimeNotifs] = useState<Notification[]>([]);
   const queryClient = useQueryClient();
@@ -116,7 +148,10 @@ export function NotificationsDrawer() {
           queryClient.invalidateQueries({ queryKey: ['notifications'] });
 
           // Show toast for errors/critical
-          if (row.level === 'error' || row.level === 'critical') {
+          if (
+            (row.level === 'error' || row.level === 'critical') &&
+            permitido('agent.error')
+          ) {
             toast.error(`⚠️ Falha no agente: ${row.event}`, { duration: 5000 });
           }
         },
@@ -126,7 +161,7 @@ export function NotificationsDrawer() {
     return () => {
       supabaseExternal.removeChannel(channel);
     };
-  }, [queryClient]);
+  }, [queryClient, permitido]);
 
   // Subscribe to agent status changes
   useEffect(() => {
@@ -151,6 +186,7 @@ export function NotificationsDrawer() {
               read: false,
             };
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
+            if (!permitido('agent.status')) return;
             if (isPromotion) {
               toast.success(`🚀 "${row.name}" está em ${row.status}!`, { duration: 5000 });
             } else if (isFailure) {
@@ -166,7 +202,7 @@ export function NotificationsDrawer() {
     return () => {
       supabaseExternal.removeChannel(channel);
     };
-  }, []);
+  }, [permitido]);
 
   // Subscribe to evaluation completions
   useEffect(() => {
@@ -191,7 +227,9 @@ export function NotificationsDrawer() {
               read: false,
             };
             setRealtimeNotifs((prev) => [notif, ...prev.slice(0, 49)]);
-            toast.success(`✅ Avaliação "${row.name}" concluída!`, { duration: 5000 });
+            if (permitido('eval.completed')) {
+              toast.success(`✅ Avaliação "${row.name}" concluída!`, { duration: 5000 });
+            }
           }
         },
       )
@@ -218,7 +256,7 @@ export function NotificationsDrawer() {
     return () => {
       supabaseExternal.removeChannel(channel);
     };
-  }, []);
+  }, [permitido]);
 
   // Zustand store notifications
   const storeNotifs = useNotificationStore((s) => s.notifications);

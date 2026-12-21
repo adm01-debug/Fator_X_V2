@@ -46,6 +46,7 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { upsertFromBitrix, logSyncActivity } from '../_shared/crmNormalize.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const Bitrix24PayloadSchema = z
   .object({
     event: z.string().max(120).optional(),
@@ -62,6 +63,8 @@ function getServiceClient() {
   const key = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
   return createClient(url, key);
 }
+
+type ServiceClient = ReturnType<typeof getServiceClient>;
 
 // ─── Form-urlencoded parser with nested keys (data[FIELDS][ID]) ───
 function parseFormBody(body: string): Record<string, unknown> {
@@ -104,7 +107,7 @@ async function validateSignature(
 
 // ─── Resolve workspace from auth.domain or fall back to default ───
 async function resolveWorkspace(
-  client: ReturnType<typeof createClient>,
+  client: ServiceClient,
   domain?: string,
 ): Promise<string | null> {
   if (!domain) return null;
@@ -131,7 +134,7 @@ async function resolveWorkspace(
 
 // ─── Find routing target ───
 async function findAgentRoute(
-  client: ReturnType<typeof createClient>,
+  client: ServiceClient,
   workspaceId: string,
   eventType: string,
 ): Promise<string | null> {
@@ -168,17 +171,17 @@ interface AuditRow {
   processed_at: string;
 }
 
-async function writeAudit(client: ReturnType<typeof createClient>, row: AuditRow): Promise<void> {
+async function writeAudit(client: ServiceClient, row: AuditRow): Promise<void> {
   const { error } = await client
     .from('bitrix24_webhook_events')
-    .insert(row as Record<string, unknown>);
+    .insert({ ...row });
   if (error) {
     console.error('Audit write failed:', error.message);
   }
 }
 
 // ─── Main handler ───
-serve(async (req) => {
+serve(handlerComTelemetria('bitrix24-webhook', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -196,7 +199,7 @@ serve(async (req) => {
 
   const traceId = generateTraceId();
   const startTime = Date.now();
-  let client: ReturnType<typeof createClient>;
+  let client: ServiceClient;
   try {
     client = getServiceClient();
   } catch (err) {
@@ -437,4 +440,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     },
   );
-});
+}));

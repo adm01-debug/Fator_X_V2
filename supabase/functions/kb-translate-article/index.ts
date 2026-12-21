@@ -12,6 +12,10 @@ import {
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
+<<<<<<< HEAD
+=======
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+>>>>>>> 752b8657c
 const InputSchema = z.object({
   article_id: z.string().uuid(),
   target_language: z.string().min(2).max(10),
@@ -24,7 +28,7 @@ async function sha256(s: string): Promise<string> {
     .join('');
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -174,4 +178,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

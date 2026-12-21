@@ -10,10 +10,21 @@ import {
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { z } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MockupBodySchema = z
   .object({
     action: z.string().min(1).max(80),
+    // Declarados aqui para o handler nao receber `unknown` do `.passthrough()` e
+    // passar lixo para o `atob()`. Todos opcionais: a obrigatoriedade e por acao.
+    product_image_base64: z.string().optional(),
+    logo_base64: z.string().optional(),
+    background_prompt: z.string().optional(),
+    product_name: z.string().optional(),
+    image_base64: z.string().optional(),
+    mask_base64: z.string().optional(),
+    prompt: z.string().optional(),
+    scale: z.unknown().optional(),
   })
   .passthrough();
 
@@ -41,7 +52,7 @@ const _SPACES = {
 
 const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
 
-serve(async (req) => {
+serve(handlerComTelemetria('product-mockup', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Helper local: as 19 chamadas abaixo usam (data, status) e o jsonResponse
@@ -78,7 +89,7 @@ serve(async (req) => {
         400,
       );
     }
-    const body = parsedBody.data as Record<string, unknown> & { action: string };
+    const body = parsedBody.data;
     const { action } = body;
 
     // ═══ ACTION: generate_mockup — Full product mockup pipeline (#51) ═══
@@ -301,4 +312,4 @@ serve(async (req) => {
     console.error('product-mockup error:', error);
     return jsonResponse({ error: 'Internal server error' }, 500);
   }
-});
+}));
