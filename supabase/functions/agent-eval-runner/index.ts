@@ -16,6 +16,7 @@ import {
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   FALLBACK_PRICE_PER_1M,
   aiCostUsd,
   aiModel,
@@ -50,7 +51,7 @@ function timeoutMessage(e: unknown, what: string, ms: number): unknown {
   return e;
 }
 
-async function callAgent(systemPrompt: string, userInput: string, model: string, apiKey: string) {
+async function callAgent(systemPrompt: string, userInput: string, apiKey: string) {
   const t0 = Date.now();
   const onError = (e: unknown) => {
     throw timeoutMessage(e, 'Agente', AGENT_TIMEOUT_MS);
@@ -60,7 +61,7 @@ async function callAgent(systemPrompt: string, userInput: string, model: string,
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: aiModel(model),
+      ...AI_CHAT_DEFAULTS,
       messages: [
         ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
         { role: 'user', content: userInput },
@@ -103,7 +104,7 @@ Use score >= 0.7 para passed=true.`;
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: aiModel('google/gemini-2.5-flash-lite'),
+      ...AI_CHAT_DEFAULTS,
       messages: [{ role: 'user', content: judgePrompt }],
     }),
   }).catch(onError);
@@ -127,8 +128,8 @@ Use score >= 0.7 para passed=true.`;
 }
 
 function estimateCost(model: string, tokensIn: number, tokensOut: number): number {
-  // Etapa 123: preço conhecido vem da tabela única de `_shared/ai-provider.ts`. Passa o id
-  // ORIGINAL, não `aiModel(model)` — normalizar antes converteria gemini/gpt-5 em deepseek.
+  // Etapa 123: preço conhecido vem da tabela única de `_shared/ai-provider.ts`. `model`
+  // é o que rodou de fato (gravado na run), não o que o agente tem salvo.
   const cost = aiCostUsd(model, tokensIn, tokensOut);
   if (cost !== null) return cost;
   const [inP, outP] = FALLBACK_PRICE_PER_1M;
@@ -227,7 +228,7 @@ Deno.serve(async (req) => {
     }
 
     const items = (dataset.items as EvalItem[]) ?? [];
-    const model = agent.model || 'google/gemini-2.5-flash';
+    const model = aiModel(agent.model);
     const systemPrompt = ((agent.config as Record<string, unknown>)?.system_prompt as string) ?? '';
 
     const { data: run, error: runErr } = await admin
@@ -257,7 +258,7 @@ Deno.serve(async (req) => {
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         try {
-          const agentResp = await callAgent(systemPrompt, item.input, model, apiKey);
+          const agentResp = await callAgent(systemPrompt, item.input, apiKey);
           const cost = estimateCost(model, agentResp.tokens_in, agentResp.tokens_out);
           const judge = await judgeResult(
             item.expected_output,
