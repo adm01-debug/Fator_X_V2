@@ -60,4 +60,19 @@ describe('DataHub nao grava dado de outro sistema', () => {
     // mesmo que a UI mostra e que o edge devolve, por isso vive aqui.
     expect(DATAHUB_DELETE_MESSAGE).toContain('não exclui registros');
   });
+
+  it('o edge recusa delete_record para qualquer entidade, com o mesmo texto da UI', () => {
+    const fonte = readFileSync(
+      join('supabase/functions/datahub-query/index.ts'),
+      'utf8',
+    );
+    const bloco = fonte.slice(
+      fonte.indexOf("if (action === 'delete_record')"),
+      fonte.indexOf("// ═══ ACTION: summarize_conversation"),
+    );
+    expect(bloco).toContain('403');
+    expect(bloco).toContain(DATAHUB_DELETE_MESSAGE);
+    expect(bloco).not.toContain('.delete()');
+    expect(bloco).not.toContain("getExternalClient");
+  });
 });
