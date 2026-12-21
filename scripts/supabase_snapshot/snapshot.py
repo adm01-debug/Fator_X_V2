@@ -917,13 +917,13 @@ def introspect_db(previous_db: dict | None) -> tuple[dict[str, Any], dict[str, A
         if "Network is unreachable" in message or "could not translate host name" in message:
             message += (" — o SUPABASE_DB_URL parece ser a conexão DIRETA (IPv6). "
                         "Use a string do Session pooler (Supabase > Project Settings > Database > Connection string > Session pooler).")
-        ERRORS.append(f"banco: {message}")
+        ERRORS.append({"section": "banco", "error": message[:500]})
         log(f"Banco indisponível: {message}")
         return {}, {}
     except psycopg.Error as error:
         # Erro de sessão/permissão: cai no mesmo caminho de "banco indisponível",
         # mantendo a coleta anterior em vez de derrubar o job inteiro.
-        ERRORS.append(f"banco: {str(error).splitlines()[0]}")
+        ERRORS.append({"section": "banco", "error": str(error).splitlines()[0][:500]})
         log(f"Banco indisponível: {str(error).splitlines()[0]}")
         return {}, {}
     return db, stats
@@ -1742,8 +1742,20 @@ def main() -> int:
 
     db, stats = introspect_db((previous or {}).get("db"))
     if all(v is None for v in db.values()):
-        log("Banco inteiro indisponível — nada será sobrescrito.")
-        return 1
+        # Sem banco o snapshot estrutural não pode ser recalculado; as seções
+        # independentes (API, functions, edge-functions) continuam sendo
+        # publicadas e a coleta anterior fica intacta.
+        if previous:
+            db = previous.get("db") or {}
+            CARRIED.extend(k for k in db if k not in CARRIED)
+            log("Banco inteiro indisponível — mantendo a coleta anterior das seções de banco.")
+        else:
+            log("Banco indisponível e sem coleta anterior — publicando apenas as seções sem banco.")
+        if not any(e.get("section") == "banco" for e in ERRORS):
+            ERRORS.append({"section": "banco", "error": "banco indisponível"})
+        if not (OUT / "snapshot.json").exists():
+            log("Nada a publicar — banco indisponível na primeira coleta.")
+            return 1
 
     caller_sources = build_function_callers(db)
     api_, api_stats = introspect_api((previous or {}).get("api"))
