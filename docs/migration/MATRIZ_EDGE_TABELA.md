@@ -30,6 +30,7 @@
 | `crm-bitrix-sync` | `crm_activities` |
 | `crm-cadence-runner` | `crm_activities`, `crm_cadence_enrollments`, `crm_cadence_runs`, `crm_cadence_steps`, `crm_cadences`, `crm_companies`, `crm_contacts`, `crm_deals`, `slack_channel_routes` |
 | `crm-enrich` | `crm_activities`, `crm_companies`, `crm_contacts` |
+| `crm-event-dispatch` | `agent_routing_config`, `crm_events`, `trace_events`, `workspace_members` |
 | `cron-executor` | `cron_schedule_executions`, `cron_schedules` |
 | `datahub-mcp-server` | — |
 | `datahub-query` | — |
@@ -112,7 +113,7 @@
 | `agent_graphs` | `graph-execute` |
 | `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
 | `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
-| `agent_routing_config` | `bitrix24-webhook`, `whatsapp-webhook` |
+| `agent_routing_config` | `bitrix24-webhook`, `crm-event-dispatch`, `whatsapp-webhook` |
 | `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
 | `agent_usage` | `llm-gateway` |
 | `agent_workflow_runs` | `agent-workflow-runner` |
@@ -137,6 +138,7 @@
 | `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
 | `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
 | `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner` |
+| `crm_events` | `crm-event-dispatch` |
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
@@ -187,7 +189,7 @@
 | `task_queues` | `queue-worker` |
 | `test_cases` | `eval-judge`, `test-runner` |
 | `tool_integrations` | `cerebro-brain` |
-| `trace_events` | `bitrix24-webhook`, `llm-gateway`, `whatsapp-webhook` |
+| `trace_events` | `bitrix24-webhook`, `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
 | `traces` | `lgpd-manager` |
 | `usage_records` | `llm-gateway` |
 | `voice_sessions` | `voice-session`, `voice-synthesize`, `voice-transcribe` |
@@ -197,6 +199,6 @@
 | `workflow_runs` | `workflow-engine-v2` |
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
-| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
+| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
 | `workspace_secrets` | `bitrix24-oauth`, `bitrix24-webhook`, `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |

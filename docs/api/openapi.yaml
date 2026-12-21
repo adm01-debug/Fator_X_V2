@@ -227,6 +227,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /crm-event-dispatch:
+    post:
+      summary: Crm Event Dispatch
+      description: Execution of the crm-event-dispatch agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /cron-executor:
     post:
       summary: Cron Executor

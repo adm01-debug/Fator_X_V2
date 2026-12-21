@@ -7,9 +7,9 @@
     "sha256": "e54e2e883f527ca89a89fc77fb41b64292c4e69819a9c420ab31b49a2cc1cef6"
   },
   "summary": {
-    "function_count": 90,
-    "source_file_count": 140,
-    "verify_jwt_true": 78,
+    "function_count": 91,
+    "source_file_count": 141,
+    "verify_jwt_true": 79,
     "verify_jwt_false": 12
   },
   "source_files": [
@@ -292,6 +292,11 @@
       "path": "supabase/functions/crm-enrich/index.ts",
       "bytes": 13902,
       "sha256": "68a45e0fb5cafa721465e4036407a1f007b3b3c232c257a2b0fcc4af063993bf"
+    },
+    {
+      "path": "supabase/functions/crm-event-dispatch/index.ts",
+      "bytes": 9624,
+      "sha256": "5fada2837d8389c3ac1e940d1712b5a1f326a410a37268a817aa055ccd43a414"
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -1204,6 +1209,30 @@
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/crm-enrich/index.ts"
+      ]
+    },
+    {
+      "name": "crm-event-dispatch",
+      "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
+      "verify_jwt": true,
+      "source_sha256": "dd0789b139bde8ac4881c41c31ebf4d6f6d75b79b2491dd6e75c29bcc2dfbecb",
+      "source_files": [
+        "supabase/functions/_shared/ai-provider.ts",
+        "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/json.ts",
+        "supabase/functions/_shared/mod.ts",
+        "supabase/functions/_shared/otel-edge.ts",
+        "supabase/functions/_shared/rate-limiter-db.ts",
+        "supabase/functions/_shared/rate-limiter.ts",
+        "supabase/functions/_shared/requireEnv.ts",
+        "supabase/functions/_shared/retry.ts",
+        "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/security.ts",
+        "supabase/functions/_shared/validation.ts",
+        "supabase/functions/_shared/webhookSender.ts",
+        "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/crm-event-dispatch/index.ts"
       ]
     },
     {
@@ -2952,5 +2981,5 @@
       ]
     }
   ],
-  "manifest_sha256": "f7dee6c83a3c9eff9004f9590f14e0520b7cfcc6205adc79431ee19dee0e49cd"
+  "manifest_sha256": "b42a073e0a042a47da0f2b7dce365bda2819b454bfaf4a18590b82951703209a"
 }
