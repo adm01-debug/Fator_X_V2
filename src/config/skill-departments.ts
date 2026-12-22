@@ -130,7 +130,6 @@ export const DEPARTMENT_META: Record<SkillDepartment, DepartmentMeta> = {
       'inbound',
       'sdr',
       'closer',
-      'bitrix',
       'hubspot',
       'salesforce',
       'pipedrive',
