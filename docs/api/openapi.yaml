@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Nexus Agents Studio API
-  description: API documentation for the 91 Edge Functions of the Nexus platform.
+  description: API documentation for the 87 Edge Functions of the Nexus platform.
   version: 1.0.0
 servers:
   - url: https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1
@@ -84,39 +84,6 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
-  /bitrix24-api:
-    post:
-      summary: Bitrix24 Api
-      description: Execution of the bitrix24-api agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /bitrix24-oauth:
-    post:
-      summary: Bitrix24 Oauth
-      description: Execution of the bitrix24-oauth agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /bitrix24-webhook:
-    post:
-      summary: Bitrix24 Webhook
-      description: Execution of the bitrix24-webhook agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
   /browser-agent-run:
     post:
       summary: Browser Agent Run
@@ -187,17 +154,6 @@ paths:
     post:
       summary: Cost Calculator
       description: Execution of the cost-calculator agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /crm-bitrix-sync:
-    post:
-      summary: Crm Bitrix Sync
-      description: Execution of the crm-bitrix-sync agentic component.
       responses:
         '200':
           description: Successful execution
