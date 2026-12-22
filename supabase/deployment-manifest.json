@@ -315,8 +315,8 @@
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
-      "bytes": 72645,
-      "sha256": "33b1bdccdc6e6b834f6450e4351a01036204ff2b679d5dc70122838b663273b0"
+      "bytes": 72538,
+      "sha256": "28a3c2b58b0397e3e2812b364ddce12b30dbecfe7a21d217e3e1bb9f0081fc94"
     },
     {
       "path": "supabase/functions/doc-ocr/index.ts",
@@ -1316,12 +1316,11 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "e591a9a58fcd81e46208d36b225709dab35c860cc9937d22cb569dd78f6dd224",
+      "source_sha256": "418f653a234d273b0b91fbf54248af4b8638b05afba9bf0cf6e2858386776070",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -3073,5 +3072,5 @@
       ]
     }
   ],
-  "manifest_sha256": "8e1a83d79281d8c08834eedd4241a012397652e12cfffdabe26b202062efcc3a"
+  "manifest_sha256": "7aff1968fe93cb10f2b684ea790af4538e9652e4495243eb56cc857d61027af5"
 }
