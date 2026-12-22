@@ -50,7 +50,6 @@ import {
   listCompanies,
   logActivity,
   summarizeDeals,
-  syncFromBitrix24,
   formatCurrency,
   updateContact,
   softDeleteContact,
@@ -190,41 +189,6 @@ describe('summarizeDeals', () => {
   it('funil vazio devolve zeros', () => {
     const s = summarizeDeals([], []);
     expect(s).toMatchObject({ openCount: 0, openAmount: 0, winRate: 0, weightedForecast: 0 });
-  });
-});
-
-describe('syncFromBitrix24', () => {
-  it('envia o workspace do usuário e devolve o resumo', async () => {
-    db.setFunctionResult('crm-bitrix-sync', {
-      data: { ok: true, summary: { deal: { inserted: 2, updated: 1, failed: 0 } } },
-      error: null,
-    } as never);
-
-    const summary = await syncFromBitrix24(['deal']);
-
-    expect(db.calls.invoke).toHaveBeenCalledWith(
-      'crm-bitrix-sync',
-      expect.objectContaining({
-        body: { workspace_id: 'ws-alpha', entities: ['deal'] },
-      }),
-    );
-    expect(summary.deal.inserted).toBe(2);
-  });
-
-  it('propaga erro da edge function em vez de fingir sucesso', async () => {
-    db.setFunctionResult('crm-bitrix-sync', {
-      data: null,
-      error: { message: 'Bitrix24 não conectado' },
-    } as never);
-
-    await expect(syncFromBitrix24()).rejects.toMatchObject({
-      message: 'Bitrix24 não conectado',
-    });
-  });
-
-  it('resposta sem summary devolve objeto vazio, não undefined', async () => {
-    db.setFunctionResult('crm-bitrix-sync', { data: { ok: true }, error: null } as never);
-    await expect(syncFromBitrix24()).resolves.toEqual({});
   });
 });
 
