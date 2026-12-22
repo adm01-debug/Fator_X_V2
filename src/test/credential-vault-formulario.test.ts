@@ -10,30 +10,30 @@ import {
 } from '@/lib/vault/formularioCredencial';
 import { CREDENTIAL_TEMPLATES } from '@/services/presets/credentialPresets';
 
-const tpl = CREDENTIAL_TEMPLATES.bitrix24;
+const tpl = CREDENTIAL_TEMPLATES.whatsapp_evolution;
 
 describe('formulário do Credential Vault', () => {
   it('rascunho nasce com um campo por item do template, vazio', () => {
     const r = rascunhoVazio(tpl);
     expect(Object.keys(r.values).sort()).toEqual([...tpl.fields].sort());
-    expect(r.credential_type).toBe('oauth2');
-    expect(r.service_name).toBe('bitrix24');
+    expect(r.credential_type).toBe('api_key');
+    expect(r.service_name).toBe('whatsapp');
   });
 
   it('recusa gravar sem nome, sem serviço ou sem nenhum campo', () => {
     const r = { ...rascunhoVazio(tpl), name: ' ', service_name: '' };
     const erros = validarRascunho(r);
     expect(erros).toContain('Informe um nome para a credencial.');
-    expect(erros).toContain('Informe o serviço (ex.: bitrix24).');
+    expect(erros).toContain('Informe o serviço (um dos templates acima).');
     expect(erros).toContain('Preencha ao menos um campo da credencial.');
   });
 
   it('aceita quando ao menos um segredo é preenchido e converte no payload', () => {
     const r = { ...rascunhoVazio(tpl), rotation_interval_days: '30' };
-    r.values.client_id = '  abc  ';
+    r.values.api_key = '  abc  ';
     expect(validarRascunho(r)).toEqual([]);
     const p = paraCriacao(r);
-    expect(p.data).toEqual({ client_id: 'abc' });
+    expect(p.data).toEqual({ api_key: 'abc' });
     expect(p.rotation_interval_days).toBe(30);
     expect(p.name).toBe(tpl.label);
   });
@@ -48,16 +48,16 @@ describe('formulário do Credential Vault', () => {
 
   it('data aceita vira ISO', () => {
     const r = { ...rascunhoVazio(tpl), expires_at: '2027-01-31' };
-    r.values.client_id = 'x';
+    r.values.api_key = 'x';
     expect(paraCriacao(r).expires_at).toBe(new Date('2027-01-31').toISOString());
   });
 
   it('marca como secreto só o que é segredo', () => {
     const campos = camposDoTemplate(tpl.fields);
     const porChave = Object.fromEntries(campos.map((c) => [c.chave, c.secreto]));
-    expect(porChave.client_secret).toBe(true);
-    expect(porChave.access_token).toBe(true);
-    expect(porChave.domain).toBe(false);
+    expect(porChave.api_key).toBe(true);
+    expect(porChave.instance_name).toBe(false);
+    expect(porChave.server_url).toBe(false);
   });
 
   it('não deixa rotacionar revogada nem revogar de novo', () => {
@@ -70,8 +70,8 @@ describe('formulário do Credential Vault', () => {
 
   it('não perde campo já preenchido ao limpar espaços', () => {
     const r = rascunhoVazio(tpl);
-    r.values.client_id = 'id';
-    r.values.client_secret = 'seg';
-    expect(Object.keys(dadosCredencial(r))).toEqual(['client_id', 'client_secret']);
+    r.values.api_key = 'id';
+    r.values.server_url = 'seg';
+    expect(Object.keys(dadosCredencial(r))).toEqual(['api_key', 'server_url']);
   });
 });
