@@ -74,9 +74,9 @@ export default defineConfig(({ mode }) => ({
       // nao capturar o subpath `lucide-react/icons/<arquivo>` que o shim consome.
       { find: /^lucide-react$/, replacement: path.resolve(__dirname, './src/shims/lucide.ts') },
       { find: '@', replacement: path.resolve(__dirname, './src') },
-      react: path.resolve(__dirname, 'node_modules/react'),
-      'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
-    },
+      { find: 'react', replacement: path.resolve(__dirname, 'node_modules/react') },
+      { find: 'react-dom', replacement: path.resolve(__dirname, 'node_modules/react-dom') },
+    ],
     dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
   },
   build: {

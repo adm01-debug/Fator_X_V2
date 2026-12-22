@@ -1,7 +1,7 @@
-// Shim gerado por scripts/gen-lucide-shim.py — NÃO editar à mão.
-// O barrel do lucide-react 1.x faz `import * as index from './icons/index.mjs'`
-// e reexporta `icons`, o que arrasta os ~1600 ícones para o bundle. Este módulo
-// reexporta apenas os ícones efetivamente usados em src/.
+// GERADO por scripts/gen-lucide-shim.mjs — NAO editar a mao.
+// O barrel do lucide-react 1.x faz `import * as index from "./icons/index.mjs"`
+// e reexporta `icons`, arrastando ~1600 icones para o bundle. Este modulo
+// reexporta apenas os icones usados em src/.
 export type { LucideIcon, LucideProps } from "lucide-react";
 
 export { default as Activity } from "lucide-react/icons/activity";
