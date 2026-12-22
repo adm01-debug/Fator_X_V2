@@ -43,6 +43,7 @@ import {
   stripUnsafe,
 } from './lib.ts';
 import { getRawFile, getTree, ghGet, resolveMode, searchRepos, type GhRepo } from './github.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 installRuntimeAlerts();
 
@@ -113,7 +114,7 @@ interface CandidateRow {
   rejection_reasons: string[];
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(handlerComTelemetria('skill-harvester', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -535,7 +536,7 @@ Deno.serve(async (req: Request) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-});
+}));
 
 function deriveName(path: string, repoFullName: string): string {
   const parts = path.split('/').filter(Boolean);

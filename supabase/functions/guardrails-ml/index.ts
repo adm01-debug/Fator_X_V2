@@ -24,6 +24,7 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const GuardrailInput = z.object({
@@ -149,7 +150,7 @@ function detectSecrets(text: string): LayerResult {
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('guardrails-ml', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -192,4 +193,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));

@@ -38,7 +38,7 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     estimated_minutes: 5,
     nodes: [
       { id: 'n1', type: 'trigger', position: { x: 50, y: 100 }, data: { type: 'trigger', label: 'Webhook Lead', description: 'Recebe POST com dados do lead' } },
-      { id: 'n2', type: 'tool', position: { x: 280, y: 100 }, data: { type: 'tool', label: 'Buscar no CRM', description: 'Consulta histórico no CRM nativo' } },
+      { id: 'n2', type: 'tool', position: { x: 280, y: 100 }, data: { type: 'tool', label: 'Buscar no CRM', description: 'Consulta histórico no Bitrix24' } },
       { id: 'n3', type: 'agent', position: { x: 510, y: 100 }, data: { type: 'agent', label: 'Classificar Prioridade', description: 'LLM classifica em hot/warm/cold' } },
       { id: 'n4', type: 'condition', position: { x: 740, y: 100 }, data: { type: 'condition', label: 'Hot lead?', description: 'Branch por prioridade' } },
       { id: 'n5', type: 'action', position: { x: 970, y: 30 }, data: { type: 'action', label: 'Atribuir Vendedor', description: 'Cria deal e atribui imediatamente' } },

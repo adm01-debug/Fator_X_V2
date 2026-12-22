@@ -1,7 +1,11 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { AI_API_KEY_ENV } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -10,6 +14,7 @@ import {
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const BodySchema = z.object({
   goal: z.string().min(3).max(2000),
   start_url: z.string().url(),
@@ -173,11 +178,11 @@ Regras de Ouro:
     },
   ];
 
-  const resp = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+  const resp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'google/gemini-2.5-flash', // Use o modelo flash mais recente para melhor custo-benefício e visão
+      ...AI_CHAT_DEFAULTS,
       messages: [
         { role: 'system', content: systemPrompt },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -200,7 +205,7 @@ Regras de Ouro:
   return JSON.parse(tc.function.arguments);
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -366,4 +371,4 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

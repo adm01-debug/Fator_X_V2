@@ -24,6 +24,7 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const NLPInput = z.object({
@@ -161,7 +162,7 @@ function analyzeSentiment(text: string): { label: 'urgent' | 'negative' | 'posit
 }
 
 // ═══ Server ═══
-serve(async (req) => {
+serve(handlerComTelemetria('nlp-pipeline', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const startTime = Date.now();
 
@@ -234,4 +235,4 @@ serve(async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-});
+}));

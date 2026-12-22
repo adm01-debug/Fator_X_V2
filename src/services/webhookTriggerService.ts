@@ -340,6 +340,14 @@ export const WEBHOOK_TEMPLATES: Record<
     transform_script:
       'deal_id = data.entity_id\ntitle = data.payload.title\nstage = data.payload.stage_id\namount = data.payload.amount\nevent_type = data.event_type',
   },
+  bitrix24_deal: {
+    name: 'Bitrix24 — Novo Deal',
+    description: 'Recebe notificações quando um deal é criado/atualizado no Bitrix24',
+    methods: ['POST'],
+    auth_type: 'hmac_sha256',
+    transform_script:
+      'deal_id = data.FIELDS.ID\ntitle = data.FIELDS.TITLE\nstage = data.FIELDS.STAGE_ID\namount = data.FIELDS.OPPORTUNITY',
+  },
   whatsapp_message: {
     name: 'WhatsApp — Mensagem Recebida',
     description: 'Recebe mensagens do WhatsApp via API Evolution/Z-API',

@@ -26,6 +26,7 @@ import {
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const InputSchema = z.object({
   query: z.string().min(2).max(2000),
   knowledge_base_id: z.string().uuid().nullish(),
@@ -60,7 +61,7 @@ function cacheKey(q: string, kb: string | null, k: number) {
   return `${kb ?? '*'}::${k}::${q.toLowerCase().trim()}`;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('semantic-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -260,4 +261,4 @@ serve(async (req) => {
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
-});
+}));

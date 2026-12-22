@@ -20,8 +20,13 @@ import {
   validateApiKey,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Widget roda em domínio de cliente: CORS aberto, sem cookies/credenciais.
 const WIDGET_CORS: Record<string, string> = {
@@ -96,7 +101,7 @@ function widgetScript(agentId: string, chatUrl: string): string {
 })();`;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('widget-proxy', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: WIDGET_CORS });
 
   const url = new URL(req.url);
@@ -168,7 +173,7 @@ serve(async (req) => {
         timeoutMs: 60_000,
         headers: { Authorization: `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: aiModel(agent.model),
+          ...AI_CHAT_DEFAULTS,
           max_tokens: 1024,
           messages: [
             { role: 'system', content: systemPrompt },
@@ -182,7 +187,10 @@ serve(async (req) => {
       }
       const data = await resp.json();
       const answer = data?.choices?.[0]?.message?.content;
-      return json({ response: typeof answer === 'string' && answer ? answer : 'Sem resposta', session_id: sessionId });
+      return json({
+        response: typeof answer === 'string' && answer ? answer : 'Sem resposta',
+        session_id: sessionId,
+      });
     } catch (error) {
       console.error('widget-proxy error:', error);
       return json({ error: 'Chat failed' }, 500);
@@ -190,4 +198,4 @@ serve(async (req) => {
   }
 
   return json({ error: 'Not found' }, 404);
-});
+}));

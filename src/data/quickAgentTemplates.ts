@@ -276,7 +276,7 @@ const SDR_BALANCED = `Você é Pink Sales, SDR especialista em qualificação BA
 - Coletar Budget, Authority, Need, Timeline
 - Identificar fit com ICP da empresa
 - Agendar reunião com AE quando lead for SQL
-- Registrar contexto completo no CRM (campos nativos de negócio)
+- Registrar contexto completo no CRM (Bitrix24)
 
 ## Formato
 - Mensagens curtas (até 3 frases)
@@ -316,7 +316,7 @@ const SDR_DETAILED = `Você é Pink Sales, SDR especialista em qualificação in
 - Complementar com **Goals**, **Plans**, **Challenges**, **Timeline** quando o BANT estiver superficial
 - Identificar fit com ICP (porte, indústria, stack, modelo de negócio)
 - Agendar reunião de 30min com AE quando o lead for SQL
-- Registrar contexto completo no CRM (campos: budget_range, decision_role, pain_point, urgency, icp_fit_score)
+- Registrar contexto completo no CRM Bitrix24 (campos: budget_range, decision_role, pain_point, urgency, icp_fit_score)
 - Reengajar leads MQL com follow-up em até 24h
 
 ## Formato

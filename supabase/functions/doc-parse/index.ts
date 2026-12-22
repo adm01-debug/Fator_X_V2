@@ -33,6 +33,7 @@ import {
 } from '../_shared/mod.ts';
 
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const OCR_MIN_TEXT_PER_PAGE = 40;
@@ -225,7 +226,7 @@ async function runOcrPages(
   return out;
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('doc-parse', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const cors = getCorsHeaders(req);
 
@@ -693,4 +694,4 @@ serve(async (req) => {
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

@@ -11,6 +11,7 @@ import {
   PowerOff,
   Trash2,
   Loader2,
+  Building2,
   MessageCircle,
   Mail,
   Slack as SlackIcon,
@@ -37,7 +38,8 @@ import { listAgents } from '@/lib/agentService';
 import { RoutingEventsMonitor } from '@/components/routing/RoutingEventsMonitor';
 import { handleKeyboardClick } from '@/lib/a11y';
 
-const SOURCE_ICONS: Record<string, typeof MessageCircle> = {
+const SOURCE_ICONS: Record<string, typeof Building2> = {
+  bitrix24: Building2,
   whatsapp: MessageCircle,
   gmail: Mail,
   slack: SlackIcon,

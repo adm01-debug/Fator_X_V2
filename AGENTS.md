@@ -142,7 +142,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Grafo de código (graphify)
 
-O grafo não vem no clone: `bash scripts/graphify/setup.sh` instala e gera `graphify-out/` (fora do Git).
+O grafo não vem no clone: `bash scripts/graphify/setup.sh` instala e gera `graphify-out/` (só `GRAPH_REPORT.md` e `manifest.json` vão para o Git).
 Quando `graphify-out/graph.json` existir: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`,
 `graphify explain "<conceito>"` antes de buscar por texto; `GRAPH_REPORT.md` só para revisão ampla. Alterou
 código ou o report não é do HEAD atual → `graphify update .` (só AST). Em nuvem o grafo é gerado em segundo

@@ -3,7 +3,11 @@
 import type { LLMCallParams, LLMResult } from '../types.ts';
 import { normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
-import { AI_CHAT_COMPLETIONS_URL, HERMES_CHAT_COMPLETIONS_URL } from '../../_shared/ai-provider.ts';
+import {
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+  HERMES_CHAT_COMPLETIONS_URL,
+} from '../../_shared/ai-provider.ts';
 
 /** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do llm-gateway (etapa 105). */
 function hermesChatCompletionsUrl(): string {
@@ -38,6 +42,7 @@ export async function callOpenAICompatible(
           messages: params.messages,
           temperature: params.temperature,
           max_tokens: params.max_tokens,
+          ...(provider === 'deepseek' ? AI_CHAT_DEFAULTS : {}),
         }),
       }),
     { attempts: 3, baseMs: 300 },

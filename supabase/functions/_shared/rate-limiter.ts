@@ -32,7 +32,7 @@ export const RATE_LIMITS = {
   webhook: { windowMs: 60_000, maxRequests: 60, name: 'webhook' } as RateLimitConfig,
   datahub: { windowMs: 60_000, maxRequests: 20, name: 'datahub' } as RateLimitConfig,
   oracle: { windowMs: 60_000, maxRequests: 3, name: 'oracle' } as RateLimitConfig,
-  // `light` e `moderate` já eram usados por 8 funções (webhooks Slack/
+  // `light` e `moderate` já eram usados por 8 funções (webhooks Bitrix/Slack/
   // WhatsApp, smoke tests, rechunk) e não existiam aqui: o acesso resolvia
   // para `undefined` e `checkRateLimit` lia `windowMs` de undefined —
   // TypeError no primeiro request. Formalizados com os valores que o uso
