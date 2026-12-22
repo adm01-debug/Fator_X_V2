@@ -37,7 +37,6 @@ import {
   registrarConsumoLlm,
   type AiUsage,
 } from '../_shared/ai-provider.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MODELO_LLM = aiModel('google/gemini-2.5-flash');
 
@@ -302,7 +301,7 @@ async function classifyWithLlm(
   }
 }
 
-Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -467,4 +466,4 @@ Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
     console.error('crm-enrich error', error);
     return errorResponse(req, 'Erro interno', 500);
   }
-}));
+});

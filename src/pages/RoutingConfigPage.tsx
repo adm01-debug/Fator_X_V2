@@ -16,7 +16,6 @@ import {
   Mail,
   Slack as SlackIcon,
   Globe,
-  Zap,
   CheckCircle2,
   XCircle,
   AlertCircle,
@@ -44,9 +43,6 @@ const SOURCE_ICONS: Record<string, typeof Building2> = {
   whatsapp: MessageCircle,
   gmail: Mail,
   slack: SlackIcon,
-  crm: Zap,
-  email: Mail,
-  api: Globe,
 };
 
 export function RoutingConfigPage() {

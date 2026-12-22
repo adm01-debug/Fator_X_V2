@@ -21,7 +21,6 @@ import {
   aiCostUsd,
   aiModel,
 } from '../_shared/ai-provider.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
 const EvalRunnerBodySchema = z
   .object({
@@ -137,7 +136,7 @@ function estimateCost(model: string, tokensIn: number, tokensOut: number): numbe
   return (tokensIn / 1_000_000) * inP + (tokensOut / 1_000_000) * outP;
 }
 
-Deno.serve(handlerComTelemetria('agent-eval-runner', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -336,4 +335,4 @@ Deno.serve(handlerComTelemetria('agent-eval-runner', async (req) => {
       status: 400,
     });
   }
-}));
+});

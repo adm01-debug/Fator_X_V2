@@ -15,9 +15,8 @@ import {
 import { WebhookReceiverContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
 import { pickSafeHeaders } from '../_shared/webhookHeaders.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
-serve(handlerComTelemetria('webhook-receiver', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -235,7 +234,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
     console.error('webhook-receiver error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});
 
 async function logEvent(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.

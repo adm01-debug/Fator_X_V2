@@ -9,10 +9,9 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const Schema = z.object({ session_id: z.string().uuid() });
 
-Deno.serve(handlerComTelemetria('browser-session-cancel', async (req) => {
+Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
@@ -62,4 +61,4 @@ Deno.serve(handlerComTelemetria('browser-session-cancel', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

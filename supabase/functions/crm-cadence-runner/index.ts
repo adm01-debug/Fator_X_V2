@@ -26,7 +26,6 @@ import {
 } from '../_shared/mod.ts';
 // slackApiCall não faz parte do barrel — import direto evita inchar o bundle.
 import { slackApiCall } from '../_shared/slack.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const RunnerInput = z.object({
   /** Teto de inscrições por execução — mantém a função dentro do tempo limite. */
@@ -88,7 +87,7 @@ async function stopEnrollment(
     .eq('id', enrollmentId);
 }
 
-Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -477,4 +476,4 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
     console.error('crm-cadence-runner error', error);
     return errorResponse(req, 'Erro interno', 500);
   }
-}));
+});

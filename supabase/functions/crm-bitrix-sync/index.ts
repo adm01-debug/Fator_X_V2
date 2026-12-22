@@ -32,7 +32,6 @@ import {
   withRetry,
 } from '../_shared/mod.ts';
 import { upsertFromBitrix } from '../_shared/crmNormalize.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SyncInput = z.object({
   workspace_id: z.string().uuid(),
@@ -112,7 +111,7 @@ async function fetchPage(
   return (await resp.json()) as BitrixListResponse;
 }
 
-Deno.serve(handlerComTelemetria('crm-bitrix-sync', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -194,4 +193,4 @@ Deno.serve(handlerComTelemetria('crm-bitrix-sync', async (req) => {
     console.error('crm-bitrix-sync error', error);
     return errorResponse(req, 'Erro interno', 500);
   }
-}));
+});

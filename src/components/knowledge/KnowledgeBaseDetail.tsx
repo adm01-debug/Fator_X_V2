@@ -44,7 +44,6 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { loadIngestionConfig } from '@/lib/ingestionConfig';
 
 interface KnowledgeBaseDetailProps {
   kbId: string;
@@ -130,7 +129,6 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
 
       if (docError) throw docError;
 
-      const ingestion = loadIngestionConfig();
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
       const {
@@ -148,8 +146,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
         body: JSON.stringify({
           document_id: doc.id,
           content: docContent,
-          chunk_size: ingestion.chunkSize,
-          chunk_overlap: ingestion.chunkOverlap,
+          chunk_size: 1000,
+          chunk_overlap: 200,
         }),
       });
 

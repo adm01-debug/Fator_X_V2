@@ -7,7 +7,6 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { withRetry } from "../_shared/retry.ts";
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
@@ -22,7 +21,7 @@ const TranscribeInput = z.object({
   message: 'Either audio_base64 or audio_url is required',
 });
 
-serve(handlerComTelemetria('audio-transcribe', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -70,8 +69,7 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
           'Authorization': `Bearer ${hfToken}`,
           'Content-Type': 'audio/wav',
         },
-        // Deno aceita Uint8Array como BodyInit; o lib.dom do TS (usado no `deno check`) nao.
-        body: audioBytes as unknown as BodyInit,
+        body: audioBytes,
         signal: controller.signal,
       }), { attempts: 2, baseMs: 500, capMs: 4000, signal: controller.signal });
       clearTimeout(timeout);
@@ -100,4 +98,4 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
     console.error('audio-transcribe error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

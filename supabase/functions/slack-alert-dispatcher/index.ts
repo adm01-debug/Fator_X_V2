@@ -37,7 +37,6 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SEVERITY_RANK = { info: 0, warning: 1, error: 2, critical: 3 } as const;
 type Severity = keyof typeof SEVERITY_RANK;
@@ -61,7 +60,7 @@ const BodySchema = z
   })
   .refine((v) => v.record || v.alert, { message: 'record or alert is required' });
 
-Deno.serve(handlerComTelemetria('slack-alert-dispatcher', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -214,4 +213,4 @@ Deno.serve(handlerComTelemetria('slack-alert-dispatcher', async (req) => {
     });
 
   return jsonResponse(req, { dispatched: results.length, results });
-}));
+});

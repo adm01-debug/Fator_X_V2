@@ -12,7 +12,6 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Zod Schemas ═══
 const toolEnum = z.enum([
@@ -58,7 +57,7 @@ const bodySchema = z.object({
  * Memory Tools Edge Function — MemGPT/Letta pattern
  * Tools: memory_save, memory_search, memory_update, memory_forget, memory_compact
  */
-serve(handlerComTelemetria('memory-tools', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
@@ -104,7 +103,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { content, memory_type, importance } = parsed.data;
 
-      const { data: mem, error } = (await supabase
+      const { data: mem, error } = (await (supabase as unknown as { from: (t: string) => unknown })
         .from('agent_memories')
         .insert({
           agent_id: agent_id || null,
@@ -134,7 +133,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { query, memory_type, limit } = parsed.data;
 
-      let q = supabase
+      let q = (supabase as unknown as { from: (t: string) => unknown })
         .from('agent_memories')
         .select('id, content, memory_type, relevance_score, created_at, metadata')
         .or(`agent_id.eq.${agent_id || '00000000-0000-0000-0000-000000000000'},agent_id.is.null`)
@@ -163,7 +162,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { memory_id, new_content } = parsed.data;
 
-      await supabase
+      await (supabase as unknown as { from: (t: string) => unknown })
         .from('agent_memories')
         .update({ content: new_content, updated_at: new Date().toISOString() })
         .eq('id', memory_id);
@@ -177,7 +176,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           details: parsed.error.flatten().fieldErrors,
         });
 
-      await supabase
+      await (supabase as unknown as { from: (t: string) => unknown })
         .from('agent_memories')
         .delete()
         .eq('id', parsed.data.memory_id);
@@ -191,7 +190,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           details: parsed.error.flatten().fieldErrors,
         });
 
-      const { data: episodic } = (await supabase
+      const { data: episodic } = (await (supabase as unknown as { from: (t: string) => unknown })
         .from('agent_memories')
         .select('id, content, created_at')
         .eq('agent_id', agent_id)
@@ -236,7 +235,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
       const summary = summaryData.content || '';
 
       if (summary) {
-        await supabase
+        await (supabase as unknown as { from: (t: string) => unknown })
           .from('agent_memories')
           .insert({
             agent_id,
@@ -251,7 +250,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
             },
           });
         const idsToDelete = episodic.map((m: { id: string }) => m.id);
-        await supabase
+        await (supabase as unknown as { from: (t: string) => unknown })
           .from('agent_memories')
           .delete()
           .in('id', idsToDelete);
@@ -273,4 +272,4 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
     console.error('memory-tools error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

@@ -6,7 +6,6 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const OCR_MODEL = 'ibm-granite/granite-vision-3.3-2b';
 const OCR_TIMEOUT_MS = 30000;
@@ -21,7 +20,7 @@ const OcrInput = z.object({
   message: 'Either image_base64 or image_url is required',
 });
 
-serve(handlerComTelemetria('doc-ocr', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -118,4 +117,4 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     console.error('doc-ocr error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

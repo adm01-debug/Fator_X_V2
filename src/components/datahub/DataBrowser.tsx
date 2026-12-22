@@ -1,4 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +30,6 @@ import {
   Keyboard,
   Trash2,
   Database,
-  Lock,
 } from 'lucide-react';
 import { DataBrowserFilters, type ActiveFilter } from './DataBrowserFilters';
 import { DataBrowserTable } from './DataBrowserTable';
@@ -35,11 +44,6 @@ import {
 import { RecordDetail } from './RecordDetail';
 import { BulkEditDialog } from './BulkEditDialog';
 import { CreateRecordDialog } from './CreateRecordDialog';
-import {
-  isDatahubWriteLocked,
-  datahubWriteLockMessage,
-  DATAHUB_DELETE_MESSAGE,
-} from '@/config/datahub-write-lock';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -82,9 +86,10 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   const [newFilterVal, setNewFilterVal] = useState<string>('');
 
   // Selection state
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const writeLocked = isDatahubWriteLocked(entityId);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -128,6 +133,11 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   useEffect(() => {
     setPage(0);
   }, [debouncedSearch, filters, pageSize]);
+
+  // Clear selection on page/filter change
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [page, debouncedSearch, filters]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -210,19 +220,53 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
     toast.success(`${data.length} registros exportados para JSON`);
   };
 
-  const handleBulkDelete = () => {
-    toast.error(DATAHUB_DELETE_MESSAGE);
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    try {
+      let deleted = 0;
+      for (const id of selectedIds) {
+        const { data: result, error } = await supabaseExternal.functions.invoke('datahub-query', {
+          body: { action: 'delete_record', entity: entityId, record_id: id },
+        });
+        if (error) throw new Error(error.message);
+        if (result?.error) throw new Error(result.error);
+        deleted++;
+      }
+      toast.success(`${deleted} registro(s) excluído(s)`);
+      setSelectedIds(new Set());
+      fetchData();
+    } catch (e) {
+      toast.error(`Erro ao excluir: ${e instanceof Error ? e.message : String(e)}`);
+    }
   };
-
-  // O DataHub não mantém seleção múltipla: a exclusão em lote deixou de existir e
-  // nada é alterado nem apagado em massa por aqui.
-  const selectedRecords: Record<string, unknown>[] = [];
-  const allSelected = false;
 
   // Inline edit: update row in local state
   const handleInlineUpdate = (rowId: string, updatedRow: Record<string, unknown>) => {
     setData((prev) => prev.map((r) => (r.id === rowId ? updatedRow : r)));
   };
+
+  // Selection helpers
+  const allSelected = data.length > 0 && data.every((r) => selectedIds.has(r.id as string));
+  const someSelected = selectedIds.size > 0;
+
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(data.map((r) => r.id as string)));
+    }
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectedRecords = data.filter((r) => selectedIds.has(r.id as string));
 
   const Icon = ENTITY_ICONS[entityId] ?? Database;
   const displayCol = mapping?.primary.display_column ?? 'id';
@@ -242,48 +286,34 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
           <Badge variant="secondary" className="text-meta">
             {total.toLocaleString()} registros
           </Badge>
-          {writeLocked && (
-            <Badge
-              variant="outline"
-              className="text-meta gap-1"
-              title={datahubWriteLockMessage(entityId)}
-            >
-              <Lock className="h-3 w-3" /> Somente leitura
-            </Badge>
-          )}
         </div>
         <div className="flex items-center gap-2">
           <Button
             size="sm"
             className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground"
             onClick={() => setCreateOpen(true)}
-            disabled={writeLocked}
-            title={writeLocked ? datahubWriteLockMessage(entityId) : undefined}
           >
             <Plus className="h-3.5 w-3.5" /> Novo {mapping?.name}
           </Button>
-          {selectedRecords.length > 0 && (
+          {someSelected && (
             <>
               <Button
                 size="sm"
                 variant="default"
                 className="gap-1.5 text-meta"
                 onClick={() => setBulkEditOpen(true)}
-                disabled={writeLocked}
-                title={writeLocked ? datahubWriteLockMessage(entityId) : undefined}
               >
                 <Pencil className="h-3.5 w-3.5" />
-                Editar {selectedRecords.length}
+                Editar {selectedIds.size}
               </Button>
               <Button
                 size="sm"
                 variant="destructive"
                 className="gap-1.5 text-meta"
-                onClick={handleBulkDelete}
-                title={DATAHUB_DELETE_MESSAGE}
+                onClick={() => setConfirmDeleteOpen(true)}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Excluir {selectedRecords.length}
+                Excluir {selectedIds.size}
               </Button>
             </>
           )}
@@ -399,17 +429,13 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             data={data}
             columns={columns}
             displayCol={displayCol}
-            selectedIds={new Set<string>()}
+            selectedIds={selectedIds}
             allSelected={allSelected}
             sortColumn={sortColumn}
             sortDirection={sortDirection}
             entityId={entityId}
-            onToggleSelectAll={() => {
-              toast.info('A seleção múltipla saiu: o DataHub não altera nem exclui em lote.');
-            }}
-            onToggleSelect={() => {
-              toast.info('A seleção múltipla saiu: o DataHub não altera nem exclui em lote.');
-            }}
+            onToggleSelectAll={toggleSelectAll}
+            onToggleSelect={toggleSelect}
             onSort={handleSort}
             onInlineUpdate={handleInlineUpdate}
             onViewRecord={fetchRecord}
@@ -447,7 +473,10 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
         selectedRecords={selectedRecords}
         columns={columns}
         displayColumn={displayCol}
-        onSuccess={fetchData}
+        onSuccess={() => {
+          setSelectedIds(new Set());
+          fetchData();
+        }}
       />
 
       {/* Create record dialog */}
@@ -458,6 +487,31 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
         entityName={mapping?.name ?? entityId}
         onSuccess={fetchData}
       />
+
+      {/* Confirm delete dialog */}
+      <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir registros</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir {selectedIds.size} registro(s)? Esta ação não pode ser
+              desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                setConfirmDeleteOpen(false);
+                handleBulkDelete();
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

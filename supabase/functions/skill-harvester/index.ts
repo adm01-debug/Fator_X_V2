@@ -43,7 +43,6 @@ import {
   stripUnsafe,
 } from './lib.ts';
 import { getRawFile, getTree, ghGet, resolveMode, searchRepos, type GhRepo } from './github.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 installRuntimeAlerts();
 
@@ -114,7 +113,7 @@ interface CandidateRow {
   rejection_reasons: string[];
 }
 
-Deno.serve(handlerComTelemetria('skill-harvester', async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -128,26 +127,31 @@ Deno.serve(handlerComTelemetria('skill-harvester', async (req) => {
     if (auth.error) return auth.error;
 
     const rate = await checkRateLimit(getRateLimitIdentifier(req, auth.user.id), RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+    if (!rate.allowed) return createRateLimitResponse(req, rate);
 
     const admin = createAdminClient();
 
-    // Autorização (etapa 077): o catálogo de skills é global, então o guard é de PLATAFORMA.
-    // Fonte única: is_platform_admin(uuid) cobre platform_admins e o role_key homônimo
-    // em user_roles (migration 20261202200000, aplicada em produção).
-    const { data: isAdmin, error: adminErr } = await admin.rpc('is_platform_admin', {
-      _user_id: auth.user.id,
-    });
+    // Autorização (etapa 077): o catalogo de skills e global, entao o guard e de PLATAFORMA.
+    // Antes usava is_workspace_admin(uuid), que aceitava admin de qualquer inquilino.
+    // Consulta user_roles direto em vez da RPC is_platform_admin(uuid): a migration
+    // 20261202200000 que a cria (junto de platform_admins) não está aplicada em produção.
+    // É o segundo ramo da mesma regra: role_key = 'platform_admin'.
+    const { data: roleAdmin, error: adminErr } = await admin
+      .from('user_roles')
+      .select('user_id')
+      .eq('user_id', auth.user.id)
+      .eq('role_key', 'platform_admin')
+      .maybeSingle();
     if (adminErr) {
       console.error('guard de plataforma falhou:', adminErr.message);
       return errorResponse(req, 'Falha ao validar permissões', 500);
     }
-    if (isAdmin !== true) {
-      return errorResponse(req, 'Acesso restrito a administradores da plataforma', 403);
-    }
+    const isAdmin = Boolean(roleAdmin);
+    if (!isAdmin) return errorResponse(req, 'Acesso restrito a administradores da plataforma', 403);
 
     const parsed = await parseBody(req, RequestSchema);
-    if (parsed.error) return parsed.error;
+    if (!parsed.success)
+      return errorResponse(req, 'Payload inválido', 400, { details: parsed.error });
     const body = parsed.data;
 
     const mode = resolveMode();
@@ -531,7 +535,7 @@ Deno.serve(handlerComTelemetria('skill-harvester', async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-}));
+});
 
 function deriveName(path: string, repoFullName: string): string {
   const parts = path.split('/').filter(Boolean);

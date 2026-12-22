@@ -12,12 +12,11 @@ import {
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { isKnownEdgeFunction, loadKnownFunctions, webhookTargetError } from '../_shared/scheduleTarget.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Body vazio ou opcional — invocado por cron.
 const BodySchema = z.object({}).passthrough().optional();
 
-serve(handlerComTelemetria('cron-executor', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -278,7 +277,7 @@ serve(handlerComTelemetria('cron-executor', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});
 
 // UTC-correct cron next-run (mirrors cronSchedulerService.ts)
 // Parses cron in UTC — use this for all schedule calculations.

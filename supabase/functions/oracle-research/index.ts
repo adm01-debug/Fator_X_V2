@@ -23,7 +23,6 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const LimitsSchema = z
   .object({
@@ -92,7 +91,7 @@ function costOf(data: unknown): number {
   return typeof c === 'number' && Number.isFinite(c) ? c : 0;
 }
 
-serve(handlerComTelemetria('oracle-research', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Captured in outer scope so the catch block can persist failure telemetry.
@@ -485,4 +484,4 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
     }
     return errorResponse(req, message, 500);
   }
-}));
+});

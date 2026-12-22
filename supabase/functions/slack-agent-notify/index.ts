@@ -33,7 +33,6 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const PayloadSchema = z.object({
   agent_id: z.string().uuid(),
@@ -55,7 +54,7 @@ function renderTemplate(tpl: string, vars: Record<string, string>): string {
   return tpl.replace(/\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g, (_, k) => vars[k] ?? '');
 }
 
-Deno.serve(handlerComTelemetria('slack-agent-notify', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   // O gatilho do banco chama em nome de toda a frota de agentes, então ele não pode
   // entrar no balde do IP de origem (o do Postgres); ele manda o seu próprio balde.
@@ -201,4 +200,4 @@ Deno.serve(handlerComTelemetria('slack-agent-notify', async (req) => {
   });
 
   return jsonResponse(req, { notified: results.length, results });
-}));
+});

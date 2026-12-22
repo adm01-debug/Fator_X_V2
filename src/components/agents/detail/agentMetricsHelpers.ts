@@ -3,7 +3,6 @@
  * Calcula percentis, séries diárias e SLOs a partir de traces + usage existentes.
  */
 import type { AgentTrace, AgentUsage } from '@/services/agentsService';
-import { DEFAULT_SLO_TARGETS } from '@/hooks/useAgentSLOTargets';
 
 export function percentile(values: number[], p: number): number {
   if (values.length === 0) return 0;
@@ -13,8 +12,8 @@ export function percentile(values: number[], p: number): number {
 }
 
 export interface DailyPoint {
-  date: string; // ISO yyyy-mm-dd
-  label: string; // "12/04"
+  date: string;       // ISO yyyy-mm-dd
+  label: string;      // "12/04"
   requests: number;
   cost: number;
   tokens: number;
@@ -52,8 +51,8 @@ export interface SLOMetrics {
   successCount: number;
   errorCount: number;
   warningCount: number;
-  successRate: number; // 0..100
-  errorRate: number; // 0..100
+  successRate: number;       // 0..100
+  errorRate: number;          // 0..100
   p50: number;
   p95: number;
   p99: number;
@@ -97,33 +96,10 @@ export interface SLOTarget {
 
 export function buildSLOTargets(slo: SLOMetrics): SLOTarget[] {
   return [
-    {
-      label: 'Disponibilidade',
-      value: slo.successRate,
-      target: DEFAULT_SLO_TARGETS.availability,
-      unit: '%',
-    },
-    {
-      label: 'Taxa de erro',
-      value: slo.errorRate,
-      target: DEFAULT_SLO_TARGETS.errorBudget,
-      unit: '%',
-      inverted: true,
-    },
-    {
-      label: 'Latência p95',
-      value: slo.p95,
-      target: DEFAULT_SLO_TARGETS.p95,
-      unit: 'ms',
-      inverted: true,
-    },
-    {
-      label: 'Latência p99',
-      value: slo.p99,
-      target: DEFAULT_SLO_TARGETS.p99,
-      unit: 'ms',
-      inverted: true,
-    },
+    { label: 'Disponibilidade', value: slo.successRate, target: 99.5, unit: '%' },
+    { label: 'Taxa de erro', value: slo.errorRate, target: 1, unit: '%', inverted: true },
+    { label: 'Latência p95', value: slo.p95, target: 2000, unit: 'ms', inverted: true },
+    { label: 'Latência p99', value: slo.p99, target: 5000, unit: 'ms', inverted: true },
   ];
 }
 
@@ -134,9 +110,7 @@ export function sloHealth(t: SLOTarget): 'healthy' | 'warning' | 'critical' {
     return 'critical';
   }
   if (t.value >= t.target) return 'healthy';
-  // 0.99 e o limiar que as telas de SLO ja exibiam (painel interativo e PDF).
-  // Estava 0.95 aqui, entao o mesmo numero virava 'critical' na tela e nao no helper.
-  if (t.value >= t.target * 0.99) return 'warning';
+  if (t.value >= t.target * 0.95) return 'warning';
   return 'critical';
 }
 
@@ -190,7 +164,10 @@ export function compareWindows(
  *     o crescimento relativo. `deltaUnit = 'pp'`.
  *   - "Maior é melhor": `isPositive` é `true` quando a taxa cresceu.
  */
-export function compareSuccessRateWindows(traces: AgentTrace[], window = 7): KPIComparison {
+export function compareSuccessRateWindows(
+  traces: AgentTrace[],
+  window = 7,
+): KPIComparison {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const cutCurrent = new Date(today);
@@ -198,10 +175,7 @@ export function compareSuccessRateWindows(traces: AgentTrace[], window = 7): KPI
   const cutPrev = new Date(today);
   cutPrev.setDate(today.getDate() - window * 2 + 1);
 
-  let curTotal = 0,
-    curErr = 0,
-    prevTotal = 0,
-    prevErr = 0;
+  let curTotal = 0, curErr = 0, prevTotal = 0, prevErr = 0;
   for (const t of traces) {
     const created = (t as { created_at?: string }).created_at;
     if (!created) continue;
@@ -219,8 +193,8 @@ export function compareSuccessRateWindows(traces: AgentTrace[], window = 7): KPI
   const current = curTotal > 0 ? ((curTotal - curErr) / curTotal) * 100 : 0;
   const previous = prevTotal > 0 ? ((prevTotal - prevErr) / prevTotal) * 100 : 0;
   const hasPrev = prevTotal > 0;
-  const deltaAbs = current - previous; // em pontos percentuais
-  const deltaPct = hasPrev ? deltaAbs : 0; // mostramos pp, não % relativo
+  const deltaAbs = current - previous;             // em pontos percentuais
+  const deltaPct = hasPrev ? deltaAbs : 0;          // mostramos pp, não % relativo
   // ~0.1pp considerado ruído estatístico (≈ 1 erro em 1000 requisições)
   const trend: 'up' | 'down' | 'flat' =
     !hasPrev || Math.abs(deltaAbs) < 0.1 ? 'flat' : deltaAbs > 0 ? 'up' : 'down';
@@ -252,11 +226,7 @@ export function formatNumber(v: number): string {
 export function computeBudgetBurn(
   slo: SLOMetrics,
   errorBudgetPct: number,
-): {
-  consumedPct: number;
-  daysToExhaustion: number | null;
-  status: 'healthy' | 'warning' | 'critical';
-} {
+): { consumedPct: number; daysToExhaustion: number | null; status: 'healthy' | 'warning' | 'critical' } {
   if (slo.totalTraces === 0 || errorBudgetPct <= 0) {
     return { consumedPct: 0, daysToExhaustion: null, status: 'healthy' };
   }

@@ -11,7 +11,6 @@ import {
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { z } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BodySchema = z.object({
   queue_id: z.string().uuid().optional(),
@@ -19,7 +18,7 @@ const BodySchema = z.object({
   batch_size: z.number().int().min(1).max(20).optional(),
 });
 
-serve(handlerComTelemetria('queue-worker', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -243,4 +242,4 @@ serve(handlerComTelemetria('queue-worker', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

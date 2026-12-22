@@ -9,7 +9,6 @@ import {
   requireEnv,
   getCorsHeaders,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const ScanRequestSchema = z.object({
   workspace_id: z.string().uuid(),
   snapshot_id: z.string().uuid(),
@@ -72,7 +71,7 @@ function getFixedVersion(vuln: OSVVuln, pkgName: string): string | null {
   return null;
 }
 
-Deno.serve(handlerComTelemetria('sbom-scanner', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -196,4 +195,4 @@ Deno.serve(handlerComTelemetria('sbom-scanner', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

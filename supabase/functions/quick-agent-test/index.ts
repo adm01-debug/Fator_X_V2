@@ -11,7 +11,6 @@ import {
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { appendSkillsToPrompt, countInjectedSkills } from '../_shared/skills.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const BodySchema = z.object({
   system_prompt: z.string().min(10).max(20_000),
   user_message: z.string().min(1).max(4000),
@@ -79,7 +78,7 @@ function mapModel(model: string): string | null {
   return null;
 }
 
-Deno.serve(handlerComTelemetria('quick-agent-test', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const json = (body: unknown, status = 200) => jsonResponse(body, status, corsHeaders);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -204,4 +203,4 @@ Deno.serve(handlerComTelemetria('quick-agent-test', async (req) => {
     console.error('quick-agent-test error', e);
     return json({ error: e instanceof Error ? e.message : 'Erro inesperado' }, 500);
   }
-}));
+});

@@ -34,7 +34,6 @@ import {
 } from '../_shared/mod.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { slackApiCall } from '../_shared/slack.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BodySchema = z
   .object({
@@ -56,7 +55,7 @@ function sanitize(text: string): string {
     .slice(0, 8000);
 }
 
-Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -245,4 +244,4 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
   }
 
   return jsonResponse(req, { synced: results.length, results });
-}));
+});

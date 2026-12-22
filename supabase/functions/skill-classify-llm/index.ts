@@ -36,7 +36,6 @@ import {
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MODELO = aiModel('google/gemini-2.5-flash-lite');
 
@@ -335,7 +334,7 @@ async function chamarModelo(
   }
 }
 
-Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
@@ -492,4 +491,4 @@ Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
       corsHeaders,
     );
   }
-}));
+});

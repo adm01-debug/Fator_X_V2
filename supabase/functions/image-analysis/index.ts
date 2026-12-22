@@ -7,7 +7,6 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const ImageInput = z.object({
   action: z.enum(['analyze', 'classify', 'nsfw_check', 'mockup', 'compare']).default('analyze'),
@@ -40,7 +39,7 @@ function restrictToCategories(labels: unknown, categories: string[] | undefined)
   return kept;
 }
 
-serve(handlerComTelemetria('image-analysis', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -133,4 +132,4 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
     console.error('image-analysis error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

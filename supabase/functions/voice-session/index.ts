@@ -9,7 +9,6 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const VoiceSessionBodySchema = z
   .object({
     // O handler implementa start/end. append e get existiam só no schema: o transcript
@@ -21,7 +20,7 @@ const VoiceSessionBodySchema = z
   })
   .passthrough();
 
-Deno.serve(handlerComTelemetria('voice-session', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -121,4 +120,4 @@ Deno.serve(handlerComTelemetria('voice-session', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

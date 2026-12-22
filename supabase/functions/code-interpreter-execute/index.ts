@@ -14,10 +14,6 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
-<<<<<<< HEAD
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-=======
->>>>>>> origin/main
 const CodeInterpBodySchema = z
   .object({
     runtime: z.enum(['python', 'node', 'deno']),
@@ -149,7 +145,7 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
   };
 }
 
-Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -440,4 +436,4 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

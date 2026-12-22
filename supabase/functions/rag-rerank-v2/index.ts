@@ -34,7 +34,6 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 const RerankInput = z.object({
@@ -183,7 +182,7 @@ function rerankBM25(
 }
 
 // ═══ Server ═══
-serve(handlerComTelemetria('rag-rerank-v2', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -261,4 +260,4 @@ serve(handlerComTelemetria('rag-rerank-v2', async (req) => {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return errorResponse(req, message, 500);
   }
-}));
+});

@@ -30,7 +30,6 @@ import {
   authenticateRequest,
   validateWorkspaceMembership,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Etapa 014 do docs/qa/04-PLANO.md, item 2: `user_id` SAIU do schema de proposito.
 // A function gravava em `access_blocked_log` com service_role o `user_id` que o
 // chamador mandasse — qualquer anonimo escrevia linha de bloqueio atribuida a
@@ -73,7 +72,7 @@ function ipMatches(ip: string, rule: string): boolean {
   return (ipInt & mask) === (baseInt & mask);
 }
 
-serve(handlerComTelemetria('validate-access', async (req) => {
+serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -200,4 +199,4 @@ serve(handlerComTelemetria('validate-access', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

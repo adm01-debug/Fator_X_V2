@@ -19,11 +19,10 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { slackApiCall } from '../_shared/slack.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BodySchema = z.object({ workspace_id: z.string().uuid() });
 
-Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
 
@@ -129,4 +128,4 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
     bot_user_id: botUserId,
     bot_name: botName,
   });
-}));
+});

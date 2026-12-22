@@ -43,7 +43,6 @@ import {
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 /**
  * Mesmo teto do `skill-classify-llm` e pela mesma razão: este endpoint existe
@@ -236,7 +235,7 @@ function json(body: unknown, status: number, cors: Record<string, string>, extra
   });
 }
 
-Deno.serve(handlerComTelemetria('skill-describe-llm', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, corsHeaders);
@@ -433,4 +432,4 @@ Deno.serve(handlerComTelemetria('skill-describe-llm', async (req) => {
       corsHeaders,
     );
   }
-}));
+});

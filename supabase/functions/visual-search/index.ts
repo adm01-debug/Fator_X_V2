@@ -36,7 +36,6 @@ import {
   authenticateRequest,
   createAdminClient,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Visão (LLM com imagem) e a busca semântica interna; somam 65 s, abaixo dos 150 s do Supabase.
 const VISION_TIMEOUT_MS = 45_000;
 const SEARCH_TIMEOUT_MS = 20_000;
@@ -59,7 +58,7 @@ em uma base de conhecimento. Foque em:
 
 Retorne APENAS a descrição (1-3 frases), sem prefixos.`;
 
-serve(handlerComTelemetria('visual-search', async (req) => {
+serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -239,4 +238,4 @@ serve(handlerComTelemetria('visual-search', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

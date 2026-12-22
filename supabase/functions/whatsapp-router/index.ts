@@ -22,14 +22,13 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BodySchema = z.object({ message_id: z.string().uuid() });
 
 const CONTEXT_TURNS = 10;
 const MAX_INBOUND_AGE_MS = 5 * 60_000;
 
-Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -293,4 +292,4 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
     );
     return json(502, { error: 'send_exception' });
   }
-}));
+});

@@ -9,12 +9,11 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { authenticateRequest, validateWorkspaceMembership } from '../_shared/auth.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const InputSchema = z.object({
   knowledge_base_id: z.string().uuid(),
 });
 
-Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -195,4 +194,4 @@ Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});

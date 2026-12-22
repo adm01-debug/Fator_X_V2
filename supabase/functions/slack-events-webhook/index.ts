@@ -20,7 +20,6 @@ import {
 } from '../_shared/mod.ts';
 import { verifySlackSignature, slackApiCall, isDuplicateEvent } from '../_shared/slack.ts';
 import { SlackEventsWebhookContracts } from '../_shared/contracts.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 interface SlackEventEnvelope {
   type: 'url_verification' | 'event_callback';
@@ -62,7 +61,7 @@ async function callLlmGateway(text: string, agentId: string | null): Promise<str
   }
 }
 
-Deno.serve(handlerComTelemetria('slack-events-webhook', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
@@ -202,4 +201,4 @@ Deno.serve(handlerComTelemetria('slack-events-webhook', async (req) => {
   });
 
   return jsonResponse(req, { ok: true, replied: true });
-}));
+});

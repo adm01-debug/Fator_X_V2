@@ -10,7 +10,6 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const ComputerUseBodySchema = z
   .object({
@@ -19,7 +18,7 @@ const ComputerUseBodySchema = z
   })
   .passthrough();
 
-serve(handlerComTelemetria('computer-use-execute', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const corsHeaders = getCorsHeaders(req);
@@ -185,4 +184,4 @@ serve(handlerComTelemetria('computer-use-execute', async (req) => {
   return new Response(readable, {
     headers: { ...corsHeaders, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
   });
-}));
+});

@@ -14,7 +14,6 @@ import {
   RATE_LIMITS,
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const CerebroBodySchema = z
   .object({
@@ -63,7 +62,7 @@ function snippet(text: string, max = 180): string {
   return clean.length <= max ? clean : clean.slice(0, max - 1) + '…';
 }
 
-serve(handlerComTelemetria('cerebro-query', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -309,7 +308,6 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
 
     const result = await resp.json();
     return jsonResponse(
-      req,
       {
         response: result.content || result.error,
         citations,
@@ -318,6 +316,7 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
         tokens: result.tokens,
         cost_usd: result.cost_usd,
       },
+      req,
     );
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -325,4 +324,4 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
     console.error('cerebro-query error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

@@ -2,11 +2,6 @@
  * Nexus Agents Studio — Billing Service
  * Budget management, cost tracking, pricing.
  */
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
-
 export interface UsageSummary {
   totalCost: number;
   totalTokens: number;
@@ -240,42 +235,4 @@ export async function getModelPricing(
   if (error) throw error;
   const rows = (data as unknown as ModelPricingRow[]) ?? [];
   return { data: rows, total: count ?? rows.length };
-}
-
-// ═══ Uso diário agregado ═══
-
-export interface UsoDiario {
-  usage_date: string;
-  total_tokens: number;
-  total_cost_usd: number;
-}
-
-export interface LeituraUsoDiario {
-  objeto: string;
-  disponibilidade: DisponibilidadeObjeto;
-  linhas: UsoDiario[];
-}
-
-/**
- * Série diária de tokens e custo do workspace.
- *
- * Usa `get_workspace_daily_usage_v2`, que agrega no banco — RPC declarada no
- * schema e que nenhuma tela chamava (medido em 17/12/2026). A aba "Registros de
- * uso" mostra lançamento a lançamento; para ver tendência por dia, varrer
- * `usage_records` no cliente seria leitura sem teto.
- */
-export async function getUsoDiario(
-  workspaceId: string,
-  dias = 30,
-): Promise<LeituraUsoDiario> {
-  const objeto = 'get_workspace_daily_usage_v2';
-  const { data, error } = await supabaseExternal.rpc('get_workspace_daily_usage_v2', {
-    p_workspace_id: workspaceId,
-    p_days: dias,
-  });
-
-  const disponibilidade = classificarErro(error);
-  if (disponibilidade === null) throw error;
-  if (disponibilidade !== 'ok') return { objeto, disponibilidade, linhas: [] };
-  return { objeto, disponibilidade: 'ok', linhas: (data ?? []) as UsoDiario[] };
 }

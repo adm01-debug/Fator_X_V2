@@ -14,7 +14,6 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { CANONICAL_DIM } from '../rag-embed-v2/embedder.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const IngestBodySchema = z.object({
   document_id: z.string().uuid(),
@@ -38,7 +37,7 @@ function chunkText(text: string, chunkSize = 1000, overlap = 200): string[] {
   return chunks;
 }
 
-serve(handlerComTelemetria('rag-ingest', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const isStream = req.headers.get('accept') === 'text/event-stream';
@@ -253,4 +252,4 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-}));
+});

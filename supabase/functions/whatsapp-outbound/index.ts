@@ -25,7 +25,6 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Grupo de trabalho do Zapp: `5511999999999-1234567890@g.us` (passa de 32 chars).
 const GROUP_JID_RE = /^\d[\d-]*@g\.us$/;
@@ -304,7 +303,7 @@ async function sendViaEvolution(config: Record<string, string>, input: z.infer<t
   return sendResult(true, 'evolution', data.key?.id ?? null, data);
 }
 
-Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
   const identifier = getRateLimitIdentifier(req);
@@ -350,19 +349,6 @@ Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
       );
     }
 
-    // Template aprovado so e entregue pelo Meta. Nos demais provedores o
-    // templateName era aceito e ignorado, e o contato recebia mensagem vazia.
-    if (parsed.data.templateName && providerSecrets.provider !== 'meta') {
-      return jsonResponse(
-        req,
-        {
-          error: 'template_requer_meta',
-          message: 'Template aprovado so e entregue pelo provedor Meta.',
-        },
-        400,
-      );
-    }
-
     let result;
     switch (providerSecrets.provider) {
       case 'twilio':
@@ -387,4 +373,4 @@ Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
     const msg = err instanceof Error ? err.message : String(err);
     return errorResponse(req, msg, 502);
   }
-}));
+});

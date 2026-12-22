@@ -40,7 +40,6 @@ import {
 } from "@/hooks/useSlackConfig";
 import { SlackAgentNotificationsPanel } from "@/components/slack/SlackAgentNotificationsPanel";
 import { SlackRagSourcesPanel } from "@/components/slack/SlackRagSourcesPanel";
-import { SlackDlqItemsPanel } from '@/components/integrations/SlackDlqItemsPanel';
 import { SlackBotBindingPanel } from "@/components/slack/SlackBotBindingPanel";
 import { SlackHealthCard } from "@/components/slack/SlackHealthCard";
 import { SlackOnboardingWizard } from "@/components/slack/SlackOnboardingWizard";
@@ -168,7 +167,6 @@ export default function SlackSettingsPage() {
           <TabsTrigger value="notifications">Notificações de Agentes</TabsTrigger>
           <TabsTrigger value="bot">Bot @Nexus</TabsTrigger>
           <TabsTrigger value="rag">Fontes RAG</TabsTrigger>
-          <TabsTrigger value="dlq">Fila de falhas</TabsTrigger>
         </TabsList>
 
 
@@ -256,10 +254,6 @@ export default function SlackSettingsPage() {
 
         <TabsContent value="rag" className="space-y-4 mt-6">
           <SlackRagSourcesPanel />
-        </TabsContent>
-
-        <TabsContent value="dlq" className="space-y-4 mt-6">
-          <SlackDlqItemsPanel />
         </TabsContent>
       </Tabs>
 

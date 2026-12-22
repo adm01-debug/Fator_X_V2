@@ -12,7 +12,6 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { withRetry } from '../_shared/retry.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const TTS_MODELS: Record<string, string> = {
   pt: 'facebook/mms-tts-por',
@@ -26,7 +25,7 @@ const TTSInput = z.object({
   language: z.enum(['pt', 'en', 'es']).default('pt'),
 });
 
-serve(handlerComTelemetria('text-to-speech', async (req) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -87,4 +86,4 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
     console.error('text-to-speech error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-}));
+});

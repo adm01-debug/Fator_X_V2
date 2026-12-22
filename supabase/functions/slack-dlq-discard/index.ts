@@ -17,7 +17,6 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MAX_ATTEMPTS = 5;
 
@@ -25,7 +24,7 @@ const BodySchema = z.object({
   workspace_id: z.string().uuid(),
 });
 
-Deno.serve(handlerComTelemetria('slack-dlq-discard', async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
@@ -86,4 +85,4 @@ Deno.serve(handlerComTelemetria('slack-dlq-discard', async (req) => {
   }
 
   return jsonResponse(req, { discarded: updated?.length ?? 0 });
-}));
+});

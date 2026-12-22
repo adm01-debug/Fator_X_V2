@@ -9,7 +9,7 @@
  *  2. Anywhere: const { t, locale, setLocale } = useI18n();
  */
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
-import { translations, DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/i18n/translations';
+import { translations, DEFAULT_LOCALE, type Locale } from '@/i18n/translations';
 import { logger } from '@/lib/logger';
 
 interface I18nContextValue {
@@ -21,19 +21,6 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 const STORAGE_KEY = 'nexus-locale';
-
-/**
- * Traduz apelidos para um locale existente: o botão da barra lateral mandava
- * 'en', que não está no dicionário, e a troca era descartada ao recarregar.
- */
-export function normalizarLocale(valor: string | null | undefined): Locale {
-  if (!valor) return DEFAULT_LOCALE;
-  const bruto = valor.trim();
-  if (translations[bruto]) return bruto as Locale;
-  const base = bruto.toLowerCase().split(/[-_]/)[0];
-  const achado = SUPPORTED_LOCALES.find((l) => l.toLowerCase().split('-')[0] === base);
-  return achado ?? DEFAULT_LOCALE;
-}
 
 /**
  * Replace {placeholder} tokens in a string with values from `vars`.
@@ -50,7 +37,8 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() => {
     try {
-      return normalizarLocale(localStorage.getItem(STORAGE_KEY));
+      const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
+      if (stored && translations[stored]) return stored;
     } catch (err) {
       logger.error('I18nProvider init failed', {
         error: err instanceof Error ? err.message : String(err),
@@ -60,13 +48,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   });
 
   const setLocale = useCallback((newLocale: Locale) => {
-    const alvo = normalizarLocale(newLocale);
-    setLocaleState(alvo);
+    setLocaleState(newLocale);
     try {
-      localStorage.setItem(STORAGE_KEY, alvo);
+      localStorage.setItem(STORAGE_KEY, newLocale);
       // Update <html lang> for accessibility / SEO
       if (typeof document !== 'undefined') {
-        document.documentElement.lang = alvo;
+        document.documentElement.lang = newLocale;
       }
     } catch (err) {
       logger.error('I18nProvider setLocale failed', {

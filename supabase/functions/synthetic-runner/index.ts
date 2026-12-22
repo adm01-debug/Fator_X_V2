@@ -17,7 +17,6 @@ import {
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const SyntheticBodySchema = z
   .object({
     check_id: z.string().uuid().optional(),
@@ -103,7 +102,7 @@ async function pingTarget(target: string): Promise<{
   }
 }
 
-Deno.serve(handlerComTelemetria('synthetic-runner', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -213,4 +212,4 @@ Deno.serve(handlerComTelemetria('synthetic-runner', async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-}));
+});
