@@ -10,21 +10,21 @@ import {
 } from '@/lib/vault/formularioCredencial';
 import { CREDENTIAL_TEMPLATES } from '@/services/presets/credentialPresets';
 
-const tpl = CREDENTIAL_TEMPLATES.bitrix24;
+const tpl = CREDENTIAL_TEMPLATES.google_sheets;
 
 describe('formulário do Credential Vault', () => {
   it('rascunho nasce com um campo por item do template, vazio', () => {
     const r = rascunhoVazio(tpl);
     expect(Object.keys(r.values).sort()).toEqual([...tpl.fields].sort());
     expect(r.credential_type).toBe('oauth2');
-    expect(r.service_name).toBe('bitrix24');
+    expect(r.service_name).toBe('google-sheets');
   });
 
   it('recusa gravar sem nome, sem serviço ou sem nenhum campo', () => {
     const r = { ...rascunhoVazio(tpl), name: ' ', service_name: '' };
     const erros = validarRascunho(r);
     expect(erros).toContain('Informe um nome para a credencial.');
-    expect(erros).toContain('Informe o serviço (ex.: bitrix24).');
+    expect(erros).toContain('Informe o serviço (ex.: openrouter).');
     expect(erros).toContain('Preencha ao menos um campo da credencial.');
   });
 
@@ -40,7 +40,7 @@ describe('formulário do Credential Vault', () => {
 
   it('rejeita rotação zero/negativa e data inválida', () => {
     const r = { ...rascunhoVazio(tpl), rotation_interval_days: '0', expires_at: '31/02/x' };
-    r.values.api_key = 'x';
+    r.values.client_id = 'x';
     const erros = validarRascunho(r);
     expect(erros.some((e) => e.includes('rotação'))).toBe(true);
     expect(erros.some((e) => e.includes('expiração'))).toBe(true);
@@ -56,8 +56,8 @@ describe('formulário do Credential Vault', () => {
     const campos = camposDoTemplate(tpl.fields);
     const porChave = Object.fromEntries(campos.map((c) => [c.chave, c.secreto]));
     expect(porChave.client_secret).toBe(true);
-    expect(porChave.access_token).toBe(true);
-    expect(porChave.domain).toBe(false);
+    expect(porChave.refresh_token).toBe(true);
+    expect(porChave.client_id).toBe(false);
   });
 
   it('não deixa rotacionar revogada nem revogar de novo', () => {

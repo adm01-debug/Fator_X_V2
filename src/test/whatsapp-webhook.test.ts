@@ -104,7 +104,7 @@ describe('whatsappWebhookService — CRUD de rotas', () => {
 
     expect(routes).toHaveLength(1);
     expect(db.calls.from).toHaveBeenCalledWith('agent_routing_config');
-    // Sem o segundo eq, rotas de Bitrix/Slack vazariam para o painel do WhatsApp.
+    // Sem o segundo eq, rotas de Slack/Gmail vazariam para o painel do WhatsApp.
     expect(db.calls.eq).toHaveBeenCalledWith('workspace_id', 'ws-123');
     expect(db.calls.eq).toHaveBeenCalledWith('source', 'whatsapp');
     expect(db.calls.order).toHaveBeenCalledWith('event_type', { ascending: true });
