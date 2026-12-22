@@ -85,10 +85,7 @@ export function ObservabilityModule() {
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
   const successRate =
     traces.length > 0
-      ? Math.round(
-          (traces.filter((t) => t.status === 'success').length / traces.length) *
-            100,
-        )
+      ? Math.round((traces.filter((t) => t.status === 'success').length / traces.length) * 100)
       : 0;
 
   return (
@@ -356,7 +353,9 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Status:{' '}
-                <strong className="text-foreground">{STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}</strong>
+                <strong className="text-foreground">
+                  {STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}
+                </strong>
               </span>
             </div>
           </div>
@@ -391,7 +390,12 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: tests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
