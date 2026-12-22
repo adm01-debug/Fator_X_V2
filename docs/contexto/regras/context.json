@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "945f2cb837ca50eac0dd51f29c513e2f00fcadab",
+  "sha": "7a249e8485c2433a9d9e45afc3c1eb4c2d2f6343",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-22 16:23 UTC",
+  "generated_at": "2026-12-22 18:33 UTC",
   "files_total": 2409,
   "code_files": 2122,
   "code_lines": 415561
  },
  "version": "1.3.2",
- "facts_hash": "abd9e0218ea9a0ed",
+ "facts_hash": "c92b948efe0934e3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -22,7 +22,7 @@
     "in": "package.json"
    },
    "@supabase/supabase-js": {
-    "version": "2.120.0",
+    "version": "2.120.1",
     "role": "Supabase (DB/Auth/Storage/Functions)",
     "in": "package.json"
    },
@@ -217717,10 +217717,20 @@
   }
  },
  "git": {
-  "sha": "945f2cb837ca50eac0dd51f29c513e2f00fcadab",
+  "sha": "7a249e8485c2433a9d9e45afc3c1eb4c2d2f6343",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "7a249e8",
+    "date": "2026-12-22",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump @supabase/supabase-js (#575)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "945f2cb",
     "date": "2026-12-22",
@@ -218213,22 +218223,6 @@
      "scripts/components-orphans.mjs",
      "src/test/architecture-components-orphans.test.ts"
     ]
-   },
-   {
-    "sha": "94619c6",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(super-cerebro): fatos institucionais medidos pelo DataHub (#484)",
-    "files": [
-     "docs/qa/06-ORFAOS-UI.md",
-     "docs/qa/07-AUDITORIA-DESCARTADO.md",
-     "scripts/components-orphans-baseline.json",
-     "src/components/super-cerebro/AutoFactsTab.tsx",
-     "src/config/auto-facts.ts",
-     "src/pages/SuperCerebroPage.tsx",
-     "src/services/autoFactsService.ts",
-     "src/test/fatos-institucionais.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -218285,18 +218279,6 @@
     3
    ],
    [
-    "src/components/super-cerebro/AutoFactsTab.tsx",
-    3
-   ],
-   [
-    "src/services/autoFactsService.ts",
-    3
-   ],
-   [
-    "src/test/fatos-institucionais.test.ts",
-    3
-   ],
-   [
     "supabase/functions/agent-conversational-builder/index.ts",
     2
    ],
@@ -218310,6 +218292,18 @@
    ],
    [
     "supabase/functions/cerebro-query/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/crm-bitrix-sync/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/crm-enrich/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/dr-orchestrator/index.ts",
     2
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "945f2cb837ca50eac0dd51f29c513e2f00fcadab",
+  "commit": "7a249e8485c2433a9d9e45afc3c1eb4c2d2f6343",
   "branch": "main",
-  "data_commit": "2026-12-22T16:22:54Z",
+  "data_commit": "2026-12-22T18:29:55Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "7a249e8",
+    "data": "2026-12-22",
+    "assunto": "chore(deps)(deps): bump @supabase/supabase-js (#575)"
+   },
    {
     "sha": "945f2cb",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "1f26b52",
     "data": "2026-12-14",
     "assunto": "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)"
-   },
-   {
-    "sha": "d9b4e57",
-    "data": "2026-12-14",
-    "assunto": "docs(qa): fecha a varredura de docs com medicao mecanica (#486)"
    }
   ],
-  "arquivos_mudados_7d": 137,
+  "arquivos_mudados_7d": 139,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 286
+    "commits": 285
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 12
+    "commits": 13
    },
    {
     "autor": "github-actions[bot]",
