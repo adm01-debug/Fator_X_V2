@@ -212,6 +212,14 @@ export function medirInalcancaveis(raiz) {
     }
   };
   marcar(join(raiz, 'src/main.tsx'));
+  // Modulos de src/ ligados pelo alias do vite.config.ts (ex.: src/shims/lucide.ts)
+  // nunca aparecem como import de src/main.tsx: quem os puxa e o bundler, a partir
+  // do config. Sem isto o medidor os reporta como inalcancaveis, o que e falso.
+  const configVite = ts.sys.readFile(join(raiz, 'vite.config.ts')) ?? '';
+  for (const m of configVite.matchAll(/replacement:\s*path\.resolve\(__dirname,\s*['"]([^'"]+)['"]\)/g)) {
+    const alvo = join(raiz, m[1].replace(/^\.\//, ''));
+    if (fontes.has(alvo)) marcar(alvo);
+  }
   while (fila.length) {
     const arq = fila.shift();
     const visitar = (no) => {
