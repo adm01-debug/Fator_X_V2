@@ -52,7 +52,7 @@ const db = getSharedSupabaseMock('agent-routing');
 const buildRow = (overrides: Partial<AgentRoutingRow>): AgentRoutingRow => ({
   id: 'r-1',
   workspace_id: 'ws-1',
-  source: 'bitrix24',
+  source: 'crm',
   event_type: 'ONCRMDEALADD',
   agent_id: 'agent-1',
   is_enabled: true,
@@ -75,7 +75,7 @@ describe('summarizeRoutes (pure function)', () => {
     ];
     const sums = summarizeRoutes(rows);
     expect(sums.length).toBe(1);
-    expect(sums[0].source).toBe('bitrix24');
+    expect(sums[0].source).toBe('crm');
     expect(sums[0].total).toBe(3);
     expect(sums[0].enabled).toBe(2);
     expect(sums[0].disabled).toBe(1);
@@ -84,10 +84,10 @@ describe('summarizeRoutes (pure function)', () => {
   it('groups by source and sorts alphabetically', () => {
     const rows = [
       buildRow({ id: '1', source: 'whatsapp' }),
-      buildRow({ id: '2', source: 'bitrix24' }),
+      buildRow({ id: '2', source: 'crm' }),
       buildRow({ id: '3', source: 'gmail' }),
     ];
-    expect(summarizeRoutes(rows).map((s) => s.source)).toEqual(['bitrix24', 'gmail', 'whatsapp']);
+    expect(summarizeRoutes(rows).map((s) => s.source)).toEqual(['crm', 'gmail', 'whatsapp']);
   });
 
   it('unique_agents excludes null agent_ids', () => {
@@ -121,7 +121,7 @@ describe('summarizeRoutes (pure function)', () => {
 
   it('handles all 4 documented sources together', () => {
     const rows = [
-      buildRow({ id: '1', source: 'bitrix24', agent_id: 'a1' }),
+      buildRow({ id: '1', source: 'crm', agent_id: 'a1' }),
       buildRow({ id: '2', source: 'whatsapp', agent_id: 'a2' }),
       buildRow({ id: '3', source: 'gmail', agent_id: 'a1' }),
       buildRow({ id: '4', source: 'slack', agent_id: 'a3' }),
@@ -136,14 +136,14 @@ describe('summarizeRoutes (pure function)', () => {
 describe('SOURCE_LABELS + getSourceLabel', () => {
   it('exposes the 4 documented sources', () => {
     const keys = Object.keys(SOURCE_LABELS);
-    expect(keys).toContain('bitrix24');
+    expect(keys).toContain('crm');
     expect(keys).toContain('whatsapp');
     expect(keys).toContain('gmail');
     expect(keys).toContain('slack');
   });
 
   it('returns friendly label for known sources', () => {
-    expect(getSourceLabel('bitrix24')).toBe('Bitrix24');
+    expect(getSourceLabel('crm')).toBe('CRM nativo');
     expect(getSourceLabel('whatsapp')).toBe('WhatsApp');
     expect(getSourceLabel('gmail')).toBe('Gmail');
     expect(getSourceLabel('slack')).toBe('Slack');
@@ -203,13 +203,13 @@ describe('agentRoutingService — acesso a dados', () => {
       data: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
       error: null,
     });
-    const affected = await bulkToggleSource('bitrix24', false);
+    const affected = await bulkToggleSource('crm', false);
 
     expect(affected).toBe(3);
     expect(db.calls.update).toHaveBeenCalledWith({ is_enabled: false });
     // o escopo de workspace é o que impede desligar rotas de outro tenant
     expect(db.calls.eq).toHaveBeenCalledWith('workspace_id', 'ws-1');
-    expect(db.calls.eq).toHaveBeenCalledWith('source', 'bitrix24');
+    expect(db.calls.eq).toHaveBeenCalledWith('source', 'crm');
     expect(db.calls.select).toHaveBeenCalledWith('id');
   });
 
@@ -220,7 +220,7 @@ describe('agentRoutingService — acesso a dados', () => {
 
   it('bulkToggleSource propaga erro em vez de reportar sucesso silencioso', async () => {
     db.setTableResult('agent_routing_config', { data: null, error: { message: 'rls' } });
-    await expect(bulkToggleSource('bitrix24', false)).rejects.toMatchObject({ message: 'rls' });
+    await expect(bulkToggleSource('crm', false)).rejects.toMatchObject({ message: 'rls' });
   });
 
   it('toggleRoute e deleteRoute agem exatamente sobre o id informado', async () => {
