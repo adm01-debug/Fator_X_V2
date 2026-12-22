@@ -28,6 +28,7 @@ import {
 } from '../_shared/mod.ts';
 import { WhatsAppWebhookContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Replay protection window: reject signed events with a provider timestamp
 // older than 5 minutes (mitigates captured-body replay attacks).
@@ -406,7 +407,7 @@ async function writeAudit(client: SupabaseClient, row: AuditRow): Promise<void> 
 }
 
 // ─── Main handler ───
-serve(async (req) => {
+serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
   if (req.method === 'OPTIONS') {
     return handleCorsPreflight(req);
   }
@@ -765,4 +766,4 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     },
   );
-});
+}));

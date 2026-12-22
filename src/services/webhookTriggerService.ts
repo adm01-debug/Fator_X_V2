@@ -332,6 +332,14 @@ export const WEBHOOK_TEMPLATES: Record<
   string,
   Omit<CreateWebhookInput, 'target_type' | 'target_id'>
 > = {
+  crm_event: {
+    name: 'CRM nativo — Evento',
+    description: 'Recebe eventos do CRM nativo (negócio criado/atualizado/mudou de estágio, contato e empresa)',
+    methods: ['POST'],
+    auth_type: 'hmac_sha256',
+    transform_script:
+      'deal_id = data.entity_id\ntitle = data.payload.title\nstage = data.payload.stage_id\namount = data.payload.amount\nevent_type = data.event_type',
+  },
   bitrix24_deal: {
     name: 'Bitrix24 — Novo Deal',
     description: 'Recebe notificações quando um deal é criado/atualizado no Bitrix24',
