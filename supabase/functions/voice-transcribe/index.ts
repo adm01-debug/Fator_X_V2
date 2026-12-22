@@ -4,12 +4,14 @@ import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
-  AI_API_KEY_ENV,
-  AI_CHAT_COMPLETIONS_URL,
+  OPENROUTER_API_KEY_ENV,
+  OPENROUTER_BASE_URL,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
 
-const MODELO_TRANSCRICAO = 'google/gemini-2.5-flash';
+// Áudio continua na OpenRouter: o DeepSeek não aceita áudio no chat. O `gemini-2.5-flash` saiu do
+// catálogo da OpenRouter.
+const MODELO_TRANSCRICAO = 'google/gemini-3-flash-preview';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -17,13 +19,14 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const InputSchema = z.object({
   audio_base64: z.string().min(1).max(14_000_000, 'audio too large (max ~10MB)'),
   mime_type: z.string().min(3).max(64).default('audio/webm'),
   session_id: z.string().uuid().optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -58,9 +61,9 @@ Deno.serve(async (req) => {
       );
     const { audio_base64, mime_type, session_id } = parsed.data;
 
-    const apiKey = requireEnv(AI_API_KEY_ENV);
+    const apiKey = requireEnv(OPENROUTER_API_KEY_ENV);
 
-    const aiResp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+    const aiResp = await fetchWithTimeout(`${OPENROUTER_BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -159,4 +162,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));
