@@ -1,4 +1,4 @@
-// Gera src/shims/lucide.ts — reexporta apenas os icones lucide usados em src/.
+// Gera scripts/shims/lucide.ts — reexporta apenas os icones lucide usados em src/.
 // Rodar de novo sempre que um icone novo for importado de "lucide-react":
 //   node scripts/gen-lucide-shim.mjs
 import fs from 'node:fs';
@@ -48,6 +48,6 @@ const lines = [
   ...[...names].sort().map((n) => `export { default as ${n} } from "lucide-react/icons/${aliasToFile.get(n)}";`),
   '',
 ];
-fs.mkdirSync(path.join(root, 'src/shims'), { recursive: true });
-fs.writeFileSync(path.join(root, 'src/shims/lucide.ts'), lines.join('\n'), 'utf8');
-console.log(`src/shims/lucide.ts: ${names.size} icones`);
+fs.mkdirSync(path.join(root, 'scripts/shims'), { recursive: true });
+fs.writeFileSync(path.join(root, 'scripts/shims/lucide.ts'), lines.join('\n'), 'utf8');
+console.log(`scripts/shims/lucide.ts: ${names.size} icones`);
