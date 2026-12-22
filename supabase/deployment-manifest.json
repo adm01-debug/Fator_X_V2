@@ -605,8 +605,8 @@
     },
     {
       "path": "supabase/functions/slack-events-webhook/index.ts",
-      "bytes": 6770,
-      "sha256": "bb20f0f2a23d5be861ac30875bbb83b0ea8e06c927478a15cf4ae180c106bb65"
+      "bytes": 6901,
+      "sha256": "393b92208a87615baae01e8a6f02e021a723abd9d73df601ca896d80b822b025"
     },
     {
       "path": "supabase/functions/slack-rag-sync/index.ts",
@@ -2461,7 +2461,7 @@
       "name": "slack-events-webhook",
       "entrypoint": "supabase/functions/slack-events-webhook/index.ts",
       "verify_jwt": false,
-      "source_sha256": "35dedfb977bbf0ad71e6ade4bbc4c5e8771c105b1c8d043d02c2c7def8f812c9",
+      "source_sha256": "ec8e1158a9d50f51c0923bfa993e0a5da6388e3c011a2808abd7d4a264eaf1ba",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2946,5 +2946,5 @@
       ]
     }
   ],
-  "manifest_sha256": "2eb7bf444854c8e07c94d388755b02819b41390605a72600beeaf5da06a81a7f"
+  "manifest_sha256": "71ac035f66ad222e7a5585051b86d070d308ca7073912f0c0e1086157d7f7c76"
 }
