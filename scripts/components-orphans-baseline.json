@@ -20,16 +20,15 @@
   ],
   "naoUi": {
     "_doc": "Arquivos de src/hooks, src/lib, src/utils, src/config e src/services sem consumidor de producao. Veredito de cada um em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
-    "grau1": 3,
+    "grau1": 2,
     "grau1Arquivos": [
       "src/config/huggingface-models.ts",
-      "src/hooks/useRetryAction.ts",
-      "src/services/skillsSimulationService.ts"
+      "src/hooks/useRetryAction.ts"
     ]
   },
   "alcancabilidade": {
     "_doc": "Arquivos de producao de src/ inalcancaveis a partir de src/main.tsx, pelo compilador do TypeScript (medirInalcancaveis). Pega o que o medidor por string nao ve: barrel que so re-exporta, homonimo e pastas fora da lista. Veredito em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
-    "total": 29,
+    "total": 28,
     "arquivos": [
       "src/components/agent-builder/ui/StepIndicator.tsx",
       "src/components/automation/index.ts",
@@ -56,7 +55,6 @@
       "src/integrations/supabase/types.extended.ts",
       "src/pages/Index.tsx",
       "src/services/middlewarePipelineService.ts",
-      "src/services/skillsSimulationService.ts",
       "src/services/types/middlewarePipelineTypes.ts",
       "src/stores/index.ts",
       "src/types/hfTypes.ts"
