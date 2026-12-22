@@ -3,6 +3,7 @@
 import { assert, assertEquals, assertExists } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
 import {
+  Bitrix24WebhookContracts,
   LLMGatewayContracts,
   OpenclawWebhookContracts,
   SlackEventsWebhookContracts,
@@ -382,6 +383,107 @@ Deno.test(
 );
 
 // ---------------------------------------------------------------------------
+// Section 4: Bitrix24 versioning
+// ---------------------------------------------------------------------------
+
+Deno.test('[Bitrix24 v1] empty payload → success (passthrough)', async () => {
+  // v1 uses .passthrough() and all fields are optional
+  const result = await parseBody(makeReq({}, 'v1'), Bitrix24WebhookContracts);
+  expectSuccess(result);
+  assertEquals(result.version, 'v1');
+});
+
+Deno.test('[Bitrix24 v1] full payload → success', async () => {
+  const payload = {
+    event: 'ONCRMDEALUPDATE',
+    auth: {
+      domain: 'example.bitrix24.com',
+      application_token: 'tok_abc',
+      // extra key — preserved by passthrough
+      access_token: 'at_xyz',
+      user_id: '7',
+    },
+    data: { FIELDS: { ID: '1001', TITLE: 'Enterprise Renewal', STAGE_ID: 'WON' } },
+    ts: '1700000000',
+  };
+  const result = await parseBody(makeReq(payload, 'v1'), Bitrix24WebhookContracts);
+  expectSuccess(result);
+});
+
+Deno.test("[Bitrix24 v2] missing event → 422 with field 'event'", async () => {
+  const payload = {
+    // event intentionally absent
+    auth: { domain: 'example.bitrix24.com', application_token: 'tok' },
+    data: { FIELDS: {} },
+    ts: '1700000000',
+  };
+  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
+  await expect422(result, 'event');
+});
+
+Deno.test("[Bitrix24 v2] event empty string → 422 with field 'event'", async () => {
+  const payload = {
+    event: '', // min(1) violation
+    auth: { domain: 'example.bitrix24.com', application_token: 'tok' },
+    data: { FIELDS: {} },
+  };
+  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
+  await expect422(result, 'event');
+});
+
+Deno.test("[Bitrix24 v2] missing auth.domain → 422 with field containing 'auth'", async () => {
+  const payload = {
+    event: 'ONCRMDEALUPDATE',
+    auth: { application_token: 'tok_value' }, // domain absent
+    data: {},
+  };
+  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
+  // Zod error path ['auth', 'domain'] → joined as 'auth.domain' by formatZodErrors
+  await expect422(result, 'auth.domain');
+});
+
+Deno.test('[Bitrix24 v2] full valid payload → success', async () => {
+  const payload = {
+    event: 'ONCRMDEALUPDATE',
+    auth: {
+      domain: 'mycompany.bitrix24.com',
+      application_token: 'secret_token_9abc',
+    },
+    data: { FIELDS: { ID: '42', STAGE_ID: 'WON', OPPORTUNITY: '5000' } },
+    ts: '1700000001',
+  };
+  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
+  expectSuccess(result);
+  assertEquals(result.version, 'v2');
+  const data = result.data as Record<string, unknown>;
+  assertEquals(data.event, 'ONCRMDEALUPDATE');
+  const auth = data.auth as Record<string, unknown>;
+  assertEquals(auth.domain, 'mycompany.bitrix24.com');
+});
+
+Deno.test(
+  '[Bitrix24 v1→v2 break] v1 clients (no event/auth) are rejected by v2 contract',
+  async () => {
+    // v1 clients relied on passthrough + all-optional schema.
+    // Routing the same payload to v2 must now fail because event and auth are required.
+    const v1ClientPayload = {
+      data: { FIELDS: { ID: '1' } },
+      ts: '1700000000',
+      // event and auth absent — fine for v1, invalid for v2
+    };
+    const result = await parseBody(makeReq(v1ClientPayload, 'v2'), Bitrix24WebhookContracts);
+    const body = await expect422(result);
+    const fieldNames: string[] = body.fields.map((f: { field: string }) => f.field);
+    assert(fieldNames.includes('event'), 'missing event must be flagged for v2');
+    // auth or auth.* must appear — Zod may report 'auth' or nested paths
+    assert(
+      fieldNames.some((n) => n === 'auth' || n.startsWith('auth.')),
+      'missing auth must be flagged for v2',
+    );
+  },
+);
+
+// ---------------------------------------------------------------------------
 // Section 5: SlackEvents versioning
 // ---------------------------------------------------------------------------
 
@@ -519,28 +621,29 @@ Deno.test('[422 format] fields[n] always has { field: string, message: string }'
 });
 
 Deno.test(
-  "[422 format] field path uses dot notation for nested fields (e.g., 'messages.0.content')",
+  "[422 format] field path uses dot notation for nested fields (e.g., 'auth.domain')",
   async () => {
-    // Trigger the LLMGateway nested missing field error (messages[0].content)
+    // Trigger the Bitrix24 v2 auth.domain missing error
     const result = await parseBody(
       makeReq(
         {
-          model: 'gpt-test',
-          messages: [{ role: 'user' }],
+          event: 'ONCRMDEALUPDATE',
+          auth: { application_token: 'tok' }, // domain absent
+          data: {},
         },
         'v2',
       ),
-      LLMGatewayContracts,
+      Bitrix24WebhookContracts,
     );
     assertExists(result.error);
     assertEquals(result.error.status, 422);
 
     const body = await result.error.json();
     // formatZodErrors joins path with '.' → ['auth','domain'] → 'auth.domain'
-    const dotField = body.fields.find((f: { field: string }) => f.field === 'messages.0.content');
+    const dotField = body.fields.find((f: { field: string }) => f.field === 'auth.domain');
     assertExists(
       dotField,
-      "nested path must use dot notation 'messages.0.content', not array-style or any other format",
+      "nested path must use dot notation 'auth.domain', not array-style or any other format",
     );
   },
 );

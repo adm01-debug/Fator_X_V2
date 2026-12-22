@@ -61,6 +61,12 @@ describe('Extended Service Layer Tests', () => {
       expect(typeof invokeA2AServer).toBe('function');
     });
 
+    it('exports invokeBitrix24Api and invokeBitrix24OAuth', async () => {
+      const { invokeBitrix24Api, invokeBitrix24OAuth } = await import('@/services/llmGatewayService');
+      expect(typeof invokeBitrix24Api).toBe('function');
+      expect(typeof invokeBitrix24OAuth).toBe('function');
+    });
+
     it('exports saveWorkspaceSecret and getMaskedSecrets', async () => {
       const { saveWorkspaceSecret, getMaskedSecrets } = await import('@/services/llmGatewayService');
       expect(typeof saveWorkspaceSecret).toBe('function');

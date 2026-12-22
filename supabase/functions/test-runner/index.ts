@@ -13,6 +13,7 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
 // Etapa 178 do `docs/qa/04-PLANO.md` (D-04). O diálogo manda `agent_id` + `dataset_id` +
@@ -43,7 +44,7 @@ const TestRunInput = z
     path: ['test_cases'],
   });
 
-serve(async (req) => {
+serve(handlerComTelemetria('test-runner', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -189,4 +190,4 @@ serve(async (req) => {
     console.error('test-runner error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

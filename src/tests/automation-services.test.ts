@@ -350,6 +350,7 @@ describe('WebhookTriggerService', () => {
 
   describe('WEBHOOK_TEMPLATES', () => {
     it('deve ter templates para Promo Brindes', () => {
+      expect(WEBHOOK_TEMPLATES.bitrix24_deal).toBeDefined();
       expect(WEBHOOK_TEMPLATES.whatsapp_message).toBeDefined();
       expect(WEBHOOK_TEMPLATES.delivery_tracking).toBeDefined();
     });
@@ -618,6 +619,7 @@ describe('CredentialVaultService', () => {
 
   describe('CREDENTIAL_TEMPLATES', () => {
     it('deve ter templates para serviços da Promo Brindes', () => {
+      expect(CREDENTIAL_TEMPLATES.bitrix24).toBeDefined();
       expect(CREDENTIAL_TEMPLATES.whatsapp_evolution).toBeDefined();
       expect(CREDENTIAL_TEMPLATES.supabase_project).toBeDefined();
       expect(CREDENTIAL_TEMPLATES.openrouter).toBeDefined();
@@ -902,6 +904,12 @@ describe('ConnectorRegistryService', () => {
       expect(new Set(slugs).size).toBe(slugs.length);
     });
 
+    it('Bitrix24 deve ter pelo menos 5 operações', () => {
+      const bitrix = BUILTIN_CONNECTORS.find((c) => c.slug === 'bitrix24');
+      expect(bitrix).toBeDefined();
+      expect(bitrix!.operations.length).toBeGreaterThanOrEqual(5);
+    });
+
     it('WhatsApp deve suportar webhooks', () => {
       const wa = BUILTIN_CONNECTORS.find((c) => c.slug === 'whatsapp');
       expect(wa).toBeDefined();
@@ -994,6 +1002,15 @@ describe('Integração entre Serviços', () => {
     expect(notification.channel).toBeTruthy();
   });
 
+  it('Webhook Bitrix24 → Transform → Template Lead-to-Quote', () => {
+    const webhookTemplate = WEBHOOK_TEMPLATES.bitrix24_deal;
+    expect(webhookTemplate.transform_script).toContain('deal_id');
+
+    const automationTemplate = BUILTIN_TEMPLATES.find((t) => t.slug === 'lead-to-quote');
+    expect(automationTemplate).toBeDefined();
+    expect(automationTemplate!.required_integrations).toContain('whatsapp');
+  });
+
   it('Connector Registry deve cobrir integrações dos templates', () => {
     const connectorSlugs = BUILTIN_CONNECTORS.map((c) => c.slug);
     for (const tpl of BUILTIN_TEMPLATES) {
@@ -1017,7 +1034,7 @@ describe('Integração entre Serviços', () => {
         (s) => conn.slug.includes(s) || s.includes(conn.slug),
       );
       // Relaxed check - at least some should match
-      if (conn.slug === 'whatsapp' || conn.slug === 'supabase') {
+      if (conn.slug === 'bitrix24' || conn.slug === 'whatsapp' || conn.slug === 'supabase') {
         expect(hasCredential, `Connector "${conn.name}" sem credential template`).toBe(true);
       }
     }
@@ -1083,16 +1100,16 @@ describe('Completude do Ecosystem', () => {
     expect(Object.keys(CRON_PRESETS).length).toBe(10);
   });
 
-  it('deve ter 6 templates de webhook', () => {
-    expect(Object.keys(WEBHOOK_TEMPLATES).length).toBe(6);
+  it('deve ter 7 templates de webhook', () => {
+    expect(Object.keys(WEBHOOK_TEMPLATES).length).toBe(7);
   });
 
   it('deve ter 6 presets de retry', () => {
     expect(Object.keys(RETRY_PRESETS).length).toBe(6);
   });
 
-  it('deve ter 9 templates de credential', () => {
-    expect(Object.keys(CREDENTIAL_TEMPLATES).length).toBe(9);
+  it('deve ter 10 templates de credential', () => {
+    expect(Object.keys(CREDENTIAL_TEMPLATES).length).toBe(10);
   });
 
   it('deve ter 8 presets de notification', () => {
@@ -1103,8 +1120,8 @@ describe('Completude do Ecosystem', () => {
     expect(BUILTIN_TEMPLATES.length).toBe(6);
   });
 
-  it('deve ter 7 connectors built-in', () => {
-    expect(BUILTIN_CONNECTORS.length).toBe(7);
+  it('deve ter 8 connectors built-in', () => {
+    expect(BUILTIN_CONNECTORS.length).toBe(8);
   });
 
   it('deve ter 4 queue presets', () => {
