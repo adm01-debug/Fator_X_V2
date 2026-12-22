@@ -4,7 +4,7 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "f8b6463a1a6ede46158cf200effe970ee33d1905153103af32361c808da69cf6"
+    "sha256": "76cf2f390a53f56cd7b452848ffead1a94663bf30955921c9cb710f1df02b278"
   },
   "summary": {
     "function_count": 87,
@@ -220,8 +220,8 @@
     },
     {
       "path": "supabase/functions/automation-pipeline/index.ts",
-      "bytes": 5049,
-      "sha256": "1a8a75658eb902e90e4072937cfaed0f62da89b654524a3d6d7a6b7ed11ad492"
+      "bytes": 4846,
+      "sha256": "2dd2bb0c5f84eecbcf0cfe707135e0776a417df107ce7777f78dbf431d2ccdd7"
     },
     {
       "path": "supabase/functions/browser-agent-run/index.ts",
@@ -270,8 +270,8 @@
     },
     {
       "path": "supabase/functions/crm-event-dispatch/index.ts",
-      "bytes": 9736,
-      "sha256": "4b57f8e9824b0cea0a92a2582771aa2f1400d55d7f49cf8ed9c221f44b1fd814"
+      "bytes": 9722,
+      "sha256": "6ef5607d214682c25a1c71453efce05ddfec9121a17547ea14e98bb1da62d706"
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -859,7 +859,7 @@
       "name": "automation-pipeline",
       "entrypoint": "supabase/functions/automation-pipeline/index.ts",
       "verify_jwt": true,
-      "source_sha256": "aeb1698f748b9dcb07dc4bea6faacfeac3cf221bd8a9d43f24e276565b870171",
+      "source_sha256": "296dab84a9762e6432274bd33282a9aa6ba1f326458db222590de94863aed442",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1112,7 +1112,7 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5725d312e059e710604451998b7a900b19c1e87ca4c337a1bae9dcebec5bfeb4",
+      "source_sha256": "dbf170dd7259a0755536a80e93e32ce07fcd9a15ffe9c60a27badd00994b4188",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2946,5 +2946,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ccfc38c69f3284cba44e68f540d9f10b21edef9a36901a1f4f6a45460e34eecb"
+  "manifest_sha256": "2eb7bf444854c8e07c94d388755b02819b41390605a72600beeaf5da06a81a7f"
 }
