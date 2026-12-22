@@ -747,6 +747,14 @@
       "reason": "Medidor de componentes/paginas de UI sem consumidor (par da UI do services-dead-exports). Guard em src/test/architecture-components-orphans.test.ts; baseline em scripts/components-orphans-baseline.json."
     },
     {
+      "id": "gen-lucide-shim",
+      "kind": "legacy",
+      "files": ["scripts/gen-lucide-shim.mjs", "scripts/shims/lucide.ts"],
+      "manual": ["node", "scripts/gen-lucide-shim.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gera scripts/shims/lucide.ts, que reexporta so os icones lucide usados em src/. O barrel do lucide-react 1.x arrasta os ~1600 icones para o bundle (vendor-icons a 222.9 KB contra budget de 154 KB); o vite.config.ts aponta o alias exato /^lucide-react$/ para o shim. Rodar de novo ao importar um icone novo. Guard indireto no job Build (check-bundle-size) e em src/test/architecture-components-orphans.test.ts."
+    },
+    {
       "id": "legacy-eee3024a765e3ef1",
       "kind": "legacy",
       "files": ["scripts/services-dead-exports.mjs"],
