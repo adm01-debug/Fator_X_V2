@@ -1,12 +1,12 @@
 /**
  * Agent Routing Service — Nexus Agents Studio (sprint #4)
  *
- * Unified CRUD over the agent_routing_config table that backs both
- * Bitrix24 and WhatsApp routing (and any future source). Use this when
+ * Unified CRUD over the agent_routing_config table that backs the
+ * channel routing (WhatsApp, e-mail, Slack e novas fontes). Use this when
  * you need a cross-source view (e.g., the unified RoutingConfigPage)
  * instead of the per-source services.
  *
- * Per-source helpers (bitrix24WebhookService, whatsappWebhookService)
+ * Per-source helpers (whatsappWebhookService)
  * remain the right choice for source-specific UI like the inbound
  * webhook panels — they encapsulate the event-type catalog for that
  * source. This service is the cross-cutting view.
@@ -15,7 +15,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
 
-export type RoutingSource = 'bitrix24' | 'whatsapp' | 'gmail' | 'slack' | string;
+export type RoutingSource = 'whatsapp' | 'gmail' | 'slack' | string;
 
 export interface AgentRoutingRow {
   id: string;
