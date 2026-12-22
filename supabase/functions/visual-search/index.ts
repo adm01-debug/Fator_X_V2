@@ -6,7 +6,7 @@
  *
  * Pipeline:
  *  1. Receive base64 image (data URL or raw b64) + optional hint
- *  2. Use Lovable AI Gateway (google/gemini-2.5-flash, multimodal)
+ *  2. Use o provedor de IA das edges (DeepSeek Flash, multimodal)
  *     to extract a rich textual description of the image
  *  3. Forward the description to /semantic-search to retrieve
  *     matching chunks/documents from the knowledge base
@@ -21,10 +21,11 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+  AI_CHAT_MODEL,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
 
-const MODELO_VISAO = 'google/gemini-2.5-flash';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -35,6 +36,7 @@ import {
   authenticateRequest,
   createAdminClient,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Visão (LLM com imagem) e a busca semântica interna; somam 65 s, abaixo dos 150 s do Supabase.
 const VISION_TIMEOUT_MS = 45_000;
 const SEARCH_TIMEOUT_MS = 20_000;
@@ -57,7 +59,7 @@ em uma base de conhecimento. Foque em:
 
 Retorne APENAS a descrição (1-3 frases), sem prefixos.`;
 
-serve(async (req) => {
+serve(handlerComTelemetria('visual-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -136,7 +138,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: MODELO_VISAO,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'user',
@@ -182,7 +184,7 @@ serve(async (req) => {
     await registrarConsumoLlm(
       admin,
       { caller: 'visual-search', workspaceId: auth.workspaceId, userId: auth.user?.id ?? null },
-      MODELO_VISAO,
+      AI_CHAT_MODEL,
       visionData?.usage,
     );
     const description = String(visionData?.choices?.[0]?.message?.content ?? '').trim();
@@ -237,4 +239,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

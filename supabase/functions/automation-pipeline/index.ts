@@ -14,12 +14,13 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 const BodySchema = z.object({
   rule_id: z.string().uuid(),
   payload: z.record(z.string(), z.unknown()).optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -127,7 +128,7 @@ Deno.serve(async (req) => {
     const msg = e instanceof Error ? e.message : 'unknown error';
     return json(req, { status: 'failed', error: msg }, 500);
   }
-});
+}));
 
 function json(req: Request, data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {

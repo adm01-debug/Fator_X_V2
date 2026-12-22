@@ -57,7 +57,10 @@ describe('bitrix24-webhook — autentica antes de consultar o banco', () => {
     // seja, a PR não entregava o que o título diz. Este caso trava o handler inteiro,
     // não só o dedupe.
     const src = lerFn('bitrix24-webhook');
-    const inicioHandler = src.indexOf('serve(async (req)');
+    // Desde a #591 a edge e embrulhada por `handlerComTelemetria`; o handler
+    // segue sendo o `async (req)` imediatamente apos o `serve(`.
+    const inicioServe = src.indexOf('serve(');
+    const inicioHandler = inicioServe >= 0 ? src.indexOf('async (req)', inicioServe) : -1;
     const rejeicao = src.indexOf('if (!signatureValid)');
     expect(inicioHandler).toBeGreaterThan(-1);
     expect(rejeicao).toBeGreaterThan(inicioHandler);

@@ -12,6 +12,7 @@ import {
   createRateLimitResponse,
   authenticateRequest,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Types ═══
 interface GraphNode {
@@ -73,7 +74,7 @@ const WorkflowInput = z.object({
   resume_run_id: z.string().uuid().optional(),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // Rate limiting (Etapa 14)
@@ -533,4 +534,4 @@ serve(async (req) => {
     console.error('workflow-engine-v2 error:', e);
     return jsonResponse(req, { error: 'Internal server error' }, 500);
   }
-});
+}));
