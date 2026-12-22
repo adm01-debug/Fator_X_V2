@@ -32,6 +32,14 @@ describe('connectorRegistryService — BUILTIN_CONNECTORS', () => {
     expect(unique.size).toBe(slugs.length);
   });
 
+  it('includes Bitrix24 connector', () => {
+    const bitrix = BUILTIN_CONNECTORS.find((c) => c.slug === 'bitrix24');
+    expect(bitrix).toBeDefined();
+    expect(bitrix!.category).toBe('crm');
+    expect(bitrix!.auth_type).toBe('oauth2');
+    expect(bitrix!.operations.length).toBeGreaterThan(0);
+  });
+
   it('includes WhatsApp connector', () => {
     const wa = BUILTIN_CONNECTORS.find((c) => c.slug === 'whatsapp');
     expect(wa).toBeDefined();
