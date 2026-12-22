@@ -14,6 +14,7 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const JUDGE_RUBRIC = `You are an expert AI evaluator. Score the following AI response on these criteria (0-5 each):
 
@@ -43,7 +44,7 @@ const bodySchema = z.object({
   mode: z.enum(['pointwise', 'pairwise', 'faithfulness', 'reward']).optional().default('pointwise'),
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('eval-judge', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
@@ -305,4 +306,4 @@ serve(async (req) => {
     console.error('eval-judge error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

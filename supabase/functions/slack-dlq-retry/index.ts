@@ -18,6 +18,7 @@ import {
   requireEnv,
 } from '../_shared/mod.ts';
 import { slackApiCall } from '../_shared/slack.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MAX_ATTEMPTS = 5;
 const BATCH_SIZE = 20;
@@ -51,7 +52,7 @@ function isPermanent(errMsg: string): boolean {
   return false;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('slack-dlq-retry', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
@@ -175,4 +176,4 @@ Deno.serve(async (req) => {
     still_failing: stillFailing,
     dead_permanent: deadPermanent,
   });
-});
+}));
