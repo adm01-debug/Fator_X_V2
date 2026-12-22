@@ -13,7 +13,7 @@
 | `a2a-server` | `agents` |
 | `agent-conversational-builder` | — |
 | `agent-eval-runner` | `agent_eval_datasets`, `agent_eval_results`, `agent_eval_runs`, `agents`, `workspace_members` |
-| `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents` |
+| `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents`, `crm_companies`, `crm_contacts`, `crm_deals` |
 | `audio-transcribe` | — |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
 | `bitrix24-api` | — |
@@ -132,9 +132,9 @@
 | `crm_cadence_runs` | `crm-cadence-runner` |
 | `crm_cadence_steps` | `crm-cadence-runner` |
 | `crm_cadences` | `crm-cadence-runner` |
-| `crm_companies` | `crm-cadence-runner`, `crm-enrich` |
-| `crm_contacts` | `crm-cadence-runner`, `crm-enrich` |
-| `crm_deals` | `crm-cadence-runner` |
+| `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
+| `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
+| `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner` |
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
