@@ -940,7 +940,7 @@
   {
    "arquivo": "src/test/bitrix-ordem-assinatura.test.ts",
    "tipo": "unit",
-   "linhas": 83,
+   "linhas": 86,
    "testa": [],
    "casos": 4
   },
@@ -2717,7 +2717,7 @@
   {
    "arquivo": "src/test/schema-contract.test.ts",
    "tipo": "contrato",
-   "linhas": 144,
+   "linhas": 149,
    "testa": [],
    "casos": 5
   },

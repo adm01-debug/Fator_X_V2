@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc",
+  "sha": "0624902c0792710c0732fd9c34718eab21fcabab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-21 23:32 UTC",
-  "files_total": 2403,
-  "code_files": 2117,
-  "code_lines": 414917
+  "generated_at": "2026-12-22 02:48 UTC",
+  "files_total": 2407,
+  "code_files": 2121,
+  "code_lines": 415458
  },
  "version": "1.3.2",
- "facts_hash": "c8dd9339ffbcb5d1",
+ "facts_hash": "d467a93b9ee75f09",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -278,7 +278,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 843,
+   ".ts": 847,
    ".tsx": 754,
    ".sql": 426,
    ".mjs": 82,
@@ -61331,6 +61331,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61362,6 +61363,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61392,6 +61394,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "idempotency_keys",
      "openclaw_events",
      "usage_records",
@@ -61460,6 +61463,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61488,6 +61492,7 @@
      "api_keys",
      "automation_logs",
      "automation_rules",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61516,6 +61521,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61547,6 +61553,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61584,6 +61591,7 @@
      "api_keys",
      "bitrix24_webhook_events",
      "crm_activities",
+     "edge_invocations",
      "openclaw_events",
      "trace_events",
      "usage_records",
@@ -61611,6 +61619,7 @@
      "agent_usage",
      "api_keys",
      "browser_sessions",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61641,6 +61650,7 @@
      "agent_usage",
      "api_keys",
      "browser_sessions",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61670,6 +61680,7 @@
      "api_keys",
      "chunks",
      "documents",
+     "edge_invocations",
      "entity_resolution_logs",
      "knowledge_bases",
      "knowledge_entities",
@@ -61709,6 +61720,7 @@
      "api_keys",
      "chunks",
      "collections",
+     "edge_invocations",
      "knowledge_bases",
      "openclaw_events",
      "usage_records",
@@ -61740,6 +61752,7 @@
      "agent_usage",
      "api_keys",
      "code_executions",
+     "edge_invocations",
      "idempotency_keys",
      "openclaw_events",
      "usage_records",
@@ -61771,6 +61784,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61799,6 +61813,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "model_pricing",
      "openclaw_events",
      "usage_records",
@@ -61825,6 +61840,7 @@
      "agent_usage",
      "api_keys",
      "crm_activities",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61865,6 +61881,7 @@
      "crm_companies",
      "crm_contacts",
      "crm_deals",
+     "edge_invocations",
      "openclaw_events",
      "slack_channel_routes",
      "usage_records",
@@ -61899,6 +61916,7 @@
      "crm_activities",
      "crm_companies",
      "crm_contacts",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61926,6 +61944,7 @@
      "api_keys",
      "cron_schedule_executions",
      "cron_schedules",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -61981,6 +62000,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62012,6 +62032,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62045,6 +62066,7 @@
      "collections",
      "document_ingestions",
      "documents",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62085,6 +62107,7 @@
      "audit_events",
      "chunks",
      "documents",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62118,6 +62141,7 @@
      "api_keys",
      "dr_drills",
      "dr_snapshots",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62142,6 +62166,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "eval_runs",
      "openclaw_events",
      "usage_records",
@@ -62170,6 +62195,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "evaluation_runs",
      "openclaw_events",
      "test_cases",
@@ -62196,6 +62222,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62228,6 +62255,7 @@
      "api_keys",
      "automation_rules",
      "documents",
+     "edge_invocations",
      "kb_articles",
      "knowledge_bases",
      "openclaw_events",
@@ -62257,6 +62285,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "graph_executions",
      "idempotency_keys",
      "openclaw_events",
@@ -62286,6 +62315,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "guardrail_policies",
      "openclaw_events",
      "usage_records",
@@ -62311,6 +62341,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62335,6 +62366,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62385,6 +62417,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62413,6 +62446,7 @@
      "agents",
      "api_keys",
      "chaos_experiments",
+     "edge_invocations",
      "incident_playbooks",
      "openclaw_events",
      "usage_records",
@@ -62442,6 +62476,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "kb_query_gaps",
      "knowledge_bases",
      "openclaw_events",
@@ -62472,6 +62507,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "kb_articles",
      "kb_translations",
      "openclaw_events",
@@ -62506,6 +62542,7 @@
      "api_keys",
      "consent_records",
      "data_deletion_requests",
+     "edge_invocations",
      "openclaw_events",
      "security_events",
      "sessions",
@@ -62596,6 +62633,7 @@
      "agent_memories",
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62621,6 +62659,7 @@
      "agent_memories",
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62645,6 +62684,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62671,6 +62711,7 @@
      "api_keys",
      "collections",
      "document_ingestions",
+     "edge_invocations",
      "notebook_notes",
      "notebook_podcasts",
      "openclaw_events",
@@ -62702,6 +62743,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "notification_templates",
      "notifications",
      "openclaw_events",
@@ -62742,6 +62784,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "idempotency_keys",
      "openclaw_events",
      "usage_records",
@@ -62772,6 +62815,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "openclaw_whatsapp_instances",
      "openclaw_whatsapp_messages",
@@ -62802,6 +62846,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62832,6 +62877,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "oracle_history",
      "usage_records",
@@ -62861,6 +62907,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62885,6 +62932,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62913,6 +62961,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "queue_items",
      "task_queues",
@@ -62945,6 +62994,7 @@
      "agent_installed_skills",
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -62974,6 +63024,7 @@
      "api_keys",
      "chunks",
      "documents",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63002,6 +63053,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63033,6 +63085,7 @@
      "api_keys",
      "chunks",
      "documents",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63065,6 +63118,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63092,6 +63146,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "hf_config",
      "openclaw_events",
      "usage_records",
@@ -63121,6 +63176,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "replay_forks",
      "usage_records",
@@ -63146,6 +63202,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "sbom_components",
      "sbom_snapshots",
@@ -63176,6 +63233,7 @@
      "api_keys",
      "chunks",
      "documents",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63202,6 +63260,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63226,6 +63285,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63250,6 +63310,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "skill_harvest_candidates",
      "skill_harvest_runs",
@@ -63280,6 +63341,7 @@
      "agent_usage",
      "api_keys",
      "audit_events",
+     "edge_invocations",
      "openclaw_events",
      "slack_agent_notifications",
      "usage_records",
@@ -63312,6 +63374,7 @@
      "agent_usage",
      "api_keys",
      "audit_events",
+     "edge_invocations",
      "openclaw_events",
      "slack_channel_routes",
      "slack_dispatch_dlq",
@@ -63343,6 +63406,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "slack_dispatch_dlq",
      "usage_records",
@@ -63368,6 +63432,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "slack_dispatch_dlq",
      "usage_records",
@@ -63397,6 +63462,7 @@
      "agent_usage",
      "api_keys",
      "audit_events",
+     "edge_invocations",
      "openclaw_events",
      "slack_bot_bindings",
      "slack_workspace_config",
@@ -63426,6 +63492,7 @@
      "agent_memories_v2",
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "slack_rag_sources",
      "usage_records",
@@ -63454,6 +63521,7 @@
      "agent_usage",
      "api_keys",
      "audit_events",
+     "edge_invocations",
      "openclaw_events",
      "slack_workspace_config",
      "usage_records",
@@ -63481,6 +63549,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63536,6 +63605,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "synthetic_checks",
      "synthetic_results",
@@ -63563,6 +63633,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "evaluation_runs",
      "openclaw_events",
      "test_cases",
@@ -63592,6 +63663,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63622,6 +63694,7 @@
      "access_blocked_log",
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "geo_allowed_countries",
      "ip_whitelist",
      "openclaw_events",
@@ -63648,6 +63721,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "knowledge_bases",
      "openclaw_events",
      "usage_records",
@@ -63673,6 +63747,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "voice_sessions",
@@ -63700,6 +63775,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "voice_sessions",
@@ -63725,6 +63801,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "voice_sessions",
@@ -63750,6 +63827,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63776,6 +63854,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63812,6 +63891,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "openclaw_whatsapp_instances",
      "openclaw_whatsapp_messages",
@@ -63840,6 +63920,7 @@
      "agent_routing_config",
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "openclaw_whatsapp_instances",
      "openclaw_whatsapp_messages",
@@ -63882,6 +63963,7 @@
      "agent_usage",
      "agents",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -63908,6 +63990,7 @@
     "tables": [
      "agent_usage",
      "api_keys",
+     "edge_invocations",
      "openclaw_events",
      "usage_records",
      "webhook_delivery_logs",
@@ -67638,7 +67721,7 @@
   {
    "module": "src/test",
    "files": 366,
-   "lines": 46216,
+   "lines": 46224,
    "tables": [
     "chunks",
     "documents",
@@ -67833,8 +67916,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 144,
-   "lines": 38075,
+   "files": 148,
+   "lines": 38608,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67877,6 +67960,7 @@
     "documents",
     "dr_drills",
     "dr_snapshots",
+    "edge_invocations",
     "entity_resolution_logs",
     "eval_runs",
     "evaluation_runs",
@@ -67951,6 +68035,7 @@
     "contracts.ts: WebhookReceiverContracts, WhatsAppWebhookContracts, LLMGatewayContracts, ErrorResponseContract, Bitrix24WebhookContracts, OpenclawWebhookContracts",
     "cors.ts: getCorsHeaders, handleCorsPreflight, jsonResponse, errorResponse",
     "crmNormalize.ts: CrmEntityKind, entityKindForEvent, NormalizeResult, upsertFromBitrix, logSyncActivity",
+    "edgeTelemetry.ts: handlerComTelemetria, serveComTelemetria",
     "hf-config.ts: HfConfig, HF_CONFIG_DEFAULTS, normalizeHfConfig, loadHfConfig, envDisabled",
     "idempotency.ts: buildWebhookDedupKey, IdempotencyResult, checkIdempotency, claimIdempotencyKey, saveIdempotency, saveWebhookIdempotency",
     "json.ts: safeJsonParse, parseJsonStrict",
@@ -67972,14 +68057,13 @@
     "webhookSender.ts: WebhookPayload, WebhookDeliveryResult, WebhookSenderOptions, deliverWebhook, deliverWebhookWithLogging",
     "webhookSignature.ts: hmacSha256Hex, verifyHmac, validateWebhookRequest",
     "workspaceSecrets.ts: workspaceSecret, workspaceSecrets",
+    "assinatura.ts: JANELA_SEGUNDOS, CABECALHO_ASSINATURA, CABECALHO_TIMESTAMP, assinar, cabecalhosAssinados, ResultadoAssinatura",
+    "eventos.ts: Envelope, lerEnvelope, EntregaReservada, FilaDeSaida, ResumoDespacho, despacharLote",
+    "http.ts: json, UUID, lerPostAssinado",
     "index.ts: OcrPageEvent",
     "geo.ts: GeoResult, mapboxGeocode, mapboxReverse, googleGeocode, googleReverse",
     "index.ts: recordTrace, recordUsage",
-    "types.ts: LLMCallParams, LLMResult",
-    "utils.ts: normalizeOpenAIResponse",
-    "anthropic.ts: callAnthropic",
-    "huggingface.ts: callHuggingFace",
-    "lovable.ts: callLovable"
+    "types.ts: LLMCallParams, LLMResult"
    ],
    "docs": [
     "auth.ts: Nexus Agents Studio — Shared Auth Helper (HARDENED) FIX P2-01: x-workspace-id header support FIX P2-02: HMAC-based API key validation (constant-time)",
@@ -68009,6 +68093,7 @@
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/crmNormalize.ts",
     "supabase/functions/_shared/edge-contract_test.ts",
+    "supabase/functions/_shared/edgeTelemetry.ts",
     "supabase/functions/_shared/hf-config.ts",
     "supabase/functions/_shared/idempotency.ts",
     "supabase/functions/_shared/json.ts",
@@ -68032,6 +68117,9 @@
     "supabase/functions/_shared/webhookSender.ts",
     "supabase/functions/_shared/webhookSignature.ts",
     "supabase/functions/_shared/workspaceSecrets.ts",
+    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    "supabase/functions/_shared/promo-tarefas/http.ts",
     "supabase/functions/a2a-server/index.ts",
     "supabase/functions/agent-conversational-builder/index.ts",
     "supabase/functions/agent-eval-runner/index.ts",
@@ -68071,11 +68159,7 @@
     "supabase/functions/hf-autotrain/index.ts",
     "supabase/functions/image-analysis/index.ts",
     "supabase/functions/incident-orchestrator/index.ts",
-    "supabase/functions/kb-analyze-gaps/index.ts",
-    "supabase/functions/kb-translate-article/index.ts",
-    "supabase/functions/lgpd-manager/index.ts",
-    "supabase/functions/llm-gateway/index.ts",
-    "supabase/functions/llm-gateway/providers.ts"
+    "supabase/functions/kb-analyze-gaps/index.ts"
    ]
   },
   {
@@ -69347,6 +69431,11 @@
     "select": [
      "src/services/drDrillService.ts",
      "supabase/functions/dr-orchestrator/index.ts"
+    ]
+   },
+   "edge_invocations": {
+    "insert": [
+     "supabase/functions/_shared/edgeTelemetry.ts"
     ]
    },
    "emails": {
@@ -72607,6 +72696,7 @@
     "scripts/sync-dependabot-findings.mjs",
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/_shared/breakerEvents.ts",
+    "supabase/functions/_shared/edgeTelemetry.ts",
     "supabase/functions/_shared/otel.ts",
     "supabase/functions/_shared/runtimeAlerts.ts",
     "supabase/functions/a2a-server/index.ts",
@@ -72637,6 +72727,7 @@
     "supabase/functions/_shared/breakerEvents.ts",
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/edge-contract_test.ts",
+    "supabase/functions/_shared/edgeTelemetry.ts",
     "supabase/functions/_shared/otel.ts",
     "supabase/functions/_shared/runtimeAlerts.ts",
     "supabase/functions/a2a-server/index.ts",
@@ -74138,6 +74229,7 @@
    "contacts",
    "contatos",
    "dashboard_table",
+   "edge_invocations",
    "emails",
    "fantasma",
    "fixture_table",
@@ -80607,6 +80699,10 @@
    {
     "file": "supabase/functions/_shared/slack.ts",
     "msg": "slack_circuit_open:${method}"
+   },
+   {
+    "file": "supabase/functions/_shared/promo-tarefas/http.ts",
+    "msg": "objeto"
    },
    {
     "file": "supabase/functions/a2a-server/index.ts",
@@ -96967,6 +97063,21 @@
     "value": "'<presente>'"
    },
    {
+    "file": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "name": "JANELA_SEGUNDOS",
+    "value": "300"
+   },
+   {
+    "file": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "name": "CABECALHO_ASSINATURA",
+    "value": "'x-webhook-signature'"
+   },
+   {
+    "file": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "name": "CABECALHO_TIMESTAMP",
+    "value": "'x-timestamp'"
+   },
+   {
     "file": "supabase/functions/agent-conversational-builder/index.ts",
     "name": "LLM_STREAM_TIMEOUT_MS",
     "value": "120"
@@ -106504,6 +106615,18 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    "field": "tipo",
+    "value": "string",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    "field": "status",
+    "value": "morto",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/a2a-server/index.ts",
     "field": "status",
     "value": "submitted",
@@ -110770,6 +110893,12 @@
     "name": "validateWebhookRequest",
     "params": "req: Request, secretEnvVar: string, signatureHeader = 'x-hub-signature-256'",
     "body": "isValid: boolean; body?: string"
+   },
+   {
+    "file": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "name": "iguaisEmTempoConstante",
+    "params": "a: string, b: string",
+    "body": "if (a.length !== b.length) return false; let diferenca = 0; for (let i = 0; i < a.length; i++) diferenca |= a.charCodeAt(i) ^ b.charCodeAt(i); return diferenca === 0;"
    },
    {
     "file": "supabase/functions/bitrix24-webhook/index.ts",
@@ -145948,6 +146077,9 @@
      "todos": [
       "compara:src/services/skillReclassificationReviewService.ts"
      ],
+     "morto": [
+      "compara:supabase/functions/_shared/promo-tarefas/eventos.ts"
+     ],
      "submitted": [
       "escreve:supabase/functions/a2a-server/index.ts"
      ],
@@ -146372,6 +146504,11 @@
     "overall_status": {
      "healthy": [
       "escreve:src/services/datahubService.ts"
+     ]
+    },
+    "tipo": {
+     "string": [
+      "compara:supabase/functions/_shared/promo-tarefas/eventos.ts"
      ]
     },
     "p_step": {
@@ -150643,7 +150780,9 @@
    "supabase/functions/_shared/breakerEvents.ts",
    "supabase/functions/_shared/callerIdentity.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/otel.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts",
    "supabase/functions/_shared/requireEnv.ts",
    "supabase/functions/_shared/runtimeAlerts.ts",
    "supabase/functions/_shared/scheduleTarget.ts",
@@ -159406,6 +159545,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `morto` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/_shared/promo-tarefas/eventos.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `submitted` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/a2a-server/index.ts"
@@ -159672,6 +159818,13 @@
     "msg": "tabela `dashboard_table` usada no código não existe nas migrations/types do repo",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
+    ]
+   },
+   {
+    "kind": "tabela",
+    "msg": "tabela `edge_invocations` usada no código não existe nas migrations/types do repo",
+    "where": [
+     "supabase/functions/_shared/edgeTelemetry.ts"
     ]
    },
    {
@@ -198084,7 +198237,7 @@
   },
   "src/test/bitrix-ordem-assinatura.test.ts": {
    "path": "src/test/bitrix-ordem-assinatura.test.ts",
-   "lines": 83,
+   "lines": 86,
    "is_test": true,
    "tests": [
     "bitrix24-webhook — autentica antes de consultar o banco",
@@ -202223,7 +202376,7 @@
   },
   "src/test/schema-contract.test.ts": {
    "path": "src/test/schema-contract.test.ts",
-   "lines": 144,
+   "lines": 149,
    "is_test": true,
    "tables": [
     {
@@ -205641,6 +205794,26 @@
     }
    ]
   },
+  "supabase/functions/_shared/edgeTelemetry.ts": {
+   "path": "supabase/functions/_shared/edgeTelemetry.ts",
+   "lines": 83,
+   "exports": [
+    "function handlerComTelemetria",
+    "function serveComTelemetria"
+   ],
+   "tables": [
+    {
+     "table": "edge_invocations",
+     "op": "insert"
+    }
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "doc": "Telemetria de invocacao de edge function -> `public.edge_invocations`. Motivo: `edge_function_slo` (taxa de erro e p95 por funcao) foi criada lendo `edge_invocations`, mas nenhuma edge gravava nela - a view sempre devolvia vazio e a tela de SLO exibia \"em breve\" para sempre. Uso: troque `serve(handl …",
+   "uses_service_role": true
+  },
   "supabase/functions/_shared/hf-config.ts": {
    "path": "supabase/functions/_shared/hf-config.ts",
    "lines": 124,
@@ -206383,9 +206556,92 @@
    "doc": "Leitura de segredo de integração por workspace (INT-001 de `docs/pendencias/_ordem.md`). `workspace_secrets.key_value` foi removida pela migration `20260405225419` e o valor passou a viver em `encrypted_value`, fora do alcance do navegador. Toda select nessa coluna voltava 400 no PostgREST, o `data` …",
    "uses_service_role": true
   },
+  "supabase/functions/_shared/promo-tarefas/assinatura.ts": {
+   "path": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "lines": 84,
+   "exports": [
+    "const JANELA_SEGUNDOS",
+    "const CABECALHO_ASSINATURA",
+    "const CABECALHO_TIMESTAMP",
+    "function assinar",
+    "function cabecalhosAssinados",
+    "type ResultadoAssinatura",
+    "function conferirAssinatura",
+    "function lerSegredos"
+   ],
+   "params": [
+    {
+     "name": "JANELA_SEGUNDOS",
+     "value": "300"
+    },
+    {
+     "name": "CABECALHO_ASSINATURA",
+     "value": "'x-webhook-signature'"
+    },
+    {
+     "name": "CABECALHO_TIMESTAMP",
+     "value": "'x-timestamp'"
+    }
+   ],
+   "doc": "Assinatura dos eventos da malha (RB-003/RB-004): HMAC-SHA256 em hex sobre `${x-timestamp}.${corpo cru}`, enviada em `x-webhook-signature: sha256=<hex>`. O carimbo entra na conta (não dá para reaproveitar uma assinatura antiga) e só vale dentro da janela (padrão 5 min). Vários segredos = rotação sem …",
+   "calc_fns": [
+    {
+     "name": "iguaisEmTempoConstante",
+     "params": "a: string, b: string",
+     "body": "if (a.length !== b.length) return false; let diferenca = 0; for (let i = 0; i < a.length; i++) diferenca |= a.charCodeAt(i) ^ b.charCodeAt(i); return diferenca === 0;"
+    }
+   ]
+  },
+  "supabase/functions/_shared/promo-tarefas/eventos.ts": {
+   "path": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+   "lines": 226,
+   "exports": [
+    "interface Envelope",
+    "function lerEnvelope",
+    "interface EntregaReservada",
+    "interface FilaDeSaida",
+    "interface ResumoDespacho",
+    "function despacharLote",
+    "function criarHandlerDespachante",
+    "interface CaixaDeEntrada",
+    "function criarHandlerRecebedor",
+    "interface ErroRpc",
+    "interface RespostaRpc",
+    "interface ClienteRpcEventos",
+    "function criarFilaSupabase",
+    "function criarCaixaSupabase"
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "string",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "morto",
+     "kind": "compara"
+    }
+   ],
+   "doc": "Kit de eventos (RB-004): despachante assinado da outbox e recebedor genérico. Envelope único: { evento_id, tipo, versao, origem, ocorrido_em, ids, dados }. `ids` são os identificadores universais da Parte 2.5 (`champions_pedido_id`, `supply_pedido_compra_id`, ...). Toda entrega sai assinada (assinat …",
+   "uses_service_role": true
+  },
+  "supabase/functions/_shared/promo-tarefas/http.ts": {
+   "path": "supabase/functions/_shared/promo-tarefas/http.ts",
+   "lines": 44,
+   "exports": [
+    "function json",
+    "const UUID",
+    "function lerPostAssinado"
+   ],
+   "errors": [
+    "objeto"
+   ],
+   "doc": "Peças comuns das duas edges: resposta JSON e leitura do POST assinado."
+  },
   "supabase/functions/a2a-server/index.ts": {
    "path": "supabase/functions/a2a-server/index.ts",
-   "lines": 323,
+   "lines": 324,
    "tables": [
     {
      "table": "agents",
@@ -206537,7 +206793,7 @@
   },
   "supabase/functions/agent-conversational-builder/index.ts": {
    "path": "supabase/functions/agent-conversational-builder/index.ts",
-   "lines": 185,
+   "lines": 186,
    "rpc": [
     "check_budget"
    ],
@@ -206629,7 +206885,7 @@
   },
   "supabase/functions/agent-eval-runner/index.ts": {
    "path": "supabase/functions/agent-eval-runner/index.ts",
-   "lines": 339,
+   "lines": 340,
    "tables": [
     {
      "table": "agent_eval_datasets",
@@ -206916,7 +207172,7 @@
   },
   "supabase/functions/audio-transcribe/index.ts": {
    "path": "supabase/functions/audio-transcribe/index.ts",
-   "lines": 102,
+   "lines": 103,
    "env": [
     "HF_API_TOKEN"
    ],
@@ -206946,7 +207202,7 @@
   },
   "supabase/functions/automation-pipeline/index.ts": {
    "path": "supabase/functions/automation-pipeline/index.ts",
-   "lines": 138,
+   "lines": 139,
    "tables": [
     {
      "table": "automation_rules",
@@ -207035,7 +207291,7 @@
   },
   "supabase/functions/bitrix24-api/index.ts": {
    "path": "supabase/functions/bitrix24-api/index.ts",
-   "lines": 73,
+   "lines": 74,
    "rpc": [
     "workspace_secret_value"
    ],
@@ -207062,7 +207318,7 @@
   },
   "supabase/functions/bitrix24-oauth/index.ts": {
    "path": "supabase/functions/bitrix24-oauth/index.ts",
-   "lines": 250,
+   "lines": 251,
    "tables": [
     {
      "table": "workspace_secrets",
@@ -207130,7 +207386,7 @@
   },
   "supabase/functions/bitrix24-webhook/index.ts": {
    "path": "supabase/functions/bitrix24-webhook/index.ts",
-   "lines": 441,
+   "lines": 442,
    "tables": [
     {
      "table": "workspace_secrets",
@@ -207226,7 +207482,7 @@
   },
   "supabase/functions/browser-agent-run/index.ts": {
    "path": "supabase/functions/browser-agent-run/index.ts",
-   "lines": 374,
+   "lines": 375,
    "tables": [
     {
      "table": "browser_sessions",
@@ -207374,7 +207630,7 @@
   },
   "supabase/functions/browser-session-cancel/index.ts": {
    "path": "supabase/functions/browser-session-cancel/index.ts",
-   "lines": 65,
+   "lines": 66,
    "tables": [
     {
      "table": "browser_sessions",
@@ -207412,7 +207668,7 @@
   },
   "supabase/functions/cerebro-brain/index.ts": {
    "path": "supabase/functions/cerebro-brain/index.ts",
-   "lines": 718,
+   "lines": 719,
    "tables": [
     {
      "table": "workspace_members",
@@ -207784,7 +208040,7 @@
   },
   "supabase/functions/cerebro-query/index.ts": {
    "path": "supabase/functions/cerebro-query/index.ts",
-   "lines": 328,
+   "lines": 329,
    "tables": [
     {
      "table": "workspace_members",
@@ -207896,7 +208152,7 @@
   },
   "supabase/functions/code-interpreter-execute/index.ts": {
    "path": "supabase/functions/code-interpreter-execute/index.ts",
-   "lines": 440,
+   "lines": 441,
    "tables": [
     {
      "table": "code_executions",
@@ -207980,7 +208236,7 @@
   },
   "supabase/functions/computer-use-execute/index.ts": {
    "path": "supabase/functions/computer-use-execute/index.ts",
-   "lines": 188,
+   "lines": 189,
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -208016,7 +208272,7 @@
   },
   "supabase/functions/cost-calculator/index.ts": {
    "path": "supabase/functions/cost-calculator/index.ts",
-   "lines": 117,
+   "lines": 118,
    "tables": [
     {
      "table": "model_pricing",
@@ -208053,7 +208309,7 @@
   },
   "supabase/functions/crm-bitrix-sync/index.ts": {
    "path": "supabase/functions/crm-bitrix-sync/index.ts",
-   "lines": 197,
+   "lines": 198,
    "tables": [
     {
      "table": "crm_activities",
@@ -208091,7 +208347,7 @@
   },
   "supabase/functions/crm-cadence-runner/index.ts": {
    "path": "supabase/functions/crm-cadence-runner/index.ts",
-   "lines": 480,
+   "lines": 481,
    "tables": [
     {
      "table": "crm_cadence_enrollments",
@@ -208286,7 +208542,7 @@
   },
   "supabase/functions/crm-enrich/index.ts": {
    "path": "supabase/functions/crm-enrich/index.ts",
-   "lines": 470,
+   "lines": 471,
    "tables": [
     {
      "table": "crm_companies",
@@ -208359,7 +208615,7 @@
   },
   "supabase/functions/cron-executor/index.ts": {
    "path": "supabase/functions/cron-executor/index.ts",
-   "lines": 335,
+   "lines": 336,
    "tables": [
     {
      "table": "cron_schedules",
@@ -208543,7 +208799,7 @@
   },
   "supabase/functions/datahub-query/index.ts": {
    "path": "supabase/functions/datahub-query/index.ts",
-   "lines": 1489,
+   "lines": 1490,
    "dyn_from": 19,
    "rpc": [
     "exec_sql"
@@ -208639,7 +208895,7 @@
   },
   "supabase/functions/doc-ocr/index.ts": {
    "path": "supabase/functions/doc-ocr/index.ts",
-   "lines": 121,
+   "lines": 122,
    "external_urls": [
     "https://router.huggingface.co/v1/chat/…"
    ],
@@ -208689,7 +208945,7 @@
   },
   "supabase/functions/doc-parse/index.ts": {
    "path": "supabase/functions/doc-parse/index.ts",
-   "lines": 697,
+   "lines": 698,
    "exports": [
     "type OcrPageEvent"
    ],
@@ -208966,7 +209222,7 @@
   },
   "supabase/functions/doc-rechunk/index.ts": {
    "path": "supabase/functions/doc-rechunk/index.ts",
-   "lines": 245,
+   "lines": 246,
    "tables": [
     {
      "table": "documents",
@@ -209059,7 +209315,7 @@
   },
   "supabase/functions/dr-orchestrator/index.ts": {
    "path": "supabase/functions/dr-orchestrator/index.ts",
-   "lines": 210,
+   "lines": 211,
    "tables": [
     {
      "table": "dr_drills",
@@ -209157,7 +209413,7 @@
   },
   "supabase/functions/eval-engine-v2/index.ts": {
    "path": "supabase/functions/eval-engine-v2/index.ts",
-   "lines": 322,
+   "lines": 323,
    "tables": [
     {
      "table": "eval_runs",
@@ -209197,7 +209453,7 @@
   },
   "supabase/functions/eval-judge/index.ts": {
    "path": "supabase/functions/eval-judge/index.ts",
-   "lines": 309,
+   "lines": 310,
    "tables": [
     {
      "table": "agents",
@@ -209337,7 +209593,7 @@
   },
   "supabase/functions/geo-code/index.ts": {
    "path": "supabase/functions/geo-code/index.ts",
-   "lines": 195,
+   "lines": 196,
    "env": [
     "GOOGLE_MAPS_API_KEY",
     "MAPBOX_ACCESS_TOKEN"
@@ -209354,7 +209610,7 @@
   },
   "supabase/functions/global-search/index.ts": {
    "path": "supabase/functions/global-search/index.ts",
-   "lines": 391,
+   "lines": 392,
    "tables": [
     {
      "table": "agents",
@@ -209553,7 +209809,7 @@
   },
   "supabase/functions/graph-execute/index.ts": {
    "path": "supabase/functions/graph-execute/index.ts",
-   "lines": 337,
+   "lines": 338,
    "tables": [
     {
      "table": "agent_graphs",
@@ -209647,7 +209903,7 @@
   },
   "supabase/functions/guardrails-engine/index.ts": {
    "path": "supabase/functions/guardrails-engine/index.ts",
-   "lines": 331,
+   "lines": 332,
    "tables": [
     {
      "table": "guardrail_policies",
@@ -209692,7 +209948,7 @@
   },
   "supabase/functions/guardrails-ml/index.ts": {
    "path": "supabase/functions/guardrails-ml/index.ts",
-   "lines": 196,
+   "lines": 197,
    "zod": [
     {
      "name": "GuardrailInput",
@@ -209710,7 +209966,7 @@
   },
   "supabase/functions/health-check/index.ts": {
    "path": "supabase/functions/health-check/index.ts",
-   "lines": 75,
+   "lines": 76,
    "tables": [
     {
      "table": "workspaces",
@@ -209833,7 +210089,7 @@
   },
   "supabase/functions/image-analysis/index.ts": {
    "path": "supabase/functions/image-analysis/index.ts",
-   "lines": 136,
+   "lines": 137,
    "env": [
     "HF_API_TOKEN"
    ],
@@ -209870,7 +210126,7 @@
   },
   "supabase/functions/incident-orchestrator/index.ts": {
    "path": "supabase/functions/incident-orchestrator/index.ts",
-   "lines": 187,
+   "lines": 188,
    "tables": [
     {
      "table": "agents",
@@ -209974,7 +210230,7 @@
   },
   "supabase/functions/kb-analyze-gaps/index.ts": {
    "path": "supabase/functions/kb-analyze-gaps/index.ts",
-   "lines": 198,
+   "lines": 199,
    "tables": [
     {
      "table": "knowledge_bases",
@@ -210066,7 +210322,7 @@
   },
   "supabase/functions/kb-translate-article/index.ts": {
    "path": "supabase/functions/kb-translate-article/index.ts",
-   "lines": 178,
+   "lines": 179,
    "tables": [
     {
      "table": "kb_articles",
@@ -210129,7 +210385,7 @@
   },
   "supabase/functions/lgpd-manager/index.ts": {
    "path": "supabase/functions/lgpd-manager/index.ts",
-   "lines": 348,
+   "lines": 349,
    "tables": [
     {
      "table": "workspace_members",
@@ -210625,7 +210881,7 @@
   },
   "supabase/functions/memory-manager/index.ts": {
    "path": "supabase/functions/memory-manager/index.ts",
-   "lines": 209,
+   "lines": 210,
    "tables": [
     {
      "table": "agent_memories",
@@ -210677,7 +210933,7 @@
   },
   "supabase/functions/memory-tools/index.ts": {
    "path": "supabase/functions/memory-tools/index.ts",
-   "lines": 276,
+   "lines": 277,
    "tables": [
     {
      "table": "workspace_members",
@@ -210805,7 +211061,7 @@
   },
   "supabase/functions/nlp-pipeline/index.ts": {
    "path": "supabase/functions/nlp-pipeline/index.ts",
-   "lines": 238,
+   "lines": 239,
    "zod": [
     {
      "name": "NLPInput",
@@ -210864,7 +211120,7 @@
   },
   "supabase/functions/notebook-podcast-generate/index.ts": {
    "path": "supabase/functions/notebook-podcast-generate/index.ts",
-   "lines": 344,
+   "lines": 345,
    "tables": [
     {
      "table": "collections",
@@ -211029,7 +211285,7 @@
   },
   "supabase/functions/notification-sender/index.ts": {
    "path": "supabase/functions/notification-sender/index.ts",
-   "lines": 344,
+   "lines": 345,
    "tables": [
     {
      "table": "notification_templates",
@@ -211084,7 +211340,7 @@
   },
   "supabase/functions/openclaw-proxy/index.ts": {
    "path": "supabase/functions/openclaw-proxy/index.ts",
-   "lines": 309,
+   "lines": 310,
    "tables": [
     {
      "table": "openclaw_events",
@@ -211104,7 +211360,7 @@
   },
   "supabase/functions/openclaw-webhook/index.ts": {
    "path": "supabase/functions/openclaw-webhook/index.ts",
-   "lines": 217,
+   "lines": 218,
    "tables": [
     {
      "table": "openclaw_events",
@@ -211185,7 +211441,7 @@
   },
   "supabase/functions/oracle-council/index.ts": {
    "path": "supabase/functions/oracle-council/index.ts",
-   "lines": 495,
+   "lines": 496,
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
@@ -211281,7 +211537,7 @@
   },
   "supabase/functions/oracle-research/index.ts": {
    "path": "supabase/functions/oracle-research/index.ts",
-   "lines": 488,
+   "lines": 489,
    "tables": [
     {
      "table": "oracle_history",
@@ -211357,7 +211613,7 @@
   },
   "supabase/functions/pg-net-smoke-test/index.ts": {
    "path": "supabase/functions/pg-net-smoke-test/index.ts",
-   "lines": 137,
+   "lines": 138,
    "rpc": [
     "is_workspace_admin",
     "pg_net_schema",
@@ -211388,7 +211644,7 @@
   },
   "supabase/functions/product-mockup/index.ts": {
    "path": "supabase/functions/product-mockup/index.ts",
-   "lines": 305,
+   "lines": 306,
    "env": [
     "HF_API_TOKEN",
     "SUPABASE_ANON_KEY",
@@ -211470,7 +211726,7 @@
   },
   "supabase/functions/queue-worker/index.ts": {
    "path": "supabase/functions/queue-worker/index.ts",
-   "lines": 246,
+   "lines": 247,
    "tables": [
     {
      "table": "task_queues",
@@ -211570,7 +211826,7 @@
   },
   "supabase/functions/quick-agent-test/index.ts": {
    "path": "supabase/functions/quick-agent-test/index.ts",
-   "lines": 207,
+   "lines": 208,
    "env": [
     "SUPABASE_ANON_KEY"
    ],
@@ -211598,7 +211854,7 @@
   },
   "supabase/functions/rag-embed-backfill/index.ts": {
    "path": "supabase/functions/rag-embed-backfill/index.ts",
-   "lines": 526,
+   "lines": 527,
    "tables": [
     {
      "table": "chunks",
@@ -211775,7 +212031,7 @@
   },
   "supabase/functions/rag-embed-v2/index.ts": {
    "path": "supabase/functions/rag-embed-v2/index.ts",
-   "lines": 326,
+   "lines": 327,
    "tables": [
     {
      "table": "workspace_members",
@@ -211819,7 +212075,7 @@
   },
   "supabase/functions/rag-ingest/index.ts": {
    "path": "supabase/functions/rag-ingest/index.ts",
-   "lines": 256,
+   "lines": 257,
    "tables": [
     {
      "table": "documents",
@@ -211947,7 +212203,7 @@
   },
   "supabase/functions/rag-rerank/index.ts": {
    "path": "supabase/functions/rag-rerank/index.ts",
-   "lines": 176,
+   "lines": 177,
    "tables": [
     {
      "table": "workspace_members",
@@ -211991,7 +212247,7 @@
   },
   "supabase/functions/rag-rerank-v2/index.ts": {
    "path": "supabase/functions/rag-rerank-v2/index.ts",
-   "lines": 264,
+   "lines": 265,
    "tables": [
     {
      "table": "workspace_members",
@@ -212043,7 +212299,7 @@
   },
   "supabase/functions/replay-fork-execute/index.ts": {
    "path": "supabase/functions/replay-fork-execute/index.ts",
-   "lines": 184,
+   "lines": 185,
    "tables": [
     {
      "table": "replay_forks",
@@ -212092,7 +212348,7 @@
   },
   "supabase/functions/sbom-scanner/index.ts": {
    "path": "supabase/functions/sbom-scanner/index.ts",
-   "lines": 199,
+   "lines": 200,
    "tables": [
     {
      "table": "sbom_snapshots",
@@ -212135,7 +212391,7 @@
   },
   "supabase/functions/semantic-search/index.ts": {
    "path": "supabase/functions/semantic-search/index.ts",
-   "lines": 264,
+   "lines": 265,
    "tables": [
     {
      "table": "chunks",
@@ -212205,7 +212461,7 @@
   },
   "supabase/functions/skill-classify-llm/index.ts": {
    "path": "supabase/functions/skill-classify-llm/index.ts",
-   "lines": 495,
+   "lines": 496,
    "tables": [
     {
      "table": "workspace_members",
@@ -212348,7 +212604,7 @@
   },
   "supabase/functions/skill-describe-llm/index.ts": {
    "path": "supabase/functions/skill-describe-llm/index.ts",
-   "lines": 436,
+   "lines": 437,
    "exports": [
     "const MIN_DESCRIPTION",
     "const MAX_DESCRIPTION",
@@ -212505,7 +212761,7 @@
   },
   "supabase/functions/skill-harvester/index.ts": {
    "path": "supabase/functions/skill-harvester/index.ts",
-   "lines": 548,
+   "lines": 549,
    "tables": [
     {
      "table": "user_roles",
@@ -212693,7 +212949,7 @@
   },
   "supabase/functions/slack-agent-notify/index.ts": {
    "path": "supabase/functions/slack-agent-notify/index.ts",
-   "lines": 204,
+   "lines": 205,
    "tables": [
     {
      "table": "slack_agent_notifications",
@@ -212762,7 +213018,7 @@
   },
   "supabase/functions/slack-alert-dispatcher/index.ts": {
    "path": "supabase/functions/slack-alert-dispatcher/index.ts",
-   "lines": 217,
+   "lines": 218,
    "tables": [
     {
      "table": "workspace_members",
@@ -212829,7 +213085,7 @@
   },
   "supabase/functions/slack-dlq-discard/index.ts": {
    "path": "supabase/functions/slack-dlq-discard/index.ts",
-   "lines": 89,
+   "lines": 90,
    "tables": [
     {
      "table": "slack_dispatch_dlq",
@@ -212867,7 +213123,7 @@
   },
   "supabase/functions/slack-dlq-retry/index.ts": {
    "path": "supabase/functions/slack-dlq-retry/index.ts",
-   "lines": 179,
+   "lines": 180,
    "tables": [
     {
      "table": "workspace_members",
@@ -212924,7 +213180,7 @@
   },
   "supabase/functions/slack-events-webhook/index.ts": {
    "path": "supabase/functions/slack-events-webhook/index.ts",
-   "lines": 205,
+   "lines": 206,
    "tables": [
     {
      "table": "slack_workspace_config",
@@ -212997,7 +213253,7 @@
   },
   "supabase/functions/slack-rag-sync/index.ts": {
    "path": "supabase/functions/slack-rag-sync/index.ts",
-   "lines": 248,
+   "lines": 249,
    "tables": [
     {
      "table": "slack_rag_sources",
@@ -213072,7 +213328,7 @@
   },
   "supabase/functions/slack-verify-connection/index.ts": {
    "path": "supabase/functions/slack-verify-connection/index.ts",
-   "lines": 132,
+   "lines": 133,
    "tables": [
     {
      "table": "slack_workspace_config",
@@ -213103,7 +213359,7 @@
   },
   "supabase/functions/smart-model-router/index.ts": {
    "path": "supabase/functions/smart-model-router/index.ts",
-   "lines": 201,
+   "lines": 202,
    "zod": [
     {
      "name": "RouteInput",
@@ -213432,7 +213688,7 @@
   },
   "supabase/functions/synthetic-runner/index.ts": {
    "path": "supabase/functions/synthetic-runner/index.ts",
-   "lines": 216,
+   "lines": 217,
    "tables": [
     {
      "table": "synthetic_checks",
@@ -213587,7 +213843,7 @@
   },
   "supabase/functions/test-runner/index.ts": {
    "path": "supabase/functions/test-runner/index.ts",
-   "lines": 193,
+   "lines": 194,
    "tables": [
     {
      "table": "test_cases",
@@ -213754,7 +214010,7 @@
   },
   "supabase/functions/text-to-speech/index.ts": {
    "path": "supabase/functions/text-to-speech/index.ts",
-   "lines": 90,
+   "lines": 91,
    "external_urls": [
     "https://router.huggingface.co/hf-inference/models/…"
    ],
@@ -213779,7 +214035,7 @@
   },
   "supabase/functions/validate-access/index.ts": {
    "path": "supabase/functions/validate-access/index.ts",
-   "lines": 203,
+   "lines": 204,
    "tables": [
     {
      "table": "ip_whitelist",
@@ -213826,7 +214082,7 @@
   },
   "supabase/functions/visual-search/index.ts": {
    "path": "supabase/functions/visual-search/index.ts",
-   "lines": 242,
+   "lines": 243,
    "tables": [
     {
      "table": "knowledge_bases",
@@ -213885,7 +214141,7 @@
   },
   "supabase/functions/voice-session/index.ts": {
    "path": "supabase/functions/voice-session/index.ts",
-   "lines": 124,
+   "lines": 125,
    "tables": [
     {
      "table": "workspaces",
@@ -213941,7 +214197,7 @@
   },
   "supabase/functions/voice-synthesize/index.ts": {
    "path": "supabase/functions/voice-synthesize/index.ts",
-   "lines": 176,
+   "lines": 177,
    "tables": [
     {
      "table": "agents",
@@ -214015,7 +214271,7 @@
   },
   "supabase/functions/voice-transcribe/index.ts": {
    "path": "supabase/functions/voice-transcribe/index.ts",
-   "lines": 165,
+   "lines": 166,
    "tables": [
     {
      "table": "voice_sessions",
@@ -214084,7 +214340,7 @@
   },
   "supabase/functions/webhook-receiver/index.ts": {
    "path": "supabase/functions/webhook-receiver/index.ts",
-   "lines": 266,
+   "lines": 267,
    "tables": [
     {
      "table": "webhook_endpoints",
@@ -214126,7 +214382,7 @@
   },
   "supabase/functions/whatsapp-outbound/index.ts": {
    "path": "supabase/functions/whatsapp-outbound/index.ts",
-   "lines": 377,
+   "lines": 391,
    "exports": [
     "type WhatsAppProvider"
    ],
@@ -214225,7 +214481,7 @@
   },
   "supabase/functions/whatsapp-router/index.ts": {
    "path": "supabase/functions/whatsapp-router/index.ts",
-   "lines": 296,
+   "lines": 297,
    "tables": [
     {
      "table": "openclaw_events",
@@ -214343,7 +214599,7 @@
   },
   "supabase/functions/whatsapp-webhook/index.ts": {
    "path": "supabase/functions/whatsapp-webhook/index.ts",
-   "lines": 769,
+   "lines": 770,
    "tables": [
     {
      "table": "whatsapp_webhook_events",
@@ -214503,7 +214759,7 @@
   },
   "supabase/functions/widget-proxy/index.ts": {
    "path": "supabase/functions/widget-proxy/index.ts",
-   "lines": 201,
+   "lines": 202,
    "tables": [
     {
      "table": "agents",
@@ -214547,7 +214803,7 @@
   },
   "supabase/functions/workflow-engine-v2/index.ts": {
    "path": "supabase/functions/workflow-engine-v2/index.ts",
-   "lines": 537,
+   "lines": 538,
    "tables": [
     {
      "table": "workflows",
@@ -217416,10 +217672,108 @@
   }
  },
  "git": {
-  "sha": "92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc",
+  "sha": "0624902c0792710c0732fd9c34718eab21fcabab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "0624902",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)",
+    "files": [
+     "src/test/bitrix-ordem-assinatura.test.ts",
+     "src/test/schema-contract.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/edgeTelemetry.ts",
+     "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+     "supabase/functions/_shared/promo-tarefas/eventos.ts",
+     "supabase/functions/_shared/promo-tarefas/http.ts",
+     "supabase/functions/a2a-server/index.ts",
+     "supabase/functions/agent-conversational-builder/index.ts",
+     "supabase/functions/agent-eval-runner/index.ts",
+     "supabase/functions/audio-transcribe/index.ts",
+     "supabase/functions/automation-pipeline/index.ts",
+     "supabase/functions/bitrix24-api/index.ts",
+     "supabase/functions/bitrix24-oauth/index.ts",
+     "supabase/functions/bitrix24-webhook/index.ts",
+     "supabase/functions/browser-agent-run/index.ts",
+     "supabase/functions/browser-session-cancel/index.ts",
+     "supabase/functions/cerebro-brain/index.ts",
+     "supabase/functions/cerebro-query/index.ts",
+     "supabase/functions/code-interpreter-execute/index.ts",
+     "supabase/functions/computer-use-execute/index.ts",
+     "supabase/functions/cost-calculator/index.ts",
+     "supabase/functions/crm-bitrix-sync/index.ts",
+     "supabase/functions/crm-cadence-runner/index.ts",
+     "supabase/functions/crm-enrich/index.ts",
+     "supabase/functions/cron-executor/index.ts",
+     "supabase/functions/datahub-query/index.ts",
+     "supabase/functions/doc-ocr/index.ts",
+     "supabase/functions/doc-parse/index.ts",
+     "supabase/functions/doc-rechunk/index.ts",
+     "supabase/functions/dr-orchestrator/index.ts",
+     "supabase/functions/eval-engine-v2/index.ts",
+     "supabase/functions/eval-judge/index.ts",
+     "supabase/functions/geo-code/index.ts",
+     "supabase/functions/global-search/index.ts",
+     "supabase/functions/graph-execute/index.ts",
+     "supabase/functions/guardrails-engine/index.ts",
+     "supabase/functions/guardrails-ml/index.ts",
+     "supabase/functions/health-check/index.ts",
+     "supabase/functions/image-analysis/index.ts",
+     "supabase/functions/incident-orchestrator/index.ts",
+     "supabase/functions/kb-analyze-gaps/index.ts",
+     "supabase/functions/kb-translate-article/index.ts",
+     "supabase/functions/lgpd-manager/index.ts",
+     "supabase/functions/memory-manager/index.ts",
+     "supabase/functions/memory-tools/index.ts",
+     "supabase/functions/nlp-pipeline/index.ts",
+     "supabase/functions/notebook-podcast-generate/index.ts",
+     "supabase/functions/notification-sender/index.ts",
+     "supabase/functions/openclaw-proxy/index.ts",
+     "supabase/functions/openclaw-webhook/index.ts",
+     "supabase/functions/oracle-council/index.ts",
+     "supabase/functions/oracle-research/index.ts",
+     "supabase/functions/pg-net-smoke-test/index.ts",
+     "supabase/functions/product-mockup/index.ts",
+     "supabase/functions/queue-worker/index.ts",
+     "supabase/functions/quick-agent-test/index.ts",
+     "supabase/functions/rag-embed-backfill/index.ts",
+     "supabase/functions/rag-embed-v2/index.ts",
+     "supabase/functions/rag-ingest/index.ts",
+     "supabase/functions/rag-rerank-v2/index.ts",
+     "supabase/functions/rag-rerank/index.ts",
+     "supabase/functions/replay-fork-execute/index.ts",
+     "supabase/functions/sbom-scanner/index.ts",
+     "supabase/functions/semantic-search/index.ts",
+     "supabase/functions/skill-classify-llm/index.ts",
+     "supabase/functions/skill-describe-llm/index.ts",
+     "supabase/functions/skill-harvester/index.ts",
+     "supabase/functions/slack-agent-notify/index.ts",
+     "supabase/functions/slack-alert-dispatcher/index.ts",
+     "supabase/functions/slack-dlq-discard/index.ts",
+     "supabase/functions/slack-dlq-retry/index.ts",
+     "supabase/functions/slack-events-webhook/index.ts",
+     "supabase/functions/slack-rag-sync/index.ts",
+     "supabase/functions/slack-verify-connection/index.ts",
+     "supabase/functions/smart-model-router/index.ts",
+     "supabase/functions/synthetic-runner/index.ts",
+     "supabase/functions/test-runner/index.ts",
+     "supabase/functions/text-to-speech/index.ts",
+     "supabase/functions/validate-access/index.ts",
+     "supabase/functions/visual-search/index.ts",
+     "supabase/functions/voice-session/index.ts",
+     "supabase/functions/voice-synthesize/index.ts",
+     "supabase/functions/voice-transcribe/index.ts",
+     "supabase/functions/webhook-receiver/index.ts",
+     "supabase/functions/whatsapp-outbound/index.ts",
+     "supabase/functions/whatsapp-router/index.ts",
+     "supabase/functions/whatsapp-webhook/index.ts",
+     "supabase/functions/widget-proxy/index.ts",
+     "supabase/functions/workflow-engine-v2/index.ts"
+    ]
+   },
    {
     "sha": "92de958",
     "date": "2026-12-21",
@@ -217831,22 +218185,56 @@
      "docs/qa/05-PROGRESSO.md",
      "docs/qa/06-REVALIDACAO.md"
     ]
-   },
-   {
-    "sha": "fca9e0d",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(rbac): propagar erro de consulta em getUserPermissions (#474)",
-    "files": [
-     "src/services/rbacService.ts",
-     "src/test/rbac-service.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    9
+    10
+   ],
+   [
+    "supabase/functions/agent-eval-runner/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/automation-pipeline/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/browser-agent-run/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/code-interpreter-execute/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/datahub-query/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/graph-execute/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/kb-translate-article/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/notebook-podcast-generate/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/voice-synthesize/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/voice-transcribe/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/whatsapp-outbound/index.ts",
+    3
    ],
    [
     "supabase/functions/agent-workflow-runner/index.ts",
@@ -217865,63 +218253,19 @@
     3
    ],
    [
-    "supabase/functions/agent-eval-runner/index.ts",
+    "supabase/functions/agent-conversational-builder/index.ts",
     2
    ],
    [
-    "supabase/functions/browser-agent-run/index.ts",
+    "supabase/functions/bitrix24-api/index.ts",
     2
    ],
    [
-    "supabase/functions/code-interpreter-execute/index.ts",
+    "supabase/functions/browser-session-cancel/index.ts",
     2
    ],
    [
-    "supabase/functions/graph-execute/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/kb-translate-article/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/llm-gateway/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/notebook-podcast-generate/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/voice-synthesize/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/voice-transcribe/index.ts",
-    2
-   ],
-   [
-    ".github/workflows/ci.yml",
-    2
-   ],
-   [
-    "supabase/functions/datahub-query/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/automation-pipeline/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/whatsapp-outbound/index.ts",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
-    2
-   ],
-   [
-    "docs/AUDITORIA-BACKEND-SENIOR.md",
+    "supabase/functions/cerebro-query/index.ts",
     2
    ]
   ]

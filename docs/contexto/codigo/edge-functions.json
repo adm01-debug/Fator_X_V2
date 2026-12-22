@@ -30,6 +30,7 @@
   "supabase/functions/_shared/cors.ts",
   "supabase/functions/_shared/crmNormalize.ts",
   "supabase/functions/_shared/edge-contract_test.ts",
+  "supabase/functions/_shared/edgeTelemetry.ts",
   "supabase/functions/_shared/hf-config.ts",
   "supabase/functions/_shared/idempotency.ts",
   "supabase/functions/_shared/json.ts",
@@ -38,6 +39,9 @@
   "supabase/functions/_shared/mod.ts",
   "supabase/functions/_shared/otel-edge.ts",
   "supabase/functions/_shared/otel.ts",
+  "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+  "supabase/functions/_shared/promo-tarefas/eventos.ts",
+  "supabase/functions/_shared/promo-tarefas/http.ts",
   "supabase/functions/_shared/rate-limiter-db.ts",
   "supabase/functions/_shared/rate-limiter.ts",
   "supabase/functions/_shared/requireEnv.ts",
@@ -59,7 +63,7 @@
    "nome": "a2a-server",
    "entrada": "supabase/functions/a2a-server/index.ts",
    "arquivos": 1,
-   "linhas": 323,
+   "linhas": 324,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -84,6 +88,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -99,7 +104,7 @@
    "nome": "agent-conversational-builder",
    "entrada": "supabase/functions/agent-conversational-builder/index.ts",
    "arquivos": 1,
-   "linhas": 185,
+   "linhas": 186,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -114,6 +119,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -128,7 +134,7 @@
    "nome": "agent-eval-runner",
    "entrada": "supabase/functions/agent-eval-runner/index.ts",
    "arquivos": 1,
-   "linhas": 339,
+   "linhas": 340,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -147,6 +153,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "idempotency.ts",
     "mod.ts"
    ],
@@ -207,7 +214,7 @@
    "nome": "audio-transcribe",
    "entrada": "supabase/functions/audio-transcribe/index.ts",
    "arquivos": 1,
-   "linhas": 102,
+   "linhas": 103,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -223,6 +230,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -240,7 +248,7 @@
    "nome": "automation-pipeline",
    "entrada": "supabase/functions/automation-pipeline/index.ts",
    "arquivos": 1,
-   "linhas": 138,
+   "linhas": 139,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -256,6 +264,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -271,7 +280,7 @@
    "nome": "bitrix24-api",
    "entrada": "supabase/functions/bitrix24-api/index.ts",
    "arquivos": 1,
-   "linhas": 73,
+   "linhas": 74,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -287,6 +296,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -300,7 +310,7 @@
    "nome": "bitrix24-oauth",
    "entrada": "supabase/functions/bitrix24-oauth/index.ts",
    "arquivos": 1,
-   "linhas": 250,
+   "linhas": 251,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -322,6 +332,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "auth.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [],
@@ -334,7 +345,7 @@
    "nome": "bitrix24-webhook",
    "entrada": "supabase/functions/bitrix24-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 441,
+   "linhas": 442,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -356,6 +367,7 @@
    "usa_shared": [
     "cors.ts",
     "crmNormalize.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -370,7 +382,7 @@
    "nome": "browser-agent-run",
    "entrada": "supabase/functions/browser-agent-run/index.ts",
    "arquivos": 1,
-   "linhas": 374,
+   "linhas": 375,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -385,6 +397,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -400,7 +413,7 @@
    "nome": "browser-session-cancel",
    "entrada": "supabase/functions/browser-session-cancel/index.ts",
    "arquivos": 1,
-   "linhas": 65,
+   "linhas": 66,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -415,6 +428,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -429,7 +443,7 @@
    "nome": "cerebro-brain",
    "entrada": "supabase/functions/cerebro-brain/index.ts",
    "arquivos": 1,
-   "linhas": 718,
+   "linhas": 719,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -463,6 +477,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "validation.ts"
@@ -479,7 +494,7 @@
    "nome": "cerebro-query",
    "entrada": "supabase/functions/cerebro-query/index.ts",
    "arquivos": 1,
-   "linhas": 328,
+   "linhas": 329,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -504,6 +519,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -521,7 +537,7 @@
    "nome": "code-interpreter-execute",
    "entrada": "supabase/functions/code-interpreter-execute/index.ts",
    "arquivos": 1,
-   "linhas": 440,
+   "linhas": 441,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -539,6 +555,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "idempotency.ts",
     "mod.ts"
    ],
@@ -554,7 +571,7 @@
    "nome": "computer-use-execute",
    "entrada": "supabase/functions/computer-use-execute/index.ts",
    "arquivos": 1,
-   "linhas": 188,
+   "linhas": 189,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -573,6 +590,7 @@
     "images.unsplash.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -587,7 +605,7 @@
    "nome": "cost-calculator",
    "entrada": "supabase/functions/cost-calculator/index.ts",
    "arquivos": 1,
-   "linhas": 117,
+   "linhas": 118,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -602,6 +620,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -619,7 +638,7 @@
    "nome": "crm-bitrix-sync",
    "entrada": "supabase/functions/crm-bitrix-sync/index.ts",
    "arquivos": 1,
-   "linhas": 197,
+   "linhas": 198,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -639,6 +658,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "crmNormalize.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -653,7 +673,7 @@
    "nome": "crm-cadence-runner",
    "entrada": "supabase/functions/crm-cadence-runner/index.ts",
    "arquivos": 1,
-   "linhas": 480,
+   "linhas": 481,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -681,6 +701,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -696,7 +717,7 @@
    "nome": "crm-enrich",
    "entrada": "supabase/functions/crm-enrich/index.ts",
    "arquivos": 1,
-   "linhas": 470,
+   "linhas": 471,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -714,6 +735,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -728,7 +750,7 @@
    "nome": "cron-executor",
    "entrada": "supabase/functions/cron-executor/index.ts",
    "arquivos": 1,
-   "linhas": 335,
+   "linhas": 336,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -751,6 +773,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "callerIdentity.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "scheduleTarget.ts"
@@ -798,7 +821,7 @@
    "nome": "datahub-query",
    "entrada": "supabase/functions/datahub-query/index.ts",
    "arquivos": 1,
-   "linhas": 1489,
+   "linhas": 1490,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -818,6 +841,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -845,7 +869,7 @@
    "nome": "doc-ocr",
    "entrada": "supabase/functions/doc-ocr/index.ts",
    "arquivos": 1,
-   "linhas": 121,
+   "linhas": 122,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -861,6 +885,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [],
@@ -875,7 +900,7 @@
    "nome": "doc-parse",
    "entrada": "supabase/functions/doc-parse/index.ts",
    "arquivos": 1,
-   "linhas": 697,
+   "linhas": 698,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -902,6 +927,7 @@
    ],
    "usa_shared": [
     "chunker.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -916,7 +942,7 @@
    "nome": "doc-rechunk",
    "entrada": "supabase/functions/doc-rechunk/index.ts",
    "arquivos": 1,
-   "linhas": 245,
+   "linhas": 246,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -937,6 +963,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "chunker.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -951,7 +978,7 @@
    "nome": "dr-orchestrator",
    "entrada": "supabase/functions/dr-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 210,
+   "linhas": 211,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -971,6 +998,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -985,7 +1013,7 @@
    "nome": "eval-engine-v2",
    "entrada": "supabase/functions/eval-engine-v2/index.ts",
    "arquivos": 1,
-   "linhas": 322,
+   "linhas": 323,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1005,6 +1033,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1020,7 +1049,7 @@
    "nome": "eval-judge",
    "entrada": "supabase/functions/eval-judge/index.ts",
    "arquivos": 1,
-   "linhas": 309,
+   "linhas": 310,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1044,6 +1073,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "workspaceSecrets.ts"
@@ -1060,7 +1090,7 @@
    "nome": "geo-code",
    "entrada": "supabase/functions/geo-code/index.ts",
    "arquivos": 2,
-   "linhas": 388,
+   "linhas": 389,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1079,6 +1109,7 @@
     "maps.googleapis.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1094,7 +1125,7 @@
    "nome": "global-search",
    "entrada": "supabase/functions/global-search/index.ts",
    "arquivos": 1,
-   "linhas": 391,
+   "linhas": 392,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1115,6 +1146,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1129,7 +1161,7 @@
    "nome": "graph-execute",
    "entrada": "supabase/functions/graph-execute/index.ts",
    "arquivos": 1,
-   "linhas": 337,
+   "linhas": 338,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1147,6 +1179,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "idempotency.ts",
     "mod.ts",
     "retry.ts",
@@ -1164,7 +1197,7 @@
    "nome": "guardrails-engine",
    "entrada": "supabase/functions/guardrails-engine/index.ts",
    "arquivos": 1,
-   "linhas": 331,
+   "linhas": 332,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1178,6 +1211,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [],
@@ -1192,7 +1226,7 @@
    "nome": "guardrails-ml",
    "entrada": "supabase/functions/guardrails-ml/index.ts",
    "arquivos": 1,
-   "linhas": 196,
+   "linhas": 197,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1204,6 +1238,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1218,7 +1253,7 @@
    "nome": "health-check",
    "entrada": "supabase/functions/health-check/index.ts",
    "arquivos": 1,
-   "linhas": 75,
+   "linhas": 76,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1232,6 +1267,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1278,7 +1314,7 @@
    "nome": "image-analysis",
    "entrada": "supabase/functions/image-analysis/index.ts",
    "arquivos": 1,
-   "linhas": 136,
+   "linhas": 137,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1294,6 +1330,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1311,7 +1348,7 @@
    "nome": "incident-orchestrator",
    "entrada": "supabase/functions/incident-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 187,
+   "linhas": 188,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1332,6 +1369,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1346,7 +1384,7 @@
    "nome": "kb-analyze-gaps",
    "entrada": "supabase/functions/kb-analyze-gaps/index.ts",
    "arquivos": 1,
-   "linhas": 198,
+   "linhas": 199,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1369,6 +1407,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "auth.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1384,7 +1423,7 @@
    "nome": "kb-translate-article",
    "entrada": "supabase/functions/kb-translate-article/index.ts",
    "arquivos": 1,
-   "linhas": 178,
+   "linhas": 179,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1405,6 +1444,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1420,7 +1460,7 @@
    "nome": "lgpd-manager",
    "entrada": "supabase/functions/lgpd-manager/index.ts",
    "arquivos": 1,
-   "linhas": 348,
+   "linhas": 349,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1441,6 +1481,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1548,7 +1589,7 @@
    "nome": "memory-manager",
    "entrada": "supabase/functions/memory-manager/index.ts",
    "arquivos": 1,
-   "linhas": 209,
+   "linhas": 210,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1562,6 +1603,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1576,7 +1618,7 @@
    "nome": "memory-tools",
    "entrada": "supabase/functions/memory-tools/index.ts",
    "arquivos": 1,
-   "linhas": 276,
+   "linhas": 277,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1593,6 +1635,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1608,7 +1651,7 @@
    "nome": "nlp-pipeline",
    "entrada": "supabase/functions/nlp-pipeline/index.ts",
    "arquivos": 1,
-   "linhas": 238,
+   "linhas": 239,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1620,6 +1663,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1634,7 +1678,7 @@
    "nome": "notebook-podcast-generate",
    "entrada": "supabase/functions/notebook-podcast-generate/index.ts",
    "arquivos": 1,
-   "linhas": 344,
+   "linhas": 345,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1654,6 +1698,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1668,7 +1713,7 @@
    "nome": "notification-sender",
    "entrada": "supabase/functions/notification-sender/index.ts",
    "arquivos": 1,
-   "linhas": 344,
+   "linhas": 345,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1696,6 +1741,7 @@
     "slack.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1711,7 +1757,7 @@
    "nome": "openclaw-proxy",
    "entrada": "supabase/functions/openclaw-proxy/index.ts",
    "arquivos": 1,
-   "linhas": 309,
+   "linhas": 310,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1731,6 +1777,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "circuitBreaker.ts",
+    "edgeTelemetry.ts",
     "idempotency.ts",
     "mod.ts",
     "retry.ts"
@@ -1750,7 +1797,7 @@
    "nome": "openclaw-webhook",
    "entrada": "supabase/functions/openclaw-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 217,
+   "linhas": 218,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -1774,6 +1821,7 @@
    "usa_shared": [
     "contracts.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "rate-limiter.ts",
     "security.ts"
    ],
@@ -1787,7 +1835,7 @@
    "nome": "oracle-council",
    "entrada": "supabase/functions/oracle-council/index.ts",
    "arquivos": 1,
-   "linhas": 495,
+   "linhas": 496,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1804,6 +1852,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1820,7 +1869,7 @@
    "nome": "oracle-research",
    "entrada": "supabase/functions/oracle-research/index.ts",
    "arquivos": 1,
-   "linhas": 488,
+   "linhas": 489,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1845,6 +1894,7 @@
     "api.duckduckgo.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1858,7 +1908,7 @@
    "nome": "pg-net-smoke-test",
    "entrada": "supabase/functions/pg-net-smoke-test/index.ts",
    "arquivos": 1,
-   "linhas": 137,
+   "linhas": 138,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1878,6 +1928,7 @@
     "httpbin.org"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -1892,7 +1943,7 @@
    "nome": "product-mockup",
    "entrada": "supabase/functions/product-mockup/index.ts",
    "arquivos": 1,
-   "linhas": 305,
+   "linhas": 306,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1914,6 +1965,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1931,7 +1983,7 @@
    "nome": "queue-worker",
    "entrada": "supabase/functions/queue-worker/index.ts",
    "arquivos": 1,
-   "linhas": 246,
+   "linhas": 247,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1950,6 +2002,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "callerIdentity.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -1965,7 +2018,7 @@
    "nome": "quick-agent-test",
    "entrada": "supabase/functions/quick-agent-test/index.ts",
    "arquivos": 1,
-   "linhas": 207,
+   "linhas": 208,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1983,6 +2036,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "skills.ts"
@@ -2001,7 +2055,7 @@
    "nome": "rag-embed-backfill",
    "entrada": "supabase/functions/rag-embed-backfill/index.ts",
    "arquivos": 1,
-   "linhas": 526,
+   "linhas": 527,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2024,6 +2078,7 @@
    "usa_shared": [
     "auth.ts",
     "callerIdentity.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2038,7 +2093,7 @@
    "nome": "rag-embed-v2",
    "entrada": "supabase/functions/rag-embed-v2/index.ts",
    "arquivos": 2,
-   "linhas": 383,
+   "linhas": 384,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2061,6 +2116,7 @@
     "openrouter.ai"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "workspaceSecrets.ts"
@@ -2083,7 +2139,7 @@
    "nome": "rag-ingest",
    "entrada": "supabase/functions/rag-ingest/index.ts",
    "arquivos": 1,
-   "linhas": 256,
+   "linhas": 257,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2105,6 +2161,7 @@
     "api.openai.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "workspaceSecrets.ts"
@@ -2121,7 +2178,7 @@
    "nome": "rag-rerank",
    "entrada": "supabase/functions/rag-rerank/index.ts",
    "arquivos": 1,
-   "linhas": 176,
+   "linhas": 177,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2138,6 +2195,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "hf-config.ts",
     "mod.ts",
     "retry.ts",
@@ -2158,7 +2216,7 @@
    "nome": "rag-rerank-v2",
    "entrada": "supabase/functions/rag-rerank-v2/index.ts",
    "arquivos": 1,
-   "linhas": 264,
+   "linhas": 265,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2176,6 +2234,7 @@
     "api.cohere.ai"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "workspaceSecrets.ts"
@@ -2192,7 +2251,7 @@
    "nome": "replay-fork-execute",
    "entrada": "supabase/functions/replay-fork-execute/index.ts",
    "arquivos": 1,
-   "linhas": 184,
+   "linhas": 185,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2207,6 +2266,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2221,7 +2281,7 @@
    "nome": "sbom-scanner",
    "entrada": "supabase/functions/sbom-scanner/index.ts",
    "arquivos": 1,
-   "linhas": 199,
+   "linhas": 200,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2241,6 +2301,7 @@
     "osv.dev"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2255,7 +2316,7 @@
    "nome": "semantic-search",
    "entrada": "supabase/functions/semantic-search/index.ts",
    "arquivos": 1,
-   "linhas": 264,
+   "linhas": 265,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2274,6 +2335,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -2291,7 +2353,7 @@
    "nome": "skill-classify-llm",
    "entrada": "supabase/functions/skill-classify-llm/index.ts",
    "arquivos": 2,
-   "linhas": 544,
+   "linhas": 545,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2309,6 +2371,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2324,7 +2387,7 @@
    "nome": "skill-describe-llm",
    "entrada": "supabase/functions/skill-describe-llm/index.ts",
    "arquivos": 1,
-   "linhas": 436,
+   "linhas": 437,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2340,6 +2403,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2354,7 +2418,7 @@
    "nome": "skill-harvester",
    "entrada": "supabase/functions/skill-harvester/index.ts",
    "arquivos": 4,
-   "linhas": 2019,
+   "linhas": 2020,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2380,6 +2444,7 @@
     "raw.githubusercontent.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2394,7 +2459,7 @@
    "nome": "slack-agent-notify",
    "entrada": "supabase/functions/slack-agent-notify/index.ts",
    "arquivos": 1,
-   "linhas": 204,
+   "linhas": 205,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2417,6 +2482,7 @@
    ],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -2430,7 +2496,7 @@
    "nome": "slack-alert-dispatcher",
    "entrada": "supabase/functions/slack-alert-dispatcher/index.ts",
    "arquivos": 1,
-   "linhas": 217,
+   "linhas": 218,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2451,6 +2517,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -2467,7 +2534,7 @@
    "nome": "slack-dlq-discard",
    "entrada": "supabase/functions/slack-dlq-discard/index.ts",
    "arquivos": 1,
-   "linhas": 89,
+   "linhas": 90,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2485,6 +2552,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2499,7 +2567,7 @@
    "nome": "slack-dlq-retry",
    "entrada": "supabase/functions/slack-dlq-retry/index.ts",
    "arquivos": 1,
-   "linhas": 179,
+   "linhas": 180,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2518,6 +2586,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -2533,7 +2602,7 @@
    "nome": "slack-events-webhook",
    "entrada": "supabase/functions/slack-events-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 205,
+   "linhas": 206,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2553,6 +2622,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -2566,7 +2636,7 @@
    "nome": "slack-rag-sync",
    "entrada": "supabase/functions/slack-rag-sync/index.ts",
    "arquivos": 1,
-   "linhas": 248,
+   "linhas": 249,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2584,6 +2654,7 @@
    "usa_shared": [
     "callerIdentity.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -2599,7 +2670,7 @@
    "nome": "slack-verify-connection",
    "entrada": "supabase/functions/slack-verify-connection/index.ts",
    "arquivos": 1,
-   "linhas": 132,
+   "linhas": 133,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2617,6 +2688,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "slack.ts"
    ],
@@ -2632,7 +2704,7 @@
    "nome": "smart-model-router",
    "entrada": "supabase/functions/smart-model-router/index.ts",
    "arquivos": 1,
-   "linhas": 201,
+   "linhas": 202,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2645,6 +2717,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2703,7 +2776,7 @@
    "nome": "synthetic-runner",
    "entrada": "supabase/functions/synthetic-runner/index.ts",
    "arquivos": 1,
-   "linhas": 216,
+   "linhas": 217,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2724,6 +2797,7 @@
    "usa_shared": [
     "callerIdentity.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2738,7 +2812,7 @@
    "nome": "test-runner",
    "entrada": "supabase/functions/test-runner/index.ts",
    "arquivos": 4,
-   "linhas": 1728,
+   "linhas": 1729,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2760,6 +2834,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "validation.ts"
    ],
@@ -2775,7 +2850,7 @@
    "nome": "text-to-speech",
    "entrada": "supabase/functions/text-to-speech/index.ts",
    "arquivos": 1,
-   "linhas": 90,
+   "linhas": 91,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2791,6 +2866,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -2808,7 +2884,7 @@
    "nome": "validate-access",
    "entrada": "supabase/functions/validate-access/index.ts",
    "arquivos": 1,
-   "linhas": 203,
+   "linhas": 204,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2826,6 +2902,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2840,7 +2917,7 @@
    "nome": "visual-search",
    "entrada": "supabase/functions/visual-search/index.ts",
    "arquivos": 1,
-   "linhas": 242,
+   "linhas": 243,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2860,6 +2937,7 @@
    "usa_shared": [
     "ai-provider.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2874,7 +2952,7 @@
    "nome": "voice-session",
    "entrada": "supabase/functions/voice-session/index.ts",
    "arquivos": 1,
-   "linhas": 124,
+   "linhas": 125,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2890,6 +2968,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -2904,7 +2983,7 @@
    "nome": "voice-synthesize",
    "entrada": "supabase/functions/voice-synthesize/index.ts",
    "arquivos": 1,
-   "linhas": 176,
+   "linhas": 177,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2921,6 +3000,7 @@
    "usa_shared": [
     "ai-provider.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -2936,7 +3016,7 @@
    "nome": "voice-transcribe",
    "entrada": "supabase/functions/voice-transcribe/index.ts",
    "arquivos": 1,
-   "linhas": 165,
+   "linhas": 166,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2952,6 +3032,7 @@
    "usa_shared": [
     "ai-provider.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -2967,7 +3048,7 @@
    "nome": "webhook-receiver",
    "entrada": "supabase/functions/webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 266,
+   "linhas": 267,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2985,6 +3066,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "webhookHeaders.ts",
     "webhookSignature.ts"
@@ -3001,7 +3083,7 @@
    "nome": "whatsapp-outbound",
    "entrada": "supabase/functions/whatsapp-outbound/index.ts",
    "arquivos": 1,
-   "linhas": 377,
+   "linhas": 391,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -3022,6 +3104,7 @@
     "graph.facebook.com"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [
@@ -3036,7 +3119,7 @@
    "nome": "whatsapp-router",
    "entrada": "supabase/functions/whatsapp-router/index.ts",
    "arquivos": 1,
-   "linhas": 296,
+   "linhas": 297,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -3057,6 +3140,7 @@
    "usa_shared": [
     "alternation.ts",
     "cors.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts",
     "security.ts"
@@ -3071,7 +3155,7 @@
    "nome": "whatsapp-webhook",
    "entrada": "supabase/functions/whatsapp-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 769,
+   "linhas": 770,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -3105,6 +3189,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contracts.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "webhookSignature.ts"
    ],
@@ -3120,7 +3205,7 @@
    "nome": "widget-proxy",
    "entrada": "supabase/functions/widget-proxy/index.ts",
    "arquivos": 1,
-   "linhas": 201,
+   "linhas": 202,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -3139,6 +3224,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-provider.ts",
+    "edgeTelemetry.ts",
     "mod.ts",
     "retry.ts"
    ],
@@ -3156,7 +3242,7 @@
    "nome": "workflow-engine-v2",
    "entrada": "supabase/functions/workflow-engine-v2/index.ts",
    "arquivos": 1,
-   "linhas": 537,
+   "linhas": 538,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3181,6 +3267,7 @@
     "router.huggingface.co"
    ],
    "usa_shared": [
+    "edgeTelemetry.ts",
     "mod.ts"
    ],
    "chamada_pelo_front": [

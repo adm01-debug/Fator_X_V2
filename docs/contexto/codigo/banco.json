@@ -41308,7 +41308,9 @@
    "nao_usada": false
   }
  },
- "tabelas_usadas_no_codigo_sem_definicao": [],
+ "tabelas_usadas_no_codigo_sem_definicao": [
+  "edge_invocations"
+ ],
  "rpcs_usadas_no_codigo": [
   {
    "nome": "accept_workspace_invitation",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `92de9583ee` · branch `main` · 2026-12-21 23:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0624902c07` · branch `main` · 2026-12-22 02:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1371,6 +1371,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `missing` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/lib/promptSectionLocator.ts` |
 | `status` | `modified` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx` |
 | `status` | `monitoring` | compara | `src/components/agents/AgentCard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx`<br>`src/components/dashboard/DashboardInsight.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/pages/DashboardPage.tsx` |
+| `status` | `morto` | compara | `supabase/functions/_shared/promo-tarefas/eventos.ts` |
 | `status` | `new` | escreve | `supabase/functions/test-runner/versioning_contract_test.ts` |
 | `status` | `no_budget` | escreve | `src/services/billingService.ts` |
 | `status` | `noop` | compara, escreve | `src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`supabase/functions/doc-rechunk/index.ts` |
@@ -1380,8 +1381,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +9 |
-| `status` | `others` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx` |
-| … +131 linhas — lista completa em `context.json` | | | |
+| … +133 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2955,6 +2955,10 @@ _nenhum item encontrado_
   ```
   isValid: boolean; body?: string
   ```
+- **iguaisEmTempoConstante(a: string, b: string)** — `supabase/functions/_shared/promo-tarefas/assinatura.ts`
+  ```
+  if (a.length !== b.length) return false; let diferenca = 0; for (let i = 0; i < a.length; i++) diferenca |= a.charCodeAt(i) ^ b.charCodeAt(i); return diferenca === 0;
+  ```
 - **validateSignature(parsed: Record<string, unknown>, _rawBody: string,)** — `supabase/functions/bitrix24-webhook/index.ts`
   ```
   const expectedToken = requireEnv('BITRIX24_APP_TOKEN'); const auth = parsed.auth as Record<string, unknown> | undefined; const received = auth?.application_token; if (typeof received !== 'string') return false; // Bitrix24 sends the application_token directly in the payload. // Use constant-time comparison to prevent timing attacks. return constantTimeEqual(expectedToken, received);
@@ -3396,6 +3400,9 @@ _nenhum item encontrado_
 | `MAX_LONG_STRING` | `50000` | `supabase/functions/_shared/validation.ts` |
 | `MAX_MESSAGE_CONTENT` | `100000` | `supabase/functions/_shared/validation.ts` |
 | `PRESENCE_MARKER` | `'<presente>'` | `supabase/functions/_shared/webhookHeaders.ts` |
+| `JANELA_SEGUNDOS` | `300` | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| `CABECALHO_ASSINATURA` | `'x-webhook-signature'` | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| `CABECALHO_TIMESTAMP` | `'x-timestamp'` | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
 | `LLM_STREAM_TIMEOUT_MS` | `120` | `supabase/functions/agent-conversational-builder/index.ts` |
 | `AGENT_TIMEOUT_MS` | `60` | `supabase/functions/agent-eval-runner/index.ts` |
 | `JUDGE_TIMEOUT_MS` | `30` | `supabase/functions/agent-eval-runner/index.ts` |
@@ -3409,10 +3416,7 @@ _nenhum item encontrado_
 | `TIMEOUT_MS` | `30` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `SIMULATION_TIMEOUT_MS` | `45` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `USD_TO_BRL` | `5.8` | `supabase/functions/cost-calculator/index.ts` |
-| `MAX_ATTEMPTS` | `5` | `supabase/functions/crm-cadence-runner/index.ts` |
-| `OCR_MODEL` | `'ibm-granite/granite-vision-3.3-2b'` | `supabase/functions/doc-ocr/index.ts` |
-| `OCR_TIMEOUT_MS` | `30000` | `supabase/functions/doc-ocr/index.ts` |
-| … +62 linhas — lista completa em `context.json` | | |
+| … +65 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4136,7 +4140,7 @@ _nenhum item encontrado_
 | Não foi possível descartar | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
 | Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +619 linhas — lista completa em `context.json` | |
+| … +620 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

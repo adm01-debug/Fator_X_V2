@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc` (2026-12-21T23:30:39Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0624902c0792710c0732fd9c34718eab21fcabab` (2026-12-22T02:44:44Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1599), SQL (426), Markdown (178), JavaScript (89), JSON (33), YAML (21), Shell (11), Python (5)
+- linguagens: TypeScript (1603), SQL (426), Markdown (178), JavaScript (89), JSON (33), YAML (21), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2395 |
-| arquivos_codigo | 1692 |
-| linhas_codigo | 366184 |
+| arquivos_total | 2399 |
+| arquivos_codigo | 1696 |
+| linhas_codigo | 366725 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -427,7 +427,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edges_orfas: 3 — ex.: bitrix24-api, bitrix24-oauth, oracle-research
 - edges_chamadas_sem_pasta: 1 — ex.: crm-event-dispatch
 - tabelas_sem_rls: 2 — ex.: agent_traces_v2_2026_12, agent_traces_v2_2027_01
-- tabelas_usadas_sem_definicao: 0
+- tabelas_usadas_sem_definicao: 1 — ex.: edge_invocations
 - tabelas_com_drift_migration_vs_types: 197 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
 - rpcs_sem_definicao: 1 — ex.: exec_sql
 - componentes_orfaos: 13 — ex.: src/components/shared/LoadingSpinner.tsx, src/components/ui/accordion.tsx, src/components/ui/avatar.tsx
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17849 nós · 45048 arestas · 1561 comunidades · grafo do commit `92de9583`
-- comunidades maiores: lucide-react (364), button.tsx (284), App.tsx (249), vitest (219), getCorsHeaders (206), react (206), QuickCreateWizard.tsx (148), ref_path (144), cn (141), authenticateRequest (135), ref_node_url (131), externalClient.ts (128)
+- 17890 nós · 45279 arestas · 1530 comunidades · grafo do commit `0624902c`
+- comunidades maiores: card.tsx (304), vitest (276), react (254), getCorsHeaders (244), cn (232), badge.tsx (218), button.tsx (201), agentTypes.ts (187), ref_node_fs (167), authenticateRequest (154), externalClient.ts (143), ref_node_url (136)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (61)
+- supabase/deployment-manifest.json (62)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (17)
 - docs/migration/MATRIZ_EDGE_TABELA.md (16)
@@ -454,11 +454,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/guards.yml (12)
 - supabase/functions/llm-gateway/index.ts (11)
 - scripts/automation.config.json (10)
-- src/App.tsx (10)
 - AGENTS.md (9)
+- src/App.tsx (9)
+- supabase/functions/agent-eval-runner/index.ts (8)
 - supabase/functions/agent-workflow-runner/index.ts (8)
 - docs/agentes/deploy.md (7)
-- src/components/layout/AppSidebar.tsx (7)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -591,6 +591,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-22 `0624902` fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)
 - 2026-12-21 `92de958` feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)
 - 2026-12-21 `8e24f84` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)
 - 2026-12-21 `dd0d49e` infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)
@@ -605,7 +606,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `405d74e` fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)
 - 2026-12-15 `0ee1754` fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)
 - 2026-12-15 `e5359b0` fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)
-- 2026-12-15 `9215e1c` chore: inventario do estado real [auto] (#531)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

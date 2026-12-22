@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "92de9583ee690ae8e4bdf1c6fcb31f99f81a9dfc",
+  "commit": "0624902c0792710c0732fd9c34718eab21fcabab",
   "branch": "main",
-  "data_commit": "2026-12-21T23:30:39Z",
+  "data_commit": "2026-12-22T02:44:44Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "0624902",
+    "data": "2026-12-22",
+    "assunto": "fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)"
+   },
    {
     "sha": "92de958",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "9fd6255",
     "data": "2026-12-14",
     "assunto": "fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)"
-   },
-   {
-    "sha": "e81577a",
-    "data": "2026-12-14",
-    "assunto": "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)"
    }
   ],
-  "arquivos_mudados_7d": 125,
+  "arquivos_mudados_7d": 168,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 57
+    "mudancas": 61
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -238,12 +238,16 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/App.tsx",
-    "mudancas": 10
-   },
-   {
     "arquivo": "AGENTS.md",
     "mudancas": 9
+   },
+   {
+    "arquivo": "src/App.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
@@ -254,48 +258,44 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
+    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
     "mudancas": 7
    },
    {
-    "arquivo": ".env.example",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/qa/06-ORFAOS-UI.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/qa/06-REVALIDACAO.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/components-orphans-baseline.json",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/services/securityService.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/datahub-query/index.ts",
-    "mudancas": 6
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/graph-execute/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/rag-rerank/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/skill-classify-llm/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/visual-search/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/whatsapp-outbound/index.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2395,
-  "arquivos_codigo": 1692,
-  "linhas_codigo": 366184,
+  "arquivos_total": 2399,
+  "arquivos_codigo": 1696,
+  "linhas_codigo": 366725,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -572,7 +572,7 @@
   },
   "src/test": {
    "arquivos": 366,
-   "linhas": 46216
+   "linhas": 46224
   },
   "src/tests": {
    "arquivos": 2,
@@ -583,8 +583,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 144,
-   "linhas": 38075
+   "arquivos": 148,
+   "linhas": 38608
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -646,7 +646,7 @@
   },
   {
    "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1489
+   "linhas": 1490
   },
   {
    "arquivo": "src/services/templateSkillLinkService.ts",
@@ -824,7 +824,7 @@
   },
   {
    "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
-   "linha": 112,
+   "linha": 113,
    "tipo": "TODO",
    "texto": "webhook do"
   },
@@ -857,7 +857,9 @@
    "agent_traces_v2_2026_12",
    "agent_traces_v2_2027_01"
   ],
-  "tabelas_usadas_sem_definicao": [],
+  "tabelas_usadas_sem_definicao": [
+   "edge_invocations"
+  ],
   "tabelas_com_drift_migration_vs_types": [
    "access_blocked_log",
    "account_lockouts",

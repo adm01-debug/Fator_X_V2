@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1258,
- "arestas": 5546,
+ "nos": 1262,
+ "arestas": 5632,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -59,6 +59,10 @@
   {
    "arquivo": "supabase/functions/_shared/mod.ts",
    "importado_por": 88
+  },
+  {
+   "arquivo": "supabase/functions/_shared/edgeTelemetry.ts",
+   "importado_por": 83
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
@@ -159,10 +163,6 @@
   {
    "arquivo": "src/components/ui/table.tsx",
    "importado_por": 22
-  },
-  {
-   "arquivo": "src/components/shared/EmptyState.tsx",
-   "importado_por": 21
   }
  ],
  "ciclos": {

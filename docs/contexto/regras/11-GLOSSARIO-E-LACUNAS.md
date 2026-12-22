@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `92de9583ee` · branch `main` · 2026-12-21 23:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0624902c07` · branch `main` · 2026-12-22 02:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -362,6 +362,7 @@ _nenhum item encontrado_
 | status | valor `misconfigured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/openclawDeployService.ts` |
 | status | valor `number` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillEnrichmentService.ts`<br>`compara:src/services/skillReclassificationService.ts` |
 | status | valor `todos` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillReclassificationReviewService.ts` |
+| status | valor `morto` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/promo-tarefas/eventos.ts` |
 | status | valor `submitted` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/a2a-server/index.ts` |
 | status | valor `sql_generated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/datahub-query/index.ts` |
 | status | valor `OK` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/geo-code/geo.ts` |
@@ -402,6 +403,7 @@ _nenhum item encontrado_
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`scripts/ci/gerar-matriz-edge-tabela.unit.mjs` |
 | tabela | tabela `contatos` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-banco.unit.mjs` |
 | tabela | tabela `dashboard_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
+| tabela | tabela `edge_invocations` usada no código não existe nas migrations/types do repo | `supabase/functions/_shared/edgeTelemetry.ts` |
 | tabela | tabela `emails` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `fantasma` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
