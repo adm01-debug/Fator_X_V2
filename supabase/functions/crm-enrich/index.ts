@@ -32,10 +32,12 @@ import {
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
   type AiUsage,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MODELO_LLM = aiModel('google/gemini-2.5-flash');
 
@@ -259,7 +261,7 @@ async function classifyWithLlm(
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODELO_LLM,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           {
             role: 'system',
@@ -300,7 +302,7 @@ async function classifyWithLlm(
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
@@ -465,4 +467,4 @@ Deno.serve(async (req) => {
     console.error('crm-enrich error', error);
     return errorResponse(req, 'Erro interno', 500);
   }
-});
+}));

@@ -597,28 +597,28 @@ async function resolveFallbackChain(
 ): Promise<ProviderOption[]> {
   const chain: ProviderOption[] = [];
 
-/**
- * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
- * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
- * `select` — o PostgREST responde 400 (`column ... does not exist`), o `data`
- * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
- * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
- * silenciosamente na chave da plataforma. O valor agora vem de
- * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
- * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
- * de quebrar.
- */
-async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
-  const { data, error } = await supabase.rpc('workspace_secret_value', {
-    p_workspace_id: workspaceId,
-    p_key_name: keyName,
-  });
-  if (error) {
-    console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
-    return null;
+  /**
+   * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
+   * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
+   * `select` — o PostgREST responde 400 (`column ... does not exist`), o `data`
+   * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
+   * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
+   * silenciosamente na chave da plataforma. O valor agora vem de
+   * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
+   * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
+   * de quebrar.
+   */
+  async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
+    const { data, error } = await supabase.rpc('workspace_secret_value', {
+      p_workspace_id: workspaceId,
+      p_key_name: keyName,
+    });
+    if (error) {
+      console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
+      return null;
+    }
+    return typeof data === 'string' && data.length > 0 ? data : null;
   }
-  return typeof data === 'string' && data.length > 0 ? data : null;
-}
   // 1. Direct provider mapping for requested model
   const providerMap: Array<{ match: string; keyName: string; provider: string }> = [
     { match: 'huggingface/', keyName: 'huggingface_api_key', provider: 'huggingface' },
@@ -687,7 +687,8 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
       }
     }
   }
-  // Last resort: provider padrão das edges (AI_API_KEY_ENV = OPENROUTER_API_KEY) — via ai-provider.ts
+  // Last resort: provider padrão das edges (AI_API_KEY_ENV = DEEPSEEK_API_KEY) — via ai-provider.ts.
+  // Não há elo da OpenRouter com a chave da plataforma: ele mandaria o modelo pedido (inclusive os caros).
   const defaultApiKey = Deno.env.get(AI_API_KEY_ENV);
   if (defaultApiKey) {
     chain.push({
@@ -695,17 +696,6 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
       provider: 'deepseek',
       model: aiModel(requestedModel),
       priority: 4,
-    });
-  }
-
-  // OpenRouter via env (OPENROUTER_API_KEY) - ultimo recurso quando o workspace nao define chave
-  const openrouterApiKey = Deno.env.get('OPENROUTER_API_KEY');
-  if (openrouterApiKey) {
-    chain.push({
-      apiKey: openrouterApiKey,
-      provider: 'openrouter',
-      model: requestedModel,
-      priority: 5,
     });
   }
 
@@ -739,6 +729,7 @@ async function providerKey(supabase: SupabaseClient, workspaceId: string, keyNam
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   HERMES_API_KEY_ENV,
   HERMES_CHAT_COMPLETIONS_URL,
   aiCostUsd,
@@ -1302,7 +1293,10 @@ serve(async (req) => {
                 max_tokens,
                 stream: true,
               };
-              if (opt.provider === 'deepseek') streamBody.stream_options = { include_usage: true };
+              if (opt.provider === 'deepseek')
+                Object.assign(streamBody, AI_CHAT_DEFAULTS, {
+                  stream_options: { include_usage: true },
+                });
               // Disable thinking for Qwen3/DeepSeek to save tokens
               if (
                 isHuggingFace &&

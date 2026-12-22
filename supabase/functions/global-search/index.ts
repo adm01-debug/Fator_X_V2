@@ -20,7 +20,12 @@ import {
   getCorsHeaders,
   fetchWithTimeout,
 } from '../_shared/mod.ts';
-import { AI_API_KEY_ENV, AI_CHAT_COMPLETIONS_URL, aiModel } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
+} from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Re-rank semântico é opcional: se a IA não responder rápido, a busca volta só com o
 // ranking lexical em vez de prender a tela do usuário.
 const RERANK_TIMEOUT_MS = 8_000;
@@ -49,7 +54,7 @@ interface SearchHit {
   meta?: Record<string, unknown>;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('global-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -287,7 +292,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: aiModel('google/gemini-2.5-flash-lite'),
+            ...AI_CHAT_DEFAULTS,
             messages: [
               {
                 role: 'system',
@@ -383,4 +388,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

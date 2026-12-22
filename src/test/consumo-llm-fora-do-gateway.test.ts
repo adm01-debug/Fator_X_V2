@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const RAIZ = process.cwd();
 const SHARED = readFileSync(join(RAIZ, 'supabase/functions/_shared/ai-provider.ts'), 'utf8');
 
-/** Edges que chamam a OpenRouter direto (não pelo llm-gateway) e têm workspace em mãos. */
+/** Edges que chamam o provedor de IA direto (não pelo llm-gateway) e têm workspace em mãos. */
 const INSTRUMENTADAS = [
   'crm-enrich',
   'skill-classify-llm',
