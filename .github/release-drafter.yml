@@ -19,6 +19,8 @@ categories:
       - 'documentation'
       - 'refactor'
 
-change-template: '- $TITLE (#$NUMBER) by @$AUTHOR'
+# release-drafter v8 renomeia as variaveis do template; `$TITLE`/`$NUMBER`/`$AUTHOR`
+# deixaram de existir e o job falha ao renderizar o changelog.
+change-template: '- $CHANGE_TITLE (#$PR_NUMBER) by @$CHANGE_AUTHOR'
 
 tag-template: 'v$NEXT_PATCH_VERSION'
