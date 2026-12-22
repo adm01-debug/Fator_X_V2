@@ -97,6 +97,7 @@ export interface SLOTarget {
 
 export function buildSLOTargets(slo: SLOMetrics): SLOTarget[] {
   return [
+<<<<<<< HEAD
     {
       label: 'Disponibilidade',
       value: slo.successRate,
@@ -124,6 +125,12 @@ export function buildSLOTargets(slo: SLOMetrics): SLOTarget[] {
       unit: 'ms',
       inverted: true,
     },
+=======
+    { label: 'Disponibilidade', value: slo.successRate, target: DEFAULT_SLO_TARGETS.availability, unit: '%' },
+    { label: 'Taxa de erro', value: slo.errorRate, target: DEFAULT_SLO_TARGETS.errorBudget, unit: '%', inverted: true },
+    { label: 'Latência p95', value: slo.p95, target: DEFAULT_SLO_TARGETS.p95, unit: 'ms', inverted: true },
+    { label: 'Latência p99', value: slo.p99, target: DEFAULT_SLO_TARGETS.p99, unit: 'ms', inverted: true },
+>>>>>>> origin/main
   ];
 }
 
