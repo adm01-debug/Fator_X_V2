@@ -696,7 +696,7 @@
    "hooks_exportados": [
     "useAgentSLOTargets"
    ],
-   "linhas": 56,
+   "linhas": 61,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -706,12 +706,13 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/agents/detail/InteractiveSLOPanel.tsx",
+    "src/components/agents/detail/agentMetricsHelpers.ts",
     "src/components/agents/detail/sloReportPdf.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useAgentVersions.ts",

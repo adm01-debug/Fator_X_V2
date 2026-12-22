@@ -865,6 +865,7 @@
    "src/services/agentsService.ts"
   ],
   "src/components/agents/detail/agentMetricsHelpers.ts": [
+   "src/hooks/useAgentSLOTargets.ts",
    "src/services/agentsService.ts"
   ],
   "src/components/agents/detail/exportKPIInsights.ts": [
@@ -3946,6 +3947,9 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts",
    "src/types/dbRow.ts"
+  ],
+  "src/hooks/useAgentSLOTargets.ts": [
+   "src/lib/slo/sloTargets.ts"
   ],
   "src/hooks/useAgentVersions.ts": [
    "src/integrations/supabase/externalClient.ts"

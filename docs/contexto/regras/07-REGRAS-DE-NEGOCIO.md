@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e138fd365d` · branch `main` · 2026-12-22 09:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3774ec226a` · branch `main` · 2026-12-22 15:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3034,7 +3034,6 @@ _nenhum item encontrado_
 | `+ (changes.reduce((s, c) => s + c.impact, 0) / changes.length) * 0.3,` | `src/components/agents/detail/restoreDiffHelpers.ts` |
 | `Math.max(...changes.map((c) => c.impact)) * 0.7` | `src/components/agents/detail/restoreDiffHelpers.ts` |
 | `} else if (mx > caps.maxTokensCap * 0.8) {` | `src/components/agents/detail/restoreValidation.ts` |
-| `: input.slo.successRate >= input.targets.availability * 0.99 ? 'warning' : 'critical' },` | `src/components/agents/detail/sloReportPdf.ts` |
 | `// 4 etapas iguais — cada uma vale 25%. Mantém o cálculo previsível e` | `src/components/agents/wizard/DraftRecoveryBanner.tsx` |
 | `// Cor sinaliza maturidade do rascunho: vermelho < 50%, âmbar < 100%, verde = 100%.` | `src/components/agents/wizard/DraftRecoveryBanner.tsx` |
 | `const charWarn = charCount > PROMPT_LIMITS.MAX_TOTAL * 0.9;` | `src/components/agents/wizard/quickSteps/AgentLivePreviewCard.tsx` |
@@ -3055,6 +3054,7 @@ _nenhum item encontrado_
 | `const barHeight = Math.max(2, v * h * 0.9);` | `src/components/voice/VoiceWaveform.tsx` |
 | `// Dados inúteis (RFM 100% Hibernating)` | `src/config/datahub-blacklist.ts` |
 | `* - Contatos via company_phones, NÃO contacts (97% não tem contacts)` | `src/config/datahub-entities.ts` |
+| `// pode exigir 99,5% quando o dashboard e os alertas de SLO usam 99%.` | `src/hooks/useAgentSLOTargets.ts` |
 | `const outputTokens = Math.max(100, Math.floor((input.maxTokens ?? 1000) * 0.6));` | `src/hooks/useCostEstimate.ts` |
 | `const breakAt = lastSpace > max * 0.6 ? lastSpace : max;` | `src/lib/promptAutoFixers.ts` |
 | `const confidence = Math.min(1, (highCount * 0.4 + medCount * 0.15 + lowCount * 0.05));` | `src/lib/securityGuards.ts` |
@@ -4180,7 +4180,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4108 testes em 389 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4112 testes em 390 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4484,7 +4484,7 @@ _nenhum item encontrado_
 | `src/test/traces-e-workflows-janela.test.tsx` | 5 | TracesTimelinePage - janela expansível · pede a contagem exata e avisa quando a janela é menor que o total · não mostra o aviso quando a janela cobre todo o histórico · AgentWorkflowsPage - última execução por workflow … |
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
-| … +89 linhas — lista completa em `context.json` | | |
+| … +90 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

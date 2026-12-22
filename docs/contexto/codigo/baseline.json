@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e138fd365d4594bbae627f18e4ce413e57a59323",
+  "commit": "3774ec226a8addf3b1a088f49fd89f0e4b2abaf0",
   "branch": "main",
-  "data_commit": "2026-12-22T06:43:32-03:00",
+  "data_commit": "2026-12-22T12:52:07-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "3774ec2",
+    "data": "2026-12-22",
+    "assunto": "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)"
+   },
    {
     "sha": "e138fd3",
     "data": "2026-12-22",
@@ -126,18 +131,13 @@
     "sha": "cf1516b",
     "data": "2026-12-14",
     "assunto": "infra(db): lote de 3 migrations liberadas (RLS de escopo, retencao com cron, catalogo curado) (#516)"
-   },
-   {
-    "sha": "2e093ad",
-    "data": "2026-12-14",
-    "assunto": "fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)"
    }
   ],
-  "arquivos_mudados_7d": 141,
+  "arquivos_mudados_7d": 136,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
-    "mudancas": 143
+    "mudancas": 145
    },
    {
     "pasta": "src/components/agent-builder",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2400,
-  "arquivos_codigo": 1696,
-  "linhas_codigo": 366725,
+  "arquivos_total": 2401,
+  "arquivos_codigo": 1697,
+  "linhas_codigo": 366828,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 295,
   "migrations": 421,
   "cron_jobs": 43,
-  "testes": 434,
+  "testes": 435,
   "workflows": 16,
   "scripts": 63,
   "docs_md": 178
@@ -520,7 +520,7 @@
   },
   "src/components": {
    "arquivos": 557,
-   "linhas": 108118
+   "linhas": 108180
   },
   "src/config": {
    "arquivos": 10,
@@ -536,7 +536,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4922
+   "linhas": 4927
   },
   "src/i18n": {
    "arquivos": 2,
@@ -571,8 +571,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 366,
-   "linhas": 46224
+   "arquivos": 367,
+   "linhas": 46260
   },
   "src/tests": {
    "arquivos": 2,

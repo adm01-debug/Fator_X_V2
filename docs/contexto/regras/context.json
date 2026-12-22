@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e138fd365d4594bbae627f18e4ce413e57a59323",
+  "sha": "3774ec226a8addf3b1a088f49fd89f0e4b2abaf0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-22 09:54 UTC",
-  "files_total": 2408,
-  "code_files": 2121,
-  "code_lines": 415458
+  "generated_at": "2026-12-22 15:54 UTC",
+  "files_total": 2409,
+  "code_files": 2122,
+  "code_lines": 415561
  },
  "version": "1.3.2",
- "facts_hash": "1e14570b3832751d",
+ "facts_hash": "abd9e0218ea9a0ed",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 847,
+   ".ts": 848,
    ".tsx": 754,
    ".sql": 426,
    ".mjs": 82,
@@ -58329,7 +58329,7 @@
     "rpc_transitive": [
      "is_user_locked_out"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -66489,7 +66489,7 @@
   {
    "module": "src/components",
    "files": 557,
-   "lines": 108118,
+   "lines": 108180,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66782,7 +66782,7 @@
   {
    "module": "src/hooks",
    "files": 45,
-   "lines": 4922,
+   "lines": 4927,
    "tables": [
     "agent_eval_datasets",
     "agent_eval_results",
@@ -66823,7 +66823,7 @@
     "useAgentDailyMetrics.ts: useAgentDailyMetrics",
     "useAgentEvals.ts: EvalItem, EvalDataset, EvalRun, EvalResult, useEvalDatasets, useEvalRuns",
     "useAgentExperiments.ts: ExperimentStatus, ExperimentVariant, AgentExperiment, ExperimentRun, VariantStats, useExperiments",
-    "useAgentSLOTargets.ts: SLOTargetsConfig, DEFAULT_SLO_TARGETS, useAgentSLOTargets",
+    "useAgentSLOTargets.ts: SLOTargetsConfig, DEFAULT_SLO_TARGETS, SLO_AVAILABILITY_WARNING_PCT, useAgentSLOTargets",
     "useAgentVersions.ts: AgentVersionRow, useAgentVersions",
     "useAgentWorkflows.ts: WorkflowNode, WorkflowEdge, AgentWorkflow, WorkflowRun, useAgentWorkflows, useWorkflowRuns",
     "useAutoE2EESync.ts: useAutoE2EESync",
@@ -67733,8 +67733,8 @@
   },
   {
    "module": "src/test",
-   "files": 366,
-   "lines": 46224,
+   "files": 367,
+   "lines": 46260,
    "tables": [
     "chunks",
     "documents",
@@ -112260,10 +112260,6 @@
     "line": "} else if (mx > caps.maxTokensCap * 0.8) {"
    },
    {
-    "file": "src/components/agents/detail/sloReportPdf.ts",
-    "line": ": input.slo.successRate >= input.targets.availability * 0.99 ? 'warning' : 'critical' },"
-   },
-   {
     "file": "src/components/agents/wizard/DraftRecoveryBanner.tsx",
     "line": "// 4 etapas iguais — cada uma vale 25%. Mantém o cálculo previsível e"
    },
@@ -112342,6 +112338,10 @@
    {
     "file": "src/config/datahub-entities.ts",
     "line": "* - Contatos via company_phones, NÃO contacts (97% não tem contacts)"
+   },
+   {
+    "file": "src/hooks/useAgentSLOTargets.ts",
+    "line": "// pode exigir 99,5% quando o dashboard e os alertas de SLO usam 99%."
    },
    {
     "file": "src/hooks/useCostEstimate.ts",
@@ -125840,6 +125840,22 @@
    {
     "file": "src/test/slo-failure-modes.test.ts",
     "name": "respeita o filtro ativo quando os modos sao combinados"
+   },
+   {
+    "file": "src/test/slo-faixa-unica.test.ts",
+    "name": "faixa unica de disponibilidade"
+   },
+   {
+    "file": "src/test/slo-faixa-unica.test.ts",
+    "name": "metas do detalhe do agente batem com a fonte unica"
+   },
+   {
+    "file": "src/test/slo-faixa-unica.test.ts",
+    "name": "buildSLOTargets nao fixa numero proprio"
+   },
+   {
+    "file": "src/test/slo-faixa-unica.test.ts",
+    "name": "99% de disponibilidade e saudavel, nao critico"
    },
    {
     "file": "src/test/span-tree-view.test.tsx",
@@ -166215,7 +166231,7 @@
   },
   "src/components/agents/detail/agentMetricsHelpers.ts": {
    "path": "src/components/agents/detail/agentMetricsHelpers.ts",
-   "lines": 407,
+   "lines": 408,
    "exports": [
     "function percentile",
     "interface DailyPoint",
@@ -166389,7 +166405,7 @@
   },
   "src/components/agents/detail/sloReportPdf.ts": {
    "path": "src/components/agents/detail/sloReportPdf.ts",
-   "lines": 278,
+   "lines": 339,
    "exports": [
     "interface SLOReportInput",
     "function generateSLOReportPdf"
@@ -166427,9 +166443,6 @@
      "params": "input: SLOReportInput",
      "body": "const doc = new jsPDF({ unit: 'pt', format: 'a4' }); const pageW = doc.internal.pageSize.getWidth(); const pageH = doc.internal.pageSize.getHeight(); const M = 40; let y = M; const setColor = (rgb: [number, number, number]) => doc.setTextColor(rgb[0], rgb[1], rgb[2]); const setFill = (rgb: [number, number, number]) => doc.setFillColor(rgb[0], rgb[1], rgb[2]); const setDraw = (rgb: [number, number, number]) => doc.setDrawColor(rgb[0], rgb[1], rgb[2]); const ensureSpace = (needed: number) => { if …"
     }
-   ],
-   "percents": [
-    ": input.slo.successRate >= input.targets.availability * 0.99 ? 'warning' : 'critical' },"
    ]
   },
   "src/components/agents/detail/sloTimelineCsv.ts": {
@@ -175962,15 +175975,19 @@
   },
   "src/hooks/useAgentSLOTargets.ts": {
    "path": "src/hooks/useAgentSLOTargets.ts",
-   "lines": 56,
+   "lines": 61,
    "exports": [
     "interface SLOTargetsConfig",
     "const DEFAULT_SLO_TARGETS",
+    "const SLO_AVAILABILITY_WARNING_PCT",
     "function useAgentSLOTargets"
    ],
    "doc": "Persiste metas SLO ajustáveis por agente em localStorage.",
    "hooks": [
     "useAgentSLOTargets"
+   ],
+   "percents": [
+    "// pode exigir 99,5% quando o dashboard e os alertas de SLO usam 99%."
    ]
   },
   "src/hooks/useAgentVersions.ts": {
@@ -203745,6 +203762,21 @@
     "respeita o filtro ativo quando os modos sao combinados"
    ]
   },
+  "src/test/slo-faixa-unica.test.ts": {
+   "path": "src/test/slo-faixa-unica.test.ts",
+   "lines": 36,
+   "is_test": true,
+   "rule_comments": [
+    "numero. Tudo deve sair de src/lib/slo/sloTargets.ts."
+   ],
+   "doc": "Guarda da faixa unica de disponibilidade. O mesmo agente aparecia \"Saudavel\" no dashboard de SLO (meta 99%) e \"Critico\" na tela de detalhe (meta 99,5%), porque existiam tres copias do numero. Tudo deve sair de src/lib/slo/sloTargets.ts.",
+   "tests": [
+    "faixa unica de disponibilidade",
+    "metas do detalhe do agente batem com a fonte unica",
+    "buildSLOTargets nao fixa numero proprio",
+    "99% de disponibilidade e saudavel, nao critico"
+   ]
+  },
   "src/test/span-tree-view.test.tsx": {
    "path": "src/test/span-tree-view.test.tsx",
    "lines": 99,
@@ -217685,10 +217717,22 @@
   }
  },
  "git": {
-  "sha": "e138fd365d4594bbae627f18e4ce413e57a59323",
+  "sha": "3774ec226a8addf3b1a088f49fd89f0e4b2abaf0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "3774ec2",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)",
+    "files": [
+     "src/components/agents/detail/agentMetricsHelpers.ts",
+     "src/components/agents/detail/sloReportPdf.ts",
+     "src/hooks/useAgentSLOTargets.ts",
+     "src/test/slo-faixa-unica.test.ts"
+    ]
+   },
    {
     "sha": "e138fd3",
     "date": "2026-12-22",
@@ -218184,15 +218228,6 @@
     "subject": "infra(ci): pular E2E quando a PR so toca documentacao (#469)",
     "files": [
      ".github/workflows/ci.yml"
-    ]
-   },
-   {
-    "sha": "4e991b5",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(agent-builder): tela de guardrails deixa de negar que o motor e aplicado (#479)",
-    "files": [
-     "src/components/agent-builder/modules/GuardrailsModule.tsx"
     ]
    }
   ],
