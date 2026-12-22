@@ -17,9 +17,6 @@
 | `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents`, `crm_companies`, `crm_contacts`, `crm_deals` |
 | `audio-transcribe` | — |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
-| `bitrix24-api` | — |
-| `bitrix24-oauth` | `workspace_secrets` |
-| `bitrix24-webhook` | `agent_routing_config`, `bitrix24_webhook_events`, `trace_events`, `workspace_secrets` |
 | `browser-agent-run` | `browser_sessions` |
 | `browser-session-cancel` | `browser_sessions` |
 | `cerebro-brain` | `agent_memories`, `agent_traces`, `agents`, `chunks`, `documents`, `entity_resolution_logs`, `knowledge_bases`, `knowledge_entities`, `knowledge_relations`, `tool_integrations`, `workflow_steps`, `workflows`, `workspace_members` |
@@ -27,7 +24,6 @@
 | `code-interpreter-execute` | `code_executions` |
 | `computer-use-execute` | — |
 | `cost-calculator` | `model_pricing` |
-| `crm-bitrix-sync` | `crm_activities` |
 | `crm-cadence-runner` | `crm_activities`, `crm_cadence_enrollments`, `crm_cadence_runs`, `crm_cadence_steps`, `crm_cadences`, `crm_companies`, `crm_contacts`, `crm_deals`, `slack_channel_routes` |
 | `crm-enrich` | `crm_activities`, `crm_companies`, `crm_contacts` |
 | `crm-event-dispatch` | `agent_routing_config`, `crm_events`, `trace_events`, `workspace_members` |
@@ -113,7 +109,7 @@
 | `agent_graphs` | `graph-execute` |
 | `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
 | `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
-| `agent_routing_config` | `bitrix24-webhook`, `crm-event-dispatch`, `whatsapp-webhook` |
+| `agent_routing_config` | `crm-event-dispatch`, `whatsapp-webhook` |
 | `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
 | `agent_usage` | `llm-gateway` |
 | `agent_workflow_runs` | `agent-workflow-runner` |
@@ -122,7 +118,6 @@
 | `audit_events` | `doc-parse`, `doc-rechunk`, `llm-gateway`, `slack-agent-notify`, `slack-alert-dispatcher`, `slack-events-webhook`, `slack-verify-connection` |
 | `automation_logs` | `automation-pipeline` |
 | `automation_rules` | `automation-pipeline`, `global-search` |
-| `bitrix24_webhook_events` | `bitrix24-webhook` |
 | `browser_sessions` | `browser-agent-run`, `browser-session-cancel` |
 | `budgets` | `llm-gateway` |
 | `chaos_experiments` | `incident-orchestrator` |
@@ -130,7 +125,7 @@
 | `code_executions` | `code-interpreter-execute` |
 | `collections` | `cerebro-query`, `doc-parse`, `notebook-podcast-generate` |
 | `consent_records` | `lgpd-manager` |
-| `crm_activities` | `crm-bitrix-sync`, `crm-cadence-runner`, `crm-enrich` |
+| `crm_activities` | `crm-cadence-runner`, `crm-enrich` |
 | `crm_cadence_enrollments` | `crm-cadence-runner` |
 | `crm_cadence_runs` | `crm-cadence-runner` |
 | `crm_cadence_steps` | `crm-cadence-runner` |
@@ -190,7 +185,7 @@
 | `task_queues` | `queue-worker` |
 | `test_cases` | `eval-judge`, `test-runner` |
 | `tool_integrations` | `cerebro-brain` |
-| `trace_events` | `bitrix24-webhook`, `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
+| `trace_events` | `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
 | `traces` | `lgpd-manager` |
 | `usage_records` | `llm-gateway` |
 | `voice_sessions` | `voice-session`, `voice-synthesize`, `voice-transcribe` |
@@ -201,5 +196,5 @@
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
 | `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
-| `workspace_secrets` | `bitrix24-oauth`, `bitrix24-webhook`, `whatsapp-outbound`, `whatsapp-webhook` |
+| `workspace_secrets` | `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
