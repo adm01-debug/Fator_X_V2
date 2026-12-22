@@ -32,7 +32,6 @@ describe('connectorRegistryService — BUILTIN_CONNECTORS', () => {
     expect(unique.size).toBe(slugs.length);
   });
 
-
   it('includes WhatsApp connector', () => {
     const wa = BUILTIN_CONNECTORS.find((c) => c.slug === 'whatsapp');
     expect(wa).toBeDefined();

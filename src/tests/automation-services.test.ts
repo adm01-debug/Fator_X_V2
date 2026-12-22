@@ -1083,16 +1083,16 @@ describe('Completude do Ecosystem', () => {
     expect(Object.keys(CRON_PRESETS).length).toBe(10);
   });
 
-  it('deve ter 7 templates de webhook', () => {
-    expect(Object.keys(WEBHOOK_TEMPLATES).length).toBe(7);
+  it('deve ter 6 templates de webhook', () => {
+    expect(Object.keys(WEBHOOK_TEMPLATES).length).toBe(6);
   });
 
   it('deve ter 6 presets de retry', () => {
     expect(Object.keys(RETRY_PRESETS).length).toBe(6);
   });
 
-  it('deve ter 10 templates de credential', () => {
-    expect(Object.keys(CREDENTIAL_TEMPLATES).length).toBe(10);
+  it('deve ter 9 templates de credential', () => {
+    expect(Object.keys(CREDENTIAL_TEMPLATES).length).toBe(9);
   });
 
   it('deve ter 8 presets de notification', () => {
@@ -1103,8 +1103,8 @@ describe('Completude do Ecosystem', () => {
     expect(BUILTIN_TEMPLATES.length).toBe(6);
   });
 
-  it('deve ter 8 connectors built-in', () => {
-    expect(BUILTIN_CONNECTORS.length).toBe(8);
+  it('deve ter 7 connectors built-in', () => {
+    expect(BUILTIN_CONNECTORS.length).toBe(7);
   });
 
   it('deve ter 4 queue presets', () => {

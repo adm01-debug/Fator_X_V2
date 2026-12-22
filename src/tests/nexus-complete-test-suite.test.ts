@@ -169,8 +169,8 @@ describe('A. Exports Validation', () => {
     expect(getNextCronRun).toBeTypeOf('function');
   });
 
-  it('webhookTriggerService: 7 templates + HMAC + transform', () => {
-    expect(Object.keys(WEBHOOK_TEMPLATES)).toHaveLength(7);
+  it('webhookTriggerService: 6 templates + HMAC + transform', () => {
+    expect(Object.keys(WEBHOOK_TEMPLATES)).toHaveLength(6);
     expect(verifyHmacSignature).toBeTypeOf('function');
     expect(applyTransform).toBeTypeOf('function');
   });
@@ -181,8 +181,8 @@ describe('A. Exports Validation', () => {
     expect(getCircuitBreaker).toBeTypeOf('function');
   });
 
-  it('credentialVaultService: 10 templates + AES encrypt/decrypt', () => {
-    expect(Object.keys(CREDENTIAL_TEMPLATES)).toHaveLength(10);
+  it('credentialVaultService: 9 templates + AES encrypt/decrypt', () => {
+    expect(Object.keys(CREDENTIAL_TEMPLATES)).toHaveLength(9);
     expect(encryptData).toBeTypeOf('function');
     expect(decryptData).toBeTypeOf('function');
   });
@@ -196,8 +196,8 @@ describe('A. Exports Validation', () => {
     expect(BUILTIN_TEMPLATES).toHaveLength(6);
   });
 
-  it('connectorRegistryService: 8 built-in connectors', () => {
-    expect(BUILTIN_CONNECTORS).toHaveLength(8);
+  it('connectorRegistryService: 7 built-in connectors', () => {
+    expect(BUILTIN_CONNECTORS).toHaveLength(7);
   });
 
   it('queueManagerService: 4 queue presets', () => {

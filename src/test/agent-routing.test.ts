@@ -75,7 +75,7 @@ describe('summarizeRoutes (pure function)', () => {
     ];
     const sums = summarizeRoutes(rows);
     expect(sums.length).toBe(1);
-    expect(sums[0].source).toBe('crm_nativo');
+    expect(sums[0].source).toBe('whatsapp');
     expect(sums[0].total).toBe(3);
     expect(sums[0].enabled).toBe(2);
     expect(sums[0].disabled).toBe(1);

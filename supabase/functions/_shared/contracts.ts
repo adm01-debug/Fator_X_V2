@@ -193,4 +193,3 @@ export const SlackEventsWebhookContracts = {
     api_app_id: z.string().optional(),
   }),
 };
-
