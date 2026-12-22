@@ -23,7 +23,9 @@ import { OpenclawWebhookContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 /** Format Zod validation issues into the unified 422 body. */
-function formatZodError(issues: { path: (string | number)[]; message: string; code: string }[]): {
+function formatZodError(
+  issues: readonly { path: readonly PropertyKey[]; message: string; code: string }[],
+): {
   error: string;
   code: string;
   message: string;

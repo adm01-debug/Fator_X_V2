@@ -94,6 +94,19 @@ const PRICES_PER_1M: Record<string, [number, number]> = {
   'gpt-4o': [5.0, 15.0],
   'gpt-4o-mini': [0.15, 0.6],
   'llama-4': [0.2, 0.8],
+  // Etapa 202: modelos que `smart-model-router` e `quickAgentTemplates` recomendam e que não
+  // tinham linha aqui. Sem preço o roteador jogava `FALLBACK_PRICE_PER_1M` (0.1/0.4) e o custo
+  // da tela saia inventado — 37x abaixo do real no Opus. Ids com sufixo de data/versão e
+  // `gemini-3.1-pro-preview` (sem preço em `model_pricing`) usam o preço da família.
+  'anthropic/claude-3.7-sonnet': [3.0, 15.0],
+  'claude-haiku-4-5-20251001': [0.8, 4.0],
+  'claude-sonnet-4-6': [3.0, 15.0],
+  'claude-opus-4-6': [15.0, 75.0],
+  // Etapa 202: id que as edges de NLP/RAG chamam (`Qwen/Qwen3-30B-A3B`, 4 chamadas vivas); valor
+  // recuperado do catálogo 2026 em `src/config/huggingface-models.ts` (`qwen3-30b-a3b`).
+  'Qwen/Qwen3-30B-A3B': [0.03, 0.12],
+  'openai/gpt-5.2': [1.75, 14.0],
+  'google/gemini-3.1-pro-preview': [1.25, 5.0],
 };
 
 /**
