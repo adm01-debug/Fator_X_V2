@@ -6,6 +6,8 @@
  * para que um lado nao saia de sincronia com o outro.
  */
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   DATAHUB_WRITE_LOCKED_ENTITIES,
   DATAHUB_DELETE_MESSAGE,
@@ -59,5 +61,20 @@ describe('DataHub nao grava dado de outro sistema', () => {
     // Regra do dono na TAREFA: nenhum delete fisico pelo DataHub. O texto e o
     // mesmo que a UI mostra e que o edge devolve, por isso vive aqui.
     expect(DATAHUB_DELETE_MESSAGE).toContain('não exclui registros');
+  });
+
+  it('o edge recusa delete_record para qualquer entidade, com o mesmo texto da UI', () => {
+    const fonte = readFileSync(
+      join('supabase/functions/datahub-query/index.ts'),
+      'utf8',
+    );
+    const bloco = fonte.slice(
+      fonte.indexOf("if (action === 'delete_record')"),
+      fonte.indexOf("// ═══ ACTION: summarize_conversation"),
+    );
+    expect(bloco).toContain('403');
+    expect(bloco).toContain(DATAHUB_DELETE_MESSAGE);
+    expect(bloco).not.toContain('.delete()');
+    expect(bloco).not.toContain("getExternalClient");
   });
 });

@@ -6673,6 +6673,51 @@ export type Database = {
           },
         ]
       }
+      datahub_sync_state: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          error: string | null
+          id: string
+          last_sync_at: string | null
+          next_sync_at: string | null
+          records_synced: number
+          records_total: number
+          source_db: string
+          source_table: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          error?: string | null
+          id?: string
+          last_sync_at?: string | null
+          next_sync_at?: string | null
+          records_synced?: number
+          records_total?: number
+          source_db: string
+          source_table: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          error?: string | null
+          id?: string
+          last_sync_at?: string | null
+          next_sync_at?: string | null
+          records_synced?: number
+          records_total?: number
+          source_db?: string
+          source_table?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dr_drills: {
         Row: {
           actual_rpo_seconds: number | null
@@ -16978,6 +17023,23 @@ export type Database = {
           p_bucket: string
           p_window_ms: number
           p_max: number
+        }
+        Returns: Json
+      }
+      ia_credito_portao: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
+      ia_creditos_consumir: {
+        Args: {
+          p_user_id: string
+          p_tokens: number
+          p_referencia: string
+          p_sistema_origem?: string | null
+          p_funcao?: string | null
+          p_agente_id?: string | null
+          p_modelo?: string | null
+          p_custo_usd?: number | null
         }
         Returns: Json
       }

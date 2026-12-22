@@ -85,7 +85,7 @@ Não há `commit-msg`: a convenção de commit é responsabilidade sua.
 ## Grafo de código (graphify) — detalhes
 
 - `bash scripts/graphify/setup.sh` instala o `graphify` (precisa de `uv` ou `pipx`), instala os hooks de
-  rebuild e gera `graphify-out/` (fora do Git, ~100 MB).
+  rebuild e gera `graphify-out/` (~100 MB; só `GRAPH_REPORT.md` e `manifest.json` vão para o Git).
 - Consultas: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<conceito>"`.
   `graphify-out/GRAPH_REPORT.md` só para revisão ampla.
 - Depois de alterar código: `graphify update .` (só AST, rápido).

@@ -8,8 +8,11 @@ on:
   push:
     branches:
       - main
+  # `synchronize` removido: cada push numa PR criava um run que so reescrevia o
+  # rascunho de release. O titulo/corpo do rascunho nao depende do diff da PR,
+  # entao o job so precisa rodar quando a PR nasce ou renasce.
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, ready_for_review]
 
 permissions:
   contents: write

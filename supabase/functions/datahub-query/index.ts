@@ -12,6 +12,7 @@ import {
 } from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 import { tipoDeChave, vereditoDoSql } from './guardas.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const DatahubBodySchema = z
   .object({
@@ -324,7 +325,7 @@ function applyDynamicFilters<Q extends DynamicFilterableQuery<Q>>(
 
 /* ── Main handler ────────────────────────────────────── */
 
-serve(async (req) => {
+serve(handlerComTelemetria('datahub-query', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -986,35 +987,16 @@ serve(async (req) => {
 
     // ═══ ACTION: delete_record ═══
     if (action === 'delete_record') {
-      const { entity, record_id: deleteId } = body;
-      if (!entity || !deleteId) {
-        return new Response(JSON.stringify({ error: 'Missing required: entity, record_id' }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
-      }
-
-      const mapping = ENTITY_MAPPINGS[entity];
-      if (!mapping)
-        return new Response(JSON.stringify({ error: `Unknown entity: ${entity}` }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
-
-      const client = getExternalClient(mapping.primary.connection);
-      const prim = mapping.primary;
-
-      const { error: deleteError } = await client
-        .from(prim.table)
-        .delete()
-        .eq(prim.id_column, deleteId);
-
-      if (deleteError) throw new Error(deleteError.message);
-
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      // Nenhuma entidade: o DataHub não é dono de nenhum dado, então não apaga
+      // registro físico em banco de ninguém.
+      return new Response(
+        JSON.stringify({
+          error: 'O DataHub não exclui registros: a exclusão é feita no sistema dono do dado.',
+        }),
+        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
     }
+
 
     // ═══ ACTION: summarize_conversation — Summarize WhatsApp conversation ═══
     if (action === 'summarize_conversation') {
@@ -1357,10 +1339,10 @@ serve(async (req) => {
         );
       } catch (e) {
         console.error('datahub-query execute_sql:', e);
-        return new Response(
-          JSON.stringify({ error: e instanceof Error ? e.message : 'Falha ao executar a consulta' }),
-          { status: 503, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        );
+        return new Response(JSON.stringify({ error: 'Falha ao executar a consulta' }), {
+          status: 503,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
       }
     }
     // ═══ ACTION: list_rls_policies ═══
@@ -1888,4 +1870,4 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
-});
+}));

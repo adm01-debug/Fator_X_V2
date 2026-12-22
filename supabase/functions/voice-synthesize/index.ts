@@ -13,9 +13,11 @@ import {
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MODELO_SINTESE = aiModel('google/gemini-2.5-flash');
 const InputSchema = z.object({
@@ -24,7 +26,7 @@ const InputSchema = z.object({
   agent_id: z.string().uuid().optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-synthesize', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODELO_SINTESE,
+        ...AI_CHAT_DEFAULTS,
         messages: [
           { role: 'system', content: agentPersona },
           ...history,
@@ -171,4 +173,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

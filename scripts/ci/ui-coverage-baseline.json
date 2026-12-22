@@ -9,6 +9,10 @@
     }
   },
   "objetos": {
+    "edge:eventos-inbox": {
+      "motivo": "Webhook de entrada da malha de eventos do kit (HMAC, verify_jwt=false): quem chama e o DP V3/Finance, nao a UI.",
+      "tipo": "por_desenho"
+    },
     "edge:openclaw-webhook": {
       "motivo": "Webhook de entrada: quem chama e o OpenClaw, nao a UI. Configuracao e eventos em /deploy/openclaw e na aba OpenClaw de /security.",
       "tipo": "por_desenho"
@@ -73,12 +77,16 @@
       "motivo": "A busca de notebook usa hybrid_search_notebook (src/services/notebookSearchService.ts:63). Esta variante nao esta em uso por nenhum caminho.",
       "tipo": "por_desenho"
     },
-    "rpc:insert_audit_log": {
-      "motivo": "Helper SQL chamado por trigger e por outras funcoes. A trilha tem tela na aba Audit Trail de /security.",
+    "rpc:ia_credito_portao": {
+      "motivo": "Portao da cota de IA consultado por supabase/functions/llm-gateway/index.ts:382 (servidor). O consumo do colaborador aparece em /security (cota e creditos de IA).",
       "tipo": "por_desenho"
     },
-    "rpc:is_mfa_valid_for_role": {
-      "motivo": "Helper SQL de MFA avaliado dentro de policy. O cadastro de MFA tem tela na aba Acesso & Chaves de /security.",
+    "rpc:ia_creditos_consumir": {
+      "motivo": "Debito por tokens chamado pelo llm-gateway apos cada resposta (index.ts:673). O painel de creditos de IA tem tela em /security.",
+      "tipo": "por_desenho"
+    },
+    "rpc:insert_audit_log": {
+      "motivo": "Helper SQL chamado por trigger e por outras funcoes. A trilha tem tela na aba Audit Trail de /security.",
       "tipo": "por_desenho"
     },
     "rpc:match_chunks": {
@@ -239,6 +247,14 @@
     },
     "table:audit_log_v2_2027_12": {
       "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:datahub_sync_state": {
+      "motivo": "Estado de sincronizacao lido e escrito pela edge datahub-query (acoes sync_status/toggle_sync/sync_to_cerebro). A aba Sync do DataHub tem tela em /datahub.",
+      "tipo": "por_desenho"
+    },
+    "table:edge_invocations": {
+      "motivo": "Telemetria de invocacao escrita por supabase/functions/_shared/edgeTelemetry.ts (servidor). O SLO por edge aparece em /slo, lido da view edge_function_slo.",
       "tipo": "por_desenho"
     },
     "table:mcp_tools": {

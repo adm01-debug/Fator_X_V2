@@ -20,6 +20,7 @@ import {
   getRateLimitIdentifier,
 } from '../_shared/rate-limiter.ts';
 import { OpenclawWebhookContracts } from '../_shared/contracts.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 /** Format Zod validation issues into the unified 422 body. */
 function formatZodError(
@@ -67,7 +68,7 @@ async function emitEvent(
 
 const MAX_BODY = 1024 * 1024; // 1MB
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('openclaw-webhook', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
   const json = (status: number, body: unknown) =>
@@ -215,4 +216,4 @@ Deno.serve(async (req) => {
 
   await emitEvent(supabase, `received:${type}`, 'info', { event_id, instance_name }, workspace_id);
   return json(200, { ok: true, event_id });
-});
+}));

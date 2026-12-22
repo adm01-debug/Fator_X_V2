@@ -12,6 +12,7 @@ import {
 import { getBreaker } from '../_shared/circuitBreaker.ts';
 import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Ações mutativas que exigem idempotência
 const MUTATING_ACTIONS = new Set([
@@ -48,7 +49,7 @@ async function emitEvent(
   }
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('openclaw-proxy', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -305,4 +306,4 @@ serve(async (req) => {
       },
     );
   }
-});
+}));
