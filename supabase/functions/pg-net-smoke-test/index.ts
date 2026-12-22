@@ -12,13 +12,14 @@ import {
   RATE_LIMITS,
   requireEnv,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const BodySchema = z.object({
   url: z.string().url().optional(),
   timeout_ms: z.number().int().min(500).max(30_000).optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('pg-net-smoke-test', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
   const json = (body: unknown, status = 200) =>
@@ -133,4 +134,4 @@ Deno.serve(async (req) => {
   } catch (err) {
     return json({ error: err instanceof Error ? err.message : String(err) }, 500);
   }
-});
+}));

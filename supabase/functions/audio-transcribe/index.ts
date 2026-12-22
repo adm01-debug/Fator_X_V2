@@ -7,6 +7,7 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { withRetry } from "../_shared/retry.ts";
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
@@ -21,7 +22,7 @@ const TranscribeInput = z.object({
   message: 'Either audio_base64 or audio_url is required',
 });
 
-serve(async (req) => {
+serve(handlerComTelemetria('audio-transcribe', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -98,4 +99,4 @@ serve(async (req) => {
     console.error('audio-transcribe error:', error);
     return errorResponse(req, 'Internal server error', 500);
   }
-});
+}));

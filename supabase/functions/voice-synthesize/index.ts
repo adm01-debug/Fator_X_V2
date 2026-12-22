@@ -17,6 +17,7 @@ import {
   aiModel,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MODELO_SINTESE = aiModel('google/gemini-2.5-flash');
 const InputSchema = z.object({
@@ -25,7 +26,7 @@ const InputSchema = z.object({
   agent_id: z.string().uuid().optional(),
 });
 
-Deno.serve(async (req) => {
+Deno.serve(handlerComTelemetria('voice-synthesize', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
@@ -172,4 +173,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));
