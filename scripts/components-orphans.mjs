@@ -162,7 +162,12 @@ export function medirInalcancaveis(raiz) {
   const ts = createRequire(join(raiz, 'package.json'))('typescript');
   const cfgArq = join(raiz, 'tsconfig.app.json');
   const cfg = ts.parseJsonConfigFileContent(ts.readConfigFile(cfgArq, ts.sys.readFile).config, ts.sys, raiz);
-  const programa = ts.createProgram({ rootNames: cfg.fileNames, options: { ...cfg.options, noEmit: true } });
+  // O programa de medicao usa a resolucao do tsconfig, nao a do bundler: o alias
+  // lucide-react -> src/shims/lucide.ts do vite.config.ts existe so para o build e, se
+  // vigesse aqui, mudaria o grafo (calendar.tsx deixaria de ser orfao). Desliga os
+  // paths do tsconfig para que o medidor veja apenas os imports escritos em src/.
+  const options = { ...cfg.options, baseUrl: undefined, paths: undefined, noEmit: true };
+  const programa = ts.createProgram({ rootNames: cfg.fileNames, options });
   const checker = programa.getTypeChecker();
   const rel = (f) => relative(raiz, f).split('\\').join('/');
   const fontes = new Map(
@@ -172,7 +177,7 @@ export function medirInalcancaveis(raiz) {
       .map((sf) => [sf.fileName, sf]),
   );
   const resolver = (spec, de) => {
-    const f = ts.resolveModuleName(spec, de, cfg.options, ts.sys).resolvedModule?.resolvedFileName;
+    const f = ts.resolveModuleName(spec, de, options, ts.sys).resolvedModule?.resolvedFileName;
     return f && fontes.has(f) ? f : null;
   };
   const barrelPuro = (sf) =>

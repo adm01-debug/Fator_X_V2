@@ -41,6 +41,7 @@
       "src/components/ui/aspect-ratio.tsx",
       "src/components/ui/avatar.tsx",
       "src/components/ui/breadcrumb.tsx",
+      "src/components/ui/calendar.tsx",
       "src/components/ui/carousel.tsx",
       "src/components/ui/context-menu.tsx",
       "src/components/ui/form.tsx",
