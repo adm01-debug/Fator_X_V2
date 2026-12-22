@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3774ec226a8addf3b1a088f49fd89f0e4b2abaf0",
+  "commit": "945f2cb837ca50eac0dd51f29c513e2f00fcadab",
   "branch": "main",
-  "data_commit": "2026-12-22T12:52:07-03:00",
+  "data_commit": "2026-12-22T16:22:54Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "945f2cb",
+    "data": "2026-12-22",
+    "assunto": "chore(ci)(deps): bump peter-evans/create-pull-request (#572)"
+   },
    {
     "sha": "3774ec2",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "d9b4e57",
     "data": "2026-12-14",
     "assunto": "docs(qa): fecha a varredura de docs com medicao mecanica (#486)"
-   },
-   {
-    "sha": "cf1516b",
-    "data": "2026-12-14",
-    "assunto": "infra(db): lote de 3 migrations liberadas (RLS de escopo, retencao com cron, catalogo curado) (#516)"
    }
   ],
-  "arquivos_mudados_7d": 136,
+  "arquivos_mudados_7d": 137,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 287
+    "commits": 286
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 11
+    "commits": 12
    },
    {
     "autor": "github-actions[bot]",

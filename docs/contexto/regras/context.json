@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3774ec226a8addf3b1a088f49fd89f0e4b2abaf0",
+  "sha": "945f2cb837ca50eac0dd51f29c513e2f00fcadab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-22 15:54 UTC",
+  "generated_at": "2026-12-22 16:23 UTC",
   "files_total": 2409,
   "code_files": 2122,
   "code_lines": 415561
@@ -217717,10 +217717,19 @@
   }
  },
  "git": {
-  "sha": "3774ec226a8addf3b1a088f49fd89f0e4b2abaf0",
+  "sha": "945f2cb837ca50eac0dd51f29c513e2f00fcadab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "945f2cb",
+    "date": "2026-12-22",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump peter-evans/create-pull-request (#572)",
+    "files": [
+     ".github/workflows/inventario-estado-semanal.yml"
+    ]
+   },
    {
     "sha": "3774ec2",
     "date": "2026-12-22",
@@ -218219,15 +218228,6 @@
      "src/pages/SuperCerebroPage.tsx",
      "src/services/autoFactsService.ts",
      "src/test/fatos-institucionais.test.ts"
-    ]
-   },
-   {
-    "sha": "bd62986",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "infra(ci): pular E2E quando a PR so toca documentacao (#469)",
-    "files": [
-     ".github/workflows/ci.yml"
     ]
    }
   ],

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(ci)(deps): bump peter-evans/create-pull-request (#572)",
    "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)",
    "infra: regera o grafo do Graphify todo dia e entrega por PR (#596)",
    "fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)",
-   "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)",
-   "chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)"
+   "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
