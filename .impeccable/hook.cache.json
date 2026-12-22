@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1796777732903,
+      "updatedAt": 1797451260731,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -99,6 +99,30 @@
           "editCount": 5,
           "findings": [],
           "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\eventos-inbox\\supabase\\functions\\_shared\\promo-tarefas\\eventos.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\eventos-inbox\\src\\test\\architecture-edge-callers.test.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\eventos-inbox\\supabase\\functions\\eventos-inbox\\index.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-d-261216\\src\\test\\slo-faixas-unicas.test.ts": {
+          "editCount": 3,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-d-261216\\src\\components\\agents\\detail\\agentMetricsHelpers.ts": {
+          "editCount": 2,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-d-261216\\src\\test\\slo-fonte-unica.test.ts": {
+          "editCount": 2,
+          "findings": []
         }
       }
     }

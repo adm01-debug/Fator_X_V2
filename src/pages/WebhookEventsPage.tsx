@@ -8,6 +8,7 @@ import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { WebhookDeliveriesPanel } from '@/components/webhooks/WebhookDeliveriesPanel';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -179,6 +180,7 @@ export default function WebhookEventsPage() {
           <TabsTrigger value="events">Eventos</TabsTrigger>
           <TabsTrigger value="idempotency">Idempotência</TabsTrigger>
           <TabsTrigger value="blocked">Bloqueios</TabsTrigger>
+          <TabsTrigger value="deliveries">Entregas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="events">
@@ -358,6 +360,10 @@ export default function WebhookEventsPage() {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="deliveries">
+          <WebhookDeliveriesPanel />
         </TabsContent>
       </Tabs>
 
