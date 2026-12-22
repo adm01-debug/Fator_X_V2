@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0624902c0792710c0732fd9c34718eab21fcabab` (2026-12-22T02:44:44Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e138fd365d4594bbae627f18e4ce413e57a59323` (2026-12-22T06:43:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1603), SQL (426), Markdown (178), JavaScript (89), JSON (33), YAML (21), Shell (11), Python (5)
+- linguagens: TypeScript (1603), SQL (426), Markdown (178), JavaScript (89), JSON (33), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2399 |
+| arquivos_total | 2400 |
 | arquivos_codigo | 1696 |
 | linhas_codigo | 366725 |
 | rotas | 150 |
@@ -49,7 +49,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | migrations | 421 |
 | cron_jobs | 43 |
 | testes | 434 |
-| workflows | 15 |
+| workflows | 16 |
 | scripts | 63 |
 | docs_md | 178 |
 
@@ -438,13 +438,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 17890 nós · 45279 arestas · 1530 comunidades · grafo do commit `0624902c`
+- 17890 nós · 45279 arestas · 1530 comunidades · grafo do commit `e138fd36`
 - comunidades maiores: card.tsx (304), vitest (276), react (254), getCorsHeaders (244), cn (232), badge.tsx (218), button.tsx (201), agentTypes.ts (187), ref_node_fs (167), authenticateRequest (154), externalClient.ts (143), ref_node_url (136)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (62)
+- supabase/deployment-manifest.json (61)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (17)
 - docs/migration/MATRIZ_EDGE_TABELA.md (16)
@@ -452,8 +452,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (14)
 - .github/workflows/ci.yml (12)
 - .github/workflows/guards.yml (12)
-- supabase/functions/llm-gateway/index.ts (11)
 - scripts/automation.config.json (10)
+- supabase/functions/llm-gateway/index.ts (10)
 - AGENTS.md (9)
 - src/App.tsx (9)
 - supabase/functions/agent-eval-runner/index.ts (8)
@@ -470,6 +470,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `edge-deploy.yml` — Edge Deploy (push, workflow_dispatch)
 - `edge-prune.yml` — Edge Prune (workflow_dispatch)
 - `gen-types.yml` — Gerar tipos do Supabase (workflow_dispatch)
+- `graphify-diario.yml` — Grafo do Graphify (diario) (schedule, workflow_dispatch; cron 17 6 * * *)
 - `guards.yml` — Guards (pull_request, push, workflow_dispatch)
 - `inventario-estado-semanal.yml` — Inventário do estado real (semanal) (schedule, workflow_dispatch; cron 23 10 * * 1)
 - `migrations-deploy.yml` — Migrations Deploy (workflow_dispatch)
@@ -591,6 +592,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-22 `e138fd3` infra: regera o grafo do Graphify todo dia e entrega por PR (#596)
 - 2026-12-22 `0624902` fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)
 - 2026-12-21 `92de958` feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)
 - 2026-12-21 `8e24f84` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)
@@ -605,7 +607,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `8b30b02` fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)
 - 2026-12-15 `405d74e` fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)
 - 2026-12-15 `0ee1754` fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)
-- 2026-12-15 `e5359b0` fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

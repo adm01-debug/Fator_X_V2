@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0624902c0792710c0732fd9c34718eab21fcabab",
+  "commit": "e138fd365d4594bbae627f18e4ce413e57a59323",
   "branch": "main",
-  "data_commit": "2026-12-22T02:44:44Z",
+  "data_commit": "2026-12-22T06:43:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "e138fd3",
+    "data": "2026-12-22",
+    "assunto": "infra: regera o grafo do Graphify todo dia e entrega por PR (#596)"
+   },
    {
     "sha": "0624902",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "2e093ad",
     "data": "2026-12-14",
     "assunto": "fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)"
-   },
-   {
-    "sha": "9fd6255",
-    "data": "2026-12-14",
-    "assunto": "fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)"
    }
   ],
-  "arquivos_mudados_7d": 168,
+  "arquivos_mudados_7d": 141,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -192,14 +192,14 @@
     "mudancas": 23
    },
    {
-    "pasta": "supabase/functions/llm-gateway",
-    "mudancas": 22
+    "pasta": "docs/auditoria-2026-12-14/detalhe",
+    "mudancas": 21
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -230,11 +230,11 @@
     "mudancas": 12
    },
    {
-    "arquivo": "supabase/functions/llm-gateway/index.ts",
-    "mudancas": 11
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 10
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "supabase/functions/llm-gateway/index.ts",
     "mudancas": 10
    },
    {
@@ -282,10 +282,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/rag-rerank/index.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/skill-classify-llm/index.ts",
     "mudancas": 7
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "supabase/functions/whatsapp-outbound/index.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": ".env.example",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2399,
+  "arquivos_total": 2400,
   "arquivos_codigo": 1696,
   "linhas_codigo": 366725,
   "rotas": 150,
@@ -329,7 +329,7 @@
   "migrations": 421,
   "cron_jobs": 43,
   "testes": 434,
-  "workflows": 15,
+  "workflows": 16,
   "scripts": 63,
   "docs_md": 178
  },
