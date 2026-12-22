@@ -10,7 +10,7 @@ Configuracao do agente OpenClaw para a Promo Brindes.
 
 ## Canais
 - WhatsApp (numero dedicado)
-- Webhooks para Bitrix24 e bots Lovable
+- Webhooks para bots Lovable
 
 ## Arquivos
 - `config/openclaw.json.template` - Template de configuracao (sem credenciais)
@@ -18,7 +18,6 @@ Configuracao do agente OpenClaw para a Promo Brindes.
 - `workspace/AGENTS.md` - Instrucoes operacionais
 - `workspace/USER.md` - Perfil dos usuarios
 - `workspace/HEARTBEAT.md` - Tarefas programadas
-- `workspace/skills/bitrix24/SKILL.md` - Skill de integracao Bitrix24
 - `scripts/backup.sh` - Backup automatico diario
 - `scripts/healthcheck.sh` - Health check a cada 5 min
 
