@@ -136,10 +136,3 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
     return json({ status: 'failed', error: msg }, 500);
   }
 }));
-
-function json(req: Request, data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-  });
-}
