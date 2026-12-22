@@ -7,7 +7,6 @@
  *  3. Aritmética PostgREST: NUMERIC chega como string; somar sem converter
  *     produz concatenação silenciosa ("1000" + "500" = "1000500").
  *  4. Forecast ponderado: só negócios abertos entram, ponderados pelo estágio.
- *  5. Sync Bitrix24: o workspace vai no corpo e o erro precisa propagar.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getSharedSupabaseMock } from '@/test/utils/supabaseMock';

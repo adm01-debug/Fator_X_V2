@@ -11,7 +11,7 @@ vi.mock("@/services/openclawDeployService", () => ({
     { id: "a1", name: "Nexus", description: "Agente principal", status: "active" },
   ]),
   listOpenclawSkills: vi.fn().mockResolvedValue([
-    { id: "s1", name: "bitrix24", version: "1.0.0", description: "CRM" },
+    { id: "s1", name: "crm-nexus", version: "1.0.0", description: "CRM" },
   ]),
   deploySkillToOpenclaw: vi.fn(),
   chatWithOpenclawAgent: vi.fn().mockResolvedValue({ data: { reply: "olá" } }),

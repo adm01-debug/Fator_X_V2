@@ -35,7 +35,8 @@ LLM sem corrigir isso é trabalho perdido.
   (`supabase/migrations/20260722112903_*.sql:132`), (b) **zero cron agendado** (DLQ/cleanup/RAG sync existem só
   no doc), (c) cron de DLQ lê `current_setting('app.settings.service_role_key')` — GUC provavelmente não setada,
   (d) `slack-agent-notify` sem nenhum chamador. Secrets: `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, sem fallback.
-- **Bitrix24**: código completo, morto na prática pelo `key_value` acima. Conserto é mecânico.
+- **Bitrix24**: **desligado (sunset)**. As 4 edges (`bitrix24-api/-oauth/-webhook`, `crm-bitrix-sync`), os 3 componentes de UI, os testes e as variáveis `BITRIX24_*` do `.env.example` foram removidos; o CRM nativo (`crm_deals/crm_contacts/crm_companies` + `crm-event-dispatch` → `agent_routing_config.source='crm'`) assumiu os eventos de negócio. A migração de saída das tabelas legadas (`bitrix`, `bitrix24_webhook_events`) é DDL e depende do aval do dono. O texto abaixo é histórico (pré-sunset):
+  ~~código completo, morto na prática pelo `key_value` acima. Conserto é mecânico.~~
 - **WhatsApp**: 3 caminhos. `whatsapp-router` (via OpenClaw) é o único com `verify_jwt=false` correto, mas o
   trigger de autoreply posta no projeto errado (`20260721155600_*.sql:65`) e engole o erro com
   `EXCEPTION WHEN OTHERS THEN RETURN NEW` — nada aparece em log. Envio direto do navegador com credencial de
@@ -45,9 +46,10 @@ LLM sem corrigir isso é trabalho perdido.
   `AI_CHAT_DEFAULTS` de `_shared/ai-provider.ts`; Pro/reasoner é proibido pelo dono. Ficam na OpenRouter
   (`OPENROUTER_API_KEY`), por falta no DeepSeek: `voice-transcribe` (áudio), a voz de `notebook-podcast-generate`
   (TTS) e `rag-embed-v2` (embeddings).
-- **MCP**: `datahub-mcp-server` é servidor próprio (edge). O `agent.json` da raiz aponta 3 MCPs em
-  `*.workers.dev` (Bitrix24, n8n, chrome) que são SUGERIDO — não trate como infraestrutura do produto.
-  `MCPServerManager` (registro de servidores externos) está MORTO.
+- **MCP**: `datahub-mcp-server` é servidor próprio (edge). O `agent.json` da raiz aponta 2 MCPs em
+  `*.workers.dev` (n8n, chrome) que são SUGERIDO — não trate como infraestrutura do produto. O MCP
+  Bitrix24 saiu do manifesto no sunset (o CRM nativo é o dono do dado). `MCPServerManager` (registro de
+  servidores externos) está MORTO.
 - **A2A** (`supabase/functions/a2a-server`), **browser-agent-run**, **voz (TTS/STT)**, **OCR**: PARCIAIS.
 - **OpenClaw** (gateway self-hosted, pasta `openclaw/`): precisa de instância no ar (`OPENCLAW_URL`,
   `OPENCLAW_API_TOKEN`); `scripts/openclaw-remediation.sh` e `openclaw/docs/` têm o plano de instalação.

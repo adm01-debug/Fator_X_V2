@@ -908,3 +908,21 @@ de migration.
    `Dependency Review`) enquanto a fila estiver acima de ~20 runs, preservando `Guards` e `Nexus CI`.
 3. **Deixar o auto-merge serializar**: com `strict`, o proprio GitHub atualiza a branch e re-executa os checks
    de cada PR, na ordem em que os merges acontecem.
+
+## Fechamento do resgate de branches ? 22/12/2026
+
+Auditoria ref a ref das branches remotas e das 281 tags `arquivo/*`, comparando blob contra blob com
+`origin/main` e com a fold #607 (a #582 com os conflitos resolvidos). **Nenhum arquivo funcional exclusivo
+fora da fold.** O que parecia lacuna foi conferido um a um:
+
+| Ref (sem PR aberta ou PR fechada) | Veredito | Prova |
+| --- | --- | --- |
+| `claude/fix-resgate-final-261221-2224` (#597 fechada) | absorvida pela #603 | blobs de `AgentPlayground.tsx` e dos 8 demais identicos aos da #603 (`resgate-format-agent-builder`) |
+| `claude/fix-contexto-banco-indisponivel-261222-1830` (#593 fechada) | absorvida pela #601 | `snapshot.py` e `test_snapshot.py` com blob `cc37aa0df` nas duas |
+| `claude/fix-releaser-v8-261222-0230` (#598 fechada) | absorvida pela #585 | `.github/release-drafter.yml` e `workflows/release-drafter.yml` com blob `c50224f6f` nas duas |
+| `claude/fix-slo-faixas-unicas-261222-0235` (sem PR) | ja na fold #607 | `sloHealth` com limiar `0.99` e `src/test/slo-faixas-unicas.test.ts` existem no head da fold; a #604 nasceu antes e precisa de rebase para nao voltar a `0.95` |
+| `resgate-582-bitrix` (sem PR) | absorvida pela fold | `CredentialVaultPanel.tsx`, `formularioCredencial.ts`, `crmService.ts` e `credential-vault-formulario.test.ts` existem no head; a diferenca e a fold ser mais nova |
+| `resgate-587` (#600 fechada) | absorvida pela #608 | o sunset sobre a fold e superconjunto; so difere em `eventos-inbox`, telemetria do `smolagent-runtime` e rotulo de fonte, que a fold mantem |
+| `resgate-595-telemetria` (#605 fechada) | absorvida pela fold | a fold mantem `handlerComTelemetria` no `datahub-query`; a branch e a versao sem telemetria |
+| `claude/chore-ordem-slo-estado-261222-1045` (#588 fechada) | docs na #602 | `_ordem.md` linha 31 |
+| `src/components/sandbox/{SandboxConfigTab,SandboxExecuteTab,SandboxSecurityTab}.tsx` (PR #597 fechada) | **nao voltam** | importam `SandboxConfig`/`SandboxRuntime` de `SandboxExecutionPanel`, que so reexporta `./sandbox/sandboxTypes` ? pasta removida na #390; e o painel vivo ja cobre limites, rede, disco e shell (`SandboxExecutionPanel.tsx:209-227,412-428`) |

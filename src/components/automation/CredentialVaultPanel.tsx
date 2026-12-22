@@ -81,7 +81,7 @@ function templateDoItem(item: Item): string {
   const achado = Object.entries(CREDENTIAL_TEMPLATES).find(
     ([, t]) => t.service === item.service_name || t.type === item.credential_type,
   );
-  return achado?.[0] ?? 'bitrix24';
+  return achado?.[0] ?? Object.keys(CREDENTIAL_TEMPLATES)[0];
 }
 
 export function CredentialVaultPanel() {
@@ -98,9 +98,9 @@ export function CredentialVaultPanel() {
   const [ocupado, setOcupado] = useState<string | null>(null);
 
   const [criando, setCriando] = useState(false);
-  const [templateChave, setTemplateChave] = useState('bitrix24');
+  const [templateChave, setTemplateChave] = useState(() => Object.keys(CREDENTIAL_TEMPLATES)[0]);
   const [rascunho, setRascunho] = useState<RascunhoCredencial>(() =>
-    rascunhoVazio(CREDENTIAL_TEMPLATES.bitrix24),
+    rascunhoVazio(CREDENTIAL_TEMPLATES[templateChave]),
   );
   const [errosForm, setErrosForm] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
