@@ -106,10 +106,6 @@ export default function CrmPage() {
       }),
   });
 
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/resgate-587
   const enrich = useMutation({
     mutationFn: () => enrichCompanies(),
     onSuccess: (outcome) => {
@@ -187,11 +183,7 @@ export default function CrmPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Vendas"
-<<<<<<< HEAD
         description="Funil comercial nativo do Nexus — negócios, contatos e empresas são o dado oficial de vendas e disparam a automação com agentes."
-=======
-        description="Funil comercial nativo do Nexus — negócios, contatos e empresas prontos para automação com agentes."
->>>>>>> origin/resgate-587
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button

@@ -56,7 +56,7 @@ export function dadosCredencial(r: RascunhoCredencial): Record<string, string> {
 export function validarRascunho(r: RascunhoCredencial): string[] {
   const erros: string[] = [];
   if (!r.name.trim()) erros.push('Informe um nome para a credencial.');
-  if (!r.service_name.trim()) erros.push('Informe o serviço (ex.: bitrix24).');
+  if (!r.service_name.trim()) erros.push('Informe o serviço (um dos templates acima).');
   if (Object.keys(dadosCredencial(r)).length === 0) {
     erros.push('Preencha ao menos um campo da credencial.');
   }

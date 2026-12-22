@@ -1,16 +1,10 @@
 /**
  * CRM Service — Núcleo de Sales Automation (Fase 1).
  *
-<<<<<<< HEAD
- * Modelo canônico próprio (crm_*), dono do dado: `external_ref` é só o
- * vínculo histórico com registros que vieram de fora (ex.: Bitrix24). Todo
- * acesso passa por `fromTable()` (banco de dados externo), respeitando a
- * fronteira dual-client travada em architecture-dual-client.test.ts.
-=======
  * Modelo canônico próprio (crm_*) alimentado pelas automações de CRM
  * `external_ref`. Todo acesso passa por `fromTable()` (banco de dados externo),
- * respeitando a fronteira dual-client travada em architecture-dual-client.test.ts.
->>>>>>> origin/resgate-587
+ * respeitando a
+ * fronteira dual-client travada em architecture-dual-client.test.ts.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
