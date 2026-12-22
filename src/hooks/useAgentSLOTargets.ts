@@ -2,6 +2,7 @@
  * Persiste metas SLO ajustáveis por agente em localStorage.
  */
 import { useCallback, useEffect, useState } from 'react';
+import { SLO_TARGETS, SLO_WARNING } from '@/lib/slo/sloTargets';
 
 export interface SLOTargetsConfig {
   p50: number;
@@ -11,13 +12,17 @@ export interface SLOTargetsConfig {
   errorBudget: number;  // %
 }
 
+// Alvos vem de src/lib/slo/sloTargets.ts (fonte unica): a tela do agente nao
+// pode exigir 99,5% quando o dashboard e os alertas de SLO usam 99%.
 export const DEFAULT_SLO_TARGETS: SLOTargetsConfig = {
   p50: 800,
-  p95: 2000,
-  p99: 5000,
-  availability: 99.5,
-  errorBudget: 1,
+  p95: SLO_TARGETS.p95LatencyMs,
+  p99: SLO_TARGETS.p99LatencyMs,
+  availability: SLO_TARGETS.successRatePct,
+  errorBudget: SLO_TARGETS.errorBudgetPct,
 };
+
+export const SLO_AVAILABILITY_WARNING_PCT = SLO_WARNING.successRatePct;
 
 const KEY = (agentId: string) => `nexus-slo-targets-${agentId}`;
 
