@@ -28,7 +28,7 @@ dois marcados como **aberto** e o que precisa do dono.
 | CSP por cabecalho (P4) | **fechado** | `vercel.json:16`. |
 | Portabilidade LGPD (P4) | **fechado** | `src/components/lgpd/PrivacyRightsPanel.tsx` chama `exportMyData()` e baixa JSON; usado em `LGPDGovernancePage`. |
 | Guardrails fail-open (P4) | **corrigido em PR #480** | `llm-gateway/index.ts` ganhou `reportDegradedGuardrail`/`degradedGuardrails`: os 4 pontos que pulavam o modelo calados (injection ML, PII ML, agentic, output toxicity) registram 1 `console.warn` por guardrail e o `degraded` volta na resposta como `guardrails_degraded`, junto de `guardrails_triggered`. A aplicacao da policy por workspace (`checkWorkspaceGuardrailPolicies`, `:281-317`) ja acontecia e grava trace `guardrail_block`. |
-| View `edge_function_slo` + dashboard (P4) | **aberto, bloqueado** | Nenhuma tabela de invocacao/latencia de edge existe no repo (0 refs a `edge_invocations`/`edge_metrics` em `supabase/` e `src/`). A view so pode ser escrita depois de criar a tabela de telemetria e instrumentar as edges; o dashboard ja existe e le `get_slo_summary`. |
+| View `edge_function_slo` + dashboard (P4) | **implementado na PR #582 (fold), falta mergear** | A implementacao existe fora da main: migration `20261213120000_telemetria_ferramentas_e_edges.sql` (tabela de invocacoes + view `edge_function_slo`), `supabase/functions/_shared/edgeTelemetry.ts` e a instrumentacao das edges estao na branch `claude/feat-branches-antigas-fold-261221-1900` (PR #582). Nao reimplementar: so mergear a #582 (regra 8 por conter migration). O dashboard existente le `get_slo_summary`. |
 | 525 warnings de `any` (P4) | **aberto, incremental** | Baseline de `eslint-baseline.json` e o ratchet do `Guards` congelam o numero atual. Reduzir exige PR por modulo; nao esta bloqueado por outro agente. |
 | Exfil/anonymous key + branches `master`/`contexto` | **regra 8, aguarda o dono** | Delecao de branch e decisao do dono. |
 | Rotacao de `service_role`/senha do banco | **regra 8, aguarda o dono** | Item 002 do `docs/qa/05-PROGRESSO.md`; e o mesmo bloqueio da senha morta que impede o `SUPABASE_DB_URL`. |
@@ -65,7 +65,7 @@ dois marcados como **aberto** e o que precisa do dono.
 ## P4 — Backlog técnico
 15. Retenção 90d em `agent_traces`/`webhook_events` (D3).
 16. `model_pricing` com `effective_from/to`.
-17. View `edge_function_slo` + dashboard. **Schema criado na PR #481** (`supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql`): `agent_traces.tool_name/tool_success/tool_latency_ms`, `public.edge_invocations`, a view `edge_function_slo` (`security_invoker`), os RPCs `get_tool_failure_summary`/`get_edge_slo_summary` e a retencao de 90 dias. Migration aplicada em Postgres 17 de teste com `ON_ERROR_STOP` (ver corpo da PR). Falta a instrumentacao (`datahub-mcp-server` escrevendo `tool_*` e as edges escrevendo `edge_invocations`) e habilitar o botao em `SLODashboard.tsx:2328` -- os dois dependem da DDL aplicada em producao.
+17. View `edge_function_slo` + dashboard.
 18. Reintroduzir CSP via header HTTP.
 19. Eliminar 525 warnings `any`.
 20. Portabilidade LGPD (export ZIP).
