@@ -8,8 +8,9 @@ import {
   createRateLimitResponse,
   authenticateRequest,
 } from '../_shared/mod.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
-serve(async (req) => {
+serve(handlerComTelemetria('health-check', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
@@ -71,4 +72,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     },
   );
-});
+}));
