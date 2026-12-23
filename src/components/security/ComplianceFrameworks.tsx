@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
-import { Shield, Loader2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { getSecurityPosture, listGuardrailPolicies, getAuditLog } from "@/services/securityService";
+import { useState, useEffect } from 'react';
+import { Shield, Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { getSecurityPosture, listGuardrailPolicies, getAuditLog } from '@/services/securityService';
 
 /**
  * Etapa 291 do `docs/qa/04-PLANO.md`: a versao anterior somava heuristicas ao
@@ -13,7 +13,7 @@ import { getSecurityPosture, listGuardrailPolicies, getAuditLog } from "@/servic
  * dependem de auditor aparecem como "sem atestacao".
  */
 
-type Medida = "medida" | "sem-atestacao";
+type Medida = 'medida' | 'sem-atestacao';
 
 interface Framework {
   name: string;
@@ -36,7 +36,7 @@ export function ComplianceFrameworks() {
       try {
         const p = await getSecurityPosture();
         checksTotal = p.length;
-        checksPassados = p.filter((c) => c.status === "pass").length;
+        checksPassados = p.filter((c) => c.status === 'pass').length;
       } catch {
         /* postura indisponível */
       }
@@ -55,17 +55,23 @@ export function ComplianceFrameworks() {
 
       const postura = checksTotal > 0 ? Math.round((checksPassados / checksTotal) * 100) : 0;
       const itensPostura = [
-        { rotulo: "Controles técnicos de postura", ok: checksTotal > 0 && postura >= 100, detalhe: `${postura}% (${checksPassados}/${checksTotal})` },
-        { rotulo: "Guardrails de IA ativos", ok: temGuardrails },
-        { rotulo: "Trilha de auditoria com registros", ok: temLogs },
+        {
+          rotulo: 'Controles técnicos de postura',
+          ok: checksTotal > 0 && postura >= 100,
+          detalhe: `${postura}% (${checksPassados}/${checksTotal})`,
+        },
+        { rotulo: 'Guardrails de IA ativos', ok: temGuardrails },
+        { rotulo: 'Trilha de auditoria com registros', ok: temLogs },
       ];
-      const cobertura = Math.round((itensPostura.filter((i) => i.ok).length / itensPostura.length) * 100);
+      const cobertura = Math.round(
+        (itensPostura.filter((i) => i.ok).length / itensPostura.length) * 100,
+      );
 
       setFrameworks([
-        { name: "LGPD", medido: true, itens: itensPostura, coverage: cobertura, estado: "medida" },
-        { name: "GDPR", medido: true, itens: itensPostura, coverage: cobertura, estado: "medida" },
-        { name: "SOC 2", medido: false, itens: [], coverage: 0, estado: "sem-atestacao" },
-        { name: "ISO 27001", medido: false, itens: [], coverage: 0, estado: "sem-atestacao" },
+        { name: 'LGPD', medido: true, itens: itensPostura, coverage: cobertura, estado: 'medida' },
+        { name: 'GDPR', medido: true, itens: itensPostura, coverage: cobertura, estado: 'medida' },
+        { name: 'SOC 2', medido: false, itens: [], coverage: 0, estado: 'sem-atestacao' },
+        { name: 'ISO 27001', medido: false, itens: [], coverage: 0, estado: 'sem-atestacao' },
       ]);
     })().finally(() => setLoading(false));
   }, []);
@@ -89,7 +95,7 @@ export function ComplianceFrameworks() {
             className="p-3 rounded-lg bg-secondary/30 border border-border/30 text-center"
           >
             <p className="text-body-sm font-heading font-bold text-foreground">{fw.name}</p>
-            {fw.estado === "medida" ? (
+            {fw.estado === 'medida' ? (
               <>
                 <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
                   <div
@@ -98,23 +104,32 @@ export function ComplianceFrameworks() {
                   />
                 </div>
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-meta text-muted-foreground">{fw.coverage}% dos controles</span>
+                  <span className="text-meta text-muted-foreground">
+                    {fw.coverage}% dos controles
+                  </span>
                   <Badge
                     variant="outline"
-                    className={`text-meta ${fw.coverage === 100 ? "border-nexus-emerald/30 text-nexus-emerald" : fw.coverage >= 50 ? "border-nexus-amber/30 text-nexus-amber" : "border-muted-foreground/30 text-muted-foreground"}`}
+                    className={`text-meta ${fw.coverage === 100 ? 'border-nexus-emerald/30 text-nexus-emerald' : fw.coverage >= 50 ? 'border-nexus-amber/30 text-nexus-amber' : 'border-muted-foreground/30 text-muted-foreground'}`}
                   >
-                    {fw.coverage === 100 ? "Completo" : fw.coverage >= 50 ? "Parcial" : "Incompleto"}
+                    {fw.coverage === 100
+                      ? 'Completo'
+                      : fw.coverage >= 50
+                        ? 'Parcial'
+                        : 'Incompleto'}
                   </Badge>
                 </div>
                 <ul className="mt-2 space-y-0.5 text-left">
                   {fw.itens.map((item) => (
-                    <li key={item.rotulo} className="text-meta text-muted-foreground flex items-start gap-1">
-                      <span className={item.ok ? "text-nexus-emerald" : "text-muted-foreground"}>
-                        {item.ok ? "✓" : "○"}
+                    <li
+                      key={item.rotulo}
+                      className="text-meta text-muted-foreground flex items-start gap-1"
+                    >
+                      <span className={item.ok ? 'text-nexus-emerald' : 'text-muted-foreground'}>
+                        {item.ok ? '✓' : '○'}
                       </span>
                       <span className="flex-1">
                         {item.rotulo}
-                        {item.detalhe ? ` — ${item.detalhe}` : ""}
+                        {item.detalhe ? ` — ${item.detalhe}` : ''}
                       </span>
                     </li>
                   ))}
@@ -123,10 +138,13 @@ export function ComplianceFrameworks() {
             ) : (
               <>
                 <div className="mt-3 text-meta text-muted-foreground">
-                  Atestação emitida por auditor externo. Não há relatório anexado ao sistema,
-                  então não há percentual a exibir.
+                  Atestação emitida por auditor externo. Não há relatório anexado ao sistema, então
+                  não há percentual a exibir.
                 </div>
-                <Badge variant="outline" className="text-meta mt-2 border-muted-foreground/30 text-muted-foreground">
+                <Badge
+                  variant="outline"
+                  className="text-meta mt-2 border-muted-foreground/30 text-muted-foreground"
+                >
                   Sem atestação
                 </Badge>
               </>

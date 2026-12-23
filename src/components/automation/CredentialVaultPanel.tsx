@@ -216,24 +216,48 @@ export function CredentialVaultPanel() {
   };
 
   const visiveis =
-    statusFiltro === 'todos'
-      ? credentials
-      : credentials.filter((c) => c.status === statusFiltro);
+    statusFiltro === 'todos' ? credentials : credentials.filter((c) => c.status === statusFiltro);
 
   const camposNovos = camposDoTemplate(
-    CREDENTIAL_TEMPLATES[rotacionando ? templateDoItem(rotacionando) : templateChave]?.fields ??
-      ['api_key'],
+    CREDENTIAL_TEMPLATES[rotacionando ? templateDoItem(rotacionando) : templateChave]?.fields ?? [
+      'api_key',
+    ],
   );
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
-          { label: 'Total', value: stats?.total_credentials ?? 0, icon: Key, color: 'hsl(var(--nexus-purple))' },
-          { label: 'Ativas', value: stats?.active ?? 0, icon: ShieldCheck, color: 'hsl(var(--nexus-emerald))' },
-          { label: 'Expiradas', value: stats?.expired ?? 0, icon: AlertTriangle, color: 'hsl(var(--nexus-red))' },
-          { label: 'Expirando', value: stats?.expiring_soon ?? 0, icon: AlertTriangle, color: 'hsl(var(--nexus-yellow))' },
-          { label: 'Rotação Pendente', value: stats?.rotation_due ?? 0, icon: RotateCcw, color: 'hsl(var(--nexus-orange))' },
+          {
+            label: 'Total',
+            value: stats?.total_credentials ?? 0,
+            icon: Key,
+            color: 'hsl(var(--nexus-purple))',
+          },
+          {
+            label: 'Ativas',
+            value: stats?.active ?? 0,
+            icon: ShieldCheck,
+            color: 'hsl(var(--nexus-emerald))',
+          },
+          {
+            label: 'Expiradas',
+            value: stats?.expired ?? 0,
+            icon: AlertTriangle,
+            color: 'hsl(var(--nexus-red))',
+          },
+          {
+            label: 'Expirando',
+            value: stats?.expiring_soon ?? 0,
+            icon: AlertTriangle,
+            color: 'hsl(var(--nexus-yellow))',
+          },
+          {
+            label: 'Rotação Pendente',
+            value: stats?.rotation_due ?? 0,
+            icon: RotateCcw,
+            color: 'hsl(var(--nexus-orange))',
+          },
         ].map((s) => (
           <Card key={s.label} className="bg-card border-border">
             <CardContent className="p-3 text-center">

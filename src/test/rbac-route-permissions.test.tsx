@@ -109,7 +109,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/chat/:agentId',
   '/cost-optimizer',
   '/cost-simulator',
-    '/crm',
+  '/crm',
   '/dashboard',
   '/data-storage',
   '/datahub',

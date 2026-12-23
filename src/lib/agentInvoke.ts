@@ -64,7 +64,11 @@ export async function invokeAgente(
 
   const colaborador = pedido.colaborador ?? session?.user?.email;
   if (!token || !colaborador) {
-    throw new AgentInvokeError('sem_sessao', 401, 'é preciso estar logado para falar com um agente');
+    throw new AgentInvokeError(
+      'sem_sessao',
+      401,
+      'é preciso estar logado para falar com um agente',
+    );
   }
 
   const headers: Record<string, string> = {

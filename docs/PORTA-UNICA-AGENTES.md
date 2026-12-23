@@ -8,12 +8,12 @@ Implementa o item **2) PORTA ÚNICA** da TAREFA do coordenador e o §6 da
 Os ~20 sistemas do ecossistema falam com IA de cinco jeitos diferentes e nenhum
 deles fecha o circuito (achado do `DOMINIO/07-FATOR-X-ANALISE.md` §3):
 
-| Porta antiga | O que faltava |
-|---|---|
-| `widget-proxy` | chamava o provedor **direto**: sem orçamento, sem guardrails, sem registro, sem contexto |
-| `llm-gateway` | exige JWT de **pessoa**: um sistema servidor-a-servidor não consegue usar |
-| `geo-code` / demais utilitárias | eram uma capacidade, não um agente de cargo |
-| `api_keys` | nunca houve chave emitida: 0 linhas na tabela |
+| Porta antiga                    | O que faltava                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `widget-proxy`                  | chamava o provedor **direto**: sem orçamento, sem guardrails, sem registro, sem contexto |
+| `llm-gateway`                   | exige JWT de **pessoa**: um sistema servidor-a-servidor não consegue usar                |
+| `geo-code` / demais utilitárias | eram uma capacidade, não um agente de cargo                                              |
+| `api_keys`                      | nunca houve chave emitida: 0 linhas na tabela                                            |
 
 Resultado: cada tela reimplementava o prompt, o modelo e o custo ficava invisível.
 
@@ -94,26 +94,26 @@ Resposta `200`:
    colaborador e custo. Se esse insert falhar, a resposta é `500` — auditoria
    quebrada não vira sucesso falso.
 7. **O agente só sugere.** `acoes_propostas` vazio e `capacidades.ferramentas =
-   false`: o executor de ferramentas é a lacuna 4 do `07-FATOR-X-ANALISE.md`,
+false`: o executor de ferramentas é a lacuna 4 do `07-FATOR-X-ANALISE.md`,
    ainda não habilitada. Quem aplica a ação é a tela de origem, com aprovação
    humana (regra fixa da ESPEC §6).
 
 ## Códigos de erro
 
-| HTTP | `error` | Quando |
-|---|---|---|
-| 401 | `unauthorized` | sem X-API-Key e sem JWT |
-| 401 | `token_invalido` | Bearer presente e inválido |
-| 401 | `colaborador_obrigatorio` | veio só a chave de sistema, sem identidade |
-| 403 | `colaborador_nao_confere` | corpo fala por outra pessoa |
-| 403 | `workspace_nao_resolvido` | chamador sem workspace |
-| 403 | `agente_de_outro_workspace` | agente fora do inquilino |
-| 403 | `agente_nao_publicado` | rascunho/arquivado |
-| 404 | `agente_nao_encontrado` | nome/uuid inexistente |
-| 413 | `payload_grande_demais` / `contexto_grande_demais` | acima de 4 000 caracteres de contexto |
-| 422 | `validation_error` | contrato violado |
-| 502 | `gateway_recusou` / `gateway_sem_conteudo` | o gateway negou ou voltou vazio |
-| 500 | `falha_ao_registrar_execucao` | não deu para auditar |
+| HTTP | `error`                                            | Quando                                     |
+| ---- | -------------------------------------------------- | ------------------------------------------ |
+| 401  | `unauthorized`                                     | sem X-API-Key e sem JWT                    |
+| 401  | `token_invalido`                                   | Bearer presente e inválido                 |
+| 401  | `colaborador_obrigatorio`                          | veio só a chave de sistema, sem identidade |
+| 403  | `colaborador_nao_confere`                          | corpo fala por outra pessoa                |
+| 403  | `workspace_nao_resolvido`                          | chamador sem workspace                     |
+| 403  | `agente_de_outro_workspace`                        | agente fora do inquilino                   |
+| 403  | `agente_nao_publicado`                             | rascunho/arquivado                         |
+| 404  | `agente_nao_encontrado`                            | nome/uuid inexistente                      |
+| 413  | `payload_grande_demais` / `contexto_grande_demais` | acima de 4 000 caracteres de contexto      |
+| 422  | `validation_error`                                 | contrato violado                           |
+| 502  | `gateway_recusou` / `gateway_sem_conteudo`         | o gateway negou ou voltou vazio            |
+| 500  | `falha_ao_registrar_execucao`                      | não deu para auditar                       |
 
 ## Integrando outro sistema (3 passos)
 

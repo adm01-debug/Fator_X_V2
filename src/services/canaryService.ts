@@ -8,24 +8,20 @@
  * `agent-executor`) e a decisao de promover/voltar grava em `agent_versions` e
  * `agents`, que sao as tabelas que o runtime le.
  */
-import { supabase } from "@/integrations/supabase/client";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import type { VersaoPublicada } from "@/lib/canary/criterios";
+import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import type { VersaoPublicada } from '@/lib/canary/criterios';
 
 const JANELA_PADRAO_HORAS = 24;
 const EVENTOS_DE_EXECUCAO = [
-  "agent_response",
-  "llm_call",
-  "llm_call_stream",
-  "guardrail_block",
-  "injection_block",
-  "provider_not_configured",
+  'agent_response',
+  'llm_call',
+  'llm_call_stream',
+  'guardrail_block',
+  'injection_block',
+  'provider_not_configured',
 ];
-const EVENTOS_DE_FALHA = new Set([
-  "guardrail_block",
-  "injection_block",
-  "provider_not_configured",
-]);
+const EVENTOS_DE_FALHA = new Set(['guardrail_block', 'injection_block', 'provider_not_configured']);
 const MAX_VERSOES = 12;
 const MAX_TRACES_POR_JANELA = 5000;
 
@@ -46,26 +42,29 @@ interface VersaoLinha {
 
 function percentil(ordenados: number[], p: number): number {
   if (ordenados.length === 0) return 0;
-  const indice = Math.min(ordenados.length - 1, Math.max(0, Math.ceil((p / 100) * ordenados.length) - 1));
+  const indice = Math.min(
+    ordenados.length - 1,
+    Math.max(0, Math.ceil((p / 100) * ordenados.length) - 1),
+  );
   return ordenados[indice];
 }
 
 function extrairVersao(metadata: unknown): number | null {
-  if (!metadata || typeof metadata !== "object") return null;
+  if (!metadata || typeof metadata !== 'object') return null;
   const bruto = (metadata as Record<string, unknown>).version;
-  if (typeof bruto === "number" && Number.isFinite(bruto)) return bruto;
-  if (typeof bruto === "string") {
-    const limpo = Number(bruto.replace(/^v/i, ""));
+  if (typeof bruto === 'number' && Number.isFinite(bruto)) return bruto;
+  if (typeof bruto === 'string') {
+    const limpo = Number(bruto.replace(/^v/i, ''));
     return Number.isFinite(limpo) ? limpo : null;
   }
   return null;
 }
 
 function extrairCsat(metadata: unknown): number | null {
-  if (!metadata || typeof metadata !== "object") return null;
+  if (!metadata || typeof metadata !== 'object') return null;
   const bruto = (metadata as Record<string, unknown>).csat;
-  if (typeof bruto === "number" && Number.isFinite(bruto)) return bruto;
-  if (typeof bruto === "string") {
+  if (typeof bruto === 'number' && Number.isFinite(bruto)) return bruto;
+  if (typeof bruto === 'string') {
     const limpo = Number(bruto);
     return Number.isFinite(limpo) ? limpo : null;
   }
@@ -75,10 +74,10 @@ function extrairCsat(metadata: unknown): number | null {
 /** Linhas de `agent_versions` do agente, mais recentes primeiro. */
 export async function listarVersoes(agentId: string): Promise<VersaoLinha[]> {
   const { data, error } = await supabaseExternal
-    .from("agent_versions")
-    .select("version, environment, promoted_at, created_at")
-    .eq("agent_id", agentId)
-    .order("version", { ascending: false })
+    .from('agent_versions')
+    .select('version, environment, promoted_at, created_at')
+    .eq('agent_id', agentId)
+    .order('version', { ascending: false })
     .limit(MAX_VERSOES);
   if (error) throw error;
   return (data ?? []) as VersaoLinha[];
@@ -99,12 +98,12 @@ export async function metricasPorVersao(
   const [versoes, tracesRes] = await Promise.all([
     listarVersoes(agentId),
     supabaseExternal
-      .from("agent_traces")
-      .select("created_at, latency_ms, level, event, metadata")
-      .eq("agent_id", agentId)
-      .in("event", EVENTOS_DE_EXECUCAO)
-      .gte("created_at", desde)
-      .order("created_at", { ascending: false })
+      .from('agent_traces')
+      .select('created_at, latency_ms, level, event, metadata')
+      .eq('agent_id', agentId)
+      .in('event', EVENTOS_DE_EXECUCAO)
+      .gte('created_at', desde)
+      .order('created_at', { ascending: false })
       .limit(MAX_TRACES_POR_JANELA),
   ]);
   if (tracesRes.error) throw tracesRes.error;
@@ -121,13 +120,21 @@ export async function metricasPorVersao(
       semVersao += 1;
       continue;
     }
-    const alvo =
-      acumulado.get(versao) ?? { total: 0, erros: 0, latencias: [], csatSoma: 0, csatQtd: 0 };
+    const alvo = acumulado.get(versao) ?? {
+      total: 0,
+      erros: 0,
+      latencias: [],
+      csatSoma: 0,
+      csatQtd: 0,
+    };
     alvo.total += 1;
-    if (t.level === "error" || (t.level === "warning" && EVENTOS_DE_FALHA.has(String(t.event ?? "")))) {
+    if (
+      t.level === 'error' ||
+      (t.level === 'warning' && EVENTOS_DE_FALHA.has(String(t.event ?? '')))
+    ) {
       alvo.erros += 1;
     }
-    if (typeof t.latency_ms === "number" && t.latency_ms >= 0) alvo.latencias.push(t.latency_ms);
+    if (typeof t.latency_ms === 'number' && t.latency_ms >= 0) alvo.latencias.push(t.latency_ms);
     const csat = extrairCsat(t.metadata);
     if (csat !== null) {
       alvo.csatSoma += csat;
@@ -137,7 +144,7 @@ export async function metricasPorVersao(
   }
 
   const numeros = new Set<number>([
-    ...versoes.map((v) => v.version).filter((v): v is number => typeof v === "number"),
+    ...versoes.map((v) => v.version).filter((v): v is number => typeof v === 'number'),
     ...acumulado.keys(),
   ]);
 
@@ -171,7 +178,11 @@ export async function usuarioAtual(): Promise<{ id: string | null; workspaceId: 
 }
 
 async function versaoNoAr(agentId: string): Promise<number | null> {
-  const { data, error } = await supabaseExternal.from("agents").select("version").eq("id", agentId).single();
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('version')
+    .eq('id', agentId)
+    .single();
   if (error) throw error;
   return (data?.version as number | null) ?? null;
 }
@@ -184,17 +195,20 @@ async function versaoNoAr(agentId: string): Promise<number | null> {
 export async function definirTrafegoCanary(agentId: string, percentual: number): Promise<void> {
   const alvo = Math.max(0, Math.min(100, Math.round(percentual)));
   const { data, error } = await supabaseExternal
-    .from("agents")
-    .select("config")
-    .eq("id", agentId)
+    .from('agents')
+    .select('config')
+    .eq('id', agentId)
     .single();
   if (error) throw error;
-  const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
+  const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<
+    string,
+    unknown
+  >;
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
   const { error: upErr } = await supabaseExternal
-    .from("agents")
+    .from('agents')
     .update({ config: { ...config, canary: { ...canaryAtual, traffic: alvo } } })
-    .eq("id", agentId);
+    .eq('id', agentId);
   if (upErr) throw upErr;
 }
 
@@ -204,28 +218,31 @@ export async function definirTrafegoCanary(agentId: string, percentual: number):
  */
 export async function promoverVersao(agentId: string, version: number): Promise<void> {
   const { error: verErr } = await supabaseExternal
-    .from("agent_versions")
-    .update({ environment: "production", promoted_at: new Date().toISOString() })
-    .eq("agent_id", agentId)
-    .eq("version", version);
+    .from('agent_versions')
+    .update({ environment: 'production', promoted_at: new Date().toISOString() })
+    .eq('agent_id', agentId)
+    .eq('version', version);
   if (verErr) throw verErr;
 
   const { data, error } = await supabaseExternal
-    .from("agents")
-    .select("config")
-    .eq("id", agentId)
+    .from('agents')
+    .select('config')
+    .eq('id', agentId)
     .single();
   if (error) throw error;
-  const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
+  const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<
+    string,
+    unknown
+  >;
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
   const { error: upErr } = await supabaseExternal
-    .from("agents")
+    .from('agents')
     .update({
       version,
-      status: "production",
+      status: 'production',
       config: { ...config, canary: { ...canaryAtual, traffic: 100, promoted_version: version } },
     })
-    .eq("id", agentId);
+    .eq('id', agentId);
   if (upErr) throw upErr;
 }
 
@@ -235,15 +252,18 @@ export async function promoverVersao(agentId: string, version: number): Promise<
  */
 export async function reverterParaVersao(agentId: string, version: number): Promise<void> {
   const { data, error } = await supabaseExternal
-    .from("agents")
-    .select("config")
-    .eq("id", agentId)
+    .from('agents')
+    .select('config')
+    .eq('id', agentId)
     .single();
   if (error) throw error;
-  const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
+  const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<
+    string,
+    unknown
+  >;
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
   const { error: upErr } = await supabaseExternal
-    .from("agents")
+    .from('agents')
     .update({
       version,
       config: {
@@ -251,32 +271,34 @@ export async function reverterParaVersao(agentId: string, version: number): Prom
         canary: { ...canaryAtual, traffic: 0, rolled_back_at: new Date().toISOString() },
       },
     })
-    .eq("id", agentId);
+    .eq('id', agentId);
   if (upErr) throw upErr;
 
   const atual = await versaoNoAr(agentId);
   if (atual !== null) return;
 
   const { error: verErr } = await supabaseExternal
-    .from("agent_versions")
-    .update({ environment: "production", promoted_at: new Date().toISOString() })
-    .eq("agent_id", agentId)
-    .eq("version", version);
+    .from('agent_versions')
+    .update({ environment: 'production', promoted_at: new Date().toISOString() })
+    .eq('agent_id', agentId)
+    .eq('version', version);
   if (verErr) throw verErr;
 }
 
 /** Agentes que o usuario pode colocar em canary. */
-export async function listarAgentes(): Promise<Array<{ id: string; name: string; version: number | null; status: string | null }>> {
+export async function listarAgentes(): Promise<
+  Array<{ id: string; name: string; version: number | null; status: string | null }>
+> {
   const { data, error } = await supabaseExternal
-    .from("agents")
-    .select("id, name, version, status")
-    .eq("is_template", false)
-    .order("updated_at", { ascending: false })
+    .from('agents')
+    .select('id, name, version, status')
+    .eq('is_template', false)
+    .order('updated_at', { ascending: false })
     .limit(50);
   if (error) throw error;
   return (data ?? []).map((a) => ({
     id: a.id as string,
-    name: (a.name as string) ?? "Agente sem nome",
+    name: (a.name as string) ?? 'Agente sem nome',
     version: (a.version as number | null) ?? null,
     status: (a.status as string | null) ?? null,
   }));

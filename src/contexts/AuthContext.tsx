@@ -39,7 +39,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const [pending2fa, setPending2fa] = useState(false);
-  const [pendingMfaSetup, setPendingMfaSetup] = useState<{ isAdmin: boolean; email: string } | null>(null);
+  const [pendingMfaSetup, setPendingMfaSetup] = useState<{
+    isAdmin: boolean;
+    email: string;
+  } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -238,11 +241,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 const FALLBACK_AUTH: AuthContextType = {

@@ -414,7 +414,12 @@ export async function createDocumentWithIngest(
     const ing = loadIngestionConfig();
     ingestResult = await invokeTracedFunction(
       'rag-ingest',
-      { document_id: data.id, content: content.trim(), chunk_size: ing.chunkSize, chunk_overlap: ing.chunkOverlap },
+      {
+        document_id: data.id,
+        content: content.trim(),
+        chunk_size: ing.chunkSize,
+        chunk_overlap: ing.chunkOverlap,
+      },
       { spanKind: 'rag' },
     );
   }

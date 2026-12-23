@@ -2,7 +2,6 @@ import type { PermissionKey } from '@/services/rbacService';
 
 /** Rota que exige permissão específica. Fora do mapa, o link é livre. */
 export const PERMISSAO_POR_ROTA: Record<string, PermissionKey | PermissionKey[]> = {
-
   '/agents': 'agents.read',
   '/agents/workflows': 'agents.read',
   '/agents/installed-skills': 'agents.read',
@@ -79,14 +78,19 @@ export function podeVerRota(
  * inteiro: rota protegida já tem próprio guarda, e esconder tudo por falta de
  * dado seria pior do que mostrar um link a mais.
  */
-export function filtrarMenuVisivel<
-  T extends { key: string; items: Array<{ url: string }> },
->(
+export function filtrarMenuVisivel<T extends { key: string; items: Array<{ url: string }> }>(
   secoes: T[],
-  permissoes: { loading: boolean; erro: boolean; can: (p: PermissionKey | PermissionKey[]) => boolean },
+  permissoes: {
+    loading: boolean;
+    erro: boolean;
+    can: (p: PermissionKey | PermissionKey[]) => boolean;
+  },
 ): T[] {
   if (permissoes.loading || permissoes.erro) return secoes;
   return secoes
-    .map((secao) => ({ ...secao, items: secao.items.filter((i) => podeVerRota(i.url, permissoes.can)) }))
+    .map((secao) => ({
+      ...secao,
+      items: secao.items.filter((i) => podeVerRota(i.url, permissoes.can)),
+    }))
     .filter((secao) => secao.items.length > 0);
 }

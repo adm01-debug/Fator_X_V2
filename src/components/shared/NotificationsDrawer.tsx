@@ -49,10 +49,7 @@ function usePreferenciasNotificacao() {
       parar();
     };
   }, []);
-  const permitido = useCallback(
-    (evento: string) => avisoPermitido(evento, prefs),
-    [prefs],
-  );
+  const permitido = useCallback((evento: string) => avisoPermitido(evento, prefs), [prefs]);
   return { prefs, permitido, atualizar: notificarMudanca };
 }
 
@@ -81,7 +78,11 @@ export function NotificationsDrawer() {
   const [realtimeNotifs, setRealtimeNotifs] = useState<Notification[]>([]);
   const queryClient = useQueryClient();
 
-  const { data: dbAlerts = [], error, refetch} = useQuery({
+  const {
+    data: dbAlerts = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
       // Fetch warning/error traces
@@ -148,10 +149,7 @@ export function NotificationsDrawer() {
           queryClient.invalidateQueries({ queryKey: ['notifications'] });
 
           // Show toast for errors/critical
-          if (
-            (row.level === 'error' || row.level === 'critical') &&
-            permitido('agent.error')
-          ) {
+          if ((row.level === 'error' || row.level === 'critical') && permitido('agent.error')) {
             toast.error(`⚠️ Falha no agente: ${row.event}`, { duration: 5000 });
           }
         },

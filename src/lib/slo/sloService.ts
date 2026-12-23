@@ -54,7 +54,10 @@ export interface SLOSummary {
 export async function fetchSLOSummary(windowHours = 24): Promise<SLOSummary> {
   // RPC name not in generated types yet — cast through unknown
   const client = supabase as unknown as {
-    rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
   };
   const { data, error } = await client.rpc('get_slo_summary', { p_window_hours: windowHours });
   if (error) throw new Error(error.message);
@@ -90,7 +93,10 @@ export interface SLOToolFailureSummary {
 /** Falhas por ferramenta (`agent_traces` com `event = 'tool.call'`). */
 export async function fetchToolFailureSummary(windowHours = 24): Promise<SLOToolFailureSummary> {
   const client = supabase as unknown as {
-    rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
   };
   const { data, error } = await client.rpc('get_tool_failure_summary', {
     p_window_hours: windowHours,
@@ -124,7 +130,10 @@ export interface SLOEdgeSummary {
 /** SLO por edge function (`edge_invocations`). */
 export async function fetchEdgeSloSummary(windowHours = 24): Promise<SLOEdgeSummary> {
   const client = supabase as unknown as {
-    rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
   };
   const { data, error } = await client.rpc('get_edge_slo_summary', {
     p_window_hours: windowHours,

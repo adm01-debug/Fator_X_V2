@@ -8,7 +8,7 @@
  * estao violados) para a pagina aplicar em dados reais.
  */
 
-export type FaixaDeAmostra = "estavel" | "canary" | "sem-trafego";
+export type FaixaDeAmostra = 'estavel' | 'canary' | 'sem-trafego';
 
 /** Uma versao publicada do agente, pronta para receber trafego. */
 export interface VersaoPublicada {
@@ -31,7 +31,7 @@ export interface MetricasDeVersao {
 }
 
 export interface CriterioRollback {
-  chave: "erro" | "latencia" | "csat";
+  chave: 'erro' | 'latencia' | 'csat';
   rotulo: string;
   limite: string;
   atual: string;
@@ -45,9 +45,9 @@ export interface VereditoCanary {
 }
 
 export const DESCRICAO_CRITERIOS = [
-  "Error rate do canary acima de 2x o da versão estável (mínimo de 5 p.p. de diferença)",
-  "p95 do canary acima de 1.5x o da versão estável (mínimo de 200ms de diferença)",
-  "CSAT do canary 10 pontos abaixo da versão estável",
+  'Error rate do canary acima de 2x o da versão estável (mínimo de 5 p.p. de diferença)',
+  'p95 do canary acima de 1.5x o da versão estável (mínimo de 200ms de diferença)',
+  'CSAT do canary 10 pontos abaixo da versão estável',
 ] as const;
 
 export const MINIMO_DE_EXECUCOES = 20;
@@ -67,18 +67,21 @@ export function hashEstavel(valor: string): number {
  * Sem chave do usuario (sessao anonima) nao ha como manter a coorte estavel,
  * entao o usuario cai na versao estavel.
  */
-export function faixaDoUsuario(chave: string | null | undefined, percentual: number): FaixaDeAmostra {
+export function faixaDoUsuario(
+  chave: string | null | undefined,
+  percentual: number,
+): FaixaDeAmostra {
   const pct = Math.max(0, Math.min(100, Math.round(percentual)));
-  if (pct <= 0) return "estavel";
-  if (pct >= 100) return "canary";
-  if (!chave) return "estavel";
-  return hashEstavel(chave) % 100 < pct ? "canary" : "estavel";
+  if (pct <= 0) return 'estavel';
+  if (pct >= 100) return 'canary';
+  if (!chave) return 'estavel';
+  return hashEstavel(chave) % 100 < pct ? 'canary' : 'estavel';
 }
 
 export function descreverFaixa(faixa: FaixaDeAmostra): string {
-  if (faixa === "canary") return "Você está vendo a versão canary.";
-  if (faixa === "estavel") return "Você está vendo a versão estável.";
-  return "Não há versão recebendo tráfego.";
+  if (faixa === 'canary') return 'Você está vendo a versão canary.';
+  if (faixa === 'estavel') return 'Você está vendo a versão estável.';
+  return 'Não há versão recebendo tráfego.';
 }
 
 function taxaDeErro(m: MetricasDeVersao): number {
@@ -98,11 +101,12 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
   const criterios: CriterioRollback[] = [];
   const erroCanary = taxaDeErro(canary);
   const erroEstavel = taxaDeErro(estavel);
-  const violaErro = canary.total >= MINIMO_DE_EXECUCOES && erroCanary > Math.max(erroEstavel * 2, erroEstavel + 5);
+  const violaErro =
+    canary.total >= MINIMO_DE_EXECUCOES && erroCanary > Math.max(erroEstavel * 2, erroEstavel + 5);
   criterios.push({
-    chave: "erro",
-    rotulo: "Error rate",
-    limite: "> 2x e +5 p.p. que o estável",
+    chave: 'erro',
+    rotulo: 'Error rate',
+    limite: '> 2x e +5 p.p. que o estável',
     atual: `${arredondar(erroCanary)}% vs ${arredondar(erroEstavel)}%`,
     violado: violaErro,
   });
@@ -113,9 +117,9 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
     estavel.p95_ms > 0 &&
     canary.p95_ms > Math.max(estavel.p95_ms * 1.5, estavel.p95_ms + 200);
   criterios.push({
-    chave: "latencia",
-    rotulo: "Latência p95",
-    limite: "> 1.5x e +200ms que o estável",
+    chave: 'latencia',
+    rotulo: 'Latência p95',
+    limite: '> 1.5x e +200ms que o estável',
     atual: `${Math.round(canary.p95_ms)}ms vs ${Math.round(estavel.p95_ms)}ms`,
     violado: violaLatencia,
   });
@@ -123,10 +127,12 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
   const temCsat = canary.csat !== null && estavel.csat !== null;
   const violaCsat = temCsat && (canary.csat as number) < (estavel.csat as number) - 10;
   criterios.push({
-    chave: "csat",
-    rotulo: "CSAT",
-    limite: "queda de mais de 10 pontos",
-    atual: temCsat ? `${arredondar(canary.csat as number, 1)} vs ${arredondar(estavel.csat as number, 1)}` : "sem avaliação",
+    chave: 'csat',
+    rotulo: 'CSAT',
+    limite: 'queda de mais de 10 pontos',
+    atual: temCsat
+      ? `${arredondar(canary.csat as number, 1)} vs ${arredondar(estavel.csat as number, 1)}`
+      : 'sem avaliação',
     violado: violaCsat,
   });
 
@@ -148,16 +154,20 @@ export function avaliarCanary(canary: MetricasDeVersao, estavel: MetricasDeVersa
   if (violados.length > 0) {
     return {
       saudavel: false,
-      motivo: `Critério violado: ${violados.map((c) => c.rotulo).join(", ")}.`,
+      motivo: `Critério violado: ${violados.map((c) => c.rotulo).join(', ')}.`,
       criterios,
     };
   }
-  return { saudavel: true, motivo: "Canary dentro dos critérios — liberado para promover.", criterios };
+  return {
+    saudavel: true,
+    motivo: 'Canary dentro dos critérios — liberado para promover.',
+    criterios,
+  };
 }
 
 /** Converte as linhas de `agent_versions` em metricas por versao. */
 export function metricasDaVersao(
-  versao: Omit<VersaoPublicada, "environment" | "promoted_at" | "created_at">,
+  versao: Omit<VersaoPublicada, 'environment' | 'promoted_at' | 'created_at'>,
 ): MetricasDeVersao {
   return {
     version: versao.version,
@@ -179,16 +189,20 @@ export function separarVersoes(versoes: VersaoPublicada[]): {
 } {
   const ordenadas = [...versoes].sort((a, b) => b.version - a.version);
   const promovida = ordenadas
-    .filter((v) => v.environment === "production" || v.promoted_at !== null)
+    .filter((v) => v.environment === 'production' || v.promoted_at !== null)
     .sort((a, b) => (b.promoted_at ?? b.created_at).localeCompare(a.promoted_at ?? a.created_at));
   const estavel = promovida[0] ?? ordenadas[1] ?? null;
   if (!estavel) return { estavel: null, canary: null };
-  const canary = ordenadas.find((v) => v.version > estavel.version && v.version !== estavel.version) ?? null;
+  const canary =
+    ordenadas.find((v) => v.version > estavel.version && v.version !== estavel.version) ?? null;
   return { estavel, canary };
 }
 
 /** Percentual inicial sugerido a partir do que ja existe no banco. */
-export function percentualInicial(canary: VersaoPublicada | null, estavel: VersaoPublicada | null): number {
+export function percentualInicial(
+  canary: VersaoPublicada | null,
+  estavel: VersaoPublicada | null,
+): number {
   if (!canary || !estavel) return 0;
   const total = canary.total + estavel.total;
   if (total === 0) return 10;

@@ -57,8 +57,18 @@ describe('AI Studio — pedido da tela no contrato da edge', () => {
     await expect(baixarComoBase64('arquivo.mp3')).rejects.toThrow(/URL http/);
     const vazio = vi.fn().mockResolvedValue(new Response(new Uint8Array(), { status: 200 }));
     await expect(baixarComoBase64('https://x/y.mp3', vazio)).rejects.toThrow(/vazio/);
-    const ok = vi.fn().mockResolvedValue(new Response(new Uint8Array([65, 66, 67]), { status: 200, headers: { 'content-type': 'audio/mpeg' } }));
-    await expect(baixarComoBase64('https://x/y.mp3', ok)).resolves.toEqual({ base64: 'QUJD', mime: 'audio/mpeg' });
+    const ok = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(new Uint8Array([65, 66, 67]), {
+          status: 200,
+          headers: { 'content-type': 'audio/mpeg' },
+        }),
+      );
+    await expect(baixarComoBase64('https://x/y.mp3', ok)).resolves.toEqual({
+      base64: 'QUJD',
+      mime: 'audio/mpeg',
+    });
   });
 
   it('categorias normaliza o resultado e respeita a lista permitida', () => {

@@ -215,8 +215,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 11354,
-      "sha256": "d9ec57f4d76437fb4452e349692f1d550483bbcc4797ae02b6932192a6be09cd"
+      "bytes": 18828,
+      "sha256": "3eac6ff5d45e47107fd62670bbd9847376120b3787614f958adfec778f45acca"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -415,8 +415,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "bytes": 77055,
-      "sha256": "ad285298633c7aab1b25a7f6103415c5c96989e8c22b9fe9aa937bd8be25b2f1"
+      "bytes": 71473,
+      "sha256": "71df3515466f9927f5dffc8b3910f92fd61416d256adfc9245603bf77637b470"
     },
     {
       "path": "supabase/functions/llm-gateway/providers.ts",
@@ -825,13 +825,12 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b25f6e47ab7de87c72b088fe3796a431e453aec7410b536afee94a9478e6dcbf",
+      "source_sha256": "2f905275ef2def9e57fc2e031de862e271dd7acf2fb78da56b476164d39ca5e5",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/chaos.ts",
         "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -1816,7 +1815,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "b9c987122b4d80ba4b195480a285019196dba032be9b83cd71653c33c294754d",
+      "source_sha256": "552c9affc7a47cf6523e91862aea81f7c029359df67025ce42ace42f52ae197b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1825,7 +1824,6 @@
         "supabase/functions/_shared/circuitBreaker.ts",
         "supabase/functions/_shared/contracts.ts",
         "supabase/functions/_shared/cors.ts",
-        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/hf-config.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
@@ -3062,5 +3060,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ca2ca265c6f4bfe4b2189c30937eeb860d9349c3649e3abc049868d88bbe6a2d"
+  "manifest_sha256": "73d8db0b13ceb6838a3bcd89a596f33c364d4730afd004aed8c713aee2b24975"
 }

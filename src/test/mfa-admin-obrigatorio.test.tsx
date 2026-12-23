@@ -40,7 +40,8 @@ function rpcFixture({ mfaValido }: { mfaValido: boolean | Error }) {
     if (fn === 'check_auth_security') {
       return Promise.resolve({ data: { allowed: true }, error: null });
     }
-    if (fn === 'get_my_2fa_status') return Promise.resolve({ data: [{ enabled: false }], error: null });
+    if (fn === 'get_my_2fa_status')
+      return Promise.resolve({ data: [{ enabled: false }], error: null });
     if (fn === 'is_mfa_valid_for_role') {
       return mfaValido instanceof Error
         ? Promise.resolve({ data: null, error: { message: mfaValido.message } })
@@ -97,7 +98,10 @@ describe('admin sem segundo fator não entra (etapa 11§1.A L290)', () => {
   it('o bloqueio é montado acima das rotas', () => {
     const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8');
     expect(app).toContain('<SecondFactorRequiredGate />');
-    const gate = readFileSync(resolve(__dirname, '../components/security/SecondFactorRequiredGate.tsx'), 'utf8');
+    const gate = readFileSync(
+      resolve(__dirname, '../components/security/SecondFactorRequiredGate.tsx'),
+      'utf8',
+    );
     expect(gate).toContain('pendingMfaSetup');
     expect(gate).toContain('TwoFactorSetup');
   });

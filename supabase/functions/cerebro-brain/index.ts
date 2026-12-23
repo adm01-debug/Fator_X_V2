@@ -121,7 +121,12 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
   const vistos = new Set<string>();
   const empurrar = (name: unknown, type: unknown) => {
     const nome =
-      typeof name === 'string' ? name.replace(/^#+/, '').replace(/^[*\-\s]+/, '').trim() : '';
+      typeof name === 'string'
+        ? name
+            .replace(/^#+/, '')
+            .replace(/^[*\-\s]+/, '')
+            .trim()
+        : '';
     if (nome.length < 2 || nome.length > 120) return;
     const chave = nome.toLowerCase();
     if (vistos.has(chave)) return;
@@ -153,7 +158,10 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
         if (typeof v === 'string') empurrar(v, tipo);
         else if (v && typeof v === 'object') {
           const o = v as Record<string, unknown>;
-          empurrar(o.name ?? o.nome ?? o.word ?? o.text ?? o.label, o.entity_type ?? o.type ?? tipo);
+          empurrar(
+            o.name ?? o.nome ?? o.word ?? o.text ?? o.label,
+            o.entity_type ?? o.type ?? tipo,
+          );
         }
       }
     }
@@ -527,9 +535,11 @@ serve(async (req) => {
         contacts:
           'Extraia todos os contatos (telefones, emails, endereços, nomes) do texto. Retorne de forma estruturada.',
         dates: 'Extraia todas as datas e prazos do texto, com o que cada um se refere.',
-        monetary: 'Extraia todos os valores monetários do texto, com a que despesa ou receita se referem.',
+        monetary:
+          'Extraia todos os valores monetários do texto, com a que despesa ou receita se referem.',
         tasks: 'Extraia todas as tarefas e ações do texto, com responsável e prazo quando houver.',
-        risks: 'Extraia todos os riscos, bloqueios e impedimentos do texto, com o impacto de cada um.',
+        risks:
+          'Extraia todos os riscos, bloqueios e impedimentos do texto, com o impacto de cada um.',
       };
 
       const prompt = extractPrompts[extract_type] || extractPrompts.entities;
@@ -884,9 +894,9 @@ serve(async (req) => {
     });
   } catch (error: unknown) {
     console.error('cerebro-brain error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    });
   }
 });

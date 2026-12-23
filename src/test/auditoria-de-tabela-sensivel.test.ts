@@ -7,7 +7,10 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const sql = readFileSync(
-  resolve(__dirname, '../../supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql'),
+  resolve(
+    __dirname,
+    '../../supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql',
+  ),
   'utf8',
 );
 
@@ -18,7 +21,13 @@ describe('auditoria genérica de tabela', () => {
   });
 
   it('cria o trigger em cada tabela sensível e tolera tabela ausente', () => {
-    for (const tabela of ['agents', 'workspace_secrets', 'budgets', 'guardrail_policies', 'deploy_connections']) {
+    for (const tabela of [
+      'agents',
+      'workspace_secrets',
+      'budgets',
+      'guardrail_policies',
+      'deploy_connections',
+    ]) {
       expect(sql).toContain(`'${tabela}'`);
     }
     expect(sql).toContain('to_regclass');
@@ -31,6 +40,8 @@ describe('auditoria genérica de tabela', () => {
 
   it('mantém search_path fixo e fecha a execução para o cliente', () => {
     expect(sql).toContain('SET search_path = public, pg_catalog');
-    expect(sql).toContain('REVOKE ALL ON FUNCTION public.audit_trigger_fn() FROM PUBLIC, anon, authenticated;');
+    expect(sql).toContain(
+      'REVOKE ALL ON FUNCTION public.audit_trigger_fn() FROM PUBLIC, anon, authenticated;',
+    );
   });
 });

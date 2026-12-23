@@ -17,9 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
-const QRCodeSVG = lazy(() =>
-  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-);
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { downloadText } from '@/lib/downloadText';
@@ -139,9 +137,7 @@ export default function MobileSDKPage() {
               <div className="text-meta text-muted-foreground mt-0.5">
                 v{s.version} · {s.lang}
               </div>
-              <div className="text-meta text-muted-foreground/70 mt-1">
-                {s.min}
-              </div>
+              <div className="text-meta text-muted-foreground/70 mt-1">{s.min}</div>
             </button>
           );
         })}
@@ -294,8 +290,8 @@ dependencies:
                   className="mt-1 font-mono text-meta"
                 />
                 <p className="text-meta text-muted-foreground/70 mt-1">
-                  A chave entra no link do QR code; quem ler o código recebe a chave. Use uma
-                  chave restrita, de teste.
+                  A chave entra no link do QR code; quem ler o código recebe a chave. Use uma chave
+                  restrita, de teste.
                 </p>
               </div>
               <div className="flex flex-col items-center gap-2 pt-2">

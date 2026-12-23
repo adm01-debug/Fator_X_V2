@@ -1,14 +1,24 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Bug, SkipForward, Variable, MessageSquare, Wrench, Loader2, AlertCircle, RefreshCw, ListTree } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Link } from "react-router-dom";
-import { listAgentTraces, type AgentTraceRow } from "@/services/agentTracesService";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Bug,
+  SkipForward,
+  Variable,
+  MessageSquare,
+  Wrench,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  ListTree,
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Link } from 'react-router-dom';
+import { listAgentTraces, type AgentTraceRow } from '@/services/agentTracesService';
 
 /**
  * A tela era um mockup: sete passos escritos no arquivo, sessao `sess_a4f2e1`
@@ -17,26 +27,27 @@ import { listAgentTraces, type AgentTraceRow } from "@/services/agentTracesServi
  * o evento real: input, output e metadata da trace selecionada.
  */
 
-type TipoDePasso = "llm" | "tool" | "memory" | "decision" | "guardrail" | "erro";
+type TipoDePasso = 'llm' | 'tool' | 'memory' | 'decision' | 'guardrail' | 'erro';
 
-function tipoDoEvento(evento: string, level: AgentTraceRow["level"]): TipoDePasso {
-  if (level === "error") return "erro";
-  if (evento.includes("guardrail") || evento.includes("injection") || evento.includes("toxicity")) return "guardrail";
-  if (evento.includes("downstream")) return "tool";
-  if (evento.includes("memory")) return "memory";
-  if (evento.includes("route") || evento.includes("decision")) return "decision";
-  return "llm";
+function tipoDoEvento(evento: string, level: AgentTraceRow['level']): TipoDePasso {
+  if (level === 'error') return 'erro';
+  if (evento.includes('guardrail') || evento.includes('injection') || evento.includes('toxicity'))
+    return 'guardrail';
+  if (evento.includes('downstream')) return 'tool';
+  if (evento.includes('memory')) return 'memory';
+  if (evento.includes('route') || evento.includes('decision')) return 'decision';
+  return 'llm';
 }
 
 function nomeDoPasso(t: AgentTraceRow, indice: number): string {
   const entrada = t.input as Record<string, unknown> | null;
-  const modelo = entrada && typeof entrada.model === "string" ? entrada.model : null;
+  const modelo = entrada && typeof entrada.model === 'string' ? entrada.model : null;
   return modelo ? `${t.event} · ${modelo}` : `${t.event} · passo ${indice}`;
 }
 
 function textoDe(valor: unknown): string {
-  if (valor === null || valor === undefined) return "—";
-  if (typeof valor === "string") return valor;
+  if (valor === null || valor === undefined) return '—';
+  if (typeof valor === 'string') return valor;
   try {
     return JSON.stringify(valor, null, 2);
   } catch {
@@ -44,16 +55,20 @@ function textoDe(valor: unknown): string {
   }
 }
 
-function achatar(prefixo: string, valor: unknown, saida: Array<{ k: string; v: string; t: string }>) {
+function achatar(
+  prefixo: string,
+  valor: unknown,
+  saida: Array<{ k: string; v: string; t: string }>,
+) {
   if (valor === null || valor === undefined) {
-    saida.push({ k: prefixo, v: "—", t: "null" });
+    saida.push({ k: prefixo, v: '—', t: 'null' });
     return;
   }
   if (Array.isArray(valor)) {
-    saida.push({ k: prefixo, v: `Array(${valor.length})`, t: "array" });
+    saida.push({ k: prefixo, v: `Array(${valor.length})`, t: 'array' });
     return;
   }
-  if (typeof valor === "object") {
+  if (typeof valor === 'object') {
     for (const [k, v] of Object.entries(valor as Record<string, unknown>)) {
       achatar(prefixo ? `${prefixo}.${k}` : k, v, saida);
     }
@@ -67,7 +82,7 @@ export default function AgentDebuggerPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [indice, setIndice] = useState(0);
-  const [sessaoManual, setSessaoManual] = useState("");
+  const [sessaoManual, setSessaoManual] = useState('');
   const [breakpoints, setBreakpoints] = useState<Set<number>>(new Set());
 
   const carregar = useCallback(async () => {
@@ -78,7 +93,7 @@ export default function AgentDebuggerPage() {
       setTraces([...linhas].reverse());
       setIndice(0);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Falha ao ler as execuções recentes.");
+      setErro(e instanceof Error ? e.message : 'Falha ao ler as execuções recentes.');
     } finally {
       setCarregando(false);
     }
@@ -89,32 +104,35 @@ export default function AgentDebuggerPage() {
   }, [carregar]);
 
   const passo = traces[indice] ?? null;
-  const sessaoAtual = sessaoManual.trim() || passo?.session_id || "";
+  const sessaoAtual = sessaoManual.trim() || passo?.session_id || '';
   const noFim = indice >= traces.length;
 
   const variaveis = useMemo(() => {
     if (!passo) return [];
     const saida: Array<{ k: string; v: string; t: string }> = [];
-    achatar("metadata", passo.metadata, saida);
-    achatar("input", passo.input, saida);
-    if (passo.latency_ms !== null) saida.push({ k: "latency_ms", v: String(passo.latency_ms), t: "number" });
-    if (passo.tokens_used !== null) saida.push({ k: "tokens_used", v: String(passo.tokens_used), t: "number" });
-    if (passo.cost_usd !== null) saida.push({ k: "cost_usd", v: String(passo.cost_usd), t: "number" });
+    achatar('metadata', passo.metadata, saida);
+    achatar('input', passo.input, saida);
+    if (passo.latency_ms !== null)
+      saida.push({ k: 'latency_ms', v: String(passo.latency_ms), t: 'number' });
+    if (passo.tokens_used !== null)
+      saida.push({ k: 'tokens_used', v: String(passo.tokens_used), t: 'number' });
+    if (passo.cost_usd !== null)
+      saida.push({ k: 'cost_usd', v: String(passo.cost_usd), t: 'number' });
     return saida;
   }, [passo]);
 
   const ferramentas = useMemo(
-    () => traces.filter((t) => t.event.includes("downstream") || t.event.includes("tool")),
+    () => traces.filter((t) => t.event.includes('downstream') || t.event.includes('tool')),
     [traces],
   );
 
-  const avancar = (modo: "over" | "into" | "out") => {
+  const avancar = (modo: 'over' | 'into' | 'out') => {
     setIndice((atual) => {
       if (atual >= traces.length) return atual;
-      if (modo === "over") return atual + 1;
-      if (modo === "into") return Math.min(atual + 1, traces.length);
+      if (modo === 'over') return atual + 1;
+      if (modo === 'into') return Math.min(atual + 1, traces.length);
       let proximo = atual + 1;
-      while (proximo < traces.length && traces[proximo].event !== "downstream_call") proximo++;
+      while (proximo < traces.length && traces[proximo].event !== 'downstream_call') proximo++;
       return Math.min(proximo, traces.length);
     });
   };
@@ -150,8 +168,14 @@ export default function AgentDebuggerPage() {
               className="w-[240px] font-mono text-meta"
               aria-label="Session ID"
             />
-            <Button variant="outline" size="sm" disabled={carregando} onClick={() => void carregar()}>
-              <RefreshCw className={`h-4 w-4 mr-2 ${carregando ? "animate-spin" : ""}`} />Atualizar
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={carregando}
+              onClick={() => void carregar()}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${carregando ? 'animate-spin' : ''}`} />
+              Atualizar
             </Button>
           </div>
         }
@@ -172,7 +196,8 @@ export default function AgentDebuggerPage() {
       {carregando && (
         <Card>
           <CardContent className="p-6 flex items-center gap-3 text-meta text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Carregando as execuções das últimas 48 horas…
+            <Loader2 className="h-4 w-4 animate-spin" /> Carregando as execuções das últimas 48
+            horas…
           </CardContent>
         </Card>
       )}
@@ -180,9 +205,12 @@ export default function AgentDebuggerPage() {
       {!carregando && traces.length === 0 && !erro && (
         <Card>
           <CardContent className="p-6 space-y-3">
-            <div className="text-body-sm font-semibold">Nenhuma execução registrada nas últimas 48 horas</div>
+            <div className="text-body-sm font-semibold">
+              Nenhuma execução registrada nas últimas 48 horas
+            </div>
             <p className="text-meta text-muted-foreground">
-              Toda chamada feita pelo llm-gateway grava uma trace. Se o agente ainda não foi usado, não há o que depurar.
+              Toda chamada feita pelo llm-gateway grava uma trace. Se o agente ainda não foi usado,
+              não há o que depurar.
             </p>
             <Button asChild variant="outline">
               <Link to="/agents">Ir para os agentes</Link>
@@ -198,19 +226,41 @@ export default function AgentDebuggerPage() {
               <Button size="sm" onClick={continuar} disabled={noFim}>
                 Continuar
               </Button>
-              <Button size="sm" variant="outline" onClick={() => avancar("over")} disabled={noFim} aria-label="Avançar uma instrução">
-                <SkipForward className="h-3.5 w-3.5 mr-1" />Step over
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => avancar('over')}
+                disabled={noFim}
+                aria-label="Avançar uma instrução"
+              >
+                <SkipForward className="h-3.5 w-3.5 mr-1" />
+                Step over
               </Button>
-              <Button size="sm" variant="outline" onClick={() => avancar("into")} disabled={noFim} aria-label="Entrar na chamada atual">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => avancar('into')}
+                disabled={noFim}
+                aria-label="Entrar na chamada atual"
+              >
                 Step into
               </Button>
-              <Button size="sm" variant="outline" onClick={() => avancar("out")} disabled={noFim} aria-label="Sair da chamada atual">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => avancar('out')}
+                disabled={noFim}
+                aria-label="Sair da chamada atual"
+              >
                 Step out
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setIndice(0)}>Reiniciar</Button>
+              <Button size="sm" variant="ghost" onClick={() => setIndice(0)}>
+                Reiniciar
+              </Button>
               <div className="flex-1" />
               <Badge variant="outline" className="text-meta font-mono max-w-[420px] truncate">
-                Sessão: {sessaoAtual || "sem session_id"} · {noFim ? "Execução concluída" : `Passo ${indice + 1} de ${traces.length}`}
+                Sessão: {sessaoAtual || 'sem session_id'} ·{' '}
+                {noFim ? 'Execução concluída' : `Passo ${indice + 1} de ${traces.length}`}
               </Badge>
             </CardContent>
           </Card>
@@ -222,7 +272,7 @@ export default function AgentDebuggerPage() {
                   <Bug className="h-4 w-4" />
                   Trajetória de execução
                   <Badge variant="secondary" className="text-meta ml-auto">
-                    {passo?.agent_id ? `agente ${passo.agent_id.slice(0, 8)}` : "sem agente"}
+                    {passo?.agent_id ? `agente ${passo.agent_id.slice(0, 8)}` : 'sem agente'}
                   </Badge>
                 </CardTitle>
               </CardHeader>
@@ -239,10 +289,10 @@ export default function AgentDebuggerPage() {
                           key={t.id}
                           className={`w-full text-left flex items-center gap-3 p-2.5 rounded-md text-meta border cursor-pointer ${
                             atual
-                              ? "border-nexus-amber/50 bg-nexus-amber/8 ring-1 ring-nexus-amber/30"
+                              ? 'border-nexus-amber/50 bg-nexus-amber/8 ring-1 ring-nexus-amber/30'
                               : i < indice
-                                ? " border-border/30 bg-muted/20"
-                                : "border-border/20 opacity-60"
+                                ? ' border-border/30 bg-muted/20'
+                                : 'border-border/20 opacity-60'
                           }`}
                           onClick={() => setIndice(i)}
                         >
@@ -251,24 +301,36 @@ export default function AgentDebuggerPage() {
                               e.stopPropagation();
                               alternarBreakpoint(i + 1);
                             }}
-                            className={`h-3 w-3 rounded-full border-2 transition-all ${bp ? "bg-nexus-red border-nexus-red" : "border-border hover:border-nexus-red/50"}`}
+                            className={`h-3 w-3 rounded-full border-2 transition-all ${bp ? 'bg-nexus-red border-nexus-red' : 'border-border hover:border-nexus-red/50'}`}
                             title="Marcar breakpoint"
                             aria-label={`Breakpoint no passo ${i + 1}`}
                           />
                           <span className="font-mono text-muted-foreground w-6">{i + 1}</span>
-                          <Badge variant="outline" className="text-meta capitalize w-20 justify-center">
+                          <Badge
+                            variant="outline"
+                            className="text-meta capitalize w-20 justify-center"
+                          >
                             {tipo}
                           </Badge>
                           <span className="flex-1 font-mono truncate">{nomeDoPasso(t, i + 1)}</span>
                           {t.latency_ms !== null && (
-                            <span className="text-muted-foreground font-mono">{Math.round(t.latency_ms)}ms</span>
+                            <span className="text-muted-foreground font-mono">
+                              {Math.round(t.latency_ms)}ms
+                            </span>
                           )}
-                          {t.level !== "info" && (
-                            <Badge className="text-meta" variant={t.level === "error" ? "destructive" : "secondary"}>
+                          {t.level !== 'info' && (
+                            <Badge
+                              className="text-meta"
+                              variant={t.level === 'error' ? 'destructive' : 'secondary'}
+                            >
                               {t.level}
                             </Badge>
                           )}
-                          {atual && <Badge className="text-meta bg-nexus-amber/20 text-nexus-amber">⏸ aqui</Badge>}
+                          {atual && (
+                            <Badge className="text-meta bg-nexus-amber/20 text-nexus-amber">
+                              ⏸ aqui
+                            </Badge>
+                          )}
                         </button>
                       );
                     })}
@@ -297,7 +359,10 @@ export default function AgentDebuggerPage() {
                       Tools
                     </TabsTrigger>
                   </TabsList>
-                  <TabsContent value="vars" className="text-meta space-y-1.5 font-mono max-h-[420px] overflow-auto">
+                  <TabsContent
+                    value="vars"
+                    className="text-meta space-y-1.5 font-mono max-h-[420px] overflow-auto"
+                  >
                     {variaveis.length === 0 && (
                       <div className="text-muted-foreground">Selecione um passo na trajetória.</div>
                     )}
@@ -311,22 +376,34 @@ export default function AgentDebuggerPage() {
                       </div>
                     ))}
                   </TabsContent>
-                  <TabsContent value="messages" className="text-meta space-y-2 max-h-[420px] overflow-auto">
-                    {!passo && <div className="text-muted-foreground">Selecione um passo na trajetória.</div>}
+                  <TabsContent
+                    value="messages"
+                    className="text-meta space-y-2 max-h-[420px] overflow-auto"
+                  >
+                    {!passo && (
+                      <div className="text-muted-foreground">Selecione um passo na trajetória.</div>
+                    )}
                     {passo && (
                       <>
                         <div className="p-2.5 bg-muted/30 rounded">
                           <Badge className="text-meta mb-1">input</Badge>
-                          <pre className="whitespace-pre-wrap break-all text-meta">{textoDe(passo.input)}</pre>
+                          <pre className="whitespace-pre-wrap break-all text-meta">
+                            {textoDe(passo.input)}
+                          </pre>
                         </div>
                         <div className="p-2.5 bg-primary/8 rounded">
                           <Badge className="text-meta mb-1">output</Badge>
-                          <pre className="whitespace-pre-wrap break-all text-meta">{textoDe(passo.output)}</pre>
+                          <pre className="whitespace-pre-wrap break-all text-meta">
+                            {textoDe(passo.output)}
+                          </pre>
                         </div>
                       </>
                     )}
                   </TabsContent>
-                  <TabsContent value="tools" className="text-meta space-y-1.5 max-h-[420px] overflow-auto">
+                  <TabsContent
+                    value="tools"
+                    className="text-meta space-y-1.5 max-h-[420px] overflow-auto"
+                  >
                     {ferramentas.length === 0 && (
                       <div className="text-muted-foreground flex items-center gap-2">
                         <ListTree className="h-4 w-4" />
@@ -335,7 +412,8 @@ export default function AgentDebuggerPage() {
                     )}
                     {ferramentas.map((t) => (
                       <div key={t.id} className="p-2 bg-muted/30 rounded font-mono text-meta">
-                        {t.event} · {t.latency_ms !== null ? `${Math.round(t.latency_ms)}ms` : "sem tempo"}
+                        {t.event} ·{' '}
+                        {t.latency_ms !== null ? `${Math.round(t.latency_ms)}ms` : 'sem tempo'}
                       </div>
                     ))}
                   </TabsContent>

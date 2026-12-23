@@ -13,9 +13,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle } from 'lucide-react';
 
-const QRCodeSVG = lazy(() =>
-  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-);
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 
 export function TwoFactorSetup({ onEnabled }: { onEnabled?: () => void } = {}) {
   const { enabled, loading, error, generateSecret, enable, disable } = use2FA();
@@ -171,7 +169,13 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled?: () => void } = {}) {
       )}
 
       {!enabled && !setup && (
-        <Button onClick={startSetup} size="sm" variant="outline" className="gap-2 text-primary" disabled={!!error}>
+        <Button
+          onClick={startSetup}
+          size="sm"
+          variant="outline"
+          className="gap-2 text-primary"
+          disabled={!!error}
+        >
           <ShieldCheck className="w-3 h-3" /> Ativar 2FA
         </Button>
       )}
@@ -181,9 +185,7 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled?: () => void } = {}) {
           <div className="flex flex-col items-center gap-3">
             <div className="bg-white p-3 rounded-lg">
               <Suspense
-                fallback={
-                  <div style={{ width: 180, height: 180 }} aria-label="Gerando QR code…" />
-                }
+                fallback={<div style={{ width: 180, height: 180 }} aria-label="Gerando QR code…" />}
               >
                 <QRCodeSVG value={setup.uri} size={180} />
               </Suspense>

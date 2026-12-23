@@ -20,7 +20,9 @@ export function defaultIngestionConfig(): IngestionConfig {
 }
 
 /** Aplica os limites da `rag-ingest` (index.ts:21-22) e mantém a sobreposição menor que o chunk. */
-export function normalizarIngestionConfig(cfg: Partial<IngestionConfig> | null | undefined): IngestionConfig {
+export function normalizarIngestionConfig(
+  cfg: Partial<IngestionConfig> | null | undefined,
+): IngestionConfig {
   const padrao = defaultIngestionConfig();
   const bruto = Number(cfg?.chunkSize);
   const brutoOverlap = Number(cfg?.chunkOverlap);

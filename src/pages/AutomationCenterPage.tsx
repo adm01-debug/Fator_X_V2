@@ -3,7 +3,18 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { Clock, Webhook, Bell, LayoutTemplate, History, Plug, ListOrdered, Lock, Layers, Zap } from 'lucide-react';
+import {
+  Clock,
+  Webhook,
+  Bell,
+  LayoutTemplate,
+  History,
+  Plug,
+  ListOrdered,
+  Lock,
+  Layers,
+  Zap,
+} from 'lucide-react';
 import { CronSchedulerPanel } from '@/components/automation/CronSchedulerPanel';
 import { WebhookManagerPanel } from '@/components/automation/WebhookManagerPanel';
 import { NotificationCenterPanel } from '@/components/automation/NotificationCenterPanel';
@@ -59,20 +70,38 @@ export default function AutomationCenterPage() {
           ))}
         </TabsList>
 
-        <TabsContent value="schedules"><CronSchedulerPanel /></TabsContent>
-        <TabsContent value="webhooks"><WebhookManagerPanel /></TabsContent>
-        <TabsContent value="notifications"><NotificationCenterPanel /></TabsContent>
-        <TabsContent value="templates"><AutomationTemplatesPanel /></TabsContent>
-        <TabsContent value="history"><ExecutionHistoryPanel /></TabsContent>
-        <TabsContent value="connectors"><ConnectorRegistryPanel /></TabsContent>
-        <TabsContent value="queues"><QueueMonitorPanel /></TabsContent>
+        <TabsContent value="schedules">
+          <CronSchedulerPanel />
+        </TabsContent>
+        <TabsContent value="webhooks">
+          <WebhookManagerPanel />
+        </TabsContent>
+        <TabsContent value="notifications">
+          <NotificationCenterPanel />
+        </TabsContent>
+        <TabsContent value="templates">
+          <AutomationTemplatesPanel />
+        </TabsContent>
+        <TabsContent value="history">
+          <ExecutionHistoryPanel />
+        </TabsContent>
+        <TabsContent value="connectors">
+          <ConnectorRegistryPanel />
+        </TabsContent>
+        <TabsContent value="queues">
+          <QueueMonitorPanel />
+        </TabsContent>
         <TabsContent value="credentials">
           <Suspense fallback={<Skeleton className="h-64 w-full" />}>
             <CredentialVaultPanel />
           </Suspense>
         </TabsContent>
-        <TabsContent value="batch"><BatchProcessorPanel /></TabsContent>
-        <TabsContent value="rules"><AutomationRulesPanel /></TabsContent>
+        <TabsContent value="batch">
+          <BatchProcessorPanel />
+        </TabsContent>
+        <TabsContent value="rules">
+          <AutomationRulesPanel />
+        </TabsContent>
       </Tabs>
     </div>
   );

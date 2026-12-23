@@ -23,7 +23,10 @@ describe('Menu lateral respeita permissão (D1-R06, B1-I32)', () => {
 
   it('consulta pela permissão da rota e não pelo caminho', () => {
     const pedidas: unknown[] = [];
-    const can = (p: unknown) => { pedidas.push(p); return true; };
+    const can = (p: unknown) => {
+      pedidas.push(p);
+      return true;
+    };
     podeVerRota('/traces', can as never);
     expect(pedidas).toEqual(['monitoring.traces']);
   });

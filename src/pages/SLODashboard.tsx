@@ -2500,12 +2500,10 @@ export default function SLODashboard() {
                     <div className="mb-3 rounded-md border border-border bg-secondary/20 px-3 py-2 text-meta">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-foreground">
-                          Edge functions · {edgeSlo.invocacoes} invocações /{' '}
-                          {edgeSlo.taxa_erro_pct}% erro
+                          Edge functions · {edgeSlo.invocacoes} invocações / {edgeSlo.taxa_erro_pct}
+                          % erro
                         </span>
-                        <span className="text-muted-foreground">
-                          p95 por função abaixo
-                        </span>
+                        <span className="text-muted-foreground">p95 por função abaixo</span>
                       </div>
                       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                         {edgeSlo.por_funcao.slice(0, 6).map((f) => (
