@@ -31,7 +31,6 @@ import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
 import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
 import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -507,18 +506,6 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 <Bitrix24WebhookPanel />
-              </div>
-
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
-                <div className="border-b border-border/40 pb-4">
-                  <h3 className="text-title-sm font-semibold text-foreground">
-                    Testador de API Bitrix24
-                  </h3>
-                  <p className="text-meta text-muted-foreground">
-                    Dispare chamadas REST autenticadas para validar credenciais e endpoints
-                  </p>
-                </div>
-                <Bitrix24ApiTester />
               </div>
 
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">

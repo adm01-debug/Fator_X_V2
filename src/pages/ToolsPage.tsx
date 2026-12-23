@@ -62,7 +62,6 @@ import { getWorkspaceId } from '@/lib/agentService';
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
 import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
 import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
@@ -686,9 +685,6 @@ export default function ToolsPage() {
               <Bitrix24WebhookPanel />
               <WhatsAppWebhookPanel />
             </div>
-            <AccessControl permission="integrations.read">
-              <Bitrix24ApiTester />
-            </AccessControl>
           </div>
         </div>
 
