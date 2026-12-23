@@ -1,0 +1,44 @@
+CREATE OR REPLACE FUNCTION public.record_dr_step(p_drill_id uuid, p_step text, p_status text, p_metadata jsonb DEFAULT '{}'::jsonb, p_error text DEFAULT NULL::text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_id UUID;
+  v_drill_status TEXT;
+  -- Whitelist de steps válidos (impede injeção via p_step)
+  v_valid_steps TEXT[] := ARRAY['isolate','restore','validate','snapshot',
+                                'restore_started','restore_completed','backup'];
+BEGIN
+  -- Validação: p_step deve estar na whitelist
+  IF NOT p_step = ANY(v_valid_steps) THEN
+    RAISE EXCEPTION 'Invalid step name: "%". Allowed: %', p_step, v_valid_steps;
+  END IF;
+
+  -- Validação: p_status deve ser válido
+  IF NOT p_status = ANY(ARRAY['started','succeeded','failed','skipped']) THEN
+    RAISE EXCEPTION 'Invalid step status: "%"', p_status;
+  END IF;
+
+  INSERT INTO public.dr_restore_logs(drill_id, step, status, ended_at, error_message, metadata)
+  VALUES (p_drill_id, p_step, p_status,
+          CASE WHEN p_status IN ('succeeded','failed','skipped') THEN now() ELSE NULL END,
+          p_error, p_metadata)
+  RETURNING id INTO v_id;
+
+  -- Advance drill status based on step (usando CASE, não IF dinâmico)
+  v_drill_status := CASE p_step
+    WHEN 'isolate' THEN 'restoring'
+    WHEN 'restore' THEN 'restoring'
+    WHEN 'validate' THEN 'validating'
+    ELSE NULL
+  END;
+
+  IF v_drill_status IS NOT NULL AND p_status = 'started' THEN
+    UPDATE public.dr_drills SET status = v_drill_status WHERE id = p_drill_id;
+  END IF;
+
+  RETURN v_id;
+END;
+$function$

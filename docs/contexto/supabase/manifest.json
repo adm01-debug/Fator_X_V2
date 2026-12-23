@@ -1,0 +1,17 @@
+{
+  "carried": [],
+  "entrada": "README.md",
+  "erros": [
+    {
+      "error": "canceling statement due to statement timeout",
+      "section": "grants"
+    },
+    {
+      "error": "pg_dump: error: aborting because of server version mismatch",
+      "section": "pg_dump"
+    }
+  ],
+  "gerado_em": "2026-12-23T18:09:06Z",
+  "gerador": "scripts/supabase_snapshot/snapshot.py",
+  "produtor": "supabase-snapshot"
+}
