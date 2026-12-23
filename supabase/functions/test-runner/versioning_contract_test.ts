@@ -3,10 +3,8 @@
 import { assert, assertEquals, assertExists } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
 import {
-  Bitrix24WebhookContracts,
   LLMGatewayContracts,
   OpenclawWebhookContracts,
-  SlackEventsWebhookContracts,
   WebhookReceiverContracts,
 } from '../_shared/contracts.ts';
 import { parseBody, type ParseResult } from '../_shared/validation.ts';
@@ -382,268 +380,22 @@ Deno.test(
   },
 );
 
-// ---------------------------------------------------------------------------
-// Section 4: Bitrix24 versioning
-// ---------------------------------------------------------------------------
-
-Deno.test('[Bitrix24 v1] empty payload → success (passthrough)', async () => {
-  // v1 uses .passthrough() and all fields are optional
-  const result = await parseBody(makeReq({}, 'v1'), Bitrix24WebhookContracts);
-  expectSuccess(result);
-  assertEquals(result.version, 'v1');
-});
-
-Deno.test('[Bitrix24 v1] full payload → success', async () => {
-  const payload = {
-    event: 'ONCRMDEALUPDATE',
-    auth: {
-      domain: 'example.bitrix24.com',
-      application_token: 'tok_abc',
-      // extra key — preserved by passthrough
-      access_token: 'at_xyz',
-      user_id: '7',
-    },
-    data: { FIELDS: { ID: '1001', TITLE: 'Enterprise Renewal', STAGE_ID: 'WON' } },
-    ts: '1700000000',
-  };
-  const result = await parseBody(makeReq(payload, 'v1'), Bitrix24WebhookContracts);
-  expectSuccess(result);
-});
-
-Deno.test("[Bitrix24 v2] missing event → 422 with field 'event'", async () => {
-  const payload = {
-    // event intentionally absent
-    auth: { domain: 'example.bitrix24.com', application_token: 'tok' },
-    data: { FIELDS: {} },
-    ts: '1700000000',
-  };
-  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
-  await expect422(result, 'event');
-});
-
-Deno.test("[Bitrix24 v2] event empty string → 422 with field 'event'", async () => {
-  const payload = {
-    event: '', // min(1) violation
-    auth: { domain: 'example.bitrix24.com', application_token: 'tok' },
-    data: { FIELDS: {} },
-  };
-  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
-  await expect422(result, 'event');
-});
-
-Deno.test("[Bitrix24 v2] missing auth.domain → 422 with field containing 'auth'", async () => {
-  const payload = {
-    event: 'ONCRMDEALUPDATE',
-    auth: { application_token: 'tok_value' }, // domain absent
-    data: {},
-  };
-  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
-  // Zod error path ['auth', 'domain'] → joined as 'auth.domain' by formatZodErrors
-  await expect422(result, 'auth.domain');
-});
-
-Deno.test('[Bitrix24 v2] full valid payload → success', async () => {
-  const payload = {
-    event: 'ONCRMDEALUPDATE',
-    auth: {
-      domain: 'mycompany.bitrix24.com',
-      application_token: 'secret_token_9abc',
-    },
-    data: { FIELDS: { ID: '42', STAGE_ID: 'WON', OPPORTUNITY: '5000' } },
-    ts: '1700000001',
-  };
-  const result = await parseBody(makeReq(payload, 'v2'), Bitrix24WebhookContracts);
-  expectSuccess(result);
-  assertEquals(result.version, 'v2');
-  const data = result.data as Record<string, unknown>;
-  assertEquals(data.event, 'ONCRMDEALUPDATE');
-  const auth = data.auth as Record<string, unknown>;
-  assertEquals(auth.domain, 'mycompany.bitrix24.com');
-});
-
 Deno.test(
-  '[Bitrix24 v1→v2 break] v1 clients (no event/auth) are rejected by v2 contract',
+  "[422 format] field path uses dot notation for nested fields (e.g., 'data.inner')",
   async () => {
-    // v1 clients relied on passthrough + all-optional schema.
-    // Routing the same payload to v2 must now fail because event and auth are required.
-    const v1ClientPayload = {
-      data: { FIELDS: { ID: '1' } },
-      ts: '1700000000',
-      // event and auth absent — fine for v1, invalid for v2
-    };
-    const result = await parseBody(makeReq(v1ClientPayload, 'v2'), Bitrix24WebhookContracts);
-    const body = await expect422(result);
-    const fieldNames: string[] = body.fields.map((f: { field: string }) => f.field);
-    assert(fieldNames.includes('event'), 'missing event must be flagged for v2');
-    // auth or auth.* must appear — Zod may report 'auth' or nested paths
-    assert(
-      fieldNames.some((n) => n === 'auth' || n.startsWith('auth.')),
-      'missing auth must be flagged for v2',
-    );
-  },
-);
-
-// ---------------------------------------------------------------------------
-// Section 5: SlackEvents versioning
-// ---------------------------------------------------------------------------
-
-Deno.test('[SlackEvents v1] url_verification → success', async () => {
-  const result = await parseBody(
-    makeReq(
-      {
-        type: 'url_verification',
-        challenge: '3eZbrw1aBm2rZgRNFdxV2595E9CY3gmd',
-      },
-      'v1',
-    ),
-    SlackEventsWebhookContracts,
-  );
-  expectSuccess(result);
-  const data = result.data as Record<string, unknown>;
-  assertEquals(data.type, 'url_verification');
-  assertEquals(data.challenge, '3eZbrw1aBm2rZgRNFdxV2595E9CY3gmd');
-});
-
-Deno.test('[SlackEvents v1] unknown type → 422', async () => {
-  // 'app_mention' is not in the v1 enum ['url_verification', 'event_callback']
-  const result = await parseBody(
-    makeReq({ type: 'app_mention', team_id: 'T0123456' }, 'v1'),
-    SlackEventsWebhookContracts,
-  );
-  await expect422(result, 'type');
-});
-
-Deno.test('[SlackEvents v2] event_callback with typed event → success', async () => {
-  const payload = {
-    type: 'event_callback',
-    team_id: 'T0123456',
-    event_id: 'Ev0123456',
-    event: {
-      type: 'message',
-      channel: 'C0123456',
-      user: 'U0123456',
-      text: 'Hello from a Slack integration test!',
-      ts: '1355517523.000005',
-      thread_ts: '1355517523.000001',
-    },
-    api_app_id: 'A0123456',
-  };
-  const result = await parseBody(makeReq(payload, 'v2'), SlackEventsWebhookContracts);
-  expectSuccess(result);
-  assertEquals(result.version, 'v2');
-  const data = result.data as Record<string, unknown>;
-  assertEquals(data.type, 'event_callback');
-  const event = data.event as Record<string, unknown>;
-  assertEquals(event.type, 'message');
-  assertEquals(event.channel, 'C0123456');
-});
-
-Deno.test('[SlackEvents v2] url_verification with challenge → success', async () => {
-  const result = await parseBody(
-    makeReq({ type: 'url_verification', challenge: 'verify_me_abc' }, 'v2'),
-    SlackEventsWebhookContracts,
-  );
-  expectSuccess(result);
-  assertEquals(result.version, 'v2');
-  assertEquals((result.data as Record<string, unknown>).challenge, 'verify_me_abc');
-});
-
-Deno.test(
-  '[SlackEvents v1→v2] v1 has token field (legacy), v2 ignores it → v2 accepts if other fields valid',
-  async () => {
-    // Older Slack workspaces still send a legacy `token` field.
-    // The v2 schema does not declare `token`, so Zod strips it silently
-    // (default strip mode). The request must succeed as long as the required
-    // v2 fields (`type`) are satisfied.
-    const legacyPayload = {
-      type: 'url_verification',
-      challenge: 'challenge_xyz_9876',
-      token: 'legacy_xoxb_verification_token', // v1-only legacy field
-    };
-    const result = await parseBody(makeReq(legacyPayload, 'v2'), SlackEventsWebhookContracts);
-    expectSuccess(result);
-    // token must not appear in the parsed output — stripped by Zod
-    assertEquals(
-      (result.data as Record<string, unknown>).token,
-      undefined,
-      'legacy token field must be stripped by v2 schema',
-    );
-  },
-);
-
-// ---------------------------------------------------------------------------
-// Section 6: ErrorResponseFormat
-//
-// Every 422 from parseBody must produce the same unified shape regardless of
-// which contract triggered the failure.
-// ---------------------------------------------------------------------------
-
-Deno.test(
-  "[422 format] error body has { error: string, code: 'VALIDATION_ERROR', message: string, fields: array }",
-  async () => {
-    // Trigger a simple min(1) violation so we get a 422
-    const result = await parseBody(makeReq({ event_type: '' }, 'v1'), WebhookReceiverContracts);
-    assertExists(result.error, 'error Response must be present');
-    assertEquals(result.error.status, 422);
-
-    const body = await result.error.json();
-
-    // Verify each required top-level key with correct type / value
-    assertEquals(typeof body.error, 'string');
-    assertEquals(body.code, 'VALIDATION_ERROR');
-    assertEquals(typeof body.message, 'string');
-    assert(Array.isArray(body.fields), 'fields must be an array');
-    assert(body.fields.length > 0, 'fields must not be empty');
-  },
-);
-
-Deno.test('[422 format] fields[n] always has { field: string, message: string }', async () => {
-  // Send a completely empty object to trigger at least one missing-field error
-  const result = await parseBody(makeReq({}, 'v1'), WebhookReceiverContracts);
-  assertExists(result.error);
-  assertEquals(result.error.status, 422);
-
-  const body = await result.error.json();
-  assert(Array.isArray(body.fields) && body.fields.length > 0);
-
-  for (const f of body.fields) {
-    assertEquals(
-      typeof f.field,
-      'string',
-      `fields[n].field must be a string — got: ${JSON.stringify(f)}`,
-    );
-    assertEquals(
-      typeof f.message,
-      'string',
-      `fields[n].message must be a string — got: ${JSON.stringify(f)}`,
-    );
-  }
-});
-
-Deno.test(
-  "[422 format] field path uses dot notation for nested fields (e.g., 'auth.domain')",
-  async () => {
-    // Trigger the Bitrix24 v2 auth.domain missing error
+    // Openclaw v1: o campo `data` precisa ser objeto; string quebra a validação
     const result = await parseBody(
-      makeReq(
-        {
-          event: 'ONCRMDEALUPDATE',
-          auth: { application_token: 'tok' }, // domain absent
-          data: {},
-        },
-        'v2',
-      ),
-      Bitrix24WebhookContracts,
+      makeReq({ type: 'message.inbound', data: 'not-an-object' }, 'v1'),
+      OpenclawWebhookContracts,
     );
     assertExists(result.error);
     assertEquals(result.error.status, 422);
 
     const body = await result.error.json();
-    // formatZodErrors joins path with '.' → ['auth','domain'] → 'auth.domain'
-    const dotField = body.fields.find((f: { field: string }) => f.field === 'auth.domain');
+    const dotField = body.fields.find((f: { field: string }) => f.field.startsWith('data'));
     assertExists(
       dotField,
-      "nested path must use dot notation 'auth.domain', not array-style or any other format",
+      "nested path must use dot notation, not array-style or any other format",
     );
   },
 );

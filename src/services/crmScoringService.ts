@@ -84,7 +84,7 @@ export interface ScoreResult {
 // ═══════════════════════════════════════════════════════════════════
 
 /**
- * Comparação tolerante: o Bitrix24 devolve "Tecnologia da Informação" e o ICP
+ * Comparação tolerante: a origem devolve "Tecnologia da Informação" e o ICP
  * pode ter sido cadastrado como "tecnologia da informacao". Sem remover
  * acentos e caixa, o match falharia silenciosamente e o lead ficaria com 0.
  */
@@ -445,7 +445,7 @@ const RESCORE_CHUNK = 100;
  * diferença entre 4 e ~2.000 round-trips.
  *
  * A escrita usa `upsert` na PK `id` em blocos de 100. Diferente das tabelas
- * espelhadas do Bitrix — cujo índice único é *parcial* e por isso incompatível
+ * espelhadas de origem externa — cujo índice único é *parcial* e por isso incompatível
  * com `ON CONFLICT` via PostgREST — aqui o conflito é na chave primária, que o
  * Postgres infere sem ambiguidade. `workspace_id` e `title` viajam no payload
  * porque são `NOT NULL` sem default e o caminho de INSERT do upsert os valida

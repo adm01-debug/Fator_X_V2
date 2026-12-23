@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { listRecentBitrix24Events } from '@/services/bitrix24WebhookService';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
+import { getWorkspaceId } from '@/lib/agentService';
 import { listRecentWhatsAppEvents } from '@/services/whatsappWebhookService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -10,17 +12,44 @@ import {
   AlertCircle,
   XCircle,
   Loader2,
-  Building2,
+  Zap,
   MessageCircle,
   Clock,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 
+export interface CrmEventRow {
+  id: string;
+  event_type: string;
+  entity_type: string;
+  routing_status: string;
+  trace_id: string | null;
+  received_at: string;
+}
+
+/**
+ * Eventos de negócio do CRM nativo (`crm_events`), gravados pela edge
+ * `crm-event-dispatch`. Substituem o antigo feed de webhook externo.
+ */
+async function listRecentCrmEvents(limit = 20): Promise<CrmEventRow[]> {
+  const wsId = await getWorkspaceId();
+  const { data, error } = await supabaseExternal
+    .from('crm_events')
+    .select('id, event_type, entity_type, routing_status, trace_id, received_at')
+    .eq('workspace_id', wsId)
+    .order('received_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    logger.error('listRecentCrmEvents failed', { error: error.message });
+    throw error;
+  }
+  return (data ?? []) as CrmEventRow[];
+}
+
 export function RoutingEventsMonitor() {
-  const { data: bitrixEvents = [], isLoading: loadingBitrix, error, refetch} = useQuery({
-    queryKey: ['bitrix24_webhook_events_routing'],
-    queryFn: () => listRecentBitrix24Events(20),
+  const { data: crmEvents = [], isLoading: loadingCrm, error, refetch} = useQuery({
+    queryKey: ['crm_events_routing'],
+    queryFn: () => listRecentCrmEvents(20),
     refetchInterval: 10000,
   });
   const erroConsulta = error;
@@ -78,13 +107,13 @@ export function RoutingEventsMonitor() {
         </Badge>
       </CardHeader>
       <CardContent className="p-0">
-        <Tabs defaultValue="bitrix24" className="w-full">
+        <Tabs defaultValue="crm" className="w-full">
           <TabsList className="w-full justify-start rounded-none border-b border-border/40 bg-transparent px-4 h-11">
             <TabsTrigger
-              value="bitrix24"
+              value="crm"
               className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-11 px-4 gap-2 text-meta font-bold"
             >
-              <Building2 className="h-3.5 w-3.5" /> Bitrix24
+              <Zap className="h-3.5 w-3.5" /> CRM nativo
             </TabsTrigger>
             <TabsTrigger
               value="whatsapp"
@@ -94,18 +123,18 @@ export function RoutingEventsMonitor() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="bitrix24" className="p-0 m-0">
-            {loadingBitrix ? (
+          <TabsContent value="crm" className="p-0 m-0">
+            {loadingCrm ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
-            ) : bitrixEvents.length === 0 ? (
+            ) : crmEvents.length === 0 ? (
               <div className="py-12 text-center text-meta text-muted-foreground">
-                Nenhum evento Bitrix24 recebido.
+                Nenhum evento do CRM nativo recebido.
               </div>
             ) : (
               <div className="max-h-[400px] overflow-y-auto divide-y divide-border/20">
-                {bitrixEvents.map((e) => {
+                {crmEvents.map((e) => {
                   const cfg = STATUS_CONFIG[e.routing_status] ?? STATUS_CONFIG.pending;
                   const Icon = cfg.icon;
                   return (
@@ -119,7 +148,7 @@ export function RoutingEventsMonitor() {
                             {e.event_type}
                           </code>
                           <span className="text-meta text-muted-foreground">
-                            #{e.bitrix_event_id?.slice(0, 8)}
+                            {e.entity_type}
                           </span>
                         </div>
                         <p className="text-meta text-muted-foreground">

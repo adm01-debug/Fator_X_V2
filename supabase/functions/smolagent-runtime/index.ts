@@ -32,7 +32,7 @@ function jsonResponse(data: unknown, status = 200) {
  *
  * Tools available:
  *   - All Fator X Edge Functions (llm-gateway, datahub-query, image-analysis, etc.)
- *   - External MCPs (Bitrix24, N8N, Chrome Browser)
+ *   - External MCPs (N8N, Chrome Browser)
  *   - HuggingFace Inference API (any model)
  *   - Web search via DuckDuckGo
  *

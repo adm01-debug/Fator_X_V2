@@ -3,7 +3,6 @@ import {
   WebhookReceiverContracts,
   WhatsAppWebhookContracts,
   LLMGatewayContracts,
-  Bitrix24WebhookContracts,
   OpenclawWebhookContracts,
   SlackEventsWebhookContracts,
   ErrorResponseContract,
@@ -435,108 +434,6 @@ Deno.test('LLMGateway - v2 valid - full payload with tools and tool_choice', asy
   assertEquals(result.version, 'v2');
   assertExists(result.data);
 });
-
-// ── Bitrix24Webhook - New test section ────────────────────────────────────────
-
-Deno.test(
-  'Bitrix24Webhook - v1 valid - empty passthrough payload (no fields required)',
-  async () => {
-    const result = await parseBody(mkReq({}, 'v1'), Bitrix24WebhookContracts);
-    assertEquals(result.error, null);
-    assertEquals(result.version, 'v1');
-  },
-);
-
-Deno.test('Bitrix24Webhook - v1 valid - full event payload', async () => {
-  const result = await parseBody(
-    mkReq(
-      {
-        event: 'ONCRMLEADADD',
-        auth: {
-          domain: 'test.bitrix24.com',
-          application_token: 'tok_abc123',
-          member_id: 'mem_001',
-          user_id: '42',
-        },
-        data: { FIELDS: { ID: '99', TITLE: 'VIP Lead' } },
-        ts: '1700000000',
-      },
-      'v1',
-    ),
-    Bitrix24WebhookContracts,
-  );
-  assertEquals(result.error, null);
-});
-
-Deno.test('Bitrix24Webhook - v2 invalid - missing event field', async () => {
-  const result = await parseBody(
-    mkReq(
-      {
-        auth: { domain: 'test.bitrix24.com', application_token: 'tok_abc123' },
-        data: {},
-      },
-      'v2',
-    ),
-    Bitrix24WebhookContracts,
-  );
-  const body = await expect422(result);
-  assertEquals(hasField(body.fields, 'event'), true);
-});
-
-Deno.test('Bitrix24Webhook - v2 invalid - missing auth.domain', async () => {
-  const result = await parseBody(
-    mkReq(
-      {
-        event: 'ONCRMLEADADD',
-        auth: { application_token: 'tok_abc123' }, // domain omitted
-        data: {},
-      },
-      'v2',
-    ),
-    Bitrix24WebhookContracts,
-  );
-  const body = await expect422(result);
-  assertEquals(hasField(body.fields, 'auth.domain'), true);
-});
-
-Deno.test('Bitrix24Webhook - v2 invalid - event is empty string', async () => {
-  const result = await parseBody(
-    mkReq(
-      {
-        event: '', // min(1) violation
-        auth: { domain: 'test.bitrix24.com', application_token: 'tok_abc123' },
-        data: {},
-      },
-      'v2',
-    ),
-    Bitrix24WebhookContracts,
-  );
-  const body = await expect422(result);
-  assertEquals(hasField(body.fields, 'event'), true);
-});
-
-Deno.test('Bitrix24Webhook - v2 valid - full strict payload', async () => {
-  const result = await parseBody(
-    mkReq(
-      {
-        event: 'ONCRMLEADADD',
-        auth: {
-          domain: 'test.bitrix24.com',
-          application_token: 'tok_abc123',
-        },
-        data: { FIELDS: { ID: '42', TITLE: 'Enterprise Lead' } },
-        ts: 1700000000,
-      },
-      'v2',
-    ),
-    Bitrix24WebhookContracts,
-  );
-  assertEquals(result.error, null);
-  assertEquals(result.version, 'v2');
-  assertExists(result.data);
-});
-
-// ── OpenclawWebhook - New test section ────────────────────────────────────────
 
 Deno.test('OpenclawWebhook - v1 valid - only type field (rest optional)', async () => {
   const result = await parseBody(
