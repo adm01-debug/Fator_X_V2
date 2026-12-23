@@ -269,3 +269,33 @@ test("functions.invoke pelo client de auth conta na contagem de invoke", async (
   ].join("\n");
   assert.deepEqual(countByKind(src, "src/services/x.ts"), { data: 1, invoke: 2, total: 3 });
 });
+
+// ---- import dinamico do client de auth (Onda 1) ----
+
+test("import dinamico: cada forma suportada conta a chamada", async () => {
+  const { countByKind } = await import("./adr006-ratchet.mjs");
+  const M = "@/integrations/supabase/client";
+  const formas = {
+    "then com identificador": `await import('${M}').then((m) => m.supabase.from('t').select());`,
+    "then desestruturado": `await import('${M}').then(({ supabase }) => supabase.from('t').select());`,
+    "const desestruturado": `const { supabase } = await import('${M}');\nawait supabase.rpc('r');`,
+    "const do modulo": `const m = await import('${M}');\nawait m.supabase.from('t').select();`,
+    "await entre parenteses": `await (await import('${M}')).supabase.from('t').select();`,
+  };
+  for (const [nome, src] of Object.entries(formas)) {
+    assert.deepEqual(countByKind(src, "src/pages/X.tsx"), { data: 1, invoke: 0, total: 1 }, nome);
+  }
+});
+
+test("import estatico e dinamico no mesmo arquivo: sem dupla contagem", async () => {
+  // A binding dinamica (`m.supabase`) contem a estatica (`supabase`) como
+  // sufixo: contar as duas somava `m.supabase.from(` duas vezes (3 para 2
+  // chamadas reais).
+  const { countByKind } = await import("./adr006-ratchet.mjs");
+  const src = [
+    "import { supabase } from '@/integrations/supabase/client';",
+    "await import('@/integrations/supabase/client').then((m) => m.supabase.from('t').select());",
+    "await supabase.from('outra').select();",
+  ].join("\n");
+  assert.deepEqual(countByKind(src, "src/pages/X.tsx"), { data: 2, invoke: 0, total: 2 });
+});
