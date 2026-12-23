@@ -47,6 +47,15 @@ const KNOWN_ABSENT: Record<string, string> = {
   // da Management API — regenerar os tipos e apagar esta linha.
   edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
   reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
+  // Criadas na propria 20261213120000_telemetria_ferramentas_e_edges.sql (junto
+  // da tabela edge_invocations) e ainda nao tipadas em types.ts, que exige o
+  // token da Management API. Sair daqui ao regenerar os tipos.
+  get_tool_failure_summary: 'existe em producao desde 20261213120000; falta regenerar types.ts',
+  get_edge_slo_summary: 'existe em producao desde 20261213120000; falta regenerar types.ts',
+  // Consumo de credito de IA: a tabela e as RPCs vivem no projeto do gateway de
+  // IA, nao neste — a edge chama o banco de outro sistema.
+  ia_credito_portao: 'RPC do projeto de creditos de IA (banco externo ao gateway)',
+  ia_creditos_consumir: 'RPC do projeto de creditos de IA (banco externo ao gateway)',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
