@@ -4,10 +4,6 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 
-// Reexporta os modos de falha puros: quem consome a serie temporal do SLO
-// precisa classificar o bucket junto com ela.
-export * from './failureModes';
-
 export interface SLOTopAgent {
   agent_id: string;
   agent_name: string;

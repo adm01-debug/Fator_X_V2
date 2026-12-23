@@ -46,6 +46,7 @@ import {
 } from '@/lib/slo/sloTargets';
 import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
+import { classifyBucket as classifyBucketMode } from '@/lib/slo/failureModes';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
@@ -783,16 +784,8 @@ export default function SLODashboard() {
    * failure mode. We expose the matched modes so the chart can color-tag them.
    */
   const classifyBucket = useCallback(
-    (p: { errors: number; p95_ms: number; tool_errors?: number }): FailureMode[] => {
-      const matched: FailureMode[] = [];
-      if (failureModes.has('error') && p.errors > 0) matched.push('error');
-      if (failureModes.has('tool') && (p.tool_errors ?? 0) > 0) matched.push('tool');
-      if (failureModes.has('critical') && p.p95_ms > SLO_TARGETS.p99LatencyMs)
-        matched.push('critical');
-      if (failureModes.has('latency') && p.p95_ms > SLO_TARGETS.p95LatencyMs)
-        matched.push('latency');
-      return matched;
-    },
+    (p: { errors: number; p95_ms: number; tool_errors?: number | null }): FailureMode[] =>
+      classifyBucketMode(p, failureModes),
     [failureModes],
   );
 
