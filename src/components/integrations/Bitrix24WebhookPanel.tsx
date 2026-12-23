@@ -47,7 +47,7 @@ export function Bitrix24WebhookPanel() {
     queryFn: () => listAgents(),
   });
 
-  const { data: events = [], isLoading: loadingEvents } = useQuery({
+  const { data: events = [], isLoading: loadingEvents, error: erroEventos } = useQuery({
     queryKey: ["bitrix24_webhook_events"],
     queryFn: () => listRecentBitrix24Events(20),
     refetchInterval: 30_000,
@@ -243,11 +243,15 @@ export function Bitrix24WebhookPanel() {
       <div className="nexus-card overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
-            Eventos recebidos ({events.length})
+            Eventos recebidos ({erroEventos ? "—" : events.length})
           </h4>
         </div>
         {loadingEvents ? (
           <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        ) : erroEventos ? (
+          <div className="py-8 text-center text-meta text-muted-foreground">
+            Não foi possível ler o histórico de eventos: {erroEventos.message}
+          </div>
         ) : events.length === 0 ? (
           <div className="py-8 text-center text-meta text-muted-foreground">
             Nenhum evento recebido ainda. Configure o webhook no Bitrix24 e dispare uma ação para começar.
