@@ -37,6 +37,29 @@ const KNOWN_ABSENT: Record<string, string> = {
   // banco local. A ausência é tratada com degradação graciosa no chamador
   // (`list_rls_policies` reporta a conexão como indisponível, sem lançar).
   exec_sql: 'RPC de projeto externo; ausência já tratada com fallback em datahub-query',
+<<<<<<< HEAD
+=======
+  // Etapa 194: a migration 20261202240000_suspender_e_reativar_fornecedor.sql
+  // está na PR #360 e ainda não foi aplicada em produção (medido: nenhuma das
+  // duas funções existe em pg_proc). Sair daqui quando ela subir.
+  suspend_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
+  // Tabela criada em 20261213120000_telemetria_ferramentas_e_edges.sql e já em
+  // produção (REST responde 200 com function_name/ok/status_code/latency_ms).
+  // Falta só a tipagem em `src/integrations/supabase/types.ts`, que exige o token
+  // da Management API — regenerar os tipos e apagar esta linha.
+  edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
+  reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
+  // Carteira de créditos de IA. As funções nascem em
+  // 20261215234500_ia_creditos_carteira.sql, que está na PR #607 (fold) e ainda
+  // não foi aplicada em produção. Saem daqui quando a #607 subir e os tipos
+  // forem regenerados.
+  ia_credito_portao: 'migration 20261215234500 está na PR #607, não aplicada',
+  ia_creditos_consumir: 'migration 20261215234500 está na PR #607, não aplicada',
+  // Já existe em produção (migration 20261202200000, `is_platform_admin(uuid)`).
+  // Falta só a entrada em `types.ts` — exige o token da Management API para
+  // regenerar; apagar esta linha junto com a regeneração.
+  is_platform_admin: 'existe em produção desde 20261202200000; falta regenerar types.ts',
+>>>>>>> origin/claude/feat-lote-prs-261223-0830
 };
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -88,9 +111,10 @@ function publicBlockStart(types: string, block: string): number {
 /** Extrai as chaves de um bloco de `types.ts` delimitado por dois marcadores. */
 function declaredKeys(startMarker: string, endMarker: string): Set<string> {
   const types = readFileSync('src/integrations/supabase/types.ts', 'utf8');
-  const start = publicBlockStart(types, startMarker.replace(/: \{$/, ''));
-  expect(start, `bloco ${startMarker} não encontrado em types.ts`).toBeGreaterThan(-1);
-  const end = types.indexOf(endMarker, start);
+  const start = publicBlockStart(types, startMarker.replace(/: \{$/, ''));  expect(start, `bloco ${startMarker} não encontrado em types.ts`).toBeGreaterThan(-1);
+  const endRe = new RegExp(`^ {4,6}${endMarker}: \\{$`, 'gm');
+  endRe.lastIndex = start;
+  const end = endRe.exec(types)?.index ?? -1;
   expect(end, `fim do bloco ${startMarker} não encontrado`).toBeGreaterThan(start);
   // As chaves ficam indentadas em 6 espaços no formato antigo do gerador e em
   // 4 a partir da v3. Sobrecargas de função não abrem `{` — emitem uma união na
@@ -101,10 +125,10 @@ function declaredKeys(startMarker: string, endMarker: string): Set<string> {
   );
 }
 
-const declaredFunctions = () => declaredKeys('Functions: {', '\n    Enums: {');
+const declaredFunctions = () => declaredKeys('Functions', 'Enums');
 /** Views entram junto: `.from()` aceita view, e a distinção não importa aqui. */
 const declaredRelations = () =>
-  new Set([...declaredKeys('Tables: {', '\n    Views: {'), ...declaredKeys('Views: {', '\n    Functions: {')]);
+  new Set([...declaredKeys('Tables', 'Views'), ...declaredKeys('Views', 'Functions')]);
 
 describe('contrato de schema entre código e banco', () => {
   const files = ROOTS.flatMap((root) => walk(root));
