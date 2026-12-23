@@ -71,10 +71,12 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - PR aberta nos mesmos arquivos → pare e avise o dono (liste via `github_list_pull_requests`). Há fila
   permanente do Dependabot em `package.json`/`package-lock.json`: não toque nesses dois sem falar com o dono.
 - Branch de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`.
-- Commit PT-BR, 1 atômico, Conventional Commits `<tipo>(<escopo>): <assunto sem ponto>`. **Não existe hook
-  `commit-msg`** aqui (só `pre-commit` → `npx lint-staged`): a convenção é cobrada na revisão, não pelo git.
+- Commit PT-BR, 1 atômico, Conventional Commits `<tipo>(<escopo>): <assunto sem ponto>`. O hook
+  `.husky/commit-msg` cobra o padrão via `scripts/ci/commit-msg-lint.mjs` (e `pre-commit` → `npx lint-staged`).
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
-- Checks obrigatórios na `main`: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`
+- Checks obrigatórios na `main` (9, medidos em 23/12/2026 via `rules/branches/main`): `Security Audit`,
+  `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`, `Guards`, `E2E Tests`,
+  `Edge Function Contract Tests`, `RLS Tests`
   (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS aponta
   para `@adm01-debug` nos caminhos sensíveis (etapa 066).
 - Mergeie sem aprovação (squash, apague a branch) PR sua pronta: CI verde, sem conflito, escopo comum (front,
@@ -112,7 +114,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 - **Deploy** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Medido em 02/12/2026:
   **merge em `main` publica produção na Vercel** (projeto `fator-x-v2`, time `promo-brindes-2027`) — 6 deploys `READY` seguidos
-  nesta data, um por merge. Lovable segue como caminho alternativo (`docs/RUNBOOK.md`). Edge functions **sobem
+  nesta data, um por merge. **Não há caminho de deploy pelo Lovable**: no `docs/RUNBOOK.md` ele só aparece como
+  CDN de borda (headers/CSP), no link de suporte, nas instruções de env var do Sentry e no nome de um preset do
+  Playwright. Edge functions **sobem
   no merge** pelo workflow `.github/workflows/edge-deploy.yml` (88 publicadas no run 46870723669), que respeita
   o `verify_jwt` por função do manifesto; `bash scripts/deploy-edge-functions.sh` é o caminho manual.
 - **Integrações** — ler `docs/agentes/integracoes.md` ao mexer em Slack, Bitrix24, WhatsApp/OpenClaw,
@@ -129,8 +133,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Stack e comandos — detalhe em `docs/agentes/mapa-repo.md`
 
-- Vite + React 18 + TS (`src/`), Supabase (`supabase/functions/` ~90 edges Deno, `supabase/migrations/` 329),
-  Vitest (`src/**`, `tests/rls/`), Playwright (`e2e/`), k6 (`tests/load/`), Tailwind + shadcn/ui.
+- Vite + React 18 + TS (`src/`), Supabase (`supabase/functions/` **89** edges Deno — são 90 pastas, mas
+  `_shared/` é código compartilhado, não função; `supabase/deployment-manifest.json` lista 89 —,
+  `supabase/migrations/` **426**), Vitest (`src/**`, `tests/rls/`), Playwright (`e2e/`), k6 (`tests/load/`), Tailwind + shadcn/ui.
 - **npm** (`npm ci`): o CI roda Node 20 e o Vercel builda com 24.x. `bun.lock`/`bun.lockb` existem mas nem o
   CI nem o Vercel os usam — não troque de gerenciador.
 - `npx vitest run <caminho>`; `npx tsc --noEmit`; `npx eslint <arquivos>` (as regras `nexus-design/*` e

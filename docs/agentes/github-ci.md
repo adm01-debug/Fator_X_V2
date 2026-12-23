@@ -21,22 +21,28 @@ errado. Resumo no `AGENTS.md`.
 
 ## Perímetro do GitHub — estado canônico (tudo abaixo remedido em **09/12/2026**)
 
-`main` com branch protection, medido por `GET .../branches/main/protection`:
+`main` com branch protection, medido por `GET .../rules/branches/main` em **23/12/2026**
+(o endpoint antigo `GET .../branches/main/protection` devolve 403 para o token desta sessão):
 
-| Item                                | Valor medido                                                                                                    |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Checks obrigatórios                 | **14**: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`, `Guards`, `E2E Tests`, `Edge Function Contract Tests`, `RLS Tests`, `Ratchets (lint, typecheck, implicit-any, a11y, math-random, adr-006)`, `Testes dos próprios guards`, `Segredos no bundle e nos artefatos de E2E`, `Artefatos gerados em dia (matriz e manifesto de edges)`, `OpenAPI Sync` |
-| `strict` (exigir branch atualizada) | **true** desde 09/12/2026 — PR atrasada **não** entra; rebase na `main` antes do merge                |
-| Histórico linear                    | **true** (merge commit em PR não passa; use squash)                                                          |
-| `enforce_admins`                    | **true** — nem o dono empurra direto                                                                         |
-| Force-push / deleção de `main`      | bloqueados                                                                                                      |
-| Review obrigatório                  | **não configurado**                                                                                          |
-| Resolução de conversa obrigatória   | não                                                                                                          |
-| Merges permitidos no repo           | squash, merge e rebase (use **squash**); `delete_branch_on_merge` = **true** — a branch some no merge        |
+| Item                                | Valor medido                                                                                                                                             |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checks obrigatórios                 | **9**: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`, `Guards`, `E2E Tests`, `Edge Function Contract Tests`, `RLS Tests` |
+| `strict` (exigir branch atualizada) | **false** (`strict_required_status_checks_policy: false`) — PR atrasada **não** é barrada; rebase quando o diff da `main` importar                       |
+| Histórico linear                    | **true** (merge commit em PR não passa; use squash)                                                                                                      |
+| `enforce_admins`                    | **true** — nem o dono empurra direto                                                                                                                     |
+| Force-push / deleção de `main`      | bloqueados                                                                                                                                               |
+| Review obrigatório                  | **não configurado**                                                                                                                                      |
+| Resolução de conversa obrigatória   | não                                                                                                                                                      |
+| Merges permitidos no repo           | squash, merge e rebase (use **squash**); `delete_branch_on_merge` = **true** — a branch some no merge                                                    |
 
-Os 14 nomes são os que **bloqueiam** merge. `Lighthouse CI`, `Analyze (javascript-typescript)`, `Dependency Review`,
-`Contratos da automação local`, `Achados herdados (informativo)` e `update_release_draft` **rodam mas não
-bloqueiam**. Não leia "todos os checks verdes" como "os obrigatórios passaram": confira os 14.
+Os 9 nomes acima são os que **bloqueiam** merge.
+
+**Rodam mas não bloqueiam** (não estão na lista de contexts obrigatórios): `Ratchets (lint, typecheck,
+implicit-any, a11y, math-random, adr-006)`, `Testes dos próprios guards`, `Segredos no bundle e nos
+artefatos de E2E`, `Artefatos gerados em dia (matriz e manifesto de edges)`, `OpenAPI Sync`,
+`Lighthouse CI`, `Analyze (javascript-typescript)`, `Dependency Review`, `Contratos da automação local`,
+`Achados herdados (informativo)` e `update_release_draft`. Não leia "todos os checks verdes" como "os
+obrigatórios passaram": confira os 9.
 
 **CODEOWNERS é válido e aponta para o dono.** Até a etapa 066 o arquivo listava 28 entradas `@nexus/...` para
 times que não existem (o repo é de conta pessoal, não de organização) e o GitHub não atribuía revisor
@@ -56,23 +62,23 @@ Outros fatos do perímetro:
 
 ## Workflows (`.github/workflows/`) — **15 arquivos**
 
-| Workflow                | Quando                                                   | O que faz                                                                   |
-| ----------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `ci.yml` (**Nexus CI**) | push em `main`, PR, `workflow_dispatch`                  | os 13 jobs abaixo                                                           |
-| `guards.yml` (**Guards**)| PR e push em `main` que toque `src/`, `supabase/functions/`, `scripts/` ou workflows | ratchets (lint, typecheck, implicit-any, a11y, math-random), bundle sem `service_role`, matriz edge × tabela, manifesto de edges em dia |
-| `automation-local.yml`  | PR                                                       | contrato da automação local (job `Contratos da automação local`) |
-| `dependency-review.yml` (**Dependency Review**) | PR                                            | barra dependência **nova** com vulnerabilidade alta/crítica; dívida antiga não trava PR     |
-| `codeql.yml` (**CodeQL**) | push e PR                                              | análise de código CodeQL                                                          |
-| `contexto.yml`          | push em `main` que toque código, banco, `scripts/` ou docs/contexto | regera `docs/contexto/{codigo,supabase,regras}/` das três fontes de verdade |
-| `edge-deploy.yml` (**Edge Deploy**) | push em `main` tocando `supabase/functions/`, ou dispatch | deploy de todas as edges via Supabase CLI                              |
-| `edge-prune.yml` (**Edge Prune**)   | `workflow_dispatch` (manual de propósito)          | confirma que a edge sumiu do repo **e** responde 404 no projeto antes de podar |
-| `gen-types.yml` (**Gerar tipos do Supabase**) | `workflow_dispatch`                            | regera `src/integrations/supabase/types.ts` a partir do banco               |
-| `migrations-deploy.yml` (**Migrations Deploy**) | `workflow_dispatch` com confirmação explícita | mostra as migrations pendentes e roda o `db push`                       |
-| `schema-probe.yml` (**Schema Probe**) | `workflow_dispatch` com SQL somente leitura             | consulta a Management API (default: confere se as RPCs existem)             |
-| `inventario-estado-semanal.yml` | seg 10:23 UTC e dispatch                        | regera inventário de estado (banco, edges) a partir do banco oficial         |
-| `sync-vulnerabilities.yml` | diário 05:17 UTC e dispatch                        | leva os alertas do Dependabot para `/security/vulnerabilities`              |
-| `anti-stale-dependabot.yml` | sex 06:42 UTC e dispatch                           | rebase das PRs do Dependabot com base atrasada                              |
-| `release-drafter.yml` (**release-drafter**) | push                                   | rascunho de release a partir dos títulos de PR                                |
+| Workflow                                        | Quando                                                                               | O que faz                                                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml` (**Nexus CI**)                         | push em `main`, PR, `workflow_dispatch`                                              | os 13 jobs abaixo                                                                                                                       |
+| `guards.yml` (**Guards**)                       | PR e push em `main` que toque `src/`, `supabase/functions/`, `scripts/` ou workflows | ratchets (lint, typecheck, implicit-any, a11y, math-random), bundle sem `service_role`, matriz edge × tabela, manifesto de edges em dia |
+| `automation-local.yml`                          | PR                                                                                   | contrato da automação local (job `Contratos da automação local`)                                                                        |
+| `dependency-review.yml` (**Dependency Review**) | PR                                                                                   | barra dependência **nova** com vulnerabilidade alta/crítica; dívida antiga não trava PR                                                 |
+| `codeql.yml` (**CodeQL**)                       | push e PR                                                                            | análise de código CodeQL                                                                                                                |
+| `contexto.yml`                                  | push em `main` que toque código, banco, `scripts/` ou docs/contexto                  | regera `docs/contexto/{codigo,supabase,regras}/` das três fontes de verdade                                                             |
+| `edge-deploy.yml` (**Edge Deploy**)             | push em `main` tocando `supabase/functions/`, ou dispatch                            | deploy de todas as edges via Supabase CLI                                                                                               |
+| `edge-prune.yml` (**Edge Prune**)               | `workflow_dispatch` (manual de propósito)                                            | confirma que a edge sumiu do repo **e** responde 404 no projeto antes de podar                                                          |
+| `gen-types.yml` (**Gerar tipos do Supabase**)   | `workflow_dispatch`                                                                  | regera `src/integrations/supabase/types.ts` a partir do banco                                                                           |
+| `migrations-deploy.yml` (**Migrations Deploy**) | `workflow_dispatch` com confirmação explícita                                        | mostra as migrations pendentes e roda o `db push`                                                                                       |
+| `schema-probe.yml` (**Schema Probe**)           | `workflow_dispatch` com SQL somente leitura                                          | consulta a Management API (default: confere se as RPCs existem)                                                                         |
+| `inventario-estado-semanal.yml`                 | seg 10:23 UTC e dispatch                                                             | regera inventário de estado (banco, edges) a partir do banco oficial                                                                    |
+| `sync-vulnerabilities.yml`                      | diário 05:17 UTC e dispatch                                                          | leva os alertas do Dependabot para `/security/vulnerabilities`                                                                          |
+| `anti-stale-dependabot.yml`                     | sex 06:42 UTC e dispatch                                                             | rebase das PRs do Dependabot com base atrasada                                                                                          |
+| `release-drafter.yml` (**release-drafter**)     | push                                                                                 | rascunho de release a partir dos títulos de PR                                                                                          |
 
 Jobs do `ci.yml` (**13**), na ordem de dependência:
 

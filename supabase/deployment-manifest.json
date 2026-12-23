@@ -275,8 +275,8 @@
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
-      "bytes": 12466,
-      "sha256": "9ec07e7af503071b1e804fef3b6bd41324990c4b6d2f83ace757babe0e52eec5"
+      "bytes": 14764,
+      "sha256": "12cfab5f7f9cb2d29705f1ad7b47c18c469009da11ca89e899b5d9e4452fc834"
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
@@ -580,8 +580,8 @@
     },
     {
       "path": "supabase/functions/slack-alert-dispatcher/index.ts",
-      "bytes": 8340,
-      "sha256": "a1ca766ade7e17cb3c1573e10f02346407dc54a41f0594927a55cde130d1babb"
+      "bytes": 9778,
+      "sha256": "fd55f225098332b3701ba370e3035ecaba40740e2692f95fc648e5c2429118d4"
     },
     {
       "path": "supabase/functions/slack-dlq-discard/index.ts",
@@ -1201,7 +1201,7 @@
       "name": "cron-executor",
       "entrypoint": "supabase/functions/cron-executor/index.ts",
       "verify_jwt": false,
-      "source_sha256": "2b0d604dcaaf04337c7e6ca7ec58789f379d2939f0b8173d952135bd15575a15",
+      "source_sha256": "db7890d9c29f794467cb5a58c7068f7d1d767471ab16c9edf4d3fef5f41cc349",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2414,7 +2414,7 @@
       "name": "slack-alert-dispatcher",
       "entrypoint": "supabase/functions/slack-alert-dispatcher/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a1b5e49ae63ef84e9a11f08595cd8eafb8ee29262c785da691349793f2c0e33b",
+      "source_sha256": "e58c37d21ab7a9413613d460be37fadfb22ee792cf19fbdc7941b7eaf7dbc42c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2977,5 +2977,5 @@
       ]
     }
   ],
-  "manifest_sha256": "818c1d1cb408267016e691947a95921d43df77759776f0ea113bddb81d847061"
+  "manifest_sha256": "ba6fa3ddb27d08643aecbdd68b79cbbaf789d4996afb9e400d44209c70f1f38b"
 }
