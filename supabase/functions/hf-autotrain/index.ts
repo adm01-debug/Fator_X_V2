@@ -21,6 +21,22 @@ function hfJsonResponse(req: Request, data: unknown, status = 200) {
   });
 }
 
+/** Linha de `agent_traces` usada para montar datasets (JSON livre do registro). */
+type TracesLlmCall = {
+  input?: { user_message?: string } | null;
+  output?: { content?: string } | null;
+  metadata?: { auto_category?: string } | null;
+};
+
+/** Item de `GET https://huggingface.co/api/models`. */
+type HfModel = {
+  id: string;
+  private?: boolean;
+  downloads?: number;
+  lastModified?: string;
+  tags?: string[];
+};
+
 // ═══ Zod Schemas ═══
 const ActionSchema = z.object({
   action: z.enum([
@@ -135,15 +151,11 @@ serveComTelemetria('hf-autotrain', async (req) => {
         .order('created_at', { ascending: false })
         .limit(maxSamples);
       if (error) throw new Error(error.message);
-      // deno-lint-ignore no-explicit-any
-      const dataset = (traces || [])
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        .filter((t: any) => t.input?.user_message && t.output?.content)
-        // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        .map((t: any) => ({
-          instruction: String(t.input.user_message || ''),
-          output: String(t.output.content || ''),
+      const dataset = ((traces || []) as TracesLlmCall[])
+        .filter((t) => Boolean(t.input?.user_message) && Boolean(t.output?.content))
+        .map((t) => ({
+          instruction: String(t.input?.user_message || ''),
+          output: String(t.output?.content || ''),
           input: '',
         }));
       return hfJsonResponse(req, {
@@ -159,7 +171,6 @@ serveComTelemetria('hf-autotrain', async (req) => {
       if (!agent_id) return hfJsonResponse(req, { error: 'agent_id required' }, 400);
       const taskType = dataset_config?.task_type || 'text-generation';
       const maxSamples = dataset_config?.max_samples || 500;
-      // deno-lint-ignore no-explicit-any
       let dataset: Array<Record<string, string>> = [];
       if (taskType === 'text-generation') {
         const { data: traces } = await supabase
@@ -170,14 +181,10 @@ serveComTelemetria('hf-autotrain', async (req) => {
           .eq('level', 'info')
           .order('created_at', { ascending: false })
           .limit(maxSamples);
-        // deno-lint-ignore no-explicit-any
-        dataset = (traces || [])
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          .filter((t: any) => t.input?.user_message && t.output?.content)
-          // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          .map((t: any) => ({
-            text: `<s>[INST] ${t.input.user_message} [/INST] ${t.output.content}</s>`,
+        dataset = ((traces || []) as TracesLlmCall[])
+          .filter((t) => Boolean(t.input?.user_message) && Boolean(t.output?.content))
+          .map((t) => ({
+            text: `<s>[INST] ${t.input?.user_message} [/INST] ${t.output?.content}</s>`,
           }));
       } else if (taskType === 'text-classification') {
         const { data: traces } = await supabase
@@ -187,13 +194,12 @@ serveComTelemetria('hf-autotrain', async (req) => {
           .not('metadata->auto_category', 'is', null)
           .order('created_at', { ascending: false })
           .limit(maxSamples);
-        // deno-lint-ignore no-explicit-any
-        dataset = (traces || [])
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          .filter((t: any) => t.input?.user_message && t.metadata?.auto_category)
-          // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          .map((t: any) => ({ text: t.input.user_message, label: t.metadata.auto_category }));
+        dataset = ((traces || []) as TracesLlmCall[])
+          .filter((t) => Boolean(t.input?.user_message) && Boolean(t.metadata?.auto_category))
+          .map((t) => ({
+            text: String(t.input?.user_message),
+            label: String(t.metadata?.auto_category),
+          }));
       }
       const issues: string[] = [];
       if (dataset.length < 50)
@@ -230,9 +236,7 @@ serveComTelemetria('hf-autotrain', async (req) => {
         body: JSON.stringify({ name: repoName, type: 'model', private: true }),
       });
       if (wsId) {
-        // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        await (supabase as any).from('agent_traces').insert({
+        await supabase.from('agent_traces').insert({
           agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
           user_id: user.id,
           event: 'finetune_started',
@@ -284,11 +288,9 @@ serveComTelemetria('hf-autotrain', async (req) => {
       const models = await modelsResp.json();
       return hfJsonResponse(req, {
         hf_username: hfUsername,
-        // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        models: ((models as any[]) || []).map((m: Record<string, unknown>) => ({
+        models: ((models as HfModel[] | null) || []).map((m) => ({
           id: m.id,
-          name: (m.id as string)?.split('/')?.pop(),
+          name: m.id?.split('/')?.pop(),
           private: m.private,
           downloads: m.downloads,
           updated: m.lastModified,
