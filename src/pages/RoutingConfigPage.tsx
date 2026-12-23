@@ -11,14 +11,11 @@ import {
   PowerOff,
   Trash2,
   Loader2,
+  Building2,
   MessageCircle,
   Mail,
   Globe,
   Zap,
-<<<<<<< HEAD
-  Building2,
-=======
->>>>>>> origin/main
   CheckCircle2,
   XCircle,
   AlertCircle,
@@ -43,6 +40,7 @@ import { handleKeyboardClick } from '@/lib/a11y';
 
 // lucide-react 1.x removeu os ícones de marca; usa um genérico de mensagem.
 const SOURCE_ICONS: Record<string, typeof Building2> = {
+  bitrix24: Building2,
   whatsapp: MessageCircle,
   gmail: Mail,
   slack: MessageCircle,

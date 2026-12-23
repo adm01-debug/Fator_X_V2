@@ -1,16 +1,10 @@
 /**
  * CRM Service — Núcleo de Sales Automation (Fase 1).
  *
-<<<<<<< HEAD
- * Modelo canônico próprio (crm_*) alimentado pelas automações de CRM
- * `external_ref`. Todo acesso passa por `fromTable()` (banco de dados externo),
- * respeitando a fronteira dual-client travada em architecture-dual-client.test.ts.
-=======
  * Modelo canônico próprio (crm_*), dono do dado: `external_ref` é só o
  * vínculo histórico com registros que vieram de fora (ex.: Bitrix24). Todo
  * acesso passa por `fromTable()` (banco de dados externo), respeitando a
  * fronteira dual-client travada em architecture-dual-client.test.ts.
->>>>>>> origin/main
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -632,6 +626,33 @@ export function formatCurrency(value: number, currency = 'BRL'): string {
     currency,
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+/**
+ * Dispara a reconciliação com o Bitrix24.
+ *
+ * O webhook entrega apenas o ID da entidade, criando registros "casca"
+ * (`enrichment_json.sync_state = 'pending'`). Esta chamada hidrata esses
+ * registros e executa a carga inicial. É idempotente por
+ * (workspace_id, external_ref), então reexecutar é seguro.
+ */
+export async function syncFromBitrix24(
+  entities: Array<'deal' | 'contact' | 'company' | 'lead'> = ['company', 'contact', 'deal'],
+): Promise<Record<string, { inserted: number; updated: number; failed: number }>> {
+  const wsId = await getWorkspaceId();
+  const { data, error } = await supabaseExternal.functions.invoke('crm-bitrix-sync', {
+    body: { workspace_id: wsId, entities },
+  });
+  if (error) {
+    logger.error('crm-bitrix-sync falhou', error);
+    throw error;
+  }
+  const summary = (
+    data as {
+      summary?: Record<string, { inserted: number; updated: number; failed: number }>;
+    } | null
+  )?.summary;
+  return summary ?? {};
 }
 
 export interface EnrichOutcome {
