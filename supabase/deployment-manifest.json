@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "e54e2e883f527ca89a89fc77fb41b64292c4e69819a9c420ab31b49a2cc1cef6"
+    "sha256": "76cf2f390a53f56cd7b452848ffead1a94663bf30955921c9cb710f1df02b278"
   },
   "summary": {
-    "function_count": 91,
-    "source_file_count": 142,
-    "verify_jwt_true": 79,
-    "verify_jwt_false": 12
+    "function_count": 87,
+    "source_file_count": 137,
+    "verify_jwt_true": 76,
+    "verify_jwt_false": 11
   },
   "source_files": [
     {
@@ -62,11 +62,6 @@
       "path": "supabase/functions/_shared/cors.ts",
       "bytes": 11383,
       "sha256": "e6b77a519e3cf1adcfe698ec5b5182878d168dce66936da1829fc2aa47ddaeb3"
-    },
-    {
-      "path": "supabase/functions/_shared/crmNormalize.ts",
-      "bytes": 7987,
-      "sha256": "ca821fc36a78996b7e50126a9ce997517bf68ef2bfb798967995893fa33abf43"
     },
     {
       "path": "supabase/functions/_shared/edgeTelemetry.ts",
@@ -225,23 +220,8 @@
     },
     {
       "path": "supabase/functions/automation-pipeline/index.ts",
-      "bytes": 5049,
-      "sha256": "1a8a75658eb902e90e4072937cfaed0f62da89b654524a3d6d7a6b7ed11ad492"
-    },
-    {
-      "path": "supabase/functions/bitrix24-api/index.ts",
-      "bytes": 3175,
-      "sha256": "37c1d6c58220673f658516857aadd929ed4241e8ca0e9f395e493fdc624aa22a"
-    },
-    {
-      "path": "supabase/functions/bitrix24-oauth/index.ts",
-      "bytes": 10295,
-      "sha256": "cb719be2b2bef771d9a682fc6e609d732c4483acfcd26404591ebb703eafa006"
-    },
-    {
-      "path": "supabase/functions/bitrix24-webhook/index.ts",
-      "bytes": 15874,
-      "sha256": "240dcb72d049afc3f2f7b286f82180409a17313defa994927977ba0696138ef8"
+      "bytes": 4846,
+      "sha256": "2dd2bb0c5f84eecbcf0cfe707135e0776a417df107ce7777f78dbf431d2ccdd7"
     },
     {
       "path": "supabase/functions/browser-agent-run/index.ts",
@@ -279,11 +259,6 @@
       "sha256": "b25692ebb2eca614a2b0dfdd5d3d3c7ee64a70f7962a45f4974684be9e75cf04"
     },
     {
-      "path": "supabase/functions/crm-bitrix-sync/index.ts",
-      "bytes": 7295,
-      "sha256": "a27d03e9d9aef3155ca3880f9f74f1887eeb696f49191aeacb9eeef88df75048"
-    },
-    {
       "path": "supabase/functions/crm-cadence-runner/index.ts",
       "bytes": 19053,
       "sha256": "6726b17c386bef49c2c2db1d5a9219045c9d33306817a88dad79b6c09162fddc"
@@ -295,8 +270,8 @@
     },
     {
       "path": "supabase/functions/crm-event-dispatch/index.ts",
-      "bytes": 9736,
-      "sha256": "4b57f8e9824b0cea0a92a2582771aa2f1400d55d7f49cf8ed9c221f44b1fd814"
+      "bytes": 9722,
+      "sha256": "6ef5607d214682c25a1c71453efce05ddfec9121a17547ea14e98bb1da62d706"
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -884,7 +859,7 @@
       "name": "automation-pipeline",
       "entrypoint": "supabase/functions/automation-pipeline/index.ts",
       "verify_jwt": true,
-      "source_sha256": "74332a7fcf40db2f6a1fddc1ac533309b536f5b4b14eaf72eee8316142d13b9c",
+      "source_sha256": "ca372aaf7c0e6dad9f1586174a9546625e3b4825bf6b07df02bbfd62b293cff9",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1137,7 +1112,7 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
-      "source_sha256": "3b2e0a2a221500677101a477b9534d8649c6bbaeb2eb9727b284d70610cf3c06",
+      "source_sha256": "60f8c4df4c9e8c6aab64f010933ec75054cd9ac49c353c56a3b5b2077721bd63",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2971,5 +2946,5 @@
       ]
     }
   ],
-  "manifest_sha256": "2599a2673a491d74b864c8175c522d1bbfc24ee8483ea2c13a9302a570cc663d"
+  "manifest_sha256": "9b8c02c387082f6085f86f13200c4b64ffafe79dea43a454f2409c7fc76ea1b2"
 }
