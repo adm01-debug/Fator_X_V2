@@ -47,6 +47,16 @@ const KNOWN_ABSENT: Record<string, string> = {
   // da Management API — regenerar os tipos e apagar esta linha.
   edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
   reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
+  // Carteira de créditos de IA. As funções nascem em
+  // 20261215234500_ia_creditos_carteira.sql, que está na PR #607 (fold) e ainda
+  // não foi aplicada em produção. Saem daqui quando a #607 subir e os tipos
+  // forem regenerados.
+  ia_credito_portao: 'migration 20261215234500 está na PR #607, não aplicada',
+  ia_creditos_consumir: 'migration 20261215234500 está na PR #607, não aplicada',
+  // Já existe em produção (migration 20261202200000, `is_platform_admin(uuid)`).
+  // Falta só a entrada em `types.ts` — exige o token da Management API para
+  // regenerar; apagar esta linha junto com a regeneração.
+  is_platform_admin: 'existe em produção desde 20261202200000; falta regenerar types.ts',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
