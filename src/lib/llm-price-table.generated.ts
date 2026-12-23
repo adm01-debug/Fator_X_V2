@@ -32,4 +32,11 @@ export const LLM_PRICE_PER_1M: Record<string, [number, number]> = {
   "gpt-4o": [5, 15],
   "gpt-4o-mini": [0.15, 0.6],
   "llama-4": [0.2, 0.8],
+  "anthropic/claude-3.7-sonnet": [3, 15],
+  "claude-haiku-4-5-20251001": [0.8, 4],
+  "claude-sonnet-4-6": [3, 15],
+  "claude-opus-4-6": [15, 75],
+  "Qwen/Qwen3-30B-A3B": [0.03, 0.12],
+  "openai/gpt-5.2": [1.75, 14],
+  "google/gemini-3.1-pro-preview": [1.25, 5],
 };

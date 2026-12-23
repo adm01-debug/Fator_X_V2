@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,10 +8,19 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Settings2, Layers, Cpu, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  loadIngestionConfig,
+  saveIngestionConfig,
+  type IngestionConfig,
+} from '@/lib/ingestionConfig';
+import { toast } from 'sonner';
 
 export function IngestionConfigPanel() {
-  const [chunkSize, setChunkSize] = useState(1000);
-  const [overlap, setOverlap] = useState(200);
+  const [config, setConfig] = useState<IngestionConfig>(() => loadIngestionConfig());
+
+  useEffect(() => {
+    saveIngestionConfig(config);
+  }, [config]);
 
   return (
     <Card className="p-6 bg-card/30 border-border/40 space-y-8">
@@ -24,7 +34,20 @@ export function IngestionConfigPanel() {
             <p className="text-meta text-muted-foreground">Configure os parâmetros de ingestão neural</p>
           </div>
         </div>
-        <Badge variant="outline" className="text-meta border-primary/20 text-primary">v2.4 (Active)</Badge>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-meta"
+            onClick={() => {
+              saveIngestionConfig(config);
+              toast.success('Parâmetros de ingestão salvos para os próximos documentos.');
+            }}
+          >
+            Salvar e usar
+          </Button>
+          <Badge variant="outline" className="text-meta border-primary/20 text-primary">v2.4 (Active)</Badge>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -38,7 +61,7 @@ export function IngestionConfigPanel() {
           <div className="space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">Chunk Size: {chunkSize}</Label>
+                <Label className="text-meta font-bold uppercase tracking-tight">Chunk Size: {config.chunkSize}</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger><Info className="h-3 w-3 text-muted-foreground" /></TooltipTrigger>
@@ -47,8 +70,8 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider 
-                value={[chunkSize]} 
-                onValueChange={(v) => setChunkSize(v[0])} 
+                value={[config.chunkSize]}
+                onValueChange={(v) => setConfig({ ...config, chunkSize: v[0] })}
                 max={4000} 
                 min={100} 
                 step={100} 
@@ -58,7 +81,7 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">Overlap: {overlap}</Label>
+                <Label className="text-meta font-bold uppercase tracking-tight">Overlap: {config.chunkOverlap}</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger><Info className="h-3 w-3 text-muted-foreground" /></TooltipTrigger>
@@ -67,8 +90,8 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider 
-                value={[overlap]} 
-                onValueChange={(v) => setOverlap(v[0])} 
+                value={[config.chunkOverlap]}
+                onValueChange={(v) => setConfig({ ...config, chunkOverlap: v[0] })}
                 max={500} 
                 min={0} 
                 step={10} 

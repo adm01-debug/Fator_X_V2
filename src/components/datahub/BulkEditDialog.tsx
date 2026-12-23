@@ -21,6 +21,7 @@ import { Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import type { ColumnDef } from '@/config/datahub-columns';
+import { isDatahubWriteLocked } from '@/config/datahub-write-lock';
 
 interface BulkEditDialogProps {
   open: boolean;
@@ -58,7 +59,7 @@ export function BulkEditDialog({
 
   const editableColumns = columns.filter(
     (c) => !NON_EDITABLE.has(c.key) && c.format !== 'sensitive',
-  );
+  ).filter(() => !isDatahubWriteLocked(entityId));
 
   const selectedCol = editableColumns.find((c) => c.key === field);
 

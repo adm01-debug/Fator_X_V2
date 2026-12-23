@@ -1,5 +1,5 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   callLovable,
@@ -320,6 +320,66 @@ async function checkWorkspaceGuardrailPolicies(
   }
 }
 
+// ═══ Carteira de créditos de IA por colaborador ═══
+// Item 1 da TAREFA do coordenador (14/12 20:48). Regras R1-R9 do dono: cada
+// colaborador tem saldo mensal em tokens; o que sobra acumula; venda dá crédito
+// para closer e SDR; quando o crédito acaba o sistema continua funcionando sem IA.
+// A migration `20261215234500_ia_creditos_carteira.sql` é a dona da regra —
+// aqui só se pergunta. Sem vínculo com o DP ou com a carteira desligada, a IA
+// segue liberada; erro na conferência bloqueia (não gastamos o que não sabemos
+// se existe).
+type CarteiraCredito = {
+  aplicavel: boolean;
+  autorizado: boolean;
+  motivo?: string;
+  saldo_tokens?: number;
+  renovacao_em?: string;
+};
+
+type SupabaseComRpc = {
+  rpc: (
+    fn: string,
+    args?: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+};
+
+async function checkCarteiraCredito(
+  supabase: SupabaseComRpc,
+  userId: string | undefined,
+): Promise<{ allowed: boolean; reason?: string; carteira?: CarteiraCredito }> {
+  if (!userId) return { allowed: true };
+  try {
+    const { data, error } = await supabase.rpc('ia_credito_portao', { p_user_id: userId });
+    if (error) {
+      // Enquanto a migration da carteira não estiver aplicada, a função não
+      // existe (PGRST202). Isso não pode cortar a IA de todo mundo: nesse caso
+      // tratamos como "carteira ausente" e seguimos. Qualquer outro erro é
+      // bloqueio — não gastamos o que não conseguimos conferir.
+      const ausente =
+        error.code === 'PGRST202' ||
+        /could not find the function|does not exist/i.test(error.message ?? '');
+      if (ausente) {
+        console.log('Carteira de créditos ainda não instalada; seguindo sem carteira.');
+        return { allowed: true };
+      }
+      console.error('Carteira de créditos indisponível:', error.message);
+      return { allowed: false, reason: 'carteira_indisponivel' };
+    }
+    const carteira = (data ?? {}) as CarteiraCredito;
+    if (carteira.autorizado === false) {
+      return {
+        allowed: false,
+        reason: carteira.motivo ?? 'sem_credito',
+        carteira,
+      };
+    }
+    return { allowed: true, carteira };
+  } catch (e: unknown) {
+    console.error('Carteira de créditos falhou:', e instanceof Error ? e.message : e);
+    return { allowed: false, reason: 'carteira_indisponivel' };
+  }
+}
+
 // ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -392,6 +452,29 @@ async function checkBudget(
   return { allowed: true };
 }
 
+// ═══ Versao do agente (metrica por versao) ═══
+/**
+ * Le `agents.version` para gravar em `agent_traces.metadata.version`. Falha
+ * aqui nao pode derrubar a chamada do modelo: devolve `null` e a trace segue
+ * sem versao (o canary mostra essas execucoes separadas).
+ */
+async function agentVersionOf(
+  supabase: SupabaseClient,
+  agentId: string | undefined,
+): Promise<number | null> {
+  if (!agentId) return null;
+  try {
+    const { data } = await supabase
+      .from('agents')
+      .select('version')
+      .eq('id', agentId)
+      .maybeSingle();
+    return typeof data?.version === 'number' ? data.version : null;
+  } catch {
+    return null;
+  }
+}
+
 // ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -415,6 +498,13 @@ export async function recordTrace(
     event: string;
     level: string;
     caller?: string;
+    /**
+     * Versao do prompt do agente no momento da chamada. Sem isso a trace fica
+     * sem como separar metricas por versao e o canary (`canaryService`) nao
+     * consegue comparar estavel x candidata — todas as execucoes caiam no mesmo
+     * balde. Resolvida em `agentVersionOf`.
+     */
+    agentVersion?: number | null;
   },
 ) {
   const caller = p.caller || 'external';
@@ -437,6 +527,7 @@ export async function recordTrace(
         completion_tokens: p.completionTokens,
         guardrails: p.guardrailsTriggered,
         caller,
+        version: p.agentVersion ?? null,
       },
     });
 
@@ -525,6 +616,8 @@ export async function recordUsage(
     costUsd: number | null;
     latencyMs: number;
     caller?: string;
+    /** trace_id da requisição: torna o consumo da carteira idempotente. */
+    requestId?: string;
   },
 ) {
   const caller = p.caller || 'external';
@@ -540,6 +633,25 @@ export async function recordUsage(
         metadata: { model: p.model, provider: p.provider, latency_ms: p.latencyMs, caller },
       });
       if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
+    }
+
+    // 3b. Carteira de créditos do colaborador (saldo pessoal em tokens).
+    // `p_referencia` = trace_id da requisição: repetir a mesma requisição não
+    // cobra duas vezes. Se a migration ainda não estiver aplicada (PGRST202),
+    // não há carteira e nada é cobrado.
+    if (p.userId && p.totalTokens > 0) {
+      const { error: credErr } = await supabase.rpc('ia_creditos_consumir', {
+        p_user_id: p.userId,
+        p_tokens: p.totalTokens,
+        p_referencia: `llm:${p.requestId ?? crypto.randomUUID()}`,
+        p_sistema_origem: 'fator_x',
+        p_funcao: caller,
+        p_agente_id: p.agentId || null,
+        p_modelo: p.model,
+        p_custo_usd: p.costUsd,
+      });
+      if (credErr && credErr.code !== 'PGRST202')
+        console.error('Carteira de créditos (consumo) falhou:', credErr.message);
     }
 
     // 4. Daily aggregate
@@ -799,7 +911,7 @@ async function callWithFallback(
 }
 
 // ═══ Main Handler ═══
-serve(async (req) => {
+serveComTelemetria('llm-gateway', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   // ═══ OTel root trace (Sprint 26) — accepts client `traceparent` for cross-tier correlation
@@ -862,6 +974,10 @@ serve(async (req) => {
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
+
+    // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
+    // request, para o canary separar metricas por versao.
+    const agentVersion = await agentVersionOf(supabase, agent_id);
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
@@ -942,6 +1058,7 @@ serve(async (req) => {
         event: 'injection_block_ml',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -977,6 +1094,7 @@ serve(async (req) => {
         event: 'injection_block',
         level: 'critical',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({
@@ -1034,6 +1152,7 @@ serve(async (req) => {
                 event: 'toxicity_block',
                 level: 'warning',
                 caller,
+                agentVersion,
               });
               return new Response(
                 JSON.stringify({
@@ -1205,6 +1324,7 @@ serve(async (req) => {
         event: 'guardrail_block',
         level: 'warning',
         caller,
+        agentVersion,
       });
       return new Response(
         JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
@@ -1222,6 +1342,20 @@ serve(async (req) => {
     const _budgetWarningHeader: Record<string, string> = budget.warning
       ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
       : {};
+
+    // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
+    // Depois do orçamento do workspace: o saldo é pessoal e acumula entre meses.
+    const carteira = await checkCarteiraCredito(supabase, user.id);
+    if (!carteira.allowed)
+      return new Response(
+        JSON.stringify({
+          error: 'SEM_CREDITO',
+          reason: carteira.reason,
+          saldo_tokens: carteira.carteira?.saldo_tokens ?? 0,
+          renovacao_em: carteira.carteira?.renovacao_em ?? null,
+        }),
+        { status: 402, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      );
 
     // ═══ RESOLVE PROVIDER CHAIN ═══
     const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
@@ -1428,6 +1562,7 @@ serve(async (req) => {
                 event: 'llm_call_stream',
                 level: injection.detected ? 'warning' : 'info',
                 caller,
+                agentVersion,
               });
               recordUsage(supabase, {
                 workspaceId,
@@ -1441,6 +1576,7 @@ serve(async (req) => {
                 costUsd,
                 latencyMs,
                 caller,
+                requestId: trace.traceId,
               });
             } catch (err) {
               console.error(
@@ -1544,6 +1680,7 @@ serve(async (req) => {
       event: 'llm_call',
       level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
       caller,
+      agentVersion,
     });
     recordUsage(supabase, {
       workspaceId,
@@ -1557,6 +1694,7 @@ serve(async (req) => {
       costUsd,
       latencyMs: totalMs,
       caller,
+      requestId: trace.traceId,
     });
 
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
