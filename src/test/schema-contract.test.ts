@@ -37,16 +37,6 @@ const KNOWN_ABSENT: Record<string, string> = {
   // banco local. A ausência é tratada com degradação graciosa no chamador
   // (`list_rls_policies` reporta a conexão como indisponível, sem lançar).
   exec_sql: 'RPC de projeto externo; ausência já tratada com fallback em datahub-query',
-  // Etapa 194: a migration 20261202240000_suspender_e_reativar_fornecedor.sql
-  // está na PR #360 e ainda não foi aplicada em produção (medido: nenhuma das
-  // duas funções existe em pg_proc). Sair daqui quando ela subir.
-  suspend_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
-  // Tabela criada em 20261213120000_telemetria_ferramentas_e_edges.sql e já em
-  // produção (REST responde 200 com function_name/ok/status_code/latency_ms).
-  // Falta só a tipagem em `src/integrations/supabase/types.ts`, que exige o token
-  // da Management API — regenerar os tipos e apagar esta linha.
-  edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
-  reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
