@@ -12,6 +12,7 @@
     "verify_jwt_true": 78,
     "verify_jwt_false": 11
   },
+  "orphan_allowlist": ["bitrix24-api", "bitrix24-oauth", "bitrix24-webhook", "crm-bitrix-sync"],
   "source_files": [
     {
       "path": "supabase/functions/_shared/ai-provider.ts",
@@ -2977,5 +2978,5 @@
       ]
     }
   ],
-  "manifest_sha256": "818c1d1cb408267016e691947a95921d43df77759776f0ea113bddb81d847061"
+  "manifest_sha256": "cd59fe72b0cbce8f9ddcf34f056463b722ece3adb3b89a7d83bc62c3ec841ed2"
 }
