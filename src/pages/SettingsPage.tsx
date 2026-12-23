@@ -29,9 +29,6 @@ import {
 } from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
-import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -480,47 +477,6 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="integrations" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
-                <div className="flex items-center justify-between border-b border-border/40 pb-4">
-                  <div>
-                    <h3 className="text-title-sm font-semibold text-foreground">
-                      Bitrix24 CRM Sync
-                    </h3>
-                    <p className="text-meta text-muted-foreground">
-                      Ponte de dados para automação comercial e gestão de leads
-                    </p>
-                  </div>
-                  <div className="h-8 w-8 rounded bg-nexus-blue/10 flex items-center justify-center border border-nexus-blue/20">
-                    <span className="text-nexus-blue text-meta font-bold italic">B24</span>
-                  </div>
-                </div>
-                <Bitrix24Connect />
-              </div>
-
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
-                <div className="border-b border-border/40 pb-4">
-                  <h3 className="text-title-sm font-semibold text-foreground">
-                    Console de Webhooks Bitrix24
-                  </h3>
-                  <p className="text-meta text-muted-foreground">
-                    Auditoria dos eventos recebidos, status de roteamento e assinatura HMAC
-                  </p>
-                </div>
-                <Bitrix24WebhookPanel />
-              </div>
-
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
-                <div className="border-b border-border/40 pb-4">
-                  <h3 className="text-title-sm font-semibold text-foreground">
-                    Testador de API Bitrix24
-                  </h3>
-                  <p className="text-meta text-muted-foreground">
-                    Dispare chamadas REST autenticadas para validar credenciais e endpoints
-                  </p>
-                </div>
-                <Bitrix24ApiTester />
-              </div>
-
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4 mt-6">
                 <div className="border-b border-border/40 pb-4">
                   <h3 className="text-title-sm font-semibold text-foreground">Slack</h3>
