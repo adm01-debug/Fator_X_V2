@@ -67,11 +67,16 @@ export default defineConfig(({ mode }) => ({
       }),
   ].filter(Boolean),
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      react: path.resolve(__dirname, 'node_modules/react'),
-      'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
-    },
+    alias: [
+      // lucide-react 1.x: o barrel faz `import * as index from './icons/index.mjs'` e
+      // reexporta `icons`, o que anula o tree-shaking e levava vendor-icons a 222 KB
+      // (budget 154 KB). O shim reexporta so os icones usados; o regex e exato para
+      // nao capturar o subpath `lucide-react/icons/<arquivo>` que o shim consome.
+      { find: /^lucide-react$/, replacement: path.resolve(__dirname, './scripts/shims/lucide.ts') },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+      { find: 'react', replacement: path.resolve(__dirname, 'node_modules/react') },
+      { find: 'react-dom', replacement: path.resolve(__dirname, 'node_modules/react-dom') },
+    ],
     dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
   },
   build: {

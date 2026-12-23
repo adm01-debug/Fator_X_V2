@@ -13,9 +13,9 @@ import {
   Loader2,
   MessageCircle,
   Mail,
-  Slack as SlackIcon,
   Globe,
   Zap,
+  Building2,
   CheckCircle2,
   XCircle,
   AlertCircle,
@@ -38,10 +38,11 @@ import { listAgents } from '@/lib/agentService';
 import { RoutingEventsMonitor } from '@/components/routing/RoutingEventsMonitor';
 import { handleKeyboardClick } from '@/lib/a11y';
 
-const SOURCE_ICONS: Record<string, typeof MessageCircle> = {
+// lucide-react 1.x removeu os ícones de marca; usa um genérico de mensagem.
+const SOURCE_ICONS: Record<string, typeof Building2> = {
   whatsapp: MessageCircle,
   gmail: Mail,
-  slack: SlackIcon,
+  slack: MessageCircle,
   crm: Zap,
   email: Mail,
   api: Globe,
