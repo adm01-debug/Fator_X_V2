@@ -32,6 +32,12 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { requireEnv } from '../_shared/mod.ts';
+import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+} from '../_shared/mod.ts';
 import { z } from '../_shared/mod.ts';
 
 const CrmEventSchema = z.object({
@@ -71,6 +77,9 @@ function json(body: unknown, status: number, req: Request): Response {
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, req);
+
+  const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
   const startTime = Date.now();
   const traceId = generateTraceId();

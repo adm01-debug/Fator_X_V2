@@ -79,12 +79,17 @@ export interface CrmEventRow {
   processed_at: string | null;
 }
 
+export type CrmEventDispatchResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
 /**
  * Despacha um evento do CRM nativo para a edge `crm-event-dispatch`.
  * Nunca lança: a gravação do registro de negócio é mais importante que a
- * automação que reage a ele.
+ * automação que reage a ele. A falha volta no retorno para que o chamador
+ * possa reemitir ou avisar a UI — não vira sucesso silencioso.
  */
-export async function emitCrmEvent(input: CrmEventInput): Promise<void> {
+export async function emitCrmEvent(input: CrmEventInput): Promise<CrmEventDispatchResult> {
   try {
     const workspace_id = await getWorkspaceId();
     const { error } = await supabaseExternal.functions.invoke('crm-event-dispatch', {
@@ -92,12 +97,13 @@ export async function emitCrmEvent(input: CrmEventInput): Promise<void> {
     });
     if (error) {
       logger.warn('emitCrmEvent failed', { error: error.message, event: input.event_type });
+      return { ok: false, error: error.message };
     }
+    return { ok: true };
   } catch (err) {
-    logger.warn('emitCrmEvent threw', {
-      error: err instanceof Error ? err.message : String(err),
-      event: input.event_type,
-    });
+    const message = err instanceof Error ? err.message : String(err);
+    logger.warn('emitCrmEvent threw', { error: message, event: input.event_type });
+    return { ok: false, error: message };
   }
 }
 
