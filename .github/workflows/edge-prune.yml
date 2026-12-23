@@ -1,9 +1,12 @@
 # docs:
 #   gatilho: manual via workflow_dispatch (sem gatilho automatico de proposito).
-#   prova: cada nome informado esta ausente de supabase/functions/ no repositorio,
+#   prova: cada nome informado esta ausente de supabase/functions/ na main remota,
 #          nao aparece em "supabase functions list" do projeto remoto e responde 404
 #          no gateway de producao.
-#   falha: aborta ANTES de remover quando o nome existe no repositorio.
+#   falha: aborta ANTES de remover quando o nome existe na main remota.
+#   nota: o guard le a main remota, nao a copia local. workflow_dispatch rodado em
+#         outra branch usa o snapshot daquela branch; em 23/12/2026 isso apagou 4
+#         funcoes de producao que a main ainda tinha (run 51367882020).
 #   avisa: resumo do run no GitHub Actions.
 
 name: Edge Prune
@@ -49,19 +52,29 @@ jobs:
             exit 1
           fi
 
-      - name: Abortar se algum nome ainda existe no repositorio
+      - name: Abortar se algum nome ainda existe na main
         shell: bash
         env:
           FUNCS: ${{ inputs.functions }}
         run: |
           set -euo pipefail
+          # Ler a main REMOTA, nao a copia local: workflow_dispatch em outra branch
+          # usa o snapshot daquela branch, e foi assim que producao foi apagada em
+          # 23/12/2026 (run 51367882020) com funcoes que a main ainda tinha.
+          git fetch --no-tags --depth=1 origin main
+          git ls-tree -d --name-only origin/main:supabase/functions > /tmp/main-funcs.txt
+          if [ ! -s /tmp/main-funcs.txt ]; then
+            echo "::error::nao foi possivel listar supabase/functions da main remota."
+            exit 1
+          fi
           for fn in ${FUNCS}; do
-            if [ -d "supabase/functions/${fn}" ]; then
-              echo "::error::${fn} existe em supabase/functions/ - remover o diretorio do repositorio primeiro."
+            if grep -Fxq "${fn}" /tmp/main-funcs.txt; then
+              echo "::error::${fn} existe em supabase/functions/ da main - remover o diretorio na main primeiro."
               exit 1
             fi
-            echo "ok: ${fn} e orfa no repositorio"
+            echo "ok: ${fn} e orfa na main"
           done
+          echo "funcoes lidas da main: $(wc -l < /tmp/main-funcs.txt)"
 
       - name: Remover no projeto remoto
         shell: bash
