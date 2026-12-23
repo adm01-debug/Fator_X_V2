@@ -48,6 +48,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/use-debounce';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { datahubWriteLockMessage } from '@/config/datahub-write-lock';
 
 const ENTITY_ICONS: Record<string, React.ElementType> = {
   cliente: Users,
@@ -292,6 +293,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             size="sm"
             className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground"
             onClick={() => setCreateOpen(true)}
+            title={datahubWriteLockMessage(entityId) || undefined}
           >
             <Plus className="h-3.5 w-3.5" /> Novo {mapping?.name}
           </Button>
@@ -302,6 +304,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 variant="default"
                 className="gap-1.5 text-meta"
                 onClick={() => setBulkEditOpen(true)}
+                title={datahubWriteLockMessage(entityId) || undefined}
               >
                 <Pencil className="h-3.5 w-3.5" />
                 Editar {selectedIds.size}
