@@ -99,9 +99,6 @@ interface HealthItem {
   [key: string]: unknown;
 }
 
-<<<<<<< HEAD
-serve(handlerComTelemetria('cerebro-brain', async (req) => {
-=======
 /** Marcadores do BERT-NER em português, para o grafo não guardar 'PER'/'ORG' como tipo. */
 const TYPE_LABELS: Record<string, string> = {
   PER: 'Pessoa',
@@ -240,8 +237,7 @@ async function gravarEntidadesExtraidas(
   return { novas, atualizadas };
 }
 
-serve(async (req) => {
->>>>>>> claude/fix-lote-e-merge-261221-1700
+serve(handlerComTelemetria('cerebro-brain', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   const identifier = getRateLimitIdentifier(req);
