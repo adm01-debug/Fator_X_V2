@@ -72,10 +72,23 @@ function extractTableNames(source: string): string[] {
   return [...matches].map((m) => m[1]);
 }
 
+/**
+ * Início do bloco do schema `public` em `types.ts`. O arquivo traz um bloco por
+ * schema (`graphql_public` primeiro); o gerador emite `public` **depois**, com
+ * a mesma indentação, então `indexOf` pegaria o schema errado — o último é o
+ * público. Aceita 4 espaços (gerador v3+) e 6 (formato antigo).
+ */
+function publicBlockStart(types: string, block: string): number {
+  const re = new RegExp(`^ {4,6}${block}: \\{$`, 'gm');
+  let start = -1;
+  for (const m of types.matchAll(re)) start = m.index ?? start;
+  return start;
+}
+
 /** Extrai as chaves de um bloco de `types.ts` delimitado por dois marcadores. */
 function declaredKeys(startMarker: string, endMarker: string): Set<string> {
   const types = readFileSync('src/integrations/supabase/types.ts', 'utf8');
-  const start = types.indexOf(startMarker);
+  const start = publicBlockStart(types, startMarker.replace(/: \{$/, ''));
   expect(start, `bloco ${startMarker} não encontrado em types.ts`).toBeGreaterThan(-1);
   const end = types.indexOf(endMarker, start);
   expect(end, `fim do bloco ${startMarker} não encontrado`).toBeGreaterThan(start);
@@ -91,10 +104,7 @@ function declaredKeys(startMarker: string, endMarker: string): Set<string> {
 const declaredFunctions = () => declaredKeys('Functions: {', '\n    Enums: {');
 /** Views entram junto: `.from()` aceita view, e a distinção não importa aqui. */
 const declaredRelations = () =>
-  new Set([
-    ...declaredKeys('    Tables: {', '\n    Views: {'),
-    ...declaredKeys('    Views: {', '\n    Functions: {'),
-  ]);
+  new Set([...declaredKeys('Tables: {', '\n    Views: {'), ...declaredKeys('Views: {', '\n    Functions: {')]);
 
 describe('contrato de schema entre código e banco', () => {
   const files = ROOTS.flatMap((root) => walk(root));
