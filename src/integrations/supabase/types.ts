@@ -1039,9 +1039,6 @@ export type Database = {
           output: Json | null
           session_id: string | null
           tokens_used: number | null
-          tool_latency_ms: number | null
-          tool_name: string | null
-          tool_success: boolean | null
           updated_at: string | null
           user_id: string | null
           version: number | null
@@ -1061,9 +1058,6 @@ export type Database = {
           output?: Json | null
           session_id?: string | null
           tokens_used?: number | null
-          tool_latency_ms?: number | null
-          tool_name?: string | null
-          tool_success?: boolean | null
           updated_at?: string | null
           user_id?: string | null
           version?: number | null
@@ -1082,9 +1076,6 @@ export type Database = {
           output?: Json | null
           session_id?: string | null
           tokens_used?: number | null
-          tool_latency_ms?: number | null
-          tool_name?: string | null
-          tool_success?: boolean | null
           updated_at?: string | null
           user_id?: string | null
           version?: number | null
@@ -5633,6 +5624,73 @@ export type Database = {
           },
         ]
       }
+      crm_events: {
+        Row: {
+          actor_id: string | null
+          dedupe_key: string | null
+          entity_id: string | null
+          entity_type: string
+          event_type: string
+          id: string
+          payload: Json
+          processed_at: string | null
+          received_at: string
+          routed_agent_id: string | null
+          routing_error: string | null
+          routing_status: string
+          trace_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          dedupe_key?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          event_type?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          received_at?: string
+          routed_agent_id?: string | null
+          routing_error?: string | null
+          routing_status?: string
+          trace_id?: string | null
+          workspace_id?: string
+        }
+        Update: {
+          actor_id?: string | null
+          dedupe_key?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          event_type?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          received_at?: string
+          routed_agent_id?: string | null
+          routing_error?: string | null
+          routing_status?: string
+          trace_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_events_routed_agent_id_fkey"
+            columns: ["routed_agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_icp_profiles: {
         Row: {
           agent_id: string | null
@@ -6822,49 +6880,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      edge_invocations: {
-        Row: {
-          agent_id: string | null
-          created_at: string
-          error_message: string | null
-          function_name: string
-          id: number
-          latency_ms: number | null
-          ok: boolean
-          status_code: number | null
-          trace_id: string | null
-          user_id: string | null
-          workspace_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          agent_id?: string | null
-          created_at?: string
-          error_message?: string | null
-          function_name: string
-          id?: number
-          latency_ms?: number | null
-          ok?: boolean
-          status_code?: number | null
-          trace_id?: string | null
-          user_id?: string | null
-          workspace_id?: string | null
-        }
-        Update: {
-          agent_id?: string | null
-          created_at?: string
-          error_message?: string | null
-          function_name?: string
-          id?: number
-          latency_ms?: number | null
-          ok?: boolean
-          status_code?: number | null
-          trace_id?: string | null
-          user_id?: string | null
-          workspace_id?: string | null
-        }
-        Relationships: []
       }
       entity_resolution_logs: {
         Row: {
@@ -16210,20 +16225,6 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
-      edge_function_slo: {
-        Row: {
-          function_name: string | null
-          invocacoes: number | null
-          falhas: number | null
-          taxa_erro_pct: number | null
-          p50_ms: number | null
-          p95_ms: number | null
-          p99_ms: number | null
-          ultima_invocacao: string | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
       forum_posts_public: {
         Row: {
           author_name: string | null
@@ -17375,9 +17376,7 @@ export type Database = {
           total: number
         }[]
       }
-      get_edge_slo_summary: { Args: { p_window_hours?: number }; Returns: Json }
       get_slo_summary: { Args: { p_window_hours?: number }; Returns: Json }
-      get_tool_failure_summary: { Args: { p_window_hours?: number }; Returns: Json }
       get_slow_query_alerts_history: {
         Args: { _days?: number }
         Returns: {
@@ -17948,10 +17947,6 @@ export type Database = {
           relevance_score: number
           token_count: number
         }[]
-      }
-      set_role_permission: {
-        Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
-        Returns: undefined
       }
       set_my_consent: {
         Args: {
