@@ -350,7 +350,7 @@ describe('WebhookTriggerService', () => {
 
   describe('WEBHOOK_TEMPLATES', () => {
     it('deve ter templates para Promo Brindes', () => {
-      expect(WEBHOOK_TEMPLATES.bitrix24_deal).toBeDefined();
+      expect(WEBHOOK_TEMPLATES.crm_event).toBeDefined();
       expect(WEBHOOK_TEMPLATES.whatsapp_message).toBeDefined();
       expect(WEBHOOK_TEMPLATES.delivery_tracking).toBeDefined();
     });
@@ -619,7 +619,6 @@ describe('CredentialVaultService', () => {
 
   describe('CREDENTIAL_TEMPLATES', () => {
     it('deve ter templates para serviços da Promo Brindes', () => {
-      expect(CREDENTIAL_TEMPLATES.bitrix24).toBeDefined();
       expect(CREDENTIAL_TEMPLATES.whatsapp_evolution).toBeDefined();
       expect(CREDENTIAL_TEMPLATES.supabase_project).toBeDefined();
       expect(CREDENTIAL_TEMPLATES.openrouter).toBeDefined();
@@ -1002,8 +1001,8 @@ describe('Integração entre Serviços', () => {
     expect(notification.channel).toBeTruthy();
   });
 
-  it('Webhook Bitrix24 → Transform → Template Lead-to-Quote', () => {
-    const webhookTemplate = WEBHOOK_TEMPLATES.bitrix24_deal;
+  it('Webhook do CRM nativo → Transform → Template Lead-to-Quote', () => {
+    const webhookTemplate = WEBHOOK_TEMPLATES.crm_event;
     expect(webhookTemplate.transform_script).toContain('deal_id');
 
     const automationTemplate = BUILTIN_TEMPLATES.find((t) => t.slug === 'lead-to-quote');

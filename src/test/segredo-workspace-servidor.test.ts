@@ -65,12 +65,6 @@ describe('segredo de integração do workspace (INT-001)', () => {
     expect(infratores).toEqual([]);
   });
 
-  it('bitrix24-api não busca token sem dizer de qual workspace', () => {
-    const fonte = ler('supabase/functions/bitrix24-api/index.ts');
-    expect(fonte).toMatch(/getValidToken\([^)]*workspaceId/);
-    expect(fonte).not.toMatch(/from\('workspace_secrets'\)[\s\S]{0,400}\.in\('key_name'/);
-  });
-
   it('a migration cria a função e tira o acesso de anon e authenticated', () => {
     const dir = path.join(RAIZ, 'supabase/migrations');
     const arquivo = fs.readdirSync(dir).find((f) => f.includes('segredo_por_workspace_servidor'));

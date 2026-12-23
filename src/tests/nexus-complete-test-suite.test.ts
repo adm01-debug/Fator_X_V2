@@ -245,11 +245,15 @@ describe('B. Cenários Promo Brindes', () => {
     expect(p.minute).toContain(0);
   });
 
-  it('Webhook Bitrix24 transforma deal', () => {
+  it('Webhook genérico transforma payload de negócio', () => {
     const payload = {
-      data: { FIELDS: { ID: '789', TITLE: 'Canetas Promo', OPPORTUNITY: '15000' } },
+      data: {
+        entity_id: '789',
+        event_type: 'crm.deal.created',
+        payload: { title: 'Canetas Promo', amount: 15000, stage_id: 'novo' },
+      },
     };
-    const r = applyTransform(payload, WEBHOOK_TEMPLATES.bitrix24_deal.transform_script!);
+    const r = applyTransform(payload, WEBHOOK_TEMPLATES.crm_event.transform_script!);
     expect(r.deal_id).toBe('789');
     expect(r.title).toBe('Canetas Promo');
   });
