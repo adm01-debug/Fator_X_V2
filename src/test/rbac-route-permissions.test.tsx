@@ -63,6 +63,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/security/vulnerabilities': 'security.read',
   '/settings': 'settings.read',
   '/settings/budget': 'settings.billing',
+  '/settings/creditos-ia': 'settings.billing',
   '/settings/slack': 'settings.read',
   '/skills/harvest': 'governance.write',
   '/sso': 'governance.write',
@@ -109,6 +110,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/chat/:agentId',
   '/cost-optimizer',
   '/cost-simulator',
+  '/creditos-ia',
   '/crm',
   '/dashboard',
   '/data-storage',
@@ -206,9 +208,7 @@ export function lerRotas(app: string): RotaLida[] {
     if (!m) return;
     // So conta como rota quando o `path=` pertence a um `<Route>` (abre nesta linha
     // ou nas duas anteriores, para o caso de o atributo descer de linha).
-    const abertura = linhas
-      .slice(Math.max(0, i - 2), i + 1)
-      .join('\n');
+    const abertura = linhas.slice(Math.max(0, i - 2), i + 1).join('\n');
     if (!abertura.includes('<Route')) return;
 
     let bloco = '';
@@ -262,9 +262,11 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
-  it('o App.tsx continua tendo as 150 rotas de referencia', () => {
+  it('o App.tsx continua tendo as 152 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    expect(rotas.length).toBe(150);
+    // 152 = 150 ate a etapa anterior + `/creditos-ia` (carteira do colaborador,
+    // so exige sessao) e `/settings/creditos-ia` (painel do Coordenador de TI).
+    expect(rotas.length).toBe(152);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {
