@@ -1,8 +1,20 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
 
-import { Clock, Webhook, Bell, LayoutTemplate, History, Plug, ListOrdered, Lock, Layers, Zap } from 'lucide-react';
+import {
+  Clock,
+  Webhook,
+  Bell,
+  LayoutTemplate,
+  History,
+  Plug,
+  ListOrdered,
+  Lock,
+  Layers,
+  Zap,
+} from 'lucide-react';
 import { CronSchedulerPanel } from '@/components/automation/CronSchedulerPanel';
 import { WebhookManagerPanel } from '@/components/automation/WebhookManagerPanel';
 import { NotificationCenterPanel } from '@/components/automation/NotificationCenterPanel';
@@ -10,9 +22,16 @@ import { AutomationTemplatesPanel } from '@/components/automation/AutomationTemp
 import { ExecutionHistoryPanel } from '@/components/automation/ExecutionHistoryPanel';
 import { ConnectorRegistryPanel } from '@/components/automation/ConnectorRegistryPanel';
 import { QueueMonitorPanel } from '@/components/automation/QueueMonitorPanel';
-import { CredentialVaultPanel } from '@/components/automation/CredentialVaultPanel';
 import { BatchProcessorPanel } from '@/components/automation/BatchProcessorPanel';
 import { AutomationRulesPanel } from '@/components/automation/AutomationRulesPanel';
+
+// O cofre de credenciais e a maior aba da tela; sob demanda o chunk da pagina
+// deixa de carregar ~500 linhas que so servem a uma das dez abas.
+const CredentialVaultPanel = lazy(() =>
+  import('@/components/automation/CredentialVaultPanel').then((m) => ({
+    default: m.CredentialVaultPanel,
+  })),
+);
 
 const TABS = [
   { id: 'schedules', label: 'Agendamentos', icon: Clock },
@@ -51,16 +70,38 @@ export default function AutomationCenterPage() {
           ))}
         </TabsList>
 
-        <TabsContent value="schedules"><CronSchedulerPanel /></TabsContent>
-        <TabsContent value="webhooks"><WebhookManagerPanel /></TabsContent>
-        <TabsContent value="notifications"><NotificationCenterPanel /></TabsContent>
-        <TabsContent value="templates"><AutomationTemplatesPanel /></TabsContent>
-        <TabsContent value="history"><ExecutionHistoryPanel /></TabsContent>
-        <TabsContent value="connectors"><ConnectorRegistryPanel /></TabsContent>
-        <TabsContent value="queues"><QueueMonitorPanel /></TabsContent>
-        <TabsContent value="credentials"><CredentialVaultPanel /></TabsContent>
-        <TabsContent value="batch"><BatchProcessorPanel /></TabsContent>
-        <TabsContent value="rules"><AutomationRulesPanel /></TabsContent>
+        <TabsContent value="schedules">
+          <CronSchedulerPanel />
+        </TabsContent>
+        <TabsContent value="webhooks">
+          <WebhookManagerPanel />
+        </TabsContent>
+        <TabsContent value="notifications">
+          <NotificationCenterPanel />
+        </TabsContent>
+        <TabsContent value="templates">
+          <AutomationTemplatesPanel />
+        </TabsContent>
+        <TabsContent value="history">
+          <ExecutionHistoryPanel />
+        </TabsContent>
+        <TabsContent value="connectors">
+          <ConnectorRegistryPanel />
+        </TabsContent>
+        <TabsContent value="queues">
+          <QueueMonitorPanel />
+        </TabsContent>
+        <TabsContent value="credentials">
+          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+            <CredentialVaultPanel />
+          </Suspense>
+        </TabsContent>
+        <TabsContent value="batch">
+          <BatchProcessorPanel />
+        </TabsContent>
+        <TabsContent value="rules">
+          <AutomationRulesPanel />
+        </TabsContent>
       </Tabs>
     </div>
   );

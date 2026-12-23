@@ -17,9 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
-const QRCodeSVG = lazy(() =>
-  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-);
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { downloadText } from '@/lib/downloadText';
@@ -31,7 +29,6 @@ const SDK_VERSIONS = [
     lang: 'Swift 5.9',
     min: 'iOS 15+',
     icon: Apple,
-    downloads: '12.4k',
   },
   {
     platform: 'Android',
@@ -39,7 +36,6 @@ const SDK_VERSIONS = [
     lang: 'Kotlin 1.9',
     min: 'API 24+',
     icon: Smartphone,
-    downloads: '18.7k',
   },
   {
     platform: 'React Native',
@@ -47,7 +43,6 @@ const SDK_VERSIONS = [
     lang: 'TS',
     min: 'RN 0.72+',
     icon: Code2,
-    downloads: '8.2k',
   },
   {
     platform: 'Flutter',
@@ -55,7 +50,6 @@ const SDK_VERSIONS = [
     lang: 'Dart 3.2',
     min: 'Flutter 3.16+',
     icon: Code2,
-    downloads: '5.1k',
   },
 ];
 
@@ -79,28 +73,28 @@ dependencies:
 const SNIPPETS: Record<string, string> = {
   iOS: `import NexusAgents
 
-let client = NexusClient(apiKey: "nx_xxx")
+let client = NexusClient(apiKey: "<sua_chave>")
 let agent = client.agent(id: "agt_001")
 
 let response = try await agent.chat("Olá!")
 print(response.text)`,
   Android: `import app.fatorx.nexus.NexusClient
 
-val client = NexusClient(apiKey = "nx_xxx")
+val client = NexusClient(apiKey = "<sua_chave>")
 val agent = client.agent("agt_001")
 
 val response = agent.chat("Olá!")
 println(response.text)`,
   'React Native': `import { NexusClient } from '@fatorx/nexus-rn';
 
-const client = new NexusClient({ apiKey: 'nx_xxx' });
+const client = new NexusClient({ apiKey: '<sua_chave>' });
 const agent = client.agent('agt_001');
 
 const response = await agent.chat('Olá!');
 logger.info(response.text);`,
   Flutter: `import 'package:nexus_agents/nexus_agents.dart';
 
-final client = NexusClient(apiKey: 'nx_xxx');
+final client = NexusClient(apiKey: '<sua_chave>');
 final agent = client.agent('agt_001');
 
 final response = await agent.chat('Olá!');
@@ -110,14 +104,14 @@ print(response.text);`,
 export default function MobileSDKPage() {
   const [selected, setSelected] = useState('iOS');
   const [agentId, setAgentId] = useState('');
-  const [apiKey, setApiKey] = useState('nx_live_xxx');
+  const [apiKey, setApiKey] = useState('');
   const { data: agents = [] } = useAgents();
   const snippet = SNIPPETS[selected];
   const deepLink = useMemo(() => {
     const base = 'nexusagents://open';
     const params = new URLSearchParams();
     if (agentId) params.set('agent', agentId);
-    if (apiKey && apiKey !== 'nx_live_xxx') params.set('key', apiKey);
+    if (apiKey.trim()) params.set('key', apiKey.trim());
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   }, [agentId, apiKey]);
@@ -143,9 +137,7 @@ export default function MobileSDKPage() {
               <div className="text-meta text-muted-foreground mt-0.5">
                 v{s.version} · {s.lang}
               </div>
-              <div className="text-meta text-muted-foreground/70 mt-1">
-                {s.min} · {s.downloads} downloads
-              </div>
+              <div className="text-meta text-muted-foreground/70 mt-1">{s.min}</div>
             </button>
           );
         })}
@@ -289,10 +281,18 @@ dependencies:
               <div>
                 <Label className="text-meta">API Key</Label>
                 <Input
+                  type="password"
+                  autoComplete="off"
+                  placeholder="nx_live_…"
+                  aria-label="API Key embutida no QR code"
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   className="mt-1 font-mono text-meta"
                 />
+                <p className="text-meta text-muted-foreground/70 mt-1">
+                  A chave entra no link do QR code; quem ler o código recebe a chave. Use uma chave
+                  restrita, de teste.
+                </p>
               </div>
               <div className="flex flex-col items-center gap-2 pt-2">
                 <div className="p-3 bg-white rounded-md">

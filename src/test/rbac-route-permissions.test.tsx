@@ -2,7 +2,7 @@
  * Etapa 119 do `docs/qa/04-PLANO.md` (RBAC-01, RBAC-02) -- o mapa rota -> permissao,
  * congelado.
  *
- * `src/App.tsx` tem 150 rotas e o guard foi copiado de rota em rota; nada no
+ * `src/App.tsx` tem 151 rotas e o guard foi copiado de rota em rota; nada no
  * repositorio registrava qual permissao cada tela DEVERIA exigir. Sem esse registro,
  * qualquer ajuste de RBAC e uma mudanca sem referencia: ninguem consegue revisar se o
  * novo mapa esta certo, nem detectar que a proxima rota nasceu sem guarda.
@@ -156,6 +156,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/openclaw/templates',
   '/oracle',
   '/orchestration',
+  '/portal/agente',
   '/prompts',
   '/prompts/:id',
   '/prompts/experiments',
@@ -206,9 +207,7 @@ export function lerRotas(app: string): RotaLida[] {
     if (!m) return;
     // So conta como rota quando o `path=` pertence a um `<Route>` (abre nesta linha
     // ou nas duas anteriores, para o caso de o atributo descer de linha).
-    const abertura = linhas
-      .slice(Math.max(0, i - 2), i + 1)
-      .join('\n');
+    const abertura = linhas.slice(Math.max(0, i - 2), i + 1).join('\n');
     if (!abertura.includes('<Route')) return;
 
     let bloco = '';
@@ -262,9 +261,13 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
-  it('o App.tsx continua tendo as 150 rotas de referencia', () => {
+  it('o App.tsx continua tendo as 151 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    expect(rotas.length).toBe(150);
+    // 151 = 150 da etapa 119 + `/portal/agente` (porta unica de agentes por cargo)
+    // A carteira de creditos (`/creditos-ia` + `/settings/creditos-ia`) fica
+    // pendente: depende de `creditosIAService` e das RPCs de credito.
+    // (painel do Coordenador de TI).
+    expect(rotas.length).toBe(151);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {

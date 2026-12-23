@@ -7,6 +7,9 @@
  */
 import { jsPDF } from 'jspdf';
 
+// O PDF reusa a classificacao pura de modo de falha das secoes exportadas.
+export * from './failureModes';
+
 export interface DrilldownContributor {
   rank: number;
   label: string;
@@ -96,10 +99,7 @@ export function exportDrilldownPdf(report: DrilldownReport): void {
   }
 
   doc.setFontSize(9);
-  doc.text(
-    `Gerado em ${report.generatedAt.toLocaleString('pt-BR')}`,
-    margin, y,
-  );
+  doc.text(`Gerado em ${report.generatedAt.toLocaleString('pt-BR')}`, margin, y);
   y += 12;
 
   // Clickable dashboard link (full URL is preserved so the recipient can open
@@ -261,8 +261,9 @@ export function exportDrilldownPdf(report: DrilldownReport): void {
       // Delta (color-coded)
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
-      if (row.worse) doc.setTextColor(190, 40, 50); // destructive
-      else doc.setTextColor(30, 140, 80);            // emerald
+      if (row.worse)
+        doc.setTextColor(190, 40, 50); // destructive
+      else doc.setTextColor(30, 140, 80); // emerald
       doc.text(row.deltaLabel, margin + 8, y);
       y += 13;
 
@@ -289,11 +290,9 @@ export function exportDrilldownPdf(report: DrilldownReport): void {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(150);
-    doc.text(
-      `Página ${p} de ${total} · Nexus Agents Studio`,
-      pageWidth / 2, pageHeight - 18,
-      { align: 'center' },
-    );
+    doc.text(`Página ${p} de ${total} · Nexus Agents Studio`, pageWidth / 2, pageHeight - 18, {
+      align: 'center',
+    });
   }
 
   const stamp = report.generatedAt.toISOString().replace(/[:.]/g, '-').slice(0, 19);
