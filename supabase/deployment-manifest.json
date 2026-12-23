@@ -270,8 +270,8 @@
     },
     {
       "path": "supabase/functions/crm-event-dispatch/index.ts",
-      "bytes": 9692,
-      "sha256": "a93928e2c0ac88e4ef5d056dddf41f0b2f61c425da793b1c81988df87d3f0bc7"
+      "bytes": 9804,
+      "sha256": "50dc0e33ab5f011212707032cc8c3a0232b6e101525c9e86d811d0b5c0c93632"
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -1112,11 +1112,12 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
-      "source_sha256": "4289a212a540fa3562c965346cd8dd51705c09edae7ac62ac79c32bb7fe66fde",
+      "source_sha256": "ca2e34d6c7531987729dfde78bac84667a92b3942cd0225edba20e92fd97be75",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2945,5 +2946,5 @@
       ]
     }
   ],
-  "manifest_sha256": "e15664adeaaa1898afa1365a7a3c428a4de4fd1370e8119ae56b887b55ef36a4"
+  "manifest_sha256": "91168808f35cd3a4611f55407879974a3ba46f40b79609b15fa03f93ffdaa477"
 }
