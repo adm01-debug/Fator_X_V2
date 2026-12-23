@@ -47,6 +47,11 @@ const KNOWN_ABSENT: Record<string, string> = {
   // da Management API — regenerar os tipos e apagar esta linha.
   edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
   reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
+  // Funções da carteira de créditos de IA (supabase/migrations/20261215234500_ia_creditos_carteira.sql).
+  // A migration acompanha esta entrega; entram no banco quando ela for aplicada,
+  // e as entradas saem daqui junto com a regeneração de `types.ts`.
+  ia_credito_portao: 'criada por 20261215234500_ia_creditos_carteira, ainda não aplicada',
+  ia_creditos_consumir: 'criada por 20261215234500_ia_creditos_carteira, ainda não aplicada',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
