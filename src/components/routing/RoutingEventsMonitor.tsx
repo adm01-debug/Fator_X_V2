@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { listRecentBitrix24Events } from '@/services/bitrix24WebhookService';
 import { listRecentWhatsAppEvents } from '@/services/whatsappWebhookService';
+import { listRecentCrmEvents } from '@/services/crmEventsService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,6 +13,7 @@ import {
   Loader2,
   Building2,
   MessageCircle,
+  Briefcase,
   Clock,
   Zap,
   type LucideIcon,
@@ -29,6 +31,12 @@ export function RoutingEventsMonitor() {
   const { data: whatsappEvents = [], isLoading: loadingWhatsApp } = useQuery({
     queryKey: ['whatsapp_webhook_events_routing'],
     queryFn: () => listRecentWhatsAppEvents(20),
+    refetchInterval: 10000,
+  });
+
+  const { data: crmEvents = [], isLoading: loadingCrm } = useQuery({
+    queryKey: ['crm_events_routing'],
+    queryFn: () => listRecentCrmEvents(20),
     refetchInterval: 10000,
   });
 
@@ -87,6 +95,12 @@ export function RoutingEventsMonitor() {
               <Building2 className="h-3.5 w-3.5" /> Bitrix24
             </TabsTrigger>
             <TabsTrigger
+              value="crm"
+              className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-11 px-4 gap-2 text-meta font-bold"
+            >
+              <Briefcase className="h-3.5 w-3.5" /> CRM nativo
+            </TabsTrigger>
+            <TabsTrigger
               value="whatsapp"
               className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-11 px-4 gap-2 text-meta font-bold"
             >
@@ -121,6 +135,66 @@ export function RoutingEventsMonitor() {
                           <span className="text-meta text-muted-foreground">
                             #{e.bitrix_event_id?.slice(0, 8)}
                           </span>
+                        </div>
+                        <p className="text-meta text-muted-foreground">
+                          {new Date(e.received_at).toLocaleString('pt-BR')}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Badge
+                          variant="outline"
+                          className={`text-meta gap-1.5 px-2 py-0.5 ${cfg.color}`}
+                        >
+                          <Icon
+                            className={`h-3 w-3 ${e.routing_status === 'pending' ? 'animate-spin' : ''}`}
+                          />
+                          {cfg.label}
+                        </Badge>
+                        {e.trace_id && (
+                          <a
+                            href={`/monitoring?trace=${e.trace_id}`}
+                            className="text-meta font-mono text-primary hover:underline"
+                          >
+                            {e.trace_id.slice(0, 8)}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="crm" className="p-0 m-0">
+            {loadingCrm ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              </div>
+            ) : crmEvents.length === 0 ? (
+              <div className="py-12 text-center text-meta text-muted-foreground">
+                Nenhum evento do CRM nativo recebido.
+              </div>
+            ) : (
+              <div className="max-h-[400px] overflow-y-auto divide-y divide-border/20">
+                {crmEvents.map((e) => {
+                  const cfg = STATUS_CONFIG[e.routing_status] ?? STATUS_CONFIG.pending;
+                  const Icon = cfg.icon;
+                  return (
+                    <div
+                      key={e.id}
+                      className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <code className="text-meta font-mono font-bold text-foreground">
+                            {e.event_type}
+                          </code>
+                          {e.entity_id && (
+                            <span className="text-meta text-muted-foreground">
+                              {e.entity_type} #{e.entity_id.slice(0, 8)}
+                            </span>
+                          )}
                         </div>
                         <p className="text-meta text-muted-foreground">
                           {new Date(e.received_at).toLocaleString('pt-BR')}
