@@ -15,7 +15,10 @@ import {
   Mail,
   Globe,
   Zap,
+<<<<<<< HEAD
   Building2,
+=======
+>>>>>>> origin/main
   CheckCircle2,
   XCircle,
   AlertCircle,

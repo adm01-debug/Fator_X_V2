@@ -3,7 +3,11 @@
  * CRM Event Dispatch — fonte interna de eventos de negócio do CRM nativo.
  * ════════════════════════════════════════════════════════════════════
  *
+<<<<<<< HEAD
  * Alimenta o roteamento de agentes (fonte unica, CRM nativo):
+=======
+ * Substitui o `bitrix24-webhook` como alimentador do roteamento de agentes:
+>>>>>>> origin/main
  * o CRM nativo (crm_deals / crm_contacts / crm_companies) emite o evento de
  * negócio e esta edge resolve a rota em `agent_routing_config` (source='crm'),
  * grava a decisão em `crm_events` e registra um trace.
@@ -31,15 +35,24 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
+<<<<<<< HEAD
+=======
+import { requireEnv } from '../_shared/mod.ts';
+>>>>>>> origin/main
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+<<<<<<< HEAD
   requireEnv,
   z,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+=======
+} from '../_shared/mod.ts';
+import { z } from '../_shared/mod.ts';
+>>>>>>> origin/main
 
 const CrmEventSchema = z.object({
   workspace_id: z.string().uuid(),
@@ -75,10 +88,20 @@ function json(body: unknown, status: number, req: Request): Response {
   });
 }
 
+<<<<<<< HEAD
 serve(handlerComTelemetria('crm-event-dispatch', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, req);
 
+=======
+serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(req) });
+  if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, req);
+
+  const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
+  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+
+>>>>>>> origin/main
   const startTime = Date.now();
   const traceId = generateTraceId();
 
@@ -132,9 +155,12 @@ serve(handlerComTelemetria('crm-event-dispatch', async (req) => {
     actorId = userData.user.id;
   }
 
+<<<<<<< HEAD
   const rate = checkRateLimit(getRateLimitIdentifier(req, actorId), RATE_LIMITS.standard);
   if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
+=======
+>>>>>>> origin/main
   const client = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -268,4 +294,8 @@ serve(handlerComTelemetria('crm-event-dispatch', async (req) => {
   }
 
   return json({ ok: true, routed_to: agentId, trace_id: traceId }, 200, req);
+<<<<<<< HEAD
 }));
+=======
+});
+>>>>>>> origin/main

@@ -5527,7 +5527,11 @@ export type Database = {
           entity_type: string
           event_type: string
           id: string
+<<<<<<< HEAD
           payload: NonNullable<Json>
+=======
+          payload: Json
+>>>>>>> origin/main
           processed_at: string | null
           received_at: string
           routed_agent_id: string | null
@@ -5541,17 +5545,28 @@ export type Database = {
           actor_id?: string | null
           dedupe_key?: string | null
           entity_id?: string | null
+<<<<<<< HEAD
           entity_type: string
           event_type: string
           id?: string
           payload?: NonNullable<Json>
+=======
+          entity_type?: string
+          event_type?: string
+          id?: string
+          payload?: Json
+>>>>>>> origin/main
           processed_at?: string | null
           received_at?: string
           routed_agent_id?: string | null
           routing_error?: string | null
           routing_status?: string
           trace_id?: string | null
+<<<<<<< HEAD
           workspace_id: string
+=======
+          workspace_id?: string
+>>>>>>> origin/main
         }
         Update: {
           actor_id?: string | null
@@ -5560,7 +5575,11 @@ export type Database = {
           entity_type?: string
           event_type?: string
           id?: string
+<<<<<<< HEAD
           payload?: NonNullable<Json>
+=======
+          payload?: Json
+>>>>>>> origin/main
           processed_at?: string | null
           received_at?: string
           routed_agent_id?: string | null
@@ -5571,6 +5590,16 @@ export type Database = {
         }
         Relationships: [
           {
+<<<<<<< HEAD
+=======
+            foreignKeyName: "crm_events_routed_agent_id_fkey"
+            columns: ["routed_agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+>>>>>>> origin/main
             foreignKeyName: "crm_events_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false

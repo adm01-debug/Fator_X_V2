@@ -109,8 +109,13 @@
 | `agent_graphs` | `graph-execute` |
 | `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
 | `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
+<<<<<<< HEAD
 | `agent_routing_config` | `crm-event-dispatch`, `whatsapp-webhook` |
 | `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
+=======
+| `agent_routing_config` | `bitrix24-webhook`, `crm-event-dispatch`, `whatsapp-webhook` |
+| `agent_traces` | `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
+>>>>>>> origin/main
 | `agent_usage` | `llm-gateway` |
 | `agent_workflow_runs` | `agent-workflow-runner` |
 | `agent_workflows` | `agent-workflow-runner`, `global-search` |
@@ -185,7 +190,11 @@
 | `task_queues` | `queue-worker` |
 | `test_cases` | `eval-judge`, `test-runner` |
 | `tool_integrations` | `cerebro-brain` |
+<<<<<<< HEAD
 | `trace_events` | `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
+=======
+| `trace_events` | `bitrix24-webhook`, `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
+>>>>>>> origin/main
 | `traces` | `lgpd-manager` |
 | `usage_records` | `llm-gateway` |
 | `voice_sessions` | `voice-session`, `voice-synthesize`, `voice-transcribe` |
@@ -196,5 +205,9 @@
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
 | `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
+<<<<<<< HEAD
 | `workspace_secrets` | `whatsapp-outbound`, `whatsapp-webhook` |
+=======
+| `workspace_secrets` | `bitrix24-oauth`, `bitrix24-webhook`, `whatsapp-outbound`, `whatsapp-webhook` |
+>>>>>>> origin/main
 | `workspaces` | `health-check`, `voice-session` |

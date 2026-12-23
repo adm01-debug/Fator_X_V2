@@ -7,9 +7,15 @@
     "sha256": "76cf2f390a53f56cd7b452848ffead1a94663bf30955921c9cb710f1df02b278"
   },
   "summary": {
+<<<<<<< HEAD
     "function_count": 87,
     "source_file_count": 137,
     "verify_jwt_true": 76,
+=======
+    "function_count": 89,
+    "source_file_count": 135,
+    "verify_jwt_true": 78,
+>>>>>>> origin/main
     "verify_jwt_false": 11
   },
   "source_files": [
@@ -270,8 +276,13 @@
     },
     {
       "path": "supabase/functions/crm-event-dispatch/index.ts",
+<<<<<<< HEAD
       "bytes": 9722,
       "sha256": "6ef5607d214682c25a1c71453efce05ddfec9121a17547ea14e98bb1da62d706"
+=======
+      "bytes": 9698,
+      "sha256": "db9ae674edebbc6d617f56f1b39fa8dffd1393bc5cbabf32d3bb9f210d01672e"
+>>>>>>> origin/main
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -1112,12 +1123,19 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
+<<<<<<< HEAD
       "source_sha256": "dbf170dd7259a0755536a80e93e32ce07fcd9a15ffe9c60a27badd00994b4188",
+=======
+      "source_sha256": "88de24b13cec4739b460ebc0028fc979371bd7f248aa3f9f7b97f0083d888bfb",
+>>>>>>> origin/main
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+<<<<<<< HEAD
         "supabase/functions/_shared/edgeTelemetry.ts",
+=======
+>>>>>>> origin/main
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2946,5 +2964,9 @@
       ]
     }
   ],
+<<<<<<< HEAD
   "manifest_sha256": "71ac035f66ad222e7a5585051b86d070d308ca7073912f0c0e1086157d7f7c76"
+=======
+  "manifest_sha256": "818c1d1cb408267016e691947a95921d43df77759776f0ea113bddb81d847061"
+>>>>>>> origin/main
 }

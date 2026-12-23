@@ -153,6 +153,10 @@ export async function deleteRoute(id: string): Promise<void> {
  * a new source so the unified page picks them up automatically.
  */
 export const SOURCE_LABELS: Record<string, { label: string; icon: string; color: string }> = {
+<<<<<<< HEAD
+=======
+  bitrix24: { label: 'Bitrix24', icon: 'Building2', color: 'text-nexus-cyan' },
+>>>>>>> origin/main
   crm: { label: 'CRM nativo', icon: 'Zap', color: 'text-nexus-emerald' },
   email: { label: 'E-mail', icon: 'Mail', color: 'text-nexus-amber' },
   api: { label: 'API', icon: 'Globe', color: 'text-muted-foreground' },

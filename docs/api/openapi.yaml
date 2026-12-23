@@ -1,7 +1,11 @@
 openapi: 3.0.0
 info:
   title: Nexus Agents Studio API
+<<<<<<< HEAD
   description: API documentation for the 87 Edge Functions of the Nexus platform.
+=======
+  description: API documentation for the 89 Edge Functions of the Nexus platform.
+>>>>>>> origin/main
   version: 1.0.0
 servers:
   - url: https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1

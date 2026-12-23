@@ -55,7 +55,14 @@ export function CrmEventAutomationPanel() {
     queryKey: ['crm', 'events'],
     queryFn: () => listRecentCrmEvents(30),
   });
+<<<<<<< HEAD
   const agentsQuery = useQuery({ queryKey: ['agents_for_crm_events'], queryFn: () => listAgents() });
+=======
+  const agentsQuery = useQuery({
+    queryKey: ['agents_for_crm_events'],
+    queryFn: () => listAgents(),
+  });
+>>>>>>> origin/main
 
   const routes = routesQuery.data ?? [];
   const agents = agentsQuery.data ?? [];
