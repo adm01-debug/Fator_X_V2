@@ -12,6 +12,12 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
+  ESCOPO_NOTIFICACOES,
+  PADRAO_NOTIFICACOES,
+  normalizarNotificacoes,
+  notificarMudanca,
+} from '@/lib/notifications/preferencias';
+import {
   Palette,
   Globe,
   Bell,
@@ -47,14 +53,7 @@ import { getUserFilters, saveUserFilters } from '@/services/userFilterPreference
 export default function SettingsPage() {
   const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
-  const DEFAULT_NOTIFICATIONS = {
-    email: true,
-    errors: true,
-    billing: false,
-    weekly: true,
-    slack: true,
-    webhooks: false,
-  };
+  const DEFAULT_NOTIFICATIONS = PADRAO_NOTIFICACOES;
   type NotificationKey = keyof typeof DEFAULT_NOTIFICATIONS;
 
   const [notifications, setNotifications] = useState<Record<NotificationKey, boolean>>({
@@ -71,7 +70,7 @@ export default function SettingsPage() {
   // gravado. Agora le e grava em user_filter_preferences (escopo proprio).
   useEffect(() => {
     let cancelled = false;
-    getUserFilters<Record<NotificationKey, boolean>>('notification_matrix')
+    getUserFilters<Record<NotificationKey, boolean>>(ESCOPO_NOTIFICACOES)
       .then((saved) => {
         if (cancelled || !saved) return;
         setNotifications((prev) => ({ ...prev, ...saved }));
@@ -87,7 +86,8 @@ export default function SettingsPage() {
   const handleSaveNotifications = async () => {
     setSavingNotifications(true);
     try {
-      const ok = await saveUserFilters('notification_matrix', notifications);
+      const ok = await saveUserFilters(ESCOPO_NOTIFICACOES, notifications);
+      if (ok) notificarMudanca(normalizarNotificacoes(notifications));
       if (ok) toast.success('Preferencias de notificacao salvas');
       else toast.error('Nao foi possivel salvar as preferencias');
     } finally {

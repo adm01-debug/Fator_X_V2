@@ -50,6 +50,7 @@ const RECEPTORES_INBOUND = new Map<string, string>([
   ['openclaw-webhook', 'OpenClaw posta eventos neste endpoint'],
   ['slack-events-webhook', 'Slack Events API posta eventos aqui'],
   ['whatsapp-webhook', 'Evolution/Meta posta mensagens recebidas aqui'],
+  ['eventos-inbox', 'Sistemas da malha postam eventos de tarefa assinados por HMAC'],
 ]);
 
 function listarFunctions(): string[] {

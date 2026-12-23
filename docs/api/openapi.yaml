@@ -40,6 +40,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /agent-invoke:
+    post:
+      summary: Agent Invoke
+      description: Execution of the agent-invoke agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /agent-workflow-runner:
     post:
       summary: Agent Workflow Runner
@@ -216,17 +227,6 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
-  /crm-event-dispatch:
-    post:
-      summary: Crm Event Dispatch
-      description: Execution of the crm-event-dispatch agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
   /cron-executor:
     post:
       summary: Cron Executor
@@ -319,6 +319,17 @@ paths:
     post:
       summary: Eval Judge
       description: Execution of the eval-judge agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /eventos-inbox:
+    post:
+      summary: Eventos Inbox
+      description: Execution of the eventos-inbox agentic component.
       responses:
         '200':
           description: Successful execution
