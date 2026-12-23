@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      edge_invocations: {
+        Row: {
+          agent_id: string | null
+          created_at: string
+          error_message: string | null
+          function_name: string
+          id: number
+          latency_ms: number | null
+          ok: boolean
+          status_code: number | null
+          trace_id: string | null
+          user_id: string | null
+          workspace_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          function_name: string
+          id?: number
+          latency_ms?: number | null
+          ok?: boolean
+          status_code?: number | null
+          trace_id?: string | null
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          function_name?: string
+          id?: number
+          latency_ms?: number | null
+          ok?: boolean
+          status_code?: number | null
+          trace_id?: string | null
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: []
+      }
+
       access_blocked_log: {
         Row: {
           agent_id: string | null
