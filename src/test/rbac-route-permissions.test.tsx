@@ -63,7 +63,6 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/security/vulnerabilities': 'security.read',
   '/settings': 'settings.read',
   '/settings/budget': 'settings.billing',
-  '/settings/creditos-ia': 'settings.billing',
   '/settings/slack': 'settings.read',
   '/skills/harvest': 'governance.write',
   '/sso': 'governance.write',
@@ -110,8 +109,7 @@ const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '/chat/:agentId',
   '/cost-optimizer',
   '/cost-simulator',
-  '/creditos-ia',
-  '/crm',
+    '/crm',
   '/dashboard',
   '/data-storage',
   '/datahub',
@@ -263,12 +261,13 @@ describe('RBAC -- mapa rota -> permissao', () => {
   const rotas = lerRotas(APP);
   const guardadas = rotas.filter((r) => r.permission !== null);
 
-  it('o App.tsx continua tendo as 153 rotas de referencia', () => {
+  it('o App.tsx continua tendo as 151 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    // 153 = 150 da etapa 119 + `/portal/agente` (porta unica de agentes por cargo)
-    // + `/creditos-ia` (carteira do colaborador) e `/settings/creditos-ia`
+    // 151 = 150 da etapa 119 + `/portal/agente` (porta unica de agentes por cargo)
+    // A carteira de creditos (`/creditos-ia` + `/settings/creditos-ia`) fica
+    // pendente: depende de `creditosIAService` e das RPCs de credito.
     // (painel do Coordenador de TI).
-    expect(rotas.length).toBe(153);
+    expect(rotas.length).toBe(151);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {
