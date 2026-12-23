@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c2ff49cb0e` · branch `main` · 2026-12-23 00:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73cd3dd8f3` · branch `main` · 2026-12-23 14:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -104,6 +104,7 @@
 | `crm_companies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `crm_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `crm_deals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
+| `crm_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `crm_icp_profiles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
 | `crm_pipelines` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `crm_stages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
@@ -306,8 +307,7 @@
 | `workflows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `workspace_budgets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `workspace_member_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| `workspace_members` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| … +289 linhas — lista completa em `context.json` | | | |
+| … +291 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -631,6 +631,7 @@ _nenhum item encontrado_
 - `forensic_snapshots.step_index` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `forensic_snapshots.state_before` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `forensic_snapshots.state_after` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `crm_events.routing_status` tem valores ['failed', 'no_route', 'pending', 'routed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `agent_configs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -666,7 +667,7 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 298/305 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
+- 299/306 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

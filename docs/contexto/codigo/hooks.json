@@ -532,7 +532,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "usado_por_arquivos": [
     "src/components/agent-builder/DraftVersionsDialog.tsx",
     "src/components/agents/RecentCurationsPanel.tsx",
@@ -543,6 +543,7 @@
     "src/components/crm/CadencesPanel.tsx",
     "src/components/crm/CompanyDialog.tsx",
     "src/components/crm/ContactDialog.tsx",
+    "src/components/crm/CrmEventAutomationPanel.tsx",
     "src/components/crm/DealDialog.tsx",
     "src/components/crm/IcpProfilePanel.tsx",
     "src/components/shared/WorkspaceSwitcher.tsx",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 88,
+ "total": 89,
  "verify_jwt_false": [
   "bitrix24-webhook",
   "cron-executor",
@@ -742,6 +742,45 @@
     "src/services/crmService.ts"
    ],
    "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "crm-event-dispatch",
+   "entrada": "supabase/functions/crm-event-dispatch/index.ts",
+   "arquivos": 1,
+   "linhas": 271,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "agent_routing_config",
+    "crm_events",
+    "trace_events",
+    "workspace_members"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "mod.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/services/crmEventDispatch.ts",
+    "src/services/presets/connectorPresets.ts"
+   ],
+   "chamada_por_edges": [
+    "agent-workflow-runner"
+   ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
@@ -3280,7 +3319,5 @@
    "testes": 0
   }
  ],
- "chamadas_sem_pasta": [
-  "crm-event-dispatch"
- ]
+ "chamadas_sem_pasta": []
 }

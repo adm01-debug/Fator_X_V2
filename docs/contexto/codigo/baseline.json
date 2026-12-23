@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c2ff49cb0e07603a760c4220b03f3f57cca60e9d",
+  "commit": "73cd3dd8f34cdfd5ded7a26c46a2d31d4e9a8577",
   "branch": "main",
-  "data_commit": "2026-12-22T21:21:27-03:00",
+  "data_commit": "2026-12-23T11:29:32-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "73cd3dd",
+    "data": "2026-12-23",
+    "assunto": "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)"
+   },
    {
     "sha": "c2ff49c",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "dcaae23",
     "data": "2026-12-14",
     "assunto": "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)"
-   },
-   {
-    "sha": "45c760a",
-    "data": "2026-12-15",
-    "assunto": "feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)"
    }
   ],
-  "arquivos_mudados_7d": 132,
+  "arquivos_mudados_7d": 141,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -211,14 +211,14 @@
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 17
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 16
    },
    {
@@ -314,19 +314,19 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2403,
-  "arquivos_codigo": 1699,
-  "linhas_codigo": 367205,
+  "arquivos_total": 2407,
+  "arquivos_codigo": 1702,
+  "linhas_codigo": 368053,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 112,
   "modulos": 73,
-  "componentes": 661,
+  "componentes": 662,
   "hooks": 76,
-  "edge_functions": 88,
-  "tabelas": 295,
-  "migrations": 421,
+  "edge_functions": 89,
+  "tabelas": 296,
+  "migrations": 422,
   "cron_jobs": 43,
   "testes": 435,
   "workflows": 16,
@@ -527,8 +527,8 @@
    "linhas": 1497
   },
   "src/components": {
-   "arquivos": 557,
-   "linhas": 108180
+   "arquivos": 558,
+   "linhas": 108455
   },
   "src/config": {
    "arquivos": 10,
@@ -552,7 +552,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 18524
+   "linhas": 18591
   },
   "src/lib": {
    "arquivos": 102,
@@ -564,15 +564,15 @@
   },
   "src/pages": {
    "arquivos": 139,
-   "linhas": 56242
+   "linhas": 56221
   },
   "src/security.test.ts": {
    "arquivos": 1,
    "linhas": 43
   },
   "src/services": {
-   "arquivos": 178,
-   "linhas": 36232
+   "arquivos": 179,
+   "linhas": 36488
   },
   "src/stores": {
    "arquivos": 12,
@@ -591,8 +591,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 148,
-   "linhas": 38608
+   "arquivos": 149,
+   "linhas": 38879
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -626,7 +626,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18245
+   "linhas": 18312
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
@@ -858,9 +858,7 @@
    "bitrix24-oauth",
    "oracle-research"
   ],
-  "edges_chamadas_sem_pasta": [
-   "crm-event-dispatch"
-  ],
+  "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [
    "agent_traces_v2_2026_12",
    "agent_traces_v2_2027_01"

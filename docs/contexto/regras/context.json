@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c2ff49cb0e07603a760c4220b03f3f57cca60e9d",
+  "sha": "73cd3dd8f34cdfd5ded7a26c46a2d31d4e9a8577",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-23 00:22 UTC",
-  "files_total": 2411,
-  "code_files": 2124,
-  "code_lines": 415938
+  "generated_at": "2026-12-23 14:49 UTC",
+  "files_total": 2415,
+  "code_files": 2128,
+  "code_lines": 416863
  },
  "version": "1.3.2",
- "facts_hash": "8601d1d990328dd1",
+ "facts_hash": "74e995dc3f10d218",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,9 +286,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 849,
-   ".tsx": 754,
-   ".sql": 426,
+   ".ts": 851,
+   ".tsx": 755,
+   ".sql": 427,
    ".mjs": 83,
    ".js": 5,
    ".py": 5,
@@ -9568,7 +9568,8 @@
      }
     ],
     "constraints": [
-     "CONSTRAINT agent_routing_config_unique UNIQUE (workspace_id, source, event_type)"
+     "CONSTRAINT agent_routing_config_unique UNIQUE (workspace_id, source, event_type)",
+     "constraint agent_routing_config_source_check CHECK (source IN ('bitrix24','whatsapp','slack','email','api','crm'))"
     ],
     "src": "supabase/migrations/20260726210258_4f29d314-f420-4fba-897e-392a62a1f9be.sql",
     "comment": "Maps external event sources (bitrix24, slack, gmail, ...) and event types to agents that should handle them.",
@@ -28502,6 +28503,112 @@
     "comment": "",
     "origin": "migration"
    },
+   "crm_events": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "workspace_id",
+      "type": "UUID NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE",
+      "fk": "workspaces.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "event_type",
+      "type": "TEXT NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "entity_type",
+      "type": "TEXT NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "entity_id",
+      "type": "UUID",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "dedupe_key",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "payload",
+      "type": "JSONB NOT NULL DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "actor_id",
+      "type": "UUID",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "routed_agent_id",
+      "type": "UUID",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "routing_status",
+      "type": "TEXT NOT NULL DEFAULT 'pending' CHECK (routing_status IN ('pending','routed','no_route','failed'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "routing_error",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "trace_id",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "received_at",
+      "type": "TIMESTAMPTZ NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     },
+     {
+      "name": "processed_at",
+      "type": "TIMESTAMPTZ",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "agent_configs": {
     "columns": [
      {
@@ -40333,6 +40440,26 @@
     "using": "",
     "check": "false",
     "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql"
+   },
+   {
+    "name": "crm events readable by members",
+    "table": "crm_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = crm_events.workspace_id AND wm.user_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+   },
+   {
+    "name": "crm events service write",
+    "table": "crm_events",
+    "cmd": "ALL",
+    "roles": "service_role",
+    "mode": "permissive",
+    "using": "true",
+    "check": "true",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
    }
   ],
   "triggers": [
@@ -50737,6 +50864,22 @@
     "unique": true,
     "where": "",
     "src": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql"
+   },
+   {
+    "name": "idx_crm_events_dedupe",
+    "table": "crm_events",
+    "columns": "workspace_id, event_type, dedupe_key",
+    "unique": true,
+    "where": "WHERE dedupe_key IS NOT NULL",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+   },
+   {
+    "name": "idx_crm_events_workspace_received",
+    "table": "crm_events",
+    "columns": "workspace_id, received_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
    }
   ],
   "cron_jobs": [
@@ -51513,6 +51656,7 @@
    "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
    "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+   "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -51746,7 +51890,8 @@
    "prompt_versions": "enabled",
    "platform_admins": "forced",
    "rate_limit_hits": "enabled",
-   "agent_sandbox_configs": "enabled"
+   "agent_sandbox_configs": "enabled",
+   "crm_events": "enabled"
   },
   "grants": [
    {
@@ -57252,6 +57397,22 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "crm_events",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "crm_events",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
    }
   ],
   "raises": [
@@ -59252,6 +59413,7 @@
     "file": "src/pages/CrmPage.tsx",
     "component": "CrmPage",
     "tables_transitive": [
+     "agent_routing_config",
      "agent_traces",
      "agent_usage",
      "agent_versions",
@@ -59265,6 +59427,7 @@
      "crm_companies",
      "crm_contacts",
      "crm_deals",
+     "crm_events",
      "crm_icp_profiles",
      "crm_pipelines",
      "crm_stages",
@@ -59275,7 +59438,8 @@
     "invokes_transitive": [
      "crm-bitrix-sync",
      "crm-cadence-runner",
-     "crm-enrich"
+     "crm-enrich",
+     "crm-event-dispatch"
     ],
     "rpc_transitive": [
      "check_auth_security",
@@ -59283,7 +59447,7 @@
      "is_user_locked_out",
      "record_auth_attempt"
     ],
-    "deps_count": 55
+    "deps_count": 57
    },
    {
     "path": "",
@@ -61938,6 +62102,36 @@
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
+   },
+   {
+    "name": "crm-event-dispatch",
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "agent_routing_config",
+     "agent_usage",
+     "api_keys",
+     "crm_events",
+     "openclaw_events",
+     "trace_events",
+     "usage_records",
+     "webhook_delivery_logs",
+     "workspace_members"
+    ],
+    "env": [
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_PUBLISHABLE_KEY"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": true
    },
    {
     "name": "cron-executor",
@@ -65492,7 +65686,7 @@
     "file": ".github/workflows/sync-vulnerabilities.yml"
    }
   ],
-  "components_count": 557,
+  "components_count": 558,
   "hooks": [
    {
     "name": "useContacts",
@@ -66489,8 +66683,8 @@
   },
   {
    "module": "src/components",
-   "files": 557,
-   "lines": 108180,
+   "files": 558,
+   "lines": 108455,
    "tables": [
     "agent_templates",
     "agent_traces",
@@ -66950,7 +67144,7 @@
   {
    "module": "src/integrations",
    "files": 5,
-   "lines": 18524,
+   "lines": 18591,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -67154,7 +67348,7 @@
   {
    "module": "src/pages",
    "files": 139,
-   "lines": 56242,
+   "lines": 56221,
    "tables": [
     "agent_installed_skills",
     "agent_workflow_runs",
@@ -67343,8 +67537,8 @@
   },
   {
    "module": "src/services",
-   "files": 178,
-   "lines": 36232,
+   "files": 179,
+   "lines": 36488,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -67400,6 +67594,7 @@
     "crm_companies",
     "crm_contacts",
     "crm_deals",
+    "crm_events",
     "crm_icp_profiles",
     "crm_pipelines",
     "crm_stages",
@@ -67642,6 +67837,7 @@
     "src/services/costCalculatorService.ts",
     "src/services/credentialVaultService.ts",
     "src/services/crmCadenceService.ts",
+    "src/services/crmEventDispatch.ts",
     "src/services/crmScoringService.ts",
     "src/services/crmService.ts",
     "src/services/cronSchedulerService.ts",
@@ -67671,8 +67867,7 @@
     "src/services/installCapLedgerService.ts",
     "src/services/irPlaybookService.ts",
     "src/services/kanbanService.ts",
-    "src/services/knowledgeDecayService.ts",
-    "src/services/knowledgeManagementService.ts"
+    "src/services/knowledgeDecayService.ts"
    ]
   },
   {
@@ -67930,8 +68125,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 148,
-   "lines": 38608,
+   "files": 149,
+   "lines": 38879,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -67967,6 +68162,7 @@
     "crm_companies",
     "crm_contacts",
     "crm_deals",
+    "crm_events",
     "cron_schedule_executions",
     "cron_schedules",
     "data_deletion_requests",
@@ -68153,6 +68349,7 @@
     "supabase/functions/crm-bitrix-sync/index.ts",
     "supabase/functions/crm-cadence-runner/index.ts",
     "supabase/functions/crm-enrich/index.ts",
+    "supabase/functions/crm-event-dispatch/index.ts",
     "supabase/functions/cron-executor/index.ts",
     "supabase/functions/datahub-mcp-server/index.ts",
     "supabase/functions/datahub-query/index.ts",
@@ -68172,14 +68369,13 @@
     "supabase/functions/health-check/index.ts",
     "supabase/functions/hf-autotrain/index.ts",
     "supabase/functions/image-analysis/index.ts",
-    "supabase/functions/incident-orchestrator/index.ts",
-    "supabase/functions/kb-analyze-gaps/index.ts"
+    "supabase/functions/incident-orchestrator/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 421,
-   "lines": 48148,
+   "files": 422,
+   "lines": 48225,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -68472,22 +68668,27 @@
     "select": [
      "src/services/agentRoutingService.ts",
      "src/services/bitrix24WebhookService.ts",
+     "src/services/crmEventDispatch.ts",
      "src/services/whatsappWebhookService.ts",
      "supabase/functions/bitrix24-webhook/index.ts",
+     "supabase/functions/crm-event-dispatch/index.ts",
      "supabase/functions/whatsapp-webhook/index.ts"
     ],
     "update": [
      "src/services/agentRoutingService.ts",
      "src/services/bitrix24WebhookService.ts",
+     "src/services/crmEventDispatch.ts",
      "src/services/whatsappWebhookService.ts"
     ],
     "delete": [
      "src/services/agentRoutingService.ts",
      "src/services/bitrix24WebhookService.ts",
+     "src/services/crmEventDispatch.ts",
      "src/services/whatsappWebhookService.ts"
     ],
     "upsert": [
      "src/services/bitrix24WebhookService.ts",
+     "src/services/crmEventDispatch.ts",
      "src/services/whatsappWebhookService.ts"
     ]
    },
@@ -69235,6 +69436,15 @@
     "insert": [
      "src/services/crmService.ts",
      "supabase/functions/agent-workflow-runner/index.ts"
+    ]
+   },
+   "crm_events": {
+    "select": [
+     "src/services/crmEventDispatch.ts",
+     "supabase/functions/crm-event-dispatch/index.ts"
+    ],
+    "insert": [
+     "supabase/functions/crm-event-dispatch/index.ts"
     ]
    },
    "crm_icp_profiles": {
@@ -70678,6 +70888,7 @@
     ],
     "ref": [
      "supabase/functions/bitrix24-webhook/index.ts",
+     "supabase/functions/crm-event-dispatch/index.ts",
      "supabase/functions/whatsapp-webhook/index.ts"
     ]
    },
@@ -70955,6 +71166,7 @@
      "supabase/functions/agent-eval-runner/index.ts",
      "supabase/functions/cerebro-brain/index.ts",
      "supabase/functions/cerebro-query/index.ts",
+     "supabase/functions/crm-event-dispatch/index.ts",
      "supabase/functions/doc-rechunk/index.ts",
      "supabase/functions/eval-judge/index.ts",
      "supabase/functions/graph-execute/index.ts",
@@ -71510,6 +71722,12 @@
     "score_reason",
     "status",
     "title",
+    "workspace_id"
+   ],
+   "crm_events": [
+    "dedupe_key",
+    "event_type",
+    "id",
     "workspace_id"
    ],
    "crm_icp_profiles": [
@@ -72677,6 +72895,7 @@
     "supabase/functions/cerebro-query/index.ts",
     "supabase/functions/code-interpreter-execute/index.ts",
     "supabase/functions/computer-use-execute/index.ts",
+    "supabase/functions/crm-event-dispatch/index.ts",
     "supabase/functions/datahub-mcp-server/index.ts",
     "supabase/functions/kb-analyze-gaps/index.ts",
     "supabase/functions/kb-translate-article/index.ts",
@@ -72702,6 +72921,7 @@
    ],
    "SUPABASE_PUBLISHABLE_KEY": [
     "e2e/helpers/auth-fixtures.ts",
+    "supabase/functions/crm-event-dispatch/index.ts",
     "tests/rls/setup.ts"
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
@@ -73351,6 +73571,9 @@
    "crm-enrich": [
     "src/services/crmService.ts"
    ],
+   "crm-event-dispatch": [
+    "src/services/crmEventDispatch.ts"
+   ],
    "cron-executor": [
     "src/services/cronSchedulerService.ts"
    ],
@@ -73872,7 +74095,8 @@
     "data_retention_policies",
     "crm_cadence_runs",
     "forensic_snapshots",
-    "agent_sandbox_configs"
+    "agent_sandbox_configs",
+    "crm_events"
    ],
    "documents": [
     "chunks"
@@ -74006,6 +74230,7 @@
     "crm_cadence_runs",
     "forensic_snapshots",
     "agent_sandbox_configs",
+    "crm_events",
     "agent_permissions",
     "user_filter_preferences",
     "user_research_configs",
@@ -75048,6 +75273,14 @@
     "name": "EnrichInput",
     "kind": "object",
     "body": "{ workspace_id: z.string().uuid(), /** Teto de empresas por execução — protege custo de LLM e tempo de resposta. */ limit: z.number().int().min(1).max(200).default(50), /** Desliga a camada 3 quando o operador quer apenas o gratuito. */ use_llm: z.boolean().default(true), company_ids: z.array(z.string().uuid()).max(200).optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "name": "CrmEventSchema",
+    "kind": "object",
+    "body": "{ workspace_id: z.string().uuid(), event_type: z.enum([ 'deal.created', 'deal.updated', 'deal.stage_changed', 'deal.won', 'deal.lost', 'contact.created', 'contact.updated', 'company.created', ]), entity_type: z.enum(['deal', 'contact', 'company']), entity_id: z.string().uuid().optional(), dedupe_key: z.string().max(200).optional(), payload: z.record(z.string(), z.unknown()).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -76703,6 +76936,11 @@
     "values": "active | completed | stopped | failed"
    },
    {
+    "file": "src/services/crmEventDispatch.ts",
+    "name": "CrmEntityType",
+    "values": "deal | contact | company"
+   },
+   {
     "file": "src/services/crmScoringService.ts",
     "name": "LeadTier",
     "values": "hot | qualified | nurture | cold"
@@ -78159,6 +78397,18 @@
     "msg": "Falha ao excluir contato"
    },
    {
+    "file": "src/components/crm/CrmEventAutomationPanel.tsx",
+    "msg": "Falha ao alterar rota"
+   },
+   {
+    "file": "src/components/crm/CrmEventAutomationPanel.tsx",
+    "msg": "Falha ao remover rota"
+   },
+   {
+    "file": "src/components/crm/CrmEventAutomationPanel.tsx",
+    "msg": "Falha ao salvar rota"
+   },
+   {
     "file": "src/components/crm/DealDialog.tsx",
     "msg": "Falha ao excluir negócio"
    },
@@ -79417,10 +79667,6 @@
    {
     "file": "src/pages/CrmPage.tsx",
     "msg": "Falha ao recalcular scores"
-   },
-   {
-    "file": "src/pages/CrmPage.tsx",
-    "msg": "Falha na sincronização"
    },
    {
     "file": "src/pages/CrmPage.tsx",
@@ -81463,6 +81709,10 @@
     "text": "* Sem `PageHeader`: o titulo e o botao \"Nova Regra\" sao da secao da aba, nao da pagina."
    },
    {
+    "file": "src/components/crm/CrmEventAutomationPanel.tsx",
+    "text": "agente reage a cada evento de negócio do CRM (negócio criado, mudança de"
+   },
+   {
     "file": "src/components/crm/DealDialog.tsx",
     "text": "* DealDialog — criar, editar, mover de estágio e excluir negócio."
    },
@@ -82423,6 +82673,18 @@
     "text": "* Uma rodada do runner, gravada pela Edge Function (somente leitura no cliente). */"
    },
    {
+    "file": "src/services/crmEventDispatch.ts",
+    "text": "* Eventos de negócio do CRM nativo — substituto do webhook do Bitrix24."
+   },
+   {
+    "file": "src/services/crmEventDispatch.ts",
+    "text": "gravação do registro de negócio. O erro fica no log e o evento pode ser"
+   },
+   {
+    "file": "src/services/crmEventDispatch.ts",
+    "text": "Nunca lança: a gravação do registro de negócio é mais importante que a"
+   },
+   {
     "file": "src/services/crmScoringService.ts",
     "text": "3. Testabilidade — a regra de negócio fica coberta por testes unitários"
    },
@@ -83189,6 +83451,14 @@
    {
     "file": "supabase/functions/crm-enrich/index.ts",
     "text": "* Desliga a camada 3 quando o operador quer apenas o gratuito. */"
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "text": "CRM Event Dispatch — fonte interna de eventos de negócio do CRM nativo."
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "text": "negócio e esta edge resolve a rota em `agent_routing_config` (source='crm'),"
    },
    {
     "file": "supabase/functions/cron-executor/index.ts",
@@ -87328,6 +87598,11 @@
     "table": "agent_routing_config",
     "column": "(tabela)",
     "rule": "CONSTRAINT agent_routing_config_unique UNIQUE (workspace_id, source, event_type)"
+   },
+   {
+    "table": "agent_routing_config",
+    "column": "(tabela)",
+    "rule": "constraint agent_routing_config_source_check CHECK (source IN ('bitrix24','whatsapp','slack','email','api','crm'))"
    },
    {
     "table": "bitrix24_webhook_events",
@@ -94873,6 +95148,41 @@
     "table": "agent_sandbox_configs",
     "column": "(tabela)",
     "rule": "CONSTRAINT agent_sandbox_configs_config_objeto CHECK (jsonb_typeof(config) = 'object')"
+   },
+   {
+    "table": "crm_events",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "crm_events",
+    "column": "workspace_id",
+    "rule": "obrigatório; FK → workspaces.id ON DELETE CASCADE"
+   },
+   {
+    "table": "crm_events",
+    "column": "event_type",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "crm_events",
+    "column": "entity_type",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "crm_events",
+    "column": "payload",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "crm_events",
+    "column": "routing_status",
+    "rule": "default 'pending'; CHECK routing_status IN ('pending','routed','no_route','failed')"
+   },
+   {
+    "table": "crm_events",
+    "column": "received_at",
+    "rule": "default now()"
    },
    {
     "table": "agent_configs",
@@ -104937,6 +105247,12 @@
     "kind": "filtra"
    },
    {
+    "file": "src/services/crmEventDispatch.ts",
+    "field": "routing_status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
     "file": "src/services/crmScoringService.ts",
     "field": "status",
     "value": "open",
@@ -104946,6 +105262,24 @@
     "file": "src/services/crmService.ts",
     "field": "status",
     "value": "all",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/crmService.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/crmService.ts",
+    "field": "status",
+    "value": "lost",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/crmService.ts",
+    "field": "status",
+    "value": "won",
     "kind": "compara"
    },
    {
@@ -107400,6 +107734,24 @@
     "file": "supabase/functions/crm-enrich/index.ts",
     "field": "type",
     "value": "json_object",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "field": "routing_status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
+    "field": "status",
+    "value": "ok",
     "kind": "escreve"
    },
    {
@@ -110273,6 +110625,12 @@
     "body": "queryClient.invalidateQueries({ queryKey: ['crm'] });"
    },
    {
+    "file": "src/components/crm/CrmEventAutomationPanel.tsx",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: ['crm', 'event-routes'] });"
+   },
+   {
     "file": "src/components/crm/DealDialog.tsx",
     "name": "invalidate",
     "params": "",
@@ -110922,6 +111280,12 @@
    },
    {
     "file": "supabase/functions/bitrix24-webhook/index.ts",
+    "name": "generateTraceId",
+    "params": "",
+    "body": "if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') { return crypto.randomUUID(); } return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;"
+   },
+   {
+    "file": "supabase/functions/crm-event-dispatch/index.ts",
     "name": "generateTraceId",
     "params": "",
     "body": "if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') { return crypto.randomUUID(); } return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;"
@@ -129367,6 +129731,10 @@
     "call": "invoke("
    },
    {
+    "file": "src/services/crmEventDispatch.ts",
+    "call": "invoke("
+   },
+   {
     "file": "src/services/crmService.ts",
     "call": "invoke("
    },
@@ -136347,6 +136715,26 @@
     "using": "",
     "check": "false",
     "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql"
+   },
+   {
+    "name": "crm events readable by members",
+    "table": "crm_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = crm_events.workspace_id AND wm.user_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+   },
+   {
+    "name": "crm events service write",
+    "table": "crm_events",
+    "cmd": "ALL",
+    "roles": "service_role",
+    "mode": "permissive",
+    "using": "true",
+    "check": "true",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
    }
   ],
   "db_triggers": [
@@ -142518,6 +142906,10 @@
     "limit": "5000"
    },
    {
+    "file": "src/services/crmEventDispatch.ts",
+    "limit": "200"
+   },
+   {
     "file": "src/services/crmScoringService.ts",
     "limit": "1"
    },
@@ -144008,6 +144400,19 @@
      "allowed": [],
      "default": "",
      "type": "JSONB"
+    },
+    {
+     "table": "crm_events",
+     "column": "routing_status",
+     "enum": "",
+     "allowed": [
+      "failed",
+      "no_route",
+      "pending",
+      "routed"
+     ],
+     "default": "pending",
+     "type": "TEXT NOT NULL DEFAULT 'pending' CHECK (routing_status IN ('pending','routed','no_route','failed'))"
     },
     {
      "table": "agent_configs",
@@ -145575,6 +145980,7 @@
       "escreve:src/services/productMockupService.ts",
       "escreve:supabase/functions/_shared/otel.ts",
       "escreve:supabase/functions/bitrix24-webhook/index.ts",
+      "escreve:supabase/functions/crm-event-dispatch/index.ts",
       "escreve:supabase/functions/doc-parse/index.ts",
       "escreve:supabase/functions/doc-rechunk/index.ts",
       "escreve:supabase/functions/product-mockup/index.ts",
@@ -146059,6 +146465,10 @@
       "compara:src/services/crmService.ts",
       "compara:supabase/functions/agent-workflow-runner/index.ts"
      ],
+     "lost": [
+      "compara:src/services/crmService.ts",
+      "compara:supabase/functions/agent-workflow-runner/index.ts"
+     ],
      "uploading": [
       "escreve:src/services/documentIngestionService.ts"
      ],
@@ -146112,9 +146522,6 @@
      ],
      "submitted": [
       "escreve:supabase/functions/a2a-server/index.ts"
-     ],
-     "lost": [
-      "compara:supabase/functions/agent-workflow-runner/index.ts"
      ],
      "sql_generated": [
       "escreve:supabase/functions/datahub-query/index.ts"
@@ -146418,12 +146825,14 @@
      "pending": [
       "compara:src/components/routing/RoutingEventsMonitor.tsx",
       "escreve:src/services/bitrix24WebhookService.ts",
+      "escreve:src/services/crmEventDispatch.ts",
       "escreve:src/services/whatsappWebhookService.ts",
       "escreve:supabase/functions/bitrix24-webhook/index.ts",
       "escreve:supabase/functions/whatsapp-webhook/index.ts",
       "filtra:src/components/deployments/WhatsAppInboxPanel.tsx"
      ],
      "failed": [
+      "escreve:supabase/functions/crm-event-dispatch/index.ts",
       "filtra:src/components/deployments/WhatsAppInboxPanel.tsx"
      ]
     },
@@ -147866,6 +148275,22 @@
     ],
     "DELETE": [
      "authenticated: workspace_id IN (SELECT get_user_workspace_ids((SELECT auth.uid())))"
+    ]
+   },
+   "crm_events": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id = crm_events.workspace_id AND wm.user_id = auth.uid(",
+     "service_role: true"
+    ],
+    "INSERT": [
+     "service_role: true"
+    ],
+    "UPDATE": [
+     "service_role: true"
+    ],
+    "DELETE": [
+     "service_role: true"
     ]
    },
    "crm_icp_profiles": {
@@ -150828,6 +151253,7 @@
    "supabase/functions/cost-calculator/index.ts",
    "supabase/functions/crm-bitrix-sync/index.ts",
    "supabase/functions/crm-cadence-runner/index.ts",
+   "supabase/functions/crm-event-dispatch/index.ts",
    "supabase/functions/cron-executor/index.ts",
    "supabase/functions/datahub-mcp-server/index.ts",
    "supabase/functions/doc-parse/index.ts",
@@ -151020,6 +151446,7 @@
    "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
    "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+   "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -156753,6 +157180,22 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "crm_events",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "crm_events",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
    }
   ],
   "guards": [
@@ -157488,6 +157931,7 @@
    "forensic_snapshots",
    "mcp_tools",
    "agent_sandbox_configs",
+   "crm_events",
    "agent_configs",
    "audit_log_old",
    "audit_log_v2_2026_09",
@@ -158638,6 +159082,7 @@
     "updated_at",
     "updated_by"
    ],
+   "crm_events": [],
    "agent_configs": [
     "created_at",
     "created_by",
@@ -160710,6 +161155,7 @@
    "`forensic_snapshots.step_index` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`forensic_snapshots.state_before` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`forensic_snapshots.state_after` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`crm_events.routing_status` tem valores ['failed', 'no_route', 'pending', 'routed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`agent_configs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`audit_log_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`audit_log_v2_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -160745,7 +161191,7 @@
    "`trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "298/305 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …",
+   "299/306 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -168697,6 +169143,29 @@
    "lines": 110,
    "exports": [
     "function ContactsTable"
+   ]
+  },
+  "src/components/crm/CrmEventAutomationPanel.tsx": {
+   "path": "src/components/crm/CrmEventAutomationPanel.tsx",
+   "lines": 275,
+   "exports": [
+    "function CrmEventAutomationPanel"
+   ],
+   "errors": [
+    "Falha ao alterar rota",
+    "Falha ao remover rota",
+    "Falha ao salvar rota"
+   ],
+   "rule_comments": [
+    "agente reage a cada evento de negócio do CRM (negócio criado, mudança de"
+   ],
+   "doc": "CrmEventAutomationPanel — automação por eventos do CRM nativo. Substitui o painel de webhooks do Bitrix24: aqui o usuário escolhe qual agente reage a cada evento de negócio do CRM (negócio criado, mudança de estágio, contato criado...) e acompanha os últimos eventos despachados.",
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: ['crm', 'event-routes'] });"
+    }
    ]
   },
   "src/components/crm/CrmSummaryCards.tsx": {
@@ -177113,7 +177582,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 18245,
+   "lines": 18312,
    "exports": [
     "type Json",
     "type Database",
@@ -182158,7 +182627,7 @@
   },
   "src/pages/CrmPage.tsx": {
    "path": "src/pages/CrmPage.tsx",
-   "lines": 389,
+   "lines": 364,
    "exports": [
     "function CrmPage"
    ],
@@ -182166,7 +182635,6 @@
     "Falha ao criar funil",
     "Falha ao recalcular o score",
     "Falha ao recalcular scores",
-    "Falha na sincronização",
     "Falha no enriquecimento"
    ],
    "rule_comments": [
@@ -183902,7 +184370,7 @@
   },
   "src/pages/RoutingConfigPage.tsx": {
    "path": "src/pages/RoutingConfigPage.tsx",
-   "lines": 352,
+   "lines": 356,
    "exports": [
     "function RoutingConfigPage"
    ],
@@ -185569,7 +186037,7 @@
   },
   "src/services/agentRoutingService.ts": {
    "path": "src/services/agentRoutingService.ts",
-   "lines": 165,
+   "lines": 168,
    "exports": [
     "type RoutingSource",
     "interface AgentRoutingRow",
@@ -188307,6 +188775,85 @@
    ],
    "uses_service_role": true
   },
+  "src/services/crmEventDispatch.ts": {
+   "path": "src/services/crmEventDispatch.ts",
+   "lines": 183,
+   "exports": [
+    "const CRM_EVENT_TYPES",
+    "type CrmEventType",
+    "type CrmEntityType",
+    "interface CrmEventInput",
+    "interface CrmRouteRow",
+    "interface CrmEventRow",
+    "type CrmEventDispatchResult",
+    "function emitCrmEvent",
+    "function listCrmEventRoutes",
+    "function upsertCrmEventRoute",
+    "function toggleCrmEventRoute",
+    "function deleteCrmEventRoute",
+    "function listRecentCrmEvents"
+   ],
+   "tables": [
+    {
+     "table": "agent_routing_config",
+     "op": "select"
+    },
+    {
+     "table": "agent_routing_config",
+     "op": "upsert"
+    },
+    {
+     "table": "agent_routing_config",
+     "op": "update"
+    },
+    {
+     "table": "agent_routing_config",
+     "op": "delete"
+    },
+    {
+     "table": "crm_events",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "agent_routing_config": [
+     "id",
+     "source",
+     "workspace_id"
+    ],
+    "crm_events": [
+     "workspace_id"
+    ]
+   },
+   "invokes": [
+    "crm-event-dispatch"
+   ],
+   "enums": [
+    {
+     "name": "CrmEntityType",
+     "values": "deal | contact | company"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "routing_status",
+     "value": "pending",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "* Eventos de negócio do CRM nativo — substituto do webhook do Bitrix24.",
+    "gravação do registro de negócio. O erro fica no log e o evento pode ser",
+    "Nunca lança: a gravação do registro de negócio é mais importante que a"
+   ],
+   "doc": "Eventos de negócio do CRM nativo — substituto do webhook do Bitrix24. O CRM (crm_deals / crm_contacts / crm_companies) é o dono do dado e passa a ser também a fonte dos eventos que alimentam o roteamento de agentes (`agent_routing_config.source = 'crm'`). O Bitrix24 era o emissor anterior; não há cr …",
+   "side_effects": [
+    "invoke("
+   ],
+   "pagination": [
+    "200"
+   ]
+  },
   "src/services/crmScoringService.ts": {
    "path": "src/services/crmScoringService.ts",
    "lines": 690,
@@ -188467,7 +189014,7 @@
   },
   "src/services/crmService.ts": {
    "path": "src/services/crmService.ts",
-   "lines": 613,
+   "lines": 683,
    "exports": [
     "type DealStatus",
     "type CompanySizeBand",
@@ -188642,6 +189189,21 @@
     },
     {
      "field": "status",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
      "value": "open",
      "kind": "compara"
     },
@@ -188656,7 +189218,7 @@
     "A atividade é o registro auditável — a coluna `stage_id` guarda apenas o",
     "* O webhook entrega apenas o ID da entidade, criando registros \"casca\""
    ],
-   "doc": "CRM Service — Núcleo de Sales Automation (Fase 1). Modelo canônico próprio (crm_*), espelhado a partir do Bitrix24 via `external_ref`. Todo acesso passa por `fromTable()` (banco de dados externo), respeitando a fronteira dual-client travada em architecture-dual-client.test.ts.",
+   "doc": "CRM Service — Núcleo de Sales Automation (Fase 1). Modelo canônico próprio (crm_*), dono do dado: `external_ref` é só o vínculo histórico com registros que vieram de fora (ex.: Bitrix24). Todo acesso passa por `fromTable()` (banco de dados externo), respeitando a fronteira dual-client travada em arc …",
    "calc_fns": [
     {
      "name": "formatCurrency",
@@ -208676,6 +209238,97 @@
     "5000"
    ]
   },
+  "supabase/functions/crm-event-dispatch/index.ts": {
+   "path": "supabase/functions/crm-event-dispatch/index.ts",
+   "lines": 271,
+   "tables": [
+    {
+     "table": "workspace_members",
+     "op": "select"
+    },
+    {
+     "table": "crm_events",
+     "op": "select"
+    },
+    {
+     "table": "agent_routing_config",
+     "op": "select"
+    },
+    {
+     "table": "crm_events",
+     "op": "insert"
+    },
+    {
+     "table": "crm_events",
+     "op": "insert"
+    },
+    {
+     "table": "trace_events",
+     "op": "ref"
+    }
+   ],
+   "table_cols": {
+    "workspace_members": [
+     "user_id",
+     "workspace_id"
+    ],
+    "crm_events": [
+     "dedupe_key",
+     "event_type",
+     "id",
+     "workspace_id"
+    ],
+    "agent_routing_config": [
+     "agent_id",
+     "event_type",
+     "is_enabled",
+     "source",
+     "workspace_id"
+    ]
+   },
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY"
+   ],
+   "zod": [
+    {
+     "name": "CrmEventSchema",
+     "kind": "object",
+     "body": "{ workspace_id: z.string().uuid(), event_type: z.enum([ 'deal.created', 'deal.updated', 'deal.stage_changed', 'deal.won', 'deal.lost', 'contact.created', 'contact.updated', 'company.created', ]), entity_type: z.enum(['deal', 'contact', 'company']), entity_id: z.string().uuid().optional(), dedupe_key: z.string().max(200).optional(), payload: z.record(z.string(), z.unknown()).optional(), }",
+     "refines": [],
+     "chain": []
+    }
+   ],
+   "status_values": [
+    {
+     "field": "routing_status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "CRM Event Dispatch — fonte interna de eventos de negócio do CRM nativo.",
+    "negócio e esta edge resolve a rota em `agent_routing_config` (source='crm'),"
+   ],
+   "calc_fns": [
+    {
+     "name": "generateTraceId",
+     "params": "",
+     "body": "if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') { return crypto.randomUUID(); } return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;"
+    }
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/cron-executor/index.ts": {
    "path": "supabase/functions/cron-executor/index.ts",
    "lines": 336,
@@ -217551,6 +218204,11 @@
    "lines": 325,
    "uses_service_role": true
   },
+  "supabase/migrations/20261221000000_crm_eventos_nativos.sql": {
+   "path": "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
+   "lines": 77,
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -217735,10 +218393,31 @@
   }
  },
  "git": {
-  "sha": "c2ff49cb0e07603a760c4220b03f3f57cca60e9d",
+  "sha": "73cd3dd8f34cdfd5ded7a26c46a2d31d4e9a8577",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "73cd3dd",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "docs/api/openapi.yaml",
+     "docs/migration/MATRIZ_EDGE_TABELA.md",
+     "src/components/crm/CrmEventAutomationPanel.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/pages/CrmPage.tsx",
+     "src/pages/RoutingConfigPage.tsx",
+     "src/services/agentRoutingService.ts",
+     "src/services/crmEventDispatch.ts",
+     "src/services/crmService.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/crm-event-dispatch/index.ts",
+     "supabase/migrations/20261221000000_crm_eventos_nativos.sql"
+    ]
+   },
    {
     "sha": "c2ff49c",
     "date": "2026-12-22",
@@ -218232,24 +218911,12 @@
      "src/lib/tracing/traceEventMapper.ts",
      "src/test/trace-event-mapper.test.ts"
     ]
-   },
-   {
-    "sha": "9fd6255",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(super-cerebro): fatos institucionais numa consulta so ao DataHub (#488)",
-    "files": [
-     "src/components/super-cerebro/AutoFactsTab.tsx",
-     "src/config/auto-facts.ts",
-     "src/services/autoFactsService.ts",
-     "src/test/fatos-institucionais.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
    ],
    [
     "supabase/functions/agent-eval-runner/index.ts",
@@ -218300,6 +218967,18 @@
     3
    ],
    [
+    ".impeccable/hook.cache.json",
+    2
+   ],
+   [
+    "docs/migration/MATRIZ_EDGE_TABELA.md",
+    2
+   ],
+   [
+    "src/pages/RoutingConfigPage.tsx",
+    2
+   ],
+   [
     "package-lock.json",
     2
    ],
@@ -218313,18 +218992,6 @@
    ],
    [
     "supabase/functions/bitrix24-api/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/browser-session-cancel/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/cerebro-query/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/crm-bitrix-sync/index.ts",
     2
    ]
   ]

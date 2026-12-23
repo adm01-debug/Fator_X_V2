@@ -2771,6 +2771,7 @@
     "useUnsavedChanges"
    ],
    "tabelas": [
+    "agent_routing_config",
     "agent_traces",
     "agent_usage",
     "agent_versions",
@@ -2784,6 +2785,7 @@
     "crm_companies",
     "crm_contacts",
     "crm_deals",
+    "crm_events",
     "crm_icp_profiles",
     "crm_pipelines",
     "crm_stages",
@@ -2800,7 +2802,8 @@
    "edges": [
     "crm-bitrix-sync",
     "crm-cadence-runner",
-    "crm-enrich"
+    "crm-enrich",
+    "crm-event-dispatch"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -2808,7 +2811,7 @@
     "admin",
     "status"
    ],
-   "arquivos_puxados": 56
+   "arquivos_puxados": 58
   },
   {
    "protegida": false,

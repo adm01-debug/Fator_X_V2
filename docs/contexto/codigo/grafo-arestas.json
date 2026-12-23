@@ -1628,6 +1628,17 @@
    "src/components/ui/table.tsx",
    "src/services/crmService.ts"
   ],
+  "src/components/crm/CrmEventAutomationPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/use-toast.ts",
+   "src/lib/agentService.ts",
+   "src/lib/utils.ts",
+   "src/services/crmEventDispatch.ts"
+  ],
   "src/components/crm/CrmSummaryCards.tsx": [
    "src/components/ui/card.tsx",
    "src/services/crmService.ts"
@@ -5012,6 +5023,7 @@
    "src/components/crm/CompanyDialog.tsx",
    "src/components/crm/ContactDialog.tsx",
    "src/components/crm/ContactsTable.tsx",
+   "src/components/crm/CrmEventAutomationPanel.tsx",
    "src/components/crm/CrmSummaryCards.tsx",
    "src/components/crm/DealDialog.tsx",
    "src/components/crm/DealsTable.tsx",
@@ -5024,7 +5036,6 @@
    "src/components/ui/tabs.tsx",
    "src/hooks/use-debounce.ts",
    "src/hooks/use-toast.ts",
-   "src/lib/utils.ts",
    "src/services/crmScoringService.ts",
    "src/services/crmService.ts"
   ],
@@ -6518,6 +6529,11 @@
    "src/lib/logger.ts",
    "src/services/crmScoringService.ts"
   ],
+  "src/services/crmEventDispatch.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/agentService.ts",
+   "src/lib/logger.ts"
+  ],
   "src/services/crmScoringService.ts": [
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
@@ -6529,7 +6545,8 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
-   "src/lib/supabaseExtended.ts"
+   "src/lib/supabaseExtended.ts",
+   "src/services/crmEventDispatch.ts"
   ],
   "src/services/cronSchedulerService.ts": [
    "src/integrations/supabase/client.ts",
@@ -7287,6 +7304,10 @@
   "supabase/functions/crm-enrich/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
+   "supabase/functions/_shared/mod.ts"
+  ],
+  "supabase/functions/crm-event-dispatch/index.ts": [
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/cron-executor/index.ts": [

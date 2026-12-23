@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 661,
+ "total": 662,
  "orfaos": 13,
  "nomes_duplicados": {
   "CommandPalette": [
@@ -2825,6 +2825,20 @@
    ],
    "export_default": null,
    "linhas": 110,
+   "dominio": "components/crm",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/crm/CrmEventAutomationPanel.tsx",
+   "exports": [
+    "CrmEventAutomationPanel"
+   ],
+   "export_default": null,
+   "linhas": 275,
    "dominio": "components/crm",
    "hooks_locais": [],
    "tabelas": [],
@@ -7080,7 +7094,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 357,
+   "usado_por": 358,
    "orfao": false
   },
   {
@@ -7115,7 +7129,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 422,
+   "usado_por": 423,
    "orfao": false
   },
   {
@@ -7149,7 +7163,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 206,
+   "usado_por": 207,
    "orfao": false
   },
   {
@@ -7557,7 +7571,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 136,
+   "usado_por": 137,
    "orfao": false
   },
   {
@@ -7689,7 +7703,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 50,
+   "usado_por": 51,
    "orfao": false
   },
   {
@@ -8819,7 +8833,7 @@
     "CrmPage"
    ],
    "export_default": "CrmPage",
-   "linhas": 389,
+   "linhas": 364,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce"
@@ -9746,7 +9760,7 @@
     "RoutingConfigPage"
    ],
    "export_default": "RoutingConfigPage",
-   "linhas": 352,
+   "linhas": 356,
    "dominio": "pages",
    "hooks_locais": [
     "useI18n"

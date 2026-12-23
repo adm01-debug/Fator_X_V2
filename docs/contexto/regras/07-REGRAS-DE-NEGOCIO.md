@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c2ff49cb0e` · branch `main` · 2026-12-23 00:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73cd3dd8f3` · branch `main` · 2026-12-23 14:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
 | `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `ir_playbooks` | ir_playbooks_admin_write | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +362 linhas — lista completa em `context.json` | | | | | | |
+| … +364 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `status` | default 'inactive' |
 | `deploy_connections` | `config` | default '{}' |
 | `deploy_connections` | `message_count` | default 0 |
-| … +2098 linhas — lista completa em `context.json` | | |
+| … +2106 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1037,6 +1037,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `forensic_snapshots` | `step_index` | **livre (sem enum/CHECK)** | `0` |
 | `forensic_snapshots` | `state_before` | **livre (sem enum/CHECK)** |  |
 | `forensic_snapshots` | `state_after` | **livre (sem enum/CHECK)** |  |
+| `crm_events` | `routing_status` | `failed`, `no_route`, `pending`, `routed` | `pending` |
 | `agent_configs` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2026_09` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2026_10` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1366,7 +1367,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `installed` | escreve | `src/services/automationTemplateService.ts` |
 | `status` | `kept` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx`<br>`src/components/agents/versioning/VersionComparePanel.tsx` |
 | `status` | `loading` | compara | `src/pages/AgentTracesPage.tsx` |
-| `status` | `lost` | compara | `supabase/functions/agent-workflow-runner/index.ts` |
+| `status` | `lost` | compara | `src/services/crmService.ts`<br>`supabase/functions/agent-workflow-runner/index.ts` |
 | `status` | `misconfigured` | escreve | `src/services/openclawDeployService.ts` |
 | `status` | `missing` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/lib/promptSectionLocator.ts` |
 | `status` | `modified` | compara | `src/components/agents/versioning/GuardrailsDiffPanel.tsx` |
@@ -1377,7 +1378,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `noop` | compara, escreve | `src/components/super-cerebro/DocumentChunkingDialog.tsx`<br>`supabase/functions/doc-rechunk/index.ts` |
 | `status` | `number` | compara | `src/services/skillEnrichmentService.ts`<br>`src/services/skillReclassificationService.ts` |
 | `status` | `offboarded` | compara | `src/pages/VendorsPage.tsx`<br>`src/services/vendorRiskService.ts`<br>`supabase/migrations/20260418140149_8c99b7b5-9e49-4a90-ac85-77c1f5136dbb.sql`<br>`supabase/migrations/20260905140000_security_hotfix_validation.sql` |
-| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +22 |
+| `status` | `ok` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptHighlightOverlay.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionGutter.tsx`<br>`src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx`<br>`src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx`<br>`src/components/integrations/Bitrix24ApiTester.tsx`<br>… +23 |
 | `status` | `only-a` | compara, escreve | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +9 |
@@ -1541,6 +1542,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | ConsentType | terms_of_service \| privacy_policy \| marketing \| analytics \| ai_training \| data_sharing | `src/services/consentService.ts` |
 | CadenceChannel | email \| whatsapp \| slack \| task | `src/services/crmCadenceService.ts` |
 | EnrollmentStatus | active \| completed \| stopped \| failed | `src/services/crmCadenceService.ts` |
+| CrmEntityType | deal \| contact \| company | `src/services/crmEventDispatch.ts` |
 | LeadTier | hot \| qualified \| nurture \| cold | `src/services/crmScoringService.ts` |
 | DealStatus | open \| won \| lost | `src/services/crmService.ts` |
 | CompanySizeBand | micro \| small \| medium \| large \| enterprise | `src/services/crmService.ts` |
@@ -2002,6 +2004,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **EnrichInput** (`supabase/functions/crm-enrich/index.ts`, z.object):
   ```ts
   { workspace_id: z.string().uuid(), /** Teto de empresas por execução — protege custo de LLM e tempo de resposta. */ limit: z.number().int().min(1).max(200).default(50), /** Desliga a camada 3 quando o operador quer apenas o gratuito. */ use_llm: z.boolean().default(true), company_ids: z.array(z.string().uuid()).max(200).optional(), }
+  ```
+- **CrmEventSchema** (`supabase/functions/crm-event-dispatch/index.ts`, z.object):
+  ```ts
+  { workspace_id: z.string().uuid(), event_type: z.enum([ 'deal.created', 'deal.updated', 'deal.stage_changed', 'deal.won', 'deal.lost', 'contact.created', 'contact.updated', 'company.created', ]), entity_type: z.enum(['deal', 'contact', 'company']), entity_id: z.string().uuid().optional(), dedupe_key: z.string().max(200).optional(), payload: z.record(z.string(), z.unknown()).optional(), }
   ```
 - **BodySchema** (`supabase/functions/cron-executor/index.ts`, z.object, encadeia optional):
   ```ts
@@ -2531,6 +2537,10 @@ _nenhum item encontrado_
   ```
   queryClient.invalidateQueries({ queryKey: ['crm'] });
   ```
+- **invalidate()** — `src/components/crm/CrmEventAutomationPanel.tsx`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['crm', 'event-routes'] });
+  ```
 - **invalidate()** — `src/components/crm/DealDialog.tsx`
   ```
   queryClient.invalidateQueries({ queryKey: ['crm'] });
@@ -2964,6 +2974,10 @@ _nenhum item encontrado_
   const expectedToken = requireEnv('BITRIX24_APP_TOKEN'); const auth = parsed.auth as Record<string, unknown> | undefined; const received = auth?.application_token; if (typeof received !== 'string') return false; // Bitrix24 sends the application_token directly in the payload. // Use constant-time comparison to prevent timing attacks. return constantTimeEqual(expectedToken, received);
   ```
 - **generateTraceId()** — `supabase/functions/bitrix24-webhook/index.ts`
+  ```
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') { return crypto.randomUUID(); } return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  ```
+- **generateTraceId()** — `supabase/functions/crm-event-dispatch/index.ts`
   ```
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') { return crypto.randomUUID(); } return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   ```
@@ -3765,6 +3779,7 @@ _nenhum item encontrado_
 | 200 | `src/services/crmCadenceService.ts` |
 | 2000 | `src/services/crmCadenceService.ts` |
 | 5000 | `src/services/crmCadenceService.ts` |
+| 200 | `src/services/crmEventDispatch.ts` |
 | 1 | `src/services/crmScoringService.ts` |
 | 10000 | `src/services/crmScoringService.ts` |
 | 2000 | `src/services/crmScoringService.ts` |
@@ -4041,6 +4056,9 @@ _nenhum item encontrado_
 | Falha ao adicionar passo | `src/components/crm/CadenceStepsEditor.tsx` |
 | Falha ao excluir empresa | `src/components/crm/CompanyDialog.tsx` |
 | Falha ao excluir contato | `src/components/crm/ContactDialog.tsx` |
+| Falha ao alterar rota | `src/components/crm/CrmEventAutomationPanel.tsx` |
+| Falha ao remover rota | `src/components/crm/CrmEventAutomationPanel.tsx` |
+| Falha ao salvar rota | `src/components/crm/CrmEventAutomationPanel.tsx` |
 | Falha ao excluir negócio | `src/components/crm/DealDialog.tsx` |
 | Falha ao salvar ICP | `src/components/crm/IcpProfilePanel.tsx` |
 | O limiar  | `src/components/crm/IcpProfilePanel.tsx` |
@@ -4137,10 +4155,7 @@ _nenhum item encontrado_
 | Aviso de orçamento | `src/components/shared/RealtimeAlertsMounter.tsx` |
 | Orçamento esgotado — chamadas bloqueadas | `src/components/shared/RealtimeAlertsMounter.tsx` |
 | Synthetic check falhou | `src/components/shared/RealtimeAlertsMounter.tsx` |
-| Não foi possível descartar | `src/components/skills/HarvestCheckpointsCard.tsx` |
-| Não foi possível limpar as expiradas | `src/components/skills/HarvestCheckpointsCard.tsx` |
-| Descreva a tarefa antes de simular | `src/components/skills/ProgressiveSkillLoaderPanel.tsx` |
-| … +620 linhas — lista completa em `context.json` | |
+| … +622 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4583,6 +4598,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/services/codeInterpreterService.ts` |
 | `invoke(` | `src/services/costCalculatorService.ts` |
 | `invoke(` | `src/services/crmCadenceService.ts` |
+| `invoke(` | `src/services/crmEventDispatch.ts` |
 | `invoke(` | `src/services/crmService.ts` |
 | `invoke(` | `src/services/cronSchedulerService.ts` |
 | `invoke(` | `src/services/datahubService.ts` |
@@ -4751,6 +4767,7 @@ _nenhum item encontrado_
 | * Persisted user rule: when true, edits coming from the section checklist | `src/components/agents/wizard/quickSteps/StepQuickPrompt.tsx` |
 | * Ready-to-use templates for each required prompt section | `src/components/agents/wizard/quickSteps/sectionTemplates.ts` |
 | * Sem `PageHeader`: o titulo e o botao "Nova Regra" sao da secao da aba, nao da pagina. | `src/components/automation/AutomationRulesPanel.tsx` |
+| agente reage a cada evento de negócio do CRM (negócio criado, mudança de | `src/components/crm/CrmEventAutomationPanel.tsx` |
 | * DealDialog — criar, editar, mover de estágio e excluir negócio. | `src/components/crm/DealDialog.tsx` |
 | Reabrir o diálogo sempre parte do estado real do negócio (ou em branco). | `src/components/crm/DealDialog.tsx` |
 | * Recalcula o score de um único negócio (o card que acabou de mudar). */ | `src/components/crm/DealsTable.tsx` |
@@ -4977,5 +4994,4 @@ _nenhum item encontrado_
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
-| da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves. | `src/services/autoFactsService.ts` |
-| … +323 linhas — lista completa em `context.json` | |
+| … +329 linhas — lista completa em `context.json` | |

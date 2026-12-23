@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1605)",
-   "SQL (426)",
+   "TypeScript (1608)",
+   "SQL (427)",
    "Markdown (178)",
    "JavaScript (90)",
    "JSON (33)",
@@ -1147,6 +1147,7 @@
    "SLACK_DISPATCH_SECRET",
    "SLACK_NOTIFY_SECRET",
    "SUPABASE_ANON_KEY",
+   "SUPABASE_PUBLISHABLE_KEY",
    "SUPABASE_SERVICE_ROLE_KEY",
    "SUPABASE_URL",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
