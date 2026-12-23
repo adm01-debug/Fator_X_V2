@@ -92,6 +92,38 @@ export function stripComments(content) {
   return out;
 }
 
+function isAuthClientModule(moduleName) {
+  return (
+    moduleName.includes("integrations/supabase/client") &&
+    !moduleName.includes("externalClient") &&
+    !moduleName.includes("auth/client")
+  );
+}
+
+// Nomes vinculados por uma desestruturacao `{ supabase, x: y }`.
+function destructuredNames(clause, bindings) {
+  for (const part of clause.split(",")) {
+    const cleaned = part.trim().replace(/^type\s+/u, "");
+    if (!cleaned) continue;
+    const [imported, local] = cleaned.split(/\s*:\s*|\s+as\s+/u);
+    const bound = (local ?? imported).trim();
+    if (bound) bindings.add(bound);
+  }
+}
+
+// `(await import("@/integrations/supabase/client")).supabase` nao tem
+// identificador para vincular — o acesso ao client e a propria expressao. Troca
+// a expressao por um nome sintetico antes da contagem, para cair no mesmo
+// caminho das demais bindings.
+export const DYNAMIC_CLIENT_BINDING = "__adr006ClientDinamico";
+
+export function normalizeDynamicImports(content) {
+  return content.replace(
+    /\(\s*await\s+import\(\s*["']([^"']*integrations\/supabase\/client)["']\s*\)\s*\)\s*\.supabase/gu,
+    (full, moduleName) => (isAuthClientModule(moduleName) ? DYNAMIC_CLIENT_BINDING : full),
+  );
+}
+
 // Identificadores que o `import` traz de client.ts, respeitando `as`.
 // `import type { ... }` não vincula valor nenhum.
 export function authClientBindings(content) {
@@ -100,23 +132,34 @@ export function authClientBindings(content) {
   let match;
   while ((match = importRe.exec(content)) !== null) {
     const isTypeOnly = Boolean(match[1]);
-    const moduleName = match[3];
-    const isAuthClient =
-      moduleName.includes("integrations/supabase/client") &&
-      !moduleName.includes("externalClient") &&
-      !moduleName.includes("auth/client");
-    if (!isAuthClient || isTypeOnly) continue;
+    if (!isAuthClientModule(match[3]) || isTypeOnly) continue;
     const clause = match[2].trim();
     const named = clause.match(/\{([\s\S]*?)\}/u);
     if (!named) continue;
-    for (const part of named[1].split(",")) {
-      const cleaned = part.trim().replace(/^type\s+/u, "");
-      if (!cleaned) continue;
-      const [imported, local] = cleaned.split(/\s+as\s+/u);
-      const bound = (local ?? imported).trim();
-      if (bound) bindings.add(bound);
-    }
+    destructuredNames(named[1], bindings);
   }
+
+  // Import dinamico escapava da contagem inteira. `.then((m) => ...)`
+  // vincula `m.supabase`; `const { supabase } = await import(...)` vincula o nome
+  // desestruturado; `const m = await import(...)` vincula `m.supabase`.
+  const thenRe =
+    /import\(\s*["']([^"']+)["']\s*\)\s*\.then\(\s*(?:async\s+)?(?:\(\s*\{([\s\S]*?)\}\s*\)|\(?\s*([A-Za-z_$][\w$]*)\s*\)?)\s*=>/gu;
+  while ((match = thenRe.exec(content)) !== null) {
+    if (!isAuthClientModule(match[1])) continue;
+    if (match[2] !== undefined) destructuredNames(match[2], bindings);
+    else if (match[3]) bindings.add(`${match[3]}.supabase`);
+  }
+
+  const assignRe =
+    /\b(?:const|let|var)\s+(?:\{([\s\S]*?)\}|([A-Za-z_$][\w$]*))\s*=\s*await\s+import\(\s*["']([^"']+)["']\s*\)/gu;
+  while ((match = assignRe.exec(content)) !== null) {
+    if (!isAuthClientModule(match[3])) continue;
+    if (match[1] !== undefined) destructuredNames(match[1], bindings);
+    else if (match[2]) bindings.add(`${match[2]}.supabase`);
+  }
+
+  if (content.includes(DYNAMIC_CLIENT_BINDING)) bindings.add(DYNAMIC_CLIENT_BINDING);
+
   return bindings;
 }
 
@@ -224,6 +267,17 @@ function markCalls(source, binding) {
   }
   return out + source.slice(last);
 }
+// Uma binding de import dinamico (`mod.supabase`) contem a binding estatica
+// (`supabase`) como sufixo. Como `markCalls` casa por texto, a mesma chamada
+// `mod.supabase.from(` seria contada pelas duas. A mais curta ja cobre todas as
+// ocorrencias da mais longa, entao a longa sai da lista.
+export function dropRedundantBindings(bindings) {
+  const all = [...bindings];
+  return new Set(
+    all.filter((binding) => !all.some((other) => other !== binding && binding.endsWith(`.${other}`))),
+  );
+}
+
 export function countInContent(content, relPath, bindingsOverride) {
   return countByKind(content, relPath, bindingsOverride).total;
 }
@@ -242,8 +296,8 @@ export function countByKind(content, relPath, bindingsOverride) {
   const zero = { data: 0, invoke: 0, total: 0 };
   if (TEST_FILE.test(relPath)) return zero;
   if (EXEMPT_FILES.includes(relPath)) return zero;
-  const normalized = stripComments(normalizeEol(content));
-  const bindings = bindingsOverride ?? authClientBindings(normalized);
+  const normalized = normalizeDynamicImports(stripComments(normalizeEol(content)));
+  const bindings = dropRedundantBindings(bindingsOverride ?? authClientBindings(normalized));
   const source = normalizeCasts(normalized, bindings);
 
   let data = 0;
