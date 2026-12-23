@@ -21,9 +21,6 @@ vi.mock("@/components/integrations/Bitrix24Connect", () => ({
 vi.mock("@/components/integrations/Bitrix24WebhookPanel", () => ({
   Bitrix24WebhookPanel: () => <div>B24 webhooks</div>,
 }));
-vi.mock("@/components/integrations/Bitrix24ApiTester", () => ({
-  Bitrix24ApiTester: () => <div>B24 tester</div>,
-}));
 vi.mock("@/components/integrations/MCPServerManager", () => ({
   MCPServerManager: () => <div>mcp</div>,
 }));
