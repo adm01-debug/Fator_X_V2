@@ -2,7 +2,7 @@
 
 **Data:** 23/12/2026 · **Código auditado:** commit `c2ff49c`, o mesmo publicado em produção na Vercel (`fator-x-v2.vercel.app`) · **Escopo:** camada visual e de experiência. Nenhuma linha da aplicação foi alterada.
 
-Este arquivo é o diagnóstico. O padrão a adotar e o plano de execução serão entregues em documentos próprios, nesta mesma pasta; o pedido original está em [`BRIEFING.md`](BRIEFING.md).
+Este arquivo é o diagnóstico. O padrão a adotar está em [`PADRAO-ALVO.md`](PADRAO-ALVO.md) e o plano de execução, em [`PLANO-150.md`](PLANO-150.md); o pedido original está em [`BRIEFING.md`](BRIEFING.md).
 
 ## Como foi feito
 
@@ -408,7 +408,7 @@ Leitura de código em `src/`, sem testes. Nas tabelas, `Arquivo:linha` sem pasta
 | Card            | `<Card>` 627 / 206                                        | `.nexus-card` 325 / 137                                          | escolher **um** (5.1.4)                                                                            |
 | KPI             | `shared/MetricCard` importado por **3** arquivos          | ~35 componentes locais                                           | `shared/MetricCard`                                                                                |
 | Badge de status | `shared/StatusBadge` 15 / 12                              | ~19 componentes locais + 117 pílulas soltas / 64 arquivos [heur] | `StatusBadge` para status, `ui/badge` para o resto                                                 |
-| Abas            | `<Tabs>` 77 / 74                                          | 8 implementações                                                 | `ui/tabs`                                                                                          |
+| Abas            | `<Tabs>` 77 / 74                                          | 5 implementações                                                 | `ui/tabs`                                                                                          |
 | Modal           | Dialog 123 / 108, AlertDialog 27 / 23, Sheet 14, Drawer 1 | 3 sobreposições                                                  | `ui/dialog`                                                                                        |
 | Breadcrumb      | `shared/Breadcrumbs`                                      | `ui/breadcrumb` órfão                                            | manter o shared, apagar o de ui                                                                    |
 | Vazio           | 3 componentes `EmptyState`                                | 375 textos / 246 arquivos [heur]                                 | um só `EmptyState`                                                                                 |
@@ -471,13 +471,12 @@ Efeito: o mesmo tipo de número aparece em `text-title-sm`, `text-title`, `text-
 
 #### 5.1.7 Abas, modais, breadcrumb
 
-| Item                        | Onde                                                                                                                                                        | Problema                                                    |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Abas com `role="tab"`       | agent-builder/TabNavigation:20,29; InteractiveSLOPanel:200,211; KPIDeepInsightsPanel:259,272; ViolationDrillDownDialog:194,203; QuickCreateWizard:1244,1254 | navegação por setas depende de cada um (NÃO VERIFICADO)     |
-| Abas só visuais, sem `role` | Bitrix24ApiTester:262,268; RoutingEventsMonitor:85,91; AgentCardViewer:110                                                                                  | leitor de tela não sabe que é aba                           |
-| Sobreposições à mão         | DataHubExplorerTab:368 (sem `role="dialog"`), KeyboardShortcutsDialog:59,64, OnboardingTour:135,145                                                         | usar `ui/dialog`                                            |
-| Breadcrumb **duplicado**    | `AppLayout.tsx:213` (visível em telas `lg+`) **e** `PageHeader.tsx:32`, que só esconde com `hideBreadcrumbs`                                                | 91 páginas mostram o caminho duas vezes no desktop          |
-| Rótulos do breadcrumb       | `Breadcrumbs.tsx:8-44`                                                                                                                                      | mistura idiomas; rota não mapeada mostra o texto cru da URL |
+| Item                     | Onde                                                                                                                                                        | Problema                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Abas com `role="tab"`    | agent-builder/TabNavigation:20,29; InteractiveSLOPanel:200,211; KPIDeepInsightsPanel:259,272; ViolationDrillDownDialog:194,203; QuickCreateWizard:1244,1254 | só QuickCreateWizard trata as setas do teclado; nas outras quatro o código não tem esse tratamento |
+| Sobreposições à mão      | DataHubExplorerTab:368 (sem `role="dialog"`), KeyboardShortcutsDialog:59,64, OnboardingTour:135,145                                                         | usar `ui/dialog`                                                                                   |
+| Breadcrumb **duplicado** | `AppLayout.tsx:213` (visível em telas `lg+`) **e** `PageHeader.tsx:32`, que só esconde com `hideBreadcrumbs`                                                | 91 páginas mostram o caminho duas vezes no desktop                                                 |
+| Rótulos do breadcrumb    | `Breadcrumbs.tsx:8-44`                                                                                                                                      | mistura idiomas; rota não mapeada mostra o texto cru da URL                                        |
 
 #### 5.1.8 Estados vazios
 
