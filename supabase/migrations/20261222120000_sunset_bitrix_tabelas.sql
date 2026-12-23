@@ -27,14 +27,25 @@ GRANT USAGE ON SCHEMA arquivo TO service_role;
 -- 2. Move as tabelas legadas para o arquivo (no-op se nao existirem).
 DO $$
 BEGIN
+  -- `SET SCHEMA` falha se a tabela já existe em `arquivo` (ex.: reaplicação
+  -- após falha parcial). Nesse caso a cópia arquivada prevalece e a de
+  -- `public` é descartada — o objetivo do sunset é justamente tirá-la da API.
   IF to_regclass('public.bitrix') IS NOT NULL THEN
-    ALTER TABLE public.bitrix SET SCHEMA arquivo;
+    IF to_regclass('arquivo.bitrix') IS NOT NULL THEN
+      DROP TABLE public.bitrix;
+    ELSE
+      ALTER TABLE public.bitrix SET SCHEMA arquivo;
+    END IF;
     REVOKE ALL ON TABLE arquivo.bitrix FROM PUBLIC, anon, authenticated;
     GRANT SELECT ON TABLE arquivo.bitrix TO service_role;
   END IF;
 
   IF to_regclass('public.bitrix24_webhook_events') IS NOT NULL THEN
-    ALTER TABLE public.bitrix24_webhook_events SET SCHEMA arquivo;
+    IF to_regclass('arquivo.bitrix24_webhook_events') IS NOT NULL THEN
+      DROP TABLE public.bitrix24_webhook_events;
+    ELSE
+      ALTER TABLE public.bitrix24_webhook_events SET SCHEMA arquivo;
+    END IF;
     REVOKE ALL ON TABLE arquivo.bitrix24_webhook_events FROM PUBLIC, anon, authenticated;
     GRANT SELECT ON TABLE arquivo.bitrix24_webhook_events TO service_role;
   END IF;
