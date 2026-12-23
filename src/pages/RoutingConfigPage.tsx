@@ -15,6 +15,7 @@ import {
   Mail,
   Globe,
   Zap,
+  Building2,
   CheckCircle2,
   XCircle,
   AlertCircle,
