@@ -7,6 +7,9 @@
  */
 import { jsPDF } from 'jspdf';
 
+// O PDF reusa a classificacao pura de modo de falha das secoes exportadas.
+export * from './failureModes';
+
 export interface DrilldownContributor {
   rank: number;
   label: string;

@@ -62,6 +62,7 @@ import {
   Radar,
   ShieldAlert,
   Wallet,
+  Coins,
   Swords,
   Phone,
   Archive,
@@ -95,6 +96,8 @@ import { getWorkspaceInfo } from '@/lib/agentService';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { useRBAC } from '@/hooks/useRBAC';
+import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
 
 const navSections = [
   {
@@ -236,6 +239,8 @@ const navSections = [
       { title: 'Faturamento', url: '/billing', icon: CreditCard },
       { title: 'Payouts do Criador', url: '/creator-payouts', icon: Wallet },
       { title: 'Orçamento', url: '/settings/budget', icon: Wallet },
+      { title: 'Créditos de IA', url: '/settings/creditos-ia', icon: Coins },
+      { title: 'Meus Créditos IA', url: '/creditos-ia', icon: Coins },
       { title: 'Configurações', url: '/settings', icon: Settings },
       { title: 'Admin BD', url: '/admin', icon: ServerCog },
     ],
@@ -326,6 +331,14 @@ export function AppSidebar() {
     '/agents': agentCount,
   };
 
+  const rbac = useRBAC();
+  // Grupo sem nenhum link visível não aparece (antes o usuário via tudo e levava 403).
+  const secoesVisiveis = filtrarMenuVisivel(navSections, {
+    loading: rbac.loading,
+    erro: Boolean(rbac.error),
+    can: rbac.can,
+  });
+
   return (
     <Sidebar
       collapsible="icon"
@@ -354,7 +367,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-2" role="navigation" aria-label="Menu principal">
-        {navSections.map((section, sectionIdx) => {
+        {secoesVisiveis.map((section, sectionIdx) => {
           const isCollapsedSection = sectionCollapsed[section.key] && !collapsed;
           return (
             <SidebarGroup key={section.label}>
@@ -513,7 +526,7 @@ export function AppSidebar() {
                 Fator X Core v1.0
               </p>
               <button
-                onClick={() => setLocale(locale === 'pt-BR' ? 'en' : 'pt-BR')}
+                onClick={() => setLocale(locale === 'pt-BR' ? 'en-US' : 'pt-BR')}
                 className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
                 aria-label="Alternar idioma"
               >
