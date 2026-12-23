@@ -66,11 +66,19 @@ export async function learnSkill(
 ): Promise<AgentSkill> {
   // Etapa 186: escrita atômica na RPC (`learn_agent_skill`). O upsert anterior
   // dependia de um índice único (agent_id, skill_name) que não existia na tabela.
+  //
+  // A RPC publicada tem 7 parâmetros (`p_workspace_id` e `p_user_id` além dos
+  // cinco usados aqui). Chamada com 5, o PostgREST não resolvia a sobrecarga e
+  // a skill nunca era gravada — o relatório dizia "aprendida" para nada.
+  // Ela preenche workspace/usuário pela linha de `agents` quando a role não é
+  // service_role, então os dois vão nulos e a função resolve por dentro.
   const { data, error } = await supabaseExternal.rpc('learn_agent_skill', {
     p_agent_id: agentId,
     p_skill_name: skillName,
     p_description: description,
     p_pattern: pattern,
+    p_workspace_id: null,
+    p_user_id: null,
     p_trace_id: _traceId ?? null,
   });
   if (error) throw error;
