@@ -1,6 +1,10 @@
 /**
- * Bitrix24 Connect — Botão de OAuth para conectar com Bitrix24 CRM.
- * Chama bitrix24-oauth Edge Function via service layer.
+ * Bitrix24 Connect — status da origem e botão de migração para o CRM nativo.
+ *
+ * O Bitrix24 deixou de ser o CRM: o próprio app (`/crm`, `crm_deals`,
+ * `crm_contacts`, `crm_companies`) é a fonte de verdade e os eventos nascem na
+ * `crm-event-dispatch`. Esta edge `bitrix24-oauth` e o `bitrix24-api` foram
+ * aposentados; o que resta é a migração, via `crm-bitrix-sync`.
  */
 import { useState, useEffect } from 'react';
 import { syncFromBitrix24, syncFromBitrix24Probe } from '@/services/crmService';
