@@ -1,0 +1,12 @@
+name: conta-crm-tmp
+on: { push: { branches: [copilot/chore-conta-crm-261231] } }
+permissions: { contents: read }
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node scripts/conta-crm.mjs
+        env: { DB_MCP_URL: '${{ secrets.DB_MCP_URL }}' }
