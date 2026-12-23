@@ -15,7 +15,6 @@ import {
   Zap,
   MessageCircle,
   Clock,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 
