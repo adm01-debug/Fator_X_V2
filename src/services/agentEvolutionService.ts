@@ -77,9 +77,9 @@ export async function learnSkill(
     p_skill_name: skillName,
     p_description: description,
     p_pattern: pattern,
-    p_workspace_id: null,
-    p_user_id: null,
-    p_trace_id: _traceId ?? null,
+    p_workspace_id: undefined,
+    p_user_id: undefined,
+    p_trace_id: _traceId,
   });
   if (error) throw error;
   return data as unknown as AgentSkill;
