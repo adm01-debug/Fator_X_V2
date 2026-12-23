@@ -851,6 +851,7 @@ async function resolveFallbackChain(
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
+  AI_CHAT_DEFAULTS,
   HERMES_API_KEY_ENV,
   HERMES_CHAT_COMPLETIONS_URL,
   aiCostUsd,
@@ -1436,7 +1437,10 @@ serveComTelemetria('llm-gateway', async (req) => {
                 max_tokens,
                 stream: true,
               };
-              if (opt.provider === 'deepseek') streamBody.stream_options = { include_usage: true };
+              if (opt.provider === 'deepseek')
+                Object.assign(streamBody, AI_CHAT_DEFAULTS, {
+                  stream_options: { include_usage: true },
+                });
               // Disable thinking for Qwen3/DeepSeek to save tokens
               if (
                 isHuggingFace &&
