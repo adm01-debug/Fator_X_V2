@@ -908,3 +908,30 @@ de migration.
    `Dependency Review`) enquanto a fila estiver acima de ~20 runs, preservando `Guards` e `Nexus CI`.
 3. **Deixar o auto-merge serializar**: com `strict`, o proprio GitHub atualiza a branch e re-executa os checks
    de cada PR, na ordem em que os merges acontecem.
+
+
+
+## Auditoria da etapa 298 — objetos JSX vazios (`src/components/sandbox/`)
+
+**Conclusão: a pasta não volta para a `main`. Código, não lixo documental, mas órfão provado.**
+
+A branch `claude/chore-etapa-298-jsx-vazios-261222-1920` reaplicava `SandboxConfigTab.tsx`,
+`SandboxExecuteTab.tsx`, `SandboxSecurityTab.tsx` a partir da tag
+`arquivo/20261210/claude/chore-etapa-298-objetos-jsx-061208`. O que foi medido na `main`:
+
+| Verificação | Resultado |
+| --- | --- |
+| `git ls-tree origin/main src/components/sandbox/` | **vazio** — a pasta não existe |
+| `git grep "components/sandbox" origin/main -- src/` | **1 ocorrência, em comentário de teste**; nenhum `import` |
+| Painel vivo | `src/components/workflows/SandboxExecutionPanel.tsx` + `workflows/sandbox/` |
+| `sandbox-rotulos.test.tsx` | aponta só para o painel vivo |
+| Tag `arquivo/20261210/...chore-etapa-298-objetos-jsx-061208` no remoto | **sim** — 4 arquivos preservados |
+| Tag `arquivo/20261222/chore-etapa-298-jsx-vazios` no remoto | **sim**, em `f37e60a4a` (commit da branch) |
+
+`src/components/sandbox/` é a **versão anterior das mesmas abas**, substituída por
+`workflows/SandboxExecutionPanel.tsx` (#386/#390). Nenhuma tela renderiza, nenhum módulo importa,
+e reaplicá-la aumentaria o baseline de órfãos em `components-orphans-baseline.json` — regressão
+de arquitetura pelo guard do próprio repositório.
+
+O conteúdo **não se perde**: está versionado no GitHub em duas tags de arquivo. É por isso que a
+tag existe — guardar o que não é reintegrado. A branch e as tags permanecem.
