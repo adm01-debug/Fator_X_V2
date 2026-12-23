@@ -1,6 +1,6 @@
 /**
  * Nexus Agents Studio — Deployments Service
- * Multi-channel deploy: Widget, WhatsApp, Slack, API, Bitrix24
+ * Multi-channel deploy: Widget, WhatsApp, Slack, API, Telegram, Discord
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';

@@ -3,7 +3,7 @@
  * CRM Event Dispatch — fonte interna de eventos de negócio do CRM nativo.
  * ════════════════════════════════════════════════════════════════════
  *
- * Substitui o `bitrix24-webhook` como alimentador do roteamento de agentes:
+ * Alimentador único do roteamento de agentes (substituiu o webhook externo):
  * o CRM nativo (crm_deals / crm_contacts / crm_companies) emite o evento de
  * negócio e esta edge resolve a rota em `agent_routing_config` (source='crm'),
  * grava a decisão em `crm_events` e registra um trace.

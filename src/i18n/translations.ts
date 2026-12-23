@@ -369,12 +369,12 @@ export const translations: Record<string, TranslationKeys> = {
 
     // ─── Routing ───
     'routing.title': 'Roteamento de Agentes',
-    'routing.subtitle': 'Vista unificada de todas as rotas across Bitrix24, WhatsApp e demais integrações',
+    'routing.subtitle': 'Vista unificada de todas as rotas entre CRM nativo, WhatsApp e demais integrações',
     'routing.total_routes': 'rotas total',
     'routing.active': 'ativas',
     'routing.orphans': 'órfãs',
     'routing.search_placeholder': 'Buscar por origem, evento ou nome do agente...',
-    'routing.no_routes': 'Nenhuma rota configurada. Use os painéis Bitrix24 e WhatsApp em Tools para criar rotas.',
+    'routing.no_routes': 'Nenhuma rota configurada. Use os painéis CRM nativo e WhatsApp em Tools para criar rotas.',
     'routing.no_results': 'Nenhuma rota corresponde aos filtros aplicados.',
     'routing.enable_all': 'Ativar todas',
     'routing.pause_all': 'Pausar todas',
@@ -747,12 +747,12 @@ export const translations: Record<string, TranslationKeys> = {
 
     // ─── Routing ───
     'routing.title': 'Agent Routing',
-    'routing.subtitle': 'Unified view of all routes across Bitrix24, WhatsApp and other integrations',
+    'routing.subtitle': 'Unified view of all routes across the native CRM, WhatsApp and other integrations',
     'routing.total_routes': 'total routes',
     'routing.active': 'active',
     'routing.orphans': 'orphans',
     'routing.search_placeholder': 'Search by source, event or agent name...',
-    'routing.no_routes': 'No routes configured. Use the Bitrix24 and WhatsApp panels in Tools to create routes.',
+    'routing.no_routes': 'No routes configured. Use the native CRM and WhatsApp panels in Tools to create routes.',
     'routing.no_results': 'No routes match the applied filters.',
     'routing.enable_all': 'Enable all',
     'routing.pause_all': 'Pause all',

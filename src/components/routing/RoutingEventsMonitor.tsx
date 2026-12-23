@@ -30,7 +30,7 @@ export interface CrmEventRow {
 
 /**
  * Eventos de negócio do CRM nativo (`crm_events`), gravados pela edge
- * `crm-event-dispatch`. Substituem o feed do `bitrix24_webhook_events`.
+ * `crm-event-dispatch`. Substituem o antigo feed de webhook externo.
  */
 async function listRecentCrmEvents(limit = 20): Promise<CrmEventRow[]> {
   const wsId = await getWorkspaceId();

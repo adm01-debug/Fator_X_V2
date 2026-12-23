@@ -62,7 +62,7 @@ export function CompaniesTable({ companies, isLoading, onSelect, onCreate }: Com
       <EmptyState
         icon={Building2}
         title="Nenhuma empresa cadastrada"
-        description="Cadastre uma empresa manualmente ou sincronize com o Bitrix24 para popular a base."
+        description="Cadastre uma empresa manualmente para popular a base."
         actionLabel={onCreate ? 'Nova empresa' : undefined}
         onAction={onCreate}
       />

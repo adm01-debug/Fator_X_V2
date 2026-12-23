@@ -4,7 +4,7 @@
  * A migration `20260405225419` apagou `workspace_secrets.key_value`. O código não
  * acompanhou: o `select('key_value')` voltava 400 no PostgREST, o `data` ficava
  * nulo e a chave do workspace nunca entrava na cadeia de provedores — o cliente
- * pagava a chave da plataforma sem saber. No Bitrix era pior: `bitrix24-api` lia o
+ * pagava a chave da plataforma sem saber.
  * token sem filtrar `workspace_id`, então um cliente podia ser atendido com o
  * token de outro.
  *

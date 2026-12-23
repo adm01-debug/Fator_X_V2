@@ -2,7 +2,7 @@
  * CRM Service — Núcleo de Sales Automation (Fase 1).
  *
  * Modelo canônico próprio (crm_*), dono do dado: `external_ref` é só o
- * vínculo histórico com registros que vieram de fora (ex.: Bitrix24). Todo
+ * vínculo histórico com registros que vieram de fora (importações legadas). Todo
  * acesso passa por `fromTable()` (banco de dados externo), respeitando a
  * fronteira dual-client travada em architecture-dual-client.test.ts.
  */
