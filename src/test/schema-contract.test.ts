@@ -79,10 +79,13 @@ function declaredKeys(startMarker: string, endMarker: string): Set<string> {
   expect(start, `bloco ${startMarker} não encontrado em types.ts`).toBeGreaterThan(-1);
   const end = types.indexOf(endMarker, start);
   expect(end, `fim do bloco ${startMarker} não encontrado`).toBeGreaterThan(start);
-  // As chaves ficam indentadas em 6 espaços. Sobrecargas de função não abrem
-  // `{` — emitem uma união na linha seguinte —, então casar apenas `nome: {`
-  // perderia justamente as funções sobrecarregadas.
-  return new Set([...types.slice(start, end).matchAll(/^ {6}([a-z0-9_]+):/gm)].map((m) => m[1]));
+  // As chaves ficam indentadas em 6 espaços no formato antigo do gerador e em
+  // 4 a partir da v3. Sobrecargas de função não abrem `{` — emitem uma união na
+  // linha seguinte —, então casar apenas `nome: {` perderia justamente as
+  // funções sobrecarregadas. Ancorar no mínimo de 4 impede casar campo aninhado.
+  return new Set(
+    [...types.slice(start, end).matchAll(/^ {4,6}([a-z0-9_]+):/gm)].map((m) => m[1]),
+  );
 }
 
 const declaredFunctions = () => declaredKeys('Functions: {', '\n    Enums: {');
