@@ -116,7 +116,8 @@ export async function listCrmEventRoutes(): Promise<CrmRouteRow[]> {
     .select('*')
     .eq('workspace_id', wsId)
     .eq('source', 'crm')
-    .order('event_type', { ascending: true });
+    .order('event_type', { ascending: true })
+    .limit(200);
   if (error) {
     logger.error('listCrmEventRoutes failed', { error: error.message });
     throw error;
