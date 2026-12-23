@@ -70,7 +70,8 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
           'Authorization': `Bearer ${hfToken}`,
           'Content-Type': 'audio/wav',
         },
-        body: audioBytes,
+        // Deno aceita Uint8Array como BodyInit; o lib.dom do TS (usado no `deno check`) nao.
+        body: audioBytes as unknown as BodyInit,
         signal: controller.signal,
       }), { attempts: 2, baseMs: 500, capMs: 4000, signal: controller.signal });
       clearTimeout(timeout);

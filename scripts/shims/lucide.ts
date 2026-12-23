@@ -168,6 +168,7 @@ export { default as List } from "lucide-react/icons/list";
 export { default as ListChecks } from "lucide-react/icons/list-checks";
 export { default as ListFilter } from "lucide-react/icons/list-filter";
 export { default as ListOrdered } from "lucide-react/icons/list-ordered";
+export { default as ListTree } from "lucide-react/icons/list-tree";
 export { default as Loader2 } from "lucide-react/icons/loader-circle";
 export { default as Lock } from "lucide-react/icons/lock";
 export { default as LogOut } from "lucide-react/icons/log-out";
