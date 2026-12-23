@@ -136,14 +136,14 @@ describe('summarizeRoutes (pure function)', () => {
 describe('SOURCE_LABELS + getSourceLabel', () => {
   it('exposes the 4 documented sources', () => {
     const keys = Object.keys(SOURCE_LABELS);
-    expect(keys).toContain('bitrix24');
+    expect(keys).toContain('crm');
     expect(keys).toContain('whatsapp');
     expect(keys).toContain('gmail');
     expect(keys).toContain('slack');
   });
 
   it('returns friendly label for known sources', () => {
-    expect(getSourceLabel('bitrix24')).toBe('Bitrix24');
+    expect(getSourceLabel('crm')).toBe('CRM nativo');
     expect(getSourceLabel('whatsapp')).toBe('WhatsApp');
     expect(getSourceLabel('gmail')).toBe('Gmail');
     expect(getSourceLabel('slack')).toBe('Slack');

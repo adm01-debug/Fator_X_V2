@@ -904,10 +904,10 @@ describe('ConnectorRegistryService', () => {
       expect(new Set(slugs).size).toBe(slugs.length);
     });
 
-    it('Bitrix24 deve ter pelo menos 5 operações', () => {
-      const bitrix = BUILTIN_CONNECTORS.find((c) => c.slug === 'bitrix24');
-      expect(bitrix).toBeDefined();
-      expect(bitrix!.operations.length).toBeGreaterThanOrEqual(5);
+    it('CRM nativo deve ter pelo menos 5 operações', () => {
+      const crm = BUILTIN_CONNECTORS.find((c) => c.slug === 'crm');
+      expect(crm).toBeDefined();
+      expect(crm!.operations.length).toBeGreaterThanOrEqual(5);
     });
 
     it('WhatsApp deve suportar webhooks', () => {
@@ -1034,7 +1034,7 @@ describe('Integração entre Serviços', () => {
         (s) => conn.slug.includes(s) || s.includes(conn.slug),
       );
       // Relaxed check - at least some should match
-      if (conn.slug === 'bitrix24' || conn.slug === 'whatsapp' || conn.slug === 'supabase') {
+      if (conn.slug === 'crm' || conn.slug === 'whatsapp' || conn.slug === 'supabase') {
         expect(hasCredential, `Connector "${conn.name}" sem credential template`).toBe(true);
       }
     }

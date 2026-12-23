@@ -9,7 +9,7 @@ import { asJson } from '@/lib/supabaseExtended';
 // 'web_chat' e o valor que deploy_connections_channel_check aceita para o widget;
 // 'widget' nao existe na constraint. Mantido para nao quebrar consumidores.
 export type DeployChannel =
-  'widget' | 'web_chat' | 'api' | 'whatsapp' | 'slack' | 'bitrix24' | 'telegram';
+  'widget' | 'web_chat' | 'api' | 'whatsapp' | 'slack' | 'telegram';
 
 export interface DeployConnection {
   id: string;

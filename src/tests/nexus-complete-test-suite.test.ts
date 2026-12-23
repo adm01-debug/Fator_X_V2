@@ -285,9 +285,9 @@ describe('B. Cenários Promo Brindes', () => {
     expect(t!.steps[0].type).toBe('trigger');
   });
 
-  it('Connector Bitrix24 tem health check', () => {
-    const b = BUILTIN_CONNECTORS.find((c) => c.slug === 'bitrix24');
-    expect(b!.health_check_endpoint).toBe('/server.time');
+  it('Connector CRM nativo aponta para a edge de eventos', () => {
+    const c = BUILTIN_CONNECTORS.find((x) => x.slug === 'crm');
+    expect(c!.base_url).toBe('/functions/v1/crm-event-dispatch');
   });
 
   it('Fila alta prioridade para aprovações', () => {
@@ -515,7 +515,7 @@ describe('D. Integração Cruzada', () => {
     const credServices = Object.values(CREDENTIAL_TEMPLATES).map((c) => c.service);
     for (const conn of BUILTIN_CONNECTORS) {
       if (conn.auth_type === 'none') continue;
-      if (['bitrix24', 'whatsapp', 'supabase'].includes(conn.slug)) {
+      if (['crm', 'whatsapp', 'supabase'].includes(conn.slug)) {
         const has = credServices.some((s) => conn.slug.includes(s) || s.includes(conn.slug));
         expect(has, `${conn.name} sem credential`).toBe(true);
       }

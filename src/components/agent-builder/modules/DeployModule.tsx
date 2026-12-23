@@ -54,7 +54,6 @@ const CHANNEL_META: Record<DeployChannel, { icon: React.ReactNode; label: string
   web_chat: { icon: <MessageSquare className="h-4 w-4" />, label: 'Web Chat' },
   slack: { icon: <Hash className="h-4 w-4" />, label: 'Slack' },
   email: { icon: <Mail className="h-4 w-4" />, label: 'Email' },
-  bitrix24: { icon: <Radio className="h-4 w-4" />, label: 'Bitrix24' },
   telegram: { icon: <Send className="h-4 w-4" />, label: 'Telegram' },
   discord: { icon: <Hash className="h-4 w-4" />, label: 'Discord' },
   huggingface_space: { icon: <Sparkles className="h-4 w-4" />, label: 'HF Space' },
@@ -102,13 +101,6 @@ const DEFAULT_CHANNELS: DeployChannelConfig[] = [
     channel: 'discord',
     enabled: false,
     config: { server_id: '' },
-    status: 'inactive',
-  },
-  {
-    id: 'ch-bitrix',
-    channel: 'bitrix24',
-    enabled: false,
-    config: { webhook_url: '' },
     status: 'inactive',
   },
   {
