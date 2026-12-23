@@ -111,18 +111,25 @@ export function modulosAlcancaveis(entrada = ENTRADA, src = SRC) {
   return [...vistos];
 }
 
-/** Nomes do primeiro nível de um bloco (`Tables`, `Views`, `Functions`) do types.ts. */
+/**
+ * Nomes do primeiro nível de um bloco (`Tables`, `Views`, `Functions`) do types.ts.
+ *
+ * O arquivo pode declarar o mesmo bloco em mais de um schema (hoje: `graphql_public`, cujo corpo é
+ * `[_ in never]: never`, e `public`, o schema real). Por isso varremos TODAS as ocorrências e
+ * devolvemos a união — parar na primeira faria o inventário enxergar só o schema vazio.
+ */
 export function nomesDoBloco(texto, bloco) {
   const linhas = texto.split('\n');
-  const inicio = linhas.findIndex((l) => l === `    ${bloco}: {`);
-  if (inicio === -1) return [];
   const nomes = [];
-  for (let i = inicio + 1; i < linhas.length; i += 1) {
-    if (linhas[i] === '    }') break;
-    const m = /^ {6}([A-Za-z0-9_]+): \{$/.exec(linhas[i]);
-    if (m) nomes.push(m[1]);
+  for (let inicio = 0; inicio < linhas.length; inicio += 1) {
+    if (linhas[inicio] !== `    ${bloco}: {`) continue;
+    for (let i = inicio + 1; i < linhas.length; i += 1) {
+      if (linhas[i] === '    }') break;
+      const m = /^ {6}([A-Za-z0-9_]+): \{$/.exec(linhas[i]);
+      if (m) nomes.push(m[1]);
+    }
   }
-  return nomes;
+  return [...new Set(nomes)];
 }
 
 /** Pastas de edge function (ignora `_shared` e afins). */
