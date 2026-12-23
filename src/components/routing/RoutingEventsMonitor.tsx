@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { listRecentBitrix24Events } from '@/services/bitrix24WebhookService';
 import { listRecentWhatsAppEvents } from '@/services/whatsappWebhookService';
-import { listRecentCrmEvents } from '@/services/crmEventsService';
+import { listRecentCrmEvents } from '@/services/crmEventDispatch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
