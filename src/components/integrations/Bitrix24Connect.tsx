@@ -5,16 +5,18 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { invokeBitrix24OAuth, invokeBitrix24Api } from '@/services/llmGatewayService';
+import { syncFromBitrix24 } from '@/services/crmService';
 import { getAuthSession } from '@/services/securityService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Unlink, ExternalLink, RefreshCw, ShieldCheck, Building2 } from 'lucide-react';
+import { Unlink, ExternalLink, RefreshCw, ShieldCheck, Building2, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
 export function Bitrix24Connect() {
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [testing, setTesting] = useState(false);
+  const [migrating, setMigrating] = useState(false);
   const [domain, setDomain] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,6 +47,37 @@ export function Bitrix24Connect() {
       toast.error('Falha no teste: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setTesting(false);
+    }
+  }
+
+  // Carga inicial e reconciliacao do CRM nativo a partir do Bitrix24.
+  // `syncFromBitrix24` existia em `crmService` sem nenhum chamador: a edge
+  // `crm-bitrix-sync` so era exercitada por teste. Sem este botao, a unica
+  // forma de trazer o historico do Bitrix era chama-la a mao — e aposentar o
+  // Bitrix sem migrar os dados perderia o CRM inteiro.
+  async function handleMigrate() {
+    setMigrating(true);
+    try {
+      const summary = await syncFromBitrix24();
+      const total = Object.values(summary).reduce(
+        (acc, s) => ({
+          inserted: acc.inserted + (s?.inserted ?? 0),
+          updated: acc.updated + (s?.updated ?? 0),
+          failed: acc.failed + (s?.failed ?? 0),
+        }),
+        { inserted: 0, updated: 0, failed: 0 },
+      );
+      if (total.failed > 0) {
+        toast.warning(
+          `Migracao concluida com falhas: ${total.inserted} novos, ${total.updated} atualizados, ${total.failed} com erro`,
+        );
+      } else {
+        toast.success(`Migracao concluida: ${total.inserted} novos, ${total.updated} atualizados`);
+      }
+    } catch (err: unknown) {
+      toast.error('Falha na migracao: ' + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setMigrating(false);
     }
   }
 
@@ -89,6 +122,18 @@ export function Bitrix24Connect() {
             >
               {testing ? <RefreshCw className="w-3 h-3 mr-1.5 animate-spin" /> : <ShieldCheck className="w-3 h-3 mr-1.5 text-nexus-emerald" />}
               Testar API
+            </Button>
+          )}
+          {connected && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleMigrate}
+              disabled={migrating}
+              className="h-8 rounded-xl border-border/40 text-meta font-bold uppercase tracking-wider"
+            >
+              {migrating ? <RefreshCw className="w-3 h-3 mr-1.5 animate-spin" /> : <Download className="w-3 h-3 mr-1.5 text-primary" />}
+              Migrar dados
             </Button>
           )}
           <Button 
