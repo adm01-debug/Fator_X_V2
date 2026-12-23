@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7a249e8485c2433a9d9e45afc3c1eb4c2d2f6343",
+  "sha": "c2ff49cb0e07603a760c4220b03f3f57cca60e9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-22 18:33 UTC",
-  "files_total": 2409,
-  "code_files": 2122,
-  "code_lines": 415561
+  "generated_at": "2026-12-23 00:22 UTC",
+  "files_total": 2411,
+  "code_files": 2124,
+  "code_lines": 415938
  },
  "version": "1.3.2",
- "facts_hash": "c92b948efe0934e3",
+ "facts_hash": "8601d1d990328dd1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -42,7 +42,7 @@
     "in": "package.json"
    },
    "lucide-react": {
-    "version": "^0.462.0",
+    "version": "^1.90.0",
     "role": "Ícones Lucide",
     "in": "package.json"
    },
@@ -286,10 +286,10 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 848,
+   ".ts": 849,
    ".tsx": 754,
    ".sql": 426,
-   ".mjs": 82,
+   ".mjs": 83,
    ".js": 5,
    ".py": 5,
    ".cjs": 2
@@ -66131,7 +66131,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 592,
+   "lines": 597,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -66162,7 +66162,8 @@
     "vitest"
    ],
    "imports_modules": [
-    "eslint-plugins"
+    "eslint-plugins",
+    "icons"
    ],
    "file_list": [
     "eslint.config.js",
@@ -66245,8 +66246,8 @@
   },
   {
    "module": "scripts",
-   "files": 94,
-   "lines": 26550,
+   "files": 96,
+   "lines": 26922,
    "tables": [
     "a",
     "agents",
@@ -66322,13 +66323,14 @@
     "check-bundle-size.mjs: !/usr/bin/env node",
     "check-openapi-coverage.mjs: !/usr/bin/env node",
     "db-drift-check.mjs: !/usr/bin/env node",
-    "graphify-local.mjs: !/usr/bin/env node"
+    "gen-lucide-shim.mjs: Gera scripts/shims/lucide.ts — reexporta apenas os icones lucide usados em src/. Rodar de novo sempre que um icone novo for importado de \"lucide-react\": node scripts/gen-lucide-shim.mjs"
    ],
    "deps": [
     "#",
     "@lib/y",
     "@supabase/supabase-js",
     "@tanstack/react-query",
+    "\\.\\",
     "drizzle-orm",
     "express",
     "fs",
@@ -66337,6 +66339,7 @@
     "jspdf-autotable",
     "lib",
     "lodash",
+    "lucide-react",
     "node:assert",
     "node:child_process",
     "node:crypto",
@@ -66347,9 +66350,7 @@
     "node:path",
     "node:string_decoder",
     "node:test",
-    "node:url",
-    "node:zlib",
-    "path"
+    "node:url"
    ],
    "imports_modules": [
     "src/b",
@@ -66374,6 +66375,7 @@
     "scripts/components-orphans.mjs",
     "scripts/db-drift-check.mjs",
     "scripts/db-explain-top-queries.sql",
+    "scripts/gen-lucide-shim.mjs",
     "scripts/generate-audit-pdf.mjs",
     "scripts/generate-openapi.ts",
     "scripts/graphify-local.mjs",
@@ -66444,8 +66446,7 @@
     "scripts/edge-deploy/generate-manifest.mjs",
     "scripts/edge-deploy/manifest-lib.mjs",
     "scripts/edge-deploy/manifest.unit.mjs",
-    "scripts/edge-validation/test-exaustivo.cjs",
-    "scripts/edge-validation/validacao-exaustiva.cjs"
+    "scripts/edge-validation/test-exaustivo.cjs"
    ]
   },
   {
@@ -160791,7 +160792,7 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 193,
+   "lines": 198,
    "exports": [
     "const SECURITY_HEADERS",
     "default defineConfig"
@@ -161285,6 +161286,15 @@
   "scripts/db-explain-top-queries.sql": {
    "path": "scripts/db-explain-top-queries.sql",
    "lines": 19
+  },
+  "scripts/gen-lucide-shim.mjs": {
+   "path": "scripts/gen-lucide-shim.mjs",
+   "lines": 54,
+   "rule_comments": [
+    "Gera scripts/shims/lucide.ts — reexporta apenas os icones lucide usados em src/.",
+    "reexporta apenas os icones usados em src/.',"
+   ],
+   "doc": "Gera scripts/shims/lucide.ts — reexporta apenas os icones lucide usados em src/. Rodar de novo sempre que um icone novo for importado de \"lucide-react\": node scripts/gen-lucide-shim.mjs"
   },
   "scripts/generate-audit-pdf.mjs": {
    "path": "scripts/generate-audit-pdf.mjs",
@@ -163382,6 +163392,14 @@
     "self.write(archived, \"CREATE TABLE public.orders (id uuid, historical_status text);\\nSELECT now() - interval '365 days';\")",
     "self.write(current, \"CREATE TABLE public.orders (id uuid, created_at timestamptz);\\nSELECT now() - interval '7 days';\")"
    ]
+  },
+  "scripts/shims/lucide.ts": {
+   "path": "scripts/shims/lucide.ts",
+   "lines": 318,
+   "rule_comments": [
+    "reexporta apenas os icones usados em src/."
+   ],
+   "doc": "GERADO por scripts/gen-lucide-shim.mjs — NAO editar a mao. O barrel do lucide-react 1.x faz `import * as index from \"./icons/index.mjs\"` e reexporta `icons`, arrastando ~1600 icones para o bundle. Este modulo reexporta apenas os icones usados em src/."
   },
   "scripts/supabase_snapshot/snapshot.py": {
    "path": "scripts/supabase_snapshot/snapshot.py",
@@ -217717,10 +217735,26 @@
   }
  },
  "git": {
-  "sha": "7a249e8485c2433a9d9e45afc3c1eb4c2d2f6343",
+  "sha": "c2ff49cb0e07603a760c4220b03f3f57cca60e9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "c2ff49c",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "package-lock.json",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/gen-lucide-shim.mjs",
+     "scripts/shims/lucide.ts",
+     "src/pages/RoutingConfigPage.tsx",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "7a249e8",
     "date": "2026-12-22",
@@ -218210,19 +218244,6 @@
      "src/services/autoFactsService.ts",
      "src/test/fatos-institucionais.test.ts"
     ]
-   },
-   {
-    "sha": "e81577a",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(qa): medidor de órfãos por alcançabilidade a partir de src/main.tsx (#490)",
-    "files": [
-     "docs/qa/06-ORFAOS-UI.md",
-     "scripts/components-orphans-baseline.json",
-     "scripts/components-orphans.d.mts",
-     "scripts/components-orphans.mjs",
-     "src/test/architecture-components-orphans.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -218279,6 +218300,14 @@
     3
    ],
    [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
     "supabase/functions/agent-conversational-builder/index.ts",
     2
    ],
@@ -218296,14 +218325,6 @@
    ],
    [
     "supabase/functions/crm-bitrix-sync/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/crm-enrich/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/dr-orchestrator/index.ts",
     2
    ]
   ]

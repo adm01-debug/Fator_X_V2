@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7a249e8485c2433a9d9e45afc3c1eb4c2d2f6343",
+  "commit": "c2ff49cb0e07603a760c4220b03f3f57cca60e9d",
   "branch": "main",
-  "data_commit": "2026-12-22T18:29:55Z",
+  "data_commit": "2026-12-22T21:21:27-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "c2ff49c",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)"
+   },
    {
     "sha": "7a249e8",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "45c760a",
     "data": "2026-12-15",
     "assunto": "feat(zapp): mensagem a colaborador e a grupo de trabalho saem pelo Zapp Web V2 (#517)"
-   },
-   {
-    "sha": "1f26b52",
-    "data": "2026-12-14",
-    "assunto": "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)"
    }
   ],
-  "arquivos_mudados_7d": 139,
+  "arquivos_mudados_7d": 132,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -207,19 +207,19 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 16
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "package.json",
     "mudancas": 16
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 15
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2401,
-  "arquivos_codigo": 1697,
-  "linhas_codigo": 366828,
+  "arquivos_total": 2403,
+  "arquivos_codigo": 1699,
+  "linhas_codigo": 367205,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,7 +330,7 @@
   "cron_jobs": 43,
   "testes": 435,
   "workflows": 16,
-  "scripts": 63,
+  "scripts": 65,
   "docs_md": 178
  },
  "por_pasta": {
@@ -442,6 +442,10 @@
    "arquivos": 2,
    "linhas": 1167
   },
+  "scripts/gen-lucide-shim.mjs": {
+   "arquivos": 1,
+   "linhas": 54
+  },
   "scripts/generate-audit-pdf.mjs": {
    "arquivos": 1,
    "linhas": 49
@@ -497,6 +501,10 @@
   "scripts/services-dead-exports.unit.mjs": {
    "arquivos": 1,
    "linhas": 100
+  },
+  "scripts/shims": {
+   "arquivos": 1,
+   "linhas": 318
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
@@ -604,7 +612,7 @@
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 193
+   "linhas": 198
   },
   "vitest.config.ts": {
    "arquivos": 1,
@@ -719,7 +727,7 @@
  ],
  "qualidade": {
   "any": 87,
-  "console_log": 165,
+  "console_log": 166,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 19,

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 63,
+ "total": 65,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -444,6 +444,15 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/gen-lucide-shim.mjs",
+   "descricao": "Gera scripts/shims/lucide.ts — reexporta apenas os icones lucide usados em src/. Rodar de novo sempre que um icone novo for importado de \"lucide-react\":",
+   "linhas": 54,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/generate-audit-pdf.mjs",
    "descricao": null,
    "linhas": 49,
@@ -674,6 +683,15 @@
    "arquivo": "scripts/set-secrets.sh",
    "descricao": "═══════════════════════════════════════════════════════════ Nexus — Configure Edge Function Secrets",
    "linhas": 47,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/shims/lucide.ts",
+   "descricao": "GERADO por scripts/gen-lucide-shim.mjs — NAO editar a mao. O barrel do lucide-react 1.x faz `import * as index from \"./icons/index.mjs\"`",
+   "linhas": 318,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
