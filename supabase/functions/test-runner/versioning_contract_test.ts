@@ -5,7 +5,6 @@ import { assert, assertEquals, assertExists } from 'https://deno.land/std@0.224.
 import {
   LLMGatewayContracts,
   OpenclawWebhookContracts,
-  SlackEventsWebhookContracts,
   WebhookReceiverContracts,
 } from '../_shared/contracts.ts';
 import { parseBody, type ParseResult } from '../_shared/validation.ts';
