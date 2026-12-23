@@ -2,10 +2,8 @@
  * Bitrix24 Connect — Botão de OAuth para conectar com Bitrix24 CRM.
  * Chama bitrix24-oauth Edge Function via service layer.
  */
-import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
-import { invokeBitrix24OAuth, invokeBitrix24Api } from '@/services/llmGatewayService';
-import { syncFromBitrix24 } from '@/services/crmService';
+import { syncFromBitrix24, syncFromBitrix24Probe } from '@/services/crmService';
 import { getAuthSession } from '@/services/securityService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -27,21 +25,20 @@ export function Bitrix24Connect() {
     try {
       const session = await getAuthSession();
       if (!session) return;
-      const data = await invokeBitrix24OAuth({ action: 'status' }) as Record<string, unknown>;
+      const data = await syncFromBitrix24Probe();
       setConnected(!!data.connected);
-      setDomain(data.domain as string || null);
+      setDomain(data.domain ?? null);
     } catch { /* ignore */ } finally { setLoading(false); }
   }
 
   async function handleTest() {
     setTesting(true);
     try {
-      const data = await invokeBitrix24Api({ method: 'user.current', params: {} }) as { result?: { NAME?: string; LAST_NAME?: string } };
-      if (data.result) {
-        const result = data.result as { NAME?: string; LAST_NAME?: string };
-        toast.success(`Conexão OK: ${result.NAME} ${result.LAST_NAME}`);
+      const data = await syncFromBitrix24Probe();
+      if (data.connected) {
+        toast.success(`Conexão OK${data.domain ? `: ${data.domain}` : ''}`);
       } else {
-        throw new Error('Resposta inválida da API');
+        throw new Error('Bitrix24 não conectado');
       }
     } catch (err: unknown) {
       toast.error('Falha no teste: ' + (err instanceof Error ? err.message : String(err)));
@@ -81,14 +78,11 @@ export function Bitrix24Connect() {
     }
   }
 
-  async function handleConnect() {
-    try {
-      const data = await invokeBitrix24OAuth({ action: 'authorize' }) as Record<string, string>;
-      if (data.auth_url) window.open(data.auth_url, '_blank', 'width=600,height=700');
-    } catch (err) {
-      logger.error('Bitrix24 connect failed:', err);
-      toast.error('Erro ao iniciar autorização');
-    }
+  // A edge `bitrix24-oauth` foi aposentada (o CRM nativo e a fonte de
+  // verdade). O token que `crm-bitrix-sync` usa continua em workspace_secrets,
+  // entao a reconexao agora e feita pela propria tela de segredos do workspace.
+  function handleConnect() {
+    toast.info('O Bitrix24 agora é só origem de migração. O CRM próprio está em /crm.');
   }
 
   if (loading) return <div className="animate-pulse bg-secondary/30 rounded-xl h-24" />;
