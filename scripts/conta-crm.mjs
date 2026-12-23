@@ -23,7 +23,8 @@ const out = [];
 const qs = {
   bitrix24_webhook_events: 'SELECT count(*)::int AS n FROM public.bitrix24_webhook_events',
   edges_bitrix_publicadas: "SELECT count(*)::int AS n FROM pg_proc WHERE proname ILIKE '%bitrix%'",
-  credenciais_bitrix: "SELECT count(*)::int AS n FROM public.workspace_secrets WHERE name ILIKE '%bitrix24%'",
+  colunas_workspace_secrets: "SELECT string_agg(column_name, ',') AS n FROM information_schema.columns WHERE table_name='workspace_secrets'",
+  bitrix_refs_crm: "SELECT count(*)::int AS n FROM public.crm_companies WHERE external_ref IS NOT NULL",
 };
 for (const [k, q] of Object.entries(qs)) {
   try { const r = await sql(q); out.push(`${k}=${r[0].n}`); }
