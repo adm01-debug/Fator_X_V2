@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Mail,
   Globe,
+  Zap,
   CheckCircle2,
   XCircle,
   AlertCircle,
@@ -42,7 +43,14 @@ const SOURCE_ICONS: Record<string, typeof Building2> = {
   bitrix24: Building2,
   whatsapp: MessageCircle,
   gmail: Mail,
+<<<<<<< HEAD
   slack: MessageCircle,
+=======
+  slack: SlackIcon,
+  crm: Zap,
+  email: Mail,
+  api: Globe,
+>>>>>>> d154464e1b (feat(crm): eventos nativos do CRM substituem o webhook do Bitrix24)
 };
 
 export function RoutingConfigPage() {
