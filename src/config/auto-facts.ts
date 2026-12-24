@@ -20,9 +20,9 @@ export interface AutoFactCalculated {
  * Fatos derivados de config_regras_negocio (bancodadosclientes).
  * O placeholder {value} e substituido pelo valor real da configuracao.
  *
- * A tabela de origem nao esta exposta pelo `datahub-query` (so as entidades de
- * `ENTITY_MAPPINGS` estao), por isso estes fatos ficam como catalogo ate existir
- * uma acao de leitura para ela.
+ * Lidos pela action `read_config` do `datahub-query`, que chama a RPC
+ * `fator_x_resumo_institucional` do Singu. A RPC so devolve uma lista fixa de
+ * chaves: incluir chave aqui que nao esteja nela exige migration no Singu.
  */
 export const AUTO_FACTS_FROM_CONFIG: AutoFactFromConfig[] = [
   {
@@ -56,8 +56,18 @@ export const AUTO_FACTS_FROM_CONFIG: AutoFactFromConfig[] = [
     domain: 'compras',
   },
   {
-    source: 'PESO_SCORE_ENTREGA',
-    fact: 'Entrega pesa {value}% no score de fornecedor',
+    source: 'PESO_SCORE_RAPIDEZ',
+    fact: 'Rapidez de resposta pesa {value}% no score de fornecedor',
+    domain: 'compras',
+  },
+  {
+    source: 'PESO_SCORE_FLEXIBILIDADE',
+    fact: 'Flexibilidade pesa {value}% no score de fornecedor',
+    domain: 'compras',
+  },
+  {
+    source: 'FORNECEDOR_NOTA_BLOQUEIO_ABAIXO',
+    fact: 'Fornecedor com nota abaixo de {value} fica bloqueado para novas compras',
     domain: 'compras',
   },
   {
