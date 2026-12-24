@@ -39,12 +39,16 @@ import {
 import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
-const SEVERITY_RANK = { info: 0, warning: 1, error: 2, critical: 3 } as const;
+// Alinhado ao CHECK real de public.security_alerts (info, low, warning, medium,
+// high, critical). O enum antigo tinha `error`, valor que a tabela recusa.
+const SEVERITY_RANK = { info: 0, low: 1, warning: 2, medium: 3, high: 4, critical: 5 } as const;
 type Severity = keyof typeof SEVERITY_RANK;
 
 const AlertSchema = z.object({
   id: z.string().uuid().optional(),
-  workspace_id: z.string().uuid(),
+  // Nulo = alerta de infraestrutura, emitido por job do banco (5.574 dos 5.574
+  // alertas de producao tem workspace_id NULL).
+  workspace_id: z.string().uuid().nullable().optional(),
   category: z.string().min(1).max(128),
   severity: z.enum(['info', 'warning', 'error', 'critical']),
   title: z.string().min(1).max(300),
@@ -61,157 +65,171 @@ const BodySchema = z
   })
   .refine((v) => v.record || v.alert, { message: 'record or alert is required' });
 
-Deno.serve(handlerComTelemetria('slack-alert-dispatcher', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
-  if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
+Deno.serve(
+  handlerComTelemetria('slack-alert-dispatcher', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    const identifier = getRateLimitIdentifier(req);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+    if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
 
-  let parsed;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch (err) {
-    return errorResponse(req, 'Invalid payload', 400, {
-      details: err instanceof z.ZodError ? err.flatten() : String(err),
-    });
-  }
+    let parsed;
+    try {
+      parsed = BodySchema.parse(await req.json());
+    } catch (err) {
+      return errorResponse(req, 'Invalid payload', 400, {
+        details: err instanceof z.ZodError ? err.flatten() : String(err),
+      });
+    }
 
-  const alert = (parsed.record ?? parsed.alert)!;
+    const alert = (parsed.record ?? parsed.alert)!;
 
-  // Porta A -- chamada de maquina (gatilho do banco via pg_net), com segredo compartilhado.
-  // Sem o segredo configurado a porta fica fechada: ausencia de env nao vira passe livre.
-  const triggerSecret = Deno.env.get('SLACK_DISPATCH_SECRET');
-  const sentSecret = req.headers.get('x-slack-dispatch-secret');
-  const isTriggerCall =
-    !!triggerSecret && !!sentSecret && constantTimeEqual(sentSecret, triggerSecret);
+    // Porta A -- chamada de maquina (gatilho do banco via pg_net), com segredo compartilhado.
+    // Sem o segredo configurado a porta fica fechada: ausencia de env nao vira passe livre.
+    const triggerSecret = Deno.env.get('SLACK_DISPATCH_SECRET');
+    const sentSecret = req.headers.get('x-slack-dispatch-secret');
+    const isTriggerCall =
+      !!triggerSecret && !!sentSecret && constantTimeEqual(sentSecret, triggerSecret);
 
-  // Porta B -- chamada de usuario: exige JWT valido E filiacao no workspace DO ALERTA.
-  // Nao use `is_workspace_admin(_user_id)` aqui: a variante de 1 argumento nao recebe
-  // workspace, entao admin de um inquilino passaria o guard e o `workspace_id` do corpo
-  // mandaria a mensagem para o Slack de outro (achado TEN-05). A consulta abaixo roda com
-  // o JWT do usuario, sob a RLS de `workspace_members` (policy `members_select`): se ele
-  // nao enxerga a filiacao, nao e membro.
-  if (!isTriggerCall) {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) return errorResponse(req, 'Unauthorized', 401);
+    // Porta B -- chamada de usuario: exige JWT valido E filiacao no workspace DO ALERTA.
+    // Nao use `is_workspace_admin(_user_id)` aqui: a variante de 1 argumento nao recebe
+    // workspace, entao admin de um inquilino passaria o guard e o `workspace_id` do corpo
+    // mandaria a mensagem para o Slack de outro (achado TEN-05). A consulta abaixo roda com
+    // o JWT do usuario, sob a RLS de `workspace_members` (policy `members_select`): se ele
+    // nao enxerga a filiacao, nao e membro.
+    if (!isTriggerCall) {
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader) return errorResponse(req, 'Unauthorized', 401);
 
-    const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: authHeader } },
+      const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+        global: { headers: { Authorization: authHeader } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const {
+        data: { user },
+      } = await userClient.auth.getUser();
+      if (!user) return errorResponse(req, 'Unauthorized', 401);
+
+      // Sem workspace no alerta nao ha filiacao a exigir: so a porta de maquina
+      // (segredo) pode emitir alerta de infraestrutura.
+      if (!alert.workspace_id) {
+        return errorResponse(
+          req,
+          'Forbidden: infrastructure alerts require the trigger secret',
+          403,
+        );
+      }
+      const { data: membership, error: membershipErr } = await userClient
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .eq('workspace_id', alert.workspace_id)
+        .maybeSingle();
+
+      if (membershipErr) {
+        console.error('[slack-alert-dispatcher] membership check failed', membershipErr);
+        return errorResponse(req, 'Failed to verify workspace membership', 500);
+      }
+      if (!membership) {
+        return errorResponse(req, 'Forbidden: not a member of this workspace', 403);
+      }
+    }
+
+    const supabaseUrl = requireEnv('SUPABASE_URL');
+    const serviceKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
+    const supabase = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const {
-      data: { user },
-    } = await userClient.auth.getUser();
-    if (!user) return errorResponse(req, 'Unauthorized', 401);
 
-    const { data: membership, error: membershipErr } = await userClient
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .eq('workspace_id', alert.workspace_id)
-      .maybeSingle();
+    // Rotas: a do workspace do alerta ou a rota global (workspace_id NULL), que e
+    // a padrao para o que nao pertence a workspace nenhum.
+    const routesQuery = supabase
+      .from('slack_channel_routes')
+      .select('id, channel_id, channel_name, min_severity, mention_users, category')
+      .eq('enabled', true)
+      .in('category', [alert.category, 'custom']);
+    const { data: routes, error: routesErr } = alert.workspace_id
+      ? await routesQuery.eq('workspace_id', alert.workspace_id)
+      : await routesQuery.is('workspace_id', null);
 
-    if (membershipErr) {
-      console.error('[slack-alert-dispatcher] membership check failed', membershipErr);
-      return errorResponse(req, 'Failed to verify workspace membership', 500);
-    }
-    if (!membership) {
-      return errorResponse(req, 'Forbidden: not a member of this workspace', 403);
-    }
-  }
-
-  const supabaseUrl = requireEnv('SUPABASE_URL');
-  const serviceKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  // Fetch active routes for this workspace matching the category (or 'custom' fallback)
-  const { data: routes, error: routesErr } = await supabase
-    .from('slack_channel_routes')
-    .select('id, channel_id, channel_name, min_severity, mention_users, category')
-    .eq('workspace_id', alert.workspace_id)
-    .eq('enabled', true)
-    .in('category', [alert.category, 'custom']);
-
-  if (routesErr) {
-    console.error('[slack-alert-dispatcher] routes query failed', routesErr);
-    return errorResponse(req, 'Failed to load routes', 500);
-  }
-
-  if (!routes || routes.length === 0) {
-    return jsonResponse(req, { skipped: true, reason: 'no_matching_routes' });
-  }
-
-  const alertRank = SEVERITY_RANK[alert.severity];
-  const results: Array<{ channel: string; ok: boolean; error?: string }> = [];
-
-  for (const route of routes) {
-    const routeMin = SEVERITY_RANK[(route.min_severity as Severity) ?? 'warning'];
-    if (alertRank < routeMin) {
-      results.push({ channel: route.channel_id, ok: false, error: 'below_min_severity' });
-      continue;
+    if (routesErr) {
+      console.error('[slack-alert-dispatcher] routes query failed', routesErr);
+      return errorResponse(req, 'Failed to load routes', 500);
     }
 
-    const payload = buildAlertPayload(route.channel_id, {
-      title: alert.title,
-      description: alert.description,
-      severity: alert.severity,
-      category: alert.category,
-      actionUrl: alert.action_url,
-      mentionUsers: (route.mention_users as string[] | null) ?? [],
-      fields: alert.metadata
-        ? Object.entries(alert.metadata)
-            .slice(0, 6)
-            .map(([k, v]) => ({ label: k, value: String(v).slice(0, 500) }))
-        : undefined,
-    });
-
-    try {
-      const resp = await slackApiCall('chat.postMessage', payload);
-      results.push({
-        channel: route.channel_id,
-        ok: resp.ok,
-        error: resp.ok ? undefined : resp.error,
-      });
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : String(err);
-      results.push({ channel: route.channel_id, ok: false, error: errMsg });
-      // Enfileirar na DLQ para reprocesso automático
-      await supabase
-        .from('slack_dispatch_dlq')
-        .insert({
-          workspace_id: alert.workspace_id,
-          alert_id: alert.id ?? null,
-          payload,
-          error: errMsg,
-        })
-        .then(({ error }) => {
-          if (error) console.warn('[slack-alert-dispatcher] dlq insert failed', error.message);
-        });
+    if (!routes || routes.length === 0) {
+      return jsonResponse(req, { skipped: true, reason: 'no_matching_routes' });
     }
-  }
 
-  // Audit
-  await supabase
-    .from('audit_events')
-    .insert({
-      workspace_id: alert.workspace_id,
-      event_type: 'slack_integration',
-      action: 'alert_dispatched',
-      resource_type: 'security_alert',
-      resource_id: alert.id ?? null,
-      metadata: {
+    const alertRank = SEVERITY_RANK[alert.severity];
+    const results: Array<{ channel: string; ok: boolean; error?: string }> = [];
+
+    for (const route of routes) {
+      const routeMin = SEVERITY_RANK[(route.min_severity as Severity) ?? 'warning'];
+      if (alertRank < routeMin) {
+        results.push({ channel: route.channel_id, ok: false, error: 'below_min_severity' });
+        continue;
+      }
+
+      const payload = buildAlertPayload(route.channel_id, {
+        title: alert.title,
+        description: alert.description,
         severity: alert.severity,
-        routes: results.length,
-        successes: results.filter((r) => r.ok).length,
-        failures: results.filter((r) => !r.ok).length,
-      },
-    })
-    .then(({ error }) => {
-      if (error) console.warn('[slack-alert-dispatcher] audit insert failed', error.message);
-    });
+        category: alert.category,
+        actionUrl: alert.action_url,
+        mentionUsers: (route.mention_users as string[] | null) ?? [],
+        fields: alert.metadata
+          ? Object.entries(alert.metadata)
+              .slice(0, 6)
+              .map(([k, v]) => ({ label: k, value: String(v).slice(0, 500) }))
+          : undefined,
+      });
 
-  return jsonResponse(req, { dispatched: results.length, results });
-}));
+      try {
+        const resp = await slackApiCall('chat.postMessage', payload);
+        results.push({
+          channel: route.channel_id,
+          ok: resp.ok,
+          error: resp.ok ? undefined : resp.error,
+        });
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        results.push({ channel: route.channel_id, ok: false, error: errMsg });
+        // Enfileirar na DLQ para reprocesso automático
+        await supabase
+          .from('slack_dispatch_dlq')
+          .insert({
+            workspace_id: alert.workspace_id,
+            alert_id: alert.id ?? null,
+            payload,
+            error: errMsg,
+          })
+          .then(({ error }) => {
+            if (error) console.warn('[slack-alert-dispatcher] dlq insert failed', error.message);
+          });
+      }
+    }
+
+    // Audit
+    await supabase
+      .from('audit_events')
+      .insert({
+        workspace_id: alert.workspace_id,
+        event_type: 'slack_integration',
+        action: 'alert_dispatched',
+        resource_type: 'security_alert',
+        resource_id: alert.id ?? null,
+        metadata: {
+          severity: alert.severity,
+          routes: results.length,
+          successes: results.filter((r) => r.ok).length,
+          failures: results.filter((r) => !r.ok).length,
+        },
+      })
+      .then(({ error }) => {
+        if (error) console.warn('[slack-alert-dispatcher] audit insert failed', error.message);
+      });
+
+    return jsonResponse(req, { dispatched: results.length, results });
+  }),
+);
