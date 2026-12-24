@@ -6,9 +6,7 @@
  * usada por quem dispara o aviso.
  */
 import { logger } from '@/lib/logger';
-import {
-  getUserFilters as carregarFiltros,
-} from '@/services/userFilterPreferencesService';
+import { getUserFilters as carregarFiltros } from '@/services/userFilterPreferencesService';
 
 export const ESCOPO_NOTIFICACOES = 'notification_matrix';
 
@@ -41,9 +39,7 @@ let cache: { em: number; valores: Record<ChaveNotificacao, boolean> } | null = n
 const ouvintes = new Set<(v: Record<ChaveNotificacao, boolean>) => void>();
 
 /** Junta o que veio do banco com o padrão, ignorando chave desconhecida. */
-export function normalizarNotificacoes(
-  salvo: unknown,
-): Record<ChaveNotificacao, boolean> {
+export function normalizarNotificacoes(salvo: unknown): Record<ChaveNotificacao, boolean> {
   const resultado: Record<ChaveNotificacao, boolean> = { ...PADRAO_NOTIFICACOES };
   if (salvo && typeof salvo === 'object') {
     for (const chave of Object.keys(PADRAO_NOTIFICACOES) as ChaveNotificacao[]) {

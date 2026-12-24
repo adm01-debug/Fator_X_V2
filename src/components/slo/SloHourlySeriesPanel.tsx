@@ -19,11 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { EstadoObjetoBanco } from '@/components/shared/EstadoObjetoBanco';
-import {
-  lerSerieHoraria,
-  piorHoraPorP95,
-  totaisDaJanela,
-} from '@/services/sloHourlyService';
+import { lerSerieHoraria, piorHoraPorP95, totaisDaJanela } from '@/services/sloHourlyService';
 
 const JANELAS = [
   { valor: '24', rotulo: 'últimas 24 h' },
@@ -130,9 +126,7 @@ export function SloHourlySeriesPanel() {
                 className="flex flex-wrap items-center justify-between gap-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-body-sm font-medium text-foreground">
-                    {hora(l.bucket_hour)}
-                  </p>
+                  <p className="text-body-sm font-medium text-foreground">{hora(l.bucket_hour)}</p>
                   <p className="text-meta text-muted-foreground">
                     p50 {l.p50_latency_ms ?? '—'} ms · p95 {l.p95_latency_ms ?? '—'} ms · p99{' '}
                     {l.p99_latency_ms ?? '—'} ms · {l.total_traces ?? 0} traces ·{' '}

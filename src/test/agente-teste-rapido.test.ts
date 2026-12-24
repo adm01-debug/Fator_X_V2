@@ -46,9 +46,7 @@ describe('teste real do agente no wizard', () => {
   });
 
   it('lê o motivo do erro devolvido pela edge', () => {
-    expect(lerErroTeste({ error: 'Modelo não suportado: foo' })).toBe(
-      'Modelo não suportado: foo',
-    );
+    expect(lerErroTeste({ error: 'Modelo não suportado: foo' })).toBe('Modelo não suportado: foo');
     expect(lerErroTeste(null)).toBe('Falha ao testar o agente.');
   });
 });

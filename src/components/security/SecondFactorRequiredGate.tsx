@@ -33,9 +33,9 @@ export function SecondFactorRequiredGate() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-meta text-muted-foreground">
-            A conta <span className="font-mono">{pendingMfaSetup.email}</span> administra o workspace e ainda
-            não tem o segundo fator ativo. A política de acesso recusa sessões de administrador sem ele, então
-            o sistema fica bloqueado até a ativação terminar.
+            A conta <span className="font-mono">{pendingMfaSetup.email}</span> administra o
+            workspace e ainda não tem o segundo fator ativo. A política de acesso recusa sessões de
+            administrador sem ele, então o sistema fica bloqueado até a ativação terminar.
           </p>
           <TwoFactorSetup onEnabled={completePendingMfaSetup} />
           <div className="flex justify-end">

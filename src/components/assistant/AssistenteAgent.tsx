@@ -56,7 +56,12 @@ export function AssistenteAgent({
     setTurnos((prev) => [...prev, { papel: 'colaborador', texto: mensagem }]);
 
     try {
-      const resultado = await invokeAgente({ agente, sistema_origem: sistemaOrigem, contexto, mensagem });
+      const resultado = await invokeAgente({
+        agente,
+        sistema_origem: sistemaOrigem,
+        contexto,
+        mensagem,
+      });
       setTurnos((prev) => [...prev, { papel: 'agente', texto: resultado.resposta }]);
       setCusto(resultado.custo.usd);
     } catch (error) {

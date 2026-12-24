@@ -19,7 +19,7 @@ describe('classificarErro', () => {
 
   it('cai na mensagem quando não há código', () => {
     expect(classificarErro({ message: 'relation "x" does not exist' })).toBe('ausente');
-    expect(classificarErro({ message: "Could not find the function public.foo" })).toBe('ausente');
+    expect(classificarErro({ message: 'Could not find the function public.foo' })).toBe('ausente');
     expect(classificarErro({ message: 'permission denied for view v' })).toBe('sem_permissao');
     expect(classificarErro({ message: 'Acesso negado: requer administrador' })).toBe(
       'sem_permissao',

@@ -30,7 +30,7 @@ import {
   History,
 } from 'lucide-react';
 import { useState } from 'react';
-import { RagDoisEstagiosPanel } from "@/components/knowledge/RagDoisEstagiosPanel";
+import { RagDoisEstagiosPanel } from '@/components/knowledge/RagDoisEstagiosPanel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   listKnowledgeBases,

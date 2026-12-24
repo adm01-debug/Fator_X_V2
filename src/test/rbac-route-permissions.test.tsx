@@ -211,9 +211,7 @@ export function lerRotas(app: string): RotaLida[] {
     if (!m) return;
     // So conta como rota quando o `path=` pertence a um `<Route>` (abre nesta linha
     // ou nas duas anteriores, para o caso de o atributo descer de linha).
-    const abertura = linhas
-      .slice(Math.max(0, i - 2), i + 1)
-      .join('\n');
+    const abertura = linhas.slice(Math.max(0, i - 2), i + 1).join('\n');
     if (!abertura.includes('<Route')) return;
 
     let bloco = '';

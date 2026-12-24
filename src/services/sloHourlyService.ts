@@ -7,10 +7,7 @@
  * pelo dia e um p95 ruim concentrado em duas horas pedem ações diferentes.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 /** Teto de leitura: 7 dias de buckets de hora. */
 export const MAX_BUCKETS = 168;
@@ -40,10 +37,7 @@ export interface LeituraSerieHoraria {
  * @param horas janela em horas (teto de 168 = 7 dias).
  * @param agentId quando informado, restringe a um agente.
  */
-export async function lerSerieHoraria(
-  horas = 24,
-  agentId?: string,
-): Promise<LeituraSerieHoraria> {
+export async function lerSerieHoraria(horas = 24, agentId?: string): Promise<LeituraSerieHoraria> {
   const objeto = 'slo_metrics_hourly';
   const limite = Math.min(Math.max(horas, 1), MAX_BUCKETS);
   const desde = new Date(Date.now() - limite * 3_600_000).toISOString();
@@ -78,9 +72,7 @@ export interface PiorHora {
  * Ignora bucket sem p95 e sem tráfego.
  */
 export function piorHoraPorP95(linhas: BucketHorario[]): PiorHora | null {
-  const comDado = linhas.filter(
-    (l) => l.p95_latency_ms !== null && (l.total_traces ?? 0) > 0,
-  );
+  const comDado = linhas.filter((l) => l.p95_latency_ms !== null && (l.total_traces ?? 0) > 0);
   if (comDado.length === 0) return null;
   const pior = comDado.reduce((a, b) =>
     (b.p95_latency_ms ?? 0) > (a.p95_latency_ms ?? 0) ? b : a,

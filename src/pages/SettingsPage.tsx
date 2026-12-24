@@ -55,9 +55,9 @@ import { getUserFilters, saveUserFilters } from '@/services/userFilterPreference
 export default function SettingsPage() {
   const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
-  const [notifications, setNotifications] = useState<
-    Record<ChaveNotificacao, boolean>
-  >({ ...PADRAO_NOTIFICACOES });
+  const [notifications, setNotifications] = useState<Record<ChaveNotificacao, boolean>>({
+    ...PADRAO_NOTIFICACOES,
+  });
   const [savingNotifications, setSavingNotifications] = useState(false);
   const [orgName, setOrgName] = useState('');
   const [locale, setLocale] = useState('pt-BR');
@@ -89,8 +89,7 @@ export default function SettingsPage() {
       if (ok) {
         notificarMudanca(normalizarNotificacoes(notifications));
         toast.success('Preferencias de notificacao salvas');
-      }
-      else toast.error('Nao foi possivel salvar as preferencias');
+      } else toast.error('Nao foi possivel salvar as preferencias');
     } finally {
       setSavingNotifications(false);
     }

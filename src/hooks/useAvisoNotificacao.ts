@@ -1,9 +1,6 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import {
-  avisoPermitido,
-  carregarNotificacoes,
-} from '@/lib/notifications/preferencias';
+import { avisoPermitido, carregarNotificacoes } from '@/lib/notifications/preferencias';
 
 /**
  * Dispara aviso de sistema respeitando a matriz de notificações

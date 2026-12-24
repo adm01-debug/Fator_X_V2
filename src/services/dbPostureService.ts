@@ -110,9 +110,12 @@ async function chamarRpcAuditoria(
   nome: string,
   workspaceId: string,
 ): Promise<{ data: LinhaDesconhecida[] | null; error: ErroPostgrest | null }> {
-  const { data, error } = await supabaseExternal.rpc(nome as never, {
-    p_workspace: workspaceId,
-  } as never);
+  const { data, error } = await supabaseExternal.rpc(
+    nome as never,
+    {
+      p_workspace: workspaceId,
+    } as never,
+  );
   return { data: (data ?? null) as LinhaDesconhecida[] | null, error };
 }
 
@@ -165,9 +168,7 @@ export interface CoberturaTabela {
 }
 
 /** Cruza a lista fixa de tabelas com as políticas lidas. */
-export function cobrirTabelasAutomacao(
-  politicas: PoliticaRlsAutomacao[],
-): CoberturaTabela[] {
+export function cobrirTabelasAutomacao(politicas: PoliticaRlsAutomacao[]): CoberturaTabela[] {
   return TABELAS_AUTOMACAO_COM_RLS.map((tabela) => {
     const daTabela = politicas.filter((p) => p.tablename === tabela);
     const comandos = [...new Set(daTabela.map((p) => p.cmd.toUpperCase()))].sort();

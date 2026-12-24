@@ -53,10 +53,7 @@ export interface ModelPricingRow {
   output_cost_per_1k: number;
 }
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 // ═══ Usage ═══
 
@@ -156,9 +153,12 @@ export async function listBudgets(
 ): Promise<{ data: BudgetRow[]; total: number }> {
   const { data, error, count } = await supabaseExternal
     .from('budgets')
-    .select('id, workspace_id, name, limit_usd, current_usd, alert_threshold, period, is_active, created_at', {
-      count: 'exact',
-    })
+    .select(
+      'id, workspace_id, name, limit_usd, current_usd, alert_threshold, period, is_active, created_at',
+      {
+        count: 'exact',
+      },
+    )
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) throw error;

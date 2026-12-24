@@ -87,8 +87,7 @@ export const env: EnvConfig = {
     return (
       // `||`, nao `??`: variavel presente porem vazia (build sem a env) tambem
       // cai no projeto oficial.
-      (import.meta.env['VITE_SUPABASE_PROJECT_ID'] as string | undefined) ||
-      'qdlnzopxrlsoljcrcmzv'
+      (import.meta.env['VITE_SUPABASE_PROJECT_ID'] as string | undefined) || 'qdlnzopxrlsoljcrcmzv'
     );
   },
 };

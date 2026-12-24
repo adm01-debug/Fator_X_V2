@@ -68,11 +68,7 @@ export function WebhookDeliveriesPanel() {
         </h3>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <Switch
-              id="entregas-falhas"
-              checked={apenasFalhas}
-              onCheckedChange={setApenasFalhas}
-            />
+            <Switch id="entregas-falhas" checked={apenasFalhas} onCheckedChange={setApenasFalhas} />
             <Label htmlFor="entregas-falhas" className="text-meta text-muted-foreground">
               só falhas
             </Label>

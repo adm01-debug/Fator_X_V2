@@ -176,7 +176,9 @@ describe('painéis', () => {
     responder(null, { code: '42P01', message: 'relation does not exist' });
     renderizar(<WorkflowStepRunsPanel />);
     await waitFor(() =>
-      expect(screen.getByText(/não existe no banco em que o app está apontado/)).toBeInTheDocument(),
+      expect(
+        screen.getByText(/não existe no banco em que o app está apontado/),
+      ).toBeInTheDocument(),
     );
     expect(screen.getByText('workflow_step_runs')).toBeInTheDocument();
   });
@@ -199,9 +201,7 @@ describe('painéis', () => {
   it('AgentPermissionsPanel: sem permissão de leitura não é lista vazia', async () => {
     responder(null, { code: '42501', message: 'permission denied' });
     renderizar(<AgentPermissionsPanel />);
-    await waitFor(() =>
-      expect(screen.getByText(/Sem permissão para ler/)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/Sem permissão para ler/)).toBeInTheDocument());
   });
 
   it('MetricSamplesPanel: mostra média e marca amostra sem score numérico', async () => {
@@ -260,9 +260,7 @@ describe('painéis', () => {
     });
     renderizar(<SemanticRelationsPanel />);
     await waitFor(() =>
-      expect(
-        screen.getByText('Política de férias (documento) → RH (área)'),
-      ).toBeInTheDocument(),
+      expect(screen.getByText('Política de férias (documento) → RH (área)')).toBeInTheDocument(),
     );
   });
 });

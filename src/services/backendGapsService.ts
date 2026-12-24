@@ -15,10 +15,7 @@
  *   `sample_count`).
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 export const PAGINA = 50;
 
@@ -176,9 +173,7 @@ export interface PermissaoDeAgente {
   created_at: string | null;
 }
 
-export function listarPermissoesDeAgente(
-  workspaceId: string,
-): Promise<Leitura<PermissaoDeAgente>> {
+export function listarPermissoesDeAgente(workspaceId: string): Promise<Leitura<PermissaoDeAgente>> {
   return ler<PermissaoDeAgente>('agent_permissions', () =>
     supabaseExternal
       .from('agent_permissions')
@@ -200,9 +195,7 @@ export interface AmostraDeMetrica {
   created_at: string | null;
 }
 
-export function listarAmostrasDeMetrica(
-  workspaceId: string,
-): Promise<Leitura<AmostraDeMetrica>> {
+export function listarAmostrasDeMetrica(workspaceId: string): Promise<Leitura<AmostraDeMetrica>> {
   return ler<AmostraDeMetrica>('eval_runs', () =>
     supabaseExternal
       .from('eval_runs')

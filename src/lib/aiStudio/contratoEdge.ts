@@ -65,7 +65,10 @@ export async function baixarComoBase64(
   for (let i = 0; i < buf.length; i += bloco) {
     bin += String.fromCharCode(...buf.subarray(i, i + bloco));
   }
-  return { base64: btoa(bin), mime: resp.headers.get('content-type') || 'application/octet-stream' };
+  return {
+    base64: btoa(bin),
+    mime: resp.headers.get('content-type') || 'application/octet-stream',
+  };
 }
 
 /** Ação de transcrição de áudio. */
@@ -80,7 +83,11 @@ export function pedidoTts(texto: string, language: string): PedidoEdge {
 }
 
 /** Ação de OCR. */
-export function pedidoOcr(acao: string, imageBase64: string, extra: Record<string, unknown> = {}): PedidoEdge {
+export function pedidoOcr(
+  acao: string,
+  imageBase64: string,
+  extra: Record<string, unknown> = {},
+): PedidoEdge {
   const acaoEdge = ACAO_OCR[acao] ?? 'ocr';
   return { fn: 'doc-ocr', body: { action: acaoEdge, image_base64: imageBase64, ...extra } };
 }
@@ -108,7 +115,10 @@ export function pedidoMockup(
 }
 
 /** Extrai as categorias (lista com score) de uma análise de imagem. */
-export function categorias(imagem: unknown, permitidas?: string[]): Array<{ label: string; score: number }> {
+export function categorias(
+  imagem: unknown,
+  permitidas?: string[],
+): Array<{ label: string; score: number }> {
   const lista = Array.isArray(imagem) ? imagem : [];
   const normalizadas = lista
     .map((item) => {

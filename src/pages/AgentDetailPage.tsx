@@ -112,7 +112,11 @@ export default function AgentDetailPage() {
         );
         setSimSummary(summary);
         setSimRunning(false);
-        aviso('agent.status', 'success', `Simulação concluída: ${summary.passed}/${summary.total} aprovadas`);
+        aviso(
+          'agent.status',
+          'success',
+          `Simulação concluída: ${summary.passed}/${summary.total} aprovadas`,
+        );
       }, delay);
     } catch (e) {
       setSimRunning(false);

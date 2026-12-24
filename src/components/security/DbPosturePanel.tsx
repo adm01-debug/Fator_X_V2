@@ -37,9 +37,9 @@ function MensagemIndisponivel({
     <p className="text-body-sm text-muted-foreground">
       {disponibilidade === 'ausente' ? (
         <>
-          A função <code className="text-meta">{objeto}</code> não existe no banco em que o app
-          está apontado. A migration que a cria está no repositório mas não foi aplicada —
-          nada aqui foi auditado.
+          A função <code className="text-meta">{objeto}</code> não existe no banco em que o app está
+          apontado. A migration que a cria está no repositório mas não foi aplicada — nada aqui foi
+          auditado.
         </>
       ) : (
         <>

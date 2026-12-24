@@ -21,10 +21,7 @@
  * produção e precisa do dono.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 export const PAGINA = 50;
 
@@ -66,7 +63,6 @@ export interface EstouroLimite {
   ip_address: string | null;
   created_at: string | null;
 }
-
 
 async function ler<T>(
   objeto: string,

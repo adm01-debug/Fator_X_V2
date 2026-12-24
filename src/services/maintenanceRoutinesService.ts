@@ -12,10 +12,7 @@
  * todas são sem argumento ou com `_days` opcional.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 /** Em que parte do sistema a rotina mexe — agrupa a listagem na tela. */
 export type GrupoRotina = 'retencao' | 'seguranca' | 'metricas' | 'diagnostico';
@@ -173,13 +170,9 @@ export async function executarRotina(
   rotina: RotinaManutencao,
   dias?: number,
 ): Promise<ResultadoRotina> {
-  const args =
-    rotina.diasPadrao !== undefined ? { _days: dias ?? rotina.diasPadrao } : undefined;
+  const args = rotina.diasPadrao !== undefined ? { _days: dias ?? rotina.diasPadrao } : undefined;
 
-  const { data, error } = await supabaseExternal.rpc(
-    rotina.rpc as never,
-    (args ?? {}) as never,
-  );
+  const { data, error } = await supabaseExternal.rpc(rotina.rpc as never, (args ?? {}) as never);
 
   const disponibilidade = classificarErro(error);
   if (disponibilidade === null) throw error;

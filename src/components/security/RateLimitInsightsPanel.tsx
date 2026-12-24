@@ -121,9 +121,7 @@ function BloqueiosIp({ workspaceId }: { workspaceId: string }) {
         vazio={data?.disponibilidade === 'ok' && linhas.length === 0}
         acao="ler os bloqueios por IP"
         textoVazio={
-          apenasBloqueados
-            ? 'Nenhum IP bloqueado agora.'
-            : 'Nenhuma tentativa registrada por IP.'
+          apenasBloqueados ? 'Nenhum IP bloqueado agora.' : 'Nenhuma tentativa registrada por IP.'
         }
       />
       {temDado && (
@@ -177,11 +175,7 @@ function TentativasLogin({ workspaceId }: { workspaceId: string }) {
         rotuloBotao="Recarregar tentativas de login"
         filtro={
           <div className="flex items-center gap-2">
-            <Switch
-              id="rl-auth-falhas"
-              checked={apenasFalhas}
-              onCheckedChange={setApenasFalhas}
-            />
+            <Switch id="rl-auth-falhas" checked={apenasFalhas} onCheckedChange={setApenasFalhas} />
             <Label htmlFor="rl-auth-falhas" className="text-meta text-muted-foreground">
               só falhas
             </Label>
@@ -210,10 +204,7 @@ function TentativasLogin({ workspaceId }: { workspaceId: string }) {
                   {t.requires_captcha ? ' · exigiu captcha' : ''}
                 </p>
               </div>
-              <Badge
-                variant={t.success ? 'outline' : 'destructive'}
-                className="text-meta shrink-0"
-              >
+              <Badge variant={t.success ? 'outline' : 'destructive'} className="text-meta shrink-0">
                 {t.success ? 'sucesso' : 'falha'}
               </Badge>
             </li>

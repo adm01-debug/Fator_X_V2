@@ -85,9 +85,7 @@ serve(async (req) => {
     // ─── Nível 1/2: quem está chamando ────────────────────────────
     const claims = await validateApiKey(req);
     const authHeader = req.headers.get('authorization') ?? '';
-    const bearer = authHeader.toLowerCase().startsWith('bearer ')
-      ? authHeader.slice(7).trim()
-      : '';
+    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
 
     let colaboradorUserId: string | null = null;
     let colaboradorEmail: string | null = null;

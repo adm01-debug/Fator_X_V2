@@ -42,16 +42,17 @@ export function ComplianceFrameworks() {
       // Guardrail ativo e trilha de auditoria sao controles LGPD/GDPR de
       // verdade (art. 46 e art. 30), contados como itens verificados.
       const extrasLgpd = [hasGuardrails, hasLogs].filter(Boolean).length;
-      const lgpd = checksTotal + extrasLgpd > 0
-        ? Math.round(((checksPassados + extrasLgpd) / (checksTotal + extrasLgpd)) * 100)
-        : 0;
+      const lgpd =
+        checksTotal + extrasLgpd > 0
+          ? Math.round(((checksPassados + extrasLgpd) / (checksTotal + extrasLgpd)) * 100)
+          : 0;
       const statusOf = (v: number) => (v >= 90 ? 'compliant' : v >= 60 ? 'partial' : 'in_progress');
 
       setFrameworks([
-        { name: "LGPD", status: statusOf(lgpd), coverage: lgpd },
-        { name: "GDPR", status: statusOf(percentual), coverage: percentual },
-        { name: "SOC 2", status: "sem-atestacao", coverage: 0 },
-        { name: "ISO 27001", status: "sem-atestacao", coverage: 0 },
+        { name: 'LGPD', status: statusOf(lgpd), coverage: lgpd },
+        { name: 'GDPR', status: statusOf(percentual), coverage: percentual },
+        { name: 'SOC 2', status: 'sem-atestacao', coverage: 0 },
+        { name: 'ISO 27001', status: 'sem-atestacao', coverage: 0 },
       ]);
       setVerificados({ checksPassados, checksTotal });
     })().finally(() => setLoading(false));

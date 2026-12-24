@@ -19,7 +19,12 @@
 // nada e gravado), o que e o comportamento do kit.
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS } from '../_shared/mod.ts';
+import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitIdentifier,
+  RATE_LIMITS,
+} from '../_shared/mod.ts';
 import { lerSegredos } from '../_shared/promo-tarefas/assinatura.ts';
 import { criarCaixaSupabase, criarHandlerRecebedor } from '../_shared/promo-tarefas/eventos.ts';
 

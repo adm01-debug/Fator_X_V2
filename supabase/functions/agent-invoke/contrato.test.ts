@@ -37,7 +37,10 @@ Deno.test('schema rejeita contexto aninhado', () => {
 
 Deno.test('colaborador confere por e-mail case-insensitive', () => {
   assertEquals(colaboradorConfere(VALIDO.colaborador, 'fulano@promobrindes.com.br'), true);
-  assertEquals(colaboradorConfere(' fulano@promobrindes.com.br ', 'FULANO@promobrindes.com.br'), true);
+  assertEquals(
+    colaboradorConfere(' fulano@promobrindes.com.br ', 'FULANO@promobrindes.com.br'),
+    true,
+  );
 });
 
 Deno.test('colaborador nao confere quando o token e de outra pessoa ou nao existe', () => {

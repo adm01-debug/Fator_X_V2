@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { MODELS, formatContextWindow, formatInputPer1M } from '@/components/agents/wizard/wizardConstants';
+import {
+  MODELS,
+  formatContextWindow,
+  formatInputPer1M,
+} from '@/components/agents/wizard/wizardConstants';
 import { QUICK_AGENT_TEMPLATES } from '@/data/quickAgentTemplates';
 import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
 
@@ -27,13 +31,17 @@ describe('catalogo de modelos do wizard', () => {
 
   it('preco do wizard espelha a tabela unica de ai-provider.ts', () => {
     const prices = edgePrices();
-    const divergentes = MODELS.filter((m) => m.inputPer1M !== undefined && prices[m.id] !== m.inputPer1M)
-      .map((m) => ({ id: m.id, wizard: m.inputPer1M, edge: prices[m.id] }));
+    const divergentes = MODELS.filter(
+      (m) => m.inputPer1M !== undefined && prices[m.id] !== m.inputPer1M,
+    ).map((m) => ({ id: m.id, wizard: m.inputPer1M, edge: prices[m.id] }));
     expect(divergentes).toEqual([]);
   });
 
   it('todo modelo do smart-model-router tem preco na tabela unica', () => {
-    const src = readFileSync(resolve(process.cwd(), 'supabase/functions/smart-model-router/index.ts'), 'utf8');
+    const src = readFileSync(
+      resolve(process.cwd(), 'supabase/functions/smart-model-router/index.ts'),
+      'utf8',
+    );
     const ids = [...src.matchAll(/\{ id: '([^']+)',\s+tier:/g)].map((m) => m[1]);
     expect(ids.length).toBeGreaterThan(0);
     const prices = edgePrices();

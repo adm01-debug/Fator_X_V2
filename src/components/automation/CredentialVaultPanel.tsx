@@ -267,13 +267,16 @@ export function CredentialVaultPanel() {
               </div>
             ))}
             <Button onClick={() => void salvar()} disabled={!isAdmin} className="gap-2">
-              {ocupado ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+              {ocupado ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Lock className="h-4 w-4" />
+              )}
               Armazenar no cofre
             </Button>
           </CardContent>
         </Card>
       )}
-
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando vault...</div>

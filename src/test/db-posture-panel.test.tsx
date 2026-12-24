@@ -83,9 +83,7 @@ describe('DbPosturePanel', () => {
 
     renderPanel();
 
-    await waitFor(() =>
-      expect(screen.getAllByText(/não existe no banco/)).toHaveLength(2),
-    );
+    await waitFor(() => expect(screen.getAllByText(/não existe no banco/)).toHaveLength(2));
     expect(screen.getByText('admin_audit_security_definer')).toBeInTheDocument();
     expect(screen.getByText('admin_audit_rls_automation')).toBeInTheDocument();
     expect(screen.queryByText(/Nenhuma função/)).not.toBeInTheDocument();
@@ -117,9 +115,7 @@ describe('DbPosturePanel', () => {
     lerPoliticasAutomacao.mockResolvedValue({
       objeto: 'admin_audit_rls_automation',
       disponibilidade: 'ok',
-      linhas: [
-        { schemaname: 'public', tablename: 'queue_items', policyname: 'ws', cmd: 'ALL' },
-      ],
+      linhas: [{ schemaname: 'public', tablename: 'queue_items', policyname: 'ws', cmd: 'ALL' }],
     });
 
     renderPanel();

@@ -9,12 +9,7 @@
  *  2. Anywhere: const { t, locale, setLocale } = useI18n();
  */
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
-import {
-  translations,
-  DEFAULT_LOCALE,
-  SUPPORTED_LOCALES,
-  type Locale,
-} from '@/i18n/translations';
+import { translations, DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/i18n/translations';
 import { logger } from '@/lib/logger';
 
 /**

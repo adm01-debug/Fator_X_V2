@@ -8,14 +8,14 @@ real da branch desde a `merge-base` — nao o diff contra a `main` atual, que so
 
 ## 1. Placar geral — 42 branches locais
 
-| Veredito | Branches | Significado |
-| --- | ---: | --- |
-| INTEGRADA | 11 | todo arquivo alterado e byte-identico ao da `main`: trabalho incorporado |
-| MERGED (squash) | 6 | PR mergeada; a branch local tem base antiga, conteudo ja na `main` |
-| OPEN | 9 | PR aberta aguardando merge (fila de CI lenta) |
-| CLOSED coberta | 12 | PR fechada, mas cada correcao existe byte-identica na PR #515 |
-| CLOSED refutada | 1 | #514: hipotese derrubada por medicao, nada perdido |
-| Formatacao nao publicada | 1 | `chore-manutencao`: so reflow de Prettier, sem mudanca funcional |
+| Veredito                 | Branches | Significado                                                              |
+| ------------------------ | -------: | ------------------------------------------------------------------------ |
+| INTEGRADA                |       11 | todo arquivo alterado e byte-identico ao da `main`: trabalho incorporado |
+| MERGED (squash)          |        6 | PR mergeada; a branch local tem base antiga, conteudo ja na `main`       |
+| OPEN                     |        9 | PR aberta aguardando merge (fila de CI lenta)                            |
+| CLOSED coberta           |       12 | PR fechada, mas cada correcao existe byte-identica na PR #515            |
+| CLOSED refutada          |        1 | #514: hipotese derrubada por medicao, nada perdido                       |
+| Formatacao nao publicada |        1 | `chore-manutencao`: so reflow de Prettier, sem mudanca funcional         |
 
 Nenhuma branch foi apagada nesta auditoria. As 11 INTEGRADAS continuam no disco e no remoto
 (podem ser tageadas e removidas depois, na ordem da regra 5).
@@ -38,12 +38,12 @@ O que falta nelas nao e codigo: e aplicar as migrations no banco de producao (ve
 
 Comparacao de cada branch fechada com a branch do lote `fix-hardening-edges-lote` (#515):
 
-| PR | Arquivos de origem | Situacao no lote #515 |
-| --- | ---: | --- |
-| #501, #502, #504, #505, #506, #507, #510, #512, #513 | 1 a 4 | **todos byte-identicos**; so o `deployment-manifest.json` difere (o lote regenerou o hash) |
-| #511 `oracle-council` | 7 | 6 identicos; o 7o difere so em indentacao e quebra de linha — a correcao de custo (`synthCost`) esta nos dois, a do lote e a versao limpa |
-| #503 `smolagent-runtime` | 2 | o lote e **superconjunto**: alem do `traceError`, tipa `task/model/max_steps/agent_id/tool_names` no schema e remove o cast `as Record` |
-| #508 pin `supabase-js` | 10 | o lote fixa a **mesma** versao `2.49.4`, so muda o especificador (`npm:` -> `esm.sh`), aceito pelo check `edge-zod-pin` |
+| PR                                                   | Arquivos de origem | Situacao no lote #515                                                                                                                     |
+| ---------------------------------------------------- | -----------------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| #501, #502, #504, #505, #506, #507, #510, #512, #513 |              1 a 4 | **todos byte-identicos**; so o `deployment-manifest.json` difere (o lote regenerou o hash)                                                |
+| #511 `oracle-council`                                |                  7 | 6 identicos; o 7o difere so em indentacao e quebra de linha — a correcao de custo (`synthCost`) esta nos dois, a do lote e a versao limpa |
+| #503 `smolagent-runtime`                             |                  2 | o lote e **superconjunto**: alem do `traceError`, tipa `task/model/max_steps/agent_id/tool_names` no schema e remove o cast `as Record`   |
+| #508 pin `supabase-js`                               |                 10 | o lote fixa a **mesma** versao `2.49.4`, so muda o especificador (`npm:` -> `esm.sh`), aceito pelo check `edge-zod-pin`                   |
 
 Conclusao: as 13 correcoes existem integralmente na #515 e **nao** na `main`. Enquanto a #515 nao
 mergear, elas estao preservadas mas nao entregues.

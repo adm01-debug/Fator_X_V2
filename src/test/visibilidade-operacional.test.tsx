@@ -15,24 +15,12 @@ const WS = '11111111-1111-1111-1111-111111111111';
 const mocks = vi.hoisted(() => {
   const terminal = { data: null as unknown, error: null as unknown, count: null as number | null };
   const builder: Record<string, unknown> = {};
-  const metodos = [
-    'select',
-    'eq',
-    'is',
-    'order',
-    'limit',
-    'update',
-    'gte',
-    'lte',
-    'in',
-    'not',
-  ];
+  const metodos = ['select', 'eq', 'is', 'order', 'limit', 'update', 'gte', 'lte', 'in', 'not'];
   for (const m of metodos) {
     builder[m] = vi.fn(() => builder);
   }
-  (builder as { then: unknown }).then = (
-    resolve: (v: unknown) => unknown,
-  ) => Promise.resolve({ ...terminal }).then(resolve);
+  (builder as { then: unknown }).then = (resolve: (v: unknown) => unknown) =>
+    Promise.resolve({ ...terminal }).then(resolve);
   const from = vi.fn(() => builder);
   return { from, builder, terminal, metodos };
 });
@@ -275,7 +263,9 @@ describe('telas', () => {
 
     renderizar(<SlackDlqItemsPanel />);
 
-    expect(await screen.findByText(/a RLS ou o grant do papel atual não libera/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/a RLS ou o grant do papel atual não libera/),
+    ).toBeInTheDocument();
   });
 
   it('WebhookDeliveriesPanel conta as entregas sem sucesso', async () => {

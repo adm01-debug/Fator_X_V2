@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataDeletionRequestsPanel } from "@/components/lgpd/DataDeletionRequestsPanel";
+import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

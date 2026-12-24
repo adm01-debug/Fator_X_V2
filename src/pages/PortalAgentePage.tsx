@@ -30,7 +30,12 @@ export default function PortalAgentePage() {
   const [agenteEscolhido, setAgenteEscolhido] = useState<string>('');
   const [sistema, setSistema] = useState<string>('portal-fatorx');
 
-  const { data: agentes, isLoading, refetch, isFetching } = useQuery({
+  const {
+    data: agentes,
+    isLoading,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: ['agents', 'publicados'],
     queryFn: () => listAgents('production'),
     staleTime: 60_000,
@@ -64,8 +69,8 @@ export default function PortalAgentePage() {
         <div>
           <h1 className="text-2xl font-semibold">Assistente</h1>
           <p className="text-body-sm text-muted-foreground">
-            Uma porta só para todos os sistemas falarem com os agentes do Fator X. O agente
-            sugere; quem age é o sistema de origem, com aprovação humana.
+            Uma porta só para todos os sistemas falarem com os agentes do Fator X. O agente sugere;
+            quem age é o sistema de origem, com aprovação humana.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -81,7 +86,12 @@ export default function PortalAgentePage() {
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" onClick={() => void refetch()} disabled={isFetching}>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+          >
             <RefreshCw className={isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
             <span className="sr-only">Atualizar agentes</span>
           </Button>
@@ -113,7 +123,9 @@ export default function PortalAgentePage() {
                 }`}
               >
                 <div className="font-medium">{agente.name}</div>
-                <div className="text-meta text-muted-foreground">{agente.model ?? 'modelo padrão'}</div>
+                <div className="text-meta text-muted-foreground">
+                  {agente.model ?? 'modelo padrão'}
+                </div>
               </button>
             ))}
           </CardContent>
@@ -145,7 +157,7 @@ export default function PortalAgentePage() {
             </CardHeader>
             <CardContent>
               <pre className="overflow-x-auto rounded bg-muted p-3 text-meta">
-{`POST /functions/v1/agent-invoke
+                {`POST /functions/v1/agent-invoke
 Authorization: Bearer <jwt-do-colaborador>
 x-api-key: <chave-do-sistema>        # opcional
 {

@@ -39,7 +39,9 @@ export interface ErroPostgrest {
  *   descreve o estado do objeto, e `null` quando é erro de verdade — nesse caso o
  *   chamador deve estourar em vez de engolir.
  */
-export function classificarErro(erro: ErroPostgrest | null | undefined): DisponibilidadeObjeto | null {
+export function classificarErro(
+  erro: ErroPostgrest | null | undefined,
+): DisponibilidadeObjeto | null {
   if (!erro) return 'ok';
   const code = erro.code ?? '';
   if (CODIGOS_AUSENTE.has(code)) return 'ausente';

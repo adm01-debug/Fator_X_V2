@@ -55,7 +55,9 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
       };
       const lista = resposta?.results ?? resposta?.reranked ?? [];
       setTrechos(Array.isArray(lista) ? lista : []);
-      setCandidatos(typeof resposta?.total_candidates === 'number' ? resposta.total_candidates : null);
+      setCandidatos(
+        typeof resposta?.total_candidates === 'number' ? resposta.total_candidates : null,
+      );
       if (!lista.length) toast.info('Nenhum trecho passou o limiar de similaridade.');
     } catch (e) {
       const mensagem = e instanceof Error ? e.message : 'Falha na busca em dois estágios';
@@ -87,8 +89,16 @@ export function RagDoisEstagiosPanel({ knowledgeBaseId }: { knowledgeBaseId?: st
             placeholder="O que você quer encontrar?"
             aria-label="Pergunta para busca em dois estágios"
           />
-          <Button onClick={() => void buscar()} disabled={buscando || !pergunta.trim()} className="gap-1.5">
-            {buscando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+          <Button
+            onClick={() => void buscar()}
+            disabled={buscando || !pergunta.trim()}
+            className="gap-1.5"
+          >
+            {buscando ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )}
             Buscar
           </Button>
         </div>

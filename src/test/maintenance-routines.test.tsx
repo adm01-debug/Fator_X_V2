@@ -104,9 +104,7 @@ describe('executarRotina', () => {
   const rotinaComJanela = ROTINAS_MANUTENCAO.find(
     (r) => r.rpc === 'run_prune_traces_retention_monitored',
   )!;
-  const rotinaSemArgs = ROTINAS_MANUTENCAO.find(
-    (r) => r.rpc === 'refresh_agent_daily_metrics',
-  )!;
+  const rotinaSemArgs = ROTINAS_MANUTENCAO.find((r) => r.rpc === 'refresh_agent_daily_metrics')!;
 
   it('passa _days quando a função aceita janela', async () => {
     mocks.rpc.mockResolvedValue({ data: 'ok', error: null });
@@ -180,9 +178,7 @@ describe('MaintenanceRoutinesPanel', () => {
     await waitFor(() =>
       expect(toastSuccess).toHaveBeenCalledWith('detect_slow_queries_and_alert: 3'),
     );
-    expect(
-      screen.getByText(/Último: detect_slow_queries_and_alert: 3/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Último: detect_slow_queries_and_alert: 3/)).toBeInTheDocument();
   });
 
   it('rotina destrutiva só roda pelo diálogo de confirmação', async () => {
@@ -191,9 +187,7 @@ describe('MaintenanceRoutinesPanel', () => {
 
     render(<MaintenanceRoutinesPanel />);
 
-    expect(
-      screen.getByTestId('perigoso:Expurgar traces fora da retenção'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('perigoso:Expurgar traces fora da retenção')).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('Executar Expurgar traces fora da retenção'));
     expect(mocks.rpc).not.toHaveBeenCalled();

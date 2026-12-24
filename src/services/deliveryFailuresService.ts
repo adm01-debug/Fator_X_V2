@@ -12,10 +12,7 @@
  * paginada porque registro de entrega cresce sem teto.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import {
-  classificarErro,
-  type DisponibilidadeObjeto,
-} from '@/lib/postgrestAvailability';
+import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
 
 /** Teto por página. Registro operacional: nunca varrer a tabela inteira. */
 export const PAGINA = 50;

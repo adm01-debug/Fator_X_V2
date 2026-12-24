@@ -37,7 +37,7 @@ describe('classificarErro', () => {
 
   it('mensagem do PostgREST sem código ainda identifica ausência', () => {
     expect(
-      classificarErro({ message: 'Could not find the table \'public._audit_rls_automation\'' }),
+      classificarErro({ message: "Could not find the table 'public._audit_rls_automation'" }),
     ).toBe('ausente');
   });
 
