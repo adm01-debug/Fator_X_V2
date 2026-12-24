@@ -31,27 +31,17 @@ BEGIN;
 
 -- ── 1. REVOKE reafirmado + grant explicito ──────────────────────────────────
 REVOKE EXECUTE ON FUNCTION public.vault_create_credential(text, text) FROM PUBLIC, anon;
-
 REVOKE EXECUTE ON FUNCTION public.vault_read_credential(text) FROM PUBLIC, anon;
-
 REVOKE EXECUTE ON FUNCTION public.vault_update_credential(text, text) FROM PUBLIC, anon;
-
 REVOKE EXECUTE ON FUNCTION public.search_context_l0(text, uuid, integer) FROM PUBLIC, anon;
-
 REVOKE EXECUTE ON FUNCTION public.learn_agent_skill(uuid, text, text, text, uuid, uuid, uuid) FROM PUBLIC, anon;
-
 REVOKE EXECUTE ON FUNCTION public.create_api_key_bcrypt(uuid, text, text[], uuid, uuid) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.vault_create_credential(text, text) TO authenticated, service_role;
-
 GRANT EXECUTE ON FUNCTION public.vault_read_credential(text) TO authenticated, service_role;
-
 GRANT EXECUTE ON FUNCTION public.vault_update_credential(text, text) TO authenticated, service_role;
-
 GRANT EXECUTE ON FUNCTION public.search_context_l0(text, uuid, integer) TO authenticated, service_role;
-
 GRANT EXECUTE ON FUNCTION public.learn_agent_skill(uuid, text, text, text, uuid, uuid, uuid) TO authenticated, service_role;
-
 GRANT EXECUTE ON FUNCTION public.create_api_key_bcrypt(uuid, text, text[], uuid, uuid) TO authenticated, service_role;
 
 -- ── 2. Guard: o ambiente tem que estar exatamente neste contrato ────────────

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Network, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
 
@@ -109,6 +110,8 @@ export default function KnowledgeGraphPage() {
           workflows e entidades de domínio.
         </p>
       </header>
+
+      <SemanticRelationsPanel />
 
       {isError && (
         <Card className="border-destructive/40">
