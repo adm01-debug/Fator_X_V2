@@ -39,12 +39,16 @@ import {
 import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
-const SEVERITY_RANK = { info: 0, warning: 1, error: 2, critical: 3 } as const;
+// Alinhado ao CHECK real de public.security_alerts (info, low, warning, medium,
+// high, critical). O enum antigo tinha `error`, valor que a tabela recusa.
+const SEVERITY_RANK = { info: 0, low: 1, warning: 2, medium: 3, high: 4, critical: 5 } as const;
 type Severity = keyof typeof SEVERITY_RANK;
 
 const AlertSchema = z.object({
   id: z.string().uuid().optional(),
-  workspace_id: z.string().uuid(),
+  // Nulo = alerta de infraestrutura, emitido por job do banco (5.574 dos 5.574
+  // alertas de producao tem workspace_id NULL).
+  workspace_id: z.string().uuid().nullable().optional(),
   category: z.string().min(1).max(128),
   severity: z.enum(['info', 'warning', 'error', 'critical']),
   title: z.string().min(1).max(300),
@@ -105,6 +109,11 @@ Deno.serve(handlerComTelemetria('slack-alert-dispatcher', async (req) => {
     } = await userClient.auth.getUser();
     if (!user) return errorResponse(req, 'Unauthorized', 401);
 
+    // Sem workspace no alerta nao ha filiacao a exigir: so a porta de maquina
+    // (segredo) pode emitir alerta de infraestrutura.
+    if (!alert.workspace_id) {
+      return errorResponse(req, 'Forbidden: infrastructure alerts require the trigger secret', 403);
+    }
     const { data: membership, error: membershipErr } = await userClient
       .from('workspace_members')
       .select('workspace_id')
@@ -127,13 +136,16 @@ Deno.serve(handlerComTelemetria('slack-alert-dispatcher', async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Fetch active routes for this workspace matching the category (or 'custom' fallback)
-  const { data: routes, error: routesErr } = await supabase
+  // Rotas: a do workspace do alerta ou a rota global (workspace_id NULL), que e
+  // a padrao para o que nao pertence a workspace nenhum.
+  const routesQuery = supabase
     .from('slack_channel_routes')
     .select('id, channel_id, channel_name, min_severity, mention_users, category')
-    .eq('workspace_id', alert.workspace_id)
     .eq('enabled', true)
     .in('category', [alert.category, 'custom']);
+  const { data: routes, error: routesErr } = alert.workspace_id
+    ? await routesQuery.eq('workspace_id', alert.workspace_id)
+    : await routesQuery.is('workspace_id', null);
 
   if (routesErr) {
     console.error('[slack-alert-dispatcher] routes query failed', routesErr);
