@@ -71539,8 +71539,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "177:purge-edge-invocations-daily"
           ],
@@ -71575,9 +71580,13 @@
             {
               "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "171:purge-telemetry-daily"
           ],
@@ -72430,9 +72439,13 @@
             {
               "file": "supabase/migrations/20260402100000_advanced_features.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -73286,9 +73299,13 @@
             {
               "file": "supabase/migrations/20260724000008_api_keys_bcrypt.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -76178,8 +76195,13 @@
       {
         "args": "p_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.ia_credito_portao",
@@ -76209,8 +76231,13 @@
       {
         "args": "p_dp_colaborador_id text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.ia_creditos_meus",
@@ -76243,8 +76270,13 @@
       {
         "args": "p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.ia_creditos_consumir",
@@ -76458,8 +76490,13 @@
       {
         "args": "p_evento jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.ia_creditos_processar_inbox"
@@ -76490,8 +76527,13 @@
       {
         "args": "p_limite integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "179:ia-creditos-eventos"
           ],
@@ -76522,8 +76564,13 @@
       {
         "args": "p_competencia date",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "178:ia-creditos-renovacao-mensal"
           ],
@@ -77028,7 +77075,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 96,
+          "code_total_files": 99,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -77248,7 +77295,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 96,
+          "code_total_files": 99,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -77391,9 +77438,13 @@
             {
               "file": "src/services/agentEvolutionService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -79730,8 +79781,13 @@
       {
         "args": "p_query text, p_collection_id uuid, p_limit integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -80177,8 +80233,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215220000_datahub_sync_state.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -81135,8 +81196,13 @@
       {
         "args": "_ref text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.vault_read_credential"
@@ -81167,8 +81233,13 @@
       {
         "args": "_ref text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.vault_update_credential"
@@ -81199,8 +81270,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.vault_caller_can_read",
@@ -81231,8 +81307,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.vault_create_credential"
@@ -81267,9 +81348,13 @@
             {
               "file": "src/services/credentialVaultService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -81302,9 +81387,13 @@
             {
               "file": "src/services/credentialVaultService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -81337,9 +81426,13 @@
             {
               "file": "src/services/credentialVaultService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
