@@ -17,13 +17,17 @@
 --
 -- Idempotente: casa por name entre os templates publicos e reescreve so a chave
 -- `tools`, preservando persona/model/prompt/guardrails de cada um.
+--
+-- DISTINCT nao e decorativo: um template que ja tivesse `crm_action` ao lado de
+-- `bitrix24` ficaria com a tool duplicada, e o orquestrador passaria a chamar o
+-- CRM duas vezes por turno.
 
 UPDATE public.agent_templates
 SET config = jsonb_set(
       config,
       '{tools}',
       (
-        SELECT jsonb_agg(CASE WHEN t = 'bitrix24' THEN '"crm_action"'::jsonb ELSE to_jsonb(t) END)
+        SELECT jsonb_agg(DISTINCT CASE WHEN t = 'bitrix24' THEN 'crm_action' ELSE t END)
         FROM jsonb_array_elements_text(config->'tools') AS t
       ),
       false
