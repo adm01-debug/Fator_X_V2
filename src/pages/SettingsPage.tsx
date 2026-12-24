@@ -30,8 +30,6 @@ import {
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
 import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
 import { toast } from 'sonner';
 import {
   ESCOPO_NOTIFICACOES,
