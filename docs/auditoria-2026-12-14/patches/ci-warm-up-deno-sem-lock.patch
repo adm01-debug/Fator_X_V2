@@ -1,0 +1,41 @@
+From d4ed91c0f586ed36e4762bba3e5b1ea9c987d8d9 Mon Sep 17 00:00:00 2001
+From: Joaquim Ataides <ti@promobrindes.com.br>
+Date: Sun, 29 Nov 2026 06:25:07 -0300
+Subject: [PATCH] ci: warm-up do Deno sem o deno.lock versionado
+
+Causa raiz do passo vermelho: o deno.lock do repo congelou o hash de um
+.mjs do esm.sh (a92d005e). O CDN recompila esse arquivo de tempos em
+tempos e o hash passa a divergir (d55f6734) sem o pacote mudar de
+versao, entao todo run morria com 'Integrity check failed' e nem as 3
+tentativas resolviam, porque o lock era relido a cada uma.
+
+O warm-up so precisa popular o cache para os testes rodarem com
+--cached-only; o lock nao agrega nada nesse passo. Validado local com
+DENO_DIR virgem: deno cache --no-lock nos 227 arquivos rc=0 e
+deno test --cached-only = 527 passed | 0 failed | 10 ignored.
+---
+ .github/workflows/ci.yml | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 710934e3..e65227ec 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -110,7 +110,13 @@ jobs:
+             # repetia a resolucao do mesmo grafo 227 vezes e, quando um
+             # resolve dependencia pesada (esm.sh do supabase-js), o runner
+             # estourava o tempo e o passo abortava sem dizer o motivo.
+-            if deno cache "${alvos[@]}" >/tmp/deno-cache.log 2>&1; then
++            # --no-lock: o deno.lock versionado congelou o hash do esm.sh no dia
++            # em que foi gerado. O CDN recompila os .mjs de tempos em tempos e
++            # o hash muda sem o pacote mudar de versao, entao o lock vira uma
++            # bomba-relogio (quebrava aqui com d55f6734 x a92d005e). Para o
++            # warm-up o lock nao serve de nada: o que importa e ter o grafo em
++            # cache para os testes rodarem com --cached-only logo depois.
++            if deno cache --no-lock "${alvos[@]}" >/tmp/deno-cache.log 2>&1; then
+               ok=1
+             else
+               ok=0
+-- 
+2.43.0
+
