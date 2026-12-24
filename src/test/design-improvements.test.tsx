@@ -38,6 +38,20 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => MOCK_AUTH,
 }));
 
+// Sidebar filtra por permissao: sem o mock o menu aparece vazio e as secoes
+// "por padrao expandidas" parecem ausentes.
+vi.mock('@/hooks/useRBAC', () => ({
+  useRBAC: () => ({
+    can: () => true,
+    isAtLeast: () => true,
+    role: 'admin',
+    permissions: new Set(),
+    loading: false,
+    error: null,
+    isAdmin: true,
+  }),
+}));
+
 const MOCK_WORKSPACE_INFO = {
   name: 'Test WS',
   plan: 'free',

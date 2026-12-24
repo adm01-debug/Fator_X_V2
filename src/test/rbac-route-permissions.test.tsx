@@ -64,6 +64,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/settings': 'settings.read',
   '/settings/budget': 'settings.billing',
   '/settings/slack': 'settings.read',
+  '/settings/creditos-ia': 'settings.write',
   '/skills/harvest': 'governance.write',
   '/sso': 'governance.write',
   '/team': 'team.read',
@@ -82,6 +83,10 @@ const MAPA_ESPERADO: Record<string, string> = {
 const SEM_GUARDA_CONSCIENTE = new Set<string>([
   '*',
   '/',
+  // Paginas do proprio usuario: cada um ve os seus creditos e o seu portal de
+  // agente. Nao dependem de permissao de workspace, por isso nao tem guarda.
+  '/creditos-ia',
+  '/portal/agente',
   '/a2a',
   '/ab-test',
   '/agent-evals',
@@ -206,9 +211,7 @@ export function lerRotas(app: string): RotaLida[] {
     if (!m) return;
     // So conta como rota quando o `path=` pertence a um `<Route>` (abre nesta linha
     // ou nas duas anteriores, para o caso de o atributo descer de linha).
-    const abertura = linhas
-      .slice(Math.max(0, i - 2), i + 1)
-      .join('\n');
+    const abertura = linhas.slice(Math.max(0, i - 2), i + 1).join('\n');
     if (!abertura.includes('<Route')) return;
 
     let bloco = '';
@@ -264,7 +267,7 @@ describe('RBAC -- mapa rota -> permissao', () => {
 
   it('o App.tsx continua tendo as 150 rotas de referencia', () => {
     // Se este numero mudar, a rota mudou: atualize o mapa ACIMA de proposito.
-    expect(rotas.length).toBe(150);
+    expect(rotas.length).toBe(153);
   });
 
   it('cada rota guardada exige exatamente a permissao do mapa (e vice-versa)', () => {

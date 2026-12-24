@@ -1,3 +1,4 @@
+import { SecondFactorRequiredGate } from '@/components/security/SecondFactorRequiredGate';
 import { lazy, Suspense, useEffect } from 'react';
 import { prefetchIdleRoutes } from '@/lib/routePrefetch';
 
@@ -107,6 +108,9 @@ const PromptExperimentsPage = lazy(() => import('./pages/PromptExperimentsPage')
 const MarketplaceMonetizedPage = lazy(() => import('./pages/MarketplaceMonetizedPage'));
 const SyntheticDataPage = lazy(() => import('./pages/SyntheticDataPage'));
 const CanaryDeploymentsPage = lazy(() => import('./pages/CanaryDeploymentsPage'));
+const CreditosIAAdminPage = lazy(() => import('./pages/CreditosIAAdminPage'));
+const CreditosIAMeusPage = lazy(() => import('./pages/CreditosIAMeusPage'));
+const PortalAgentePage = lazy(() => import('./pages/PortalAgentePage'));
 const CodeInterpreterPage = lazy(() => import('./pages/CodeInterpreterPage'));
 const EmailCalendarTriggersPage = lazy(() => import('./pages/EmailCalendarTriggersPage'));
 const AgentDebuggerPage = lazy(() => import('./pages/AgentDebuggerPage'));
@@ -234,6 +238,7 @@ const App = () => {
               {import.meta.env.DEV && <SignedUrlCacheDebugPanel />}
               <BrowserRouter>
                 <TwoFactorChallengeGate />
+                <SecondFactorRequiredGate />
                 <Routes>
                   <Route
                     path="/auth"
@@ -1051,6 +1056,32 @@ const App = () => {
                           <ProtectedRoute permission="agents.deploy">
                             <CanaryDeploymentsPage />
                           </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/settings/creditos-ia"
+                      element={
+                        <SafePage>
+                          <ProtectedRoute permission="settings.write">
+                            <CreditosIAAdminPage />
+                          </ProtectedRoute>
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/creditos-ia"
+                      element={
+                        <SafePage>
+                          <CreditosIAMeusPage />
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/portal/agente"
+                      element={
+                        <SafePage>
+                          <PortalAgentePage />
                         </SafePage>
                       }
                     />
