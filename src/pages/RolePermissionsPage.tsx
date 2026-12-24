@@ -9,8 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fromTable } from "@/lib/supabaseExtended";
-import { listPermissions, type Permission, type Role } from "@/services/rbacService";
-import { ArrowLeft, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import {
+  listPermissions,
+  setRolePermission,
+  type Permission,
+  type Role,
+} from "@/services/rbacService";
+import { useRBAC } from "@/hooks/useRBAC";
+import { ArrowLeft, CheckCircle2, XCircle, Loader2, ToggleLeft, ToggleRight } from "lucide-react";
 import { toast } from "sonner";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -27,6 +33,33 @@ export default function RolePermissionsPage() {
   const [allPerms, setAllPerms] = useState<Permission[]>([]);
   const [granted, setGranted] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  // role_permissions so aceita escrita de administrador; a funcao do banco
+  // revalida, a tela apenas nao oferece o botao a quem seria recusado.
+  const { isAdmin } = useRBAC();
+  const canEdit = isAdmin;
+
+  const toggle = async (p: Permission) => {
+    if (!role || savingId) return;
+    const tinha = granted.has(p.id);
+    setSavingId(p.id);
+    try {
+      await setRolePermission(role.id, p.id, !tinha);
+      setGranted((prev) => {
+        const next = new Set(prev);
+        if (tinha) next.delete(p.id);
+        else next.add(p.id);
+        return next;
+      });
+      toast.success(tinha ? "Permissao retirada" : "Permissao concedida", { description: p.key });
+    } catch (e) {
+      toast.error("Falha ao gravar permissao", {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setSavingId(null);
+    }
+  };
 
   useEffect(() => {
     if (!roleKey) return;
@@ -133,6 +166,23 @@ export default function RolePermissionsPage() {
                         {p.category}
                       </Badge>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => void toggle(p)}
+                      aria-pressed={has}
+                      aria-label={`${has ? "Retirar" : "Conceder"} ${p.key}`}
+                      title={canEdit ? undefined : "Apenas administradores alteram permissoes"}
+                      disabled={!canEdit || savingId === p.id}
+                      className="shrink-0 mt-0.5 rounded-md p-1 text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {savingId === p.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : has ? (
+                        <ToggleRight className="w-5 h-5 text-nexus-emerald" />
+                      ) : (
+                        <ToggleLeft className="w-5 h-5" />
+                      )}
+                    </button>
                   </div>
                 );
               })}

@@ -45,7 +45,10 @@ export function DailyUsagePanel() {
 
   const linhas = data?.linhas ?? [];
   const temDado = data?.disponibilidade === 'ok' && linhas.length > 0;
-  const custo = linhas.reduce((s, l) => s + (l.total_cost_usd ?? 0), 0);
+  // Soma em centavos: float acumula 0.1+1.4 = 1.4000000000000001 e o painel
+  // exibiria US$ 1.4000 para um total de 1.5000.
+  const custo =
+    linhas.reduce((s, l) => s + Math.round((l.total_cost_usd ?? 0) * 100), 0) / 100;
   const tokens = linhas.reduce((s, l) => s + (l.total_tokens ?? 0), 0);
   const pico = temDado
     ? linhas.reduce((a, b) => (b.total_cost_usd > a.total_cost_usd ? b : a))
