@@ -76,16 +76,16 @@ export const MEMORY_OPTIONS = [
 ];
 
 /** 128000 -> "128k", 2000000 -> "2M". Usado nos cards de modelo. */
-export function formatContextWindow(tokens?: number): string {
-  if (!tokens || tokens <= 0) return "?";
+export function formatContextWindow(tokens?: number): string | null {
+  if (!tokens || tokens <= 0) return null;
   if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(tokens % 1_000_000 === 0 ? 0 : 1)}M`;
   if (tokens >= 1_000) return `${Math.round(tokens / 1_000)}k`;
   return String(tokens);
 }
 
 /** 0.075 -> "US$ 0,075"; 2.5 -> "US$ 2,50". Preco por milhao de tokens de entrada. */
-export function formatInputPer1M(usd?: number): string {
-  if (usd === undefined || usd === null) return "?";
+export function formatInputPer1M(usd?: number): string | null {
+  if (usd === undefined || usd === null) return null;
   const casas = usd < 0.1 ? 3 : 2;
   return `US$ ${usd.toFixed(casas).replace(".", ",")}`;
 }
