@@ -10,10 +10,10 @@
 -- criado a partir destes templates herdaria uma tool que nao existe mais.
 --
 -- Substituicao por dominio:
---   Vendas Closer        bitrix24 -> crm_nativo (cria/atualiza deal no CRM proprio)
---   Pos-Venda CS         bitrix24 -> crm_nativo
---   Gestor de Pedidos    bitrix24 -> crm_nativo
---   Contas a Pagar/Rec.  bitrix24 -> crm_nativo
+--   Vendas Closer        bitrix24 -> crm_action (cria/atualiza deal no CRM proprio)
+--   Pos-Venda CS         bitrix24 -> crm_action
+--   Gestor de Pedidos    bitrix24 -> crm_action
+--   Contas a Pagar/Rec.  bitrix24 -> crm_action
 --
 -- Idempotente: casa por name entre os templates publicos e reescreve so a chave
 -- `tools`, preservando persona/model/prompt/guardrails de cada um.
@@ -23,7 +23,7 @@ SET config = jsonb_set(
       config,
       '{tools}',
       (
-        SELECT jsonb_agg(CASE WHEN t = 'bitrix24' THEN '"crm_nativo"'::jsonb ELSE to_jsonb(t) END)
+        SELECT jsonb_agg(CASE WHEN t = 'bitrix24' THEN '"crm_action"'::jsonb ELSE to_jsonb(t) END)
         FROM jsonb_array_elements_text(config->'tools') AS t
       ),
       false
@@ -32,4 +32,4 @@ WHERE is_public
   AND config->'tools' ? 'bitrix24';
 
 COMMENT ON TABLE public.agent_templates IS
-  'Catalogo de 32 arquetipos (docs/AGENTES-A-IMPLEMENTAR.md). Sem dependencia de Bitrix24 desde 20261223213000: a tool de CRM e crm_nativo.';
+  'Catalogo de 32 arquetipos (docs/AGENTES-A-IMPLEMENTAR.md). Sem dependencia de Bitrix24 desde 20261223213000: a tool de CRM e crm_action, que e o nome do no executavel em agent-workflow-runner (linha 308).';
