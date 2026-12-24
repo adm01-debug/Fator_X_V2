@@ -89,9 +89,15 @@ jobs:
           node-version: '22'
       - name: Run db drift check (banco × repo)
         # Valida 3 invariantes: migrations repo=banco, RLS 100%, zero
-        # escrita anon. Opt-in via DB_MCP_URL (sem secret → warning+skip).
+        # Vai por psql em SUPABASE_DB_URL (pooler IPv4, mesmo das
+        # migrations); DB_MCP_URL e so reserva. Sem os dois ? skip.
         env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           DB_MCP_URL: ${{ secrets.DB_MCP_URL }}
+          # O secret SUPABASE_DB_URL desta stack guarda so a senha; com o ref o
+          # script monta a URL do pooler IPv4. Sem ele, valor que nao e URL falha.
+          SUPABASE_PROJECT_REF: qdlnzopxrlsoljcrcmzv
+          SUPABASE_DB_REGION: us-west-2
         run: node scripts/db-drift-check.mjs
 
   lint-and-typecheck:
