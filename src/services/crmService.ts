@@ -680,7 +680,8 @@ export async function syncFromBitrix24Probe(): Promise<Bitrix24Probe> {
     if (error) {
       const message = 'message' in error ? String(error.message) : 'falha ao consultar';
       // "não configurado" / "não conectado" = ainda não migrou, não é erro de app.
-      if (/conectado|configurado/i.test(message)) return { connected: false, domain, error: message };
+      if (/conectado|configurado/i.test(message))
+        return { connected: false, domain, error: message };
       throw error;
     }
     return { connected: true, domain };

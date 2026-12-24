@@ -32,7 +32,11 @@ export function Bitrix24Connect() {
       const data = await syncFromBitrix24Probe();
       setConnected(!!data.connected);
       setDomain(data.domain ?? null);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch {
+      /* ignore */
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleTest() {
@@ -101,7 +105,10 @@ export function Bitrix24Connect() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-body-sm font-bold text-foreground">Bitrix24 CRM</span>
-              <Badge variant={connected ? 'default' : 'outline'} className={`text-[9px] uppercase tracking-widest font-black ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}>
+              <Badge
+                variant={connected ? 'default' : 'outline'}
+                className={`text-[9px] uppercase tracking-widest font-black ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}
+              >
                 {connected ? '● Active' : 'Disconnected'}
               </Badge>
             </div>
@@ -111,14 +118,18 @@ export function Bitrix24Connect() {
 
         <div className="flex items-center gap-2">
           {connected && (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={handleTest} 
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleTest}
               disabled={testing}
               className="h-8 rounded-xl border-border/40 text-meta font-bold uppercase tracking-wider"
             >
-              {testing ? <RefreshCw className="w-3 h-3 mr-1.5 animate-spin" /> : <ShieldCheck className="w-3 h-3 mr-1.5 text-nexus-emerald" />}
+              {testing ? (
+                <RefreshCw className="w-3 h-3 mr-1.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-3 h-3 mr-1.5 text-nexus-emerald" />
+              )}
               Testar API
             </Button>
           )}
@@ -130,29 +141,45 @@ export function Bitrix24Connect() {
               disabled={migrating}
               className="h-8 rounded-xl border-border/40 text-meta font-bold uppercase tracking-wider"
             >
-              {migrating ? <RefreshCw className="w-3 h-3 mr-1.5 animate-spin" /> : <Download className="w-3 h-3 mr-1.5 text-primary" />}
+              {migrating ? (
+                <RefreshCw className="w-3 h-3 mr-1.5 animate-spin" />
+              ) : (
+                <Download className="w-3 h-3 mr-1.5 text-primary" />
+              )}
               Migrar dados
             </Button>
           )}
-          <Button 
-            onClick={connected ? undefined : handleConnect} 
-            variant={connected ? 'ghost' : 'default'} 
+          <Button
+            onClick={connected ? undefined : handleConnect}
+            variant={connected ? 'ghost' : 'default'}
             size="sm"
             className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : 'nexus-gradient-bg text-primary-foreground'}`}
           >
-            {connected ? <><Unlink className="w-3 h-3 mr-1.5" /> Disconnect</> : <><ExternalLink className="w-3 h-3 mr-1.5" /> Connect</>}
+            {connected ? (
+              <>
+                <Unlink className="w-3 h-3 mr-1.5" /> Disconnect
+              </>
+            ) : (
+              <>
+                <ExternalLink className="w-3 h-3 mr-1.5" /> Connect
+              </>
+            )}
           </Button>
         </div>
       </div>
-      
+
       {connected && (
         <div className="pt-3 border-t border-border/20 grid grid-cols-2 gap-4">
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">Protocol</span>
+            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+              Protocol
+            </span>
             <span className="text-meta font-bold text-foreground">OAuth 2.0 (REST)</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">Scope</span>
+            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+              Scope
+            </span>
             <span className="text-meta font-bold text-foreground">CRM, User, Entity</span>
           </div>
         </div>
