@@ -28,6 +28,7 @@ import {
   Globe,
   Settings2,
   History,
+  Layers,
 } from 'lucide-react';
 import { useState } from 'react';
 import { RagDoisEstagiosPanel } from "@/components/knowledge/RagDoisEstagiosPanel";

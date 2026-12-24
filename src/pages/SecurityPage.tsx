@@ -18,7 +18,7 @@ import { listApiKeys, createApiKey, revokeApiKey } from '@/services/securityServ
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Key, Plus, Trash2, Loader2, Copy, Shield, ShieldCheck, Lock, Fingerprint, Activity, Terminal } from 'lucide-react';
+import { Key, Plus, Trash2, Loader2, Copy, Shield, ShieldCheck, Lock, Fingerprint, Activity, Terminal, Database } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { toast } from 'sonner';
 import { RedTeamingPanel } from '@/components/security/RedTeamingPanel';
