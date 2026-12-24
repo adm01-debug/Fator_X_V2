@@ -100,6 +100,23 @@ async function rpc(method, params, isNotification = false) {
 
 const VIA_PSQL = Boolean(DB_URL);
 
+// O secret SUPABASE_DB_URL desta stack guarda SO A SENHA do banco (hex de 64), nao
+// a URL de conexao - descoberto em 2026-12-24 ao tentar conectar por pooler: o
+// projeto esta em us-west-2 e a senha funciona, mas o que esta no secret e ela.
+// Para nao depender de alguem reescrever o secret, se o valor nao for uma URL nos
+// montamos a do pooler IPv4, que e o unico host que conecta de fora do Supabase.
+const REGIAO = process.env.SUPABASE_DB_REGION || 'us-west-2';
+function urlDeConexao() {
+  if (/^postgres(ql)?:\/\//.test(DB_URL)) return DB_URL;
+  const ref = process.env.SUPABASE_PROJECT_REF;
+  if (!ref) {
+    sairSemMedir(new Error('SUPABASE_DB_URL tem a senha mas nao a URL, e SUPABASE_PROJECT_REF nao esta definido para montar a do pooler'));
+  }
+  const senha = encodeURIComponent(DB_URL.trim());
+  return `postgresql://postgres.${ref}:${senha}@aws-1-${REGIAO}.pooler.supabase.com:5432/postgres`;
+}
+const DB_CONN = VIA_PSQL ? urlDeConexao() : null;
+
 // psql direto: e o caminho primario. O MCP de banco desta stack foi removido do
 // workers.dev (HTTP 404 em qualquer host candidato), entao depender dele deixava
 // o check obrigatorio vermelho em toda PR sem medir nada.
@@ -120,7 +137,7 @@ function sqlViaPsql(query) {
   // linhas e o JSON.parse estoura com "Unexpected non-whitespace character".
   const out = execFileSync(
     'psql',
-    [DB_URL, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c',
+    [DB_CONN, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c',
       `BEGIN READ ONLY; SET LOCAL statement_timeout='120s'; ${query}; COMMIT;`],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
@@ -161,7 +178,8 @@ try {
     console.log(`MCP conectado: ${init?.serverInfo?.name ?? 'desconhecido'} ${init?.serverInfo?.version ?? ''}`.trim());
     await rpc('notifications/initialized', {}, true);
   } else {
-    console.log('Banco acessado por psql direto (SUPABASE_DB_URL, pooler IPv4).');
+    // Nao imprimir a URL: ela carrega a senha. So o host, para diagnostico.
+    console.log(`Banco acessado por psql direto (${DB_CONN.replace(/^.*@/, '').replace(/\?.*$/, '')}).`);
   }
 
   // ── Invariantes ─────────────────────────────────────────────────────

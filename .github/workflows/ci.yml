@@ -94,6 +94,10 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           DB_MCP_URL: ${{ secrets.DB_MCP_URL }}
+          # O secret SUPABASE_DB_URL desta stack guarda so a senha; com o ref o
+          # script monta a URL do pooler IPv4. Sem ele, valor que nao e URL falha.
+          SUPABASE_PROJECT_REF: qdlnzopxrlsoljcrcmzv
+          SUPABASE_DB_REGION: us-west-2
         run: node scripts/db-drift-check.mjs
 
   lint-and-typecheck:
