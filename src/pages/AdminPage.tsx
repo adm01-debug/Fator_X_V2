@@ -1,119 +1,173 @@
 import { logger } from '@/lib/logger';
-import { useState } from "react";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Search, Trash2, RefreshCw, Loader2, Database, Bot, Activity, BookOpen, FileText, History, Eye, Shield } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { listAdminRows, deleteAdminRow } from "@/services/adminCrudService";
-import { AccessControl, DangerousActionDialog } from "@/components/rbac";
-import { AuditTrailPanel } from "@/components/admin/AuditTrailPanel";
-import { toast } from "sonner";
-import { format } from "date-fns";
+import { useState } from 'react';
+import { MaintenanceRoutinesPanel } from '@/components/admin/MaintenanceRoutinesPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import {
+  Search,
+  Trash2,
+  RefreshCw,
+  Loader2,
+  Database,
+  Bot,
+  Activity,
+  BookOpen,
+  FileText,
+  History,
+  Eye,
+  Shield,
+  Wrench,
+} from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { listAdminRows, deleteAdminRow } from '@/services/adminCrudService';
+import { AccessControl, DangerousActionDialog } from '@/components/rbac';
+import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
 import type { DbRow } from '@/types/dbRow';
 
-type TableName = "agents" | "agent_traces" | "knowledge_bases" | "prompt_versions" | "evaluation_runs" | "oracle_history";
+type TableName =
+  | 'agents'
+  | 'agent_traces'
+  | 'knowledge_bases'
+  | 'prompt_versions'
+  | 'evaluation_runs'
+  | 'oracle_history';
 
-const TABLE_CONFIG: { key: TableName; label: string; icon: React.ElementType; columns: { key: string; label: string }[] }[] = [
+const TABLE_CONFIG: {
+  key: TableName;
+  label: string;
+  icon: React.ElementType;
+  columns: { key: string; label: string }[];
+}[] = [
   {
-    key: "agents", label: "Agentes", icon: Bot,
+    key: 'agents',
+    label: 'Agentes',
+    icon: Bot,
     columns: [
-      { key: "name", label: "Nome" },
-      { key: "model", label: "Modelo" },
-      { key: "status", label: "Status" },
-      { key: "version", label: "Versão" },
-      { key: "updated_at", label: "Atualizado" },
+      { key: 'name', label: 'Nome' },
+      { key: 'model', label: 'Modelo' },
+      { key: 'status', label: 'Status' },
+      { key: 'version', label: 'Versão' },
+      { key: 'updated_at', label: 'Atualizado' },
     ],
   },
   {
-    key: "agent_traces", label: "Traces", icon: Activity,
+    key: 'agent_traces',
+    label: 'Traces',
+    icon: Activity,
     columns: [
-      { key: "event", label: "Evento" },
-      { key: "level", label: "Nível" },
-      { key: "latency_ms", label: "Latência (ms)" },
-      { key: "tokens_used", label: "Tokens" },
-      { key: "created_at", label: "Data" },
+      { key: 'event', label: 'Evento' },
+      { key: 'level', label: 'Nível' },
+      { key: 'latency_ms', label: 'Latência (ms)' },
+      { key: 'tokens_used', label: 'Tokens' },
+      { key: 'created_at', label: 'Data' },
     ],
   },
   {
-    key: "knowledge_bases", label: "Bases de Conhecimento", icon: BookOpen,
+    key: 'knowledge_bases',
+    label: 'Bases de Conhecimento',
+    icon: BookOpen,
     columns: [
-      { key: "name", label: "Nome" },
-      { key: "vector_db", label: "Vector DB" },
-      { key: "document_count", label: "Docs" },
-      { key: "chunk_count", label: "Chunks" },
-      { key: "status", label: "Status" },
+      { key: 'name', label: 'Nome' },
+      { key: 'vector_db', label: 'Vector DB' },
+      { key: 'document_count', label: 'Docs' },
+      { key: 'chunk_count', label: 'Chunks' },
+      { key: 'status', label: 'Status' },
     ],
   },
   {
-    key: "prompt_versions", label: "Prompt Versions", icon: FileText,
+    key: 'prompt_versions',
+    label: 'Prompt Versions',
+    icon: FileText,
     columns: [
-      { key: "version", label: "Versão" },
-      { key: "change_summary", label: "Resumo" },
-      { key: "is_active", label: "Ativo" },
-      { key: "created_at", label: "Data" },
+      { key: 'version', label: 'Versão' },
+      { key: 'change_summary', label: 'Resumo' },
+      { key: 'is_active', label: 'Ativo' },
+      { key: 'created_at', label: 'Data' },
     ],
   },
   {
-    key: "evaluation_runs", label: "Avaliações", icon: Eye,
+    key: 'evaluation_runs',
+    label: 'Avaliações',
+    icon: Eye,
     columns: [
-      { key: "name", label: "Nome" },
-      { key: "status", label: "Status" },
-      { key: "test_cases", label: "Casos" },
-      { key: "pass_rate", label: "Taxa" },
-      { key: "created_at", label: "Data" },
+      { key: 'name', label: 'Nome' },
+      { key: 'status', label: 'Status' },
+      { key: 'test_cases', label: 'Casos' },
+      { key: 'pass_rate', label: 'Taxa' },
+      { key: 'created_at', label: 'Data' },
     ],
   },
   {
-    key: "oracle_history", label: "Oracle History", icon: History,
+    key: 'oracle_history',
+    label: 'Oracle History',
+    icon: History,
     columns: [
-      { key: "query", label: "Query" },
-      { key: "mode", label: "Modo" },
-      { key: "models_used", label: "Modelos" },
-      { key: "total_tokens", label: "Tokens" },
-      { key: "created_at", label: "Data" },
+      { key: 'query', label: 'Query' },
+      { key: 'mode', label: 'Modo' },
+      { key: 'models_used', label: 'Modelos' },
+      { key: 'total_tokens', label: 'Tokens' },
+      { key: 'created_at', label: 'Data' },
     ],
   },
 ];
 
 function formatCell(value: DbRow, key: string): string {
-  if (value === null || value === undefined) return "—";
-  if (key.includes("_at") || key === "created_at" || key === "updated_at") {
-    try { return format(new Date(String(value)), "dd/MM/yy HH:mm"); } catch (err) { logger.error("Operation failed:", err); return String(value); }
+  if (value === null || value === undefined) return '—';
+  if (key.includes('_at') || key === 'created_at' || key === 'updated_at') {
+    try {
+      return format(new Date(String(value)), 'dd/MM/yy HH:mm');
+    } catch (err) {
+      logger.error('Operation failed:', err);
+      return String(value);
+    }
   }
-  if (typeof value === "boolean") return value ? "✓" : "✗";
-  if (typeof value === "object") return JSON.stringify(value).slice(0, 60);
+  if (typeof value === 'boolean') return value ? '✓' : '✗';
+  if (typeof value === 'object') return JSON.stringify(value).slice(0, 60);
   const str = String(value);
-  return str.length > 80 ? str.slice(0, 77) + "…" : str;
+  return str.length > 80 ? str.slice(0, 77) + '…' : str;
 }
 
-function AdminTable({ config }: { config: typeof TABLE_CONFIG[0] }) {
-  const [search, setSearch] = useState("");
+function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
+  const [search, setSearch] = useState('');
   const queryClient = useQueryClient();
 
-  const { data: rows = [], isLoading, refetch } = useQuery({
-    queryKey: ["admin", config.key],
+  const {
+    data: rows = [],
+    isLoading,
+    refetch,
+  } = useQuery({
+    queryKey: ['admin', config.key],
     queryFn: () => listAdminRows(config.key, 200),
   });
 
   const filtered = rows.filter((row: Record<string, unknown>) =>
-    config.columns.some(col => {
+    config.columns.some((col) => {
       const val = row[col.key];
       return val && String(val).toLowerCase().includes(search.toLowerCase());
-    })
+    }),
   );
 
   const handleDelete = async (id: string) => {
     try {
       await deleteAdminRow(config.key, id);
-      toast.success("Registro removido");
+      toast.success('Registro removido');
       refetch();
       queryClient.invalidateQueries({ queryKey: [config.key] });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Erro desconhecido";
+      const msg = e instanceof Error ? e.message : 'Erro desconhecido';
       toast.error(`Erro ao deletar: ${msg}`);
     }
   };
@@ -134,7 +188,7 @@ function AdminTable({ config }: { config: typeof TABLE_CONFIG[0] }) {
           <RefreshCw className="h-3.5 w-3.5" /> Atualizar
         </Button>
         <Badge variant="secondary" className="text-meta">
-          {filtered.length} registro{filtered.length !== 1 ? "s" : ""}
+          {filtered.length} registro{filtered.length !== 1 ? 's' : ''}
         </Badge>
       </div>
 
@@ -166,13 +220,17 @@ function AdminTable({ config }: { config: typeof TABLE_CONFIG[0] }) {
                   <TableRow key={String(row.id)} className="hover:bg-secondary/20">
                     {config.columns.map((col) => (
                       <TableCell key={col.key} className="text-meta py-2.5 max-w-[200px] truncate">
-                        {col.key === "status" || col.key === "level" ? (
+                        {col.key === 'status' || col.key === 'level' ? (
                           <Badge variant="outline" className="text-meta">
                             {formatCell(row[col.key], col.key)}
                           </Badge>
-                        ) : col.key === "is_active" ? (
-                          <span className={row[col.key] ? "text-nexus-emerald" : "text-muted-foreground"}>
-                            {row[col.key] ? "✓ Ativo" : "Inativo"}
+                        ) : col.key === 'is_active' ? (
+                          <span
+                            className={
+                              row[col.key] ? 'text-nexus-emerald' : 'text-muted-foreground'
+                            }
+                          >
+                            {row[col.key] ? '✓ Ativo' : 'Inativo'}
                           </span>
                         ) : (
                           formatCell(row[col.key], col.key)
@@ -183,15 +241,25 @@ function AdminTable({ config }: { config: typeof TABLE_CONFIG[0] }) {
                       <AccessControl permission="team.roles">
                         <DangerousActionDialog
                           trigger={
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                            >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
                           }
                           title={`Excluir registro de ${config.label}`}
                           description={
                             <>
-                              <p>Este registro será removido permanentemente da tabela <code>{config.key}</code>.</p>
-                              <p>Esta ação não pode ser desfeita e pode quebrar referências em outras tabelas.</p>
+                              <p>
+                                Este registro será removido permanentemente da tabela{' '}
+                                <code>{config.key}</code>.
+                              </p>
+                              <p>
+                                Esta ação não pode ser desfeita e pode quebrar referências em outras
+                                tabelas.
+                              </p>
                             </>
                           }
                           action="delete"
@@ -231,14 +299,28 @@ export default function AdminPage() {
         <Tabs defaultValue="agents" className="space-y-4">
           <TabsList className="bg-secondary/50 flex-wrap h-auto gap-1 p-1">
             {TABLE_CONFIG.map((t) => (
-              <TabsTrigger key={t.key} value={t.key} className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+              <TabsTrigger
+                key={t.key}
+                value={t.key}
+                className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+              >
                 <t.icon className="h-3.5 w-3.5" />
                 {t.label}
               </TabsTrigger>
             ))}
-            <TabsTrigger value="audit_trail" className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+            <TabsTrigger
+              value="audit_trail"
+              className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+            >
               <Shield className="h-3.5 w-3.5" />
               Audit Trail
+            </TabsTrigger>
+            <TabsTrigger
+              value="maintenance"
+              className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+            >
+              <Wrench className="h-3.5 w-3.5" />
+              Manutenção
             </TabsTrigger>
           </TabsList>
 
@@ -249,6 +331,9 @@ export default function AdminPage() {
           ))}
           <TabsContent value="audit_trail">
             <AuditTrailPanel />
+          </TabsContent>
+          <TabsContent value="maintenance">
+            <MaintenanceRoutinesPanel />
           </TabsContent>
         </Tabs>
       </div>

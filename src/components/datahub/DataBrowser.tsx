@@ -47,6 +47,11 @@ import { CreateRecordDialog } from './CreateRecordDialog';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/use-debounce';
+import {
+  isDatahubWriteLocked,
+  datahubWriteLockMessage,
+  DATAHUB_DELETE_MESSAGE,
+} from '@/config/datahub-write-lock';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const ENTITY_ICONS: Record<string, React.ElementType> = {
@@ -60,6 +65,8 @@ const ENTITY_ICONS: Record<string, React.ElementType> = {
 
 export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: () => void }) {
   const mapping = ENTITY_MAPPINGS[entityId];
+  const escritaTravada = isDatahubWriteLocked(entityId);
+  const motivoTrava = datahubWriteLockMessage(entityId);
   const columns = ENTITY_DISPLAY_COLUMNS[entityId] ?? [
     { key: mapping?.primary.display_column ?? 'id', label: 'Nome', sortable: true },
   ];
@@ -292,6 +299,8 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             size="sm"
             className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground"
             onClick={() => setCreateOpen(true)}
+            disabled={escritaTravada}
+            title={escritaTravada ? motivoTrava : undefined}
           >
             <Plus className="h-3.5 w-3.5" /> Novo {mapping?.name}
           </Button>
@@ -302,6 +311,8 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 variant="default"
                 className="gap-1.5 text-meta"
                 onClick={() => setBulkEditOpen(true)}
+                disabled={escritaTravada}
+                title={escritaTravada ? motivoTrava : undefined}
               >
                 <Pencil className="h-3.5 w-3.5" />
                 Editar {selectedIds.size}
@@ -311,6 +322,8 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 variant="destructive"
                 className="gap-1.5 text-meta"
                 onClick={() => setConfirmDeleteOpen(true)}
+                disabled={escritaTravada}
+                title={escritaTravada ? DATAHUB_DELETE_MESSAGE : undefined}
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Excluir {selectedIds.size}
