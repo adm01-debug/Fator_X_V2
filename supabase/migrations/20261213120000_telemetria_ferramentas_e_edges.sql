@@ -36,9 +36,7 @@ ALTER TABLE IF EXISTS public.agent_traces
   ADD COLUMN IF NOT EXISTS tool_latency_ms integer;
 
 COMMENT ON COLUMN public.agent_traces.tool_name IS 'Ferramenta chamada no turno; NULL quando nenhuma foi chamada.';
-
 COMMENT ON COLUMN public.agent_traces.tool_success IS 'Resultado da chamada de ferramenta; NULL quando nao reportado.';
-
 COMMENT ON COLUMN public.agent_traces.tool_latency_ms IS 'Duracao da chamada de ferramenta, separada de latency_ms (turno inteiro).';
 
 -- Indice parcial: o dashboard filtra so as falhas. Indice completo em
@@ -68,10 +66,8 @@ COMMENT ON TABLE public.edge_invocations IS 'Uma linha por invocacao de edge fun
 
 CREATE INDEX IF NOT EXISTS idx_edge_invocations_fn_created
   ON public.edge_invocations (function_name, created_at DESC);
-
 CREATE INDEX IF NOT EXISTS idx_edge_invocations_user_created
   ON public.edge_invocations (user_id, created_at DESC);
-
 CREATE INDEX IF NOT EXISTS idx_edge_invocations_falhas
   ON public.edge_invocations (function_name, created_at DESC)
   WHERE ok IS FALSE;
@@ -79,22 +75,18 @@ CREATE INDEX IF NOT EXISTS idx_edge_invocations_falhas
 ALTER TABLE public.edge_invocations ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "edge_invocations do proprio usuario" ON public.edge_invocations;
-
 CREATE POLICY "edge_invocations do proprio usuario" ON public.edge_invocations
   FOR SELECT TO authenticated
   USING (user_id = (SELECT auth.uid()));
 
 REVOKE ALL ON TABLE public.edge_invocations FROM anon, authenticated;
-
 GRANT SELECT ON TABLE public.edge_invocations TO authenticated;
-
 GRANT ALL ON TABLE public.edge_invocations TO service_role;
 
 -- ============================================================================
 -- 3. View agregada (janela fixa de 24h; o RPC aceita qualquer janela)
 -- ============================================================================
 DROP VIEW IF EXISTS public.edge_function_slo;
-
 CREATE VIEW public.edge_function_slo
 WITH (security_invoker = true)
 AS
@@ -116,7 +108,6 @@ GROUP BY function_name;
 COMMENT ON VIEW public.edge_function_slo IS 'SLO de edge functions na janela de 24h. security_invoker: herda a policy de edge_invocations.';
 
 REVOKE ALL ON TABLE public.edge_function_slo FROM anon, authenticated;
-
 GRANT SELECT ON TABLE public.edge_function_slo TO authenticated, service_role;
 
 -- ============================================================================
@@ -293,7 +284,6 @@ END;
 $fn$;
 
 REVOKE ALL ON FUNCTION internal.purge_edge_invocations() FROM public, anon, authenticated;
-
 GRANT EXECUTE ON FUNCTION internal.purge_edge_invocations() TO service_role;
 
 DO $$

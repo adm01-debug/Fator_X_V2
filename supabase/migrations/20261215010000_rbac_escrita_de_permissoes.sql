@@ -68,7 +68,6 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO authenticated;
-
 REVOKE EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) FROM anon;
 
 COMMENT ON FUNCTION public.set_role_permission(uuid, uuid, boolean) IS
