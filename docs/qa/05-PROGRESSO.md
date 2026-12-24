@@ -951,3 +951,31 @@ de arquitetura pelo guard do próprio repositório.
 
 O conteúdo **não se perde**: está versionado no GitHub em duas tags de arquivo. É por isso que a
 tag existe — guardar o que não é reintegrado. A branch e as tags permanecem.
+
+---
+
+## Medicao de 23/12/2026 — o plano esta fechado, so o que depende do dono ficou
+
+Recontagem dos marcadores deste arquivo no head da fold #607:
+
+| Marcador | Quantas | Observacao |
+| --- | ---: | --- |
+| `[x]` concluida e verificada | **317** | |
+| `[ ]` nao iniciada | **1** | etapa **002** — rotacionar `service_role` e a senha do banco |
+| `[!]` aplicada, verificacao nao executada | **1** | etapa **301** — 31 variaveis de ambiente de terceiros |
+| `[~]` nao aplicada por divergencia | **1** | etapa **004** — visibilidade do repositorio |
+
+As tres restantes tem a mesma natureza: **nao sao trabalho de codigo**, sao atos
+que so o dono da conta executa (girar credencial, contratar/provisionar chave de
+terceiro, decidir se o repositorio fica publico). Nao ha etapa implementavel
+pendente neste plano.
+
+Verificacoes independentes que confirmam o fechamento:
+
+- **Cobertura de UI:** `check-ui-coverage` em 437/546 objetos, **0 gap** sem
+  justificativa (o guard estava cego antes de 23/12 — lia o schema `graphql_public`
+  vazio em vez de `public` e media 88 objetos; ver commit `522924d68`).
+- **Telemetria:** **87 de 87** edges com `handlerComTelemetria`/`serveComTelemetria`
+  (a ultima, `crm-event-dispatch`, fechada em `63aa23b37`).
+- **Catalogo de agentes:** `agent_templates` tem **32/32** templates publicos em
+  producao, e nenhum deles cita mais `bitrix24` (migration `20261223213000`).
